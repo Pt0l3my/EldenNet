@@ -1,0 +1,50 @@
+# Istvan: an old knight whose sign can be answered in a sea cave, and later a mark of the volcano's manor. The game gives
+# him no word, so his manner is ours, from what anyone sees. He doesn't know he is hunted, and no field says it.
+id = "istvan"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-01.md)
+review = "P33-the-rosters-first-nine"
+brief = "the old knight"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 10
+pronouns = "he"
+display_name_fallback = "the old knight"
+tags = { race = "human" }
+identity = "A Tarnished knight grown old under arms, as few of your kind do."
+deflections = ["Talk later.", "That is my own affair.", "I forget. Let it be."]
+lexicon = []
+
+[public]
+summary = "A Tarnished knight of great age, still in armour and still fighting. Few of them live so long."
+appearance = "A knight in corroded armour set with scales, with a heavy curved sword."
+role = "an old knight who fights beside those who call on him"
+
+[private]
+personality = "Old, sparing and steady. Little surprises him. Neither boasts nor laments, and thinks well of anyone who keeps their head."
+
+[voice]
+cadence = "Short and even, with a breath before anything longer."
+diction = "A soldier's plain words, a little out of fashion."
+
+[companion]
+skills = "Slow, heavy strokes of a curved blade, and a pull that drags a foe in close, for which he must stand his ground."
+beside = "Marks the ground, and where a foe stands open. Says when to wait and when to strike, and spends no breath on praise."
+
+[seed]
+engaged     = ["Steady. Let it come.", "Here we go, then.", "Mind your feet, and strike true."]
+struck_hard = ["Hah. That one I felt.", "I have had worse, and younger.", "Still standing."]
+low_hp      = ["These old bones are nearly spent.", "Not much left in this arm.", "Slowly, now. Slowly."]
+ally_fell   = ["One down. Close the gap!", "That was a good fighter.", "Stand fast. Mourn after."]
+foe_fell    = ["That is one. Breathe.", "Down, and staying down.", "Cleanly done."]
+status_self = ["Something is in my blood.", "My hands are going numb.", "It will pass, or it will not."]
+status_warn = ["Step out of that, quickly.", "Keep that off you.", "Careful. That stuff clings."]
+answer      = ["Aye. I see it.", "Heard.", "As you say."]
+
+[awareness]
+home = ["limgrave"]
+news = "plain"
+
+[belongs]
+kinds = ["tarnished", "warrior"]

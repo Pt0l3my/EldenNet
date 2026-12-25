@@ -74,10 +74,15 @@ The devkit's licence stays MIT: the disclosure states our position and the safe 
 `eldennet-dk serve` opens the devkit's tools on the PC's loopback, on GraceUI's server for hosts outside the game (§4).
 Recommended (O78 (a)): checks and numbers only.
 
+*Since 2026-12-22 (O225, proposal 0013):* the devkit's commands join the engine's own tool, as
+`eldennet-engine devkit …`; there is no separate `eldennet-dk`.
+
 - A self-test of the install: the game's version, and what the devkit can read in it.
 - A content plugin checked against the game's ids, with O66's checks.
 - Research numbers, as DataPiler asks for them.
-- No viewers of the game's models, textures or text: Smithbox is there for that.
+- No viewers of the game's models, textures or text: Smithbox is there for that. *Later:* the owner chose viewers all
+  the same, behind Developer mode and never exporting (O78, O79). The dashboard's Game texts and Game map pages are the
+  first, off game alone (proposal 0013 §13); nothing on them can be copied out in bulk or saved.
 
 ### 2.6 Where it lives (O79)
 

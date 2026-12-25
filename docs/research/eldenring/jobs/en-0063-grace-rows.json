@@ -1,0 +1,42 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0063-grace-rows",
+ "title": "The graces: each one's area number and the map it stands on, for research only (DP21)",
+ "about": "Reads one line for each grace: its number, the number of the area it belongs to, and the map it stands on. EldenNet needs it to say in which part of the world a place lies. No name and no text is read. It needs Smithbox open and takes a few seconds.",
+ "needs": "0.2.57",
+ "ops": [
+  {
+   "op": "fetch_rows",
+   "as": "t_graces",
+   "param": "BonfireWarpParam",
+   "fields": [
+    "id",
+    "disableParam_NT",
+    "bonfireSubCategoryId",
+    "areaNo",
+    "gridXNo",
+    "gridZNo"
+   ]
+  },
+  {
+   "op": "write_share",
+   "name": "grace-rows",
+   "tables": [
+    "t_graces"
+   ],
+   "columns": {
+    "t_graces": [
+     "id",
+     "disableParam_NT",
+     "bonfireSubCategoryId",
+     "areaNo",
+     "gridXNo",
+     "gridZNo"
+    ]
+   },
+   "notes": [
+    "map_coords"
+   ]
+  }
+ ]
+}

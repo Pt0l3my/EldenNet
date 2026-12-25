@@ -389,6 +389,22 @@ then_stays = true
   at the transition gets `ng = reset`, every one that stays `ng = keep`. Every alias in a world stage or track must
   read `reset` (DESIGN §16.1's pass rule).
 
+*2026-12-19 (Lore's sheet W2; WHY§1368 to WHY§1371):* the rows that must show nothing, beside the rises above. Each
+row, and each rise, names the other ids that moved in the same moments, which is how a wrong lead shows its right
+neighbour.
+- **Mid-fight turns** leave the foe's flag unset: the academy's queen between her two fights and through the scene
+  (9118); the manor's lord when the great serpent falls (9122); the black blade when the sanctum's beast turns into him
+  (9116); the castle's lord at his scene in mid-fight (9101); the red general leaving the field and coming back down
+  out of the sky (9130, and 310: a rise of 310 there fails the star's alias, and the `&&` in `star_fallen` is what keeps
+  a lost fight from showing a fallen star until then).
+- **Namesake fights** leave it unset: the castle's gatekeeper on the bridge and the same foe on the road up to the
+  capital (9104); the blood lord's namesake in the vaults beneath the capital (9112). If the expansion is played, its
+  last foe bears the red general's name (9130), a third such row.
+- **No flag of the nine** rises at another foe's fall, or only at the next rest or load after its own.
+- **The tree** (118) rises at the lighting, before any play in the falling city, and is set when the Hold is next
+  seen burning; if it rises only after the black blade falls, the ids that moved at the lighting are the candidates.
+- Rounds 36 on carry these rows as the owner meets each fight (K250); the next cycle stays with `ngplus.toml` above.
+
 ### 5.3 What speaking up adds (MEM §12.12 item 11; NPC §3.6)
 
 For each persona and stage, at each meeting: whether the stage waits on a talk with the Tarnished (`beckon_src`), and

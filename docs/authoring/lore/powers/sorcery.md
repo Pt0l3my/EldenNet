@@ -28,3 +28,20 @@ For `knowledge/lore/powers/sorcery.toml` (B6). Rests on the primer's `powers.sor
   book by name; what a teacher will not teach, and why (their roads).
 - **Test questions:** where the nearest teacher is; what a named scroll holds; who taught the teacher.
 - **Lexicon:** none.
+
+- **Later (2026-12-22, library batch B27):** `first_masters`, with a text from inside for Sellen. The facts, their
+  audience and the reading are in `docs/authoring/lore/batch-27.md`.
+- **Later (2026-12-22, sheet B31):** in the text from inside Sellen names her two masters, Azur and Lusat, as she
+  does in her talk once the first is found. For everyone else they stay nameless.
+
+### cast_out: what is generally known (B42, 2026-12-23)
+- **Held to be so:**
+  - [said] The academy has put out some of its own masters for what they went looking for in their studies.
+- **Rests on:** the wiki on Azur: a grand master once, now put out.
+- **Who would know it, and from when:** `home:raya_lucaria`, `kind:sorcery~rumour`, `kind:learned~rumour`; once the
+  journey is under way (one Great Rune held).
+- **Leaves out:** their names, and what they looked for. That stands in `powers.sorcery.first_masters`.
+
+**B50 (2026-12-23), `glintstone#beginning`** [W, the pages on the eldest sorcery and on the primeval current]: the
+first sorcery is credited to an astrologer who caught sight of the current behind the stars. Known to sorcerers and
+at the academy, by hearsay to the learned. What the old masters met there stays in `first_masters`.

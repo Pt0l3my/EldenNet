@@ -99,6 +99,21 @@ A summary of the detail below. "No change found" means no search tied the event 
   - 4 (kindling at the forge; leaves instead if the flame is taken): confirmed, with the added scene above.
   - Reveals, purpose at s3: not found (no search gave the content). Parentage hinted and never said: not found.
 - Unsure: the exact rule for her first appearance; whether the needle changes anything for her.
+- Later (2026-12-11, her page read again ahead of her batch): what she tells, by the page's own order of her
+  talk. (i) Early, asked of herself: she is searching for her purpose, lost long ago. (ii) **The echoes.** At
+  certain churches and other places (the first is a church in Limgrave) she says that spoken words of the queen
+  linger there as echoes, and offers to pass them on. The words are the queen's, not hers: game text, which we
+  never carry. (iii) **On the plateau**, at any grace there: her purpose was given her by her mother, inside the
+  Erdtree, long ago, and it is the reason she still lives, burned and without a body. She does not name the
+  mother (the page calls the hint heavy). (iv) After the thorns: she comes back, gives the token, and says her
+  purpose serves the burning. (v) **Her pleas.** If the player rests beneath the capital on the way to the Three
+  Fingers, and again at their door, she asks them to stop: the flame of frenzy is chaos, devouring life and
+  thought without end. (vi) **Her own choice.** Once the voice in the mountains has been heard, at a grace
+  after: she will see to the fire's fuel herself; her purpose was her mother's gift, but what she does now is by
+  her own will, for the world she would have, whatever her mother designed. (vii) At the forge, and after the
+  flame is taken, as held. If the flame was taken she does not come to the forge at all. Where the section above
+  says her parentage and her purpose were not found, read it with (i), (iii) and (vi): she tells her purpose's
+  source herself, and never names her mother.
 
 ### torrent
 - Wiki page: https://eldenring.wiki.fextralife.com/Torrent_(Spirit_Steed)
@@ -218,6 +233,23 @@ A summary of the detail below. "No change found" means no search tied the event 
   - Ties (Rennala, Radahn, Blaidd, Iji, Seluvis): confirmed; add Sellen, Rogier, Fia.
 - Unsure: the Rogier order (pages disagree); whether the library chest needs the queen fallen; whether Blaidd's
   attack is set off by Astel's fall or by the pledge (pages differ, see blaidd).
+- Later (2026-12-11, her page read again ahead of her batch): three things the searches had not returned.
+  (i) **Her sleep.** Once the player has met her three and comes back to her, she warns that she will soon enter
+  a long sleep and will not be able to speak with them for some time; she wakes when the blade is brought (she
+  says she sensed it even in her sleep). (ii) **Her past, told as the doll.** The doll answers only at the third
+  asking, and is displeased to be found; she asks that the shadow be destroyed. At the eternal city's grace she
+  tells her past: she was one of those chosen, each by their own Two Fingers, to succeed the queen as the god of
+  the age to come; she would not yield to the Fingers; she stole the Rune of Death (a piece of it, by what she
+  tells Rogier's envoy), killed her own body and cast the body away; she and the Fingers have been cursing each
+  other since, and the shadows are theirs.
+  At the next grace, by the waterfall, she speaks of Blaidd: made for her by the Fingers as a vassal, and a
+  failure of theirs, since he is hers. So "the plotting was not spelt out" above is **corrected** as far as her
+  own body goes: she says it herself, at that step. (iii) To a player sent by Rogier she owns that she stole a
+  piece of the Rune of Death and had the knives made by it, and that the mark lies on the body she cast off
+  (as tracks §19 has it). Her voice is also heard in the academy's great fight, under her own name (wiki/K).
+  The Primer check's "the plotting was not spelt out" is to be read with (ii) and (iii): she spells out her own
+  part herself, at those two steps. Not settled: whether she gives the sleep's warning to a player who entered
+  her service after the general's fall, when Blaidd is not among the three to be met.
 
 ### blaidd
 - Wiki page: https://eldenring.wiki.fextralife.com/Blaidd
@@ -278,6 +310,9 @@ A summary of the detail below. "No change found" means no search tied the event 
   Stormhill, which does not fit "near the Mistwood": check on the page); how the festival counts him if the
   Tarnished never told him of Radahn (comments disagree on whether telling Blaidd or hearing Sellen begins the
   festival).
+- Later (2026-12-11, his page read again): the page puts the last scene after the fall of the star-beast at the
+  end of the rot's lake: he is then found outside the tower, turned. That is later than the shadow's fall and
+  earlier than the pledge, a third reading beside the two the notes held; which flag it is stays owed to play.
 
 ### iji
 - Wiki page: https://eldenring.wiki.fextralife.com/War_Counselor_Iji
@@ -308,6 +343,10 @@ A summary of the detail below. "No change found" means no search tied the event 
   - 3 (shuts Blaidd away; killed at his anvil by the same kind of assassins as the Night's): corrected in detail.
     It happens only after Blaidd's death has been reported to him, and three of the assassins lie dead beside him.
 - Unsure: his first words to a stranger; whether he dies if Blaidd's death is never reported.
+- Later (2026-12-11, his page read again for tracks §26): in his talk of the festival, while the Tarnished serves
+  her, he says that the royal house's fate is guided by the stars, and names her the first heir of the royal
+  line; and that the general holds the stars, which would move again if he fell. So her house is named by her own
+  counsellor from `in_service`, and the cause of the stilled stars is his to tell there, not hers.
 
 ### seluvis
 - Wiki page: https://eldenring.wiki.fextralife.com/Preceptor_Seluvis
@@ -498,6 +537,13 @@ A summary of the detail below. "No change found" means no search tied the event 
     the way to spare the kindling maiden": not found in what the searches returned.
 - Unsure: one garbled line on the Side Quests page seems to say Yura is slain at the first Nerijus fight; the
   Yura page contradicts it. Whether Shabriri appears when Yura's road was never begun was not settled.
+- Later (2026-12-11, his page read again ahead of his batch): what he says of the one he hunts is **returned**.
+  After the fight at the academy's gate he says he has tracked one above all for a long time: a knight, and
+  proud still for all her zeal for the blood. In the church on the plateau his last words are to her, not to the
+  player: she is more than his match, and he begs her to give herself to the blood no longer. The stages as
+  drafted hold. If he was helped at the gate before the dragon was killed or the river invader met, he is at
+  neither of those places afterwards. The one who takes his body stands in the mountains even where his own road
+  was left unfinished (wiki/K has the same).
 
 ### patches
 - Wiki page: https://eldenring.wiki.fextralife.com/Patches
@@ -626,6 +672,11 @@ A summary of the detail below. "No change found" means no search tied the event 
   - 2 (Diallos comes to tend the village; poachers come; he does not live): confirmed; the trigger is disputed.
   - 3 (given Alexander's innards, sets out to be a warrior): confirmed.
 - Unsure: which event sets off the attack.
+- Later (2026-12-11, the page read again for sheet P22): "First met" above is **corrected**. The child is awake
+  at the first visit: it asks whether the visitor will be the village's keeper and looks at their hands (or, told
+  no, says they can talk all the same), and talks of flowers. Only after that first talk is it found asleep,
+  murmuring, until the great jar has been met or freed once (wiki/K had this). Awake again, it speaks of its
+  uncle the great jar, of being a warrior jar one day, and of poachers.
 
 ### boc
 - Wiki page: https://eldenring.wiki.fextralife.com/Boc_the_Seamster
@@ -666,6 +717,9 @@ A summary of the detail below. "No change found" means no search tied the event 
   which the searches neither gave nor denied).
 - What the character knows and hides: openly a seamster robbed of his tools, glad to serve. His shame at his
   looks and the wish to be remade come out only after the gold needle.
+- Later (2026-12-11, his page read again for sheet P22): the line above is **too broad**. In his first talk he
+  already speaks of his own looks, defensively, and offers himself as a seamster. What comes out only after the
+  gold needle is his asking what the player thinks of his looks, and the wish to be made anew.
 - Primer check:
   - 1 (a demi-human seamster robbed and driven from his cave; first met hiding as a bush by the road; found in the
     cave): confirmed. He is disguised as a small tree; he is then at the cave's mouth. "Lying beaten": not spelt

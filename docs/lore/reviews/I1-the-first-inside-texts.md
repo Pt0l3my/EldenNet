@@ -75,3 +75,23 @@ lesser kin of the giants, whose people the hosts keep in chains and yoke to thei
 no one wander the hills; and, behind one Great Rune held as for anyone, whose side his people took in the old war.
 The same facts and levels as the texts beside them; no name; the second person throughout. The entry names this
 sheet. No shipped character is a troll, so no golden and no prompt moves until his profile lands.
+
+## Mended 2026-12-18: the jars, with the jar child
+
+The rule above is "true of each who holds it, at every stage". When the jars' texts were written only
+Alexander held them from inside. The jar child of the hidden village has held them since his track was built,
+and two were untrue of him: he is a small jar, and nothing shows that he carries any warrior's remains before
+the end of his road. Found by reading every text given from inside as a sentence said to each character who
+holds it (method rule n), over the engine's own listing: 26 texts, listed 34 times for nine characters (32 as
+the reader gives them: the albinaurics' haven is listed for two who are never given it, sheet I2). Both now
+speak of the kind:
+
+| Part | Was | Is |
+|---|---|---|
+| `peoples.jars.living_jars` | You are a living jar: a great vessel of clay that walks and fights. | You are a living jar: one of the clay vessels that walk and fight. |
+| `#filled` (1) | You carry the remains of fallen warriors within you, and are the stronger for each. | A jar of your kind is filled with the remains of fallen warriors, and is the stronger for each. |
+
+The same facts and levels; the texts told to others are untouched. Alexander's own lines carry what is his
+alone. Every other holding was read the same way and stands: the albinaurics' four (listed for the old man in the
+pot and for the archer), the recusant's two, the demi-human's four, the misbegotten's two, the troll's four, the
+jars' other two (held by both jars), and the road traders' six.

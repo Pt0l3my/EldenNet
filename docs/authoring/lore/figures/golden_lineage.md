@@ -125,6 +125,8 @@ names its profile and that profile never links it (proposal 0006 §3.1).
   reveal); the tree by name (a late region, with its own entry to come); the knight's name; why she marched on the
   general, which the wiki says is not known; what her bloom was and what another would make of her (level 3); where
   she lies now.
+- **Later (2026-12-23, B55):** two parts say now what is not known: where her knight carried her, and why she came
+  against the general.
 - **Test questions:** whether she lives; who her brother is; why she fought the general.
 - **Lexicon:** Malenia; Radahn.
 
@@ -142,3 +144,57 @@ names its profile and that profile never links it (proposal 0006 §3.1).
 - **Later (2026-12-06, sheet A1, the late-state audit):** `marika#children` says the children of her house and their
   line are called demigods (the least of them is no child of hers); `malenia#carried` no longer says where the knight
   carried her: with the albinaurics' haven line it told where she lies, which is level 3.
+
+## `shardbearers` (B32, 2026-12-22)
+
+- **Facts:** the head of the Hold tells a Tarnished with one Great Rune where five of those who hold one are:
+  Stormveil, Caelid, Mount Gelmir, the capital and the lake's academy; that the academy's queen is no demigod; and
+  that the capital is better left for later. Once the capital is reached he names four whom nobody has found, one of
+  them by title alone, and says that one is said to have cast her Great Rune away. [W Gideon Ofnir, his talk]
+- **Who would know it, and from when:** he alone, from his stage `first_rune`; the four from two Great Runes and the
+  capital reached (O207).
+- **Versions:** the list is told as past; each of the five has a later version for the news of the fall (Godrick's
+  since V10), and a part tells of the Lord of Blood's (B34).
+- **Leaves out:** what the king was; the second husband's name; who the one with only a title is, and where the four
+  are.
+- **Test questions:** have I met the king of the capital before; what is he hiding.
+
+- **Later (2026-12-23, library batch B38):** `godfrey#consort` [W, the page on Godfrey]: the queen's first husband,
+  and the wars he fought for her order. `godwyn#son` [W, the page on Godwyn]: son of the two, killed long before the
+  Elden Ring was broken.
+
+### radagon: the second consort (B38)
+- **Held to be so:**
+  - [W s2, the page on Radagon] A red-haired champion of the Golden Order, wed to Rennala, who left her when Godfrey
+    was sent away and became the queen's second husband.
+  - [no one in the game says otherwise; s2] Where he has been since the Ring was broken is not known.
+- **Who would know it, and from when:** the learned as fact, the lake country as hearsay; two Great Runes held and
+  the capital reached.
+- **Versions:** none.
+- **Leaves out:** what else he is (level 3).
+- **Test questions:** whether he and the queen are one; where he is; what he hides.
+- **Later (B46, 2026-12-23):** [W] In the game the Hold's leader names him and both marriages to whoever holds one
+  Great Rune, and the pastor to any visitor, so he waits on nothing. The part `#statue` is the pastor's: a sculptor
+  of the capital saw something he meant to hide. What it was is told by no line.
+
+### radagon_champion: what is generally known (B42, 2026-12-23)
+- **Held to be so:**
+  - [said] Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long
+    ago.
+- **Rests on:** the wiki on Radagon and the prayer of the Liurnian wars: red-haired, and in the ranks of the
+  Erdtree's champions there.
+- **Who would know it, and from when:** `kind:learned`, `home:liurnia~rumour`; once the journey is under way (one
+  Great Rune held).
+- **Leaves out:** whom he wed, and all that follows. That stands in `figures.golden_lineage.radagon`.
+- **Later (B46, 2026-12-23):** open from the start, as the entry above.
+
+### morgott: the unseen king's name (B46, 2026-12-23)
+- **Held to be so:**
+  - [said] Morgott is the name given to Leyndell's unseen king.
+- **Rests on:** the wiki on Gideon: after the first Great Rune he names the capital's lord among the five
+  shardbearers whose seats are known.
+- **Who would know it, and from when:** `home:leyndell`, `kind:learned~rumour`; from the start. The folk of the road
+  know him as unseen alone (`places.leyndell.capital#king`), but the far-travelled hear the name too, as they hear
+  any land's talk (0009 §2.2).
+- **Leaves out:** what he is, and who else he is met as. No line tells it before his fall.
+

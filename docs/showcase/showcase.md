@@ -23,7 +23,7 @@ and commit the source, the page and the screenshots together.
   - design: DESIGN§8, O45             a card's design references: wp codes (DESIGN§8.9, NPC§4),
                                       the owner's decisions (O1 on), GraceUI:DESIGN§n, G1 on, paths
   - image: home.webp                  a screenshot's file in docs/showcase/img/, 1280x720 (required)
-  - from: index-1280x720.png          the GraceUI mock shot it is made from (see below)
+  - from: index-1280x720.png          the shot it is made from (see below)
   - alt: text                         a screenshot's alternative text (else made from its title)
 
 Fields come straight after their heading. The rest is Markdown: paragraphs, "- " lists, **bold**,
@@ -37,7 +37,9 @@ Build: python3 -I tools/showcase/build.py
 Check: the same with --check, which also fails when the page is no longer what the source builds.
 New screenshots: shoot GraceUI's mock with its own script (mock/build/shoot.js in GraceUI) into a
 folder outside both repositories, then build with --images-from FOLDER, which writes each
-screenshot named here from its "from" file as lossless WebP (needs Pillow).
+screenshot named here from its "from" file as lossless WebP (needs Pillow). A page as it is built
+(a "from" named by the page's id, characters.named.png): the browser view at 1280x720 of GraceUI's
+grace-dev, serving src/en-overlay/pages with tests/pages/world's topics.json (the status set to ready).
 Tests: python3 -I -m unittest discover -s tools/showcase
 Publish: build with --fragment FILE (the screenshots inlined), sweep FILE (privsweep files FILE),
 then publish it to the showcase's page on claude.ai, at the same address every time, kept private:
@@ -47,7 +49,7 @@ slug 884a0cd5-2a74-4287-a29b-a99bc5ce0693).
 
 # EldenNet
 
-- updated: 2026-11-24
+- updated: 2026-12-24
 - lede: A mod for Elden Ring on PC, for offline play, that lets the game's characters talk with you in their own words, remember you, and know what is going on around them.
 - status: Testing in game: reading the world
 - facts: Offline, solo play · Dialogue only in version 1 · A cloud model by default, or your own · Spoiler-safe by design · Never writes to your game
@@ -79,7 +81,7 @@ carries it.
 
 - **Talk with any named character** the game lets you meet calmly: press the talk key, type, and
   they answer in character.
-- **A profile for every named character and named boss** of the base game, about 140 in all, written
+- **A profile for every named character and named boss** of the base game, about 125 in all, written
   by us and reviewed by hand for spoilers.
 - **They remember** you, and the other characters they deal with, from one meeting to the next.
 - **They know where things stand**: their own story, the stories tied to it, and the state of the
@@ -243,39 +245,31 @@ with a notice, instead of guessing.
 
 GraceUI draws EldenNet's menu and dashboard: the same pages in game on a hotkey, and in your browser
 on the same PC while the game runs. It wears its own dark theme, Grace: warm ash greys lit by a single
-gold light. These are screenshots of the design mock, with placeholder data and invented names; the
-menu itself is built alongside EldenNet's versions, starting with the overlay that draws it in game.
+gold light. The pages below are shown as the browser has them now. Every name, number and word that a
+playthrough would bring is made up.
 
 ### Home
 
 - image: home.webp
-- from: index-1280x720.png
+- from: home.png
 
-Whether EldenNet is working, who is near you, what is happening now and what was just asked of the
-model. The setup card holds your model, voice and microphone, and closes itself once the self-test
-has passed.
+Whether characters can talk with you now, what to do if they can't, who is near you and what you have
+just seen happen. Pause AI, at the top, stops every call to a model until you turn it off again.
 
 ### Named NPCs
 
 - image: named-npcs.webp
-- from: characters-named-1280x720.png
+- from: characters.named.png
 
-The roster: every named character, listed from the start with only what a first meeting would show,
-and those you have not met under the description you would know them by. Each has a general
-profile, their way with news, and what they may do.
-
-### Playthrough
-
-- image: playthrough.webp
-- from: characters-playthrough-1280x720.png
-
-The people you have met on this journey, how they are now and their stories as you last saw them,
-with the latest change in the world.
+You, the people you have met on this journey, and the named characters who can talk with you, listed
+from the start with only what a first meeting would show. Each has a general profile and a place for
+your own notes; whoever you have met has a first tab too, with how they are now and what they have
+heard of the land.
 
 ### Memories
 
 - image: memories.webp
-- from: history-memories-1280x720.png
+- from: history.memories.png
 
 What each character remembers of you: their journal, how they feel about you, in words, and the
 keepsakes behind it, with the means to make one character, or the whole journey, forget.
@@ -283,7 +277,7 @@ keepsakes behind it, with the means to make one character, or the whole journey,
 ### Speaking up
 
 - image: speaking-up.webp
-- from: behaviour-speaking-1280x720.png
+- from: behaviour.speaking.png
 
 Who may speak unasked, and on which occasions: greetings, quest business, news, exchanges between
 characters and the subjects they like.
@@ -291,7 +285,7 @@ characters and the subjects they like.
 ### Pacing
 
 - image: pacing.webp
-- from: behaviour-pacing-1280x720.png
+- from: behaviour.pacing.png
 
 How often anyone speaks unasked and how far lines reach, with three presets and a summary in plain
 words. Replies to you are never held back.
@@ -299,20 +293,20 @@ words. Replies to you are never held back.
 ### NPC types
 
 - image: npc-types.webp
-- from: characters-types-1280x720.png
+- from: characters.types.png
 
 Every type of character, and what each may do: speak, start lines unasked, talk in battle.
 Allowances only ever narrow what a type may do; the safety and spoiler rules always apply.
 
-### Providers
+### Models and servers
 
-- image: providers.webp
-- from: ai-providers-1280x720.png
+- image: models-and-servers.webp
+- from: ai.models.png
 
-Where the model calls go: a cloud service with your own key, or a model server on your own computer.
-A key goes in and is never shown again. Since this mock was made, each use (conversation, call-outs,
-memory and the rest) can name a provider of its own, "same as conversation" until you change it
-(decision O88).
+Who runs the models: a cloud service with your own key, model servers of your own, or both. A server on
+your computer is found by itself. A key goes in and is never shown again. Your first one does every job;
+dialogue, combat, who answers and memory can each have a provider of their own, and need nothing more
+than that.
 
 ## In game, on a test backdrop {#preview}
 
@@ -339,6 +333,14 @@ your line. On a test backdrop, not the game.
 The answer comes in the lower third, under the speaker's name, and the box keeps the exchange, each line with its time,
 its speaker and whom it was said to: your lines in italic, theirs upright once their page has shown. On a test
 backdrop, not the game.
+
+### A picture beside the box
+
+- image: portrait-talk.webp
+- alt: The chat box with a small picture of an invented hooded figure beside it, on a drawn backdrop of our own
+
+Not everyone who speaks with you can be seen as they are while they speak. For such a one the box has their picture
+beside it, taken from your own screen when you met them. On a drawn backdrop with an invented figure, not the game.
 
 ### Several who hear you
 
@@ -411,17 +413,21 @@ program's scripted run, which ends back at the title screen, not a real session.
 - kind: status
 - nav: Status
 
-**Testing in game: EldenNet now reads the world.** The design of version 1 is done, and so is the design of GraceUI,
+**Testing in game: they talk.** In December 2026 the first builds that hold a conversation went to the owner's own
+game. People greeted the player, answered what was typed to them, and kept memories of it; soldiers called out in a
+fight. What went wrong in those evenings is mended build by build, and nothing is released yet.
+
+The design of version 1 is done, and so is the design of GraceUI,
 which is becoming a UI framework other mods can use too. EldenNet has an engine of its own, open source, built on
 SkyrimNet's proven logic and structure (decision O84): the prompt templates, the client that talks to your model, and
 the calls in which the model picks one of the options code gives it. It builds for Windows the way the release will,
 and is tested under Wine, with sanitizers and fuzzing, against a stand-in game of our own.
 
 Inside the game, a series of short read-only rounds on the owner's PC has found where the game keeps what EldenNet
-needs, by EldenNet's own checks, with nothing taken from other modding projects. In the latest round EldenNet's own
-reader read the game as the finished mod will, once a second: which save is loaded, your character, its health and
-its maximum (checked against the game's own status screen), whether you are moving, and the characters around you,
-nearest first, with no fault. It only reads: it calls nothing in the game and changes nothing in it.
+needs, by EldenNet's own checks, with nothing taken from other modding projects. EldenNet's own
+reader now reads the game ten times a second: which save is loaded, your character and its health, whether you are
+moving, and the characters around you, nearest first. It only reads: it calls nothing in the game but the one call
+that lets it run beside the game's own work, and changes nothing in it.
 
 GraceUI's overlay runs in the game too. Test runs beside other overlays have checked its menu and pointer, the gold
 ring that shows where the keyboard is, and that nothing you type in its panels reaches the game; its own heap guard
@@ -429,10 +435,8 @@ and its input counters watch every run. EldenNet's launcher starts the game offl
 short record if the game ends badly, and says nothing when the game's own error at quitting comes after its window
 has closed.
 
-Next: the rest of what EldenNet reads about each character and the world (their kind, their side, whether they are
-dead or on screen, your level and the area you are in), then v0.1 *Eyes*: EldenNet starting fully in your game, its
-debug view showing what happens around you as events. Then v0.2 *First words*: the first conversation, with the
-chat box and the subtitles already built and tested against the stand-in game. GraceUI's interactive map of your
+Next, from what the first evenings of play asked for: a chat box that opens with nobody at hand and finds the listener
+by itself, and *Floating Text*, which puts what is said above the speaker's head. GraceUI's interactive map of your
 journey is designed for version 1.1, drawn at run time from your own game.
 
 ## Credits {#credits}

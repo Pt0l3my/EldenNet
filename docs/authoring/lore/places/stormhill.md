@@ -21,6 +21,8 @@ seen on the hill road itself.
   inside the castle; who the warden of the bridge is.
 - **Test questions:** who lives in the shack; what is in the carriages; how to get into the castle.
 - **Lexicon:** none.
+- **Later (B28, 2026-12-22):** [W] The Warmaster's Shack stands on Stormhill, east of the castle, and is known as a
+  place to learn the arts of war.
 
 ### tower: the tower beyond the broken bridge
 - **Held to be so:**
@@ -48,3 +50,5 @@ seen on the hill road itself.
 
 - **Later (2026-12-06, sheet A1, the late-state audit):** `hill#giant` and `#carriages` say troll, as the trolls' own
   entry does.
+
+- **Later (2026-12-22, sheet B35, asked by name):** `hill#shack` gives the shack its name on the map.

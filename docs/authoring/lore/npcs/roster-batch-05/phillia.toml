@@ -1,0 +1,20 @@
+# Phillia: a very large woman of the made people, sitting in a ruin of the hidden snowfield. Seen fields only. Whose
+# errand ends with her is Latenna's road.
+id = "phillia"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "P37-the-rosters-fifth-batch"
+brief = "the great quiet sister"
+speech = "silent"
+pronouns = "she"
+display_name_fallback = "the great quiet sister"
+tags = { race = "albinauric" }
+
+[public]
+summary = "A woman of giant size, pale and quite still, who sits among ruins in a hidden snowfield. She does not speak."
+appearance = "An enormous pale woman in plain wrappings, seated with her head bowed, frost on her shoulders."
+role = "a silent woman among ruins"
+
+[belongs]
+ground = []
+kinds = []

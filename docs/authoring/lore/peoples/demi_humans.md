@@ -7,7 +7,8 @@ and of no one in particular.
 
 ### packs: demi-humans, as folk know them
 - **Held to be so:**
-  - [GK s0] Small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+  - [GK s0] Small folk who live in packs in caves and woods. Most will set on a traveller.
+    (Until 2026-12-23 they were "tailed". No page says so: sheet A2.)
   - [GK s0] A pack follows its biggest: a chief, or in some places a tall queen.
   - [GK s0] They keep to their dens by day and are bolder after dark.
   - [GK s0] A few learn speech and a trade, and are mocked for it by their own kind and by men alike.

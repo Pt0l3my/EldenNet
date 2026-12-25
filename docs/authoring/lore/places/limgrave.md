@@ -18,6 +18,8 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 - **Leaves out:** who rules the castle beyond "its lord"; what lies under the church or the lake.
 - **Test questions:** what is beyond the castle; who the lord of the castle is and what he does.
 - **Lexicon:** none (the entry names no place by a proper noun; "the grassland", "the gate", "the castle").
+- **Later (B28, 2026-12-22):** [W] The Dragon-Burnt Ruins stand in the middle of Agheel Lake: houses once, until a
+  dragon's fire.
 
 ### east_woods: the misty woods and the howl
 - **Held to be so:**
@@ -40,12 +42,16 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 - **Versions:** on `castle_fallen` [GK s1]: the castle is masterless, and the road north lies open. An NPC is given
   this version only when it has the news (`world('castle_fallen')` reads as its own `knows`).
 - **Leaves out:** the lord's name before the game shows it; who the warden is (s3); what lies beneath the castle.
+- **Later (2026-12-23):** `castle#warden` says he is gone from the bridge as soon as his own fall is recorded
+  (`boss.margit`), not only when the castle has fallen. Quarry found in the game's scripts that the fall of the
+  capital's king records the warden's too, met or not. So the line says neither who beat him nor that anyone did.
 - **Test questions:** who the warden really is; what the lord does with those who serve him, in detail.
 - **Lexicon:** none in the first version; a later one may introduce the lord's name behind its own criterion.
 
 ### church: the ruined church by the road
 - **Held to be so:**
   - [F ER04§2.2 s0] A merchant keeps a fire in the ruined church by the coast road.
+    (Later, 2026-12-24, sheet B63: told by the trader's own entry, `figures.as_found.kale`, and no part here.)
   - [GK s0] It is the first shelter north of the shore, and its anvil still serves.
 - **Who would know it, and from when:** anyone on the road, from the start.
 - **Leaves out:** who else comes there by night (questlines: ranni, step 1).
@@ -112,3 +118,40 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 - **Later (2026-12-06, sheet A1, the late-state audit):** `castle`: the road runs up to its gate (it does not end
   there: the road north goes through). `castle#lord` at the castle's fall no longer calls it masterless (it can gain a
   new lord late). `castle#warden`: "has long barred", since the warden can fall and the lord live on.
+
+- **Later (2026-12-22, library batch B27):** `fort_haight`, with a text from inside for its lord. The facts, their
+  audience and the reading are in `docs/authoring/lore/batch-27.md`.
+
+### third_church: the Third Church of Marika (B28)
+- **Held to be so:**
+  - [W] The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still
+    standing in it.
+- **Who would know it, and from when:** the country it stands in, as fact; its neighbours as rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** what is to be found there, and who is met there.
+
+### sentinel_road: the road to the Church of Elleh (B37)
+- **Held to be so:**
+  - [W] A Tree Sentinel rides to and fro on the road to the Church of Elleh, seen on coming out.
+- **Who would know it, and from when:** the country it stands in, as fact; its neighbours as rumour; from the start.
+- **Versions:** none: no flag tells of his fall, so the line says "has long ridden".
+
+### waypoint_ruins: the Waypoint Ruins (B37)
+- **Held to be so:**
+  - [W] Broken houses east of Agheel Lake, overrun with Miranda flowers.
+- **Who would know it, and from when:** the country it stands in, as fact; its neighbours as rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** that there is a cellar, who guards it and who teaches in it.
+
+### south_gaol: the Forlorn Hound Evergaol (B37)
+- **Held to be so:**
+  - [W] The gaol in the far south of Limgrave.
+- **Who would know it, and from when:** the country it stands in, as fact; its neighbours as rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** who is held in it, and who is shut in it later.
+
+- **Later (2026-12-23, library batch B37):** `sentinel_road#first_step`. [W] The lift out of the starting grounds
+  comes up by the First Step, a little south of the Church of Elleh; Varré and the golden rider are there.
+
+- **Later (2026-12-23, library batch B37):** `river#waylaid` and `shore#dens` name their caves as the map does
+  (Murkwater Cave, the Coastal Cave).

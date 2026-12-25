@@ -87,13 +87,14 @@ A line may be chosen when it is open, is a `topic` line and has a certainty. It 
 | What touches the line | Points |
 | --- | --- |
 | A topic word of its own in the Tarnished's newest line | 4 for each word |
+| *Since 2026-12-23 (0015 §6; WHY§1628):* a subject of the Encyclopedia named by its title in the newest line | 4 for the lines of that record, 2 for those of the records it leads to |
 | The same in the two lines before it, or in the NPC's own last line | 2 for each word |
 | It is about someone in the event that prompted the line | 4 |
 | It is about an affair the speaker has newly learned (the since-line's, the cue's) | 3 |
 | It is about someone in an event the speaker perceived in the last two minutes | 2 |
 | It is about a named one who stands near | 2 |
 | It stands beside a line the moment is about (below) | 2 |
-| It is about the region the two stand in | 1 |
+| It is about the region the two stand in | 1; *since 2026-12-24 (WHY§1710)* nothing for a line that merely stands beside another: among such lines it decides after the question's own words |
 | It was shown last turn | 1, for the order alone |
 
 - **Chosen** when the talk touches it, or when the rest gives it two points. So the region alone chooses nothing;

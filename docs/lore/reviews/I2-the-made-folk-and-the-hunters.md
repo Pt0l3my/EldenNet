@@ -61,3 +61,25 @@ Two points it left for later work, both noted in the research notes:
 - No unlock, pick or fixture golden moves; no C11 or C14 prompt moves.
 - The unit test names this sheet for the two entries.
 - Linux tests, and both Windows builds under Wine: see the release message and PLAN part 67.
+
+## Found 2026-12-18: the haven is never given
+
+The haven's `inside` was written to be told to the albinaurics with a profile, behind the same criteria as the
+text beside it. As built it reaches neither of them. A tie to the whole entry does not take a part that has an
+audience of its own, and the same tie, being from inside, holds that part back on every other path; so the old
+man in the pot and the archer are never told it. The engine's listing of ties from inside now says so
+("held back, never given"); its first form printed the text under the whole-entry tie as if it were given,
+which is how sheet I1's note of this day came to count 34 holdings where the reader gives 32.
+
+The mend is the one the troll smith already has for his war-leader's part: a tie to the part itself.
+
+| Persona | Tie to add |
+|---|---|
+| `albus`, `latenna` | `to = "lore.peoples.albinaurics.made_folk#haven"`, `when = ["runes >= 2 && reached('altus')"]`, `inside = true`, `spoiler = 2` |
+
+The old man has the haven in one own line already, at the step where he gives up the token; the archer's own
+lines speak of her errand and the token and never of what her people seek. The tie gives both what their people
+say of it, at the level and criteria sheet B23 set. The other parts held back and never given were read and are
+meant so: what was done to the albinaurics' village (Gideon, whose deed it is), the first sufferer of the yellow
+madness (the one it speaks of), the queen left by her champion (Ranni, Blaidd), the demi-human queens' staff
+(Boc), and the three late parts of the giants' war (the smith).

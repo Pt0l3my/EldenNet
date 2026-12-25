@@ -79,3 +79,7 @@ to = "lore.powers.moon_and_stars.stars#moon"
 
 Tried in a scratch layer on 2026-12-06, at liurnia (home: liurnia): 120 units. The lake country's ground and its
 people's talk as fact; the far country as the learned hear it.
+
+Later (2026-12-11, his own page read in order; `tracks.md` §29). The first errand is a task set to an inferior, not a
+favour, and he names the woman at the visit itself. Asked about the hidden city he sends the Tarnished to the
+sorceress with a letter. He says at the scheme's first telling that it is to trick his lady.

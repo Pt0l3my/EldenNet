@@ -43,3 +43,28 @@ are unchanged.
 - **Leaves out:** the general's state and why the host keeps the festival (level 2).
 - **Test questions:** where the general is now; why the soldiers stay.
 - **Lexicon:** Redmanes, Radahn.
+
+### kaiden: the hired riders
+- **Held to be so:**
+  - [W, the page on them] Riders from the cold north who fight for pay, with blades made against other riders.
+- **Who would know it, and from when:** kind:warrior, kind:soldier, kind:traveller, kind:tarnished,
+  kind:folk~rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** which mountains; what the name means.
+- **Test questions:** who the Kaiden are.
+- **Lexicon:** Kaiden.
+
+### helmed: the helmed madmen
+- **Held to be so:**
+  - [W, the page on them] Huge madmen with the head shut in a round helm, quiet until there is fighting.
+- **Who would know it, and from when:** kind:warrior, kind:soldier, kind:traveller, kind:tarnished,
+  kind:folk~rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** who locks them in, and what they were before.
+- **Test questions:** what the man with the pumpkin on his head is.
+- **Lexicon:** none.
+
+Both came with B39 (2026-12-23). They are entries of their own: as parts of `hosts` they came along whenever someone
+asked after soldiers.
+
+Later (2026-12-23, K451): `helmed` is found by the helm alone. "Madman" is what a player may call anyone.

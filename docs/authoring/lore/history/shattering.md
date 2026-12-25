@@ -24,6 +24,8 @@ the model's.
 - **Leaves out:** who shattered the Ring and why (s3); the shardbearers by name (figures, s1); why death went wrong
   (powers: death, s2 and above: the sealed rune is never an ordinary person's knowledge); the risen dead, who are
   another thing (powers: death, s1); that no children are born, which the game never says (S: never as fact).
+- **Later (2026-12-23, B54):** that who and why are not known is said now, in a part of its own, and what folk say
+  of the queen is everyone's.
 - **Test questions:** who broke the Elden Ring; where the queen is; why people cannot die; whether children are
   still born.
 - **Lexicon:** Shattering (public).

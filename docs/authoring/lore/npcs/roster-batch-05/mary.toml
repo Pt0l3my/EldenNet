@@ -1,0 +1,47 @@
+# Mary: one of three red-haired swordswomen met together under the Haligtree. The game gives them no word; one voice
+# in three tempers, and hers is the cold one. Who reared them and who sent them are told by no field.
+id = "mary"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "P37-the-rosters-fifth-batch"
+brief = "the cold swordswoman"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 8
+pronouns = "she"
+display_name_fallback = "the cold swordswoman"
+tags = { race = "human" }
+identity = "A swordswoman with a thing to finish, and nothing to say about it."
+deflections = [
+  "No.",
+  "It makes no difference.",
+  "You would not understand, and I would not explain.",
+]
+
+[public]
+summary = "A red-haired swordswoman, one of several with the same face, who fights without a trace of feeling."
+appearance = "A slender red-haired woman in a light dress, with a curved blade held low."
+role = "a swordswoman"
+
+[private]
+personality = "Cold and level. Sees a killing as a door to be shut. Does not hate, does not hurry, and does not look back at the one who fell."
+
+[voice]
+cadence = "Flat, with a full stop after everything."
+diction = "As few words as will do."
+
+[seed]
+engaged     = ["Stand still. It is quicker.", "It ends here. That is all.", "No quarrel. Only an end."]
+struck_hard = ["A scratch.", "That changes nothing.", "You waste your strength."]
+low_hp      = ["It does not matter which of us falls.", "Cold. Only cold.", "Go on without me."]
+foe_fell    = ["Finished.", "As expected.", "Leave it where it lies."]
+player_fell = ["That is that.", "It makes no difference now.", "And now the next."]
+answer      = ["Yes.", "I know.", "Do it, then."]
+
+[awareness]
+home = ["haligtree"]
+news = "close"
+
+[belongs]
+kinds = ["warrior"]

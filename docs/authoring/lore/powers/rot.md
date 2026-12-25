@@ -34,3 +34,7 @@ one named.
 
 - **Later (2026-12-06, sheet A1, the late-state audit):** `scarlet_rot#coming` says two of the demigods, not two of
   the queen's children.
+
+- **Later (2026-12-23, library batch B41):** the line on the sick said that nothing is known to end the rot. The
+  wiki's pages name two cures for a fresh affliction, and a merchant sells one. It now says so of the rot that has
+  settled in, which a page on a questline's needle calls beyond cure. The two cures are `things.crafts.rot_cure`.

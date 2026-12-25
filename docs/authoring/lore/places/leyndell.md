@@ -16,6 +16,8 @@ map names them (O191).
   (level 2).
 - **Test questions:** where the capital is; who rules it; what the dragon is.
 - **Lexicon:** Leyndell; Altus, Plateau.
+- **Later (B28, 2026-12-22):** [W] Two Divine Towers stand outside Leyndell, one to the west of its walls and one
+  far to the east.
 
 ### king: the unseen king (B18)
 - **Held to be so:**
@@ -74,3 +76,6 @@ map names them (O191).
   fall); the prisoner's cell (`capital#feared` names no place); the catacombs; everything under the sewers (level 3).
 - **Test questions:** who was kept there; what lies beneath the sewers.
 - **Lexicon:** Leyndell.
+
+- **Later (2026-12-22, sheet B35, asked by name):** `capital#below` names the Subterranean Shunning-Grounds; a
+  question about Gransax finds `#dragon`, which does not name him.

@@ -20,9 +20,31 @@ places are `places/underground`'s; the horned folk of the rivers are told there 
 - **Leaves out:** the people's name (the cities' names are the map's and are the places' lines); what the offence
   was, and the blade (the editors' reading only, and one character's road); whether they are of the queen's own
   stock (not told); the star-beast and the city it razed (level 3, one road); the assassins said to come of them.
+- **Later (2026-12-23, B55):** the part `offence` says that the tale does not tell what the offence was.
 - **Test questions:** what they did to be sent below; what the blade is; who their lord will be.
 - **Lexicon:** Greater, Will (the power's name, as `powers/fingers` already has it).
 
 Later (2026-12-06, the second readings): told to sorcerers only, as hearsay (the learned at large had no reason to
 know it), and kept from the witch whose errand runs through those cities, by a tie. The lord is "a ruler of their
 own": the game's title for him is not used.
+
+### night_tale: what is generally known (B42, 2026-12-23)
+- **Held to be so:**
+  - [said] There is an old tale of a people of the night, who angered the Greater Will and were driven from the open
+    sky for it.
+- **Rests on:** the note on `peoples.ancients.night_folk`.
+- **Who would know it, and from when:** `kind:sorcery~rumour`; once the journey is under way (one Great Rune held).
+- **Leaves out:** the cities, where they went, and what they wait for. That stands in `peoples.ancients.night_folk`.
+
+## B50 (2026-12-23)
+
+### clay_priests: the men of clay
+- **Held to be so:**
+  - [W, the page on them] What is left of the priests of an old dynasty, who went in search of a revelation. They
+    are slow, and are met by both rivers under the earth.
+- **Who would know it, and from when:** the learned, sorcerers, hunters and the death-wise, all by hearsay; from the
+  start.
+- **Versions:** none.
+- **Leaves out:** the dynasty's name and fall, and what the revelation was: not told.
+- **Test questions:** what the ancient dynasty was; what the men of clay are.
+- **Lexicon:** none.

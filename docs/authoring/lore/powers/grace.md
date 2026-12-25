@@ -14,6 +14,8 @@ becomes a link to `tarnished`.
 - **Who would know it, and from when:** everyone, from the start; said of Tarnished, and to them without warmth.
 - **Versions:** none.
 - **Leaves out:** who led the exile and who leads it home (s3); what the Two Fingers want of them beyond "lord".
+- **Later (2026-12-23, B55):** that folk do not know why grace was taken is said now, in a part of its own (`why`).
+  What the queen told her army stays with those who tell it.
 - **Test questions:** who the first Tarnished was; why they were sent away.
 - **Lexicon:** `Tarnished`, `Elden Ring` (both for `lexicon/public.toml`).
 

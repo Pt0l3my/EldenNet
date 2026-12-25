@@ -1,0 +1,1327 @@
+# Proposal 0013: the devkit's reader
+
+**Status: accepted by Engine with the changes now in it, 2026-12-22 (roadmap S7.11.c and d; O73 to O75, O79, O102).
+The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2); the first
+version (§12) ran there too, and the second run confirmed the rest of it (§12.3). §13 is agreed by Engine (K440), and the
+reader's side of it is built. §14 is built (Engine's go-ahead: K452) and ran on the owner's PC (§14.7), and so did §15
+(§15.5), §16 (§16.7) and §17 (§17.6). Of §18, agreed by Engine (K655), the reader's side is built (§18.8).
+§19, answered by Engine (K688), is built later; nothing of it is built yet.**
+A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
+its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
+and of §12 are confirmed.
+
+## 1. In short
+
+- One C++ library, `en_devkit`, finds a file in the game's archives by its path, decrypts it, unpacks it and hands the
+  bytes to its caller in memory. It writes nothing of the game to disk and holds no code that reads the game's memory.
+- Its cryptography is our own code: two small published algorithms, checked against published vectors. Oodle is the
+  copy in the player's own game folder. No new library is added at first (§4).
+- The whole reader rests on one thing nobody has tried: finding the archive keys in the game's executable. A small run
+  on the owner's PC should answer that first, before the rest is built (§5, §9.1).
+
+## 2. Where it sits
+
+| | |
+|---|---|
+| Code | `devkit/include/en/dk/`, `devkit/src/`, `devkit/tests/`; fuzz targets as `fuzz/dk_*/` beside the others |
+| Library | `en_devkit`, namespace `en::dk`, under `en_dll_module`'s rules and `en-gal`'s lints (ARCH §2.4): `Expected`, nothing thrown |
+| May link | `en_proto` and `en_gal`'s offline part (the PE reader, the report writer). A configure-time link rule holds it there, so it cannot link `en_gal_game`: "never the game's memory" is a property of the build. Casts only for the Oodle export's address and Win32's own handles |
+| Linked by | `en-tools` now; `eldennet` and `en-launcher` when they use it |
+| Commands | `eldennet-engine devkit keys`, `devkit check`, in the pattern of `lodestar`. This replaces the separate `eldennet-dk` of proposal 0002 §2.5. *Since 2026-12-22:* also `devkit map` and `devkit text` (§12), and each takes `--installed` in place of the executable: the game the launcher would start, found with the launcher's own code. So the commands, and they alone, link `en_launcher_core` (y1.38) |
+
+## 3. The parts and the interface
+
+| Part | Does |
+|---|---|
+| `install` | Takes the game's folder. Pairs each `.bhd` with its `.bdt`, there and one folder down, and numbers them. No list of the game's files is carried |
+| `file` | Reads at a position, sharing the file for reading, writing and deleting, so it never stands in the game's way. Tests give it bytes in memory |
+| `keys` | Finds the archive keys and proves them (§5) |
+| `rsa`, `aes` | The RSA public operation, and AES-128 decryption. Neither can sign or encrypt |
+| `archive` | The decrypted index, the path hash, and reading one entry with its encrypted ranges |
+| `dcx`, `oodle` | The compressed container, and the player's own Oodle library behind an interface that tests replace |
+| `bnd4` | A binder's list of inner files, as views into the caller's bytes |
+
+```cpp
+Expected<InstallFiles, Fault> open_game(const std::filesystem::path& executable);  // it and the archives beside it
+Expected<Install, Fault>   open_install(InstallFiles, const Limits&, StopToken);   // finds the keys, opens no index whole
+const std::optional<Fault>& Install::fault(std::size_t archive) const;             // why it can't be used, if so
+Expected<Entry, Fault>     Install::find(std::string_view path, StopToken) const;  // sizes and the archive's number
+Expected<FileBytes, Fault> Install::read(const Entry&, StopToken) const;           // decrypted, still packed
+Expected<Bytes, Fault>     unpack(std::span<const std::byte> dcx, Unpacker&, const Limits&);
+Expected<Binder, Fault>    open_binder(std::span<const std::byte>, const Limits&);
+ModState                   mod_state(folders, path);                               // §7
+```
+
+The caller brings the path, for example from a map's number, and decides what to do with the bytes. The library has no
+call that lists names (the index holds hashes only) and none that writes a file. An `Install` starts no thread and may
+be read from several. No call of it belongs on a thread of the game's, and the headers say so (K348).
+
+*Amended 2026-12-22, as built:* no index stays in memory (§5), so there is no `drop`, and an archive has no state but
+its fault. An expansion that isn't installed has no files and therefore no number. `FileBytes` says where the file's own
+size came from: the index, the packed file's own header, or nowhere, and then the filling at its end is still on it.
+
+## 4. Cryptography and decompression
+
+| Need | Choice | Why, and what was set aside |
+|---|---|---|
+| RSA, public operation, 2048 bits | Our own, about 150 lines | It protects no secret here: it opens a file, and a mistake shows as a failed check. EldenNet already has its own BLAKE3 on the same terms. Set aside: Mbed TLS (Apache-2.0 or GPL-2.0+) and OpenSSL (Apache-2.0), large for one operation; Windows' own CNG, which the Linux tests, sanitizers and fuzzers could not run |
+| AES-128, decryption by block | Our own, checked against FIPS 197 and SP 800-38A | The same. If it is too slow for the map, the processor's AES instructions come next |
+| Oodle (KRAK) | The player's own `oo2core_6_win64.dll`, loaded by its full path from the game folder, never copied | Decided (O74). DataPiler already calls it on the owner's PC (WHY§72). Windows only |
+| zlib (zlib licence), Zstandard (BSD-3-Clause, or GPL-2.0) | Not yet | Both licences read, and both fit. The match counts which packings the files use (§9.2), and a library is added only for one EldenNet needs |
+
+## 5. The keys
+
+**What we look for.** Each archive's index is a run of 256-byte blocks encrypted with RSA, and the game must hold the
+public key that opens them (a lead, ER08 §4.1). Three searches of the executable file, the cheapest first, none with a
+byte of the game in it:
+
+1. the usual text form of an RSA public key (PEM), with its label or without, in 8-bit or 16-bit letters;
+2. the usual binary form (DER, as PKCS #1 publishes it: a sequence of two whole numbers, the first of 2048 bits);
+3. if neither gives a key, a trial: every 256-byte number in the file that could be such a key, in either byte order,
+   is tried on the first index still closed. After a hit, its surroundings are searched for the others' keys; then the
+   next index still closed is tried, while time is left.
+
+**The exponent.** An RSA key is that long number and a second, short one, the exponent. Searches 1 and 2 take whatever
+exponent the key carries. The trial finds long numbers only, so it has to assume one: it tries 3, 5, 17, 257 and
+65537, which share one chain of squarings.
+
+**The trial's time.** A real key's number has no small factor and looks random, so a number that divides by a prime
+below 256, or holds one byte value more than 12 times, is dropped first. The rest take about 65 µs each with our own
+arithmetic, measured in this container on a busy machine. An 80 MB file of random bytes, the worst case, would take
+some 13 minutes of one core, or three to four shared by four. Samples of a large real program (a browser) came to 24
+seconds of one core for the same size.
+
+The trial exists in the `keys` command alone, never in the DLL or the launcher. If it is the only search that finds the
+keys, the run says how they lie (byte order, alignment, even spacing or not), and I write a quick search from that
+before going on.
+
+**What "none found" means.** Only this: the file holds no key in either usual form, and no 2048-bit number, written
+plainly in one of the two byte orders, that opens an index with one of those five exponents. A key that is packed,
+encrypted, split up, made while the game runs, of another length or with another exponent would be missed. The index's
+own blocks are read as big-endian numbers, as RSA's standard writes them. The report says which searches ran to their
+end, and whether each index's size is a whole number of 256-byte blocks, which is the sign that the length is right.
+
+**The proof.** A candidate is a key only if it opens an index whole: every block comes out with the leading zero that a
+right key gives (a wrong one passes a block about once in 185, for each exponent), the result begins as an index does,
+and every entry lies inside its `.bdt`. We hold no key to compare with, and need none.
+
+*What the key check showed (2026-12-22):* search 1 finds every key. Their exponent is none of the trial's five, so the
+trial would have missed them all: it is no safety net for an update that moves the keys, and "none" from it proves
+less than it seemed.
+
+**When.** `open_install` finds the keys once, by searches 1 and 2, and pairs each with its archive on that index's first
+blocks. An index is opened and proven whole when a path is first looked up in it, and the caller may drop it again.
+Only the commands open them all.
+
+*Proposed 2026-12-22, agreed by Engine the same day (K348) and built:* a look-up opens only the blocks it needs. Opening the largest index whole takes up to
+four seconds of one thread on the owner's PC, and a path that no archive holds would open all seven, ten seconds in all.
+Each block opens by itself, so a look-up can open the header's, the bucket's and the entry's blocks alone, about half a
+dozen, in about a millisecond. Each of those still has to give the leading zero, and the entry still has to lie inside
+its `.bdt`. No opened index then stays in memory, so `drop` goes from the interface (§3). `devkit keys` goes on opening
+and proving each index whole.
+
+*Later (2026-12-24, devkit.18):* one caller may keep some of it. DataPiler's library asks for 32,217 numbers of maps in seven
+archives, and each look opened a bucket's and its entries' blocks anew. With `keep_rows()` the blocks that hold the table of buckets
+and the files' rows stay open, from when a look first needs them until the install is closed, and are wiped then. A block opened
+only for a digest or a file's key is still not kept. Nothing else asks for it: not the dashboard's reader, and not the commands (§15.12).
+
+*Engine's conditions, all built and tested:* the header is checked once for each archive. A row, an entry and a digest
+that lie over a block's end are read, and so is a bucket that ends with the index. A block that doesn't open, or an
+entry outside its `.bdt`, is a fault of its own (`damaged`), never "no such file"; a path is `not_found` only when
+every archive was asked and none refused.
+
+**What happens to a key.** It lives in one object with no way to read, print or copy it out, is wiped when the install
+is closed, and is found again at each start. No file, log or report holds a key, a digest of one, or its place.
+
+**If none is found**, the work stops and the owner gets the options. Those I see today, none chosen: the player unpacks
+the few files the map needs with a tool of their own, and EldenNet reads those; or EldenNet in the game finds the keys
+there, for its own use, which would amend O75. Built-in keys are not an option.
+
+## 6. Limits
+
+| | Limit |
+|---|---|
+| Index | 64 MiB, 500,000 entries (the whole game is said to have about 131,000 files, ER08 §4.1) |
+| One file | 512 MiB stored, 1 GiB unpacked; a caller sets its own, lower |
+| In the game | One file in flight, 64 MiB a file, 192 MiB in all (stored, unpacked and views together), until the map's reading is measured. The caller is one worker of the shell's own, below normal priority, started when the map needs a file and ended afterwards; never the store's thread |
+| Binder | 50,000 inner files, names of 1,024 characters, 4 binders deep (DataPiler's own limits) |
+| Time | Every read checks the caller's stop token at least once per MiB. The trial stops at 4 minutes and says that it was cut |
+
+Every size is checked against what is really there before memory is asked for, with checked arithmetic.
+
+## 7. How it fails
+
+A `Fault` is a kind and a few numbers: `not_found`, `busy` (another program holds the file), `io`, `malformed`,
+`damaged`, `too_large`, `unsupported`, `no_key`, `no_oodle`, `stopped`. `malformed` is a file that isn't what it should
+be; `damaged` is one whose own statements don't hold together. Its text never holds a path, a name or a byte of the data.
+
+One archive that does not open leaves the others usable, and an expansion that is not installed is no fault. The library never retries. In the game a fault turns off only what needed the file: the map falls back to
+GraceUI's drawn base (WHY§56).
+
+**When a mod replaces a file (WHY§1165).** The reader reads the install's archives and nothing else, and every result
+says so. It never looks for a mod loader's files or profile by itself (O47). A caller may name mod folders the player
+gave in EldenNet's settings; `mod_state`, a call of its own, then answers whether such a folder holds the same path:
+
+- `as_installed`: folders were named, and none holds this path;
+- `replaced`: one does, so the game may run other data than was read;
+- `not_checked`: no folder was named.
+
+Whether the map should then draw the mod's file is a question for the map's own step (S7.9.c), not for this one.
+
+## 8. Tests, with no game file
+
+- **Archives of our own.** A writer in the tests makes small archives, DCX files and binders of invented bytes, with an
+  RSA pair built when the test runs, so no key file is ever committed. Keys are planted in an invented executable in
+  all three forms, with decoys beside them.
+- **Oracles that are not ours.** AES against the published vectors; RSA against Python's own arithmetic.
+- **A stand-in Oodle**: a small DLL of ours with the same export, for the Windows builds under Wine; an `Unpacker` in
+  memory elsewhere. The file part is tested under Wine with another program holding the file open.
+- **Hostile input.** A fuzz target for each parser (`dk_keys`, `dk_index`, `dk_dcx`, `dk_bnd4`), and every truncation
+  and every size field of the small archives, under the address, undefined-behaviour and thread sanitizers.
+
+The writer and the reader share one understanding of the formats, so these tests show that the reader is sound, not
+that the formats are right. Only the owner's files show that, which is what the runs are for.
+
+## 9. The runs on the owner's PC
+
+Each is one zip and a double-click, which opens Windows' file window to point at the game. The README and the first
+run show the disclosure (proposal 0002 §2.4). One small file comes back, written and checked by the numbers-only
+report code; nothing is sent by itself.
+
+### 9.1 The key check (first, before the reader is finished; §11)
+
+The game closed; at most five minutes. Per archive, by our own number: which search found its key, or none; whether the
+index opened whole; how many entries it has. Also how long each search took, and whether the trial was cut.
+
+One lead is checked on the way: the index is said to hold a hash of each file's stored bytes. The report says whether
+the field is there and whether its shape holds (its size, and its place inside the index), in numbers only. If it
+does, the reader can later prove each read by itself, and the match leans less on Smithbox's copy.
+
+**Result, 2026-12-22: passed.** All seven archives opened whole, by search 1, in ten seconds, and every statement about
+the index holds, the digest's place and shape among them: 80,193 of the 130,873 files name one (Quarry's log, y1.6).
+
+- **Pass:** every archive present opened. The rest of the reader is then built.
+- **Some opened:** I report which searches worked, and we decide on that.
+- **None:** the work stops (§5).
+
+It needs `file`, `keys`, `rsa` and the index's part of `archive` only.
+
+### 9.2 The match (S7.11.c)
+
+The owner also points at the folder that Smithbox unpacked in DataPiler's workspace. The run takes each file's place in
+that folder as its path, so no path of the game is in the package. It looks up every one of them, then compares the
+bytes of an even sample for three minutes. After that it asks for the game to be started, offline as in the earlier
+rounds, and repeats a short part. The file that comes back holds counts only: looked up, found, matched, missed, and
+the packings met, plus whether Oodle opened a sample to the size its header gives. The README asks whether the
+unpacked folder is still there, and the run says so plainly when it is empty.
+
+*As built, 2026-12-22 (`eldennet-engine devkit check`, report kind `devkit_check`):* besides the above it counts, by
+fixed words and numbers only: which archive each file was found in, and any found in two; where a file's own size comes
+from, for as many files as a minute allows (the index, the packed file's header, or nowhere: Engine's point 3 of K348);
+what an entry's digest covers, by trying the stored and the decrypted bytes, each without the salt, before it and after
+it; the time that reading, decrypting and unpacking take; and how many binders open. Which folder of the copy stands for
+the game's own is found by trying, so the owner may choose any folder near it. While the game runs, only its presence is
+looked up, in Windows' list of running programs, by its file's name; the game's process is never opened.
+
+**Result, 2026-12-22: passed whole, on game 2.7.2.0.** All 130,400 files of the unpacked folder were found, and each
+of the 130,397 that were compared is the same to the last byte; three were left out, as larger than the run takes. With
+the game running, 19,201 more reads gave the same. The player's Oodle opened every one of the 103,279 packed files, and
+74,390 binders opened with 613,617 files in them. An entry's digest is SHA-256 over the stored bytes with the index's
+salt after them: it held for all 91,521 tried (Quarry's log, y1.15).
+
+- **Pass:** every file compared matches, with the game closed and again while it runs.
+- A miss whose size also differs is counted apart: if the game was updated after the unpacking, that is the likely
+  cause, and one folder is unpacked again before the reader is blamed.
+
+## 10. The order of the work
+
+1. `keys`, `rsa` and the index, their tests and fuzz targets, then the key check (§9.1). *Done 2026-12-22.*
+2. The rest of the reader on invented files (*built 2026-12-22*), then the match (§9.2).
+   *Passed 2026-12-22.* That is the first milestone.
+3. The map's files and the text (S7.11.d), with the log's own measurements as the checks (WHY§62 to §94): §12.
+
+## 11. What is open
+
+**For the owner:** whether the key check runs first, as a run of its own. *Recommended: yes.* It costs one more short
+run, and it tells us whether the reader can work at all before the rest is built.
+*Decided 2026-12-22: yes, as recommended.* Owner's words: "Run key check first".
+
+**For Engine**, ruled the same day and written into the sections above: the layering and its casts (§2); keys found
+once, an index opened at its first look-up (§3, §5); the exponents and the trial's time (§5); the limits in the game
+and the thread that reads (§6). The two report kinds, `devkit_keys` and `devkit_check`, keep their vocabularies in
+`devkit/`, and only `en-tools`' lint has to know them.
+
+Whether Smithbox's unpacked copy is still on the owner's PC is asked in the match's README (§9.2). The game has been on
+2.7.2.0 in every round since 22 November; no update is known between the unpacking and then, which is not proof.
+
+## 12. The first version: the map's files and the text (S7.11.d)
+
+*Written 2026-12-22, while the match (§9.2) was out with the owner; it has passed since. It stands on the match: the
+reader gives back Smithbox's own bytes.*
+
+The map research read these files once, with scratch tools that are gone (WHY§62 to §94). What it measured is in the
+log, and those measurements are this step's checks. The layouts themselves are leads until the run (O48).
+
+### 12.1 The parts
+
+| Part | Reads | Gives |
+|---|---|---|
+| `model` | A map piece's model (FLVER) | For each mesh, its corners' positions, its triangles at the finest detail and its box. Materials, bones, textures and every other part of a corner are skipped, and only their sizes are checked |
+| `placement` | A map's placement file (MSB) | The models it names, and each part's type, model, position, rotation, scale and entity number, as they are written. How a turn is applied is the caller's (WHY§92 leaves its direction open) |
+| `split binder` | A binder in two files (BHF4 and BDF4), as the tiles have | The same list of inner files as `bnd4`, as places in the second file, so that one tile is read without the others |
+| `texture` | A texture pack (TPF) and the images in it (DDS, BMP) | Each image's format, size and levels, and its stored bytes as a view |
+| `tile_mask` | The tiles' masks (WHY§73) | For each tile place, whether it is drawn and the pieces that touch it |
+| `text` | A text table (FMG) | A number's text as UTF-8, or that it has none |
+
+They are pure readers in `en_devkit`: bytes in, views and numbers out, on the rules of §3, §6 and §7. A path is made from
+a map's numbers by a few patterns, one function each. The names of a map's models come from its placement file, so the
+devkit still carries no list of paths.
+
+**Left out on purpose:**
+
+- *Decoding pictures.* No one has recorded which formats the tiles use. In the game the graphics card reads the usual
+  block formats as they are; the browser needs them decoded. The run counts the formats, and a decoder is written only
+  for one that is met.
+  *Later (2026-12-22, K372):* true of the graphics card, not of GraceUI, which takes four bytes a pixel and nothing
+  else (sides of at most 4,096, 8 MiB a mod). So a block format would need decoding for the game's view as well.
+- *The data tables* (the conversion between maps, the keys of the area image). In the game EldenNet reads them from the
+  running game already. Reading them from the file needs another key, and no user of the devkit needs that yet.
+- *The relief and the floor rule* (WHY§92 to §94). They belong to the map (S7.9.c). The check has only the few sums it
+  needs to compare with the log.
+
+### 12.2 Limits, beside §6
+
+A model: 4,096 meshes, 4 million corners and 16 million triangle numbers. A placement file: 100,000 parts and 20,000
+models. A texture pack: 4,096 images, each side at most 16,384. A mask file: 1 MiB and 20,000 entries. A text table:
+500,000 numbers, a text of at most 64 KiB. A corner's number is checked against the corners there are before it is given
+out, and a position that is not a finite number refuses the mesh.
+
+### 12.3 The run
+
+`eldennet-engine devkit map` and `devkit text`, one package, one double-click, no game started and no unpacked copy
+needed. The report holds counts and measures only, by words of our own. It is compared here with the log:
+
+| Measure | Expected, from |
+|---|---|
+| One large square of the base map at three levels of detail: its pieces, how far neighbouring pieces lie apart at their shared edges, the heights' range, and the finest level against the others | WHY§90 |
+| One square of the expansion, and one underground map: pieces, how each is placed, characters by type, the heights' range | WHY§92, WHY§93 |
+| The far view's pieces for both squares | WHY§92 |
+| The tiles: how many a level and a sheet, every subset of a mask there and the rest counted; formats and sizes | WHY§62, WHY§73 |
+| The area images: how many, size, how many different values a channel | WHY§80, WHY§82 |
+| The text tables of one language: how many numbers, how many without text, by table | WHY§47, en-0046 |
+| The talk record's line numbers against the talk tables: found, not found, without text | WHY§1265 |
+
+The numbers behind the last line stay in Lodestar's own report on the owner's PC; the run reads them there and gives
+counts back.
+
+*Later (2026-12-22):* the first run has every row but the last, which waits for a later one with Lodestar's finished
+record. The run also keeps a log beside its report (O228), and that log comes back too, so it is as safe as a report: a
+line of it takes only words written in the source and whole numbers, and a value of any other type does not compile. Of
+a fault in the map's files it gives the place and the number that was refused; of one in the text only the place, as
+the number may be a letter.
+
+**The first run (2026-12-22, game 2.7.2.0).** The whole check took 1.5 seconds. What the log had measured with the
+scratch tools came back:
+
+| Measure | The log | The run |
+|---|---|---|
+| Base square: pieces at levels 2, 1 and 0 | 32, 10, 4 | 32, 10, 4, each where its number says |
+| Its ground: share covered, heights | 93.5%, −52 to 301 m | 93.7%, −52 to 301 m |
+| Level 0 against 1 and 2: root mean square, largest | 0.01 and 0.35 m; 0.03 and 0.95 m | 0.010 and 0.344 m; 0.032 and 0.949 m |
+| Shared edges: median, 95 in 100 | 0.04 m, 0.19 m | 0 m, 0.009 m |
+| Far view: triangles, median, 95 in 100 | 2,807, 0.4 m, 74 m | 2,807, 0.41 m, 81 m |
+| Underground map: pieces, at the origin, moved a little, turned | 63, 60, 2, 1 | 63, 60, 2, 1 |
+| Tiles at levels 0 and 1; mask entries of the four sheets | 12,442 and 8,078; WHY§73's | the same, every one |
+| Every subset of a mask is there | yes | 11,654 of 11,654 |
+| Area images, 256 × 256, 24-bit | 48 and 24 files, two each | 47 and 24, two each |
+
+The edges and the far view's largest steps differ a little from the log's; how the scratch tools placed their samples
+isn't recorded, so that is the likely cause, not a proved one.
+
+Two things failed, both ours. The expansion's three placement files are of version 74 and the reader took only 73, so
+nothing of the expansion's ground was read. And the search for the area images ended at row 15, while the base map's
+northernmost square is in row 16. Both are mended, and a second run confirms them.
+
+New: a tile's picture is 256 × 256 with one level, in BC7 (2,844 of the 3,000 opened) or BC1 (156). All 258 text tables
+of the six English files opened, 370,189 numbers without a broken one. The file of the second expansion layer holds
+every table of the two before it, with the same counts, so it is the one to open: 128 tables.
+
+**The second run (2026-12-22, game 2.7.2.0).** Every file was read, in 1.9 seconds without the scripts. The expansion's
+measures came back too, so version 74 of the placement file is laid out as 73 is, in everything this reader uses:
+
+| Measure | The log (WHY§92) | The run |
+|---|---|---|
+| Expansion square: pieces, assets placed, heights | 50, 4,177, −572 to 463 m | 50, 4,177, −572 to 464 m, each piece where its number says |
+| Shared edges: steps over 1 m | 8.6% of the samples | 95 in 100 within 1.41 m, half within 0.006 m |
+| Level 0 against 2: root mean square, largest | 0.01 m, 0.18 m | 0.025 m, 0.524 m |
+| Far view: median, 95 in 100 | 0.4 m, 296 m | 0.46 m, 296 m |
+| Area images, base map: files; different values a channel (WHY§80) | 48; 49, 30, 24 | 48; 49, 30, 24 |
+
+The levels differ a little more than in the log, as the edges did in the first run, and by centimetres.
+
+The event scripts opened as well: 587 of them, by the path that was a lead until now. The check of the spoken lines had
+nothing to read, as no report of Lodestar's lay in its folder.
+*Later the same day:* answered from the game's memory. The numbers of four lines are in none of its text tables, whose
+count agrees with the files' (y1.39), so a line's number is no text's number, and this check has no run to come.
+
+### 12.4 The order
+
+Models and placement files first, then the tiles, masks and area images, then the text: each on invented files, with a
+fuzz target each, before the one run for all three.
+
+## 13. The reader's own process for the dashboard (proposal 0014, step 6)
+
+*Agreed by Engine, 2026-12-22 (K437, K440). The program, the messages and their tests are built, and so are the side in
+`eldennet.dll` and the first three pages: the self-test, the texts and the map (2026-12-23). What the building changed
+is in the text.*
+
+The dashboard's devkit tools read the game off game alone, in a process of their own: a child of the dashboard's
+program, started when one of the tools is opened and ended when the last is closed. It parses the game's files, loads the
+player's Oodle and holds the archives' keys, and none of that shares a process with the open store and the providers'
+keys. The child and the messages are the devkit's; the pages and the side in `eldennet.dll` are EldenNet's.
+
+### 13.1 Which file
+
+**A program of its own, `eldennet-devkit.exe`,** beside `eldennet.dll` (K440). The devkit's commands stay in
+`eldennet-engine.exe` for now.
+
+| | A program of its own | A word of `eldennet-engine.exe` |
+|---|---|---|
+| Size | 1.0 MB | 13.9 MB |
+| What is in the process | The reader and the messages | Also the store, the model client and its network code, the key trial and every developer command |
+| In the player's package | One small file more | DESIGN's list of the install folder doesn't have it today |
+
+So a build rule, not care, keeps the network and the store out of the process that parses the game: it may link
+`en_devkit`, `en_proto`, `en_gal`'s offline part and the messages' library, and nothing else. The build also stops when
+the program imports anything but Windows' plain libraries, a network library among them. It is a program without a
+console, which would be a second process beside it (`conhost.exe`), and the job below allows one.
+
+### 13.2 How it starts and ends
+
+What `eldennet.dll` does:
+
+- It starts the file by its full path with two anonymous pipes as its standard input and output. The child inherits those
+  two handles and no other.
+- **The command line holds nothing:** the game's path goes through the pipe, so no list of running programs shows it.
+- **The environment is a new one** with what Windows itself needs (`SystemRoot`) alone. A provider's key may stand in an
+  environment variable, and the child must not be given it.
+- A job object holds it: ended with its last handle, no process of its own, 1 GiB of memory at most.
+- It never does any of this in the game, only in Developer mode, and only once the player has agreed to the disclosure.
+
+What the child does:
+
+- One thread reads the messages and another answers them, one at a time and in the order they came. At most 16 may be
+  without their answer, `open` counted; one more breaks the rules, since a child that stopped reading would not notice
+  that its input closed.
+- **When its input closes, it ends at once,** in the middle of a file too: it has nothing to save. That holds without the
+  job as well, so nothing is left running after a crash of the dashboard's program. A write of no bytes counts as
+  closing: some systems tell of a closed pipe in the same way (Wine does).
+- Before it reads the first message it lowers its own rights (Windows' low integrity level), so that Windows itself
+  refuses it every write to the player's files. Then it asks Windows whether that holds, and `ready` passes the answer on.
+  *A lead: whether Oodle and the archives still open then is for the owner's PC to show; if not, this falls away.*
+- It turns Windows' error reports off for itself, since a crash dump would hold keys and the game's data: a crash ends it
+  before Windows hears of it. For the few kinds that no program sees coming, such as a damaged heap, it asks Windows to
+  leave the memory out of the report. It writes no file and no log.
+- Its exit codes: 0 its input closed, or nobody reads its answers; 1 the game could not be opened, which it has said;
+  2 started without the pipes; 3 a message broke the rules of §13.3, another version of the messages among them; 4 it
+  crashed.
+
+If it dies or doesn't answer in time (30 s for `open`, 10 s for the rest), the page says that the devkit's tool has
+stopped and offers to start it again. Nothing starts it again by itself.
+
+How `eldennet.dll` runs it, as built:
+
+- Its main thread does it all on its wakes, ten a second at least: it looks whether an answer lies in the pipe and never waits
+  for one. A question that the pipe has no room for is refused, not waited with. No thread was added.
+- It learns the game's path from the program that loads it, `eldennet-dashboard.exe`, which has it from its own
+  settings: a new last field `game` of the block they share (`en/proto/offgame.hpp`, now version 2). The path is
+  never logged.
+- The child runs while three things hold: Developer views are on, the player has agreed, and a page of the tools is open
+  in some tab. When the last one closes it is ended five seconds later, so that going from one tool to the next does not
+  open the game anew; when the player takes the agreement back or turns Developer views off, at once.
+- If the job's limits can't be set, it does not start.
+- "Check my game" (on Tools › Devkit) and "Open my game again" (on the two viewers) end it and start another, so that
+  a game updated meanwhile is read as it now is. While the game is being opened or checked, the button does nothing.
+- Each page asks only its own questions: the self-test runs while Tools › Devkit is open, and the two lists of tables
+  are read once, when Game texts first is. One text is asked for at a time. Of several asked for while one is being
+  read, the last is looked up next and the others are dropped.
+- Which maps there are is asked once, when Game map first is open. A tile is asked for as soon as a view wants it, up to
+  twelve at a time, which leaves room among the sixteen for the other questions. GraceUI has at most eight in hand. Every
+  tile GraceUI asks for is answered once: with none when the reader has ended meanwhile, or could not read it.
+- EldenNet's log has a line for its start, for each question's word, time and fault, and for its end with the exit
+  code. The tiles are told together, at most one line in half a minute: how many, the slowest and how many failed.
+  Nothing else of it is logged.
+
+### 13.3 A message
+
+Two lengths of four bytes, low byte first, then the **head** and the **body** of those lengths.
+
+- **The head** is one JSON object, at most 16 KiB. It holds words of ours, whole numbers and booleans, and nothing else.
+  It is written in one way only: the fields in the order of the alphabet, without a space.
+- **The body** is bytes, often none: at most 128 KiB to the child, 1 MiB from it. All that is the player's or the game's
+  goes there: the path, a text, a picture.
+
+A body goes to the page that asked and nowhere else. A head isn't logged either, as those of `tables` and `text` hold the
+game's own numbers: EldenNet's log has the question's word, the time it took and the fault's word (K440). Each side checks
+the lengths before it asks for memory, and takes an unknown word, a missing or a second field, a head written in another
+way or a number outside its range as a broken rule: the child ends with 3, and `eldennet.dll` ends the child.
+
+### 13.4 The questions
+
+The word of a message is its field `t`. Every question but `open` has an `id` of the asker's, from 1 on. It gets one answer
+with that `id`: its own word again, or `fault`, whose `why` is one of §7's words, or `failed` for a fault of the child's own.
+
+| To the child | Fields | The answer |
+|---|---|---|
+| `open` | `v`: the messages' version, 2 since §18.8. Body: the full path of the game's executable | `ready`, with `v`, the build's `label`, the version of the `game` (four numbers, or none), the `archives` found and those `usable`, `oodle` (`ok` or a fault's word), and `lowered`: whether the child's rights are lowered. It comes first and once; after a `fault`, which has the `id` 0, the child ends |
+| `check` | | The install's self-test, its files read anew. `parts`: for each kind of file the tools need, `ok` or a fault's word: `masks`, `tiles` (their list), `tile`, `items` and `menus` (the two text binders), `placement`, `model`. `millis`: how long it took (K440) |
+| `maps` | | `base`, `under` and `expansion`: how many places of the finest level have a tile; 0 for a map that isn't there |
+| `tile` | `map` (one of those words), `level` (0 to 2), `column` and `row`, from the top left, below 41, 31 or 9 by the level | `seen`: how many of its pixels are map. Body: 256 by 256 pixels, four bytes each, rows top first; none when `seen` is 0, as where the map has no tile |
+| `tables` | `binder` (`items` or `menus`) | `tables`: for each its number, and how many numbers and texts it holds. `refused`: files in the binder that are no table the reader knows |
+| `text` | `binder`, `table`, `number` | `has`: `text`, `no_text` (the table has the number, without a text) or `no_number`; `before` and `after`: the nearest numbers with a text, or none. Body: the text as UTF-8. A table there is none of is a `fault` |
+
+- **A tile** is the one the game draws there with every piece of the map found (WHY§73), cut to the map (O231). Its
+  format is the one GraceUI's map block takes, so `eldennet.dll` hands the body on as it is. The three levels are the
+  game's own, at 1, 0.74857 and 0.19875 of the finest (WHY§76), which GraceUI's maps allow (WHY§734).
+- **A text** is looked for in the newest layer the player has, which holds the older ones' tables too. English at first.
+- `before` and `after` let the page step through a table without a list of it: one text at a time, and none in advance.
+  They pass over the numbers without a text: in the talk table those are 51,300 of 59,587 (y1.39).
+- **§18.8 has three questions more,** for the icons.
+- **There is no question that takes a path or names a file,** none that answers with more than one text or picture, and
+  none for the keys.
+- Later pieces add questions of their own and raise `v`: a content plugin's ids (1.1), pictures, models. The two sides
+  come in one package, so another `v` or `label` than its own makes `eldennet.dll` refuse the child.
+
+**Time and memory.** On the owner's PC, opening the install takes 0.1 s, the text tables 0.05 s and the 3,000 tiles of
+the map's check under 1.5 s, so a tile is far inside GraceUI's 10 s. A file may have 64 MiB, packed and unpacked, and one
+is read at a time; the tiles' list and the last text binder stay in memory while it runs. The job's 1 GiB is the bound of
+the whole.
+
+### 13.5 One library for both sides
+
+`en_dk_messages` (`devkit/messages`): the frame, the heads and their checks, written and read, over `en_proto` and the JSON
+library alone. The child links it, and so may `eldennet.dll` (K440): it holds not a line of the reader. With one text of the
+rules the two sides can't part. The build holds the rest: `en_dk_messages` links those two alone, and the configuration
+stops if `eldennet.dll` ever links another target of the devkit's (`en_link_never`).
+
+### 13.6 Tests, with no game file
+
+- The heads: every word, every bound, every field left out or given twice. A fuzz target for both directions
+  (`dk_messages`), which also writes each message it took and compares the bytes.
+- The child whole, on the invented game the devkit's tests make, driven through its pipes on Linux and under Wine by
+  messages written a second time in Python (`child_test.py`): each question; many messages in one write and one message in
+  many; lengths too large; nonsense; far more questions than may wait.
+- It is gone within a second when its input closes while it works, when nobody reads its answers any more, and (on Linux)
+  when the process that started it is killed. It wrote no file, and it printed nothing.
+- No word of a text, no path and no name in any head, as `cli_test.py` looks for them in the commands' reports.
+- The side in `eldennet.dll`, without Windows: `test_devkit.cpp` plays the child's part by hand, late answers, answers
+  nobody asked for and another version's among them.
+- That side with real processes, under Wine (`launcher-devkit-reader`): what the child is given, its end with whoever started
+  it, and the child itself on the invented games. **Wine takes a job's limits and doesn't keep to them,** so one process
+  and 1 GiB are asked for here but seen to hold on Windows alone.
+- The page through the DLL with no game (`launcher-eldennet-devkit-page`), over a GraceUI of the tests' own.
+- One short run on the owner's PC, with the first tool: does it start with its lowered rights, and read; does the job hold.
+
+### 13.7 For the player
+
+**Tools › Devkit** (`tools.devkit`), in the browser with the game closed, with Developer views on. Its header has the
+switch "I agree to Safe use" and the button "Check my game". The disclosure of proposal 0002 §2.4 stands on the page word
+for word, before the agreement and after it. The agreement holds while the dashboard runs and is asked for again at
+the next start: it is kept in no file. Nothing of the game is read before it.
+
+The self-test shows the devkit's version, whether the game's archives open, whether its unpacker (Oodle) was found, and a
+line for each kind of file: "Read.", or what is wrong with it in words.
+
+**Tools › Game texts** (`tools.texts`), the first viewer, with the same switch: one agreement holds for all the tools. It
+lists the text tables of both files by the game's own numbers, with how many numbers and texts each holds. "Open" shows a
+table's first text; a number typed is looked up in the table that is open; "Previous" and "Next" go to the nearest number
+with a text. The page says when a number is there without a text, when its text is empty and when it isn't there. Of a
+text, the first 16 KiB are shown, and the page says so when there is more. There is no search for words and no list of
+texts: either would hand over many at once.
+
+A shown text is in the memory of the reader, of `eldennet.dll` and of the browser's page, and goes with the reader. The
+log has "text", the time and "ok": no table, no number and no word.
+
+**Tools › Game map** (`tools.map`), the second viewer, with the same switch, has a tab for each of the game's three maps:
+"Above ground", "Below ground" and "The expansion", in our own words. Each is GraceUI's map block, with every map
+fragment found, no heights, and nothing marked on it. A view asks for the tiles it shows, the coarsest first, so there is
+a rough map and then a sharp one. The page also says how many pictures each map has, and when a piece of it could not be
+read.
+
+GraceUI keeps the tiles it was given in the memory of the process that serves them, 32 MiB at most, and the page those it
+draws; neither writes one to a file, and they are sent with `Cache-Control: no-store` (Grace, 2026-12-23). They go when
+the map gets a new revision, a number that only goes up: `eldennet.dll` publishes one when the maps are there, and one
+more when the reader ends, the agreement is taken back or Developer views are turned off, also when no page is open any
+more. What Windows itself pages out of a program's memory is outside this.
+
+The disclosure on the three pages and in `devkit/README.md` has O78's line, as two sentences: the viewers are for looking at
+your own copy, and using them to pass the game's assets on, as images, captures or copies, is among what we condemn. The
+commands show nothing of the game, and their disclosure stays as it was.
+
+On the map's page and the texts' page, beside the disclosure (O75):
+
+> This page shows all that your game holds, places and words you haven't met yet among them.
+
+## 14. How high the ground lies (S7.9.c, the file half)
+
+*Built 2026-12-23, and run three times on the owner's files the same day (§14.7). Its rules are the log's (WHY§90 to §94,
+y1.43, y1.45, y1.46), and the tiles' form is GraceUI's (WHY§734). What was built since the third run is LIKELY until the
+next: the marks, the filled gaps and the sea's ends (§14.2).*
+
+EldenNet's map is shown in relief when GraceUI gets a tile of heights for a tile of the picture. The files hold no such
+tile: the ground is models. The reader lays a grid over them and takes the topmost surface under each point.
+
+### 14.1 What it gives
+
+| Part | Gives |
+|---|---|
+| `heights` | A sheet's grid of samples: 2,625 each way, 4 m apart, in the sheet's own frame (§14.8), so sample 64 of a tile lies under pixel 256 of its picture. A tile is 65 × 65 of them in decimetres, `int16`, the rows from the north, the edges shared with its neighbours. Every sample has a height once the ground is evened out (§14.2); before that, −32,767 where nothing was read |
+| `land` | The ground under sheet 0 or 10 as such a grid, and whose ground each sample is |
+| `caves` | The floor of one map outside the open world, in cells of 2 m of its own frame; and such maps put on a sheet |
+
+The levels are heights' own, as GraceUI takes them: a tile of level 1 covers 2 × 2 of level 0's, one of level 2 covers
+4 × 4. They are not the picture's levels, whose scales are 0.74857 and 0.19875. A coarser sample is the mean of the
+ground round it, the nearer the heavier, so two tiles agree along their edge at every level.
+
+### 14.2 The open world
+
+- **The 1 km squares' own models** (`_02`), each where its square's placement file puts it: centimetres from the finest
+  level (WHY§90, WHY§92), at a small part of its size.
+- **The far view** (`_00_00_99`) only where the squares have nothing. Its models of the kind 90 are used alone, one for each
+  square, placed by the numbers in its name. It is coarse: 74 m and 296 m off at the 95th percentile at cliffs.
+- **Counted by tile** (Engine, K452): how many of a tile's samples come from the squares, from afar, and from nowhere. So
+  a tile that is only coarse can be told from one that is exact, and shown or left out by that.
+- A sample up to 5 cm beside a triangle counts as under it, so that no crack shows between two models.
+- **Squares of sea that nobody sees go** (`drop_slabs`). The game lays its sea out square by square, also far below a
+  mountain and behind the tree that is painted on the expansion's map. In a relief each is a pit or a slab with straight
+  sides. A level piece of at least half a tile goes when no ground touches it; one under eight tiles goes as well when
+  more than half of its border runs along the tiles' own edges and meets no ground within a step of 2.9 m. On the
+  pictures of the first run that takes the eight squares of the base map and the two pieces of the expansion that the eye
+  picks out, and leaves every lake and the open sea.
+- **Specks go too.** A square that is all sea has a model of some metres in the middle or at the corner of a tile, which
+  is no land. Models of the squares under 32 m across are left out and counted. So is each piece of the squares' ground of
+  under 128 samples that touches no other and reaches within 16 m of a tile's middle (`drop_marks`): marks of up to 60 m
+  that the third run still showed.
+- **Every gap is filled** (`even_out`; Engine, K466). GraceUI fills a gap only inside a tile and from what that tile knows,
+  so a gap over several tiles would be a hole with straight edges. The reader fills it before the tiles are cut, over the
+  whole sheet: a sample that isn't known takes the mean of its neighbours, as a stretched skin does. It is found on grids
+  each twice as fine as the last, so a gap of kilometres takes no longer than a crack. Ground that was read stays as it is.
+- **The sea's straight ends slope.** Where the sea stops along a tile's edge for at least half of it, at nothing or at
+  another height, the light would show a wall as straight as a ruler: the step between the two planes of open sea, and the
+  bay south of the snow. From such an end inwards the sea gives way over a kilometre, ever less, and leads over to what
+  lies beyond. Only level pieces of half a tile or more count as sea; a shore that is no tile's edge stays a shore.
+- **What was read is still told from what was filled:** the counts by tile, and for every sample whose ground was read
+  there. What lies outside the drawn map is for EldenNet to leave out (−32,768, O231).
+- **Left out and counted:** a model that can't be read, and one that is turned; of the 1,273 pieces of both open worlds
+  none is.
+
+### 14.3 The caves
+
+WHY§94's rule: of every floor no steeper than 50°, in cells of 2 m, those joined by steps of at most 2.9 m to a floor that
+a character stands on; and of these the topmost in each cell. Models wider than 1,024 m are the rock or
+the water round everything and are left out, as are the kinds 90 and 91. The bound was 4 km until the first run, where a
+level plane some 3 km long passed for a floor of `m12_02`, and 2 km until the second, where a square of land 1,169 m wide
+passed for one of `m16_00`. Of twelve maps whose widths are known, ten have no piece wider than 657 m; the other two are
+`m16_00` and `m22_00`, with one of 1,380 m. The answer says how wide the widest model taken is, and the narrowest left out.
+
+- **Which way a floor faces is found, not assumed.** The two sides of a surface differ in the way its corners go round. The
+  reader gathers both, and takes for a floor the way that most characters stand on. The answer says how many stand on the
+  one and on the other. All eight caves gave the same way, against the clock seen from above, and so did the five castles
+  with enough people on their floors. Where nobody tells, that way holds.
+- **A turn goes with the clock,** seen from above: x' = x·cos + z·sin and z' = z·cos − x·sin. Many pieces of the castles
+  are turned about the vertical, 77 of the 315 of `m10_00`. The third run asked the characters of six maps, and 183 of 188
+  stood on the floors that this way gives (y1.46). A piece turned in any other way is left out and counted; none was met.
+- **The seeds** are the map's own characters, from its placement file. The caller may add places it knows: the resting
+  places, whose rows are game data that the devkit doesn't read.
+- **Where a cave lies under the world** is the caller's to say as well. EldenNet reads the rows of
+  `WorldMapLegacyConvParam` from the game (WHY§78) and hands over the place of the map's origin; the reader reads no
+  data table (§12.1).
+- **Several maps on one sheet** (`put_maps`): where two have a floor, and where the open world has ground as well, the
+  highest shows. Sheet 1 has no ground but its caves'. The castles are such maps too, and the open world's squares have
+  holes where they stand. A map that can't be read keeps none of the others away.
+
+### 14.4 What stays EldenNet's
+
+The pieces that a player hasn't found (−32,768), a sheet's revision, the cache of tiles, and which cave belongs to which
+piece of sheet 1. The reader knows nothing of a player.
+
+### 14.5 In the game too, from the reader's own process
+
+`eldennet.dll` links nothing of the devkit but its messages (§13.1). So the heights that the map needs in the game come from
+the reader's process, as the tiles do, and EldenNet keeps them in its cache. The questions for them join §13.4's with the
+Map page (S17.1.d); until then only DataPiler's library asks (`en_dk_heights`, `en_dk_cave_floor`; its interface's number
+is 8).
+
+### 14.6 What it costs beside the game
+
+| | |
+|---|---|
+| A tile, handed over | 8,450 bytes |
+| A sheet's grid while it is read | 13.8 MB, and as much again for the far view |
+| Evening it out | under a second here, and some 120 MB more while it lasts |
+| A model, unpacked | one at a time, some MB |
+| A tile out of a grid that is held | microseconds: 4,225 samples are copied; at level 2, up to 49 means each |
+| A sheet's whole ground, read (the owner's PC) | base map 1.3 s and at most 63 MB in the process, expansion 1.1 s and 84 MB |
+| A cave's floor, read (the same) | 0 to 0.7 s, at most 78 MB |
+
+One tile can't be read by itself much more cheaply than its square: a square's models have to be opened first. So the
+reader's process reads a sheet once and cuts its 1,681 tiles from the grid, and EldenNet's cache holds them from then on:
+14.2 MB for a sheet at level 0. `stop` is asked before every model, so a reading can be given up within a moment.
+
+### 14.7 Tests, and the run
+
+- **Without a game:** invented worlds and halls of stairs, bridges, stacked floors and rock, whose heights are worked out by
+  hand; the grid against a plain calculation of the test's own; every sample at every level against its tiles; a fuzz target
+  over all of it (`dk_heights`); the library's calls from C++ and from Python, on files that Python writes by itself.
+- **On the owner's PC,** one job of DataPiler (0.2.52, en-0057), nothing started by hand:
+
+| Question | What answers it |
+|---|---|
+| Does the ground lie under the map? | One picture: the game's own map lit by the ground read. A shift of a pixel, 8 m, would show at every shore and cliff |
+| Is it the right height? | The game's own characters: how many stand within 2 m of it, apart for tiles whose ground is all the squares' own |
+| How much is coarse, how much is missing? | The counts by tile, and a picture coloured by them |
+| Which way do a floor's corners go? | The characters of eight maps, each asked by itself |
+| Does the rule still pick 85.9% of the characters' floors? | The same six maps as WHY§94 |
+| What does it cost? | Seconds and the most memory held, for each sheet and each cave |
+
+The pictures stay on the owner's PC unless they send them by hand (DataPiler's DP30). The log holds counts.
+
+What it gave (game 2.7.2.0, 11 seconds for the whole job):
+
+| Question | Answer |
+|---|---|
+| Does the ground lie under the map? | It does once the map is moved: the formula in use was about 175 m off (§14.8) |
+| Is it the right height? | Of the base map's 10,832 characters 73% stand within 2 m of it, 22% higher (on what is built on the ground), 3% lower, and 3% have none under them. On the expansion 66%, 21%, 11% and 2% of 6,205 |
+| How much is coarse, how much is missing? | Base map: 394 tiles of the squares' ground alone, 187 of both, 5 of the far view's alone, 1,095 of none, most of them outside the map. Expansion: 90, 148, 44 and 1,399 |
+| Which way do a floor's corners go? | Against the clock, on all eight |
+| Does the rule still pick the same floors? | Of the characters that stand on a floor, their own is the one shown for 89% over the eight maps, 2,134 of 2,402 (WHY§94: 85.9% over six). `m12_03` alone: 250 of 357 stand on one, as WHY§93 counted by another way |
+| What does it cost? | §14.6 |
+
+What the pictures showed that no count had: the squares of sea and the plane in `m12_02`, mended since (§14.2, §14.3), and
+land that the map draws and the game has no ground for. That is mostly the mountains in the north, which nobody reaches,
+and the places of the castles.
+
+**The second run** (DataPiler 0.2.55, en-0058; 18 seconds): the same two sheets as they were then; sheet 1 with its caves
+under the map of the underground, which tests the conversion and the frame at once; and both open worlds with the castles on
+them.
+
+| Question | Answer |
+|---|---|
+| Does each map lie on its ground now? | Yes, within a pixel of 8 m. Base map: 0 m across and 5 m down, over 29 windows a median of 0 and 3. Expansion: 1 m and 5 m, over 11 windows 1 and 5. The underground, measured by how much lighter the drawn halls are than the rock round them: all caves together agree best where they lie; of five places taken apart four agree within 20 m, and the fifth, drawn pale round a dark floor, misleads the measure and fits by eye |
+| Do the conversion rows put the caves right? | Six of the eight maps lie on their drawings. `m12_08` and `m12_09` have no row that leads to the sheet and are missing |
+| Are the squares of sea gone? | Yes: seven pieces on the base map, two on the expansion's, and the plane in `m12_02`. Left were specks of some metres and the land round `m16_00`, mended since (§14.2, §14.3) |
+| Have the castles a floor? | Five have: `m10_00`, `m11_00`, `m14_00`, `m16_00` and `m22_00`, with 82%, 35%, 87%, 88% and 44% of their characters on it. `m18_00`, `m20_00`, `m20_01`, `m21_00`, `m21_01` and `m28_00` have next to none: at most six pieces each, ten of the sixteen turned. LIKELY they are built of the assets that the placement file puts, which the reader doesn't read |
+| Which are left out? | `m13_00`, `m15_00` and `m25_00`: their rows put parts of them in places 0.9 to 3.7 km from each other. `m10_01` has no row |
+| What does it cost? | Base map with its castles 3.6 s and 85 MB, expansion 1.3 s and 94 MB, underground 1.1 s and 88 MB |
+
+**The third run** (DataPiler 0.2.56, en-0059; 12 seconds): the floors of ten castles and four caves with their turned
+pieces, and both open worlds without the specks.
+
+| Question | Answer |
+|---|---|
+| Which way does a turn go? | With the clock: 10 characters to 2 in `m10_00`, 3 to 2 in `m11_00`, 61 to 0 in `m21_00`, 108 to 0 in `m21_01`, 1 to 0 in `m12_03`, and 0 to 1 in `m28_00`, whose one turned piece has 15 cells of floor |
+| Have the castles their floors? | Seven of the ten, whole and without holes to the eye. Of their characters stand on one: `m10_00` 379 of 433, `m11_00` 194 of 541, `m14_00` 406 of 453, `m16_00` 244 of 286, `m21_00` 62 of 206, `m21_01` 110 of 236, `m22_00` 143 of 285. `m21_00` and `m21_01` have theirs from turned pieces, which the second run left out. `m18_00`, `m20_00` and `m28_00` have one or two pieces and next to nobody on them |
+| Does the bound of 1,024 m cost a cave its floor? | No. The widest models taken are 891 to 948 m, and as many characters stand on a floor as before |
+| Are the specks gone? | On the expansion yes: 122 models left out, and with them a further square of sea of some 1.5 km², which only they had touched. The base map had about ten marks left, mended since (§14.2) |
+| What stays? | One square of low ground beside the eastern mountains, as large as a tile. It slopes gently and is the game's own, so it stays |
+
+**The fourth run** (DataPiler 0.2.57, en-0062; 7 seconds): both open worlds, finished.
+
+| Question | Answer |
+|---|---|
+| Has every sample a height? | Yes: 5.0 million of the base map's were filled in from what lies round them and 6.4 million of the expansion's, most of them outside the drawn map |
+| Do the gaps show? | Not as holes, pits or lines: the fill leads over from one coast to the other |
+| Are the marks at the tiles' middles gone? | Yes, all ten of the base map |
+| Has the sea straight ends? | None to the eye. On the base map 629,670 samples slope towards one, on the expansion none |
+| What stays? | In the mountains of the north and the north-east the game's own ground ends along tiles' edges, high above what lies beyond. The slope from there is even, but the edge itself is straight |
+| What does it cost? | 1.9 s and 161 MB for the base map, 1.6 s and 158 MB for the expansion |
+
+### 14.8 Where a sheet lies in the world
+
+Map x = X − 7,040 and map y = 16,512 − Z, in metres, on the sheets 0, 1 and 10 alike. WHY§78's numbers were 1 m and 176 m
+off on the base map, and 80 m and 172 m on the expansion's. How that was found is y1.43's. The second run measured it on
+all three (§14.7).
+
+These are edges of the world's own tiles of 256 m, which are centred on their numbers: 27.5 and 64.5 times 256. So a tile
+of the sheet's level 0 is one tile of the world, column c and row r counted from the north-west being the world's 28 + c
+by 64 − r. The library says where a sheet lies along with its heights, so that no caller keeps the numbers.
+
+## 15. The great fights in the event scripts
+
+*Built 2026-12-23, after the owner allowed it (DataPiler DP43, "Allow event scripts"; Engine's K496), and run on the owner's
+files the same day. What is said here of the game's steps came from ER08 §4.1 and other projects' notes; §15.5 says what the
+files bore out.*
+
+### 15.1 What it takes, and what it leaves
+
+From a script it takes numbers of two kinds, and hands over nothing else that a script does:
+
+| Row | Its numbers |
+|---|---|
+| A bar | the event that shows it, the character it is shown for, the number of the name on it |
+| A fall | the event that settles the character's death, the character, and each flag that this event sets, with whether that comes after the settling step |
+
+A bar and the fall that belongs to it mostly stand in two events, so they are tied by the map and the character's number.
+
+### 15.2 The form
+
+`script.hpp` reads the file (`EVD`, the form with places of 64 bits). It is events, each with its steps, a step being a
+bank, a kind and its numbers as bytes. An event that others start has a list of what is put where: so many bytes of the
+numbers it is handed, over so many of a step's own. A file of another form is refused, and the header's sixteen numbers
+are handed over, so that a run shows how it differs. `amiss` counts the places where one thing doesn't begin where the
+last one ended, as `placement` does it: 0 bears the form out.
+
+Every place and count is held against the file. No two events may share a step, and what a file can make its reader do
+has an end, however its events start each other.
+
+### 15.3 The fights
+
+`fights.hpp` goes through each event as it is started, with the numbers it is handed in their places, down to eight starts
+deep. Without that most bars would have the number 0, since they stand in events that others start. An event of the file
+that every map shares (`common_func`) counts for the map that starts it. One of the map's own that nobody in the file starts
+is the game's to start, and is gone through as it stands.
+
+| Step | Read as | Held to be right when |
+|---|---|---|
+| 2003:11 | a bar: shown or not, character, place among the bars, name | at least half of the name numbers are among the game's names, and the characters stand on that map |
+| 2003:12, 2003:15 | a great foe's death, a lesser one's | the characters with a bar fall in the same script |
+| 2003:2, 66, 69 | a flag that is set | many of the flags have the fallen character's own number, as the game does for its great foes |
+| 2000:0, 2000:6 | the start of an event of the file's own, of a shared one | next to no start is of an event that isn't there |
+
+Which steps set a flag is the weakest lead. So the reader hands over any act on three numbers that looks like one, with its
+kind, and DataPiler keeps a kind that isn't in the table only when it sets a flag with the fallen character's own number.
+
+### 15.4 The library and the run
+
+Interface 9 has `en_dk_fights(map, take)`, and `EN_DK_NO_MAP` for the script that belongs to no map. It counts events gone
+through, starts of nothing, steps that want more numbers than they were handed, and the like, so that the log of a run
+tells whether the scripts were understood. DataPiler 0.2.59 asks for every number a map can have (S118); en-0067 is the job.
+The share file is for research. What EldenNet commits from it is the numbers it uses, each marked as read in the script
+until play confirms it.
+
+### 15.5 The run (DataPiler 0.2.60, en-0067; game 2.7.2.0; 46 seconds)
+
+| Question | Answer |
+|---|---|
+| Is the form right? | Yes: 586 scripts read and none refused, 4,641 events with 99,795 steps, all of the file version 205, and nothing out of turn in any, the shared one included |
+| Are events gone through as they are started? | Yes: 17,762 runs. 60 starts name an event that isn't there, and 296 steps want more numbers than they were handed, about 1 in 300 runs and 1 in 60 |
+| Are the bars bars? | Yes: 270 with 243 names, and 242 of these are the game's names. Of the 260 characters 246 stand on the script's map, 8 on another and 6 on none |
+| Are the falls falls? | Yes: 228 characters fall, each with a flag, 213 of them with one of their own number. 220 of them are among those with a bar |
+| Which steps set the flags? | 2003:66 (480) and 2003:69 (29), and no other kind that looked like one |
+| Does it agree with what was known? | With all 21 of the boss flags in ER05 §7 and ER07 §3, which came from lists on the web, and with all twelve `boss.` flags of the catalogue, each set by the fall of the foe whose name is on the bar |
+| What stays open? | Whether a flag is set in play when the script says so. The first fight the owner wins with the flags' watcher on will tell |
+
+### 15.6 Where a script sets a flag (DP44)
+
+EldenNet reads flags to know what has happened. A fall's rows show what is set as a foe falls; what else sets a flag, or takes it
+back, they don't. `find_flag_places` answers that for the flags its caller names, and for no other.
+
+- **How events are gone through** is as in 15.3, and is one piece of code now (`event_walk.hpp`) that both use: each event once
+  for each start, with the numbers it was handed in their places, and the shared script's events for the map that starts them.
+- **What counts as a place:** a step on one flag (2003:2, 66, 69) and, as a lead from other projects' notes alone, a step on a
+  range of flags (2003:22, 63) or on one of a range at random (2003:17), when a flag asked about lies in the range. Every place
+  is handed over with its kind. The caller believes the ranges' kinds only while nearly all of their steps are laid out as two
+  numbers, the lower one first, and an on or off.
+- **What is handed over:** the flag, the event's number, set or taken back, one flag or a range, and the kind. A place is told
+  once for each event, however often the event is started.
+- **An event's own number** may be a flag too: other projects' notes say that the game sets some events' numbers when they end.
+  The reader counts the events whose number is asked about and says nothing more of them.
+- **What it can't see:** a flag set by the game's own program or by a character's talk script. "No script sets it" is therefore a
+  reason to look closer, never a proof that nothing does.
+- **The library** hands it over with `en_dk_flags` (interface 10; the range's two ends since 11, §15.9), at most 1,024 flags a call; DataPiler asks for at most 200 a
+  job (`read_flags`, its S119).
+
+en-0070 asks for 179 flags: the 62 of the catalogue that have a number, the 35 that Lore's text rests on, and the 130 that a
+great foe's fall sets (leads/great-fights.json); some are in two of the lists.
+
+### 15.7 The run (DataPiler 0.2.61, en-0070; game 2.7.2.0; 44 seconds)
+
+| Question | Answer |
+|---|---|
+| Were the scripts understood? | Yes: the same 586 scripts, 4,641 events and 17,762 runs as in 15.5, none refused and nothing out of turn. 23,619 steps act on one flag and 1,213 on a range, and not one range is laid out otherwise than two numbers and an on or off |
+| Which steps gave the places? | 2003:66 (198), 2003:69 (38) and the range 2003:63 (27). 2003:2, 2003:22 and 2003:17 gave none for these flags |
+| How many of the 179 are set by a script? | 172, of them 14 by more than one event or on more than one map. 30 are taken back somewhere |
+| Which does no script set? | 104, 134, 136, 137, 138, 140 and 3186, all seven the catalogue's. 3186 is taken back all the same |
+| What does it say of the great foes? | Every flag of their falls is set by a script. Two of them, 9021 and 9295, stand for many foes and are taken back, so neither tells who fell |
+| What stays open? | Who sets the seven. The game's own program and the characters' talk scripts aren't read |
+
+### 15.8 One update for DataPiler and the reader (DataPiler 0.2.62, DP45)
+
+On 2026-12-23 the owner asked for one package in place of two: "if the devkit needs updating it will just do it along the
+datapiler update. From now on that is." So `build.py library` still makes the reader's package, and DataPiler's release takes it
+in, as `reader/EldenNet-Devkit-Library`:
+
+- The package's README states the interface (`EN_DK_ABI`) since devkit.15. DataPiler's `tools/reader.py` refuses a package that
+  isn't whole by its own `SHA256SUMS`, or whose interface isn't the one that this DataPiler knows.
+- The files are the release's own: listed in its manifest, compared at each start, backed up and put back with the rest. DataPiler
+  and the reader can no longer get out of step.
+- The repository never holds the package. DataPiler's `tools/release.sh` puts it in when an update is made.
+- An update that DataPiler's workflow would make on GitHub has no reader to take yet, so the workflow stops. Whether a public release
+  holds the reader, and how it gets it, is DataPiler's DP46 (open): DP39 keeps the library out of EldenNet's package for players.
+
+A change of the reader now always goes out as a DataPiler update, with a new version of DataPiler. The devkit's own commands
+(`devkit check`, `map`, `text`) stay a package of their own, for EldenNet alone.
+
+### 15.9 The range a flag is taken back with, and items by their flags (devkit.16, DataPiler 0.2.63, DP47 and DP48)
+
+EldenNet's quest steps rest on leads for 49 flags (Lore's B59). Two questions about them were left: which steps can no longer be
+read once a later one takes a whole range back, and which item each flag of an item belongs to. On 2026-12-23 the owner allowed
+both checks.
+
+- **The range (interface 11).** `en_dk_flag` has two more numbers, `first` and `last`: the range that the step takes, or the flag
+  itself, twice, for a step that takes it alone. They are the only numbers of flags that nobody asked about, and they come only
+  with a range that holds one that was. Two ranges in one event are two places.
+- **The items need no change of the reader.** DataPiler's `check_items` reads the game's item lots through Smithbox and answers
+  for the flags, or the items' numbers, that a job names: the lot's row, the item's number and kind, and whether its name holds
+  the job's own words.
+- **Two jobs,** so that one can't cost the other its result: en-0071 looks for the 49 flags in the event scripts, and en-0072
+  asks about the 38 flags of Lore's rows and about 20 item numbers, one of them LIKELY the medallion's.
+
+### 15.10 The run, and an item found by its name's words (DataPiler 0.2.63 and 0.2.64, DP49)
+
+en-0071 took 47 seconds and en-0072 took 46 (game 2.7.2.0). The scripts were understood as in 15.7. Nine of the 21 item numbers
+hold and twelve don't. All 24 stage numbers are taken back as a whole range by the event of their block. The log's y1.62 has the
+tables.
+
+For the items that are still missing nobody has a number, and 20 more steps wait for one. On 2026-12-23 the owner allowed a
+question of words alone (DP49): DataPiler tells the lots of the items whose names hold them, or none when more than four items do.
+The reader doesn't change for it. en-0073 asks for the items in the lots that are handed over or picked up, and first about eight
+flags that are leads; en-0074 asks for them among what is dropped.
+
+### 15.11 Which flags an event asks before it switches a character (devkit.17, DataPiler 0.2.65, DP50)
+
+96 of the quest stages have no flag of their own, and for many of them what tells is whether a character stands somewhere. Which
+flags decide that stands in the event scripts. On 2026-12-24 the owner allowed DataPiler to ask for it, within bounds: only for
+characters that EldenNet binds to one of its own, 500 at most, one row for each step, eight flags at most, numbers only.
+
+- **Whose body it is** comes from the maps: `en_dk_bodies` gives the bodies that a map holds for the rows of the table of
+  characters that a caller names, each with its own number and the up to eight groups it belongs to. A script can switch a group too.
+- **Which steps count:** `en_dk_switches` takes those numbers and gives the steps that switch one of them on or off (2004:5), each
+  with its event, what the event has waited for before (nothing, time alone, something else), and the flags it has asked.
+- **An event is followed as a flow** (`event_flow.hpp`). A step may end the event, leave out the next ones or go to a label, by one
+  flag, by a range of flags, by a group of conditions, or by something that isn't a flag. The reader keeps the ways that lead to
+  each step, with the flags that each way needs set and those it needs clear. A flag that was asked before a wait may be otherwise
+  after it; then the later answer counts.
+- **What a flag has to be** can differ between the ways, so the answer doesn't put them into one word (Engine's K567): it gives how
+  many ways there are, and for each flag on which of them it has to be set and on which clear. A flag that is on neither list was
+  asked, but the step is reached either way.
+- **Where it claims nothing:** past 16 ways, or 12 flags on one of them, it says so and gives the flags alone. When an event asks for
+  more than eight flags, none is told. What it asks that isn't a flag isn't told at all, so a way may need more than the flags show.
+- **All of it is a lead** from other projects' notes: the kinds of steps, how their numbers are laid out, and where a body's groups
+  stand in a map's file. The job's log has the counts that bear it out or don't: jumps that lead nowhere, steps that no way
+  leads to, steps passed over, and how many of the bodies' and groups' numbers begin as their map's do.
+- **How it is tested:** events of random shape are gone through once by the reader and once step by step, for every state of their
+  flags, and the ways have to give the same answer.
+
+What EldenNet takes from it into the catalogue is marked as read in the script, until play confirms it.
+
+en-0076 asks for the 417 rows that EldenNet binds today, 117 of the catalogue's characters and 300 of the personas.
+
+**The owner's run (2026-12-24, game 2.7.2.0): the leads bear out.**
+
+| | en-0076 |
+|---|---|
+| Time | 91 s, two passes over the maps' numbers of about 45 s each |
+| Maps | 1,315 read, none refused; 34,852 characters, 5,238 of them in a group |
+| Rows asked about | 417; 247 stand somewhere, with 300 bodies, 277 of them with a number of their own |
+| A body's number begins as its map's | 266 of 277; a group's 28 of 29 |
+| Steps found | 1,003, in 1,017 rows; 231 bodies of 220 rows |
+| Switched off as the map starts | 230 of the 231, and 216 of those are switched on somewhere |
+| Flags asked | none by 68 rows, one to eight by 912, more by 37; 610 different ones |
+| Ways to a step | one for 710 rows, 12 at most; none past what the reader follows |
+
+What bears them out best is the flags themselves. 2,504 of the 3,607 told lie in a character's own block of the lead file (O59):
+1,575 in its first four, 929 among its stages. 156 bodies of 46 characters ask a stage of their own, and the places fit the quests.
+448 steps are laid out otherwise than expected and 1,689 have too few numbers handed over; both are passed over. The findings are in
+y1.65.
+
+### 15.12 Faster: the index kept open, and several threads (devkit.18, DataPiler 0.2.66, DP51)
+
+The owner asked for more of the processor's threads, with a slider (2026-12-24). A step that goes through every number a map can have
+took 44 to 47 seconds on their PC, and `read_switches`, which does it twice, 91. Worked out from the time one look-up takes, some 42
+of the 45 seconds were the same blocks of the seven indexes, opened again for each number (LIKELY).
+
+- **The index's rows stay open** while the library's game is (§5, *Later*). In a look-up on an invented game this took 1.1
+  microseconds instead of 212.
+- **`en_dk_open_again`** gives a further thread the open game: it shares the install with its keys and rows, and has an Oodle, tiles and
+  a shared script of its own. The two are closed in any order. The library itself still starts no thread. The checks: eight threads
+  on one archive under the thread sanitizer, and six games at once through the C interface, one of them closed first.
+- **`en_dk_there`** says for many numbers at once which of them have a placement file or a script, as 0 and 1. An archive that can't be
+  asked counts as 1, so that the call for that number says why. It names no path and tells nothing that the calls for a single
+  number didn't.
+- **`en_dk_keep`** is a callback of the library's own that copies the records into a buffer. DataPiler's helper is Python, where one
+  thread runs at a time: with a callback of its own for each record, four threads were slower than one.
+- **Interface 13.** What the calls hand over is as before.
+- **Not faster:** what waits for Smithbox (rows, loaded maps), and a sheet's heights, which are one long call.
+- **On the owner's PC (2026-12-24):** a step that asks for every map now takes 0.5 seconds with 15 threads (§16.7), where it took 44 to 47.
+
+## 16. The talk scripts (DP52)
+
+The owner allowed them on 2026-12-24 ("Allow talk scripts"). DataPiler's DP52 holds the bounds: numbers only, of flags that a job
+names; no text, no number of a line, no script's name and no talk's number.
+
+### 16.1 What it takes, and what it leaves
+
+A call names a map and at most 1,024 flags. It gets the steps that set one of these flags or clear it, each with the flags that the
+script asks on the way there. The flags named are told, and eight others at most, else none (K583). Of each talk it also says that its
+script is there. Everything else in a script stays in the reader: what is said, what is asked that isn't a flag, and steps that set
+other flags.
+
+### 16.2 The form
+
+All of this is a lead until the first run. One binder a map (`talks_path`), with one file for each talk.
+
+- **The file:** a head of 27 numbers, among them six pairs of a record's length and count. The records are machines, their states,
+  the branches that lead from state to state, calls, and a call's numbers. A file that states other lengths is refused with its head
+  in the counts, and so is the 32-bit form.
+- **Words:** what a branch asks and what a call hands over are short programs for a pile of numbers. They are worked out with what
+  the machine was handed. What can't be known counts as "either way", never as a guess.
+- **Calls:** bank 1 kind 11 sets a flag, or clears it. Bank 6 calls another machine, and bank 7 says what it comes back with. How a
+  call's kind tells the machine isn't known, so four rules are tried and the one that finds the most machines counts.
+
+### 16.3 How a script is gone through
+
+- It begins at each machine that no other calls. A machine that is called is gone through with the numbers that it is handed, since a
+  flag to set is often one of them, and what it comes back with settles the branches after the call.
+- The way to a step is that of the first arrival. A talk goes round in circles, and going round once more isn't followed.
+- The ways are the event scripts' (§15.11): 16 at most and 48 flags a way. Past that only what all of them share is kept, with every
+  other flag told as asked either way.
+- One flag set in more than 32 places of one machine: the places that ask most are told as one.
+- A talk stops at 100 million steps of work, a few seconds, and is counted as cut short. An invented talk of 300 machines and 2,900
+  states took 3.3 seconds, and it is LIKELY worse than the game's.
+
+### 16.4 What tells whether it was read rightly
+
+The counts are there so that one run is enough even where a lead is wrong:
+
+- scripts that don't come to the counts their own head states, and the head of the first one in each map that couldn't be read;
+- states that nothing leads to, and calls of a machine that isn't there: next to none if the form is right;
+- words that don't come out, with the bytes at which they stop;
+- steps whose flag isn't settled, and which other calls and questions take one of the flags asked about, by bank and kind.
+
+### 16.5 The checks
+
+Invented talks alone. 400 random ones were compared with a run step by step for each of 16 settings of their flags: no step was missed,
+and with one machine none was told too many. A fuzz target of its own (`dk_talk`), both sanitizers, and the thread sanitizer.
+
+Interface 14: `en_dk_talks`, and `EN_DK_TALKS` for `en_dk_there`. The jobs `en-0077-dp52` and `en-0078-dp52` ask for 191 flags: the 148 of
+Lore's sheet B59, and 43 that EldenNet has already, to see what else sets them.
+
+### 16.6 Not seen
+
+A flag that is set as a bit of a counter, and what a script asks that isn't a flag. A time that passes in a talk may change a flag that
+was asked before it; the ways don't show where that is.
+
+### 16.7 The run (DataPiler 0.2.67, en-0077 and en-0078; game 2.7.2.0; half a second each)
+
+- **The form bears out.** 35 maps have a file, with 358 scripts, and all were read: 92,719 states, 28,109 calls of a machine and
+  304,209 sums. No call was of a machine that isn't there, and every sum came out. 2,664 states have no way to them, 3 in 100.
+- **One of the head's numbers isn't what it was taken for.** 357 scripts miss one or more of the counts that were expected there. As
+  everything else fits, that is a wrong lead about the head and no wrong reading. The log left out the lines with the heads, as a word
+  in them is also a name in the game; the next reader counts by itself which of the numbers it is.
+- **6,060 steps set or clear some flag,** 36 of them one that isn't settled. In en-0078 four questions of the kind 47 take a flag asked
+  about. That kind is LIKELY the value of a counter that begins at that flag.
+- **Of the 191 flags 11 are set by a talk,** in 16 steps of four scripts, and none is cleared. What that means is in y1.68.
+
+## 17. What an event asks before it sets a flag, and every flag of a named talk (DP53, DP54)
+
+No talk sets a stage (§16.7): an event does, LIKELY once a flag of the conversation is set. To tell which stage is which, both halves
+are needed. The owner allowed them on 2026-12-24 ("Allow both checks"); DataPiler's DP53 and DP54 hold the bounds.
+
+### 17.1 An event's steps that set a flag (DP53)
+
+- **What a call gets:** `en_dk_sets` names a map and the flags. It gets each step that sets one of them or takes it back, alone, in a
+  range or as one of a range, with the event, what the event has waited for before, and the flags that it asks on the way there. The
+  flags named are told and eight others at most, else none.
+- **How it is found:** it joins two things the reader had. Which steps set a flag is §15.6's, and how an event asks, waits and jumps
+  is §15.11's. The part that follows an event is now shared (`event_follow.hpp`), and so are the ways and the count of flags asked
+  (`walked.hpp`, `hearing.hpp`), with the talks too.
+- **What it can't see** is what neither half sees: a flag set by the game's own program, and a question that isn't about a flag.
+
+### 17.2 The talks behind it
+
+DataPiler's step `read_asks` makes a table of these flags, and `read_talks` can take its flags from there. So one job goes from a stage
+to the event's question and on to the talk that answers it. The owner's run needs no second round. A flag that the job didn't name
+itself counts towards the eight there too.
+
+### 17.3 Every flag of a named talk (DP54)
+
+`en_dk_talk_flags` hands over the flags that a wanted talk sets, clears or asks, in the order of its script, each once for each of
+these. A flag that is read as the first of several in one number (kind 47, §16.7) is told as such. No way and no condition is told.
+DataPiler asks for at most ten talks a job, those of EldenNet's characters, and gives 500 rows at most.
+
+### 17.4 Which count is misread
+
+The head of 357 scripts states a count that the reader gets differently (§16.7). `en_dk_talk_count` now has a number for each of the
+ten things compared, with how many scripts differ in it, and the reader's own counts beside the first such head.
+
+### 17.5 The checks
+
+Interface 15, devkit.20. Invented events and talks alone: each step is found with the flags that were put before it, and the same ways
+lead to a flag's step as to a body's in its place (§15.11). Both fuzz targets go through the new parts. DataPiler 0.2.68 was tried with the
+real reader on an invented game, where an event waits for a flag that a talk sets. The jobs are `en-0079-dp53` and `en-0080-dp53`,
+for 195 flags, and `en-0081-dp54`, for ten talks.
+
+### 17.6 The run (DataPiler 0.2.68, en-0081 to en-0084; game 2.7.2.0; about a second each)
+
+- **Both halves bear out.** en-0082 found 66 steps of 22 events for 101 flags, and 103 steps of 24 talks for the flags they ask.
+  en-0083 found 101 steps of 30 events for 94 flags, and 217 steps of 44 talks. Of the 195 flags 137 are set by an event, and nearly every
+  stage has the flag it waits for and the talk that sets it. What they mean is in y1.69.
+- **The named talks:** en-0084 has seven whole, in 497 rows; three more would have passed 500. en-0081 has nine of its ten; one isn't there
+  as a script.
+- **Two kinds of question were the wrong way round.** Of a range of flags the scripts can ask whether all are set, all are clear, one is set
+  or one is clear. The reader had the last two swapped. The answers show it: 20 first stages would have waited for every stage at once, and later ones for
+  one of several stages to be clear, which always holds. The order is now 0 to 3 as just told; that 3 means "one is clear" is LIKELY, by
+  what is left, as no answer shows it. In §15.11's run five bodies of 231 are touched, and none that y1.65 names.
+- **What the head counts** (§17.4). 357 scripts differ in two counts and no more: the states and the places of branches. In the three heads the log
+  tells, there are as many more states as there are machines (42, 36, 39) and one fewer than that more places. So LIKELY each machine has one
+  record more behind its states, its first state again, with a list of places of its own. The reader now looks there, takes such a record for what
+  it is only when its calls and branches are the same, and counts it. The next run's log tells whether the counts then come out.
+- **Checked** on invented files that have such records, with each of the four things altered that must be the same (68615395).
+- **Two jobs failed** at the very end, en-0079 and en-0080: a table's name was a word that also stands in one of the game's names. DataPiler's
+  `tools/realcheck.py` now refuses a job whose tables aren't named by number.
+
+### 17.7 The talks that are no map's (DataPiler 0.2.70, en-0090 to en-0095; game 2.7.2.0)
+
+- **One file of talks belongs to no map.** It holds 7 scripts, the graces' talk and LIKELY Melina's among them, which makes 365. DataPiler had asked for the maps' files alone; it
+  now asks for the numbers that no map has as well (its S129). The reader itself didn't change: it reads the file that it is given a number for.
+- **The counts come out** for all 365 scripts, so the records behind the states (§17.6) are what they were taken for.
+- **Time:** a job over every event and talk script takes about a second.
+- What the answers mean is in y1.78 to y1.81.
+
+## 18. A viewer for the game's images: the reader's half (O78)
+
+*A note, 2026-12-24. Engine Support writes the page's half (their ESQ9; Engine has the proposal as ES25). Engine agreed on the same day (K655):
+the viewer comes now, icons alone, in Developer mode and with the game closed. Where the reader was built otherwise than §18.1 to §18.3 say, §18.8 tells it. The
+icons' layout was a lead until en-0088 (§18.7).*
+
+O78 has the dashboard's tools show models, textures and texts. The texts and the map are there (§13.7). Images come next, as the reader
+has nearly all they need. Models come later: of a model the reader gives the shape alone (§12.1), and the page would need a drawing
+in 3D of its own.
+
+### 18.1 What can be asked
+
+Always a **kind** of ours and a **number** of the game's, never a path or a name, as §13.4 has it. The reader makes the path from the two by
+one pattern a kind, as it does for a map (§12.1), so there is still no list of paths.
+
+| Kind | The number | Where it lies (leads) |
+|---|---|---|
+| `icons`, first | An item's icon, which the game's own table of items holds | One binder in two files, like the map's tiles: one image is read without the others |
+| `characters`, later | A character's model, four digits, which the maps' placement files hold | A pack of textures for each |
+
+Three questions are added, and `v` goes up by one (§13.4; their fields as built: §18.8):
+
+| To the child | Fields | The answer |
+|---|---|---|
+| `packs` | `kind` | `packs`: how many numbers of that kind the game has, and the `first` of them |
+| `pack` | `kind`, `number` | `has`: whether it is there. `before` and `after`: the nearest numbers that are, or none. `images`: for each its `format`, `width`, `height` and `levels`, 128 at most. `more`: how many were left out. Body: their names, as the pack has them |
+| `image` | `kind`, `number`, `image` (its turn in the pack), `level`, `column`, `row` | As `tile`: `seen`, how many pixels aren't wholly clear; body: 256 by 256 pixels, four bytes each, rows top first; none when `seen` is 0 |
+
+- **One pack and one image at a time.** `before` and `after` let the page step on, as with the texts. No question gives a list of the
+  numbers, and none looks for a word in a name.
+- **The names** in an opened pack are the game's words, so they go in the body: to the page that asked, never in a head or a log.
+
+### 18.2 What comes back
+
+- **Levels** are the image's own, each half the size of the one before, down to the first that fits in one tile. GraceUI's maps allow such
+  steps (WHY§734), and the page asks for the coarsest first. If an image has only its full size, the reader makes the smaller ones.
+- **A tile** is unpacked by itself: 64 by 64 blocks, whatever the image's size. What lies past the image's edge is clear.
+- **Pixels as they are stored:** red, green, blue and alpha, not worked into each other. So the page can show each by itself, which an image that
+  isn't a picture (a surface's bumps, a mask) needs. The page is told the format's name and no more.
+- **What can't be shown** is told as `unsupported`: images of several faces or slices, and those with more than eight bits a colour. The
+  page says so in words.
+
+### 18.3 Bounds
+
+| | At most |
+|---|---|
+| An image's side | 16,384 pixels, as today (`TextureLimits`) |
+| A pack, unpacked | 256 MiB for this tool, where the reader's own limit is 1 GiB: the job holds the whole process to 1 GiB (§13.2). A larger one is `too_large` |
+| Packs in memory | One. It goes when another is asked for, and with the reader |
+| Tiles in hand | Twelve, as the map's page has it (§13.2) |
+
+### 18.4 What is never kept, and never offered
+
+- No file, no copy between two starts, no download and no button that saves or copies. The tiles go as the map's do: with the reader, the
+  agreement or Developer views (§13.7). The page keeps O78's two sentences and O75's line.
+- The log has the question's word, the time and the fault: no kind, no number, no size and no name.
+- Not in the game, and in none of the commands: they show nothing of the game.
+- No question for all images of a kind, none for a small picture of each, and no search.
+
+### 18.5 What is missing, and one run first
+
+- **The formats.** BC1 and BC7 are unpacked today. The reader knows BC2 to BC5, and plain pixels in three layouts, but doesn't unpack them. As
+  with the map (§12.1), an unpacker is written only for a format that is met.
+- **The patterns.** Whether the icons and the characters' packs lie where the leads say, how many there are, how large, and with one level or
+  several.
+- **So one short run on the owner's PC,** before the page: counts alone. For each kind, how many numbers have a pack; of up to 200 packs,
+  spread evenly, how many images of each format, of each size and with how many levels, and the largest pack. No name, no
+  number of an item and no pixel leaves the PC. That is a new question to the owner's files, so it needs their word: DP55, asked once Engine agrees.
+- **Then,** each with its fuzz target or in one that is there: the tile's unpacker, the formats that were met, the three questions
+  (`dk_messages`), and invented packs for the tests. No new library.
+
+### 18.6 For Engine to answer
+
+1. Whether the viewer comes now, or waits. Nothing that is planned needs it.
+2. Whether `characters` is wanted at all in the first version, or the icons alone. Recommended: the icons alone, as the smaller step that shows
+   whether the page is of use.
+3. Whether the run's question may go to the owner.
+
+**Answered by Engine, 2026-12-24 (K603):** (1) it waits: O78 stands, but the playable version and the talks come first. (2) The icons alone in
+the first version. (3) DP55 may go to the owner, though not as a round of its own: it is asked when the next job for DataPiler is ready
+anyway, and the counts run along with that job.
+
+### 18.7 As built: the count (DP55)
+
+The owner allowed the count on 2026-12-24 ("Allow both"), and it goes along with the next run (en-0088, DataPiler 0.2.69 with devkit.22).
+
+- **In the reader:** `image_forms`, and `en_dk_forms` in the library (interface 16). It counts by itself and hands over finished counts, so no number of an
+  item or a character leaves the library, not even to DataPiler on the same PC. An icon's number is read from its file's name by one pattern, and a
+  character's packs are found by trying each number of four digits.
+- **The leads it tests:** three places for each kind (icons: high quality, without a quality, low; characters: high, low, without). A kind that lies in none of them
+  is an answer, not a fault. Packs in the icons' binder that are no icon by their name are counted apart, and opened only when there is no icon at all.
+- **What is counted:** of up to 200 packs of a kind, spread evenly, how many images have which format, size and number of levels; the packs that could not be
+  read, with the first reason; the images of several faces or slices; and the largest pack, unpacked.
+- **No new parser.** It uses the readers for the binder, the packed file, the pack of textures and its images, each with its fuzz target.
+- **What the run told (en-0088, y1.76):** the leads hold for both kinds, each with a pack in high and one in low quality, and none in the place without one. Of 200 icons'
+  packs every image is BC7 with one level, 1024 pixels a side in high quality and 512 in low, and the largest pack has 1,048,802 bytes. So the page
+  needs **no new unpacker** for them. The characters' textures are BC7, BC1 and BC4 but for 25 of 2,928, up to 4096 × 2048 and 27.2 MB a pack.
+
+### 18.8 As built: the reader's half
+
+Built on 2026-12-24 (feat/quarry 77391cf1) and tested on an invented game. Agreed with Engine Support beforehand: `quality` and `stored`.
+
+| To the child | Fields | The answer |
+|---|---|---|
+| `packs` | `kind` (`icons`) | `packs`: how many different numbers have a pack. `first`: the lowest of them, or none |
+| `pack` | `kind`, `number` | `quality`: `high`, `low`, or none when nothing lies under that number. `why`: `ok`, or a fault's word when this pack can't be read. `before` and `after`: the nearest numbers with a pack, or none. `images`: for each its format, width, height, `levels` and `stored`, 128 at most. `more`: how many were left out. Body: the images' names, a line each |
+| `image` | `kind`, `number`, `image` (from 0 to 127), `level` (0 to 6), `column`, `row` | `seen`, and a body as `tile`'s |
+
+- **Which pack.** The high quality counts. The low one is read only where the high one is missing, and the answer says so. Both lists are read once and kept, and
+  so is one pack. A second file of the same number in one list is passed over, and so is one whose name has no number.
+- **A broken pack** is told in `why`, with `before` and `after`, so that the page can step past it. A `fault` answers `pack` only when the list
+  itself can't be read. This stands in place of §18.1's `has`.
+- **`levels` and `stored`.** `stored` is how many the file has. `levels` is how many can be asked for, and it follows from the size alone: each half of the one before,
+  rounded down but never 0, to the first that lies in one tile. 0 means that the image can't be shown: its format is still told, or `other` and no size when
+  its head can't be read. One header (`en/dk/messages.hpp`) reckons levels and tiles for both sides.
+- **Which level is shown.** The image's own where it has it. Any other is made from the smallest that it has: each pixel is the mean of those it stands for, a colour counted
+  by its alpha, and the last of a row or a column takes in the odd ones at the edge.
+- **What is unpacked:** BC1 and BC7, and of those only the blocks under the tile, a strip at a time. All else is `unsupported`: the 200 icons that were
+  opened are BC7 (§18.7).
+- **Past the edge:** a tile there has `seen` 0 and no body. A level or an image that isn't there is `not_found`.
+- **Names:** a control character is made a space, so that each name keeps to its line.
+- **The self-test** has no part for the icons. The viewer tells for itself what it can't read, and a new part would change the page Tools › Devkit.
+- **Time,** on this container: 1 ms for a tile of 1,024 pixels a side at full size, 17 ms for its smallest level. An image of 16,384 a side with one level
+  takes 7 s for its smallest, near the dashboard's 10 s; of the owner's 200 icons that were opened none has more than 1,024 (§18.7).
+- **Tests:** each message there and back and each rule broken in turn; the lists' order, the two qualities and the numbers beside one; every tile of every level against the
+  whole picture made smaller; the program itself through its pipes, with a wide picture, a small one, a form it can't show, a broken pack and one that is too large. The fuzz targets
+  `dk_messages`, `dk_pixels` and `dk_texture` cover what is new. There is no new parser and no new library, and DataPiler's interface stays 16.
+
+### 18.9 As built: the page (engine 2d7b0afb)
+
+Tools › Game pictures, the third viewer, by Engine Support; off game, in the browser on this PC alone, behind Developer
+views (O78, O79). The icons alone (K603).
+
+- **What it is for.** To see the picture that a number in the game's own tables means, so that a mod's or a report's number
+  can be checked without another program. One picture at a time: no list of the numbers, no small pictures side by side,
+  nothing to copy, save or download.
+- **How one chooses.** A number, typed, with Show; Previous and Next go to the nearest number that has a picture. What the
+  pack of that number holds stands in a table, each with its size and form. Those names are on the page alone: in no log,
+  no head and no address.
+- **How it is shown.** On GraceUI's map block, which was there already. A map's levels stand in the page's description and
+  can't change with the picture, so one square of 16 by 16 tiles (4,096 pixels a side, five levels) serves for all: the
+  picture lies in its top left corner at the level where its longer side just fits, and each of its own levels (§18.2) is
+  one of the square's, tile for tile. Finer than its full size, `eldennet.dll` repeats the pixels of a tile it has, with
+  hard edges, so that single pixels can be seen; the reader is asked nothing for that.
+- **What is see-through** shows the page's ground behind it, and the page says that the picture has such parts. The four
+  colours each by itself wait for a kind that needs them.
+- **What goes when.** Another picture, the agreement taken back, Developer views off, the reader's end: the map's revision
+  goes up, and GraceUI lets its tiles go. Nothing is written to a file. The log has "picture", the time and "ok" or the
+  fault's word.
+- **Words for what can't be shown.** No picture under the number; a form the viewer can't show; a pack too large; and the
+  faults' words that the other two viewers have.
+- **Two commands made one.** A text and a picture were each asked for by a command of its own, which made a seventeenth
+  sensitive command, one more than GraceUI takes of a space (WHY§1779).
+- **The checks.** No file of the game's in any: invented packs (a gradient, a small one, a wide one, one with see-through
+  parts, one too large, a form nobody knows) in the unit tests; the page through the DLL with an invented game
+  (`launcher-eldennet-devkit-page`); the browser's table of what the pages say.
+- **Not seen yet:** the page with the real game's icons. The count (§18.7) says that all are of one form, which the reader
+  has, so nothing is expected to be missing (LIKELY).
+
+**Open, for later.** Which kinds come after icons (recommended: only those a mod's author looks up by a number), and
+models, a job of their own.
+
+## 19. A viewer for the game's models: a draft (O78)
+
+*A draft, 2026-12-24, answered by Engine the same day (§19.6): the design stands, and it is built later. Nothing of it is built, and no layout named here is
+confirmed.*
+
+O78 has the dashboard's tools show models as well, and S7.12.k has them last. The owner would also like a step of the journey to have a picture
+of its character, place or thing drawn from the game's own model, after the alpha (O213; S17.3.i). Both need the same drawing.
+
+### 19.1 Who draws
+
+| | The reader draws, and the page gets a picture (**recommended**) | The page draws, and gets the shape |
+|---|---|---|
+| What leaves the reader | 512 by 512 pixels, as an icon's tiles do | Every corner and every triangle |
+| Against O75 and O78 ("never exporting") | Holds: a picture is not the model | Weak: whoever has the shape in the browser is one step from a file of it |
+| The page | An image, as on the icons' page, and buttons to turn it | Drawing in 3D of its own, new for the dashboard, and hard to test here |
+| Turning | A picture for each step | Smooth |
+| S17.3.i | The same code makes the picture for a step, with no browser and no graphics card | Nothing |
+
+What the first way costs was tried: a ball of invented triangles, drawn at 1024 by 1024 and halved for clean edges, one thread, on this container.
+
+| Triangles | One picture |
+|---|---|
+| 100,000 | 41 ms |
+| 2,000,000 | 89 to 97 ms |
+| 5,000,000 | 143 to 239 ms |
+
+So a step of a turn takes less time than the page's question and answer feel like, and the reader needs no new library for it.
+
+### 19.2 What can be asked
+
+As for the images (§18.1): a kind of ours and a number of the game's, no path, no list and no search.
+
+| To the child | Fields | The answer |
+|---|---|---|
+| `models` | `kind`, and `after` (a number, or none) | how many numbers have a model, and the first of them after that one: the page steps through without a question for each number that has none (Engine) |
+| `model` | `kind`, `number` | whether it reads and why not, the numbers beside it, its size in metres, its pieces (meshes), its corners and triangles |
+| `view` | `kind`, `number`, `piece` or all, `turn` and `tilt` in steps of 15 degrees, `near` (one of four) | one picture of 512 by 512 pixels, which is just what an answer may hold (1 MiB, §13.4) |
+
+`characters` alone at first: their numbers have four digits, so the reader can find which there are by trying each, as it did for the count (§18.7).
+Weapons, armour and things come later if anyone wants them. Pieces of the map aren't for looking at one by one: the map's page shows the land.
+
+### 19.3 What is shown, and what isn't
+
+- **Clay.** One grey, lit from where the eye is, each triangle by how it faces. That needs the corners and the triangles, which the reader has (§12.1).
+- **No textures at first.** They need where each corner lies in its picture, the materials, and a table that says which picture belongs to which material: two more kinds
+  of file with a reader and a fuzz target each. Asked again once the clay has been looked at.
+- **One pose,** the one the file has. No movement.
+- **All pieces or one.** A character's file may hold pieces that the game never shows together, such as two heads. *A lead.* So the page can show one piece alone, by its turn.
+
+### 19.4 What isn't known yet
+
+1. Whether a character's model lies where the lead says, in a binder of its own under its number.
+2. Whether every piece's corners are in the model's own frame. *A lead:* some hang on a joint and count from there. Then the reader has to read the joints, of which it checks
+   only the size today; without them such a piece would lie at the feet.
+3. How large they are, and how many can't be read.
+
+One count on the owner's PC would tell, as DP55's did for the images: of up to 200 characters, spread evenly, how many read, how many pieces, corners and triangles, how many pieces hang on
+a joint, and the faults by kind. Counts alone, with no number of a character. It would be a new question to the owner's files (the next DP number), and go along with a job that is
+needed anyway.
+
+### 19.5 Bounds
+
+- `ModelLimits` as today (4 million corners, 16 million triangles' numbers), and 256 MiB for a character's binder. One model in memory, gone when another is asked for.
+- A corner's place that is no finite number refuses its piece, as today. A triangle that covers nothing is passed over; one that reaches over the picture's edge is cut to it before a pixel is
+  counted, so that no number in a file makes a loop longer than the picture is large.
+- The drawing gets a fuzz target of its own, and invented models with a known picture for its tests.
+- Never kept and never offered: as §18.4.
+
+### 19.6 Engine's answers (K688, 2026-12-24)
+
+1. **Now or later?** Later, as recommended: after the owner has seen the icons' page and has the playable version working. Nothing planned for v1.0 needs it.
+2. **Does the reader draw?** Yes (§19.1): a picture is not the model, which is what O78 asks, and the same code serves S17.3.i.
+3. **Characters alone, in clay, in one pose, whole or by piece, at first?** Yes.
+4. **May the count (§19.4) go to the owner with the next job that is needed anyway?** Yes, with a DP entry of its own and the owner's Allow, asked together with that job and never alone.

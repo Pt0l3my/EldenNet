@@ -60,6 +60,10 @@ session, 2026-12-05; a criterion can be added to an entry without touching its t
 - **Leaves out:** why the land sank (the game leaves it open); what waits in the gate town; the lake's islets.
 - **Test questions:** why the towns drowned; what is in the gate town.
 - **Lexicon:** Academy, Gate, Town; Castle (in "Stormveil Castle").
+- **Later (B28, 2026-12-22):** [W] The Church of Irith stands at the south end of the lake country, not far from the
+  cliffs behind Stormveil Castle. [W] The Rose Church is a ruin on an isle in the south-west of Liurnia's lake,
+  overgrown with roses as red as blood. [W] The Boilprawn Shack stands out in the shallows in the south of Liurnia's
+  lake, and is known for its prawns.
 
 ### highways: the lake's roads (B16)
 - **Held to be so:**
@@ -73,6 +77,9 @@ session, 2026-12-05; a criterion can be added to an entry without touching its t
   towers of the west; the ravine and the mad village of the north-east (level 2).
 - **Test questions:** what lies off the highway to the north-east; who keeps the manor's road.
 - **Lexicon:** Castle; Bellum, Highway; Grand, Lift, Dectus; Caria, Manor.
+- **Later (B28, 2026-12-22):** [W] The Four Belfries stand on a hill west of Liurnia's lake, and there are gates
+  among them that lead somewhere far off. [W] The Carian Study Hall stands on the heights east of Liurnia's lake.
+  Beyond it, over a long bridge, rises the Divine Tower of Liurnia.
 
 ### church_of_vows: the church on the east heights (B16)
 - **Held to be so:**
@@ -151,3 +158,24 @@ What stays behind progress alone, standing by the lake or not: the queen's name 
 - **Leaves out:** who did it and what was sought (level 3); the elder and the archer (their own profiles').
 - **Test questions:** who killed them; whether anyone lives.
 - **Lexicon:** none new.
+
+- **Later (2026-12-22, library batch B27):** `manor#knights`. The facts, their audience and the reading are in
+  `docs/authoring/lore/batch-27.md`.
+
+### frenzy_tower: Frenzy-Flaming Tower (B28)
+- **Held to be so:**
+  - [W] South of the Grand Lift of Dectus stands the Frenzy-Flaming Tower. A yellow fire burned on it, and took the
+    wits of whoever stayed in its sight.
+  - [W] Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
+  - [W] The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
+- **Who would know it, and from when:** the country it stands in, as fact; its neighbours as rumour; once the
+  journey is under way (one Great Rune held). Kept from Hyetta, whose own road leads there.
+- **Versions:** none.
+- **Leaves out:** what is to be found there, and who is met there.
+
+- **Later (2026-12-23, library batch B37):** `highways#wayside_church`. [W] A church in the north of Liurnia, with
+  the academy's hired knights about it. Left out: who comes there; the rider by night has a line already
+  (`customs.roads`).
+
+- **Later (2026-12-23, library batch B38):** `manor#seat` [W, the page on Rennala]: the manor is the royal house's,
+  and the house is hers.

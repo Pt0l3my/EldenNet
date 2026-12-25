@@ -25,3 +25,15 @@ with the place reached (O191; kit §1, the land's great figures).
 Later (2026-12-06, the second reading): no line names the tree's raiser as anyone's kin, or names his sister:
 beside the level-2 line of the knight who carried her to "her brother's haven" that would tell who waits at the
 roots. The knights are "veterans of the war in Caelid".
+
+### tale: what is generally known (B42, 2026-12-23)
+- **Held to be so:**
+  - [said] There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
+- **Rests on:** the primer (peoples): the albinaurics seek a haven and keep the way to it secret.
+- **Who would know it, and from when:** `kind:learned~rumour`; once the journey is under way (one Great Rune held).
+- **Leaves out:** whose it is, what it is, and that it is a tree. That stands in `places.haligtree.tree`.
+- **Later (2026-12-23, B55):** the part `raiser` says that the tale does not tell what became of Miquella.
+- **Later (B46, 2026-12-23):** [W] The albinaurics name it Miquella's Haligtree to a stranger, in the lake country
+  already. The part `#maker` gives its name and its maker to the learned, as hearsay. Where it stands, and what
+  became of it, stay with `tree`.
+

@@ -131,6 +131,8 @@ Sizes are pixels at 1080p and scale 1.0, as NPC §10.1's are.
 - Committed lines only, as now: what the player sent, the replies, the queued line greyed with "(waiting)", and
   EldenNet's notes for the box. A persona's own line to the Tarnished (NPC §5.9) is held too.
 - **A reply joins the history when its pages end** in the lower third, so the same line is never on the screen twice.
+  *Since 2026-12-25 (O253):* in an open box it stands whole from the frame that shows its first page, and grows as more of
+  it comes.
 - **Per playthrough.** The box shows the last 200 lines of this playthrough's conversations, read from EldenNet's store
   at its first opening in a session. Older ones are on the History pages.
 - **Spoilers:** only lines the player saw, with names as the box showed them (SP5: a veiled name stays veiled).

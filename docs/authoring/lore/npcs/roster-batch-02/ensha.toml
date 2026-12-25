@@ -1,0 +1,19 @@
+# Ensha: the silent guard at a door in the Hold. Seen fields only. That he turns on anyone is told by no field.
+id = "ensha"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-02.md)
+review = "P34-the-rosters-second-batch"
+brief = "the bone-clad guard"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the bone-clad guard"
+tags = { race = "human", faction = "roundtable" }
+
+[public]
+summary = "A guard in armour of bone and gold, who stands by a door and stares at whoever passes, and answers no one."
+appearance = "A still figure in armour made like a skeleton, bone and dull gold, arms folded."
+role = "a guard at a door"
+
+[belongs]
+ground = ["roundtable"]
+kinds = ["guided"]

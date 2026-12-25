@@ -42,7 +42,8 @@
 
 | Process | Lifetime | Contains |
 |---|---|---|
-| `eldennet-launcher.exe` | A launch, then, since O71, the whole session in the background as the crash watcher; it exits when the game does (§4) | Discovery, pre-flight, backups, `steam_appid.txt`, injection; plugins (§4.12); the crash watcher and the watch block it shares with EldenNet ([proposal 0001](../proposals/0001-plugins.md) §13.7; §4.14); in development, the dev console, the Mark and R1 (O89, O90) |
+| `eldennet-launcher.exe` | A launch, then, since O71, the whole session in the background as the crash watcher; it exits when the game does (§4) | Discovery, pre-flight, backups, `steam_appid.txt`, injection; plugins (§4.12); the crash watcher and the watch block it shares with EldenNet ([proposal 0001](../proposals/0001-plugins.md) §13.7; §4.14); in development, the dev console, the Mark and R1 (O89, O90); before it touches the game's files it asks `eldennet-dashboard.exe` to end, and starts it after a session in which a dashboard tab was open (O232) |
+| `eldennet-dashboard.exe` | While the game is closed: started by the player or by the launcher; it ends when the game starts, ten minutes after the last tab closed, or when it is asked ([proposal 0014](../proposals/0014-dashboard-off-game.md) §5; built 2026-12-23, engine 2f650c6d) | `graceui.dll` serving alone and `eldennet.dll` without the game: the store, the settings and the pages; no hook, no overlay, no window but an error's |
 | `eldenring.exe` | The game session | `eldennet.dll`: GAL, core, store, net, overlay. All ML is reached over HTTP (DESIGN §2.1) |
 
 No helper process is spawned from inside the game, save one: under another loader, EldenNet starts the crash watcher
@@ -78,6 +79,12 @@ stay best effort. Each edit of `providers.toml` or `secrets.toml` is parsed befo
 which makes the same edit on the file as it is then and writes it beside and renames it over, `secrets.toml` with
 §11.5's access list. T6 makes T7–T8 when a self-test or a model list first needs them. Log words: `ai_change
 what=add|add_own|preset|key|key_place|model|model_reset|remove`, with no URL, model id or typed name.
+
+**The calls' two files** (O240; engine 2d7b0afb, WHY§1718). T6 makes an entry of each request a turn of its loop sent and
+of each answer that ended in it, masks it as AI › Payloads is masked, and posts it to T11, which alone holds
+`requests.log` and `replies.log`. At most 16 MiB waits; what comes beyond is dropped, which the log says once. At a
+file's first entry T11 moves the last run's to `<name>.1.log`, and so again past 32 MiB. A forget is posted the same way
+and deletes all four. Log words: `call_files op=write|wait|forget`, with no word of a call.
 
 **GraceUI's calls, as built** (the first in-game build's part 12, 2026-11-20; WHY§216 to §218, §230). T1 alone looks
 for GraceUI and connects (§1.4, §3.2), and makes, with `debug.panel`, the F11 view's context, atlas, panel and hotkey,
@@ -305,6 +312,7 @@ edges link only that target, so `sys`, `reader` and `task` never reach the tools
 | `eldennet` | `DllMain`, the boot sequence, thread spawning, wiring, the effect shell; its foreign entries start with en-proto's `ffi_guard` | `extern "C" BOOL WINAPI DllMain(HINSTANCE, DWORD, LPVOID) noexcept`, `extern "C" __declspec(dllexport) const std::uint32_t eldennet_instance_marker` |
 | `en-launcher` | The launcher program (§4) | CLI only |
 | `en-tools` | The `eldennet-engine` command (built: `render-prompt`, `chat`, `decide`, `probe`, `models`), with the developer tools as its subcommands (§12.3), the replay `GameBackend` | CLI only |
+| `en-devkit` (`devkit/`) | The reader of the player's own game files, read-only (O74, O79; proposals 0002 and 0013). Built: the archives' keys found in the player's own executable, and an index's survey (`eldennet-engine devkit keys`). The key trial is a library of its own, which that command alone links | `en/dk/keys.hpp`, `rsa.hpp`, `index.hpp`, `trial.hpp` |
 
 ```cpp
 // en-core: the seam that lets a later out-of-process core replace the in-process one (DESIGN §13).
@@ -358,7 +366,8 @@ reported; their tests use the structs. Every other message keeps its JSON form.
 | `en-overlay` | `en-proto`; GraceUI's `graceui-sys` (its header-only C helper and thin C++ wrapper), `grace-draw` and `grace-view`, pinned by tag and commit (GraceUI G15, its §2.7); Dear ImGui's core with no renderer backend, at the version GraceUI pins (1.93.0), for F11's context; the Windows SDK's headers | `en-gal` (it can never reach game memory), `en-core`; since GraceUI's G15, MinHook or any other hook library, an ImGui renderer backend, and GraceUI's `grace-host` and `grace-serve` (GraceUI invariant 16; DESIGN R12) |
 | `eldennet` | All of the above and the Windows SDK (`ReadDirectoryChangesW` for T10). Its queues and its logger are our own (§1.3) | — |
 | `en-launcher` | `en-gal`'s offline part (the PE reader and `builds.toml`'s gate) and, through it, `en-proto` (the watch block it shares with EldenNet, §4.14, and `ffi_guard`); nlohmann/json and toml++ (its records and its settings); the Windows SDK; our own BLAKE3 hash (`blake3.cpp`, written from the specification and checked against its published test vectors, for the backup manifests, §4.4), in place of BLAKE3's C implementation, which would have added a C compiler to every build and a third-party target for one function (WHY§174); for `--probe`'s lint of R1's reports, the report vocabularies in `eldennet`'s portable part, `en_shell` (WHY§199); once it serves the dashboard off game (O76), GraceUI's `grace-serve`, pinned by tag (GraceUI G29, §4.13) | Every other module of ours |
-| `en-tools` | `en-core`, `en-prompt`, `en-augur`, `en-store`, `en-llm`, `en-gal`'s offline part, zstd; doctest for its tests | `en-overlay`, the rest of `en-gal` (`sys`, `reader`, `task`) |
+| `en-tools` | `en-core`, `en-prompt`, `en-augur`, `en-store`, `en-llm`, `en-gal`'s offline part, `en-devkit`'s commands, zstd; doctest for its tests | `en-overlay`, the rest of `en-gal` (`sys`, `reader`, `task`) |
+| `en-devkit` | `en-proto`, `en-gal`'s offline part; doctest for its tests. Its commands alone also link `en-launcher`'s core, for `--installed` (since engine 4db16c33) | Everything else, the rest of `en-gal` first: the configuration stops if it ever links the game's memory |
 
 **`en-prompt` inside `en-core`.** `en-prompt` finds every template through a template source of its own
 (`TemplateSource`, built in roadmap S8.1.j), which answers only what a name is (a file, a folder of parts or nothing),
@@ -395,6 +404,7 @@ configuration, which carries the checks below for each module; a CI grep backs t
 | `en-overlay` | Same list as `en-gal`. Since GraceUI's G15 it holds no hook: never unhooking or unloading while the game runs is the rule of GraceUI's `grace-host` (R12) | `abi` (calls across GraceUI's C ABI through `graceui-sys`, the `on_present` callback's entry, spans over its own draw lists) |
 | `eldennet` | Same list as `en-gal` | None. Its `exports` file holds its two exports (`DllMain` and `eldennet_instance_marker`, §2.2) and no cast; `DllMain` calls `en::gal::sys::boot::on_attach`, which does the Win32 work |
 | `en-store`, `en-llm`, `en-prompt`, `en-tools` | No unchecked access to a `std::optional` or an `Expected` (a warning in tests) | No game address. Casts only for a C API's own pointers (SQLite's, libcurl's and WinHTTP's callback contexts, `GetProcAddress`'s answer) |
+| `en-devkit` | Same list as `en-gal` | No game address. It opens the files it is given or finds beside them for reading alone, and writes one report. A key is used in memory only: never written, printed or logged, nor where it lies |
 | `en-launcher` | Same list as `en-gal` | `win` (process creation and injection: the other process's addresses and the Win32 handles). It runs outside the game process, so R9's in-process list does not cover it |
 
 Every raw-address operation and every `reinterpret_cast` carries a `// SAFETY:` note (R9). A CI grep and `clang-tidy`
@@ -425,6 +435,11 @@ byte (GraceUI G2, D53, D83), which the launcher installs only where none or an o
 every file of it against that release's published `graceui.toml`, runs the handshake against it, and records its version
 in `graceui_pin.hpp` beside the floor, for System › Status's "the one this EldenNet came with" (PAGES §4.6.7); the
 release notes name it.
+
+*As built (2026-12-22, engine 4dad5338, WHY§1569):* `tools/release/build.py` makes these checks and packs what a player unpacks: the
+launcher, `eldennet.dll`, `gal/`, the pinned GraceUI's folder, the licences, `README.txt` and `SHA256SUMS`, which is
+signed by hand (§12.1). It also asks `lint --gal gal --for talk --release` (§12.3) and writes no package while a release
+build couldn't hold a conversation. Its kind `play` packs the probe build for the owner alone.
 
 ### 2.6 Build profile and target
 
@@ -641,7 +656,7 @@ number).
 | No EAC bootstrapper | No process named `start_protected_game.exe` | E04 |
 | The game is not already running | No `eldenring.exe` process | E03 |
 | The DLL exists and is ours | The file exists, and its version resource reads `ProductName = EldenNet` | E08 |
-| GraceUI is installed and fits (GraceUI D83, D88) | `Game\GraceUI\graceui.toml` is readable and every listed file matches its size and SHA-256; its ABI major is one EldenNet speaks and its version at least EldenNet's floor. Otherwise the launcher installs the GraceUI release EldenNet carries, never over a newer one, and over an older major only while the carried release still serves that major (GraceUI D74); outside that window it installs only when the player confirms, after naming the mods GraceUI's last log shows connecting on the older major. *As built (part 12, 2026-11-20; WHY§219, §233):* checked after E08, only when EldenNet is to be loaded; our own reader of the `graceui.toml` GraceUI's `tools/release/manifest.py` writes (GraceUI D165): `graceui`, `abi` and `[files]` read, every listed file's size and SHA-256 (our own) checked in the order of their names, a name outside the folder refusing the file; `protocol`, `caps` and `released` accepted whatever they hold, never a failure; ABI major 1 and the floor 0.1.0 (en-proto's `graceui_pin.hpp`). Logged as `preflight graceui=ok\|no_folder\|no_manifest\|unreadable\|file_missing\|size_differs\|hash_differs\|abi_major\|too_old`. Installing the carried release waits until EldenNet carries one (GraceUI D53) | E12 (§4.7), in E08's manner: what is missing or would stop working, by its name inside GraceUI's folder (never a path), and what to do. *As built:* until there is a release to install, the game starts all the same, headless (§10.3); `--probe` and the spikes, headless by design (O90), only log it |
+| GraceUI is installed and fits (GraceUI D83, D88) | `Game\GraceUI\graceui.toml` is readable and every listed file matches its size and SHA-256; its ABI major is one EldenNet speaks and its version at least EldenNet's floor. Otherwise the launcher installs the GraceUI release EldenNet carries, never over a newer one, and over an older major only while the carried release still serves that major (GraceUI D74); outside that window it installs only when the player confirms, after naming the mods GraceUI's last log shows connecting on the older major. *As built (part 12, 2026-11-20; WHY§219, §233):* checked after E08, only when EldenNet is to be loaded; our own reader of the `graceui.toml` GraceUI's `tools/release/manifest.py` writes (GraceUI D165): `graceui`, `abi` and `[files]` read, every listed file's size and SHA-256 (our own) checked in the order of their names, a name outside the folder refusing the file; `protocol`, `caps` and `released` accepted whatever they hold, never a failure; ABI major 1 and the floor 0.1.0 (en-proto's `graceui_pin.hpp`). Logged as `preflight graceui=ok\|no_folder\|no_manifest\|unreadable\|file_missing\|size_differs\|hash_differs\|abi_major\|too_old`. Installing the carried release waits until EldenNet carries one (GraceUI D53). *Since 2026-12-22 (engine 4dad5338, WHY§1569):* the launcher does install it, from `GraceUI\` beside itself, where the game has none, a damaged one or an older one: every file is checked first, the player's own `user\` stays, and a newer one is never touched | E12 (§4.7), in E08's manner: what is missing or would stop working, by its name inside GraceUI's folder (never a path), and what to do. *As built:* until there is a release to install, the game starts all the same, headless (§10.3); `--probe` and the spikes, headless by design (O90), only log it |
 | The game folder is writable | Only needed for the file method (§4.5) | E06 |
 | Other proxy DLLs | `dinput8.dll`, `winhttp.dll` or `dxgi.dll` next to `eldenring.exe` | Information only: "Other mods detected: …". Never blocks |
 
@@ -700,12 +715,12 @@ sequenceDiagram
 | E03 | "ELDEN RING is already running. Close it, then start it again from this launcher." |
 | E04 | "Easy Anti-Cheat is running (start_protected_game.exe). Close the game, then start it from this launcher." |
 | E05 | "This game build (%s) is not supported by this EldenNet version yet. Launch anyway? EldenNet will stay inactive until an update arrives." |
-| E06 | "The launcher could not write steam_appid.txt into the game folder (%s). Move the game to a folder you can write to, or see the install guide." |
+| E06 | "The launcher could not write steam_appid.txt into the game folder (%s). Move the game to a folder you can write to." |
 | E07 | "Your save could not be backed up (%s). Continue without a backup?" |
 | E08 | "eldennet.dll was not found next to the launcher (or at the --dll path)." |
 | E09 | "The game could not be started: %s (code %u)." |
-| E10 | "EldenNet could not be loaded into the game: the %s step failed (code %u). The game was closed again. Antivirus software sometimes blocks this step; see the install guide. Start the game without EldenNet instead?" |
-| E11 | "This launcher must run inside the game's Proton prefix. See the Proton notes in the install guide." |
+| E10 | "EldenNet could not be loaded into the game: the %s step failed (code %u). The game was closed again. Antivirus software sometimes blocks this step: allow the launcher in that software, then try again. Start the game without EldenNet instead?" |
+| E11 | "EldenNet does not run under Proton yet." |
 | E12 | "GraceUI, which shows EldenNet in the game, is missing or damaged: %s. The game starts, and EldenNet runs with nothing shown in the game. Copy the GraceUI folder from EldenNet's download into the game's folder again (see the install guide)." The `%s` names the problem in plain words, a file by its name inside GraceUI's folder and never a path: "there is no GraceUI folder beside the game", "graceui.dll does not match graceui.toml" (added with part 12, 2026-11-20; WHY§219) |
 
 *As built:* when one of E01 to E11 ends the launcher, its exit code is 10 plus the error's number; E12 is told and
@@ -716,9 +731,9 @@ never ends it (WHY§219).
 The notices show on the first run, and again whenever their version number changes. The player can tick "Don't show again" (stored as `notices_seen = <version>`):
 
 > **EldenNet runs offline only.** The game starts without Easy Anti-Cheat and cannot reach FromSoftware's servers. Never take a save you played with mods into online play.
-> **Your saves are backed up, not separated.** EldenNet keeps the last 10 copies in `%APPDATA%\EldenNet\save-backups`. It never edits your save.
+> **You play on your own saves, and EldenNet backs them up.** The last 10 copies are kept in `%APPDATA%\EldenNet\save-backups`. It never edits your save.
 > **What you type is sent to the AI provider you choose.** That may be a cloud service or a program on your own PC.
-> **NPC lines are generated by AI.** They are not written by FromSoftware, and they can be wrong.
+> **What characters say is generated by AI.** FromSoftware did not write it, and it can be wrong.
 > **Your dashboard.** While the game runs, GraceUI serves EldenNet's pages to a browser on this PC at `http://127.0.0.1:%u` (the port is read from GraceUI's own settings; GraceUI D84).
 
 ### 4.9 Proton (placeholder, pending S0-C)
@@ -747,9 +762,12 @@ If the recipe fails, the documented fallback is the player's own me3 profile (§
 
 The page is written by us and lives only in our repository and release zip. It never links to or posts in me3's spaces. Outline:
 1. **EldenNet does not need me3.** The launcher is the normal way to start it. me3 is a separate project with its own rules, which do not allow LLM-related work in its spaces. Please do not ask its maintainers or community about EldenNet. EldenNet support lives in EldenNet's issue tracker only.
-2. **If you already start the game through your own me3 profile** (for example for Seamless Co-op), add `eldennet.dll` to that profile as a native DLL, by its absolute path. No load order is needed, because EldenNet waits for the game by itself.
+2. **If you already start the game through your own me3 profile** (for example for Reforged), add `eldennet.dll` to that
+   profile as a native DLL, by its absolute path. No load order is needed, because EldenNet waits for the game by
+   itself.
 3. **Do not also use the EldenNet launcher for the same session.** If both load it, the second copy stays idle.
-4. **Co-op:** EldenNet goes dormant in any multiplayer or Seamless Co-op session and wakes 5 s after you are alone again.
+4. **Co-op:** EldenNet goes dormant in any multiplayer session and wakes 5 s after you are alone again. While Seamless
+   Co-op is loaded it stays off, even when you are alone (O230): start the game without it to talk to NPCs.
 5. **Saves and online play:** your profile's own save and online settings are yours to manage. EldenNet never writes your save, and it enforces its own offline check whatever the profile says. Back up first with `eldennet-launcher.exe --backup-only`.
 6. **If something fails,** EldenNet shows a banner with the reason. Send the bug-report bundle from the menu (F5, Tools › Bug report).
 
@@ -777,17 +795,58 @@ the game, render or input threads; code never arrives that way. When the game is
 loader, §4.10), T10 makes the same checks at boot for anything new in `plugins/`, and a code plugin stays off until the
 player turns it on with `--plugins`.
 
-### 4.13 The dashboard off game (O76; GraceUI G29)
+### 4.13 The dashboard with the game closed (O76, O232; GraceUI G29; as built)
 
-Once EldenNet's engine runs off game in the launcher (O76 (b)), the launcher serves EldenNet's pages (PAGES) to the
-player's browser with the game closed. It serves them through `grace-serve`, the one server library GraceUI publishes
-for hosts outside the game (GraceUI G29 (a), decided by the owner on 2026-11-16, as recommended; its §7.2 item 26),
-never through a server of its own, so every rule of GraceUI's §7.2 and its invariant 4 holds as in the game: loopback
-only; the `Host`, `Origin` and Fetch Metadata checks, the session cookie and the ticket; a strict CSP; only the files
-`graceui.toml` lists. The home-network switch and pairing (GraceUI G9) stay in the game at first, so the launcher opens
-no network listener. `eldennet.dll` links no `grace-serve`: in the game the server is GraceUI's. What the off-game pages
-show, the settings off game and the handover of the address between the launcher and the game are O76 to O79's fold
-(roadmap S7.12.c).
+`eldennet-dashboard.exe` serves EldenNet's pages (PAGES §4.14) to the player's browser while the game is closed. It is
+the same code as in the game, `eldennet.dll` and `graceui.dll`, loaded by a small program of ours in the game's place:
+what fills the pages is the DLL's own shell, and a second program with a shell of its own would be that code twice. It is
+not the launcher, so that a fault in it can't take the crash watcher down (O71). It links no module of the engine
+(§2.3). [Proposal 0014](../proposals/0014-dashboard-off-game.md) holds the reasons; this is how it stands since
+2026-12-23 (engine 2f650c6d).
+
+**The start.** The program finds the game's folder as the launcher does, puts GraceUI's folder there right (§4.3), loads
+`graceui.dll` from it by its full path, says `GraceUI_ServeOnly` before anything else (no hooks, no window, nothing
+drawn; GraceUI D408), then loads the `eldennet.dll` beside itself. It exports one shared block, `eldennet_off_game`
+(`en-proto`'s `offgame.hpp`), which T1 looks for in the process's own executable: no game exports that name, so the path
+can't be taken there by mistake. Through the block the DLL tells its state, why it failed, the port and the open tabs,
+once a second; the program tells it to stop, and where the game's executable lies, for the devkit's tools.
+
+**T1 off game** is Pin, Safety, Settings, Connect, Ready. The anti-cheat check stands, and a hit serves nothing. There is
+no gate, no discovery, no reader, no crash filter and no watcher. Its log is `logs\dashboard.log`, so that the last
+game's log stays as the game left it. `enabled = false` doesn't end it: turning EldenNet on again may be what the player
+came for.
+
+**The core off game** gets one input first, `OffGame`, and from then on only reads. No schedule, conversation, bark,
+memory job or pool runs, so no line is ever asked for. The model client answers what the player starts from a page: the
+self-test, the lists of models, and a profile's draft. The store reads one saved character at a time (MEM §8.8).
+
+**Its life** (`en-launcher`'s `dash.hpp`):
+
+| What happens | What the program does |
+|---|---|
+| Started by the player | Serves, and opens the browser at the address |
+| Started again while it runs | The first one opens the browser again; the second ends |
+| Started while the game runs with EldenNet | Opens the browser at the game's dashboard, and ends |
+| Started while the game runs without EldenNet | Says so in a dialog, and ends |
+| The game ended with a tab open on its dashboard | The launcher starts it quietly, and the tab goes on by itself |
+| No tab for ten minutes | It ends |
+| The game's process is there (looked for once a second) | It ends: the address is the game's now |
+| The launcher is about to look at the game's files or start the game | It asks the program to end, and waits 3 s at most. No file in use can be replaced, so this comes before GraceUI's folder is put right (WHY§1632) |
+
+**One address**, GraceUI's `dashboard.port`, in the game and out of it. Ending means, in this order: GraceUI's server
+stopped, the file being read closed, the changed settings written, then the process gone. Two seconds is the DLL's
+longest wait for its files, and five the program's for the DLL. GraceUI tries a taken port again, and a page left open
+loads itself again once the other side serves it. The game opens a character's file only when a save is loaded, so the
+two never hold one file together.
+
+**What it never does.** It serves on loopback alone, whatever `dashboard.lan` says; pairing and the hotkeys' bindings
+stay in the game. It writes nothing to the game's folder but GraceUI's own, as the launcher does.
+
+**The devkit's reader is a process of its own** (`eldennet-devkit.exe`; O78, O79; proposal 0013 §13): `eldennet.dll`
+links no devkit code. T6 starts it with a pipe each way when a page of the devkit's needs it, after the player agreed to
+Safe use. It inherits no other handle, its command line is its own name and its environment `SystemRoot` alone; the
+game's path goes through the pipe. A job object keeps it from starting a process, holds it to 1 GiB, and ends it with the
+dashboard. The log has what was asked, how long it took and how it went, never a path or anything the reader said.
 
 ### 4.14 The crash watcher, the watch block, the Mark and R1 (O71, O89, O90; as built)
 
@@ -877,17 +936,31 @@ The gate is computed by the core on every snapshot from the `session` fields (§
 anticheat_ok = !snapshot.session.anticheat                 (C14 atomic, §5.3)
 session_ok   = health.session == Ok                        (group passed its tests and is not tripped)
 in_world     = snapshot.life.main_player
-solo_world   = role == Host && is_my_world && lobby == None && player_set_len == 1
-at_title     = !in_world && screen == Title && lobby == None
+coop_mod_ok  = !snapshot.session.ersc_loaded               (C14 atomic, §5.3)
+solo_world   = (role == Host || !carries_role) && (is_my_world || !carries_my_world)
+               && (lobby == None || !carries_lobby) && player_set_len == 1
+at_title     = !in_world && screen == Title && (lobby == None || !carries_lobby)
 
-clean        = session_ok && anticheat_ok && (solo_world if in_world else at_title)
+clean        = session_ok && anticheat_ok && coop_mod_ok && (solo_world if in_world else at_title)
 ```
+
+- *Since 2026-12-22 (O230; engine 4db16c33, WHY§1603):* `carries_role`, `carries_my_world` and `carries_lobby` say
+  whether the build's table has the field at all, since none of the three has a source we can prove. A field the table
+  has must read as solo; one it has and cannot read counts as not clean, as below. A co-op mod's module keeps the gate
+  closed, at the title too.
 
 - **`clean` false** → the gate goes **false at once**: on the same snapshot, so within ≤ 250 ms (C4).
 - **`clean` true** → the gate goes **true** only after `clean` has held on every processed snapshot for 5,000 ms of mono time, with no snapshot gap longer than 1,000 ms (impl) inside that window.
 - **Unknown values:** a field that cannot be read, a value out of the enum range, or a `gap` snapshot all count as not clean.
 - **The `at_title` clause** gives the wizard's self-test (DESIGN §11.5) a place to run, because at the title screen there is no `PlayerGameData` to read a role from. At the title the lifecycle is still Dormant for speech (§6.8), so the title clause only permits network calls for the wizard and the silent self-test.
 - **If `session` fails its self-test or trips,** `session_ok` is false for the rest of the session. AI stays off; that is L1 for the structural case (DESIGN §4.4).
+- *2026-12-19 (WHY§1359):* the gate still closes at once on a `gap` snapshot and reopens only after its 5,000 ms. It
+  remembers a closure caused by a gap alone (every other clause clean) until it opens or another clause fails, and
+  the conversation holds through it for up to 10 s instead of ending (NPC §5.8); nothing is sent while it is closed.
+- *2026-12-25 (WHY§1840):* a `gap` snapshot counts as not clean only when more than 1,000 ms (`kGateMaxGapMs`) went
+  unseen before it. One that follows sooner is judged on what it says itself, by every other clause: it is whole, and
+  company that came in the moment not seen closes the gate on it. The owner's first long session had lost one reading
+  in 458, and each had shut the gate for 5 s.
 
 ### 5.2 Effects of a false gate
 
@@ -905,7 +978,7 @@ The net also refuses any request while `AI_ALLOWED` is false. A core bug therefo
 | When | Thread | Check |
 |---|---|---|
 | Init, in the Safety state | T1 | `EnumProcessModules` on our own process: any module whose file name starts with `EasyAntiCheat` (case-insensitive). The parent process (`CreateToolhelp32Snapshot`, `th32ParentProcessID`) has the image name `start_protected_game.exe`. If the parent has already exited, the parent clause is skipped |
-| Every 60 s | T10 | The module clause again; also refreshes `ERSC_LOADED` (a module named `ersc.dll`) |
+| Every 60 s | T10 | The module clause again; also refreshes `ERSC_LOADED` (a module named `ersc.dll`). Since 2026-12-22 (O230): `ERSC_LOADED` is read at init too, and T10 looks every 5 s for the first two minutes, since a loader may bring the mod in after EldenNet. Neither module is forgotten once seen. A list of modules Windows does not give, however often it is asked in 200 ms, is no answer: at init it counts as a hit, later the next look asks again |
 
 A hit at init → the L1 banner through GraceUI's notice-only mode: GraceUI makes the same check before it hooks, draws notices only, and answers `connect` with `inactive (anti-cheat)` (GraceUI D88). A later hit → `ANTICHEAT = true` → the gate goes false for the rest of the session, with the banner, and EldenNet withdraws its space from the browser view (GraceUI D81).
 
@@ -976,6 +1049,12 @@ values to filter by.
 *Later (2026-12-18):* 17 items, 39 classes and 110 fields, the seventeenth item the talk's static (WHY§1306, §1307).
 *Later (2026-12-19):* 17 items, 42 classes and 116 fields, with round 34's leads beside the talk record (the fade,
 whom a speaker speaks to, the offer to talk), read through the layout and still leads (WHY§1334).
+*Later (2026-12-19, K211):* 19 items, 42 classes and 116 fields: the offer's two statics are optional items (`speech_a`,
+`speech_b`), placed by a build's table alone, as the talk's static is; the snapshot's `ui` carries the offer from them
+(`offer_kind`, `offer_shown`, `offer_at_hand`).
+*Later (2026-12-19, round 35):* 19 items, 46 classes and 131 fields: round 35's leads for the menus (six numbers of
+the menus' object, three of its pointers told as there or not, five numbers behind them) and the HUD's candidate for
+hud_state, in a class of its own, all read in plan 18 alone and all still leads (WHY§1356).
 
 **Group labels.** The boss bars belong to `ui`. The lifecycle subset is `WorldChrMan.main_player` (in `world`) plus the screen state and load counter (in `ui`). The `boss_fight_active` cross-check is in `player`. That keeps exactly the eleven breaker groups of DESIGN §4.3 (DESIGN §4.1 now uses the same labels). `status` is optional, off until S8 passes; its trip turns off status awareness and the runtime sleep signal only (DESIGN O40).
 
@@ -1242,7 +1321,8 @@ fields = { chr = { off = 0x0, ty = "ptr", group = "world" }, distance = { off = 
 
 # Since 2026-11-23 (WHY§506, §534; Lodestar, engine 5024ee9): a field may say far = true. Its off may then lie
 # anywhere below 0x100000, off + size included; it is a whole number, f32, bool8, bit, bits, ptr, handle, vec3f or
-# dlvector, of at most 32 bytes (never utf16[n], mat4f, dlmap or an array). The reader fetches it by a guarded copy
+# dlvector, of at most 32 bytes, or since 2026-12-22 (engine 4db16c33) an array of at most 1,024 bytes (never utf16[n],
+# mat4f or dlmap). The reader fetches it by a guarded copy
 # of its own at the object's address plus off, into the object's buffer past the class's copy, each at a multiple of
 # eight; the object view reads it there like any field, and each copy counts against the tick's reads and bytes. A
 # class with far fields needs a copy_size, which may be 0 only where every field is far and there is no rtti. The
@@ -1275,7 +1355,7 @@ npc_param_ids  = []
 ```
 
 - **Our labels, the game's names as values** (decided 2026-11-16, WHY§164). The code reads classes and fields by labels
-  of our own (`roles.hpp`: 17 items, 42 classes, 116 fields since round 34's leads, 2026-12-19); the game's class names appear only as `rtti` values, its
+  of our own (`roles.hpp`: 19 items, 46 classes, 131 fields since round 35, 2026-12-19); the game's class names appear only as `rtti` values, its
   runtime class names only as `singleton` values, and its text tables only in `[fmg]`, so the code holds no name of the
   game's. `register_abi` is a table of registers, not a variant's name, because the derivation reports registers, and a
   variant in code would need a table of the game's argument orders in code (WHY§123).
@@ -1294,6 +1374,8 @@ npc_param_ids  = []
   - enum tables are total over the `range` of the fields that use them;
   - up to 64 problems are reported, each with where it was and what was wrong, never a value; a `gal/` file over
     256 KiB is refused unread. `eldennet-engine lint --gal` makes the same checks without the gate.
+    Since 2026-12-22 (engine 4dad5338, WHY§1559) `--needs` lists what each read group still lacks, and `--for talk` fails while a first
+    conversation lacks anything, with `--release` counting confirmed entries alone.
 - **Lead and confirmed:** a release build refuses a layout that has any `lead` entry, so every offset is confirmed before players run it. Dev builds accept leads, with a warning banner.
 - **A lead `[task]` may hold its group alone** (decided 2026-11-17, WHY§197). The offline round gives the group's
   index, and the rest of `[task]` is the in-game round's to find, so it is left out rather than guessed: such a layout
@@ -1314,7 +1396,8 @@ confirmed. Who runs the reading is `FrameProvider` (`GameTask` or `OwnThread`); 
 which. For a reader that is not in step with the frame the backend reads steadily (`BackendOptions::steady`):
 structure words are read again before a snapshot is published and one that changed drops the reading
 (`ReadError::Unsteady`), a change of the lifecycle is published at its second sighting, and a group's fault counts
-toward its breaker only when it comes twice running.
+toward its breaker only when it comes twice running. A reading dropped for a changed word is read again at once, twice
+at the most, so that it leaves no gap (WHY§1732); one held back for its second sighting is not.
 
 ```cpp
 // en-proto
@@ -1486,7 +1569,7 @@ class GuardedReader {
 
 **Reading copied values.** `ObjView` reads fields from the copied bytes by layout offset, with bounds-checked `get`. Each typed field is checked against its `range`.
 
-**Budget per tick** (impl): ≤ 512 copies and ≤ 256 KiB. Past either cap, the snapshot is abandoned for this tick and the next snapshot carries `gap = true`; this counts as a soft fault.
+**Budget per tick** (impl): ≤ 512 copies and ≤ 256 KiB on the game's own frame; ≤ 4,096 copies and ≤ 1 MiB on a thread of our own (§6.7), where the fullest reading measured at the game's sizes takes 1,358 copies and 101 KiB (WHY§1733). Past either cap, the snapshot is abandoned for this tick and the next snapshot carries `gap = true`; this counts as a soft fault. A flag frame looks at what is left before each group of flags: too little for the deepest walk gives the frame up, counted (`flags_short`), and the reading stands without its flags.
 
 **Faults.**
 - A caught exception, or a failed plausibility check on a structural field, is a **hard fault** for the field's group (§6.7).
@@ -1513,7 +1596,9 @@ Each snapshot tick:
 
 ### 6.7 Read groups, self-tests and breakers
 
-**Phase A** runs on the first ticks after registration, wherever the game is (usually the title). **Phase B** runs at each playthrough start, on the first in-world snapshots (DESIGN §4.3). A phase-A test that needs the world is deferred to phase B.
+**Phase A** begins on the first ticks after registration, wherever the game is, and lasts at most 8 of them. **Phase B** runs at each playthrough start, on the in-world snapshots (DESIGN §4.3). A phase-A test that needs the world is deferred to phase B.
+
+*Amended 2026-12-24 after the owner's first test and an independent read of its mend (WHY§1725, WHY§1726, WHY§1728):* the process begins with none of the game's objects made, at the title some are still missing, and a quit takes some away before the body goes. So no group is tested before the game is up (its title shown, or the main player there), and what is not there is waited for without a limit and counts against nobody: every snapshot outside a loading screen looks again. What is there and can't be right turns its group off, alone, once it has stood: an instance of another class, or a text or param table of another form, for 30 looks running (3 s), and phase-B values that can't be right for 300 full snapshots of a world (30 s; 600 for `text` and `params`). A group that has once passed phase B is only waited for in a later world. A number of the screen or the HUD that the layout has no word for is read as unknown and logged, and is no fault. `player_set_len` counts only when the set holds the main player, and is 0 otherwise. `PlaythroughReady` goes out once `session`, `world` and `player` have passed and the sheet has named the same character in five readings running; it is told again when the sheet then names another, or when the play time goes back, and the core then begins that character's playthrough. When a world has stood for 30 s and can't be read, the core's state says so (`waits_long`): Home and the lamp say "Still waiting", and the log names the groups. The log also names each group as it passes, and each object as it comes or goes.
 
 | Group | Phase A | Phase B | Per-tick plausibility | Structural |
 |---|---|---|---|---|
@@ -1525,11 +1610,12 @@ Each snapshot tick:
 | `text` | ≥ 20 tables | Known NpcName and PlaceName IDs give 1–64 printable chars | String length ≤ 256 UTF-16 units | No |
 | `ui` | `hud_state` in 0–3; screen state in {0, 1, 256} | Banner and popup values in range | The same | No |
 | `place` | — | The place ID resolves; hour < 24 | The same | No |
-| `camera` | — | Orthonormal rotation (each row's length within 1 ± 0.01, rows orthogonal within 0.01); FOV in 0.3–2.5 rad | The same | No |
+| `camera` | — | Orthonormal rotation (each row's length within 1 ± 0.01, rows orthogonal within 0.01); FOV in 0.02–2.5 rad (since 2026-12-24, WHY§1746) | The same | No |
 | `params` | Known rows found; row sizes match the paramdef | — | Row IDs ascending in the descriptor table | No |
 | `status` | — | Every walked list ends within its bound; classified statuses map to DESIGN §9.9's set; the Tarnished's gauge slots in range | The same | No |
 
-**Breaker.** Each group counts hard faults in a sliding 60 s mono window. On the third fault it trips: the group is off
+**Breaker.** Each group counts hard faults in a sliding 60 s mono window; a reader on a thread of its own counts one
+only when two readings running show it, and at most one a second (2026-12-24, WHY§1728). On the third fault it trips: the group is off
 for the session, its fields read as empty (`std::nullopt`), the features that depend on it degrade (§6.8), and one toast
 names the reduced feature (R8). There is no half-open state in v1: a reset needs a restart. A structural group tripping
 moves the ladder to L1, and the task goes inert.
@@ -1610,6 +1696,10 @@ own labels) is reviewed into a draft table; R1's call (step 3) leaves the round 
 in game that names the statics by their instances' classes and adds the witnesses; and the release of `gal/` carries
 the new build's table, `ids.toml` and `recipes.toml`, with no pattern cut from the game. The steps below describe the
 rounds as they ran on 2.7.2.0 and stay until L5 lands.
+*Since 2026-12-24 (S15.1.b; WHY§1782):* the day itself, step by step with its times, is in
+[docs/ops/patch-drill.md](../ops/patch-drill.md). R1 is now the managers' round (plan 0), which writes the new build's
+draft table; `eldennet-engine lodestar carry` makes the layout from it and the last build's, with all that is carried
+over as leads, and `lodestar diff` says what differs. No call is made in the game. Steps 5 and 6 below stand.
 
 ```mermaid
 flowchart LR
@@ -1656,7 +1746,12 @@ struct Life { bool main_player; /* WorldChrMan */ Screen screen; /* CSMenuMan: I
   std::optional<std::uint32_t> load_counter; /* CSNowLoadingHelper */ };
 struct Ui { HudState hud; /* CSFeMan 0–3 */ std::optional<std::uint16_t> banner; /* CSFeMan, empty if 0 or -1 */
   std::optional<std::uint32_t> popup_talk_id; /* CSMenuMan popup, empty if < 0 */
-  bool talk_cam; /* GameMan id != -1 */ bool subtitles_on; /* GameDataMan settings */ };
+  bool talk_cam; /* GameMan id != -1 */
+  std::optional<bool> subtitles_on; /* GameDataMan settings; empty where not read (WHY§1689) */
+  std::optional<ChrHandle> talk_speaker; std::optional<std::uint32_t> talk_line; /* the talk's record (WHY§1309) */
+  bool subtitle; /* a line of the game's own stands on the screen (WHY§1748) */
+  std::optional<std::uint32_t> offer_kind; std::optional<bool> offer_shown;
+  std::optional<ChrHandle> offer_at_hand; /* the game's offer of an act with a character at hand */ };
 struct Player {
   ChrHandle handle; std::uint16_t level; std::uint8_t archetype; BodyType body;                 // PGD
   Meter hp, fp, stamina;                                                                         // data module
@@ -1677,6 +1772,7 @@ struct Chr { ChrHandle handle; std::uint32_t param, model, entity; std::uint8_t 
   std::int32_t recv_dmg_type; std::uint8_t throw_state; float dist_m; /* |pos - player.pos|, computed by us */
   float bearing_deg; /* vs camera forward; NaN without camera */ bool on_screen;
   StatusSet statuses; /* bitset of DESIGN §9.9 */ std::optional<bool> asleep; /* empty until S8 */
+  std::optional<bool> off; /* loaded and switched off by the game; empty where not read: the core fills it (WHY§1688) */
   BlockId block; std::array<float, 3> pos; };
 struct CameraView { std::array<float, 16> view; /* the camera's transform: rows 0-2 right, up, forward; row 3 its
   place */ float fov_rad; /* the picture's whole vertical angle (WHY§1159) */ float aspect; /* the view's own */ };
@@ -1787,7 +1883,8 @@ struct RenderFeed {
   the recorder writes `<date>-<time>-<pid>-<n>.ensnap.jsonl`: plain JSON Lines, no zstd (DataPiler reads it with
   Python 3.10's standard library), numbers only by construction. Each line is one report of the kind `recording`
   through en-gal's closed-vocabulary writer, `{"report":"recording","schema":1,"t":<mono ms>,"k":<kind>,...}`, with the
-  kinds `header`, `snap`, `life`, `banner`, `change`, `cmd` and `mark`, so `eldennet-engine lint --recording` and
+  kinds `header`, `snap`, `life`, `banner`, `change`, `cmd`, `mark` and, since 2026-12-24, `step` (a step's number borne
+  out in play or not, MEM §6.3), so `eldennet-engine lint --recording` and
   DataPiler's guard check every line by the same rules as `derive.json`. A text look-up keeps its table, id and whether
   it was found; a param row its param, id and field count; `PlaythroughReady` its slot, class, keepsake, play time and
   the name's length; no SteamID is read. The header's text-valued fields (`build`, `content_hash`, `seed_root`,
@@ -1886,7 +1983,7 @@ struct Observations {
 | `hp_frac` | f32 0..1 | chr, player | `hp.cur / hp.max`. Not sampled when `hp.max == 0` |
 | `hp_delta` | f32 | chr, player | (prev hp − hp) / max, over the last processed snapshot |
 | `dead` | bool | chr, player | Dead bit |
-| `team_hostile` | bool | chr | Live `team` ∈ the `teams.toml` hostile set {6, 7, 27, 29}, and not a persona with clear hostility bits (DESIGN §5.3) |
+| `team_hostile` | bool | chr | Live `team` ∈ the `teams.toml` hostile set {6, 7, 27, 29, 48}, or it has struck the Tarnished since it came (no persona, and none called to their side), or was so within the last 10 s and now reads no side, and not a persona with clear hostility bits (DESIGN §5.3) |
 | `team_turned` | bool | chr | Live `team` ≠ the `team` of its `NpcParam` row (`Chr.param`, resolved through `ResolveParams`): a charmed foe or a summon fighting on a side not its own (§8.7). To verify in game (S7); never sampled until then |
 | `dist_m` | f32 | chr | `Chr.dist_m` |
 | `on_screen` | bool | chr | `Chr.on_screen` |
@@ -1989,7 +2086,8 @@ subjects = { kinds = ["world"] }
 signal = "boss_active"
 detect = { kind = "falling_edge" }
 debounce_ms = 1000
-payload = "boss_outcome"      # Victory on banner 1–4 or 22, or a boss flag rising; Death on PlayerDied; else Left after 10 s
+payload = "boss_outcome"      # Victory on banner 1–4 or 22, a boss flag rising, or every foe of the bars seen dead; Death on
+                              # PlayerDied; after 10 s Unknown where a foe was lost to sight with its bar up, else Left
 class = "P"
 key = "boss:{fight_id}"       # fight_id = the EventId of the matching BossFightStarted
 confidence = 1.0
@@ -1997,7 +2095,7 @@ audience = { radius = "death" }
 priority = 5
 ```
 
-`payload` names a builder registered in code (impl). The `boss_outcome` builder may defer emission by up to 10 s: Victory and Death emit as soon as their evidence is seen, and Left emits only when the 10 s window ends without either (DESIGN §6.5).
+`payload` names a builder registered in code (impl). The `boss_outcome` builder may defer emission by up to 10 s: Victory and Death emit as soon as their evidence is seen, and Left or Unknown emits only when the 10 s window ends without either (DESIGN §6.5; WHY§1772).
 
 **Load-time validation** (no unknown keys; any error keeps the old rule set and shows a toast naming the file and line, DESIGN §11.4):
 - `id` is unique; `emits` is in the `EventKind` catalogue; `signal` is in the registry; the detector is type-compatible (edges on bool signals, `changed_stable` on bool, enum or id signals, crossings and windows on numbers, `count_increment` on integers, `enter_radius` on `dist_m`).
@@ -2027,7 +2125,8 @@ priority = 5
   once.
 - **The boss outcome**: `fight_id` is the session's ordinal of the fight, not the start's EventId (which is not given
   yet when its key is made). Victory's evidence is a victory banner at any snapshot since the fight began (it may show
-  before the bars go), Death's a PlayerDied emitted since; the earlier wins; Left when 10 s pass from the falling edge
+  before the bars go), or that everyone its bars have shown is dead (engine 5d019e01, WHY§1690), Death's a PlayerDied
+  emitted since; the earlier wins; Left when 10 s pass from the falling edge
   without either. A boss flag's evidence waits for the flag catalogue (v0.2).
 - **Errors** are `RuleError`s (file, line, problem; a toast's text); any error refuses the whole set, so a reload keeps
   the old one (`Core::load_rules`). The build's own bounds beside the ones above: a window ≤ 10 s, `stable_ms` and
@@ -2050,7 +2149,7 @@ struct GraceRested { std::optional<std::uint32_t> grace; }; struct RestEnded {};
 struct GraceLit { std::uint32_t flag, grace; };                                  // BonfireWarpParam flag rising
 struct FlagChanged { std::shared_ptr<const std::string> alias; bool value, verified; };
 struct BossFightStarted { FixedVector<BossRef, 3> bars; };
-struct BossFightEnded { BossOutcome outcome; /* Victory|Death|Left */ FixedVector<BossRef, 3> bars; };
+struct BossFightEnded { BossOutcome outcome; /* Victory|Death|Left|Unknown */ FixedVector<BossRef, 3> bars; };
 // personas
 struct PersonaSeen { PersonaId persona; };                 // ≤ 10 m for 2 s; re-arm > 30 m or after loading
 struct PersonaApproached { PersonaId persona; };           // T: ≤ 6 m for 1 s; re-arm beyond 10 m
@@ -2062,7 +2161,7 @@ struct NativeTalkStarted { std::optional<PersonaId> persona; TalkSignals signals
 struct NativeTalkEnded { std::optional<PersonaId> persona; std::uint32_t held_ms; };
 struct StageChanged { PersonaId persona; StageId from, to; };                             // P, the persona only
 // player
-struct PlayerDied { std::optional<ActorRef> killer; bool in_boss; };  // dead rising | deaths +1 | banner 5; dedup 5 s
+struct PlayerDied { std::optional<ActorRef> killer; bool in_boss; };  // dead rising | deaths +1 | banner 5; one a death
 struct MountChanged { bool riding; };                                                     // K 30 s
 // combat (K)
 struct Struck { std::optional<ActorRef> att; ActorRef vic; bool hard, unseen; std::uint16_t count; float frac_total;
@@ -2128,6 +2227,9 @@ stateDiagram-v2
   - `Hit`, conf 0.9: `hit_player ∨ hit_by_player`;
   - `LockClosing`, conf 0.6: `locked_by_player`, `dist ≤ 20 m`, and the distance shrank ≥ 3 m over 2 s;
   - `Near`, conf 0.6: `dist ≤ 8 m`;
+  - a loss of health of its own while it is near or locked on to, conf 0.6, only where the build can't say who struck
+    (`ReadHealth::strikers_known` is false; engine 5d019e01, WHY§1690): it is no word on whose blow it was, and it keeps
+    the 12 s from running out;
   - `LockOnly`, conf 0.3: `locked_by_player`.
 - **NPC pairs:** `Hit` (0.9) from a hit exchange either way, read from HP deltas and `last_hit_by`, once S7 verifies `last_hit_by` for NPC attackers (until then NPC pairs never engage, and a `Struck` on an NPC victim whose `last_hit_by` names another NPC carries `att: None`); `Near` (0.6, ≤ 8 m) once S7 verifies the team-pair table. Lock-on conditions are the Tarnished's only.
 - **`fled`** is computed when the engagement ends: the player's distance grew ≥ 15 m within the last 5 s, and it is now > 25 m.
@@ -2166,6 +2268,8 @@ stateDiagram-v2
   20 m); another character's is unknown until S7. For the Tarnished struck, its `last_hit_by` names the attacker if
   that is a present character within 20 m, else the hit is unseen. An unseen hit names no attacker (`att` empty, its
   key `unseen`; an unknown one's `none`).
+- **Whose hand a death was at** (`PlayerDied`'s killer, `PersonaDied`'s `by_player`, `KilledNear`; since engine
+  4db16c33): the death's own mark, `felled_by`, where the build tells it, else `last_hit_by`, which is a blow's.
 - **Loading**: on `LoadingStarted`, engagements, squads and the K store are cleared silently, the characters
   forgotten and `enter_radius` re-armed; the Tarnished's and the world's detectors carry on (a fast travel still enters
   its place). Trackers are dropped 2 s after a character is last seen, at most 256 at once.
@@ -2364,7 +2468,7 @@ stateDiagram-v2
   Ready --> Playthrough: main_player true (very late load)
   Title --> Playthrough: main_player, phase-B tests, slot/name/play time valid
   Playthrough --> InWorld: DbOpened and rollback resolved
-  InWorld --> Loading: main_player false, load counter moved, or screen != InGame
+  InWorld --> Loading: main_player false, load counter moved, screen Loading or Title, or another character named
   Loading --> InWorld: same playthrough key, screen InGame, counter stable
   Loading --> Playthrough: different playthrough key
   Loading --> Title: screen == Title
@@ -2379,7 +2483,7 @@ stateDiagram-v2
 | → Ready | `Lifecycle::DataReady{caps}` from the task | Load content. Ask for the grace and place-name param export through `ResolveParams` batches (≤ 1 ms per tick). Open `pools.sqlite` and `diag.sqlite`. Run the silent self-test if the gate allows (§11.7) |
 | Ready/Title → Playthrough | `life.main_player`; phase-B results in `health`; `player.save_slot` in 0–9; the name is valid (from `PlaythroughReady`); `play_time_ms` > 0 and rising over 2 snapshots | Compute the playthrough key `(SteamID, slot, fp8)` (DESIGN §10.5). Send `DbRequest::Open`. Writes are buffered until the rollback check resolves |
 | Playthrough → InWorld | `DbResult::Opened{rollback}`: silent trim, modal, or clean | Close open conversations and queue their memory jobs. Load facts. Lift the write buffer |
-| InWorld → Loading | `!life.main_player`, or `life.load_counter` changed, or `life.screen != InGame` | End the conversation (commit shown lines only, reason `travel`). Clear barks, K events, squads and engagements. `SetTracked{[]}`. The task now reads only the lifecycle subset (R11) |
+| InWorld → Loading | `!life.main_player`, or `life.load_counter` changed, or `life.screen` is Loading or Title (a screen that can't be read, or has no word yet, is no leaving: 2026-12-24, WHY§1728), or a `PlaythroughReady` naming another character than the one under way | End the conversation (commit shown lines only, reason `travel`). Clear barks, K events, squads and engagements. `SetTracked{[]}`. The task now reads only the lifecycle subset (R11) |
 | Loading → InWorld | `main_player`, `screen == InGame`, and the load counter the same on 2 consecutive snapshots | Re-arm `PersonaSeen` (DESIGN §6.5) |
 | Loading → Playthrough | The new key ≠ the old key (slot or fingerprint changed) | Flush and close the old DB, then the Playthrough actions |
 | → Title | `screen == Title` | Flush and close the playthrough DB. Journey state cleared |
@@ -2389,7 +2493,7 @@ stateDiagram-v2
 | Active → Dormant | Gate `clean` false (§5.1) | §5.2 effects. The badge shows in the world when the cause is the session, never for a loading screen alone (§5.4) |
 | Dormant → Active | `clean` for 5 s | Badge removed. Barks and chat become available on the next step |
 
-The task sends `Lifecycle` messages for `DataReady`, the playthrough identity (`PlaythroughReady{slot, name, archetype, keepsake, play_time_ms}`, read once) and group trips. Everything else is derived by the core from snapshot fields, so a lost lifecycle message can always be rebuilt (C2).
+The task sends `Lifecycle` messages for `DataReady`, the playthrough identity (`PlaythroughReady{slot, name, archetype, keepsake, play_time_ms}`, told once five readings running agree and again when another character's sheet is there) and group trips. Everything else is derived by the core from snapshot fields, so a lost lifecycle message can always be rebuilt (C2).
 
 *v0.1's slice, as built (2026-11-16; WHY§176):* a playthrough is told by `PlaythroughReady`'s slot, name, class and
 keepsake, compared as they are (the store's fp8 is its file name). Loading → InWorld also needs the same character: a
@@ -2431,13 +2535,13 @@ running out of memory. The caps keep each of these out of reach.
 
 | Resource | Cap (impl unless cited) |
 |---|---|
-| Template rendering | The template engine (en-prompt on inja, built, O84; NPC §7.1): nesting depth ≤ 16 (built); output ≤ 64 KB; a bound on render steps |
+| Template rendering | The template engine (en-prompt on inja, built, O84; NPC §7.1): nesting depth ≤ 16; ≤ 20,000 steps a render, the renders inside it counted in; a value ≤ 256 KB and 32 levels; a template's text ≤ 64 KB; `range` ≤ 10,000 numbers (all built; WHY§1514) |
 | JSON parsing (memory jobs, pools, SSE payloads) | Input ≤ 256 KB; nesting depth ≤ 32 (checked before nlohmann/json parses it; built: en-proto's `parse_json`, on every JSON en-llm parses). A model list, read as it parses and keeping only its ids, has its own bound: 1 MB from a local probe, 8 MB from a provider, and the same depth |
 | SSE | Line ≤ 64 KB; total response ≤ 1 MB; a stream that passes 16 KB of display text is cancelled and ends as `Truncated` with the text that fitted (built) |
 | Sanitizer and splitter | Input per reply ≤ 16 KB; iterative, never recursive; output 600 bytes per reply and 180 per page (DESIGN §8.4) |
 | Predicate DSL | Expression ≤ 1 KB; parse depth ≤ 32 |
 | Regex | RE2 (linear time), where a pattern comes from content, with `max_mem` at 2 MB for its compiled program and its DFA together; patterns ≤ 1,024 bytes; `std::regex` never on content or player text |
-| Content files | 64 KB per file, 16 KB per persona, card or character profile (DESIGN §11.4); the override tree and the player's `profiles\` together ≤ 8 MB and ≤ 2,000 files; `profiles\` ≤ 256 files of ≤ 8 KB |
+| Content files | 64 KB per file, 256 KB for `flags/catalog.toml` alone (WHY§1685), 24 KB per persona (WHY§1713), 16 KB per card or character profile (DESIGN §11.4); the override tree and the player's `profiles\` together ≤ 8 MB and ≤ 2,000 files; `profiles\` ≤ 256 files of ≤ 8 KB |
 | Core memory | Event FIFO 256; RAM ring 4,096; trackers 256; K store 512; text cache 4,096; param cache 2,048; target ≤ 64 MB resident for all of EldenNet |
 | Threads | Core stack 8 MB; the net's workers 2 MB each (built: en-llm's `StackThread` for the handle's workers and dispatcher and WinHTTP's drivers); no recursion on T2–T5 |
 | SQLite | `PRAGMA max_page_count` sized to a 512 MB file cap; `diag.sqlite` rotated at 50 MB (DESIGN §10.5) |
@@ -2453,7 +2557,7 @@ running out of memory. The caps keep each of these out of reach.
 | Task or structural group tripped | L1 | Banner: "EldenNet stopped reading the game after an error. Your game is not affected." |
 | Optional group tripped | L3 | One toast naming the feature, for example "Floating labels are off for this session." |
 | Core subsystem disabled | L3 | Toast: "Conversations are off for this session after an internal error." |
-| Store tripped | L3 | Toast: "Memory is off for this session." |
+| Store tripped | L3 | Toast: "Memory is off for this session." It stays in Home's Problems while it holds (2026-12-24) |
 | No healthy provider | L2 | Badge: "AI paused: provider unavailable"; the menu's Home and AI pages lead with the cause (PAGES §4.4) |
 | Slow first token, no reply in 20 s, 401/403, 429, lint twice | — | As in DESIGN §2.7 |
 | Multiplayer | Dormant | Badge: "EldenNet paused (multiplayer)" |
@@ -2521,6 +2625,13 @@ fallback = "google/gemma-4-31b-it"
 # slot, and for the fallback the primary model's
 ```
 
+- **Where models run** (*2026-12-24, O248; engine 2d7b0afb*). `where = "cloud" | "own" | "both"` stands at the head of
+  `providers.toml`: which side the pages offer and the jobs are kept to. A provider is on the player's own side when it
+  is `local`. A change moves the jobs that stand on the other side to the first provider there that answers, and what
+  each job had comes back with the way back, for the session. With nobody on the chosen side yet, the jobs stay where
+  they are until there is, so that characters go on answering. A file without the line is read by its entries.
+- **A name beside the id** (*2026-12-24*). An entry may have a `name`, what the pages show. The id is made from the name
+  the player gave, else numbered (`server`, `server-2`), and never from the address.
 - **Base URLs, and keys in clear text** (*2026-11-21, as built: S11.4.a's third slice; O98 (a)*). One check in
   en-proto (`base_url.hpp`) serves AI › Providers' form, `parse_config` on the player's own `providers.toml` and the
   pages' key rows:
@@ -2548,6 +2659,10 @@ fallback = "google/gemma-4-31b-it"
   lower-cased and a trailing '/' taken off. The entry is `flavor = "openai"`, `json_mode = "json_schema"`; local (no
   `key_ref`) when it is reached by `http://` on this PC or the home network, cloud with `key_ref = "secrets:<id>"`
   otherwise. A key set on the row of a provider of this PC with no `key_ref` gives it `secrets:<id>` first.
+  *2026-12-24 (O248, engine 2d7b0afb; WHY§1777):* the form takes an address as a program or a site gives it: without a
+  scheme on this PC or a private address, with or without `/v1`, or a call's whole path, which is cut back to the base.
+  A name is not asked for. The entry asks for JSON by schema; a server that refuses such a request is sent the bare
+  one, as any provider is (§11.2).
 - **A key's states** (*2026-11-21, as built, S11.4.a's fourth slice*). A provider with no `key_ref` takes no key while no
   call has asked for one: the pages show Not needed and refuse a key on its row. Once a call is refused for want of a
   key (HTTP 401 or 403), its row takes one, which gives it `secrets:<id>` first; a provider reached by `http://` on
@@ -2562,7 +2677,7 @@ fallback = "google/gemma-4-31b-it"
 | `FirstTokenTimeout` | No content delta by the slot's first-token time | Fallback model once (already sent if a backup request started, below), then "…" and a toast | Seed | Retry once | Retry (2 total), then requeue | +1 failure |
 | `TotalTimeout` | Total time exceeded | Commit shown pages; "…" and a toast | Seed | Keep seeds | Requeue | +1 |
 | `RateLimited` | HTTP 429 | Fallback model once, then a toast | Seed | Drop the batch | Requeue | Provider cooling 60 s (honour `Retry-After` up to 300 s, impl) |
-| `Auth` | HTTP 401/403 | Toast "API key rejected: paste it again on AI › Providers" (O120, 2026-11-24) | Seed | Drop | Requeue | Provider disabled until `providers.toml` or `secrets.toml` changes |
+| `Auth` | HTTP 401/403 | Toast "API key rejected: paste it again on AI › Models and servers" (O120, 2026-11-24) | Seed | Drop | Requeue | Provider disabled until `providers.toml` or `secrets.toml` changes |
 | `BadRequest` | HTTP 400/404/422 | Retry once without the optional fields (`json_schema`, `stream_options`, the rest of `extra_body`), but never without the reasoning switch or the quantisation floor (below), then a toast | Seed | Drop | Retry once stripped the same way, then requeue | Not counted (our request) |
 | `Server` | HTTP 5xx, connection reset | Fallback model once | Seed | Retry once | Requeue | +1 |
 | `Empty` | `[DONE]` with no content | Fallback model once | Seed | Batch rejected | Retry | +1 |
@@ -2662,11 +2777,17 @@ flavour. The keys stay with those entries (`key_ref`, §11.5): a preset never ho
 line: a preset with neither form or with both, a slot naming a provider its preset does not define, and one name given
 to two providers.
 
+*Since 2026-12-22 (engine 4dad5338, WHY§1567):* `models.toml` is written, with OpenRouter's preset alone, and is built into the DLL; the
+models it names are O229's decision, and differ from the draft below. A file of the same name beside the DLL takes its
+place.
+
 Two cloud presets ship (O88): OpenRouter's, `cloud-budget`, offered first, and NanoGPT's, `cloud-nanogpt`. A preset
 that names its models is measured before it ships, and again whenever a model changes: its `decisions` and `bark_live`
 models must reach a first token within 1.5 s, those slots' first-token budget, which DeepSeek V3.2 through NanoGPT
 missed at 2.9 s (WHY§108). NanoGPT's models are to be measured (run 3's timings, roadmap S8.1.h); OpenRouter's stay
-X1's to confirm or replace (DESIGN §11.3).
+X1's to confirm or replace (DESIGN §11.3). *Since 2026-12-22 (engine 4db16c33, WHY§1604):* `eldennet-engine speed`
+measures it from a player's own line, on real prompts and through the game's own client; the key is asked for and never
+kept.
 
 ```toml
 # content/eldenring/models.toml (shipped; volatile, ER06 §6)
@@ -2716,6 +2837,28 @@ all = { model_hint = ["qwen3.5-9b"], quant = "Q4" }
 - *2026-11-21 (O98 (a)):* the probes look at this PC alone. A server on another PC of the home network is never probed
   or found: the player adds it on AI › Providers by its private address (§11.1).
 
+- *2026-12-24 (O248, engine 2d7b0afb):* they run by themselves while AI › Models and servers or First light's step is open and
+  models run on the player's own side, never while the gate is false; the button is gone. A server found is added under
+  its program's name; one the player removes is not found again that session. LM Studio's and Ollama's own lists also say
+  which models are loaded, so that the loaded one is offered first and named on the row, and one that only makes
+  embeddings is left out.
+
+*2026-12-24 (O248, engine 2d7b0afb; WHY§1777):* **a job is chosen by its provider alone.** The first provider that can answer
+is given every job, and a job given one of its own keeps it. Where both sides may, a server of the player's own goes
+before a service, which costs money, and one that has listed its models before one that has not. A server that got the
+jobs so, before it had ever answered, gives them up to one that does; a job the player gave is never moved. `[slots.<slot>]` with a `provider` and no `model` is whole.
+What its requests name is, in this order: the `model` the player typed, a title or a real name; the model a preset of
+`models.toml` gives that job at that provider, whether or not the preset is in use, since a cloud service answers to its
+models' names alone; else the job's title (`dialogue`, `combat`, `target-selector`, `actions`, `memory`), which most
+servers of one's own answer with the model they have loaded. A slot with no table follows Dialogue, its typed title
+too. A server of the player's own that refuses a title (a 4xx) has its jobs named by itself, by the model it says it
+holds loaded, else the first it lists that writes text, and a try-out that met the refusal runs again; Ollama's are
+named so from the start. A cloud service's are not: the pages say that it wants a name. A refusal that names the model
+alone says nothing of the JSON schema (§11.2), which is asked for again; one that names the form asked for says nothing
+of the title. When a provider is removed, its
+jobs go to the first one left. `preset` stays in the file for what it fills in; no page shows it. `fallback` is read and
+kept; no page writes it, and a job whose provider the player chose has none but the file's.
+
 *2026-11-21, as built (S11.4.a's third slice).* The pages' model list (AI › Providers' List models) asks every
 provider, those no job uses after the others, so that a provider just added is checked at once; the self-test asks the
 providers a slot in use names. Each list keeps the ids it was sent, within en-llm's limits (1000 ids of at most 256
@@ -2741,7 +2884,7 @@ enabled = true                                           # false → Off at the 
 features = { chat = true, barks = true, speak_up = true, callout = true, memory = true, labels = true, npc_to_npc = true, self_awareness = true, status_awareness = true }
 autonomy = { enabled = true, period_s = 120 }           # 30–1800; enabled gates the autonomy motive only, the tick still runs (DESIGN §9.8); free-tier presets write enabled = false
 range    = { talk_m = 8.0, hear_m = 20.0, fight_m = 40.0 }   # 3–16, 8–30, 10–40
-pacing   = { gap_s = 2.5, group_gap_s = 8.0, window_s = 60, fight_max = 6, idle_max = 2, talk_max = 4 }
+pacing   = { gap_s = 2.5, group_gap_s = 8.0, fight_max = 6, idle_max = 2, talk_max = 4 }   # a minute's; window_s is read past since 2026-12-23
 # NPC §10.7. `scale` and the menu's options are GraceUI's (GraceUI D84, D115), and EldenNet's text follows the scale
 # over GraceUI's default (O93: designed sizes at the default, 1.25 since GraceUI D177);
 # `show_world` and `home_cards` (Home's cards, their order and Setup's place) are EldenNet's (PAGES §4.5).
@@ -2755,7 +2898,7 @@ augur = { allow_custom_rules = false }
 debug = { panel = false, record_sessions = false, record_redact_text = false, log_level = "info" }
 # tables last: every key above is top-level
 
-[reactions]                                              # every reaction id but autonomy (NPC §9.1); cooldown_s 0–21600, seconds of play
+[reactions]                                              # every reaction id but autonomy (NPC §9.1); cooldown_s 0–1800, seconds of play (a longer one counts as 1800, 2026-12-23)
 engaged      = { on = true, cooldown_s = 20 }
 struck_hard  = { on = true, cooldown_s = 20 }
 low_hp       = { on = true, cooldown_s = 60 }
@@ -2863,6 +3006,19 @@ rules    = []                   # only rules marked disable_ok = true in their f
    refused.
 4. Failure keeps the old version and shows a toast with the file and line.
 
+*As built (2026-12-22, WHY§1520, WHY§1521, WHY§1522):* T10 watches the overrides folder, which holds the player's own
+files too, by `FindFirstChangeNotificationW`, and the data folder for one made or renamed later. Half a second after the
+last change it reads the whole folder and makes the content's parts; T6 takes them once no conversation is open. A
+refused file of the player's own keeps its version before, and Content packs says so. The editor's saves are T11's, on
+their own path. Not yet: `content/` in developer builds. `config/` is followed too since the same day (WHY§1543): T10
+reads `settings.toml`, `providers.toml` and `secrets.toml` again, and T6 applies each value that differs as if its page
+had set it. A refused file keeps the version before. A page's own change to `settings.toml` or `providers.toml` leaves
+the player's comments and layout in it (WHY§1544).
+*Since 2026-12-24 (WHY§1797):* a file that is there and can't be read is never taken for a missing one. Nothing is written
+over it, and T10 looks at it again every two seconds, since letting a file go gives no signal. A page's change that can't
+be written stays in use and is tried again every five seconds, each file by itself; until then the files T10 reads are
+older than what is in use and are not taken, and Home's Problems name the file.
+
 When each change takes effect:
 
 | Change | Effect |
@@ -2883,7 +3039,8 @@ while throttled); and a cached prefix is keyed by every input it renders and reb
 cached by time alone. A request that waits is bounded by its class's expiry, and its gates are checked again at
 display (DESIGN §9.4).
 
-**Caps:** 64 KB per file, 16 KB per persona, card or character profile, 8 KB per player profile file, and the override tree and `profiles\` as in §10.2.
+**Caps:** 64 KB per file (`flags/catalog.toml` 256 KB), 24 KB per persona, 16 KB per card or character profile, 8 KB per
+player profile file, and the override tree and `profiles\` as in §10.2.
 
 ### 11.7 Wizard and self-test
 
@@ -2900,6 +3057,13 @@ The wizard opens at the title screen on the first run, or when `providers.toml` 
 | 4d JSON check | The `memory` slot returns a 2-field object against a schema | Parses |
 | 4e Verdict | Estimated first page = TTFT + 15 tokens ÷ tokens per second. Shown as "quick" (≤ 1.6 s), "acceptable" (≤ 3.0 s) or "slow", plus the figures. The words follow C5's cloud targets | Informational |
 | 5 Pre-bake | Optional bark pool pre-bake with a progress bar; play can start at once | Optional |
+
+*2026-12-24, as built (O248, engine 2d7b0afb; PAGES §4.6.10):* step 3 is where models run, then the cards of that side: a key
+pasted on a service's row, or a server of the player's own, found on this PC or given by its address. No preset is
+asked for, and a key's form is not read. Step 4 shows the five jobs' providers and tries every job but Actions on its own
+slot, with a short question of its kind and a line each: what is quick is each job's own (Dialogue by 4e's words; Target
+selector within 1.5 s; Combat and Memory, which work in the background, by whether they answer in the form asked). Step
+5 is Combat lines.
 
 **Silent self-test** at every Ready while the gate allows: steps 4a and 4b only. A failure gives one toast and one log
 line with the cause. `eldennet-engine selftest` runs steps 4a–4e outside the game.
@@ -3154,9 +3318,14 @@ server and the cost caps wait for a later need (O140).
 | GraceUI (GraceUI G15, D83, D88) | Another GraceUI consumer loaded; GraceUI without EldenNet; two copies of GraceUI at two paths; GraceUI listed as a native in a loader; an older GraceUI over a newer one; an installed older major, inside and outside the carried release's support window; GraceUI missing or half-copied; GraceUI for another ABI or protocol major; another mod's hooking overlay beside GraceUI's; another mod as a second world-state provider |
 | Display | SDR, HDR |
 | Setup | Proton × the menu × IME × the Steam keyboard; the Deck in game mode (the menu only) and desktop mode (the dashboard too); HDR × the menu (GraceUI D26); a non-ASCII install folder and Windows user name; no firewall prompt for the loopback address, and one, once, when the home network is switched on (G9) |
-| Expected | Known builds: L4 with all groups OK and no input leak. Unknown: L1 with zero task registrations and zero reads (C2). ERSC session: Dormant within one snapshot (C4). Double load: one active copy. GraceUI rows: GraceUI's the only hook library of GraceUI and its consumers (its invariant 16), and another mod's own hooking overlay logged at install and documented as a pair that does not work (GraceUI D86); a second GraceUI idles; the launcher installs or explains; a failed connect is headless and logged. Other overlays: the menu draws and keeps input, and nothing reaches another overlay while the menu holds it; the menu is never dropped or blacked out on generated frames, or capture is released after 2 s without a render; Shift+Tab with the menu open releases capture cleanly (GraceUI D30's hand test); any other conflict is documented |
+| Expected | Known builds: L4 with all groups OK and no input leak. Unknown: L1 with zero task registrations and zero reads (C2). ERSC loaded: never open, alone or with a partner, and at the title too (C4, O230). Double load: one active copy. GraceUI rows: GraceUI's the only hook library of GraceUI and its consumers (its invariant 16), and another mod's own hooking overlay logged at install and documented as a pair that does not work (GraceUI D86); a second GraceUI idles; the launcher installs or explains; a failed connect is headless and logged. Other overlays: the menu draws and keeps input, and nothing reaches another overlay while the menu holds it; the menu is never dropped or blacked out on generated frames, or capture is released after 2 s without a render; Shift+Tab with the menu open releases capture cleanly (GraceUI D30's hand test); any other conflict is documented |
 
 Each increment runs the rows its own features touch, with that increment's expectations: from v0.1 the builds (the unknown one included), the load paths (double load included), ERSC through the player's me3, Reforged, Proton, the Steam overlay, another DInput-hooking overlay (the present hook, GraceUI's since its G15, S0-E), the GraceUI rows that need no input (GraceUI's hooks alone, a second copy idling, a failed connect, the launcher's install), SDR and HDR; from v0.2 the input-leak axis, across every input holder, with the menu's F5, Esc and B, every exit path of GraceUI §5.1 and the other overlays above; from v0.4 labels × HDR. The full matrix certifies v0.6.
+
+*2026-12-24 (S15.1.b; engine 2d7b0afb):* [docs/ops/compatibility.md](../ops/compatibility.md) has each row with who tries it,
+how, and where it stands: the fake game's cases, the unit tests, and nine steps by hand for a real PC. The row of
+non-ASCII folders is a case since then (WHY§1781). What waits is the JP build's executable, and testers with HDR, Windows
+10, a Steam Deck or the mods named.
 
 ### 12.5 Patch drill
 
@@ -3166,6 +3335,11 @@ At v0.1's exit (or v0.2's, if the JP layout is not ready by then), and again bef
 3. Ship a data-only `gal/` to testers.
 
 The drill is timed. It passes if the regenerated layout equals the shipped one in every confirmed field, and the golden events match.
+
+*2026-12-24 (S15.1.b; WHY§1782):* `gal/` never held a row of the JP build, whose executable nobody on the project has, so
+there is nothing to remove: the first time will be the real thing. The whole day is rehearsed at every whole check on the
+fake game (`launcher-eldennet-read-new-build`), and `lodestar diff … --same-build` is the judge of a drill. The steps,
+their times and what is still to do are in [docs/ops/patch-drill.md](../ops/patch-drill.md).
 
 ---
 
@@ -3204,7 +3378,7 @@ eldennet/
     lexicon/{banned,safety,signature,context_words,public}.toml  barks/triggers.toml
     augur/{world,persona,combat,ambient}.toml  teams.toml  regions.toml  models.toml
   gal/        builds.toml  patterns.toml  layouts/{2.7.2.0-ww,2.7.2.1-jp}.toml  derivations/<id>.md
-  tests/      scenarios/*.scn  fixtures/{names.toml, flagstates/ (8 states + ashen), personas/ (test_veiled, test_stake), characters/ (test_tollwarden), profiles/ (player-file fixtures with canary strings), db/}  recordings/*.ensnap.zst (redacted)
+  tests/      scenarios/*.scn  fixtures/{names.toml, flagstates/ (8 states + ashen), personas/ (test_veiled, test_stake), profiles/ (player-file fixtures with canary strings), db/}  recordings/*.ensnap.zst (redacted)
               golden/{*.events.jsonl, CHANGES.md}  s6/*.toml  knowledge/{expect,cues}.toml
   tools/      workplan/
   dist/       README-install.md  using-a-loader.md  ai-disclosure.md

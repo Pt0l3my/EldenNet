@@ -79,3 +79,7 @@ inside = true
 
 Tried in a scratch layer on 2026-12-06, at liurnia (home: liurnia): 82 units. The lake country as fact; her people
 from inside kept back until the entry has its texts.
+
+Later (2026-12-11, her own page read in order; `tracks.md` §29). She says where the other half lies at the shack, when
+her request is taken up. Her first words already speak of the token and of the Tarnished who took her wolf, by an
+epithet. She is going back to the land she set out from, not seeking it. She sits before the shack, not in it.

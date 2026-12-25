@@ -25,6 +25,8 @@ The giants' war is `peoples/giants`'.
   giant; the frozen lake, the castle in the north and the hidden snowfield (a later batch).
 - **Test questions:** what the forge's flame can do; who set the giant to keep it.
 - **Lexicon:** Mountaintops, Giants (the map's name); Leyndell.
+- **Later (B28, 2026-12-22):** [W] From the great lift the way onto the Mountaintops leads through Zamor, an old
+  town in ruins, and its knights hold it yet.
 
 ### north: the frozen lake and the castle (B25)
 - **Held to be so:**
@@ -53,3 +55,7 @@ The giants' war is `peoples/giants`'.
 - **Where it stands:** in this file, since the same lift reaches it, and a test fixture already holds the file name
   the region's own key would give (`places/snowfield.toml`). Rests on `primer/wiki/D-lore-and-world.md` §6, "The
   Consecrated Snowfield".
+
+- **Later (2026-12-22, sheet B35, asked by name):** `snows#way`, `#forge` and `#lake` name the Forbidden Lands, the
+  Grand Lift of Rold, Flame Peak, the Forge of the Giants and the First Church of Marika; `snows#zamor` and
+  `hidden_field` call the lift by its name.

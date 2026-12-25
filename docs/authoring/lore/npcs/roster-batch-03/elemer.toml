@@ -1,0 +1,21 @@
+# Elemer: a knight wound about with red briars, in the hall of the shaded castle. Seen fields only. That he hunted
+# sellers for their bells is for the alpha list.
+id = "elemer"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "P35-the-rosters-third-batch"
+brief = "the briar knight"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the briar knight"
+tags = { race = "human" }
+lexicon = ["Altus", "Plateau"]
+
+[public]
+summary = "A knight wound about with red briars, who holds the hall of a sunken castle in the Altus Plateau."
+appearance = "A big knight in armour bound with red thorns, with a broad greatsword and a thorned shield."
+role = "a knight in another's hall"
+
+[belongs]
+ground = ["altus"]
+kinds = ["warrior"]

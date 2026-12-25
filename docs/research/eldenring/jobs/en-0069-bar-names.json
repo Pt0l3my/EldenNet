@@ -1,0 +1,40 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0069-bar-names",
+ "title": "The last names of the great foes and of the areas (DP38, DP42)",
+ "about": "Asks about the bars and the areas that are still open, with words of EldenNet's own. The answers are yes, no or no text; no name leaves your PC (DP38, DP42). It needs Smithbox open and takes about a minute.",
+ "needs": "0.2.58",
+ "ops": [
+  {"op": "fetch_rows", "as": "npc", "param": "NpcParam", "fields": ["id", "nameId"]},
+  {"op": "check_names", "as": "t_dp38", "rows": "npc", "key": "nameId", "text": "character_names", "questions": [
+   {"id": 903664300, "words": ["cemetery", "shade"]},
+   {"id": 903664301, "words": ["cemetery", "shade"]},
+   {"id": 903664300, "words": ["shade"]},
+   {"id": 903664301, "words": ["shade"]},
+   {"id": 132400, "words": ["gideon"]},
+   {"id": 903320000, "words": ["mimic", "tear"]},
+   {"id": 136100, "words": ["champion"]},
+   {"id": 136100, "words": ["fia"]},
+   {"id": 132500, "words": ["rogier"]},
+   {"id": 132500, "words": ["sorcerer"]},
+   {"id": 137100, "words": ["champion"]},
+   {"id": 137100, "words": ["fia"]},
+   {"id": 137000, "words": ["champion"]},
+   {"id": 137000, "words": ["fia"]},
+   {"id": 903700300, "words": ["tricia"]},
+   {"id": 903700300, "words": ["perfumer"]},
+   {"id": 903704520, "words": ["hugues"]},
+   {"id": 903704520, "words": ["battlemage"]},
+   {"id": 130401, "words": ["vyke"]}
+  ]},
+  {"op": "fetch_rows", "as": "t_areas", "param": "BonfireWarpSubCategoryParam", "fields": ["id", "textId"]},
+  {"op": "check_names", "as": "t_dp42", "rows": "t_areas", "key": "textId", "text": "area_names", "questions": [
+   {"id": 241306, "words": ["rot"]},
+   {"id": 241307, "words": ["ainsel"]},
+   {"id": 241315, "words": ["elphael"]},
+   {"id": 241318, "words": ["platform"]}
+  ]},
+  {"op": "write_share", "name": "name-check-8", "tables": ["t_dp38", "t_dp42"],
+   "columns": {"t_dp38": ["question", "nameId", "holds", "rows"], "t_dp42": ["question", "nameId", "holds", "rows"]}, "notes": ["vanilla_rows"]}
+ ]
+}

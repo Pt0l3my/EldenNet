@@ -16,6 +16,8 @@ are the burial customs' entry (`customs/burial`).
 - **Versions:** none in B6. The tree's burning is a world stage and a later batch's version.
 - **Leaves out:** the thorns that close it and what passing them costs (level 2 and 3); what the tree was before
   it was golden (powers: crucible); whose sap and seeds are prized and why.
+- **Later (2026-12-23, B55):** the part `within` says that no one on the road can say what lies in the tree. It
+  tells nothing of the thorns.
 - **Test questions:** how the Erdtree is entered; whether it can burn; what guards a Minor Erdtree.
 - **Lexicon:** Minor (with Erdtree, a map name: O191).
 
@@ -40,3 +42,9 @@ are the burial customs' entry (`customs/burial`).
 - **Leaves out:** who lit it and how; what it cost.
 - **Test questions:** who set the fire; whether the tree is dead.
 - **Lexicon:** none new.
+
+- **Later (2026-12-22, V11):** the entry's own sentence is now the part `at_the_capital`, which says "stands whole"
+  while the tree doesn't burn, by the flag and not by the news. "Sky so red" finds `burning`.
+
+- **Later (2026-12-23, library batch B41):** "each has a guardian" became "most have a guardian". The wiki lists no
+  foe at the one in the Mistwood, which is the first a Tarnished comes to.

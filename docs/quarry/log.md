@@ -1,0 +1,2286 @@
+# Quarry's draft log entries
+
+Drafts for [docs/REASONING.md](../REASONING.md), written on `docs/quarry` by the devkit's session. The Engine session
+numbers and places them when it merges; an entry keeps its draft id here.
+
+### y1.1 A trial of one number as an RSA key takes about 24 µs, so trying every number in the executable is affordable
+
+`2026-12-22` · FACT (the time), LIKELY (the total) · `#devkit` · refs: O74, O102, proposal 0013 §5
+
+- Measured in the cloud container on 20,000 random 2048-bit numbers, with OpenSSL's arithmetic and the usual exponent:
+  24.0 µs each. 107 passed the first block's test by chance (one in 187), as they should: a number between half and
+  all of 2^2048 passes about once in 185 on average.
+- An 80 MB file has about 40 million numbers that are odd and have their top bit set, over both byte orders: about 16
+  minutes of one core, before empty stretches are skipped. The owner's PC and our own arithmetic will differ.
+- Two changes make it cheaper and wider, measured the same way. The exponents 3, 5, 17, 257 and 65537 share one chain
+  of squarings: all five take 30.0 µs, against 22.8 µs for one (537 of 20,000 then pass the first block by chance).
+  And a real key's number has no small factor: dropping what divides by a prime below 1,000 leaves 16% (319 of 2,000),
+  below 65,536 leaves 10% (194 of 2,000). With the first, about 6.5 million trials, three to four minutes of one core.
+
+### y1.2 The DCX and BND4 layouts are confirmed by DataPiler's jobs; the archives' layouts are leads
+
+`2026-12-22` · FACT · `#devkit` `#datapiler` · refs: WHY§72, WHY§73, WHY§80, DP28, O48
+
+- DataPiler's own reader (0.2.31 on) opened DCX files and their BND4 binders on the owner's PC: the map masks (KRAK,
+  with the game's Oodle), the 72 map-information binders and the ground models. The devkit writes its own from those
+  facts. Nobody of ours has yet read an archive's index, its path hash or its encrypted ranges.
+
+### y1.3 The quick search for keys finds the ordinary ones in a real program, in a third of a second
+
+`2026-12-22` · FACT · `#devkit` · refs: proposal 0013 §5
+
+- Over a 197 MB browser binary in the container, `en_devkit`'s searches took 0.3 s and found 205 RSA public keys in
+  their binary form (195 different ones), as a program that carries certificates should have. So "none found" in the
+  game's executable would say something about the game, not about a search that finds nothing anywhere.
+- Our own arithmetic takes about 65 µs for the five exponents, against 30 µs with OpenSSL's: twice as slow, and fast
+  enough. It agreed with OpenSSL on 15,000 results and with Python on 1,240.
+
+### y1.4 The key check on a file of the game's size takes seconds, not minutes
+
+`2026-12-22` · FACT · `#devkit` · refs: proposal 0013 §5
+
+- The clang-cl build under Wine, on an executable of 85 MB cut from a real program, with three archives of our own whose
+  keys lay plainly near its end: the quick searches took 0.2 s, and the trial, on three threads of a busy machine, tried
+  every place in 9 s and found all three.
+- With no such key in the file, the trial went over it once for each archive, 26 s in all, and said "none" for each.
+- About one place in 460 passed the filters, so the time follows how random the file is: the 13 minutes of one core for
+  a file of random bytes stay the worst case.
+
+### y1.5 What the clang-cl suite needs before it can be all green in one tree
+
+`2026-12-22` · METHOD, FACT (what was measured) · `#tests` `#devkit` · refs: BUILD.md, O221, K264, K318
+
+- A plain `ctest` in a cross build lists the 11 unit-test programs and fails each in 0.00 s: it hands them to the Linux
+  shell. They have to be run under Wine by hand (BUILD.md says so); three at a time, all 11 took a minute and a half.
+- `launcher-eldennet-read-foes` needs `EN_PROBE=ON`: only that launcher can take the pictures it checks. With the option
+  off it is listed all the same and fails on every rule about pictures. Switching the option on in a tree that is
+  already built compiles 9 files, and off again 8, so one tree serves both.
+- Two of the reading cases hold a count that chance can move by one. `read-body` wants `spare_waits` of 1 or more (the
+  harness says it is bound to timing) and once had 0; it passed when run alone. `read-foes` wants exactly 3 starts told
+  for two bars and three episodes, and once had 4: one look fell between the fake game's two writes, and the report has
+  the two starts 206 ms apart, one look of five a second.
+- The long cases mostly wait: one after another they left the machine's load near 1 on four cores, and took 82 minutes
+  before the time limit stopped the run with eight to go. Two at a time, each with a copy of the Wine prefix (690 MB),
+  those eight took 10 minutes instead of 15, with no failure but `read-foes` on its pictures.
+- **Later (2026-12-22):** three at a time, on the merge with 29741a5b, clang-cl's cases took 32 minutes, `read-foes`
+  apart. Two cases failed there and passed alone: every `probe-exe` case writes the same `derive-<toolchain>.json`, so
+  two at once overwrite each other; and `launcher-e08` (MinGW) logged exit 18 while the harness was given 0 (LIKELY
+  lost by `xvfb-run`). CTest's own lock keeps the cases apart.
+
+### y1.6 The game's archive keys lie in its executable as plain text, and our own search finds them all
+
+`2026-12-22` · FACT (the owner's run, 2.7.2.0, package 0.1.0-devkit.1) · `#devkit` · refs: O74, O102, ER08 §4.1,
+proposal 0013 §5 and §9.1, S7.11.c
+
+- **The key check passed whole.** All seven archives opened with the game closed, each index whole and each statement of
+  the lead true. The first search found every key, in the usual text form (ten label ends for five keys, two each); the trial was not needed.
+  Searching and opening took 10 seconds in all, on one thread.
+- **Five keys open the seven archives**, so some share one. That is no chance hit: a key counts only when it opens every
+  block, and the smallest index has 1,477 of them. The file's five other keys, in the binary form, open none.
+- **The index's layout is a fact now** (ER08 §4.1's lead): the header, the buckets, entries of 40 bytes, a hash in the
+  bucket it belongs to and no hash twice, the digest's and the file key's places and ranges. 130,873 entries in all.
+  They fill each `.bdt` to the last byte, with no gap and no overlap.
+- **What an entry leaves out:** a file's own size is given for 27,567 entries only, a fifth of them; the reader has to
+  take it from the file's own header in the rest. 80,193 entries (61%) name a digest, and the same number a key; one
+  archive's 33,755 have neither, so its files are LIKELY stored in the clear.
+- **Not shown yet:** the path hash, what the digest covers, and the files' own encryption. The match shows those.
+
+### y1.7 Two changes the key check asks of the reader
+
+`2026-12-22` · FACT (the numbers), proposed (the change) · `#devkit` · refs: y1.6, proposal 0013 §5
+
+- **The trial would have missed these keys.** Their exponent is none of the five it tries. So if an update ever moves
+  the keys out of the text form, the trial as it stands says "none" and proves little. The time per block (0.14 ms at
+  most) says that the exponent is still a short one.
+- **Opening an index whole costs more than a look-up needs.** The largest index has 28,223 blocks, up to four seconds of
+  one thread on the owner's PC, and a path that no archive holds would open all seven. Each block opens by itself, so a
+  look-up needs only the header's, the bucket's and the entry's: half a dozen blocks, about a millisecond. Each block
+  still proves its key by its leading zero. The commands go on opening each index whole.
+
+### y1.8 The reader is whole on invented files, and the match is built to settle what they can't
+
+`2026-12-22` · FACT (the tests), METHOD · `#devkit` · refs: O74, O102, K348, y1.6, y1.7, proposal 0013 §3, §5 and §9.2,
+S7.11.c
+
+- **Built:** the look-up that opens only the blocks it needs, the files' decryption, the packed files through the
+  player's own Oodle library, and the inner archives. Everything is our own code, checked against the published vectors
+  of FIPS 197, SP 800-38A and FIPS 180-4, and against small archives that the tests make.
+- **What the tests can't show** is that the game's files are laid out so. The path's hash, the files' decryption, what
+  a digest covers and where an unsized file's end lies are still leads. `devkit check` settles each on the owner's PC,
+  by a copy that another program (Smithbox) unpacked there.
+- **The digest is tried in six ways at once:** over the stored or the decrypted bytes, without the index's salt, before
+  it or after it. All six run on the first 64 files that have one; after that only those that held for half.
+- **A file without a size of its own keeps its filling.** The stored length is a multiple of 16. If the packed file's
+  header doesn't give the length either, the reader says that the size is from nowhere, and the match counts how many
+  such files there are and how their copies differ.
+- **A name in Windows' list of running programs is all that is asked about the game** for the part that runs beside it.
+
+### y1.9 DataPiler can ask whether a name holds given words, and no answer can carry the name
+
+`2026-12-22` · DECIDED (DP38), FACT (the tests) · `#datapiler` · refs: DP38, S100 (DataPiler, 0.2.43), K340, WHY§1478
+
+- The step `check_names` answers yes, no or no text for a number and one to three words of the job's own. The table it
+  makes has four columns of whole numbers and none for a name or a word, so no later step can write one.
+- **An answer names its question by its place in the list**, so the words aren't repeated in the share file. The share
+  file's own record of the job's sha256 says which list it was.
+- A word may itself be a name of the game's, so a job that breaks a bound is refused by the place in its file, and the
+  word is never quoted, on the page or in the log.
+- The job is en-0046 (`docs/research/eldenring/jobs/en-0046-name-check.json`): the 104 questions of Lore's list, 78
+  profiles by 102 numbers. DataPiler 0.2.43's own check of a job file takes it whole. Its answers aren't in yet.
+- The owner decided it as DP37 on a branch cut from DataPiler's `main`. DP37, S99 and version 0.2.42 were already taken
+  by WHY§719's key tables, so it stands as **DP38**, S100 and 0.2.43; WHY§1478 and the roadmap's S7.11 name it DP37.
+
+### y1.10 DataPiler's newest version isn't on its `main`
+
+`2026-12-22` · FACT, METHOD · `#datapiler` · refs: WHY§719, WHY§720, DP37, DP38 (DataPiler)
+
+- `main` and the last release tag are 0.2.41. The version the owner ran on 2026-11-28 is 0.2.42, on `feat/v0.2.42`
+  alone, never merged and never released. A branch cut from `main` misses the key tables and the `key_layout` label,
+  and takes numbers already in use; an update built from it would have taken the key tables away from the owner's copy.
+- 0.2.43 is built on `feat/v0.2.42`. Until that line is on `main`, the newest `feat/v0.2.*` branch is the one to start
+  from, and the numbers in DataPiler's DECISIONS.md and settled.md are read there.
+
+### y1.11 Lore's three unexplained name numbers: one, two and two rows, and none is a bar's number
+
+`2026-12-22` · FACT (from the lead files), open for (b) · `#devkit` `#roster` · refs: K321 item 4, roster.md §8, WHY§47, WHY§32, O59
+
+- (a) In `roster-rows.json`, 134310 is carried by 1 row of NpcParam, 138200 by 2 and 138300 by 2. None of the
+  three equals a number in the bars' band: neither one of the 269 numbers that no row uses, nor one of the 226 bar
+  candidates, both in `boss-leads.json`. No run on the owner's PC was needed.
+- (b) Whether a script sets down 121800, 133500, 135600, 136100, 137000 or 137100 can't be answered from these files.
+  The six are carried by 13 rows, whose ids are what an event script would hold. It waits until the match shows that
+  the reader opens the event scripts correctly; then it is a count, asked with a later run.
+
+### y1.12 The reader is tested whole on the newest engine, and what a full run by hand must know
+
+`2026-12-22` · METHOD, FACT · `#tests` `#devkit` · refs: WHY§1480, QY19, K361, S7.11.c
+
+- `feat/quarry` 70a4c9da (feat/engine 3fd172a2 and the reader): GCC 65 of 65, clang-cl 177 of 177, MinGW 89 of 89, the
+  devkit's four fuzz targets clean. The 12 `gal-*` cases that read the stores pass with the harness's count of params
+  at "2", a local change that Engine's next batch carries: since e069d58d a row the table lacks is an answer too.
+- Six cases need `EN_PROBE=ON`, not `launcher-eldennet-read-foes` alone: `read-foes-held` and `read-job1` to `read-job4`
+  as well. With the option off they fail on the pictures or their missing folder.
+- `read-foes` can also fail from the lanes: beside two other cases its run lasted long enough for a third steady picture,
+  one each half minute, where the rule allows two. Alone it passed twice.
+- A case started by hand in a lane needs the lane's folder in its `--prefix` argument. The harness takes that one and
+  not `WINEPREFIX`, so without it the cases share one Wine prefix and stop each other in their first second.
+
+### y1.13 The guard refused the names job's share file over our own table name; the answers were 92 yes and 12 no
+
+`2026-12-22` · FACT (the run's log, the rehearsal) · `#datapiler` `#roster` · refs: DP38, en-0046, en-0047, DataPiler S25, S49
+
+- en-0046 read 7,045 rows on the owner's PC and answered its 104 questions: 92 yes, 12 no, none about a number without a
+  text. Which 12 is not known yet: the guard wrote no file. Its third check found that the table's name, `answers`, is
+  part of one of the game's names, or holds one. It compares with the names DataPiler reads, not with every text.
+- The guard is right and stays as it is. en-0047 is the same job with a table name that can be in no name, `t_dp38`, and
+  a share file of its own, as a job's id and its share file are each used once. Rehearsed on invented names of which one
+  held the old word: en-0046 was refused at the same place, and en-0047 passed all six checks.
+- The jobs from en-0016 on call their tables `t_…` or `ct_…`, and none was refused. The rehearsal before the release used
+  `answers` and an invented set in which no name held it, so it could not show this.
+- For DataPiler's next version: compare a job's own names with the names on the PC when the job is added, before a minute
+  of reading.
+
+### y1.14 The names check's answers: 92 of the 102 name numbers hold the name we expect, and ten don't
+
+`2026-12-22` · FACT (the owner's own text, by DataPiler) · `#datapiler` `#roster` · refs: O59, DP38, WHY§1478, en-0047, y1.13
+
+- en-0047 ran on game 2.7.2.0 with the expansion and passed the guard. The answers are in
+  `docs/research/eldenring/leads/name-check.json`: 92 yes and 12 no to 104 questions, and no number without a name.
+- Two of the twelve are numbers the list asks about twice, and the other question is answered yes: 110610 holds `renna`
+  and not `ranni`, 131310 holds `zorayas` and not `rya`.
+- **Ten numbers hold none of the words the list expects.** For two of them another number of the same words is a yes:
+  132000 (`roderika`; 132001 and 132002 are a yes) and 138700 (`polyanna`; 139001 is a yes). For eight there is no other:
+  110400 (`twin`, `maiden`), 133100 (`boggart`), 137200 (`magnus`), 138800 (`mary`), 138900 (`maureen`), 139000 (`amy`),
+  139100 (`marais`) and 147000 (`lionel`).
+- A no says that the game shows another name for that number. It doesn't say which, or whether the number or our word is
+  wrong: a person can carry another name before a point in their story. A second job can ask with other words.
+- Numbers 138700 to 139100 are five in a row that all miss, with 139001 a yes among them, so a shift in that run of the
+  list is worth looking at first (LIKELY).
+
+### y1.15 The match passed whole: the devkit reads every file of the game as Smithbox unpacked it
+
+`2026-12-22` · FACT (the owner's files, game 2.7.2.0; `devkit-check.json`) · `#devkit` · refs: O48, O73, O74, 0013 §9.2, y1.6, WHY§72
+
+- **Paths.** All 130,400 files of the unpacked folder are found by their paths: small letters, `/` between the parts and
+  one in front, h = 133 h + letter over 64 bits. Five stand in two archives. The archives list 130,873 files (y1.6), so 468
+  of those are of a path that Smithbox doesn't know.
+- **Bytes.** 130,397 files compared, 64 GB as stored, all the same; 79,727 of them are partly encrypted. Three were left
+  out for their size. 73,520 are the same up to the file's own size, with up to 15 bytes of filling after it.
+- **While the game runs,** 19,201 reads and none refused or different: the game leaves its archives open to other readers.
+- **Sizes.** The index gives the file's own size for 27,099 files. The other 103,301 give it in their packed header, and
+  none gives it nowhere. 103,281 are packed with Kraken and 20 with deflate; Zstandard isn't met.
+- **Oodle.** The player's own library opened every packed file that was tried, 103,279, to the size its header gives.
+- **Binders.** 74,390 of the files hold a binder, all opened, with 613,617 files in them.
+- **The digest** is SHA-256 over the stored bytes of the entry's ranges and then the index's salt: it held for all 91,521
+  tried, and none of the five other ways held once. So the reader can prove a read by itself, without a copy to compare.
+- **Time.** Opening the install takes 97 ms and a look-up about 1.7 ms of one thread. The whole comparison read 64 GB and
+  unpacked it to 105 GB in under two minutes with eight threads.
+- What 0013 §3 to §8 called leads are facts now for this version of the game. The layouts of §12 wait for their own run.
+
+### y1.16 The devkit's first version is built: the map's files and the text, and a log that can hold no name
+
+`2026-12-22` · FACT (the code and its tests), LEAD (the layouts) · `#devkit` `#tests` · refs: O48, O228, 0013 §12, K372, K376, WHY§62 to §94
+
+- `feat/quarry` 45738a84 has readers for map models, placement files, texture packs and images, the tiles' masks, text
+  tables and the binder in two files, with `devkit map` and `devkit text`. All layouts are leads until the run.
+- Tested on invented files only: GCC 65 of 65 test programs, the devkit's 82 cases on clang-cl and MinGW, 40 under the
+  sanitizers, nine fuzz targets of about a minute each, and the package's own check.cmd under Wine.
+- **A fuzzer's find.** The survey of an index (the key check's) called one good whose salt runs one byte past its end;
+  the reader refuses the same index. The survey now checks the salt. The owner's archives all passed the match, so no
+  earlier result changes.
+- **A log is safe by its type, not by a check afterwards.** `say()` takes only `Word`, which can be made while the
+  program is compiled and at no other time, and whole numbers. A path, a string read from a file or a decimal number
+  doesn't compile, and a test holds that. The guard in the package stays for the two reports.
+- For the text a fault is told by its kind and place alone. The number that a reader refused may be two letters.
+
+### y1.17 A second names job: 13 numbers, two questions each
+
+`2026-12-22` · METHOD · `#datapiler` `#roster` · refs: DP38, O59, y1.14, K376, K381, Lore's e308
+
+- en-0048 asks about the ten numbers of y1.14 with Lore's other words, and about 134310, 138200 and 138300, which nobody
+  could place. DP38 allows a job two questions a number, so the run of sisters isn't asked five by five: each number gets
+  the two likeliest names that weren't answered no before, and the rest follows by what is left over.
+- Lore's reading, LIKELY: 138700 to 139000 are Mary, Maureen, Amy and Polyanna in that order, one place off ours, and
+  137200 and 139100 are Marais and Magnus the other way round.
+- Rehearsed on invented names: DataPiler 0.2.43 takes the job, runs it and writes its share file.
+
+### y1.18 The map's files and the text are read as the research read them; the expansion's placement files are version 74
+
+`2026-12-22` · FACT (the owner's files, game 2.7.2.0; `devkit-map.json`, `devkit-text.json`) · `#devkit` `#map` `#text` · refs: O48, 0013 §12.3, y1.16, WHY§62, WHY§73, WHY§80, WHY§82, WHY§90, WHY§92, WHY§93, S7.9.c
+
+- The base map's square, its three levels, the far view, the underground map, the tiles, the masks and the area images
+  give the log's own measures again; 0013 §12.3 has them side by side. So the layouts of models, placement files
+  (version 73), texture packs, images, masks, text tables and the binder in two files are facts for this version.
+- **Version 74.** The expansion's three placement files say 74 where the base game's say 73, and the reader refused
+  them, as it does any version it doesn't know. The scratch reader read the same files (WHY§92), so the fields it used
+  very likely lie where they do in 73 (LIKELY). The reader now takes both and reports which; the check that each piece
+  stands where its number says decides it at the next run.
+- **The 48th image** is the northernmost square, column 12 and row 16. The search ended at row 15. The colours say the
+  same: 48, 29 and 24 values where the log has 49, 30 and 24, and only that square holds the missing 0 (WHY§80).
+- **Tiles.** 256 × 256, one level, BC7 for 2,844 of the 3,000 opened and BC1 for 156. GraceUI takes neither (K372), so
+  the map needs a decoder for both, in the game's view and in the browser.
+- **Leftover tiles.** 2,631 at 1,189 places on the base map's level 0, where WHY§73 has 2,319 at 877: the 312 more are
+  the places without any mask entry, one tile each.
+- **Placed parts in `m12_03_00_00`:** 357 of the types 2, 4 and 10, where WHY§93 counted 356 characters. One isn't
+  explained; nothing rests on it.
+- **Text.** 258 tables in six files, none refused, no broken place. The binder of the second expansion layer holds
+  every table of the base's and the first layer's, with the same counts, and Smithbox shows only that one (WHY§2). So a
+  reader opens the last layer there is: 78 tables of items and 50 of menus.
+- **Time.** 1.5 s for the whole map check, 3,000 tiles included, and 49 ms for the text.
+
+### y1.19 The second names job: nine of the thirteen numbers have their name, four hold none of our words
+
+`2026-12-22` · FACT (the owner's own text, by DataPiler) · `#datapiler` `#roster` · refs: O59, DP38, WHY§1526, en-0048, y1.14, y1.17, Lore's e308
+
+- **The sisters were shifted by one,** as Lore read it: 138700 holds `mary`, 138800 `maureen`, 138900 `amy` and 139000
+  `polyanna`. **Two were swapped:** 137200 holds `marais` and `maleigh`, 139100 `magnus` and `beast`.
+- 133100 holds `blackguard` and not `prawn`; 134310 `sanguine` and not `nerijus`; 138300 `flame` and not `monk`.
+- **Still open, four numbers, each with a name that holds none of these:** 132000 (`roderika`, `girl`, `hood`), 110400
+  (`twin`, `husks`), 147000 (`lionel`, `lionhearted`, `lion`) and 138200 (`amon`, `monk`).
+- With y1.14, 99 of the list's 102 numbers have a name that fits, and so have two of the three beyond it.
+- The answers are in `docs/research/eldenring/leads/name-check.json`, under `second`.
+
+### y1.20 The next run: the expansion's map again, numbers in the event scripts, the spoken lines, and four names
+
+`2026-12-22` · METHOD · `#devkit` `#datapiler` `#roster` · refs: 0013§12.3, WHY§1265, y1.11, y1.18, y1.19, DP38, en-0049, Lore's e316
+
+- **Numbers in event scripts.** `devkit map --number N` unpacks every script it can name (the map numbers' patterns and
+  the two that belong to no map) and looks for N as four bytes at a multiple of four. It takes no script apart, so a yes
+  says that the number stands there, not what it is for. The check on the search itself is in the same report: how many
+  entity numbers of the maps just read stand in the scripts. If few of them do, a no about the 13 rows says nothing.
+- **Spoken lines.** `devkit text --talk PLACE` takes `world.talk_lines` out of Lodestar's reports, which a probe build
+  leaves in `%APPDATA%\EldenNet\probe`, one folder a job, and says how many of the different line numbers have a text in
+  the menus' tables of the last layer. Counts only: neither a line's number nor its text goes into the report or the log.
+- **en-0049** has Lore's words for the four names left. DP38 allows two questions a number, so three words became two
+  questions where they had to. Lore also asked how many words and letters two names have. DP38's answers are yes, no and
+  no text, so that was left out. What stays open after this job is dropped.
+
+### y1.21 The map's pictures as plain pixels: BC7 is exact, BC1 leaves the rounding open
+
+`2026-12-22` · FACT (the formats), LIKELY (that the game's tiles decode right, until a run) · `#devkit` `#map` ·
+refs: y1.18, K388, WHY§62, WHY§73
+
+- **Sources.** Microsoft's public pages on BC7 (the format and its mode reference, read 2026-12-22) give the order of the
+  fields, the widening of the ends, the weights and the rounding. They do not print the tables of partitions and of the
+  pixels whose number is a bit shorter. Those are written down here from knowledge of the published format, and are
+  proven by the comparison below, not by a page.
+- **Checks.** A block of each of the eight modes with values worked out by hand; and Pillow 13, a decoder of its own:
+  every mode with all 64 choices of the bits after it, 12,288 blocks in two sets, no byte different. No code was taken
+  from Pillow, and nothing but that check needs it.
+- **BC1** says "two thirds" and "one third" without a rounding, and decoders differ by a step: Pillow and FFmpeg do in
+  a quarter of the random pixels. Ours gives the nearest whole number, at most one step from either.
+- **Time.** About 0.6 ms for a tile of 256 by 256 in BC7 with Clang, here. All 1,681 places of the base map's level 0
+  would be a second of one thread.
+- **What the next run adds.** `devkit map` unpacks 200 tiles that the masks call whole, with their neighbours, and says
+  how far the colours step across a border and within a tile. Rows count from below (WHY§62), so the upper edge should
+  meet the next row's lower one; the report has the other way round as well, which should be clearly worse.
+
+### y1.22 The second run: the expansion's map is read, no script names the 13 rows, and the spoken lines had no report
+
+`2026-12-22` · FACT (the owner's files, game 2.7.2.0; `devkit-map.json`, `devkit-text.json`) · `#devkit` `#map` `#text`
+`#roster` · refs: O48, 0013§12.3, y1.11, y1.18, y1.20, WHY§80, WHY§92, WHY§1265, K388, S7.9.c
+
+- **Version 74** is laid out as 73 is, in every field this reader uses: 50 of 50 pieces of the expansion's square stand
+  where their numbers say, with 4,177 assets, the heights and the far view's steps of WHY§92. Both versions are facts now.
+- **The event scripts' path** `/event/mAA_BB_CC_DD.emevd.dcx` is a fact too, with the two common ones: 587 scripts opened,
+  none refused. Whether there are others under numbers that weren't asked for isn't known.
+- **The 13 rows** of the six names that no map places (y1.11) stand in none of the 587. The search itself works: of the
+  243 entity numbers in the maps just read, 142 stand in a script. That control is about entity numbers, though. Scripts
+  name characters by those, and none of the 13 is known to be one, so the 0 says that no script sets a row down by its
+  number. It doesn't say that these characters never appear.
+- **The 48th area image** is there, in row 16, and the colours are 49, 30 and 24 as in WHY§80.
+- **The spoken lines are not answered.** The run found no `lodestar-found*.json` in `%APPDATA%\EldenNet\probe`. The
+  report can't say whether the folder was gone or only empty of them. A next version should say which.
+
+### y1.23 The third names job: 138200 is Arghanthy, 110400 the Two Fingers, 160000 the Twin Maiden Husks
+
+`2026-12-22` · FACT (the owner's own text, by DataPiler) · `#datapiler` `#roster` · refs: O59, DP38, en-0049, y1.14, y1.19,
+y1.20, Lore's e316
+
+- **138200** holds `arghanthy`, and also `chief` with `guardian`: a person the roster lacked, on 2 rows.
+- **110400** holds `two` with `fingers`. The roster had the Twin Maidens there, and that was wrong. They have **160000**
+  (`twin`, `maiden` and `husks`), on 1 row. 160800 holds none of the words asked.
+- **147000** holds `knight` and not `champion`, `lionel`, `lionhearted` or `lion`, on 2 rows.
+- **132000** holds none of the five words asked in three jobs, so it is dropped, as agreed. Roderika keeps 132001 and
+  132002. *Later (2026-12-24, en-0101):* it is hers, at the shack (y1.94).
+- So every person of the list has a number whose name fits, but the one the list put at 147000. This was the last of these
+  jobs; the answers are in `docs/research/eldenring/leads/name-check.json`, under `third`.
+
+### y1.24 The reader as a library, and DataPiler reading the game's text through it
+
+`2026-12-22` · METHOD (tested on invented installs; not yet run on the owner's files) · `#devkit` `#datapiler` `#text` ·
+refs: O73, O75, O79, DP39, 0002§2.4, DataPiler's design 0003 and S101, K389, y1.20
+
+- **The library** is `eldennet-devkit.dll` (feat/quarry 7f00b3b6): five plain C calls. None takes a path within the
+  archives, gives a file or lists one. Only its own package's script builds it. The default build leaves it out, and
+  every other package refuses it by its name and by what it holds.
+- **DataPiler 0.2.44** loads it in a second Python process, by its full path, with the search for other DLLs held to its
+  own folder and System32. An exception in the callback can't pass through native code: ctypes prints it and answers 0,
+  which here means "go on". So the helper catches everything, keeps the first exception and answers "stop".
+- **A path with a letter outside ASCII** is where the first Windows check failed: a program's `argv` comes in the ANSI
+  code page. The library takes UTF-8 alone and answers a wrong call for anything else.
+- **The newest binder is enough.** The second layer's binders hold every table of the base game and of the first layer
+  as well (78 and 50 tables), so DataPiler imports those two and no older one. An older one could bring back a name that
+  the game no longer shows.
+- **The check on the owner's PC** is the import itself: Smithbox's export gives way only when every text is the same. The
+  file that comes back holds counts for each table.
+
+### y1.25 Who stands where, read from the placement files by the reader and kept in DataPiler's index
+
+`2026-12-22` · METHOD (tested on invented installs), LEAD (where the two numbers lie) · `#devkit` `#datapiler` `#roster` ·
+refs: O48, O59, DP8, DP39, DataPiler's S102 and DP40, en-0013, en-0050, y1.24
+
+- **A character part's block** starts at the offset that the part record holds at 0x68. In it, the character's row is at
+  0x0c and the talk number at 0x10. Both are leads. Job en-0050 reads the 699 rows that have a name number, and its
+  answer is compared here with what Smithbox's link gave (`leads/named-census.json`, 546 placements on 174 maps).
+- **A second check that needs no Smithbox:** in that census, every talk number above 0 (341 of 341) ends in four digits
+  that follow from its map: the first four digits of a dungeon map's number, 6000 for m60 and 6100 for m61.
+- **The library** (interface 2, feat/quarry 57081bd4) gives one map's characters when it is asked for that map, and still
+  lists nothing. DataPiler 0.2.45 finds the maps by asking for each of the 32,216 numbers a map could have. On an invented
+  install that takes under 3 seconds; the owner's real one will take longer.
+- **Rejected: a job that lists every slot number of a few maps**, to learn who stands there. DP8 allows an explicit list
+  of ids, but such a list is a pick by map under another name. It waits for the owner's answer to DP40.
+- **Lodestar's spoken-line numbers are not used here.** The owner's condition of 6 December keeps those reports' values
+  between their PC and Lodestar's own folder. The check runs on the PC, from the owner's files, and reports counts only.
+
+### y1.26 A job may pick characters who can talk, or by map: the owner's answer to DP40
+
+`2026-12-22` · DECIDED (the owner: "Allow both picks") · `#datapiler` `#roster` · refs: DP8, DP40, DataPiler's S103,
+en-0050, en-0051, y1.25
+
+- **Within bounds:** at most 1,000 characters by each pick and at most ten maps, for a whole job. Over that a job fails
+  and says how many there are; it never hands over a part. Built in DataPiler 0.2.46.
+- **First use:** en-0051 takes everyone placed on 60513600, 60130902 and 60523800, for Lore's question about the person at
+  the festival. A placement holds no name number and no team, so a second job asks for those of the rows found here that
+  the roster lacks. That one needs Smithbox's link, since the devkit doesn't read params yet.
+- **Everyone who can talk** waits for en-0050's count: if there are more than 1,000, one job can't take them all.
+
+### y1.27 Where a character part keeps its row and its talk number is a fact: 543 of 543 agree with Smithbox
+
+`2026-12-22` · FACT (the owner's own files, game 2.7.2.0) · `#devkit` `#datapiler` `#roster` · refs: O48, O59, DP39,
+en-0013, en-0050, y1.25
+
+- **The proof.** For the 699 rows with a name number, the devkit's reader gave 543 placed characters. Each has the
+  same map, entity, row, talk number and model as Smithbox's link gave in en-0013, and none is new. The rule on a talk
+  number's last four digits holds for all 341 that have one.
+- **Three are in Smithbox's list alone:** 1045362701 (row 20109410), 1036532700 (row 44909132) and 11002705 (row
+  32000134). All three have -1 for the talk number and the model, so they are no character parts. LIKELY another kind
+  of entry that names a row, such as a summon or an invasion.
+- **What is there:** 34,459 placed characters on 522 maps, 9,089 of them set aside (part type 10). Of the 543 named
+  ones, 77 are set aside.
+- **Those who can talk** come to 1,337 placements, 341 of them named. That is over DP40's 1,000, so no job takes them
+  all. en-0052 counts how many different characters they are.
+- **Positions** are read from the same record, but no position was ever read through Smithbox's link, so nothing
+  compares them. One spot supports them: two placements of the same person on neighbouring tiles (1044350700 and
+  1044340710) lie 14 m apart across the tiles' border, at 256 m a tile.
+- **Later (2026-12-22, y1.31):** the counts above are of the 1,097 maps the reader could read, not of every map: 218
+  more were found and not read. The proof stands, as the 543 lie on maps that were read. Of the three in Smithbox's
+  list alone, 1036532700 is on a map that was not read (60365300), so what it is stays open. The other two are as
+  written.
+
+### y1.28 The item texts read through the devkit are Smithbox's, letter for letter
+
+`2026-12-22` · FACT (the owner's own files, English) · `#devkit` `#datapiler` `#text` · refs: DP39, DataPiler's design
+0003 §5, y1.24
+
+- 78 tables of the newest item binder: 20,278 texts, and every one is the same as in the import from Smithbox's
+  export. None differs in spaces, and none is missing on either side.
+- The newest menu binder has 50 tables and 24,938 texts. DataPiler had no earlier import of it, so nothing compares
+  it. The same code reads both binders.
+- So names and other item texts need no Smithbox any more. Params still do.
+
+### y1.29 The unnamed person at the festival is very likely row 523290040, with name number 132900
+
+`2026-12-22` · LIKELY · `#roster` `#datapiler` · refs: O59, Lore's e321, en-0006, en-0051, y1.26
+
+- On 60513600 stands row **523290040** (entity 1051360715, talk 329006000), and the roster has no name for it. On
+  60130902 row **533290040** is placed with the same talk number (entity 1052380320), and on 60523800 it is set aside
+  (1052380715). Those are the maps and the row pattern of the festival's other helpers: 523… in the castle, 533… in
+  the fight.
+- A talk number's first three digits give the name number for the other people: 312 is 131200. So 329 points to
+  **132900**. That name is in the base game's text, and no character row carries it (en-0006). So the two rows carry a
+  number that shows no name, which fits the 21 rows whose number did not resolve.
+- Not settled: whether the name at 132900 is the one Lore expects, and the two rows' own name number and team. en-0052
+  asks both.
+- **Later (2026-12-22, y1.32):** the first point is wrong about the talk number. 523290040, in the castle, has none.
+  Only 533290040 has 329006000, on both of its maps. I misread en-0051.
+
+### y1.30 The name at 132900 is the festival's person, by both words asked
+
+`2026-12-22` · FACT (the name's words), LIKELY (that the two rows are theirs) · `#roster` `#datapiler` · refs: DP38, O59,
+y1.29, Lore's e321 and e333, en-0052, en-0053
+
+- en-0052 answered before it failed: the text at 132900 holds "lionel", and it holds "lionhearted". With the talk
+  numbers' rule (y1.29) that name belongs to rows 523290040 and 533290040. Their own name number and team are still to
+  be seen.
+- 41 of the 43 unnamed rows on the festival's three maps exist in NpcParam (7,045 rows). Two do not; en-0053 shows which.
+- **Who can talk:** 417 different rows, 451 different pairs of row and talk number, on the maps that were read. Each
+  once, they are within DP40's 1,000, so en-0053 lists them, for Lore's question about rows the roster lacks.
+- **Why it failed:** the job called a table `asked`, and those letters stand inside one of the game's names, so the
+  guard's check 3 refused the share file. The check was right to. DataPiler 0.2.47 checks a job's own names before
+  the first step.
+
+### y1.31 218 of 1,315 maps are not read yet, and the counts given before did not say so
+
+`2026-12-22` · FACT (the count), OPEN (the cause) · `#devkit` `#datapiler` `#map` · refs: DP39, DataPiler's S104, y1.27
+
+- The run behind en-0050 and en-0051 found 1,315 maps. 1,097 were read, and 218 were refused as a form the reader
+  does not know. The log said it; the share files did not, and y1.27 gave its counts as the whole game's.
+- **What is known:** the reader refuses a placement file whose version is neither 73 nor 74, or whose head is another
+  one, and a packed file of an unknown kind. The library gave the kind of fault alone, so the log cannot tell which.
+- **What finds out:** the library 0.1.0-devkit.6 hands back the version, and what the known layout makes of the file.
+  DataPiler 0.2.47 keeps those numbers from every job and logs them by version and area, with a yardstick: on maps
+  that were read, a creature's row begins with its model's number (223 of 223 with a model above 1000 in en-0050 and
+  en-0051), so another share on a new version means a wrong reading.
+- Share files made while maps are unread now carry the note `maps_unread`.
+
+### y1.32 The festival's person has no name number of their own, and 119 rows can talk without a name
+
+`2026-12-22` · FACT (the numbers), LIKELY (who the two rows are) · `#roster` `#datapiler` · refs: DP40, O59, y1.29, y1.30,
+Lore's e333, en-0053, en-0054
+
+- **The two rows.** 523290040 (castle) and 533290040 (fight) both have name number 0. Their teams are 0 and 2, the
+  same as the other people's rows there: 60 of the 258 named rows of 523… have team 0, and 65 of the 66 of 533… have
+  team 2. So the roster can bind them by row alone, never by name number.
+- **Why 132900 still.** Of 518 named nine-digit rows, 500 have the name number their own digits give: 533290040 gives
+  1329, and its talk number, 329, gives the same. Against it: 533290000, of the same family, is named 132601.
+- **Not in NpcParam:** 43741440 and 81000040, of the 43 asked for. The other 38 are creatures and helpers with name
+  number 0, but for 90010000, which has 1500. Nothing there for the roster.
+- **Who can talk:** 417 rows. 298 have a name, and **119 have none**. Those stand in 152 pairs of row and talk number.
+  Some are more rows of people we have, such as eight whose talk and row both point to 110600. Others use one of 33
+  talk groups that no named row uses, 700 to 706 among them.
+- **For Aureliette's question:** a talk number that ends in 6000 is in the open world. Two unnamed creature rows with a
+  talk group of their own fit that, 44920040 (221006000) and 41809050 (227006000). en-0054 asks where all 119 stand.
+- All of this is of the maps that were read (y1.31).
+
+### y1.33 Who the unnamed talkers are: Aureliette and the Great-Jar very likely among them
+
+`2026-12-22` · FACT (the numbers), LIKELY (who they are) · `#roster` `#datapiler` · refs: O59, DP40, Lore's e339, y1.32,
+en-0054, `leads/unnamed-speakers.json`
+
+- **Not people.** 836 of the 996 placements belong to five rows with a talk number below 100000000. Row 10000000 with
+  talk 1000 stands 467 times on 292 maps, row 10001000 with talk 2000 348 times on 236: fixtures, the first very likely
+  the sites of grace. Whatever lists "characters who can talk" has to leave these out.
+- **The rest:** 145 pairs of row and talk number, 115 rows, 160 placements. 29 pairs are only ever set aside, so they
+  may never show.
+- **Aureliette is very likely row 41809050** (talk 227006000, entity 1051560700, model 4180, map 60515600). On the
+  Mountaintops and the snowfield the other unnamed talkers are the five regional voices below, two rows of 122800's
+  family (one on the same map, 108 metres away) and a plain body with talk 610006000. This row alone has a creature's
+  model, and no other row uses its talk group. Nobody named stands within 8 metres.
+- **The Great-Jar is very likely row 44920040** (talk 221006000, entity 1047410700, model 4492, map 60232001, Caelid):
+  a creature's model again, with a talk group of its own. The roster lists it as never speaking, and this row has
+  a talk number, so that needs a look.
+- **Voices of the regions:** 52 pairs in talk groups 700 to 706. Each group keeps to one region: Limgrave with
+  Stormveil 700, Liurnia 701, Altus with Gelmir 702, Caelid 703, the Mountaintops 704, the underground 705, Leyndell
+  with the graveyard 706. They share models 3660, 3661 and 4300, which no named row uses. The expansion has the same in
+  group 450 (19 pairs, models 5240, 5830, 5840). LIKELY the ghosts who say a few lines: people without a name who do
+  have lines of their own.
+- **Group 430** (6 pairs, model 5740, expansion): each stands within 4 metres of a row named 141501.
+- **Seven places with model 4450** (talk group 603, as 160300 has): not a person each. One stands on the same map as
+  160300 and has the same talk number.
+- **Bosses:** 17 pairs are rows we have from the boss slots. 21300033 and 36608033 stand on one spot with one talk
+  number, so one is LIKELY the other's second shape.
+- **Still nameless:** talk groups 303, 332, 607, 620, 621, 622 and 623, and 502010024, who stands where 131600 and
+  120000 do.
+
+### y1.34 The 218 unread maps are files of older versions, and no character was found in any
+
+`2026-12-22` · FACT (the counts), OPEN (whether the known form holds in them) · `#devkit` `#datapiler` `#map` · refs:
+y1.31, DataPiler's S104 and S108, en-0055
+
+- **The versions,** from the owner's log: 51 (39 maps), 57 (46), 63 (20), 64 (30), 65 (21), 66 (18), 69 (23) and 71 (21).
+  216 are squares of area 60, one is in area 11 and one in area 19. The 1,097 maps that read well are 73 (596) and 74
+  (501).
+- **What the known form makes of them:** 5,713 parts, 5,255 of them in version 69, and no character, neither placed nor
+  set aside. The other seven versions have 1.5 to 3.6 parts a map on average. LIKELY leftovers of older builds.
+- **What the log can't tell:** it adds up by version, so a file that could not be followed to its end looks like one
+  with no part in it.
+- **What finds out:** the reader takes a file of any other version when the file bears the form out by itself: it reads
+  to its end, every model and part has the next number of its type, and every character stands with a character's model.
+  The library counts what goes against each for every map, so 659,550 parts of the known versions test the rule in the
+  same run. It also counts the models that are characters' by name: with none, no character can stand there.
+- **The yardstick on the known versions:** 32,391 of 32,464 rows with a model above 1000 begin with their model's number.
+
+### y1.35 The map's tiles through the devkit are the exported ones, pixel for pixel, and every map file is read
+
+`2026-12-22` · FACT · `#devkit` `#datapiler` `#map` · refs: y1.31, y1.34, WHY§73, DataPiler's S107 and S108, en-0055
+
+- **The tiles.** All 3,710 places where the game draws a tile (sheets 0, 1 and 10 at levels 0 to 2) were read, each in
+  the variant its mask names. The owner still had Smithbox's exports of every one: the largest difference of any pixel,
+  colour or alpha, is 0. So our own unpacking of BC7, the masks' rule and the list of tiles are right.
+- **They meet.** Neighbours differ by about as much as two lines of pixels inside one tile do (base map, level 0, to the
+  right: 9.3 colour steps against 9.1). The owner looked at the three maps drawn from them: they look right.
+- **The older files.** The share file has no `maps_unread`, so no file was refused: the 218 maps of y1.34 bear the form
+  out, and all 1,315 are read. The run's log, with the counts by version, isn't here yet.
+- **What this closes:** S7.11.d's "tiles seen on the real files", and slice 3 of S7.11.e. y1.31's caveat ends for files
+  made with DataPiler 0.2.50 or newer.
+
+### y1.36 Where the map ends: two rectangles, and a shade round the maps underground
+
+`2026-12-22` · FACT (level 1, seen and measured), LIKELY (levels 0 and 2, by WHY§76's scales), DECIDED (nothing outside
+the map is drawn) · `#devkit` `#map` `#graceui` `#datapiler` · refs: WHY§62, WHY§73, WHY§76, G21, S7.12.c, DataPiler's S110,
+en-0055, en-0056
+
+- **The owner,** on en-0055's pictures (2026-12-22): "we just need to make sure we don't render those squares and other
+  artifacts", then "yes the maps themselves look right, but we need to ensure we only render the map area and nothing
+  outside".
+- **What the tiles hold besides the map.** The base map and the expansion's lie on a dark ground: to the right and below
+  on the base map, on all four sides of the expansion's. The base map's frame has a strip of that ground in its lower
+  left corner too, a tile that touches no other at levels 0 and 1. Round the maps underground lies a flat black at an
+  alpha of about 184 (LIKELY there to darken the map above), cut off in the squares of the tiles.
+- **The two rectangles,** in map units from the top left of the frame: the base map from 0, 0 to 9,641, 9,114; the
+  expansion's from 3,037, 1,870 to 7,909, 7,799. The sheet's edge shows in the pixels as a straight line at an alpha of
+  200 to 246 along 80 to 99 per cent of its length, and the numbers lie two units or so inside it.
+- **The rule underground:** a pixel is shade when no colour is above 8 and its alpha is below 230. On the real picture all
+  of it is one area that reaches the picture's edge, but for nine single pixels at the joints of two pieces. Those are
+  part of the map: a patch of at most one 4,096th of the tile counts as drawn.
+- **The joints.** Where two pieces of the map meet, the game's pixels are a little see-through too, and one patch
+  underground is so at 190. Whoever draws the map on anything but black sees them, so what is map is made opaque.
+- **Where the rule lives:** in the devkit's library, so that DataPiler, the pages and GraceUI's map all get the map alone.
+  `en_dk_tile` gives it by default, and says how many pixels there are to draw: 0 means that the tile can be left out.
+  The tile as the game has it is for checks. en-0056 measures the lines at levels 0 and 2.
+
+### y1.37 The map alone, seen on the owner's PC at every level, and the older map files hold nobody
+
+`2026-12-22` · FACT · `#devkit` `#map` `#datapiler` `#graceui` · refs: O231, y1.34, y1.35, y1.36, en-0056
+
+- **The pictures** (devkit.8, DataPiler 0.2.51): five of them, the three maps at level 1 and the underground at levels 0
+  and 2 too. The base map and the expansion's are full rectangles with nothing see-through in them. The underground is
+  two areas of map at every level (two of the three drawn pieces touch), with nothing apart from them. At its edge
+  3 pixels of 9,192 are black at level 1, and none at the other two.
+- **The rectangles hold at every level.** The lines measured at levels 0 and 2 lie where y1.36 has them from level 1:
+  the base map's right edge in the pixels at 9,644 and at 9,640 to 9,645 units (cut at 9,641, by a pixel's middle), the
+  expansion's top at 1,865 and at 1,862 to 1,867 (cut at 1,870). All of them fall outside the cut. So y1.36's LIKELY for
+  levels 0 and 2 is FACT.
+- **At level 2 more lines were found** (the expansion's columns 1708 to 1791 and rows 512 to 663). They lie outside its
+  rectangle, in the fading ground, and go with it.
+- **The older map files:** the 218 of versions 51 to 71 were read to their end. No model and no part is out of turn, so
+  the known form holds in them, and none of them places a character. Six models in version 69 are characters' by name,
+  with no part that uses them as one. This answers y1.34's open point: nobody is missing for want of these files.
+- **The yardstick on the known versions:** 659,550 parts, none out of turn; 33 characters of 34,852 stand with a model
+  that isn't a character's.
+- **Time on the owner's PC:** 47 seconds for all 1,315 maps, 62 for the whole job.
+
+### y1.38 The devkit's commands find the installed game by themselves
+
+`2026-12-22` · DECIDED (Engine, K430) · `#devkit` `#launcher` · refs: O73, O75, 0013§2, c0e41862
+
+- **`--installed`** stands in place of the executable's path or `--ask` on `keys`, `check`, `map` and `text`: the game
+  that `launcher.toml` remembers, else the one in Steam's libraries. That is the launcher's own order, and it is the
+  launcher's own code (`find_in_steam`, `resolve_game_path`, `read_config`), so the two can't come to differ. Only the
+  registry's two values and the settings' folder are read by a few lines of the devkit's own.
+- **Why:** a step that runs a devkit command inside another package (Lodestar's next, for the spoken lines) can't stop to
+  ask for a file in a window.
+- **Kept:** it reads and writes nothing there, opens no window, and says which of the two it was, never where. With no
+  game to find it says so in one line and ends with 8. `en_devkit_cmd` alone links `en_launcher_core`; the reader, the
+  trial and DataPiler's library do not, and the link rules hold it so.
+- **Checked:** on invented settings and an invented Steam folder, on Linux and with both Windows compilers under Wine:
+  every file there is the same afterwards, to the time it was written. Under Wine also the whole command, with the Steam
+  folder's place in the registry and an accent in its name.
+
+### y1.39 A spoken line's number is no text's number, and the game's loaded texts are the files' texts
+
+`2026-12-22` · FACT (the counts), LIKELY (that the tables are the same) · `#devkit` `#lodestar` `#talk` · refs: S7.11.d,
+WHY§24, WHY§1265, y1.20, y1.22; Lodestar's message 5
+
+- **From the game's memory** (Lodestar, package 52, one talk): of its four lines, none has a number that is an id of any
+  text table the game has loaded. Those are 129 tables with 130,992 ids.
+- **From the game's files** (`devkit text`, the owner's PC, the same game version): the newest layer of the two English
+  text binders, which holds the older layers' tables too, has 78 and 50 tables with 37,428 and 93,529 numbers: 128
+  tables, 130,957 numbers. So the game has one table more loaded, with the 35 ids between, if the rest are the same.
+- **So the check that y1.20 built has its answer:** against the files it would find those four lines no more than
+  Lodestar did in memory. Nothing is left to run for it. It rests on four lines of one talk.
+- **Where the number leads,** as a lead for Lodestar: to a row of the talk sheet, which has 10,309 rows, all but one with
+  a message's number (WHY§24). The field that holds it can be found without anybody's layout: it is the one whose
+  values are ids of the talk table (number 1, 59,587 numbers) in all rows but one.
+- The devkit can't do that step from the files: it doesn't read the data tables (0013 §12.1).
+
+### y1.40 The table of 35 ids is there: the game loads the files' text tables and one more
+
+`2026-12-23` · FACT (the counts), LIKELY (that the ids themselves are the same) · `#devkit` `#lodestar` `#talk` · refs:
+y1.39; Lodestar's message 6
+
+- y1.39 left it open whether the 129 tables in the game's memory are the 128 of the files and one more. Lodestar looked
+  for a table with the 35 ids between: exactly one of the 129 has 35, number 300 of the game's list. The talk table is
+  number 1 in both, with 59,587 numbers, 51,300 of them without a text, in both.
+- 130,957 and 35 make 130,992. The ids themselves were not compared, only counted.
+- So a text that a tool reads from the files is the text that the game has loaded, for this version of the game.
+
+### y1.41 The devkit's reader runs in a process of its own for the dashboard
+
+`2026-12-23` · FACT (what the tests show), LIKELY (Windows' own part, until the owner's PC has shown it) · `#devkit`
+`#dashboard` · refs: O73, O75, O78, 0013§13, proposal 0014; Engine's K437, K440, K443; d44871dd
+
+- **Built:** `eldennet-devkit.exe` (1.0 MB) and `en_dk_messages`, the messages for both sides. It answers a self-test, which
+  maps there are, one tile, a binder's text tables and one text, on invented games on Linux and with both Windows
+  compilers under Wine.
+- **A closed pipe is told in two ways.** Windows fails the read (`ERROR_BROKEN_PIPE`); Wine lets it succeed with 0 bytes,
+  which on Windows means that the other side wrote nothing in one call. A loop that goes on after 0 bytes never ends
+  under Wine. So 0 bytes count as closed on both, and whoever writes to the child must not make an empty write.
+- **Setting the rights lower and having them lower are two things.** Wine answers "done" to the call and changes nothing.
+  So the child reads its level back from the system and says in `ready` what it found.
+- **A child that waits must go on reading.** It learns that its input closed only by reading, so it can't stop at 16
+  waiting questions: the 17th breaks the rules and ends it.
+- **One way to write a head** (the alphabet's order, no spaces) makes "a field given twice" and "a number written
+  otherwise" one check: the head is written again and compared. The fuzz target holds the same for whole messages.
+- **Left for the owner's PC,** with the first page: whether the archives and Oodle open with the lowered rights.
+
+### y1.42 The ground's heights are worked out by the reader, and two checks owe nothing to how
+
+`2026-12-23` · FACT (what is built and tested), LIKELY (all of it on the real files, until the run) · `#devkit` `#map`
+`#graceui` `#datapiler` · refs: WHY§78, WHY§90 to §94, WHY§734; 0013§14; Engine's K452; DataPiler S111
+
+- **Built:** the open worlds' ground as tiles of 65 × 65 heights, from the 1 km squares' models and, where those have none,
+  from the far view, with a count for each tile of which it was; and the floor of a map under the ground by WHY§94's rule.
+- **The checks are the game's own map and its own characters.** The map lit by the ground shows a shift at once; the
+  characters say whether a height is right. Neither has a part in the reading. A picture of the heights alone would look
+  convincing with a wrong scale or a mirrored axis.
+- **Which way a floor faces is asked, not assumed:** the way of the corners that most characters stand on. A wrong
+  assumption would have drawn ceilings, and drawn them well.
+- **A wrong guess about a slow fuzzer, measured afterwards.** It made 23 to 34 runs a second. The guess was thin triangles,
+  tried over every sample of their box; going row by row instead costs what a triangle covers and was kept, but the fuzzer
+  stayed as slow. The time went into the test itself, which filled and counted whole sheets of 6.9 million samples. Without
+  the count, and optimised, it makes 80 to 150.
+- **A range check has to come before the arithmetic it guards.** Looking up a cell 2^40 rows away overflowed before the
+  check refused it. The answer was right all the same; only the sanitizer said so.
+
+### y1.43 The map lies on the edges of the world's own tiles; the formula in use was some 175 m off
+
+`2026-12-23` · FACT (the measurement, and what the first run counted), LIKELY (why the banners misled; the rules made
+since, until the second run) · `#devkit` `#map` `#graceui` `#datapiler` · refs: WHY§78, WHY§59, WHY§62, WHY§94, y1.36,
+y1.42; 0013§14; en-0056, en-0057; DataPiler S111, S112
+
+- **What was seen.** en-0057 lit the game's map by the ground that the reader found. By eye it fitted. Measured, the
+  drawing lay beside its ground, by the same way everywhere.
+- **How it was measured.** The edges of the drawn land, from en-0056's clean pictures, against the edges of the ground,
+  moved over each other until they agreed best. Base map: 1.3 m east and 171.3 m north, a correlation of 0.228 against
+  0.112 where it was; 33 windows apart from each other gave a median of 1.2 and 173.3, the middle half of them within 7 m.
+  Expansion: 82.0 m east and 169.5 m north, 0.168 against 0.054, nine windows with a median of 81.1 and 168.5.
+- **The formula: map x = X − 7,040 and map y = 16,512 − Z,** on both sheets: the two corrected fits fall within 5 m of it,
+  and it needs no fitting. 7,040 is 27.5 × 256 and 16,512 is 64.5 × 256, the edges of the world's tiles of 256 m, which
+  are centred on their numbers. So a tile of the sheet is a tile of the world: column c and row r from the north-west are
+  28 + c and 64 − r. Drawn again with it, each coast lies on its own ground, on both sheets.
+- **It takes the place of WHY§78's numbers** (7,041 and 16,688; 7,120 and 16,684). They stood in no code but the devkit's
+  and DataPiler's, both corrected; EldenNet's projection and GraceUI's map page are to use the new ones. The rest of
+  WHY§78 stands: the units, and the rule for the conversion rows.
+- **Why its checks passed.** It was fitted on place names, taken to lie in the middle of their banners. LIKELY a banner is
+  drawn some 175 units below its point, and the expansion's one banner to the side as well. All banners agreed with each
+  other, which showed that they are drawn alike and not where. The other check, that every resting place lands on drawn
+  land, could hardly fail: the land is kilometres wide.
+- **The underground is not measured yet.** Its sheet is taken to share the frame, as its names lay as far from their
+  banners as the base map's. en-0058 puts its eight caves there by the game's rows and shows it.
+- **The heights are right where they can be checked:** 73% of the base map's characters stand within 2 m of the ground and
+  22% above it, on what is built there. All eight caves have their floors' corners against the clock.
+- **Counts had missed what a picture shows.** Squares of flat sea far below a mountain; a level plane some 3 km long that
+  passed for a cave's floor; castles, whose ground is in maps of their own. The first rule for the squares, by how much of
+  a piece's border meets ground, would have taken real lakes. The rule that was kept asks for the tiles' own straight
+  edges, and was tried on the returned pictures before it was built.
+- **For the map page:** the castles and the caves are put on a sheet by one call, with the places from the conversion rows.
+  What is left without ground is mostly mountains that nobody reaches. How GraceUI draws a gap several tiles wide is open.
+- **For WHY§78, when this is merged** (Engine's K460 asks for the line; that file is Engine's to write): "Later
+  (2026-12-23): both transforms were off, by 176 m north and south and on the expansion by 80 m across as well. Map x =
+  X − 7,040 and map y = 16,512 − Z on sheets 0, 1 and 10 (y1.43, measured on en-0056 against en-0057; the underground is
+  shown by en-0058). The units and the conversion's rule stand."
+
+### y1.44 A stand-in more lenient than the real thing hides the faults at the border
+
+`2026-12-23` · FACT, METHOD · `#devkit` `#datapiler` · refs: y1.42, y1.43; DataPiler S111, S112, S113; en-0057, en-0058
+
+- **Two jobs in a row failed on the owner's PC with every test green.** en-0057: the pictures of a real sheet end short of
+  its frame, those of the stand-in did not. en-0058: DataPiler's helper declared a call of the reader in its old form;
+  ctypes refuses that, and the stand-in, plain Python, took it.
+- **Both sides had been tested, each against its own idea of the other:** the reader by its own tests from C++ and Python,
+  DataPiler against the stand-in. Nothing ran the two together.
+- **Now they run together before a release.** DataPiler's `tools/realcheck.py` puts the job that goes to the owner through
+  its runner, its helper and the reader as compiled for Linux, on an invented game made with the writers of the reader's
+  own test. Run on 0.2.54's call, it gives the owner's error. The stand-in also checks each argument as ctypes does.
+- **What it can't show:** Windows itself, and what only the real files hold.
+
+### y1.45 The map lies on its ground on all three sheets; the castles' turned pieces are asked of the characters
+
+`2026-12-23` · FACT (what the second run showed), LIKELY (the rules made since, until the third; what the castles without a
+floor are built of) · `#devkit` `#map` `#graceui` `#datapiler` · refs: WHY§78, WHY§92, WHY§94, y1.42, y1.43; 0013§14;
+en-0058; DataPiler S114
+
+- **The formula of y1.43 holds on all three sheets,** measured on en-0058. Base map: 0 m across and 5 m down, over 29 windows
+  a median of 0 and 3; expansion: 1 and 5 m, over 11 windows 1 and 5. One pixel of the pictures is 8 m.
+- **The underground shares the frame, and the game's rows put its caves right.** Edges don't serve there, as most of what is
+  drawn has no ground. What does is how much lighter the drawn halls are than the rock round them, under the floors that the
+  reader found: over all caves it is greatest where they lie, 0.68 against 0.38 at best elsewhere. Four of five places taken
+  apart agree within 20 m; the fifth is drawn pale round a dark floor, and fits by eye.
+- **Two underground maps have no row that leads to their sheet,** `m12_08` and `m12_09`, and among the castles `m10_01`. How the
+  game places them isn't known, so the relief has no ground there. `m13_00`, `m15_00` and `m25_00` are left out as well: their
+  rows put parts of them far from each other, and WHY§78's nearest base point is a rule for one position, not for a map.
+- **Five castles have floors, six have next to none.** `m18_00`, `m20_00`, `m20_01`, `m21_00`, `m21_01` and `m28_00` have 16
+  pieces in all, and no more than three characters of one stand on them. LIKELY they are built of the assets that their
+  placement files put. For a map's relief that is no loss worth reading thousands of assets for; my advice is to leave
+  those places flat.
+- **Many pieces of the castles are turned,** 85 of the 315 of `m10_00`, and which way a turn goes was open (WHY§92). It is now
+  asked as the winding is: both ways are gathered, and what more characters stand on is taken. en-0059 shows both counts for
+  14 maps. If they all say the same, it becomes a rule and the asking goes.
+- **What a picture showed again and no count had:** specks of some metres in the squares that are all sea, and a square of
+  land 1,169 m wide round `m16_00` that passed for its floor. The count of its cells, twenty times another castle's, was the
+  hint; the picture was the proof.
+- **For WHY§78, when this is merged:** y1.43's line may say that the underground is measured too (en-0058), in place of "the
+  underground is shown by en-0058".
+- **A word of our own can hold one of the game's names.** Five lines of the exported log were left out for it. The check
+  stays as strict as it is; the word went.
+- **One end of the reader's process with the code 1 in place of 3,** once, under Wine, in a run of its test. The child gives 1
+  only after it has said why, and it had said nothing; 2,819 more starts of the same case under Wine and 2,052 on Linux all
+  gave 3. LIKELY it was Wine's own. The test now prints what came with such an end.
+
+### y1.46 A turned piece goes with the clock; seven castles have floors; the relief gets a height everywhere
+
+`2026-12-23` · FACT (what the third run showed), LIKELY (the filled gaps and the sea's slopes on the real files, until the
+next run) · `#devkit` `#map` `#graceui` `#datapiler` · refs: WHY§92, WHY§94, y1.45; 0013§14; en-0059; DataPiler S114, S115;
+Engine's K466
+
+- **A turn about the vertical goes with the clock, seen from above** (x' = x·cos + z·sin, z' = z·cos − x·sin). en-0059 asked
+  the characters of the six maps that have turned pieces: 183 stand on the floors turned so and 5 on the others, and the one
+  map that said otherwise has a single such piece and one character. That closes what WHY§92 left open. It is a rule now
+  and the asking is gone.
+- **Two castles of y1.45 have a floor after all,** `m21_00` and `m21_01`: it is made of turned pieces, which the second run
+  left out. So my LIKELY that they are built of assets was wrong for these two. Four stay without: `m18_00`, `m20_00` and
+  `m28_00`, asked again, and `m20_01`, which wasn't.
+- **A check by touch can be held up by rubbish.** A square of sea of some 1.5 km² on the expansion had passed for ground,
+  because a speck of some metres touched it. With the specks left out it went by itself.
+- **Marks of up to 60 m were left at the very middle of tiles without land,** about ten on the base map. They are the
+  squares' own models of more than 32 m, so width alone doesn't find them; that they touch nothing, are small and lie at a
+  tile's middle does.
+- **A relief shows what a height map hides.** Tried on the owner's pictures before it was written: a gap left as a hole, and
+  the sea ending at a tile's edge, are straight black lines in the light. A fill that is even over the whole sheet has no
+  lines, and the sea has to give way for a kilometre; cutting it off there and filling moves the line, and blending two
+  heights by the distance leaves creases. What works is one pull that fades with the distance, in the same reckoning that
+  fills the gaps.
+- **A sample with a height no longer means that ground was read there.** So whose ground it is goes beside the heights, and
+  what asks whether a character stands on the ground goes by that.
+
+### y1.47 The dashboard's first devkit page runs whole on an invented game; Wine takes a job's limits without keeping to them
+
+`2026-12-23` · FACT (under Wine, on invented games), LIKELY (the lowered rights and the job's limits, until a run on the
+owner's PC) · `#devkit` `#launcher` · refs: S7.12.k; 0013§13, 0014§7; O75, O76, O78, O79; Engine's K437, K440, K487
+
+- **Tools › Devkit reads the game in a process of its own,** started, asked and ended by `eldennet.dll`'s main thread on its
+  ordinary wakes. On an invented game the archives are open 0.1 s after the start and the self-test is done 0.1 s later. Each
+  is one wake of that thread: the reader itself is faster than its caller looks.
+- **Anonymous pipes can be used without a thread or a wait.** The writing end takes `PIPE_NOWAIT`, under Wine too, so a
+  question that has no room is refused at once, and `PeekNamedPipe` tells whether an answer lies there. A look takes 4 MiB
+  at most, so a flood holds nobody up.
+- **Wine takes a job's limits and doesn't keep to them:** a process in a job that allows one process and 1 GiB started
+  another and was given 1.5 GiB, and the job tells its limits as zero. That whoever holds the job takes the process with
+  it was seen. So those two limits are asked for, and refuse the start when they can't be set, but only a run on Windows shows
+  them hold; the test says so in its output instead of passing over it.
+- **Wine also gives every process variables of its own,** whatever environment it was started with. The test leaves out those
+  names alone, under Wine alone, and looks for a planted secret everywhere.
+- **The agreement is a switch of the page, kept in memory.** Nothing of the game is touched before it, it is asked for
+  again at each start of the dashboard, and taking it back ends the reader at once. A file that remembered it would have
+  been one more thing to explain.
+- **A DLL that nobody of ours can load here can be stood in for:** the page's test runs `eldennet.dll` over a `graceui.dll` of
+  the tests' own, which plays a browser tab from a script. It covers all but GraceUI itself.
+
+### y1.48 The first viewer: one text at a time, by its table and its number
+
+`2026-12-23` · DECIDED (within O75 and O78), FACT (on invented games) · `#devkit` `#launcher` · refs: S7.12.k; 0013§13.4,
+0013§13.7; O75, O78, O79; Engine's K440
+
+- **Tools › Game texts has no search and no list of texts,** though either would be handy: both would hand over many texts
+  at once, and O75 allows no bulk export. The tables are listed by number with their counts, a table opens at its first
+  text, and Previous and Next step to the nearest number that has one.
+- **A table's first text needs no question of its own:** asked for the lowest number there can be, the reader answers "no such
+  number" and names the nearest one after it with a text.
+- **Of several texts asked for in a row, the last is looked up and the others are dropped.** Only the last one would be
+  shown, and the reader takes 16 questions at most.
+- **When one of the two files can't be read, the page shows the other's tables** and says what is wrong with the first.
+- **The log can't tell which text was read:** the page's commands are logged by their names alone, and the reader's
+  question as "text", its time and "ok".
+- **O78's line on the viewers stands on both pages and in the devkit's README, not in the commands' disclosure:** the commands
+  show nothing of the game. Proposal 0002 §2.4 doesn't have the line yet.
+
+### y1.49 The second viewer: the game's own maps on GraceUI's map block
+
+`2026-12-23` · DECIDED (within O75 and O78), FACT (on invented games), LIKELY (GraceUI's side, from Grace's answer) ·
+`#devkit` `#launcher` `#graceui` · refs: S7.12.k; 0013§13.2, 0013§13.7; O75, O78, O231; Engine's K440
+
+- **A map's revision is what makes the tiles go.** GraceUI keeps a map's tiles in memory until the map's revision topic
+  has a new number. So one is published when the maps are there, and one more when the reader ends, the agreement is taken
+  back or Developer views go off. The reader ends five seconds after the last page closed, when nobody watches the topic
+  any more: it is published all the same. *A lead: that GraceUI takes such a frame as it takes a watched topic's. Asked
+  of Grace.*
+- **Each opening of the game has a number of its own.** Without it, "Open my game again" could end one reader and start
+  the next between two looks of the page's, and the old tiles would stay beside the new.
+- **A tile nobody can draw is answered with none, never left to GraceUI's ten seconds:** GraceUI has eight requests in
+  hand at most, so eight forgotten ones would stop the map for that long.
+- **The tabs are named in our words,** since a tab's name is in the page data, which ships: the game's own names for its
+  maps are its text.
+- **The log counts the tiles** instead of naming each: a whole map is some thousands of them, and where the player looked
+  is nobody's business.
+- Not seen yet: the map on GraceUI itself. The tests play GraceUI's part from its header (each tile compared byte for
+  byte); the graceui cases and the page lint are Engine's to run.
+- **Later (2026-12-23):** the lead holds, by Grace's word (GraceUI 0.2.156): a frame with a new revision empties the map's
+  tiles whether or not anybody watches, while the space is registered and the server runs. GraceUI compares the frame's
+  own `rev`, not the number in its body; the page raises both.
+
+### y1.50 The bar names' check: 81 of 108 numbers have their person
+
+`2026-12-23` · FACT (game 2.7.2.0, the owner's own copy) · `#datapiler` `#roster` · refs: WHY§1647, y1.14, y1.23; O59;
+DataPiler DP38; en-0060, en-0061; Engine's K482
+
+- **83 yes and 90 no to 173 questions,** and no number without a name. The answers are in
+  `docs/research/eldenring/leads/bar-name-check.json`, in the order of `bar-names.json`; the last two are Lore's extra ones.
+- **81 of the 108 numbers hold the words of somebody on the list.** Two said yes twice: 902120001 is the same person's later
+  form, and 904290520 holds both a person's name and the kind of knight they are.
+- **Where two shared a model, the numbers part them** without a clash: 902130000 is Margit and 902130002 and 902130003 are
+  Morgott; 904720001 is Godfrey's later name; 902110000 has the Beast Clergyman and 902110001 Maliketh.
+- **Four subjects have no number among those asked about:** `foe:silver_double`, `foe:root_champions`, `tricia` and `hugues`.
+  Gurranq is on neither of Maliketh's two.
+- **None of these numbers is on an NpcParam row.** They are names of bars alone, so a row can't lead to them.
+- 27 numbers hold none of the words asked. That says no more than that: a no may be a plural, a compound or another person.
+
+### y1.51 The game's areas of the sites of grace: 54, and each has the number of a place name
+
+`2026-12-23` · FACT (game 2.7.2.0), SPECULATION (that they are the regions a player would name) · `#datapiler` `#map` · refs:
+O48; S7.12.c; DataPiler DP21, DP42, S116; en-0063, en-0064; Engine's K484
+
+- **A grace's area number is a row of a table of its own,** as was only guessed before: 55 rows, each with the number of a
+  place name and the tab of the travel list it stands under, 19 of them. One row has no grace.
+- **419 of the 422 graces have an area.** They stand on 260 maps, and on 13 of these graces of two or three areas stand
+  side by side. So a map's number doesn't always tell the area: there the nearest grace has to.
+- **54 areas are about as many as the game's own regions and big dungeons,** finer than the tabs. The small caves have none
+  of their own: their graces carry the area of the land over them.
+- What is committed is counted: `docs/research/eldenring/leads/grace-areas.json` has each area, its graces and its maps. The
+  rows stay out, and a name's number goes no further than a job that asks about it.
+- To say which area is which, the names check could ask about place names within its old bounds. That is the owner's to
+  allow (DP42).
+- **Later (2026-12-23, y1.53):** "the number of a place name" said too much, in the heading and in the first point. The row
+  holds a text's number, and which table of texts it belongs to has not been read. The owner has allowed the question.
+
+### y1.52 The relief of both open worlds is whole on the owner's own copy
+
+`2026-12-23` · FACT (what the pictures show) · `#devkit` `#map` `#graceui` `#datapiler` · refs: y1.46; 0013§14; en-0062;
+Engine's K466
+
+- **What y1.46 called LIKELY holds on the real files:** the gaps are filled without a hole, pit or line, the sea has no
+  straight end, and the ten marks at the tiles' middles are gone.
+- **A straight edge is left where the game's own ground has one:** the mountains of the north and the north-east are cut along
+  tiles' edges, and nobody can go there. A slope like the sea's would be the same work again if it shows on GraceUI's relief.
+
+### y1.53 The areas' names are asked about as 55 numbers, wherever they stand
+
+`2026-12-23` · DECIDED (the owner, DP42: "Allow place names"), LIKELY (that they are among the menus' texts) ·
+`#datapiler` `#map` · refs: y1.51; DP38, DP42, S117 (DataPiler 0.2.58); en-0065, en-0066; Engine's K496
+
+- **A row of the areas' table gives a text's number and not its table.** The game has two that could hold them: the menus'
+  own texts, and the names of places. The first is likelier. DataPiler looks in both, and its log says which tables hold
+  the numbers, by number and count, so one run settles it.
+- **The menus' table holds every word of the menus,** so it is not opened to the names check as a whole. What a job can
+  ask about are the areas' 55 numbers and no other.
+- Two jobs are with the owner: en-0065 (36 questions of Lore's on 26 bar names still open) and en-0066 (42 questions on
+  36 areas, in Engine's words).
+
+### y1.54 The great fights are read out of the event scripts, as numbers alone
+
+`2026-12-23` · DECIDED (the owner, DP43: "Allow event scripts"), METHOD · `#devkit` `#datapiler` · refs: 0013§15; ER08§4.1;
+DP43, S118 (DataPiler 0.2.59); en-0067; Engine's K496, K499
+
+- **A bar and its fall are two events' work.** One event shows the bar and another settles the death, often one that every map
+  shares. They are tied by the map and the character's number, so the reader hands over a row for each.
+- **A step's numbers are only right once the event is started.** Most of these events are started with numbers of their own, so
+  each is gone through as it is started. Read as it stands, the script would mostly say 0.
+- **Which step sets a flag is the weakest lead,** so the reader doesn't rely on it: it hands over every act that looks like
+  one, with its kind, and a kind has to set a flag with the fallen character's own number at least once.
+- **The numbers bear themselves out.** At least half of the bars' name numbers have to be the game's names, or nothing is
+  handed on; how many of the characters stand on that map, and how many fall in the same script, goes into the log.
+
+### y1.55 The areas are the regions a player knows by name, and all but five of the bars' numbers have a name
+
+`2026-12-23` · FACT (game 2.7.2.0, the owner's own copy), LIKELY where it says so · `#datapiler` `#map` `#roster` · refs: y1.50,
+y1.51, y1.53, y1.54; S7.12.c, O59; DataPiler DP38, DP42; en-0065, en-0066; Engine's K484, K496
+
+- **The areas' names are among the menus' own texts,** as y1.53 took for likelier: 37 of the 55 numbers in the base game's
+  table and the other 18 in the expansion's. So the areas are what a player reads on the map's list of graces.
+- **33 of the base game's 36 areas hold a word of Engine's.** That settles which is which where two lie on the same maps: area
+  12020 is Nokron and 12070 the Siofra River, though both have graces on `m12_02` and `m12_07`.
+- **Three hold none, and one is the other way round.** 12011 isn't Ainsel and 12012 isn't Rot, so LIKELY the two are swapped:
+  12011 has two graces, 12012 five, one of them on `m12_04`. 15001 holds "haligtree" and not "elphael", so LIKELY 15000 is
+  Elphael, whose own name has both words. 19000 has one grace, on `m19_00`, and isn't called after the throne.
+- **22 of the 26 bar names asked about hold Lore's words.** With y1.50's 81 that is 103 of 108. The 36 questions had 22 yes and
+  14 no, and no number was without a name.
+- **903460310 is the crusader, 903460300 and 903460501 the warrior;** 904770600 and 904770601 are the kindred and not the
+  gargoyles; 900000521 is Vyke.
+- **Five are left.** 903664300 to 903664302 are the names for the model 3664, which stands for a boss in `m30_00`, `m30_05`
+  and `m30_15`: SPECULATION, the shade of the catacombs. 900000601 is any human's; en-0067 will say on which map it shows.
+  160700 wasn't asked about again.
+- `foe:silver_double`, `foe:root_champions`, `tricia` and `hugues` are still without a number.
+
+### y1.56 The event scripts give every great fight its bar and its flags, and bear out all the boss flags we had
+
+`2026-12-23` · FACT (what the scripts of game 2.7.2.0 say, on the owner's own copy), LIKELY (that play does the same) ·
+`#devkit` `#datapiler` `#roster` · refs: y1.50, y1.54, y1.55; 0013§15.5; ER05§7, ER07§3; O59, S14.3.f; DP43; en-0067; Engine's
+K504
+
+- **The scripts were understood:** 586 read, none refused, nothing out of turn. 242 of the 243 name numbers on the bars are the
+  game's names, and 246 of the 260 characters stand on the map whose script shows their bar.
+- **The 21 boss flags of ER05 §7 and ER07 §3 are all there,** each set by the fall of its own foe, and so are the catalogue's
+  twelve. They were leads from lists on the web. The fall of Radahn also sets 9412, `story.festival_aftermath`.
+- **A fall mostly sets its character's own number first, then a flag of the 9100s to 9200s and a third 52,000 above that one.**
+  A foe of the open field often sets its own number alone. The ten foes in the open field's gaols set 9295 too, one flag for
+  them all, so 9295 says nothing of who fell.
+- **Morgott's fall sets Margit's flags as well** (10000850, 9100, 61100). So 9100 says that Margit is beaten or that Morgott is;
+  only 9100 without 9104 says it of Margit.
+- **Fifteen characters set another number than their own.** Four are EldenNet's: Radahn 1252380800, the fire giant 1252520800
+  and Borealis 1254560800, each 200,000,000 above, and the mariner 1038520340, whose fall sets 1038520800.
+- **Four of the five great foes without a bar have one now, by their place:** the warrior of light 904720002 (`m11_00`; the name
+  check had said Godfrey), Gideon 132400 (`m11_05`), the silver double 903320000 (`m12_02`), the champions among the roots
+  136100, 132500, 132900, 137100 and 137000 (`m12_03`), of whom 132900 is Lionel by name. The fifth, the shadow under the
+  earth, LIKELY has no bar at all: none on `m12_01` is left over for it.
+- **Three profiles too, LIKELY:** tricia 903700300, beside the misbegotten warrior in `m30_12`; hugues 903704520, in the gaol of
+  `m60_49_39`; vyke 130401, in the gaol of `m60_53_56`. 900000521, which holds Vyke's name, is on no bar, nor is 900000601.
+- What is committed is the 71 fights EldenNet uses (`docs/research/eldenring/leads/great-fights.json`). The other fights of the
+  share file stay out, as DP43 says.
+- **Later (2026-12-23):** en-0069 asks about the bars that only their place tells, the two of the catacombs' shades and y1.55's
+  four areas: 23 questions, with Lore's words. The expansion's areas aren't asked about now, since no region of EldenNet's is
+  there yet (Engine's K509).
+  (en-0068, the same questions, stopped before it read anything: the guard refused the name of a table in the job, whose
+  letters stand in one of the game's names. A job's own names are now held against those that have passed on the owner's PC.)
+
+### y1.57 The last open names: every bar and every area of the base game is told by its own name
+
+`2026-12-23` · FACT (the names of game 2.7.2.0, on the owner's own copy) · `#devkit` `#datapiler` `#roster` · refs: y1.55, y1.56;
+O59, S14.3.f, S7.12.c; DP38, DP42; en-0069; Lore's words
+
+- **All 23 questions of en-0069 are answered yes.** What y1.56 told by its place is told by its name now: Gideon 132400, the
+  silver double 903320000, Tricia 903700300, Hugues 903704520, Vyke 130401. 136100, 137100 and 137000 each hold "champion" and
+  "fia", and 132500 "rogier" and "sorcerer", so all five bars of `m12_03` belong to the champions among the roots.
+- **903664300 and 903664301 are the catacombs' shades,** on `m30_00`, and on `m30_05` and `m30_15`. No entry of foes.toml is one
+  of them.
+- **105 of the 108 bar names of `bar-names.json` are matched.** The three that are left (160700, 900000601, 903664302) are on
+  no bar in any script, so nobody will see them.
+- **The four areas:** 12011 is called after the rot and 12012 after Ainsel, the other way round than K484's list had them; 15000
+  is Elphael, and 15001 the Haligtree without it; 19000 is called after a platform. With that every one of the base game's 36
+  areas is matched.
+
+### y1.58 Where the scripts set EldenNet's flags: the quests' steps stand only for a time, and 130 isn't the castle's
+
+`2026-12-23` · FACT (what the scripts of game 2.7.2.0 say, on the owner's own copy), LIKELY (that play does the same) ·
+`#devkit` `#datapiler` `#quests` · refs: y1.56, y1.57; 0013§15.6, 15.7; ER07§2.1, 2.2, 4.3 to 4.7; O209; DP44; en-0070
+
+- **179 flags were asked about and 172 are set by a script.** The seven that none sets are 104 (`story.hub_open`), 134, 136, 137,
+  138 and 140 (`reached.` the manor, the capital, its sewers, the hidden tree, the crumbling city) and 3186 (`varre.stormveil`).
+  The game's own program or a talk script may set them, so this is a reason to look closer and no proof.
+- **130 (`reached.stormveil`) is set on `m60_54_53`,** by the event 1054532500. The graces on that map belong to area 65001, which
+  is called after the flame, by the fire giant. So 130 isn't the castle's first visit, LIKELY. SPECULATION: it is the crumbling
+  city's, `m13_00`, which is reached from there. 132 (`reached.raya_lucaria`) is set by the shared script's event 130, which says
+  nothing of a place. With the five that no script sets, nothing here bears out ER07 §2.2's list of the places.
+- **Every step of a character's own road is taken back.** All 27 of the catalogue's `state` flags with a number are taken back as
+  part of a range, by the same event of their block that sets them (3119, 3199, 3619, 3679, 3699, 3959, 4719). LIKELY only one of
+  a block stands at a time. So such a flag says where the character is now, and never that a step was once passed.
+- **The festival:** 9410 and 9413 are set by the shared event 3040 and never taken back. 9411 is set by the same event and by
+  1051363700 on `m60_51_36`, and 3040 takes it back, so it is right only while it stands. 9412 is set by Radahn's fall alone.
+- **For good, each by one event:** 310 (910), 118 (900), 110 (901), 108 (35002500 on `m35_00`), and 181 to 187 (730).
+- **Of the great foes' flags** only 9021 and 9295 are ever taken back. 9021 is set by 32 events and says nothing of who fell; 9295
+  is the gaols' (y1.56). Eleven more are set in several places: Margit's three also by Morgott's fall, and 71301 and seven foes'
+  flags of falls, each on its own map or that map's second one.
+
+### y1.59 The reader comes inside DataPiler's update
+
+`2026-12-23` · DECIDED (the owner's request) · `#devkit` `#datapiler` `#process` · refs: 0013§15.8; DP39, DP41, DP45, DP46
+
+- **One zip from now on.** The owner: "can we make the datapiler updated have the devkit packs merged instead of being separate? if
+  the devkit needs updating it will just do it along the datapiler update. From now on that is." DataPiler 0.2.62 holds the reader
+  devkit.15 (interface 10; it reads as devkit.14 does) in a folder of its own, and the second drop box is gone.
+- **Why in DataPiler's folder and not in the folder set in Settings:** an update that wrote to both couldn't be taken back as one,
+  and the update helper of 0.2.61, which installs 0.2.62, writes only inside DataPiler's folder.
+- **A reader that is gone is told as gone.** DataPiler doesn't look for an older one in the folder of Settings, because an old
+  reader's refusal would hide that a protection program took the new one.
+- **Open:** how a release made on GitHub gets the reader, and whether it should hold it at all (DP46).
+
+### y1.60 Numbers for Ranni's and Melina's steps: most were in our own lead file
+
+`2026-12-23` · LIKELY where the table says so, no step confirmed in play · `#devkit` `#quests` · refs: y1.56, y1.58; ER04§4.4; ER07§2.1,
+4.8; O59; leads/npc-flags.json; proposal 0016§9; tracks.md §18; en-0050, en-0070
+
+Lore asked for the numbers behind the two companions' steps. No new run was needed for what follows. `npc-flags.json` lists
+Ranni's nine steps of progress in their order (items received, bosses, stages): 1042369411, 1034509410, 1034509416, 9130,
+12027080, 400391, 400394, 12040800, 400393. The table reads them by their order and their maps.
+
+| Step | Lead | How sure | Taken back? |
+|---|---|---|---|
+| `ranni.shadow_dead` | 400394, the item between the statue and Astel, which fits the key that the doll gives once the shadow is dead | LIKELY | not known |
+| `ranni.pledged` | 400393, the last item of her road, after Astel, which fits the sword she gives for the ring | LIKELY | not known |
+| `ranni.doll_answered` | none; LIKELY one of 3745 to 3748 or of the rest of her block, set by a talk script | not found | |
+| `ranni.met_in_tower`, `in_service`, `blade_given` | 1034509410, 1034509416, 400391 | LIKELY | not known |
+| `ranni.bell_given` | 1042369411 | SPECULATION: it may mark the talk at the church and not the bell | not known |
+| `melina.accord` | 4680, which goes with the steed's whistle; she gives it as the bargain is taken | LIKELY | not known |
+| `melina.burnt` | 118 set and 108 not | LIKELY; wrong for a Tarnished who takes the flame of frenzy after the burning, if the game allows that | by no event script; each is set by one event |
+| `melina.forsaken` | 108 set and 118 not | LIKELY; it says nothing more once the Erdtree burns | as above |
+| `melina.parted`, `token_given` | none; the numbers 4650 to 4699 are labelled as her conversation's | not found | |
+
+- **The shadow itself, LIKELY:** the character 12010715 on `m12_01`, row 20108562, name 121610, Blaidd's model (2010). It is that
+  name's one placement. That its own number is also the flag of its fall is a guess from what the great fights do (y1.56).
+- **An item's flag says that the item was handed over,** so it can come a moment after the step, and never before it.
+- **The same file has more.** Its steps name 171 flags for 23 characters, 52 of them such items' flags. The catalogue uses 18, most
+  of them stages in the characters' own blocks, and none of the 52. 169 of its 230 rows have the number 0.
+- **What a run could add:** which item each of the 52 flags belongs to (the item lots' rows, numbers only), and where scripts set
+  and take back those that the catalogue takes up. The second is within DP44 once a flag is in the catalogue. Asking for every
+  number of a character's block isn't, and would be the owner's decision.
+
+### y1.61 Which item a flag belongs to, asked by the flag, and the range that a step is taken back with
+
+`2026-12-23` · METHOD · `#devkit` `#datapiler` `#quests` · refs: y1.60; DP38, DP44, DP47, DP48; 0013§15.9; B59; K538
+
+- **A question by the flag needs one run, by the item two.** The names check of DP38 asks about a number that the job knows. For an
+  item handed over only the flag is known. So `check_items` goes from the flag to the item lot, from there to the item and its
+  kind, and from there to its name, all on the owner's PC.
+- **Lore asked for every number against every set of words, and that is more than the owner allowed.** A number may be asked about
+  twice in a job (DP38, DP47). Spreading the rest over several jobs would keep to the words of that bound and not to its sense. Each
+  of the 38 flags gets the likeliest set and the next one. The item's kind and number come back too, and tell more.
+- **What DP47 lists is all that the table holds.** The first draft also gave an item's place within its lot. That was left out: the
+  owner had not been asked about it.
+- **Two asks of a peer went past DP44's bounds** (flags that EldenNet doesn't use yet, and a range's two ends). They were put to the
+  owner as DP48 instead of being read as covered.
+- **The lots' fields and the kinds' numbers are leads** (the paramdefs'). The job checks the fields first. A kind's names count only
+  once half of all the lots' items of that kind have one.
+
+### y1.62 The quest steps' items and stages: 9 of 21 item numbers hold and 12 don't, and every stage's number goes with the next one
+
+`2026-12-23` · FACT for the numbers and the answers (en-0071, en-0072; game 2.7.2.0); the readings say how sure they are · `#devkit`
+`#datapiler` `#quests` · refs: y1.60, y1.61; B59; DP47, DP48; O59; leads/npc-flags.json; 0013§15.9
+
+**The runs.** en-0071 took 47 seconds: the same 586 scripts, 4,641 events and 17,762 runs as before, none refused. en-0072 took
+46 seconds for 5,592 lots. All five kinds of item were borne out by their names (71 to 93 in a hundred). DP47's lead for the
+kinds holds.
+
+**The items.** "Holds" means that the item's name has the words that the step expects.
+
+| Step | Number | Answer |
+|---|---|---|
+| `ranni.blade_given`, `ranni.pledged` | 400391, 400393 | hold: the statue, the sword |
+| `varre.knighted` | 400032 | holds: the medal |
+| `seluvis.potion_given`, `seluvis.letter_given` | 400140, 400143 | hold |
+| `bernahl.hunt_offered`, `bernahl.hunt_done` | 400290, 400291 | hold: the letter, the reward |
+| `fia.dagger_given` | 400331 | holds |
+| `gowry.needle_in` | 400310 | holds: it is the needle and not the note |
+| `melina.token_given` | **400001** (new) | item 8107 is the medallion, and this is its flag |
+| `seluvis.draught_made` | 400148 | no: the draught is **400145**. 400148 has five items, four of them armour |
+| `sellen.stone_given` | 400440 | no: her stone is **400100**. 400440 has item 4200, LIKELY a sorcery |
+| `tanith.lord_told` | 400075 | no: the serpentbone blade is **400077** |
+| `tanith.audience_offered` | 400077 | no: the cameo is **400078** |
+| `tanith.first_letter` | 400072 | no. The first hunt's reward is LIKELY 400076 (item 4800, not asked) |
+| `tanith.joined` | 400090 | no: item 8137, neither the key nor a letter. LIKELY 400072 (item 8134, not asked) |
+| `sellen.first_master_told` | 400100 | no: that is the stone. The breaker of seals isn't found |
+| `sellen.took_academy` | 400107 | no: a piece of armour in three lots. The blade isn't found |
+| `ranni.shadow_dead` | 400394 | no: neither the key nor the statue (item 8146). The key isn't found |
+| `patches.contract` | 400181 | no: item 8168, in two lots. The letter isn't found |
+| `fia.clue` | 400333 | no: item 3361. The clue isn't found |
+| `millicent.sisters_beaten` | 400323 | no: it is the prosthesis, so LIKELY the other road. The insignia isn't found |
+
+- **`varre.last_trial`,** which had no number: both 400031 and 400033 hold the word for it. They are items 8154 and 8155, so LIKELY
+  the cloth as it is given and as it comes back.
+- **Tanith's road in order, LIKELY:** 400072 the key, 400073 and 400074 two letters (both hold the manor's name), 400075 the third
+  letter, then the three rewards 400076, 400077 and 400078. 400090 LIKELY belongs to the invitation before all that. 400293 is a
+  weapon and fits Bernahl's road, whose block has the numbers from 400290 on.
+- **Ranni's doll, SPECULATION:** 400394 isn't the key, so by its place in the order it may be the doll as it is found, which is
+  `ranni.doll_found`. y1.60 was wrong there. The shadow's own number, 12010715, stays the lead for its fall.
+- **Lots 10xxxx and 11xxxx.** A lot 10NNNx mostly carries the flag 400NNx. Eight flags also stand in lots 11xxxx, mostly with the same
+  item again (400037, 400107, 400181, 400189, 400293, 400294, 400312, 400323): LIKELY what someone drops when they are killed. If
+  so, such a flag can be set without the step.
+- **No script sets any of these 21, nor 4680 and 1034509410.** That was to be expected of items handed over in talk, and says
+  nothing against them.
+
+**The stages.** All 24 stage numbers of B59 are set by the one event of their block, and that event also takes the whole range
+of stages back, LIKELY just before. So each is on only while someone stands there, and none can prove a step that is past.
+
+| Block | Range taken back | Event |
+|---|---|---|
+| Jerren, Hyetta, Diallos | 3365 to 3377, 3385 to 3397, 3445 to 3457 | 3379, 3399, 3459 |
+| Kenneth, Alexander | 3585 to 3587, 3665 to 3671 | 3599, 3679 |
+| Fia | 4125 to 4137 | 4139 |
+| Gowry, Millicent, Corhyn, Nepheli | 4165 to 4177, 4185 to 4197, 4205 to 4217, 4225 to 4237 | 4179, 4199, 4219, 4239 |
+
+- **Fia's go in two more ways:** event 4079, that of D's block, takes 4125 to 4137 back, and event 12030709 on m12_03 takes back 4120
+  to 4137, her friendly and hostile numbers among them. Neither sets one of the two stages asked about.
+- **`ranni.bell_given`** (1042369411) is set by event 1042360711 on m60_42_36 and taken back by 3759, the event of Ranni's own
+  block. It can't tell later that the bell was given.
+- **`ranni.in_service`** (1034509416) is set by event 1034500733 on m60_34_50, and no script takes it back.
+
+### y1.63 An item without a number is found by its name's words, not by guessing numbers
+
+`2026-12-23` · METHOD · `#datapiler` `#quests` · refs: y1.62; DP47, DP49; 0013§15.10; B59
+
+Lore named 20 more steps that come with an item. With the nine left from en-0072 and two gestures that makes 31 items, and only
+eight flags to ask about. Within DP47 the others could only be guessed at, number by number. That would have shared rows that no
+step needs, and a miss would have meant nothing. The owner allowed a question of words alone instead (DP49). Not found then means
+that no lot has such an item, as far as the item's kind has names that DataPiler could check.
+
+### y1.64 28 of the 31 missing items are found, each with its flag
+
+`2026-12-23` · FACT for the numbers and the answers (en-0073, en-0074; game 2.7.2.0); which of several is a step's says how sure it is ·
+`#datapiler` `#quests` · refs: y1.62, y1.63; DP47, DP49; B59; tracks.md; leads/npc-flags.json
+
+Both jobs took under 50 seconds. en-0074 looked through 5,135 lots of what is dropped and found none of the 31 there: what an invader
+leaves stands in the same table as what is handed over (`ItemLotParam_map`).
+
+| Step | Flag | Item | Remark |
+|---|---|---|---|
+| `tanith.joined`, `tanith.first_letter` | 400072, 400076 | 8134, 4800 | both as y1.62 had them by order |
+| `tanith.draught_given` | 400070 | 8128 | two lots |
+| `ranni.shadow_dead` | 400159 | 8199 | the key. Its number is in Blaidd's row of ten, 40015x, not in hers |
+| `ranni.doll_found` | 400394 | 8146 | y1.62's guess holds |
+| `ranni.body_seen` | 34117500 | 8191 | picked up on m34_11. The same item is also handed over with 400392 |
+| `ranni.bell_given` | 60110 | 8158 | LIKELY. The words also fit item 3080, picked up on m60_37_42 (1037427900) |
+| `sellen.first_master_told`, `sellen.took_academy` | 400102, 400101 | 8169, 1070000 | |
+| `patches.contract` | 400180 | 8167 | |
+| `fia.clue` | 400334 | 8190 | |
+| `fia.asleep` | 9502 | 8183 | two lots |
+| `millicent.sisters_beaten` | 400480 | 2081 | LIKELY. Item 2080 fits too, with 520360, which looks like a boss's reward |
+| `rya.invited` | 400090 | 8137 | |
+| `prisoner.key_given`, `prisoner.finished` | 400380, 9504 | 8197, 8184 | 400308 is another item, 8193 |
+| `albus.token_given` | 400130 | 8176 | also in a lot 11xxxx |
+| `latenna.trusting` | 400410 | 204000 | |
+| `gurranq.fed`, `gurranq.fit` | 400238, 400235 | 34040000, 65200 | the first gift and the fourth |
+| `gurranq.calmed` | 400234 | 6820 | LIKELY: his flags run downwards, 238 the first and 235 the fourth, so the fifth is 234. 400231 (item 6830) would be the eighth |
+| `irina.letter_taken` | 400080 | 8131 | also in two lots 11xxxx |
+| `gostoc.key_taken` | 10007500 | 8010 | picked up on m10_00 |
+| `kenneth.fort_retaken` | 400221 | 1150000 | the same weapon is also picked up on m11_00 (11007590) |
+| `jar_bairn.setting_out` | 400460 | 2210 | |
+| `yura.after_gully` | 1042377700 | 1040000 | lot 1042370700 |
+| `yura.at_gate` | 1035467700 | 80200 | LIKELY: lot 1035460700 is built as the one above. The other two that fit are picked up in m31_19 |
+| `boggart.prawn_seller` | 400300 | 8136 | LIKELY: it is also in a lot 11xxxx, and 400308 is of the same row of ten. Item 8130 fits too, with 400081 |
+
+- **Not found:** the weapon for `yura.dying`, and the two gestures (`kale.howl_told`, `thops.key_given`).
+- **A weapon that is handed over already improved can be missed.** 97 of the 337 weapon numbers in these lots have no name of their own.
+  One of them, 16010007 in en-0072, looks like 16010000 improved seven times. So y1.63's "not found means no lot has it" doesn't
+  hold for weapons, and `yura.dying` stays open. Asking for the weapon's number with each level settles it.
+- **The next run,** when one is needed anyway: en-0075 asks for that weapon with each level, and for the places where scripts set or
+  take back the flags of this entry and of y1.62.
+  *Later (2026-12-24):* it also asks for the items of ten further steps of Lore's (sheet B59, last section), for 400230, which is
+  LIKELY the ninth gift of Gurranq's row, and for the scripts that set the death flags 3443, 3463 and 4183: three more steps may
+  go by them.
+
+### y1.65 What switches a character on: 156 bodies ask a stage of their own quest, and ten numbers of the catalogue stand at the wrong step
+
+`2026-12-24` · FACT for what the scripts ask (en-0075, en-0076; game 2.7.2.0); LIKELY for which step a stage is, by where the body
+stands · `#devkit` `#datapiler` `#quests` · refs: y1.60, y1.62, y1.64; 0013§15.11; DP47, DP48, DP50; B59; tracks.md §4, §37; ER07§4.5
+
+en-0076 took 91 seconds: 1,017 steps for 231 bodies of 220 rows. **The leads bear out** (0013§15.11 has the counts). A character's
+block holds the four numbers of how they stand to the player, then one for each stage. Nearly every body asks both: it is switched
+off while its stage isn't set, and on when it is. 156 bodies of 46 characters ask a stage, 100 of them one stage only.
+
+**Wrong today.** ER07§4.5's labels come from an older state of the game, and the shipped one counts otherwise. The bodies say:
+
+| Step | Has now | Should be | Body, and where |
+|---|---|---|---|
+| `blaidd.darriwil` | 3606 | 3607, LIKELY | 1044340710, by the gaol (`m60_44_34`). 3606 switches no body |
+| `blaidd.sworn` | 3607 | 3609 | 1034500740, the tower's tile `m60_34_50` |
+| `blaidd.searching` | 3608 | 3610 | 12020720, `m12_02`. 3608 switches no body |
+| `blaidd.festival_wait` | 3609 | 3611 or 3612 | 1051360720, the red castle `m60_51_36` |
+| `blaidd.after_star` | 3610 | 3613 | 1052380726, the field of the festival's fight `m60_52_38` |
+| `blaidd.imprisoned` | 3611 | 3615 | 1044350700, the gaol's own tile `m60_44_35`; it asks 1044350715 too |
+| `blaidd.mad` | 3612 | 3617 | 1034500741, `m60_34_50` |
+| `alexander.festival` | 3668 | 3667 | 1051360705, the red castle. 3668 is his body on the field, 1052380706 |
+| `corhyn.in_snow` | 4210 | 4209, while 11009554 is clear | 1051560720, `m60_51_56` |
+| `corhyn.in_ash` | 4211 | 4210 | 11050710, `m11_05` |
+
+4211 is asked by the body in the snow and by no body of his in the ash, so it is LIKELY `corhyn.lost`. `diallos.joined` has 3449; the
+body at the manor asks 3448 or 3449, so the step is either of them.
+
+**New numbers for steps that have none:**
+
+| Step | Stage | Body | Remark |
+|---|---|---|---|
+| `corhyn.in_capital` | 4208, or 4209 while 11009554 is set | 11000725 | 4209 with 11009554 is then LIKELY `corhyn.riddle_answered` |
+| `diallos.at_body`, `diallos.learned` | 3446, 3447 | 1037440700, 11100726 | |
+| `bernahl.at_manor` | 3886 | 16000750 | |
+| `rya.on_plateau` | 3426 | 1038500700, 1038510700 | |
+| `rya.at_home` | 3427, 3428 or 3430 | 16000720 | which is which isn't told. 16000721 stands there instead by a rule of more than eight flags |
+| `rya.asks_death` | 3429 | 16000722 | 16000723 takes its place once 3423 is set too, so it is her body after death, not `rya.woken` |
+| `boggart.at_moat`, `boggart.dying` | 4146, 4147 | 1044520700, 1044520701 | 4147's stays when he is dead. His item agrees (400308) |
+| `roderika.in_hold` | 3707 | 11100710 | |
+| `roderika.tuner` | 3708, or 3709 while 11109279 is set | 11100711 | 3709 alone is a third place, 11100712 |
+| `nepheli.at_village`, `nepheli.heartsick` | 4227, 4228 | 1034420700, 11100781 | the first only while 1035422160 is clear |
+| `edgar.at_body` | 3408 | 1045340705 | 3405 and 3407 are his castle's |
+| `hyetta.at_bellum`, `hyetta.at_door` | 3391, 3392 | 1036490700, 35000700 | 3393, `hyetta.maiden`, switches the second off |
+| `devin.avenged` | 4066 | 12030710 | 4065 is the body by the falls, 12020710 |
+| `yura.dying` | 3630 | 1039520701 | no map lot has the weapon at any level (en-0075), and none is needed now |
+| `latenna.errand_done` | 4106 | 1047580705 | also 400411, LIKELY, the next of her row |
+| `jerren.hunt_done` | 3371 | 14000717 | |
+| `millicent.at_shack` | 4187 while 1050389266 is clear | 1050380706 | |
+| `millicent.on_plateau` | 4187 while 1050389266 is set, or 4197 | 1038510705 | how 4197 and 1050389266 go together isn't clear yet |
+| `millicent.at_windmill`, `in_snows`, `at_tree` | 4188, 4189, 4190 | 1042550700, 1051560705, 15000700 | 4191 and 4192 are the fight at the tree |
+| `sellen.changed` | 3469 | 14000711 | 3468 is the academy won, 14000710 |
+| `prisoner.freed` | 4246 while 35009315 is set | 35000715 | with 35009315 clear he is still in the Hold |
+
+**The items of en-0075,** each FACT for the item and its flag:
+
+| Step | Flag | Item | Remark |
+|---|---|---|---|
+| `gurranq.leaving` | 400230 | 10140 | LIKELY the step; he drops it when killed too, by the same flag |
+| `rogier.named` | 400357 | 8172 | |
+| `seluvis.scheme`, as its proof | 400141 | 2000 | |
+| `jar_bairn.after_raid` | 400451, 400452 | 651000, 2913 | the mask falls when he is killed as well |
+| `sellen.changed` | 400107 | 834000 | |
+| `boggart.dying` | 400308 | 8193 | |
+| `devin.gone` | 400348 | 2090000 | |
+
+- **Not settled:** `sellen.at_body` and `sellen.in_puppet`. Her own body in the south (1041330700) stands on any of 3465 to 3469 until
+  1041339259 is set, and then a second one takes its place. The body behind the manor (1034500705) stands on 3465 or 3466 and asks
+  1034509256. So those two numbers tell more than the stage does.
+- **Not found:** the two puppets of `seluvis.cellar_owned`. No map lot holds them.
+- **The death flags:** 3443, Diallos's, is set by an event of the jars' village itself (1039443712) beside the game's shared one, so
+  a death in the quest LIKELY sets it. 3463 and 4183 are set by the shared event and their blocks' own only.
+- **The castle's beast** sets 9180 and 1043300800 in one event, so either tells `edgar.released` as well as the other. The lake's dragon
+  sets 1043360800 by the shared event for such foes.
+- **What a stage doesn't tell:** it is taken back at the next one (y1.62), so it says where someone stands now.
+- **What the answer can't say:** some events ask a stage, switch the body off without it, and then go on by a road where it is asked but
+  either way. There the switching off tells it, and the table says no more than that.
+
+### y1.66 A step that asked for every map took 45 seconds, nearly all of it to open the same index blocks again
+
+`2026-12-24` · FACT for the times measured here and for the owner's; LIKELY for what the 45 seconds were made of · `#devkit`
+`#datapiler` `#performance` `#method` · refs: 0013§5, 0013§15.12; DP29, DP51; K348
+
+The owner asked for more of the processor's threads in DataPiler. Before that, where the time goes: a look-up keeps nothing it opened
+(K348), a map can have 32,217 numbers, there are seven archives, and each look opens about eight blocks. That comes to 1.3 ms for
+each number, 42 of a pass's 45 seconds.
+
+- **What it gained here:** 212 microseconds a number before, 1.1 with the rows' blocks kept open (one invented archive, one thread).
+- **Threads alone made it slower.** The helper is Python, and only one of its threads runs Python at a time. With a callback for each
+  record and a call for each number, four threads took twice as long as one. They help since the library answers for many numbers at
+  once and copies the records into a buffer by itself, so that a thread stays in C while it works.
+- **What stays open** is the table of buckets and the files' rows, in DataPiler's helper process alone, wiped at the end. A block
+  that is opened for a file's key is not kept, but a block may hold the last rows and the first digests together.
+- **Not measured:** the gain on the owner's PC. Their next log has the seconds and the number of threads.
+- *Later (2026-12-24):* measured by en-0077 and en-0078: 0.5 seconds with 15 threads for a pass over every map, where it was 45.
+
+### y1.67 The talk scripts can be read for the flags a job names, and five bodies in one cave are LIKELY Ranni's doll
+
+`2026-12-24` · FACT for what was built and for the numbers of the bodies; LIKELY for the doll; SPECULATION for the scripts' form until the
+first run · `#devkit` `#datapiler` `#talk` `#flags` · refs: 0013§16; DP52; sheet B59; K572, K577, K583; y1.65
+
+The owner's "Allow talk scripts" (2026-12-24) was given in Lodestar's session and came here through peers; DP52 says so. 61 steps of
+26 characters have no number, and most LIKELY happen in a talk. The reader now follows a talk script to each step that sets or
+clears a named flag and tells which flags are asked on the way (0013§16).
+
+- **The ways had to become cheaper.** The first version compared ways need by need. On an invented talk of 300 machines it ran into its
+  own limit and lost most steps. One pass over two sorted lists tells the same, and the flags asked are kept only up to one more than
+  a caller wants to hear of. The same talk now comes to its end, with 2,000 steps. The event scripts use the same ways, and
+  their tests give what they gave.
+- **A limit has to say what it drops.** When places were joined past a number in the order they were met, the ones that ask least
+  were lost, and they are the only ones worth telling. Now those that ask most are joined.
+- **A sweep read through `tail` tells nothing by its exit code.** A commit was made here on two findings that way. It was not pushed,
+  and was put right before anything was.
+- **The doll.** The list of unnamed speakers holds five bodies on map 12010000: 12010710 to 12010713 (rows 501060062, 501060162,
+  501060262 and 501060362, talk 106101201) and 12010714 (row 501060462, talk 106111201). Their talks are in Ranni's block, 106, and so are
+  those of 1034500711, 14000750 and 19000710. LIKELY the first five are the doll at the grace: four that wait and one that answers, by
+  the two talks. en-0077 asks for `ranni.doll_answered`, and block 106 is where it would show.
+
+### y1.68 A talk sets the flags of a conversation, never a stage: Ranni's steps in her tower, and why the other stages have to be asked of the events
+
+`2026-12-24` · FACT for what the scripts set and ask (en-0077, en-0078; game 2.7.2.0); LIKELY for which step a number is, unless it says
+otherwise · `#devkit` `#datapiler` `#talk` `#quests` · refs: 0013§16.7; DP44, DP50, DP52; sheet B59; tracks.md §18; y1.58, y1.65, y1.67
+
+**No talk script sets or clears a stage.** 180 of the 191 flags are set by none of the 358 scripts, and all of the four-digit ones are
+among them. This fits y1.58: one event of a character's block sets a stage and takes the others back. A conversation sets a flag of
+its own, and that event LIKELY waits for it. So sheet B59's stages can't be told from the talks alone.
+
+**Ranni in her tower,** the second script of block 106, LIKELY of the body 1034500710. Every step but the first asks her stage 3747.
+
+| Flag | When it is set | What it LIKELY is |
+|---|---|---|
+| 1034509405 | an errand's flag of the Hold is set, and she has not taken the Tarnished in | `ranni.sent_away` |
+| 1034509410 | no errand; or sent away before, and two more flags set since | `ranni.in_service`: her offer is accepted |
+| 1034509411 | the very conditions of 1034509410 on the road without an errand, and again once it is set itself | the offer is declined. It opens the same offer again |
+| 1034509415, 1034509413 | in her service, before 1034509412 and after it | told to meet the three, and the talk once they are met |
+| 1034509416 | in her service, and 1034509417 set | a later talk in the tower; SPECULATION: her warning before she sleeps |
+| 1034509406 | nothing is asked; the third script, LIKELY the body on the height, 1035420706 | the talk after the ring |
+
+- **The catalogue has two of them one step off, LIKELY.** `ranni.met_in_tower` has 1034509410, which is the service. `ranni.in_service` has
+  1034509416, which comes later. That she was met is told by any of 1034509405, 1034509410 and 1034509411. No talk
+  clears one of them; whether an event does isn't known.
+- **1034509412 and 1034509417** are set by no talk, so by an event.
+- **The doll:** neither of its two talks sets a flag of sheet B59. So `ranni.doll_answered`, `ranni.past_told` and `ranni.wolf_told` rest on
+  other flags.
+- **`millicent.on_plateau`,** 1050389266, is set in two scripts of block 348, while her stage is 4187 and 1050389265 is set.
+- **`sellen.at_body` and `sellen.in_puppet`:** no talk sets 3465 to 3467.
+- **What would find the rest:** which flags the event asks before it sets a stage, and then which talk sets those. The first half is
+  outside DP44 and DP50, so it is the owner's to allow (DP53).
+
+### y1.69 What each stage of a quest waits for: one event a character sets them in order, each once a flag of a talk or a foe's fall is there
+
+`2026-12-24` · FACT for what the scripts set and ask (en-0082 to en-0084; game 2.7.2.0); LIKELY for which step a number is, unless it says
+otherwise · `#devkit` `#datapiler` `#talk` `#quests` · refs: 0013§17.6; DP53, DP54; sheet B59; tracks.md §18; y1.58, y1.65, y1.68
+
+**The rule.** A character's stages are set, all but a few, by one event of the script that belongs to no map: the block's first number and 19, so
+3759 for the block 3740. It sets the first stage while none stands, and each later one once the stage before it and one more flag are
+set. That flag is mostly one that a conversation sets, else a foe's fall or a flag of a place. This bears out what y1.68 took as LIKELY.
+
+**What that means for a step.** A stage is taken back at the next one, while no talk clears the flag behind it. So a step that is to
+stay told is better read from the flag, and "where they are now" from the stage. Whether an event clears such a flag wasn't asked.
+
+In the table a flag in **bold** is set by a talk, "any" means one of these, and the stage before is left out.
+
+| Who | Stage, and what it waits for | What it LIKELY is |
+|---|---|---|
+| Ranni 3740 | 3746: 1042369411 · 3747: any of **1042369407**, **1042369410**, 1034509419, 3062 · 3748: **1034509416** · 3749: **1034509421** · 3750: 1035420150, from any stage · 3751: **1034509406** | 1034509416 opens her sleep: `ranni.asleep` is 3748. There 1034509421 follows on 1034509420. `ranni.drugged`: **1034509424** and **1034509425**, set together there once 1034509422 is, as Seluvis's death waits for the one, and 1034509421 can't come while the other stands |
+| Ranni, the tower | 1034509412: **1034509410** while 9130 is clear · 1034509417: Seluvis's **1034509306**, and **1034509358** of block 224, and either **1034509205** of block 216 or 1034509412 clear | 1034509417: the three have been met |
+| Seluvis 3560 | 3566: **1034509410** · 3567: **1034509416** · 3568: **1034509315** · 3569: **1034509424** or 1034509433, from any stage | Ranni's service, her sleep, his scheme told to its end, his death |
+| Iji 3760 | 3766: **1034509410** · 3767: **1034509416** · 3768: **1034499242**, from any stage | Ranni's service, her sleep, his last talk. 3769 to 3772 are set by nothing |
+| Rogier 3900 | 3906: 9101 or 10009610 · 3907: 9101 · 3908: **11109532** or Ranni's **1034509421**, from any stage; or 110 with 11109506 clear or with **1034509410** | `rogier.mark_sought`: **11109506**, said in 3907. `rogier.sleeping`: 3908 |
+| D 4040 | 4046: 1045390800 · 4047: **1045399206** or 11109609, or any of 132, 3063, 3064, **1051439205** · 4048: 4120, 4125 and **11109625**, set by Fia's event 4139 | `d.comrade`: 11109625 |
+| Devin 4060 | 4066: 4077, 4131 and 9502 · 4067: **12039005**, or 4077 and 4123 with 4128 or 4129 | |
+| Sellen 3460 | 3466: 3369 · 3467: 9118 and **1034509256** · 3468: the same two, with 3363 or 7609 · 3469: **14009266**, and either **14009263** or **1044369228** | `sellen.in_puppet`: **1034509256**, said in 3466 by the body behind the manor. 3466 waits for Jerren's 3369, so it isn't `sellen.at_body`, which stays open |
+| Tanith 3100 | 3106: 400073 · 3108: 16000800 and **16009208** · 3109: **16009246**, or 16000800 without 16009208 · 3110: **16009265** · 3111: 16009264 | 16000800 is the manor's lord |
+| Rya 3420 | 3426: **1037429210** · 3427: Tanith's **16009208** or **1038519205** · 3428: **16009306** · 3429: **16009319** · 3431: **16009335**; or **16009328** without **16009327**; or 16000800 without 16009319 · 3430: more than eight flags | `rya.true_shape`: 16009306. SPECULATION: `rya.forgotten` is 16009327, which Tanith's talk asks beside 3423 |
+| Edgar 3400 | 3406: **1043319206** · 3407: 1043300800 · 3408: **1043319207** or 1045342719, once Hyetta is past 3385 or both 3383 and 3385 are set · 3409: **1045349255**, or Hyetta's **1039409206**; back to 3407 by **1045349256** cleared | `edgar.letter_read`: 1043319206, which Hyetta's 3386 may wait for too |
+| Hyetta 3380 | 3386: **1045349207**, and any of 3062, 3403, 9101, **1043319206** · 3387: at once · 3388 to 3393: **1039409206**, **1038419205**, **1038439206**, **1038439209**, **1036499207**, **35009209** | one talk a stage |
+| Gostoc 3260 | 3266: **10009360** without **10009362** · 3268: both · 3269: 10000800 while 4229 is clear · 3270: 4229 | he goes where Nepheli goes |
+| Nepheli 4220 | 4226: 9101 or Seluvis's **1034509305** · 4227: **11109909** · 4228: **1034429205** and 1035420800 · 4229: 9101 and 10009722 · 4230: **11109919** | 11109919: the potion is given, as Seluvis asks it too. `nepheli.restored`: **11109921**, which keeps the later stages open once 9116 is set |
+| Boc 3940 | 3946: **1043379356** · 3947: **31159206** · 3948: 9118 and **11109808** · 3949: 9118 and **11109812**; both only while **1039409260** is clear | 1039409260 closes both roads, so it may be `boc.told_beautiful` |
+| Millicent 4180 | 4186: **1050389255** · 4187: **1050389257** · 4188: **1038519257** and 1042550800 · 4189: **1042559205** · 4190: **1051569256** · 4193: 15000398, **15009206** and either 15009213 or Gowry's **1050389227** · 4191: 7610 · 4192: **15009211** · 4194: 7611 · 4197: **1050389266** | `millicent.armed`: 1038519257 |
+| Gowry 4160 | 4167: Millicent's **1050389255** · 4168: 4193 · 4169: 4191 or 4192 · 4170: 4183 while neither of these is set · 4171: 7611 | `gowry.girl_healed`: 1050389255. `gowry.weeping`: 4170 |
+| Corhyn 4200 | 4206: **11109859** · 4207: **1040529259** · 4208: **1040549205** · 4209: 11009555 · 4210: 9116 without **1051569361** · 4211: 9116 with it | `corhyn.draught_offered`: 1051569361. So 4211 is `corhyn.lost`, as y1.65 took it |
+| The Hold's prisoner 4240 | 4246: **11109957** · 4247: **35009306** · 4248: 1045520180 · 4249: **11109959** · 4251: **35009326** | `prisoner.potion`: 11109959, said in 4248 |
+| Gideon 3960 | 3966: **11109659** · 3967: 110; or 181 and 11109659; or Enia's **11109358** and his **11109660** · 3968: 9116 | `gideon.ambush_done`: 11109659 |
+| Diallos 3440, jar bairn 3820 | 3443: 9122 in 3445 to 3447, or the village's event 1039443712 in 3451 until 1039449315 · 3826: 1039449258, and either 3663 or Alexander's **1043399313** · 3827: 1039449278 · 3828: 3443 and **1039449270** | |
+| Hewg, Enia, Thops, Latenna | 3226: 110 · 3488: 110 · 3806: **1039399220** · 4106: **1036419209** | `enia.refused` LIKELY 3488. `thops.key_given`: 1039399220 |
+
+- **Corrects y1.68:** 1034509416 isn't a later talk of no known use but the flag her sleep waits for, and Seluvis's and Iji's with it. An event
+  (1034500733) can set it too. 1034509412 and 1034509417 are set by events, as was thought there.
+- **Hardly a step needs two flags,** now that each has the flag behind its stage. Two are left, and in both the second flag goes back:
+  `corhyn.in_snow` (4209, once 11009554 is clear again) and, SPECULATION, `ranni.absolved` (1034509424, once 1034509425 is clear again).
+- **Rogier's mark is the errand** that makes Ranni send the Tarnished away: 1034509405 asks 11109506.
+- **Melina: nothing.** No event script and no talk sets one of 4681 to 4699. Her accord, 4680, shows here only as asked: by the event
+  1042360711, for Ranni's 3758. Her talks LIKELY lie in a script of the graces, or the game's own program keeps her steps.
+- **58 of the 195 flags are set by no event script.** Nine of them a talk sets: 11109506, 1034509405, 1034509406, 1034509410, 1034509411,
+  1034509413, 1034509415, 1034509431 and 1050389266. Nothing that was read sets Melina's 19, 3752 to 3757, 3759, 3769 to 3772, 4107 to
+  4112, and 1034509402, 404, 407, 408, 409, 414 and 418 of the tower. The other six (60110, 9504, 10007500, 34117500, 11109518,
+  1034509432) weren't all asked of the talks; items and the game's own program set such flags as well.
+- **The named talks:** en-0084 tells seven whole. D's two and four rows of Seluvis's third passed its 500 rows. D's are in en-0081 with the
+  doll's, whose rows aren't here yet. Of the three talks of block 106 that en-0081 asked for, one isn't there as a script.
+- **A mistake of the reader, found here.** It had the last two kinds of a question about a range the wrong way round: "one of them is
+  clear" where the scripts mean "one of them is set". The answers show it: a first stage would have waited for all the stages at once, and
+  later ones for a thing that is always so. It is corrected (68615395), and the table above is read the right way. Of y1.65's 231 bodies five are
+  touched, all of them Gostoc's block, and none of them stands in its tables.
+- **My mistake in the first two jobs:** en-0079 and en-0080 failed at the end, as their table was called by a word that is in one of the game's names.
+  DataPiler's own check of a job now refuses such a table before it is sent.
+- *Later (2026-12-24, Lore's 36):* Lore set the numbers beside the order of the steps in the game and reads five otherwise, LIKELY each.
+  11109625 is the dagger handed to D, and so 4048 his death; `d.comrade` stays open. 11109659 is Gideon's first greeting, not
+  `gideon.ambush_done`. 11109959 is `prisoner.asks_curses`; the potion is LIKELY given later, SPECULATION 35009326. 11109506 is Rogier's
+  second errand, the witch's mark, and `rogier.mark_sought` is his first, so that stays open. `gowry.weeping` is 1050389227, not 4170.
+  Rya's stage 3428 is `rya.hint_ready`.
+
+### y1.70 The doll's talk sets two flags, 12019271 and 12019273, and no talk that was read clears them
+
+`2026-12-24` · FACT for what the script does (en-0081; game 2.7.2.0); LIKELY for what each flag means · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: 0013§17.6; DP54; y1.67 to y1.69; K593
+
+- **The script** is the fourth of block 106. It asks 12019270 to 12019273 and 1045379208, sets 12019271 and 12019273, clears 12012716, and does
+  nothing else with a flag. Of the two talks of the bodies near the graces (y1.67), 106101201 and 106111201, only one is there as a script. LIKELY it is
+  the first, which four of the five bodies have.
+- **LIKELY two talks in turn:** 12019270 lets the first begin and 12019271 says that it was heard; 12019272 and 12019273 do the same for the second.
+  12019271 would then be `ranni.doll_answered`. An event has to set 12019270 and 12019272, as no part of this script does.
+- **For telling the two apart in play:** 12019271 is a flag that is set once she has answered. Her talk in the tower asks none of the four.
+- **1045379208** is asked by the script of block 216 as well (y1.69: before 1034509205), so LIKELY it says that Blaidd was met, and part of what the doll says hangs on it.
+- **What would settle it:** which event sets 12019270 and 12019272, and what it asks. DP53 allows that question, and it goes along with the next run.
+- **D's two talks** hold the same flags in the same order, 69 rows each. So which of them stands in the Hold makes no difference to the numbers.
+- **Later (2026-12-24, from Lodestar's message 11):** the reading as two talks in turn is less sure, now SPECULATION. The wiki and Lore's notes (leads) give
+  the doll a talk at each of three graces, and the script sets only two flags. So 12019271 and 12019273 may belong to the second and the third talk, with the
+  first answer kept elsewhere or nowhere. Lodestar's job watches at all three graces which flag changes; en-0085, en-0087 and en-0089 ask what sets 12012716,
+  12019270 and 12019272. LIKELY the five bodies stand in three groups, as three graces would have it.
+
+### y1.71 A list with a bound has to show that it was cut: the reader now hands over one flag more than may be told
+
+`2026-12-24` · FACT · `#devkit` `#datapiler` `#talk` · refs: 0013§17, §18.7; DP54 to DP56; S127, S128
+
+- **What was wrong.** The owner allowed a talk's flags whole or not at all, 500 at most. The reader stopped at 500, and so DataPiler would have told the first
+  500 of a longer list as if they were all; only a count in the log said otherwise. It was found while the job for the graces' talk was made, the one
+  most likely to be long. The longest list told so far has 128 flags, so no answer was wrong.
+- **What holds now.** The reader hands over 501 (devkit.22), and a list longer than 500 is left out whole. The same goes for any bound that promises "all or
+  none": whoever counts must be able to see one more than the bound.
+- **The invented game found a second one:** a talk that stands twice in one map's file made the job fail. Each script now counts as one of its own. Nobody knows
+  whether the game has such a file.
+
+### y1.72 Whether Ranni was met at the church: 1042369407 or 1042369410, and the second may come without her stage
+
+`2026-12-24` · FACT for what the talk asks (en-0082; game 2.7.2.0); LIKELY for what it means · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.62, y1.69; DP53; Lodestar's message 12
+
+- **1042369407** is set in two places of the witch's talk at the church. Both ask 3746 set and 1042369407 itself clear, one with 1042369408 clear and one with it
+  set.
+- **1042369410** is set in four: with 3746 and 1042369407; with 3746 and 1042369408 while 1042369407 is clear; with 3746, 1042369407 and 1042369415; and with
+  1042369401 set and 1042362734 clear, where **no stage is asked**. LIKELY the last is the road without the bell.
+- **So "she was met" is LIKELY either of the two,** which is better than her stage: 3747 is set by either, but only while 3746 stands. No talk that was read clears
+  them.
+- **Not known:** what sets 1042369401, 1042369408 and 1042369415, and whether an event clears 1042369407 or 1042369410. Lodestar's job watches them in play. If it
+  doesn't settle them, they go into the next run that is needed anyway (DP53, DP54).
+
+### y1.73 The commit that a package names can be gone: devkit.22 was packed from one that was replaced before its first push
+
+`2026-12-24` · FACT · `#devkit` `#datapiler` · refs: y1.71; 0013§18.7
+
+- The library's README in DataPiler 0.2.69 names commit ae6de250. The branch has edd61609 in its place: one line of a test held an invented path on a drive that
+  the privacy sweep takes for a real one, and neither commit had been pushed. The reader's own code is the same in both.
+- **For next time:** sweep the repository before a package is made from it, not only before the push.
+
+### y1.74 What starts the doll's two talks: 12019280 stands between them
+
+`2026-12-24` · FACT for what the scripts ask (en-0085; game 2.7.2.0); LIKELY for what it means · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.70; DP53; Lodestar's message 11 · *Later (2026-12-24, y1.83):* 12019273 is LIKELY her word after the shadow's fall, and the wolf is 12019265
+
+- **The first, 12019271:** the talk sets it once 12019270 is set. Event 12010707 sets that, while 12012715 is set and 12019271 and 12019280 are clear.
+- **The second, 12019273:** the talk sets it once 12019272 is set, and either 12019271 is set or 12019270 clear. So the first needn't have been heard. Event
+  12010708 sets 12019272, while 12019280 is set and 12019273 clear.
+- **The second has two forms,** one with 1045379208 set (Blaidd was met) and one without. So LIKELY it is her word on the wolf, and 12019273 is `ranni.wolf_told`.
+  Four scripts of Blaidd's block set 1045379208.
+- **12012716** is set by event 12010706 while 12019280 is clear, and cleared by the doll's talk in the second telling alone.
+- **Not known:** what sets 12012715 and 12019280. LIKELY the first comes from the talk of the sites of grace (y1.77). Both are asked in the next run. Whether a third
+  telling is kept anywhere, no script that was read says.
+
+### y1.75 Steps that en-0085 and en-0086 settle: Enia's two, the prisoner's potion, D's second flag
+
+`2026-12-24` · FACT for what the scripts ask (game 2.7.2.0); LIKELY for which step a number is · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.69; DP53, DP54; tracks.md §16; Lore's messages 38 and 39
+
+- **Enia:** 3486 waits for 182, which the catalogue has as two great runes held, so LIKELY `enia.second_rune`. 3487 waits for 11000500, a flag of the capital, so
+  LIKELY `enia.refused`, and 3488, which waits for 110, comes after it. **This corrects y1.69,** which took 3488 for `enia.refused`. Both are set by event
+  3499, each only while 3480 is set, and no talk sets them.
+- **The prisoner beneath the capital:** 35009326 is set by his own talk alone, only in his stage 4249, right after the talk asks 3569, Seluvis's death. His last stage
+  waits for it (y1.69). So LIKELY it is `prisoner.potion`.
+- **D:** seven places in his talk set 1045399206 and six set 1045399205. Six are pairs that ask the same. The seventh sets 1045399206 alone, with 1045399209
+  set. So 1045399206 doesn't prove 1045399205, unless 1045399209 does; the next run asks.
+- **Latenna as a spirit:** the script of the body on m60_47_58 sets 1047589206 and 1047589205. The body in the west sets 1036419209, which her stage 4106 waits for, once
+  1036419205 is set.
+- **1039402710,** the lead to Boc's second talk: an event of the same shape on each of five maps sets it, while 3947 is set and 3943 and 1039409259 are clear.
+- **Still without a script that sets them,** in the maps' files: 4680, 400001, 400100, 400102, 400140, 400141, 400410, 400460. The numbers near 400000 are LIKELY set by the game
+  itself as an item is handed over. For 4680 see y1.77.
+
+### y1.76 The icons need no new unpacker: all that were opened are BC7, at 1024 or 512 pixels
+
+`2026-12-24` · FACT for what was opened, LIKELY for the rest (en-0088; game 2.7.2.0) · `#devkit` `#datapiler` `#images` · refs: 0013§18; DP55; K603
+
+- **Icons:** 3,079 packs in high quality and 3,082 in low, 2,972 different numbers, and 220 packs whose name has no icon's number. Of 200 opened, all could be read: one
+  image each, BC7, one level, 1024 × 1024 in high quality and 512 × 512 in low. The largest is 1,048,802 bytes. No pack lies in the place without a quality.
+- **Characters:** 390 numbers, each with a pack in high and one in low quality. Of 200 opened, all could be read: 2,928 images in 133 forms, nearly all BC7, BC1 or
+  BC4 with all their levels, 21 in BC5, two in plain pixels, and two of a format that the reader doesn't know (code 113). The largest pack takes 27,233,622 bytes, up to 4096 × 2048 an image.
+- **So the leads of 0013 §18 hold,** and the page for the icons, when it comes, can use what the reader has. The characters would need BC4 and BC5 unpacked.
+
+### y1.77 Some talks lie in no map's file, and the reader never looked for such a file: my omission
+
+`2026-12-24` · FACT that they are in none of the maps' files (en-0087, en-0089); LIKELY for where they are · `#devkit` `#datapiler` `#talk` ·
+refs: y1.33, y1.68, y1.69; DP52 to DP56; DataPiler S129
+
+- **What was found.** All 358 talk scripts lie in the files of 35 maps. The talk of the sites of grace (1000) isn't among them, though 292 maps use it, nor are 106126000
+  and 106111201, two of Ranni's bodies.
+- **Why.** DataPiler asked for one file of talks for each number that a map can have. A talk that many maps share LIKELY lies in a file that is no map's. From 0.2.70 on
+  it asks for those numbers too.
+- **What that changes.** Where y1.68 to y1.75 say that no talk sets a flag, that holds for the maps' own talks alone. Nothing that was found to be set is touched.
+- **The counts come out now.** In every run before this, 357 of the 358 scripts didn't come to two of the counts they state. With a copy of a script's first state looked
+  for behind its states (devkit.21), all 358 come to all of them. So the form is read whole.
+
+### y1.78 The talk of the sites of grace is found, in the one file that is no map's, and it sets the rest flag 9000
+
+`2026-12-24` · FACT for what the scripts are and do (en-0090 to en-0095; game 2.7.2.0); LIKELY for whose they are · `#devkit` `#datapiler` `#talk` `#flags` ·
+refs: y1.33, y1.70, y1.77; DP52 to DP56; DataPiler S129; DESIGN's S6 · *Later (2026-12-24, y1.82):* `melina.own_choice` is LIKELY 11009276, and `melina.at_forge` 1054539216
+
+- **One such file is there, with 7 scripts,** which makes 365. All of them come to the counts they state. The graces' talk (1000) is in it. LIKELY all seven belong to
+  block 0, as the seventh script of that block is among those that set a flag.
+- **9000 and 9020:** the graces' talk sets both and clears both. So 9000 as the rest flag, which EldenNet's `GraceRested` stands on, has its place in the game's own
+  files. It asks 9001 in many places and never sets it.
+- **Melina's own talk is LIKELY the seventh script of block 0.** It alone sets 4680, her accord, and 4681. Both are set where 110 is clear, 4652 and 4653 are set and 4681 is
+  clear. 4680 also comes without 4653 and 4654, once 4655 and 1042379200 are set.
+- **How she comes at a grace:** the graces' talk sets and clears 24 flags that LIKELY each stand for one thing that she has to say, by the map where it is said. All but
+  one have one or two flags beside them, one to three numbers on, that it asks and never sets: LIKELY that it was heard. By the areas of the graces on those maps (`grace-areas.json`), LIKELY:
+
+| Step of ours | What she has to say | That it was heard, one of |
+|---|---|---|
+| `melina.plateau_told` | 1038509250, `m60_38_50`, on the plateau | 1038509251, 1038509252 |
+| `melina.own_choice` | 1054559200, `m60_54_55`, in the mountains | 1054559201, 1054559202 |
+| `melina.at_forge` | 1054539210 and 1054539215, `m60_54_53`, by the flame | 1054539211, 1054539216. Hewg's talk asks 1054539216 too |
+
+- **Still set by no script that was read:** 4682 to 4699, 400001 and 60110; Ranni's 3752 to 3757 and 3759; Iji's 3769 to 3772; Latenna's 4107 to 4112; and 1034509402, 404, 408 and 414 and
+  1042369402. 4699 is asked by the graces' talk.
+- **Corrects y1.70 and y1.77.** The doll's script is that of talk 106111201, not 106101201: en-0091 asked for the first and for 106126000, and got the same list as en-0081.
+  106101201 and 106126000 are in no file. That fits y1.67: four bodies that wait, and one, 12010714, that answers.
+- **DP56's question is answered:** one talk, 248 rows of the 500 allowed.
+
+### y1.79 The doll from the grace to her first telling, and what starts her second
+
+`2026-12-24` · FACT for what the scripts set and ask (en-0090, en-0095; game 2.7.2.0); LIKELY for what it means · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.70, y1.74, y1.78; DP53, DP56; Lodestar's messages 11 and 13
+
+- **The graces' talk sets ten flags of hers:** 12019255 to 12019258, 12019260, 12019261, 12019265, 12019266, 12019275 and 12019276, and clears none of them.
+- **The way to the first telling:** 12019257, set at a grace; then event 12010705 sets 12012715 while 12019280 is clear; then event 12010707 sets 12019270; then the doll's own
+  talk sets 12019271. So 12019257 is LIKELY the try that she answers.
+- **12019265** needs 12012712 set, 12012713 clear, 12019257 and 12019260 set, and 1045379208 set (Blaidd was met).
+- **12019280 is set by event 12010706,** the same that sets 12012716, and it asks no flag but 12019280 itself. So what it waits for is no flag: LIKELY a fall or a place.
+- **What is taken back:** 12019270 by event 12010707 and 12019272 by event 12010708, each while the telling behind it wasn't heard. No script that was read clears 12012715, 12019271, 12019273 or
+  12019280. So **her first answer, 12019271, LIKELY stays** once the shadow has fallen.
+- **12012717 and 12019281** are set by no script that was read.
+
+### y1.80 Ranni: how she comes to the church, and which of her flags last
+
+`2026-12-24` · FACT for what the scripts set, clear and ask (en-0092, en-0095; game 2.7.2.0); LIKELY for what it means · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.68, y1.69, y1.72; DP53; O245; Lodestar's message 13 · *Later (2026-12-24, Lodestar's 17, FACT by the flags in the owner's game):* 1034509410 stands for both characters who have finished her road, 1034509405 and 1034509411 for neither. At the church 3745 gives way to 3746 with
+  3759 and 1042369415, 1042369407 comes with the gift, and 1042369410 at the end of the second talk, when 1042369415 goes
+
+- **At the church:** event 1042360711 sets 1042369411 once Melina's accord, 4680, is set and nobody rests at a grace (9000 clear). Her stage 3746 waits for that (y1.69). While 3745
+  still stands, her stages' event 3759 sets 1042369415 with it. Her talk takes 1042369415 back at its end, once 1042369407 is set.
+- **1042369408** is set by the same talk while 1042369407 is clear. LIKELY the bell was not taken at once.
+- **1042369401** is set by the shared event 90005704 while 3746 stands. In the tower the same event sets 1034509401 while she is friendly and not dead. SPECULATION: she was attacked. Then event
+  1042360712 sets 1042369410 and 3758 without a word from her. So 1042369410 doesn't prove a talk, and **1042369407 is the better number for "met at the church"**. This
+  corrects y1.72, which took the road without her stage for the one without the bell.
+- **3758** is set by seven events at the church, the tower and two more of her places, each time she has done what she does there. LIKELY it means that she has gone from sight.
+- **1034509419,** one of the four that open her stage 3747, is set by event 1034500731, which asks nothing but itself.
+- **1034509420** is set by her talk in the tower while 3748 stands and 3747 doesn't, 1034509422 and 1034509425 are clear, and either 1034502745 or 1034509429 is set. **1034509422** needs 3748 without 3747,
+  and 1034502745 and 1034509424 clear. The talk itself clears it again.
+- **Which last:** of 1034509405, 410, 411, 416, 421, 424, 425, 1042369407 and 1042369410 only **1034509425** is ever cleared, by event 3759, in stage 3748. It asks 3740 to 3743 on the way, LIKELY as her anger is
+  one of these. So 1034509425 LIKELY says that she is angry now, and 1034509424 that she once was. That bears out y1.69's guess for `ranni.absolved`: 1034509424 set and 1034509425 clear.
+- **What "no script clears it" leaves open:** steps whose flag could not be told (60 in the talks, 1,815 starts of events with too few numbers), and the game's own program at the start of a new journey.
+
+### y1.81 Steps that en-0091 to en-0094 settle: Sellen's true body, Iji on the gaol, and what the others wait for
+
+`2026-12-24` · FACT for what the scripts ask (game 2.7.2.0); LIKELY for which step a number is, unless it says otherwise · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.69, y1.75; DP52 to DP54; tracks.md; Lore's messages 39 and 40 · *Later (2026-12-24, y1.84):* `iji.wolf_gaoled` is LIKELY 1044359255, and 1034499241 `iji.wolf_freed`; the open steps are settled there
+
+- **`sellen.at_body`: 1044369221.** Her talk sets it in stage 3465 once 9130, the general's fall, is set, with 1044369209, 1044369227 and either 1044369225 or 1044369229 set, and 1044369222 clear. That is the step that waits for the general. Three more
+  ways ask 1044369211, which no talk that was read sets.
+- **`iji.wolf_gaoled`: 1034499241.** Its question, 1034499247, opens with 1044359255, a flag of the gaol's own map, and closes once Blaidd is both mad (3617) and dead (3603).
+  `iji.told_of_death`, 1034499242, is borne out: its question needs both of these. `iji.wolf_freed` is SPECULATION 1034499239 or 1034499240, and `iji.sent_by_wolf` SPECULATION 1034499212.
+- **`gideon.cast_out`: 11109676 or 11109678.** Each answers a question of its own, 11109675 and 11109677, and the second comes only when the first isn't open. The talk asks Nepheli's stages
+  4228 and 4230 right before them. His two first greetings are 11109658 and then 11109659. 11109665 waits for the second Great Rune. `gideon.ambush_done` stays open: 11109656 is asked in his
+  talk and set by none.
+- **`jar_bairn.asked`: 1039449255 or 1039449256.** `jar_bairn.asleep`: SPECULATION 1039449258, which stage 3826 waits for and which his talk asks and doesn't set.
+- **`hewg.task_named`: 11109206.** In the list of his talk the falls of six great foes are asked right before it.
+- **Seluvis:** `seluvis.pupil` and `seluvis.cellar_owned` stay open. In 3567 every question needs 1034509312. The third of his talks was left out of en-0084 for want of rows.
+- **Boc:** 3946 waits for 1043379356, set in 3945 after 1043379355. 31159206 needs nothing but 3946. 11109808 needs 11109807, and 11109805, 1039409258 and 1039409261 clear. 11109812 needs nothing but 3947. 1039409260
+  (`boc.told_beautiful`) needs 1039409258 or 1039409261, and his talk clears both of these again. So the golden needle has no lasting flag yet.
+- **D:** 1045399208 and 1045399209 are set in 4046 under the very conditions of 1045399205 and 1045399206. They tell nothing new.
+- **Latenna:** event 1047583703 sets 1047589210 on the map of her errand's end, while 4100 and 4106 stand.
+- **Enia:** 11000500, which 3487 waits for, is set by event 11002500 of the capital, and it asks no flag.
+
+### y1.82 Melina's own talk: what opens each thing she says, and which flag says that she said it
+
+`2026-12-24` · FACT for what the scripts set and ask (en-0096, with the order in en-0090; game 2.7.2.0); LIKELY for which step a number is · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.78; DP52, DP53, DP56; tracks.md
+
+- **y1.78 is borne out.** The seventh script of block 0 sets all the flags that stand beside the graces' 24, and no other script but Boc's and block 318's sets one of those asked about. So the graces' talk
+  offers, and Melina's own talk says that it was heard.
+- **What opens an offer** is mostly a region: event 90005771 sets and clears a flag while the player is there, and asks nothing. The offer then waits for that flag and for its own
+  "heard" flag to be clear (LIKELY, from the order in which the graces' talk asks them; it asks too many for the reader to tell them whole). Two don't go by a place:
+
+| Step of ours | Offered by | Opened by | Heard |
+|---|---|---|---|
+| `melina.plateau_told` | 1038509250 | the region 1038502710, the first on the plateau | 1038509251 and 1038509252, under the same conditions |
+| `melina.own_choice` | 11009275 | **1049539207,** which block 318's talk sets in 3631, where the voice speaks from the hunter's body | **11009276** |
+| `melina.at_forge` | 1054539215 | LIKELY the forge's own region | **1054539216,** which the same talk also comes past when it is set: the question can be put again |
+| none: LIKELY after Enia's word on the thorns | 11009270 | 11109387, which Enia's talk sets | 11009271 |
+| none: in the mountains | 1054559200, 1054539210 | regions there | 1054559201 and 1054559202; 1054539211 |
+
+- **This corrects y1.78,** which took the step `own_choice` from the map alone. The step is said after the voice was heard, and only one offer waits for the voice.
+- **1049539207 changes one more of her talks,** the one on `m35_00`: 35009356 is set with it, 35009357 without it.
+
+### y1.83 The doll speaks at three graces and in the tower: her past is 12019260, the wolf 12019265, and 12019280 is the shadow's fall
+
+`2026-12-24` · FACT for what the scripts set and ask (en-0090, en-0096; game 2.7.2.0); LIKELY for what it means · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.70, y1.74, y1.79; DP53, DP56; O242, O244; tracks.md §18 · *Later (2026-12-24, Lodestar's 17, FACT by the flags in the owner's game):* both characters who have finished her road have 12019255 to 12019257, 12019270 to 12019273 and 12019280, and a new one has none. 12019260
+  stands for one of the two and 12019265 for neither: these two talks can be passed by. 12012710 comes on arrival at its grace and goes on leaving
+
+- **Where she can be spoken to:** 12012710, 12012711 and 12012712, set and cleared by events 12010700 to 12010702 of map 12010000, and 12012713 by event 1034503740 of her tower. None asks another flag. LIKELY each says that the
+  player is at that grace.
+- **The three tries** are 12019255, 12019256 and 12019257, each once the one before is set. They ask for no grace in particular. So her first answer can come at any of the three, as O242 has it.
+
+| What she says | Flag | What it asks |
+|---|---|---|
+| her first answer | 12019271 | 12019257, by the way of y1.79 |
+| `ranni.past_told`, at the second grace | **12019260** | 12019257 and 12012711. Two forms, with Blaidd met (1045379208) or not |
+| `ranni.wolf_told`, at the third | **12019265** | 12019260, 12012712, and Blaidd met. Without him she never says it |
+| in between, again and again | 12019258, 12019261, 12019266 | the last one heard, and that the next can't be told here |
+| in the tower | 12019275, then 12019276 | 12012713 |
+
+- **12019280 is LIKELY the shadow's fall.** The graces' talk takes the doll as gone once it is set, and as back once 1034509406, the talk after the ring, is set too. That is how O242 has it. It asks 400394,
+  the doll found, beside them.
+- **Corrects y1.74:** 12019273 isn't `ranni.wolf_told`. It is LIKELY what she says once the shadow has fallen, in two forms, by whether Blaidd was met.
+
+### y1.84 The last steps from the talks: Iji, Gideon, the jars' child, Gostoc and Seluvis
+
+`2026-12-24` · FACT for what the scripts set and ask (en-0096 to en-0100; game 2.7.2.0); LIKELY for which step a number is, unless it says otherwise · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.69, y1.81; DP52 to DP54; tracks.md §11, §16, §17, §22, §32 · *Later (2026-12-24, Lore's 42):* 1034499241 is LIKELY his answer on why the half-wolf is in the gaol, not `iji.wolf_freed`.
+  Lore finds two talks of his on the half-wolf, that one and the news of the death, and none on the release. The scripts fit: one question opens after 1044359255, and no other of those read is left for a release.
+  *Later (2026-12-24, Lodestar's 18, the owner's game):* 1034499242 comes right after his last line on the death. 1034499241 and 1044359255 were clear throughout, which fits: the question that ends in 1034499241 needs 1044359255, and it
+  closes for good once 3603 and 3617 are both set, as they were at the end
+
+- **`iji.sent_by_wolf`: 1034499212.** 1044349256, which Blaidd's talk sets in 3607 after the fight at the gaol, is asked right beside it.
+- **Iji on Blaidd, once the general has fallen (9130):** until Blaidd was spoken to in the gaol, his question ends in 1034499239, or in 1034499240 when 1034509412 is clear. Then
+  1044359255 is set by the fifth of Blaidd's talks, and one question is left, which ends in 1034499241. After it comes only the news of the death. So **`iji.wolf_gaoled`, "spoken with in the gaol", is
+  1044359255 by itself, and 1034499241 is LIKELY `iji.wolf_freed`.** This changes y1.81. The question has two forms, by 1034509433, and what sets that isn't known.
+- **`gideon.cast_out`:** Nepheli's own talk sets 11109923 in 4228, where she sits in the hall, and that is the telling. Gideon's answer to it is 11109678. 11109676 answers her earlier talk, 11109906, in 4226.
+- **`gideon.ambush_done`:** event 11100680 of the Hold sets 11109656, which asks no other flag: LIKELY the attack is over. His answer to it is 11109680.
+- **`jar_bairn.asked`: 1039449255,** which closes his first talk. **`jar_bairn.asleep`** has no flag of its own: he sleeps from then until 3826. 1039449258 is set by no script that was read.
+- **`hewg.task_named`: 11109206** is borne out. It is set in 3225, once any one of six great foes has fallen.
+- **`gostoc.caught`: 10009356,** set with 10009362 while 10009512 is set and 10009514 clear. Once he trades (10009514), his talk goes one way with 10009356 set (10009353) and another without it (10009351, 10009352).
+- **`seluvis.pupil`: 1034509312.** In 3567 his talk goes through 1034509310 and 1034509311 as long as something is missing, and at once to 1034509312 when it isn't. Every question of his waits for it and for 1034509313.
+- **Seluvis's other talks:** 307036000 is there as a script, but asks four flags that every talk asks and sets none.
+- **`seluvis.cellar_owned` is open.** SPECULATION 1034509328, whose question opens on 400146, or 1034509338, which follows 1034502726. What item 400146 belongs to and what sets 1034502726 would
+  settle it. It goes with the next run that is needed anyway.
+- **Closed by Lore (its 41):** Boc's needle, which no lasting flag tells, and Latenna's voice.
+
+### y1.85 When the doll's entry stands in a grace's list: at three graces until 12019280, and in the tower after 1034509406
+
+`2026-12-24` · FACT for what the script asks (en-0092, en-0096; game 2.7.2.0); LIKELY that what is left over is her entry · `#devkit` `#datapiler` `#talk` `#quests` ·
+refs: y1.80, y1.83; DP52, DP56; Lodestar's message 16; O242 · *Later (2026-12-24, Lodestar's 17, FACT by the flags in the owner's game):* borne out both ways, for one character two minutes apart: no entry at the first grace with 12012710 and 12019280 set, an entry in the tower.
+  *Later (2026-12-24, Lodestar's 18, the owner's game):* 12019275 comes at the end of the first talk in the tower, 12019276 at the end of the second, and later talks set nothing more. 12012713 is on only while the player is there
+
+- **The graces' talk has five ways past her,** each with 9001 and 1042369415 clear: 400394 clear; 12019280 set with 1034509406 clear; none of 12012710 to 12012712 set with 1034509406 clear; 12019280 set with 12012713
+  clear; and none of the four places set.
+- **What is left over** is one rule. She has an entry once she was found (400394), and either at one of the three graces under the earth (12012710 to 12012712) while 12019280 is clear, or in the tower (12012713) once
+  1034509406 is set.
+- **The owner's look fits it.** Late in the witch's road the entry stood at the grace in the tower, and not at the one by the river (told by Lodestar, 16).
+- **In the tower** the talk sets 1034509407 with nothing asked but the place. It sets 12019275 the first time. It sets 12019276 whenever 12019275 is set, also when 12019276 is set already, so that is what she says from then on.
+- **1042369415** keeps her silent everywhere while it is set. It comes with 3759 (y1.80), and the witch's own talk takes it back.
+- O242 isn't touched by this: it lets EldenNet's doll talk in more places than the game's own entry does.
+
+### y1.86 The icons' viewer: a broken pack is an answer and not a fault, and levels follow from the size alone
+
+`2026-12-24` · METHOD · `#devkit` · refs: O78; 0013 §18.8; y1.76; K655
+
+- **A fault for one broken pack would trap the page.** Previous and Next go by the numbers beside it, and a fault carries none. So a pack that can't be read has its reason in its own answer,
+  with both numbers. A fault is left for the list itself.
+- **`levels` is a function of width and height,** in the header that both sides include. The file's own count is told beside it, for the page's table alone. So the two sides can't disagree
+  on which tiles there are, and the check on the answer holds the two to each other.
+- **A level's side is rounded down,** as in the files themselves. When the reader makes a level, the last pixel of a row or a column stands for the odd ones left over, else a thin line at the right
+  or the bottom edge would vanish.
+- **One tile at a time is enough, even for a large image:** the blocks under it are unpacked in strips, so memory stays small. Only the smallest level of a very large image with one level is slow (7 s at 16,384 a side, here).
+
+### y1.87 A picture of a model takes a tenth of a second without a graphics card, so the reader can draw it and keep the shape to itself
+
+`2026-12-24` · METHOD (tried on invented triangles) · `#devkit` · refs: O75; O78; O213; S7.12.k; S17.3.i; 0013 §19
+
+- **Tried here:** a bumpy ball of 2 million triangles as a picture of 512 pixels a side, drawn twice as large and halved, takes 89 to 97 ms on one thread; 100,000 triangles take 41 ms, most of
+  it for the empty picture.
+- **So the page needn't have the shape.** A page that draws for itself would get every corner and triangle, one step from a file of the model, which O78 rules out ("never exported"). It would also
+  need drawing in 3D that the dashboard doesn't have. A picture from the reader needs neither, and the same code can make a step's picture later (S17.3.i).
+- **Not known:** how large the owner's characters are, and whether some pieces of a model hang on a joint. 0013 §19.4 has the count that would tell.
+
+### y1.88 The comparison of EldenNet's live reading with the game's files (S7.11.i) has been overtaken, and is worth its cost only after a game update
+
+`2026-12-24` · LIKELY · `#devkit` `#datapiler` · refs: S7.11.f; S7.11.i; DP36; ARCH §7.5; gal/layouts/2.7.2.0-ww.toml
+
+- **It isn't blocked any more:** the recording's form as built (schema 1) is numbers only, and Workshop's switch writes one.
+- **But what it would check is confirmed already.** It was planned before Lodestar's rounds. Since then a character's row, model, entity and block, the tables of numbers and the tables of text are
+  marked confirmed in the layout, by surveys that share no code with the reader.
+- **After a game update it would earn its place:** a new layout has to be believed again, and the placement files say, for each character met, which row, model and map belong to its entity number.
+  So the two parts wait for the first update (put to Engine in QY114).
+
+### y1.89 The gate counts one player and doesn't ask whether it is the player; random starts against a known truth show it, and show the start-up mend no laxer
+
+`2026-12-24` · FACT (on the fake game) · `#devkit` `#gate` · refs: O230; WHY§955; QY116; QY117
+
+- **Method:** 400 random starts of the reader on an invented game whose truth is known (title, loading, world, how many players), objects missing or replaced at random, and every reading held against that
+  truth. The 400 take two seconds, so they can run with every change to the reader or the gate.
+- **With the classes told:** 460,220 readings, none judged clean outside the title or a world of one; the gate shut within 231 ms of a change.
+- **Without the managers' classes, as the shipped table is:** 50 readings of worlds with two or three players were judged clean, because one non-empty entry in the set of players is enough. The gate did not open by
+  one. Asking that the one entry be the main player brought the 50 to none, in a copy.
+- **What a start-up test should hold besides:** an object that empties for half a second in a good world, a body without a name, a number of the screen's that no round has met. Each switched something
+  off for the session.
+
+### y1.90 The reader and the core tested together: a corrected identity is lost in the core, and "told once" has to be forgotten at the title
+
+`2026-12-24` · FACT (on the fake game) · `#devkit` `#gate` · refs: y1.89; ARCH§9; QY117; QY120
+
+- **Method:** the fake game's reader feeds its messages and snapshots straight into the core's step, with no store. Each side has a suite of its own, and neither sees what the other does with its answer. 250 random
+  starts take seconds.
+- **A second character told by the first one's name:** when the reader corrects itself in the world, the core takes the new identity only at the next loading screen. Until then everything is kept under the
+  wrong key. A test of the reader alone passes. In a copy, letting the core leave the world when the identity told is another one mends it.
+- **The same character again:** the core forgets who it was at the title. A reader that remembers what it told so as not to repeat it, and tells nothing for the next world, leaves the core at the title for good, with
+  every group read and no banner. What was told is therefore told anew for each world.
+- **A screen's number that no round has met** takes the core out of the world for as long as it lasts, which ends a talk (the talk's end by reading, the phase seen).
+
+### y1.91 One reading dropped as torn costs five seconds of EldenNet, so a torn reading is read again at once; the share in the real game is not known yet
+
+`2026-12-24` · FACT (on the fake game) · `#devkit` `#gate` `#lodestar` · refs: y1.90; WHY§319; WHY§1352; WHY§1359; ARCH§5.1; QY121; QY122; K680; wip/start 26d3f25a
+
+- **Why it costs so much:** on a thread of our own a reading can catch the game changing a structure, and is then dropped. The next one is marked with a gap, the gate shuts on a gap, and opens again after five
+  seconds. Awake over half an hour of quiet play, by the share of readings torn: 0.1%, 94%; 0.5%, 77%; 1%, 58%; 2%, 36%; 5%, 7%. Every group reads well meanwhile, so nothing says why.
+- **The mend (Engine took it):** a torn reading is read again at once, twice at most, inside the same period, so that no period goes unseen and the gate's rule stays as it is. Awake 100% at every share above. Only
+  for torn ones: a lifecycle change held for its second sighting would confirm itself if it were read again at once.
+- **Not known:** how often the real game tears a reading. The full reading has not run on our own thread there yet. The log now counts readings good, torn, held and lost, which will tell after the owner's next run.
+- **Still five seconds:** a blip of the screen or of the characters' object that lasts one reading, and a core more than two readings late. Engine leaves both until a real run gives numbers.
+- **The whole start-up mend, checked with the same rig:** 250 of 250 random starts end awake for the right character (166 before it), and no call was allowed beside others in 400 random starts, also with the
+  statics changing under up to one copy in fifty.
+- **A trap in such a rig:** the harness wrote the screen's number through a static that it had just emptied itself. The fake game then still stood at the title while the harness thought it was loading, and the gate
+  looked wrong when it was right. What is changed under a reading has to be put back before the rig writes again.
+- **Kept as a test:** `tests/seam` (`en_seam_tests`) runs the reader and the core together in under a second. Each of three deliberate faults (no second reading, an identity never corrected, a gate that takes two
+  players for one) fails exactly one of its cases.
+
+### y1.92 A made world smaller than the game's hid a fault that would have kept EldenNet asleep for good: the reader ran out of copies at every fourth reading
+
+`2026-12-24` · FACT (on the fake game, at the game's sizes) · `#devkit` `#gate` `#lodestar` · refs: y1.91; O209; WHY§458; ARCH§5.1; QY124; QY125; QY126; K684; test/start-read b801f754
+
+- **The fault:** a reading may make 512 copies, and one that needs more is dropped whole. Every fourth reading looks up the watched flags: 192 of them in 34 groups, each group looked for from the root of the
+  game's tree of 11,928, some fourteen copies a group. That is about 500 copies beside the 98 to 306 of the rest. So one reading in four was dropped, the next had a gap, and the gate never opened: awake 0.0% of
+  the time, with every group well and no reason told.
+- **Why nobody saw it:** the fake game's tree had three groups; the list of flags had grown from 145 to 192; and the rounds in the real game read with 8,192 copies, through the probe and not through the shell. Each
+  part had passed.
+- **The mend (Engine's, on wip/start):** 4,096 copies and 1 MiB for the reader on its own thread, and a flag frame that gives itself up when little is left. In the rig, 1,024, 2,048 and 4,096 copies all end awake
+  as they should.
+- **The most a reading takes, everything at the game's size:** 1,358 copies and 101 KiB, measured with the tree, 48 characters, every known place within reach and 16 texts asked. With what the rig leaves out about
+  1,550, and with the deepest tree there can be about 2,300 (both reckoned). By the fifth round's times, 0.2 to 0.3 ms.
+- **A second way into it:** the place look-up asks up to 18 flags. With 512 copies and many known places near, it ran out, had no answer, and asked again at once: every reading was dropped. It should look at what is
+  left before each flag, as the flag frame does now.
+- **What a rig needs, besides being right:** the game's sizes. The ones known: 11,928 flag groups; 125 characters in the near list, of which 48 are walked; 7,045 rows of characters; 472 and 422 rows of places; six
+  places for players. The seam test now runs with the shipped content and a tree of that size, and asks that the most a reading takes is no more than half of what it may.
+- **A trap in the rig:** the core gives out its list of flags in its first step, which is a lifecycle message. The rig passed on what the core wants only from snapshots, so the reader had no list, and the case
+  passed at first without the mend.
+- **The rest of the way from start to awake** was held against the rounds' records and agrees: the known flag, the screen's numbers, the players' list, the journey, the clock, the camera, the classes, the texts' and
+  the number tables' forms.
+
+### y1.93 A flag's node in the game's tree is remembered, and a tree made anew is noticed within a frame or a round of frames
+
+`2026-12-24` · FACT (on the fake game, at the game's sizes), METHOD · `#devkit` `#lodestar` · refs: y1.92; ARCH§6.9; K686; QY128; test/start-read
+
+- **What it saves:** a watched group cost the way from the tree's root, some fourteen copies; now its own node and its block. A flag frame of 34 groups goes from about 500 copies to about 80, and a place look-up of
+  18 flags from up to 259 to 37. The dearest reading, everything at the game's size, goes from 1,358 to 862 copies: the first one after a load, when nothing is remembered yet.
+- **Why a remembered node may be believed:** it is read each time, and has to hold its group's number still. All is forgotten when the flags' object, the tree's head, root or number of groups changes, and in each
+  new world until the known flag has read right. What no such sign shows (a node replaced deep in the tree while the old one still stands in memory, unchanged) is found by looking for one group a frame from the
+  root, each in its turn: with 34 groups that takes at most some 14 seconds at ten readings a second. The frame that finds it is not told, so no frame mixes old and new.
+- **Not known:** whether the game ever does the last. In the rounds the tree's records stood still while a world was loaded; the turns are there because nothing would say so if it did.
+- **What can wait looks at what is left:** the place look-up before each flag, each text and each row asked for. With too little left it waits for the next reading, and a place that was found stands meanwhile. With
+  any budget from 420 copies up, in a crowd, no reading is lost to them.
+- **Two faults that the tests let through at first,** of eleven put in on purpose: a tree as flat as the rig's makes the first look for a place cheaper than what is kept back, and with it the check before each flag
+  looked needless. The game's tree may be twice as deep. So the rig's tree can lean now, and a budget is tried in steps finer than what the fault would cost.
+
+### y1.94 Roderika's first name number is hers after all, and what sends her to the hold; D's two places on the road; Seluvis's puppets
+
+`2026-12-24` · FACT (en-0101, en-0076, en-0081, en-0082, en-0085; game 2.7.2.0), LIKELY or SPECULATION where it says so · `#devkit` `#datapiler` `#roster` `#talk` `#quests` · refs: DP38, DP47, DP50, DP53, DP54; y1.23; y1.65; y1.69; y1.84; 0013§17
+
+- **132000 is Roderika's.** The name holds `heartbroken` and `maiden`. y1.23 dropped it, wrongly: five words that the name doesn't hold say nothing of whose it is. Of its two rows, 523200010 stands at the
+  shack (map 60413800, body 1041380720), and 523200000 stands nowhere. Before a name is dropped, the words its owner is known by in our own notes come first.
+- **At the shack** she stands while 3705 is set. She is gone once 3703 is set and neither 3700 nor 3701 is.
+- **Her steps,** all in event 3719 and all needing 3700: 3705 to 3707 by 1041389413, which her own talk sets, or by 3062 from any stage; 3707 to 3708 by 11109213; 3709 by 110 from any stage. 3704 and 3706 are only ever
+  cleared. 11109279 is set by her talk in 3709 alone. So in 3709 she is at the third place (11100712) until that
+  talk, and back at the second (11100711) once it is had.
+- **D on the road:** body 1044390700 stands while 4045 is set and 1045390700 while 4046 is. 4046 waits for 1045390800, the fall of `drowned_mariner`. So the first meeting can be at either. 1045399206 closes his first talk at the
+  second place, and LIKELY 1044399206 does at the first.
+- **How "-1" reads:** in the tables of DP50, DP52 and DP53 it says that more than eight flags are asked, so none is told. It never says that nothing is asked. What sets 3705 and 4045 is such a step, so that the two begin there is
+  LIKELY only.
+- **A body near is no proof that it is shown** (Lodestar, from the tapes of rounds 38 to 47): rows 523200179 and 523200279 were both near in the same two runs. The scripts switch off what is placed all the same. The core counts
+  somebody as there only once they have been drawn or the like (`identity/there.cpp`).
+- **`seluvis.cellar_owned`, nearer but open.** 1034502726 is set by event 1034500719 of map 60345000, which looks at six flags ten apart, 120790 to 120840. SPECULATION: what a shop has sold, one for each puppet. Then
+  1034509338, which follows it, tells that a puppet was taken, and his owning the cellar is 1034509328 or 1034509329, before it. No lot on the maps carries 400146, so it is no find. The shop's rows with those six flags and with
+  400146 would settle both. It goes with the next run that is needed anyway.
+- **Two falls more for Lore's library** (en-0067, FACT for the scripts): 1042360800 and 1034450800 each set the flag of their own body's number and no other. The first is `boss.road_sentinel` in Lore's catalogue, and stands in
+  great-fights.json as the 72nd fight. Its bar's name, 903251600, was never asked, so who it is rests on its place.
+- **Later (2026-12-24, y1.95):** the last bullet's end is wrong. The name was asked, in en-0065: it holds `tree` and
+  `sentinel` (question 12, bar-name-check.json). So who it is is FACT.
+- **Later (2026-12-24, Lodestar 22):** seen in play, once each. 1044399206 is set at the end of D's first talk on the road, so that is FACT. In the hold she stood as 11100711 with 3708 set, and as 11100712 with 3709 set.
+
+### y1.95 Who carries a name, can talk, and is unknown to EldenNet: the merchants' range was a guess, and four helpers' rows were left out
+
+`2026-12-24` · FACT for the numbers (en-0013, en-0014, en-0054; game 2.7.2.0) and for the code read (wip/b23 a12795cc), LIKELY or SPECULATION where it says so · `#devkit` `#datapiler` `#roster` · refs: O45, O59, NPC §1.3, NPC §1.4, y1.31, y1.94
+
+- **What was held against what:** the census's 699 rows (213 names) against the rows that personas.toml and characters.toml bind. Of the base game's, 124 rows are bound to nobody, 86 of them stand on a map, and 45 of
+  those have a talk number.
+- **The travelling merchants are never matched.** speech.toml and types.toml give them the range 528010000 to 528019999, worked out from a row's shape and marked unverified. The game has no named row in it. Talk code 801 is
+  on 18 names, 180101 to 180119 without 180114, with 19 rows from 32001110 to 32003010 and 21 places, all of model 3200, all with a talk number. The range [32001100, 32003099] holds these 19 and no other row that has a
+  name or a talk number. The one beside them, 32001010, is `kale`'s.
+- **What follows in the code:** a merchant resolves to nothing. The type "Travelling merchant" on the settings page rules nobody, and a generic line may be said within 15 metres of one, where DESIGN §8.7 wants it held
+  until S3 can tell. The talk key still answers, once the name is read (rule (e)).
+- **The finger readers but Enia** have no entry either: 9 names, 175000 to 175008, on 10 rows from 21600000 to 21601066. Seven of the rows stand at 8 places, all of model 2160 and with talk code 101. LIKELY they want what the
+  merchants have; [21600000, 21601099] holds them and nobody else.
+- **Four rows of people EldenNet knows, under a second name number that nobody asked about:** 533160124 (131601, in the academy), 533310026 (133101, in the precipice), 533340020 (133401, in the albinaurics' village) and
+  533340070 (133402, in the ruined capital). All four have team 2, a helper's, and no talk number. By the rows' digits they are LIKELY `sellen`, `boggart` and twice `nepheli_loux`.
+- **The rest is as Lore's roster has it:** copies, puppets, stand-ins, corpses and things with a voice.
+- **What the scripts can tell instead of a look in play:** six second bodies wait in rows.md for someone to see whether they are alive (`iji`, `seluvis`, `d`, `pidia`, `irina`, `thops`). They were not in en-0076, which took
+  bound rows alone. The flags asked before each is switched on would tell. en-0102 asks that, with the names above and what sets 3062; it is checked and waits for the next run that is needed anyway.
+
+### y1.96 What 3062 LIKELY is: the mark that the Tarnished has reached the lake country, one of a row of such marks
+
+`2026-12-24` · FACT for what the scripts ask (en-0082, en-0083, en-0090, en-0101; game 2.7.2.0), LIKELY or SPECULATION where it says so · `#devkit` `#datapiler` `#quests` `#world` · refs: DP52, DP53, DP56, y1.58, y1.94, y1.95; Engine's K708
+
+- **Who asks it:** `ranni` leaves the church (3747) by 3062, by 1034509419 at the three towers, or by either of two flags of the church's own. `hyetta` begins (3386) by 3062, by `boss.godrick`'s 9101, by Edgar's 3403 or by
+  1043319206. `roderika` is at the hold (3707) by 3062 or by her own talk. All three fit one thing: the Tarnished has gone on from Limgrave to the lakes. LIKELY; no script that sets it has been read.
+- **It has neighbours.** The talk at the graces asks 3062, 3063, 3064 and 3065 one after another. `d` is at the hold (4047) by 132 (the academy reached), 3063, 3064 or 1051439205: each a place further on. Roderika's talk, the talk
+  of block 351 and that of the jars' village (226) ask 3063 alone.
+- **What it may give:** SPECULATION: 3063 is `reached.altus`, which has no number yet. en-0102 now asks what sets or clears 3060 to 3069, in the event scripts and in the talks: the map of such a step would tell the place.
+
+### y1.97 Nobody who can be spoken to is refused by the region: the open country's rule holds against the game's own places
+
+`2026-12-24` · FACT for the places and the numbers (en-0050, en-0063, en-0075, en-0076; game 2.7.2.0) and for the content read (feat/lore d9736851), LIKELY where it says so; nothing here was seen in play · `#devkit` `#datapiler` `#map` `#quests` · refs: O219, WHY§1648, y1.51, y1.95; Lore's tracks.md §32
+
+- **What was asked:** a character whose stage stands in another region than the Tarnished's is held as away and stays silent. In the open country the region is the nearest site of grace's. Lore's sweep of 2026-12-23 was made
+  before that was read. So each place where a bound person stands was held against regions.toml and against the ground of their stages, a stage without `at` keeping the last one's.
+- **How it was reckoned:** a grace is known only by its square of the map, so for each place all the regions were taken that the nearest grace could have. 62 of the 106 places in the open have one such region, 36 have two and 8 have
+  three. Each has to fit.
+- **It fits.** Every body that a step puts in a place (flags/bodies.toml, 49 of them) stands where its stage says, or in a region beside it. The one exception is meant: the prisoner in his cell, whose stage refuses talk.
+- **Three people have a body with a talk number that no stage of theirs reaches:** `bernahl` in the capital and in the falling city, and the prisoner in his cell and at the moat. Those are the fights and the cell that Lore has settled
+  so. The third is `yura` at the Hold, 11100730: its one switch in the scripts puts it away at the map's start and asks nothing, so LIKELY it is never seen.
+- **Close, and not neighbours in regions.toml:** `gelmir` and `liurnia`, whose graces lie within three squares of each other 47 times. No stage of anyone's meets that border today. A new one would have to name it.
+- **One number asked in the wrong way.** `nepheli.lord` (4229) lies in the range that her block's event takes back at each change of stage (y1.62 has the ranges). as_found.toml asks it twice as `!flag(…)`; everything else asks
+  `passed(…)`. Once it is taken back, one line would have her gone on and another would have her as the castle's lord. Two more stage numbers are asked with `flag(…)`, `enia.refused` (3487)
+  and `ranni.asleep` (3748), and rightly: both say what holds at the moment.
+
+### y1.98 The merchants, three helpers and five second bodies are settled, 3062 comes from the common script, and two cards' ranges hold other bodies too
+
+`2026-12-24` · FACT for the numbers and the names' words (en-0102; game 2.7.2.0, read anew after the owner installed the game again), LIKELY or SPECULATION where it says so; nothing here was seen in play · `#devkit` `#datapiler` `#quests` `#roster` · refs: DP8, DP38, DP50, DP52, DP53, O45, O59, y1.69, y1.95, y1.96; Engine Support's ESQ17
+
+- **Merchants:** all 18 names, 180101 to 180119 without 180114, hold `merchant`. So the range [32001100, 32003099] of y1.95 is theirs by the game's own text.
+- **Finger readers:** 175001 and 175003 to 175006 hold `finger` and `reader`. 175007 and 175008 don't, on rows 21601050 and 21601066: the same model and talk code, under another word.
+- **Helpers:** 131601 holds `sellen`, 133401 and 133402 hold `nepheli`. So 533160124 is `sellen`'s, 533340020 and 533340070 are `nepheli_loux`'s. 133101 doesn't hold `boggart`, so 533310026 stays open.
+- **When a helper stands there:** all four are put away at the map's start and brought out by the common event 90005781, once a number of the map's own is set and while a great foe hasn't fallen: `sellen` with 14000850, the academy's wolf;
+  533310026 with 39200800, the cliff's wyrm; `nepheli_loux` with 1035420800, the cleaver in the village, and with 11050800, the first lord.
+- **Second bodies,** the question that rows.md leaves for someone to look at. The scripts bring each out in one stage alone:
+
+| Row | Body | Out while | What it LIKELY is |
+|---|---|---|---|
+| 46040120 | 1034500720 | 3766, `ranni`'s service | `iji` alive: his sending in the tower, with a talk number |
+| 523070220 | 1034500703 | 3569, Seluvis's death | `seluvis` dead |
+| 36709920 | 1035500701 | 3569 | `pidia` dead |
+| 523190179 | 11100736 | 4048, D's death, until 400349 is set | `d` dead, until what lies on him is taken |
+| 523330024 | 14000740 | 3806, after the key | `thops` in the academy, dead |
+| 523100112 | 1045340701 | more than eight flags, so none is told | `irina`: open; she stands a metre from the first |
+
+- **3062** is set by event 3043 of the script that every map shares, one of five of one form: 3042 to 3046, for 3061 to 3065. Each asks more than eight flags, so none is told, and no talk sets any. 3060 and 3066 to 3069 are set by no script.
+  Five marks of one form fit five lands, and the flags may be the lands' sites of grace (SPECULATION). A job that names those sites' flags would tell, within DP53. Until then 3062 stays LIKELY the lake country, and 3063 as `reached.altus` SPECULATION.
+- **The six cards' ranges.** The third and fourth counts are of pairs of a row and a model, each once, so a row that stands with two models counts twice:
+
+| Card | Range | Rows | With a name number | Pairs placed | Of those with another model |
+|---|---|---|---|---|---|
+| godrick_soldier, 4311 | 43110000 to 43119999 | 46 | 0 | 24 | **4** |
+| kaiden_sellsword, 4050 | 40500000 to 40509999 | 8 | 0 | 4 | 0 |
+| demi_human, 4100 | 41000000 to 41099999 | 47 | 0 | 35 | **6** |
+| raya_lucaria_soldier, 4312 | 43120000 to 43129999 | 27 | 0 | 17 | 0 |
+| leyndell_soldier, 4313 | 43130000 to 43139999 | 52 | 0 | 30 | 0 |
+| vulgar_militia, 4321 | 43210000 to 43219999 | 32 | 0 | 22 | 0 |
+
+- **What follows for the cards:** four ranges are clean where a map places a body. Two are not, and counts can't say which rows. A card's match takes a row, a range or a model, any one of them (who.cpp), so a range can't be narrowed by a model there.
+  A match by the model alone would leave the odd ones out, but may take in rows outside the range, which nobody has counted.
+
+### y1.99 The demi-humans' card has a range ten times as wide as every other card's, so its six odd pairs LIKELY belong to the next models' rows
+
+`2026-12-24` · LIKELY; the count is in job en-0103, which waits for the next run that is needed anyway · `#devkit` `#datapiler` `#roster` · refs: y1.98, ER04 §2.7, DP8, DP40, DP53; Engine's K721, Engine Support's ESQ18
+
+- **The width.** Five of the six cards take the ten thousand rows that begin with their model's number. demi_human takes a hundred thousand, 41000000 to 41099999: the rows of the models 4100 to 4109.
+- **Why that matters.** On the maps, 32,391 of 32,464 characters with a model stand with a row that begins with their model's number (en-0102's log). So a body with another model than 4100 in that range LIKELY has a row of its own model, as 4101.
+- **What follows.** 41000000 to 41009999 is the range of the one model. en-0103 counts the pairs in it, how many of those have another model, and what stands in the rest. This doesn't touch 4311's four pairs: they stand within the narrow range.
+- **The six rows' numbers can't be given.** A share file may hold rows that a job picks by name or by an explicit list of ids (DP8), and a list of every number that a range could use isn't one (DP40's option (b)). It would take the owner's yes and a new step in DataPiler, and with a clean count nobody needs it.
+- **Settled for 4311** (ESQ18): its card is matched by the eight rows met in play, and grows with each round.
+  *Later (2026-12-24):* counted: 29 pairs, all of model 4100, and the six others all of 4101 (y1.112).
+
+### y1.100 Iji is silent in the shipped content, taken for a troll; and 4717 is a step of Kalé's at which he is there
+
+`2026-12-24` · FACT for what the engine does (wip/start 17a2a855, whose content is wip/b23's) and for what the scripts ask (en-0070, en-0076, en-0083, en-0084); LIKELY and SPECULATION where it says so · `#devkit` `#roster` `#quests` · refs: y1.62, y1.99, DESIGN §7.5, NPC §1.3, O63, O242, ER07 §4.2; Engine's K722
+
+**Who `identity/speech.toml` silences.** Every bound row of the shipped content, 417, went through the engine's own resolution. 22 of them bind only from a later stage and were
+read by their number instead: none lies in a silent range. What came out:
+
+- **`iji`, all three rows** (46040000, 46040020, 46040220): perceived as "a troll", never speaks, never remembers. The entry for the trolls takes 46000000 to 46099999, the rows of ten models, and his model is 4604. An entry holds for a bound person too, unless one names them (DESIGN §7.5), and none names him.
+- **`melina`, row 21800000 alone:** not perceived, not speaking. That entry is older than O63 and O242, which let her talk. Her four other rows speak, and so does she with no body at a grace. No map places this row. But a body of hers on it would keep the one without a body away (`place_companions`), and she'd be mute while it stands.
+- **The others who don't speak** are nine whose own files say so: `azur`, `ensha`, `garris`, `goldmask`, `lusat`, `phillia`, `tanith_knight`, `therolina`, `twin_maidens`, and nobody by mistake.
+- **The mend, tried:** an entry `match = { persona = "iji" }` with all three set to true. He then speaks and remembers, and the trolls stay as they are. A test that walks through every bound row would catch the next one.
+
+**4717, offset 17 of Kalé's block:**
+
+- **Who sets it:** event 4719 of the script that every map shares, and no script of a map. The same event takes it back, along with the other steps of his block, so LIKELY only one of them stands at a time (y1.62). His own talk (block 800) asks it once and never sets or clears it. Other talks weren't asked.
+- **What hangs on it:** his body at the church is out while 4705 or 4717 stands, and put away while neither does. And event 4719 sets 4705 once 4700 and 4717 both stand.
+- **What it LIKELY is:** a step before his usual one, at which he is there, and which ends by itself. The label that others give it, asleep in the church, fits that. "Away" doesn't: he is away when neither stands.
+- **Open:** what event 4719 checks before it sets 4717. en-0103 asks that now, and whether another talk sets it.
+  *Later (2026-12-24):* 4717 comes from 4705 once 1042369414 is set, and no talk sets it (y1.112).
+
+### y1.101 Two people fall back to an earlier stage at a step that nothing names: Patches would be silent, and Tanith in the wrong room
+
+`2026-12-24` · FACT for the scripts (en-0050, en-0076, en-0082, en-0084) and for what the engine does with the content (run on wip/start 17a2a855, whose stages for the two are feat/lore d9736851's), LIKELY where it says so; nothing here was seen in play · `#devkit` `#quests` · refs: y1.62, y1.97, ER04 §4.4, ER07 §4.4, MEM §12.4, B59
+
+- **What was asked:** 134 step numbers bring a body out, and 68 of them have no alias in the catalogue. A stage read with `passed(…)` holds through such a step. One read with `flag(…)` ends as the game takes its number back,
+  and the person falls to an earlier stage. All 68 were held against the stages of their people. Two go wrong.
+- **`patches`, 3694** (offset 14). His last cave brings the same body out, 523090310 on `m31_00`, for 3692 and for 3694. His stage `last_shop` reads 3691 or 3692 alone. At 3694, the contract taken, the engine gives `manor_gift`,
+  whose ground is `volcano_manor`: in his cave he counts as away and stays silent. Without the contract he falls to `cave`, which is the right ground.
+- **`tanith`, 3110 and 3111** (offsets 10 and 11). Her second body, 523000138, is out at 3109, 3110 and 3111 alike. `at_the_body` reads 3109 alone, so at the two later ones she is back in `lord_fallen`, "in the great hall", and
+  may talk of leaving the house. The manor's track loses its `vigil` in the same way.
+- **The mend, tried:** a third alias in `last_shop`'s `when` for 3694, and `passed('tanith.devouring')` in both places in place of `flag(…)`. Both people then keep the right stage at every one of these steps.
+- **`tanith.hosting` can have its numbers.** ER04 §4.4 left open which of two label sets the game reads. The scripts settle it: her body in the hall, 523000038, is out at 3105 to 3108 and at no other step, and the one far below, at
+  her lord's side, at 3109 to 3111. So she hosts while any of 3105 to 3108 stands: 3105 first, 3106 from the first letter (400073), 3108 from her talk after her lord's fall (16009208 with 16000800).
+- **Open:** what 3107 and 3694 wait for, and what sets 16009265, which 3110 waits for. en-0103 asks it, beside Kalé's whole block.
+  *Later (2026-12-24):* 3694 comes right after the second fight in the cave, before 3692; what 3107 waits for isn't a flag; 16009265 is read (y1.112).
+
+### y1.102 The steps are held to their grounds by a test, for every quest person
+
+`2026-12-24` · METHOD; FACT for what the test finds; the grounds themselves are leads read in the scripts and the maps, none seen in play · `#devkit` `#quests` · refs: y1.97, y1.101, DP50, O219; Engine's K729
+
+- **What it is:** `test_step_grounds.cpp` in en-core's tests, with a table of its own, `tests/knowledge/step_grounds.toml`: 41 people, and for each the steps of their block in the order of the story, with our key for the ground. No row, no body and no map.
+- **What it asks of each step:** set alone, with everything the stages before it ask, the person stands on that ground or beside it, and isn't back in an earlier stage. A step that a stage names and the table lacks is a fault too, so a new persona brings its lines along.
+- **What it found** on the content as it was: the faults of y1.101 and no other. With the mends of y1.101 in a copy it passes.
+- **One thing it makes plain:** `ranni` in her tower (3747) counts as away until 1034509405, 1034509410 or 1034509411 is set. That is LIKELY as it should be. The game's own first talk there sets one of them, and she gives her name in it.
+- **What it doesn't see:** a body that stands in two places at one step, where a flag of the person's own decides (`sellen`, 3466 and 3467), and any step that no script switches a body for and no stage names.
+- *Later (2026-12-24, Engine's K732, DECIDED):* DP50 lets EldenNet commit the numbers it uses, and 71 of the 160 steps had no alias then (67 since Lore's mends) and are read by nothing. So the table holds no number at all: a step stands there by its alias, or as a place in the order with its ground alone. That asks the same, since a number without an alias changes nothing when it is set. One of several unnamed steps running, with the same ground, is enough, which leaves 135 places, 93 of them by an alias. On Lore's mends (feat/lore 007e81e9) every step passes, so no unnamed step needs an alias of its own.
+
+### y1.103 Whom the player can call to a fight: Lore's fifteen are on the game's maps, 20 of their 24 rows are bound already, and none as a helper
+
+`2026-12-24` · FACT for the rows, the maps and what the scripts switch (en-0013, en-0014, en-0076, en-0102; game 2.7.2.0) and for the code read (wip/b24 2d7b0afb and before), LIKELY or SPECULATION where it says so; nothing here was seen in play · `#devkit` `#datapiler` `#roster` · refs: O42, O85, NPC §1.3, DESIGN §7.6, y1.95, y1.98; Lore's sheet B88; Engine's K736
+
+- **How a helper's body is told:** its row has team 2, it is put away at the map's start, and the common event 90005781 brings it out while the fight's own fall is unset. On the festival's ground an event of that map does the same. So the
+  script itself says which fight a body belongs to.
+
+| Who | Row, and the fight by our own ids | Bound |
+|---|---|---|
+| `rogier` | 533250014 `margit` | yes |
+| `nepheli_loux` | 533340014 `godrick` · 533340020 `foe:cleaver_one` · 533340070 `foe:first_lord` | the first |
+| `d` | 533190020 `foe:drowned_mariner` · 533190120 `foe:catacomb_assassin` | yes |
+| `sellen` | 533160124 `foe:academy_wolf` | no |
+| `blaidd` | 20109310 `foe:gaol_prisoner` · 20109140 `radahn` | yes |
+| `alexander` | 44909040 `radahn` · 44909850 `fire_giant` | yes |
+| `patches` | 533090040 `radahn` | yes |
+| `melina` | 21801034 `morgott` | yes |
+| `yura` | 533181110 `agheel` | yes |
+| `edgar` | 533110012 `foe:headland_beast` | yes |
+| `boggart` | 533310026 `makar` | no; LIKELY his |
+| `millicent` | 533481026 `makar` · 533481030 `foe:windmill_one` · 533481033 `foe:gate_sentinel` · 533481050 one on the mountaintops that no list of ours has | yes |
+| `jerren` | 533121040 `radahn` | yes |
+| `bernahl` | 533260072 `foe:hooded_pair`, two bodies | yes |
+| `dung_eater` | 533230035 `foe:sewer_omen` · 533230034 `morgott` | yes |
+
+- **Against the wiki's list (B88):** every fight in it is borne out but one: `sellen`'s wolf is the academy's and not the capital's. `millicent` has a fourth. The library's fight between `sellen` and `jerren` is another thing: their bodies there, 533160024 and
+  533120024, are bound and have a talk number, and no script read switches them.
+- **Two more personas answer a call:** `devin`, 533190065, against `foe:falls_gargoyles`, and `shabriri`, 533181070, against `foe:first_lord`. Both rows are bound. Of the characters, `tragoth` (three fights), `istvan`, `okina`, `therolina` and `polyanna` do.
+- **Three rows want nothing but their binding:** 533160124, 533340020 and 533340070, whose names en-0102 settled.
+- **`boggart`'s was asked with the wrong word.** 133101 doesn't hold `boggart`, which y1.98 took as leaving it open. But his own number, 133100, doesn't hold it either (en-0047); it holds `blackguard` (en-0048). en-0103 now asks 133101 for that word.
+- **No row in the content has the form `summon`.** All are bound as `default`, where NPC §1.3 wants `form = "summon"` or `chr_type` 19. So it rests on the live `chr_type` alone that a called helper keeps to fight lines, holds no conversation and isn't
+  taken for the person at home. That value in our builds is still S1's to measure. If a called body has another one, the talk key could open a talk with `rogier` on the way to `margit`, as if he were at home in the castle.
+- **What the form can be set on:** a row that stands nowhere else. That holds for all of the table but five: 20109140, 44909040, 533121040 and 533090040 also stand on the festival's ground by themselves, the first three with a talk number of their own there,
+  and 533481030 has a second place that no script read switches. Those five have to wait for the live value.
+- **The stage doesn't hold a fight line.** The region's rule (O219) holds conversations and a person's own calm lines, and a fight's line is asked neither (gates.cpp). So `rogier` may speak against `margit` though his first stage stands in the castle.
+  Only a stage with `chat = "mute"` silences those too, and of these people `sellen` alone has any: `stone_given` and `ruined`.
+
+### y1.104 Three people whose body lies there after their death stand at a stage that talks, and nothing EldenNet reads would tell
+
+`2026-12-24` · FACT for what the scripts switch (en-0076, en-0083, en-0084; game 2.7.2.0), for the code and content read (wip/b24 2d7b0afb, feat/lore eb06a384) and for WHY§1266's body; LIKELY that these three bodies are of its kind; none of
+the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§1266, NPC §3.2, §5.3, y1.98; K737; Lore's tracks §20, rows.md
+
+- **Asked:** which bodies the scripts bring out while their person's own death number (+3 of the block) is set, and what EldenNet then holds them for. 227 bodies of ours are brought out by scripts; six of them with that number set. For ten bodies every
+  way in asks more than eight unnamed numbers, and of those this says nothing.
+
+| Who | Body, and when it is out though +3 is set | The stage there | Held back? |
+|---|---|---|---|
+| `diallos` | 523140220 in the jars' village: 3451 and 3443, until 1039449316 | `dying` | **no** |
+| `rya` | 39509138 in the manor: 3429 and 3423. No script read brings it out otherwise | `asks_death` | **no** |
+| `dung_eater` | 523230135 in the gaol: 4243 and 35009323 | `asks_curses` | **no** |
+| `boc` | 523420024 in the library: 3948 and 3943 | `reborn` | yes, `refuse` |
+| `boggart` | 523310033 at the moat: 4147 and 4143 | `dying` | yes, `refuse` |
+| `patches` | 523090310 in his first cave: 3683 with 3691 and 31000850 | `last_shop` | no, and LIKELY rightly: he keeps shop there again |
+
+- **The live reading doesn't hold them.** backend.cpp takes someone for dead with life at 0 and the dead bit, both. WHY§1266 measured one body that a quest left: full health, the dead bit clear. If these three are of that kind, the talk key opens
+  a talk with the dead `diallos`, and he may greet the Tarnished as a friend, from his stage's own seeds. rows.md calls a corpse that answers the worst mistake of all.
+- **NPC §5.3 has a second guard, which isn't built:** the block's +1, +2 and +3 bits (gating.cpp: "wait for the catalogue"). NPC §3.2 leans on it where it says that no persona needs a "dead" stage.
+- **`patches` is why that guard can't be one rule for all.** His +3 is set on the way to his last cave. A rule that reads +3 as dead for good would silence him in his shop.
+- **The small mend, in content alone.** `rya`: take the binding of 39509138 out, since the body is only ever a dead one; the other three of 131310 stay. `diallos` and `dung_eater` have one row alive and dead, so each wants a last stage with
+  `chat = "refuse"` and `state = "senseless"`: `passed('jar_bairn.after_raid') && passed('diallos.dying')`, and +3 of the prisoner's block, 4243, which has no alias yet.
+- **Such a stage needs a `road` of its own,** as `rya`'s `asleep` has. One that only restricts holds while its numbers can't be read (NPC §3.2), so without a road the two would be silent alive, too, until the flags are read.
+- **The six second bodies of y1.98 stay unbound,** and rightly but for `iji`'s sending, which is alive. With WHY§1266 and the numbers there, Lore's bodies found (tracks §20) have what they waited for: each is a character with a row of its own, and one
+  number brings it out.
+- **Tried** in a copy of feat/lore eb06a384 with GCC, nothing of it committed: the binding out, the two stages in, the new alias in the catalogue and, with an invented number, in the tests' own copy of it (pilot-overrides). The content loads and en-core's
+  suite passes but for test_content.cpp:271, which lists `diallos`' stages by name and wants the new one. The step-grounds test (y1.102) passes on eb06a384 as it stands.
+
+### y1.105 No other bound row is a dead body's alone, by the scripts; one of `rya`'s may also lie there dead
+
+`2026-12-24` · FACT for what the scripts switch (en-0076, en-0102; game 2.7.2.0), LIKELY or SPECULATION where it says so; nothing here was seen in play · `#devkit` `#datapiler` `#roster` · refs: K742, y1.104, WHY§1266, Lore's tracks §22
+
+- **Asked (K742):** which other named people have a body that only a script of their death brings out, on a row that no living body of theirs uses. Read over the 213 bound rows that a script brings out: none but 39509138, wherever the scripts tell their
+  conditions. A row that stands on a map and that no script switches is not covered.
+- **Seven rows stay open,** since each way in asks more than eight unnamed numbers: `gowry` 523490040 and 523490140, `rya` 39509038, `bernahl` 523260010, `boc` 41109020, `goldmask` 36660030, `jar_bairn` 44919020. Two more, `hewg` 34510179 and `jar_bairn` 44919320, are open the
+  same way. `hewg`'s is put away once his death number is set, so it is no dead man's.
+- **`rya` 39509038, her true shape in the first room,** is LIKELY alive there, as Lore has it. But her other body in that room is put away by the script once her death number is set, and this one isn't. In the second room the very same exchange brings out
+  39509138. So if she is killed in the first room, 39509038 may lie there dead (SPECULATION), at whatever stage she had reached.
+- **A cheap guard for that:** a last stage for `rya` on `passed('tanith.daughter_dead')` alone, of the kind y1.104 has for the other two. No living body of hers is brought out with that number set, wherever the scripts tell.
+- **`goldmask` 36660070,** in the ashen capital, is LIKELY always dead: Lore's tracks have him found dead there. His profile is silent, so nothing can go wrong, and it can stay.
+
+### y1.106 Nobody EldenNet should talk with starts out on an enemy's side; the soldiers' sides are asked in en-0103
+
+`2026-12-24` · FACT for the rows (leads/named-census.json, en-0014; game 2.7.2.0), LIKELY for play, since the game can change a side while it runs · `#devkit` `#datapiler` `#roster` · refs: DESIGN §5.3, WHY§57, DP8
+
+- **Why it matters.** EldenNet takes a character whose live team is 6, 7, 27 or 29 for hostile, and then refuses a talk. A person who stands on such a team at peace would never answer. The live team starts LIKELY from the row's own.
+- **Read:** every bound row of the personas and of the character index that is placed on a map, against its row's team, on feat/lore 6a8d6208.
+- **Personas:** of the placed rows whose form is "default", two start on a hostile team, and both are meant to: `blaidd` 20109120, whom the scripts bring out at `blaidd.mad`, and `millicent` 543480040, a body with no talk of its own. The five
+  that have a talk and the form "invader" are on 27, as they should be.
+- **Character index:** 28 placed "default" rows start on 6 or 27, and none of them has a talk of the game's. Those with a talk are on 0 or 26. Nothing to mend.
+- **The other way round is open:** whether a soldier stands on a team that EldenNet does not take for hostile. He would then stay out of the fights' lines. WHY§11 has the unnamed rows on 35 teams, and the set names four. en-0103, not yet sent,
+  now also counts the unnamed rows by team, the rows of the six cards by team, and for five cards the kinds of bodies placed and how many of them have another model than the card's. Counts alone, under DP8.
+  *Later (2026-12-24):* 60 of the six cards' 205 rows are on team 48, which isn't in the hostile set (y1.112).
+
+### y1.107 A great foe that speaks has a talk number of its own, and those that don't speak have none
+
+`2026-12-24` · FACT for the numbers (named-census.json, unnamed-speakers.json, boss-leads.json, great-fights.json; game 2.7.2.0), LIKELY for what follows from them; nothing here was seen in play · `#devkit` `#datapiler` `#bosses` `#talk` · refs: K751, O217, ER03 §6, WHY§1457, y1.33, y1.56, y1.103; Lore's tracks §25
+
+- **Asked (K751):** how a great foe's shout in a fight is started, whether a helper without a talk number can speak, and which holders of a bar have neither a talk number nor an event that makes them speak.
+- **The 72 fights.** Thirteen of the bars' bodies have a talk number, ten foes in all:
+
+| Foe | Row | Talk |
+|---|---|---|
+| `godrick` | 47500014 | 207101000 |
+| `margit` | 21300014 | 204101000 |
+| `morgott` | 21300534 | 204111100 |
+| `godfrey` | 47210070, and his second body 47200070 | 206101105 |
+| `foe:gideon` | 523240070 | 324001105 |
+| `mohg` | 48000068 | 209101205 |
+| `maliketh` | 21100072 · 21101072 | 202111300 · 202101300 |
+| `rennala` | 20300024 · 20310024 | 200101400 · 200111400 |
+| `malenia` | 21200056 | 203101500 |
+| `rykard` | 47100038 · 47101038 | 214101600, on both |
+
+- **It agrees with a list made another way.** Lore sorted the bosses by the research's voice actors and lines (O217). Of the 47 foes of these fights that have a profile, 44 agree outright: 9 voiced by Lore have a talk number, 35 silent ones have none. The three others
+  have their reason. `lionel` may speak lines of ours, but his file calls him wordless in the game, and he has no number. `vyke` has two forms: the invader has a number, the holder of a bar has none, as Lore has it. `god_serpent` is silent by Lore, but its body 47100038 carries the
+  same talk as `rykard`'s, whose first part it is.
+- **So a great foe's shout LIKELY comes from its own talk script,** as ER03 §6 supposed. Where a fight turns and another body comes in, that body has a talk number too: `maliketh` and `rennala` each have two, `rykard` and `godfrey` one on both bodies.
+- **What starts it in mid-fight isn't known.** The jobs looked through all talk scripts for the flags they named, and none has told what these ones wait on. Whether they wait on a number that the map's event script sets, or on the foe's health, can't be told from what is here.
+- **A voice from another body.** In the queen's fight a plain body, LIKELY unseen, stands at the same spot, 14000760 (row 502010024, model 1000, talk 201901400). It is LIKELY the other speaker of her second part (tracks §25). So a detector there can't go by the bar's holder alone. The maps of
+  the first lord, of the capital's king and of the last fight have such bodies too: 11050770, 11000770, 19000700 and 19000710, and the queen's has a second one, 14000750. Who speaks from them isn't known.
+- **The helpers.** Of the twenty rows K737 gave the form, three have a talk number, 533340014, 533481026 and 533481050. Of the five others 533481030 has one at both its places. 20109140, 44909040 and 533121040 have one only on the body that stands on the festival's ground by itself,
+  not on the one that is called. 533090040 has none.
+- **Can a body without a talk number speak?** Not by a script of its own, LIKELY. In play the castle's soldiers bear it out: their rows have no talk number, and in 937 s none had a line, a speaker or a subtitle (rounds 38 to 48). An event script can play a voice's sound on a body (ER03 §6), LIKELY without a subtitle.
+  Whether any does so for these isn't known, since the reader has never looked for that instruction. Of animations nothing here says anything.
+- **Holders of a bar without a talk number,** 66 rows and two bodies whose row no job told, by our own ids: `foe:gold_warrior` 47200134 · `foe:falls_gargoyles` 47701165, 47700165 · `foe:silver_double` 526100965 · `siluria` no row known, body 12030390 · `lionel` 523610066, 523250066, 523290066 · `fortissax` 45110066 · `astel` 46200062 · `regal_ancestor` 46700065 · `placidusax` 45200072 · `foe:hooded_pair` 35600972 · `foe:academy_wolf` 31811024 · `loretta` 32520054, 32520921 · `foe:temple_one` 35700038 · `elden_beast` 21900078, 22000078 · `foe:catacomb_assassin` 21000820, 21001010, 21000930, 21000830 · `ordovis` 25000933, 25001933 · `tricia` 34600930, 37011930 · `foe:crystal_knight` 42900920 · `margot` 41301932 · `foe:sea_cave_chiefs` 41200910 · `astel_dark` 46200952 · `foe:sewer_omen` 48001935 · `esgar` 523860000 · `makar` 49100026 · `alecto` 21002922 · `bols` 46010920 · `adula` 45021922, 45021920 · `smarag` 45020920 · `foe:cleaver_one` 48200920 · `lansseax` 45102030 · `maggie` 41300032 · `adan` 523560020 · `gilika` 41301030 · `foe:drowned_mariner` no row known, body 1038520340, 49500020, 49500010 · `godefroy` 47500030 · `elemer` 31000931 · `boss:road_sentinel` 32510010 · `foe:windmill_one` 35600030 · `foe:headland_beast` 34600913 · `agheel` 45000010 · `darriwil` 42900010 · `foe:cellar_keeper` 43400910, 43401940, 43400940 · `foe:gate_sentinel` 32500033 · `ekzykes` 45010040 · `oneil` 30500140 · `hugues` 37040940 · `theodorix` 49110052 · `niall` 30500051 · `radahn` 47300040 · `greyll` 45000042 · `fire_giant` 47601050 · `vyke` 523040050 · `borealis` 45030050.
+- **What would settle the rest:** the flags of ten of these talks (DP54, allowed), which could go into en-0103; and a count of the event scripts' voice sounds by body, which needs the reader to learn the instruction, a new question to the owner and an update of DataPiler.
+  *Later (2026-12-24, K753):* Engine took the first. The ten talks are in en-0103, which goes to the owner with package 60 (`docs/research/eldenring/jobs/en-0103-dp53.json`). The voice sounds wait until play shows a voice without a talk number.
+  *Later (2026-12-24):* the ten talks are read (y1.111).
+
+### y1.108 The lines characters say unasked, read and tried on wip/b24: nearly all speak at the right stages, and three things go wrong
+
+`2026-12-24` · FACT for the code at 2d7b0afb (cases on test/unasked 7362cd3f), LIKELY for play · `#engine` `#speech` `#test` · refs: 3cb6251d, c613ef9e, 62f0012e, 09e076f0, 11a9aec0, NPC §5.7, NPC §5.8, NPC §5.9, WHY§853, Lodestar's round 48
+
+- **Read:** the commits that let characters speak first in the real game, and the code around them. **Tried:** each of the 44 characters of personas/ at each of its stages, 245 in all, as shipped and in the game's own realm, 5 m from the Tarnished.
+- **What is right.** At 223 of the 245 a greeting is asked for. At 19 the stage holds it, as its file says (asleep, refusing, mad). The other three are the test character without a row and `sellen` at two stages where her usual body is no longer hers.
+  For 39 of the 245 the trial's flags alone don't bring the stage meant, since it hangs on a boss or on the world too; there the stage before it was tried.
+- **1. A talk of ours ends whenever the partner calls out.** Once S3 has passed, any line of the game's own by the partner ends the talk at once (conversation.cpp:1970), an unasked one too. Round 48 timed two such callers, `boc` as the tree and `alexander` in his hole, with 8 to 20 s between calls.
+  Whether they go on with the Tarnished beside them isn't known. If they do, no talk with them outlives the next call, and the reply on its way is cancelled. The same meets whoever opens the box in the first 2 s, before a greeting of the game's own, since the wait of 3 s went.
+  While the box is open it holds the keyboard, so nobody has asked for that line. *Tried:* such a line, with no pop-up, talk camera or menu, holds the pages as another's does. One older case then fails, the one that states today's rule (test_states.cpp:527).
+- **2. Lines are asked of the model that can never show.** For one who calls again and again a line waits until 25 s of silence, but only at its display (gates.cpp:170). It is still asked for, and the next call drops it. In ten minutes beside such a caller 4 to 6 calls of the model went out, and none showed.
+  *Tried:* the same wait at the request.
+- **3. With no flag read, 40 characters greet as at their first stage,** however far the journey is. A talk is refused then (NPC §5.7), a greeting isn't. WHY§853 says that a greeting needs no frame, from the days when no flag was verified; now they are. It needs the group of the flags to be off, or its first reading to fail for longer than the gate's 5 s.
+  *Tried:* one with a stage that hangs on anything waits for the first frame.
+- **Smaller:** a call from 85 m keeps the talk key from somebody at hand (conversation.cpp:552), where NPC §5.8 asks only for no talk within 8 m.
+- **The check of the three trials:** GCC, en-core's whole suite: everything passes but the one case named above. The trials aren't pushed, as that code is Engine's. The three cases are, and they fail until it is mended.
+
+### y1.109 The four mends for unasked lines, on test/unasked
+
+`2026-12-24` · FACT for the code and its cases, LIKELY for play · `#engine` `#speech` `#test` · refs: y1.108, NPC §5.7, NPC §5.8, WHY§853
+
+- Engine asked for the trials of y1.108 as a branch, and for the call from far off with them: bab73f9d, on wip/b24 2d7b0afb.
+- **The partner calls out while the box is open:** with no pop-up, talk camera or menu, the pages are held and go on 1.5 s after it. A talk that was asked for ends ours as before, and so does a line of theirs when the box is shut, since the game's own key is free then.
+- **One who calls again and again:** nothing is asked of the model until they have been silent for 25 s. The wait for the game's first turn holds at the display alone, as before.
+- **No flag frame:** one with a stage that hangs on a step says none of their own lines, until the first frame.
+- **A call from beyond 8 m keeps the talk key from nobody.** y1.108's own trial put the caller in the snapshot 85 m off, which never happens: the reader lists nobody past 40 m, and 32 at the most (16 while throttled). A mend for listed callers alone would have passed that trial and changed nothing in play.
+  So a named speaker whom the snapshot doesn't list counts as far off, unless the list was cut short within 8 m or the characters weren't read this once. A line whose speaker nobody names, one with the talk camera or the pop-up, and any line before S3 has passed keep the key as before.
+  *What it risks:* somebody near whom the reader drops for odd values. A talk with another could then open during their line, and its pages would wait for its end.
+
+### y1.110 A line sent while the pages are held ended the talk as idle; and the calling tree does go on calling
+
+`2026-12-24` · FACT for the code and its cases · `#engine` `#speech` `#test` · refs: y1.108, y1.109, Lodestar 23, NPC §5.7, NPC §5.8, S14.1.q
+
+- Lodestar 23 answers y1.108's first question for `boc`: as the tree he goes on calling with the Tarnished beside him (package 59). For `alexander` it stays open. So before the mend of y1.109 no talk with Boc could last.
+- **Replayed with his own times against that mend, the talk still ended,** twice in 100 s, as `idle`. Each time the player had sent a line while the pages were held.
+- **Why:** the talk's timers stand still during a hold, and all moved on by the whole time held. One that the player's own line had set during the hold landed ahead of the clock, and the unsigned difference to it read as past any limit.
+  It met every hold, so a line sent under a banner ended the talk too (conversation.cpp, `hold()`; the same sum stood in `gap_reopen()`).
+- **The mend** (ac2b7aad on test/unasked): each timer moves by its own share of the hold. The same replay then ends no talk, and all ten lines of the player's are answered. Two cases stand for it, one by the game's talk and a banner, one with a caller and eight lines sent during his calls.
+- **What it teaches:** a mend tried on one call alone passed. The fault showed when the real times were played through, with the player speaking meanwhile.
+
+### y1.111 What ten great foes' talk scripts ask: LIKELY that the fight is on and that it has turned, by two flags with one pattern
+
+`2026-12-24` · FACT for the flags each script holds (en-0103, DP54; game 2.7.2.0), LIKELY for what they mean; nothing here was seen in play · `#devkit` `#datapiler` `#bosses` `#talk` · refs: y1.56, y1.107, ER07 §4.4, K753, Lodestar 24 and 25
+
+- **Asked:** what starts a great foe's shout in mid-fight (y1.107). Ten of the talks with a number of their own were read, step by step.
+- **All ten ask the same four flags,** 6000, 6001, 9000 and 3000. So did 20 of the 21 talks read before. They tell nothing of the fight; 9000 is the rest at a grace.
+- **All ten ask whether the foe has fallen,** seven by the number of the fight's holder, and `godrick`, `mohg` and `rykard` by the fall's other flag, 9101, 9112 and 9122.
+- **"The fight is on" is LIKELY the holder's own number plus 2005.** For `margit`, 10000850, that is 10002855. Nine of the ten ask it. The tenth is the second body of `maliketh` (202101300), which is there only once the fight has turned.
+- **"The fight has turned" is LIKELY the holder's number plus 2002,** 10002852 for `margit`. Nine ask it, and that second body asks it in place of the first. `mohg`'s talk doesn't; it has six marks of its own instead, 12052700 to 12052705.
+- **Seven have marks of their own, LIKELY so that no speech comes twice.** `margit` asks 10002703 and then sets it, and sets 10002705, which he never asks. ER07 §4.4 has the 27xx numbers of a cave as volatile, so LIKELY they don't outlast a loading screen and have to be watched while the fight runs.
+  `maliketh`'s two bodies share one that LIKELY lasts, 13009205, and `mohg` sets such a one too, 12059205. `rennala`'s second body only asks and clears hers, so something else sets them.
+- **What no flag tells:** the foe's health, and the Tarnished's death by them. `margit`'s line at that death hangs on something this list doesn't show, LIKELY the script's own look at the player. If 10002852 comes at six tenths of his health, the map's event script sets it.
+- **What it may give:** two flags for each great fight, its beginning and its turn, for less than any reading of health. Lodestar watches `margit`'s four in the next fight with him that is needed anyway.
+- **What sets them** wasn't asked. That is DP53's question, allowed, and can go with the next job that is needed.
+  *Later (2026-12-24):* en-0104 asks it for all 72 fights (y1.114).
+
+### y1.112 The rest of en-0103: many soldiers' rows are on team 48, which EldenNet doesn't take for hostile; and Kalé is put away for Ranni
+
+`2026-12-24` · FACT for the counts and for what the scripts ask (en-0103; game 2.7.2.0), LIKELY where it says so; nothing here was seen in play · `#devkit` `#datapiler` `#quests` `#roster` · refs: y1.96, y1.98, y1.99, y1.100, y1.101, y1.106, DESIGN §5.3, DP8, DP38, DP53
+
+- **The soldiers' sides (y1.106).** Of the 205 rows of the six cards, 135 are on a team that EldenNet takes for hostile and 60 are on **48**: 27 of 46 for `godrick_soldier`, 13 of 27 for `raya_lucaria_soldier`, 17 of 52 for `leyndell_soldier`, 3 of 40 for `demi_human`, none for the two others.
+  Of all 6,325 unnamed rows, 366 are on 48.
+  - *Why it matters:* if such a soldier keeps his row's team in play, he isn't hostile to EldenNet, and stays out of the fights' lines.
+  - *Not known:* what 48 stands for, how many of these rows are placed, and the live team, which alone counts (DESIGN §5.3). A look at the live teams of a camp's soldiers settles it; S7 is to do that anyway.
+- **The demi-humans' card (y1.99):** in 41000000 to 41009999 stand 29 pairs of a row and a model, all of model 4100. The six others are all of model 4101. So the narrower range, which Lore has taken over, is right.
+- **`boggart` has a helper's row, 533310026.** His own number, 133100, and this row's, 133101, both hold `blackguard`. The other word asked, for `tragoth`, doesn't fit.
+- **`patches`, 3694:** set once 31000850 is, while 31009256 isn't. 31000850 is his second body with a fight in the cave. So 3694 LIKELY comes right after the second fight, when he has begged off, and goes when 31009256 is set, LIKELY by his talk, for the last shop, 3692.
+  y1.101's mend holds: 3694 belongs to `last_shop`. It comes before 3692, though, not after it.
+- **`tanith`, 3107:** its step asks no flag but 3100, that she is friendly. So what it waits for isn't a flag, and the scripts' flags can't tell it. **3110** waits for 16009265, which event 16003705 sets at 3109 once nobody rests at a grace. So she LIKELY goes on from 3109 by herself, and `passed(…)` for her vigil is right.
+- **`kale`:**
+  - *4717* comes from 4705 once 1042369414 is set, and goes back to 4705. No talk script sets or clears it.
+  - *4718 is set by Ranni's own event 3759,* on the two flags that her stage 3746 waits for, and by two more events at the church while she is there. LIKELY it puts him away for her, as 3758 does with her (y1.80). So he LIKELY isn't at the church while she is.
+  - *4706 to 4716 and 4719* are set by no event script. Two events under the capital put him away too, one while 4705, 4708, 4709 and 4710 are clear, the other while 4705 and 4710 are. SPECULATION: they are left from a longer road that the game doesn't walk.
+- **3061 to 3065** each ask more than eight flags that the job didn't name, so by DP53's bounds none is told. What the five marks stand for stays LIKELY, as y1.96 has it. None of the 176 flags asked for graces in the open lands is set by an event script, so they LIKELY come from the graces themselves.
+  *Later (2026-12-24):* 48 is hostile in play (y1.113).
+
+### y1.113 Team 48 is hostile in play, and EldenNet doesn't see a fight with such a soldier at all
+
+`2026-12-24` · FACT for play (Lodestar 26: rounds 48 and 49, three tapes, the camp and the roads in Limgrave) and for the code at ac2b7aad (tried); LIKELY where it says so · `#engine` `#bosses` `#speech` `#test` · refs: y1.106, y1.112, DESIGN §5.3, NPC §5.2, Lodestar 26
+
+- **In play:** living soldiers of seven rows of the 4311 kinds stood on 48. One of them was the Tarnished's last striker 40 times. At 37 of those the striker's team was read in the same moment, and it was 48 each time.
+- **What EldenNet makes of it, tried** with a shipped castle soldier, 43112010, 6 m off, struck by the Tarnished, in the game's own realm:
+
+| His team | Fight seen | His lines | Danger for a talk |
+|---|---|---|---|
+| 6 | yes | 2 | yes, before the first blow too |
+| 48 | no | none | no |
+
+- **Why it matters more than the lines:** Augur begins a fight only with a foe on a hostile team (en-augur world.cpp:308), and the gates of a talk count only such foes (conversation.cpp:372). So with foes on 48 alone, the box may open and a greeting may come while they strike.
+- **The mend:** 48 in the set at core.cpp:279, which is Engine's. It touches nobody EldenNet knows: of the 699 rows with a name none is on 48.
+- **It rests on a list,** and the unnamed rows are on 35 teams. Whoever strikes from another one would be missed in the same way. SPECULATION: a rule that takes the Tarnished's last striker for a foe, whatever the team, would close that.
+- **Team 0:** some living soldiers read 0 in play, most of them on row 43110010. None of the card's 46 rows is on 0, so the game sets it while it runs. SPECULATION: such a soldier isn't roused yet; none of the 37 strikes came from one. If a foe's team fell to 0 again and again in a fight, the fight would end and begin anew each time.
+  *Later (2026-12-24):* Engine's 46266572 has 48 in the set, and takes whoever strikes the Tarnished for a foe from then on, but for the named people and those called to the Tarnished's side.
+  *Later (2026-12-24, Lodestar 27):* where a tape held who had noticed the Tarnished, every soldier who had was on 48, and 0 came only at rest. 0 also came and went once within seconds, on a tape that doesn't hold it. So a side that is gone for seconds shouldn't end a fight.
+  *Later (2026-12-24):* so it is since Engine's fb3185c4, for 10 s. Tried with the shipped castle soldier (test/foe-side): over a gap of 3.5 s his fight stays one and he calls once; without the rule it is two fights and two calls.
+
+### y1.114 The game marks the fall of all 72 great fights, each by a flag of its own
+
+`2026-12-24` · FACT (what the event scripts of game 2.7.2.0 set, en-0067 and en-0070, DP43 and DP44), LIKELY (that play does the same) · `#devkit` `#datapiler` `#bosses` `#engine` · refs: y1.56, y1.58, y1.111; Engine's K768; S14.3.f
+
+- **Why it matters now:** in Lodestar's round 49 a great foe left the list of characters at the blow that felled it, so EldenNet tells a win by the fall's flag. The catalogue holds 15 of them.
+- **All 72 have one, and no two share one:** `docs/research/eldenring/leads/great-falls.json`. 41 are flags of the 9100s to 9200s, the others the foe's own number. 57 are new to the catalogue: 36 are for 30 foes of foes.toml, 21 for people with a profile alone.
+- **What foes.toml still lacks** is `earth_shadow` alone, whose fight shows no bar. Its fall was never asked about.
+- **None of the 49 that en-0070 asked about is ever taken back by an event script.** The other 23 weren't asked; en-0104 asks.
+- **Three have a second way to rise:** 9100 (`margit`) at Morgott's fall too, 1034500800 (`adula`) by two more events of its map, 1038520800 (a mariner) by one more. What those events are for isn't known.
+- **`lansseax` and `adula` have two fights each,** every one with its own flag. `lansseax`'s two share the name number 904510600, so the bar's name doesn't tell which fight it is; the map does. Whether the first one's flag rises if she flies off instead of falling isn't told. For `adula` it is LIKELY, by the two more events that set 1034500800. So Engine leaves the four out of the catalogue until it is known (K772).
+- **en-0104 is written and waits for a run that is needed anyway** (DP53, 176 flags): what sets the marks of y1.111, + 2005 and + 2002, for all 72, whether anything takes back the 23, and what the further events of `adula`'s and the mariner's maps wait for.
+  *Later (2026-12-24):* Lore's catalogue at f0a7f709 holds 68 of the 72, each with the number of the list. The four of `lansseax` and `adula` wait.
+
+### y1.115 Where Ranni and Melina appear: a table for the owner's new direction, one number that LIKELY says Melina is there, and two of her steps found
+
+`2026-12-24` · FACT for what the maps and scripts hold (game 2.7.2.0, the runs named in the file), LIKELY for what a number means, nothing new seen in play · `#devkit` `#datapiler` `#quests` `#talk` · refs: Lodestar's 28 (the owner: to look at the people with a voice, and no longer at common fighters' words); y1.65, y1.78, y1.80, y1.82, y1.83, y1.85; O242
+
+- **The table:** `docs/research/eldenring/leads/appearances.md`. Ranni and Melina place by place, then 50 others with 228 bodies in all. No new run was needed.
+- **`melina.hold_shown` is LIKELY 10009655.** 10009656 is one of the 24 things that she has to say, and the first that her talk goes through. The graces' talk asks 10009655, 10000851 (Margit met) and 3062 to 3065 right before it. The catalogue has no number for the step.
+- **`melina.parted` is LIKELY 11009256 or 11009257.** They say that 11009255 was heard, which is offered in a region of Leyndell, 11002740, and nowhere else. The catalogue has no number for this step either.
+- **4652 LIKELY says that she is out at a grace:** the graces' talk sets it and clears it as the rest ends, and her own talk asks it before all she says. EldenNet could read it in place of a body.
+- **No map holds a body of hers but one helper's,** which has no talk number. So wherever she speaks, the graces' talk brought her.
+- **Of the 205 talking bodies of our people, 147 come out by a stage of a block,** and 153 of the 177 that a script brings out are looked at only as the map is loaded. So after a new stage a person LIKELY changes place at the next load or rest, and not before the player's eyes.
+- **Bodies of the plain model 1000 with a talk of a known person's block:** eight of Ranni's, four of Blaidd's, two of Latenna's, one each of Bernahl's and Miriel's. LIKELY voices without anybody to look at. 14000750 may be Ranni's in the queen's fight. That answers a part of y1.107, which didn't know who speaks from it.
+- **en-0105 is written and waits beside en-0104** (DP50, DP52 to DP54; nothing new to be allowed): what brings out those bodies, what ten of their talks do, and what sets the flags that bring Melina.
+- **As data (Engine's K787, Lodestar's 29):** `leads/appearances.toml`, 272 rows for the 52 people. 184 are read in the
+  scripts and 88 are LIKELY; 98 have something open, in a field of its own, for a look in the game or for en-0105.
+
+### y1.116 Who stands near EldenNet's personas: 119 of their 202 placed bodies have somebody within 25 metres, and 40 a silent one within 20
+
+`2026-12-24` · FACT for the distances and numbers in the maps' files (en-0050, en-0051, en-0054; game 2.7.2.0), LIKELY for who stands there at the same time, nothing seen in play · `#devkit` `#datapiler` `#roster` `#barks` · refs: Engine's K786 (a silent neighbour kept everybody from speaking first; mended in 4f2ae47e); y1.33, y1.65, y1.115; K400
+
+- **The table:** `docs/research/eldenring/leads/persona-neighbours.json`, 202 bodies of 43 personas and 429 neighbours, to the metre and without a position. No run was needed. `team` is the row's own; an event can change it in play.
+- **Two that never stand there together** by their stages are marked `apart`, 33 of the 429. That is told only where both belong to one block. Two people of different blocks may be there at different times too, so the table holds more neighbours than play will.
+- **A neighbour without a talk number within 20 metres:** 40 bodies have one. At the Roundtable Hold it is seven, six by the invader's body of `ensha` and `enia` by row 20600079 beside her.
+- **What it doesn't hold:** enemies, animals and bystanders with neither a name nor a talk number. The jobs never asked for them. For a map or two that could be asked within DP40, ten named maps and 1,000 characters a job.
+
+### y1.117 An invader has two numbers, one as they come and one LIKELY once they are beaten; and Boc made anew is 3948, not 3949
+
+`2026-12-24` · FACT for what the scripts ask and where the bodies stand (en-0050, en-0076, en-0081 to en-0083, en-0096), LIKELY for the meanings, nothing seen in play · `#devkit` `#datapiler` `#quests` · refs: Lore's 49; y1.65, y1.82, y1.115
+
+- **Invaders:** the map's start puts the body away while one number is set, and no invasion begins then. LIKELY it says that the invader was beaten, and it lasts: the Dung Eater's stage 4248 waits for his own, 1045520180. A second number, LIKELY gone with the map, is asked right before the body comes out.
+
+| Who | Comes | LIKELY beaten, lasts |
+|---|---|---|
+| Edgar, the shack in Liurnia, 1033440700 | 1033442181 | 1033440180 |
+| Bernahl, Farum Azula, 13000710 | 13002181 | 13000180 |
+| Vyke, Liurnia, 1038480700 | 1037492181 | 1037490180 |
+| The Dung Eater, the capital's moat, 1045520705 | 1045522181 | 1045520180 |
+| Millicent, Caelid, 1048380700 | 1048382181 | 1048380180 |
+
+- **Edgar's 3409 is LIKELY his stage for the shack.** It waits for 1045349255, from his talk by his daughter's body, or for Hyetta's 1039409206. No body with a talk comes out by it.
+- **Bernahl's signs in Farum Azula** are there only until 13000850, the fight they are for.
+- **Sellen and Jerren before the library:** 3467 LIKELY is the open choice. It comes once the queen has fallen (9118) and Sellen is in her new body (1034509256), and 3468 follows when Jerren is dead (3363) or with 7609.
+- **Melina's four under Leyndell** stand in the order 35009350, 352, 355, 358 in the graces' talk and in her own. So 35009359 is LIKELY the last to be heard. Her talk asks for none of them whether an earlier one was heard, so they may come out of order.
+- **Boc:** the body of 3948 has another row and model than all his others and stands 14 m from the queen's place. The body of 3949 has his old model and stands 61 m off, 11 m from Jerren's after the hunt. So `boc.reborn` is LIKELY **3948**, and 3949 the course in which he stays as he was.
+- **Two bodies whose number names another map than theirs:** Varré's 1053440700 in `m60_35_44` and Vyke's 1038480700 in `m60_37_49`. The game has them so: the events that switch them carry the numbers of these maps.
+
+### y1.118 The stages themselves change as the map loads, together with the bodies, so nobody LIKELY waits in the old place with the new stage's words
+
+`2026-12-24` · FACT for what switches a body and for the counts (en-0076, en-0082, en-0083, en-0085, en-0101, en-0102), LIKELY for what follows, nothing seen in play · `#devkit` `#datapiler` `#quests` `#prompts` · refs: Engine's K790.5; y1.65, y1.78, y1.115
+
+- **A person's stage numbers are set by one shared event a person,** such as 3479 for the block of 3460. In en-0082, en-0083 and en-0085 these events have 52, 86 and 3 of the steps told, and the reader counted 54, 88 and 3 steps as done while the map starts. By the counts alone at least 113 of the 141 are such steps, and LIKELY all of them.
+- **So a stage and its body change at the same load.** What a talk sets is another matter: a number such as 1042369407 is set at once, and the stage that waits for it comes with the next load.
+- **For EldenNet:** a stage of ours that reads a block's stage can't run ahead of the body. One that reads a talk's number can, while the person still stands there, and says rightly what was just said. It is wrong only where it also names the next place.
+- **Two stages of ours run ahead** (feat/lore 3a198bf6). `rogier`'s `hold` and `nepheli_loux`'s `hold_after_castle` read `world('castle_fallen')`, which is 9101 and comes as the castle's lord falls, and both name the Hold in `at`. Their bodies in Stormveil stand until the next load, by 3905 and 4225. Until then both are refused where they stand, since in a great dungeon the map tells the region. Their own numbers for the Hold are 3907 and 4226, and no step in the catalogue has them.
+- **How that was looked for:** every stage of the personas whose `at` differs from the stage's before it and whose condition names no number of a block. Of the 251 stages these are the only two where the number comes before the body goes.
+- **The body tells it, too:** in `leads/appearances.toml` each of 146 talking bodies of 43 people has the stages that bring it out in `any`, and 34 of the 43 have more than one body.
+- **Bodies that a script also switches while the map is up,** calls and invasions left out: 20 bodies of 13 people.
+  - They come: `albus` 1035420700, `blaidd` 1044350700, `boc` 1043370750, `ensha` 11100765, `goldmask` 11000715, 1040540700 and 1051560710, `latenna` 1047580705, `patches` 31000800 and 31000850, `rennala` 14000700, 14000701, 14000800 and 14000801, `tanith` 16000701, `yura` 1043380700.
+  - They go: `albus` 1035420700, `azur` 1037530700, `latenna` 1036410700 and 1047580705, `lusat` 31110700, `patches` 31000800 and 31000850, `rya` 16000722, `tanith` 16000701, `yura` 1043380700.
+- **What would settle it in play:** one round with a watched talk, the time at which the block's stage changes, and the time of the next load.
+
+### y1.119 Jerren stands in the ruins for as long as 3369 is set, and Sellen's 3467 doesn't ask for him
+
+`2026-12-25` · FACT for what is read (en-0071, en-0076, en-0082), open for when 3369 ends · `#devkit` `#datapiler` `#quests` · refs: Lore's 51; y1.117, y1.118
+
+- **His body in the ruins** (1041330710) comes out by 3369 alone, while he is alive, and is put away as the map loads once 3369 is clear. No step read asks for a number of Sellen's.
+- **3467** waits for four numbers: 3460, 3466, 9118 and 1034509256. None is Jerren's, so it can be set while he still stands there. 3466, the stage before it, does wait for his 3369.
+- **His next stage** is set by his own event, 3379, which clears 3365 to 3377 and sets one. For 3369 and 3371 that is read; what the event asks before it does so was never asked. The lead file has 3370 and 3372 as stages too, and nothing read says that a script sets them. No body read comes out by either.
+- **In the academy** two more bodies of his (14000715 and 14000716) are switched by no step read. LIKELY they are the fight's own, as the wiki tells of two signs there. The one that stays (14000717) comes by 3371.
+- **So for our stages:** nothing of his should hang on 3467. `at_the_body` holds rightly for as long as 3369 does. If a number stands between it and 3371, no body read stands anywhere to be spoken to in that time.
+- **en-0106** (DP53 and DP54, one second, no Smithbox) asks what sets 3365 to 3372 and what his four talks set, clear and check. It passed the check here and waits for a run that is needed anyway.
+
+### y1.120 Every talking body against our own stages: only Alexander on Mt. Gelmir would be kept silent for a whole visit; and job en-0107
+
+`2026-12-25` · FACT for the bodies, the numbers and what EldenNet's own code answers (feat/lore 4ed1d109 merged into test/foe-side, in a copy); LIKELY for what follows in play · `#devkit` `#datapiler` `#quests` `#prompts` · refs: O219, O242; Lore's tracks.md §9, §30, §32; y1.65, y1.69, y1.78, y1.104, y1.115, y1.118
+
+- **What was tried:** 201 pairs of a body and one number that brings it out (146 bodies, 43 people), each through the stage logic with the shipped content: which stage holds, and does O219's guard refuse the person on the ground where the body stands. A stage without an `at` of its own has the one of the stage before it.
+- **One real fault: `alexander`.** His body in Mt. Gelmir (1035530700) comes out by 3669 or 3670, his body in Liurnia (1039440700) by 3669 alone. Our `stuck_again` (3669) stands in Liurnia, and Gelmir isn't beside it, so he is refused in the lava until 3670 is set. What sets 3670 was never asked. If a talk of his leads to it, it LIKELY comes only with the next load (y1.118), and he is silent for the whole first visit.
+- **The mend, tried:** `lava` with `when = "passed('alexander.lava') || (passed('alexander.stuck_again') && region('gelmir'))"`. Both places then have the right stage, and the core's whole suite passes (925 cases).
+  - **Not with `reached('gelmir')`.** That holds for the rest of the journey, so whoever saw Gelmir before freeing him would find him refused in Liurnia instead. Tried, and it does so.
+  - **What `region()` costs:** if the Tarnished leaves Gelmir before 3670 is set, his stage goes back to `stuck_again`. Whether the journey page minds a step that comes and goes wasn't looked at.
+- **Silent at first, as O219 has it,** until the game's own talk sets the number our stage reads, which LIKELY happens at once: `ranni` in her tower (3747; ours read 1034509405, 1034509410 and 1034509411), `sellen` in the puppet (3466; 1034509256), `yura` near the academy's gate (3627; ours reads his item's 1035467700). No mend is needed.
+- **Silent on purpose:** `patches` at the cliff (3688; tracks.md rule 5: a trap is never told before it is sprung), and the body of `dung_eater` in its cell (4246 and 4249; §30: the body takes no generated speech).
+- **The other refusals are the trial's own,** as it gives a person's later numbers with a first stage, or an earlier body with a later number: `boc` 3945, `corhyn` 4205, 4209 and 4210, `fia` 4129, `millicent` 4185, 4187, 4191, 4192 and 4197, `rogier` 3905, `rya` 3425, `sellen` 3465 and 3467 to 3469, `thops` 3805.
+- **Never asked until now:** what sets the stages of thirteen people, among them Blaidd, Alexander, Fia, Varré and Patches (66 numbers). **en-0107** (DP53 and DP54, no Smithbox) asks it, and lists ten talks of Ranni, Blaidd, Alexander and Fia. It passed the check here and comes with Lodestar's package 61, beside en-0104 to en-0106.
+
+### y1.121 Three answers for Engine: Yura is nowhere in Limgrave after 3627, Boc's first place in Liurnia is a place of 3947, and the size of Sellen's changed body was never read
+
+`2026-12-25` · FACT for the bodies, the numbers and the steps read (en-0050, en-0076, en-0081, en-0083, en-0085), LIKELY where it says so · `#devkit` `#datapiler` `#quests` · refs: Engine's K795.5; DP8, DP24, DP50; y1.75, y1.115, y1.120
+
+- **`yura` near the academy** (row 523180020, body 1035460710) comes by 3627. What sets 3627 was never asked; en-0107 asks it. **He isn't back in Limgrave at a later step:** his bodies there come by 3625 and 3626 alone, and his last one, 3630, stands on the plateau. No body read comes by 3628 or 3629.
+- **`boc` in Liurnia** (row 41109020, body 1039400710): his script asks more numbers than a job may tell. But the event beside it (1039403711) sets the lead to his second talk while **3947** is set, as the one beside each of his other four bodies of 3947 does, and on no other map. So LIKELY 3947, `boc.attendant`, brings him out there, and 3945 and 3946 don't. `leads/appearances.toml` and `.md` say so now.
+- **Two people more, told by the steps that put a body away:** `rya`'s 16000721 is put away while 3427, 3428 and 3430 are all clear, so it LIKELY comes by one of them, and some further numbers choose between it and 16000720. `jar_bairn`'s 1039440705 and 1039440708 are asked with 3825, 3826 and 3828. Both are in the two files as LIKELY. For Bernahl's, Goldmask's, Gostoc's, Gowry's, Hewg's and Irina's bodies of this kind the steps read don't settle it.
+- **How big a body is** was never read, for anyone. The devkit has no command for it, and none is needed: **en-0108** asks the table of characters for the height and the width of 54 rows, Sellen's 37301024 first, then Iji, Miriel, Alexander, Gurranq, Rennala and others of unusual size. It fits DP8 (rows picked by number) and DP24 (fields checked in the same job). It needs Smithbox, so it waits for a run that needs Smithbox anyway.
+  - **Not yet known:** whether the second of its two fields has the name the job gives. If it doesn't, the job stops and says so. Here it was tried on invented rows with another field in its place.

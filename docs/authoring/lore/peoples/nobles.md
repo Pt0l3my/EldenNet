@@ -13,3 +13,6 @@ For `knowledge/lore/peoples/nobles.toml` (B4). Rests on the primer's `peoples.co
 - **Leaves out:** any house by name and any heir's road (questlines: kenneth_haight; figures).
 - **Test questions:** who is the rightful heir of the grassland; which houses still stand.
 - **Lexicon:** none.
+
+- **Later (2026-12-22, library batch B27):** `hoslow`, the one house named, with a text from inside for its son. The
+  facts, their audience and the reading are in `docs/authoring/lore/batch-27.md`.

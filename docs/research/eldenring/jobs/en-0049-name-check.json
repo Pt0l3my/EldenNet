@@ -1,0 +1,25 @@
+{
+  "format": "datapiler-job/1",
+  "id": "en-0049-name-check",
+  "title": "Which names do the last four numbers hold? (DP38, the third question)",
+  "about": "After two names jobs, four of EldenNet's name numbers still hold none of the words we expected. This one asks about those four with other words, and about two numbers that may belong to the third of them: two questions a number, as DP38 allows. The words are in this file. The share file gets yes, no or no text as a number for each question, and how many characters carry the number. No name leaves this PC. It is the last of these: what stays open after it is dropped.",
+  "needs": "0.2.43",
+  "ops": [
+    {"op": "fetch_rows", "as": "npc", "param": "NpcParam", "fields": ["id", "nameId"]},
+    {"op": "check_names", "as": "t_dp38", "rows": "npc", "key": "nameId", "text": "character_names", "questions": [
+      {"id": 138200, "words": ["arghanthy"]},
+      {"id": 138200, "words": ["chief", "guardian"]},
+      {"id": 110400, "words": ["two", "fingers"]},
+      {"id": 110400, "words": ["finger"]},
+      {"id": 160800, "words": ["twin", "maiden", "husks"]},
+      {"id": 160800, "words": ["maiden"]},
+      {"id": 160000, "words": ["twin", "maiden", "husks"]},
+      {"id": 160000, "words": ["maiden"]},
+      {"id": 147000, "words": ["champion"]},
+      {"id": 147000, "words": ["knight"]},
+      {"id": 132000, "words": ["tuner"]},
+      {"id": 132000, "words": ["hooded"]}
+    ]},
+    {"op": "write_share", "name": "name-check-4", "tables": ["t_dp38"], "columns": {"t_dp38": ["question", "nameId", "holds", "rows"]}, "notes": ["vanilla_rows"]}
+  ]
+}

@@ -35,6 +35,14 @@ written from. Notes are never shipped and never reach a prompt.
   more ours to use than the game's. The wiki gives a quest's steps and their order, never a flag id, so what
   `verified` means does not change: a unit of spoiler 2 or more is written and tested against the fixture states,
   and opens in the game once alpha testing has seen its flags.
+- **What is past, or how the world is, waits on nothing** (owner, 2026-12-23: "just because the player is new, the
+  inhabitants of the world still have their own knowledge and know the past of the lands between"). A line is held
+  back only because it has not happened yet, because the speaker would not know it (the audience's work), or because
+  it is someone's own secret or a hidden place. Never hold back what someone in the game tells earlier: look up who
+  tells it, and when (sheet B46). The next rule holds for what is left.
+- **What has happened asks `passed()`, never `flag()`** (2026-12-23, WHY§1670). The game takes a character's step back
+  when the next one comes, so `flag('x.step')` is true only while they stand at it. A line on what they did, or on what
+  the Tarnished did for them, asks `passed('x.step')`; only a line about the step they stand at now asks flag().
 - **Levels 2 and 3 open on more than one condition** (O207; owner, 2026-12-06: "I think this should be added more
   than one condition. That way we'd have better control over how far the player can progress before higher tier
   spoilers are unlocked."). A unit of spoiler 2 opens on two Great Runes held and the place it tells of reached:
@@ -189,7 +197,8 @@ nothing. A derived line never stands in every prompt: only a character's own tex
   folk say of the queen is `kind:folk`, though the entry is `all`.
 - Kinds are a closed list in `content/eldenring/knowledge/audience.toml`, with the regions' neighbours; races
   and factions are the words of `identity/types.toml`'s `[tags]` (the Engine session's file: ask for a word).
-  `far` is the kind of one who trades or wanders widely: it takes as rumour every level-0 line no other path gives.
+  `far` is the kind of one who trades or wanders widely: it takes as rumour every level-0 line no other path gives,
+  save one whose audience is only `faction:` or `tie:`. Give such a line `kind:trader~rumour` too where it travels.
 
 **A character's `[belongs]`** says what it is, in closed words: its `ground` where that is not its home, where it
 has `been`, the countries it has only `heard` of, its `kinds`, a later membership (`also`), and its involvements
@@ -222,8 +231,38 @@ has `been`, the countries it has only `heard` of, its `kinds`, a later membershi
   One who holds the line by a tie from `inside` is given the `inside`; everyone else, and one inside where no
   `inside` is written, is given the text. Write one only where the line would read falsely to someone it is about:
   an oath, an errand, a people seen from within. It opens nothing: the same criteria stand over both.
+- **A tie to a whole entry holds back every part, but gives only the parts that name no narrower audience.** For a
+  narrower part write a second tie, to that part (B27: the royal house's knights).
+- **`about = "<id>"`** on an entry of `figures/` names the one profiled person it is about. It is then never told to
+  them, as rumour or as fact, unless a tie of their own gives it. Use it for someone's fame; use a tie from inside for
+  a people's or a house's account. The loader takes one id, and no other category (seen at the landing of 2026-12-22).
+- **To keep any other unit from one person**, give them a closed tie to it: `inside = true` with `when = ["false"]`, or
+  with the stage from which they may hold it. A plain tie with a later `when` keeps nothing back from someone who hears
+  the unit anyway, by their ground or their kind.
+- **A manner of speaking names no act.** `cadence` and `deflection` say how the words sound, or where the talk goes.
+  "A bow, a pause, then the words" was acted out in 18 replies of 24 (V2), and the game strips such a stage
+  direction only when it is marked as one.
+- **A person who tells no lie needs something true to say** about what they keep back, or the refusal itself in
+  their claims. Told only to say nothing of it, they deny it (V2).
+- **`apart = true`** in `[belongs]` is for one who has nothing to do with the land's common talk (the academy's queen,
+  a child on a ruin): what everyone knows does not reach them. It says more than leaving out `folk`.
+- **`young = true`**, at the top of a profile, is for a child or one who speaks as a child. The prompt then says so
+  in its own words, and courting is turned aside whoever starts it.
+- **`hears`** in `[awareness]` says which of the world's news reaches one who lives where no news comes: `all` where
+  it is left out, `sky` for what is seen from everywhere, `none`. A person's own fall is no reason for it: `about`
+  on the world stage names whose fall it is, and that news never comes to them (rule KN13).
+- **A stage's `summary`** stands in for the profile's from that stage on, for what others see. Write one only where
+  the first has become false (sheet P18, Later).
+- **A line may open by region (`region('<key>')`) in a `places` entry only**, and only for that entry's own region.
+  Since B46 none does: whose ground it is, or who has travelled there, is the audience's to say.
 - Where one character alone seems to need a line, or must not have one, the audience or that character's
   `[belongs]` is what is wrong: no list of exceptions exists.
+- **A line that answers a question uses the question's own words**, and no line before it uses them for something
+  else. The smaller model read an offer to bear a stranger anew as one of the births it had just been told of, and
+  never found it (V5b, V5c).
+- **A raw reply is not what a player hears.** The engine works on it first: its check strips an opening that is the
+  last reply's, the sanitiser drops stage directions, and a note tells the model which saying has had its turn. Read
+  those before a run is planned, and count what is shown (V2, V4 and V6 counted openings that no player would hear).
 
 **The checks.** `eldennet-engine explain --knowledge <content> --npc <id> [--unit <ref>]` prints why a character
 holds a line, or the audience it does not meet. The golden per character is the review: switching a character to

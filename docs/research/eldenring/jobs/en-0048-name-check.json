@@ -1,0 +1,39 @@
+{
+  "format": "datapiler-job/1",
+  "id": "en-0048-name-check",
+  "title": "Which names do thirteen of the numbers hold? (DP38, the second question)",
+  "about": "The first names job said that ten of EldenNet's name numbers hold none of the words we expected. This one asks about those ten again with other words, and about three numbers we could not place: two questions a number, as DP38 allows. The words are in this file. The share file gets yes, no or no text as a number for each question, and how many characters carry the number. No name leaves this PC.",
+  "needs": "0.2.43",
+  "ops": [
+    {"op": "fetch_rows", "as": "npc", "param": "NpcParam", "fields": ["id", "nameId"]},
+    {"op": "check_names", "as": "t_dp38", "rows": "npc", "key": "nameId", "text": "character_names", "questions": [
+      {"id": 138700, "words": ["mary"]},
+      {"id": 138700, "words": ["maureen"]},
+      {"id": 138800, "words": ["maureen"]},
+      {"id": 138800, "words": ["amy"]},
+      {"id": 138900, "words": ["amy"]},
+      {"id": 138900, "words": ["mary"]},
+      {"id": 139000, "words": ["polyanna"]},
+      {"id": 139000, "words": ["mary"]},
+      {"id": 137200, "words": ["marais"]},
+      {"id": 137200, "words": ["maleigh"]},
+      {"id": 139100, "words": ["magnus"]},
+      {"id": 139100, "words": ["beast"]},
+      {"id": 133100, "words": ["blackguard"]},
+      {"id": 133100, "words": ["prawn"]},
+      {"id": 132000, "words": ["girl"]},
+      {"id": 132000, "words": ["hood"]},
+      {"id": 110400, "words": ["husks"]},
+      {"id": 110400, "words": ["twin"]},
+      {"id": 147000, "words": ["lionhearted"]},
+      {"id": 147000, "words": ["lion"]},
+      {"id": 134310, "words": ["nerijus"]},
+      {"id": 134310, "words": ["sanguine"]},
+      {"id": 138200, "words": ["amon"]},
+      {"id": 138200, "words": ["monk"]},
+      {"id": 138300, "words": ["monk"]},
+      {"id": 138300, "words": ["flame"]}
+    ]},
+    {"op": "write_share", "name": "name-check-3", "tables": ["t_dp38"], "columns": {"t_dp38": ["question", "nameId", "holds", "rows"]}, "notes": ["vanilla_rows"]}
+  ]
+}
