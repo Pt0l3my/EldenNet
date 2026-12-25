@@ -694,13 +694,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   CHECK(boc.npc == "boc");
   // P1-boc read block 7, P11 block 3 (S14.1.c), B33 its first line, and B73 added the tree he was.
   CHECK(boc.review == "B73-the-first-hours");
-  REQUIRE(boc.segments.size() > 7);
+  REQUIRE(boc.segments.size() > 8);
   CHECK(boc.segments[0].id == "craft");
-  const std::vector<std::string> road = {"robbed", "as_a_tree", "beaten", "service", "gold_needle", "as_he_is"};
+  const std::vector<std::string> road = {"robbed", "as_a_tree", "beaten", "service", "gold_needle", "as_he_is", "at_queens_door"};
   for (std::size_t i = 0; i < boc.segments.size(); ++i) {
     CHECK(boc.segments[i].block != UnitBlock::News);
-    CHECK(boc.segments[i].derived == (i >= 7));
-    if (i >= 1 && i <= 6) {
+    CHECK(boc.segments[i].derived == (i >= 8));
+    if (i >= 1 && i <= 7) {
       CHECK(boc.segments[i].id == road[i - 1]);
       CHECK(boc.segments[i].block == UnitBlock::Self);
     }

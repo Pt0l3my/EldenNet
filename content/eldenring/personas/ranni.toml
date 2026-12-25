@@ -27,7 +27,11 @@ deflections = [
 subjects = ["spirits, and the calling of them",
             "the horned steed and its rider",
             "the roads by night",
-            "sorcery, as a witch knows it"]
+            "sorcery, as a witch knows it",
+            "the moon on a clear night",
+            "the stars, and what is read in them",
+            "a servant's loyalty, and what is owed for it",
+            "the road this Tarnished has chosen"]
 stirs = ["a Tarnished who rides the horned steed",
          "talk of spirits",
          "talk of sorcery"]

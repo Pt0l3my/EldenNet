@@ -138,3 +138,31 @@ journey_title = "The father"
 journey = "He was found by his daughter's body at the roadside, and swore to be revenged for her."
 [stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
 greet  = ["Tarnished. You find me at a bad hour.", "Speak, if you must. I have little to say.", "I would be alone a while."]
+
+# His end (A4; Quarry, y1.117): once he has spoken by his daughter's body he is gone from there, and sets on the
+# Tarnished in the lake country. An invader takes no talk (K791).
+[[stages]]
+id = "revenger"
+seen_as = "a knight mad with grief"
+when = "flag('edgar.revenger')"
+at = "liurnia"
+chat = "refuse"
+road = "Grief has driven you mad. By a shack in the lake country you set upon any Tarnished who comes near."
+where = "by a shack in Liurnia"
+mood = "mad with grief"
+journey_on = "seen"
+journey_title = "The revenger"
+journey = "Mad with grief, he set upon the Tarnished by a shack in the lake country."
+
+[[stages]]
+id = "dead"
+seen_as = "a knight lying dead"
+when = "passed('edgar.revenger_beaten')"
+at = "liurnia"
+chat = "refuse"
+state = "senseless"
+hears = "none"
+journey_on = "event"
+road = "You set upon this Tarnished in the lake country, mad with grief, and died by their hand."
+journey_title = "His death"
+journey = "He fell to the Tarnished by the shack in the lake country."

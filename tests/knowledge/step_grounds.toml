@@ -51,7 +51,7 @@ steps = [
   { step = "boc.attendant", on = ["liurnia", "altus", "leyndell"] },
   { on = ["raya_lucaria"] },
   { step = "boc.reborn", on = ["raya_lucaria"] },
-  { step = "boc.at_queens_door", on = ["raya_lucaria"], back = "another course: he stays as he was" },
+  { step = "boc.at_queens_door", on = ["raya_lucaria"] },
 ]
 
 [[person]]
@@ -109,6 +109,7 @@ id = "edgar"
 steps = [
   { on = ["weeping_peninsula"] },
   { step = "edgar.at_body", on = ["weeping_peninsula"] },
+  { step = "edgar.revenger", on = ["liurnia"] },
 ]
 
 [[person]]
@@ -214,7 +215,7 @@ steps = [{ on = ["liurnia"] }]
 [[person]]
 id = "nepheli_loux"
 steps = [
-  { on = ["roundtable"], with = ["boss.godrick"] },
+  { step = "nepheli.at_hold", on = ["roundtable"] },
   { step = "nepheli.at_village", on = ["liurnia"] },
   { step = "nepheli.heartsick", on = ["roundtable"] },
   { step = "nepheli.lord", on = ["stormveil"] },
@@ -265,7 +266,7 @@ steps = [
 id = "rogier"
 steps = [
   { on = ["stormveil"] },
-  { on = ["roundtable"], with = ["boss.godrick"] },
+  { step = "rogier.at_hold", on = ["roundtable"] },
   { step = "rogier.asleep", on = ["roundtable"] },
 ]
 
@@ -284,6 +285,7 @@ steps = [
 id = "sellen"
 steps = [
   { on = ["limgrave"] },
+  { step = "sellen.at_library", on = ["raya_lucaria"] },
   { step = "sellen.took_academy", on = ["raya_lucaria"] },
   { step = "sellen.changed", on = ["raya_lucaria"] },
 ]

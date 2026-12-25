@@ -1168,6 +1168,16 @@ spoiler = 3
 # ---- S14.1.c's second batch, mirrored with invented ids (ci:pilot) ----
 
 [[flag]]
+alias = "rogier.at_hold"
+id = 992060
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+proved_by = ["rogier.asleep"]
+
+[[flag]]
 alias = "rogier.mark_sought"
 id = 990048
 kind = "state"
@@ -1337,6 +1347,15 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+
+[[flag]]
+alias = "nepheli.at_hold"
+id = 992061
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
 
 [[flag]]
 alias = "nepheli.at_village"
@@ -1547,6 +1566,24 @@ evidence = ["ci:pilot"]
 spoiler = 1
 
 [[flag]]
+alias = "edgar.revenger"
+id = 992055
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "edgar.revenger_beaten"
+id = 992056
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
 alias = "hyetta.first_fruit"
 id = 990080
 kind = "state"
@@ -1632,6 +1669,15 @@ verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
 proved_by = ["sellen.took_academy", "sellen.changed"]
+
+[[flag]]
+alias = "sellen.at_library"
+id = 992057
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
 
 [[flag]]
 alias = "sellen.took_academy"
@@ -1825,6 +1871,24 @@ proved_by = ["bernahl.hunt_done"]
 [[flag]]
 alias = "bernahl.hunt_done"
 id = 990106
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "bernahl.invades"
+id = 992058
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "bernahl.beaten"
+id = 992059
 kind = "state"
 ng = "unknown"
 verified = true

@@ -108,7 +108,7 @@ journey = "He kept to the chapel of the storm castle, a sorcerer who said he was
 
 [[stages]]
 id = "hold"
-when = "world('castle_fallen')"     # the castle lord's fall serves (tracks.md §10)
+when = "passed('rogier.at_hold')"   # set as the map loads after the castle lord's fall, not at the fall (y1.118)
 # eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q2), never rendered
 forbid = ["who was behind the night he studies", "what is happening to him, and how it ends"]
 at = "roundtable"

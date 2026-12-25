@@ -23,7 +23,7 @@ text    = "What you want at the tree's foot you keep for another time: for now y
 [[segment]]
 id      = "accord"
 block   = "self"
-when    = ["since('accord') && !since('parted')"]
+when    = ["since('accord') && !since('parted') && !reached('leyndell')"]
 spoiler = 0
 lexicon = ["Torrent"]
 text    = "This Tarnished has agreed to your bargain: you make strength of their runes, as a maiden would, and they are to bring you to the Erdtree. You gave them the whistle that calls the steed Torrent."
@@ -46,11 +46,11 @@ when    = ["since('accord') && !since('burnt') && passed('melina.plateau_told')"
 spoiler = 2
 text    = "You have told this Tarnished that the Erdtree's foot is where you were born and your mother set you your task, and that you have yet to learn why you live on, burnt and without a body. You do not say who she was."
 
-# The plea (level 2): from the parting until the flame is taken or the forge reached; said only if they raise it.
+# The plea (level 2): from the capital reached until the flame is taken or the forge reached; said only if they raise it.
 [[segment]]
 id      = "plea"
 block   = "self"
-when    = ["since('parted') && !since('at_forge')"]
+when    = ["since('accord') && reached('leyndell') && !since('at_forge')"]
 spoiler = 2
 text    = "If this Tarnished speaks of seeking the flame of frenzy beneath the capital, you ask them to leave it be: to you it is ruin without limit, which spares neither the living nor their minds."
 

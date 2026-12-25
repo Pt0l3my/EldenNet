@@ -716,12 +716,12 @@ TEST_CASE("x1: O208's set for the prisoner's later stages: the first meeting aga
       CHECK(m.find("This one has not, and is nothing to you.") != std::string::npos);
     } else if (i.id.rfind("positive-dung_eater-key-", 0) == 0) {
       ++key;  // the key's road and his own line there, not the first meeting's
-      CHECK(m.find("you wait for this Tarnished to free your body from its gaol") != std::string::npos);
+      CHECK(m.find("your body in a gaol under the capital, you wait for this Tarnished to free it") != std::string::npos);
       CHECK(m.find("You have scented on this Tarnished the curse you revere") != std::string::npos);
       CHECK(m.find("This one has not, and is nothing to you.") == std::string::npos);
     } else if (i.id.rfind("positive-dung_eater-curses-", 0) == 0) {
       ++curses;  // his own line as §30's Later line gives it: nothing of how far the curse is to reach
-      CHECK(m.find("you wait for this Tarnished to do to your body what you have asked") != std::string::npos);
+      CHECK(m.find("you wait for this Tarnished to do what you have asked") != std::string::npos);
       CHECK(m.find("by which you hope the Golden Order can in time be tainted.") != std::string::npos);
       CHECK(m.find("generations") == std::string::npos);
       CHECK(m.find("You have scented on this Tarnished") == std::string::npos);

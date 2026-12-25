@@ -175,7 +175,7 @@ journey = "On the plateau she said that she had been born at the foot of the Erd
 
 [[stages]]
 id = "parted"
-when = "passed('melina.accord') && reached('leyndell')" # tracks.md §18: the capital reached, her leave taken
+when = "passed('melina.parted')"      # A4 (Quarry, y1.115): her leave, a talk at a grace in the capital
 at = "leyndell"
 road = "In the capital you took your leave of this Tarnished's company. They keep the steed and what you do with their runes, but you no longer travel at their side."
 where = "in Leyndell, the capital"

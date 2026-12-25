@@ -1493,6 +1493,17 @@ note = "The surgeon beaten on his lord's own ground."
 # play gives one. The sorcerer's move to the hold needs none: the castle lord's fall opens it (tracks.md §10).
 
 [[flag]]
+alias = "rogier.at_hold"
+id = 3907  # LIKELY
+kind = "state"
+ng = "unknown"
+src = ["y1.118"]
+proved_by = ["rogier.asleep"]
+verified = false
+spoiler = 1
+note = "The castle's sorcerer on his balcony at the Hold."
+
+[[flag]]
 alias = "rogier.mark_sought"
 id = 0
 kind = "state"
@@ -1712,6 +1723,16 @@ src = ["en-0076"]
 verified = false
 spoiler = 2
 note = "The noblewoman at her trade still, at the hold's third place for her."
+
+[[flag]]
+alias = "nepheli.at_hold"
+id = 4226  # LIKELY
+kind = "state"
+ng = "unknown"
+src = ["y1.118"]
+verified = false
+spoiler = 1
+note = "The warrior back at the Hold from the storm castle."
 
 [[flag]]
 alias = "nepheli.at_village"
@@ -1974,6 +1995,26 @@ spoiler = 1
 note = "The castellan by his daughter's body."
 
 [[flag]]
+alias = "edgar.revenger"
+id = 3409  # LIKELY, gone from her side
+kind = "state"
+ng = "unknown"
+src = ["A4", "y1.117"]
+verified = false
+spoiler = 2
+note = "The castellan, mad with grief, by a shack in the lake country."
+
+[[flag]]
+alias = "edgar.revenger_beaten"
+id = 1033440180  # LIKELY
+kind = "state"
+ng = "unknown"
+src = ["A4", "y1.117"]
+verified = false
+spoiler = 2
+note = "The castellan beaten by the shack."
+
+[[flag]]
 alias = "hyetta.first_fruit"
 id = 3386  # LIKELY
 kind = "state"
@@ -2068,6 +2109,16 @@ proved_by = ["sellen.took_academy", "sellen.changed"]
 verified = false
 spoiler = 2
 note = "The exiled sorceress living again in a puppet's body."
+
+[[flag]]
+alias = "sellen.at_library"
+id = 3467  # LIKELY: it ends as she takes the academy, or the hunter wins
+kind = "state"
+ng = "unknown"
+src = ["A4", "y1.117"]
+verified = false
+spoiler = 2
+note = "The exiled sorceress and her hunter at the academy's library, the choice between them open."
 
 [[flag]]
 alias = "sellen.took_academy"
@@ -2297,6 +2348,26 @@ src = ["tracks.md §14", "B59", "y1.62"]
 verified = false
 spoiler = 2
 note = "The storm-hill knight's hunt in the capital done."
+
+[[flag]]
+alias = "bernahl.invades"
+id = 13002181  # LIKELY, gone with the map
+kind = "state"
+ng = "unknown"
+src = ["A4", "y1.117"]
+verified = false
+spoiler = 2
+note = "The storm-hill knight come for the Tarnished in the crumbling city."
+
+[[flag]]
+alias = "bernahl.beaten"
+id = 13000180  # LIKELY
+kind = "state"
+ng = "unknown"
+src = ["A4", "y1.117"]
+verified = false
+spoiler = 2
+note = "The storm-hill knight beaten in the crumbling city."
 
 [[flag]]
 alias = "boggart.prawn_seller"

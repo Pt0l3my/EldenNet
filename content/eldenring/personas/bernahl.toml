@@ -129,7 +129,7 @@ journey = "At the Volcano Manor he was one of its recusants, of long standing am
 id = "hunt_offered"
 when = "passed('bernahl.hunt_offered')"  # by its item (B59; tracks.md §14): two of the house's requests done
 road = "You have offered this Tarnished a hunt of your own: two Tarnished in the capital, you and they together against the pair."
-where = "in the Volcano Manor"
+where = "in the Volcano Manor, or in the capital once the hunt is on"
 mood = "eager, blunt"
 journey_title = "The hunt offered"
 journey = "He offered the Tarnished a hunt of his own: two Tarnished in the capital, to be taken together."
@@ -151,3 +151,30 @@ where = "in the Volcano Manor"
 mood = "calm, resolute"
 journey_title = "The lord's fall"
 journey = "After the lord of the Manor fell, he held no grudge for it, and said he would carry on the house's war against the Erdtree alone."
+
+# His end (A4; Quarry, y1.117). He leaves the manor after its lord's fall and comes for the Tarnished in Farum Azula. An
+# invader takes no talk (K791); the first number goes with the map, the second stays.
+[[stages]]
+id = "invades"
+when = "flag('bernahl.invades')"
+at = "farum_azula"
+chat = "refuse"
+road = "You carry on the Manor's war alone, in the crumbling city in the sky, and have come for this Tarnished's runes."
+where = "in Crumbling Farum Azula"
+mood = "calm, resolute"
+journey_on = "event"
+journey_title = "The last recusant"
+journey = "In Farum Azula he came for the Tarnished himself."
+
+[[stages]]
+id = "dead"
+seen_as = "a knight lying dead"
+when = "passed('bernahl.beaten')"
+at = "farum_azula"
+chat = "refuse"
+state = "senseless"
+hears = "none"
+journey_on = "event"
+road = "You came for this Tarnished in the crumbling city in the sky, and died there by their hand."
+journey_title = "His death"
+journey = "He fell to the Tarnished in Farum Azula, the last to carry on the Manor's war."

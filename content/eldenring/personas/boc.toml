@@ -163,3 +163,15 @@ where = "at the academy queen's side, in Raya Lucaria"
 journey_on = "seen"                 # the step stands at a sighting (tracks.md §20, "How each step stands")
 journey_title = "Made anew"
 journey = "Given the means, he had himself made anew, and sat afterwards at the academy queen's side in a new shape, giving no answer."
+
+# The third course (A4; Quarry, y1.117): his wish heard, and neither granted nor talked out of him.
+[[stages]]
+id = "at_queens_door"
+when = "passed('boc.at_queens_door')"
+at = "raya_lucaria"
+state = "awake"
+road = "You have gone to the academy by yourself, in hope that its queen will make you anew, and you wait outside her library."
+where = "outside the academy's great library, in Raya Lucaria"
+mood = "ashamed of his looks, hopeful"
+journey_title = "At the queen's door"
+journey = "Still wishing to be made anew, he went to the academy by himself, and waited outside its queen's library."
