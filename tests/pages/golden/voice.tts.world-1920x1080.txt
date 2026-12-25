@@ -294,7 +294,7 @@ text    ink.body     1295,1041  186x25   clip1 glyphs 18 "9 s, without its words
 line    rule          365,1076 1490x1    clip1
 text    ink.hi        365,1085  112x28   clip1 glyphs 11 "old take.wav"
 text    ink.body     1295,1086  245x25   clip1 glyphs 24 "Too short: 3 seconds at least"
-text    ink.mute      365,1134  599x25   clip1 glyphs 58 "A name said wrong? Write it into names.txt there: name = how it sounds."
+text    ink.body      365,1134  329x25   clip1 glyphs 32 "3 names are said as names.txt has them."
 fill    ground.2      340,1204 1540x163  r5 clip1
 stroke  rule          340,1204 1540x163  r5 w1 clip1
 text    gold          365,1224   67x20   clip1 glyphs 7 "Related"
