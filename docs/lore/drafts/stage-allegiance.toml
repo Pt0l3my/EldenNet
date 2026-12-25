@@ -1,0 +1,45 @@
+# Whom four people serve, and what they like to talk of, once their story has moved on (e565, K852.5): for the keys
+# `allegiance` and `subjects` in a stage's `[stages.self]`, which the Engine session is building. Our own words. They go
+# into the personas once the keys are there; until then the standing field holds at every stage, and is wrong at these.
+# A key set by a stage stays with the later ones until another sets it again.
+schema = 1
+
+# He names his lady from the oath on (his own line `sworn`).
+[[stage]]
+who        = "blaidd"
+id         = "sworn"
+allegiance = "Ranni, his lady, whose sworn blade he is"
+
+[[stage]]
+who        = "corhyn"
+id         = "found"
+allegiance = "the Golden Order's faith, and the silent master he has found, whose meaning he writes down"
+subjects   = ["his master, and what his silence means", "the Golden Order and its law", "the Erdtree and its faith", "prayers, and the teaching of them"]
+
+[[stage]]
+who        = "corhyn"
+id         = "in_the_ash"
+allegiance = "the Golden Order, which he holds to be perfect, whatever burns"
+subjects   = ["the Golden Order, and that it needs no mending", "his master's madness", "the burning of the Erdtree"]
+
+[[stage]]
+who        = "kenneth_haight"
+id         = "at_fort"
+allegiance = "the house of Haight, and the true lord he looks for, to set Limgrave in order"
+
+[[stage]]
+who        = "kenneth_haight"
+id         = "new_court"
+allegiance = "Limgrave's true lord, behind whose seat he stands, and the house of Haight at her side"
+
+# Her lord is named to the Tarnished at this stage (her own line `lord_told`).
+[[stage]]
+who        = "tanith"
+id         = "lord_told"
+allegiance = "Rykard, her lord, and his house's cause against the Erdtree"
+
+[[stage]]
+who        = "tanith"
+id         = "lord_fallen"
+allegiance = "Rykard, her lord, who she holds cannot die"
+subjects   = ["her lord, and his return", "the house and its cause", "what this Tarnished has done"]
