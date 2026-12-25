@@ -230,7 +230,8 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
   CHECK(ids("alexander") == std::vector<std::string>{"stuck", "tunnel", "after_fall", "festival", "after_festival",
                                                       "stuck_again", "lava", "duel"});
   CHECK(ids("blaidd") == std::vector<std::string>{"mistwood", "after_darriwil", "sworn", "searching",
-                                                   "awaiting_festival", "general_fallen", "after_star", "imprisoned", "mad"});
+                                                   "awaiting_festival", "general_fallen", "after_star", "imprisoned",
+                                                   "let_out", "mad"});
   CHECK(ids("patches") == std::vector<std::string>{"cave", "lake", "cliff_kick", "manor_reunion", "manor_gift", "wounded",
                                                     "last_shop"});
   CHECK(ids("varre") == std::vector<std::string>{"first_step", "after_stormveil", "roundtable", "after_rune", "rose_church",
