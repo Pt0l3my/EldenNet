@@ -1,6 +1,6 @@
 #pragma once
 // A fake GraceUI of our own for en-overlay's tests (the Windows builds): ABI 1.23's table, as graceui.h declares it at
-// GraceUI 8e16410 (0.2.161's 1.23, a kept picture in a panel, D434, behind its cap "panel-picture"; 0.2.152's 1.22, the browser view's state and its end, D408, behind its cap "browser-view"; 0.2.129's 1.16, a desktop's windows, G46, left empty: EldenNet makes none; 0.2.138's 1.18, a
+// GraceUI 9c852fb (0.2.161's 1.23, a kept picture in a panel, D434, behind its cap "panel-picture"; 0.2.152's 1.22, the browser view's state and its end, D408, behind its cap "browser-view"; 0.2.129's 1.16, a desktop's windows, G46, left empty: EldenNet makes none; 0.2.138's 1.18, a
 // capture's bytes, D373, left empty: EldenNet calls none yet; 0.2.139's 1.19, a holder's pointer, D374, behind its cap
 // "pointer"; 0.2.140's 1.20, open_page, D375, behind its cap "open-page"), with the calls en-overlay makes answered as GraceUI 0.2.126 answers them (eldennet-changes §14 to
 // §50, §94; §108's publish before register_pages, GRACEUI_NOT_YET; not 1.6's uploaded files, D226, since EldenNet's
@@ -191,6 +191,12 @@ struct Grace {
   std::vector<std::string> published;
   std::uint32_t publish_refused = 0;
   std::map<std::uint64_t, std::string> answers;  // by reply handle
+  struct File {
+    std::string name;
+    std::string bytes;
+  };
+  std::map<std::uint64_t, File> files;  // answer_file's (ABI 1.24, D464), with the answer beside it
+  bool file_refused = false;            // answer_file refuses, as for a name it does not take
   std::uint32_t answer_refused = 0;
   std::uint32_t answers_late = 0;                    // refused for a reply past its deadline
   std::map<std::uint64_t, std::uint64_t> deadlines;  // by reply: a command polled and not answered yet, until when
@@ -271,7 +277,7 @@ struct Grace {
   // A view's sub, unsub and cmd, as poll gives them to the space; command answers the reply handle it gave.
   void watch(const std::string& topic);
   void unwatch(const std::string& topic);
-  std::uint64_t command(const std::string& name, const std::string& args_json);
+  std::uint64_t command(const std::string& name, const std::string& args_json, const std::string& view = {});
   // A view's request for a tile of the space's map `map` at its revision `rev`; its reply handle.
   std::uint64_t tile(const std::string& map, std::uint64_t rev, std::uint32_t level, std::uint32_t x, std::uint32_t y,
                      const std::string& kind = "image");

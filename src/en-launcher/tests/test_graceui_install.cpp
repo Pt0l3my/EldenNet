@@ -49,7 +49,7 @@ struct Pc {
   fs::path grace = game / "GraceUI";
   fs::path aside = game / kGraceAside;
   Pc() {
-    release(carried, "0.2.167", kNew);
+    release(carried, "0.2.172", kNew);
     fs::create_directories(game);
   }
   GraceInstall run() const { return install_graceui(carried, grace); }
@@ -75,7 +75,7 @@ TEST_CASE("carried GraceUI: put in place where there is none, and left alone the
   CHECK(r.aside.empty());
   pc.whole();
   CHECK(graceui_install_text(r) ==
-        "GraceUI 0.2.167, which shows EldenNet in the game, was put into the game's folder. It came with EldenNet.");
+        "GraceUI 0.2.172, which shows EldenNet in the game, was put into the game's folder. It came with EldenNet.");
   r = pc.run();
   CHECK(r.step == GraceStep::Kept);
   CHECK(graceui_install_text(r).empty());
@@ -83,7 +83,7 @@ TEST_CASE("carried GraceUI: put in place where there is none, and left alone the
 
 TEST_CASE("carried GraceUI: an older one is replaced, with the player's settings kept") {
   Pc pc;
-  release(pc.grace, "0.2.166", kOld);
+  release(pc.grace, "0.2.171", kOld);
   write_file(pc.grace / "user" / "settings.toml", "theirs");
   const GraceInstall r = pc.run();
   CHECK(r.step == GraceStep::Updated);
@@ -93,13 +93,13 @@ TEST_CASE("carried GraceUI: an older one is replaced, with the player's settings
   CHECK_FALSE(fs::exists(pc.grace / "fonts" / "gone"));
   CHECK_FALSE(fs::exists(pc.aside));
   CHECK(graceui_install_text(r) ==
-        "GraceUI, which shows EldenNet in the game, was updated in the game's folder, from 0.2.166 to 0.2.167. Its "
+        "GraceUI, which shows EldenNet in the game, was updated in the game's folder, from 0.2.171 to 0.2.172. Its "
         "settings were kept.");
 }
 
 TEST_CASE("carried GraceUI: a damaged one of the same version is put back, one older than the floor too") {
   Pc pc;
-  release(pc.grace, "0.2.167", kNew);
+  release(pc.grace, "0.2.172", kNew);
   write_file(pc.grace / "user" / "settings.toml", "theirs");
   fs::remove(pc.grace / "graceui.dll");
   CHECK(pc.run().step == GraceStep::Repaired);
@@ -118,16 +118,16 @@ TEST_CASE("carried GraceUI: a damaged one of the same version is put back, one o
 TEST_CASE("carried GraceUI: what is never replaced") {
   Pc pc;
   SUBCASE("a newer one, sound or damaged") {
-    release(pc.grace, "0.2.168", kOld);
+    release(pc.grace, "0.2.173", kOld);
     CHECK(pc.run().step == GraceStep::Kept);
     fs::remove(pc.grace / "graceui.dll");
     CHECK(pc.run().step == GraceStep::KeptNewer);
     CHECK_FALSE(fs::exists(pc.grace / "graceui.dll"));
   }
   SUBCASE("another ABI major") {
-    release(pc.grace, "0.2.166", kOld, "[2, 0]");
+    release(pc.grace, "0.2.171", kOld, "[2, 0]");
     CHECK(pc.run().step == GraceStep::KeptNewer);
-    release(pc.grace, "0.2.166", kOld, "[0, 9]");
+    release(pc.grace, "0.2.171", kOld, "[0, 9]");
     CHECK(pc.run().step == GraceStep::KeptMajor);
     CHECK(read_file(pc.grace / "graceui.dll") == "old dll");
   }
@@ -139,7 +139,7 @@ TEST_CASE("carried GraceUI: what is never replaced") {
     CHECK(read_file(pc.grace / "graceui.dll") == "whose is it?");
   }
   SUBCASE("a sound one with a file of somebody's in it, which E12 names") {
-    release(pc.grace, "0.2.167", kNew);
+    release(pc.grace, "0.2.172", kNew);
     write_file(pc.grace / "fonts" / "mine.ttf", "theirs");
     CHECK(pc.run().step == GraceStep::Kept);
     CHECK(read_file(pc.grace / "fonts" / "mine.ttf") == "theirs");
@@ -150,19 +150,19 @@ TEST_CASE("carried GraceUI: what is never replaced") {
     CHECK_FALSE(fs::exists(pc.grace));
   }
   SUBCASE("EldenNet unpacked into the game's folder") {
-    release(pc.grace, "0.2.166", kOld);
+    release(pc.grace, "0.2.171", kOld);
     CHECK(install_graceui(pc.game / "." / "GraceUI", pc.grace).step == GraceStep::NotCarried);
     CHECK(read_file(pc.grace / "graceui.dll") == "old dll");
   }
   SUBCASE("a damaged download") {
-    release(pc.grace, "0.2.166", kOld);
+    release(pc.grace, "0.2.171", kOld);
     write_file(pc.carried / "graceui.dll", "cut sh");
     CHECK(pc.run().step == GraceStep::CarriedBad);
     CHECK(read_file(pc.grace / "graceui.dll") == "old dll");
   }
 #ifndef _WIN32
   SUBCASE("a link") {
-    release(pc.dir.path() / "elsewhere", "0.2.166", kOld);
+    release(pc.dir.path() / "elsewhere", "0.2.171", kOld);
     fs::create_directory_symlink(pc.dir.path() / "elsewhere", pc.grace);
     CHECK(pc.run().step == GraceStep::KeptLink);
     CHECK(read_file(pc.grace / "graceui.dll") == "old dll");
@@ -176,7 +176,7 @@ TEST_CASE("carried GraceUI: somebody's files in the replaced folder are kept bes
   Pc pc;
   for (const char* name : {"GraceUI.eldennet-old", "GraceUI.eldennet-old-2"}) {
     fs::remove_all(pc.grace);
-    release(pc.grace, "0.2.166", kOld);
+    release(pc.grace, "0.2.171", kOld);
     write_file(pc.grace / "fonts" / "mine.ttf", "theirs");
     const GraceInstall r = pc.run();
     CHECK(r.step == GraceStep::Updated);
@@ -204,23 +204,23 @@ TEST_CASE("carried GraceUI: a folder with its settings alone gets the rest") {
 TEST_CASE("carried GraceUI: an install cut short is finished or taken back at the next start") {
   Pc pc;
   SUBCASE("while copying") {
-    release(pc.grace, "0.2.166", kOld);
+    release(pc.grace, "0.2.171", kOld);
     write_file(pc.game / kGraceIncoming / "graceui.dll", "new d");
   }
   SUBCASE("the old one moved away, the new one not yet in its place") {
-    release(pc.aside, "0.2.166", kOld);
+    release(pc.aside, "0.2.171", kOld);
     write_file(pc.aside / "user" / "settings.toml", "theirs");
-    release(pc.game / kGraceIncoming, "0.2.167", kNew);
+    release(pc.game / kGraceIncoming, "0.2.172", kNew);
   }
   SUBCASE("in place, without the settings") {
-    release(pc.aside, "0.2.166", kOld);
+    release(pc.aside, "0.2.171", kOld);
     write_file(pc.aside / "user" / "settings.toml", "theirs");
-    release(pc.grace, "0.2.167", kNew);
+    release(pc.grace, "0.2.172", kNew);
   }
   SUBCASE("in place, the old one half deleted") {
-    release(pc.aside, "0.2.166", kOld);
+    release(pc.aside, "0.2.171", kOld);
     fs::remove(pc.aside / "graceui.dll");
-    release(pc.grace, "0.2.167", kNew);
+    release(pc.grace, "0.2.172", kNew);
     write_file(pc.grace / "user" / "settings.toml", "theirs");
   }
   const bool settings = fs::exists(pc.aside / "user") || fs::exists(pc.grace / "user");

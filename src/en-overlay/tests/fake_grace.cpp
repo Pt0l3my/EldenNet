@@ -187,7 +187,8 @@ uint32_t has_cap(const char* name, uint64_t length) {
   const std::string cap = text_of(name, length);
   if (g_fake->serve_only) {  // grace-host's list (session.cpp)
     return cap == "pages" || cap == "tiles" || cap == "world-state" || cap == "wake" || cap == "log" ||
-                   cap == "browser-view"
+                   cap == "browser-view" ||
+                   (cap == "files" && std::find(g_fake->caps.begin(), g_fake->caps.end(), cap) != g_fake->caps.end())
                ? 1
                : 0;
   }
@@ -871,6 +872,24 @@ GraceUiStatus answer(GraceUiConsumer me, uint64_t reply, const char* frame, uint
   g.answers[reply] = text_of(frame, length);
   return GRACEUI_OK;
 }
+// The same with a file for the browser (D464): refused, the command still waits.
+GraceUiStatus answer_file(GraceUiConsumer me, uint64_t reply, const char* frame, uint64_t length,
+                          const GraceUiFile* file) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  const nlohmann::json f = nlohmann::json::parse(text_of(frame, length), nullptr, false);
+  if (g.file_refused || file == nullptr || file->size < sizeof(GraceUiFile) || file->name_length == 0 ||
+      file->name_length > GRACEUI_FILE_NAME_MAX || file->bytes == nullptr || file->length == 0 ||
+      file->length > GRACEUI_FILE_MAX || f.is_discarded() || !f.is_object() || !f.value("ok", false)) {
+    return GRACEUI_REFUSED;
+  }
+  const GraceUiStatus answered = answer(me, reply, frame, length);
+  if (answered == GRACEUI_OK) {
+    g.files[reply] = Grace::File{text_of(file->name, file->name_length),
+                                 std::string(reinterpret_cast<const char*>(file->bytes), file->length)};
+  }
+  return answered;
+}
 // A tile's answer (D298): of a request of the mod's still waiting, once, its bytes an image tile's with BYTES and none
 // otherwise; past its ten seconds too late.
 GraceUiStatus answer_tile(GraceUiConsumer me, uint64_t reply, const GraceUiTile* tile_in) {
@@ -1124,6 +1143,7 @@ Grace::Grace() {
   table.log = &log_line;
   table.set_caret = &set_caret;
   table.answer_tile = &answer_tile;
+  table.answer_file = &answer_file;
   table.describe_hotkey = &describe_hotkey;
   table.set_hotkey_enabled = &set_hotkey_enabled;
   table.wake_event = &wake_event;
@@ -1268,14 +1288,14 @@ void Grace::unwatch(const std::string& topic) {
   frames.push_back(R"({"v":1,"t":"unsub","space":"eldennet","id":0,"topic":")" + topic + "\"}");
 }
 
-std::uint64_t Grace::command(const std::string& name, const std::string& args_json) {
+std::uint64_t Grace::command(const std::string& name, const std::string& args_json, const std::string& view) {
   GraceUiEvent e{};
   e.size = sizeof e;
   e.kind = GRACEUI_EVENT_COMMAND;
   e.reply = next_reply++;
   queue(*this, e);
   frames.push_back(R"({"v":1,"t":"cmd","space":"eldennet","id":)" + std::to_string(e.reply) + R"(,"name":")" + name +
-                   R"(","args":)" + args_json + "}");
+                   R"(","args":)" + args_json + (view.empty() ? "" : R"(,"view":")" + view + "\"") + "}");
   return e.reply;
 }
 

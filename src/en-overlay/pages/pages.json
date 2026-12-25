@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 38,
+  "minor": 39,
   "categories": [
     {
       "id": "home",
@@ -487,7 +487,7 @@
       "help": {
         "purpose": "Read what EldenNet has written to its log this session, or put every log into one file to send. The log on this page holds EldenNet's own words and numbers only.",
         "steps": [
-          "Press Pack all logs to send them to somebody: every log goes into one .7z file, and its folder opens.",
+          "Press Pack all logs to send them to somebody. Your browser saves them as one .7z file; in game, the folder it is in opens.",
           "Send it only to somebody you trust with your conversations: it holds what was said.",
           "Read the newest lines at the top of the log. Narrow it to one level, or find a word in it.",
           "Change how much it writes with Log detail; the change applies at once.",
@@ -517,7 +517,7 @@
         {
           "id": "share",
           "title": "To send your logs",
-          "description": "Pack all logs puts every log of EldenNet, its launcher and GraceUI into one .7z file, with the crash records, and opens its folder. Without the button, press the Windows key and R, type %APPDATA%\\EldenNet and press Enter: logs is in there.",
+          "description": "Pack all logs puts every log of EldenNet, its launcher and GraceUI into one .7z file, with the crash records. In the browser it is saved with your downloads. In game, its folder opens.",
           "blocks": []
         },
         {
@@ -3834,6 +3834,9 @@
     "memory.forget_journey",
     "report.save",
     "logs.open",
+    "logs.pack"
+  ],
+  "download_commands": [
     "logs.pack"
   ],
   "quick": [

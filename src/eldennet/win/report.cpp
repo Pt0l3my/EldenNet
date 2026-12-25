@@ -68,9 +68,13 @@ void report_tick(const Shell& s, en::overlay::Space& space, const std::wstring& 
     if (take_report_written(done)) space.report_saved(done.file);
     if (space.take_logs_open() && !post_logs_open()) space.logs_opened(false);
     if (const std::optional<bool> opened = take_logs_opened()) space.logs_opened(*opened);
-    if (space.take_logs_pack() && !start_logs_pack(s, grace_logs)) space.logs_packed({}, 0, 0);
+    if (const std::optional<en::overlay::LogsTo> to = space.take_logs_pack();
+        to && !start_logs_pack(s, grace_logs, *to == en::overlay::LogsTo::Browser)) {
+      space.logs_packed({}, 0, 0);
+    }
     if (LogsPacked packed; take_logs_packed(packed)) {
-      space.logs_packed(packed.ok ? std::string_view(packed.file) : std::string_view(), packed.files, packed.bytes);
+      space.logs_packed(packed.ok ? std::string_view(packed.file) : std::string_view(), packed.files, packed.bytes,
+                        std::move(packed.data));
     }
   });
 }
