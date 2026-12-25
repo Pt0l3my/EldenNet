@@ -1923,6 +1923,7 @@ void Core::drop_memory_run(std::string_view persona, Outputs& out) {
 void Core::let_go(const std::string& persona, Outputs& out) {
   drop_memory_run(persona, out);
   conversation_.forget(persona);
+  log_.forget(persona);
   const std::optional<std::size_t> index = persona.empty() ? std::nullopt : directory_.find(persona);
   if (!persona.empty() && !index) return;  // the content has them no more: no line of theirs, and nothing seen
   barks_.forget(index);
@@ -2635,6 +2636,7 @@ void Core::start_playthrough(const proto::WorldSnapshot& s, Outputs& out) {
   // Another life goes by its own play time, and nothing recorded by the last one's is of it.
   barks_.start_playthrough();
   if (record_of_ != current_) {
+    log_.forget({});
     speak_seen_.clear();
     forgot_.clear();
     drop_memory_run({}, out);

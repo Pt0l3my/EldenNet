@@ -39,13 +39,20 @@ struct Meeting {
   std::uint64_t played = 600000;
   std::uint32_t loads = 7;
   std::size_t asked = 0;   // the model calls sent
+  std::string words;       // the newest one's
   std::vector<proto::RequestId> open;
   proto::PageId shown{};
 
   void feed(CoreInput in) {
     Outputs o = core.step(std::move(in), t);
     asked += o.requests.size();
-    for (const proto::LlmRequest& r : o.requests) open.push_back(r.id);
+    for (const proto::LlmRequest& r : o.requests) {
+      open.push_back(r.id);
+      const auto* chat = std::get_if<proto::ChatRequest>(&r.body);
+      if (chat == nullptr) continue;
+      words.clear();
+      for (const auto& m : chat->messages) words += std::string(m.joined()) + "\n";
+    }
     if (!o.ui.page || o.ui.page->id == shown) return;
     shown = o.ui.page->id;  // drawn at once
     feed(CoreInput{proto::UiEvent{proto::UiEvent::PageShown{shown, t}}});
@@ -122,6 +129,20 @@ struct Meeting {
       e.chat = proto::ChatResult{};
       feed(CoreInput{e});
     }
+  }
+  // The Tarnished says one thing to them, hears the answer, and goes.
+  void talk() {
+    row = kSorcerer;
+    run(1000);
+    feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+    REQUIRE(talking());
+    words.clear();
+    feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"What brings you to this road?"}}});
+    run(2000);
+    REQUIRE(words.find("What brings you to this road?") != std::string::npos);
+    feed(CoreInput{proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, "", {}}}});
+    run(5000);
+    REQUIRE_FALSE(talking());
   }
   [[nodiscard]] bool talking() const { return core.conversation().state() != proto::ConvState::Closed; }
 };
@@ -220,6 +241,28 @@ TEST_CASE("unasked: another character is greeted, though they have played for ho
     s.row = kSorcerer;
     s.run(12000);
     CHECK(s.asked == 1);
+  }
+}
+
+TEST_CASE("unasked: what one character said to them is not remembered of another, loaded in the same session") {
+  constexpr const char* kNever = "You have never spoken with this Tarnished.";
+  constexpr const char* kLast = "Earlier, when you last spoke with the Tarnished";
+  Meeting s;
+  s.start();
+  s.talk();
+  CHECK(s.words.find(kNever) != std::string::npos);
+  CHECK(s.words.find(kLast) == std::string::npos);
+  SUBCASE("another") {
+    s.load(4, 3600000);
+    s.talk();
+    CHECK(s.words.find(kNever) != std::string::npos);
+    CHECK(s.words.find(kLast) == std::string::npos);
+  }
+  SUBCASE("the same one again") {
+    s.load(3, 900000);
+    s.talk();
+    CHECK(s.words.find(kNever) == std::string::npos);
+    CHECK(s.words.find(kLast) != std::string::npos);
   }
 }
 

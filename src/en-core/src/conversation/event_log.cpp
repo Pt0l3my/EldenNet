@@ -49,6 +49,10 @@ void MemoryLog::apply(const Commit& c) {
   }
 }
 
+void MemoryLog::forget(std::string_view persona) {
+  std::erase_if(events_, [&](const LoggedEvent& e) { return persona.empty() || e.persona == persona; });
+}
+
 std::vector<LoggedEvent> MemoryLog::last_lines(std::string_view persona, proto::ConvId before, std::size_t n) const {
   // The newest conversation with the persona before `before`, and its last n lines.
   proto::ConvId last = 0;

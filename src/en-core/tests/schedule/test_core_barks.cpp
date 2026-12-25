@@ -466,6 +466,44 @@ TEST_CASE("core barks: a struck soldier's line is asked of the model as it happe
   CHECK(asked().size() == 1);
 }
 
+TEST_CASE("core barks: what was said in the fight before the title is no echo in the next one") {
+  constexpr const char* kLine = "Hold the line there!";
+  Field f;
+  f.start(camp_content());
+  // Two soldiers come, and one is struck; the model answers with the line: what is then shown.
+  const auto fight = [&] {
+    f.requests.clear();
+    f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
+    f.chars.push_back(soldier(kOther, {7, 0, 0}, 500));
+    f.snaps(2);
+    f.strike(kSoldier, 40);
+    f.snaps(1);
+    for (const proto::LlmRequest& r : std::exchange(f.requests, {})) {
+      const auto* c = std::get_if<proto::ChatRequest>(&r.body);
+      if (c == nullptr || c->slot != proto::kBarkFight) continue;
+      proto::LlmEvent e;
+      e.id = r.id;
+      e.kind = proto::EventKind::Ended;
+      proto::ChatResult said;
+      said.text = kLine;
+      e.chat = said;
+      (void)f.feed(CoreInput{e});
+    }
+    f.snaps(1);
+    if (f.views.empty()) return std::string();
+    const std::string text = f.views[0].text;
+    (void)f.feed(CoreInput{proto::UiEvent{proto::UiEvent::BarkShown{f.views[0].id, f.t}}});
+    return text;
+  };
+  REQUIRE(fight() == kLine);
+  f.chars.clear();
+  for (int i = 0; i < 8; ++i) (void)f.feed(in(title(f.t += 250)));
+  REQUIRE(f.views.empty());
+  (void)f.feed(in(playthrough_ready()));
+  f.snaps(24);
+  CHECK(fight() == kLine);  // said within the minute, but in another fight
+}
+
 TEST_CASE("core barks: a filmed scene of the game's: the line that is up goes, and none comes until it is over") {
   Field f;
   f.start(camp_content());
