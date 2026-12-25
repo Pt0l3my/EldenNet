@@ -63,3 +63,15 @@ none is lost by it, and 21 of the 80 empty lines fall away.
 What is left costs 40 to 70 words in a turn where nothing else was found. Whether it does harm is what V41's U counts:
 a note's matter told though nobody asked. If U fails there, the second half goes, and the words of the first are
 widened. The words alone find 28, 39, 15 and 10 of the four lists of 40.
+
+**The thirteen notes of level 1 to 3, read by the Engine session (K880, 2026-12-25).** Ten stand. Three were not true to
+their moment, and are mended after a second look at the wiki's pages:
+
+- **Nepheli** had stopped calling Gideon father too early. While she sits heartsick her trust is gone and the word still
+  slips out (`me_family_doubt`). That she has told him so comes when she is lord of the castle (`me_family_after`).
+- **Rya** named Tanith as her mother before she had shown her true shape, and that is part of what she hides. Until then
+  she speaks of the lady as the one she serves (`me_service`). After her own line of the true shape closes, she had
+  nothing left to say of her mother. Now she has it at the hidden way and once she has forgotten (`me_mother`), and at
+  her lowest she says that nobody ought to own her for a child (`me_mother_doubt`).
+- **D** warned others not to listen to Rogier, which he doesn't do in the game. He grieves over him and holds him up as
+  a warning (`me_rogier`).

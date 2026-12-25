@@ -64,5 +64,5 @@ bear the same roughness.
 
 ## Packed
 
-On 2026-12-25, on feat/lore 8245155c, which holds the Engine session's head 34a1c60f: 242 items, 484 runs per server. Nothing of the plan or its
-bars has changed since it was written, and no reply had been seen.
+On 2026-12-25, on feat/lore 8245155c, which holds the Engine session's head 34a1c60f: 242 items, 484 runs per server.
+Nothing of the plan or its bars has changed since it was written, and no reply had been seen.
