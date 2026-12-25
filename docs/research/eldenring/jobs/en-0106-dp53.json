@@ -1,0 +1,67 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0106-dp53",
+ "title": "When Jerren leaves the ruins for the academy (DP53, DP54)",
+ "about": "Reads your game's own scripts for one person, Jerren: what sets each stage of his road, and which flags his four talks set, clear or check. The answers are numbers: no dialogue, no number of a line, and no name leaves your PC. It needs the game closed and takes a few seconds.",
+ "needs": "0.2.70",
+ "ops": [
+  {
+   "op": "read_asks",
+   "as": "t_dp53",
+   "flags": [
+    3365,
+    3366,
+    3367,
+    3368,
+    3369,
+    3370,
+    3371,
+    3372
+   ],
+   "clears": true
+  },
+  {
+   "op": "list_talks",
+   "as": "t_dp54",
+   "talks": [
+    312001400,
+    312006000,
+    312101400,
+    312201400
+   ]
+  },
+  {
+   "op": "write_share",
+   "name": "en-0106-dp53",
+   "tables": [
+    "t_dp53",
+    "t_dp54"
+   ],
+   "columns": {
+    "t_dp53": [
+     "map",
+     "event",
+     "step",
+     "flag",
+     "sets",
+     "flags",
+     "ways",
+     "asked",
+     "set",
+     "clear"
+    ],
+    "t_dp54": [
+     "block",
+     "script",
+     "order",
+     "flag",
+     "does"
+    ]
+   },
+   "notes": [
+    "event_asks",
+    "talk_lists"
+   ]
+  }
+ ]
+}

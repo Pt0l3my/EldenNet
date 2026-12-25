@@ -2249,3 +2249,14 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   - They come: `albus` 1035420700, `blaidd` 1044350700, `boc` 1043370750, `ensha` 11100765, `goldmask` 11000715, 1040540700 and 1051560710, `latenna` 1047580705, `patches` 31000800 and 31000850, `rennala` 14000700, 14000701, 14000800 and 14000801, `tanith` 16000701, `yura` 1043380700.
   - They go: `albus` 1035420700, `azur` 1037530700, `latenna` 1036410700 and 1047580705, `lusat` 31110700, `patches` 31000800 and 31000850, `rya` 16000722, `tanith` 16000701, `yura` 1043380700.
 - **What would settle it in play:** one round with a watched talk, the time at which the block's stage changes, and the time of the next load.
+
+### y1.119 Jerren stands in the ruins for as long as 3369 is set, and Sellen's 3467 doesn't ask for him
+
+`2026-12-25` · FACT for what is read (en-0071, en-0076, en-0082), open for when 3369 ends · `#devkit` `#datapiler` `#quests` · refs: Lore's 51; y1.117, y1.118
+
+- **His body in the ruins** (1041330710) comes out by 3369 alone, while he is alive, and is put away as the map loads once 3369 is clear. No step read asks for a number of Sellen's.
+- **3467** waits for four numbers: 3460, 3466, 9118 and 1034509256. None is Jerren's, so it can be set while he still stands there. 3466, the stage before it, does wait for his 3369.
+- **His next stage** is set by his own event, 3379, which clears 3365 to 3377 and sets one. For 3369 and 3371 that is read; what the event asks before it does so was never asked. The lead file has 3370 and 3372 as stages too, and nothing read says that a script sets them. No body read comes out by either.
+- **In the academy** two more bodies of his (14000715 and 14000716) are switched by no step read. LIKELY they are the fight's own, as the wiki tells of two signs there. The one that stays (14000717) comes by 3371.
+- **So for our stages:** nothing of his should hang on 3467. `at_the_body` holds rightly for as long as 3369 does. If a number stands between it and 3371, no body read stands anywhere to be spoken to in that time.
+- **en-0106** (DP53 and DP54, one second, no Smithbox) asks what sets 3365 to 3372 and what his four talks set, clear and check. It passed the check here and waits for a run that is needed anyway.
