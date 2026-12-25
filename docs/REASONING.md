@@ -1909,6 +1909,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1891 | 2026-12-25 | A shared sentence that points at other parts of the prompt is checked at every stage, not at one | FACT | `#prompt` `#knowledge` |
 | 1892 | 2026-12-25 | What the player did for somebody gets a second, short line that stands from the next stage on | METHOD | `#knowledge` |
 | 1893 | 2026-12-25 | How tall somebody is comes from the game's table at each start, and thirteen known rows must agree first | DECIDED | `#overlay` `#gal` |
+| 1894 | 2026-12-25 | A reply's first sentence is short enough for the voice, so none is cut at a comma | FACT | `#voices` `#prompt` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26868,6 +26869,20 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
 - Rejected: a list of heights in EldenNet's own content. It would cover the named alone, and a giant among common foes, whose
   lines stand over their heads too, would be missed.
 - Not known yet: whether the number is the height a player sees, for those who sit or lie. The owner's play tells.
+- Later (2026-12-25, Lodestar 366): bodies on older recordings keep a height of their own in memory, and one of the thirteen
+  could be compared and agrees. People built like the player have 1.5 m there, which is lower than a grown head: LIKELY it
+  is the body for walking and bumping. The floor of 2.0 m stands for them, so nothing changes. Fifteen more kinds are to be
+  compared with the file before the place counts as confirmed.
+
+### 1894. A reply's first sentence is short enough for the voice, so none is cut at a comma
+
+`2026-12-25` · FACT · `#voices` `#prompt` · refs: WHY§1884; O260
+
+- The idea: a long first sentence cut at a clause, so that the voice begins sooner. Measured over 5,088 replies of the
+  packs of today (two models): half of the first sentences have 7 words or fewer, nine in ten 15 or fewer, and 3 in 100 more
+  than 20.
+- By the times taken on the owner's PC a sentence of 15 words sounds after 1.5 to 1.8 s, inside the 2 s that a page waits.
+  So the cut would serve 3 replies in 100, at the price of a voice that breathes in the wrong place. Not built.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 
