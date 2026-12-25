@@ -35,6 +35,10 @@ asks its questions and reports problems in small dialogs. In order, it:
 7. starts the game offline without Easy Anti-Cheat, and loads EldenNet into it;
 8. stays in the background as the crash watcher until the game ends.
 
+> **Note.** Windows may stop the first start with "Windows protected your PC". It says so of any program that carries
+> no bought certificate, and EldenNet has none. Go on only with a download from EldenNet's own page on GitHub: choose
+> **More info**, then **Run anyway**.
+
 To start offline without Easy Anti-Cheat, the launcher writes a small file, `steam_appid.txt`, beside the game, and
 removes it once the game's window shows. If you play with others online again, start the game from Steam as usual.
 

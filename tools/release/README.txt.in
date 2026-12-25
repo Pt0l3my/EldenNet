@@ -30,6 +30,10 @@ INSTALL
 4. In the game, press F5. "Set up EldenNet" takes you through the rest: whom
    your lines go to, a short test, and how much the characters speak.
 
+If Windows says that it protected your PC: it says so of any program without a
+bought certificate, and EldenNet has none. Go on only if this download is from
+EldenNet's own page on GitHub: choose "More info", then "Run anyway".
+
 You need an AI provider: a cloud service with a key of your own (which may
 charge for its use), or a model server on this PC or on your home network.
 
