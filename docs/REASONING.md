@@ -1905,6 +1905,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1887 | 2026-12-25 | Within one person, cutting a matter to one place of the profile hardly makes them say it less | FACT | `#prompt` `#eval` |
 | 1888 | 2026-12-25 | Goods named in a line that always stands are offered unasked; found by topic, only when asked for | FACT | `#prompt` `#eval` |
 | 1889 | 2026-12-25 | A count that rises only after a talk must be worded so that it is true during it | FACT | `#prompt` `#memory` |
+| 1890 | 2026-12-25 | How a name is said is the player's own file first, and a shipped list comes from what a voice got wrong | DECIDED | `#voices` `#content` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26816,6 +26817,20 @@ against the talk that stands above it, in all 252 prompts of the pack's later tu
 spoken with this Tarnished." now, true on the first turn, on every later one and in a line nobody asked for. The
 sentence for a talk remembered by nothing had the same flaw and says "no earlier talk" now.
 - **Rule.** A sentence drawn from a stored count is read once against the middle of a talk, not only its start.
+
+### 1890. How a name is said is the player's own file first, and a shipped list comes from what a voice got wrong
+
+`2026-12-25` · DECIDED · `#voices` `#content` · refs: WHY§1874, WHY§1884, O260
+
+A speech server reads made-up names as it pleases, and how it does differs by engine and by language. Lore's draft has
+124 names, 41 of them with two readings open. Shipping all of it would change names that a voice says right already,
+and a respelling that helps one engine may spoil another. So `names.txt` in the recordings' folder takes lines of
+`name = as said`: whole words alone, whatever their capitals and accents, the longest name first, and only in what the
+voice gets, never on the screen. It is read again as it is saved, so a spelling is tried within one talk.
+- **Shipped later.** The names that the owner's ear marks as wrong, from Lore's draft, below the player's own file.
+- **Not built.** Sound signs (IPA): the two engines the owner may use take plain text, so a respelling is what works.
+- **Beside it.** A guide of the Docs page, "Voices", and the pages on privacy and on what is sent, which knew nothing
+  of a speech server until then: a feature that sends something new changes those pages in the same commit.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 
