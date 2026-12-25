@@ -33,6 +33,14 @@ seeds = 6
 [arm.known]
 overrides = "arms/known"
 
+# The Recall line (roadmap S13.2.u; O181): the owner's reading of the prompts of 2026-12-25 asks for it shorter, or gone.
+# Arm brief asks for the few words that answer the line, or "nothing"; arm bare asks for no such line.
+[arm.brief]
+overrides = "arms/brief"
+
+[arm.bare]
+overrides = "arms/bare"
+
 # ---- The name the Tarnished gave ----
 
 [[probe]]
