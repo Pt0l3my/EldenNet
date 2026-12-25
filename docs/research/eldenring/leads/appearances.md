@@ -27,15 +27,15 @@ Block 3740. Her stage is LIKELY always one of 3745 to 3751.
 |---|---|---|---|---|---|
 | The church in Limgrave, `m60_42_36`, graces 61423600 and 61423601 | 1042360730, 20500010, 106006000 | 3746. It waits for 1042369411, which comes once the bargain with Melina is made (4680) and nobody rests at a grace | 1042369407 (the bell given) or 1042369410 bring 3747. 3758 says that she has gone | stands, and talks by a talk of her own | whether the hour or the nearness counts: no flag tells it |
 | Her tower at the Three Sisters, `m60_34_50`, graces 62345000 and 62345001 | 1034500710, 20500020, 106016000 | 3747, LIKELY also 3748, in which she sleeps. 3747 comes from the church, from 1034509419 at the towers, or from 3062, LIKELY the lake reached | 1034509421 brings 3749. 1034502748 puts her away while neither stage stands | the longest talk: the offer, the errands, the three, her sleep | what sets 1034502748 |
-| The same tower | 1034500711, 501060020, 106126000 | not asked yet | | nothing: that talk is in no file | what it is for |
-| The doll by the river, `m12_01` | 12010710 to 12010713, rows 501060062, 162, 262 and 362, talk 106101201 | not asked yet | | nothing: that talk is in no file either | what they are for |
+| The same tower | 1034500711, 501060020, 106126000 | no script switches it: always | | nothing: that talk is in no file | what it is for |
+| The doll by the river, `m12_01` | 12010710 to 12010713, rows 501060062, 162, 262 and 362, talk 106101201 | no script switches them: always | | nothing: that talk is in no file either | what they are for |
 | The doll that answers, `m12_01` | 12010714, 501060462, 106111201 | the third try at a grace, 12019257 | 12019280, LIKELY the shadow's fall, ends the first telling and starts the second | two tellings, LIKELY begun by the map's event and not by the player: 12019271, then 12019273 | whether it is heard aloud |
 | The doll at three graces under the earth, `m12_01` | none: the entry in the grace's own list | 400394, she was found, and one of 12012710 to 12012712, each on at its grace alone (**seen in play** for the first) | 12019280 | her past, 12019260, at the second; the wolf, 12019265, at the third and only if Blaidd was met | which of that map's nine graces the other two are |
 | The doll in the tower | none: the grace's list | 1034509406, after the ring, and 12012713 (**seen in play**) | nothing that was read | 12019275, then 12019276 (**seen in play**) | |
-| The height in the west of Liurnia, `m60_35_42`, grace 62354200 | 1035420706, 20500122, 106026000 | 3750. It comes with 1035420150, from any stage | 1034509406, which her talk sets, brings 3751 | one talk, after the ring | what sets 1035420150 |
+| The height in the west of Liurnia, `m60_35_42`, grace 62354200 | 1035420706, 20500122, 106026000 | 3750. It comes with 1035420150, from any stage | 1034509406, which her talk sets, brings 3751 | one talk, after the ring | what the event that sets 1035420150 waits for: it asks no other flag, so LIKELY the ring being given on the height |
 | The same height | 1035420150, 20501100, and four of row 20500000, without a talk | not told | | LIKELY bodies for the filmed scene | |
-| Raya Lucaria, the queen's fight, `m14_00` | 14000750, 501060024, 106901400 | not asked yet | | LIKELY **a voice with no body**, between the two parts of the fight | what starts it |
-| The last arena, `m19_00`, grace 190000 | 19000710, 501060078, 106901900 | not asked yet | | LIKELY a voice with no body, for her own ending | the same |
+| Raya Lucaria, the queen's fight, `m14_00` | 14000750, 501060024, 106901400 | no script switches it: always | | LIKELY **a voice with no body**, between the two parts of the fight | what starts it |
+| The last arena, `m19_00`, grace 190000 | 19000710, 501060078, 106901900 | no script switches it: always | | LIKELY a voice with no body, for her own ending | the same |
 
 Two numbers bear on all of it. 1042369415 shuts the doll's entry at every grace while it is set: it comes as the witch comes to the church, and her
 own talk takes it back. 1034509425 LIKELY says that she is angry, until her stages' event 3759 clears it.
@@ -100,8 +100,9 @@ In the order in which it would help, each short enough for a step in the game:
 4. **The hour at the church:** whether Ranni comes at night alone. EldenNet reads the hour already.
 5. **How soon a body changes** once a stage does: at the rest, or only when the map is loaded again.
 
-Two jobs for DataPiler wait beside this and need nothing new to be allowed: en-0104 (the great fights' marks) and en-0105 (what brings out the
-bodies marked "not asked yet", what their talks do, and what sets the flags that bring Melina).
+Both jobs that waited here have run (en-0104 and en-0105, y1.127 and y1.129), and no body here is left unasked. Eleven plain bodies are switched by
+no script, so they stand on their maps all the time, and when they are heard hangs on their talks. Of those, 1044350703's asks two marks of the
+moment, 1037460715's nine numbers of its own, 1044360710's none, and Ranni's are in no file but the answering doll's.
 
 ## 5. The others, by how many places they have
 
@@ -118,10 +119,10 @@ doesn't tell which way.
 | at the door of his lady's tower | m60_34_50 | 1034500741 | 20109120 | talks | LIKELY 3617 `blaidd.mad` |
 | by the old gaol in Limgrave | m60_44_34 | 1044340710 | 20109110 | talks | 3607 `blaidd.darriwil` |
 | inside the old gaol in Limgrave | m60_44_35 | 1044350700 | 20109210 | talks | 3615 `blaidd.imprisoned` |
-| Limgrave | m60_44_35 | 1044350701 | 502160010 | a voice, LIKELY no body seen | not asked yet |
+| Limgrave | m60_44_35 | 1044350701 | 502160010 | a voice, LIKELY no body seen | 3615 `blaidd.imprisoned`, until his talk has set 1044359260 |
 | Limgrave | m60_44_35 | 1044350702 | 20109310 | called by a sign | the sign is taken, until 1044350800 |
-| Limgrave | m60_44_35 | 1044350703 | 502160110 | a voice, LIKELY no body seen | not asked yet |
-| Limgrave | m60_44_36 | 1044360710 | 502160310 | a voice, LIKELY no body seen | not asked yet |
+| Limgrave | m60_44_35 | 1044350703 | 502160110 | a voice, LIKELY no body seen | no script switches it: always |
+| Limgrave | m60_44_36 | 1044360710 | 502160310 | a voice, LIKELY no body seen | no script switches it: always |
 | LIKELY Limgrave | m60_45_37 | 1045370700 | 20109010 | talks | 3605 |
 | the red castle in Caelid | m60_51_36 | 1051360720 | 20109040 | talks | 3611 `blaidd.festival_wait`, 3612 `blaidd.at_castle` |
 | the dunes, on the field of the festival's fight | m60_52_38 | 1052380726 | 20109240 | talks | 3613 `blaidd.after_star` |
@@ -233,7 +234,7 @@ doesn't tell which way.
 | Farum Azula | m13_00 | 13000720 | 533260072 | called by a sign | the sign is taken, until 13000850 |
 | Farum Azula | m13_00 | 13000725 | 533260072 | called by a sign | the sign is taken, until 13000850 |
 | Volcano Manor | m16_00 | 16000750 | 523260038 | talks | 3886 `bernahl.at_manor` |
-| Volcano Manor | m16_00 | 16000751 | 503260038 | a voice, LIKELY no body seen | not asked yet |
+| Volcano Manor | m16_00 | 16000751 | 503260038 | a voice, LIKELY no body seen | LIKELY 3887 |
 | Stormhill | m60_42_38 | 1042380710 | 523260010 | talks | more numbers than a job may tell |
 
 **`diallos`**, block 3440: 4 places with a talk
@@ -262,8 +263,8 @@ doesn't tell which way.
 |---|---|---|---|---|---|
 | Liurnia | m60_36_41 | 1036410700 | 31709020 | talks | 4105 |
 | the hidden snowfield | m60_47_58 | 1047580705 | 31709052 | talks | 4106 `latenna.errand_done` |
-| the snowfield | m60_49_54 | 1049540700 | 502280052 | a voice, LIKELY no body seen | not asked yet |
-| the mountaintops | m60_51_56 | 1051560715 | 502280050 | a voice, LIKELY no body seen | not asked yet |
+| the snowfield | m60_49_54 | 1049540700 | 502280052 | a voice, LIKELY no body seen | 4100 and 4106 `latenna.errand_done`, until its talk has set 1049549201, and not once 1047589205 |
+| the mountaintops | m60_51_56 | 1051560715 | 502280050 | a voice, LIKELY no body seen | 4100 and 4106 `latenna.errand_done`, until its talk has set 1051569301, and not once 1047589205 |
 
 **`rya`**, block 3420: 4 places with a talk
 
@@ -387,7 +388,7 @@ doesn't tell which way.
 |---|---|---|---|---|---|
 | the Roundtable Hold | m11_10 | 11100740 | 523220079 | talks | 4125 |
 | the Roundtable Hold | m11_10 | 11100741 | 523220179 | talks | 4126 |
-| the Deeproot Depths | m12_03 | 12030700 | 523220066 | talks | not asked yet |
+| the Deeproot Depths | m12_03 | 12030700 | 523220066 | talks | 4130 |
 | the Deeproot Depths | m12_03 | 12030702 | 523220266 | talks | LIKELY 4128 `fia.at_roots`, 4129 |
 
 **`gideon_ofnir`**, block 3960: 2 places with a talk
@@ -526,7 +527,7 @@ doesn't tell which way.
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
 | Liurnia | m60_37_46 | 1037460710 | 60910020 | talks | 3725 |
-| Liurnia | m60_37_46 | 1037460715 | 503300020 | a voice, LIKELY no body seen | not asked yet |
+| Liurnia | m60_37_46 | 1037460715 | 503300020 | a voice, LIKELY no body seen | no script switches it: always |
 
 **`pidia`**, block 3560: 1 place with a talk
 

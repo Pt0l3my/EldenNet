@@ -2136,6 +2136,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **What it may give:** two flags for each great fight, its beginning and its turn, for less than any reading of health. Lodestar watches `margit`'s four in the next fight with him that is needed anyway.
 - **What sets them** wasn't asked. That is DP53's question, allowed, and can go with the next job that is needed.
   *Later (2026-12-24):* en-0104 asks it for all 72 fights (y1.114).
+- *Later (2026-12-25):* en-0104 has asked it for all 72: 42 have the mark that the fight is on, 27 the one that it has turned (y1.127).
 
 ### y1.112 The rest of en-0103: many soldiers' rows are on team 48, which EldenNet doesn't take for hostile; and Kalé is put away for Ranni
 
@@ -2189,6 +2190,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **`lansseax` and `adula` have two fights each,** every one with its own flag. `lansseax`'s two share the name number 904510600, so the bar's name doesn't tell which fight it is; the map does. Whether the first one's flag rises if she flies off instead of falling isn't told. For `adula` it is LIKELY, by the two more events that set 1034500800. So Engine leaves the four out of the catalogue until it is known (K772).
 - **en-0104 is written and waits for a run that is needed anyway** (DP53, 176 flags): what sets the marks of y1.111, + 2005 and + 2002, for all 72, whether anything takes back the 23, and what the further events of `adula`'s and the mariner's maps wait for.
   *Later (2026-12-24):* Lore's catalogue at f0a7f709 holds 68 of the 72, each with the number of the list. The four of `lansseax` and `adula` wait.
+- *Later (2026-12-25):* en-0104 has run: no fall of the 72 is ever taken back, both of `lansseax`'s are falls, and `adula`'s is 1034420800 alone (y1.127).
 
 ### y1.115 Where Ranni and Melina appear: a table for the owner's new direction, one number that LIKELY says Melina is there, and two of her steps found
 
@@ -2204,6 +2206,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **en-0105 is written and waits beside en-0104** (DP50, DP52 to DP54; nothing new to be allowed): what brings out those bodies, what ten of their talks do, and what sets the flags that bring Melina.
 - **As data (Engine's K787, Lodestar's 29):** `leads/appearances.toml`, 272 rows for the 52 people. 184 are read in the
   scripts and 88 are LIKELY; 98 have something open, in a field of its own, for a look in the game or for en-0105.
+- *Later (2026-12-25):* en-0105 has run (y1.129).
 
 ### y1.116 Who stands near EldenNet's personas: 119 of their 202 placed bodies have somebody within 25 metres, and 40 a silent one within 20
 
@@ -2260,6 +2263,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **In the academy** two more bodies of his (14000715 and 14000716) are switched by no step read. LIKELY they are the fight's own, as the wiki tells of two signs there. The one that stays (14000717) comes by 3371.
 - **So for our stages:** nothing of his should hang on 3467. `at_the_body` holds rightly for as long as 3369 does. If a number stands between it and 3371, no body read stands anywhere to be spoken to in that time.
 - **en-0106** (DP53 and DP54, one second, no Smithbox) asks what sets 3365 to 3372 and what his four talks set, clear and check. It passed the check here and waits for a run that is needed anyway.
+- *Later (2026-12-25):* en-0106 has run: 3370 comes as Sellen lives on in her new body, 3371 with 7608 (y1.128).
 
 ### y1.120 Every talking body against our own stages: only Alexander on Mt. Gelmir would be kept silent for a whole visit; and job en-0107
 
@@ -2274,6 +2278,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **Silent on purpose:** `patches` at the cliff (3688; tracks.md rule 5: a trap is never told before it is sprung), and the body of `dung_eater` in its cell (4246 and 4249; §30: the body takes no generated speech).
 - **The other refusals are the trial's own,** as it gives a person's later numbers with a first stage, or an earlier body with a later number: `boc` 3945, `corhyn` 4205, 4209 and 4210, `fia` 4129, `millicent` 4185, 4187, 4191, 4192 and 4197, `rogier` 3905, `rya` 3425, `sellen` 3465 and 3467 to 3469, `thops` 3805.
 - **Never asked until now:** what sets the stages of thirteen people, among them Blaidd, Alexander, Fia, Varré and Patches (66 numbers). **en-0107** (DP53 and DP54, no Smithbox) asks it, and lists ten talks of Ranni, Blaidd, Alexander and Fia. It passed the check here and comes with Lodestar's package 61, beside en-0104 to en-0106.
+- *Later (2026-12-25):* en-0107 gave too many rows; en-0109 has run in its place. 3670 waits for his own word in the lava, so the fault is as told (y1.128).
 
 ### y1.121 Three answers for Engine: Yura is nowhere in Limgrave after 3627, Boc's first place in Liurnia is a place of 3947, and the size of Sellen's changed body was never read
 
@@ -2284,6 +2289,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **Two people more, told by the steps that put a body away:** `rya`'s 16000721 is put away while 3427, 3428 and 3430 are all clear, so it LIKELY comes by one of them, and some further numbers choose between it and 16000720. `jar_bairn`'s 1039440705 and 1039440708 are asked with 3825, 3826 and 3828. Both are in the two files as LIKELY. For Bernahl's, Goldmask's, Gostoc's, Gowry's, Hewg's and Irina's bodies of this kind the steps read don't settle it.
 - **How big a body is** was never read, for anyone. The devkit has no command for it, and none is needed: **en-0108** asks the table of characters for the height and the width of 54 rows, Sellen's 37301024 first, then Iji, Miriel, Alexander, Gurranq, Rennala and others of unusual size. It fits DP8 (rows picked by number) and DP24 (fields checked in the same job). It needs Smithbox, so it waits for a run that needs Smithbox anyway.
   - **Not yet known:** whether the second of its two fields has the name the job gives. If it doesn't, the job stops and says so. Here it was tried on invented rows with another field in its place.
+- *Later (2026-12-25):* 3627 comes with 7607 alone, LIKELY the invader by the river beaten (y1.128).
 
 ### y1.122 Every body against the stages again, on Lore's new ones: all right but one, and Boc's `in_liurnia` LIKELY never holds where he stands
 
@@ -2351,3 +2357,51 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **The subtitle:** nothing in our files says which menu file shows it: the devkit reads none. The menus' object in the game keeps a talk's line and an event's line apart. By the definitions a row of the talk sheet can force its subtitle on **even when the player
   has subtitles off**, and no field hides one; so the game's own option isn't a sure way to hide a line, and holding the text back by its number is. The choices of a talk come from another table of texts.
 - **The recording:** from the voice's number by the sound's name to a hash, by the banks' lists to a piece of audio. The two archives below the game's own folder, LIKELY the sounds', opened in the key check already (y1.6). The banks' lists and the packing of the audio are unread.
+
+### y1.127 The great fights: 42 of the 72 say when they are on, 27 when they have turned, and no fall is ever taken back
+
+`2026-12-25` · FACT for the scripts of game 2.7.2.0 (en-0104, DP53), LIKELY for the meanings · `#devkit` `#flags` `#combat` · refs: y1.111, y1.114; `leads/great-falls.json`
+
+- **"The fight is on", the holder's number + 2005, is set by a script for 42 of the 72.** Nearly always it is the shared event 9005800, only while the fall's flag is clear, and 9005822 takes it back as the map starts while the foe isn't beaten. Beside it
+  stands a number at + 801 or + 851 that LIKELY says the player has met this foe before.
+- **Radahn's is 1052382805,** set and cleared on the festival's two maps, so 43 with his.
+- **Those without it** are fights in the open and in the old gaols, and two others: `siluria` and `fortissax`. In the open: `alecto`, `bols`, `adula` twice, `smarag`, `foe:cleaver_one`, `lansseax` twice, `maggie`, `adan`, the drowned mariner three times, `godefroy`,
+  one of the catacomb assassin's (1040520800), the road's sentinel, `foe:windmill_one`, `agheel`, `darriwil`, the gate's sentinel, `ekzykes`, `oneil`, `hugues`, `theodorix`, `greyll`, `vyke` and `borealis`. For these the fight has to be told by the foe itself, as now.
+- **"The fight has turned", + 2002, is set for 27,** and no script takes it back there. **In seven of the gaols + 2002 is only ever cleared,** so the number means something else there: it may be read only where + 2005 is there as well, or by a list.
+- **No fall's flag is ever taken back:** the 23 that en-0070 hadn't asked about are asked now.
+- **`lansseax`:** 1037510800 and 1041520800 are each set by the shared event of a field foe's fall and by nothing else. LIKELY both are falls.
+- **`adula`: 1034420800 alone tells the fall.** 1034500800 is set by two more events: one LIKELY as she flies away, the other once 1034420800 is set. Whoever reads 1034500800 as her death is wrong after the first fight.
+- **The mariner's 1038520800** has a second setter that asks for no flag (1038522344). What it means isn't known.
+
+### y1.128 What moves fourteen people on; two of them are put back a step, and our stages don't follow
+
+`2026-12-25` · FACT for the scripts (en-0106 and en-0109, DP53 and DP54) and for our code, LIKELY for the meanings · `#devkit` `#flags` `#quests` `#personas` · refs: y1.119 to y1.121; `test/back-again`
+
+- **How it was asked:** en-0107 failed on the owner's PC with 3,784 rows, and a job may give 3,000. Most were a block being cleared as a whole, once for each step, and that was my job's fault: it asked for clearings, which say nothing about a stage. en-0109 asks for
+  what sets them alone and gave 373 rows.
+- **`blaidd` goes back, and it is a fault of ours.** At the castle he stands at 3611. As a map loads, the game puts him back to 3605, his first place, while neither 12029157 nor 1051369358 is set. The
+  first is set by his own talk, so LIKELY this is the player who passed him by without a word. Our stages `awaiting_festival` and `general_fallen` read
+  `passed(...)`, which holds on. In the woods he would speak as if he stood at the castle, and in his lady's tower and under the earth he would be taken for away and say nothing, until 3611 or 3613 comes.
+- **`edgar` goes back too,** from 3408 to 3407 while 1045349256 is clear, as was read before, and `bereaved` reads `passed(...)`.
+- **The mend, tried** on `test/back-again`: both read `flag(...)`, Blaidd's with 3611 or 3612. A case holds five ways of his and two of Edgar's and fails without it. The core's 958 cases pass with GCC. The content is Lore's to change or leave.
+- **Searched for others:** all share files that were read, 40 blocks and 205 stages. `ranni` goes from 3746 to 3745 and `millicent` from 4193 to 4191, and no stage of ours reads those. 21 stages ask more numbers than a job tells, so they stay open.
+- **`alexander`:** 3670 waits for 1035539204, which his own talk in the lava sets. He comes to the festival from the tunnel or without it.
+- **`yura`:** 3627 waits for 7607 alone.
+- **`jerren`:** 3366 with the festival, 3367 with Radahn's fall, 3368 by his talk, 3369 by 1044369231, 3370 once Sellen is in her new body (9118 and 1034509256), with no body of his on any map, 3371 with 7608, 3372 after his last talk or if Sellen is dead.
+- **7601 and 7607 to 7612 LIKELY mark fights won against invaders or beside a summon:** 7601 `varre` beaten, 7607 the invader by the river (`yura`), 7608 Jerren's side and 7609 Sellen's, 7610 and 7611 `millicent`'s, 7612 the invasion that counts for `varre`.
+- **`fia` leaves the Hold in three ways:** after what her talk sets (11109015), as the forge burns, or with `d_hunter` dead. So she can go without the dagger. 4128 comes with the champions' fall, 4131 with `fortissax`'s.
+- **`patches`, `varre`, `bernahl`, `kenneth`, `diallos`:** what their steps wait for bears out our stages. None is put back.
+
+### y1.129 The voices without a body, and what brings Melina
+
+`2026-12-25` · FACT for the scripts (en-0105, DP50 and DP52 to DP54), LIKELY for the meanings · `#devkit` `#talk` `#bodies` · refs: y1.115, y1.117; `leads/appearances.toml`
+
+- **Six bodies are switched by a stage:** `blaidd`'s in the gaol while 3615 stands, until his talk has set 1044359260; `latenna`'s two while 4106 stands, each until its own talk was heard; `bernahl`'s LIKELY while 3887 stands; `fia`'s at the roots while 4130 stands; the
+  capital's king after his fall.
+- **Eleven are switched by nothing** and stand there always, all of them plain bodies: eight of `ranni`'s, the answering doll and the one in the academy's fight among them, two of `blaidd`'s and `miriel`'s. When they are heard hangs on their talks, and most of `ranni`'s are in no file. So nobody should be
+  taken for present because such a body stands near.
+- **`melina`:** 4653, that she comes by herself, is set by the graces' own talk, with 953, which comes as the player rests, and only without 1042369415 (`ranni` at the church) and 11102790 (set on the Hold's map). It
+  asks 110 (`story.forge`) or, in a form for the end, 108 (`story.frenzy`). The marks of the regions where she speaks are set and cleared by the maps, LIKELY as the player enters and leaves, and most
+  ask for nothing else.
+- **`ranni`'s height after the ring:** 1035420150 is set once, by an event that asks no other flag. LIKELY it waits for the ring being given.
+- **`boc`'s service** (1036489210) needs 3947 and is set by each of his five talks.

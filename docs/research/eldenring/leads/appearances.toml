@@ -72,8 +72,8 @@ talk = 106126000
 does = "voice"
 answer = "no"
 sure = "likely"
-src = ["en-0054", "en-0091"]
-open = ["what brings it out: en-0105 asks", "what it is for: its talk is in no file"]
+src = ["en-0054", "en-0091", "en-0105"]
+open = ["what it is for: no script switches it, and its talk is in no file"]
 
 [[appearance]]
 who = "ranni"
@@ -86,8 +86,8 @@ talk = 106101201
 does = "voice"
 answer = "no"
 sure = "likely"
-src = ["en-0054", "en-0091"]
-open = ["what brings it out: en-0105 asks", "what it is for: its talk is in no file"]
+src = ["en-0054", "en-0091", "en-0105"]
+open = ["what it is for: no script switches it, and its talk is in no file"]
 
 [[appearance]]
 who = "ranni"
@@ -100,8 +100,8 @@ talk = 106101201
 does = "voice"
 answer = "no"
 sure = "likely"
-src = ["en-0054", "en-0091"]
-open = ["what brings it out: en-0105 asks", "what it is for: its talk is in no file"]
+src = ["en-0054", "en-0091", "en-0105"]
+open = ["what it is for: no script switches it, and its talk is in no file"]
 
 [[appearance]]
 who = "ranni"
@@ -114,8 +114,8 @@ talk = 106101201
 does = "voice"
 answer = "no"
 sure = "likely"
-src = ["en-0054", "en-0091"]
-open = ["what brings it out: en-0105 asks", "what it is for: its talk is in no file"]
+src = ["en-0054", "en-0091", "en-0105"]
+open = ["what it is for: no script switches it, and its talk is in no file"]
 
 [[appearance]]
 who = "ranni"
@@ -128,8 +128,8 @@ talk = 106101201
 does = "voice"
 answer = "no"
 sure = "likely"
-src = ["en-0054", "en-0091"]
-open = ["what brings it out: en-0105 asks", "what it is for: its talk is in no file"]
+src = ["en-0054", "en-0091", "en-0105"]
+open = ["what it is for: no script switches it, and its talk is in no file"]
 
 [[appearance]]
 who = "ranni"
@@ -144,11 +144,8 @@ answer = "open"
 any = [{ id = 12019270 }, { id = 12019272 }]
 said = [{ id = 12019271, alias = "ranni.doll_answered" }, { id = 12019273 }]
 sure = "likely"
-src = ["en-0054", "en-0081", "en-0085"]
-open = [
-  "what brings the body out: en-0105 asks",
-  "whether the two tellings are heard aloud, and whether the player starts them",
-]
+src = ["en-0054", "en-0081", "en-0085", "en-0105"]
+open = ["whether the two tellings are heard aloud, and whether the player starts them"]
 
 [[appearance]]
 who = "ranni"
@@ -227,8 +224,10 @@ answer = "likely"
 any = [{ id = 3750 }]
 said = [{ id = 1034509406 }]
 sure = "read"
-src = ["en-0050", "en-0076", "en-0078"]
-open = ["what sets 1035420150, which brings 3750: en-0105 asks"]
+src = ["en-0050", "en-0076", "en-0078", "en-0105"]
+open = [
+  "what the event that sets 1035420150, which brings 3750, waits for besides flags: LIKELY the ring being given, as it is seen on the height",
+]
 
 [[appearance]]
 who = "ranni"
@@ -255,8 +254,8 @@ talk = 106901400
 does = "voice"
 answer = "no"
 sure = "likely"
-src = ["en-0054"]
-open = ["what starts it, and when: en-0105 asks", "whether it is heard, and whom the talk record names"]
+src = ["en-0054", "en-0105"]
+open = ["when it is heard: no script switches the body, and its talk is in no file", "whom the talk record names"]
 
 [[appearance]]
 who = "ranni"
@@ -269,8 +268,11 @@ talk = 106901900
 does = "voice"
 answer = "no"
 sure = "likely"
-src = ["en-0054"]
-open = ["what starts it, and when: en-0105 asks", "whether a body of hers is there as well"]
+src = ["en-0054", "en-0105"]
+open = [
+  "when it is heard: no script switches the body, and its talk is in no file",
+  "whether a body of hers is there as well",
+]
 
 [[appearance]]
 who = "melina"
@@ -808,9 +810,9 @@ row = 502160010
 talk = 216036000
 does = "voice"
 answer = "no"
-sure = "likely"
-src = ["en-0054"]
-open = ["what brings it out: en-0105 asks"]
+any = [{ id = 3615, alias = "blaidd.imprisoned" }]
+sure = "read"
+src = ["en-0054", "en-0105"]
 
 [[appearance]]
 who = "blaidd"
@@ -838,9 +840,10 @@ row = 502160110
 talk = 216026000
 does = "voice"
 answer = "no"
-sure = "likely"
-src = ["en-0054"]
-open = ["what brings it out: en-0105 asks"]
+always = true
+sure = "read"
+src = ["en-0054", "en-0105"]
+open = ["when it is heard: its talk asks 1044352715 and 1044352716, two marks of the moment"]
 
 [[appearance]]
 who = "blaidd"
@@ -853,9 +856,10 @@ row = 502160310
 talk = 216906000
 does = "voice"
 answer = "no"
-sure = "likely"
-src = ["en-0054"]
-open = ["what brings it out: en-0105 asks"]
+always = true
+sure = "read"
+src = ["en-0054", "en-0105"]
+open = ["when it is heard: its talk asks no flag of ours or theirs"]
 
 [[appearance]]
 who = "blaidd"
@@ -1902,9 +1906,9 @@ row = 503260038
 talk = 326101600
 does = "voice"
 answer = "no"
+any = [{ id = 3887 }]
 sure = "likely"
-src = ["en-0054"]
-open = ["what brings it out: en-0105 asks"]
+src = ["en-0054", "en-0105"]
 
 [[appearance]]
 who = "bernahl"
@@ -2108,9 +2112,9 @@ row = 502280052
 talk = 228306000
 does = "voice"
 answer = "no"
-sure = "likely"
-src = ["en-0054"]
-open = ["what brings it out: en-0105 asks"]
+any = [{ id = 4106, alias = "latenna.errand_done" }]
+sure = "read"
+src = ["en-0054", "en-0105"]
 
 [[appearance]]
 who = "latenna"
@@ -2123,9 +2127,9 @@ row = 502280050
 talk = 228206000
 does = "voice"
 answer = "no"
-sure = "likely"
-src = ["en-0054"]
-open = ["what brings it out: en-0105 asks"]
+any = [{ id = 4106, alias = "latenna.errand_done" }]
+sure = "read"
+src = ["en-0054", "en-0105"]
 
 [[appearance]]
 who = "rya"
@@ -3067,9 +3071,9 @@ row = 523220066
 talk = 322001203
 does = "talk"
 answer = "likely"
-sure = "likely"
-src = ["en-0054"]
-open = ["what brings it out: en-0105 asks"]
+any = [{ id = 4130 }]
+sure = "read"
+src = ["en-0054", "en-0105"]
 
 [[appearance]]
 who = "fia"
@@ -3773,9 +3777,10 @@ row = 503300020
 talk = 330016000
 does = "voice"
 answer = "no"
-sure = "likely"
-src = ["en-0054"]
-open = ["what brings it out: en-0105 asks"]
+always = true
+sure = "read"
+src = ["en-0054", "en-0105"]
+open = ["when it is heard: its talk asks 1037469280 to 1037469288 and sets 1037469289"]
 
 [[appearance]]
 who = "pidia"
