@@ -1,8 +1,0 @@
-{# The taken set's arm "parts" (tests/taken/taken.toml): the shipped wording, but gone through piece by piece, and what
-   is added kept to a thought or a feeling, after what the set's first run left out and made up. Nothing of it ships. #}
-[ user ]
-{% if not empty(taken.after) %}You have just said to the Tarnished: {{ quote(taken.after) }}
-{% endif %}{% if not empty(taken.answered) %}They have just answered: {{ quote(taken.answered) }}
-{% endif %}Your turn:
-Now you say this to the Tarnished, as you have it in mind: {{ quote(taken.words) }} Say it anew, as you would put it yourself: sentences of your own making, other words than these. Go through it piece by piece, so that each thing it tells, asks or offers is in yours too: who, what, where and when, every name and number true. What you add is a thought or a feeling of your own about it.{% if taken.again %} You have told them so before, and it may show.{% endif %}{% if empty(taken.after) and empty(taken.answered) %} They have only come up to you, so it answers nothing.{% else if empty(taken.answered) %} Go straight on from what you said.{% endif %}
-Begin with a short sentence. Speak as {{ name }}, in {{ possessive }} own voice, in at most {{ taken.most }} words.
