@@ -1876,6 +1876,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1858 | 2026-12-25 | A weight in words, two answers to copy from, and a talk that leaves nothing | FACT, DECIDED | `#memory` `#prompt` `#ownertest` |
 | 1859 | 2026-12-25 | The fact that answers best stands last, and what only stands around stops at six | FACT, DECIDED | `#knowledge` `#prompt` `#ownertest` |
 | 1860 | 2026-12-25 | A greeting was thrown away because its speaker was out of the snapshot for two seconds | FACT, DECIDED | `#barks` `#ownertest` |
+| 1861 | 2026-12-25 | What the Tarnished wore at the last meeting is kept as two numbers, and told at the next | DECIDED | `#prompt` `#memory` `#ownertest` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26338,6 +26339,20 @@ O202, WHY§1149, S13.2.u
   that. The speaker had been missing from the snapshots for that moment only.
 - (DECIDED) A line that is asked for or ready waits four seconds for its speaker to be seen again. Death drops it at
   once, as before, and so does an absence while the line is being shown.
+
+### 1861. What the Tarnished wore at the last meeting is kept as two numbers, and told at the next
+
+`2026-12-25` · DECIDED · `#prompt` `#memory` `#ownertest` · refs: NPC§7.3, MEM§12.7, S13.2.u, WHY§1842
+
+- (DECIDED) The owner asked for what the Tarnished has done since the last meeting, two or three lines at most and only
+  what the person could know. How long it was and which great foes fell are told already. Other gear is the change
+  anyone sees at a glance, and it was told to nobody.
+- (DECIDED) A talk's record keeps the numbers of the armour and of the weapon as the partner last saw them. The next
+  talk with that person compares their names, not the numbers: a weapon raised by some levels, or a coat let out, is the
+  same piece. A name not read yet says nothing.
+- (DECIDED) It is said in the first exchange alone. A line that stands in every turn's prompt is taken up in every reply
+  (1842).
+- A purchase is still told to nobody: nothing EldenNet reads says that one was made.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 

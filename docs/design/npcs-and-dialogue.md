@@ -2297,6 +2297,10 @@ Input target ≤ 2,800 tokens and hard cap 3,500 (the caps above sum to 3,460; a
 talk's first exchange and as "When this talk began you felt …" from the second on, so that what was said since
 may move it.
 
+*Since 2026-12-25 (the owner's reading of the prompts; WHY§1861):* in a talk's first exchange block 9 adds to the
+Tarnished what was otherwise at the last meeting: "At your last meeting: in other armour, carrying another weapon." It
+is said only where both names are known and differ, and never to one who cannot see (MEM §12.7).
+
 *Since 2026-12-05 (O193; WHY§963):* where `public.what_they_are` is set, block 2 renders it in the summary's place:
 the two say much the same, the stage's road and place say where the persona is and what it is doing, and block 2
 keeps its 120 tokens. The summary stays the public paragraph of the pages and of others' views. A titled persona keeps
