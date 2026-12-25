@@ -67,7 +67,7 @@ const char* to_string(FaultKind k) noexcept {
 
 std::optional<FaultKind> implausible(std::uint64_t address, std::uint64_t len, std::uint32_t align,
                                      const StackRanges& stacks) noexcept {
-  if (address == 0 || address < kLowestAddress) return FaultKind::Implausible;
+  if (address < kLowestAddress) return FaultKind::Implausible;  // null too
   if (len > kMaxCopyBytes || address > kAddressEnd || len > kAddressEnd - address) return FaultKind::Implausible;
   if (align > 1 && address % align != 0) return FaultKind::Implausible;
   if (stacks.overlaps(address, len)) return FaultKind::Stack;
