@@ -476,7 +476,7 @@ TEST_CASE("e357: asked of the place itself, the pick reads the words the stage's
 }
 
 TEST_CASE("B106: what a person says of themselves, when the line is put to their own person") {
-  const std::string kNpc = "knowledge/npc/test_tollwarden.toml";
+  const std::string kNpc = "knowledge/npcs/test_tollwarden.toml";
   const auto world = [&](const std::string& words) {
     return units_world_with([&](std::vector<ContentFile>& files) {
       bool there = false;
