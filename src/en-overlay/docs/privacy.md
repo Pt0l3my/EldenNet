@@ -5,25 +5,27 @@ but the requests that [What is sent to your provider](doc:provider) describes, t
 
 ## What EldenNet keeps on this PC
 
-Everything is in the game's folder, in `EldenNet\user`, in these folders:
+Everything is in the game's folder: the logs in `EldenNet\logs`, and the rest in `EldenNet\user`, in these folders:
 
 | Folder | What it holds |
 |---|---|
 | config | Your settings, your providers and your keys, and the launcher's own two files |
 | overrides | Your own content, and your notes on characters and on yourself, if you write any |
-| logs | EldenNet's and the launcher's logs: the newest of each, and one older |
-| crashes | A record of each time the game ended badly: the newest 20 |
 | save-backups | Copies of your saves: the newest 10 |
 | recordings | Recordings of each session's numbers, only if you turn Record sessions on |
 | voices | The recordings you gave characters for their voices, and how you want names said |
 | reports | The bug reports you saved from the menu in game, until you delete them |
 | saves | Each character's memories: what the people you met saw, heard and remember, and your conversations |
 
-Beside the folders, `pools.sqlite` holds the lines written for each kind of character: nothing you typed, and nothing
-of your journey.
+`EldenNet\logs` holds EldenNet's and the launcher's logs, the newest of each and one older, and in its folder `crashes`
+a record of each time the game ended badly, the newest 20.
+
+Beside the folders in `user`, `pools.sqlite` holds the lines written for each kind of character: nothing you typed,
+and nothing of your journey.
 
 The game's folder is often open to everybody who uses this PC, so somebody who signs in to it with another Windows user
-may be able to read these files, all but your keys. Before you copy the `EldenNet` folder for somebody, take out `user`.
+may be able to read these files, all but your keys. Before you copy the `EldenNet` folder for somebody, take out `user`
+and `logs`.
 
 In `config`, `settings.toml` holds your settings, `providers.toml` your providers and each job's choices, and
 `secrets.toml` your keys, which only your Windows user may read. The launcher's two files hold where the game is,
@@ -89,7 +91,7 @@ line was shown included. It keeps the last 20 calls, or 200 with Developer views
 shows there: a mark stands in for its value, and for anything shaped like a file path, a local address or a SteamID.
 
 EldenNet also writes every request and every answer to two files on this PC, so that you can look
-up afterwards why a character said what it said: `requests.log` and `replies.log`, in `EldenNet\user\logs`. They
+up afterwards why a character said what it said: `requests.log` and `replies.log`, in `EldenNet\logs`. They
 hold what AI › Payloads shows, whole, with the same marks in place of keys, paths, addresses and SteamIDs. Your own
 words are in them, and what the characters answered. EldenNet sends them to nobody and puts them in no bug report, so
 read one before you give it to anyone. Each time you play they begin anew, and the last time's are kept beside them, as

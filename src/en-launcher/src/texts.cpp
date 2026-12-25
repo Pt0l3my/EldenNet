@@ -59,7 +59,8 @@ std::string error_text(ErrorCode e, std::string_view s, std::uint32_t code) {
     case ErrorCode::E18:
       return str;  // place.hpp's sentences
     case ErrorCode::E16:
-      return "EldenNet can't write into its own folder, " + in_user("") + ", where your settings, memories and logs go. "
+      return "EldenNet can't write into its own folders, " + in_user("") +
+             ", where your settings and memories go, and " + in_logs("") + ". "
              "Windows may guard the folder the game is in: move the game to a Steam library folder that you can write "
              "to, or allow your account to change that folder.";
     case ErrorCode::E17:

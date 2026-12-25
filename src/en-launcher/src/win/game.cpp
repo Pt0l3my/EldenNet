@@ -45,8 +45,8 @@ std::optional<Paths> find_paths(const std::optional<std::string>& appdata_option
   p.en = appdata_option ? p.appdata / L"EldenNet" : p.home / kUserName;
   if (!appdata_option) p.former = p.appdata / L"EldenNet";
   p.config = p.en / L"config";
-  p.logs = p.en / L"logs";
-  p.crashes = p.en / L"crashes";
+  p.logs = (appdata_option ? p.en : p.home) / kLogsName;
+  p.crashes = p.logs / kCrashesName;
   p.spikes = p.en / L"spikes";
   p.backups = p.en / L"save-backups";
   p.saves = p.appdata / L"EldenRing";
@@ -122,7 +122,10 @@ Ready make_ready(const Paths& p, const GameSpec& game, bool placed, bool game_ru
       if (dialogs_on()) save_config(p, load_config(p));
     }
   }
-  if (!can_write_in(p.en)) {
+  if (const std::size_t left = settle_logs(p.en, p.logs); left != 0) {
+    r.lines.push_back("place logs_left=" + std::to_string(left));
+  }
+  if (!can_write_in(p.en) || !can_write_in(p.logs)) {
     r.lines.emplace_back("place writable=0");
     return stop(ErrorCode::E16, error_text(ErrorCode::E16));
   }

@@ -33,7 +33,7 @@ T1 then runs, each state logged and written to the watch block for the launcher'
    the first while it gates.)
 2. **Gate**: the main module's mapped headers against `gal\builds.toml` beside the DLL (en-gal's `gate_image`).
 3. **Safety**: the anti-cheat check (ARCH §5.3: a module whose file name starts with `EasyAntiCheat`, or a parent
-   `start_protected_game.exe`); the log starts (`Game\EldenNet\user\logs\eldennet.log`); the launcher's watch block is
+   `start_protected_game.exe`); the log starts (`Game\EldenNet\logs\eldennet.log`); the launcher's watch block is
    opened, or, under another loader, the watcher is started (`eldennet-launcher.exe --watch <pid>` beside the DLL,
    O71) and its block awaited for 3 s.
 4. **Settings**: `Game\EldenNet\user\config\settings.toml` (below); `enabled = false` ends T1 (Off).

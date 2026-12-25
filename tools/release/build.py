@@ -309,7 +309,7 @@ def package(kind, build, graceui, engine, out):
     files = [(PROGRAM if name == "eldennet-launcher.exe" else name if name.startswith("GraceUI/") else HOME + name, data)
              for name, data in files]
     for name, data in files:
-        if not name.startswith(TOPS) or name.startswith((HOME + "user/", "GraceUI/user/")):
+        if not name.startswith(TOPS) or name.startswith((HOME + "user/", HOME + "logs/", "GraceUI/user/")):
             raise Refused("%s has no place in the game's folder" % name)
         if name.endswith((".txt", ".md", ".toml", ".html", ".css", ".js", ".json")) and \
                 shared.PERSONAL.search(data.decode("utf-8")):

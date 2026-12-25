@@ -176,8 +176,8 @@ What to send back
 
   user\spikes\                   the whole folder: required
   user\logs\eldennet.log         helpful
-  user\logs\launcher.log         helpful
-  user\crashes\                  the newest file there, only if the game crashed outside run S0D-crash
+  logs\launcher.log              helpful
+  logs\crashes\                  the newest file there, only if the game crashed outside run S0D-crash
 
 (The folder user is in this package's folder from the first run on.) The spikes folder is small. It holds the
 launcher's log of each run, a folder for each start with EldenNet's report of it (eldennet-spike.json), and the

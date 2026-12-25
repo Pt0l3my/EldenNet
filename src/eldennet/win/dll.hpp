@@ -192,6 +192,7 @@ struct Paths {
   std::wstring dll_dir;   // its folder: gal\ lies beside it (ARCH §3.1)
   std::wstring gal;
   std::wstring data;      // dll_dir\user, or ELDENNET_APPDATA\EldenNet in development and tests
+  std::wstring logs;      // dll_dir\logs, or that folder's logs; empty with `data`
   bool data_overridden = false;
   std::wstring data_root;  // what `data` was made from (the launcher's --appdata for the watcher)
 };

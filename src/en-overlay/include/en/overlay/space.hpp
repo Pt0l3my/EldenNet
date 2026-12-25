@@ -431,7 +431,7 @@ struct FileAnswer {
   std::string name;
   std::vector<std::uint8_t> bytes;
 };
-inline constexpr std::string_view kLogsFolder = "Game\\EldenNet\\user\\logs";
+inline constexpr std::string_view kLogsFolder = "Game\\EldenNet\\logs";
 inline constexpr std::string_view kVoicesFolder = "Game\\EldenNet\\user\\voices";
 inline constexpr std::size_t kReportWhatMax = 2000;  // characters: the form's prose field's max (D251)
 inline constexpr std::size_t kReportLogLines = 30;   // the log's newest lines in the preview

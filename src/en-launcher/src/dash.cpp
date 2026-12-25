@@ -119,7 +119,7 @@ std::optional<DashText> dash_text(DashEnd e, Why why) {
       [[fallthrough]];
     case DashEnd::Silent:
       return DashText{kTitle, "EldenNet didn't answer. What happened is in dashboard.log, in "
-                              "Game\\EldenNet\\user\\logs."};
+                              "Game\\EldenNet\\logs."};
     case DashEnd::NoPort:
       return DashText{kTitle, "Another program uses the dashboard's address. Close that program, or choose another "
                               "address in the game, under GraceUI \xE2\x80\xBA Browser view."};
