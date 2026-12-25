@@ -125,7 +125,9 @@ struct WorldFoes {
   static constexpr std::size_t kReserve = 256;
   static constexpr std::size_t kFirst = 8;
   static constexpr std::size_t kFlags = 768;
-  static constexpr std::size_t kChanges = 2048;
+  // 2,048 until package 61. The game clears its flags at the title screen, so a change of character tells every set
+  // flag twice: with some 480 flags set, six characters in one run come to about 4,800 rows.
+  static constexpr std::size_t kChanges = 8192;
   // One flag keeps this many rows of the changes at most, so that a flag that turns all evening cannot use up
   // the rows before another turns once; its changes are still counted (flag_changes).
   static constexpr std::size_t kChangesAFlag = 32;
