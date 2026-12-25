@@ -1881,6 +1881,16 @@ spoiler = 2
 note = "The cleric with the scholar in the capital."
 
 [[flag]]
+alias = "corhyn.on_bridge"
+id = 1040549254
+kind = "state"
+ng = "unknown"
+src = ["en-0076"]
+verified = false
+spoiler = 2
+note = "The cleric still on the plateau's bridge, though his next step has come."
+
+[[flag]]
 alias = "corhyn.riddle_answered"
 id = 4209
 kind = "state"
@@ -2539,6 +2549,7 @@ alias = "millicent.went_on"
 id = 4197
 kind = "state"
 ng = "unknown"
+proved_by = ["millicent.armed", "millicent.at_windmill"]
 src = ["en-0076"]
 verified = false
 spoiler = 2
