@@ -25,7 +25,9 @@ namespace en::core {
 
 class Voiced {
  public:
-  static constexpr Mono kWaitMs = 1000;      // a page waits for its sound no longer
+  // A page waits for its sound no longer. A server in the player's home, reached through a proxy, needed 1.1 to 1.8 s for
+  // a first sentence of 5 to 15 words (WHY 1884): a wait of one second would end just before the sound comes, each time.
+  static constexpr Mono kWaitMs = 2000;
   static constexpr Mono kAfterMs = 250;      // from the last sound to the next page
   static constexpr Mono kLeastMs = 1000;     // a page is up at least so long, however short its sound
   static constexpr std::size_t kShort = 12;  // a sentence of fewer letters and marks is said with the next

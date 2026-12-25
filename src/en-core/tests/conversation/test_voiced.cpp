@@ -77,7 +77,7 @@ TEST_CASE("voiced: a page waits for its sound, stays until it is said, and the n
   CHECK(*s.ended <= s.came[1] + 16 * 60 + Voiced::kAfterMs + 300);
 }
 
-TEST_CASE("voiced: a voice slower than a second is heard on the page that is up, which then waits for its end") {
+TEST_CASE("voiced: a voice slower than the wait is heard on the page that is up, which then waits for its end") {
   Show s({"The ford is shut and will be for a week."});
   s.voice.make_ms = 2500;
   s.v.text("The ford is shut and will be for a week.", true);

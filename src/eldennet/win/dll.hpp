@@ -157,10 +157,10 @@ struct ReportWritten {
 bool post_report_write(ReportWrite write) noexcept;
 // T6: the one T11 made; false when none waits.
 bool take_report_written(ReportWritten& out) noexcept;
-// T6: the logs folder, for T11 to open in the PC's Explorer, a process of its own (none of the shell's own code comes
+// T6: a folder of EldenNet's, for T11 to open in the PC's Explorer, a process of its own (none of the shell's own code comes
 // into the game); false while one waits. And how it went, once: nothing while it is on its way.
-bool post_logs_open() noexcept;
-std::optional<bool> take_logs_opened() noexcept;
+bool post_folder(en::overlay::Folder which) noexcept;
+std::optional<bool> take_folder_opened() noexcept;
 // T6: every log in one .7z (logpack.cpp; O258), packed on a thread of its own: into memory for the browser (`browser`),
 // which gets it with the answer, or beside the logs, whose folder it then opens. `grace` is the folder of GraceUI's own
 // logs, or empty. False while one is under way.

@@ -111,20 +111,23 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   // disk, as debug.record_sessions does (D221), and so does a bug report saved in game (D263).
   CHECK(pages["sensitive_commands"] == json{"providers.add", "providers.remove", "providers.key", "profile.save",
                                             "profile.reset", "profile.restore", "recording.set", "memory.forget_npc",
-                                            "memory.forget_journey", "report.save", "logs.open", "logs.pack"});
+                                            "memory.forget_journey", "report.save", "logs.open", "logs.pack",
+                                            "voice.try", "voice.folder"});
   CHECK(pages["minor"] == 39);  // the floor's (GraceUI 0.2.171, D464), on 1.33's to 1.8's marks
   for (const char* c : {"profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft"}) {
     CHECK(std::find(pages["commands"].begin(), pages["commands"].end(), c) != pages["commands"].end());
   }
   // Sensitive settings: EldenNet itself (turned off from another device, no device could turn it on), the developer
-  // view, the recordings and the journey's pictures (what is written to this PC's disk, WHY§1130), and nothing else
+  // view, the recordings and the journey's pictures (what is written to this PC's disk, WHY§1130), where recordings and
+  // sentences are sent to be spoken (O260), and nothing else
   // (S11.4.e).
   std::vector<std::string> sensitive;
   const json description = json::parse(settings_description());
   for (const json& s : description["settings"]) {
     if (s.value("sensitive", false)) sensitive.push_back(s["key"]);
   }
-  CHECK(sensitive == std::vector<std::string>{"enabled", "debug.panel", "debug.record_sessions", "journey.pictures"});
+  CHECK(sensitive == std::vector<std::string>{"enabled", "debug.panel", "debug.record_sessions", "journey.pictures",
+                                              "voice.server"});
 }
 
 TEST_CASE("characters: the list and a general profile hold what a first meeting shows, in our labels") {

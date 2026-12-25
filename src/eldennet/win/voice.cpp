@@ -16,6 +16,7 @@
 #include "en/llm/transport.hpp"
 #include "en/overlay/voice.hpp"
 #include "en/proto/ffi_guard.hpp"
+#include "en/shell/report.hpp"
 #include "en/voice/recordings.hpp"
 #include "en/voice/voices.hpp"
 

@@ -107,10 +107,19 @@ certainty = "fact"
 text      = "You fight with two axes made after the stormhawk, and can call down thunder with them."
 
 [[segment]]
-id        = "me_family_after"
-when      = ["since('heartsick')"]
+id        = "me_family_doubt"
+when      = ["since('heartsick') && !since('lord_of_castle')"]
 mode      = "asked"
 spoiler   = 2
 certainty = "fact"
 lexicon   = ["Gideon", "Ofnir"]
-text      = "Gideon Ofnir gave you a home after grace had stopped guiding you, and you called him father. You do so no longer. Of the parents you were born to you have nothing to tell."
+text      = "Gideon Ofnir gave you a home after grace had stopped guiding you, and you have called him father. Your trust in him is gone, though the word still slips out. Of the parents you were born to you have nothing to tell."
+
+[[segment]]
+id        = "me_family_after"
+when      = ["since('lord_of_castle')"]
+mode      = "asked"
+spoiler   = 3
+certainty = "fact"
+lexicon   = ["Gideon", "Ofnir"]
+text      = "Gideon Ofnir gave you a home after grace had stopped guiding you, and you called him father. You have told him that you stand at his side no more. Of the parents you were born to you have nothing to tell."
