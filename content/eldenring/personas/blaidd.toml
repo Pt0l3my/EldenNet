@@ -276,21 +276,32 @@ journey = "After the general fell and a star with him, he said the way to the hi
 
 [[stages]]
 id = "imprisoned"
-when = "passed('blaidd.imprisoned')"  # +15; he can still be spoken to, and asks to be let out (tracks.md §9)
+# +15. LIKELY nobody speaks with him while this holds: behind the seal there is only a voice of the game's own (A7).
+when = "passed('blaidd.imprisoned')"
 fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 at = "limgrave"                     # the gaol in the south of the grassland where he once hunted (P11)
 hears = "none"
 road = "You are shut away, alone, and hear nothing of the world outside."
 where = "shut in the Forlorn Hound Evergaol"
 mood = "bewildered, angry"
-journey_title = "In the gaol"
-journey = "He was shut in an old stone gaol, put there, he said, by the smith who served beside him, and asked to be let out."
+
+[[stages]]
+id = "let_out"
+when = "passed('blaidd.let_out')"     # LIKELY: his own talk through the seal is over, and he stands there himself (A7)
+fights = false
+hears = "all"                       # he was at the general's fall himself, and must know of it
+road = "The smith who served beside you shut you in a gaol, and this Tarnished has let you out. You mean to go back to your lady and see her safe."
+where = "by the Forlorn Hound Evergaol, your prison until now, in the south of Limgrave"
+mood = "grateful, uneasy about your lady"
+journey_title = "Out of the gaol"
+journey = "He was found shut in an old stone gaol, put there, he said, by the smith who served beside him. Let out, he gave his thanks and made for his lady's tower."
 
 [[stages]]
 id = "mad"
 when = "passed('blaidd.mad')"         # +17
 at = "liurnia"                      # at the door of his lady's tower (P11)
 chat = "refuse"
+hears = "none"
 road = "You stand at the door of your lady's tower, speaking to yourself, and you have turned on this Tarnished."  # ours (P23 3b)
 where = "at the door of your lady's tower among the Three Sisters"
 journey_on = "seen"                 # the step stands at a sighting (tracks.md §20, "How each step stands")

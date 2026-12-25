@@ -531,6 +531,9 @@ known topic rumour s0 text lore.powers.golden_order.order#hunters
 known topic rumour s0 text lore.powers.golden_order.order#school
     A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
     single source, and that nothing is without its cause.
+known topic rumour s0 text lore.powers.grace.tarnished#eyes
+    Grace once showed as a touch of gold in the eyes of the land's people. When it was taken from the Tarnished's
+    forebears, their eyes went dull.
 known topic rumour s0 text lore.things.crafts.unalloyed_gold
     Gold with nothing else mixed into it is called unalloyed, and few have ever known how to make it. What is wrought of
     it is held to shut out the will of powers from beyond.

@@ -122,6 +122,9 @@ known topic rumour s0 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
+known topic rumour s0 text lore.powers.grace.tarnished#eyes
+    Grace once showed as a touch of gold in the eyes of the land's people. When it was taken from the Tarnished's
+    forebears, their eyes went dull.
 known topic rumour s0 text lore.things.arms.storied
     A few arms have a tale of their own: the sword of Castle Morne, made of a whole clan's blades; the headsman's sword
     of House Marais; one hewn from a ruin that fell out of the sky.

@@ -116,7 +116,7 @@ journey = "Told where Goldmask stood, on a broken bridge in the north of the pla
 
 [[stages]]
 id = "capital"
-when = "passed('corhyn.in_capital')"  # read in the game's scripts (en-0076), as the next four are
+when = "passed('corhyn.in_capital') && !flag('corhyn.on_bridge')"  # read in the game's scripts (en-0076), as the next four are
 at = "leyndell"
 road = "You keep beside your master on a height of the capital, waiting on his riddle."
 where = "on a height of Leyndell, the capital, beside your master"

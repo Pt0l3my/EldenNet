@@ -230,7 +230,8 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
   CHECK(ids("alexander") == std::vector<std::string>{"stuck", "tunnel", "after_fall", "festival", "after_festival",
                                                       "stuck_again", "lava", "duel"});
   CHECK(ids("blaidd") == std::vector<std::string>{"mistwood", "after_darriwil", "sworn", "searching",
-                                                   "awaiting_festival", "general_fallen", "after_star", "imprisoned", "mad"});
+                                                   "awaiting_festival", "general_fallen", "after_star", "imprisoned",
+                                                   "let_out", "mad"});
   CHECK(ids("patches") == std::vector<std::string>{"cave", "lake", "cliff_kick", "manor_reunion", "manor_gift", "wounded",
                                                     "last_shop"});
   CHECK(ids("varre") == std::vector<std::string>{"first_step", "after_stormveil", "roundtable", "after_rune", "rose_church",
@@ -822,7 +823,46 @@ TEST_CASE("a stage's own self (StageSelf): how the persona looks and speaks from
             "stages[1].self.reply_words_max"));
   CHECK(has(errors_of(kIndex, (std::string(kWren) + "[stages.self]\ndeflections = [\"No.\"]\n").c_str()),
             "stages[1].self.deflections"));
-  CHECK(has(errors_of(kIndex, (std::string(kWren) + "[stages.self]\nseeks = [\"a net\"]\n").c_str()), "stages[1].self"));
+  CHECK(has(errors_of(kIndex, (std::string(kWren) + "[stages.self]\nseeks = [\"a\", \"b\", \"c\"]\n").c_str()),
+            "stages[1].self.seeks"));
+  CHECK(has(errors_of(kIndex, (std::string(kWren) + "[stages.self]\nties = [\"a net\"]\n").c_str()), "stages[1].self"));
+}
+
+TEST_CASE("a stage's own wants, sentence and lines (Lore's B102), and what a new register does to the standing ones") {
+  const std::string text =
+      with(kWren, "[voice]\n",
+           "[private]\nseeks = [\"dry nets\"]\n[voice]\nstyle = \"Dry and quick.\"\nexamples = [\"Mind the mud.\"]\n") +
+      "[stages.self]\nseeks = [\"the ford mended: next, two dry poles\"]\n"
+      "[[stages]]\nid = \"hoarse\"\nwhen = \"runes >= 3\"\nstate = \"awake\"\n[stages.self]\nregister = \"broken\"\n"
+      "[[stages]]\nid = \"whole\"\nwhen = \"runes >= 4\"\n[stages.self]\nregister = \"formal\"\nstyle = \"Slow and even.\"\n";
+  auto pack = load_content(pack_of(kIndex, text.c_str()));
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  using Lines = std::vector<std::string>;
+  const auto at = [&](std::size_t i) { return p.resolved(i); };
+  CHECK(at(0)["private"]["seeks"] == Lines{"dry nets"});
+  CHECK(at(0)["voice"]["style"] == "Dry and quick.");
+  CHECK(at(1)["private"]["seeks"] == Lines{"the ford mended: next, two dry poles"});
+  CHECK(at(1)["voice"]["style"] == "Dry and quick.");
+  CHECK(at(1)["voice"]["examples"] == Lines{"Mind the mud."});
+  // A register with no sentence of its own speaks as the register does; the wants stay the last stage's.
+  CHECK_FALSE(at(2)["voice"].contains("style"));
+  CHECK_FALSE(at(2)["voice"].contains("examples"));
+  CHECK(at(2)["private"]["seeks"] == Lines{"the ford mended: next, two dry poles"});
+  // One with its own sentence has it, and no example of the voice before.
+  CHECK(at(3)["voice"]["style"] == "Slow and even.");
+  CHECK_FALSE(at(3)["voice"].contains("examples"));
+}
+
+TEST_CASE("a stage's register alone, for a character whose file has no voice of its own") {
+  const std::string voice = "[voice]\nopeners = [\"So,\", \"Well,\"]\n"
+                            "tics = [ { text = \"Mark my words.\", max_per_conversation = 2 } ]\n";
+  const std::string text = with(kWren, voice, "") + "[stages.self]\nregister = \"broken\"\n";
+  auto pack = load_content(pack_of(kIndex, text.c_str()));
+  REQUIRE(pack.has_value());
+  const nlohmann::json r = pack->personas.at(0).resolved(1);
+  CHECK(r["register"] == "broken");
+  CHECK_FALSE(r.contains("voice"));
 }
 
 TEST_CASE("the names a persona calls others by, and what one who doesn't know it sees, by stage") {

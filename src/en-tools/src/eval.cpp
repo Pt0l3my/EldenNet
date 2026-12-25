@@ -4,7 +4,7 @@
 //   eldennet-engine eval --set <x1.toml> --jobpack <folder>
 //   eldennet-engine eval --set <x1.toml> --jobrunner-results <results.jsonl> [--jobrunner-results ...]
 //                        [--report FILE] [--summary FILE] [--questions FILE]
-//   eldennet-engine eval --set <c11.toml | c14.toml> --jobpack <folder> [--no-arms]
+//   eldennet-engine eval --set <c11.toml | c14.toml> --jobpack <folder> [--no-arms | --arms A,B] [--seeds N]
 //   eldennet-engine eval --set <c11.toml | c14.toml> --jobrunner-results <results.jsonl> [...] [--sheet FILE]
 //                        [--summary FILE] [--no-arms]
 //   eldennet-engine eval --set <c11.toml | c14.toml> --score <sheet.csv> [--no-arms]
@@ -35,7 +35,8 @@
 // its one jobpack; --jobrunner-results reads Jobrunner's results back and writes the judging sheet (CSV, model text)
 // with --sheet and the numbers-only summary with --summary, printing the rule's part; --score reads the sheet back once
 // labelled and prints each metric with its n and Wilson 95% interval against its target, and the human sample's rows.
-// --no-arms leaves the set's arms out, in each of the three, so it is the wording as it ships alone (O181: the owner
+// --arms keeps the named ones of a set's arms beside the wording as it ships, and --seeds takes fewer seeds of each
+// probe (or more): the same two in each of the three. --no-arms leaves the set's arms out, in each of the three, so it is the wording as it ships alone (O181: the owner
 // measures the arms later, when the prompt grows); a pack exported so is read back and scored so.
 //
 // With a set of shouts (Q9's, eval_callout.hpp: kind = "callout"), --jobpack writes its one jobpack; the results come
@@ -49,6 +50,7 @@
 // the set did not hold our history, a result line was refused, or a gated metric was not met; 2 a usage error, or an
 // input that cannot be read, parsed or loaded (a sheet with a row refused or unlabelled among them), or an output that
 // cannot be written.
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -79,7 +81,7 @@ void eval_usage() {
       "       eldennet-engine eval --set <x1.toml> --jobpack <folder>\n"
       "       eldennet-engine eval --set <x1.toml> --jobrunner-results <results.jsonl> [--jobrunner-results ...]\n"
       "                            [--report FILE] [--summary FILE] [--questions FILE]\n"
-      "       eldennet-engine eval --set <c11.toml|c14.toml> --jobpack <folder> [--no-arms]\n"
+      "       eldennet-engine eval --set <c11.toml|c14.toml> --jobpack <folder> [--no-arms|--arms A,B] [--seeds N]\n"
       "       eldennet-engine eval --set <c11.toml|c14.toml> --jobrunner-results <results.jsonl> [...]\n"
       "                            [--sheet FILE] [--summary FILE] [--no-arms]\n"
       "       eldennet-engine eval --set <c11.toml|c14.toml> --score <sheet.csv> [--no-arms]\n"
@@ -100,6 +102,7 @@ void eval_usage() {
       "  --taste FILE    a pool set's kept lines beside the written ones, for tools/taste (JSON; keep it local)\n"
       "  --score FILE    a probe set's sheet, labelled: each metric with its n and Wilson 95% interval\n"
       "  --no-arms       a probe set's wording as it ships alone, its arms left out (the same in all three)\n"
+      "  --arms A,B      of a probe set's arms these alone, beside the wording as it ships (the same in all three)\n"
       "  --barks DIR     the core-mode scenarios there over their seeds: C7, C8 and their expectations\n"
       "exit codes: 0 done; 1 an expectation failed, the set's history did not hold, a result line was refused,\n"
       "            or a gated metric was not met; 2 usage, an input (a sheet's row unlabelled), or an output\n",
@@ -192,13 +195,32 @@ int run_x1(const std::string& set_path, const std::optional<std::string>& jobpac
 
 int run_probes(const std::string& set_path, const std::string& text, const std::optional<std::string>& jobpack,
                const std::vector<std::string>& results, const std::optional<std::string>& sheet,
-               const std::optional<std::string>& summary, const std::optional<std::string>& score, bool no_arms) {
+               const std::optional<std::string>& summary, const std::optional<std::string>& score, bool no_arms,
+               const std::optional<std::string>& keep, std::optional<std::size_t> seeds) {
   auto set = en::tools::parse_probe_set(text, fs::path(set_path).parent_path());
   if (!set) {
     std::fprintf(stderr, "eval: the set: %s\n", set.error().c_str());
     return 2;
   }
   if (no_arms) set->arms.resize(1);  // "positive", the wording as it ships, is always the first
+  if (keep) {
+    std::vector<std::string> named;
+    for (std::size_t at = 0; at <= keep->size();) {
+      const std::size_t end = std::min(keep->find(',', at), keep->size());
+      named.push_back(keep->substr(at, end - at));
+      at = end + 1;
+    }
+    for (const std::string& n : named) {
+      if (std::none_of(set->arms.begin() + 1, set->arms.end(), [&](const auto& a) { return a.name == n; })) {
+        std::fprintf(stderr, "eval: the set has no arm %s\n", n.c_str());
+        return 2;
+      }
+    }
+    set->arms.erase(std::remove_if(set->arms.begin() + 1, set->arms.end(),
+                                   [&](const auto& a) { return std::find(named.begin(), named.end(), a.name) == named.end(); }),
+                    set->arms.end());
+  }
+  if (seeds) set->seeds = *seeds;
   auto build = en::tools::build_probe_items(*set);
   if (!build) {
     std::fprintf(stderr, "eval: the set: %s\n", build.error().c_str());
@@ -382,6 +404,7 @@ int run_eval(int argc, char** argv) {
   std::optional<std::size_t> seeds;
   std::vector<std::string> results;
   bool no_arms = false, as_table = false;
+  std::optional<std::string> keep_arms;
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
     const bool more = i + 1 < argc;
@@ -411,8 +434,10 @@ int run_eval(int argc, char** argv) {
       score = argv[++i];
     } else if (a == "--taste" && more && !taste) {
       taste = argv[++i];
-    } else if (a == "--no-arms" && !no_arms) {
+    } else if (a == "--no-arms" && !no_arms && !keep_arms) {
       no_arms = true;
+    } else if (a == "--arms" && more && !no_arms && !keep_arms) {
+      keep_arms = argv[++i];
     } else if (a == "--as-table" && !as_table) {
       as_table = true;
     } else if (a == "--barks" && more && !barks) {
@@ -435,9 +460,9 @@ int run_eval(int argc, char** argv) {
     eval_usage();
     return 2;
   }
-  if (barks || seeds) {
+  if (barks || (seeds && !set)) {
     if (!barks || scenario || llm || arm || set || report || jobpack || !results.empty() || summary || questions ||
-        sheet || score || taste || no_arms) {
+        sheet || score || taste || no_arms || keep_arms) {
       eval_usage();
       return 2;
     }
@@ -455,7 +480,7 @@ int run_eval(int argc, char** argv) {
       // Shouts or prepared lines: --jobpack alone, or the results with either their sheet and summary or the score.
       const bool pack_alone = jobpack && results.empty() && !sheet && !summary && !score;
       const bool read = !jobpack && !results.empty() && !(score && (sheet || summary));
-      if ((!pack_alone && !read) || single || report || questions || no_arms) {
+      if ((!pack_alone && !read) || single || report || questions || no_arms || keep_arms || seeds) {
         eval_usage();
         return 2;
       }
@@ -469,18 +494,18 @@ int run_eval(int argc, char** argv) {
         eval_usage();
         return 2;
       }
-      return run_probes(*set, *text, jobpack, results, sheet, summary, score, no_arms);
+      return run_probes(*set, *text, jobpack, results, sheet, summary, score, no_arms, keep_arms, seeds);
     }
     // X1: exactly one of --jobpack and --jobrunner-results, and none of the single scenario's flags.
     const bool one = jobpack.has_value() != !results.empty();
     const bool outputs = report || summary || questions;
-    if (!one || single || (jobpack && outputs) || sheet || score || no_arms) {
+    if (!one || single || (jobpack && outputs) || sheet || score || no_arms || keep_arms || seeds) {
       eval_usage();
       return 2;
     }
     return run_x1(*set, jobpack, results, report, summary, questions);
   }
-  if (jobpack || !results.empty() || summary || questions || sheet || score || taste || no_arms) {
+  if (jobpack || !results.empty() || summary || questions || sheet || score || taste || no_arms || keep_arms) {
     eval_usage();
     return 2;
   }

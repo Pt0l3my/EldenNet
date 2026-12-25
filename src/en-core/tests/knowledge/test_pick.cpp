@@ -475,6 +475,59 @@ TEST_CASE("e357: asked of the place itself, the pick reads the words the stage's
   CHECK(unasked(false).empty());
 }
 
+TEST_CASE("B106: what a person says of themselves, when the line is put to their own person") {
+  const std::string kNpc = "knowledge/npcs/test_tollwarden.toml";
+  const auto world = [&](const std::string& words) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      bool there = false;
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\n" + words;
+        if (f.path != kNpc) continue;
+        there = true;
+        const auto about = [](const std::string& id, const std::string& text, int priority) {
+          return "\n[[segment]]\nid = \"" + id + "\"\nwhen = [\"true\"]\nmode = \"asked\"\ncertainty = \"fact\"\npriority = " +
+                 std::to_string(priority) + "\ntext = \"" + text + "\"\n";
+        };
+        f.text += about("me_origin", "You were born beside the water.", 50) + about("me_fight", "You carry a pike.", 60);
+      }
+      REQUIRE(there);
+    });
+  };
+  const auto asked = [](const UnitsWorld& w, const std::string& line, std::size_t lines = kKnowledgeLinesDefault) {
+    Moment m;
+    if (!line.empty()) m.player = {line};
+    m.lines = lines;
+    return pick(w, m);
+  };
+  const UnitsWorld w = world("self_words = [\"born\", \"once\", \"how long\"]\nself_not = [\"at once\", \"how long until\"]\n");
+  const std::string about = "me_fight=0 me_origin=0";  // by priority
+  CHECK(asked(w, "Where were you born?") == kPost + " " + about);
+  CHECK(asked(w, "You've been here how long?") == kPost + " " + about);
+  CHECK(asked(w, "Who are you?") == kPost + " " + about);          // nothing named but the person themselves
+  CHECK(asked(w, "Who are you") == kPost + " " + about);           // a question without its mark
+  CHECK(asked(w, "You were right.") == kPost);                       // nothing named, and nothing asked
+  CHECK(asked(w, "You were born here, then.") == kPost + " " + about);  // one of the words, asked or not
+  CHECK(asked(w, "What a fine day.") == kPost);                      // not put to them
+  CHECK(asked(w, "I was born far away.") == kPost);
+  CHECK(asked(w, "") == kPost);                                      // a line of their own, unasked
+  // What the line names comes first, and a line that names something and asks nothing of them leaves them out.
+  const std::string bridge = asked(w, "Tell me of the bridge.");
+  REQUIRE(bridge.size() > kPost.size());
+  CHECK(asked(w, "Do you like the bridge?") == bridge);
+  CHECK(asked(w, "Were you born near the bridge?") == bridge + " " + about);
+  // A phrase that means something else is set aside first; another one beside it still asks.
+  CHECK(asked(w, "Will you mend the bridge at once?") == bridge);
+  CHECK(asked(w, "Will you say how long until the bridge opens?") == bridge);
+  CHECK(asked(w, "Will you say at once whether you were born near the bridge?") == bridge + " " + about);
+  // They take the room that is left, and the place of what merely stands around; never of what the line named.
+  const std::string first = bridge.substr(0, bridge.find(' ', kPost.size() + 1));
+  CHECK(asked(w, "Were you born near the bridge?", 2) == first);
+  CHECK(asked(w, "Were you born near the bridge?", 3).find(first) == 0);
+  // Without the lists, only a line with nothing else in it asks.
+  CHECK(asked(world(""), "Were you born near the bridge?") == bridge);
+  CHECK(asked(world(""), "Who are you?") == kPost + " " + about);
+}
+
 TEST_CASE("B57: a thing described and not named, by the question's own words") {
   // `described` in aliases.toml lets it, up to so many lines; `more` stand in the library and are open to nobody here.
   // Words the shipped library has nowhere, since how many of its units hold a word is what counts.

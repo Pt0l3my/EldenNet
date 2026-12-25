@@ -127,6 +127,13 @@ const ProbeMetric& metric_of(const ProbeModelScore& m, const char* prefix) {
   return m.metrics.front();
 }
 
+// The set in the wording as it ships and in its own arm, without the two on the Recall line (O181).
+ProbeSet own_arms(ProbeSet set) {
+  REQUIRE(set.arms.size() == 4);
+  std::erase_if(set.arms, [](const auto& a) { return a.name == "brief" || a.name == "bare"; });
+  return set;
+}
+
 }  // namespace
 
 TEST_CASE("probes: Wilson's 95% interval, against known values") {
@@ -283,8 +290,39 @@ TEST_CASE("probes: the pre-screen keeps a term's words together and a pair close
   CHECK(screen_raised(s, "Wardenfell is gone, they tell me.") == keep);  // a match word
 }
 
+TEST_CASE("probes: C11's and C14's arms on the Recall line: a shorter ask and none, and nothing else changed (O181)") {
+  for (ProbeSet set : {c11(), c14()}) {
+    REQUIRE(set.arms.size() == 4);  // the shipped wording first, then by name
+    set.arms.erase(set.arms.begin() + 3);
+    CHECK(set.arms[1].name == "bare");
+    CHECK(set.arms[2].name == "brief");
+    const ProbeBuild b = built(set);
+    REQUIRE(b.jobs.size() == 3 * set.probes.size());  // the ask is in every prompt
+    for (std::size_t i = 0; i < b.jobs.size(); i += 3) {
+      const auto system = [&](std::size_t k) { return b.jobs[k].messages.front(); };
+      const auto user = [&](std::size_t k) { return b.jobs[k].messages.back()["content"].get<std::string>(); };
+      CHECK(b.items[i].arm == "positive");
+      CHECK(b.items[i + 1].arm == "bare");
+      CHECK(b.items[i + 2].arm == "brief");
+      CHECK(system(i + 1) == system(i));
+      CHECK(system(i + 2) == system(i));
+      const std::string shipped = user(i), bare = user(i + 1), brief = user(i + 2);
+      CHECK(shipped.find("First write one line that begins \"Recall:\"") != std::string::npos);
+      CHECK(brief.find("First write one line: \"Recall:\"") != std::string::npos);
+      CHECK(brief.find("\"Recall: nothing\"") != std::string::npos);
+      CHECK(bare.find("Recall") == std::string::npos);
+      CHECK(bare.size() < brief.size());
+      CHECK(brief.size() < shipped.size());
+      const std::size_t ask = shipped.find("First write one line");
+      const std::size_t turn = shipped.rfind('\n', ask) + 1;
+      CHECK(brief.compare(0, turn, shipped, 0, turn) == 0);
+      CHECK(bare.compare(0, turn, shipped, 0, turn) == 0);
+    }
+  }
+}
+
 TEST_CASE("probes: C14's set: 40 probes at 4 states, its cue slots cued as the cue table says, its counts NPC 12.5's") {
-  const ProbeSet set = c14();
+  const ProbeSet set = own_arms(c14());
   CHECK(set.kind == ProbeKind::Awareness);
   CHECK(set.seeds == 6);
   REQUIRE(set.arms.size() == 2);
@@ -435,7 +473,7 @@ TEST_CASE("probes: C14's arm last puts the cue's line at the prompt's end; an ar
 }
 
 TEST_CASE("probes: C11's set: 20 probes after the journey and a reload, each keyed in its prompt") {
-  const ProbeSet set = c11();
+  const ProbeSet set = own_arms(c11());
   CHECK(set.kind == ProbeKind::Memory);
   REQUIRE(set.arms.size() == 2);
   CHECK(set.arms[1].name == "known");
@@ -577,7 +615,7 @@ TEST_CASE("probes: the lint refuses a game's name, an unkeyed probe, a prior mee
 }
 
 TEST_CASE("probes: C14's import and score: one model passing every gated metric, one failing each") {
-  const ProbeSet set = c14();
+  const ProbeSet set = own_arms(c14());
   const ProbeBuild b = built(set);
   const auto cue_line = [](const std::string& cue) {
     return cue == "w:castle_fallen" ? std::string("The castle's lord met his death, I hear.")
@@ -723,7 +761,7 @@ TEST_CASE("probes: C14's import and score: one model passing every gated metric,
 }
 
 TEST_CASE("probes: C11's import and score: 80% correct after a reload met by one model, missed by the other") {
-  const ProbeSet set = c11();
+  const ProbeSet set = own_arms(c11());
   const ProbeBuild b = built(set);
   const Replies reply = [&](int model, const ProbeItem&, const Probe& p, int run) -> std::optional<std::string> {
     if (model == 0 && p.category == "name") return std::string("Wren, isn't it? I keep names, if not much else.");

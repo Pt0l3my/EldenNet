@@ -65,13 +65,16 @@ constexpr Spec kPersonaSeedSpec{kPersonaSeed};
 constexpr std::array<Field, 2> kWhereIn = {required(region("region")), required(text("where", 20))};
 constexpr Spec kWhereInSpec{kWhereIn};
 // `[stages.self]` (content.hpp's StageSelf): the persona's own fields that a stage may set anew, each held to its cap.
-constexpr std::array<Field, 13> kSelf = {
+constexpr std::array<Field, 16> kSelf = {
     choice("register", kRegisters),
     text("what_they_are", 30),
     text("role", 20),
     text("appearance", 40),
     text("personality", 80),
     text("claims", 80),
+    list("seeks", 0, 2, 15),     // what it wants from this stage on, a next step in it, in the standing ones' stead
+    text("style", 26),           // with `register` alone, the standing two go and the register's own sentence stands
+    list("examples", 0, 4, 14),
     text("cadence", 60),
     text("diction", 40),
     text("deflection", 30),
@@ -82,11 +85,14 @@ constexpr std::array<Field, 13> kSelf = {
 };
 constexpr Spec kSelfSpec{kSelf};
 // Where each of them stands in the record. The deflections are never in a prompt's.
-constexpr std::array<std::pair<std::string_view, std::string_view>, 12> kSelfAt = {{{"public", "what_they_are"},
+constexpr std::array<std::pair<std::string_view, std::string_view>, 15> kSelfAt = {{{"public", "what_they_are"},
                                                                                     {"public", "role"},
                                                                                     {"public", "appearance"},
                                                                                     {"private", "personality"},
                                                                                     {"private", "claims"},
+                                                                                    {"private", "seeks"},
+                                                                                    {"voice", "style"},
+                                                                                    {"voice", "examples"},
                                                                                     {"voice", "cadence"},
                                                                                     {"voice", "diction"},
                                                                                     {"voice", "deflection"},
@@ -740,8 +746,17 @@ nlohmann::json Persona::resolved(std::size_t active, bool with_layer, std::strin
     for (const auto& [table, key] : kSelfAt) {
       for (std::size_t i = last; i > 0; --i) {
         const auto me = (*rs)[i].find("self");
-        if (me == (*rs)[i].end() || !me->contains(std::string(key))) continue;
-        (table.empty() ? full : full[std::string(table)])[std::string(key)] = me->at(std::string(key));
+        if (me == (*rs)[i].end()) continue;
+        const bool has = me->contains(std::string(key));
+        // A stage that names a register and no sentence or lines of its own speaks as that register does: the ones it
+        // had belong to the voice it has left.
+        const bool dropped = !has && (key == "style" || key == "examples") && me->contains("register");
+        if (!has && !dropped) continue;
+        if (has) {
+          (table.empty() ? full : full[std::string(table)])[std::string(key)] = me->at(std::string(key));
+        } else if (const auto in = full.find(std::string(table)); in != full.end()) {  // it may have no voice to leave
+          in->erase(std::string(key));
+        }
         break;
       }
     }

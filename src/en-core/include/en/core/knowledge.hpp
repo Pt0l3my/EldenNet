@@ -457,6 +457,7 @@ struct TurnAsked {
 inline constexpr std::size_t kAskedMax = 2;
 inline constexpr std::size_t kAlwaysLinesMax = 4;  // MEM §5.4
 inline constexpr std::size_t kKnowsWhenMax = 4;    // NPC §4.5: of a character's later truths, the last that hold
+inline constexpr std::size_t kAskedLinesMax = 4;   // of what a character says of themselves when asked (Lore's B106)
 inline constexpr std::size_t kTopicLinesMax = 3;   // shared by the units and the world topic offers
 inline constexpr std::size_t kKnowledgeLinesDefault = 10;  // the setting `knowledge.lines` (behaviour.hpp)
 
@@ -870,6 +871,8 @@ class Knowledge {
   std::vector<std::vector<std::string>> here_;
   std::vector<std::vector<std::string>> here_words_;  // bare words that ask of the place too (B100), and what says
   std::vector<std::vector<std::string>> here_not_;    // that they don't
+  std::vector<std::vector<std::string>> self_words_;  // what asks after the speaker's own person (B106), and what is
+  std::vector<std::vector<std::string>> self_not_;    // set aside first, since it means something else
   std::vector<std::vector<std::string>> kin_;
   std::vector<std::vector<std::string>> back_;
   std::size_t described_ = 0;

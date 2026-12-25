@@ -21,7 +21,7 @@ text    = "Arms are made stronger with stone cut in the old mine tunnels, worked
   # The two kinds, by the word that players use (B75).
   [[entry.part]]
   id      = "stones"
-  topics  = ["smithing stone", "somber stone", "somber smithing stone", "kinds of stone", "kind of stone", "what stone"]
+  topics  = ["smithing stone", "somber stone", "somber smithing stone", "kinds of stone", "kind of stone", "what stone", "grey stone", "gray stone", "stones for"]
   text    = "The smithing stones are of two kinds: the plain ones for common arms, and the somber ones for arms unlike any other."
 
   [[entry.part]]

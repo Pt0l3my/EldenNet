@@ -172,6 +172,33 @@ TEST_CASE("block 11: one tic note at most, the newest spent, and the regeneratio
   CHECK(r->messages.back().joined().find("is spent") == std::string::npos);
 }
 
+TEST_CASE("block 11 knows a line that only greets, thanks or takes leave, which asks nothing of the memory (O181)") {
+  std::map<std::string, std::string> t = templates();
+  t["prompts/dialogue/11_task.j2"] = "[ user ]\n{% if pleasantry %}courtesy{% else %}matter{% endif %}";
+  const auto prompt = loaded(t);
+  Ctx ctx;
+  const auto courtesy = [&](std::vector<std::string> lines) {
+    ctx.recap = std::move(lines);
+    const auto r = prompt->render(ctx.context());
+    REQUIRE(r);
+    return r->messages.back().joined().find("courtesy") != std::string::npos;
+  };
+  for (const char* line : {"Hello.", "Good evening, Ysolde.", "hey there", "Thank you very much, my friend.",
+                           "Farewell for now.", "Well met!", "See you soon.", "Good night"}) {
+    CAPTURE(line);
+    CHECK(courtesy({line}));
+  }
+  for (const char* line : {"Hello again, do you remember me?", "Thanks for the bow.", "Good.", "So be it then.",
+                           "Good evening. I am back from the ford.", "You.", "Farewell, and mind the ford you spoke of.",
+                           "Hello, 3 times now.", "Hello Ysolde, hello, hello, my good old friend, hello."}) {
+    CAPTURE(line);
+    CHECK_FALSE(courtesy({line}));
+  }
+  CHECK_FALSE(courtesy({"I slew the giant.", "Good evening."}));  // every line since they last spoke
+  CHECK(courtesy({"Hello.", "Good evening."}));
+  CHECK_FALSE(courtesy({}));
+}
+
 TEST_CASE("block 11 lends an opener on one turn in five and a saying on one in eight, once a talk, never both") {
   std::map<std::string, std::string> t = templates();
   t["prompts/dialogue/11_task.j2"] =
