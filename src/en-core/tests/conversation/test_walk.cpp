@@ -291,13 +291,27 @@ class Walk {
   std::string trail_;
 };
 
+// A number from the environment, or `other` where it has none. MSVC's library marks getenv unsafe (config.cpp).
+std::uint32_t number(const char* name, std::uint32_t other) {
+#ifdef _MSC_VER
+  char* value = nullptr;
+  std::size_t size = 0;
+  if (_dupenv_s(&value, &size, name) != 0 || value == nullptr) return other;
+  const auto n = static_cast<std::uint32_t>(std::atoi(value));
+  std::free(value);
+  return n;
+#else
+  const char* value = std::getenv(name);
+  return value != nullptr ? static_cast<std::uint32_t>(std::atoi(value)) : other;
+#endif
+}
+
 }  // namespace
 
 TEST_CASE("a player at random: no word typed is lost without a word, and the box never opens by itself") {
-  const char* one = std::getenv("EN_WALK");
-  const char* many = std::getenv("EN_WALKS");  // with EN_WALK the first of so many, and alone that one
-  const std::uint32_t from = one != nullptr ? static_cast<std::uint32_t>(std::atoi(one)) : 1;
-  const std::uint32_t n = many != nullptr ? static_cast<std::uint32_t>(std::atoi(many)) : one != nullptr ? 1 : 200;
+  const std::uint32_t one = number("EN_WALK", 0);  // with EN_WALKS the first of so many, and alone that one
+  const std::uint32_t from = one != 0 ? one : 1;
+  const std::uint32_t n = number("EN_WALKS", one != 0 ? 1 : 200);
   std::size_t bad = 0;
   for (std::uint32_t seed = from; seed < from + n; ++seed) {
     Walk w(seed);
