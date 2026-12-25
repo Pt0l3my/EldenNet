@@ -97,9 +97,8 @@ one go, without the search words or the rule at hand, and to be held once agains
 | It should come | at least 28 of 40 lines found | 15 of 40: sellers 5 of 20, teachers 10 of 20 |
 | It shouldn't | at most 4 of 40 lines at fault | 0 of 40 |
 
-The second mark is as before, and still comes first. The first is set the same way as before: half of the lines that are
-missed today must be found. On the first set that was 24, from 8. These lines are plainer, more of them are found
-already, and so it is 28.
+The second mark is as before, and still comes first. For the first, three times today's figure, as on the first set,
+would be more lines than there are. So it asks for half of those that are missed today. The first set's 24 was that too.
 
 ### Should come
 
