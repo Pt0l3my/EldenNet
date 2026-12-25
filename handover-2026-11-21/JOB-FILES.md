@@ -129,6 +129,16 @@ end the steps that were not gathered by number, with a second run of the job, wh
   came to be asked for, found or not, near too, its two numbers, type, team, dead bit, health as none, some or all, the
   looks and times), and how the eight nearest were found by their handles beside the near list (`bodies_near`). No
   handle is written.
+- `points = true`, in `[seek]` (since package 64; it needs a `[[watch]]`): for the player's body and up to four near it
+  (within eight metres, alive), a walk from the body's own object through its pointers, six steps deep at most, once
+  the body has stood still for half a second. Of each object only the places are kept where three numbers are a point
+  within a metre sideways and 0.25 to 2.6 m over the feet: in the world, or in the body's own axes where a turn stands
+  beside them. About ten times a second each is read again and written when it has moved three millimetres. All of it
+  goes into a file of its own, `lodestar-points.bin` (384 MB at most; read and checked by `tools/tape/points.py`):
+  steps and offsets, millimetres from the feet, the body's place, turn and animation number, its kind and entity
+  number. No byte of an object stands in it as it is, so no text can; the save data's object, the character's sheet and
+  other characters' objects are not entered. The report has counts alone (`body_points`). A walk of the player's body
+  takes about half a minute, of another's half of that: give a step's wait the time for it, and do the poses after it.
 - `flags`, in `[seek]` (since package 57): event flags of the job's own, by ranges, as `[[3745, 3759], [9290, 9290]]`;
   512 at most (46 until package 61), all ranges together. They are asked with the round's own 209, once a second. The
   report's list of flags has them after those, of the kind `job`: answered or not, set at the first answer, set now,
