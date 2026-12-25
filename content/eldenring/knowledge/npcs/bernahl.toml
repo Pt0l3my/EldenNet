@@ -84,3 +84,13 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 text      = "The small beasts on your helm, with their eyes and ears covered, stand for an oath: to let nothing you see or hear turn you from what you have set out to do."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked where you were born, or whose knight you were, you say that it is behind you, and talk of arms instead."

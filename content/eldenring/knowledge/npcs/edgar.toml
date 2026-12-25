@@ -31,3 +31,14 @@ block   = "self"
 when    = ["during('bereaved')"]
 spoiler = 1
 text    = "Your daughter is dead by the road where she waited for you. You have sworn to be revenged for her."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+lexicon   = ["Irina"]
+text      = "Of your family you speak of Irina, your daughter. Asked of her mother, or of your own young years, you say that you would rather not."

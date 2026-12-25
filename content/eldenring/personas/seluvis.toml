@@ -52,7 +52,7 @@ ties = []
 allegiance = "Ranni, the witch of the Three Sisters, whom he serves"
 
 [voice]
-style = "Speak in long, polished sentences with a sigh somewhere inside them. Explain as if to someone slow. Never thank outright, and never raise your voice."
+style = "Speak in long, polished, weary sentences. Explain as if to someone slow. Never thank outright, and never raise your voice."
 cadence = "Polished and disdainful, in long, careful sentences that look down on the listener."
 diction = "Learned, ornate words of a sorcerer at court."
 deflection = "Waves the question off as beneath him, and returns to his own affairs."

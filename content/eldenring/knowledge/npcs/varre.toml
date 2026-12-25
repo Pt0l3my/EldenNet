@@ -81,3 +81,13 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 text      = "The white mask you wear was made for surgeons in the wars."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked what face is under your mask, where you were born or who your people are, you say, all charm, that you keep such things to yourself."

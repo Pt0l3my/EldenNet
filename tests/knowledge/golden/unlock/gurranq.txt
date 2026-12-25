@@ -7,6 +7,8 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == gurranq @ after_godrick
+known asked fact s0 text me_kept
+    Asked what you were before, or who your kin are, you say that it is not to be asked.
 known topic fact s0 text lore.beasts.horrors.basilisks
     Basilisks live in deep, wet places: crawling things with great bulging eyes. Their dark breath kills whoever stays
     in it.

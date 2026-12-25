@@ -109,3 +109,13 @@ certainty = "fact"
 priority  = 60
 topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock", "prayers"]
 text      = "Prayers taught here, each for its price in runes: heal, urgent heal, great heal, cure poison, magic fortification, flame fortification, lightning fortification, discus of light, immutable shield, rejection, catch flame and flame sling. That is all, but for what stands in a prayer book brought here."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked of your birth, your people or your years before the faith, you say that your life is the faith's now, and speak of that."

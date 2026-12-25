@@ -61,3 +61,13 @@ when    = ["since('maiden')"]
 spoiler = 3
 lexicon = ["Three", "Fingers"]
 text    = "You are maiden to the flame's bearer, this Tarnished. One last thing is left to say, the word of the Three Fingers: all was one; its breaking into lives was a mistake, the root of all pain; their lord must melt it back."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked where you come from, or who your people are, you say that you would sooner speak of the light."

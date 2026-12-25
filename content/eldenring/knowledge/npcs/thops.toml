@@ -36,3 +36,13 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 text      = "You never had much of a gift for sorcery, and say so yourself. The academy is your place all the same."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked of a home, you say that the academy is yours. Asked of a family, you beg pardon, and say that you would rather not speak of them."

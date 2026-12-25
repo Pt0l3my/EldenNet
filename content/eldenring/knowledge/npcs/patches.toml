@@ -94,7 +94,15 @@ when      = ["!during('wounded')"]
 certainty = "fact"
 priority  = 60
 topics    = ["not in the shop", "food", "what people eat", "hungry", "starving", "thirsty", "blanket", "bandage", "wound", "bleeding", "medicine", "heal"]
-text      = "Of food only the pickled fowl's feet are for sale here. There is no drink, no blanket or bedding, and nothing that heals a wound."
+text      = "There is no drink for sale here, no blanket or bedding, and nothing that heals a wound."
+
+[[segment]]
+id        = "stock_food"
+when      = ["!during('wounded')"]
+certainty = "fact"
+priority  = 60
+topics    = ["food", "what people eat", "hungry", "starving", "something to eat", "eaten"]
+text      = "Of food there are only pickled fowl's feet for sale here."
 
 # ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
 
@@ -105,3 +113,13 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 text      = "You have lived by robbing travellers, and showed a few others how it is done for a share of their food. It frightens you more than it pays, and you would sooner keep a shop."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked where you come from or who your people were, you say with a grin that it is nobody's business."

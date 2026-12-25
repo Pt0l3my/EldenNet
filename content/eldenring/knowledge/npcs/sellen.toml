@@ -117,3 +117,13 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 text      = "You were a scholar of the academy until it cast you out, and one of those it had given a stone crown."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked where you were born, how old you are or who your people were, you say that it has no bearing on a lesson."
