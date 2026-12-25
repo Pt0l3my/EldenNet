@@ -140,12 +140,13 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
   if (s.param == 0) return proto::Unexpected{std::string("world.param, the persona's invented row, is needed")};
   const toml::array* steps = root["step"].as_array();
   if (steps == nullptr || !steps->is_array_of_tables()) return proto::Unexpected{std::string("the scenario needs [[step]]s")};
-  constexpr std::array<std::string_view, 33> kStep = {
+  constexpr std::array<std::string_view, 34> kStep = {
       "do",       "text",          "ms",           "distance_m",  "state",    "box",    "ended",
       "last_npc", "toast",         "npc_lines",    "player_lines", "failures", "deflections",
       "regenerations", "cancels",  "note",         "at",          "flags",    "prompt_has",
       "prompt_lacks",  "name_prefixes", "who",     "pt",          "choice",   "mode",   "fact",
-      "audience", "motive",        "subject",      "other",       "to",       "heard",  "heard_to"};
+      "audience", "motive",        "subject",      "other",       "to",       "heard",  "heard_to",
+      "leaves"};
   for (std::size_t i = 0; i < steps->size(); ++i) {
     const toml::table& t = *steps->get(i)->as_table();
     const std::string where = "step[" + std::to_string(i) + "]";
@@ -163,6 +164,7 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
     }
     st.kind = static_cast<EvalStep::Kind>(k - kStepKinds.begin());
     st.text = t["text"].value_or(std::string());
+    st.leaves = t["leaves"].value_or(false);
     st.ms = static_cast<Mono>(std::max<std::int64_t>(0, t["ms"].value_or(std::int64_t{0})));
     st.distance_m = static_cast<float>(t["distance_m"].value_or(0.0));
     for (const char* key : {"state", "box", "ended", "last_npc", "toast"}) {
@@ -948,7 +950,7 @@ class Runner {
         ui(proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}});
         return;
       case EvalStep::Kind::Say:
-        ui(proto::UiEvent{proto::UiEvent::Submit{st.text}});
+        ui(proto::UiEvent{proto::UiEvent::Submit{st.text, {}, st.leaves}});
         return;
       case EvalStep::Kind::Wait:
         advance(st.ms);

@@ -465,6 +465,7 @@ TEST_CASE("chat: typing: the talk key's character swallowed, the caret moves, En
   auto sent = find<proto::UiEvent::Submit>(ev);
   REQUIRE(sent);
   CHECK(sent->text == "Hello the");
+  CHECK(sent->leaves);  // the box goes with it (chat.stay off): the core's word, which the model brings
   // The line emptied: Enter again sends nothing.
   s.g.key(0x0D, false);
   s.g.key(0x0D, true);
@@ -475,6 +476,25 @@ TEST_CASE("chat: typing: the talk key's character swallowed, the caret moves, En
   auto pad = find<proto::UiEvent::Submit>(s.poll());
   REQUIRE(pad);
   CHECK(pad->text == "Yes");
+  CHECK(pad->leaves);
+  // chat.stay on: the box stays.
+  surfaces::BoxStyle stays;
+  stays.stay = true;
+  s.o->surfaces()->style(stays);
+  s.g.type("More");
+  s.g.pad(0x1000, false);
+  s.g.pad(0x1000, true);
+  pad = find<proto::UiEvent::Submit>(s.poll());
+  REQUIRE(pad);
+  CHECK_FALSE(pad->leaves);
+  // Shut by the model: the input goes back to the game at once, with nothing in the line.
+  proto::UiModel gone = open_box();
+  gone.chat.view = proto::BoxView::Closed;
+  s.now += 40;
+  const auto shut = find<proto::UiEvent::Close>(s.show(gone));
+  REQUIRE(shut);
+  CHECK(shut->reason == proto::CloseReason::Shut);
+  CHECK(shut->draft.empty());
 }
 
 TEST_CASE("chat: the history scrolled by PgUp, PgDn, End and the pad, drawn again each time; sending returns to the "

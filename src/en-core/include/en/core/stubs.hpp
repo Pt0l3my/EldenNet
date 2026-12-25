@@ -145,6 +145,11 @@ class StubPager final : public Pager {
       s.page.last = ended_ && waiting_.empty();
       return s;
     }
+    [[nodiscard]] std::string rest() const override {
+      std::string out;
+      for (const std::string& s : waiting_) out += (out.empty() ? "" : " ") + s;
+      return out;
+    }
 
    private:
     std::vector<std::string> waiting_;

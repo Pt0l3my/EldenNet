@@ -277,6 +277,7 @@ struct SpeechTap::Impl {
     }
     void end() override { inner_->end(); }
     core::Sealing next(core::Mono now) override { return inner_->next(now); }
+    [[nodiscard]] std::string rest() const override { return inner_->rest(); }
 
    private:
     std::unique_ptr<core::ReplyPager> inner_;

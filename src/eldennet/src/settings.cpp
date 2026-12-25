@@ -267,6 +267,8 @@ void read_chat(Reader& r, const toml::table& t, Settings& s) {
       if (const auto n = r.count(v, where, kChatOpacity)) s.chat.opacity = *n;
     } else if (key == "times") {
       if (const auto b = r.boolean(v, where)) s.chat.times = *b;
+    } else if (key == "stay") {
+      if (const auto b = r.boolean(v, where)) s.chat.stay = *b;
     } else if (key == "x") {
       if (const auto n = r.number(v, where, kChatFraction)) s.chat.x = *n;
     } else if (key == "y") {
@@ -650,6 +652,7 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
   text("chat.text_size", kChatTextSizes[s.chat.text_size % kChatTextSizes.size()]);
   number("chat.opacity", s.chat.opacity);
   flag("chat.times", s.chat.times);
+  flag("chat.stay", s.chat.stay);
   for (const auto& [slot, set] : s.behaviour.allow) {
     SettingsEdit e;
     e.key = "allow." + slot;

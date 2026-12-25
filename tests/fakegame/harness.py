@@ -13,6 +13,7 @@ Under Wine the process's exit status keeps only the low 8 bits of the Windows ex
 Every name and number the cases check is the fake game's own, invented (README.md).
 """
 import argparse
+import datetime
 import hashlib
 import importlib.util
 import json
@@ -3071,7 +3072,10 @@ TALK_PAGE_PROBE = "144,362,816,432,232,226,208,72"
 # The box's input row (proposal 0012 §3.1: 0.46 W, attached to the bottom edge, 147 px tall at this scale; its input
 # from 106 to 127 px below its top): the typed line's ink, or the placeholder's muted words, which are within 72 too.
 TALK_BOX_PROBE = "262,499,698,521,232,226,208,72"
-TALK_SETTINGS = 'schema = 2\ndebug = { panel = false, record_sessions = false, log_level = "debug" }\n'
+# The box kept open after a line is sent (chat.stay), so that a case can send another, or close it itself; as shipped it
+# goes with the line, which the case talk-goes holds.
+STAYS = "chat = { stay = true }\n"
+TALK_SETTINGS = 'schema = 2\ndebug = { panel = false, record_sessions = false, log_level = "debug" }\n' + STAYS
 TALK_RUNS = {}
 
 
@@ -3411,7 +3415,7 @@ def browse_by_hand(paths, out):
         with open(os.path.join(folder, name), "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
 
-    settings = lambda rows: TALK_SETTINGS + "%s\n[setup]\ndone = true\n[chat]\nrows = %d\n[features]\ncallout = false\n" % (
+    settings = lambda rows: TALK_SETTINGS.replace(STAYS, "") + "%s\n[setup]\ndone = true\n[chat]\nrows = %d\n[features]\ncallout = false\n" % (
         CONFIG_NOTE, rows)
     labels = lambda b: [c.get("label") for c in b.get("checks", [])]
     shows = lambda key, value: lambda b: b.get("values", {}).get(key) == value
@@ -3663,7 +3667,8 @@ case("launcher-eldennet-graceui-talk-calls", LGAME + ["--dll", "{eldennetdll}", 
 # No Workshop frame holds the character's name, the server's address or its path; the prompt's words and the line typed
 # reach no log line.
 WORKSHOP_TYPED = "Good evening from Test Wanderer"  # --type-at's list takes no comma
-WORKSHOP_TALK_SETTINGS = 'schema = 2\ndebug = { panel = true, record_sessions = false, log_level = "debug" }\n'
+WORKSHOP_TALK_SETTINGS = ('schema = 2\ndebug = { panel = true, record_sessions = false, log_level = "debug" }\n' +
+                          STAYS)
 
 
 def browse_talk_workshop(paths, out):
@@ -3894,6 +3899,51 @@ case("launcher-eldennet-graceui-talk", LGAME + ["--dll", "{eldennetdll}", "--con
           "swallowed, a scripted reply from a local model server shown in the lower third, acknowledged on its first "
           "frame and committed on display, and Esc closing the box; no chat text in the log; the request says the hour "
           "and how the Tarnished looks")
+
+
+# The box as shipped (chat.stay off; the owner, 2026-12-25): it goes once the line is sent and the game has its input
+# back; the reply comes in the lower third all the same, B brings the box back in the same talk, and a second line sends
+# it away again.
+GOES_KEYS = "1500:b,1700:return,2200:b,2330:return"
+GOES_REPORTS = TALK_REPORTS + ",2260,2400"
+GOES_TYPED = "Farewell then"
+
+
+def check_talk_goes(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    counts = server.snapshot() if server is not None else {}
+    if server is not None:
+        server.close()
+    failures = []
+    chats = [(e.get("what"), e.get("reason")) for e in r.events("ELDENNET", "chat")
+             if e.get("what") in ("opened", "submit", "close")]
+    need(chats == [("opened", None), ("submit", None), ("close", "shut")] * 2, "the box's road: %s" % chats, failures)
+    asked = [e.get("what") for e in r.events("ELDENNET", "key")]
+    need(asked == ["opened", "again"], "what the two presses of B made: %s" % asked, failures)
+    failures += want_grace(r, 1530, holder=2)  # the box up, holding the keyboard
+    failures += want_grace(r, 1800, holder=0, probe=lambda v: int(v) > 0)  # gone, and the reply in the lower third
+    failures += want_grace(r, 2260, holder=2)  # brought back
+    failures += want_grace(r, 2400, holder=0)
+    failures += any_line(r, "ELDENNET", "chat", what="page_shown", index=0)
+    failures += any_line(r, "ELDENNET", "commit", kind="npc_said", page=0)
+    said = [e for e in r.events("ELDENNET", "commit") if e.get("kind") == "player_said"]
+    need([e.get("chars") for e in said] == [str(len(TALK_TYPED)), str(len(GOES_TYPED))],
+         "the lines the Tarnished said: %s" % said, failures)
+    started = [e for e in r.events("ELDENNET", "commit") if e.get("kind") == "started"]
+    need(len(started) == 1, "%d talks begun, wanted the one" % len(started), failures)
+    need(counts.get("open_chats", 0) >= 2, "the model server answered %s" % counts, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-talk-goes", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", GOES_KEYS, "--type-at",
+          "1560:" + TALK_TYPED + ",2260:" + GOES_TYPED, "--grace-report", GOES_REPORTS, "--grace-probe",
+          TALK_PAGE_PROBE, frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS.replace(STAYS, ""), probe=True, then=install_talk), check=check_talk_goes,
+     what="The chat box as shipped: gone with the line sent, the game's input given back, the reply in the lower "
+          "third; B brings it back in the same talk, and a second line sends it away again")
 
 
 # The same conversation with a table that has only the rows EldenNet's own table of the game has (as_table), as a player
@@ -5838,7 +5888,7 @@ case("launcher-eldennet-graceui-forget", LGAME + ["--dll", "{eldennetdll}", "--c
 # the game; after it, typing reaches the game and F11 opens the view.
 LEAK_KEYS = "1500:b,1620:f11,1680:f5,1700:f5,1800:escape,1900:b,1960:return,2000:escape,2200:f11"
 LEAK_REPORTS = "1440,1540,1660,1690,1760,1860,1940,1990,2040,2160,2260"
-LEAK_SETTINGS = 'schema = 2\ndebug = { panel = true, record_sessions = false, log_level = "debug" }\n'
+LEAK_SETTINGS = 'schema = 2\ndebug = { panel = true, record_sessions = false, log_level = "debug" }\n' + STAYS
 
 
 def check_talk_leaks(r):
@@ -6535,7 +6585,7 @@ case("launcher-eldennet-graceui-chatbox-pick", LGAME + ["--dll", "{eldennetdll}"
 # another block: the others leave the foot, and the partner stays, as the one spoken to hears wherever the player
 # stands (MEM §1.1). "+N more" is hit at the place of the first name it stands for (here the fourth). All of it under
 # GraceUI's Plain text, kept on in its settings: every line in Noto Sans, the italic by colour alone (O134).
-FOOT_SETTINGS = TALK_SETTINGS + 'chat = { width = 20, text_size = "large" }\n'
+FOOT_SETTINGS = TALK_SETTINGS.replace(STAYS, 'chat = { stay = true, width = 20, text_size = "large" }\n')
 FOOT_KEYS = "1500:b,1620:return,2040:return,2440:return,2860:prior,2920:end"
 FOOT_TYPED = "1560:Good evening,1980:Fine work,2380:Farewell"
 FOOT_POINTER = ("1540:hit:foot:0,1580:hit:foot_more:3,1600:hit:foot:3,2880:hit:latest:0,2940:hit:latest:0,"
@@ -11005,7 +11055,7 @@ def check_read_speaker(result, plan=13):
     last, after = "", []
     if os.path.exists(log):
         with open(log, errors="replace") as f:
-            lines = [line for line in f.read().splitlines() if line.strip()]
+            lines = [line for line in unstamped(f.read()).splitlines() if line.strip()]
         reads = [i for i, line in enumerate(lines) if line.startswith("ELDENNET read ")]
         if reads:
             last = lines[reads[-1]]
@@ -12363,7 +12413,7 @@ def launcher_log_lines(result):
     if not os.path.exists(path):
         return []
     with open(path, encoding="utf-8", errors="replace") as f:
-        return [l.rstrip("\r\n") for l in f]
+        return [unstamped(l.rstrip("\r\n")) for l in f]
 
 
 def check_console_blocked(*events, statuses=5):
@@ -12669,8 +12719,37 @@ def check_rtti(pe, d):
 
 # --- Running -------------------------------------------------------------------------------------------------------------
 
+# The date and time every row of EldenNet's logs opens with (en-proto's log_stamp.hpp); the cases read the rows without.
+STAMP = re.compile(r"^\[[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}\] (?=(?:ELDENNET|LAUNCHER|DASHBOARD) )",
+                   re.M)
+
+
+def unstamped(text):
+    return STAMP.sub("", text)
+
+
+def check_stamps(appdata):
+    """Every row of EldenNet's own logs opens with a date and time, and the day is the PC's (or a day beside it)."""
+    failures = []
+    today = datetime.date.today()
+    for name in ("eldennet.log", "launcher.log", "dashboard.log", "dashboard-program.log"):
+        path = os.path.join(appdata, "EldenNet", "logs", name)
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8", errors="replace") as f:
+            rows = [l for l in f.read().splitlines() if l.strip()]
+        bare = [l for l in rows if not STAMP.match(l)]
+        need(not bare, "%s: %d of %d rows with no date and time, first %r" % (
+            name, len(bare), len(rows), bare[0][:80] if bare else ""), failures)
+        days = {l[1:11] for l in rows if STAMP.match(l)}
+        near = {(today + datetime.timedelta(days=d)).isoformat() for d in (-1, 0, 1)}
+        need(days <= near, "%s: dated %s" % (name, sorted(days - near)[:3]), failures)
+    return failures
+
+
 class Result:
     def __init__(self, code, out, err, killed, status_text=""):
+        status_text = unstamped(status_text)
         self.code = code
         self.out = out
         self.err = err
@@ -13768,6 +13847,8 @@ def cmd_run(args, rerun=False):
         need(not any(re.search(pattern, l) for l in result.lines), "a line matches %r" % pattern, failures)
     if c.check is not None:
         failures += c.check(result)
+    if "appdata" in paths:
+        failures += check_stamps(paths["appdata"])
     if c.name == "describe":
         try:
             d = json.loads(next(l for l in result.lines if l.startswith("{")))

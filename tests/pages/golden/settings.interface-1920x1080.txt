@@ -238,105 +238,96 @@ text    ink.hi       1672,  95  188x28   clip1 glyphs 17 "Reset place and size"
 text    ink.mute      340, 136  608x25   clip1 glyphs 60 "How EldenNet looks in game: its chat box, and where people's lines show."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
-fill    ground.2      340, 201 1540x395  r5 clip1
-stroke  rule          340, 201 1540x395  r5 w1 clip1
+fill    ground.2      340, 201 1540x480  r5 clip1
+stroke  rule          340, 201 1540x480  r5 w1 clip1
 text    gold          365, 221   77x20   clip1 glyphs 7 "Chat box"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 line    rule          365, 256 1490x1    clip1
-text    ink.hi        365, 272   47x28   clip1 glyphs 5 "Width"
-text    ink.mute      365, 306 1122x25   clip1 glyphs 109 "How much of the screen's width the chat box takes, never less than 360 pixels at the menu's size. Takes effect at once. Default: 46%."
-text    ink.body     1814, 274   26x25   clip1 glyphs 3 "46%"
-fill    ground.well  1520, 284  240x5    r2 clip1
-fill    gold         1520, 284  125x5    r2 clip1
-circle  gold.hi      1636, 277   18x18   clip1
-line    rule          365, 341 1490x1    clip1
-text    ink.hi        365, 357  169x28   clip1 glyphs 15 "Lines kept in view"
-text    ink.body     1831, 359    9x25   clip1 glyphs 1 "6"
-fill    ground.well  1520, 369  240x5    r2 clip1
-fill    gold         1520, 369   69x5    r2 clip1
-circle  gold.hi      1580, 362   18x18   clip1
-line    rule          365, 401 1490x1    clip1
-text    ink.hi        365, 417   84x28   clip1 glyphs 8 "Text size"
-stroke  edge         1505, 412  350x38   r3 w1 clip1
-text    ink.mute     1541, 419   42x25   clip1 glyphs 5 "Small"
-fill    ground.3     1620, 413  120x36   r3 clip1
-text    gold.hi      1655, 419   51x25   clip1 glyphs 6 "Medium"
-text    ink.mute     1777, 419   42x25   clip1 glyphs 5 "Large"
-line    rule          365, 461 1490x1    clip1
-text    ink.hi        365, 477   94x28   clip1 glyphs 10 "Background"
-text    ink.body     1814, 479   26x25   clip1 glyphs 3 "80%"
-fill    ground.well  1520, 489  240x5    r2 clip1
-fill    gold         1520, 489  137x5    r2 clip1
-circle  gold.hi      1648, 482   18x18   clip1
-line    rule          365, 521 1490x1    clip1
-text    ink.hi        365, 537  244x28   clip1 glyphs 21 "Show the time of each line"
-fill    gold         1805, 537   50x28   r14 clip1
-circle  on.gold      1831, 541   20x20   clip1
-fill    ground.2      340, 616 1540x130  r5 clip1
-stroke  rule          340, 616 1540x130  r5 w1 clip1
-text    gold          365, 636  221x20   clip1 glyphs 20 "What people say unasked"
-segment ink.mute     1843, 644    4x4    w2 clip1 ^
-segment ink.mute     1847, 644    4x4    r1 w2 clip1 v
-line    rule          365, 671 1490x1    clip1
-text    ink.hi        365, 687  159x28   clip1 glyphs 15 "Lines above heads"
-fill    gold         1805, 687   50x28   r14 clip1
-circle  on.gold      1831, 691   20x20   clip1
-fill    ground.2      340, 766 1540x180  r5 clip1
-stroke  rule          340, 766 1540x180  r5 w1 clip1
-text    gold          365, 786  221x20   clip1 glyphs 21 "Your journey's pictures"
-segment ink.mute     1843, 794    4x4    w2 clip1 ^
-segment ink.mute     1847, 794    4x4    r1 w2 clip1 v
-text    ink.mute      365, 811 1375x25   clip1 glyphs 131 "A picture of the game is taken at each step of your journey and kept on this PC, for Characters › Journey. To take none, turn EldenNet's pictures off on GraceUI › "
-text    ink.mute      365, 836  127x25   clip1 glyphs 14 "Installed mods."
-line    rule          365, 871 1490x1    clip1
-text    ink.hi        365, 887  188x28   clip1 glyphs 18 "Pictures per journey"
-text    ink.body     1814, 889   26x25   clip1 glyphs 3 "300"
-fill    ground.well  1520, 899  240x5    r2 clip1
-fill    gold         1520, 899   35x5    r2 clip1
-circle  gold.hi      1546, 892   18x18   clip1
-fill    ground.2      340, 966 1540x163  r5 clip1
-stroke  rule          340, 966 1540x163  r5 w1 clip1
-text    gold          365, 986   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1016  730x1    clip1
-text    ink.hi        380,1026  188x28   clip1 glyphs 20 "graceui/graceui.menu"
-segment gold         1063,1040   14x0    w2 clip1 v
-segment gold         1072,1035    5x5    w2 clip1 v
-segment gold         1072,1040    5x5    r1 w2 clip1 ^
-line    rule         1125,1016  730x1    clip1
-text    ink.hi       1140,1026   66x28   clip1 glyphs 7 "Journey"
-text    ink.mute     1140,1054  692x25   clip1 glyphs 66 "The people you have met on this journey and what happened with them, each a chain "
-text    ink.mute     1140,1079  177x25   clip1 glyphs 18 "along your play time."
-segment gold         1823,1040   14x0    w2 clip1 v
-segment gold         1832,1035    5x5    w2 clip1 v
-segment gold         1832,1040    5x5    r1 w2 clip1 ^
+text    ink.hi        365, 272  291x28   clip1 glyphs 26 "Keep the box open after sending"
+text    ink.mute      365, 306 1426x25   clip1 glyphs 135 "Off, the chat box goes once you send a line, the answer comes as subtitles, and the talk key brings the box back. On, it stays until you close it. Takes effect at once. "
+text    ink.mute      365, 331  110x25   clip1 glyphs 12 "Default: Off."
+fill    ground.well  1805, 272   50x28   r14 clip1
+stroke  edge         1805, 272   50x28   r14 w1 clip1
+circle  ink.mute     1809, 276   20x20   clip1
+line    rule          365, 366 1490x1    clip1
+text    ink.hi        365, 382   47x28   clip1 glyphs 5 "Width"
+text    ink.body     1814, 384   26x25   clip1 glyphs 3 "46%"
+fill    ground.well  1520, 394  240x5    r2 clip1
+fill    gold         1520, 394  125x5    r2 clip1
+circle  gold.hi      1636, 387   18x18   clip1
+line    rule          365, 426 1490x1    clip1
+text    ink.hi        365, 442  169x28   clip1 glyphs 15 "Lines kept in view"
+text    ink.body     1831, 444    9x25   clip1 glyphs 1 "6"
+fill    ground.well  1520, 454  240x5    r2 clip1
+fill    gold         1520, 454   69x5    r2 clip1
+circle  gold.hi      1580, 447   18x18   clip1
+line    rule          365, 486 1490x1    clip1
+text    ink.hi        365, 502   84x28   clip1 glyphs 8 "Text size"
+stroke  edge         1505, 497  350x38   r3 w1 clip1
+text    ink.mute     1541, 504   42x25   clip1 glyphs 5 "Small"
+fill    ground.3     1620, 498  120x36   r3 clip1
+text    gold.hi      1655, 504   51x25   clip1 glyphs 6 "Medium"
+text    ink.mute     1777, 504   42x25   clip1 glyphs 5 "Large"
+line    rule          365, 546 1490x1    clip1
+text    ink.hi        365, 562   94x28   clip1 glyphs 10 "Background"
+text    ink.body     1814, 564   26x25   clip1 glyphs 3 "80%"
+fill    ground.well  1520, 574  240x5    r2 clip1
+fill    gold         1520, 574  137x5    r2 clip1
+circle  gold.hi      1648, 567   18x18   clip1
+line    rule          365, 606 1490x1    clip1
+text    ink.hi        365, 622  244x28   clip1 glyphs 21 "Show the time of each line"
+fill    gold         1805, 622   50x28   r14 clip1
+circle  on.gold      1831, 626   20x20   clip1
+fill    ground.2      340, 701 1540x130  r5 clip1
+stroke  rule          340, 701 1540x130  r5 w1 clip1
+text    gold          365, 721  221x20   clip1 glyphs 20 "What people say unasked"
+segment ink.mute     1843, 729    4x4    w2 clip1 ^
+segment ink.mute     1847, 729    4x4    r1 w2 clip1 v
+line    rule          365, 756 1490x1    clip1
+text    ink.hi        365, 772  159x28   clip1 glyphs 15 "Lines above heads"
+fill    gold         1805, 772   50x28   r14 clip1
+circle  on.gold      1831, 776   20x20   clip1
+fill    ground.2      340, 851 1540x180  r5 clip1
+stroke  rule          340, 851 1540x180  r5 w1 clip1
+text    gold          365, 871  221x20   clip1 glyphs 21 "Your journey's pictures"
+segment ink.mute     1843, 879    4x4    w2 clip1 ^
+segment ink.mute     1847, 879    4x4    r1 w2 clip1 v
+text    ink.mute      365, 896 1375x25   clip1 glyphs 131 "A picture of the game is taken at each step of your journey and kept on this PC, for Characters › Journey. To take none, turn EldenNet's pictures off on GraceUI › "
+text    ink.mute      365, 921  127x25   clip1 glyphs 14 "Installed mods."
+line    rule          365, 956 1490x1    clip1
+text    ink.hi        365, 972  188x28   clip1 glyphs 18 "Pictures per journey"
+text    ink.body     1814, 974   26x25   clip1 glyphs 3 "300"
+fill    ground.well  1520, 984  240x5    r2 clip1
+fill    gold         1520, 984   35x5    r2 clip1
+circle  gold.hi      1546, 977   18x18   clip1
+fill    ground.2      340,1051 1540x163  r5 clip1
+stroke  rule          340,1051 1540x163  r5 w1 clip1
+text    gold          365,1071   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1101  730x1    clip1
+text    ink.hi        380,1111  188x28   clip1 glyphs 20 "graceui/graceui.menu"
+segment gold         1063,1125   14x0    w2 clip1 v
+segment gold         1072,1120    5x5    w2 clip1 v
+segment gold         1072,1125    5x5    r1 w2 clip1 ^
+line    rule         1125,1101  730x1    clip1
+text    ink.hi       1140,1111   66x28   clip1 glyphs 7 "Journey"
+text    ink.mute     1140,1139  692x25   clip1 glyphs 66 "The people you have met on this journey and what happened with them, each a chain "
+text    ink.mute     1140,1164  177x25   clip1 glyphs 18 "along your play time."
+segment gold         1823,1125   14x0    w2 clip1 v
+segment gold         1832,1120    5x5    w2 clip1 v
+segment gold         1832,1125    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
-fill    ground.well   340,1044   55x28   r3
-stroke  edge          340,1044   55x28   r3 w1
-fill    ink.body      354,1057    9x2   
-tri     ink.body      348,1051    7x14   <
-fill    ink.body      372,1057    9x2   
-tri     ink.body      380,1051    7x14   >
-text    ink.faint     402,1045   51x25   glyphs 6 "Change"
-fill    ground.well   477,1044  110x28   r3
-stroke  edge          477,1044  110x28   r3 w1
-text    ink.body      485,1046   52x25   glyphs 6 "Shift+"
-fill    ink.body      547,1057    9x2   
-tri     ink.body      541,1051    7x14   <
-fill    ink.body      565,1057    9x2   
-tri     ink.body      573,1051    7x14   >
-text    ink.faint     595,1045   51x25   glyphs 5 "By ten"
-fill    ground.well   670,1044   60x28   r3
-stroke  edge          670,1044   60x28   r3 w1
-text    ink.body      678,1046   44x25   glyphs 5 "Enter"
-text    ink.faint     737,1045   34x25   glyphs 4 "Type"
-fill    ground.well   796,1044   25x28   r3
-stroke  edge          796,1044   25x28   r3 w1
-text    ink.body      804,1046    9x25   glyphs 1 "R"
-text    ink.faint     828,1045   42x25   glyphs 5 "Reset"
-fill    ground.well   895,1044   42x28   r3
-stroke  edge          895,1044   42x28   r3 w1
-text    ink.body      903,1046   26x25   glyphs 3 "Esc"
-text    ink.faint     944,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi      1502, 266  356x41   r5 w3 clip1
-# 334 items, 10504 vertices, 35106 indices, 4 commands; check_draw_list: passes
+fill    ground.well   340,1044   60x28   r3
+stroke  edge          340,1044   60x28   r3 w1
+text    ink.body      348,1046   44x25   glyphs 5 "Enter"
+text    ink.faint     407,1045   51x25   glyphs 6 "Toggle"
+fill    ground.well   482,1044   25x28   r3
+stroke  edge          482,1044   25x28   r3 w1
+text    ink.body      490,1046    9x25   glyphs 1 "R"
+text    ink.faint     514,1045   42x25   glyphs 5 "Reset"
+fill    ground.well   581,1044   42x28   r3
+stroke  edge          581,1044   42x28   r3 w1
+text    ink.body      589,1046   26x25   glyphs 3 "Esc"
+text    ink.faint     631,1045   34x25   glyphs 4 "Back"
+stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
+# 316 items, 10420 vertices, 34674 indices, 4 commands; check_draw_list: passes

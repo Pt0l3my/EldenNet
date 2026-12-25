@@ -289,6 +289,9 @@ struct UiEvent {
     // the rules' pick (O97). `text` holds the line without the `@Name` that named it. Its `{}` lets `Submit{text}` name
     // no addressee without a missing-initializer warning (clang-cl builds with /WX).
     std::string to{};
+    // The box goes once the line is sent (chat.stay off, the default; the owner, 2026-12-25): the reply is read as
+    // subtitles, and the talk key brings the box back. A line given back keeps it.
+    bool leaves = false;
 
     friend bool operator==(const Submit&, const Submit&) = default;
   };

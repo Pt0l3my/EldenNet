@@ -589,10 +589,12 @@ TEST_CASE("settings: chat, the chat box's width, rows, text size, ground and tim
   CHECK(s.settings.chat == ChatBoxSettings{60, 12, 2, 90, false});
   CHECK(parse_settings("chat = { width = 20, rows = 2, opacity = 60, text_size = \"small\" }\n", false).settings.chat ==
         ChatBoxSettings{20, 2, 0, 60, true});
+  CHECK_FALSE(parse_settings("", false).settings.chat.stay);  // gone with the line sent, unless the player says so
+  CHECK(parse_settings("chat = { stay = true }\n", false).settings.chat.stay);
   for (const char* text : {"chat = { width = 19 }\n", "chat = { width = 71 }\n", "chat = { rows = 1 }\n",
                            "chat = { rows = 17 }\n", "chat = { rows = 6.5 }\n", "chat = { opacity = 59 }\n",
                            "chat = { opacity = 96 }\n", "chat = { text_size = \"huge\" }\n",
-                           "chat = { times = \"on\" }\n", "chat = { place = 1 }\n", "chat = 3\n"}) {
+                           "chat = { times = \"on\" }\n", "chat = { stay = 1 }\n", "chat = { place = 1 }\n", "chat = 3\n"}) {
     CAPTURE(text);
     CHECK(parse_settings(text, false).refused);
   }

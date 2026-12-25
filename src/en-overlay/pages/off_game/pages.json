@@ -477,6 +477,7 @@
             {
               "kind": "settings",
               "keys": [
+                "chat.stay",
                 "chat.width",
                 "chat.rows",
                 "chat.text_size",
