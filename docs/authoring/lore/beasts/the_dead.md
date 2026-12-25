@@ -29,3 +29,12 @@ For `knowledge/lore/beasts/the_dead.toml` (B6). Rests on the primer's `powers.de
 - **Leaves out:** their name in the game; where each is met.
 - **Test questions:** what they want; how to be rid of one.
 - **Lexicon:** Deathroot.
+
+### rotting: the dead with flesh on them (B99)
+- **Held to be so:**
+  - [W, the page on them] The walking dead that are not bones: many together at graves and in catacombs, slow; they
+    take after the ground that they stand on.
+- **Who would know it, and from when:** as the entry `risen`; from the start.
+- **Versions:** none.
+- **Leaves out:** the poison and the blood that some of them carry.
+- **Test questions:** why corpses walk about the graves.
