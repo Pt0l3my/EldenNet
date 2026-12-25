@@ -909,7 +909,9 @@ TEST_CASE("chat: behind another window the box stays with its words, and has inp
   SUBCASE("in front again: the same words, typed on") {
     s.g.input_answer = GRACEUI_INPUT_GRANTED;
     s.now += 300;
-    CHECK(s.show(open_box()).empty());
+    const auto back = s.show(open_box());
+    CHECK(back.size() == 1);
+    CHECK(find<proto::UiEvent::Typing>(back));  // what was typed before is told with the input back
     CHECK(s.g.holding);
     CHECK_FALSE(s.o->surfaces()->away());
     s.g.type(", then");
