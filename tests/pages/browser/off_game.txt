@@ -200,7 +200,7 @@ page characters.journey:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Interface
-  How EldenNet looks in game: its chat box, and where people's lines show. Changes apply the next time you play.
+  How EldenNet looks in game: its chat box, and the words over people's heads. Changes apply the next time you play.
 page characters.named:
   Named NPCs
   You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
@@ -405,7 +405,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 85
+  All 88
   As shipped
   Content
   Included
@@ -671,7 +671,7 @@ page characters.journey:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Interface
-  How EldenNet looks in game: its chat box, and where people's lines show. Changes apply the next time you play.
+  How EldenNet looks in game: its chat box, and the words over people's heads. Changes apply the next time you play.
 page characters.named:
   Named NPCs
   You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
@@ -876,7 +876,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 85
+  All 88
   As shipped
   Content
   Included
@@ -1144,7 +1144,7 @@ page characters.journey:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Interface
-  How EldenNet looks in game: its chat box, and where people's lines show. Changes apply the next time you play.
+  How EldenNet looks in game: its chat box, and the words over people's heads. Changes apply the next time you play.
 page characters.named:
   Named NPCs
   You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
@@ -1349,7 +1349,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 85
+  All 88
   As shipped
   Content
   Included

@@ -159,8 +159,14 @@ std::uint64_t Follower::publish() noexcept {
 }
 
 Drawn Follower::take_counts() noexcept {
-  return Drawn{frames_.exchange(0, std::memory_order_relaxed), moved_.exchange(0, std::memory_order_relaxed),
-               spent_us_.exchange(0, std::memory_order_relaxed), gap_told_.load(std::memory_order_relaxed)};
+  Drawn out;
+  out.frames = frames_.exchange(0, std::memory_order_relaxed);
+  out.moved = moved_.exchange(0, std::memory_order_relaxed);
+  out.spent_us = spent_us_.exchange(0, std::memory_order_relaxed);
+  const std::uint64_t all = spent_all_us_.exchange(0, std::memory_order_relaxed);
+  if (out.frames != 0) out.mean_us = static_cast<std::uint32_t>(all / out.frames);
+  out.gap_us = gap_told_.load(std::memory_order_relaxed);
+  return out;
 }
 
 Follower::Moment Follower::moment(std::uint64_t now_us) noexcept {
@@ -332,8 +338,11 @@ std::uint32_t Follower::on_present(void* user, const GraceUiPresentFrame* frame,
   auto& self = *static_cast<Follower*>(user);
   const auto spent = static_cast<std::uint32_t>(std::clamp(frame->spent_us, 0.0f, 1e6f));  // the frame before's
   if (spent > self.spent_us_.load(std::memory_order_relaxed)) self.spent_us_.store(spent, std::memory_order_relaxed);
+  if (self.drew_.load(std::memory_order_relaxed)) self.spent_all_us_.fetch_add(spent, std::memory_order_relaxed);
   const auto now = static_cast<std::uint64_t>(std::max<std::int64_t>(frame->time_us, 0));
-  return self.frame(now, *list) ? GRACEUI_PRESENT_DRAW : GRACEUI_PRESENT_KEEP;
+  const bool drew = self.frame(now, *list);
+  self.drew_.store(drew, std::memory_order_relaxed);
+  return drew ? GRACEUI_PRESENT_DRAW : GRACEUI_PRESENT_KEEP;
 }
 
 // ---- Where a page is ----
