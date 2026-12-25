@@ -4484,6 +4484,42 @@ case("launcher-eldennet-graceui-talk-portrait", LGAME + ["--dll", "{eldennetdll}
           "the character stood in it, kept by GraceUI, and shown while they speak")
 
 
+# The same with the box as shipped, gone as the line is sent (O253, WHY 1868): the ground right of the words' block.
+PORTRAIT_WORDS_PROBE = "704,300,956,530,11,10,8,8"
+
+
+def check_talk_portrait_goes(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = []
+    by = PORTRAIT_LATER
+    said = [(e.get("capture"), e.get("shown")) for e in r.events("ELDENNET", "portrait")]
+    need(said.count(("taken", None)) == 1 and said.count((None, "ready")) == 1, "the portrait's lines: %s" % said,
+         failures)
+    failures += want_grace(r, 1530 + by, holder=2)  # the box up, before any word of theirs
+    failures += want_grace(r, 1800 + by, holder=0, probe=lambda v: int(v) > 0)  # gone, and the words up
+    probes = {int(e["frame"]): int(e.get("probe2") or 0) for e in r.events("FAKEGAME", "grace")}
+    words = 1800 + by
+    need(probes.get(words, 0) > 0, "no portrait beside the words: %s" % probes, failures)
+    need(not any(n for f, n in probes.items() if f < 1700 + by or f > 2600 + by), "a portrait with no words: %s" % probes,
+         failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-talk-portrait-goes", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--foe-flag", "%d,23" % PORTRAIT_FLAG,
+          "--press-keys", later("1500:b,1700:return"), "--type-at", later("1560:" + TALK_TYPED),
+          "--grace-report", later(TALK_REPORTS) + ",2950", "--grace-probe", TALK_PAGE_PROBE,
+          "--grace-probe", PORTRAIT_WORDS_PROBE, frames=2700 + PORTRAIT_LATER),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS.replace(STAYS, ""), probe=True, then=install_talk_portrait),
+     check=check_talk_portrait_goes,
+     what="The same companion with the chat box as shipped, gone once the line is sent: the portrait stands beside the "
+          "words, and goes when they go")
+
+
 # The strip's last row, at the panel's foot: the strip has no hints and no input row under it.
 VISIT_STRIP_PROBE = "262,521,698,539,232,226,208,72"
 
