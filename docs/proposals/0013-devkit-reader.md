@@ -1502,6 +1502,21 @@ it, on every way there. A kind that speaks, offers an answer or sets a flag is r
 
 *What it can't tell:* what the numbers mean. That an animation turns somebody is seen in play (Lodestar), and the list says who has it and when.
 
+### 20.11 The reader's own process answers (2026-12-25)
+
+`eldennet-devkit.exe` answers the question `Lines` of the messages' version 3 (`test/next-lines` bb68d0e7). Until now it said "unsupported".
+
+- **Whose talk:** a talk by its number, or a body by its map with the entity's number, the character's row or both. The number is looked for on that map and in the larger squares over it, since some bodies of the open world stand in those. Where the row that is
+  told isn't the body's, or two bodies fit, the answer is "unknown" and never a guess. A body without a talk is "silent".
+- **Where its script lies** nothing says but the maps' binders of them, so the reader looks: first the body's own map, then its area's first number, the larger squares, and its area's other blocks, and only then every number that a map can have. What it finds
+  on the way it remembers, and the script asked for last stays open. A talk that has no script, as 16 of our people's 137 have none, takes that whole look **once** in a session. By 15.12's times that is LIKELY three to five seconds of one thread on the owner's PC;
+  a first look near the body LIKELY takes well under one.
+- **What is told:** 20.8's run, as rows of the talk sheet: up to 32 lines, the reason why it ends there, and behind each of up to 16 answers the same. The rows that follow each of them come from the sheet, which the asker has.
+- **What must be told to it:** the flags as they stand. The answer names those that the talk asks and that weren't told, up to 512, with those that held the run up always among them. Flags 6000 and 6001 aren't asked for (20.9).
+- **What a question's number means** is in one place (`talk_leads`), for this and for the count. It holds what the game's own scripts have borne out or made LIKELY; `en-0113` settles more.
+- **What is not told:** no word of a line, and nothing goes into a file or a log.
+- **Checked** on invented maps and scripts, on Linux and in the Windows build, with a fuzz target of its own (732,000 inputs) that holds each answer to the messages' own rules. On the game's scripts nothing is proved before `en-0113`.
+
 ## 21. A character's own recordings, for their voice (V5; O260, K864, 2026-12-25)
 
 What V5 has to give is a plain recording of 3 to 30 s in one voice, with its words where they are known (K870). This is the answer on paper: from public sources and a trial on
