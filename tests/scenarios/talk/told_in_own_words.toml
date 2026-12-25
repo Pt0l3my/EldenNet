@@ -42,7 +42,7 @@ state = "open"
 npc_lines = 1
 failures = 0
 prompt_has = [
-  "You have this to tell the Tarnished: \"Ah. You again. My cousin Osric went down to the Drowned Mill, three nights ago. He carried our father's lantern. Find him, I beg you. Or bring me the lantern, at least.\" Tell it in your own words",
+  "You have this to tell the Tarnished now, whatever you keep to yourself otherwise: \"Ah. You again. My cousin Osric went down to the Drowned Mill, three nights ago. He carried our father's lantern. Find him, I beg you. Or bring me the lantern, at least.\" Tell it anew, as you would put it yourself",
   "Answer as Kalé",
 ]
 prompt_lacks = ["Recall:", "this leg"]
@@ -61,7 +61,7 @@ do = "expect"
 npc_lines = 2
 failures = 0
 told = 2
-prompt_has = ["You have this to tell the Tarnished: \"He carried our father's lantern. Find him, I beg you. Or bring me the lantern, at least. I would go myself, were it not for this leg.\""]
+prompt_has = ["You have this to tell the Tarnished now, whatever you keep to yourself otherwise: \"He carried our father's lantern. Find him, I beg you. Or bring me the lantern, at least. I would go myself, were it not for this leg.\""]
 prompt_lacks = ["Recall:"]
 
 # It told none of it: the same again, twice, and then it rests.
@@ -85,7 +85,7 @@ ms = 14000
 do = "expect"
 npc_lines = 4
 told = 2
-prompt_has = ["You have this to tell the Tarnished: \"He carried"]
+prompt_has = ["You have this to tell the Tarnished now, whatever you keep to yourself otherwise: \"He carried"]
 
 [[step]]
 do = "say"
@@ -118,7 +118,7 @@ ms = 14000
 [[step]]
 do = "expect"
 npc_lines = 6
-prompt_has = ["You have this to tell the Tarnished: \"The mill burned last night. There is nothing left to find.\""]
+prompt_has = ["You have this to tell the Tarnished now, whatever you keep to yourself otherwise: \"The mill burned last night. There is nothing left to find.\""]
 
 [[step]]
 do = "say"

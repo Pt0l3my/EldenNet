@@ -62,11 +62,15 @@ std::vector<std::string> names_in(std::string_view text) {
   return out;
 }
 
+// A line of so many telling words has matter of its own.
+constexpr std::size_t kOwnMatter = 3;
+
 // How much of some words a reply holds. Words with no name in them and fewer than two telling ones ("Ah. You again.")
 // hold nothing to tell: `any` is false.
 struct Told {
   bool any = false;
   bool names = true;  // every name in them
+  bool named = false;  // one of them at least
   std::size_t words = 0;
   std::size_t told = 0;
 };
@@ -77,7 +81,11 @@ Told told_of(const std::vector<std::string>& said, std::string_view matter) {
   const auto one_of = [](const std::vector<std::string>& words, const std::string& w) {
     return std::any_of(words.begin(), words.end(), [&](const std::string& have) { return same_word(have, w); });
   };
-  for (const std::string& n : names) out.names = out.names && one_of(said, n);
+  for (const std::string& n : names) {
+    const bool held = one_of(said, n);
+    out.names = out.names && held;
+    out.named = out.named || held;
+  }
   std::vector<std::string> rest = plain_words(matter);
   std::erase_if(rest, [&](const std::string& w) { return w == "tarnished" || one_of(names, w); });
   const std::vector<std::vector<std::string>> telling = describing_words(rest);
@@ -125,7 +133,7 @@ std::optional<Passage> next_passage(std::span<const GameLine> ahead, std::span<c
 
 bool tells(std::string_view reply, std::string_view matter) {
   const Told t = told_of(plain_words(reply), matter);
-  return !t.any || (t.names && t.told * 2 >= t.words);
+  return !t.any || (t.names && t.told * 3 >= t.words);
 }
 
 std::uint16_t words_for(const Passage& passage, std::uint16_t usual) {
@@ -157,13 +165,14 @@ std::optional<Passage> GameTelling::give() {
 }
 
 std::vector<std::uint32_t> GameTelling::replied(const Passage& passage, std::string_view reply) {
-  // As many of its first lines as the reply holds the matter of. Each has a part in it, so that a line the reply said
-  // nothing of isn't carried by the ones before it.
+  // As many of its first lines as the reply holds the matter of. A line with matter of its own has a part in it, so that
+  // one the reply said nothing of isn't carried by the ones before it; a few words between them ("All right, I'll tell
+  // you.") are.
   const std::vector<std::string> said = plain_words(reply);
   std::size_t most = 0;
   while (most < passage.lines.size()) {
     const Told t = told_of(said, passage.lines[most].text);
-    if (t.any && t.words > 0 && t.told == 0) break;
+    if (t.words >= kOwnMatter && t.told == 0 && !t.named) break;
     ++most;
   }
   while (most > 0 && !tells(reply, passage.text(most))) --most;

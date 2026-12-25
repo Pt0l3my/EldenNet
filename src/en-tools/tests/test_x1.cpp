@@ -337,7 +337,7 @@ TEST_CASE("x1: the replies with lines of the game's own to tell: whole, in part,
   REQUIRE(set.has_value());
   const auto items = build_x1_items(*set);
   REQUIRE(items.has_value());
-  REQUIRE(items->size() == 180);  // 60 prompts in three wordings
+  REQUIRE(items->size() == 120);  // 60 prompts in two wordings
   for (const X1Item& i : *items) CHECK_FALSE(i.passage.empty());
   const auto item_in = [&](const char* arm) {
     const auto it = std::find_if(items->begin(), items->end(), [&](const X1Item& i) {
@@ -347,13 +347,12 @@ TEST_CASE("x1: the replies with lines of the game's own to tell: whole, in part,
     CHECK(it->passage.size() == 3);
     return *it;
   };
-  const X1Item shipped = item_in("positive"), anew = item_in("anew"), facts = item_in("facts");
+  const X1Item shipped = item_in("positive"), former = item_in("former");
   const auto asks = [](const X1Item& i, const char* what) { return i.messages.dump().find(what) != std::string::npos; };
-  CHECK(asks(shipped, "Tell it in your own words"));
+  CHECK(asks(shipped, "Tell it anew"));
   CHECK_FALSE(asks(shipped, "Recall:"));
-  CHECK(asks(anew, "Tell it anew"));
-  CHECK_FALSE(asks(anew, "Recall:"));
-  CHECK(asks(facts, "and its bare facts"));
+  CHECK(asks(former, "Tell it in your own words"));
+  CHECK_FALSE(asks(former, "Recall:"));
   const std::string whole = "Harrow Ford has lost its bridge to the flood, so cross among the reeds, and in daylight, by day.";
   const std::string first = "That old bridge at Harrow Ford is down.";  // six of the line's words on end
   const std::string none = "I sleep when the road lets me.";
@@ -369,7 +368,7 @@ TEST_CASE("x1: the replies with lines of the game's own to tell: whole, in part,
   };
   put(shipped, 1, whole);
   put(shipped, 2, first);
-  put(facts, 1, "Recall: bridge down, flood, ford.\n" + none);  // the line of facts is dropped, and tells nothing
+  put(former, 1, "Recall: bridge down, flood, ford.\n" + none);  // a line of recall is dropped, and tells nothing
   X1Import import;
   read_jobrunner_results(lines, 1, *items, import);
   REQUIRE(import.lines.size() == 3);
@@ -383,9 +382,9 @@ TEST_CASE("x1: the replies with lines of the game's own to tell: whole, in part,
   };
   nlohmann::json told = counts(3, 1, 1, 1, 1);
   told["arms"]["positive"] = counts(2, 1, 1, 0, 1);
-  told["arms"]["facts"] = counts(1, 0, 0, 1, 0);
+  told["arms"]["former"] = counts(1, 0, 0, 1, 0);
   CHECK(out.summary["models"][0]["told"] == told);
-  CHECK(out.printed.find("arm facts: told whole in 0, the first of them in 0 and none in 1 of 1 replies") !=
+  CHECK(out.printed.find("arm former: told whole in 0, the first of them in 0 and none in 1 of 1 replies") !=
         std::string::npos);
   CHECK(out.report["results"][0]["told_of"] == 3);
   CHECK(out.printed.find("told whole in 1, the first of them in 1 and none in 1 of 3 replies") != std::string::npos);

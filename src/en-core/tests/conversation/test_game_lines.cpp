@@ -64,7 +64,7 @@ TEST_CASE(
 }
 
 TEST_CASE(
-    "a reply tells a passage when it holds its names and half of its "
+    "a reply tells a passage when it holds its names and a third of its "
     "telling words") {
   const std::string mill = next_passage(kMiller, {})->text();
   CHECK(
@@ -89,6 +89,23 @@ TEST_CASE(
   // A possessive is its name; a greeting is told by any answer.
   CHECK(tells("Seek the sword of Osric beneath the chapel.", "Beneath the chapel lies Osric's sword."));
   CHECK(tells("Well met.", "Ah. You again."));
+}
+
+TEST_CASE("a passage told in other words is told, a few words between its lines among them") {
+  const std::vector<GameLine> shed = {
+      {1, "Fine, fine! I'll say it."}, {2, "The spade's behind the tar shed, by the gate."}, {3, "Now let go of my ear!"}};
+  GameTelling telling;
+  telling.ahead(shed);
+  CHECK(telling.replied(*telling.give(), "Leave my ear be, friend! There's a spade behind the shed by the gate. Happy?") ==
+        Ids{1, 2, 3});
+  // A line of matter that the reply said nothing of is not.
+  const std::vector<GameLine> two = {{4, "I forged a knife for one named Wendel."},
+                                     {5, "He never came for it, and the winters rust it."},
+                                     {6, "Carry the knife to his mother at Reed End."}};
+  GameTelling other;
+  other.ahead(two);
+  CHECK(other.replied(*other.give(), "Wendel's knife hangs here still. He never came, and it rusts of a winter.") ==
+        Ids{4, 5});
 }
 
 TEST_CASE("a reply that has a passage to tell has room for it") {

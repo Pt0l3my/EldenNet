@@ -276,6 +276,7 @@ std::optional<proto::ChrHandle> nearest(const std::vector<const BarkActor*>& can
       pick = a;
     }
   }
+  if (pick == nullptr) return std::nullopt;  // each further off than a distance can say
   return pick->handle;
 }
 

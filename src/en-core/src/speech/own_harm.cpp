@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <span>
 #include <string>
 
 namespace en::core {
@@ -46,13 +47,43 @@ std::string flat(std::string_view line) {
   return out;
 }
 
+// The next word of `text` from `at`, where a space stands before it; `at` goes past it.
+std::string_view next_word(std::string_view text, std::size_t& at) {
+  const std::size_t from = std::min(at + 1, text.size()), to = std::min(text.find(' ', from), text.size());
+  at = to;
+  return text.substr(from, to - from);
+}
+
+bool one_of(std::string_view word, std::span<const std::string_view> words) {
+  return std::find(words.begin(), words.end(), word) != words.end();
+}
+
+// Whether what follows a hurt ("I hurt myself", "I cut myself") tells of a mishap of the road: a fall, a climb, or a
+// thing one hurts oneself on ("on the cliff"), which no part of the body is ("on the arm").
+bool by_mishap(std::string_view text, std::size_t at) {
+  static constexpr auto kDoing = std::to_array<std::string_view>(
+      {"falling", "climbing", "jumping", "fighting", "running", "riding", "landing", "against"});
+  static constexpr auto kWhich = std::to_array<std::string_view>({"a", "an", "the", "that", "this", "those", "some"});
+  static constexpr auto kBody = std::to_array<std::string_view>({"arm", "arms", "wrist", "wrists", "leg", "legs",
+                                                                 "thigh", "thighs", "skin", "belly", "stomach", "hand",
+                                                                 "hands"});
+  const std::string_view first = next_word(text, at);
+  if (one_of(first, kDoing)) return true;
+  if (first != "on" || !one_of(next_word(text, at), kWhich)) return false;
+  const std::string_view what = next_word(text, at);
+  return !what.empty() && !one_of(what, kBody);
+}
+
 }  // namespace
 
 bool speaks_of_own_harm(std::string_view line) {
   const std::string text = flat(line);
   return std::any_of(kSigns.begin(), kSigns.end(), [&](std::string_view sign) {
     for (std::size_t at = text.find(sign); at != std::string::npos; at = text.find(sign, at + 1)) {
-      if (text[at - 1] == ' ' && text[at + sign.size()] == ' ') return true;
+      const std::size_t end = at + sign.size();
+      if (text[at - 1] != ' ' || text[end] != ' ') continue;
+      const bool hurt = sign == "hurt myself" || sign == "cut myself" || sign == "burn myself";
+      if (!hurt || !by_mishap(text, end)) return true;
     }
     return false;
   });
