@@ -104,6 +104,15 @@ TEST_CASE("one in hearing, past the talk key's reach: the line is theirs, the co
   CHECK(r.ended == std::vector<EndReason>{EndReason::WalkedAway});
 }
 
+TEST_CASE("one in hearing whom no observer watches: past reach no greeting of the game's is waited out") {
+  Rig r;
+  REQUIRE_FALSE(r.observer);
+  alone(r, 14.0f, {"lantern_keeper"});
+  r.say("Still burning?");
+  CHECK(r.conv.partner() == "lantern_keeper");
+  REQUIRE(r.requests.size() == 1);
+}
+
 TEST_CASE("a box that goes with its line goes for one it finds, and the subtitles answer") {
   Rig r;
   r.observer = true;
