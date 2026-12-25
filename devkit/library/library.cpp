@@ -876,6 +876,21 @@ std::int32_t en_dk_count_talks(en_dk_game* game, const en_dk_count_ask* ask, en_
   });
 }
 
+std::int32_t en_dk_named_steps(en_dk_game* game, const en_dk_count_ask* ask, const en_dk_step_kind* kinds,
+                               std::uint32_t kind_count, en_dk_take_named_step take, void* context,
+                               en_dk_named_count* count) {
+  en_dk_named_count seen{};
+  const std::int32_t answer = guarded([&]() -> std::int32_t {
+    if (game == nullptr || !counts_ask_right(ask) || take == nullptr || !step_kinds_right(kinds, kind_count)) {
+      return EN_DK_WRONG_CALL;
+    }
+    return named_steps_for(GameFiles(*game->install, game->oodle.get()), *ask, std::span(kinds, kind_count), take, context,
+                           seen);
+  });
+  if (count != nullptr) *count = seen;
+  return answer;
+}
+
 std::int32_t en_dk_count_voices(en_dk_game* game, const en_dk_count_ask* ask, en_dk_take_tally take, void* context) {
   const bool right = game != nullptr && counts_ask_right(ask) && take != nullptr;
   return !right ? EN_DK_WRONG_CALL : guarded([&] {

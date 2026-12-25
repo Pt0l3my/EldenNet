@@ -1,6 +1,7 @@
 #pragma once
-// The counts that the library hands over as tallies: en_dk_count_talks, _voices and _models.
+// The counts that the library hands over as tallies: en_dk_count_talks, _voices and _models; and the steps of en_dk_named_steps.
 #include <cstdint>
+#include <span>
 
 #include "eldennet_devkit.h"
 #include "en/dk/dcx.hpp"
@@ -39,6 +40,10 @@ namespace en::dk {
 // Each answers an EN_DK_ number.
 [[nodiscard]] std::int32_t count_talks_for(const GameFiles& files, const en_dk_count_ask& ask, en_dk_take_tally take,
                                            void* context);
+[[nodiscard]] bool step_kinds_right(const en_dk_step_kind* kinds, std::uint32_t count);
+[[nodiscard]] std::int32_t named_steps_for(const GameFiles& files, const en_dk_count_ask& ask,
+                                           std::span<const en_dk_step_kind> kinds, en_dk_take_named_step take,
+                                           void* context, en_dk_named_count& count);
 [[nodiscard]] std::int32_t count_voices_for(const Install& game, const GameFiles& files, const en_dk_count_ask& ask,
                                             en_dk_take_tally take, void* context);
 [[nodiscard]] std::int32_t count_models_for(const Install& game, Unpacker* oodle, std::uint32_t most,

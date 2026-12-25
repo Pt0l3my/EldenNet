@@ -12,6 +12,7 @@
 #include "en/dk/model_count.hpp"
 #include "en/dk/talk.hpp"
 #include "en/dk/talk_count.hpp"
+#include "en/dk/talk_named.hpp"
 #include "en/dk/voice_count.hpp"
 
 namespace en::dk {
@@ -156,6 +157,54 @@ std::int32_t count_talks_for(const GameFiles& files, const en_dk_count_ask& ask,
   }
   give({EN_DK_TALLY_WORK, {}, {told(c.work / 1'000'000), c.cut_short}});
   return give.done();
+}
+
+bool step_kinds_right(const en_dk_step_kind* kinds, std::uint32_t count) {
+  if (kinds == nullptr || count == 0 || count > EN_DK_STEP_KINDS_MOST) return false;
+  const TalkNow leads = talk_leads();
+  return std::all_of(kinds, kinds + count, [&](const en_dk_step_kind& k) { return may_be_named({k.bank, k.kind}, leads); });
+}
+
+std::int32_t named_steps_for(const GameFiles& files, const en_dk_count_ask& ask, std::span<const en_dk_step_kind> kinds,
+                             en_dk_take_named_step take, void* context, en_dk_named_count& count) {
+  Talks talks;
+  talks.read(files, std::span(ask.maps, ask.map_count));
+  count.scripts = static_cast<std::uint32_t>(talks.all.size()), count.unread = talks.unread + talks.maps_unread;
+  if (talks.all.empty()) return talks.refused == EN_DK_OK ? EN_DK_NOT_FOUND : talks.refused;
+  std::vector<StepKind> wanted;
+  for (const en_dk_step_kind& k : kinds) wanted.push_back({k.bank, k.kind});
+  const std::vector<std::int32_t> rows = rows_of(ask);
+  std::vector<PersonsTalk> people;
+  for (const auto& p : std::span(ask.people, ask.people_count)) people.push_back({p.person, p.talk});
+  NamedStepsAsk a;
+  a.kinds = wanted, a.rows = rows, a.texts = std::span(ask.texts, ask.text_count), a.people = people;
+  a.leads = talk_leads();
+  const NamedSteps found = find_named_steps(talks.all, a);
+  count.with = found.scripts, count.cut_short = found.cut_short;
+  for (const NamedSteps::Some& some : found.steps) {
+    const NamedStep& s = some.step;
+    en_dk_named_step out{};
+    out.bank = wanted[s.turn].bank, out.kind = wanted[s.turn].kind;
+    out.mine = !s.another, out.person = s.person, out.takes = s.takes, out.held = s.held;
+    static_assert(EN_DK_STEP_NUMBERS == NamedStep::kNumbers);
+    for (std::size_t n = 0; n < NamedStep::kNumbers; ++n) {
+      const std::int64_t number = s.numbers[n].value_or(0);
+      if (!s.numbers[n] || number != named(number)) continue;
+      out.known |= 1u << n, out.numbers[n] = named(number);
+    }
+    std::uint32_t at = 0;
+    for (const std::int64_t question : s.own) {
+      if (at < EN_DK_STEP_ASKS) out.asks[at++] = named(question);
+    }
+    out.own = at;
+    for (const std::int64_t question : s.asks) {
+      if (at < EN_DK_STEP_ASKS) out.asks[at++] = named(question);
+    }
+    out.ask_count = static_cast<std::uint32_t>(s.own.size() + s.asks.size());
+    out.scripts = some.scripts, out.times = some.times;
+    if (take(context, &out) != 0) return EN_DK_STOPPED;
+  }
+  return EN_DK_OK;
 }
 static_assert(static_cast<int>(TalkCount::Own::Yes) == 4 && static_cast<int>(VoiceCount::Has::Enough) == 3);
 

@@ -33,7 +33,7 @@ target_link_libraries(en_devkit_next_lines PUBLIC en_devkit)
 en_link_rule(en_devkit_next_lines ALLOW en_devkit en_proto en_gal en_third_party)
 
 # Counts over the player's own files, for DataPiler's jobs (its DP57 to DP59): numbers alone, and never what was counted.
-add_library(en_devkit_counts STATIC src/talk_count.cpp src/sound_bank.cpp src/recording.cpp src/voice_count.cpp
+add_library(en_devkit_counts STATIC src/talk_count.cpp src/talk_named.cpp src/sound_bank.cpp src/recording.cpp src/voice_count.cpp
   src/model_count.cpp)
 en_dll_module(en_devkit_counts)
 target_include_directories(en_devkit_counts PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -138,7 +138,7 @@ if(EN_BUILD_TESTS)
     tests/test_paths.cpp tests/test_looks.cpp tests/test_pixels.cpp tests/test_map_tiles.cpp
     tests/test_map_area.cpp tests/test_installed.cpp tests/test_messages.cpp tests/test_heights.cpp
     tests/test_caves.cpp tests/test_script.cpp tests/test_switches.cpp
-    tests/test_talk.cpp tests/test_next_lines.cpp tests/test_talk_count.cpp tests/invented_talk.cpp
+    tests/test_talk.cpp tests/test_next_lines.cpp tests/test_talk_count.cpp tests/test_talk_named.cpp tests/invented_talk.cpp
     tests/test_image_forms.cpp tests/test_icons.cpp tests/test_voices.cpp tests/invented_sound.cpp
     tests/test_model_count.cpp tests/test_own_words.cpp)
   target_include_directories(en_devkit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/tests)

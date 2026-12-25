@@ -501,6 +501,9 @@ def load(path):
     for call in (lib.en_dk_count_talks, lib.en_dk_count_voices):
         call.argtypes = [ctypes.c_void_p, ctypes.POINTER(CountAsk), TAKE_TALLY, ctypes.c_void_p]
     lib.en_dk_count_models.argtypes = [ctypes.c_void_p, ctypes.c_uint32, TAKE_TALLY, ctypes.c_void_p]
+    lib.en_dk_named_steps.restype = ctypes.c_int32
+    lib.en_dk_named_steps.argtypes = [ctypes.c_void_p, ctypes.POINTER(CountAsk), ctypes.POINTER(StepKind), ctypes.c_uint32,
+                                      TAKE_STEP, ctypes.c_void_p, ctypes.POINTER(NamedCount)]
     return lib
 
 
@@ -521,6 +524,24 @@ class CountAsk(ctypes.Structure):
                 ("texts", ctypes.POINTER(ctypes.c_int32)), ("people", ctypes.POINTER(PersonTalk)),
                 ("map_count", ctypes.c_uint32), ("line_count", ctypes.c_uint32), ("text_count", ctypes.c_uint32),
                 ("people_count", ctypes.c_uint32)]
+
+
+class StepKind(ctypes.Structure):
+    _fields_ = [("bank", ctypes.c_int32), ("kind", ctypes.c_int32)]
+
+
+class NamedStep(ctypes.Structure):
+    _fields_ = [("bank", ctypes.c_int32), ("kind", ctypes.c_int32),
+                *((n, ctypes.c_uint32) for n in ("mine", "person", "takes", "known", "held")), ("numbers", ctypes.c_int32 * 4),
+                ("own", ctypes.c_uint32), ("ask_count", ctypes.c_uint32), ("asks", ctypes.c_int32 * 8),
+                ("scripts", ctypes.c_uint32), ("times", ctypes.c_uint32)]
+
+
+class NamedCount(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in ("scripts", "with_", "unread", "cut_short")]
+
+
+TAKE_STEP = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(NamedStep))
 
 
 TAKE_TALLY = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Tally))
@@ -944,6 +965,7 @@ def from_python(library, exe, wants, placed, masked, check):
           picture((0, 0, 3, 7), 5, 1, what=2) == (WRONG_CALL, WRONG_CALL, (0, 0, 0), b""))
     ground(lib, game, check)
     counts(lib, game, check)
+    steps(lib, game, check)
     lib.en_dk_close(game)
     lib.en_dk_close(None)
 
@@ -1016,6 +1038,39 @@ def tallies(lib, game, which, maps=(SPEAK_MAP,), lines=LINES, texts=TEXTS, peopl
 # How many tallies library_check has to be given for its own ask, which is tallies' own, and the sum over them: what
 # counts() below finds, so that the other builds' library is held against the one that is looked at here.
 COUNTED = {"talks": (89, "511955f8373d6e28"), "voices": (14, "6fe31421628229e7"), "models": (6, "9b8f93e215c05691")}
+
+
+def steps(lib, game, check):
+    """The steps of a few kinds, over SPEAKS: the clearing of the list, which is no kind that speaks or offers."""
+    maps, people = (SPEAK_MAP, SWITCH_MAP, BAD_MAP, MAP), ((7, 712_000_010), (8, 712_000_010))
+    ask = CountAsk((ctypes.c_uint32 * len(maps))(*maps), (Line * len(LINES))(*(Line(r, (a, b)) for r, a, b in LINES)),
+                   (ctypes.c_int32 * len(TEXTS))(*TEXTS), (PersonTalk * len(people))(*people),
+                   len(maps), len(LINES), len(TEXTS), len(people))
+
+    def named(*kinds, stop_after=0, count=None):
+        rows, seen = [], NamedCount()
+
+        def take(_context, step):
+            t = step.contents
+            rows.append((t.bank, t.kind, t.mine, t.person, t.takes, t.known, t.held, tuple(t.numbers), t.own, t.ask_count,
+                         tuple(t.asks), t.scripts, t.times))
+            return 1 if len(rows) == stop_after else 0
+
+        answer = lib.en_dk_named_steps(game, ctypes.byref(ask), (StepKind * max(1, len(kinds)))(*kinds),
+                                       len(kinds) if count is None else count, TAKE_STEP(take), None, ctypes.byref(seen))
+        return answer, rows, (seen.scripts, seen.with_, seen.unread, seen.cut_short)
+
+    alone = [(1, 20, 1, person, 0, 0, 0, (0,) * 4, 0, 1, (57,) + (0,) * 7, 1, 1) for person in (7, 8)]
+    got = named((1, 103), (1, 20))
+    check("named steps: %s" % (got,), got == (OK, alone, (5, 1, 2, 0)))
+    got = named((1, 20), stop_after=1)
+    check("stops at a step: %s" % (got,), got[:2] == (STOPPED, alone[:1]))
+    for kinds, count in ((((1, 1),), None), (((1, 20), (5, 19)), None), (((1, 11),), None), (((6, 1),), None), ((), None),
+                         (((1, 20),) * 11, None)):
+        check("no steps of %s" % (kinds,), named(*kinds, count=count) == (WRONG_CALL, [], (0,) * 4))
+    ask.people_count = 0
+    got = named((1, 20))
+    check("nobody's: %s" % (got,), got[1] == [(1, 20, 0, 0, *alone[0][4:])])
 
 
 def counts(lib, game, check):
