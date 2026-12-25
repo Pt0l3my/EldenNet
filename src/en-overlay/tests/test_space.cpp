@@ -1173,7 +1173,7 @@ TEST_CASE("space: L3 and L4 show as ready to talk, in their own words, not as L2
     const auto holds = [&](const char* topic, std::string_view name, std::string_view state) {
       const json b = s.body(topic, p);  // held, for the range is over its member
       for (const json& c : b["checks"]) {
-        if (c["label"] == name && c["state"] == state) return true;
+        if (c["label"] == std::string(name) && c["state"] == std::string(state)) return true;
       }
       return false;
     };
@@ -1193,7 +1193,7 @@ TEST_CASE("space: L3 and L4 show as ready to talk, in their own words, not as L2
     p.stop = Stop::CoreFault;
     p.stop_text = "EldenNet stopped after an internal error. Your game is not affected.";
     CHECK(s.body("status", p)["word"] == "Inactive");
-    CHECK(s.body("status", p)["reason"] == p.stop_text);
+    CHECK(s.body("status", p)["reason"] == std::string(p.stop_text));
     CHECK(holds("errors", p.stop_text, "fail"));
     CHECK(holds("system.status", "The core", "fail"));
   }
