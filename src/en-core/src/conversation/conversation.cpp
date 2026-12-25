@@ -1359,6 +1359,7 @@ struct Conversation::Impl {
     ctx.recap = recap;
     ctx.reminder = r.reminder;
     ctx.tally = conv->tally;  // block 11's tic note, carried from reply to reply
+    ctx.talk = conv->id;      // on which turns block 11 lends an opener or a saying
     // Block 5b's lines: what the persona knows at its stage, set out positively (MEM §12.6; O36, O86).
     if (const KnowledgeView* k = in->world.knowledge; k != nullptr && conv->persona < k->personas.size()) {
       ctx.tied = k->personas[conv->persona].tied;

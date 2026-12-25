@@ -36,6 +36,8 @@
 // lets go of a line never drawn 500 ms after its deadline (impl), and of a shown one when the feed's 4 s are over.
 #include <cstddef>
 #include <cstdint>
+#include <memory>
+#include <deque>
 #include <functional>
 #include <map>
 #include <optional>
@@ -104,6 +106,7 @@ struct BarksOut {
 };
 
 class PoolCache;
+struct LightKeys;  // light_check.hpp
 
 class Barks {
  public:
@@ -169,11 +172,30 @@ class Barks {
     proto::RequestId request = 0;  // the call it came from, or stands in for; 0: none
     bool called = false;           // a call-out's reply: outside the pacing, with gates of its own (callout_gate)
   };
+  // A fighter's line asked for as its moment came (fight_lines.hpp), until its answer, or a written line in its place.
+  struct Asked {
+    Pending info;
+    PaceRequest slot;
+    PoolKey key;
+    std::uint32_t view = 0;
+    proto::RequestId request = 0;
+    Mono sent_at = 0;
+    std::shared_ptr<const LightKeys> light;
+  };
   bool request(const Trigger& t, const augur::Event& ev, std::uint32_t order, const BarkWorld& w,
                const BarkContext& ctx, BarksOut& out, const Between* between = nullptr);
   void greetings(const std::vector<augur::Event>* events, const BarkWorld& w, const BarkContext& ctx, BarksOut& out);
   void answers(const Heard* heard, const BarkWorld& w, const BarkContext& ctx, BarksOut& out);
   void admit(const PaceRequest& r, const BarkWorld& w, const BarkContext& ctx, BarksOut& out);
+  // A fighter's line as the fight goes: who may ask for one (its card; null: none), its call, and its end.
+  [[nodiscard]] const Card* fighter(const Trigger& t, const BarkActor& sp) const;
+  [[nodiscard]] const PersonaStage* stage_of(const BarkActor& sp) const;
+  bool ask(const Pending& p, const PaceRequest& r, const BarkActor& sp, const BarkWorld& w, BarksOut& out);
+  void settle(const BarkWorld& w, const BarkContext& ctx, bool new_epoch, BarksOut& out);
+  // A line of an admitted moment, displayed: `text`, or with none one of the speaker's written ones (`from`: the call
+  // either came from). False: it has none.
+  bool display(const Pending& p, const PaceRequest& r, const BarkActor& sp, std::string text, const Asked* from,
+               const BarkWorld& w, const BarkContext& ctx, BarksOut& out);
   void remarks(const LiveIn& in, const std::vector<augur::Event>* events, const BarkWorld& w, const BarkContext& ctx,
                BarksOut& out);
   void reply(const CalledLine& line, const BarkWorld& w, const BarkContext& ctx, BarksOut& out);
@@ -209,6 +231,11 @@ class Barks {
   std::vector<Arrival> arrivals_;      // the pairs of cards that may still greet
   std::set<augur::EventId> answered_;  // the heard lines a card's answer was asked for, while they live
   const OwnHost* host_ = nullptr;  // the step's (a persona's spoke_pt)
+  const LiveIn* fight_ = nullptr;  // the step's (a fighter's line as the fight goes)
+  std::optional<Asked> asked_;
+  std::uint64_t next_ask_ = 0;
+  std::vector<proto::RequestId> cancel_;           // the call a clear gave up, cancelled on the next step
+  std::deque<std::pair<std::string, Mono>> said_;  // what fighters said lately (kFightSaid)
   BarkState state_;
   std::map<std::uint64_t, Pending> pending_;  // by the request's id
   std::vector<Display> displays_;

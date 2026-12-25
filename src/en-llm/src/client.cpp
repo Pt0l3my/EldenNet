@@ -55,16 +55,17 @@ Action action_for(std::string_view slot, ErrorClass e) {
         return Action::Return;
     }
   }
-  // bark_live takes its seed, selftest and draft show the error, decisions take their rules: all at once.
+  // bark_live and bark_fight take their seed, selftest and draft show the error, decisions take their rules: all at once.
   return Action::Return;
 }
 
 }  // namespace
 
-// ARCH §11.3: replies > own-initiative lines and the decisions that choose them > bark_live > memory > bark_pool.
+// ARCH §11.3: replies > own-initiative lines and the decisions that choose them > bark_live and bark_fight > memory >
+// bark_pool.
 int priority_of(std::string_view slot, Purpose purpose) {
   if (slot == kDialogue) return purpose == Purpose::Reply ? 5 : 4;
-  if (slot == kBarkLive) return 3;
+  if (slot == kBarkLive || slot == kBarkFight) return 3;
   if (slot == kMemory) return 2;
   if (slot == kBarkPool) return 1;
   return 4;  // decisions, selftest and draft

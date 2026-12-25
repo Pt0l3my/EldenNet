@@ -565,7 +565,7 @@ TEST_CASE("x1: C9's and W3's re-runs after sheet R2: the first run's turns, each
   CHECK(sent_at(*some, "millicent", 2).find("you want only for the pain to ease") != std::string::npos);
   CHECK(sent_at(*some, "sellen", 1).find("cast out as a heretic") != std::string::npos);
   CHECK(sent_at(*some, "sellen", 1).find("no part of a pupil's first lessons") != std::string::npos);
-  CHECK(sent_at(*some, "hewg", 1).find("none of them put it on you") != std::string::npos);
+  CHECK(sent_at(*some, "hewg", 1).find("None of them put it on you") != std::string::npos);
   CHECK(sent_at(*some, "d", 1).find("a hunter's business is with the dead") != std::string::npos);
   // His argument stands only on his stage of the capital's king fallen (R2, line 6).
   CHECK(sent_at(*some, "shabriri", 2).find("will cost their maiden her life") == std::string::npos);

@@ -32,7 +32,8 @@ They speak only as someone inside that land would, never of games, numbers, rule
 {% endif %}{% if not empty(persona.cadence) %}Their cadence: {{ persona.cadence }}
 {% endif %}{% if not empty(persona.diction) %}Their words: {{ persona.diction }}
 {% endif %}How they speak:
-{{ render_template("prompts/registers/" + register) }}
+{% if not empty(persona.style) %}{{ persona.style }}{% else %}{{ render_template("prompts/registers/" + register) }}{% endif %}
+
 {% if not empty(persona.instructions) %}{{ persona.instructions }}
 {% endif %}{% if not empty(card.lexicon) %}The only proper names they may use: {{ join(card.lexicon, ", ") }}.{% else %}They use no proper names at all.{% endif %}
 

@@ -70,3 +70,12 @@ by        = "own"
 when      = ["since('took_academy')"]
 news      = "w:queen_fallen"
 spoiler   = 2
+
+# Asked of the academy's queen, one in five gave her the other queen's children (Lore's sheet R5; WHY§1846).
+[[segment]]
+id      = "two_queens"
+block   = "self"
+when    = ["during('took_academy')"]
+spoiler = 0
+lexicon = ["Marika"]
+text    = "The academy's queen, whose hall this is, and Marika, whose Ring it was, are two women: Marika was never the academy's."

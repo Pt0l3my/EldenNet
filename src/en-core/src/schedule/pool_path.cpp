@@ -30,27 +30,12 @@ const Card* find_card(std::span<const Card> cards, std::string_view id, std::str
   return nullptr;
 }
 
-std::optional<std::uint8_t> variant_index(const Card& c, std::string_view variant) {
-  for (std::size_t i = 0; i < c.variants.size() && i < 256; ++i) {
-    if (c.variants[i].id == variant) return static_cast<std::uint8_t>(i);
-  }
-  return std::nullopt;
-}
-
 // A persona's card's persona (part e), from the content load's directory; null for a card.
 const Persona* persona_for(const PoolJobInput& in, const Card& card) {
   const std::string_view id = persona_of(card);
   if (id.empty() || in.personas == nullptr) return nullptr;
   const std::optional<std::size_t> i = in.personas->find(id);
   return i ? &in.personas->persona(*i) : nullptr;
-}
-
-// Whether a persona speaks a trigger's pool lines: its combat keys (NPC §9.11), and the keys no one seeds
-// (`foe_fled`, `foe_healed`), never `idle`, which is a card's; `player_fell` only for a character whose bio seeds it
-// (NPC §4.5), as the seed is what says that it gloats at all.
-bool persona_trigger(const Card& card, const Trigger& t) {
-  if (t.lines == LineSource::Pool || card.seed.contains(t.id)) return true;
-  return std::find(kPersonaCombatKeys.begin(), kPersonaCombatKeys.end(), t.id) != kPersonaCombatKeys.end();
 }
 
 // A failed call's word for the key's state (proto's PoolKeyState::last_error): a CallOutcome's, or ours.
@@ -64,6 +49,18 @@ const char* failure_word(proto::ErrorClass e) noexcept {
 }
 
 }  // namespace
+
+std::optional<std::uint8_t> variant_index(const Card& c, std::string_view variant) {
+  for (std::size_t i = 0; i < c.variants.size() && i < 256; ++i) {
+    if (c.variants[i].id == variant) return static_cast<std::uint8_t>(i);
+  }
+  return std::nullopt;
+}
+
+bool persona_trigger(const Card& card, const Trigger& t) {
+  if (t.lines == LineSource::Pool || card.seed.contains(t.id)) return true;
+  return std::find(kPersonaCombatKeys.begin(), kPersonaCombatKeys.end(), t.id) != kPersonaCombatKeys.end();
+}
 
 void PoolCache::fill(const proto::db::PoolRows& rows) {
   const std::string prefix = variant_prefix(rows.card, rows.card_hash, rows.variant);
@@ -300,7 +297,6 @@ void PoolPath::step(Mono at, const PoolJobInput& in, std::vector<proto::LlmReque
       in.sanitizer == nullptr) {
     return;
   }
-  if (in.max_jobs == 0) prebake_ = false;  // pools off ends "Write lines now" too
   // A batch of "Write lines now" runs at rest (the title, or the calm without its hold); the job's own, calm.
   const bool may = in.calm || (prebake_ && in.rest);
   if (run_) {
@@ -309,7 +305,7 @@ void PoolPath::step(Mono at, const PoolJobInput& in, std::vector<proto::LlmReque
     }
     return;
   }
-  if (!may || in.max_jobs == 0 || (!prebake_ && jobs_ >= in.max_jobs)) return;
+  if (!may || (!prebake_ && jobs_ >= in.max_jobs)) return;
   std::optional<PoolKey> key = next_key(at, in);
   if (!key) {
     if (prebake_ && unread_.empty()) prebake_ = false;  // every variant read and none wanted: done

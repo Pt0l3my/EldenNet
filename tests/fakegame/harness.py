@@ -3489,7 +3489,8 @@ def check_graceui_by_hand(r):
          kept.get("journey") == {"pictures": 120}, "settings.toml at the end: %s" % kept, failures)
     for event, kv in (("setting", {"key": "chat.rows", "effect": "now", "by": "hand"}),
                       ("setting", {"key": "features.callout", "effect": "next_step", "by": "hand"}),
-                      ("settings_again", {"refused": 0, "taken": 2}), ("settings_again", {"refused": 1, "taken": 0}),
+                      # The rows, the call-out, and the box that stays open: the first file said so, the edit leaves it out.
+                      ("settings_again", {"refused": 0, "taken": 3}), ("settings_again", {"refused": 1, "taken": 0}),
                       ("settings_again", {"refused": 0, "taken": 1}), ("ai_again", {"result": "ready"}),
                       ("ai_again", {"result": "refused", "in_use": 1}), ("ai_again", {"result": "taken_back"})):
         failures += any_line_kv(r, "ELDENNET", event, kv)
@@ -12729,7 +12730,8 @@ def unstamped(text):
 
 
 def check_stamps(appdata):
-    """Every row of EldenNet's own logs opens with a date and time, and the day is the PC's (or a day beside it)."""
+    """Every row of EldenNet's own logs opens with a date and time, the day the PC's (or one beside it), and each file
+    begins with the build's version."""
     failures = []
     today = datetime.date.today()
     for name in ("eldennet.log", "launcher.log", "dashboard.log", "dashboard-program.log"):
@@ -12744,6 +12746,9 @@ def check_stamps(appdata):
         days = {l[1:11] for l in rows if STAMP.match(l)}
         near = {(today + datetime.timedelta(days=d)).isoformat() for d in (-1, 0, 1)}
         need(days <= near, "%s: dated %s" % (name, sorted(days - near)[:3]), failures)
+        # A file's first row names the build that wrote it (the owner, 2026-12-25).
+        need(not rows or " version=" in rows[0], "%s begins with no version: %r" % (name, rows[0][:80] if rows else ""),
+             failures)
     return failures
 
 

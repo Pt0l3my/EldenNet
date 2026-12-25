@@ -40,7 +40,9 @@ inline constexpr std::array<Field, 6> kPrivate = {
 inline constexpr std::array<Field, 2> kTags = {text("race", 0, 32), text("faction", 0, 32)};
 inline constexpr std::array<Field, 2> kTic = {required(text("text", 12)), integer("max_per_conversation", 1, 2)};
 inline constexpr Spec kTicSpec{kTic};
-inline constexpr std::array<Field, 5> kVoice = {
+inline constexpr std::array<Field, 7> kVoice = {
+    text("style", 26),            // how they speak, in place of their register's sentence
+    list("examples", 0, 4, 14),   // lines of ours that show how they sound, each in another mood
     text("cadence", 60),
     text("diction", 40),
     text("deflection", 30),

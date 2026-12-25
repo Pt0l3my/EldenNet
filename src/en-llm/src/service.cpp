@@ -172,7 +172,7 @@ struct Job {
   bool reply = false;           // a dialogue reply
   bool own_initiative = false;  // own-initiative dialogue, or a decision call with an epoch: it yields to a reply
   bool evictable = false;       // memory or bark_pool: a request that outranks it may take its place in a full queue
-  bool live = false;            // bark_live, a decision call, own-initiative dialogue: ends as Busy if it cannot start
+  bool live = false;            // bark_live, bark_fight, a decision call, own-initiative dialogue: Busy if it cannot start
   Millis start_budget{0};
   std::optional<TimePoint> start_by;
   TimePoint accepted;
@@ -479,7 +479,7 @@ SubmitResult Service::Impl::prepare(LlmRequest& request, Job& job, std::string& 
     job.reply = job.dialogue && chat->purpose == Purpose::Reply;
     job.own_initiative = own;
     job.evictable = slot.name == kMemory || slot.name == kBarkPool;
-    job.live = own || slot.name == kBarkLive || slot.name == kDecisions;
+    job.live = own || slot.name == kBarkLive || slot.name == kBarkFight || slot.name == kDecisions;
     job.start_budget = start_budget(*config, slot);
     job.chat = std::move(*chat);
     return SubmitResult::Accepted;

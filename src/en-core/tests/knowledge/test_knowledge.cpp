@@ -624,7 +624,7 @@ TEST_CASE("behaviour: v0.4's pacing, reactions, autonomy, pools and allow, their
   CHECK(d.pacing.talk_max == 4);
   CHECK(d.autonomy.enabled);
   CHECK(d.autonomy.period_s == 120);
-  CHECK(d.pools.max_jobs_per_session == 60);
+  CHECK(d.pools.max_jobs_per_session == 0);  // none written in quiet moments (O262)
   CHECK(d.knowledge.lines == 10);  // proposal 0010 §2.2 point 3
   CHECK(d.allow.empty());
   // NPC §9.1's catalogue: every id but autonomy, on, with its cooldown.

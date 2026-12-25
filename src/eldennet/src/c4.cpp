@@ -5,7 +5,9 @@
 
 namespace en::shell {
 
-bool bark_slot(std::string_view slot) noexcept { return slot == proto::kBarkLive || slot == proto::kBarkPool; }
+bool bark_slot(std::string_view slot) noexcept { 
+  return slot == proto::kBarkLive || slot == proto::kBarkFight || slot == proto::kBarkPool;
+ }
 
 std::string_view slot_of(const proto::LlmRequest& r) noexcept {
   if (const auto* chat = std::get_if<proto::ChatRequest>(&r.body)) return chat->slot;

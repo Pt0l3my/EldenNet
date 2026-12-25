@@ -71,22 +71,23 @@ std::vector<std::string> texts_at(const nlohmann::json& record, std::string_view
 void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::vector<ContentError>& errors,
                           std::vector<ContentError>& warnings) {
   // PL5's prompt-facing fields, and the stages' texts that render (NPC §3.1, §7.3).
-  constexpr std::array<std::string_view, 20> kFacing = {
+  constexpr std::array<std::string_view, 22> kFacing = {
       "public.summary",   "public.appearance", "public.role",      "private.personality", "private.honesty",
       "private.claims",   "private.seeks",     "private.ties",     "voice.cadence",       "voice.diction",
       "voice.deflection", "voice.tics",        "subjects",         "stirs",               "instructions",
       "address_forms",    "title",  // the title renders in block 2 (O196)
       "public.what_they_are", "private.allegiance",  // blocks 2 and 3 (O193)
-      "private.ground"};                              // block 3, a character's `home` (NPC §4.5)
+      "private.ground",                               // block 3, a character's `home` (NPC §4.5)
+      "voice.style",          "voice.examples"};      // block 4; the examples alone are lines to be said
   // A stage's Journey line and title are the player's to read (S14.3.d), held to the same words as the rest; its
   // summary is read by the decisions of NPC §9.2.
   constexpr std::array<std::string_view, 9> kStageFacing = {"identity", "where",   "mood",          "gist",
                                                             "road",     "journey", "journey_title", "journey_fell",
                                                             "summary"};
-  constexpr std::array<std::string_view, 5> kNoQuotes = {"voice.cadence", "voice.diction", "voice.deflection",
-                                                         "private.claims", "instructions"};
-  constexpr std::array<std::string_view, 7> kEffectFields = {"voice.cadence",      "voice.diction",  "voice.deflection",
-                                                             "public.summary",     "public.appearance",
+  constexpr std::array<std::string_view, 6> kNoQuotes = {"voice.cadence", "voice.diction",  "voice.deflection",
+                                                         "voice.style",   "private.claims", "instructions"};
+  constexpr std::array<std::string_view, 8> kEffectFields = {"voice.cadence",       "voice.diction",  "voice.deflection",
+                                                             "voice.style",         "public.summary", "public.appearance",
                                                              "private.personality", "instructions"};
   // PL6's known words beside a profile's own: the public ones, and those of every persona's name (O196), as KN8 has it.
   std::vector<std::string> known = public_words(pack);

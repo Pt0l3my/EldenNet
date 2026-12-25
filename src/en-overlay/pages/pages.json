@@ -1029,7 +1029,7 @@
             {
               "id": "lines",
               "title": "Lines for a fight",
-              "description": "What fighters say in a fight is written ahead, since a model answers too slowly in the middle of one. EldenNet has new lines written while you rest; you can also have them all written now.",
+              "description": "Fighters say a new line when something happens near you: one short call, one line. When no answer comes in time they say a written one. You can have more of those written now, or skip this step.",
               "blocks": [
                 {
                   "kind": "component",
@@ -1389,12 +1389,13 @@
         {
           "id": "pools",
           "title": "Combat lines",
-          "description": "Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.",
+          "description": "In a fight near you, one fighter at a time says a new line from Combat's provider. When none comes in time they say a written one, and Write lines now has more of those written. A moment is one thing a fighter reacts to, such as a heavy blow.",
           "collapsed": true,
           "blocks": [
             {
               "kind": "settings",
               "keys": [
+                "features.fight_lines",
                 "pools.max_jobs_per_session"
               ]
             },

@@ -274,6 +274,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   p["ties"] = r.texts("private.ties");
   p["allegiance"] = r.text("private.allegiance", true);  // O193: block 3, as it would say it to a stranger
   p["ground"] = r.text("private.ground", true);  // a character's `home` (NPC §4.5); a persona's place is its stage's
+  p["style"] = r.text("voice.style");
+  p["examples"] = r.texts("voice.examples");
   p["cadence"] = r.text("voice.cadence");
   p["diction"] = r.text("voice.diction");
   p["deflection"] = r.text("voice.deflection");
@@ -409,6 +411,29 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   json spent = json::array();
   if (newest) spent.push_back(tics[*newest]);
   d["spent_tics"] = spent;
+  // The persona's ready-made words are lent on a turn, never shown in a standing block (the owner's test, 2026-12-25:
+  // offered there as "may", an opener came in nearly every reply): an opener on one turn in five, a saying on one in
+  // eight and once a talk, never both, and none for a line of the persona's own.
+  const auto spoken = static_cast<std::uint32_t>(
+      std::count_if(context.history.begin(), context.history.end(),
+                    [](const Turn& t) { return t.who == Turn::Who::Persona; }));
+  const auto on = [&](std::uint32_t every, std::uint32_t step) {
+    return (context.talk * step + spoken) % every == every - 1;
+  };
+  const json& openers = d["persona"]["openers"];  // the record moved there above
+  const LintTally& tally = context.tally;
+  d["lent_opener"] = nullptr;
+  d["lent_saying"] = nullptr;
+  if (context.unasked == nullptr) {
+    if (!openers.empty() && (!tally.opener || tally.since_opener >= 2) && on(5, 3)) {
+      std::size_t i = (context.talk + spoken / 5) % openers.size();
+      if (tally.opener && *tally.opener == i) i = (i + 1) % openers.size();
+      d["lent_opener"] = openers[i];
+    } else if (!tics.empty() && on(8, 5) &&
+               std::all_of(tally.tics.begin(), tally.tics.end(), [](std::uint8_t n) { return n == 0; })) {
+      d["lent_saying"] = tics[context.talk % tics.size()];
+    }
+  }
   d["reminder"] = std::string(reminder_name(context.reminder));
   d["actions_block"] = "";  // the seams for actions (DESIGN §13): empty in v1
   d["actions_tail"] = "";

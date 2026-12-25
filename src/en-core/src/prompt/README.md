@@ -23,7 +23,8 @@ unset. The fields read, each type-checked (a wrong type refuses the render, nami
 | `public.role`, `public.summary`, `public.appearance`, `public.what_they_are` (O193: block 2's "What you are") | `persona.role`, `.summary`, `.appearance`, `.what_they_are` |
 | `private.personality`, `.honesty`, `.claims`, `.seeks` (list), `.ties` (list), `.allegiance` (O193: block 3's "Whom you serve"), `.ground` (a character's `home`, NPC §4.5: "Your ground") | `persona.…` |
 | `young` (true for a child, or one who speaks as one: block 3 keeps courting out of its talk) | `persona.young` |
-| `voice.cadence`, `.diction`, `.deflection`, `.openers` (list), `.tics` (`[{text, max_per_conversation}]`, or texts) | `persona.…`; `persona.tics` holds the texts |
+| `voice.style` (in place of the register's text), `.examples` (list: lines of ours that show how they sound), `.cadence`, `.diction`, `.deflection` | `persona.…` |
+| `voice.openers` (list), `voice.tics` (`[{text, max_per_conversation}]`, or texts) | `persona.openers`, `persona.tics` (the texts), which no shipped template shows; `lent_opener`, `lent_saying`: the one that block 11 lends on this turn, else null |
 | `instructions`, `address_forms` (list: the first, then the others) | `persona.instructions`, `persona.address`, `persona.address_also` |
 | `stage.identity` | `persona.identity` |
 | `stage.road`, `stage.where`, `stage.mood`, `stage.gist` | `stage.road`, `.where`, `.mood`, `.gist`, `.left`, `.visiting` |
