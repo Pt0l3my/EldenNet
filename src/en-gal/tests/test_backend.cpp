@@ -2290,6 +2290,45 @@ TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom 
   }
 }
 
+TEST_CASE("backend: a page that shows the player's name is up, by the layout's names for the open kinds (O265)") {
+  const auto pages = [](const std::string& values, std::uint32_t up) {
+    FakeWorld w;
+    w.world();
+    std::string layout = w.layout;
+    if (!values.empty()) {
+      const std::string kinds = "open_kinds = { off = 0x18, ty = \"u32\", group = \"ui\"";
+      const std::size_t at = layout.find(kinds);
+      REQUIRE(at != std::string::npos);
+      layout.insert(at + kinds.size(), ", bits = \"kinds\"");
+      layout += "\n[bits.kinds.values]\n" + values;
+    }
+    auto gated = gate_image(*w.sys, w.builds);
+    REQUIRE(gated.has_value());
+    DiscoveryOptions options;
+    options.frame = FrameProvider::OwnThread;
+    const auto d = discover(*w.sys, *gated, w.patterns, layout, options);
+    if (!d.has_value()) {
+      for (const auto& e : d.error()) MESSAGE(e.where << ": " << e.problem);
+    }
+    REQUIRE(d.has_value());
+    ErBackend backend(*w.sys, *d);
+    const auto gt = en::proto::GameThread::issue();
+    (void)backend.first_tick(gt, false);
+    w.mem.put<std::uint32_t>(w.instance("menus") + 0x18, up);
+    auto s = std::make_unique<en::proto::WorldSnapshot>();
+    REQUIRE(backend.snapshot(gt, *s).has_value());
+    return s->ui.name_page;
+  };
+  using Page = std::optional<bool>;
+  const std::string both = "4 = \"modal\"\n64 = \"status\"\n512 = \"system\"\n";
+  CHECK(pages(both, 0) == Page(false));
+  CHECK(pages(both, 4) == Page(false));
+  CHECK(pages(both, 64 | 4) == Page(true));
+  CHECK(pages(both, 512) == Page(true));
+  CHECK(pages("4 = \"modal\"\n64 = \"status\"\n", 0) == Page());  // one alone can't say that no name is up
+  CHECK(pages("", 64) == Page());                                   // and neither can a layout without the names
+}
+
 TEST_CASE("backend: the three kept leads for the menus are read through the layout only where asked, the far one "
           "by a copy of its own and the HUD's through a class of its own") {
   FakeWorld w;

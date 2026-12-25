@@ -61,7 +61,8 @@ struct ReplyContext {
   std::string told_name;
   core::LintTally tally;
   std::shared_ptr<const core::LightKeys> light;  // LintContext::light: the light check's keys left for the attempt
-  std::uint16_t words_max = 0;  // PageContext::words_max
+  std::uint16_t words_max = 0;     // PageContext::words_max
+  std::uint8_t sentences_max = 0;  // PageContext::sentences_max
 
   [[nodiscard]] core::LintContext lint_view() const;
   friend bool operator==(const ReplyContext&, const ReplyContext&) = default;

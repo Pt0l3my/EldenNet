@@ -207,6 +207,8 @@ class Lint {
 
 struct PageContext {
   std::uint16_t words_max = 0;  // the persona's reply_words_max (block 5, §8.1)
+  // The most sentences; 0: three. More on a turn that has lines of the game's own to tell (proposal 0017).
+  std::uint8_t sentences_max = 0;
 };
 
 struct Page {

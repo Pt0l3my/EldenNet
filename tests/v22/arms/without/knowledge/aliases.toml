@@ -103,6 +103,23 @@ ordinary = [
   "ya yeah yep yes yo youre youve",
 ]
 
+# "The tree" is the great golden one, which stands in sight of nearly every road; a wood is trees (B112).
+[[alias]]
+says  = ["the tree", "that tree", "gold tree"]
+topic = "erdtree"
+
+[[alias]]
+says  = ["won the war", "win the war", "won the shattering", "who won"]
+topic = "shattering"
+
+[[alias]]
+says  = ["still fighting", "war still", "fighting still", "still a war"]
+topic = "the war over"
+
+[[alias]]
+says  = ["on the throne", "take the throne", "claim the throne", "the elden throne", "become king", "being lord", "made lord"]
+topic = "elden lord"
+
 # Someone known by their looks alone: whoever asks "Who is the girl in the red hood?" has no name for her yet (B111).
 [[alias]]
 says  = ["red hood", "girl in red", "woman in red", "crying girl", "girl crying", "sad girl", "girl in the shack"]
@@ -238,7 +255,8 @@ says  = ["caria", "carians"]
 topic = "carian"
 
 [[alias]]
-says  = ["forest", "trees"]
+says  = ["forest", "these trees", "among trees", "all trees", "many trees", "trees around",
+  "among the trees", "trees gold"]
 topic = "woods"
 
 [[alias]]

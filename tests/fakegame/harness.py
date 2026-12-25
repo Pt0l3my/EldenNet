@@ -2054,7 +2054,9 @@ def browse_eldennet(paths, out):
         out["report_saved"] = [view.command("eldennet", "report.save", {}) for _ in range(2)]
         # System › Logs' button (PAGES §4.6.7): the folder opens in the system's own file window, a program of its own.
         out["logs_opened"] = view.command("eldennet", "logs.open", {})
-        # And every log in one file (O258), given with the answer and fetched as a browser saves it (GraceUI D464).
+        # And every log in one file (O258), given with the answer and fetched as a browser saves it (GraceUI D464), with
+        # what a test's panel left of its last start (O265).
+        write_test_steps(paths["appdata"])
         out["logs_packed"] = view.command("eldennet", "logs.pack", {}, timeout=60)
         if "file" in out["logs_packed"]:
             out["logs_file"] = view.download(out["logs_packed"])
@@ -2074,8 +2076,24 @@ def browse_eldennet(paths, out):
             view.close()
 
 
-# What a `.7z` of EldenNet's own (src/eldennet/src/archive.cpp) holds, by name: its one LZMA stream unpacked by Python's
-# own decoder, and its header read as 7-Zip's own description of the format has it.
+# A start of a test's panel as the launcher leaves it (O265), and files beside it that are none of its own.
+TEST_STEPS = {"example-1/answers.jsonl": b'{"schema":1,"list":"example","steps":1}\n',
+              "example-1/notes.txt": b"[00:01] the bell rang twice\n",
+              "example-1/shots/000001000-1.jpg": bytes(range(256)) * 300,
+              "example-1/shots/000002000-1.jpg": b"\xff\xd8" + b"\x5a" * 5000}
+TEST_STEPS_NOT = {"example-1/shots/half.part": b"x", "example-1/other.bin": b"x", "loose.txt": b"x"}
+
+
+def write_test_steps(appdata):
+    for name, held in {**TEST_STEPS, **TEST_STEPS_NOT}.items():
+        path = os.path.join(appdata, "EldenNet", "steps", *name.split("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(held)
+
+
+# What a `.7z` of EldenNet's own (src/eldennet/src/archive.cpp) holds, by name: its LZMA stream unpacked by Python's own
+# decoder, the stream of its stored files behind it, and its header read as 7-Zip's own description of the format has it.
 def read_7z(whole):
     if whole[:8] != b"7z\xbc\xaf\x27\x1c\x00\x04" or zlib.crc32(whole[12:32]) != struct.unpack("<I", whole[8:12])[0]:
         raise ValueError("no .7z, or a first header that isn't right")
@@ -2105,19 +2123,27 @@ def read_7z(whole):
         if got != ids:
             raise ValueError("the header has %s for %s at %d" % (got, ids, place))
 
-    expect(1, 4, 6, 0, 1, 9)
-    packed = number()
-    expect(0, 7, 11, 1, 0, 1, 0x23, 3, 1, 1, 5)
+    expect(1, 4, 6, 0)
+    folders = number()  # the packed stream, and one of stored files behind it where there are any
+    if folders not in (1, 2):
+        raise ValueError("%d folders" % folders)
+    expect(9)
+    packed = [number() for _ in range(folders)]
+    expect(0, 7, 11, folders, 0, 1, 0x23, 3, 1, 1, 5)
     properties, room = take(1)[0], struct.unpack("<I", take(4))[0]
+    if folders == 2:
+        expect(1, 1, 0)
     expect(12)
-    unpacked = number()
+    unpacked = [number() for _ in range(folders)]
     expect(0, 8, 13)
-    streams = number()
-    sizes = []
-    if streams > 1:
+    of = [number() for _ in range(folders)]
+    streams = sum(of)
+    if streams > folders:
         expect(9)
-        sizes = [number() for _ in range(streams - 1)]
-    sizes.append(unpacked - sum(sizes))
+    sizes = []
+    for k, n in enumerate(of):
+        some = [number() for _ in range(n - 1)]
+        sizes += some + [unpacked[k] - sum(some)]
     expect(10, 1)
     crcs = struct.unpack("<%dI" % streams, take(4 * streams))
     expect(0, 0, 5)
@@ -2133,7 +2159,9 @@ def read_7z(whole):
         raise ValueError("%d names and %d streams for %d files" % (len(names), streams, count))
     lzma1 = {"id": lzma.FILTER_LZMA1, "dict_size": room, "lc": properties % 9, "lp": properties // 9 % 5,
              "pb": properties // 45}
-    body = lzma.LZMADecompressor(lzma.FORMAT_RAW, filters=[lzma1]).decompress(whole[32:32 + packed], unpacked)
+    body = lzma.LZMADecompressor(lzma.FORMAT_RAW, filters=[lzma1]).decompress(whole[32:32 + packed[0]], unpacked[0])
+    if folders == 2:
+        body += whole[32 + packed[0]:32 + sum(packed)]
     out, from_ = {}, 0
     left = list(zip(sizes, crcs))
     for name, none in zip(names, empty):
@@ -2154,21 +2182,22 @@ def check_packed_logs(r, answer, given):
     detail = answer.get("detail") or ""
     if given is None:
         return ["the packed logs' answer gave the browser no file: %s" % answer]
-    held = check_archive(r, folder, name, given, "browser", failures)
-    need(answer.get("ok") is True and detail.startswith("%s holds %d files, " % (name, len(held))) and
+    held = check_archive(r, folder, name, given, "browser", failures, TEST_STEPS)
+    need(answer.get("ok") is True and
+         detail.startswith("%s holds %d files, 2 of them pictures from your test, " % (name, len(held))) and
          detail.endswith(" packed. Your browser saves it with its downloads."),
          "the packed logs' answer: %s" % answer, failures)
     archives = [n for n in os.listdir(folder) if not n.endswith(".log")]
     need(len(archives) == 1 and archives[0] != name, "the archives in the logs folder: %s" % archives, failures)
     for archive in archives[:1]:
         with open(os.path.join(folder, archive), "rb") as f:
-            check_archive(r, folder, archive, f.read(), "folder", failures)
+            check_archive(r, folder, archive, f.read(), "folder", failures, TEST_STEPS)
     return failures
 
 
 # One archive: every log as it stands on the disk (what was written since is behind it), GraceUI's own beside them, and
 # nothing else of the folders.
-def check_archive(r, folder, archive, whole, to, failures):
+def check_archive(r, folder, archive, whole, to, failures, steps=None):
     need(re.fullmatch(r"EldenNet-logs-[0-9A-Za-z.+-]+-\d{4}-\d\d-\d\d-\d{6}\.7z", archive) is not None,
          "an archive named %s" % archive, failures)
     try:
@@ -2179,14 +2208,21 @@ def check_archive(r, folder, archive, whole, to, failures):
     for name in ("eldennet.log", "GraceUI/graceui.log"):
         need(name in held, "%s is not in the packed logs: %s" % (name, sorted(held)), failures)
     for name, text in held.items():
-        need(re.fullmatch(r"[\w.-]+\.log|crashes/[\w.-]+\.json|GraceUI/graceui[\w.-]*\.log", name) is not None,
-             "%s is no log" % name, failures)
+        need(re.fullmatch(r"[\w.-]+\.log|crashes/[\w.-]+\.json|GraceUI/graceui[\w.-]*\.log", name) is not None or
+             name.startswith("steps/"), "%s is no log" % name, failures)
         if "/" not in name:
             with open(os.path.join(folder, name), "rb") as f:
                 need(f.read(len(text)) == text, "%s is packed otherwise than it stands" % name, failures)
     need({n for n in os.listdir(folder) if n.endswith(".log")} <= set(held),
          "a log is not packed: %s of %s" % (sorted(held), sorted(os.listdir(folder))), failures)
-    failures += any_line_kv(r, "ELDENNET", "logs_pack", {"ok": 1, "to": to, "files": len(held), "unread": 0})
+    # a packed test brings a list of its own, which writes its first line as it starts: that file alone may be there too
+    of_test = {n: t for n, t in held.items()
+               if n.startswith("steps/") and re.fullmatch(r"steps/prealpha-\d+-\d+/answers\.jsonl", n) is None}
+    need(of_test == {"steps/" + n: t for n, t in (steps or {}).items()}, "of the test's steps: %s" % sorted(of_test),
+         failures)
+    failures += any_line_kv(r, "ELDENNET", "logs_pack", {"ok": 1, "to": to, "files": len(held), "unread": 0,
+                                                         "pictures": len([n for n in of_test if n.endswith(".jpg")]),
+                                                         "left": 0})
     return held
 
 
@@ -4448,6 +4484,42 @@ case("launcher-eldennet-graceui-talk-portrait", LGAME + ["--dll", "{eldennetdll}
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk_portrait), check=check_talk_portrait,
      what="A companion with no body has their portrait beside the chat box (O243): taken from the player's own frame while "
           "the character stood in it, kept by GraceUI, and shown while they speak")
+
+
+# The same with the box as shipped, gone as the line is sent (O253, WHY 1868): the ground right of the words' block.
+PORTRAIT_WORDS_PROBE = "704,300,956,530,11,10,8,8"
+
+
+def check_talk_portrait_goes(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    failures = []
+    by = PORTRAIT_LATER
+    said = [(e.get("capture"), e.get("shown")) for e in r.events("ELDENNET", "portrait")]
+    need(said.count(("taken", None)) == 1 and said.count((None, "ready")) == 1, "the portrait's lines: %s" % said,
+         failures)
+    failures += want_grace(r, 1530 + by, holder=2)  # the box up, before any word of theirs
+    failures += want_grace(r, 1800 + by, holder=0, probe=lambda v: int(v) > 0)  # gone, and the words up
+    probes = {int(e["frame"]): int(e.get("probe2") or 0) for e in r.events("FAKEGAME", "grace")}
+    words = 1800 + by
+    need(probes.get(words, 0) > 0, "no portrait beside the words: %s" % probes, failures)
+    need(not any(n for f, n in probes.items() if f < 1700 + by or f > 2600 + by), "a portrait with no words: %s" % probes,
+         failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-talk-portrait-goes", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--camera-follow", "--foe-flag", "%d,23" % PORTRAIT_FLAG,
+          "--press-keys", later("1500:b,1700:return"), "--type-at", later("1560:" + TALK_TYPED),
+          "--grace-report", later(TALK_REPORTS) + ",2950", "--grace-probe", TALK_PAGE_PROBE,
+          "--grace-probe", PORTRAIT_WORDS_PROBE, frames=2700 + PORTRAIT_LATER),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS.replace(STAYS, ""), probe=True, then=install_talk_portrait),
+     check=check_talk_portrait_goes,
+     what="The same companion with the chat box as shipped, gone once the line is sent: the portrait stands beside the "
+          "words, and goes when they go")
 
 
 # The strip's last row, at the panel's foot: the strip has no hints and no input row under it.
@@ -9345,7 +9417,7 @@ def check_read(result, by_flag=False, events=False, marks=False):
     with open(table) as f:
         draft = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 49, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
+    need(d["report"] == "lodestar" and d["schema"] == 50, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
          failures)
     # Numbers and the catalogue's labels: no name of the fake game's, in either file.
     for name in list(READ_SINGLETONS) + list(READ_SEARCHED.values()) + ["SaveLedger", "FG::", "Imp", "task_loom", "Fg_"]:
@@ -9990,7 +10062,7 @@ def check_read_survey(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 49,
+    need(d["report"] == "lodestar" and d["schema"] == 50,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(all(k not in d for k in ("state", "pair", "chars", "parts")),
          "the survey's report holds an earlier round's section: %s" % sorted(d.keys()), failures)
@@ -10125,7 +10197,7 @@ def check_read_sheet(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 49,
+    need(d["report"] == "lodestar" and d["schema"] == 50,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The sheet scan. The ledger: the count of deaths rose by one, once, in the death's phase (the third); the play
     # time never keeps still and is left out; its two words to objects are addresses, and left out.
@@ -10263,7 +10335,7 @@ def check_read_stay(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 49,
+    need(d["report"] == "lodestar" and d["schema"] == 50,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # EldenNet's own reader. The sheet through the layout in nearly every frame with a player: a level in its range
     # that never changes, a name that is there and keeps its length; neither is told. By the marks (1 the stand, 2
@@ -10398,7 +10470,7 @@ def check_read_tour(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 49,
+    need(d["report"] == "lodestar" and d["schema"] == 50,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The scan by phases: each state where the fake game keeps it. The menu desk's screen state (0xC of the
     # catalogue's 1010); the player's mount state (0x68 of its object) and its lock (the handle's two halves from
@@ -10553,7 +10625,7 @@ def check_read_twice(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 49,
+    need(d["report"] == "lodestar" and d["schema"] == 50,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": []}
     targets = scan["phase_targets"]
@@ -10692,7 +10764,7 @@ def check_read_menus(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 49,
+    need(d["report"] == "lodestar" and d["schema"] == 50,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The watch of listed fields.
     watch = d.get("field_watch") or {"watch_fields": [], "mark_ms": []}
@@ -10877,7 +10949,7 @@ def check_read_camera(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 49,
+    need(d["report"] == "lodestar" and d["schema"] == 50,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     world = d.get("world") or {}
     spans = {k: world.get(k) or [0] * 16 for k in ("open_set_by", "ride_set_by", "odd_kind_by")}
@@ -11044,7 +11116,7 @@ def check_read_sets(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 49,
+    need(d["report"] == "lodestar" and d["schema"] == 50,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The camera through the layout: looked at all the run long; it turns in the third span, looks up and down in
     # the fourth and follows the walk in the fifth; the field of view and the aspect keep still.
@@ -11210,7 +11282,7 @@ def check_read_talk(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 49,
+    need(d["report"] == "lodestar" and d["schema"] == 50,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     zero = [0] * 16
     # The talk's number: two values, entity ids of near characters; the first in the first talk and the third,
@@ -11428,7 +11500,7 @@ def check_read_voice(result, plan=10):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 49,
+    need(d["report"] == "lodestar" and d["schema"] == 50,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states")
               if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -11825,7 +11897,7 @@ def check_read_narrow(result, plan=12):
         d = json.load(f)
     with open(path, "rb") as f:
         data = f.read()
-    need(d["report"] == "lodestar" and d["schema"] == 49,
+    need(d["report"] == "lodestar" and d["schema"] == 50,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states",
                           "talk", "follow") if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
@@ -13176,7 +13248,7 @@ def check_read_foes(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 49,
+    need(d["report"] == "lodestar" and d["schema"] == 50,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(not [k for k in ("watch", "sweep", "tree", "tape", "phase_scan", "survey", "sheet", "lists_seek",
                           "player_set", "camera_read", "ride_states", "talk", "follow", "field_watch") if k in d],
@@ -15070,7 +15142,8 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p60-rest": [1] * 8, "p60-near": [1] * 9, "p60-liurnia": [1] * 9, "p60-gelmir": [1] * 5,
                 "p61-cave": [1] * 3, "p61-rogier": [1] * 4, "p61-melina": [1] * 8,
                 "p61-people": [1] * 3, "p61-field": [1] * 3,
-                "p62-turn": [1] * 10, "p62-hold": [1] * 7}
+                "p62-turn": [1] * 10, "p62-hold": [1] * 7,
+                "p63-blaidd": [1] * 4, "p63-castle": [1] * 6, "p63-radahn": [1] * 8}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -15152,7 +15225,7 @@ def check_read_job(file, more):
         need(code == 0, "lint --report: exit %s %s" % (code, out[-400:]), failures)
         with open(report) as f:
             d = json.load(f)
-        need(d["report"] == "lodestar" and d["schema"] == 49, "the report's kind", failures)
+        need(d["report"] == "lodestar" and d["schema"] == 50, "the report's kind", failures)
         need((d.get("cost") or {}).get("left") is True, "the round left: %s" % d.get("cost"), failures)
         foes = d.get("foes") or {}
         need(foes.get("foe_looks_read", 0) >= 100, "the foes watch's looks: %s" % foes.get("foe_looks_read"), failures)
@@ -15497,25 +15570,31 @@ def job_road(result, d, foes, pictured, folder):
 
 
 def near_leads(d):
-    """The tally of the two leads by character: each one's states in order, (rests, noticed), by its entity's number."""
+    """The tally of the leads by character: each one's states in order, (rests, noticed), by its entity's number."""
     f = d.get("layout_reads") or {}
     failures, out = [], {}
     need(f.get("leads_looks", 0) > 100 and f.get("leads_more") == 0, "who rests and who has noticed: %s looks, %s more" %
          (f.get("leads_looks"), f.get("leads_more")), failures)
-    for r in rows_by(f.get("leads_rows") or [], 9):
+    for r in rows_by(f.get("leads_rows") or [], 10):
         out.setdefault(r[2], []).append((r[4], r[5]))
     return failures, out
 
 
 def job_rest(result, d, foes, pictured, folder):
     """Who rests and who has noticed the player (package 60), by EldenNet's own reader of each one near: a sleeper who
-    wakes, gives up and lies down again; a guard who looks for the player and then sees it; and the lock-on in the two
-    steps that ask for it."""
+    wakes, gives up and lies down again; a guard who looks for the player and then sees it; one whom the game switches
+    off and on again; and the lock-on in the two steps that ask for it."""
     failures, stands = job_fields(d, PACKAGE.read_job("p60-rest")[0].decode())
     more, by = near_leads(d)
     seen = [v for v in by.values() if any(rests not in (0, 0xFFFFFFFF) or noticed > 1 for rests, noticed in v)]
     alive = sorted([s for s in v if s != (0xFFFFFFFF, 0)] for v in seen)
     need(alive == [[(0, 1), (0, 2), (0, 4)], [(703, 1), (0, 3), (0, 1), (704, 1)]], "the leads near: %s" % by, failures)
+    on = {}
+    for r in rows_by(d["layout_reads"]["leads_rows"], 10):
+        if on.setdefault(r[0], [r[6]])[-1] != r[6]:
+            on[r[0]].append(r[6])
+    need(sorted(on.values())[-1:] == [[1, 0, 1]] and all(v == [1] for v in sorted(on.values())[:-1]) and len(on) > 3,
+         "who is switched on: %s" % on, failures)
     locked = [s for s in stands.get("player_character.locked_on", []) if s[5] == 3 and s[6] in (4, 5)]
     need([s[1] for s in locked] == [1, 4] and all(s[6] == 4 for s in locked), "whom the lock names: %s" %
          stands.get("player_character.locked_on"), failures)
@@ -15796,7 +15875,8 @@ def job_bodies(d, family):
     talk, 3 the set of the summoned, 4 called to a fight); and of the eight nearest every one found at the near list's
     own address, all of them in the one family (0 a place with a set of its own, 1 the open field)."""
     f, failures = d.get("layout_reads") or {}, []
-    columns = ("who", "how", "state", "near", "kind", "entity", "type", "team", "dead", "health", "looks", "from", "to")
+    columns = ("who", "how", "state", "near", "kind", "entity", "type", "team", "dead", "health", "on",
+               "looks", "from", "to")
     rows = [dict(zip(columns, r)) for r in rows_by(f.get("bodies_rows") or [], len(columns))]
     near_by = f.get("bodies_near") or [0] * 10
     need(f.get("bodies_looks", 0) > 100 and f.get("bodies_more") == 0 and f.get("bodies_odd") == 0,
@@ -15805,11 +15885,12 @@ def job_bodies(d, family):
     need(near_by[family * 5 + 3] > 500 and sum(near_by) == near_by[family * 5 + 3], "the nearest by their handles: %s" %
          near_by, failures)
     need(rows and all(r["state"] == 3 for r in rows), "a body was not found: %s" % rows, failures)
+    need(all(r["on"] == 1 for r in rows), "a body is not switched on: %s" % rows, failures)
     # The one who stands on the set of the summoned, whom the near list never has.
     ash = [r for r in rows if r["how"] == 3]
     need(ash and {(r["who"], r["near"], r["kind"]) for r in ash} == {(ash[0]["who"], 0, 81700)},
          "who stands on the set of the summoned: %s" % ash, failures)
-    return failures, {how: [r for r in rows if r["how"] == how] for how in (1, 2, 4)}
+    return failures, {how: [r for r in rows if r["how"] == how] for how in (1, 2, 4, 5)}
 
 
 def job_fall(name, family):
@@ -15876,12 +15957,45 @@ def job_behind(name, spoken, speakers, presses):
         need(pictured == list(range(1, presses + 1)), "the presses' pictures: %s" % pictured, failures)
         return failures + more
 
-    judged.__doc__ = """People spoken to from behind (package 62): each of %d is visited without a word and then spoken to
-    twice, and the talk's record names them with a line in those steps and nobody in the others.""" % speakers
+    judged.__doc__ = """People spoken to (packages 62 and 63): the talk's record names each of %d with a line in the steps
+    that ask for a talk, and nobody in the others.""" % speakers
     return judged
 
 
+def job_festival(result, d, foes, pictured, folder):
+    """A great foe of the open field with two called to the fight (package 63): both stand near before the call, loaded
+    and not switched on; called, they are off the near list and found by their handles; the foe is found by its own after
+    its fall and after its bar has gone; and two are spoken to at the end."""
+    text = PACKAGE.read_job("p63-radahn")[0].decode()
+    failures, stands = job_fields(d, text)
+    more, by = job_bodies(d, 1)
+    states = [(r["near"], r["dead"], r["health"]) for r in by[1]]
+    need(len({r["who"] for r in by[1]}) == 1 and states[:1] == [(1, 0, 2)] and states[-1:] == [(0, 1, 0)] and
+         by[1][-1]["looks"] > 60, "the foe, whose bar goes three seconds after its fall: %s" % by[1], failures)
+    called = [r for r in by[4] if r["type"] == 19]
+    need(len({r["who"] for r in called}) == 2 and {(r["near"], r["dead"]) for r in called} == {(0, 0)} and
+         sum(r["looks"] for r in called) > 200 and not by[5], "who was called: %s, elsewhere %s" % (by[4], by[5]), failures)
+    off = {r[0] for r in rows_by(d["layout_reads"]["leads_rows"], 10) if r[6] == 0}
+    need(len(off) == 2, "who is loaded and not switched on: %s" % off, failures)
+    who = [s for s in stands.get("talk_record.speaker", []) if s[5] == 3 and s[6] in (4, 5)]
+    need(sorted({s[1] for s in who}) == [6, 7], "whom the speaker's field names: %s" % who, failures)
+    asked = [f for first, last in tomllib.loads(text)["seek"]["flags"] for f in range(first, last + 1)]
+    own = [r["flag"] for r in foes.get("flag_rows") or [] if r.get("flag_kind") == "job"]
+    need(own == asked, "the job's flags: %s" % own, failures)
+    need(pictured == list(range(1, 9)), "the presses' pictures: %s" % pictured, failures)
+    return failures + more
+
+
 JOB_CASES = {
+    "p63-blaidd": ("5", ["--talk-spans", "21,23,26,28", "--talk-lines", "--talk-who", "0,0", "--voice", "--prompt"], 4500,
+                   job_behind("p63-blaidd", [2, 3], 1, 4)),
+    # (The fake game has two who speak: the first of them stands for Jerren as well.)
+    "p63-castle": ("5", ["--talk-spans", "21,23,26,28,36,38", "--talk-lines", "--talk-who", "0,1,0", "--voice", "--prompt"],
+                   5100, job_behind("p63-castle", [2, 3, 5], 2, 6)),
+    # (The first near is the great foe; the sixth and the eighth are called in the fifteenth second.)
+    "p63-radahn": ("5", ["--sets", "2", "--bar-span", "10,42,0", "--kill-at-s", "39", "--summon-span", "15,60",
+                         "--summons-apart", "--near-off", "1,6,0,1,8,0,14,6,1,14,8,1", "--talk-spans", "46,48,51,53",
+                         "--talk-lines", "--talk-who", "1,2", "--voice"], 6000, job_festival),
     "p62-turn": ("5", ["--talk-spans", "16,18,21,23,36,38,41,43,56,58,61,63", "--talk-lines", "--talk-who", "0,0,1,1,0,0",
                        "--voice", "--prompt"], 6600, job_behind("p62-turn", [2, 3, 5, 6, 8, 9], 2, 10)),
     "p62-hold": ("5", ["--talk-spans", "36,38,41,43", "--talk-lines", "--talk-who", "0,0", "--voice", "--prompt"], 5400,
@@ -15950,7 +16064,8 @@ JOB_CASES = {
                        "--lock-spans", "28,33,38,43"], 4800, job_road),
     # (The sleeper wakes, turns back and lies down again; the guard looks around, then sees the player.)
     "p60-rest": ("5", ["--lock-spans", "10,20,40,50", "--near-life",
-                       "2,1,703,1,2,2,3000,1,22,1,1703,3,32,1,3000,1,38,1,704,1,52,2,3010,2,57,2,3020,4"], 6900, job_rest),
+                       "2,1,703,1,2,2,3000,1,22,1,1703,3,32,1,3000,1,38,1,704,1,52,2,3010,2,57,2,3020,4",
+                       "--near-off", "30,3,0,45,3,1"], 6900, job_rest),
     "p60-near": ("5", ["--lock-spans", "10,20,45,55"], 7200, job_kinds("p60-near", [1, 5], 9)),
     "p60-liurnia": ("5", ["--lock-spans", "10,20,45,55"], 7200, job_kinds("p60-liurnia", [1, 5], 9)),
     "p60-gelmir": ("5", ["--lock-spans", "10,20"], 5100, job_kinds("p60-gelmir", [1], 5)),

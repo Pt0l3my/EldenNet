@@ -1,0 +1,62 @@
+# The scripted model for told-fia.toml (mockllm): our own replies, one per line of the Tarnished's.
+schema = 1
+
+[[reply]]
+text = "You are kind to come."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Come closer, if you like."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Beneath this hall one lies cold. I held his hand, and he spoke a name, Merrick. Carry it to his sister, at the Glass Weir."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "The hall is quiet today."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Your hands are cold."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I feel how weary you are. Rest here a little. In my arms no harm finds you."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I have time for you, always."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "The candles burn low."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Before long men in white will come for me, with a brand upon the hand. When they do, do not stand between us, I ask you."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "It is well that you are here."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I was thinking of the dark."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "As a girl, in the city of Vessany, I was given a dead king to warm, on a bed of black lilies. The lilies I remember best."
+first_token_ms = 700
+chunk_ms = 40

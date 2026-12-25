@@ -601,6 +601,12 @@ the world's line; E2's cue for the Tarnished's part; F's older save from before 
 talk's prompt as talked of already, off the list once it is asked again and back after a reload; and the feeling the last
 talk left stands in the next one's first exchange alone.
 
+The step `game_lines` gives the partner the next lines of a talk of the game's own (`ahead = [[number, "words"], ...]`,
+invented like everything here), to tell in their own words (proposal 0017), and `expect`'s `told` counts the lines the
+shown replies have told. `told_in_own_words` plays one such talk: lines told whole, told in part and gone on with, and
+left alone while the Tarnished asks of other things. `told-kale`, `told-boc`, `told-hewg`, `told-patches` and `told-fia`
+hold the twenty passages of the set `tests/told/told.toml`, which `eval --set` exports as a jobpack for real models.
+
 **The speech tap** (`lib/speech_tap.hpp`; WHY§410). The core runs the eval's own speech parts (`Core(SpeechParts)`):
 part A's sanitizer, lint and pager over the content's lexicon, each wrapped, so that every reply attempt the
 conversation opens is recorded with its context (the sanitizer's names, the lint's context, the word cap) and counted:

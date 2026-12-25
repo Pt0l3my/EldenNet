@@ -52,7 +52,7 @@ something, the group with the talk's best line last; the template prints this);
 `asked.unknown` (at most two titles: what the newest line names that no line of the character's names; proposal 0015 §6;
 block 7's last line); `earlier`
 and `history`, each `[{tarnished, text}]`; `scene` (`place`, `time_word`, `weather_word`, `nearby` (at most four),
-`tarnished`, `before` (how they looked at the last meeting, where that was otherwise), `just_now` (at most three), `you_now`: the words after "You, now:"); `recap` (the newest three); `pleasantry` (the newest line only greets, thanks or takes leave: no Recall ask);
+`tarnished`, `before` (how they looked at the last meeting, where that was otherwise), `just_now` (at most three), `you_now`: the words after "You, now:"); `recap` (the newest three); `pleasantry` (the newest line only greets, thanks or takes leave: no Recall ask); `passage` (the game's own next lines, to be told on this turn; empty: none);
 `spent_tics` (one tic at most, the newest whose count in the context's tally has reached its `max_per_conversation`:
 the tally's `spent`, else the last such in the file's order; WHY§388); `reminder` (`""`,
 `"banned"`, `"promise"` or `"safety"`); the empty seams `actions_block` and `actions_tail` (DESIGN §13); and
@@ -85,9 +85,12 @@ the two blocks whose fields could pass their caps (WHY§388):
   and the stage's road and place say where and doing what; the summary stays for the pages (WHY§963).
 - **Block 11** rose from 40 to 70 tokens and carries one tic note at most, the newest, beside the reminder: the ask
   (about 26), a note (about 20) and a reminder (about 12) fit. Since O181 it opens with the Recall ask (one line
-  beginning "Recall:", what the Tarnished's line takes for granted and whether the memory above holds it, then the
-  reply; about 56 tokens more), and its cap is 130; block 6's falls from 900 to 840, so the caps still sum to 3,490.
+  beginning "Recall:" before the reply), and its cap is 130; block 6's fell from 900 to 840, so the caps still summed to
+  3,490. The ask is in few words since WHY§1870: the words above that answer this, or "nothing" (about 35 tokens, where
+  the first wording took 56, and 13 tokens of reply before the first word, where it took 30).
   The sanitizer drops the Recall line before anything shows (NPC §8.2 step 1).
+  A line that speaks of the player's own harm (`speaks_of_own_harm`, own_harm.hpp; WHY§1872) has a task of its own there,
+  in place of all of these; block 1 has a sentence on it for every other wording and language.
 
 **An own line** (v0.4; NPC §7.8): a context with `unasked` set renders blocks 1 to 9 as a reply does, nothing for block
 10, and `prompts/dialogue/11_unasked.j2` for block 11, against its own cap of 120 tokens. That part is optional at load

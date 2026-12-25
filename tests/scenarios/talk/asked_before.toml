@@ -116,3 +116,21 @@ do = "expect"
 state = "open"
 failures = 0
 prompt_has = ["You two have already talked of these: Stormveil Castle."]
+
+# A line he says unasked has the list too, so that he doesn't begin a talk with it again.
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 5000
+
+[[step]]
+do = "unasked"
+motive = "greet_player"
+
+[[step]]
+do = "expect"
+prompt_has = [
+  "You two have already talked of these: Stormveil Castle. Don't bring them up again yourself unless something new has come of them.",
+]

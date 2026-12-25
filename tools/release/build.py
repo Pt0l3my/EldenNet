@@ -13,8 +13,9 @@ refused while a release build could not hold a conversation on gal/'s own proved
 talk), and while any text it carries still waits for its review (lint --knowledge --release), whatever else is ready.
 
 `play` is the owner's first play of the whole before a release: the probe build of eldennet.dll (EN_PROBE on), labelled
-X.Y.Z-prealpha.N (0.1.0-play.N until the seventh), which may also rest on gal/'s leads (lint --gal --for talk). It is for the owner's PC alone, and its
-README.txt says so.
+X.Y.Z-prealpha.N (0.1.0-play.N until the seventh), which may also rest on gal/'s leads (lint --gal --for talk). It is
+for the owner's PC alone, and its README.txt says so. With it goes steps.toml, what to test, which the launcher's panel
+shows over the game (O265): tools/release/steps/prealpha-N.toml, refused where there is none for its label.
 
 Both build trees must be clang-cl Release ones. GraceUI's must be the pinned version at the pinned commit
 (graceui_pin.hpp, THIRD_PARTY.md), without GRACEUI_TEST_EXPORTS: every file of its GraceUI folder is held to its own
@@ -37,6 +38,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 PLAYER_LABEL = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?")
 PLAY_LABEL = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+-prealpha\.[0-9]+")
+STEPS = os.path.join(HERE, "steps")
+# The longest text a step's panel shows of each, as the launcher holds it (`--check-steps` is the whole check).
+STEP_LIMITS = {"title": 56, "do": 400, "where": 240, "should": 240, "button": 32}
 SPECIAL_BUILD = "SpecialBuild".encode("utf-16-le")  # the probe build's version resource
 
 
@@ -212,6 +216,27 @@ def text_ready(engine):
         raise Refused("the content is not ready for a release:\n" + "\n".join(errors or [r.stderr.strip()]))
 
 
+def steps(label):
+    """A play package's steps.toml: the list written for its label, no step over two minutes (the owner, 2026-12-25)."""
+    name = label.split("-", 1)[1].replace(".", "-")  # prealpha.10: prealpha-10
+    path = os.path.join(STEPS, name + ".toml")
+    if not os.path.exists(path):
+        raise Refused("no steps to test: %s.toml is not in tools/release/steps" % name)
+    with open(path, "rb") as f:
+        data = f.read()
+    held = tomllib.loads(data.decode("ascii"))
+    if held.get("schema") != 1 or held.get("id") != name or not held.get("step"):
+        raise Refused("%s.toml is not the list of this build" % name)
+    for n, step in enumerate(held["step"], 1):
+        long = [k for k, most in STEP_LIMITS.items() if len(step.get(k, "")) > most]
+        if long or not step.get("title") or ("wait" not in step and not (step.get("do") and step.get("where"))):
+            raise Refused("step %d of %s.toml: %s" % (n, name, "too long: " + ", ".join(long) if long else
+                                                      "it needs a title, a place and what to do"))
+        if step.get("minutes", 1) > 2:
+            raise Refused("step %d of %s.toml takes more than two minutes" % (n, name))
+    return shared.crlf(data.decode("ascii"))
+
+
 def package(kind, build, graceui, engine, out):
     label = check_tree(shared.cache(build), kind)
     commit = shared.git_commit()
@@ -238,6 +263,8 @@ def package(kind, build, graceui, engine, out):
     grace, version = graceui_files(graceui)
     files += grace
     files.append(("README.txt", shared.crlf(readme(kind, label, version, commit))))
+    if kind == "play":
+        files.append(("steps.toml", steps(label)))
     for name, source in (("LICENSE.txt", "LICENSE"), ("THIRD_PARTY.md", "THIRD_PARTY.md")):
         with open(os.path.join(REPO, source), encoding="utf-8") as f:
             files.append((name, shared.crlf(f.read())))

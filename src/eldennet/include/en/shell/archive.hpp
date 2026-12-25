@@ -1,7 +1,8 @@
 #pragma once
 // A `.7z` of a few files, for System › Logs' Pack all logs (O258): our own writer, portable and tested on Linux. The
 // files are packed one after another into one LZMA stream, so that what the logs repeat from one to the next costs next
-// to nothing, and the container's header, which knows every size, comes last. Written from the format's public
+// to nothing, the pictures of a test (O265), which nothing makes smaller, lie behind it as they are, and the container's
+// header, which knows every size, comes last. Written from the format's public
 // description (LZMA's specification and 7zFormat.txt, both in the public domain); no library.
 //
 // - **It streams.** A file is read in pieces and packed as it comes, whatever its length says it is: a log that grows
@@ -48,6 +49,7 @@ struct ArchiveFile {
   // The next bytes of the file into the span, and how many: 0 at its end, nothing when it can't be read (the file then
   // stands in the archive as far as it was read).
   std::function<std::optional<std::size_t>(std::span<std::uint8_t>)> read;
+  bool stored = false;            // as it is: a file that is packed already (a JPEG)
 };
 
 struct ArchiveMade {
@@ -56,10 +58,18 @@ struct ArchiveMade {
 };
 
 // Writes the archive through `put`, which writes bytes at a place counted from the archive's start (the first 32 come
-// last). Nothing: `put` failed, or `stop` said to.
+// last). The files stand in it as they are given, those stored after the others. Nothing: `put` failed, or `stop` said to.
 [[nodiscard]] std::optional<ArchiveMade> write_7z(
     std::span<const ArchiveFile> files,
     const std::function<bool(std::uint64_t at, std::span<const std::uint8_t>)>& put,
     const std::function<bool()>& stop = {});
+
+// Of files by their sizes and times, the newest that fit into `most` bytes, `count` of them at the most: whether each is
+// taken. A file too large for what is left is passed over, and an older one that fits is taken.
+struct Weighed {
+  std::uint64_t bytes = 0;
+  std::uint64_t written = 0;
+};
+[[nodiscard]] std::vector<bool> newest_within(std::span<const Weighed> files, std::uint64_t most, std::size_t count);
 
 }  // namespace en::shell

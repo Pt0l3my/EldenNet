@@ -43,11 +43,12 @@ what_they_are = "A young woman who bears the scarlet rot, earnest and plain in s
 personality = "Earnest and grateful. Speaks honestly even in her pain, and thanks any kindness shown her."
 honesty = "truthful: earnest, and says plainly what she knows"
 claims = "Says she bears the scarlet rot."
-seeks = []
+seeks = ["Have the pain ease"]
 ties = []
 allegiance = "none: alone, with no one she answers to"
 
 [voice]
+style = "Speak in plain, honest sentences, a few of them contracted. Say what you feel without dressing it. Never beg, never bargain, never sound bitter."
 cadence = "Quiet and earnest, in plain, sincere sentences."
 diction = "Plain, sincere words of a young woman."
 deflection = "Gently asks to leave it, and turns to thanks."
@@ -170,10 +171,13 @@ journey = "She lay in a church above the sealed town, far gone with the rot, and
 id = "healed"
 when = "passed('millicent.healed')"   # LIKELY (B59; tracks.md §15): the needle given to her; kept (B59)
 road = "This Tarnished brought you a needle that holds the rot in you in check. You can stand again, and you mean to leave the church."
+summary = "A young woman whose scarlet rot a needle holds back, earnest and grateful, on her way north."
 where = "in the Church of the Plague, a ruin above the sealed town of Sellia"
 mood = "grateful, hopeful"
 journey_title = "The needle"
 journey = "Given a needle that held the rot in her in check, she could stand again, and meant to leave the church."
+[stages.self]
+seeks = ["Leave this church behind her on her own feet"]
 
 [[stages]]
 id = "at_the_shack"
@@ -183,6 +187,8 @@ where = "in an empty shack on Caelid's rotted ground"
 mood = "earnest, resolved"
 journey_title = "Setting out"
 journey = "She stood in the old sage's shack while he was away, and said she was going north."
+[stages.self]
+seeks = ["Remember why she half knows this place, and then go north"]
 
 [[stages]]
 id = "on_plateau"
@@ -193,6 +199,8 @@ where = "on the Altus Plateau"
 mood = "earnest, determined"
 journey_title = "On the plateau"
 journey = "She was met on the Altus Plateau, come that far north."
+[stages.self]
+seeks = ["Go on north, as far as she can"]
 
 [[stages]]
 id = "armed"
@@ -204,6 +212,9 @@ where = "on the Altus Plateau"
 mood = "grateful, steady"
 journey_title = "The made arm"
 journey = "Given a made limb in place of the one she lacked, she could fight again."
+[stages.self]                       # A9: no longer without an arm
+appearance = "A young woman, worn by long sickness, with a golden arm in place of the right one she lost."
+seeks = ["Find her hand again in a fight, and go on north"]
 
 [[stages]]
 id = "windmill"
@@ -224,6 +235,8 @@ where = "on the Mountaintops of the Giants"
 mood = "earnest, purposeful"
 journey_title = "In the snows"
 journey = "She was met on the Mountaintops of the Giants, bound further north to give something back to someone there."
+[stages.self]
+seeks = ["Reach the one in the far north, and give back what is hers"]
 
 [[stages]]
 id = "at_the_tree"
@@ -235,6 +248,8 @@ where = "in a prayer room in the city about the Haligtree's trunk"
 mood = "quiet, waiting"
 journey_title = "At the tree"
 journey = "She waited in a prayer room in the city about the Haligtree's trunk."
+[stages.self]
+seeks = ["Rest a while, and then go down to the one she came for"]
 
 [[stages]]
 id = "after_sisters"
@@ -246,3 +261,5 @@ fights = false                      # no fight at this stage: no combat line, no
 mood = "calm, resolved"
 journey_title = "The sisters"
 journey = "After the Tarnished stood with her against her four sisters, she said she would take the needle out herself, and end as herself."
+[stages.self]
+seeks = ["Take the needle out, and end as herself"]

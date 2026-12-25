@@ -1,32 +1,37 @@
 EldenNet, the read-only round: package @PACKAGE@
 @UNDERLINE@
 
-RUN THIS ONE. It replaces every older package: delete their folders.
+RUN THIS ONE. It replaces every package before 62: delete their folders. If you have not run package 62 yet, keep it and
+run it too, before or after this one: its two jobs are still wanted. If you have, delete its folder as well.
 
-TWO JOBS, on any day, in any order. Each starts the game, asks a few things of you, and ends when you quit the game.
-EldenNet only reads. No step takes longer than two minutes, and there is no fight. If you have time for one alone, take
-1-turn.cmd.
+THREE JOBS WITH ONE CHARACTER, IN THIS ORDER: they follow the story of Starscourge Radahn's festival. They need not be
+on one day. Each starts the game, asks a few things of you, and ends when you quit the game. EldenNet only reads.
+The first two have no fight. The third is a hard one, and you need not win it for the files to be good.
 
-It is for your own wish: that somebody you speak to turns to you. Before EldenNet can do that, I must know how the
-game's own talks do it.
+You said yes to it on 25 December.
 
-Which character for which job
------------------------------
+Which character
+---------------
 
-  1-turn.cmd: the character who did the last package's 3-rogier.cmd. By what that package read, all three people of
-  this job should still stand where the steps say for that one. Another will do if White Mask Varre still stands
-  beside the grace The First Step.
+  ONE CHARACTER FOR ALL THREE, who has not beaten Radahn: the one who did the second run of package 61's 2-melina.cmd.
+  By what that package read, Blaidd waits for that one by the Siofra River, and Jerren and Alexander stand at Redmane
+  Castle, so the festival should be on.
 
-  2-hold.cmd: a character for whom Ensha of the Royal Remains still stands in the Roundtable Hold, beside the door to
-  Sir Gideon's room: the character who did the second run of the last package's 2-melina.cmd.
+  WHAT IT CHANGES FOR THAT CHARACTER, for good, as in any play: Radahn can be beaten once. When he falls, a star falls
+  too and opens a new way in the land, the festival is over, and Blaidd and Alexander go on with their own stories. If
+  you want to see that with another character, or keep this one as it is, stop before 3-radahn.cmd and tell me: the
+  first two jobs are worth having alone.
+
+  Another character will do for 2-castle.cmd and 3-radahn.cmd if you have lit any grace on the Altus Plateau or on
+  Mt. Gelmir (those inside Volcano Manor do not count): that is what begins the festival.
 
 
 The jobs
 --------
 
-  1-turn.cmd      Varre, D and Kenneth Haight, in Limgrave,   about 8 minutes, no fight
-                  each spoken to from behind
-  2-hold.cmd      Ensha and Sir Gideon, in the Hold           about 4 minutes, no fight
+  1-blaidd.cmd    Blaidd, by the Siofra River                 about 5 minutes, no fight
+  2-castle.cmd    the festival's guests, at Redmane Castle    about 8 minutes, no fight
+  3-radahn.cmd    Radahn, with the festival's helpers         15 to 20 minutes, a hard fight
 
 
 Before you start
@@ -66,35 +71,59 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-   1-turn.cmd (three people of Limgrave, each the same way):
+   1-blaidd.cmd (one person, by the Siofra River):
 
-     THE SAME FOUR THINGS WITH EACH. Go round to their BACK, one step away, without the talk key, and press. Stay
-     there for ten seconds. Then press the talk key from there and keep your feet still while they speak; press when
-     they have finished. Then go to their back again, speak to them once more, and walk slowly once round them while
-     they speak; press when they have finished.
-     What I would like to know from your eyes: do they turn to you with the whole body, only with the head, or not at
-     all? A word in a note or in the chat is enough. Keep their head in the picture where you can.
+     BLAIDD, a tall swordsman with the head of a wolf. WHERE: from the grace Siofra River Bank go EAST; he stands at
+     the edge of a cliff, east of the Hallowhorn Grounds, near a spirit spring. (To that grace: the lift of the Siofra
+     River Well, in the Mistwood in east Limgrave.)
+     Go to his BACK, one step away, without the talk key, and press. Stay there for ten seconds. Then press the talk
+     key from there and keep your feet still while he speaks; press when he has finished. Then talk to him until you
+     hear a line for the second time, and press.
+     HE MUST HEAR OF THE FESTIVAL FROM YOU, here, if he is to fight at your side: so it looks from the game's own
+     scripts, though the players' wiki says that he comes to the castle without it. A box offers to tell him what Sellen
+     or Iji said: choose it. It comes only if one of the two has told you of Radahn and the stars.
+     NO SUCH BOX? You may leave it at that: finish the job, tell me, and go on with 2-castle.cmd. Then we learn whether
+     he comes without it.
+     If you would rather have him at your side, there is a way round, of a quarter of an hour or so. Quit, and then:
+       1. Start 1-blaidd.cmd again, and do the next two BEFORE you press for its first row.
+       2. PRECEPTOR SELUVIS, a man with a mask under a big hat. WHERE: in his tower Seluvis's Rise, in the south-west
+          of the Three Sisters, from the grace Ranni's Rise. Ask him until he gives you a letter. Do not strike him:
+          that ends the story of all of them.
+       3. SORCERESS SELLEN, with a stone crown over her head. WHERE: in the cellar of the Waypoint Ruins, in the east
+          of Limgrave, the grace Waypoint Ruins Cellar. Give her the letter, and hear her out.
+       Then go back to Blaidd and do the job's rows.
 
-     WHITE MASK VARRE, in white robes and a smooth white mask. WHERE: beside the grace The First Step, in the
-     south-west of Limgrave.
-     D, HUNTER OF THE DEAD, a knight in gold and silver armour, beside a dead man. WHERE: Stormhill, on the main
-     road. Travel to the grace Summonwater Village Outskirts, if you have it: he is on the road just WEST of the
-     village. If you have not, go EAST from the grace Stormhill Shack along the road, over the bridge Saintsbridge. He
-     may murmur to himself: that is not the talk.
-     KENNETH HAIGHT, a nobleman who calls out from above. WHERE: in the east of Limgrave, on top of the ruins that
-     cross the road like a bridge, between the graces Third Church of Marika and Mistwood Outskirts. From the church
-     take the road west; the slope beside the ruins leads up. Mind the edge. He asks for help with his fort: say yes
-     if a box asks you, which binds you to nothing.
-     One of them is not there? Press Pause for each of the rows with that name, and tell me. The rest still counts.
+   2-castle.cmd (the festival's guests):
 
-   2-hold.cmd (two people of the Roundtable Hold):
+     WHERE: Redmane Castle, in the south-east of Caelid, the grace Chamber Outside the Plaza. If it is not lit: from the
+     grace Impassable Greatbridge the waygate leads into the castle while the festival is on; go north through the
+     doorway.
+     Go into the plaza, the wide yard behind the doorway, stand in its middle, and press. Turn slowly once round.
+     IRON FIST ALEXANDER, the great living jar, and BLAIDD: talk to each until a line comes for the second time.
+     THE OTHERS: Finger Maiden Therolina, in a pale robe and hood, and, if they stand there too, Tragoth in horned
+     armour, Lionel in great round plate and Okina in a mask. Go close to each, and use the talk key if the game offers
+     it. Most of them say no word: that is what I would like to see.
+     JERREN, an old swordsman, loud and plain-spoken, on the north side of the plaza, on the right of the stairs: hear
+     him out. A film follows, and then the way to Radahn is open.
+     One of them is not there? Press Pause for the row with that name, and tell me. The rest still counts.
+     Nobody is there, or a fight begins? Then the festival is not on: quit, and tell me.
 
-     ENSHA OF THE ROYAL REMAINS, the silent one in armour with golden bones. WHERE: from the grace Table of Lost Grace
-     to the door of Sir Gideon's room; he leans against the wall just to the right of it. Stand at his SIDE, not in
-     front of him, and press. Watch his head for fifteen seconds. Then walk past in front of him to his other side and
-     press. Then press the talk key with him: he says no word. Count to five and press.
-     SIR GIDEON OFNIR, in full armour and helm. WHERE: in the room behind that door. As in the first job: his back,
-     ten seconds, a talk with your feet still, and a talk while you walk round him.
+   3-radahn.cmd (the fight):
+
+     BEFORE YOU START IT: a win changes this character's land and story for good (see "Which character", above).
+     THE WAY: from the grace Chamber Outside the Plaza cross the plaza, go up the stairs opposite Jerren, through the
+     chapel, out by its EAST door, and down with the lift. Beside the waygate at the bottom, press, and wait ten
+     seconds. Then touch it: it takes you to the Wailing Dunes.
+     THE HELPERS: Radahn shoots from far off, so hold your shield up or ride Torrent. The first golden signs lie
+     straight ahead, behind wreckage that stops his arrows. Stand beside them and press BEFORE you touch one. Then
+     call them, and the others on the way. There can be eight in all, but leave signs untouched as you like: a win
+     matters more than eight called. Whoever falls can be called again.
+     THE FIGHT: keep away, keep him and the helpers in your sight, and press at the points the panel names: some helpers
+     called, his bar at half, the fight over. If a press does not suit the moment, make it when you can.
+     WON: a film follows. Then talk to Alexander and to Blaidd on the dunes, near the new grace Starscourge Radahn.
+     Please do not go back to Jerren in the castle yet: he ends the festival.
+     LOST: press Pause for the rows that are left, and quit. That run is worth much already. Start the job again
+     whenever you like: each run has a folder of its own.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -121,8 +150,8 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it: job-p62-turn and
-   job-p62-hold.
+   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folders in it: job-p63-blaidd,
+   job-p63-castle and job-p63-radahn.
 
    In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures, notes.txt
@@ -148,16 +177,18 @@ that has a path, an address, or the name your PC knows you or itself by.
 What the jobs are after
 -----------------------
 
-  HOW SOMEBODY TURNS TO YOU (both). You asked that the one you speak to turns to you and is attentive. The game does it
-  in its own talks: in package 59 D stood with his back to you, and began to turn less than half a second after his
-  first line. I know what happened, and not yet what told his body to turn. When it happens with three people, twice
-  each, with much of what the game keeps of them read thirty times a second, I can look for what changed first.
-  WHO LOOKS AT YOU WITHOUT A WORD (both). I have a place where the game seems to say "look at this one", many times a
-  second, while you stand near. With somebody who never speaks I can tell whether it goes with a talk or with your
-  being near.
-  WHAT COMES AFTER. This package changes nothing in the game, like all before it. To make somebody turn, EldenNet would
-  have to write to the game for the first time. You will get the way and its risks to read before any such package
-  exists, and nothing is written without your yes.
+  WHO IS THERE, AND WHO IS ONLY LOADED (3-radahn, 2-castle). In package 61 I found what looks like the game's own mark
+  for it: Rogier stood unseen beside his sign, near you by the game's list, and not there. On the dunes up to eight
+  stand like that until you call them. If the mark changes with each call, EldenNet will let nobody speak who is not
+  there.
+  SEVERAL HELPERS AT ONCE, IN THE OPEN (3-radahn). EldenNet can follow one called helper inside a castle. The open
+  field is kept in another way, and there it has not been seen.
+  WHO WAS CALLED, AND WHERE (3-radahn). The game keeps a mark for each sign on the dunes. With them I can tell who was
+  called at which sign and who fell, and hold EldenNet's own finding against it.
+  THE FALL OF A GREAT FOE (3-radahn). Which marks the game sets when he falls, and in which order, so that people can
+  speak of it at the right time and not before.
+  PEOPLE WITH A VOICE (all three). Where Blaidd, Alexander and Jerren stand, when they are there, and what in their
+  stories changes when you have spoken to them. Blaidd is also spoken to from behind, as in package 62.
 
 
 What it reads, and what goes into the files
@@ -165,14 +196,14 @@ What it reads, and what goes into the files
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). Neither job reads the sheet or the save data.
+data on 22 December ("Allow from now on"). None of the three reads the sheet or the save data.
 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
 of them are marked as dead, beside their health; and each time one of them loses health: when, how much it had and
-has, and its two numbers); the spirits you have called; 209 of the game's event flags and, once a second, 60 more in
-the first job and 79 in the second, which say where these people's stories stand; the spots of the
-game's display that name a character; and the numbers that say which menu is up.
+has, and its two numbers); the spirits you have called; 209 of the game's event flags and, once a second, 85 more in
+the first job, 255 in the second and 345 in the third, which say where these people's stories and the festival stand;
+the spots of the game's display that name a character; and the numbers that say which menu is up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in
   gal\. The list is in the job's file, by our own labels. The report says when each field changed and to what number.
@@ -225,7 +256,7 @@ the one before.
 What is in it
 -------------
 
-  the three .cmd files    The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
+  the .cmd files          The jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
   jobs\                   Each job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.

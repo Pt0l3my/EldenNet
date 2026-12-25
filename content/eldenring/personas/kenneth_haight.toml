@@ -43,12 +43,16 @@ what_they_are = "A nobleman, grand in speech and sure of being owed the land."
 personality = "Pompous and proud, full of his own consequence, quick to command and slow to thank. Means every word of his claim, and expects others to see it too."
 honesty = "truthful: believes every word of his own claim"
 claims = "Says he is the heir of the house of Haight, and that Limgrave is his to set in order."
-seeks = ["See Limgrave under rightful rule",
-         "Find capable folk for its service"]
+seeks = [
+  "See Limgrave under rightful rule",
+  "Find capable folk for its service",
+  "Have this passer-by win his fort back from the knight who holds it",
+]
 ties = []
 allegiance = "the house of Haight, and Limgrave's rightful order as its heir sees it"
 
 [voice]
+style = "Speak in round, lofty sentences, hardly contracted, as though to a gathering. Command rather than ask. Never apologise, and never lower yourself to a jest."
 cadence = "Loud and grand, as if speaking from a height to a crowd; impatient when not answered at once."
 diction = "Lofty, commanding words of a noble, a little old-fashioned."
 deflection = "Dismisses the question as beneath him."
@@ -103,6 +107,8 @@ where = "on top of a ruin in the east of Limgrave"
 mood = "gratified, grand"
 journey_title = "The fort retaken"
 journey = "Told that the knight was beaten, he owned himself in the Tarnished's debt, and asked for their service."
+[stages.self]
+seeks = ["Have this Tarnished pledge him their service"]
 
 [[stages]]
 id = "at_fort"
@@ -112,6 +118,10 @@ where = "in your fort, Fort Haight, in the south-east of Limgrave"
 mood = "restless, high-minded"
 journey_title = "Back at the fort"
 journey = "Back in his fort, he said he could knight no one until Limgrave had a true lord, and that he meant to find one."
+[stages.self]                       # A9: he claims the land for himself no more
+what_they_are = "A nobleman, grand in speech and sure he knows how the land should be ruled."
+claims = "Says he is the heir of the house of Haight, and that Limgrave needs a true lord, whom he will serve."
+seeks = ["Hear of a lord worthy of Limgrave"]
 
 [[stages]]
 id = "new_court"
@@ -123,3 +133,6 @@ where = "behind the new lord's seat in Stormveil Castle's throne room"
 mood = "proud, content"
 journey_title = "The new court"
 journey = "He stood behind the seat of the storm castle's new lord, the lord he had been looking for."
+[stages.self]                       # A9: found
+claims = "Says he is the heir of the house of Haight, and that Limgrave has its true lord at last."
+seeks = ["See the new lord of Limgrave well served and rightly advised"]

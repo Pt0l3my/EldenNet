@@ -11,6 +11,13 @@ on readings of the game that are not all proved yet. If something is off, or
 EldenNet stays quiet and says why, that is the answer this build is there to
 give: Tools, then Bug report, in the menu writes the file to send back.
 
+What to test stands in a small panel over the game, one step at a time. Its
+keys: Pause, it went as expected; F10, something was wrong, with room to say
+what; F8, skip; F9, take a picture; Scroll Lock, a note at any time. Pictures
+show what is on your screen. They and your notes stay on this PC until you
+send the packed logs: F5, System, Logs, Pack all logs. If the game covers the
+panel, set it to borderless window.
+
 {{/play}}
 INSTALL
 
@@ -48,6 +55,9 @@ THE FILES
 
 - eldennet-launcher.exe, eldennet.dll: EldenNet.
 - eldennet-dashboard.exe: its menu in the browser while the game is closed.
+{{#play}}
+- steps.toml: what to test in this build, for the panel.
+{{/play}}
 - eldennet-devkit.exe: reads your own game's files for that menu's Devkit page.
   It never changes one, and runs only once you have agreed to it there.
 - gal: the game builds it knows, and how it reads each.

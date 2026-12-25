@@ -64,13 +64,12 @@ spoiler = 2
 lexicon = ["Altus", "Plateau", "Eleonora"]
 text    = "You lie dying in a church on the Altus Plateau. Eleonora, whom you tracked so long, was more than your match, and you mean this Tarnished to have your sword."
 
-# V41: what one can say of oneself, asked. No lint reads this copy: the kind of note is not there yet (B106); every
-# question of the set is one that the rule would give them for.
+# V41: what one can say of oneself, given when a line asks for it (B106).
 
 [[segment]]
 id = "me_origin"
 when = ["true"]
-mode = "always"
+mode = "asked"
 spoiler = 0
 certainty = "fact"
 lexicon = ["Land", "Reeds"]
@@ -79,7 +78,7 @@ text = "Your wide hat is made after those of the Land of Reeds. More than that y
 [[segment]]
 id = "me_sword"
 when = ["true"]
-mode = "always"
+mode = "asked"
 spoiler = 0
 certainty = "fact"
 text = "You carry a curved sword with a very long blade, and hunt with it."

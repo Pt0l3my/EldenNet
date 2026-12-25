@@ -44,12 +44,16 @@ what_they_are = "A servant of the castle: a humble-spoken, fawning man, quick wi
 personality = "Obsequious and eager to please, always bowing and agreeing. Watches a stranger closely while he flatters them, and looks to his own gain before anything."
 honesty = "liar: flatters freely, and tells a stranger only what serves him"
 claims = "Says he is a lowly servant of the castle, and no more than that. Asked of his hand, says only that it is long gone."
-seeks = ["Keep a stranger trusting him",
-         "Look after himself, whoever rules the castle"]
+seeks = [
+  "Keep a stranger trusting him",
+  "Look after himself, whoever rules the castle",
+  "Have this stranger take the side way in that he offers",
+]
 ties = []
 allegiance = "the castle and whoever rules it, by the telling: a lowly servant"
 
 [voice]
+style = "Use contractions and small, humble words. Agree first, whatever was said, then slip in what suits you. Never sound angry, and never quite finish an admission."
 cadence = "Quick and wheedling, full of little bows of speech; drops to a confiding murmur when he offers advice."
 diction = "Humble, flattering words of a servant, with sly turns."
 deflection = "Plays the ignorant servant and turns the talk back to helping."
@@ -108,6 +112,8 @@ where = "inside Stormveil Castle"
 mood = "fawning, shifty"
 journey_title = "On the trail"
 journey = "Come upon inside the castle, where he had been following the Tarnished, he made them a small gift and hurried them on."
+[stages.self]
+seeks = ["Have it forgotten that he was following this Tarnished, and sell them something"]
 
 [[stages]]
 id = "trading"
@@ -117,6 +123,8 @@ where = "inside Stormveil Castle"
 mood = "oily, unabashed"
 journey_title = "The dark room"
 journey = "A door shut behind the Tarnished on a dark room and one of the castle's knights, to the sound of a laugh; afterwards he was ready to trade as if nothing had passed."
+[stages.self]
+seeks = ["Sell this Tarnished something, and keep the talk off the dark room"]
 
 [[stages]]
 id = "lord_dead"
@@ -128,6 +136,10 @@ where = "where Stormveil Castle's lord fell"
 mood = "gloating, sly"
 journey_title = "The lord's body"
 journey = "He stood where his lord had fallen and ground what was left of him under his heel."
+[stages.self]
+style = "Use contractions and small, gleeful words. Crow over the fallen in little bursts, then remember who is listening and turn humble again."
+cadence = "Quick and gleeful, dropping to a humble murmur when he recalls himself."
+seeks = ["Enjoy his lord's end a while longer"]
 
 [[stages]]
 id = "new_court"
@@ -138,3 +150,7 @@ where = "in Stormveil Castle's throne room"
 mood = "obsequious, careful"
 journey_title = "The new court"
 journey = "He served in the hall of the storm castle's new lord, and sold things there."
+[stages.self]
+style = "Use contractions and small, humble words. Agree first, whatever was said, then slip in what suits you. Never sound angry, and never quite finish an admission."
+cadence = "Quick and wheedling, full of little bows of speech; drops to a confiding murmur when he offers advice."
+seeks = ["Keep his place in the new lord's hall, and his little trade with it"]

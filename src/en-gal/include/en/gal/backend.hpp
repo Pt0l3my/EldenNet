@@ -366,6 +366,7 @@ class ErBackend final : public proto::GameBackend {
       // The number of the animation it is in and how far it has noticed the player (round 48's leads), where a job asks
       // (set_near_leads) and it stands within the reach a snapshot keeps.
       std::optional<std::int64_t> animation, noticed;
+      std::optional<bool> switched_on;  // and whether the game has it switched on (round 51's lead), likewise
     };
     static constexpr std::size_t kNearOnes = kWalkMost;
     std::array<NearOne, kNearOnes> near_ones{};
@@ -587,8 +588,10 @@ class ErBackend final : public proto::GameBackend {
   [[nodiscard]] std::uint64_t manager_at() const noexcept;
   std::optional<SetRecord> set_record(const proto::GameThread& gt, std::uint32_t number);
   std::optional<std::uint32_t> pairs_there(const proto::GameThread& gt);
-  // The first pair of `len` whose handle is not below `handle`: `len` where every one is.
-  std::optional<std::uint32_t> first_pair(const proto::GameThread& gt, std::uint64_t handle, std::uint32_t len);
+  // The first pair of `len` whose handle is not below `handle`: `len` where every one is. `hint`: where it was the last
+  // time, looked at first (one copy in place of the halving's nine or so), and mended where it moved.
+  std::optional<std::uint32_t> first_pair(const proto::GameThread& gt, std::uint64_t handle, std::uint32_t len,
+                                          std::uint32_t& hint);
   std::size_t summoned_at(const proto::GameThread& gt, std::span<std::uint64_t> out);
   // Adds the body to the snapshot, with its mark, where it carries that handle; `called`: and is called to a fight.
   bool follow(const proto::GameThread& gt, std::uint64_t at, std::uint64_t handle, proto::WorldSnapshot& out,
@@ -599,15 +602,24 @@ class ErBackend final : public proto::GameBackend {
   // bar is up and ten seconds after, until two passes have met nobody new.
   static constexpr std::size_t kCalledMost = 8, kSlotsALook = 8;
   static constexpr std::uint64_t kCalledForMs = 10'000;
+  static constexpr std::uint64_t kSearchWithinUs = 300;  // no look in a snapshot that has taken longer than this already
   static constexpr std::uint8_t kQuietPasses = 2;
   struct Called {
     std::uint64_t foe = 0;       // the bar's holder, whose handle names the place; 0: no fight
     std::uint64_t until_ms = 0;  // looked for until then
     std::uint64_t next = 0;      // where the next look begins: a slot, or in the open field a handle
+    std::uint32_t pair = 0, first = 0;  // in the open field: that handle's pair, and the first of the foe's block
     std::uint8_t quiet = 0;      // passes that have ended with nobody new since the last one was met
     bool met = false;            // somebody new in the pass under way
-    std::array<std::uint64_t, kCalledMost> who{};
+    // A job's look alone: every second pass goes through all the pairs of the open field, in whatever block they stand;
+    // it looks at four times as many at once and holds twice as many; and the bar's holder is asked for on once the
+    // bar has gone.
+    bool wide = false, all = false;
+    std::uint64_t bar = 0;
+    std::array<std::uint64_t, 2 * kCalledMost> who{};
     std::size_t n = 0;
+    [[nodiscard]] std::size_t most() const noexcept { return wide ? 2 * kCalledMost : kCalledMost; }
+    [[nodiscard]] std::uint32_t a_look() const noexcept { return wide ? 4 * kSlotsALook : kSlotsALook; }
   };
   void look_for_the_called(const proto::GameThread& gt, Called& fight);
   static void meet(Called& fight, std::uint64_t handle) noexcept;
@@ -783,6 +795,14 @@ class ErBackend final : public proto::GameBackend {
   };
   std::array<Seen, proto::kMaxSnapshotChars + 1 + 4 + kSummonedMost + kCalledMost> seen_{};  // (and those followed)
   Called called_, asked_;  // the snapshot's, and a job's look's
+  // Where in the open field's pairs the ones asked for lately were found, the oldest given up for a new one.
+  struct PairHint {
+    std::uint64_t handle = 0;
+    std::uint32_t at = 0;
+  };
+  std::array<PairHint, 2 * kCalledMost> pair_hints_{};
+  std::size_t pair_hint_next_ = 0;
+  std::uint64_t reading_since_us_ = 0;  // when the snapshot under way began
   std::uint64_t odd_slots_ = 0;
   std::size_t seen_count_ = 0;
   std::uint32_t near_all_ = 0;
@@ -813,6 +833,7 @@ class ErBackend final : public proto::GameBackend {
     std::uint8_t misses = 0;         // its failed proofs running (test_misses)
   };
   std::vector<ParamProof> params_;  // one a table, in the layout's order
+  std::uint32_t name_pages_ = 0;    // the open kinds' bits of the pages that show the Tarnished's name; 0: not named
   struct PlaceTable {
     ParamProof proof;
     const FieldLayout *map = nullptr, *pos = nullptr, *name = nullptr, *flag = nullptr, *area = nullptr;

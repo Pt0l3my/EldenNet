@@ -169,6 +169,8 @@ struct LogsPacked {
   std::string file;          // the archive's name
   std::size_t files = 0;     // in it
   std::size_t unread = 0;    // there, and not to be opened
+  std::size_t pictures = 0;  // of the files, a test's pictures (O265)
+  std::size_t left = 0;      // and those there was no room for
   std::uint64_t bytes = 0;   // the archive's
   std::uint64_t unpacked = 0;
   std::vector<std::uint8_t> data;  // the archive itself, for the browser; empty when it stands in the folder

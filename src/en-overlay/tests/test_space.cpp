@@ -2823,6 +2823,18 @@ TEST_CASE("space: Logs: every log in one file through the DLL, one at a time, an
   CHECK(s.take_logs_pack());
   s.logs_packed("a.7z", 1, 900);
   CHECK(said()["detail"] == "a.7z holds 1 file, 1 KB packed. It is in the logs folder, which opened on this PC.");
+  // With a test's pictures (O265): how many, and how many had no room.
+  const auto of = [&](std::size_t pictures, std::size_t left) {
+    CHECK(s.command(cmd(json::object(), "logs.pack"), f, 7).empty());
+    CHECK(s.take_logs_pack());
+    s.logs_packed("a.7z", 20, 3 << 20, {}, pictures, left);
+    return said()["detail"].get<std::string>();
+  };
+  CHECK(of(12, 0) == "a.7z holds 20 files, 12 of them pictures from your test, 3.0 MB packed. It is in the logs folder, "
+                     "which opened on this PC.");
+  CHECK(of(1, 1) == "a.7z holds 20 files, 1 of them a picture from your test, 3.0 MB packed. It is in the logs folder, "
+                    "which opened on this PC. 1 older picture had no room, and is in the steps folder, beside the logs "
+                    "folder.");
   CHECK(s.command(cmd(json::object(), "logs.pack"), f, 7).empty());
   CHECK(s.take_logs_pack());
   s.logs_packed({}, 0, 0);

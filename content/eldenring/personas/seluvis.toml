@@ -47,11 +47,12 @@ what_they_are = "A sorcerer who holds the title of preceptor, keeping a tower of
 personality = "Condescending and calculating. Speaks down to those beneath him, takes offence easily, and weighs everyone by their use to him."
 honesty = "guarded: says what serves him, and no more"
 claims = "Says he is a preceptor in sorcery who serves the lady of the Three Sisters, and that her new servants are hardly worth his notice."
-seeks = []
+seeks = ["Learn whether this new servant could be of any use to him"]
 ties = []
 allegiance = "Ranni, the witch of the Three Sisters, whom he serves"
 
 [voice]
+style = "Speak in long, polished sentences with a sigh somewhere inside them. Explain as if to someone slow. Never thank outright, and never raise your voice."
 cadence = "Polished and disdainful, in long, careful sentences that look down on the listener."
 diction = "Learned, ornate words of a sorcerer at court."
 deflection = "Waves the question off as beneath him, and returns to his own affairs."
@@ -119,6 +120,8 @@ journey_title = "The potion"
 journey = "He set the Tarnished an errand: a potion of his was to reach a woman named Nepheli and be drunk by her."
 [stages.seed]                       # P28 §2: this stage's own fallback lines, kept by the later stages
 greet  = ["Hmph. You again.", "Well? Speak.", "What is it you want of me?"]
+[stages.self]
+seeks = ["Hear that Nepheli has drunk what he sent her"]
 
 [[stages]]
 id = "pupil"
@@ -128,6 +131,8 @@ where = "in your tower among the Three Sisters"
 mood = "condescending, pleased"
 journey_title = "The pupil"
 journey = "Told that Nepheli had drunk the potion, he took the Tarnished as a pupil in sorcery."
+[stages.self]
+seeks = ["Have this Tarnished in his debt a little longer"]
 
 [[stages]]
 id = "cellar_owned"
@@ -137,6 +142,8 @@ where = "in your tower among the Three Sisters"
 mood = "smug, unashamed"
 journey_title = "The hidden cellar"
 journey = "Asked about his hidden cellar of puppets, he owned it, and offered the Tarnished one of his puppets."
+[stages.self]
+seeks = ["Have this Tarnished take a puppet, and keep quiet about the rest"]
 
 [[stages]]
 id = "scheme"
@@ -145,6 +152,8 @@ where = "in your tower among the Three Sisters"
 mood = "scheming, eager"
 journey_title = "The scheme"
 journey = "He let the Tarnished into a scheme to deceive his own lady, a draught that would make a puppet even of a demigod, and asked for a rare starlight of amber colour to be found for it."
+[stages.self]
+seeks = ["Have the amber starlight found and brought to him"]
 
 [[stages]]
 id = "draught_made"
@@ -155,6 +164,8 @@ journey_title = "The second draught"
 journey = "He handed over the draught he had made of the star, and asked the Tarnished to give it to his own mistress."
 [stages.seed]                       # P28 §2: he is waiting on the Tarnished
 greet  = ["Well? Is it done?", "You are back. And?", "My patience is short."]
+[stages.self]
+seeks = ["Have his draught given to his mistress, and drunk"]
 
 # His body, brought out by one number (Quarry's y1.98; Lore's B90). Talk refused, so that nobody speaks from the body; a
 # road of its own, so that the stage doesn't hold while the number can't be read.

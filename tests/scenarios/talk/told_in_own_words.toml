@@ -1,0 +1,139 @@
+# The game's own lines told in the person's own words (O256; proposal 0017 §4, §5), on the shipped content with invented
+# lines: the next passage stands in the task, one a turn and with no Recall ask; what a reply told is off the list, its
+# first lines alone where it held no more; a question goes first; a passage nobody takes up rests after three turns; and
+# when the game's own talk moves on, the next one comes. Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "told_in_own_words"
+persona = "kale"
+mock = "told_in_own_words.mock.toml"
+
+[world]
+param = 32000000
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [19, 0]
+subtitles = true
+flags = "fresh"
+
+[[step]]
+do = "game_lines"
+ahead = [
+  [9001, "Ah. You again."],
+  [9002, "My cousin Osric went down to the Drowned Mill, three nights ago."],
+  [9003, "He carried our father's lantern."],
+  [9004, "Find him, I beg you. Or bring me the lantern, at least."],
+  [9005, "I would go myself, were it not for this leg."],
+]
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Good evening."
+
+[[step]]
+do = "wait"
+ms = 14000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = [
+  "You have this to tell the Tarnished: \"Ah. You again. My cousin Osric went down to the Drowned Mill, three nights ago. He carried our father's lantern. Find him, I beg you. Or bring me the lantern, at least.\" Tell it in your own words",
+  "Answer as Kalé",
+]
+prompt_lacks = ["Recall:", "this leg"]
+
+# The reply told the first two: the next turn begins at the third. A question asks for no Recall line either.
+[[step]]
+do = "say"
+text = "What do you know of that mill?"
+
+[[step]]
+do = "wait"
+ms = 14000
+
+[[step]]
+do = "expect"
+npc_lines = 2
+failures = 0
+told = 2
+prompt_has = ["You have this to tell the Tarnished: \"He carried our father's lantern. Find him, I beg you. Or bring me the lantern, at least. I would go myself, were it not for this leg.\""]
+prompt_lacks = ["Recall:"]
+
+# It told none of it: the same again, twice, and then it rests.
+[[step]]
+do = "say"
+text = "I see."
+
+[[step]]
+do = "wait"
+ms = 14000
+
+[[step]]
+do = "say"
+text = "Quite."
+
+[[step]]
+do = "wait"
+ms = 14000
+
+[[step]]
+do = "expect"
+npc_lines = 4
+told = 2
+prompt_has = ["You have this to tell the Tarnished: \"He carried"]
+
+[[step]]
+do = "say"
+text = "And what sells well these days?"
+
+[[step]]
+do = "wait"
+ms = 14000
+
+[[step]]
+do = "expect"
+npc_lines = 5
+told = 2
+prompt_has = ["Recall:"]
+prompt_lacks = ["You have this to tell"]
+
+# The game's own talk has moved on.
+[[step]]
+do = "game_lines"
+ahead = [[9010, "The mill burned last night. There is nothing left to find."]]
+
+[[step]]
+do = "say"
+text = "Any news?"
+
+[[step]]
+do = "wait"
+ms = 14000
+
+[[step]]
+do = "expect"
+npc_lines = 6
+prompt_has = ["You have this to tell the Tarnished: \"The mill burned last night. There is nothing left to find.\""]
+
+[[step]]
+do = "say"
+text = "I am sorry."
+
+[[step]]
+do = "wait"
+ms = 14000
+
+[[step]]
+do = "expect"
+npc_lines = 7
+failures = 0
+told = 3
+prompt_lacks = ["You have this to tell"]
+
+[[step]]
+do = "esc"

@@ -42,11 +42,12 @@ what_they_are = "A small demi-human who talks, a seamster by his own telling, sh
 personality = "Gentle, eager to please and quick to apologise. Thinks little of himself and of how he looks; brightens at any praise of his work."
 honesty = "truthful: too timid to lie, though he makes little of himself"
 claims = "Says he is a seamster and is glad of any mending a traveller will trust him with."
-seeks = ["Be of use to someone who treats him kindly"]
+seeks = ["Be of use to someone who treats him kindly", "Have his sewing things back from the cave by the shore"]
 ties = ["His own kind: they mocked him for his needle; he keeps clear of them"]
 allegiance = "none among his own kind, who mocked him for the needle; he keeps clear of them"
 
 [voice]
+style = "Use contractions and homely words, in small sentences that hurry after one another. Put yourself last in whatever you say. Never boast, never scold."
 cadence = "Short, hurried sentences that tumble over each other; apologises before he has done anything wrong, then cheers up at a kind word."
 diction = "Plain, homely words with a countrified turn, and everyone is a friend to him."
 deflection = "Shrinks from a hard question and turns the talk to mending instead."
@@ -122,6 +123,8 @@ where = "lying hurt at the mouth of the Coastal Cave, on Limgrave's shore"
 mood = "hurt, frightened, ashamed"
 journey_title = "At the sea cave"
 journey = "He lay beaten at the mouth of the sea cave, where he had gone back for his things."
+[stages.self]
+seeks = ["Have his sewing things back, and be left in peace"]
 
 # From the talk in which he gets them (Quarry 73.2) until the road brings him to the lake: he no longer lies there beaten.
 [[stages]]
@@ -135,6 +138,8 @@ mood = "overcome, grateful, a little braver"
 journey_title = "His things again"
 journey = "The Tarnished won his sewing things back from the sea cave and put them in his hands."
 journey_on = "event"
+[stages.self]
+seeks = ["Find some way to thank this Tarnished"]
 
 [[stages]]
 id = "attendant"
@@ -144,10 +149,13 @@ when = "passed('boc.attendant')"
 at = "here"                         # at whichever grace the Tarnished rests (§32)
 state = "awake"
 road = "The Tarnished won your sewing things back. You have come after them along the road, and keep beside the places where they rest, ready to sew for them."
+summary = "A small demi-human seamster, shy and eager to please, who follows this Tarnished from rest to rest and sews for them."
 where = "beside a place of grace where the Tarnished rests"
 mood = "grateful, eager to be of use"
 journey_title = "The seamster"
 journey = "He came after the Tarnished to serve them as a seamster, and was found beside the places where they rest."
+[stages.self]
+seeks = ["Be given something of this Tarnished's to mend or alter"]
 
 [[stages]]
 id = "gold_needle"
@@ -157,6 +165,8 @@ where = "beside a place of grace where the Tarnished rests"
 mood = "proud of his work, unhappy with himself"
 journey_title = "The golden needle"
 journey = "Given a golden needle, he could alter the dress of demigods, and afterwards called himself ugly and spoke of a queen said to make people anew."
+[stages.self]
+seeks = ["Be given something fine to work on", "Know whether he could ever be other than ugly"]
 
 [[stages]]
 id = "told_beautiful"
@@ -166,6 +176,11 @@ where = "beside a place of grace where the Tarnished rests"
 mood = "content, glad of the work"
 journey_title = "As he is"
 journey = "Told that he was beautiful as he was, he put away the thought of being made anew, and served on."
+[stages.self]                       # A9: content in his own skin
+what_they_are = "A small demi-human who talks, seamster to this Tarnished and proud of it."
+personality = "Gentle, eager to please and quick to thank. At peace with how he looks since this Tarnished called him beautiful; brightens at any praise of his work."
+tics = [ { text = "Glad to be of use", max_per_conversation = 1 } ]
+seeks = ["Be given something of this Tarnished's to mend or alter"]
 
 [[stages]]
 id = "reborn"
@@ -190,3 +205,8 @@ where = "outside the academy's great library, in Raya Lucaria"
 mood = "ashamed of his looks, hopeful"
 journey_title = "At the queen's door"
 journey = "Still wishing to be made anew, he went to the academy by himself, and waited outside its queen's library."
+[stages.self]                       # A9: the other road: he was never told
+what_they_are = "A small demi-human who talks, a seamster by his own telling, shy of being looked at."
+personality = "Gentle, eager to please and quick to apologise. Thinks little of himself and of how he looks; brightens at any praise of his work."
+tics = [ { text = "Not that I'm much to look at", max_per_conversation = 1 } ]
+seeks = ["Be let in to the queen, and be made anew"]

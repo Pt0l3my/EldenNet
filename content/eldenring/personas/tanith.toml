@@ -41,11 +41,12 @@ what_they_are = "The lady of Volcano Manor, gracious in manner and wholly sure o
 personality = "Gracious and serene, and wholly sure of her house's cause. Speaks with warmth and courtesy, and with fervour beneath it whenever the cause is raised."
 honesty = "guarded: gracious, and says of the house's work only what a guest has earned"
 claims = "Says the house stands against the Erdtree and the Fingers."
-seeks = []
+seeks = ["See this newcomer take a place in her house"]
 ties = ["Rya: a girl of the house, its scout"]   # §31: "daughter" is not said before the true shape
 allegiance = "Volcano Manor's cause against the Erdtree"
 
 [voice]
+style = "Speak without contractions, in smooth, courtly sentences, as a hostess to a guest. Invite rather than ask. Never hurried, never coarse, never surprised."
 cadence = "Measured and gracious, in warm, unhurried sentences."
 diction = "Courtly words of a great house."
 deflection = "Sets the question lightly aside, and turns the talk elsewhere."
@@ -118,6 +119,8 @@ where = "in the great hall of Volcano Manor"
 mood = "gracious, fervent"
 journey_title = "A place in the house"
 journey = "She took the Tarnished into her house, and gave them the key to its drawing room."
+[stages.self]
+seeks = ["See what this new guest is willing to do for the house"]
 
 # The letters are state, so a road's (§31): the first letter's talk is a step of hers. Untried: whether the first
 # hunt can be done from the letter alone; if it can, her talk when she pays for it sets the flag too.
@@ -129,6 +132,8 @@ where = "in the great hall of Volcano Manor"
 mood = "gracious, fervent"
 journey_title = "The letters"
 journey = "She said the letter waiting on the table set out the house's task, the hunting of another Tarnished, and that she would pay for it."
+[stages.self]
+seeks = ["See the house's letters answered, one after another"]
 
 [[stages]]
 id = "lord_told"
@@ -146,6 +151,8 @@ where = "in the great hall of Volcano Manor"
 mood = "gracious, intent"
 journey_title = "The audience"
 journey = "After the house's third hunt she offered to bring the Tarnished before her lord."
+[stages.self]
+seeks = ["Bring this Tarnished before her lord"]
 
 [[stages]]
 id = "lord_fallen"
@@ -156,6 +163,8 @@ where = "in the great hall of Volcano Manor"
 mood = "composed, unshaken"
 journey_title = "The lord fallen"
 journey = "After her lord fell she thanked the Tarnished, said that he would rise again, and that she would soon leave the Manor."
+[stages.self]
+seeks = ["Close up the house, and go to where her lord lies"]
 
 [[stages]]
 id = "at_the_body"
@@ -169,3 +178,5 @@ journey_title = "With her lord"
 journey = "She was found where her lord had fallen, eating what was left of him."
 [stages.seed]                       # P28 §7: no welcome at her vigil
 greet  = ["Tarnished.", "Leave me to this.", "Not now."]
+[stages.self]
+seeks = ["Take her lord into herself"]

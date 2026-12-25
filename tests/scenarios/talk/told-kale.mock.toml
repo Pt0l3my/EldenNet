@@ -1,0 +1,62 @@
+# The scripted model for told-kale.toml (mockllm): our own replies, one per line of the Tarnished's.
+schema = 1
+
+[[reply]]
+text = "Mind the draught, sit nearer."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "The fire holds, at least."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Harrow Ford has no bridge now, the flood took it two nights past. Go by the reeds if you must cross, and by day."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "A quiet road today."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Sit, there is room."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I had a mule, a clever beast, who would not go into Weeper's Hollow for oats nor for the stick. I still heed her, and so should you."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Nothing sells in this wind."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "My back is not what it was."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "A woman in a grey cloak was asking after you, no name given. She waits at the Low Chapel until the moon wanes."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "The stew is thin, but it is hot."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Few pass by here now."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "My father's bell lies with him under the Stooped Oak. Take it, if you find it. I would not ask, but I have few kin, and none near."
+first_token_ms = 700
+chunk_ms = 40
