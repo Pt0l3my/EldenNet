@@ -2522,6 +2522,13 @@ struct Conversation::Impl {
       p.time = conv->picking->time;  // sent now, so timed from the start (Grace's GR52)
       box.history.push_back(std::move(p));
     }
+    if (conv->gap_line) {  // its pick was cancelled by a gap: it waits for the header's target (gap_hold)
+      proto::HistoryLine g{proto::HistoryLine::Who::Tarnished, "", *conv->gap_line, true};
+      g.to = proto::HistoryLine::Who::Npc;
+      g.listener = conv->name;
+      g.time = conv->gap_line_time;
+      box.history.push_back(std::move(g));
+    }
     if (conv->queued) {
       proto::HistoryLine q{proto::HistoryLine::Who::Tarnished, "", *conv->queued, true};
       // A queued line sent with no one named is picked for when it goes (proposal 0012 §3.5): no listener until then.
