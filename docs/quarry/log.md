@@ -2538,3 +2538,35 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **The mend:** the record goes when the character is another than the last, and a Forget takes the persona's part of it; the same one back from the title keeps it. The fight's lines go with all the others.
 - **After it:** 240 pairs of playthroughs, half of them with memory on and half by way of a loading screen: 236 alike. The four are two seeds, each with memory on and off. In one the second character's first reading shows them dead already, which the game doesn't do. In the other it is y1.137's place entered again. Left out of the comparison: which of several written lines is drawn, how a line is asked to begin or to name the foe, and the `JourneyChanged` of y1.137.
 - **On `wip/b28` ee614e9c with the three commits merged:** all 1,024 core cases pass, and 118 of 120 more pairs are alike, with the same two seeds. So what is new there (topics talked through, the feeling a talk left, the gear last seen) stays with its character.
+
+### y1.139 The same character again, after a restart and after an older save: an empty box stood as the last talk
+
+`2026-12-25` · FACT for the core on `wip/b28` d220d7ba, seen in its tests and not in the game · `#devkit` `#memory` `#tests` · refs: y1.138, QY183; `test/same-again` 4427a29d
+
+- **How it was looked for:** as in y1.138, two ways of playing the same thing were set side by side: one character played on, and the same one with a restart of the game or an older save in between.
+- **The fault, in ordinary play:** the chat box opened and closed without a word counted as the last talk. So the next prompt had nothing of "Earlier, when you last spoke". With memory off the model was even told that the two had never spoken.
+  - The mend: the last talk is the newest in which the persona said something, in the store (`bundle`) and in the session's record (`last_lines`).
+- **A rarer one:** a talk still open as the title comes with no loading screen seen before it was written down with the first stage of the persona's quest and nothing known. The flags were forgotten before the talk was closed. LIKELY rare, since the game shows a loading screen (WHY§828). They are forgotten after it now.
+- **A restart changes little else:** 415 of 430 prompts were alike. The rest are places entered again within ten minutes (y1.137) and which of several lines of world knowledge is drawn. Memory's unfinished jobs go on after it.
+- **An older save put back, with Forget:** facts and prompts are right. What the store cuts away begins 250 ms after the save, since the cut is the second reading's play time. Only a trial can put something into that gap.
+- **Checked:** 95 store cases and 1,026 core cases pass; each new case fails on the code before.
+
+### y1.140 The code books of the sound engine's Vorbis are Xiph's own, in the order of its source files
+
+`2026-12-25` · FACT, reckoned entry by entry from public packages; nothing of the game read · `#devkit` `#audio` `#licences` · refs: K864, O260; 0013 §21, ER03 §4
+
+- **Why it matters:** the engine's recordings name their code books by number and leave them out. The open decoders carry the table, and one of them says that it was extracted from the engine's kit. Their licences can't cover that.
+- **What it is:** 598 entries. In the newer table every one has the values of libvorbis 1.3.7's own books (BSD), and they stand in the order of `floor_books.h` (97), `res_books_uncoupled.h` (219) and `res_books_stereo.h` (282), without a gap.
+- **So** a build can make the table from Xiph's source, and nothing of the engine's is carried. `vorbis_staticbook_pack` in libvorbis writes a book into a stream's head.
+- **The older table** differs in 32 of 598.
+- **Not shown yet:** that the game's recordings use the newer one, or Vorbis at all. The count of 0013 §21.4 would tell.
+
+### y1.141 The game's lines up to a choice, and behind each answer, on invented scripts
+
+`2026-12-25` · METHOD, a trial · `#devkit` `#dialogue` `#tests` · refs: K868, O267; 0013 §20.8, y1.126; `test/next-lines` 2ef0d20a
+
+- One question gives the lines up to the choice, the answers with their texts' numbers, and behind each the lines up to the next choice or the end. An answer that a flag keeps back is left out, and one whose flag isn't known halts the run.
+- **A list begun after its question was asked is another choice.** Without that rule a talk that comes back to its list is either followed for ever or cut after the first round.
+- **The branch taken needs no new reading:** the first line that starts after the choice tells it.
+- In play the next line was the very next row of the talk sheet in 102 of 102 cases (Lodestar). So the script is needed for a passage's first row and for where it stops.
+- Which calls and questions these are in the game's scripts is a lead until the count of 0013 §20.9.
