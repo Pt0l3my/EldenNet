@@ -30,6 +30,13 @@ struct TalkAnswer {
   bool once = false;  // for what the player does, such as the talk's key: when it is asked again, the talk is over
 };
 
+// Something a script asks that goes on by itself: how long it has been in the state it is in. When nothing else goes on,
+// time passes until one of these is what it is waited for.
+struct TalkClock {
+  std::int64_t question = 0;
+  double each_second = 1;  // 1 for one that counts seconds
+};
+
 // How the scripts let the player choose: calls put the answers up one by one, and later the script asks which was chosen.
 // A list begun after that question was asked is another choice.
 struct TalkChoice {
@@ -42,6 +49,7 @@ struct TalkChoice {
 struct TalkNow {
   std::function<std::optional<bool>(std::uint32_t)> flag;  // whether it is set; none: not known
   std::vector<TalkAnswer> answers;
+  std::vector<TalkClock> clocks;
   std::int32_t says_bank = 0, says_kind = 0;  // the call that speaks: its first number is the line's
   // The bank whose calls are done only when their first number holds, and are else those of the common bank with the
   // numbers behind it; 0: none is known.
@@ -72,10 +80,22 @@ enum class TalkHalt : std::uint8_t {
   Waits,    // no branch holds, and nothing that the script does by itself changes that
   Asks,     // a branch asks something that there is no answer to: `asks` is the question's number
   Flag,     // a branch asks a flag whose value isn't known: `asks` is the flag
-  Unclear,  // the script does what isn't read here: what it does next isn't known
-  Odd,      // words that don't come out
+  Unclear,  // the script does what isn't read here, and what it does next isn't known: `asks` is a TalkUnclear, or the
+            // byte (128 and more) that put something not known into the words
+  Odd,      // words that don't come out: `asks` is the byte at which they stop
   TooLong,
   Choice,  // it asks which answer was chosen, and none was given: `offered` are those on the list
+};
+
+enum class TalkUnclear : std::uint8_t {
+  Words = 1,  // words that come to something not known
+  Held,       // a branch held and led nowhere, and one after it holds too
+  Astray,     // a way to a state that isn't of the same machine
+  Empty,      // a machine without a state
+  Flag,       // which flag is set, or to what, isn't known
+  NoMachine,  // a call of a machine that isn't there
+  Called,     // a machine called where none is looked for, or a second one at once
+  Offer,      // an answer whose number isn't known
 };
 
 struct NextLines {
@@ -83,6 +103,7 @@ struct NextLines {
   TalkHalt why = TalkHalt::Over;
   std::uint32_t state = Talk::kNone;  // in talk.states(): where it halts
   std::int64_t asks = 0;
+  double seconds = 0;  // that passed while nothing else went on
   std::vector<TalkOffer> offered;           // with Choice alone
   std::uint32_t steps = 0;                  // ways taken from one state to another
   std::uint64_t work = 0;                   // bytes of words worked out

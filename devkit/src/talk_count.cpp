@@ -56,6 +56,7 @@ class Kinds {
     std::set<Place> unknown;
     std::map<std::int64_t, std::pair<std::uint32_t, std::uint32_t>> asked;
     std::map<std::int64_t, std::set<std::int64_t>> compared;
+    std::set<std::int64_t> parted;  // questions held against a number with a part behind the point
     go_through_talk(
         talk, machines,
         [&](std::uint32_t which, const Given& numbers) {
@@ -74,7 +75,13 @@ class Kinds {
             auto& [least, most] = asked.try_emplace(question, with, with).first->second;
             least = std::min(least, with), most = std::max(most, with);
           }
-          for (const auto& [question, with] : words.compared) compared[question].insert(with);
+          for (const auto& [question, with] : words.compared) {
+            if (with) {
+              compared[question].insert(*with);
+            } else {
+              parted.insert(question);
+            }
+          }
         });
     for (const auto& [place, numbers] : known) {
       TalkCount::Number& all = number(place);
@@ -95,6 +102,7 @@ class Kinds {
       }
       for (const std::int32_t n : told) ++compared_[{question, n}];
     }
+    for (const std::int64_t question : parted) ++compared_[{question, TalkCount::kPart}];
     fit(known, compared);
   }
 
@@ -116,7 +124,8 @@ class Kinds {
               [](const auto& a, const auto& b) { return a.first != b.first ? a.first > b.first : a.second < b.second; });
     std::vector<std::int32_t> out{0, 1};
     for (std::size_t i = 0; i < others.size() && i < kMostOthers; ++i) out.push_back(others[i].second);
-    if (!others.empty() && std::find(out.begin(), out.end(), kSmall) == out.end()) out.push_back(kSmall);
+    const bool beyond = compared_.contains({question, TalkCount::kLarger}) || compared_.contains({question, TalkCount::kPart});
+    if ((beyond || !others.empty()) && std::find(out.begin(), out.end(), kSmall) == out.end()) out.push_back(kSmall);
     return out;
   }
 
@@ -176,15 +185,21 @@ class Runs {
       : talks_(talks), ask_(ask), kinds_(kinds), limits_(limits), out_(out), left_(limits.max_work) {}
 
   void all() {
-    Answers answers;
-    std::vector<Run> runs(talks_.size() * kTalkFlagWays);
-    for (std::uint32_t r = 0; r < runs.size(); ++r) runs[r] = run(r, answers);
+    Answers answers = ask_.leads.answers;
+    std::vector<Run> runs;
+    for (std::uint32_t t = 0; t < talks_.size(); ++t) {
+      for (std::uint32_t way = 0; way < kTalkFlagWays; ++way) runs.push_back(run({t, way, {}}, answers));
+    }
     look_for(runs, answers, 0);
     tell(runs, 0);
     std::vector<Followed> follow = stir(runs, answers);
     for (std::uint32_t f = 0; f < follow.size(); ++f) {
       look_for(follow[f].runs, follow[f].answers, f + 1);
       tell(follow[f].runs, f + 1);
+    }
+    if (!follow.empty()) {
+      const auto key = std::find_if(follow.begin(), follow.end(), [](const Followed& f) { return f.question == kTalkKeyAsked; });
+      behind(key == follow.end() ? follow.front() : *key, TalkCount::kBehind);
     }
     for (TalkCount::Question& q : out_.questions) {
       q.before = static_cast<std::uint32_t>(
@@ -195,13 +210,21 @@ class Runs {
 
  private:
   using Answers = std::vector<TalkAnswer>;
+  struct Of {  // one way through one script
+    std::uint32_t talk = 0, way = 0;
+    std::vector<std::int64_t> chosen;
+  };
   struct Run {
+    Of of;
     TalkHalt why = TalkHalt::TooLong;
     std::int64_t asks = 0;
     std::uint32_t lines = 0;
     std::set<std::int64_t> answered;
+    std::vector<std::int64_t> offered;
+    std::uint32_t before = 0;  // lines before the last thing that the player chose
   };
   struct Followed {
+    std::int64_t question = 0;
     std::vector<Run> runs;
     Answers answers;
   };
@@ -209,6 +232,7 @@ class Runs {
     std::uint32_t lines = 0;    // that the runs say more than before
     std::uint32_t louder = 0;   // runs that say more
     std::uint32_t on = 0;       // runs that ask on
+    std::uint32_t still = 0;    // of them, those that say nothing more before
     std::uint32_t unclear = 0;  // runs that stop as something isn't read here
     std::uint32_t stuck = 0;    // runs that wait for what never comes
   };
@@ -229,20 +253,39 @@ class Runs {
     }
   }
 
-  Run run(std::uint32_t which, const Answers& answers) {
+  Run run(Of of, const Answers& answers, std::uint32_t before = 0) {
     Run out;
+    out.of = std::move(of), out.before = before;
     if (left_ == 0) return out_.cut_short = true, out;
-    const std::uint32_t way = which % kTalkFlagWays;
+    const std::uint32_t way = out.of.way;
     TalkNow now;
     now.says_bank = ask_.leads.says_bank, now.says_kind = ask_.leads.says_kind, now.if_bank = ask_.leads.if_bank;
-    now.choices = ask_.leads.choices;
+    now.choices = ask_.leads.choices, now.clocks = ask_.leads.clocks;
     now.flag = [this, way](std::uint32_t f) -> std::optional<bool> { return flag(way, f); };
-    now.answers = answers;
-    NextLines lines = next_lines(*talks_[which / kTalkFlagWays].talk, now, {.max_work = std::min(limits_.max_run, left_)});
+    now.answers = answers, now.chosen = out.of.chosen;
+    NextLines lines = next_lines(*talks_[out.of.talk].talk, now, {.max_work = std::min(limits_.max_run, left_)});
     left_ -= std::min(left_, lines.work + 1);
     out.why = lines.why, out.asks = lines.asks, out.lines = static_cast<std::uint32_t>(lines.lines.size());
     out.answered = std::move(lines.answered);
+    for (const TalkOffer& o : lines.offered) out.offered.push_back(o.answer);
     return out;
+  }
+  Run again(const Run& r, const Answers& answers) { return run(r.of, answers, r.before); }
+
+  // Behind the choice that a run stops at: one run for each answer.
+  void behind(const Followed& from, std::uint32_t stir) {
+    std::vector<Run> runs;
+    Answers answers = from.answers;
+    for (const Run& r : from.runs) {
+      if (r.why != TalkHalt::Choice) continue;
+      for (const std::int64_t answer : r.offered) {
+        Of of = r.of;
+        of.chosen.push_back(answer);
+        runs.push_back(run(std::move(of), answers, r.lines));
+      }
+    }
+    look_for(runs, answers, stir);
+    tell(runs, stir);
   }
 
   // Until no run stops at a question that wasn't looked at.
@@ -273,10 +316,11 @@ class Runs {
         std::vector<Run> now;
         Score s;
         for (const std::uint32_t r : those) {
-          now.push_back(run(r, answers));
+          now.push_back(again(runs[r], answers));
           const Run& n = now.back();
           s.lines += n.lines - std::min(n.lines, runs[r].lines), s.louder += n.lines > runs[r].lines;
           s.on += n.why == TalkHalt::Asks, s.unclear += odd(n.why);
+          s.still += n.why == TalkHalt::Asks && n.lines <= runs[r].lines;
           s.stuck += n.why == TalkHalt::Waits;
         }
         out_.answers.push_back({stir, turn, question, with, static_cast<std::uint32_t>(those.size()), s.louder, s.on, false});
@@ -291,14 +335,20 @@ class Runs {
 
   static bool odd(TalkHalt why) { return why == TalkHalt::Unclear || why == TalkHalt::Odd || why == TalkHalt::TooLong; }
   static bool better(const Score& a, const Score& b, bool idle) {
-    if (idle && a.louder != b.louder) return a.louder < b.louder;
-    if (!idle && a.lines != b.lines) return a.lines > b.lines;
+    if (idle) {
+      // To go on asking comes first: where nobody can ever speak is quiet too, and leads nowhere.
+      if (a.still != b.still) return a.still > b.still;
+      if (a.unclear != b.unclear) return a.unclear < b.unclear;
+      return a.louder < b.louder;  // to wait is what somebody idle does
+    }
+    if (a.lines != b.lines) return a.lines > b.lines;
     if (a.on != b.on) return a.on > b.on;
     if (a.unclear != b.unclear) return a.unclear < b.unclear;
-    return !idle && a.stuck < b.stuck;  // to wait is what somebody idle does
+    return a.stuck < b.stuck;
   }
 
-  // From where nobody does anything, one answer at a time is another one. Gives those after which most scripts speak.
+  // From where nobody does anything, one answer at a time is another one. Gives those after which most scripts speak, or
+  // ask what they didn't ask before: a line may well lie behind that.
   std::vector<Followed> stir(const std::vector<Run>& idle, const Answers& answers) {
     struct Stirred {
       std::size_t which;  // in out_.stirs
@@ -311,21 +361,25 @@ class Runs {
         if (with == answers[a].with) continue;
         Stirred s{out_.stirs.size(), idle, answers};
         s.answers[a].with = with;
-        TalkCount::Stir told{answers[a].question, with, 0, 0, 0, 0};
-        std::set<std::uint32_t> asked, louder;
+        TalkCount::Stir told{answers[a].question, with, 0, 0, 0, 0, 0};
+        std::set<std::uint32_t> asked, louder, on;
         for (std::uint32_t r = 0; r < idle.size(); ++r) {
           if (!idle[r].answered.contains(told.question)) continue;
-          asked.insert(r / kTalkFlagWays);
-          s.runs[r] = run(r, s.answers);
+          asked.insert(idle[r].of.talk);
+          s.runs[r] = again(idle[r], s.answers);
+          if (s.runs[r].why == TalkHalt::Asks && idle[r].why != TalkHalt::Asks) on.insert(idle[r].of.talk);
           if (s.runs[r].lines <= idle[r].lines) continue;
-          louder.insert(r / kTalkFlagWays), told.lines += s.runs[r].lines - idle[r].lines;
+          louder.insert(idle[r].of.talk), told.lines += s.runs[r].lines - idle[r].lines;
         }
         told.asked = static_cast<std::uint32_t>(asked.size()), told.scripts = static_cast<std::uint32_t>(louder.size());
+        told.on = static_cast<std::uint32_t>(on.size());
         out_.stirs.push_back(told);
-        if (told.scripts == 0) continue;
+        if (told.scripts == 0 && told.on == 0) continue;
         best.push_back(std::move(s));
         std::stable_sort(best.begin(), best.end(), [&](const Stirred& x, const Stirred& y) {
-          return out_.stirs[x.which].scripts > out_.stirs[y.which].scripts;
+          const auto& p = out_.stirs[x.which];
+          const auto& q = out_.stirs[y.which];
+          return p.scripts + p.on > q.scripts + q.on;
         });
         if (best.size() > limits_.max_followed) best.pop_back();
       }
@@ -334,11 +388,11 @@ class Runs {
     for (Stirred& s : best) {
       TalkCount::Stir& told = out_.stirs[s.which];
       told.followed = static_cast<std::uint32_t>(out.size()) + 1;
-      out.push_back({std::move(s.runs), std::move(s.answers)});
+      out.push_back({told.question, std::move(s.runs), std::move(s.answers)});
       // It happens once: when a script asks for it again, what it would say now is over.
       for (TalkAnswer& a : out.back().answers) a.once = a.question == told.question;
-      for (std::uint32_t r = 0; r < out.back().runs.size(); ++r) {
-        if (out.back().runs[r].answered.contains(told.question)) out.back().runs[r] = run(r, out.back().answers);
+      for (Run& r : out.back().runs) {
+        if (r.answered.contains(told.question)) r = again(r, out.back().answers);
       }
     }
     return out;
@@ -347,17 +401,17 @@ class Runs {
   void tell(const std::vector<Run>& runs, std::uint32_t stir) {
     std::map<std::tuple<std::uint32_t, TalkHalt, std::int64_t>, std::pair<std::uint32_t, std::uint32_t>> halts;
     std::array<TalkCount::Said, kTalkFlagWays> said{};
-    for (std::uint32_t r = 0; r < runs.size(); ++r) {
-      const Run& its = runs[r];
-      const std::uint32_t way = r % kTalkFlagWays;
-      const bool names = its.why == TalkHalt::Asks || its.why == TalkHalt::Again || its.why == TalkHalt::Choice;
+    for (const Run& its : runs) {
+      const std::uint32_t way = its.of.way, lines = its.lines - std::min(its.lines, its.before);
+      const bool names = its.why == TalkHalt::Asks || its.why == TalkHalt::Again || its.why == TalkHalt::Choice ||
+                         its.why == TalkHalt::Unclear || its.why == TalkHalt::Odd;
       auto& [scripts, spoke] = halts[{way, its.why, names ? its.asks : 0}];
-      ++scripts, spoke += its.lines != 0;
+      ++scripts, spoke += lines != 0;
       if (its.lines != 0) {
-        for (const std::int64_t question : its.answered) before_.emplace(question, r / kTalkFlagWays);
+        for (const std::int64_t question : its.answered) before_.emplace(question, its.of.talk);
       }
       TalkCount::Said& s = said[way];
-      ++(its.lines == 0 ? s.none : its.lines == 1 ? s.one : its.lines <= 5 ? s.few : s.many);
+      ++(lines == 0 ? s.none : lines == 1 ? s.one : lines <= 5 ? s.few : s.many);
     }
     for (const auto& [what, times] : halts) {
       const auto& [way, why, question] = what;
@@ -412,6 +466,11 @@ TalkNow talk_leads() {
   out.says_bank = kTalkDoes, out.says_kind = 1, out.if_bank = 5;
   // The list of answers, in its two forms, and the box with a question of its own.
   out.choices = {{23, kTalkDoes, 19, 20, {}}, {23, kTalkDoes, 149, 20, {}}, {22, kTalkDoes, 17, 0, {1, 2}}};
+  // Somebody stands near and does nothing: the one with the talk is alive, sound and struck by nobody, no line is being
+  // said, and neither the box nor a list is open.
+  out.answers = {{1, 1}, {3, 0}, {5, 0}, {6, 100}, {12, 0}, {kTalkKeyAsked, 0}, {57, 1}, {58, 0}, {59, 0}};
+  // How long, in seconds and in the game's own steps, of which LIKELY 30 make a second.
+  out.clocks = {{103, 1}, {102, 30}};
   return out;
 }
 

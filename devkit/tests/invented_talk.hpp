@@ -12,6 +12,7 @@ struct Words {
   Bytes bytes;
 };
 Words plain(std::int64_t n);
+Words part(float n);  // a number with a part behind the point
 Words flag(std::int64_t n);  // whether it is set
 Words flag(const Words& n);
 Words elsewise();                 // something the game knows that is no flag

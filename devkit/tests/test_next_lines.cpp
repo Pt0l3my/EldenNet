@@ -24,6 +24,7 @@ using invented::handed;
 using invented::is;
 using invented::kept;
 using invented::no;
+using invented::part;
 using invented::plain;
 using invented::still_out;
 using invented::TalkBranch;
@@ -38,6 +39,8 @@ constexpr std::int32_t kSays = 77, kOffers = 61, kClears = 62, kAsksYesNo = 63; 
 constexpr std::int32_t kIf = 5;                                                // the bank whose calls ask first
 constexpr std::int64_t kChosen = 205, kYesNo = 206, kListIsUp = 207;
 constexpr std::int64_t kNear = 201, kTalkKey = 202, kSpoken = 203, kShop = 204;  // questions
+constexpr std::int64_t kLasts = 208, kSteps = 209;  // for how long: in seconds, and thirty to a second
+constexpr std::uint8_t kAbove = 0x94;
 constexpr std::int64_t kTop = 0x7fff'ffff;
 
 std::int64_t called(int n) { return kTop - n; }
@@ -71,6 +74,7 @@ TalkNow now(Flags flags) {
     return at == flags.end() ? std::nullopt : std::optional(at->second);
   };
   n.answers = {{kNear, 1}, {kTalkKey, 1, true}, {kSpoken, 1}};
+  n.clocks = {{kLasts, 1}, {kSteps, 30}};
   n.says_bank = 1, n.says_kind = kSays, n.if_bank = kIf;
   n.answers.push_back({kListIsUp, 0});
   n.choices = {{kChosen, 1, kOffers, kClears, {}}, {kYesNo, 1, kAsksYesNo, 0, {1, 2}}};
@@ -254,6 +258,79 @@ TEST_CASE("the next lines: a talk that goes round, and one without an end") {
   CHECK(next({TalkMachine{1, many}}, {}, {.max_steps = 10}).why == TalkHalt::TooLong);
   CHECK(next({TalkMachine{1, many}}, {}, {.max_work = 100}).why == TalkHalt::TooLong);
   CHECK(next(std::vector<TalkMachine>{}).why == TalkHalt::Over);
+}
+
+TEST_CASE("the next lines: time passes while nothing else goes on, up to what is waited for first") {
+  const auto after = [](Words much, std::int64_t question = kLasts) {
+    return invented::with(kAbove, asks(question), much);
+  };
+  SUBCASE("a part of a second, and then the talk") {
+    const NextLines n = next({waits({to(1, after(part(1.5f)))}), does({says(1)}, {to(2, after(plain(2)))}), does({says(2)})});
+    CHECK(lines(n) == Lines{1, 2});
+    CHECK(n.why == TalkHalt::Over);
+    CHECK(n.seconds == doctest::Approx(3.5).epsilon(0.01));  // the second state's time begins with it
+  }
+  SUBCASE("the shorter one comes first, wherever it stands") {
+    const auto two = [&](Words first, Words second) {
+      return lines(next({waits({to(1, std::move(first)), to(2, std::move(second))}), does({says(1)}), does({says(2)})}));
+    };
+    CHECK(two(after(plain(5)), after(part(0.25f))) == Lines{2});
+    CHECK(two(after(part(0.25f)), after(plain(5))) == Lines{1});
+    CHECK(two(after(part(0.25f)), after(plain(1), kSteps)) == Lines{2});  // the thirtieth part of a second
+    CHECK(two(after(part(0.25f)), plain(1)) == Lines{2});                 // and what holds at once is taken at once
+  }
+  SUBCASE("a machine that is out has its own time, and so has the one that called it") {
+    const auto dropped = [&](float inner, float outer) {
+      return lines(next({{1, {does({call(0, {part(inner), plain(7)})}, {to(1, after(part(outer))), to(2, no(still_out()))}),
+                              does({says(50)}), does({says(60)})}},
+                         {called(0), {waits({to(1, after(handed(0)))}), does({says(handed(1))}, {to(2)}), does({back(0)})}}}));
+    };
+    CHECK(dropped(2.5f, 9.5f) == Lines{7, 60});
+    CHECK(dropped(9.5f, 2.5f) == Lines{50});
+  }
+  SUBCASE("a talk that goes round in time") {
+    const NextLines n = next({does({says(1)}, {to(1, after(part(0.5f)))}), does({}, {to(0, after(part(0.5f)))})});
+    CHECK(lines(n) == Lines{1});
+    CHECK(n.why == TalkHalt::Round);
+  }
+  SUBCASE("nothing is waited for once a clock has gone by") {
+    const NextLines n = next({waits({to(1, both(after(part(0.5f)), flag(5)))}), does({says(1)})}, {{5, false}});
+    CHECK(n.lines.empty());
+    CHECK(n.why == TalkHalt::Waits);
+  }
+  SUBCASE("a number with a part is a number like others") {
+    const auto holds = [&](Words w) { return lines(next({waits({to(1, std::move(w)), to(2)}), does({says(1)}), does({})})) == Lines{1}; };
+    CHECK(holds(invented::with(kAbove, asks(kNear), part(0.5f))));
+    CHECK_FALSE(holds(invented::with(kAbove, asks(kNear), part(1.5f))));
+    CHECK(holds(is(invented::with(0x8c, part(0.5f), part(1.5f)), 2)));
+    CHECK(holds(is(invented::with(0x8f, part(0.5f), plain(6)), 3)));
+    CHECK(holds(invented::with(kAbove, plain(0), Words{[] { Bytes b = part(0.5f).bytes; b.push_back(std::byte{0x8d}); return b; }()})));
+    CHECK(holds(part(0.5f)));
+  }
+}
+
+TEST_CASE("the next lines: why it isn't clear what comes next") {
+  const auto why = [](std::vector<TalkMachine> machines) {
+    const NextLines n = next(machines, {{3, false}});
+    CHECK(n.why == TalkHalt::Unclear);
+    return n.asks;
+  };
+  const auto code = [](TalkUnclear u) { return static_cast<std::int64_t>(u); };
+  const auto one = [](std::vector<TalkState> states) { return std::vector<TalkMachine>{{1, std::move(states)}}; };
+  // What is reckoned from a clock stands for one moment alone.
+  CHECK(why(one({waits({to(1, is(invented::with(0x8c, asks(kLasts), plain(1)), 2))}), does({})})) == code(TalkUnclear::Words));
+  CHECK(why(one({waits({{plain(1), -1, {}, {to(1, plain(0))}}, to(1)}), does({})})) == code(TalkUnclear::Held));
+  CHECK(why(one({does({{1, 11, {asks(kShop), plain(1)}}})})) == code(TalkUnclear::Flag));
+  CHECK(why(one({does({call(3)})})) == code(TalkUnclear::NoMachine));
+  CHECK(why({{1, {waits({{plain(1), 0, {call(0)}, {}}})}}, {called(0), {does({back(0)})}}}) == code(TalkUnclear::Called));
+  CHECK(why(one({does({{1, kOffers, {asks(kShop), plain(1), plain(-1)}}})})) == code(TalkUnclear::Offer));
+  // Or by the byte that put it there: a number that wasn't handed, whether a machine is out that wasn't called.
+  CHECK(why(one({waits({to(0, handed(4))})})) == 0xb8);
+  CHECK(why(one({waits({to(0, still_out())})})) == 0xb9);
+  CHECK(why(one({waits({to(0, came_back())})})) == 0xba);
+  const NextLines odd = next({waits({{Words{Bytes{std::byte{0x9b}}}, 0}})});
+  CHECK(odd.why == TalkHalt::Odd);
+  CHECK(odd.asks == 0x9b);
 }
 
 TEST_CASE("the next lines: calls that aren't read are counted") {

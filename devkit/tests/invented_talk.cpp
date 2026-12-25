@@ -1,5 +1,6 @@
 #include "invented_talk.hpp"
 
+#include <bit>
 #include <array>
 #include <string_view>
 
@@ -84,6 +85,11 @@ Words plain(std::int64_t n) {
   } else {
     put(out.bytes, 0x82, 1), put(out.bytes, static_cast<std::uint64_t>(n), 4);
   }
+  return out;
+}
+Words part(float n) {
+  Words out;
+  put(out.bytes, 0x80, 1), put(out.bytes, std::bit_cast<std::uint32_t>(n), 4);
   return out;
 }
 Words flag(std::int64_t n) { return flag(plain(n)); }

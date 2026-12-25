@@ -24,7 +24,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 17u
+#define EN_DK_ABI 18u
 
 #ifdef __cplusplus
 extern "C" {
@@ -490,7 +490,8 @@ enum {
                                one that isn't known, and of the known: rows of the talk sheet, texts, whole ones up to 100 */
   EN_DK_TALLY_QUESTION = 4, /* of: the question; n: scripts, the fewest numbers that it is asked with, the most, scripts that
                                were asked it before a line */
-  EN_DK_TALLY_COMPARED = 5, /* of: the question, a number up to 100 that its answer is held against, or -1 for any other;
+  EN_DK_TALLY_COMPARED = 5, /* of: the question, a number up to 100 that its answer is held against, -2 for one with a
+                               part behind the point, or -1 for any other;
                                n: scripts */
   EN_DK_TALLY_FIT = 6,      /* of: the call that offers an answer (its kind), the question; n: scripts, numbers that the
                                question's answer is held against, those of them that are an answer offered */
@@ -500,13 +501,17 @@ enum {
   EN_DK_TALLY_RUN = 8,      /* of: a run's rows, 11 for more than 10; n: runs */
   EN_DK_TALLY_OWNER = 9,    /* of: which of `people`, from 0; n: 0 no such script, 1 it names no row, 2 another's speaks a row of its
                                own, 3 only another of the same person's does, 4 its rows are its own */
+  /* Wherever a stir is told of, 100 stands for what lies behind the first choice, with one run for each answer. */
   EN_DK_TALLY_ANSWER = 10,  /* of: the stir it follows, 0 for none, the turn, the question, the answer tried; n: runs that
                                stopped there, runs that say more then, runs that ask on, 1 when it was taken */
   EN_DK_TALLY_STIR = 11,    /* of: the question, the answer; n: scripts that ask it, scripts that say more then, lines more,
-                               its turn among the stirs that were followed, 0 for none */
+                               its turn among the stirs that were followed, 0 for none, scripts that then ask what
+                               they didn't ask before */
   EN_DK_TALLY_HALT = 12,    /* of: the stir, the way of the flags, why (0 over, 1 asks again, 2 comes round, 3 waits, 4 asks
                                what isn't known, 5 a flag that isn't known, 6 does what isn't read, 7 too long, 8 odd, 9 a
-                               choice), the question; n: scripts, those of them that said a line */
+                               choice), the question; with 6 what isn't read (1 to 8, or from 128 the byte that put
+                               something not known into the words: en/dk/next_lines.hpp), with 8 the byte at which the
+                               words stop; n: scripts, those of them that said a line */
   EN_DK_TALLY_SAID = 13,    /* of: the stir, the way of the flags; n: scripts that say no line, 1, 2 to 5, more */
   EN_DK_TALLY_WORK = 14,    /* n: millions of bytes worked out, 1 when the search was cut short */
 

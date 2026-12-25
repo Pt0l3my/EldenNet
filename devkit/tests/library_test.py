@@ -599,7 +599,7 @@ def digest(rows):
 
 def from_python(library, exe, wants, placed, masked, check):
     lib = load(library)
-    check("the interface's number", lib.en_dk_abi() == 17 and lib.en_dk_label().startswith(b"0."))
+    check("the interface's number", lib.en_dk_abi() == 18 and lib.en_dk_label().startswith(b"0."))
     game, about = ctypes.c_void_p(), About()
     check("opens", lib.en_dk_open(os.fsencode(exe), ctypes.byref(game), ctypes.byref(about)) == OK and game.value)
     check("about it", (about.archives, about.usable, about.oodle, about.has_version) == (1, 1, NO_OODLE, 0))
@@ -1015,7 +1015,7 @@ def tallies(lib, game, which, maps=(SPEAK_MAP,), lines=LINES, texts=TEXTS, peopl
 
 # How many tallies library_check has to be given for its own ask, which is tallies' own, and the sum over them: what
 # counts() below finds, so that the other builds' library is held against the one that is looked at here.
-COUNTED = {"talks": (70, "332352f23ae867f2"), "voices": (14, "6fe31421628229e7"), "models": (6, "9b8f93e215c05691")}
+COUNTED = {"talks": (89, "511955f8373d6e28"), "voices": (14, "6fe31421628229e7"), "models": (6, "9b8f93e215c05691")}
 
 
 def counts(lib, game, check):
@@ -1043,6 +1043,8 @@ def counts(lib, game, check):
     check("the key: %s" % of[11], any(w == (56, 1) and n[:2] == (1, 1) for w, n in of[11]))
     check("each script halts once in each way", all(
         sum(n[0] for w, n in of[12] if (w + (0,) * 4)[:2] == (0, way)) == 5 for way in range(7)))
+    check("behind the choice, a line after each of its two answers: %s" % of[13], ((100,), (1, 1)) in of[13] and
+          ((1, 0, 9, 23), (1, 1)) in of[12] and ((100,), (2, 1)) in of[12])
     check("said, and done: %s %s" % (of[13][:1], of[14]), len(of[13]) >= 7 and len(of[14]) == 1 and of[14][0][1][1:] == ())
     check("no number of a line, a text or a script: %s" % rows, not [
         r for r in rows for n in r[1] if n in {*range(5_000, 5_020), 777, *TEXTS} or n >= 712_000_000])
@@ -1295,7 +1297,7 @@ def main():
             r = subprocess.run(args, capture_output=True, text=True)
             lines = r.stdout.split("\n")
             check("the checker: exit %d %s" % (r.returncode, r.stderr), r.returncode == 0 and not r.stderr)
-            check("loads", lines[0].startswith("abi 17 label 0."))
+            check("loads", lines[0].startswith("abi 18 label 0."))
             check("opens: " + lines[1],
                   lines[1] == "open 0 archives 1 usable 1 oodle %d" % (OK if a.oodle else NO_OODLE))
             seen = want[:3] if stop else want

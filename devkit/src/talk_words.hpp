@@ -32,13 +32,22 @@ struct CameBack {
 
   [[nodiscard]] Condition is(std::int64_t number) const;
 };
-using Value = std::variant<Unknown, std::int64_t, Condition, CameBack>;
+// How long something has lasted, by a clock that goes on while the script waits.
+struct Clock {
+  double now = 0;
+  double each_second = 1;  // how far it goes in one
+  friend bool operator==(const Clock&, const Clock&) = default;
+};
+// A number is whole where it can be: a double is one with a part behind the point.
+using Value = std::variant<Unknown, std::int64_t, double, Clock, Condition, CameBack>;
 
 // What is known of the game while one way through a script is run (en/dk/next_lines.hpp). Without it a flag is a
 // condition, and all else that is asked isn't known.
 struct TalkKnown {
   std::function<std::optional<bool>(std::uint32_t flag)> flag;
   std::function<std::optional<std::int64_t>(std::int64_t question)> other;
+  std::function<std::optional<Clock>(std::int64_t question)> clock;
+  std::function<std::optional<double>(std::size_t turn)> part;  // of the numbers handed: one with a part behind the point
   std::optional<bool> out;  // whether the machine that was called is still at it
 };
 
@@ -63,11 +72,14 @@ class TalkWords {
   std::vector<std::pair<std::int64_t, std::int64_t>> others;
   std::vector<std::uint32_t> counted;  // of those, the flags at which a number of so many bits begins: a lead
   std::vector<std::pair<std::int64_t, std::uint32_t>> questions;    // all else that is asked, and with how many numbers
-  std::vector<std::pair<std::int64_t, std::int64_t>> compared;  // a question, and a number that its answer is held against
+  // A question, and a number that its answer is held against; none for one with a part behind the point.
+  std::vector<std::pair<std::int64_t, std::optional<std::int64_t>>> compared;
+  std::vector<double> later;  // seconds until a clock that was held against a number comes to it
+  std::uint8_t lacks = 0;     // the byte that last put something on the pile that isn't known; none for a question
 
  private:
   struct Pile;
-  void note(const Value& what, const Value& with);  // for `compared`
+  void note(const Value& what, const Value& with);  // for `compared` and `later`
 
   const Given& given_;
   const TalkKnown* known_;

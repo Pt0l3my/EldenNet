@@ -29,6 +29,7 @@ en::dk::NextPassages run(const en::dk::Talk& talk, bool every_flag) {
   now.answers = {{1, 1}, {2, 1, true}, {5, 0}};
   now.says_bank = 1, now.says_kind = 5, now.if_bank = 5;
   now.choices = {{3, 1, 7, 8, {}}, {4, 1, 9, 0, {1, 2}}};
+  now.clocks = {{6, 1}, {7, 30}};
   const en::dk::NextLineLimits limits{.max_steps = 256, .max_lines = 32, .max_depth = 6, .max_work = 200'000};
   const auto sound = [&](const en::dk::NextLines& out) {
     check(out.lines.size() <= limits.max_lines && out.steps <= limits.max_steps + 1 && out.passed.size() <= 256);

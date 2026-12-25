@@ -6,9 +6,10 @@
 //
 // The run needs answers to questions that aren't about a flag, and which these are isn't known. So they are looked for:
 //
-//   idle   each question gets the answer after which the scripts go on asking and say nothing new
-//   stirs  from there one answer at a time is changed: what makes a script speak is what the player does, or what is
-//          done to somebody
+//   idle   each question gets the answer after which the scripts go on asking and say nothing new, and where none asks
+//          on the one after which they say the least
+//   stirs  from there one answer at a time is changed: what makes a script speak, or ask something else, is what the
+//          player does, or what is done to somebody
 //   talks  with one such change the questions behind it get the answers after which most is said
 #include <array>
 #include <cstdint>
@@ -26,6 +27,7 @@ namespace en::dk {
 // What speaks and what offers a choice in the game's own scripts, as other projects' notes have it (ER03 §2.2; 0013
 // §20.9): leads, which the counts below bear out or not.
 [[nodiscard]] TalkNow talk_leads();
+inline constexpr std::int64_t kTalkKeyAsked = 56;  // whether the player presses the key where the talk may begin: a lead
 // Flags that LIKELY never change: the scripts' template names one for what is always off and one for what is always on.
 inline constexpr std::uint32_t kFlagAlwaysOff = 6000, kFlagAlwaysOn = 6001;
 
@@ -41,7 +43,8 @@ struct PersonsTalk {
 struct TalkCountAsk {
   std::span<const std::int32_t> rows;   // the talk sheet's, the lowest first and each once
   std::span<const std::int32_t> texts;  // the texts that a talk's answers may have, likewise
-  TalkNow leads;                        // what speaks and what offers a choice: the flags and answers aren't looked at
+  TalkNow leads;                        // what speaks and what offers a choice: the flags aren't looked at, and the
+                                        // answers are those that somebody idle gets: the search begins with them
   std::vector<std::pair<std::uint32_t, bool>> fixed;  // flags that LIKELY never change
   std::span<const PersonsTalk> people;
 };
@@ -77,10 +80,10 @@ struct TalkCount {
   };
   struct Compared {
     std::int64_t question = 0;
-    std::int32_t with = 0;  // up to 100; kLarger stands for all others
+    std::int32_t with = 0;  // up to 100; kPart stands for all with a part behind the point, kLarger for all others
     std::uint32_t scripts = 0;
   };
-  static constexpr std::int32_t kLarger = -1;
+  static constexpr std::int32_t kLarger = -1, kPart = -2;
   struct Fit {  // whether a question asks what was chosen: is it compared with the numbers of the answers offered?
     std::uint32_t choice = 0;  // in the leads
     std::int64_t question = 0;
@@ -99,11 +102,15 @@ struct TalkCount {
     std::int32_t with = 0;
     std::uint32_t asked = 0, scripts = 0, lines = 0;  // scripts that ask it while idle, and that say more; how many
     std::uint32_t followed = 0;                       // its turn among those followed on, from 1; 0: it isn't
+    std::uint32_t on = 0;                             // scripts that ask then what they didn't ask while idle
   };
+  // The stir's number for what lies behind the first choice, once the talk's key is pressed (or else after the stir that
+  // most scripts answer to): one run for each answer, and only the lines behind it count.
+  static constexpr std::uint32_t kBehind = 100;
   struct Halt {
     std::uint32_t stir = 0, flags = 0;
     TalkHalt why = TalkHalt::Over;
-    std::int64_t question = 0;  // with Asks, Again and Choice
+    std::int64_t question = 0;  // with Asks, Again and Choice; with Unclear and Odd what TalkHalt tells of
     std::uint32_t scripts = 0, spoke = 0;
   };
   struct Said {

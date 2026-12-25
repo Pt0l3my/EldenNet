@@ -239,6 +239,121 @@ TEST_CASE("the talks' count: finds the answers on the way to a line, and where t
   }
 }
 
+namespace {
+
+// Somebody made of small machines, as the game's own scripts are LIKELY made: one that waits a moment, one that looks
+// after another player's world, one that looks after death, one that waits for the key where nothing is in the way, one
+// that ends what is open, one that says a line and hears it out, and the talk itself.
+constexpr std::int64_t kLastsFor = 103, kLastsSteps = 102, kGuest = 214, kInTheWay = 219, kStruck = 209, kEnded = 257,
+                       kBoxUp = 258, kListUp = 259, kArea = 256, kChose = 223;
+enum : int { kMain, kGuests, kAlive, kDying, kWaits, kEnds, kLine, kTalks };
+Words above(const Words& a, const Words& b) { return invented::with(0x94, a, b); }
+Words is_so(std::int64_t question) { return is(asks(question), 1); }
+Words not_so(std::int64_t question) { return is(asks(question), 0); }
+Words done() { return no(still_out()); }
+TalkCall sets(const Words& which, std::int64_t on) { return {1, 11, {which, plain(on)}}; }
+
+std::vector<TalkMachine> person(std::int64_t line) {
+  const Words free = both(both(not_so(kInTheWay), not_so(kGuest)), not_so(kDead));
+  TalkState talking = does({call(kTalks, {plain(line)})},
+                           {to(0, done()), to(2, either(above(asks(kFar), handed(1)), is_so(kStruck)))});
+  talking.lasts = {{kIf, 139, {is_so(kEnded), plain(-1), plain(0)}}, {kIf, 5, {not_so(kBoxUp)}}};
+  std::vector<TalkMachine> all{
+      {1, {does({call(kMain, {invented::part(1.5f), plain(12), plain(line)})}, {to(1, done())}), does({})}},
+      {kTop - kMain,
+       {waits({to(1, above(asks(kLastsFor), handed(0)))}), does({call(kAlive, {handed(1), handed(2)})}, {to(2, is_so(kGuest))}),
+        does({call(kGuests)}, {to(1, not_so(kGuest))})}},
+      {kTop - kGuests, {waits({})}},
+      {kTop - kAlive,
+       {does({call(kWaits, {plain(6000), plain(6001)})}, {to(1, done()), to(3, either(is_so(kDead), flag(4000)))}), talking,
+        does({call(kEnds)}, {to(0, done())}), does({call(kDying)}, {to(0, done())})}},
+      {kTop - kDying, {does({says(line + 90)}, {to(1, is(asks(kEnded), 1))}), does({back(0)})}},
+      {kTop - kWaits,
+       {waits({to(1, free)}), waits({to(2, flag(handed(1)))}), waits({to(3, no(flag(handed(0))))}),
+        waits({to(0, no(free)), to(0, no(flag(handed(1)))), to(0, flag(handed(0))), to(4, asks(kArea))}), does({back(0)})}},
+      {kTop - kEnds,
+       {waits({{no(is_so(kEnded)), 1, {}, {}}, to(2)}), does({{1, 9}}, {to(2)}),
+        waits({to(3, is_so(kBoxUp)), to(4)}), does({{1, 22}}, {to(4)}), waits({to(5, both(is_so(kListUp), no(is_so(kBoxUp)))), to(6)}),
+        does({{1, 12}}, {to(6)}), does({back(0)})}},
+      {kTop - kLine,
+       {does({call(kEnds)}, {to(1, both(done(), is_so(kEnded)))}),
+        does({sets(handed(1), 1), says(handed(0))}, {to(2, both(is_so(kEnded), above(asks(kLastsSteps), plain(1))))}),
+        does({sets(handed(1), 0), back(0)})}},
+      {kTop - kTalks,
+       {waits({to(1, no(flag(4001))), to(3)}), does({call(kLine, {handed(0), plain(4002)})}, {to(2, is(came_back(), 0))}),
+        does({sets(plain(4001), 1)}, {to(3)}),
+        does({call(kEnds)}, {to(4, done())}),
+        does({{1, kClears}, offers(1, 900), offers(9, 901), {1, 10, {plain(1)}}}, {to(5, no(both(is_so(kListUp), not_so(kBoxUp))))}),
+        waits({to(6, is(asks(kChose), 1)), to(7, is(asks(kChose), 9))}),
+        does({call(kLine, {invented::with(0x8c, handed(0), plain(10)), plain(4002)})}, {to(3, is(came_back(), 0))}),
+        does({call(kLine, {invented::with(0x8c, handed(0), plain(20)), plain(4002)})}, {to(8, is(came_back(), 0))}), does({back(0)})}}};
+  return all;
+}
+
+}  // namespace
+
+TEST_CASE("the talks' count: people made of machines, as the game's are, are heard once the key is pressed") {
+  Scripts s;
+  std::vector<std::int32_t> rows;
+  for (std::uint32_t n = 1; n <= 4; ++n) {
+    s.add(n, person(1000 * n));
+    for (const int r : {0, 10, 20, 90}) rows.push_back(static_cast<std::int32_t>(1000 * n) + r);
+  }
+  TalkCountAsk a = ask(rows);
+  a.leads.clocks = talk_leads().clocks;
+  a.leads.choices = {{kChose, 1, kOffers, kClears, {}}};
+  a.leads.answers = {{kArea, 0}, {kEnded, 1}, {kBoxUp, 0}, {kListUp, 0}};
+  a.fixed = {{6000, false}, {6001, true}};
+  const TalkCount c = count_talks(s.all, a);
+  CHECK_FALSE(c.cut_short);
+  // Nobody there: with no flag set they wait, and say nothing.
+  CHECK(halts(c, 0, 0, TalkHalt::Waits, 0) == 4);
+  REQUIRE(stir(c, kArea, 1) != nullptr);
+  CHECK(stir(c, kArea, 1)->on == 4);  // nothing is said yet: they ask on, and that is followed
+  const std::uint32_t key = stir(c, kArea, 1)->followed;
+  REQUIRE(key != 0);
+  // The key: the first line, and then the list.
+  CHECK(halts(c, key, 0, TalkHalt::Choice, kChose) == 4);
+  // Behind each of its two answers a line: after the first the list once more, after the second the talk is over.
+  CHECK(halts(c, TalkCount::kBehind, 0, TalkHalt::Choice, kChose) == 4);
+  CHECK(halts(c, TalkCount::kBehind, 0, TalkHalt::Again, kArea) == 4);
+  const auto after = std::find_if(c.said.begin(), c.said.end(),
+                                  [](const auto& x) { return x.stir == TalkCount::kBehind && x.flags == 0; });
+  REQUIRE(after != c.said.end());
+  CHECK(after->one == 8);
+  for (const auto& x : c.halts) {
+    CAPTURE(x.stir);
+    CAPTURE(x.flags);
+    CAPTURE(x.question);
+    CHECK(x.why != TalkHalt::Unclear);
+    CHECK(x.why != TalkHalt::Odd);
+  }
+}
+
+TEST_CASE("the talks' count: a script that begins by waiting a part of a second") {
+  constexpr std::int64_t kLasts = 103;
+  Scripts s;
+  for (std::uint32_t n = 1; n <= 3; ++n) {
+    s.add(n, {{1, {waits({to(1, invented::with(0x94, asks(kLasts), invented::part(1.5f)))}),
+                   waits({to(2, is(asks(kTalkKey), 1))}), does({says(100 * n)})}}});
+  }
+  const std::vector<std::int32_t> rows{100, 200, 300};
+  TalkCountAsk a = ask(rows);
+  a.leads.clocks = talk_leads().clocks;
+  const TalkCount c = count_talks(s.all, a);
+  REQUIRE(c.compared.size() == 2);
+  CHECK(c.compared[0].question == kLasts);
+  CHECK(c.compared[0].with == TalkCount::kPart);
+  CHECK(c.compared[0].scripts == 3);
+  REQUIRE(stir(c, kTalkKey, 1) != nullptr);
+  CHECK(stir(c, kTalkKey, 1)->scripts == 3);
+  CHECK(stir(c, kLasts, 1) == nullptr);  // it has its answer
+  // And where it isn't told what counts the time, the answer is looked for above all that the script may mean.
+  const TalkCount without = count_talks(s.all, ask({100, 200, 300}));
+  CHECK(std::any_of(without.answers.begin(), without.answers.end(),
+                    [&](const auto& x) { return x.question == kLasts && x.with == 100; }));
+}
+
 TEST_CASE("the talks' count: flags that never change stand as they are, but for once") {
   Scripts s;
   constexpr std::uint32_t kAlways = 6001;
@@ -291,7 +406,7 @@ TEST_CASE("the talks' count: every number that it tells of a question's answer i
   CHECK_FALSE(c.cut_short);
   for (const auto& a : c.answers) CHECK((a.with >= 0 && a.with <= 100));
   for (const auto& a : c.stirs) CHECK((a.with >= 0 && a.with <= 100));
-  for (const auto& x : c.compared) CHECK((x.with >= TalkCount::kLarger && x.with <= 100));
+  for (const auto& x : c.compared) CHECK((x.with >= TalkCount::kPart && x.with <= 100));
   std::uint32_t each = 0;
   for (const auto& h : c.halts) each += h.stir == 0 && h.flags == 0 ? h.scripts : 0;
   CHECK(each == 60);

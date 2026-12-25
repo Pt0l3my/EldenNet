@@ -144,7 +144,7 @@ std::int32_t count_talks_for(const GameFiles& files, const en_dk_count_ask& ask,
     give({EN_DK_TALLY_ANSWER, {named(x.stir), named(x.turn), named(x.question), x.with}, {x.runs, x.lines, x.on, x.taken}});
   }
   for (const auto& x : c.stirs) {
-    give({EN_DK_TALLY_STIR, {named(x.question), x.with}, {x.asked, x.scripts, x.lines, x.followed}});
+    give({EN_DK_TALLY_STIR, {named(x.question), x.with}, {x.asked, x.scripts, x.lines, x.followed, x.on}});
   }
   for (const auto& h : c.halts) {
     give({EN_DK_TALLY_HALT,
