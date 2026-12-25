@@ -1291,3 +1291,66 @@ needed anyway.
 2. **Does the reader draw?** Yes (§19.1): a picture is not the model, which is what O78 asks, and the same code serves S17.3.i.
 3. **Characters alone, in clay, in one pose, whole or by piece, at first?** Yes.
 4. **May the count (§19.4) go to the owner with the next job that is needed anyway?** Yes, with a DP entry of its own and the owner's Allow, asked together with that job and never alone.
+
+## 20. The game's own lines, in order: what the reader can tell, and what is missing (O256)
+
+*A page for Engine (K807), 2026-12-25. Nothing of it is built. A lead here is a guess that a count has to bear out.*
+
+O256's first step needs two things while the game runs, read only: which line of the game's own a person would say next, and that line's
+text. Neither the numbers nor the texts go into a file of ours, a log, a report or a message (WHY§1571).
+
+### 20.1 What is there today
+
+| Step | Today | Where |
+|---|---|---|
+| Whose talk it is: from a body to its talk's number | Yes, from the files (§12.1): a placement has its body, row and talk. The dashboard's child isn't asked for it yet | the devkit |
+| The talk's script | Yes, all 365, half a second for all of them (§16.7, §17.7) | the devkit |
+| The flags the script asks | Yes, which they are (§17.3), and their values in the game: at most 2,048 watched at once, and a talk asks some 70 | the devkit, then the reader in the game |
+| **Which way the script takes with these values** | **No.** It follows every way that could be taken, with no value at all | missing, 20.2 (2) |
+| **Which of its steps speaks a line** | **No.** Such a step is passed over today: DP52 leaves what is said out | missing, 20.2 (1) |
+| **From a line's number to its text's number** | **No.** The two differ (y1.39). One row of the game's talk sheet lies between them, 10,309 rows, all but one with a text's number (WHY§24) | missing, 20.2 (3) |
+| The text by its number | Yes, in the game and off it (§13.4), up to 256 bytes in the game; a longer one has to be allowed for | both |
+| The line being spoken now | Yes: `talk_line`, confirmed; it goes up by one from line to line (WHY§1306, WHY§1309) | the reader in the game |
+
+So: which line comes next, no, though most of the way is built. The text, yes, once its number is known; the step to that number is missing.
+**Off game it can't be told at all:** the flags are in the save, which nothing of ours reads.
+
+### 20.2 What is missing
+
+1. **The step that speaks.** One kind of call hands over a line's number. It is found by a count, without anybody's list: the kind whose first number is
+   nearly always a row of the talk sheet. *A lead:* one call speaks a run of rows, each one higher than the last, until a number has no row; the line's
+   number in the game goes up by one just so.
+2. **A run of the script with real values.** What is built works words out already, so the new part is a runner that takes one way: with the flags as they
+   stand, somebody near who presses the talk key and hears it out. It gives the lines in order until the script waits for something else: a choice, an
+   item, a distance, or the end. A question that isn't about a flag and isn't one of these stops it, and it says "not known", never a guess. Which kinds
+   of question stand on the way to a line has to be counted first.
+3. **The talk sheet's row.** The reader in the game reads rows of three tables today: the characters, the map's points and the graces. A fourth needs its row's size and
+   the place of the text's number in it. That place shows itself: it is the field whose values are numbers of the talk table (y1.39). The table is read in memory and not from
+   the files, whose container has a key of its own, and a mod's own table is read rightly too.
+4. **A question to the child** (§13.4): `lines`, with a map, a body and the flags that are set. The answer is the lines' numbers in order and why it stopped there.
+
+### 20.3 How far ahead it can tell
+
+- **To the end of the talk that the person would hold now, and no further.** At its end the script sets a flag, an event script answers that (§17), and the next talk hangs on
+  what the event does. Nothing is written in the first step, so the event never runs. The quest stands where the game has it, as the decision wants.
+- Within the talk it goes on past the script's own flags, taken as set for the run alone. That way "told as far as here" and "what comes next" work with no write.
+- **What the game has spoken itself counts as told** by two signs: the script no longer leads to it once its flag is set, and in the middle of a talk `talk_line` says where it is.
+- **What was told in the chat** only EldenNet knows, and the journey has to remember it, or a person tells it all again the next evening. A line's number would then stand in
+  a file of ours, on the player's PC. A mark that can't be read back (a keyed hash of it) does the same. For Engine to rule.
+
+### 20.4 How it is proved without a number leaving the PC
+
+In a trial build the runner works along while the owner plays and nothing is shown. Each time the game speaks a line, it is compared with the one that was said to come next. The
+log gets counts alone: right, wrong, not known, and the kind of question that stopped it. An evening with some talks says more than any job off game, and it
+is the check that has to pass before a person tells a line.
+
+### 20.5 For Engine, and then for the owner
+
+1. **The line's text goes to the player's model.** To be told in other words it has to stand in the prompt, and with a model in the cloud it leaves the PC. "Never carried" was
+   said of our files, logs, reports and messages. The setting's own words should say so, and the owner should know it before step one is built. (Which texts of the game go there today wasn't looked at.)
+2. **The log download (O258)** holds the requests and replies, so it would hold these prompts, and the owner sends such files to us. The block has to be left out where calls are recorded. A recorded session
+   (`debug.record_sessions`, off by default) holds `talk_line` already, which WHY§1571 wants kept on the PC: it should stay out of the download, or be written as "a line" alone.
+3. **What the owner has allowed so far doesn't cover it.** DP52 leaves "what is said" in the reader, and "anything else in a talk script needs asking again". O256 is the owner's own wish, but the counts of
+   20.2 are a new question to their files: which kind of call speaks, whether its rows run on by one, which kinds of question stand before it, and which field holds the text's number. Kinds and counts alone, no
+   line's number and no text. It would be the next free DP entry, asked with a job that is needed anyway.
+4. **Order of work, if it goes ahead:** the count; the runner on invented talks, with its tests and a fuzz target; the talk sheet's row (Lodestar's layouts); `lines`; the trial of 20.4; the prompt's part last.
