@@ -153,5 +153,6 @@ By the Engine's yes (K791, K793), in feat/lore:
 | Sellen | `at_the_library`, between the new body and her end | 3467 |
 | Iji | his second body bound | 46040120 |
 
-Not written: Jerren before the library. Whether he still stands over the body at the Witchbane Ruins at that hour isn't
-known, and a stage that moves him too early would shut the player's talk with him there. Asked of Quarry.
+Not written: Jerren before the library. He can still stand over the body at the Witchbane Ruins at that hour, since the
+choice waits for none of his own numbers (Quarry 70, y1.119). A stage that moves him then would shut the player's talk
+with him there. What ends his time at the ruins is asked in en-0106.

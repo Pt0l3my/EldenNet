@@ -4,7 +4,8 @@ Drafted by Lore on 2026-12-24, for proposal 0016 as its next section. For the En
 Nothing of it is in the content yet.
 
 **The owner's words,** to "Who else may be heard without a body, as Melina and the Ranni doll are?", 2026-12-24:
-"Latenna and Sellen".
+"Latenna and Sellen". Asked on 2026-12-25 whether Sellen should only answer from her stone or also speak first: "in
+that case, she is fine to talk first". The case is the stone in the inventory, not what she becomes in the library.
 
 ## 1. What the game gives
 
@@ -23,14 +24,15 @@ All from the wiki's pages of the two. The last row matters. Whoever had travelle
 | | The doll, as built | Latenna | Sellen |
 |---|---|---|---|
 | Can be talked to | anywhere | anywhere | anywhere |
-| Speaks first | yes | yes, more rarely | **never** |
+| Speaks first | yes | yes, more rarely | yes, more rarely, and only of her own thoughts |
 | Sees and hears what happens | yes | yes | **nothing but what the Tarnished says to her** |
 | Knows place, hour and who is near | yes | yes | **no** |
 | Remembers the talks | yes | yes | yes; in her new body as if heard half asleep |
 | Heard by others | no | no | no |
 
-So Sellen answers when she is spoken to, and between two talks there is nothing for her. That keeps the game's own
-waking true, and gives her a way of her own. O237 lets us add her voice, and forbids us to contradict the waking.
+So Sellen answers, and now and then has a thought of her own: her craft, the academy, what she means to do with a new
+body. She never remarks on the way, a foe or the hour, for she knows nothing of them. That keeps the game's own waking
+true, and gives her a way of her own. O237 lets us add her voice, and forbids us to contradict the waking.
 
 **Latenna is a spirit whom one calls.** Where her body stands, called up in a fight or before the great sister in the
 snowfield, the body speaks, and the voice gives way. The engine does that already for whoever has a body in sight. If
@@ -54,7 +56,7 @@ One for each, on at first, beside the two that are there:
 | Setting | Off means |
 |---|---|
 | Latenna speaks from her ashes | no talk with her opens but where she stands, and she says nothing of her own accord |
-| Sellen answers from her stone | the stone is silent, as in the game |
+| Sellen speaks from her stone | the stone is silent, as in the game |
 
 ## 5. The content, ready to go in
 
@@ -72,7 +74,7 @@ One for each, on at first, beside the two that are there:
 
 | Field | Draft |
 |---|---|
-| `[presence]` | `by = "tarnished"`, stage `stone_given`, speaks first: no, witnesses: no |
+| `[presence]` | `by = "tarnished"`, stage `stone_given`, witnesses: no |
 | `chat` | allowed, where it is mute today |
 | `at` | here |
 | `seen_as` | a glintstone that this Tarnished carries |
@@ -80,15 +82,16 @@ One for each, on at first, beside the two that are there:
 | `where` | in a glintstone in this Tarnished's keeping |
 | `mood` | brisk, impatient to have hands again |
 | fallback greetings | "Yes? I am listening."; "Speak up. It is dark in here."; "Ah. My apprentice." |
+| fallback lines when she begins | "My apprentice. A word."; "Are you there, my apprentice?"; "Listen a moment, will you?" |
 | her list of lessons | shut while she is in the stone: nothing can be bought from it |
 | own line, in the new body | What this Tarnished said to you while you were in the stone comes back to you as if heard half asleep. You can't tell how long it was. |
 
 ## 6. What the engine would need
 
 1. A switch for each person, where today one stands for whoever is carried.
-2. Two words in `[presence]`, both for Sellen: `speaks_first = false`, and `witnesses = false` for no events on the
-   way, no lands and no foes. **The second should also leave place, hour and the people near out of her prompt.**
-   Otherwise she reads that it is night in Liurnia, and knows what she can't.
+2. One word in `[presence]`, for Sellen: `witnesses = false`, for no events on the way, no lands and no foes. Of the
+   reasons to speak first it leaves her the passing thought alone. **It should also leave place, hour and the people
+   near out of her prompt.** Otherwise she reads that it is night in Liurnia, and knows what she can't.
 3. The order among those who are carried.
 4. The picture beside the box for each who was met in the flesh, as O243 has it for Ranni. Both have been met by then.
    Sellen's is best taken in the Waypoint Ruins, where she stands unbound.
