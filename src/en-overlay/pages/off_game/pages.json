@@ -2000,7 +2000,9 @@
               "kind": "settings",
               "keys": [
                 "features.at_graces",
-                "features.in_doll"
+                "features.in_doll",
+                "features.in_ashes",
+                "features.in_stone"
               ]
             }
           ]

@@ -41,6 +41,7 @@ Persona someone(std::string id, std::optional<Presence::By> by) {
   if (by) {
     p.presence = Presence{};
     p.presence->by = *by;
+    p.presence->off_by = *by == Presence::By::Grace ? Presence::Switch::AtGraces : Presence::Switch::InDoll;
     p.presence->stages = {"near"};
     p.presence->not_in = {"roundtable"};
   }
@@ -533,4 +534,103 @@ TEST_CASE("companions through the core: the box names the portrait this journey 
   CHECK(portrait().empty());
   const std::vector<std::string>& kept = r.core.store().reached();
   CHECK(std::none_of(kept.begin(), kept.end(), [](const std::string& k) { return k.starts_with("pic_"); }));
+}
+
+namespace {
+constexpr const char* kAshes = "latenna";
+constexpr const char* kStone = "sellen";
+
+std::string prompt_of(const proto::LlmRequest& r) {
+  std::string out;
+  for (const proto::Message& m : std::get<proto::ChatRequest>(r.body).messages) out += m.joined() + "\n";
+  return out;
+}
+
+// A line of the Tarnished's to whoever the open box is for, and the prompt it makes.
+std::string asked(Travel& r, const char* line) {
+  r.requests.clear();
+  (void)r.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{line}}});
+  for (int i = 0; i < 40 && r.requests.empty(); ++i) r.world(1);
+  REQUIRE_FALSE(r.requests.empty());
+  return prompt_of(r.requests.back());
+}
+}  // namespace
+
+TEST_CASE("companions through the core: with several who travel along, the key comes to the latest, then to the last spoken with") {
+  Travel r;
+  r.flags = kDollAnswered;
+  r.world(30);
+  const auto open = [&] {
+    (void)r.key();
+    REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+    return r.partner();
+  };
+  CHECK(open() == kDoll);
+  r.close();
+  r.world(40);
+  r.flags["latenna.trusting"] = true;
+  r.world(20);
+  const std::string second = open();
+  r.close();
+  r.world(40);
+  r.flags["sellen.stone_given"] = true;
+  r.world(20);
+  // Nobody has had a talk with a line said yet: the one whose stage began last.
+  CHECK(second == kAshes);
+  CHECK(open() == kStone);
+  r.close();
+  r.world(8);
+  const auto& chars = r.core.snapshot()->chars;
+  std::size_t with = 0;
+  for (std::size_t i = 0; i < chars.size(); ++i) with += companion_of(chars[i].handle).has_value() ? 1 : 0;
+  CHECK(with == 3);
+  // Each by her own switch.
+  Behaviour b = r.core.behaviour();
+  b.features.in_stone = false;
+  r.core.set_behaviour(b);
+  r.world(40);
+  CHECK(open() == kAshes);
+  r.close();
+  b.features.in_ashes = false;
+  r.core.set_behaviour(b);
+  r.world(40);
+  CHECK(open() == kDoll);
+}
+
+TEST_CASE("companions through the core: in her ashes she is in her ashes, whatever her stage says of her body") {
+  Travel r;
+  r.flags = {{"latenna.trusting", true}};
+  r.world(30);
+  (void)r.key();
+  REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+  REQUIRE(r.partner() == kAshes);
+  const std::string prompt = asked(r, "Are you there?");
+  CHECK(prompt.find("You are in the ashes that this Tarnished carries") != std::string::npos);
+  CHECK(prompt.find("called up as a spirit beside this Tarnished") == std::string::npos);
+  CHECK(prompt.find("Limgrave") != std::string::npos);  // she knows the land they are in
+}
+
+TEST_CASE("companions through the core: one shut in is told nothing of the way: no land, no hour, nobody near, no deed") {
+  Travel r;
+  r.flags = {{"sellen.stone_given", true}};
+  r.world(30);
+  r.region = "liurnia";
+  r.world(8);
+  CHECK(r.core.deeds().deeds().empty());  // a land new to the journey is no moment of hers
+  (void)r.key();
+  REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+  REQUIRE(r.partner() == kStone);
+  const std::string prompt = asked(r, "Where are we now?");
+  CHECK(prompt.find("You are in a glintstone in this Tarnished's keeping") != std::string::npos);
+  const std::size_t now = prompt.rfind("Where are we now?");
+  REQUIRE(now != std::string::npos);
+  const std::size_t since = prompt.find("You are in a glintstone in this Tarnished's keeping");
+  CHECK(prompt.find("Liurnia", since) == std::string::npos);
+  CHECK(prompt.find("Sorceries taught here") == std::string::npos);
+  for (const augur::Event& e : r.events) {
+    for (const augur::AudienceEntry& a : e.audience) {
+      if (a.persona.index != r.of(kStone)) continue;
+      CHECK_FALSE(std::holds_alternative<augur::PlaceEntered>(e.kind));
+    }
+  }
 }

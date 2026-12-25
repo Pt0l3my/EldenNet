@@ -7,6 +7,7 @@
 #include <cmath>
 #include <deque>
 #include <map>
+#include <tuple>
 #include <type_traits>
 #include <unordered_map>
 #include <variant>
@@ -720,7 +721,9 @@ struct Conversation::Impl {
     // The situation in the game's ids (proposal 0010 §2.3): where the two stand, the named ones near, and what the
     // speaker perceived lately; a spoken turn has no prompting event.
     const TurnSituation situation =
-        cast() != nullptr ? situation_of(snap(), *cast(), conv->persona, in->world.recent, now) : TurnSituation{};
+        cast() != nullptr && !cast()->persona(conv->persona).shut_in(stage_of(conv->persona))
+            ? situation_of(snap(), *cast(), conv->persona, in->world.recent, now)
+            : TurnSituation{};
     TurnTalk talk;
     talk.situation = &situation;
     talk.lines = in->world.knowledge_lines;
@@ -867,11 +870,18 @@ struct Conversation::Impl {
   [[nodiscard]] std::optional<proto::ChrHandle> key_target() const {
     if (const auto near = near_target()) return near;
     if (snap() == nullptr || cast() == nullptr || !in->world.chat || in->world.callout) return std::nullopt;
+    std::optional<proto::ChrHandle> to;
+    ConversationWorld::Since of;
     for (const Candidate& c : candidates) {
       if (in->world.visitor && in->world.visitor->persona == c.binding.persona) continue;  // it chooses, not the key
-      if (c.chr < snap()->chars.size() && presence_of(c) == Presence::By::Tarnished) return snap()->chars[c.chr].handle;
+      if (c.chr >= snap()->chars.size() || presence_of(c) != Presence::By::Tarnished) continue;
+      const ConversationWorld::Since s =
+          in->world.since ? in->world.since(c.binding.persona) : ConversationWorld::Since{};
+      if (to && std::tie(s.talked, s.began) <= std::tie(of.talked, of.began)) continue;
+      to = snap()->chars[c.chr].handle;
+      of = s;
     }
-    return std::nullopt;
+    return to;
   }
 
   void on_open_chat() {
@@ -1253,7 +1263,9 @@ struct Conversation::Impl {
     std::optional<TarnishedBlock> tarnished;
     // One who cannot see is never told how the Tarnished looks.
     const std::string looks =
-        in->world.cast != nullptr && p.sees() ? in->world.cast->pack().tarnished_seen : std::string();
+        in->world.cast != nullptr && p.sees() && !p.shut_in(stage_of(conv->persona))
+            ? in->world.cast->pack().tarnished_seen
+            : std::string();
     bool moved_on = false;
     const MemoryBundle* bundle = nullptr;
     if (const StorePath* st = in->world.store) {
@@ -1344,6 +1356,9 @@ struct Conversation::Impl {
     }
     if (in->world.visitor && in->world.visitor->persona == conv->persona) {  // where it is is known: with them
       ctx.visiting = in->world.visitor->where;
+      ctx.left_its_place = false;
+    } else if (companion_of(conv->handle) && p.presence && !p.presence->where.empty()) {
+      ctx.visiting = p.presence->where;
       ctx.left_its_place = false;
     }
     // Block 7's knowledge lines and block 3's later truths (MEM §5.4; proposal 0006 §5).

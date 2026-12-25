@@ -122,6 +122,7 @@ constexpr std::array<Field, 3> kPortrait = {required(list("stages", 1, 16, 0, 32
 constexpr Spec kPortraitSpec{kPortrait};
 // `[presence]` (O242; companions.hpp): a persona who is there with no body, beside a lit grace or with the Tarnished.
 constexpr std::array<std::string_view, 2> kPresenceBy = {"grace", "tarnished"};
+constexpr std::array<std::string_view, 4> kPresenceSwitch = {"at_graces", "in_doll", "in_ashes", "in_stone"};
 // `[presence.visits]` (O245; visits.hpp): one who comes to the Tarnished now and then, before it travels with them.
 constexpr std::array<std::string_view, 4> kVisitOn = {"world", "land", "foe", "quiet"};
 constexpr std::array<Field, 3> kVisitMoment = {
@@ -137,8 +138,11 @@ constexpr std::array<Field, 4> kVisits = {
     required(tables("moment", 1, 8, &kVisitMomentSpec)),
 };
 constexpr Spec kVisitsSpec{kVisits};
-constexpr std::array<Field, 4> kPresence = {
+constexpr std::array<Field, 7> kPresence = {
     required(choice("by", kPresenceBy)),
+    choice("switch", kPresenceSwitch),
+    boolean("witnesses"),
+    text("where", 40),
     required(list("stages", 1, 16, 0, 32)),
     regions("not_in", 8),
     table("visits", &kVisitsSpec),
@@ -552,6 +556,13 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     Presence q;
     q.line = line_of(*pr);
     q.by = (*pr)["by"].value_or(std::string()) == "tarnished" ? Presence::By::Tarnished : Presence::By::Grace;
+    q.off_by = q.by == Presence::By::Grace ? Presence::Switch::AtGraces : Presence::Switch::InDoll;
+    if (const auto word = (*pr)["switch"].value<std::string>()) {
+      const auto at = std::find(kPresenceSwitch.begin(), kPresenceSwitch.end(), *word);
+      if (at != kPresenceSwitch.end()) q.off_by = static_cast<Presence::Switch>(at - kPresenceSwitch.begin());
+    }
+    q.witnesses = (*pr)["witnesses"].value_or(true);
+    q.where = (*pr)["where"].value_or(std::string());
     const auto words = [](const toml::table& from, const char* key, std::vector<std::string>& to) {
       if (const auto* a = from[key].as_array()) {
         for (const toml::node& n : *a) to.push_back(n.value_or(std::string()));
@@ -582,6 +593,7 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       if (q.by != Presence::By::Tarnished) {
         errors.add(file.path, v.line, "presence.visits: only one who later travels with the Tarnished visits them");
       }
+      if (!q.witnesses) errors.add(file.path, v.line, "presence.visits: one who takes nothing in has no moment to come at");
       if (std::any_of(v.stages.begin(), v.stages.end(), [&](const std::string& s) {
             return std::find(q.stages.begin(), q.stages.end(), s) != q.stages.end();
           })) {
@@ -765,6 +777,10 @@ bool awareness_flag(const nlohmann::json& record, const char* key, bool unset) n
 }  // namespace
 
 bool Persona::sees() const noexcept { return awareness_flag(record, "sight", true); }
+
+bool Persona::shut_in(std::size_t stage) const noexcept {
+  return presence && !presence->witnesses && presence->at(*this, stage);
+}
 
 bool Persona::tells_dead() const noexcept { return awareness_flag(record, "tells_dead", false); }
 

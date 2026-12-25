@@ -25,7 +25,9 @@ deflections = [                     # P28: read at every stage, so they hold wit
 ]
 subjects = ["the bow, and the hunt",
             "the lake country's wilds",
-            "a lost wolf, and the grief for it"]
+            "a lost wolf, and the grief for it",
+            "her people, and the haven they seek",
+            "travelling where her legs would not carry her"]
 stirs = ["a Tarnished drawing near",
          "talk of her people",
          "word of a wolf"]
@@ -61,6 +63,17 @@ beckon = ["You. Over here.", "Stranger. A word.", "You there. Listen."]   # she 
 [awareness]                         # MEM §12.2
 home = ["liurnia"]
 news = "close"                      # O30: code only, never rendered
+
+[presence]                          # O252 (Lore's sheet B97): carried in her ashes, heard by this Tarnished alone
+by     = "tarnished"
+switch = "in_ashes"
+where  = "You are in the ashes that this Tarnished carries, and they alone hear you."   # called up, her stage's holds
+stages = ["trusting", "on_the_mountaintops", "in_the_snowfield", "errand_done"]
+
+[portrait]                          # O243: taken where she sits in the flesh, for the talks held from her ashes
+stages = ["in_the_shack"]
+low_m = 0.2                         # LIKELY seated there; the first picture decides
+high_m = 1.6
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, 2026-12-06)
 kinds = ["hunter"]
@@ -123,7 +136,9 @@ journey = "On the Mountaintops of the Giants her voice told the Tarnished that t
 
 [[stages]]
 id = "in_the_snowfield"
-when = "passed('latenna.in_the_snowfield')"    # no lead yet (id 0; tracks.md §29): her voice on reaching the snowfield
+# Her voice on reaching the snowfield has no number yet (id 0; tracks.md §29): with her along, the land reached is enough
+# (B97).
+when = "passed('latenna.in_the_snowfield') || (passed('latenna.trusting') && reached('snowfield'))"
 at = "here"
 journey_on = "event"                # her voice, as on the Mountaintops
 road = "You have come back with this Tarnished, as a spirit, to the land you set out from. Your errand lies ahead."

@@ -71,6 +71,27 @@ class Check(unittest.TestCase):
         self.assertIn("row 2 is in types.toml's list of those with a voice, and has none or is bound", faults[1])
         self.assertIn("row 4 is in types.toml's list", faults[2])
 
+    def test_a_row_is_its_persons_at_the_stage_whose_step_brings_the_body_out(self):
+        stages = [("first", "true"), ("hut", "passed('ann.at_hut')"), ("mill", "flag('ann.at_mill') || flag('ann.late')")]
+        ann = lambda **rows: {"ann": (stages, {int(k[1:]): v for k, v in rows.items()})}
+        says = lambda *bodies: [{"id": "ann", "bodies": list(bodies)}]
+        mill = {"row": 1, "by": ["ann.at_mill", "ann.late"]}
+        self.assertEqual(c.out_of_reach(ann(r1=(None, None)), says(mill)), [])
+        self.assertEqual(c.out_of_reach(ann(r1=("mill", None)), says(mill)), [])
+        self.assertEqual(c.out_of_reach(ann(r1=(None, "mill")), says(mill)),
+                         ["row 1 is brought out by %s, and is not ann's at the stage mill" % s for s in mill["by"]])
+        # A stage put in later: the row ended where the road once did.
+        self.assertEqual(len(c.out_of_reach(ann(r1=("hut", "mill")), says(mill))), 2)
+        excuse = [{"row": 1, "not_at": s, "why": "she stands elsewhere"} for s in mill["by"]]
+        self.assertEqual(c.out_of_reach(ann(r1=("hut", "mill")), says(mill, *excuse)), [])
+        self.assertIn("is said not to be ann's", c.out_of_reach(ann(r1=(None, None)), says(mill, excuse[0]))[0])
+        self.assertIn("no stage reads the step ann.gone",
+                      c.out_of_reach(ann(r1=(None, None)), says({"row": 1, "by": ["ann.gone"]}))[0])
+        self.assertIn("doesn't say what brings it out", c.out_of_reach(ann(r1=("hut", None)), [])[0])
+        self.assertEqual(c.out_of_reach(ann(r1=("hut", None)), says({"row": 1, "why": "a fight"})), [])
+        self.assertIn("not bound to them", c.out_of_reach(ann(r1=(None, None)), says({"row": 2, "why": "a fight"}))[0])
+        self.assertIn("no bound persona", c.out_of_reach({}, says(mill))[0])
+
     def test_the_shipped_files(self):
         self.assertEqual(c.main([]), 0)
 

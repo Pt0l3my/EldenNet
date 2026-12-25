@@ -53,6 +53,8 @@ struct Road {
   bool ambient = true;  // false: the keeper's file gives it no idle remark of its own
   augur::Subject::Body body = augur::Subject::Body::Own;  // whether the keeper is there with one (O242)
   bool visiting = false;  // or visits the Tarnished with none (O245)
+  bool shut_in = false;   // or takes nothing in (O252)
+  bool both_with = false;     // the warden too travels along with none
   bool engaged = false;
   bool live = false;  // a call may go (L3 or above)
   bool conversation_open = false;
@@ -145,6 +147,7 @@ struct Road {
     a.on_screen = body == augur::Subject::Body::Own;
     a.body = body;
     a.visiting = visiting;
+    a.shut_in = shut_in;
     a.hostile = hostile;
     a.ambient = ambient;
     a.voice = true;
@@ -165,7 +168,9 @@ struct Road {
       b.pos = {0, dist2, 0};
       b.dist_m = dist2;
       b.on_screen = true;
-      b.body = augur::Subject::Body::Own;
+      b.body = both_with ? augur::Subject::Body::WithTarnished : augur::Subject::Body::Own;
+      b.shut_in = false;
+      if (both_with) b.on_screen = false;
       b.slots.profile = b.slots.type = "persona:warden_test";
       b.kind_key = "persona:warden_test";
       b.persona = 1;
@@ -1595,6 +1600,53 @@ TEST_CASE("own lines: one who travels with the Tarnished remarks on a new land a
       CHECK(told == (body == augur::Subject::Body::AtGrace));
     }
   }
+}
+
+TEST_CASE("own lines: one who takes nothing in begins with a thought of her own, and with nothing that happens (O252)") {
+  Road r;
+  r.live = true;
+  r.body = augur::Subject::Body::WithTarnished;
+  r.shut_in = true;
+  r.dist = 0.0f;
+  r.beckon = Beckon{"base", "a word about the lamp"};
+  r.moment(augur::PlaceEntered{7, {}}, "you just came with the Tarnished into Liurnia", "Liurnia");
+  r.at(1100, {r.came_near()});
+  r.deed(true, {0});
+  r.at(2000);
+  r.at(3000);
+  CHECK(r.requests.empty());
+  CHECK(r.page == std::nullopt);
+  r.at(4000, {r.tick()});
+  REQUIRE(r.requests.size() == 1);
+  CHECK(r.notes.back().trigger == "autonomy");
+}
+
+TEST_CASE("own lines: two who travel along don't think aloud one upon the other (O252)") {
+  Road r;
+  r.live = true;
+  r.body = augur::Subject::Body::WithTarnished;
+  r.dist = r.dist2 = 0.0f;
+  r.second = r.both_with = true;
+  const auto theirs = [&] {
+    augur::Event e = r.tick();
+    std::get<augur::AutonomyTick>(e.kind).subject =
+        augur::ActorRef{augur::ActorRef::Kind::Persona, proto::ChrHandle{kWarden}, 1, 0};
+    return e;
+  };
+  r.at(1000);
+  r.at(2000, {r.tick()});
+  REQUIRE(r.requests.size() == 1);
+  r.answer("The roads are long, are they not?");
+  REQUIRE(r.page);
+  r.ack_page();
+  REQUIRE(r.said.size() == 1);
+  const Mono said = r.now;
+  r.at(said + 60'000, {theirs()});
+  CHECK(r.requests.size() == 1);
+  r.at(said + 119'000, {theirs()});
+  CHECK(r.requests.size() == 1);
+  r.at(said + 121'000, {theirs()});
+  CHECK(r.requests.size() == 2);
 }
 
 TEST_CASE("own lines: one who visits says what brought it, to the Tarnished, and nothing else unasked") {

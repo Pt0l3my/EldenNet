@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "9b18d25f805a9692"
+    "hash": "79e999475161527a"
   },
   "settings": [
     {
@@ -592,6 +592,42 @@
       "synonyms": [
         "ranni",
         "doll",
+        "companion",
+        "features"
+      ],
+      "home": "behaviour.conversation",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.in_ashes",
+      "type": "bool",
+      "default": true,
+      "label": "Latenna speaks from her ashes",
+      "help": "Where your story allows it, she can be spoken to wherever you are, with nobody else near, and may speak first now and then. Off, she talks only where she stands herself; what she remembers is kept. Takes effect at once.",
+      "synonyms": [
+        "latenna",
+        "ashes",
+        "spirit",
+        "companion",
+        "features"
+      ],
+      "home": "behaviour.conversation",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.in_stone",
+      "type": "bool",
+      "default": true,
+      "label": "Sellen speaks from her stone",
+      "help": "Where your story allows it, she can be spoken to wherever you are, with nobody else near, and may speak first now and then; she sees nothing of your road. Off, she is silent there; what she remembers is kept. Takes effect at once.",
+      "synonyms": [
+        "sellen",
+        "stone",
+        "glintstone",
         "companion",
         "features"
       ],

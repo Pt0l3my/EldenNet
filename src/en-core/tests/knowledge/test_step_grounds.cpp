@@ -125,8 +125,9 @@ std::string quoted(const std::vector<std::string>& of, std::string_view after) {
 }
 
 // One step alone, with what came before it: its own number is set now, and every other step has passed. Without a
-// number none is set.
-std::optional<std::size_t> stage_at(const Shipped& s, std::size_t persona, std::uint32_t number, const Come& come) {
+// number none is set. The Tarnished stands on `ground`, where one is given.
+std::optional<std::size_t> stage_at(const Shipped& s, std::size_t persona, std::uint32_t number, const Come& come,
+                                    const std::string& ground) {
   std::vector<std::string> now, passed;
   for (const CatalogueFlag& f : s.knowledge.catalogue().flags) {
     if (number != 0 && f.id == number) {
@@ -135,7 +136,8 @@ std::optional<std::size_t> stage_at(const Shipped& s, std::size_t persona, std::
       (is_step(f) ? passed : now).push_back(f.alias);
     }
   }
-  const auto fs = s.knowledge.fixture("schema = 1\nstate = \"step\"\njourney = 1\nreached = [" +
+  const std::string region = ground.empty() ? "" : "region = \"" + ground + "\"\n";
+  const auto fs = s.knowledge.fixture("schema = 1\nstate = \"step\"\njourney = 1\n" + region + "reached = [" +
                                       quoted({come.reached.begin(), come.reached.end()}, ",") + "]\npassed = [" +
                                       quoted(passed, ",") + "]\n[flags]\n" + quoted(now, " = true\n"));
   if (!fs) {
@@ -182,14 +184,18 @@ std::vector<std::string> faults(const Shipped& s, const std::vector<Person>& tab
       }
       for (std::size_t i = 0; i <= furthest; ++i) add(s, who->stages[i].when, come);
       come.aliases.insert(st.with.begin(), st.with.end());
-      const auto stage = stage_at(s, persona, number, come);
-      if (!stage) continue;
-      const std::string at = p.id + (number != 0 ? " at " : " after ") + last + ": " + who->stages[*stage].id;
-      if (*stage < furthest && !st.back) out.push_back(at + ", back from " + who->stages[furthest].id);
-      for (const std::string& ground : st.on) {
-        if (who->away_at(*stage, ground, beside(ground))) out.push_back(at + ", away from " + ground);
+      // A stage may ask where the Tarnished stands, so each ground is a case of its own.
+      std::size_t here = 0;
+      for (const std::string& ground : st.on.empty() ? std::vector<std::string>{""} : st.on) {
+        const auto stage = stage_at(s, persona, number, come, ground);
+        if (!stage) continue;
+        const std::string at = p.id + (number != 0 ? " at " : " after ") + last + ": " + who->stages[*stage].id;
+        const std::string back = at + ", back from " + who->stages[furthest].id;
+        if (*stage < furthest && !st.back && (out.empty() || out.back() != back)) out.push_back(back);
+        if (!ground.empty() && who->away_at(*stage, ground, beside(ground))) out.push_back(at + ", away from " + ground);
+        here = std::max(here, *stage);
       }
-      furthest = std::max(furthest, *stage);
+      furthest = std::max(furthest, here);
     }
   }
   // Every step that a stage names is in the table.

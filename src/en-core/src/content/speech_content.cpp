@@ -161,13 +161,17 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
         }
       }
     }
+    const auto there = [&](const std::string& t, const std::string& at, std::size_t line) {
+      if (banned(t)) hard.push_back(ContentError{p.file, line, "presence." + at + ": holds a banned word (PL5)"});
+      if (has_quote(t)) {
+        hard.push_back(ContentError{p.file, line, "presence." + at + ": a quoted sample line (PL5; NPC §3.3)"});
+      }
+    };
+    if (p.presence && !p.presence->where.empty()) there(p.presence->where, "where", p.presence->line);
     if (p.presence && p.presence->visits) {  // what a visit puts in block 7 and its task
       const Visits& v = *p.presence->visits;
       const auto check = [&](const std::string& t, const std::string& at, std::size_t line) {
-        if (banned(t)) hard.push_back(ContentError{p.file, line, "presence.visits." + at + ": holds a banned word (PL5)"});
-        if (has_quote(t)) {
-          hard.push_back(ContentError{p.file, line, "presence.visits." + at + ": a quoted sample line (PL5; NPC §3.3)"});
-        }
+        there(t, "visits." + at, line);
       };
       check(v.where, "where", v.line);
       for (std::size_t i = 0; i < v.moments.size(); ++i) {
@@ -305,6 +309,10 @@ void lint_unasked_tasks(const ContentPack& pack, const DialoguePrompt& prompt, s
     measure(OwnMotive::Answer, "", "", "answer", "a speaker with a long, long name");
     measure(OwnMotive::GreetNpc, "", "", "greet_npc", "a speaker with a long, long name");
     measure(OwnMotive::SawKill, "", "", "saw_kill", "a speaker with a long, long name");
+    if (p.presence && p.presence->by == Presence::By::Grace) {  // what she is told of where she comes (core_own.cpp)
+      measure(OwnMotive::Visit, "", "", "a land kept for her", late_land_line("a land with a long, long name"));
+      measure(OwnMotive::Visit, "", "", "a fall kept for her", late_fall_line("a foe with a long, long name"));
+    }
     if (p.presence && p.presence->by == Presence::By::Tarnished) {
       measure(OwnMotive::NewLand, "", "", "new_land", "a land with a long, long name");
       measure(OwnMotive::TalkEnded, "", "", "talk_ended", "a speaker with a long, long name");

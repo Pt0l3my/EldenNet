@@ -888,6 +888,22 @@ TEST_CASE("O242: a presence with no body: its kind, its stages, each of which sh
   CHECK(has(errors_of(kIndex, empty.c_str()), "presence.stages"));
   const std::string other = with(text, "by = \"tarnished\"", "by = \"air\"");
   CHECK(has(errors_of(kIndex, other.c_str()), "presence.by"));
+  // The switch by where it is, unless the file names another; one that never begins, and one that takes nothing in.
+  CHECK(p.presence->off_by == Presence::Switch::InDoll);
+  CHECK(p.presence->witnesses);
+  const std::string stone =
+      with(text, "by = \"tarnished\"", "by = \"tarnished\"\nswitch = \"in_stone\"\nwitnesses = false\nwhere = \"You are in a stone.\"");
+  const auto quiet = load_content(pack_of(kIndex, stone.c_str()));
+  REQUIRE(quiet.has_value());
+  CHECK(quiet->personas.at(0).presence->off_by == Presence::Switch::InStone);
+  CHECK_FALSE(quiet->personas.at(0).presence->witnesses);
+  CHECK(quiet->personas.at(0).presence->where == "You are in a stone.");
+  CHECK(p.presence->where.empty());
+  CHECK_FALSE(quiet->personas.at(0).shut_in(0));
+  CHECK(quiet->personas.at(0).shut_in(1));
+  CHECK_FALSE(p.shut_in(1));
+  const std::string lamp = with(text, "by = \"tarnished\"", "by = \"tarnished\"\nswitch = \"in_lamp\"");
+  CHECK(has(errors_of(kIndex, lamp.c_str()), "presence.switch"));
   // The two who ship with one (proposal 0016): by their files alone.
   const auto shipped = load_content(builtin_content());
   REQUIRE(shipped.has_value());
@@ -895,7 +911,10 @@ TEST_CASE("O242: a presence with no body: its kind, its stages, each of which sh
   for (const Persona& q : shipped->personas) {
     if (q.presence) who[q.id] = q.presence->by;
   }
-  CHECK(who == std::map<std::string, Presence::By>{{"melina", Presence::By::Grace}, {"ranni", Presence::By::Tarnished}});
+  CHECK(who == std::map<std::string, Presence::By>{{"melina", Presence::By::Grace},
+                                                       {"ranni", Presence::By::Tarnished},
+                                                       {"latenna", Presence::By::Tarnished},
+                                                       {"sellen", Presence::By::Tarnished}});
 }
 
 TEST_CASE("O245: the visits of one who travels along later: their stages, regions, words and moments") {

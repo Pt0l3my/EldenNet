@@ -246,6 +246,13 @@ struct ConversationWorld {
     std::string_view where;
   };
   std::optional<Visitor> visitor;
+  // When the Tarnished last had a talk with a persona, and since when it is at its stage, in play time: with several
+  // who travel along with no body, the talk key comes to the one last spoken with, then to the latest come (O252).
+  struct Since {
+    std::optional<std::int64_t> talked;
+    std::optional<std::int64_t> began;
+  };
+  std::function<Since(std::size_t persona)> since;
   // Target rule 0 (NPC §5.2, §5.9; v0.4 slice 4): a persona's line addressed to the Tarnished that showed within the
   // last 10 s. While it may be answered the hint reads "Answer", and the talk key opens a conversation with its speaker
   // (`opened_by = Npc(line)`), the line its first NPC turn in block 6.

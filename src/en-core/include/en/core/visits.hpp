@@ -49,7 +49,8 @@ class VisitRun {
     StageOf stage_of;
     std::function<std::span<const std::size_t>(std::size_t)> unread;  // a persona's later stages that can't be read
     std::string_view region;
-    bool on = false;                                         // her switch, and those of a line said unasked
+    bool on = false;                                         // the switches of a line said unasked
+    std::function<bool(const Presence&)> let;                // her own switch
     PlayMs period_ms = 0;                                    // autonomy's
     bool calm = false;                                       // she may come: no danger, no talk, the game as in play
     bool fight = false;                                      // the Tarnished in danger: she goes

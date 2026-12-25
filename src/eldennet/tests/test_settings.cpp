@@ -166,7 +166,7 @@ TEST_CASE("settings: features and range are read for the core, within its bounds
   using en::core::Behaviour;
   CHECK(parse_settings("", false).settings.behaviour == Behaviour{});
   LoadedSettings s = parse_settings(R"(schema = 2
-features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false, at_graces = false, in_doll = false }
+features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false, at_graces = false, in_doll = false, in_ashes = false, in_stone = false }
 range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
 )", false);
   REQUIRE_FALSE(s.refused);
@@ -180,6 +180,8 @@ range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
   CHECK_FALSE(b.features.light_check);
   CHECK_FALSE(b.features.at_graces);
   CHECK_FALSE(b.features.in_doll);
+  CHECK_FALSE(b.features.in_ashes);
+  CHECK_FALSE(b.features.in_stone);
   CHECK(b.range.talk_m == 3.0f);  // a whole number is a number too; the bounds are included
   CHECK(b.range.hear_m == 30.0f);
   CHECK(b.range.fight_m == 12.5f);
@@ -217,6 +219,8 @@ TEST_CASE("settings: a pages' change of a behaviour key, on the behaviour held; 
   CHECK(is_behaviour_key("features.light_check"));
   CHECK(is_behaviour_key("features.at_graces"));
   CHECK(is_behaviour_key("features.in_doll"));
+  CHECK(is_behaviour_key("features.in_ashes"));
+  CHECK(is_behaviour_key("features.in_stone"));
   CHECK(is_behaviour_key("range.fight_m"));
   for (const char* k : {"features", "features.", "features.ambient", "range.reach_m", "debug.panel", "chat", ""}) {
     CHECK_FALSE(is_behaviour_key(k));

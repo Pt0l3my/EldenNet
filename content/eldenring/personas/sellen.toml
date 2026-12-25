@@ -84,6 +84,17 @@ answer      = ["Yes, yes. I heard.", "Noted.", "Quite so."]
 home = ["limgrave"]
 news = "plain"                      # O30: code only, never rendered
 
+[presence]                          # O252 (Lore's sheet B97): in the glintstone this Tarnished carries, awake and shut in
+by        = "tarnished"
+switch    = "in_stone"
+stages    = ["stone_given"]
+witnesses = false                   # on waking she doesn't know how long it has been: she takes in what they say alone
+
+[portrait]                          # O243: taken in the cellar, where she stands unbound, for the talks held from the stone
+stages = ["in_the_cellar", "first_master"]
+low_m = 0.7
+high_m = 2.1
+
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 been   = ["liurnia", "raya_lucaria"]
 kinds  = ["folk", "sorcery", "teacher"]
@@ -154,20 +165,24 @@ mood = "urgent, guarded"
 journey_title = "The true body"
 journey = "She said the teacher in the cellar was a sending of hers, that her body was chained in a cellar on the Weeping Peninsula, and asked the Tarnished to come to it."
 
-# A step for the player only (§21): while it lasts she is a stone in the Tarnished's keeping, and no one is there to
-# speak. It stands when it becomes hers in play, at her chained body (P13's list of steps no meeting can reach).
+# While it lasts she is a stone in the Tarnished's keeping (§21), and is heard from it by them alone (O252; B97). The step
+# stands when it becomes hers in play, at her chained body (P13's list of steps no meeting can reach).
 [[stages]]
 id = "stone_given"
 when = "flag('sellen.stone_given')" # B59 (tracks.md §21): the glintstone handed over at the body
-at = "weeping_peninsula"
-chat = "mute"
-road = "Your glintstone, which holds what you are, is in this Tarnished's keeping until it is set in a new body."
-where = "a glintstone in the Tarnished's keeping"
+at = "here"
+chat = "allowed"
+seen_as = "a glintstone that this Tarnished carries"
+road = "You are in a glintstone that this Tarnished carries, until it is set in a new body. You see nothing, and hear only what they say to you."
+where = "in a glintstone in this Tarnished's keeping"
 fights = false                      # no fight at this stage: no combat line, none prepared (K278)
-mood = "waiting"
+mood = "brisk, impatient to have hands again"
 journey_title = "The glintstone"
 journey = "At her chained body she gave the Tarnished her glintstone, which held what she was, to be carried to a new body."
 journey_on = "event"
+[stages.seed]
+greet  = ["Yes? I am listening.", "Speak up. It is dark in here.", "Ah. My apprentice."]
+beckon = ["My apprentice. A word.", "Are you there, my apprentice?", "Listen a moment, will you?"]
 
 [[stages]]
 id = "new_body"
@@ -179,6 +194,10 @@ where = "in a hidden cellar behind Caria Manor, in Liurnia"
 mood = "renewed, restless"
 journey_title = "A new body"
 journey = "She lived again in a puppet's body, in a hidden cellar behind the royal manor of the lake country."
+seen_as = "a sorceress in a great stone crown with a face"   # as at first: what the stone's stage set would be kept
+[stages.seed]                       # and so with her first lines
+greet  = ["Well met, Tarnished.", "Ah. A visitor.", "You have the look of someone with questions."]
+beckon = ["You there. A word.", "Tarnished, a moment of your time.", "Come here. Let me look at you."]
 
 [[stages]]
 id = "at_the_library"

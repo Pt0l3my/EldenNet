@@ -406,6 +406,7 @@ struct World {
   std::uint8_t ng = 0;
   std::optional<std::uint32_t> place;
   std::optional<std::uint32_t> area;  // the number of the nearest grace's land, by which regions.toml finds the region
+  std::array<std::uint8_t, 2> map{60, 40};  // the map stood on, its first two numbers (map=)
   std::optional<float> grace;  // how far off the nearest lit grace is; empty: none is near
   std::optional<std::uint16_t> banner;
   bool talk = false;
@@ -585,6 +586,7 @@ std::optional<std::string> apply(World& w, const Action& a, std::uint64_t t, con
       if (a.verb == "place") {
         w.place.reset();
         w.area.reset();
+        w.map = {60, 40};
       } else {
         w.banner.reset();
       }
@@ -596,6 +598,13 @@ std::optional<std::string> apply(World& w, const Action& a, std::uint64_t t, con
       const auto area = opt(a.args, "area");
       const auto of = area ? to_u64(*area) : std::nullopt;
       if (area && (!of || *of == 0 || *of > 0xFFFFFFFFull)) return "area is a number of regions.toml's";
+      w.map = {60, 40};
+      if (const auto map = opt(a.args, "map")) {  // as regions.toml writes a map: m10_00
+        const auto aa = map->size() == 6 && (*map)[0] == 'm' && (*map)[3] == '_' ? to_u64(map->substr(1, 2)) : std::nullopt;
+        const auto bb = aa ? to_u64(map->substr(4, 2)) : std::nullopt;
+        if (!bb) return "map is a map's first two numbers, as m10_00";
+        w.map = {static_cast<std::uint8_t>(*aa), static_cast<std::uint8_t>(*bb)};
+      }
       w.place = static_cast<std::uint32_t>(*n);
       w.area = of ? std::optional<std::uint32_t>(static_cast<std::uint32_t>(*of)) : std::nullopt;
     } else w.banner = static_cast<std::uint16_t>(*n);
@@ -785,7 +794,7 @@ std::optional<ScnError> simulate_each(const Scenario& sc, unsigned drop_percent,
     p.locked_on = w.locked_on;
     p.last_hit_by = w.player.last_hit_by;
     p.throw_state = w.player.throw_state;
-    p.block = proto::BlockId::of(60, 40, 36, 0);
+    p.block = w.map[0] == 60 ? proto::BlockId::of(60, w.map[1], 36, 0) : proto::BlockId::of(w.map[0], w.map[1], 0, 0);
     p.pos = w.player.pos;
     s->player = p;
     proto::Place place;
@@ -794,7 +803,8 @@ std::optional<ScnError> simulate_each(const Scenario& sc, unsigned drop_percent,
     if (w.grace) {
       place.grace = proto::NearGrace{*w.grace, 0, {w.player.pos[0], w.player.pos[1], w.player.pos[2] + *w.grace}};
     }
-    place.overworld = true;
+    place.overworld = w.map[0] == 60 || w.map[0] == 61;
+    place.legacy = w.map[0] < 30;
     s->place = place;
     std::vector<const Actor*> present;
     for (const Actor& a : w.actors) {

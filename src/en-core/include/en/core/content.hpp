@@ -352,7 +352,17 @@ struct Visits {
 
 struct Presence {
   enum class By : std::uint8_t { Grace, Tarnished };
+  // The player's switch for it (`features.<id>`; behaviour.hpp). The file names none: `at_graces` for one at a grace,
+  // `in_doll` for one who travels along.
+  enum class Switch : std::uint8_t { AtGraces, InDoll, InAshes, InStone };
   By by = By::Grace;
+  Switch off_by = Switch::AtGraces;
+  // False (O252): it takes in nothing but what the Tarnished says to it: no deed, no land, not where the two are, the
+  // hour, who is near or how the Tarnished looks. It may still speak first, of a thought of its own and nothing else.
+  bool witnesses = true;
+  // A whole sentence said in place of the stage's `where` while it is there with no body, for one who has a body at the
+  // same stages too (a spirit called up, whose stage says so). Empty: the stage's holds for both.
+  std::string where;
   std::vector<std::string> stages;
   std::vector<std::string> not_in;
   std::optional<Visits> visits;
@@ -392,6 +402,8 @@ struct Persona {
   std::vector<Call> calls;  // code only, as seen_as is: Core::namer names one character to another by them
   std::string seen_as;      // what someone who doesn't know its name sees, from its first stage; empty: its name is said
   std::optional<Presence> presence;  // `[presence]`: where it is there with no body (companions.hpp); none for the most
+  // Whether it is shut in at `stage`: there with no body, and witness to nothing (Presence::witnesses).
+  [[nodiscard]] bool shut_in(std::size_t stage) const noexcept;
 
   // The record for a dialogue prompt at stage `active` (prompt.hpp's DialogueContext::record), exactly what the
   // renderer reads (prompt.hpp's kRecordFields) as the file holds it: `stage` is the active stage with §3.2's

@@ -20,7 +20,7 @@ steps = [
   { step = "alexander.tunnel", on = ["caelid"] },
   { step = "alexander.festival", on = ["caelid"] },
   { step = "alexander.on_field", on = ["caelid"], with = ["boss.radahn"] },
-  { step = "alexander.stuck_again", on = ["liurnia"] },
+  { step = "alexander.stuck_again", on = ["liurnia", "gelmir"] },
   { step = "alexander.lava", on = ["gelmir"] },
   { step = "alexander.duel", on = ["farum_azula"] },
 ]

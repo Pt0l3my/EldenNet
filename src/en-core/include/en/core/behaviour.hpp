@@ -49,9 +49,12 @@ struct Features {
   // The light check (O224; light_check.hpp): on, a persona's reply is checked against its keys. On until the owner
   // settles the default after the fair test (O224's note; L1 §6): it costs a few hashes where it does not fire.
   bool light_check = true;
-  // The companions with no body (O242; companions.hpp), by where they are: at a lit grace, and with the Tarnished.
+  // The companions with no body (companions.hpp), each by where it is: at a lit grace, and, travelling with the
+  // Tarnished, in a doll (O242), in her ashes and in her stone (O252).
   bool at_graces = true;
   bool in_doll = true;
+  bool in_ashes = true;
+  bool in_stone = true;
 
   friend constexpr bool operator==(const Features&, const Features&) = default;
 };

@@ -45,6 +45,14 @@ when    = ["during('new_body')"]
 spoiler = 2
 text    = "You live again in a new body, a puppet's, in a hidden cellar behind the royal manor of the lake country."
 
+# What was said to her in the stone (B97; O252): kept, and out of time.
+[[segment]]
+id      = "from_the_stone"
+block   = "self"
+when    = ["since('new_body') && !since('ruined')"]
+spoiler = 2
+text    = "Whatever this Tarnished said to you while you were in the stone comes back to you as if heard half asleep. You can't tell how long you were in it."
+
 # The academy taken (level 2; rule 6): her aim opens here and nowhere earlier.
 [[segment]]
 id      = "took_academy"
@@ -75,7 +83,7 @@ spoiler   = 2
 
 [[segment]]
 id        = "taught"
-when      = ["!since('took_academy')"]
+when      = ["!since('took_academy') && !during('stone_given')"]   # nothing can be bought from a stone (B97)
 spoiler   = 0
 certainty = "fact"
 priority  = 60

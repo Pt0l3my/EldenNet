@@ -11,6 +11,9 @@ namespace en::core {
 
 namespace {
 
+// Between the thoughts of two companions who are both always there (O252), in play time.
+constexpr PlayMs kThoughtsApartMs = 120'000;
+
 const char* trigger_id(OwnMotive m) noexcept { return to_string(m); }
 
 augur::Motive augur_motive(OwnMotive m) noexcept {
@@ -61,8 +64,10 @@ float reach(OwnMotive m, bool to_player, const Behaviour& b) noexcept {
 // What one with no body may speak up for (O242): its greeting where the Tarnished comes to it, the matter of its stage,
 // a thought, what the Tarnished has just done, and a land new to the journey (told to the one who comes at the graces only
 // once she is there: core_own.cpp's follow_kept); one who travels with them, a talk just over besides. Never an answer
-// or a greeting to someone else, nor a word on a common kill. One who visits (O245), what brought it alone.
+// or a greeting to someone else, nor a word on a common kill. One who visits (O245), what brought it alone; one who
+// takes nothing in (O252), a thought.
 bool own_motive(const BarkActor& a, OwnMotive m) noexcept {
+  if (a.shut_in) return m == OwnMotive::Autonomy;
   if (a.visiting || m == OwnMotive::Visit) return a.visiting && m == OwnMotive::Visit;
   const bool with = a.body == augur::Subject::Body::WithTarnished;
   switch (m) {
@@ -333,6 +338,12 @@ std::optional<OwnLines::Prepared> OwnLines::prepare(const BarkActor& a, OwnMotiv
       if (pt && (!last || *pt > *last)) last = pt;
     }
     if (last && *last + cooldown > w.now.play) return refuse(why_word(PaceHold::Cooldown), *last + cooldown);
+    // And two who are always there don't think aloud one upon the other.
+    for (const BarkActor& x : w.actors) {
+      if (x.handle == a.handle || !x.is_persona() || x.body != augur::Subject::Body::WithTarnished) continue;
+      const auto pt = in.host.spoke ? in.host.spoke(x.persona, trigger_id(m)) : std::nullopt;
+      if (pt && *pt + kThoughtsApartMs > w.now.play) return refuse(why_word(PaceHold::Cooldown), *pt + kThoughtsApartMs);
+    }
   }
   if (in.host.spoke) {
     if (const auto pt = in.host.spoke(a.persona, out.key); pt && *pt + cooldown > w.now.play) {

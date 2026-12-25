@@ -223,7 +223,9 @@ journey = "He was stuck fast in a hole again, in the lake country, and asked to 
 
 [[stages]]
 id = "lava"
-when = "passed('alexander.lava')"       # LIKELY (B59; tracks.md §9)
+# The game puts him in the lava at the step before as well (read in the scripts, y1.118): one who never freed him from
+# his second hole finds him there all the same.
+when = "passed('alexander.lava') || (passed('alexander.stuck_again') && region('gelmir'))"
 at = "gelmir"
 road = "You sit in the burning mountain's molten rock, hardening yourself for the battles ahead."
 where = "sitting in molten rock on Mount Gelmir"

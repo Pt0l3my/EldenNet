@@ -1113,6 +1113,7 @@ void Core::follow_turns(const proto::WorldSnapshot& s) {
 
 void Core::follow_companions(proto::WorldSnapshot& s) {
   with_.clear();
+  taking_in_.clear();
   if (content_loaded_ && state_.phase == Phase::InWorld && s.player) {
     // Where the Tarnished stands; in a load the last region told, as the flags read it.
     std::string_view region = s.place ? s.place->region.view() : std::string_view();
@@ -1121,13 +1122,16 @@ void Core::follow_companions(proto::WorldSnapshot& s) {
     follow_visits(s, region);
     if (const auto& v = visits_.here()) with_.push_back(augur::PersonaId{static_cast<std::uint32_t>(v->persona)});
     place_companions(s, directory_, with_);
-    view_.with = with_;
+    for (const augur::PersonaId w : with_) {
+      if (directory_.persona(w.index).presence->witnesses) taking_in_.push_back(w);
+    }
+    view_.with = taking_in_;
     follow_kept(s);
   } else {
     visits_.leave();
     for (Kept& k : kept_) k.here = false;
   }
-  view_.with = with_;
+  view_.with = taking_in_;
 }
 
 void Core::follow_visits(const proto::WorldSnapshot& s, std::string_view region) {
@@ -1157,7 +1161,8 @@ void Core::follow_visits(const proto::WorldSnapshot& s, std::string_view region)
                                       : std::span<const std::size_t>();
   };
   in.region = region;
-  in.on = behaviour_.features.in_doll && behaviour_.features.speak_up && behaviour_.autonomy.enabled;
+  in.on = behaviour_.features.speak_up && behaviour_.autonomy.enabled;
+  in.let = [this](const Presence& p) { return companion_on(p, behaviour_.features); };
   in.period_ms = PlayMs{behaviour_.autonomy.period_s} * 1000;
   const bool talk = conversation_.state() != proto::ConvState::Closed;
   if (talk) {
@@ -1270,6 +1275,10 @@ BarkWorld Core::bark_world(Mono at) const {
     }
     a.on_screen = tr.chr.on_screen;
     a.body = tr.subject.body;
+    if (a.bodiless() && a.is_persona() && tr.subject.persona.index < directory_.size()) {
+      const std::size_t who = tr.subject.persona.index;
+      a.shut_in = directory_.persona(who).shut_in(persona_stage(who));
+    }
     a.hostile = wm.hostile(tr.chr);
     a.side = augur::WorldModel::side_of(tr);
     a.engaged = augur::WorldModel::combatant(tr);
@@ -1594,6 +1603,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     };
   }
   w.shown_name = [this](std::size_t persona) { return shown_name(persona); };
+  w.since = [this](std::size_t persona) { return ConversationWorld::Since{talked_of(persona), stage_since(persona)}; };
   w.recent = &recent_;
   w.knowledge_lines = behaviour_.knowledge.lines;
   // Proposal 0012 §3.2: the chat box's names in hearing, a line's speech audience as Augur would resolve it now.

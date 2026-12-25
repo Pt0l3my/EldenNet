@@ -1,0 +1,270 @@
+# Which step of a person's road brings out each body the game has for them, for tools/bindings/check.py: read in the
+# game's scripts and maps (docs/quarry y1.115 to y1.118), not yet confirmed in play. Our own names, and the rows that
+# content/eldenring/identity/personas.toml binds; no other number.
+#
+# A row may be a person's only between two of their stages (from_stage, until_stage). A stage added or moved later can
+# leave such a row nobody's just where the game puts its body, and the person then stands there mute. So the check holds
+# each row bound at the first stage that reads one of the steps which bring its body out.
+#
+# [[person]] id: the persona. bodies, one entry for each fact:
+#   row, by: the steps that bring the body out, by their aliases in the catalogue, as far as a stage reads them.
+#   row, not_at, why: one of those steps at which the body stands there and is rightly nobody's.
+#   row, why: a row with a from_stage or an until_stage whose body no step that a stage reads brings out.
+# Every row with a from_stage or an until_stage stands here.
+schema = 1
+
+[[person]]
+id = "boc"
+bodies = [
+  { row = 41109110, by = ["boc.collapsed"] },
+  { row = 41109024, by = ["boc.at_queens_door"] },
+  { row = 41109030, by = ["boc.attendant"] },
+  { row = 41109034, by = ["boc.attendant"] },
+  { row = 41109120, by = ["boc.attendant"] },
+  { row = 41109170, by = ["boc.attendant"] },
+  { row = 523420024, by = ["boc.reborn"] },
+]
+
+[[person]]
+id = "alexander"
+bodies = [
+  { row = 44909410, by = ["alexander.tunnel"] },
+  { row = 44909540, by = ["alexander.festival"] },
+  { row = 44909620, by = ["alexander.stuck_again"] },
+  { row = 44909732, by = ["alexander.stuck_again", "alexander.lava"] },
+  { row = 44909972, by = ["alexander.duel"] },
+]
+
+[[person]]
+id = "blaidd"
+bodies = [
+  { row = 20109020, by = ["blaidd.sworn"] },
+  { row = 20109040, by = ["blaidd.festival_wait"] },
+  { row = 20109064, by = ["blaidd.searching"] },
+  { row = 20109110, by = ["blaidd.darriwil"] },
+  { row = 20109120, by = ["blaidd.mad"] },
+  { row = 20109210, by = ["blaidd.imprisoned"] },
+  { row = 20109240, by = ["blaidd.after_star"] },
+]
+
+[[person]]
+id = "patches"
+bodies = [
+  { row = 523090010, why = "the fight in his cave, before he yields" },
+  { row = 523090020, by = ["patches.lake"] },
+  { row = 523090030, by = ["patches.wounded"] },
+  { row = 523090038, by = ["patches.manor"] },
+  { row = 523090132, by = ["patches.after_kick"] },
+  { row = 523090210, by = ["patches.ambush_again"] },
+  { row = 523090310, by = ["patches.ambush_again", "patches.last_shop", "patches.begged_off"] },
+]
+
+[[person]]
+id = "varre"
+bodies = [
+  { row = 523010010, by = ["varre.roundtable", "varre.great_rune"] },
+  { row = 523010020, by = ["varre.audience", "varre.invasions", "varre.last_trial"] },
+  { row = 523010068, why = "the fight in the palace: his body is an invader's" },
+  { row = 523010168, by = ["varre.maze_beaten"] },
+]
+
+[[person]]
+id = "yura"
+bodies = [
+  { row = 523180330, by = ["yura.dying"] },
+]
+
+[[person]]
+id = "roderika"
+bodies = [
+  { row = 523200079, by = ["roderika.in_hold"] },
+  { row = 523200179, by = ["roderika.tuner"] },
+]
+
+[[person]]
+id = "gostoc"
+bodies = [
+  { row = 36650614, by = ["gostoc.in_court"] },
+]
+
+[[person]]
+id = "rogier"
+bodies = [
+  { row = 523250079, by = ["rogier.at_hold"] },
+]
+
+[[person]]
+id = "nepheli_loux"
+bodies = [
+  { row = 523340020, by = ["nepheli.at_village"] },
+  { row = 523340079, by = ["nepheli.at_hold"] },
+  { row = 523340179, by = ["nepheli.heartsick"] },
+  { row = 523340214, by = ["nepheli.lord"] },
+]
+
+[[person]]
+id = "kenneth_haight"
+bodies = [
+  { row = 523210014, by = ["kenneth.in_court"] },
+  { row = 523210110, by = ["kenneth.at_fort"] },
+]
+
+[[person]]
+id = "bernahl"
+bodies = [
+  { row = 523260038, by = ["bernahl.at_manor"] },
+  { row = 543260072, why = "the invader in the crumbling city, after the manor's lord has fallen" },
+]
+
+[[person]]
+id = "edgar"
+bodies = [
+  { row = 523110112, by = ["edgar.at_body"] },
+  { row = 543110020, why = "the invader by the shack, after his daughter's death" },
+]
+
+[[person]]
+id = "ranni"
+bodies = [
+  { row = 20500020, by = ["ranni.asleep"] },
+]
+
+[[person]]
+id = "d"
+bodies = [
+  { row = 523190179, by = ["d.dead"] },
+]
+
+[[person]]
+id = "devin"
+bodies = [
+  { row = 523190066, by = ["devin.avenged"] },
+]
+
+[[person]]
+id = "sellen"
+bodies = [
+  { row = 37301024, by = ["sellen.changed"] },
+  { row = 523160010, why = "her sending in the first cellar: hers until the stone is carried and speaks for her" },
+  { row = 523160012, by = ["sellen.at_library", "sellen.took_academy", "sellen.changed"] },
+  { row = 523160012, not_at = "sellen.at_library", why = "her chained body stays behind there: she is at the academy" },
+  { row = 523160012, not_at = "sellen.took_academy", why = "as before" },
+  { row = 523160012, not_at = "sellen.changed", why = "as before" },
+  { row = 523160020, why = "the new body, a silent puppet before that" },
+  { row = 523160024, by = ["sellen.took_academy"] },
+  { row = 523160124, why = "the invader, for one who takes the hunter's side" },
+]
+
+[[person]]
+id = "fia"
+bodies = [
+  { row = 523220266, by = ["fia.at_roots"] },
+]
+
+[[person]]
+id = "enia"
+bodies = [
+  { row = 21700079, by = ["enia.refused"] },
+]
+
+[[person]]
+id = "gideon_ofnir"
+bodies = [
+  { row = 523240070, why = "the fight in the ash" },
+]
+
+[[person]]
+id = "corhyn"
+bodies = [
+  { row = 523510030, by = ["corhyn.left_hold"] },
+  { row = 523510034, by = ["corhyn.in_capital", "corhyn.riddle_answered"] },
+  { row = 523510050, by = ["corhyn.riddle_answered", "corhyn.lost"] },
+  { row = 523510070, by = ["corhyn.in_ash"] },
+  { row = 523510130, by = ["corhyn.found_master", "corhyn.in_capital"] },
+]
+
+[[person]]
+id = "iji"
+bodies = [
+  { row = 46040120, why = "at his forge, once this Tarnished serves the witch" },
+]
+
+[[person]]
+id = "thops"
+bodies = [
+  { row = 523330024, by = ["thops.dead"] },
+]
+
+[[person]]
+id = "hyetta"
+bodies = [
+  { row = 523100220, by = ["hyetta.at_bellum"] },
+  { row = 523100035, by = ["hyetta.at_door"] },
+]
+
+[[person]]
+id = "rya"
+bodies = [
+  { row = 523130030, by = ["rya.on_plateau"] },
+  { row = 523130038, by = ["rya.at_home", "rya.hint_ready", "rya.woken"] },
+  { row = 523130130, by = ["rya.on_plateau"] },
+  { row = 39509038, why = "her true shape, another model" },
+  { row = 523130138, by = ["rya.asks_death"] },
+]
+
+[[person]]
+id = "boggart"
+bodies = [
+  { row = 523310033, by = ["boggart.dying"] },
+  { row = 523310133, by = ["boggart.at_moat"] },
+]
+
+[[person]]
+id = "millicent"
+bodies = [
+  { row = 523480030, by = ["millicent.at_shack"] },
+  { row = 523480050, by = ["millicent.in_snows"] },
+  { row = 523480056, by = ["millicent.at_tree"] },
+  { row = 523480156, why = "against her, on her sisters' side" },
+  { row = 523480230, by = ["millicent.at_windmill"] },
+  { row = 523480256, why = "after that fight" },
+  { row = 523480340, by = ["millicent.at_shack"] },
+  { row = 523480440, by = ["millicent.healed"] },
+]
+
+[[person]]
+id = "diallos"
+bodies = [
+  { row = 523140020, by = ["diallos.at_body"] },
+  { row = 523140038, by = ["diallos.joined"] },
+  { row = 523140179, by = ["diallos.learned"] },
+  { row = 523140120, by = ["diallos.in_jarburg"] },
+  { row = 523140220, by = ["diallos.dying"] },
+]
+
+[[person]]
+id = "seluvis"
+bodies = [
+  { row = 523070220, by = ["seluvis.dead"] },
+]
+
+[[person]]
+id = "latenna"
+bodies = [
+  { row = 31709052, by = ["latenna.errand_done"] },
+]
+
+[[person]]
+id = "jerren"
+bodies = [
+  { row = 523120012, by = ["jerren.at_the_body"] },
+  { row = 523120140, by = ["jerren.herald"] },
+  { row = 523120024, why = "the invader, for one who takes the exile's side" },
+  { row = 523120124, by = ["jerren.hunt_done"] },
+]
+
+[[person]]
+id = "tanith"
+bodies = [
+  { row = 523000138, by = ["tanith.devouring"] },
+]

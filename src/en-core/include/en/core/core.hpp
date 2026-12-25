@@ -320,7 +320,7 @@ class AugurView final : public augur::AugurCtx {
   IdCache* cache = nullptr;              // its cache, the core's
   std::string build;                     // the game build's key, for the checks record ("" before it is known)
   std::span<const augur::AwayPoint> away;  // the core's away_, set before each step
-  std::span<const augur::PersonaId> with;  // the core's with_, set at each snapshot
+  std::span<const augur::PersonaId> with;  // the core's taking_in_, set at each snapshot
 
  private:
   [[nodiscard]] std::size_t active_stage(std::size_t persona) const noexcept;
@@ -546,9 +546,10 @@ class Core {
   [[nodiscard]] std::optional<Beckon> beckon_of(std::size_t persona) const;
   [[nodiscard]] std::optional<PlayMs> spoke_of(std::size_t persona, std::string_view key) const;
   [[nodiscard]] std::optional<PlayMs> talked_of(std::size_t persona) const;  // their last talk with the Tarnished
+  [[nodiscard]] std::optional<PlayMs> stage_since(std::size_t persona) const;  // since when it is at its active stage
   // Whether the Tarnished has attacked it, and the two haven't spoken since nor a later stage of its begun (O245).
   [[nodiscard]] bool wronged(std::size_t persona) const;
-  [[nodiscard]] std::optional<RenderedPrompt> own_prompt(std::size_t persona, const UnaskedTask& task) const;
+  [[nodiscard]] std::optional<RenderedPrompt> own_prompt(std::size_t persona, proto::ChrHandle as, const UnaskedTask& task) const;
   void speak_record(const std::vector<augur::Event>& events);
   void own_said(const OwnSaid& s, Outputs& out);
   // Heard lines (heard.hpp; NPC §9.8) and deeds seen (witnessed.hpp): the step's NpcSaid events, kills and victories
@@ -647,6 +648,7 @@ class Core {
   std::vector<ShownBy> shown_by_;  // by persona; empty before it was seen in this playthrough
   std::vector<bool> turned_;       // by persona: its bar shows the name of its fight's second part (kTurnStage)
   std::vector<augur::PersonaId> with_;  // the companions with no body at a stage of their presence (companions.hpp)
+  std::vector<augur::PersonaId> taking_in_;  // those of them who take in what happens on the way (Presence::witnesses)
   VisitRun visits_;                // and one who visits them now, who is then among those (O245)
   std::vector<Tri> world_was_;     // by world stage: as last read on this journey, unknown where never
   std::string new_land_;           // a region first stood in this journey, not the journey's first: its key, one step
