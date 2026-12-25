@@ -19,7 +19,7 @@ enum class OutputState : std::uint8_t {
   Off,       // no thread to be had
   Idle,      // nobody speaks
   Playing,
-  NoDevice,  // none there, or it refuses
+  NoDevice,  // none there, or it refused, when somebody last spoke
 };
 [[nodiscard]] std::string_view output_state_name(OutputState state) noexcept;
 

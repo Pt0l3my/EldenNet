@@ -17,3 +17,25 @@ block   = "self"
 when    = ["during('calmed')"]
 spoiler = 2
 text    = "After the fourth feeding a fit of hunger took you and you set on this Tarnished, until enough hurt brought you to yourself. You asked them to stop, and said you would not forget again. You speak of a sin of yours."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked what you were before, or who your kin are, you say that it is not to be asked."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('gurranq.fed')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+lexicon   = ["Death"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first met this Tarnished in the sanctum, and only growled at them until they brought you Death."

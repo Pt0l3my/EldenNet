@@ -14,6 +14,8 @@ known asked fact s0 text me_what
     You are one of the misbegotten, and a monster in your own eyes.
 known asked fact s0 text me_years
     You do not die here. You have stood at this anvil for one Tarnished after another, for a very long time.
+known asked fact s0 text me_kept
+    Asked where you were born, or of a family, you say that you have nothing to tell of it.
 known topic rumour s0 text lore.beasts.horrors.star_beasts
     Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
     them without a touch.

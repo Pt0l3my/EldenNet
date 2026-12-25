@@ -2,6 +2,7 @@
 // with it, and nothing sounds whose words aren't on the screen. The stub pager gives a sentence a page of its own.
 #include <doctest.h>
 
+#include "en/core/voiced.hpp"
 #include "rig.hpp"
 
 using namespace en;
@@ -94,12 +95,12 @@ TEST_CASE("aloud: a voice that fails or comes too late leaves the words as they 
   late.say("Where does the road go?");
   late.delta("The road runs east of here. Mind the dark. ");
   late.finish();
-  late.wait(900);
+  late.wait(Voiced::kWaitMs - 100);
   CHECK_FALSE((late.page() && late.page()->kind == proto::PageKind::Speech));
   late.wait(200);
   REQUIRE(late.page().has_value());
   CHECK(late.page()->text == "The road runs east of here.");
-  late.wait(2000);
+  late.wait(Voiced::kWaitMs + 200);
   CHECK(late.page()->text == "Mind the dark.");  // which waits for no sound again
   late.wait(2000);
   CHECK(late.conv.state() == ConvState::Open);

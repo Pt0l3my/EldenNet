@@ -29,6 +29,9 @@ void ready_ms(std::uint32_t ms) noexcept;
 void game_thread(std::uint32_t tid) noexcept;
 // The launcher asked for a crash (s0d-crash).
 bool crash_requested() noexcept;
+// EN_GALTEST_LOOK: a look told for the launcher's pictures, as a build that knows the menus' system page tells it: that
+// page is up from look `from` to before look `to`. `to` 0: no look is ever told.
+void look(std::uint32_t from, std::uint32_t to) noexcept;
 // The Marks the launcher has stamped (O90).
 std::uint32_t marks() noexcept;
 

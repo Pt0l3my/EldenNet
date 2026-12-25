@@ -102,3 +102,15 @@ spoiler   = 2
 certainty = "fact"
 lexicon   = ["Blaidd"]
 text      = "You knew your lady and Blaidd when they were children and played together, and they were always glad to have you with them."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('iji.sent_by_wolf')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+lexicon   = ["Caria", "Manor"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first met this Tarnished at your anvil by the road to Caria Manor, and warned them off the manor."

@@ -106,3 +106,13 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 text      = "You fight with a slender sword and with sorcery together."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked where you were born or who your people are, you say in good humour that you would rather keep it to yourself."

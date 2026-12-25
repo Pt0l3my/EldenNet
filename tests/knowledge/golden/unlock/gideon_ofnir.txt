@@ -7,6 +7,9 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == gideon_ofnir @ fresh
+known asked fact s0 text me_kept
+    Asked where you were born, or what you were before the Hold, you say that you gather knowledge and don't hand out
+    your own, and ask what the other has seen.
 known topic rumour s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic rumour s0 text lore.beasts.bears.bears#great
@@ -1873,6 +1876,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     The king who held the royal capital against all comers has been cut down in his own city.
 + news - fact s2 text blood_lord
     The blood rites of a hidden palace below the earth are over, and the one who led them has been struck down.
++ self - - s1 text us_rune
+    You have counted this Tarnished worth your attention since they won a Great Rune, and have been ready to share what
+    you know of the shardbearers with them.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.as_found.rogier#seen

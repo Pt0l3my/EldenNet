@@ -19,7 +19,7 @@
 
 namespace en::overlay {
 
-inline constexpr std::string_view kVoiceTopic = "voice";    // members sentence, tried, files
+inline constexpr std::string_view kVoiceTopic = "voice";    // members sentence, tried, names, files
 inline constexpr std::string_view kVoiceFolder = "voice.folder";  // no args; sensitive: it opens on this PC
 inline constexpr std::string_view kVoiceTry = "voice.try";  // no args; sensitive (D221): it sounds on this PC
 inline constexpr std::string_view kVoiceSays = "The road is long, and the night is longer. Sit a while, if you like.";
@@ -69,6 +69,7 @@ struct VoiceFacts {
   VoiceTrouble try_trouble = VoiceTrouble::None;
   std::uint32_t try_took_ms = 0, try_length_ms = 0;
   bool no_device = false;  // Windows has no sound device to play on
+  std::size_t names = 0;   // of names.txt, said as the player wrote them
   std::vector<VoiceFile> files;
 };
 

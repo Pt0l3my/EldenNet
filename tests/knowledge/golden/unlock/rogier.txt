@@ -12,6 +12,8 @@ known asked fact s0 text me_friend
     two of you have gone separate ways for good.
 known asked fact s0 text me_fight
     You fight with a slender sword and with sorcery together.
+known asked fact s0 text me_kept
+    Asked where you were born or who your people are, you say in good humour that you would rather keep it to yourself.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

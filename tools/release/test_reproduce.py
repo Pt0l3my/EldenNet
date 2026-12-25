@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Tests of reproduce.py: invented programs and folders. Nothing is built. Run with
 `python3 -I tools/release/test_reproduce.py`."""
+import contextlib
 import importlib.util
 import io
 import os
 import struct
+import subprocess
 import tempfile
 import unittest
 
@@ -92,6 +94,48 @@ class Place(unittest.TestCase):
             os.symlink(place, link)
             with self.assertRaises(reproduce.Refused):
                 reproduce.make_place(link)
+
+
+class Twice(unittest.TestCase):
+    """`build` is stood in for: a folder with programs that say which commit they were made from."""
+
+    def git(self, repo, *args):
+        return subprocess.run(["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+                              capture_output=True, text=True, check=True).stdout.strip()
+
+    def commit(self, repo):
+        self.git(repo, "commit", "--quiet", "--allow-empty", "-m", "another")
+
+    def test_both_builds_are_of_one_commit_when_the_branch_moves_on_between_them(self):
+        with tempfile.TemporaryDirectory() as held:
+            repo = os.path.join(held, "repo")
+            os.makedirs(repo)
+            self.git(repo, "init", "--quiet")
+            self.commit(repo)
+            before, built = self.git(repo, "rev-parse", "HEAD"), []
+
+            def build(label, commit, probe, jobs=0):
+                built.append(reproduce_named(commit, repo))
+                tree = os.path.join(held, f"tree{len(built)}")
+                os.makedirs(tree)
+                with open(os.path.join(tree, "eldennet.dll"), "wb") as f:
+                    f.write(program(built[-1][:16].encode()))
+                self.commit(repo)
+                return tree
+
+            reproduce_named, kept = reproduce.named, reproduce.build
+            reproduce.build, reproduce.named = build, lambda c: reproduce_named(c, repo)
+            try:
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertTrue(reproduce.twice("0.1.0", "HEAD", False))
+            finally:
+                reproduce.build, reproduce.named = kept, reproduce_named
+            self.assertEqual(built, [before, before])
+            self.assertIn("commit " + before, out.getvalue())
+
+    def test_refuses_a_commit_that_is_not_there(self):
+        with self.assertRaises(reproduce.Refused):
+            reproduce.named("no-such-branch")
 
 
 if __name__ == "__main__":

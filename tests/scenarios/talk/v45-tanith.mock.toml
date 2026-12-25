@@ -1,0 +1,13 @@
+# The replies of v45-tanith.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "That I do, and you have not changed."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A while ago now, was it not?"
+first_token_ms = 600
+chunk_ms = 40

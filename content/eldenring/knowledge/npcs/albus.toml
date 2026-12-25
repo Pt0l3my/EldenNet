@@ -43,3 +43,14 @@ spoiler   = 0
 certainty = "fact"
 lexicon   = ["Albinauric"]
 text      = "You are an Albinauric, made by hand and not born. The village was your home, and its folk were all the family you had."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('albus.token_given')"]
+spoiler   = 2
+certainty = "fact"
+priority  = 80
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first met this Tarnished in the ruins of your village, where you were hiding in the shape of a large pot."

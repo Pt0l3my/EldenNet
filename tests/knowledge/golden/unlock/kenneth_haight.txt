@@ -1411,6 +1411,11 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     her seat in the storm castle.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
++ self - - s1 text us_fort
+    This Tarnished beat the knight who had taken your fort, and gave it back to you.
++ known topic fact s1 text met_first
+    You first hailed this Tarnished from the top of a ruin in the east of Limgrave, and asked them to win your fort
+    back.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater

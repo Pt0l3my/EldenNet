@@ -467,6 +467,24 @@ TEST_CASE("PL10: a release names the profiles and the great foes that nothing in
   CHECK(lint_reach({}, k).empty());
 }
 
+TEST_CASE("KN19: what a character is within fits its block at every stage, its later truths with it") {
+  UnitsWorld w = units_world();
+  const std::vector<LintState> states = lint_states(w);
+  CHECK(lint_self_block(w.pack.personas, w.knowledge, states).empty());
+  // The block holds 350 tokens, some 1,100 characters. One line of the persona's own that fills most of it still
+  // passes, and one more sentence is an error at the stage where it is longest.
+  Persona& p = w.pack.personas.front();
+  p.record["private"] = {{"personality", std::string(700, 'a')}};
+  CHECK(lint_self_block(w.pack.personas, w.knowledge, states).empty());
+  p.record["private"]["claims"] = std::string(500, 'b');
+  const std::vector<UnitFinding> out = lint_self_block(w.pack.personas, w.knowledge, states);
+  REQUIRE(out.size() == 1);
+  CHECK(out[0].rule == "KN19");
+  CHECK(out[0].level == LintLevel::Error);
+  CHECK(out[0].file == p.file);
+  CHECK(out[0].words.find("block 3 holds 350") != std::string::npos);
+}
+
 TEST_CASE("KN10: a release refuses a review that is still to come, in the library and in an NPC's file") {
   UnitLintOptions release;
   release.release = true;
@@ -628,6 +646,11 @@ TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal;
     const std::vector<std::string> own =
         lint_with({{kWarden, mode, "mode      = \"asked\""}, {kWarden, "two coins for a traveller", "two coins to you from a traveller"}});
     CHECK_FALSE_MESSAGE(finds(own, {"segment[0].text"}), joined(own));  // its part is flat still
+  }
+  SUBCASE("the line on how the two first met speaks to its speaker, though it is found by topic (V45)") {
+    const std::string id = "id        = \"post\"";
+    const std::vector<std::string> flat = lint_with({{kWarden, id, "id        = \"met_first\""}});
+    CHECK_MESSAGE(finds(flat, {"KN8 error", "segment[0].text: is about its speaker, in the second person"}), joined(flat));
   }
   SUBCASE("a news line: no witness verb, no doer, no number") {
     const std::string star = "A star came down beyond the hills, and no cart crossed the bridge that day.";

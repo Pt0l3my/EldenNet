@@ -74,3 +74,12 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 text      = "You were made to hold fallen warriors, and there are great ones among those inside you. What they never reached in life, you mean to reach with them."
+
+# What the two have been through, kept once its own stage is over (B117, 2026-12-25).
+
+[[segment]]
+id        = "us_freed"
+block     = "self"
+when      = ["since('tunnel') && passed('alexander.tunnel')"]
+spoiler   = 2
+text      = "It was this Tarnished who knocked you out of the hole you stuck in on your way to the festival."

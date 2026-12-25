@@ -34,6 +34,7 @@ inline const VoiceFacts* voice_fixture(std::string_view state) {
     no_one.is = VoiceFile::Is::TooShort;
     no_one.seconds = 1.2;
     f.files = {own, all, no_one};
+    f.names = 3;
     return f;
   }();
   static const VoiceFacts silent = [] {

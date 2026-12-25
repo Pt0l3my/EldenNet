@@ -2387,7 +2387,7 @@ TEST_CASE("space: Docs: a master page, its list, and each document bundled withi
   std::vector<std::string> ids;
   for (const json& r : list["rows"]) ids.push_back(r["id"].get<std::string>());
   // PAGES §4.6.9's documents, in its order.
-  CHECK(ids == std::vector<std::string>{"getting-started", "installing", "provider", "privacy", "spoilers", "keys",
+  CHECK(ids == std::vector<std::string>{"getting-started", "installing", "provider", "privacy", "spoilers", "keys", "voices",
                                         "troubleshooting", "writing-character", "writing-content",
                                         "licences", "about"});
   std::map<std::string, std::vector<std::string>> headings;

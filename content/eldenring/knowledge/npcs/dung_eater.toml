@@ -49,3 +49,25 @@ news      = "w:erdtree_burned"
 certainty = "fact"
 basis     = "flag"
 spoiler   = 2
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked your old name, or who bore you, you say that you have no use for either, and that you answer to one name only."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('prisoner.key_given')"]
+spoiler   = 2
+certainty = "fact"
+priority  = 80
+lexicon   = ["Roundtable", "Hold"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first met this Tarnished in the room you keep to in the Roundtable Hold, and told them to leave you be."

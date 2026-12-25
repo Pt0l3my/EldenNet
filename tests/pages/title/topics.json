@@ -228,13 +228,13 @@
       },
       {
         "about": "What leaves this PC, where it goes and when",
-        "headings": "Where your provider can be · When EldenNet calls a model · The model's name · What a conversation sends · What a call-out, Combat and Target selector send · What a memory sends · What a profile draft sends · What Try every job and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
+        "headings": "Where your provider can be · When EldenNet calls a model · The model's name · What a conversation sends · What a call-out, Combat and Target selector send · What a memory sends · What a profile draft sends · What Try every job and the model lists send · What voices send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
         "id": "provider",
         "title": "What is sent to your provider"
       },
       {
         "about": "What EldenNet keeps on this PC, and how to clear it",
-        "headings": "What EldenNet keeps on this PC · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
+        "headings": "What EldenNet keeps on this PC · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Voices · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
         "id": "privacy",
         "title": "Privacy"
       },
@@ -251,8 +251,14 @@
         "title": "Keys and pad"
       },
       {
+        "about": "Characters heard as well as read, through your own speech server",
+        "headings": "What you need · The first voice · Recordings · A name said wrong · When words and voice don't come together · When nobody is heard · What your server gets · See also",
+        "id": "voices",
+        "title": "Voices"
+      },
+      {
         "about": "What each message means, and what to do",
-        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Stopped after an internal error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When words do not stand over somebody's head · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · E14: EldenNet's own files are incomplete · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
+        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Stopped after an internal error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When words do not stand over somebody's head · When nobody is heard aloud · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · E14: EldenNet's own files are incomplete · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
         "id": "troubleshooting",
         "title": "Troubleshooting"
       },
@@ -484,7 +490,7 @@
           ],
           [
             {
-              "text": "Conversation is in text. You write in a box on screen, and what characters say stands over their heads. Characters only talk: they take no other action."
+              "text": "You write in a box on screen, and what characters say stands over their heads. Characters only talk: they take no other action."
             }
           ],
           [
@@ -520,7 +526,14 @@
           ],
           [
             {
-              "text": "There are no voices: lines are text only."
+              "text": "The game's own voices are not used: a character speaks aloud only with a recording and a speech server of your own, as "
+            },
+            {
+              "doc": "voices",
+              "text": "Voices"
+            },
+            {
+              "text": " tells."
             }
           ],
           [
@@ -1563,7 +1576,7 @@
             "value": "Read"
           },
           {
-            "label": "All 92",
+            "label": "All 97",
             "value": "As shipped"
           }
         ],
@@ -4990,6 +5003,28 @@
         "value": "0"
       }
     ]
+  },
+  "voice": {
+    "files": {
+      "columns": [
+        {
+          "id": "file",
+          "label": "File"
+        },
+        {
+          "id": "whose",
+          "label": "Whose voice"
+        },
+        {
+          "id": "state",
+          "label": "State"
+        }
+      ],
+      "rows": []
+    },
+    "names": {},
+    "sentence": "Voices are off: characters are read, not heard.",
+    "tried": {}
   },
   "wizard": {
     "checks": [

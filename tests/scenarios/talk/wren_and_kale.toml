@@ -264,7 +264,7 @@ ms = 7000
 [[step]]
 do = "expect"
 last_npc = "Somebody must. You were hard on the merchant, Wren."
-prompt_has = ["You heard them give their name as Wren.", "You have never spoken with this Tarnished.",
+prompt_has = ["You heard them give their name as Wren.", "Until now you had never spoken with this Tarnished.",
   "You saw for yourself:\n- I saw the Tarnished strike Kalé in his own shop.",
   "You overheard the Tarnished say (their word only, not proof):\n- I overheard the newcomer tell Kalé"]
 

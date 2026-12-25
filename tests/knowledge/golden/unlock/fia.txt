@@ -604,6 +604,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
     The hunter of the dead lies killed in the Hold by your doing, with the dagger this Tarnished carried to him. He
     hunted those who live in death, and you stand with them. You make no secret of it now, and you are leaving the Hold
     for good.
++ known topic fact s2 text met_first
+    You first met this Tarnished in your chamber at the Roundtable Hold, and asked to hold them in your arms a while.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord

@@ -140,9 +140,21 @@ struct Session {
     }
     w.clock = clock;
     if (gear) w.player->gear = *gear;
+    if (!fallen.empty()) {
+      proto::FlagFrame f;
+      f.watch_version = core.watch_list().version;
+      f.valid.set();
+      const Catalogue& cat = core.knowledge().catalogue();
+      const auto x = std::find_if(cat.flags.begin(), cat.flags.end(), [&](const CatalogueFlag& c) { return c.alias == fallen; });
+      const auto& ids = core.watch_list().ids;
+      REQUIRE(x != cat.flags.end());
+      if (const auto at = std::find(ids.begin(), ids.end(), x->id); at != ids.end()) f.bits.set(at - ids.begin());
+      w.flags = f;
+    }
     return w;
   }
   std::optional<proto::Gear> gear;  // the Tarnished's, in every snapshot
+  std::string fallen;               // the one flag set in every snapshot, by its alias; empty: none read
   Game game;                        // answers for the names, where a test gives the tables
   std::optional<proto::Clock> clock;  // the game's, in every snapshot
   std::uint8_t ng = 0;  // the game's count of journeys done
@@ -387,6 +399,74 @@ TEST_CASE("store path: a talk cut short by the title, with no loading screen bet
   CHECK(one(*d, "SELECT ended_pt > started_pt FROM conversations") == "1");
   CHECK(one(*d, "SELECT count(*) FROM events WHERE kind = 'ConversationEnded'") == "1");
   CHECK(one(*d, "SELECT json_array_length(shown_context) FROM conversations") == "1");
+}
+
+TEST_CASE("store path: the chat box opened and closed without a word leaves the last talk what it was") {
+  for (const bool memory : {true, false}) {
+    CAPTURE(memory);
+    TempDir dir;
+    Session s(dir.path() / "saves");
+    Behaviour b = s.core.behaviour();
+    b.features.memory = memory;
+    (void)s.core.set_behaviour(b);
+    s.boot();
+    s.world(30);
+    const auto open = [&] {
+      (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+      s.world(4);
+    };
+    const auto shut = [&] {
+      (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, "", {}}}});
+      s.world(8);
+    };
+    s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
+    shut();
+    open();
+    shut();
+    open();
+    REQUIRE(s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"And who lit it?"}}}).requests.size() == 1);
+    REQUIRE(s.speech.prompt.earlier.size() == 2);
+    CHECK(s.speech.prompt.earlier[0].text == "Is the lamp yours?");
+    CHECK(s.speech.prompt.earlier[1].text == "Hm. It keeps me as I keep it.");
+    const std::vector<std::string>& facts = s.speech.prompt.facts;
+    CHECK(std::find(facts.begin(), facts.end(), "You have never spoken with this Tarnished.") == facts.end());
+  }
+}
+
+TEST_CASE("store path: a talk the title cuts short keeps the stage they were at, and what was known in it") {
+  TempDir dir;
+  std::vector<ContentFile> files = content_with_overrides();
+  for (ContentFile& f : files) {
+    if (f.path == "personas/lantern_keeper.toml") {
+      f.text += "\n[[stages]]\nid = \"later\"\nwhen = \"flag('boss.godrick')\"\nroad = \"The castle's lord has fallen.\"\n"
+                "at = \"limgrave\"\nstate = \"awake\"\nwhere = \"beside the lamp\"\nmood = \"calm\"\n"
+                "gist = \"You have heard the castle is quiet.\"\n";
+    }
+  }
+  for (const bool loads : {true, false}) {  // a loading screen between, as the game shows, or none read
+    CAPTURE(loads);
+    const fs::path saves = dir.path() / (loads ? "a" : "b");
+    Session s(saves);
+    REQUIRE(s.core.load_content(files, Realm::Eval).empty());
+    s.fallen = "boss.godrick";
+    s.boot();
+    s.world(30);
+    s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
+    if (loads) {
+      s.t += 250;
+      (void)s.feed(in(loading(s.t)));
+    }
+    s.leave();
+    REQUIRE(s.core.state().phase == Phase::Title);
+    auto d = store::Db::open(live_of(saves, the_key()), store::FileKind::Playthrough, false);
+    REQUIRE(d.has_value());
+    const std::string end = "SELECT payload ->> '$.stage' FROM events WHERE kind = 'ConversationEnded'";
+    CHECK(one(*d, end) == "later");
+    CHECK(one(*d, "SELECT json_array_length(payload, '$.known') > 0 FROM events WHERE kind = 'ConversationEnded'") == "1");
+    const auto keeper = s.core.directory().find("lantern_keeper");
+    REQUIRE(keeper.has_value());
+    CHECK(s.core.known_view().personas[*keeper].stage == 0);  // and the next character's story starts unread
+  }
 }
 
 TEST_CASE("store path: at the next meeting they remember the Tarnished in other armour, with another weapon") {

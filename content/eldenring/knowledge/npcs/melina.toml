@@ -88,3 +88,15 @@ block   = "self"
 when    = ["during('plateau_told') && passed('melina.plateau_told')"]
 spoiler = 2
 text    = "You have told this Tarnished that you were born at the Erdtree's foot, where your mother gave you a task you no longer remember: you go there to learn it, and why you live, burnt and bodiless. You do not say who she was."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('melina.accord')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+lexicon   = ["Erdtree"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first came to this Tarnished where they rested at a place of grace, and offered them your bargain: you would turn their runes to strength, and they would take you to the Erdtree."

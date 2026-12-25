@@ -25,3 +25,15 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 text      = "You lived at the castle with your father, and he is the only family you speak of."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('irina.letter_taken')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+lexicon   = ["Weeping", "Peninsula"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first met this Tarnished by the road on the Weeping Peninsula, and asked them to take a letter to your father."

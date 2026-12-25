@@ -58,22 +58,28 @@ def run(command, log=None, env=None):
         raise Refused(f"{os.path.basename(command[0])} failed ({done.returncode})" + (f": see {log}" if log else ""))
 
 
+def named(commit, repo=REPO):
+    """The commit's whole number. A branch or HEAD can move on while something is built, so it is looked up once."""
+    found = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "--quiet", "--end-of-options",
+                            commit + "^{commit}"], capture_output=True, text=True, check=False)
+    if found.returncode != 0:
+        raise Refused("this checkout holds no such commit")
+    return found.stdout.strip()
+
+
 def build(label, commit="HEAD", probe=False, jobs=0, place=PLACE):
     """The build tree of the commit at the one place. `commit` must be in this checkout; what is not committed is no
     part of it."""
     root = os.environ.get("XWIN_ROOT") or os.path.expanduser("~/.cache/xwin")
     if not os.path.isdir(os.path.join(root, "crt")):
         raise Refused("XWIN_ROOT names no splat of the CRT and the SDK (BUILD.md)")
-    named = subprocess.run(["git", "-C", REPO, "rev-parse", "--verify", "--quiet", "--end-of-options",
-                            commit + "^{commit}"], capture_output=True, text=True, check=False)
-    if named.returncode != 0:
-        raise Refused("this checkout holds no such commit")
+    commit = named(commit)
     make_place(place)
     source, sdk = os.path.join(place, "src"), os.path.join(place, "xwin")
     tree, log = os.path.join(source, "build-release"), os.path.join(place, "build.log")
     os.symlink(os.path.realpath(root), sdk)
     run(["git", "clone", "--quiet", "--no-checkout", REPO, source])
-    run(["git", "-C", source, "checkout", "--quiet", "--detach", named.stdout.strip()])
+    run(["git", "-C", source, "checkout", "--quiet", "--detach", commit])
     env = {k: v for k, v in os.environ.items() if k not in ("CFLAGS", "CXXFLAGS", "LDFLAGS", "CPPFLAGS")}
     env["XWIN_ROOT"] = sdk
     run(["cmake", "-S", source, "-B", tree, "-G", "Ninja",
@@ -131,7 +137,7 @@ def differences(a, b):
     return [f"{n} bytes in {name}" for name, n in found.items()]
 
 
-def compare(first, second, out=sys.stdout):
+def compare(first, second, out=None):
     """Holds two builds together; true where every program is there twice and the same."""
     a, b = programs(first), programs(second)
     if not a or sorted(a) != sorted(b):
@@ -144,14 +150,16 @@ def compare(first, second, out=sys.stdout):
     return same
 
 
-def tell(tree, out=sys.stdout):
+def tell(tree, out=None):
     for name, path in programs(tree).items():
         print(f"{hashlib.sha256(read(path)).hexdigest()}  {name}", file=out)
 
 
 def twice(label, commit, probe):
     """Two builds one after the other, the second with another number of jobs, so that the order in which the parts are
-    made is another one."""
+    made is another one. Both are of the commit that `commit` names now."""
+    commit = named(commit)
+    print(f"commit {commit}", flush=True)
     first = os.path.join("/tmp", f"eldennet-release-first-{os.getpid()}")
     os.makedirs(first, mode=0o700)
     try:

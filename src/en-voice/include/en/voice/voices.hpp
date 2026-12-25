@@ -19,6 +19,7 @@
 #include "en/proto/speech.hpp"
 #include "en/voice/mixer.hpp"
 #include "en/voice/output.hpp"
+#include "en/voice/recordings.hpp"
 #include "en/voice/speech.hpp"
 
 namespace en::voice {
@@ -33,6 +34,7 @@ struct Cast {
   std::shared_ptr<const Sample> everyone;
   std::string everyone_voice;
   std::vector<std::string> people;
+  std::vector<Said> names;  // how names are said
 };
 
 // What a sentence is for a voice: without quotation marks and asterisks, a dash as the pause it stands for. Empty when

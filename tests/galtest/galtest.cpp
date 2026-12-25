@@ -14,6 +14,8 @@
 //   EN_GALTEST_COPY     seh (default) or rpm: the copy primitive (ARCH §6.5, S0-D)
 //   EN_GALTEST_FAULT    <group>:<every>: the probe's fault injection, from EN_GALTEST_FAULT_AFTER s in the world
 //   EN_GALTEST_FAULT_AFTER  seconds (default 2)
+//   EN_GALTEST_LOOK     A,B: a look for the launcher's pictures every tenth of a second, the menus' system page up from
+//                       the A-th to before the B-th (default: no look is told)
 //   EN_GALTEST_WATCHER  the launcher, started as the watcher (`--watch <pid>` and EN_GALTEST_WATCHER_ARGS) when no
 //                       launcher made a watch block: what EldenNet does under another loader (O71)
 // With the launcher's watch block (part 7), it also does EldenNet's part there (watch_client.hpp): T1's states, the
@@ -598,6 +600,10 @@ DWORD WINAPI t1(void*) noexcept {
 
     // Report every 500 ms, for ever (the fake game ends the process).
     const double fault_after = env("EN_GALTEST_FAULT_AFTER").empty() ? 2.0 : std::atof(env("EN_GALTEST_FAULT_AFTER").c_str());
+    const std::string look = env("EN_GALTEST_LOOK");
+    char* comma = nullptr;
+    const auto look_from = static_cast<std::uint32_t>(std::strtoul(look.c_str(), &comma, 10));
+    const auto look_to = *comma == ',' ? static_cast<std::uint32_t>(std::strtoul(comma + 1, nullptr, 10)) : 0u;
     std::uint64_t world_since = 0;
     bool tracked = false;
     // The core's stand-in: en-core's slice stepped on the newest snapshot and the lifecycle messages, as T6 will.
@@ -629,6 +635,7 @@ DWORD WINAPI t1(void*) noexcept {
                            cs.banner ? static_cast<std::uint32_t>(*cs.banner) + 1 : 0,
                            ew::kFlagCore | (cs.gate_open ? ew::kFlagGateOpen : 0u) |
                                (cs.dormant ? ew::kFlagDormant : 0u) | (cs.badge ? ew::kFlagBadge : 0u));
+      galtest::watch::look(look_from, look_to);
       if (!terminal) {
         const TaskState ts = task->status().state.load();
         if (ts == TaskState::Running && task->status().snapshots.load() >= 1) {
