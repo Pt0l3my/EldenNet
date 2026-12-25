@@ -274,6 +274,10 @@ step (`answer`: expected, wrong, skipped, or none for a wait), and the run's end
 **A list without a reading** is a file of its own form, read by the same reader (`read_steps`): `--steps FILE` beside a
 start as a player's, `--check-steps FILE` to read it and start nothing.
 
+A probe build's launcher also takes a `steps.toml` that lies beside it, without an option, so that a play package starts
+with a double click. If that file cannot be read, the game starts all the same and the panel says so. A minute after the
+last step the panel closes by itself; the keys for a note and a picture stay.
+
 ```toml
 schema = 1
 id = "play-9"
