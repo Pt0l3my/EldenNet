@@ -6395,3 +6395,35 @@ No line is held back before the person's own version is ready (proposal
 line's text can be hidden and its voice can't be silenced.
 
 **Follows from.** O256, O260, O261, O264, O65.
+
+## O268
+
+**The first package that changes something in the running game** · *2026-12-25 · Open*
+
+**Question.** Everything EldenNet has done so far only reads the game. Turning to the player (O261) and the game's talk
+taken over (O267) each need a small change in the running game. May a test package try them, for moments, on a character
+made for tests?
+
+**What would be tried.** Three things, each on its own job, none longer than two minutes a step:
+
+1. *A look.* One standing person who doesn't look at the Tarnished by themselves is made to look at them for ten seconds,
+   then left alone. The game asks for this same thing itself, many times a second, in its own talks.
+2. *A line without its text and its voice.* One person who repeats a talk already heard: once as it is, once with the
+   subtitle and the voice of its lines gone, once as it is again. No choice and no quest is touched.
+3. *Before that: does a save keep it?* A save holds a copy of the game's own lists, the one with the lines among them.
+   The test compares that copy before and after a change, on the owner's PC, and says "the same" or "not the same" and
+   nothing else. If it isn't the same, the second try doesn't happen in that way.
+
+**How it is kept safe.** Offline and alone, as always. Only the test build can write, only the places on a closed list,
+and only over the value expected there. Everything goes back at the end, at a loading screen, at a danger and at one key;
+nothing is written to the game's files. The launcher copies the saves before the start. What isn't known: whether the game
+notices a changed list while it runs, for we have never changed one; the worst expected is a crash of the game, after
+which nothing of the change is left.
+
+**Options.** (a) Yes to all three, in that order. (b) The look alone for now. (c) No: the game stays read-only, and
+neither O261 nor the hidden lines of O267 can be built; the lines in a person's own words then stand beside the game's.
+
+**Recommendation.** (a). The paper is
+[2026-12-25-first-writes.md](ops/spikes/2026-12-25-first-writes.md); the reading rounds for the look are done (round 52).
+
+**Follows from.** O41, O65, O261, O264, O267.

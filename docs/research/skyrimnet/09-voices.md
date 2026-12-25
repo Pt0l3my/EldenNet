@@ -315,7 +315,7 @@ V4 is worth having alone: it proves the timing, the least certain part, before t
 | 2 | Which door first: the OpenAI-compatible call, or Higgs's own page? | **OpenAI-compatible.** It is documented, many servers speak it, and Higgs can sit behind it. |
 | 3 | O62 says samples stay on the player's PC. May one go to the player's own server on **another PC at home**? | **Yes, after the player says so once, to a private address only.** Never to a public one. By default this PC only. |
 | 4 | May the chosen samples be kept on disk between sessions? | **Yes**, in a private store with a button to delete it, left out of every report and download. |
-| 5 | Should the text wait for the voice? | **One second at most**, then the text alone. A setting later. |
+| 5 | Should the text wait for the voice? | **One second at most**, then the text alone. A setting later. (Two since 2026-12-25, WHY§1884.) |
 | 6 | Someone the game never voices? | **Text only for now**, for everyone, as O249 says for great foes and called allies. O62's designed voices would need a cloud service or a new tool. |
 | 7 | A sound library in our DLL? | **Yes: miniaudio** (public domain or MIT-0, GENERAL; SkyrimNet uses it too), after reading its licence file. The alternative is writing to Windows' own sound interface ourselves. |
 | 8 | Tags such as a whisper or a laugh? | **Later.** They cost prompt space and only suit some engines. Plain sentences first. |

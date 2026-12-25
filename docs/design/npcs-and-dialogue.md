@@ -3601,8 +3601,8 @@ interface above, which nothing in the code has. What holds instead:
 - **Sentences, not pages, are spoken.** The core orders each sentence as its words are taken (`proto::SpeechOrder`: make,
   play, drop, stop, forget) and hears back how each stands (`SpeechNow`). A page knows which sentences it holds, and one
   may go over from a page to the next. A sentence of fewer than 12 letters is joined to its neighbour.
-- **"Shown" stays "drawn"**, so the text, the memory and the marks never wait for a voice. A page waits at most 1 s for
-  its first sentence's sound, then comes without it; it stays until its sentences are said and 250 ms more, 1 s at least.
+- **"Shown" stays "drawn"**, so the text, the memory and the marks never wait for a voice. A page waits at most 2 s for
+  its first sentence's sound (WHY§1884), then comes without it; it stays until its sentences are said and 250 ms more, 1 s at least.
   A sentence that is late or failed leaves the page its reading time (§8.6).
 - **Two stops.** Now: a skip, a scene, the game's own talk near by, a new place, a death, the switch. At the sentence's
   end: a cut-off by the player's next line, the speaker walking away.

@@ -1899,6 +1899,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1881 | 2026-12-25 | A stage's own line names whom it speaks of, and gives the reason with the deed | METHOD | `#lore` `#content` |
 | 1882 | 2026-12-25 | Thirteen family notes read a second time: three claimed more than their person says at that moment | FACT | `#lore` `#content` `#method` |
 | 1883 | 2026-12-25 | A page marked for a later version is never shown, and a case that writes the settings file can't notice | METHOD | `#engine` `#pages` |
+| 1884 | 2026-12-25 | A home server's first sentence takes 1.1 to 1.8 s through its proxy, so the words wait two seconds | FACT | `#engine` `#talk` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26734,6 +26735,29 @@ it writes the settings into the file. The page data's own test caught it in the 
 the voices up as a player does, through the page alone: the folder made and opened by its button, a recording listed as it
 comes, the address, one sentence tried, the switch. A feature with a page of its own gets one case that goes through that
 page.
+
+### 1884. A home server's first sentence takes 1.1 to 1.8 s through its proxy, so the words wait two seconds
+
+`2026-12-25` · FACT · `#engine` `#talk` · refs: O260, WHY§1845, WHY§1878, SN09§7.2
+
+The second voice check on the owner's PC spoke: eleven sentences through PandorumLLM's Proxy TTS, by the calls SkyrimNet
+makes, 24 kHz, 16 bits, one channel. By the owner's ear the voice is exactly the sample's. The first sound came after
+1.1, 1.8 and once 5.5 s for 5 words, 1.5 to 1.8 s for 15 and 2.7 to 3.0 s for 30; of two sent at once the second waited
+for the first (1.7 and 3.3 s). Two language models were at work on other packs all the while.
+
+The engine let a page wait one second for its voice, the number of the study (WHY§1845), which had been taken from the
+server's own figures (0.34 and 0.60 s in the middle). With this server the words would have waited a second in vain and
+the voice come after them, every time. The wait is two seconds now. It costs nothing where a server is quicker, and nothing
+where voices are off.
+
+Where the time goes, by the proxy's log: the server itself 0.42 to 0.52 s for 5 words and 0.90 to 1.04 s for 15, the
+network 0.1 s, and about half a second more on every line, long or short, between the server's own time and the proxy's
+"generate". Each line is followed by a second request to the same server that carries a sound of the line's own size.
+That this is the proxy's check of the voice is LIKELY, not shown.
+- **Rule.** A limit that was taken from a server's own figures is set again once a whole call has been timed from the PC
+  the game runs on.
+- **The sample is the voice.** The check's own sample was made by a plain synthesiser so as to be nobody's, and so it
+  sounded harsh. Such a sample tells nothing of how a character will sound, and the sheets say so.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 

@@ -5539,6 +5539,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     core's side, the page Text-to-speech with its try and the folder of recordings; a whole talk is said aloud in the
     stand-in game, and its pages keep the voice's time. V0's first run on the owner's PC taught the check and the client a
     kind of server they didn't know. Next: the first package with voices.
+    Later the same day (WHY§1883, WHY§1884): the second check spoke, in the sample's own voice; the words wait up to two
+    seconds for theirs, and the page has a button that makes and opens the recordings' folder.
 
 ### S17.3 Later [idea]
 
