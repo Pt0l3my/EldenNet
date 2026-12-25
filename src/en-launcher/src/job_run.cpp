@@ -9,6 +9,7 @@
 #include <system_error>
 #include <vector>
 
+#include "en/launcher/answers.hpp"
 #include "en/launcher/notes.hpp"
 #include "en/launcher/sha256.hpp"
 #include "en/proto/log_stamp.hpp"
@@ -22,9 +23,9 @@ using proto::Unexpected;
 namespace {
 
 // A run's files by the names the round and the launcher give them; anything else in the folder is not ours to name.
-constexpr std::array<std::string_view, 7> kOurs{
+constexpr std::array<std::string_view, 8> kOurs{
     kJobCopy,       "lodestar-found.json", "lodestar-table.toml", "lodestar-tape.bin",
-    "eldennet.log", "launcher.log",        kNotesFile};
+    "eldennet.log", "launcher.log",        kNotesFile,            kAnswersFile};
 constexpr std::string_view kShots = "shots";
 
 std::string hex(std::span<const std::uint8_t> bytes) {

@@ -7,7 +7,8 @@
 
 namespace en::launcher {
 
-TaskList::TaskList(std::vector<Task> tasks) : tasks_(std::move(tasks)), took_s_(tasks_.size(), 0) {}
+TaskList::TaskList(std::vector<Task> tasks)
+    : tasks_(std::move(tasks)), took_s_(tasks_.size(), 0), answers_(tasks_.size(), Answer::None) {}
 
 std::uint32_t TaskList::length(const Task& t) const noexcept {
   if (t.kind == TaskKind::Round || t.kind == TaskKind::End) return 0;
@@ -18,8 +19,13 @@ std::uint32_t TaskList::length(const Task& t) const noexcept {
 void TaskList::start(std::uint64_t now_ms) noexcept {
   if (started_) return;
   started_ = true;
-  current_ = 0;
   began_ms_ = now_ms;
+}
+
+void TaskList::go_on(const std::vector<Answer>& before) {
+  if (started_ || before.size() >= tasks_.size()) return;
+  std::copy(before.begin(), before.end(), answers_.begin());
+  current_ = before_ = before.size();
 }
 
 TaskList::Change TaskList::next(std::uint64_t now_ms, bool mark) noexcept {
@@ -52,6 +58,7 @@ TaskList::Change TaskList::tick(std::uint64_t now_ms) noexcept {
   if (t.kind == TaskKind::Do && pace_s_ == 0) return {};  // a Do task waits for the tester's key
   const std::uint64_t due = began_ms_ + std::uint64_t{wait} * 1000 + pace_more_ms_;
   if (now_ms < due) return {};
+  if (t.kind == TaskKind::Do) answers_[current_] = Answer::AsExpected;  // the tests' pace, in the tester's place
   const Change c = next(now_ms, t.mark);  // a marked wait stamps its Mark when its time is up: the next phase begins
   // The tests' pace keeps to its own schedule: the next task counts from when this one was due, not from the turn
   // of the caller's loop that noticed it, so the n-th paced task ends n paces after the first began however long a
@@ -60,8 +67,9 @@ TaskList::Change TaskList::tick(std::uint64_t now_ms) noexcept {
   return c;
 }
 
-TaskList::Change TaskList::confirm(std::uint64_t now_ms) noexcept {
+TaskList::Change TaskList::confirm(std::uint64_t now_ms, Answer answer) noexcept {
   if (!started_ || finished() || tasks_[current_].kind != TaskKind::Do) return {};
+  answers_[current_] = answer;
   return next(now_ms, tasks_[current_].mark);
 }
 
@@ -89,6 +97,8 @@ std::vector<TaskRow> TaskList::rows(std::uint64_t now_ms) const {
       r.state = TaskState::Done;
       r.elapsed_s = took_s_[i];
       r.gathered = proto::watch::gathered_of(gathered_, r.mark);
+      r.answer = answers_[i];
+      r.before = i < before_;
     } else {
       r.state = TaskState::Now;
       r.elapsed_s = static_cast<std::uint32_t>((now_ms - began_ms_) / 1000);
@@ -114,7 +124,7 @@ std::string button_text(const TaskRow& row, bool key_works) {
 std::string timer_text(const TaskRow& row) {
   switch (row.state) {
     case TaskState::Done:
-      return clock_text(row.elapsed_s);
+      return row.before ? std::string() : clock_text(row.elapsed_s);
     case TaskState::Now:
       if (row.kind == TaskKind::Wait) {
         return clock_text(row.seconds > row.elapsed_s ? row.seconds - row.elapsed_s : 0) + " left";
@@ -144,7 +154,7 @@ std::string gathered_footer(const std::vector<TaskRow>& rows, bool report_failed
     if (rows[i].mark == 0) continue;
     if (rows[i].state != TaskState::Done || rows[i].gathered == proto::watch::kGatherUntold) return {};
     ++judged;
-    if (rows[i].gathered == proto::watch::kNotGathered) missed.push_back(i + 1);
+    if (rows[i].gathered == proto::watch::kNotGathered && rows[i].answer != Answer::Skipped) missed.push_back(i + 1);
   }
   if (judged == 0) return {};
   if (missed.empty()) return "This run is usable: send it.";

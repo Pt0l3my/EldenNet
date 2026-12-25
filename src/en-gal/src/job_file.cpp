@@ -317,6 +317,64 @@ void each(Table& root, std::string_view key, bool required, std::size_t max, Err
   }
 }
 
+// What both kinds of file share: plain text of at most kMaxFileBytes; the schema, the id and what it is about; [end].
+bool plain_text(std::string_view text, Errors& errors) {
+  if (text.size() > kMaxFileBytes) {
+    errors.add("", "is larger than " + std::to_string(kMaxFileBytes >> 10) + " KiB");
+    return false;
+  }
+  std::size_t line = 1;
+  for (const char c : text) {
+    if (c == '\n') ++line;
+    if ((c < 0x20 && c != '\n' && c != '\r' && c != '\t') || c >= 0x7F) {
+      errors.add("line " + std::to_string(line), "holds a byte that is not printable ASCII");
+      return false;
+    }
+  }
+  return true;
+}
+
+template <class File>
+void read_name(Table& root, Errors& errors, File& out) {
+  (void)root.integer("schema", true, 1, 1);
+  if (const auto id = root.text("id", true)) {
+    if (is_job_id(*id)) {
+      out.id = *id;
+    } else {
+      errors.add("id", "must be 1 to " + std::to_string(kMaxId) + " of a-z, 0-9 and '-', with no '-' at either end");
+    }
+  }
+  out.what = words(root, "what", true, kMaxWhat);
+}
+
+template <class File>
+void read_end(Table& root, Errors& errors, File& out) {
+  const toml::table* end = root.table("end", false);
+  if (end == nullptr) return;
+  Table e(*end, placed(*end, "end"), errors);
+  out.end_title = words(e, "title", true, kMaxTitle);
+  out.end_detail = words(e, "detail", true, kMaxDetail);
+  e.done();
+}
+
+void read_play_step(const toml::table& t, const std::string& path, Errors& errors, StepsFile& out) {
+  Table s(t, path, errors);
+  PlayStep step;
+  const bool wait = s.has("wait");
+  step.title = words(s, "title", true, kMaxTitle);
+  step.where = words(s, "where", false, kMaxPlace);
+  step.task = words(s, "do", !wait, kMaxDetail);
+  step.should = words(s, "should", false, kMaxPlace);
+  if (wait) {
+    step.wait_s = static_cast<std::uint32_t>(s.integer("wait", true, 1, kMaxWaitS).value_or(1));
+  } else {
+    step.button = words(s, "button", false, kMaxButton);
+    step.minutes = static_cast<std::uint32_t>(s.integer("minutes", false, 1, kMaxMinutes).value_or(0));
+  }
+  s.done();
+  out.steps.push_back(std::move(step));
+}
+
 }  // namespace
 
 std::span<const ObjectRule> object_rules() noexcept { return kRules; }
@@ -353,42 +411,18 @@ std::string folder_of(std::string_view id) { return is_job_id(id) ? "job-" + std
 
 proto::Expected<JobFile, SchemaErrors> read_job(std::string_view text, const ReadOptions& options) {
   Errors errors("job file");
-  if (text.size() > kMaxFileBytes) {
-    errors.add("", "is larger than " + std::to_string(kMaxFileBytes >> 10) + " KiB");
-    return Unexpected{errors.take()};
-  }
-  std::size_t line = 1;
-  for (const char c : text) {
-    if (c == '\n') ++line;
-    if ((c < 0x20 && c != '\n' && c != '\r' && c != '\t') || c >= 0x7F) {
-      errors.add("line " + std::to_string(line), "holds a byte that is not printable ASCII");
-      return Unexpected{errors.take()};
-    }
-  }
+  if (!plain_text(text, errors)) return Unexpected{errors.take()};
   const auto document = toml_read::parse(text, errors);
   if (!document) return Unexpected{errors.take()};
   JobFile out;
   Table root(*document, "", errors);
-  (void)root.integer("schema", true, 1, 1);
-  if (const auto id = root.text("id", true)) {
-    if (is_job_id(*id)) {
-      out.id = *id;
-    } else {
-      errors.add("id", "must be 1 to " + std::to_string(kMaxId) + " of a-z, 0-9 and '-', with no '-' at either end");
-    }
-  }
-  out.what = words(root, "what", true, kMaxWhat);
+  read_name(root, errors, out);
   if (const toml::table* seek = root.table("seek", false)) read_seek(*seek, placed(*seek, "seek"), errors, options, out);
   each(root, "watch", false, kMaxWatches, errors,
        [&](const toml::table& t, const std::string& path) { read_watch(t, path, errors, options, out); });
   each(root, "step", true, kMaxSteps, errors,
        [&](const toml::table& t, const std::string& path) { read_step(t, path, errors, out); });
-  if (const toml::table* end = root.table("end", false)) {
-    Table e(*end, placed(*end, "end"), errors);
-    out.end_title = words(e, "title", true, kMaxTitle);
-    out.end_detail = words(e, "detail", true, kMaxDetail);
-    e.done();
-  }
+  read_end(root, errors, out);
   root.done();
   if (!errors.empty()) return Unexpected{errors.take()};
   // The totals, once every part is right by itself.
@@ -413,6 +447,22 @@ proto::Expected<JobFile, SchemaErrors> read_job(std::string_view text, const Rea
       }
     }
   }
+  if (!errors.empty()) return Unexpected{errors.take()};
+  return out;
+}
+
+proto::Expected<StepsFile, SchemaErrors> read_steps(std::string_view text) {
+  Errors errors("steps file");
+  if (!plain_text(text, errors)) return Unexpected{errors.take()};
+  const auto document = toml_read::parse(text, errors);
+  if (!document) return Unexpected{errors.take()};
+  StepsFile out;
+  Table root(*document, "", errors);
+  read_name(root, errors, out);
+  each(root, "step", true, kMaxSteps, errors,
+       [&](const toml::table& t, const std::string& path) { read_play_step(t, path, errors, out); });
+  read_end(root, errors, out);
+  root.done();
   if (!errors.empty()) return Unexpected{errors.take()};
   return out;
 }

@@ -49,6 +49,9 @@ LRESULT on_panel(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         const POINT p{static_cast<short>(LOWORD(lp)), static_cast<short>(HIWORD(lp))};
         if (self->in_button(p.x, p.y)) PostThreadMessageW(GetCurrentThreadId(), kPanelConfirm, 0, 0);
         if (self->in_note(p.x, p.y)) PostThreadMessageW(GetCurrentThreadId(), kPanelNote, 0, 0);
+        if (const auto more = self->in_more(p.x, p.y)) {
+          PostThreadMessageW(GetCurrentThreadId(), kPanelMore, static_cast<WPARAM>(*more), 0);
+        }
       }
       return 0;
     case WM_ERASEBKGND:
@@ -100,6 +103,19 @@ void draw_tick(HDC dc, const RECT& box, COLORREF colour) {
   MoveToEx(dc, box.left + w / 8, box.top + w / 2, nullptr);
   LineTo(dc, box.left + (w * 3) / 8, box.top + (w * 6) / 8);
   LineTo(dc, box.left + (w * 7) / 8, box.top + w / 5);
+  SelectObject(dc, old);
+  DeleteObject(pen);
+}
+
+// The row's sign where the tester said that it went wrong: a cross, drawn.
+void draw_cross(HDC dc, const RECT& box, COLORREF colour) {
+  const int w = box.right - box.left;
+  const HPEN pen = CreatePen(PS_SOLID, std::max(2, w / 6), colour);
+  const HGDIOBJ old = SelectObject(dc, pen);
+  MoveToEx(dc, box.left + w / 6, box.top + w / 6, nullptr);
+  LineTo(dc, box.left + (w * 5) / 6, box.top + (w * 5) / 6);
+  MoveToEx(dc, box.left + (w * 5) / 6, box.top + w / 6, nullptr);
+  LineTo(dc, box.left + w / 6, box.top + (w * 5) / 6);
   SelectObject(dc, old);
   DeleteObject(pen);
 }
@@ -184,8 +200,16 @@ bool TaskPanel::in_note(int x, int y) const noexcept {
          y < note_at_.bottom;
 }
 
+std::optional<More> TaskPanel::in_more(int x, int y) const noexcept {
+  for (std::size_t i = 0; i < more_at_.size() && i < more_.size(); ++i) {
+    const RECT& r = more_at_[i];
+    if (x >= r.left && x < r.right && y >= r.top && y < r.bottom) return more_[i].what;
+  }
+  return std::nullopt;
+}
+
 void TaskPanel::show(const std::vector<TaskRow>& rows, std::string_view footer, bool key_works, std::string_view note,
-                     bool asks) {
+                     bool asks, const std::vector<MoreButton>& more) {
   if (hwnd_ == nullptr) return;
   // What the panel says, as one text: it is painted again only when that changes (once a second while a timer runs).
   std::string said(footer);
@@ -198,7 +222,9 @@ void TaskPanel::show(const std::vector<TaskRow>& rows, std::string_view footer, 
     said += static_cast<char>('0' + static_cast<int>(r.state));
     said += timer_text(r);
     said += button_text(r, key_works);
+    said += row_text(r);
   }
+  for (const MoreButton& m : more) said += '|' + m.text;
   if (said == said_) return;
   said_ = std::move(said);
   rows_ = rows;
@@ -206,6 +232,7 @@ void TaskPanel::show(const std::vector<TaskRow>& rows, std::string_view footer, 
   key_works_ = key_works;
   note_ = widen(note);
   asks_ = asks;
+  more_ = more;
   // Its height follows what it holds.
   const HDC dc = GetDC(hwnd_);
   const int height = layout(dc, nullptr);
@@ -241,7 +268,7 @@ int TaskPanel::layout(HDC measure, HDC draw) {
   {
     const RECT header{margin, 0, right, header_height()};
     if (draw != nullptr) {
-      draw_text(draw, title_font_, kAccent, L"EldenNet: the round's tasks", header,
+      draw_text(draw, title_font_, kAccent, widen(panel_title(rows_)), header,
                 DT_SINGLELINE | DT_VCENTER | DT_LEFT);
     }
     y = header_height();
@@ -252,8 +279,9 @@ int TaskPanel::layout(HDC measure, HDC draw) {
     const bool now = row.state == TaskState::Now;
     const bool done = row.state == TaskState::Done;
     const std::wstring title = widen(row.title);
-    // A done task shows what the round said of it, where it said anything; a task to come or under way, its detail.
-    const std::wstring detail = done ? widen(gathered_text(row)) : widen(row.detail);
+    const std::wstring detail = widen(row_text(row));  // one step at a time: a later one has its title alone
+    const bool bad = done && (row.answer == Answer::Wrong ||
+                              (row.gathered == proto::watch::kNotGathered && row.answer != Answer::Skipped));
     const std::wstring timer = widen(timer_text(row));
     const int title_height = std::max(text_height(measure, title_font_, title, right - left - timer_width),
                                       MulDiv(18, dpi_, 96));
@@ -267,7 +295,11 @@ int TaskPanel::layout(HDC measure, HDC draw) {
       const int side = MulDiv(12, dpi_, 96);
       const int sign_top = y + gap + std::max(0, (MulDiv(18, dpi_, 96) - side) / 2);
       const RECT sign{margin, sign_top, margin + side, sign_top + side};
-      if (done) {
+      if (done && row.answer == Answer::Skipped) {
+        fill(draw, RECT{sign.left, sign.top + side / 2 - 1, sign.right, sign.top + side / 2 + 1}, kDone);
+      } else if (done && row.answer == Answer::Wrong) {
+        draw_cross(draw, sign, kAccent);
+      } else if (done) {
         draw_tick(draw, sign, kDone);
       } else if (now) {
         draw_arrow(draw, sign, kAccent);
@@ -279,7 +311,7 @@ int TaskPanel::layout(HDC measure, HDC draw) {
                 DT_WORDBREAK | DT_LEFT);
       draw_text(draw, title_font_, now ? kAccent : colour, timer,
                 RECT{right - timer_width, y + gap, right, y + gap + title_height}, DT_SINGLELINE | DT_RIGHT);
-      draw_text(draw, text_font_, done && row.gathered == proto::watch::kNotGathered ? kText : colour, detail,
+      draw_text(draw, text_font_, bad ? kText : colour, detail,
                 RECT{left, y + gap + title_height + gap / 2, right, y + height}, DT_WORDBREAK | DT_LEFT);
     }
     y += height;
@@ -297,6 +329,24 @@ int TaskPanel::layout(HDC measure, HDC draw) {
     if (draw != nullptr) {
       fill(draw, button_, kButton);
       draw_text(draw, title_font_, kText, button, button_, DT_SINGLELINE | DT_VCENTER | DT_CENTER);
+    }
+    y += height;
+  }
+  // The small buttons, side by side: what else the tester can say of the step, and a picture.
+  more_at_.clear();
+  if (!more_.empty()) {
+    y += gap;
+    const int height = MulDiv(24, dpi_, 96);
+    const int n = static_cast<int>(more_.size());
+    const int width = (static_cast<int>(right) - margin - gap * (n - 1)) / n;
+    for (int i = 0; i < n; ++i) {
+      const int x = margin + i * (width + gap);
+      const RECT at{x, y, x + width, y + height};
+      more_at_.push_back(at);
+      if (draw == nullptr) continue;
+      fill(draw, at, kNowBack);
+      draw_text(draw, text_font_, kText, widen(more_[static_cast<std::size_t>(i)].text), at,
+                DT_SINGLELINE | DT_VCENTER | DT_CENTER);
     }
     y += height;
   }

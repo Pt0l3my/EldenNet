@@ -137,13 +137,12 @@ bool shot_blank(std::span<const std::uint8_t> pixels, std::uint32_t width, std::
   return true;
 }
 
-std::string shot_test_text(bool layered) {
+std::string shot_test_text(bool layered, std::string_view folder) {
   std::string text =
-      "A test picture of the game's window was taken. Open it before you play: "
-      "%APPDATA%\\EldenNet\\probe\\shots\\" +
-      shot_name(0, w::kMomentTest) +
+      "A test picture of the game's window was taken. Open it before you play: %APPDATA%\\EldenNet\\" +
+      std::string(folder) + "\\" + shot_name(0, w::kMomentTest) +
       " . It must show the game and nothing of yours. If it shows anything else, close the game, delete the picture "
-      "and tell Lodestar.";
+      "and say so when you send the files.";
   if (layered) {
     text += " A see-through window of another program (an overlay) lies over the game's window: what it draws may "
             "be in the pictures. Close it if you would not send that.";
@@ -151,9 +150,15 @@ std::string shot_test_text(bool layered) {
   return text;
 }
 
+std::string shot_ready_text(std::string_view folder) {
+  return "Pictures of the game's window can be taken, as you end a step or press the picture's key. They go to "
+         "%APPDATA%\\EldenNet\\" +
+         std::string(folder) + " ; look through them before you send your logs, and delete what you do not want to send.";
+}
+
 std::string shot_none_text() {
   return "No picture of the game's window could be taken: the copy of the screen gave a blank picture. The round "
-         "goes on without pictures. Next time, set the game to borderless or windowed, and tell Lodestar.";
+         "goes on without pictures. Next time, set the game to borderless or windowed, and say so when you send the files.";
 }
 
 std::string shot_kept_back_text() {
@@ -164,13 +169,22 @@ std::string shot_kept_back_text() {
 std::string shot_blind_text() {
   return "This build's layout names no bit for the main menu's system page, so EldenNet cannot tell when that page "
          "(which shows your character's name) is up. No picture is taken in this run. The round is a full round "
-         "all the same; play on if you like, and tell Lodestar.";
+         "all the same; play on if you like, and say so when you send the files.";
+}
+
+std::string shot_list_none_text(bool blind) {
+  if (blind) {
+    return "EldenNet does not say in this start whether a page with your character's name is up, so no picture is taken. "
+           "The steps go on without them.";
+  }
+  return "No picture is taken at the title, during a load, or while the status page or the system page is up: they can "
+         "show your character's name.";
 }
 
 std::string shot_covered_text() {
   return "Another window lies over the game's window, so no picture is taken while it does. Move it off the game's "
          "window or close it (the launcher's own panel too: drag it by its top line). If you cannot tell what it "
-         "is, play on and tell Lodestar: the round runs without pictures.";
+         "is, play on and say so when you send the files: the round runs without pictures.";
 }
 
 }  // namespace en::launcher

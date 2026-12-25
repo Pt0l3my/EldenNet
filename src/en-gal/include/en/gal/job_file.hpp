@@ -150,6 +150,25 @@ struct ReadOptions {
 
 [[nodiscard]] proto::Expected<JobFile, SchemaErrors> read_job(std::string_view text, const ReadOptions& options = {});
 
+// A package's steps without a reading (Engine's K855, the owner's wish): what its tester does, one after another, for
+// the same panel. The launcher alone reads it; it names nothing of the game and asks for no reading.
+inline constexpr std::size_t kMaxPlace = 240;
+inline constexpr std::uint32_t kMaxMinutes = 60;
+struct PlayStep {
+  std::string title;
+  std::string where, task, should;  // the way there; what to do; what should happen (`where`, `do`, `should`)
+  std::string button;               // the button's own words; empty: the panel's
+  std::uint32_t minutes = 0;        // about how long it takes; 0: not said
+  std::uint32_t wait_s = 0;         // > 0: a timed step, which ends by itself
+  friend bool operator==(const PlayStep&, const PlayStep&) = default;
+};
+struct StepsFile {
+  std::string id, what;
+  std::vector<PlayStep> steps;
+  std::string end_title, end_detail;  // [end], as in a job's file
+};
+[[nodiscard]] proto::Expected<StepsFile, SchemaErrors> read_steps(std::string_view text);
+
 // "job-<id>": the job's folder inside the probe's, the only path a file has a say in.
 [[nodiscard]] std::string folder_of(std::string_view id);
 [[nodiscard]] bool is_job_id(std::string_view id) noexcept;

@@ -262,6 +262,21 @@ TEST_CASE("options: a job file goes with --read and the hash its package names i
   CHECK(parse_error({"--check-job", "a.toml", "--cleanup"}).find("go alone") != std::string::npos);
   CHECK(usage_text().find("--read-job FILE") != std::string::npos);
   CHECK(usage_text().find("--check-job FILE") != std::string::npos);
+
+  // A package's list of steps goes beside a start as a player's, and with no round or spike.
+  const Options steps = parse_ok({"--steps", "s.toml", "--steps-pace-s", "3"});
+  CHECK(steps.steps == "s.toml");
+  CHECK(steps.steps_pace_s == 3);
+  CHECK_FALSE(steps.console);
+  CHECK(parse_ok({"--check-steps", "s.toml"}).action == Action::CheckSteps);
+  CHECK(parse_error({"--steps", "s.toml", "--read"}).rfind("--steps goes with a start", 0) == 0);
+  CHECK(parse_error({"--steps", "s.toml", "--vanilla-offline"}).rfind("--steps goes with a start", 0) == 0);
+  CHECK(parse_error({"--steps", "s.toml", "--spike", "s0a"}).rfind("--steps goes with a start", 0) == 0);
+  CHECK(parse_error({"--steps-pace-s", "3"}) == "--steps-pace-s goes with --steps");
+  CHECK(parse_ok({"--steps", "s.toml", "--steps-anew"}).steps_anew);
+  CHECK(parse_error({"--steps-anew"}) == "--steps-anew goes with --steps");
+  CHECK(parse_error({"--steps", "s.toml", "--steps-pace-s", "0"}) == "--steps-pace-s is 1 to 600 seconds");
+  CHECK(usage_text().find("--check-steps FILE") != std::string::npos);
 }
 
 TEST_CASE("texts: the read-only round's steps follow EldenNet's answer, T1's state and the managers named") {
