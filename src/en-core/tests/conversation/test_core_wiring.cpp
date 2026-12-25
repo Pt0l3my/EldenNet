@@ -235,6 +235,37 @@ TEST_CASE("in the game's realm the test persona never resolves, so the talk key 
   CHECK(o.commits.empty());
 }
 
+TEST_CASE("a fault with the box open and nobody in it closes it for good, says so and keeps what was typed (ARCH R8)") {
+  Session s;
+  CHECK(s.core.load_content(content_with_overrides(), Realm::Game).empty());
+  (void)s.feed(in(data_ready()));
+  (void)s.feed(CoreInput{proto::NetHealth{true}});
+  (void)s.feed(in(playthrough_ready()));
+  s.world(30);
+  const auto key = [&] {
+    return s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}}).ui.chat;
+  };
+  REQUIRE(key().view == proto::BoxView::Open);
+  Outputs o = s.feed(CoreInput{CoreInput::Break{Part::Conversation}});
+  REQUIRE(o.faults.size() == 1);
+  CHECK(o.ui.chat.view == proto::BoxView::Closed);
+  bool told = false;
+  for (int i = 0; i < 4; ++i) {  // the readings that come before the overlay's answer never bring it back
+    s.world(1);
+    CHECK(s.last.ui.chat.view == proto::BoxView::Closed);
+    for (const proto::Toast& t : s.last.ui.toasts) told = told || t.text == kBoxFault;
+  }
+  CHECK(told);
+  CHECK_FALSE(s.core.conversation().box_open());
+  proto::UiEvent::Close shut;
+  shut.reason = proto::CloseReason::Shut;
+  shut.draft = "Is anyone there?";
+  (void)s.feed(CoreInput{proto::UiEvent{shut}});
+  const proto::ChatBox again = key();
+  CHECK(again.view == proto::BoxView::Open);
+  CHECK(again.draft == "Is anyone there?");
+}
+
 TEST_CASE("C4: with the gate closed nothing is ever sent, whatever the player does") {
   Session s;
   CHECK(s.core.load_content(content_with_overrides(), Realm::Eval).empty());

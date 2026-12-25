@@ -2043,6 +2043,8 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
         GraceUiInputAnswer a{};
         const GraceUiStatus st = take_input(mouse, a);
         if (holding_) {
+          typed_edits_ = editor_.edits();
+          typed_at_ = now;
           opened_ = Opened{pressed_, box_.last_submit};
           if (hands_.pad) ask_keyboard();  // NPC §5.6: opened by the pad's chord
         } else {
@@ -2075,6 +2077,13 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
         out.push_back(close_event(proto::CloseReason::FocusLost, editor_.text()));
       }
     }
+  }
+
+  // A line being written keeps its box open: told at most every 10 s, the last change with it.
+  if (holding_ && editor_.edits() != typed_edits_ && now >= typed_at_ + kTypedMs) {
+    typed_edits_ = editor_.edits();
+    typed_at_ = now;
+    out.emplace_back(proto::UiEvent::Typing{});
   }
 
   // ---- The hint and its marker (not while the box is open).

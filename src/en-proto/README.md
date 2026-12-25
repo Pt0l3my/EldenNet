@@ -64,8 +64,8 @@ a dynamic initialiser or an exit-time destructor (ARCH §3.1, §1.7).
   strip alone, with the conversation's state, the partner's name as the game shows it, who hears, the history strip,
   the draft it opens with and the input's limits; the talk hint and the marker's character; the toasts up now), and
   `UiEvent`, what they send back: `OpenChat` (the talk key or the pad's chord), `Submit` (the player's line),
-  `PageShown` (a page's id and its first visible frame's time), `Close` (why, with the draft) and `Skip` (Tab, with the
-  page it skips). A model holds no model text that is not on display. The caps the surfaces keep (the line's 240 chars
+  `PageShown` (a page's id and its first visible frame's time), `Close` (why, with the draft), `Skip` (Tab, with the
+  page it skips) and `Typing` (the line changed, with nothing of it). A model holds no model text that is not on display. The caps the surfaces keep (the line's 240 chars
   and 720 bytes, a page's 116 chars and 180 bytes, a name's 48 bytes and a toast's 160) are constants beside them.
 - **The model client's health** (`llm.hpp`'s `NetHealth`): whether the dialogue slot has a model it can use now, as
   the shell reads it from en-llm's handle, for the core's ladder (ARCH §6.8), and whether the `decisions` slot has one

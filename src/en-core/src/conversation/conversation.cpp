@@ -203,7 +203,7 @@ struct Active {
   LintTally tally;
   proto::ReplyId next_reply = 1;
   std::uint16_t player_lines = 0, committed = 0;
-  Mono idle_from = 0;  // the last player line, or the opening; moved on by the time held
+  Mono idle_from = 0;  // the last player line, the opening or the last typing; moved on by the time held
   std::optional<Mono> danger_since, far_since, missing_since;
   Hold hold = Hold::None;
   Mono held_since = 0;
@@ -2171,6 +2171,12 @@ struct Conversation::Impl {
     conv->reply.reset();
   }
 
+  // A line being written: the two minutes without one begin again (§5.7), so no box closes under the player's hands.
+  void on_typing() {
+    if (free) free->since = now;
+    if (conv && conv->box_open) conv->idle_from = now;
+  }
+
   void on_skip(const proto::UiEvent::Skip& e) {
     if (!conv) return;
     if (conv->reply && conv->reply->on_screen && conv->reply->shown_at &&
@@ -2873,6 +2879,8 @@ struct Conversation::Impl {
               on_close(ev);
             } else if constexpr (std::is_same_v<E, proto::UiEvent::Skip>) {
               on_skip(ev);
+            } else if constexpr (std::is_same_v<E, proto::UiEvent::Typing>) {
+              on_typing();
             }
           },
           input.ui->event);
@@ -2918,6 +2926,7 @@ struct Conversation::Impl {
       ++epoch;
     }
     conv.reset();
+    shut_free();  // the box with nobody in it goes as a talk does, its text kept as the overlay gives it back
     grace.clear();
     candidates.clear();
     best.reset();

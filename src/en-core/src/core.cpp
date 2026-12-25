@@ -832,7 +832,8 @@ void Core::note_fault(Part p, Mono at, Outputs& out) {
   ++faults_[i];
   out.faults.push_back(Outputs::Fault{p, off(p), fault_word()});
   std::string_view words;
-  if (faults_[i] == 1 && p == Part::Conversation && conversation_.partner()) words = kBoxFault;
+  const bool shown = conversation_.partner() || conversation_.box_open();
+  if (faults_[i] == 1 && p == Part::Conversation && shown) words = kBoxFault;
   if (faults_[i] == 2 && p == Part::Conversation) words = kTalkOff;
   if (faults_[i] == 2 && p == Part::Remarks) words = kRemarksOff;
   if (faults_[i] == 2 && p == Part::Memories) words = kMemoriesOff;

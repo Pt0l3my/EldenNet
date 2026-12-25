@@ -183,7 +183,8 @@ The view takes no input (D142): F11 shows it and hides it.
   input, the wheel scrolls three rows a notch, and a click (a left press and its release on the same thing) does §3.8's
   deed; granted, the holder's events go to the box's own headless Dear ImGui (the line's text, caret and
   selection; NPC §8.5's 240 characters), the caret set for the IME; refused and not now answered as Close with the
-  holder's id or the reason; the model closing the box answered as Close{Shut} with the draft; a fault releases input
+  holder's id or the reason; the model closing the box answered as Close{Shut} with the draft; a line being written told
+  as `Typing`, at most every 10 s, so that no box closes as an idle one under the player's hands; a fault releases input
   first. Opened by the pad, the box asks GraceUI for Steam's floating keyboard beside its line (`pad_keyboard`, one
   line, behind `has_cap("pad-keyboard")`; D276), and A on an empty line asks again, for Steam takes it away at its
   Enter; its words come as keys, and GraceUI takes it away when the hold ends. Where Steam shows none
