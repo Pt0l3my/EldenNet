@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "946ac143bfeed335"
+    "hash": "cb1c768cce0cd9c3"
   },
   "settings": [
     {
@@ -192,7 +192,7 @@
       "type": "bool",
       "default": false,
       "label": "Floating Text names",
-      "help": "Shows who is speaking above their words, once you know the name. Takes effect at once.",
+      "help": "Shows who is speaking, above their words, once you know the name. Takes effect at once.",
       "synonyms": [
         "floating",
         "subtitles",
