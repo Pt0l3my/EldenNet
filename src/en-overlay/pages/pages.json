@@ -659,12 +659,13 @@
       "id": "settings.interface",
       "category": "settings",
       "name": "Interface",
-      "description": "How EldenNet looks in game: its chat box, and where people's lines show.",
+      "description": "How EldenNet looks in game: its chat box, and the words over people's heads.",
       "help": {
-        "purpose": "Set how the chat box looks in game: how wide it is, how many lines of the conversation it keeps in view, the size of its text, how dark its background is, and whether each line shows its time. Choose too where the lines people say unasked show.",
+        "purpose": "Set how the chat box looks in game: how wide it is, how many lines of the conversation it keeps in view, the size of its text, how dark its background is, and whether each line shows its time. Set too the words that stand over people's heads as they speak.",
         "steps": [
           "Choose how wide the chat box is, as a share of the screen, and how many lines of the conversation it keeps in view.",
           "Choose the size of its text and how dark its background is; turn Show the time of each line off to leave the time out.",
+          "Under Floating Text, choose how large the words over people's heads are and how high they stand, or turn them off.",
           "Each change takes effect at once, also while the box is open.",
           "Press Reset place and size to put the box back at the bottom centre, 46% of the screen wide with six lines."
         ]
@@ -702,12 +703,16 @@
         },
         {
           "id": "lines",
-          "title": "What people say unasked",
+          "title": "Floating Text",
+          "description": "What people say, over their heads.",
           "blocks": [
             {
               "kind": "settings",
               "keys": [
-                "features.labels"
+                "features.labels",
+                "floating.size",
+                "floating.height",
+                "floating.name"
               ]
             }
           ]

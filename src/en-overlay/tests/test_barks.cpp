@@ -79,7 +79,7 @@ TEST_CASE("barks: the distance steps, with 0.75 m of hysteresis") {
   CHECK(distance_step(25.0f, std::nullopt) == 4);
   CHECK(distance_step(300.0f, std::nullopt) == 5);
   CHECK(kSteps[1].scale == doctest::Approx(0.90f));
-  CHECK(kSteps[3].opacity == doctest::Approx(0.80f));
+  CHECK(kSteps[3].opacity == 1.0f);
   // Past a bound by less than the hysteresis, the step holds; past it by more, it moves; and back the same way.
   CHECK(distance_step(5.5f, 0) == 0);
   CHECK(distance_step(5.8f, 0) == 1);
@@ -144,7 +144,7 @@ TEST_CASE("barks: the projection through the render feed's camera, and the scree
   CHECK(e[0] < 1920.0f - 57.6f);
 }
 
-TEST_CASE("barks: a label's text is laid out once, at 32 characters and two lines") {
+TEST_CASE("barks: a label's text is laid out once, broken at its characters, never above its lines") {
   const auto two = wrap_chars(U"Hold the line here, all of you, and do not let a single one of them through", 32, 2);
   REQUIRE(two.size() == 2);
   CHECK(two[0] == U"Hold the line here, all of you,");
@@ -206,20 +206,20 @@ TEST_CASE("barks: a label over its speaker, with its feed line; no name on it; t
   CHECK(r.notes[0].label);
   auto l = r.look(1, 1000);
   CHECK(l.label);
-  CHECK(l.x == doctest::Approx(960.0f));
+  CHECK(l.x == doctest::Approx(960.0f).epsilon(0.001));
   CHECK(l.y == doctest::Approx(540.0f));
   CHECK(l.scale == doctest::Approx(1.0f));
   CHECK(l.feed > 0.0f);
   // No name on the label: its three glyphs and their shadows, and the feed's "Qq: aaa" (six) and theirs.
   CHECK(r.painter.glyphs() == 2 * 3 + 2 * 6);
-  // 10 m away: the second step (90% and 95%).
+  // 10 m away: the second step (90%, at full strength).
   proto::RenderFeed far = camera_feed();
   head(far, kA, 0, 0, 10);
   Rig s;
   s.frame(m, Camera{&far, 1000}, 1000);
   l = s.look(1, 1100);
   CHECK(l.scale == doctest::Approx(0.90f));
-  CHECK(l.alpha == doctest::Approx(0.95f));
+  CHECK(l.alpha == doctest::Approx(1.0f));
   // The hold: 1.8 s from the first frame, then 350 ms; the feed line stays its 4 s.
   r.frame(m, Camera{&cam, 2700}, 2700);
   CHECK(r.look(1, 2700).alpha == doctest::Approx(1.0f));
@@ -468,7 +468,7 @@ TEST_CASE("barks: a label's place smoothed with τ = 60 ms, in whole pixels; ove
   const auto farther = s.look(1, 1000);
   CHECK(nearer.y == doctest::Approx(540.0f));
   // The nearer block is one line of 24 px (27.6 px with its air): the farther's bottom is that and 6 px above.
-  CHECK(farther.y == doctest::Approx(540.0f - std::round(27.6f + 6.0f)));
+  CHECK(farther.y == doctest::Approx(540.0f - std::round(29.9f + 6.0f)));
 }
 
 TEST_CASE("barks: every size times the display's content scale") {

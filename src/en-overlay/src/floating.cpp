@@ -212,36 +212,38 @@ bool Follower::frame(std::uint64_t now_us, GraceUiDrawList& list) noexcept {
         continue;
       }
       const std::array<float, 2> p = barks::to_pixels(d, pr.ndc_x, pr.ndc_y);
-      const float x0 = std::clamp(p[0] - it.width / 2.0f, edge_x, std::max(edge_x, d.width - edge_x - it.width));
-      float y1 = std::clamp(p[1], edge_y + it.height, std::max(edge_y + it.height, d.height - edge_y));
+      const float size = barks::size_at(pr.dist_m);
+      const float width = it.width * size;
+      const float height = it.height * size;
+      const float x0 = std::clamp(p[0] - width / 2.0f, edge_x, std::max(edge_x, d.width - edge_x - width));
+      float y1 = std::clamp(p[1], edge_y + height, std::max(edge_y + height, d.height - edge_y));
       // Clear of the blocks before it, which are nearer: as far up as it takes where the two share kRampPx or more from
       // side to side, less where they share less, and there by a slide.
       float push = 0.0f;
       for (std::size_t j = 0; j < i; ++j) {
         const Spot& o = spots_[j];
         if (!o.shown || s->items[j].group == it.group) continue;
-        const float shared = std::min(x0 + it.width, o.x1) - std::max(x0, o.x0);
+        const float shared = std::min(x0 + width, o.x1) - std::max(x0, o.x0);
         const float gap = kGapPx * d.content_scale;
         const float up = y1 - push + gap - o.y0;             // how far it must rise to stand clear over it
-        const float under = o.y1 + gap - (y1 - push - it.height);  // ... and it is no longer under it
+        const float under = o.y1 + gap - (y1 - push - height);  // ... and it is no longer under it
         if (shared <= 0.0f || up <= 0.0f || under <= 0.0f) continue;
         push += up * std::min(1.0f, shared / (kRampPx * d.content_scale));
       }
       at.push = at.placed ? at.push + (push - at.push) * ease : push;
       at.placed = true;
-      y1 = std::max(edge_y + it.height, y1 - at.push);
-      const float left = std::round(x0);
-      const float top = std::round(y1 - it.height);
+      y1 = std::max(edge_y + height, y1 - at.push);
+      const float top = y1 - height;
       spot.shown = true;
-      spot.x0 = left;
+      spot.x0 = x0;
       spot.y0 = top;
-      spot.x1 = left + it.width;
-      spot.y1 = top + it.height;
+      spot.x1 = x0 + width;
+      spot.y1 = y1;
       const std::uint32_t base = out_.vertices;
       for (std::uint32_t k = 0; k < it.vertices; ++k) {
         GraceUiDrawVert v = s->vertex[it.vertex_at + k];
-        v.x += left;
-        v.y += top;
+        v.x = x0 + v.x * size;
+        v.y = top + v.y * size;
         v.colour = faded(v.colour, alpha);
         out_.vertex[out_.vertices++] = v;
       }
@@ -297,7 +299,6 @@ void PagePlace::update(const proto::PageView* page, const barks::Camera& camera,
     } else if (h->present) {
       const barks::Projection pr = barks::in_sight(*camera.feed, h->pos, lift(style), d.width / d.height);
       sees = pr.on_screen && pr.dist_m <= (over_ ? kPageFarM : kPageNearM);
-      step_ = barks::distance_step(pr.dist_m, step_);
     }
   }
   if (!works) {
@@ -329,10 +330,6 @@ float PagePlace::head(std::uint64_t now) const noexcept {
   const float to = over_ ? 1.0f : 0.0f;
   if (at_ == 0 || now >= at_ + kCrossMs) return to;
   return from_ + (to - from_) * static_cast<float>(now - at_) / static_cast<float>(kCrossMs);
-}
-
-float PagePlace::scale() const noexcept {
-  return barks::kSteps[std::min(step_.value_or(0), barks::kSteps.size() - 1)].scale;
 }
 
 }  // namespace en::overlay::floating

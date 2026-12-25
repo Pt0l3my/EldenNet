@@ -1037,15 +1037,66 @@ GraceUiStatus stop_serving(GraceUiConsumer me) {
   return g.stop_answer;
 }
 
-// ABI 1.8's (D259): EldenNet does not opt in to drawing a panel each frame, so any call is counted, and refused.
-GraceUiStatus set_on_present(GraceUiConsumer me, uint64_t, const GraceUiPresentHook*) {
+// ABI 1.8's (D259): a panel's callback, kept with its capacities, or cleared; it closes the registration window.
+GraceUiStatus set_on_present(GraceUiConsumer me, uint64_t panel, const GraceUiPresentHook* hook) {
   Grace& g = *g_fake;
-  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (const GraceUiStatus a = in_game(me); a != GRACEUI_OK) return a;
+  if (std::find(g.caps.begin(), g.caps.end(), "on-present") == g.caps.end()) return GRACEUI_REFUSED;
   ++g.present_sets;
-  return GRACEUI_REFUSED;
+  const auto it = g.panels.find(panel);
+  if (it == g.panels.end() || hook == nullptr || hook->size < sizeof(GraceUiPresentHook)) return GRACEUI_REFUSED;
+  if (hook->callback == nullptr) {
+    it->second.hook = GraceUiPresentHook{};
+    return GRACEUI_OK;
+  }
+  if (hook->vertex_capacity == 0 || hook->vertex_capacity > GRACEUI_DRAW_VERTEX_BYTES_MAX / sizeof(GraceUiDrawVert) ||
+      hook->index_capacity == 0 || hook->index_capacity > GRACEUI_DRAW_INDEX_BYTES_MAX / sizeof(uint16_t) ||
+      hook->command_capacity == 0 || hook->command_capacity > GRACEUI_DRAW_COMMANDS_MAX) {
+    return GRACEUI_REFUSED;
+  }
+  std::uint32_t hooks = 0;
+  for (const auto& [id, p] : g.panels) hooks += id != panel && p.hook.callback != nullptr ? 1u : 0u;
+  if (hooks >= GRACEUI_PRESENT_HOOKS_PER_MOD) return GRACEUI_FULL;
+  g.window_closed = true;
+  it->second.hook = *hook;
+  return GRACEUI_OK;
 }
 
 }  // namespace
+
+void Grace::frame(std::uint64_t time_us) {
+  bool any = false;
+  for (const auto& [id, p] : panels) any = any || p.shown;
+  if (!any) return;
+  ++frames;
+  for (auto& [id, p] : panels) {
+    p.drawn.clear();
+    if (!p.shown || p.hook.callback == nullptr) continue;
+    GraceUiPresentFrame f{};
+    f.size = sizeof f;
+    f.panel = id;
+    f.frame = frames;
+    f.time_us = static_cast<int64_t>(time_us);
+    f.delta_seconds = 1.0f / 60.0f;
+    f.width = p.desc.width;
+    f.height = p.desc.height;
+    GraceUiDrawList list{};
+    list.size = sizeof list;
+    list.command_size = sizeof(GraceUiDrawCommand);
+    if (p.hook.callback(p.hook.user, &f, &list) != GRACEUI_PRESENT_DRAW) continue;
+    std::string why;
+    if (list.vertex_count > p.hook.vertex_capacity || list.index_count > p.hook.index_capacity ||
+        list.command_count > p.hook.command_capacity) {
+      why = "capacity";
+    }
+    if (!why.empty() || !list_ok(*this, p, list, why)) {
+      ++refused_lists;
+      last_refusal = "frame: " + why;
+      continue;
+    }
+    p.drawn.assign(list.vertices, list.vertices + list.vertex_count);
+  }
+}
 
 Grace::Grace() {
   g_fake = this;

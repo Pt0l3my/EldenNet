@@ -92,8 +92,8 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   // the Mark with their bindings read again when the player changes them (D210), for the view panels and textures (its
   // atlas), pages for its space (D169), and for the conversation's surfaces their faces, the input with its holder's
   // events, the display, the pad chord, the wait handle, what pressed a hotkey, Plain text, panels moved in place, the
-  // box's pointer, its sheet's link to its settings' page and the two keys paused where nobody can be talked with
-  // (D176, D180, D204, D212, D243, D268, D350, D374, D375, D280);
+  // box's pointer, its sheet's link to its settings' page, the two keys paused where nobody can be talked with and the
+  // text over people's heads drawn in every frame (D176, D180, D204, D212, D243, D268, D350, D374, D375, D280, D259);
   // GraceUI's log for a few lines of its own (D323).
   std::string caps = "notices world-state hotkeys hotkey-bindings log";
   if (options.view || options.surfaces) caps += " panels textures";
@@ -101,7 +101,7 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   if (options.closed) caps += " wake tiles";
   if (options.surfaces) {
     caps += " faces input holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page "
-            "hotkey-pause";
+            "hotkey-pause on-present";
   }
   graceui::Mod mod;
   mod.id = kId;

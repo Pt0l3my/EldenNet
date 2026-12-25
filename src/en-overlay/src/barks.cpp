@@ -54,6 +54,19 @@ std::size_t distance_step(float dist_m, std::optional<std::size_t> from) noexcep
   return k;
 }
 
+float size_at(float dist_m) noexcept {
+  float from = kSteps[0].within_m;
+  if (!(dist_m > from)) return kSteps[0].scale;
+  for (std::size_t k = 1; k < kSteps.size(); ++k) {
+    const float to = k + 1 < kSteps.size() ? kSteps[k].within_m : from + 10.0f;
+    if (dist_m <= to) {
+      return kSteps[k - 1].scale + (kSteps[k].scale - kSteps[k - 1].scale) * (dist_m - from) / (to - from);
+    }
+    from = to;
+  }
+  return kSteps.back().scale;
+}
+
 Projection project(const proto::RenderFeed& feed, const std::array<float, 3>& point, float aspect) noexcept {
   return project(feed.view, feed.fov_rad, point, aspect);
 }
@@ -472,7 +485,8 @@ void Stage::over_heads(floating::Writer& w, floating::Sheet& sheet, const Faces&
     item.alpha = pl.alpha;
     item.alpha_next = label_alpha(l, now + surfaces::kSubmitEveryMs) *
                       kSteps[std::min(l.step.value_or(0), kSteps.size() - 1)].opacity;
-    (void)w.add(sheet, f, item, l.label_rows, style_.name ? surfaces::decode(l.view.name) : std::u32string(), pl.px);
+    (void)w.add(sheet, f, item, l.label_rows, style_.name ? surfaces::decode(l.view.name) : std::u32string(),
+                floating::text_px(d, style_, 1.0f));
   }
 }
 

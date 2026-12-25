@@ -398,6 +398,36 @@ TEST_CASE("companions through the core: she speaks under the name her stage give
   CHECK(p.name_at(p.stages.size() - 1) == "Ranni");  // kept by the later stages
 }
 
+TEST_CASE("companions through the core: her words have no head to stand over, so her page says so (O257)") {
+  Travel r;
+  r.flags = kDollAnswered;
+  r.world(30);
+  (void)r.key();
+  REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+  r.requests.clear();
+  (void)r.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"Is the night long?"}}});
+  for (int i = 0; i < 40 && r.requests.empty(); ++i) r.world(1);
+  REQUIRE_FALSE(r.requests.empty());
+  proto::LlmEvent d;
+  d.kind = proto::EventKind::Delta;
+  d.id = r.requests.back().id;
+  d.text = "Long enough. Speak on. ";
+  Outputs o = r.feed(CoreInput{d});
+  int pages = 0;
+  for (int i = 0; i < 20; ++i) {
+    if (o.ui.page) {
+      ++pages;
+      CHECK(o.ui.page->body.raw == 0);
+    }
+    for (const proto::GameCommand& c : o.game) {
+      if (const auto* t = std::get_if<proto::GameCommand::SetTracked>(&c.payload)) CHECK(t->handles.size() == 0);
+    }
+    r.world(1);
+    o = r.last;
+  }
+  CHECK(pages > 0);
+}
+
 TEST_CASE("companions through the core: a land new to the journey is a moment of hers, and no first land is") {
   Travel r;
   r.flags = kDollAnswered;

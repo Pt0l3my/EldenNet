@@ -182,7 +182,13 @@ surfaces::EditView Editor::view() const noexcept {
 
 Surfaces::Surfaces(const graceui::Api& api, GraceUiConsumer me) : api_(api), me_(me) {}
 
-Surfaces::~Surfaces() = default;
+Surfaces::~Surfaces() {
+  if (!follower_) return;
+  // GraceUI lets go of the callback, and only then of what it draws from; where it doesn't answer so, that stays.
+  GraceUiPresentHook none{};
+  none.size = sizeof none;
+  if (api_.table()->set_on_present(me_, over_.id, &none) != GRACEUI_OK) (void)follower_.release();
+}
 
 std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsumer me, const Fonts& fonts,
                                          const GraceUiConnectAnswer& answer, SurfacesReport& report) {
@@ -1709,7 +1715,7 @@ void Surfaces::show_over(std::uint64_t now) {
     floating::Sheet& sheet = follower_->next();
     writer_.begin(sheet, display_, now);
     if (page) {
-      const float px = floating::text_px(display_, floating_, place_.scale());
+      const float px = floating::text_px(display_, floating_, 1.0f);
       const std::uint64_t later = now + surfaces::kSubmitEveryMs;
       const float head_later = place_.head(later);
       const std::vector<surfaces::LowerThird::Drawn> next = lower_.frame(later);

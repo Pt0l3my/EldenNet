@@ -781,7 +781,8 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"autonomy.period_s", 120}, {"features.chat", true}, {"features.callout", true},
                 {"features.at_graces", true}, {"features.in_doll", true},
                 {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
-                {"features.memory", true}, {"features.labels", true}};
+                {"features.memory", true}, {"features.labels", true}, {"floating.size", 100},
+                {"floating.height", 0}, {"floating.name", false}};
   // Reactions' forty as described: en_shell_tests holds each to the core's own default and bounds.
   const json described = json::parse(settings_description());
   int forty = 0;
@@ -801,11 +802,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 85);
+  CHECK(s.values().size() == 88);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 85);
+  CHECK(body["description"].size() == 88);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -3649,7 +3650,8 @@ TEST_CASE("space: a bug report shares no chat, prompt, model text, profile text 
   }
 }
 
-TEST_CASE("space: Settings › Interface, the chat box's five settings and Reset place and size (proposal 0012 §3.6)") {
+TEST_CASE("space: Settings › Interface, the chat box's settings with Reset place and size (proposal 0012 §3.6), and "
+          "Floating Text's (O257)") {
   Space s;
   REQUIRE(s.valid());
   const SpaceFacts f = title();
@@ -3661,11 +3663,13 @@ TEST_CASE("space: Settings › Interface, the chat box's five settings and Reset
   CHECK((*page)["actions"][0]["command"] == "chat.reset");
   CHECK((*page)["sections"][0]["blocks"][0]["keys"] ==
         json::array({"chat.stay", "chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"}));
-  CHECK((*page)["sections"][1]["blocks"][0]["keys"] == json::array({"features.labels"}));  // the box's focus unmoved
+  CHECK((*page)["sections"][1]["blocks"][0]["keys"] ==
+        json::array({"features.labels", "floating.size", "floating.height", "floating.name"}));  // the box's focus unmoved
   // The body is held first: a loop over an element of the returned temporary would read it after it is gone.
   const json body = s.settings_body();
   for (const json& d : body.at("description")) {
-    if (d["key"].get<std::string>().rfind("chat.", 0) != 0) continue;
+    const auto key = d["key"].get<std::string>();
+    if (key.rfind("chat.", 0) != 0 && key.rfind("floating.", 0) != 0) continue;
     CHECK(d["home"] == "settings.interface");
     CHECK(d["effect"] == "now");
     CHECK_FALSE(d.value("sensitive", false));
@@ -3681,7 +3685,16 @@ TEST_CASE("space: Settings › Interface, the chat box's five settings and Reset
   CHECK(error_of({{"key", "chat.opacity"}, {"value", 96}}) == "invalid_value");
   CHECK(error_of({{"key", "chat.text_size"}, {"value", "huge"}}) == "invalid_value");
   CHECK(error_of({{"key", "chat.times"}, {"value", "off"}}) == "invalid_value");
+  CHECK(error_of({{"key", "floating.size"}, {"value", 205}}) == "invalid_value");
+  CHECK(error_of({{"key", "floating.size"}, {"value", 70}}) == "invalid_value");
+  CHECK(error_of({{"key", "floating.height"}, {"value", -1.1}}) == "invalid_value");
+  CHECK(error_of({{"key", "floating.height"}, {"value", 2.1}}) == "invalid_value");
+  CHECK(error_of({{"key", "floating.name"}, {"value", 1}}) == "invalid_value");
   CHECK(s.take_changes().empty());
+  CHECK(error_of({{"key", "floating.size"}, {"value", 150}}) == "none");
+  CHECK(error_of({{"key", "floating.height"}, {"value", -0.5}}) == "none");
+  CHECK(error_of({{"key", "floating.name"}, {"value", true}}) == "none");
+  CHECK(s.take_changes().size() == 3);
   CHECK(error_of({{"key", "chat.width"}, {"value", 60}}) == "none");
   CHECK(error_of({{"key", "chat.rows"}, {"value", 12}}) == "none");
   CHECK(error_of({{"key", "chat.text_size"}, {"value", "large"}}) == "none");

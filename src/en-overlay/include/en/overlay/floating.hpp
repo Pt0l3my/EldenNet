@@ -12,7 +12,8 @@
 //   point; kept whole inside the screen, 3% in; a block over another moves clear of it, by as much as the two share
 //   from side to side, so that it slides and never jumps.
 // - Its size: kTextPx at 1080 lines and GraceUI's default Menu size, times the player's size setting, the display's
-//   content scale and barks.hpp's distance step.
+//   content scale and, in every frame, barks.hpp's size_at for the distance. Never on whole pixels: the glyphs are
+//   drawn from a larger face, so that would sharpen nothing and make the words twitch as they move.
 // - A page is over its speaker's head while it can be read there (PagePlace): the render feed has their head and the
 //   camera, it is on screen and within kPageFarM; else it is at the foot of the screen, as with Floating Text off. The
 //   change is held for 150 ms first, and the two cross-fade.
@@ -90,7 +91,7 @@ struct Item {
   std::uint32_t group = 0;  // blocks of one group are drawn over each other (a page's cross-fade)
   proto::ChrHandle body;
   float lift_m = 0;
-  float width = 0;  // of the text, its shadow left out
+  float width = 0;  // of the text within 5 m, its shadow left out
   float height = 0;
   float alpha = 0;       // at the sheet's at_us, and
   float alpha_next = 0;  // span_us later: the frames between follow the line from one to the other
@@ -203,7 +204,6 @@ class PagePlace {
   // How much of it is over the head (0: at the foot of the screen alone).
   [[nodiscard]] float head(std::uint64_t now) const noexcept;
   [[nodiscard]] bool moving(std::uint64_t now) const noexcept { return (at_ != 0 && now < at_ + kCrossMs + surfaces::kSubmitEveryMs) || since_.has_value(); }
-  [[nodiscard]] float scale() const noexcept;  // the distance step's
 
  private:
   bool up_ = false;
@@ -213,7 +213,6 @@ class PagePlace {
   std::optional<std::uint64_t> since_;
   float from_ = 0;
   std::uint64_t at_ = 0;
-  std::optional<std::size_t> step_;
 };
 
 }  // namespace en::overlay::floating

@@ -4,8 +4,8 @@
 // capture's bytes, D373, left empty: EldenNet calls none yet; 0.2.139's 1.19, a holder's pointer, D374, behind its cap
 // "pointer"; 0.2.140's 1.20, open_page, D375, behind its cap "open-page"), with the calls en-overlay makes answered as GraceUI 0.2.126 answers them (eldennet-changes §14 to
 // §50, §94; §108's publish before register_pages, GRACEUI_NOT_YET; not 1.6's uploaded files, D226, since EldenNet's
-// space has no file command, nor 1.8's on_present, D259, which EldenNet does not opt in to: set_on_present is counted
-// and refused; 0.2.69's 1.10, pad_keyboard, D276, is answered behind its cap "pad-keyboard"; 1.11's
+// space has no file command, 1.8's on_present, D259, is
+// answered behind its cap "on-present", and frame() then draws a frame of the game; 0.2.69's 1.10, pad_keyboard, D276, is answered behind its cap "pad-keyboard"; 1.11's
 // set_hotkey_enabled, D280, is answered behind its cap "hotkey-pause"; left empty: 0.2.87's 1.13, page keys, D306, since EldenNet registers no map key; 0.2.83's 1.12, a map's tiles, D298,
 // is answered behind its cap "tiles"; 0.2.100's 1.14, a mod's lines in GraceUI's log, D323, is answered behind its cap "log", every line kept, as
 // GraceUI's mock keeps them; 0.2.126's 1.15, set_panel_bounds, D350, behind its cap "panel-bounds") and checked as
@@ -49,6 +49,8 @@ struct Panel {
   std::uint64_t lists = 0;          // lists that passed the checks
   std::uint32_t last_vertices = 0;  // the last one's
   std::uint32_t last_commands = 0;
+  GraceUiPresentHook hook{};  // set_on_present's (ABI 1.8, D259): `callback` null for none
+  std::vector<GraceUiDrawVert> drawn;  // what its callback drew in the last frame; empty where it kept its own list
 };
 
 struct Hotkey {
@@ -167,7 +169,8 @@ struct Grace {
   std::uint32_t carets_ignored = 0;
   void* wake = nullptr;              // the wait handle's event, once asked for
   std::uint32_t wakes_asked = 0;
-  std::uint32_t present_sets = 0;    // set_on_present calls (ABI 1.8, D259): EldenNet makes none
+  std::uint32_t present_sets = 0;    // set_on_present calls (ABI 1.8, D259)
+  std::uint64_t frames = 0;          // frame()'s, those with a shown panel
   std::deque<GraceUiEvent> events;
   std::uint64_t submits = 0;
   std::uint64_t refused_lists = 0;
@@ -234,6 +237,9 @@ struct Grace {
   void press(const std::string& action, std::uint32_t count = 1, std::uint32_t by = GRACEUI_HOTKEY_BY_KEY);
   // The overlay's warm-up: the atlas baked (faces too late after it, glyph tables ready), then the display's event.
   void warm_up();
+  // A frame of the game at `time_us` (GraceUI's present thread): each shown panel's callback is asked for its list,
+  // which is checked as submit's is (a refusal counted in refused_lists).
+  void frame(std::uint64_t time_us);
   // A holder's events, while it holds (D176): a key, the characters of `utf8`, a pad button, and its end.
   void key(std::uint32_t vk, bool down, bool repeat = false);
   void type(const std::string& utf8);

@@ -625,16 +625,58 @@ effect = "now"
 availability = "live"
 sensitive = true
 
-# Where an unasked line shows (NPC §10.4): above the speaker, or in the feed at the side.
+# Floating Text (O257; NPC §10.3): whether what people say stands over their heads (the core's `features.labels`), and
+# its size, height and names, settings.toml's `[floating]`, their bounds floating.hpp's.
 [[setting]]
 key = "features.labels"
 type = "bool"
 default = true
-label = "Lines above heads"
-help = "What people say unasked shows above the one who says it. Off, it shows at the lower left of the screen, with the speaker's name. Takes effect from the next line."
-synonyms = ["labels", "floating", "feed", "subtitles", "barks", "names", "features"]
+label = "Floating Text"
+help = "What people say stands over their heads, and stays there as you and they move. Off, answers to you show at the foot of the screen, and what is said unasked at the lower left. Takes effect from the next line."
+synonyms = ["labels", "floating", "subtitles", "heads", "above", "overhead", "feed", "barks", "features"]
 home = "settings.interface"
 effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "floating.size"
+type = "integer"
+default = 100
+min = 75
+max = 200
+step = 5
+unit = "%"
+label = "Floating Text size"
+help = "How large the words over people's heads are. They are smaller the farther away somebody is. Takes effect at once."
+synonyms = ["floating", "subtitles", "size", "text", "font", "larger", "smaller", "heads"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
+[[setting]]
+key = "floating.height"
+type = "number"
+default = 0
+min = -1
+max = 2
+step = 0.1
+unit = "m"
+label = "Floating Text height"
+help = "How far above or below their usual place, just over the head, the words stand. Takes effect at once."
+synonyms = ["floating", "subtitles", "height", "position", "vertical", "higher", "lower", "heads"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
+[[setting]]
+key = "floating.name"
+type = "bool"
+default = false
+label = "Floating Text names"
+help = "Shows who is speaking above their words, once you know the name. Takes effect at once."
+synonyms = ["floating", "subtitles", "name", "speaker", "who", "heads"]
+home = "settings.interface"
+effect = "now"
 availability = "live"
 
 # The chat box (proposal 0012 §3.6; PAGES §4.5; O218): its width, history rows, text size, ground and times,
@@ -2013,11 +2055,11 @@ actions = [{ id = "again", label = "Run setup again", command = "wizard.restart"
 id = "settings.interface"
 category = "settings"
 name = "Interface"
-description = "How EldenNet looks in game: its chat box, and where people's lines show."
+description = "How EldenNet looks in game: its chat box, and the words over people's heads."
 increment = "0.2"
 related = ["graceui/graceui.menu", "characters.journey"]
-help.purpose = "Set how the chat box looks in game: how wide it is, how many lines of the conversation it keeps in view, the size of its text, how dark its background is, and whether each line shows its time. Choose too where the lines people say unasked show."
-help.steps = ["Choose how wide the chat box is, as a share of the screen, and how many lines of the conversation it keeps in view.", "Choose the size of its text and how dark its background is; turn Show the time of each line off to leave the time out.", "Each change takes effect at once, also while the box is open.", "Press Reset place and size to put the box back at the bottom centre, 46% of the screen wide with six lines."]
+help.purpose = "Set how the chat box looks in game: how wide it is, how many lines of the conversation it keeps in view, the size of its text, how dark its background is, and whether each line shows its time. Set too the words that stand over people's heads as they speak."
+help.steps = ["Choose how wide the chat box is, as a share of the screen, and how many lines of the conversation it keeps in view.", "Choose the size of its text and how dark its background is; turn Show the time of each line off to leave the time out.", "Under Floating Text, choose how large the words over people's heads are and how high they stand, or turn them off.", "Each change takes effect at once, also while the box is open.", "Press Reset place and size to put the box back at the bottom centre, 46% of the screen wide with six lines."]
 
 [[page.actions]]
 id = "reset"
@@ -2032,8 +2074,9 @@ blocks = [{ kind = "settings", keys = ["chat.stay", "chat.width", "chat.rows", "
 
 [[page.sections]]
 id = "lines"
-title = "What people say unasked"
-blocks = [{ kind = "settings", keys = ["features.labels"] }]
+title = "Floating Text"
+description = "What people say, over their heads."
+blocks = [{ kind = "settings", keys = ["features.labels", "floating.size", "floating.height", "floating.name"] }]
 
 # The journey's pictures (S14.3.e; WHY§1129; GraceUI D369): EldenNet's setting is the count alone; GraceUI's Pictures
 # switch for each mod, on its Installed mods page, is the one way to turn them off, so this section names it.

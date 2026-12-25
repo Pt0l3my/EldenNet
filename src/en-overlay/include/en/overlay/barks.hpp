@@ -87,15 +87,19 @@ struct DistanceStep {
   float scale;
   float opacity;
 };
+// The words at full strength as far as 20 m (the owner's play of 2026-12-25: they looked faded).
 inline constexpr std::array<DistanceStep, 6> kSteps = {{{5.0f, 1.00f, 1.00f},
-                                                         {10.0f, 0.90f, 0.95f},
-                                                         {15.0f, 0.80f, 0.90f},
-                                                         {20.0f, 0.72f, 0.80f},
-                                                         {30.0f, 0.65f, 0.70f},
-                                                         {1e30f, 0.60f, 0.60f}}};
+                                                         {10.0f, 0.90f, 1.00f},
+                                                         {15.0f, 0.80f, 1.00f},
+                                                         {20.0f, 0.72f, 1.00f},
+                                                         {30.0f, 0.65f, 0.90f},
+                                                         {1e30f, 0.60f, 0.80f}}};
 // The step for `dist_m`, coming from step `from` (none: the step it falls in): a step moves only once the distance is
 // past its bound by the hysteresis.
 [[nodiscard]] std::size_t distance_step(float dist_m, std::optional<std::size_t> from) noexcept;
+// The steps' sizes as one line, each reached at its step's far end: what is placed in every frame grows and shrinks
+// with the distance instead of by steps (floating.hpp).
+[[nodiscard]] float size_at(float dist_m) noexcept;
 
 // ---- The camera ----
 

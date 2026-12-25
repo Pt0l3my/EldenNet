@@ -659,6 +659,38 @@ TEST_CASE("settings: where the player left the chat box, settings.toml's alone (
   CHECK(kChatAttachY[back.settings.chat.attach_y] == "free");
 }
 
+TEST_CASE("settings: Floating Text's size, height and names, within their bounds, and back from the pages' edits "
+          "(O257)") {
+  CHECK(parse_settings("", false).settings.floating == FloatingSettings{});
+  const LoadedSettings s = parse_settings("[floating]\nsize = 150\nheight = -0.5\nname = true\n", false);
+  REQUIRE(s.problems.empty());
+  CHECK(s.settings.floating == FloatingSettings{150, -0.5f, true});
+  CHECK(parse_settings("floating = { height = 1 }\n", false).settings.floating.height == 1.0f);  // a whole number too
+  for (const char* wrong : {"size = 74", "size = 201", "size = 99.5", "size = true", "height = 2.1", "height = -1.01",
+                            "height = \"high\"", "height = nan", "name = 1", "colour = \"red\""}) {
+    CAPTURE(wrong);
+    const LoadedSettings r = parse_settings(std::string("[floating]\n") + wrong + "\n", false);
+    CHECK(r.refused);
+    REQUIRE(r.problems.size() == 1);
+    CHECK(r.problems[0].where.rfind("floating.", 0) == 0);
+    CHECK(r.settings.floating == FloatingSettings{});
+  }
+  const auto edited = edit_settings("[chat]\nwidth = 30\n",
+                                    {SettingsEdit{"floating.size", false, false, {}, true, 125.0},
+                                     SettingsEdit{"floating.height", false, false, {}, true, 0.3},
+                                     SettingsEdit{"floating.name", false, true, {}, false, 0}},
+                                    false);
+  REQUIRE(edited.ok);
+  const LoadedSettings back = parse_settings(edited.text, false);
+  REQUIRE(back.problems.empty());
+  CHECK(back.settings.floating == FloatingSettings{125, 0.3f, true});
+  CHECK(back.settings.chat.width == 30);
+  // The pages show them as the file has them: a height's tenth is a tenth.
+  for (const SettingsEdit& e : page_values(back.settings)) {
+    if (e.key == "floating.height") CHECK(e.number == 0.3);
+  }
+}
+
 TEST_CASE("settings: encyclopedia.whole, the whole book's switch: read, refused when it is no boolean, and written") {
   CHECK_FALSE(Settings{}.book_whole);
   const LoadedSettings s = parse_settings("schema = 2\n[encyclopedia]\nwhole = true\n", false);
