@@ -1697,6 +1697,14 @@ def graceui_version(r):
     return version.group(1), "%s.%s" % (abi.group(1), abi.group(2))
 
 
+def eldennet_version(r):
+    """This build's own version, as its log opens with it: a test build's holds its label (O263)."""
+    said = [e.get("version") for e in r.events("ELDENNET", "boot")]
+    if len(said) != 1 or not re.match(r"^0\.1\.0(-[a-z][a-z0-9]*(\.[0-9]+)?)?$", said[0] or ""):
+        raise ValueError("the boot line's version: %s" % said)
+    return said[0]
+
+
 def check_graceui_main(r):
     version, abi = graceui_version(r)
     return (check_lines(("LAUNCHER", "preflight", {"graceui": "ok", "version": version, "abi": abi}),
@@ -2165,7 +2173,7 @@ def check_graceui_pages(r):
          all(c.get("state") in ("warn", "wait") for c in first[:-1]), "EldenNet's parts, first: %s" % first, failures)
     # System › Status's Compatibility tab reads the topic's `compatibility` member (GraceUI D185's props.field).
     compatibility = [c.get("label") for c in body("system.status").get("compatibility", {}).get("checks", [])]
-    need("Game build 3.14.15.0" in compatibility and "EldenNet 0.1.0" in compatibility and
+    need("Game build 3.14.15.0" in compatibility and "EldenNet %s" % eldennet_version(r) in compatibility and
          "GraceUI %s" % graceui_version(r)[0] in compatibility,
          "Compatibility: %s" % compatibility, failures)
     logs = d.get("logs", {})
@@ -2192,7 +2200,7 @@ def check_graceui_pages(r):
     # and the folder nested too deep left out; the test persona turned off by id; the start's load.
     content = body("content")
     shipped = content.get("shipped", {}).get("sentence", "")
-    need(shipped.startswith("EldenNet 0.1.0 brings %d personas" % shipped_cast()) and " cards" not in shipped and
+    need(shipped.startswith("EldenNet %s brings %d personas" % (eldennet_version(r), shipped_cast())) and " cards" not in shipped and
          "what characters know and the event rules" in shipped, "Content packs' shipped content: %s" % shipped, failures)
     files = {row.get("file"): row for row in content.get("overrides", {}).get("rows", [])}
     need(sorted(files) == ["disable.toml", PAGES_DEEP] and files["disable.toml"].get("state") == "Loaded" and
@@ -2217,7 +2225,7 @@ def check_graceui_pages(r):
     for block in body("docs/about").get("blocks", []):
         for row in block.get("table", {}).get("rows", []):
             about[row.get("part")] = row.get("version")
-    need(about.get("EldenNet") == "0.1.0" and about.get("GraceUI") == graceui_version(r)[0] and
+    need(about.get("EldenNet") == eldennet_version(r) and about.get("GraceUI") == graceui_version(r)[0] and
          re.match(r"^[0-9]+\.[0-9]+\.[0-9]+(-[a-z][a-z0-9]*(\.[0-9]+)?)?$", about.get("Build") or ""),
          "About's versions: %s" % about, failures)
     trouble = d.get("docs/troubleshooting", {})
