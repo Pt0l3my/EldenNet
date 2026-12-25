@@ -226,6 +226,43 @@ std::uint32_t tokens_of(const std::vector<prompt::Message>& messages) {
 // Seamster"), which block 2's clause names apart, so it is dropped when the name ends with it (compared without regard
 // to ASCII case, spaces trimmed) after a space or a comma. A name that is only the title, or one the strip would leave
 // empty, stays whole; so does every name of a persona with no title.
+// Whether a line is a greeting, thanks or a leave-taking and nothing more: at most eight words, no question, each word
+// one of these or of the persona's own name.
+bool only_courtesy(std::string_view line, std::string_view name) {
+  static constexpr std::array<std::string_view, 48> kWords = {
+      "hello", "hi", "hey", "greetings", "greeting", "hail", "salutations", "good", "morning", "day", "afternoon",
+      "evening", "night", "well", "met", "again", "farewell", "goodbye", "bye", "until", "next", "time", "then", "now",
+      "for", "later", "see", "you", "soon", "take", "care", "be", "safe", "thanks", "thank", "thee", "kindly", "very",
+      "much", "so", "my", "friend", "sir", "lady", "old", "there", "to", "and"};
+  static constexpr std::array<std::string_view, 15> kSays = {  // one of these must be there: "so be it then" is none
+      "hello", "hi", "hey", "greetings", "hail", "salutations", "morning", "evening", "afternoon", "night", "farewell",
+      "goodbye", "bye", "thanks", "thank"};
+  const auto words_of = [](std::string_view s) {
+    std::vector<std::string> out(1);
+    for (const char c : s) {
+      if ((c >= 'a' && c <= 'z') || static_cast<unsigned char>(c) >= 0x80) {
+        out.back() += c;
+      } else if (c >= 'A' && c <= 'Z') {
+        out.back() += static_cast<char>(c - 'A' + 'a');
+      } else if (!out.back().empty() && c != '\'') {
+        out.emplace_back();
+      }
+    }
+    if (out.back().empty()) out.pop_back();
+    return out;
+  };
+  if (line.find_first_of("?0123456789") != std::string_view::npos) return false;
+  const std::vector<std::string> words = words_of(line), own = words_of(name);
+  const auto among = [](const auto& list, const std::string& w) {
+    return std::find(list.begin(), list.end(), w) != list.end();
+  };
+  return !words.empty() && words.size() <= 8 &&
+         std::all_of(words.begin(), words.end(),
+                     [&](const std::string& w) { return among(kWords, w) || among(own, w); }) &&
+         (std::any_of(words.begin(), words.end(), [&](const std::string& w) { return among(kSays, w); }) ||
+          line.find("ell met") != std::string_view::npos || line.find("ee you") != std::string_view::npos);
+}
+
 std::string name_alone(std::string_view name, const json& title) {
   const auto trimmed = [](std::string_view s) {
     while (!s.empty() && s.front() == ' ') s.remove_prefix(1);
@@ -396,6 +433,11 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
     if (!context.recap[i].empty()) recap.push_back(context.recap[i]);
   }
   d["recap"] = recap;
+  // Lines that only greet, thank or take leave take nothing for granted, so block 11 leaves the Recall ask out
+  // (the owner's reading of the prompts, 2026-12-25; O181).
+  d["pleasantry"] = !context.recap.empty() &&
+                    std::all_of(context.recap.begin(), context.recap.end(),
+                                [&](const std::string& l) { return only_courtesy(l, context.name); });
   // Block 11 carries one tic note at most, the newest (WHY§388): the tally's `spent`, else the last tic at its cap.
   const auto at_cap = [&](std::size_t i) {
     return i < tics.size() && i < context.tally.tics.size() && context.tally.tics[i] >= tic_caps[i];
