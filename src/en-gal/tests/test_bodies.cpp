@@ -401,10 +401,12 @@ TEST_CASE("bodies: a job's look asks for each by its handle, through a lead as w
   a.ones[0].near_too = false;
   a.ones[0].dead = true;
   a.ones[0].health = 0;
+  a.ones[0].switched_on = true;
   watch.bodies(1'200'000, a, 2, 50);
-  CHECK(watch.found().bodies == std::vector<std::uint32_t>{1, 1, 3, 1, 21'300, 7, 0, 6, 0, 1, 2, 0,   100,  //
-                                                           1, 2, 3, 1, 21'300, 7, 0, 6, 0, 1, 2, 0,   100,  //
-                                                           1, 1, 3, 0, 21'300, 7, 0, 6, 1, 0, 1, 200, 200});
+  constexpr std::uint32_t kNone = 0xFFFF'FFFF;
+  CHECK(watch.found().bodies == std::vector<std::uint32_t>{1, 1, 3, 1, 21'300, 7, 0, 6, 0, 1, kNone, 2, 0,   100,  //
+                                                           1, 2, 3, 1, 21'300, 7, 0, 6, 0, 1, kNone, 2, 0,   100,  //
+                                                           1, 1, 3, 0, 21'300, 7, 0, 6, 1, 0, 1,     1, 200, 200});
   CHECK(watch.found().bodies_near == std::vector<std::uint32_t>{0, 0, 0, 0, 0, 0, 0, 0, 24, 0});
   CHECK(watch.found().bodies_looks == 3);
   CHECK(watch.found().bodies_odd == 2);

@@ -372,6 +372,7 @@ void ErBackend::bodies_look(const GameThread& gt, const WorldAlone& alone, Bodie
     one.type = static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrType)).value_or(BodySeen::kNotRead));
     one.team = static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrTeam)).value_or(BodySeen::kNotRead));
     one.dead = c->bit(b_.field(Fld::ChrDead)).value_or(false);
+    one.switched_on = c->bit(b_.field(Fld::ChrSwitchedOn));
     proto::Meter hp;
     std::array<float, 3> pos{};
     if (read_parts(gt, *c, hp, pos, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, false) == Parts::Read) {

@@ -551,7 +551,7 @@ void fill_actor(FG::Actor& a, std::uint32_t index, std::uint32_t generation, FG:
   a.a.block_id = 0x0A1B0000u | (options().one_block ? 0u : index);  // --one-block: the player's (program.hpp)
   a.a.team = static_cast<std::uint8_t>(index == 0 ? 1 : 10 + index % 3);
   if (index != 0 && index == options().foe_actor) a.a.team = 6;  // --foe-actor: a hostile team (program.hpp)
-  a.a.flags = static_cast<std::uint8_t>(1u << FG::kActorOnScreenBit);
+  a.a.flags = static_cast<std::uint8_t>((1u << FG::kActorOnScreenBit) | (1u << FG::kActorOnBit));
   a.a.parts = parts;
 }
 
@@ -1104,6 +1104,17 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         parts->anim->number = static_cast<std::int32_t>(life[i + 2]);
         parts->vitals->noticed = static_cast<std::int32_t>(life[i + 3]);
         fakegame::status("near_life who=%u anim=%u noticed=%u", life[i + 1], life[i + 2], life[i + 3]);
+      }
+    }
+    // --near-off: one near whom the game switches off, or on again: loaded, on the list, and not there.
+    {
+      const std::vector<std::uint32_t>& off = fakegame::options().near_off;
+      for (std::size_t i = 0; i + 2 < off.size(); i += 3) {
+        if (!crossed(off[i]) || off[i + 1] == 0 || off[i + 1] > w.npcs.size()) continue;
+        FG::ActorFields& a = w.npcs[off[i + 1] - 1]->a;
+        const auto bit = static_cast<std::uint8_t>(1u << FG::kActorOnBit);
+        a.flags = static_cast<std::uint8_t>(off[i + 2] != 0 ? a.flags | bit : a.flags & ~bit);
+        fakegame::status("near_off who=%u on=%u", off[i + 1], off[i + 2]);
       }
     }
     // --block-at-s, --block-at-frame: the player crosses into another block.

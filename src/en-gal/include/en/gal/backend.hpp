@@ -366,6 +366,7 @@ class ErBackend final : public proto::GameBackend {
       // The number of the animation it is in and how far it has noticed the player (round 48's leads), where a job asks
       // (set_near_leads) and it stands within the reach a snapshot keeps.
       std::optional<std::int64_t> animation, noticed;
+      std::optional<bool> switched_on;  // and whether the game has it switched on (round 51's lead), likewise
     };
     static constexpr std::size_t kNearOnes = kWalkMost;
     std::array<NearOne, kNearOnes> near_ones{};

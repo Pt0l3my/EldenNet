@@ -86,13 +86,14 @@ struct LayoutFelled {
   return animation >= 700 && animation <= 799;
 }
 
-// A character near, for the tally of round 48's two leads (a job that asks animation.number or vitals.noticed): the
-// handle keys the tally and is written nowhere. Nothing: not read.
+// A character near, for the tally of round 48's two leads and round 51's (a job that asks animation.number,
+// vitals.noticed or character.switched_on): the handle keys the tally and is written nowhere. Nothing: not read.
 struct LayoutNearLead {
   std::uint64_t handle = 0;
   std::uint32_t kind = 0, entity = 0;
   bool dead = false;
   std::optional<std::int64_t> animation, noticed;
+  std::optional<bool> switched_on = std::nullopt;
 };
 
 // A character by its handle, near or not (the build's [chr_sets]; Engine's K767 and K771), as a job with
@@ -116,6 +117,7 @@ struct BodySeen {
   std::uint32_t kind = 0, entity = 0, type = kNotRead, team = 0;
   bool dead = false;
   std::uint8_t health = 3;
+  std::optional<bool> switched_on = std::nullopt;  // as the table has it, lead or not
 };
 
 struct BodiesSeen {
@@ -301,17 +303,18 @@ class StoresWatch {
 // nothing to the first), and the stands beyond its share. `stands`: 9 numbers each: the field's row, the marks passed
 // when it began, milliseconds of its first and its last look since the watch's first, its looks, its state, what the
 // value is (LayoutValue::What; 0 where it was not read), and the value's low and high halves. `felled`: 9 numbers a
-// state of a character near: which character (from 1, in the order they were met), the number of its kind, its entity's,
-// its dead bit, whom its felled_by names (LayoutValue::What), that one's kind where it is near, the looks, and
-// milliseconds of the first and the last of them. `felled_more`: readings that found no row. `leads`: 9 numbers a state
-// of a character near: which character (from 1, a count of its own), the number of its kind, its entity's, its dead
-// bit, the number of its animation while it rests in a pose (0: it does not; all ones: not read), how far it has
-// noticed the player (all ones: not read), the looks, and milliseconds of the first and the last of them. `leads_more`:
-// readings that found no row. `bodies`: 13 numbers a state of a character asked for by its handle: which character
-// (from 1, a count of its own), how it came to be asked for (BodySeen::How), the state, 1 where the near list has it
-// too, its kind, its entity's number, its type and its team (all ones: not read), its dead bit, its health, the looks,
-// and milliseconds of the first and the last of them. `bodies_near`: BodiesSeen::of_near, summed over the looks.
-// `bodies_odd`: slots of a fight's place whose body did not carry the slot's own handle.
+// state of a character near: which character (from 1, in the order they were met), the number of its kind, its
+// entity's, its dead bit, whom its felled_by names (LayoutValue::What), that one's kind where it is near, the looks,
+// and milliseconds of the first and the last of them. `felled_more`: readings that found no row. `leads`: 10 numbers
+// a state of a character near: which character (from 1, a count of its own), the number of its kind, its entity's,
+// its dead bit, the number of its animation while it rests in a pose (0: it does not; all ones: not read), how far it
+// has noticed the player (all ones: not read), 1 where the game has it switched on (0: it has not; all ones: not
+// read), the looks, and milliseconds of the first and the last of them. `leads_more`: readings that found no row.
+// `bodies`: 14 numbers a state of a character asked for by its handle: which character (from 1, a count of its own),
+// how it came to be asked for (BodySeen::How), the state, 1 where the near list has it too, its kind, its entity's
+// number, its type and its team (all ones: not read), its dead bit, its health, whether it is switched on (as in
+// `leads`), the looks, and milliseconds of the first and the last of them. `bodies_near`: BodiesSeen::of_near, summed
+// over the looks. `bodies_odd`: slots of a fight's place whose body did not carry the slot's own handle.
 struct LayoutFound {
   std::uint32_t looks = 0;
   std::vector<std::uint32_t> looks_by;
@@ -326,7 +329,7 @@ struct LayoutFound {
 class LayoutWatch {
  public:
   static constexpr std::size_t kMaxFields = 64, kStandsEach = 512, kMaxStands = 8192, kMaxFelled = 1024,
-                               kMaxLeads = 4096, kMaxBodies = 2048, kBodyColumns = 13;
+                               kMaxLeads = 4096, kMaxBodies = 2048, kBodyColumns = 14;
   static constexpr std::uint32_t kSpans = 16;
   static constexpr std::uint64_t kEveryUs = 50'000;
   // kMaxFields at most; and by the mark that ends a span (0: the first), how long after it a change still counts for
@@ -346,7 +349,8 @@ class LayoutWatch {
   // Whether the job asks character.felled_by: then felled() takes each frame's characters near. The reading thread's.
   [[nodiscard]] bool wants_felled() const noexcept;
   void felled(std::uint64_t now_us, std::span<const LayoutFelled> ones) noexcept;
-  // Likewise whether the job asks animation.number or vitals.noticed, and each frame's characters near.
+  // Likewise whether the job asks animation.number, vitals.noticed or character.switched_on, and each frame's
+  // characters near.
   [[nodiscard]] bool wants_leads() const noexcept;
   void leads(std::uint64_t now_us, std::span<const LayoutNearLead> ones) noexcept;
   // Likewise whether the job asks for characters by their handles, and each frame's look for them; `odd`: the reader's

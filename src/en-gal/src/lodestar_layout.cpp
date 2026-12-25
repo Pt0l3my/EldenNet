@@ -224,7 +224,7 @@ struct LayoutWatch::Impl {
   };
   struct Lead {
     std::uint64_t handle = 0;
-    std::uint32_t kind = 0, entity = 0, dead = 0, rests = 0, noticed = 0;
+    std::uint32_t kind = 0, entity = 0, dead = 0, rests = 0, noticed = 0, on = 0;
     std::uint32_t character = 0, looks = 0, from_ms = 0, to_ms = 0;
   };
   std::vector<LayoutAsk> asks;
@@ -238,7 +238,7 @@ struct LayoutWatch::Impl {
   bool wants_leads = false;
   struct Body {
     std::uint64_t handle = 0;
-    std::array<std::uint32_t, 9> is{};  // how, the state, near too, kind, entity, type, team, dead bit, health
+    std::array<std::uint32_t, 10> is{};  // how, the state, near too, kind, entity, type, team, dead bit, health, on
     std::uint32_t character = 0, looks = 0, from_ms = 0, to_ms = 0;
   };
   std::vector<Body> bodies;
@@ -265,7 +265,8 @@ LayoutWatch::LayoutWatch(std::vector<LayoutAsk> asks, const std::array<std::uint
                                     [](const LayoutAsk& a) { return a.field == roles::Fld::ChrFelledBy; });
   if (impl_->wants_felled) impl_->felled.reserve(kMaxFelled);
   impl_->wants_leads = std::any_of(impl_->asks.begin(), impl_->asks.end(), [](const LayoutAsk& a) {
-    return a.field == roles::Fld::AnimationNumber || a.field == roles::Fld::Noticed;
+    return a.field == roles::Fld::AnimationNumber || a.field == roles::Fld::Noticed ||
+           a.field == roles::Fld::ChrSwitchedOn;
   });
   if (impl_->wants_leads) impl_->leads.reserve(kMaxLeads);
   impl_->wants_bodies = bodies;
@@ -370,6 +371,9 @@ void LayoutWatch::felled(std::uint64_t now_us, std::span<const LayoutFelled> one
 
 bool LayoutWatch::wants_bodies() const noexcept { return impl_->wants_bodies; }
 
+// Of the two tallies: whether the game has a body switched on, as LayoutFound tells it.
+static std::uint32_t on_word(const std::optional<bool>& on) noexcept { return on ? (*on ? 1u : 0u) : 0xFFFF'FFFFu; }
+
 void LayoutWatch::bodies(std::uint64_t now_us, const BodiesSeen& seen, std::uint64_t odd, std::uint64_t took_us) noexcept {
   Impl& m = *impl_;
   if (!m.wants_bodies) return;
@@ -387,7 +391,8 @@ void LayoutWatch::bodies(std::uint64_t now_us, const BodiesSeen& seen, std::uint
     if (one.handle == 0) continue;
     Impl::Body now;
     now.handle = one.handle;
-    now.is = {one.how, one.state, one.near_too ? 1u : 0u, one.kind, one.entity, one.type, one.team, one.dead ? 1u : 0u, one.health};
+    now.is = {one.how, one.state, one.near_too ? 1u : 0u, one.kind, one.entity, one.type, one.team,
+              one.dead ? 1u : 0u, one.health, on_word(one.switched_on)};
     // Its last row of the same way of being asked for; and the number it has by any.
     const Impl::Body* any = nullptr;
     Impl::Body* last = nullptr;
@@ -428,12 +433,13 @@ void LayoutWatch::leads(std::uint64_t now_us, std::span<const LayoutNearLead> on
     if (one.handle == 0) continue;
     // An animation is told by its number only while it is one of rest: a fight has a new one every second.
     Impl::Lead now{one.handle, one.kind, one.entity, one.dead ? 1u : 0u,
-                   one.animation && !rests_in_a_pose(*one.animation) ? 0u : word(one.animation), word(one.noticed)};
+                   one.animation && !rests_in_a_pose(*one.animation) ? 0u : word(one.animation), word(one.noticed),
+                   on_word(one.switched_on)};
     const auto last = std::find_if(m.leads.rbegin(), m.leads.rend(), [&](const Impl::Lead& row) {
       return row.handle == now.handle && row.kind == now.kind;
     });
     if (last != m.leads.rend()) {
-      if (last->dead == now.dead && last->rests == now.rests && last->noticed == now.noticed) {
+      if (last->dead == now.dead && last->rests == now.rests && last->noticed == now.noticed && last->on == now.on) {
         ++last->looks;
         last->to_ms = ms;
         continue;
@@ -482,7 +488,8 @@ LayoutFound LayoutWatch::found() const {
   f.felled_looks = m.felled_looks;
   f.felled_more = m.felled_more;
   for (const Impl::Lead& r : m.leads) {
-    f.leads.insert(f.leads.end(), {r.character, r.kind, r.entity, r.dead, r.rests, r.noticed, r.looks, r.from_ms, r.to_ms});
+    f.leads.insert(f.leads.end(), {r.character, r.kind, r.entity, r.dead, r.rests, r.noticed, r.on, r.looks, r.from_ms,
+                                    r.to_ms});
   }
   f.leads_looks = m.leads_looks;
   f.leads_more = m.leads_more;
