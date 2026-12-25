@@ -21,15 +21,9 @@
 
 #include "en/dk/next_lines.hpp"
 #include "en/dk/talk.hpp"
+#include "en/dk/talk_leads.hpp"
 
 namespace en::dk {
-
-// What speaks and what offers a choice in the game's own scripts, as other projects' notes have it (ER03 §2.2; 0013
-// §20.9): leads, which the counts below bear out or not.
-[[nodiscard]] TalkNow talk_leads();
-inline constexpr std::int64_t kTalkKeyAsked = 56;  // whether the player presses the key where the talk may begin: a lead
-// Flags that LIKELY never change: the scripts' template names one for what is always off and one for what is always on.
-inline constexpr std::uint32_t kFlagAlwaysOff = 6000, kFlagAlwaysOn = 6001;
 
 struct TalkToCount {
   std::uint32_t number = 0;     // each once: a script that lies on several maps is counted once

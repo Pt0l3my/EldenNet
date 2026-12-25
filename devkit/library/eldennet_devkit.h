@@ -566,6 +566,37 @@ typedef struct en_dk_count_ask {
   uint32_t people_count; /* up to EN_DK_PEOPLE_MOST; `people` likewise */
 } en_dk_count_ask;
 
+/* A kind of step in the talk scripts, by its bank and its number there. */
+typedef struct en_dk_step_kind {
+  int32_t bank, kind;
+} en_dk_step_kind;
+
+/* A step of a kind that the caller named (DataPiler DP60), alike in every script that `scripts` counts. Which kinds of
+ * question were asked last before it: a flag's is 15. */
+enum { EN_DK_STEP_KINDS_MOST = 10, EN_DK_STEP_NUMBERS = 4, EN_DK_STEP_ASKS = 8 };
+typedef struct en_dk_named_step {
+  int32_t bank, kind;
+  uint32_t mine;      /* 1: `person` is whose script it is; 0: it is none of the people's */
+  uint32_t person;    /* by the caller's own number */
+  uint32_t takes;     /* how many numbers it is given */
+  uint32_t known;     /* of the first four a bit each: it stands in `numbers`, where 0 stands else */
+  uint32_t held;      /* likewise: it is a row of the talk sheet or a text's number, and isn't told */
+  int32_t numbers[EN_DK_STEP_NUMBERS];
+  uint32_t own;       /* of `asks`, how many the step asks itself, as it is done only when they hold; they come first */
+  uint32_t ask_count; /* all there are, and so perhaps more than stand in `asks` */
+  int32_t asks[EN_DK_STEP_ASKS];
+  uint32_t scripts, times; /* that have it, and how often in all of them */
+} en_dk_named_step;
+
+typedef struct en_dk_named_count {
+  uint32_t scripts; /* that could be read */
+  uint32_t with;    /* of them, those with such a step */
+  uint32_t unread;  /* scripts, and maps' files of them, that can't be read */
+  uint32_t cut_short;
+} en_dk_named_count;
+
+typedef int32_t (*en_dk_take_named_step)(void* context, const en_dk_named_step* step);
+
 #ifndef EN_DK_API
 #define EN_DK_API
 #endif
@@ -714,6 +745,14 @@ EN_DK_API int32_t en_dk_forms(en_dk_game* game, uint32_t kind, uint32_t most, en
  * can be read. LIKELY some seconds, at most a minute. What the numbers of the calls mean is a lead, which these counts
  * are to bear out (0013 §20.9). */
 EN_DK_API int32_t en_dk_count_talks(en_dk_game* game, const en_dk_count_ask* ask, en_dk_take_tally take, void* context);
+
+/* Hands over the steps of a few kinds in the maps' talk scripts: whose script each is in, the numbers it is given and
+ * which kinds of question were asked before it, each once, in the order of the kinds and the people's first. Of `ask` the
+ * lines and the texts are there to hold back their numbers. EN_DK_WRONG_CALL for a kind that speaks a line, offers an
+ * answer or sets a flag, as far as the leads of en_dk_count_talks know; else as there. `count` may be NULL. */
+EN_DK_API int32_t en_dk_named_steps(en_dk_game* game, const en_dk_count_ask* ask, const en_dk_step_kind* kinds,
+                                    uint32_t kind_count, en_dk_take_named_step take, void* context,
+                                    en_dk_named_count* count);
 
 /* Counts the voices' recordings: the banks, the packings, the lengths, how many can be read to the end, how many rows lead
  * to one, and whether each person has enough of them. Nothing is decoded, and there is no sound. It opens every bank and the head of every recording, LIKELY ten

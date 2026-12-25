@@ -1,5 +1,6 @@
 // The counts over talk scripts (en/dk/talk_count.hpp), over arbitrary bytes taken for two scripts at once: the sums hold
-// together, no number of an answer that is told is larger than 100, and no number of a row is told at all.
+// together, no number of an answer that is told is larger than 100, and no number of a row is told at all. The
+// same for the steps of a few kinds (en/dk/talk_named.hpp).
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -13,6 +14,7 @@
 
 #include "en/dk/talk.hpp"
 #include "en/dk/talk_count.hpp"
+#include "en/dk/talk_named.hpp"
 
 namespace {
 
@@ -66,6 +68,18 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
     const std::uint32_t runs = s.none + s.one + s.few + s.many;
     check(halted[{s.stir, s.flags}] == runs);
     check(s.stir == TalkCount::kBehind ? runs % 2 == 0 : runs == 2);  // behind a choice one for each answer, of two alike
+  }
+
+  const std::vector<StepKind> kinds{{1, 5}, {1, 6}, {5, 7}, {1, 11}, {1, 7}, {2, 6}};  // what speaks, sets or offers is no use
+  const NamedSteps named =
+      find_named_steps(talks, {.kinds = kinds, .rows = rows, .texts = {}, .people = people, .leads = ask.leads}, 1'000'000);
+  check(named.scripts == 0 || named.scripts == 2);
+  for (const auto& [step, scripts, times] : named.steps) {
+    check(step.turn == 1 && !step.another && step.person >= 1 && step.person <= 2 && scripts == 1 && times >= 1);
+    for (std::size_t n = 0; n < NamedStep::kNumbers; ++n) {
+      check(!step.numbers[n] || (*step.numbers[n] < 0 || *step.numbers[n] >= 300 || *step.numbers[n] % 11 == 10));
+      check(!step.numbers[n] || (step.held >> n & 1) == 0);
+    }
   }
   return 0;
 }

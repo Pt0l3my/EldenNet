@@ -11,6 +11,7 @@
 #include "en/dk/pixels.hpp"
 #include "en/dk/placement.hpp"
 #include "en/dk/tile_mask.hpp"
+#include "next.hpp"
 
 namespace en::dk::child {
 namespace {
@@ -398,10 +399,27 @@ messages::Answer Reader::reply(const messages::Image& question) {
   return out;
 }
 
-// Which steps of the game's scripts speak, and what they ask before a line, isn't known yet (0013 §20.9): so nothing is
-// told, and nothing guessed.
 messages::Answer Reader::reply(const messages::Lines& question) {
-  return messages::Fault{question.id, Outcome::Unsupported};
+  messages::LinesFound out;
+  out.id = question.id;
+  std::uint32_t number = question.talk;
+  std::optional<MapId> map;
+  if (number == 0) {
+    map = map_of_block(question.map);
+    const auto talk = talks_->standing.talk_of(files(), *map, question.entity, question.row);
+    if (!talk) return messages::Fault{question.id, word(talk.error().kind)};
+    if (!*talk) return out;
+    if (**talk == 0) {
+      out.of = messages::LinesFound::Of::Silent;
+      return out;
+    }
+    number = **talk;
+  }
+  game_.install.keep_rows();  // the first look may ask for every map
+  const auto script = talks_->scripts.script(files(), number, map);
+  if (!script && script.error().kind == FaultKind::NotFound) return out;
+  if (!script) return messages::Fault{question.id, word(script.error().kind)};
+  return lines_of(**script, number, question);
 }
 
 messages::Answer Reader::answer(const messages::Question& question) {
