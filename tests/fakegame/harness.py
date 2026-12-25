@@ -6601,8 +6601,13 @@ def browse_forget(paths, out):
                                    lambda b: b.get("sentence") == FORGET_MEMORY["summary"], timeout=60)
         out["unconfirmed"] = ask("memory.forget_npc", key=FORGET_KEEPER)
         out["calls"] = {name: call_text(paths, name) for name in CALL_FILES}
-        out["packed"] = view.command(E, "logs.pack", {}, timeout=60)  # an archive of them all, which goes with them
-        out["archives"] = [n for n in os.listdir(os.path.dirname(call_file(paths, ""))) if n.endswith(".7z")]
+        # An archive of them all in their folder, as the menu's button leaves one (the browser saves its own elsewhere):
+        # it goes with them.
+        logs = os.path.dirname(call_file(paths, ""))
+        out["packed"] = view.command(E, "logs.pack", {}, timeout=60)
+        with open(os.path.join(logs, out["packed"]["file"]["name"]), "wb") as f:
+            f.write(view.download(out["packed"]))
+        out["archives"] = [n for n in os.listdir(logs) if n.endswith(".7z")]
         out["npc"] = ask("memory.forget_npc", key=FORGET_KEEPER, confirm=True)
         out["memories"] = view.wait(E, "memories/1", lambda b: not rows(b), timeout=15)
         out["conversations"] = view.wait(E, "conversations/1", lambda b: not rows(b), timeout=15)
