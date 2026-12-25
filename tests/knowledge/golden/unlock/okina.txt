@@ -85,10 +85,11 @@ known topic fact s0 text lore.customs.war.arenas
 known topic fact s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
 known topic fact s0 text lore.figures.as_found.bernahl
-    A veteran knight with no lord has long kept the Warmaster's Shack on Stormhill, teaching the arts of battle to
-    anyone who can pay in runes.
+    A veteran knight with no lord, beasts worked on his silver helm, has long kept the Warmaster's Shack on Stormhill,
+    teaching the arts of battle to anyone who can pay in runes.
 known topic fact s0 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, in a ragged pointed hood, loud and blunt, has long spoken for Redmane Castle to
+    whoever reaches it.
 known topic fact s0 text lore.figures.as_found.kale
     A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
     plain goods to whoever stops there.
@@ -387,8 +388,8 @@ known topic rumour s0 text lore.customs.oaths.signs#stains
 known topic rumour s0 text lore.customs.roads.night_roads#captain
     The black riders of the night once had an omen for their captain, and were the death of many a great warrior.
 known topic rumour s0 text lore.figures.as_found.kenneth
-    A nobleman of the house of Haight has been seen on a ruin in the east of Limgrave, calling down to passers-by, sure
-    that the land is owed to his house.
+    A nobleman in a rich robe, of the house of Haight, has been seen on a ruin in the east of Limgrave, calling down to
+    passers-by, sure that the land is owed to his house.
 known topic rumour s0 text lore.figures.as_found.patches
     A bald man with a spear and a shield has been met in Murkwater Cave. He robs those who come in, and begs and
     bargains when he loses.

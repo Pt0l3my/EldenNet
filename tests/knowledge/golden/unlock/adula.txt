@@ -117,8 +117,8 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#carried
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
 known topic fact s0 text lore.figures.as_found.iji
-    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
-    courteously told strangers to keep away from the manor.
+    A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor. He has worked many
+    a traveller's arms, and courteously told strangers to keep away from the manor.
 known topic fact s0 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 known topic fact s0 text lore.figures.as_found.thops

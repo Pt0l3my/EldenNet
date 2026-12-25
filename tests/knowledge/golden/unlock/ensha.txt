@@ -49,28 +49,30 @@ known topic fact s0 text lore.figures.the_hold.hewg
 known topic fact s0 text lore.figures.the_hold.hewg#chain
     Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
 known topic fact s0 text lore.figures.the_hold.enia
-    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
-    without a Great Rune.
+    Enia, the very old woman who sits beside the Two Fingers, is the Roundtable Hold's finger reader and speaks for
+    them. She has received no Tarnished who came without a Great Rune.
 known topic fact s0 text lore.figures.the_hold.corhyn
-    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
+    Corhyn, the gentle man in the cleric's robe, is of the Golden Order, warm and patient, and a teacher of the
+    Erdtree's prayers.
 known topic fact s0 text lore.figures.the_hold.gideon
-    It is Gideon Ofnir who has led the Roundtable Hold. He has gathered word of every corner of the land, and shared it
-    with those who bring him some.
+    It is Gideon Ofnir, the man in the helm covered with eyes and ears, who has led the Roundtable Hold. He has gathered
+    word of every corner of the land, and shared it with those who bring him some.
 known topic fact s0 text lore.figures.the_hold.fia
-    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
-    something taken.
+    Fia, the sorrowful woman in the black hood, is a companion to the dying, known for holding a weary Tarnished a
+    while. Something is given in it, and something taken.
 known topic fact s0 text lore.figures.the_hold.d
     D is the name of the man in gold and silver armour: a strict and earnest hunter of those who live in death, sworn to
     the Golden Order.
 known topic fact s0 text lore.figures.the_hold.rogier
-    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
-    a search of his own.
+    Rogier, in his pointed hat, is a sorcerer among the Tarnished, good company and curious about everything. He went to
+    Stormveil Castle on a search of his own.
 known topic fact s0 text lore.figures.the_hold.nepheli
     Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
 known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Gideon Ofnir took Nepheli Loux in as his daughter.
 known topic fact s0 text lore.figures.the_hold.diallos
-    Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house.
+    Diallos, with the flowers on his helm, is a young knight of House Hoslow, earnest and unsure of himself, who wants
+    to live up to his house.
 known topic fact s0 text lore.figures.the_hold.twin_maidens
     The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
     not speak.
@@ -476,7 +478,8 @@ known topic rumour s0 text lore.places.mountaintops.snows#way
 + known topic fact s2 text lore.figures.the_hold.diallos#left
     Diallos has left the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.roderika#newcomer
-    Roderika is a noblewoman from far away, who has come to the Roundtable Hold and sits apart there, grieving.
+    Roderika, the girl in the red hood, is a noblewoman from far away, who has come to the Roundtable Hold and sits
+    apart there, grieving.
 + known topic fact s1 text lore.places.roundtable.company
     The smith and the finger reader of the Roundtable Hold are always there. Others come and go.
 + known topic fact s1 v2 lore.powers.grace.road#on

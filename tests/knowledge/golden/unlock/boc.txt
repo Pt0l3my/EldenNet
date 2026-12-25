@@ -108,11 +108,11 @@ known topic fact s0 text lore.customs.trade.wayside#stock
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
 known topic fact s0 text lore.figures.as_found.bernahl
-    A veteran knight with no lord has long kept the Warmaster's Shack on Stormhill, teaching the arts of battle to
-    anyone who can pay in runes.
+    A veteran knight with no lord, beasts worked on his silver helm, has long kept the Warmaster's Shack on Stormhill,
+    teaching the arts of battle to anyone who can pay in runes.
 known topic fact s0 text lore.figures.as_found.kenneth
-    A nobleman of the house of Haight has been seen on a ruin in the east of Limgrave, calling down to passers-by, sure
-    that the land is owed to his house.
+    A nobleman in a rich robe, of the house of Haight, has been seen on a ruin in the east of Limgrave, calling down to
+    passers-by, sure that the land is owed to his house.
 known topic fact s0 text lore.figures.as_found.patches
     A bald man with a spear and a shield has been met in Murkwater Cave. He robs those who come in, and begs and
     bargains when he loses.
@@ -430,8 +430,8 @@ known topic rumour s0 text lore.customs.war.arenas
 known topic rumour s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
 known topic rumour s0 text lore.figures.as_found.roderika
-    A noblewoman has been seen sitting alone in the Stormhill Shack, grieving for companions who went on up to the
-    castle.
+    A young noblewoman in a red hood has been seen sitting alone in the Stormhill Shack, grieving for companions who
+    went on up to the castle.
 known topic rumour s0 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 known topic rumour s0 text lore.figures.as_found.irina

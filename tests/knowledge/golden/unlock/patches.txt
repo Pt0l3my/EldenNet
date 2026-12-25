@@ -109,13 +109,14 @@ known topic fact s0 text lore.customs.trade.wayside#stock
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
 known topic fact s0 text lore.figures.as_found.bernahl
-    A veteran knight with no lord has long kept the Warmaster's Shack on Stormhill, teaching the arts of battle to
-    anyone who can pay in runes.
+    A veteran knight with no lord, beasts worked on his silver helm, has long kept the Warmaster's Shack on Stormhill,
+    teaching the arts of battle to anyone who can pay in runes.
 known topic fact s0 text lore.figures.as_found.gostoc
-    Stormveil Castle's main gate has long had an old keeper, humble in his manner, who tells strangers of a side way in.
+    Stormveil Castle's main gate has long had an old keeper, tall and stooped, humble in his manner, who tells strangers
+    of a side way in.
 known topic fact s0 text lore.figures.as_found.kenneth
-    A nobleman of the house of Haight has been seen on a ruin in the east of Limgrave, calling down to passers-by, sure
-    that the land is owed to his house.
+    A nobleman in a rich robe, of the house of Haight, has been seen on a ruin in the east of Limgrave, calling down to
+    passers-by, sure that the land is owed to his house.
 known topic fact s0 text lore.figures.as_found.blaidd
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
@@ -473,11 +474,11 @@ known topic rumour s0 text lore.customs.war.arenas
 known topic rumour s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
 known topic rumour s0 text lore.figures.as_found.roderika
-    A noblewoman has been seen sitting alone in the Stormhill Shack, grieving for companions who went on up to the
-    castle.
+    A young noblewoman in a red hood has been seen sitting alone in the Stormhill Shack, grieving for companions who
+    went on up to the castle.
 known topic rumour s0 text lore.figures.as_found.iji
-    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
-    courteously told strangers to keep away from the manor.
+    A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor. He has worked many
+    a traveller's arms, and courteously told strangers to keep away from the manor.
 known topic rumour s0 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 known topic rumour s0 text lore.figures.as_found.irina
@@ -748,8 +749,8 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic fact s1 text lore.figures.manor.tanith
-    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
-    guard.
+    Tanith, in white silk and a mask, is the lady of Volcano Manor, gracious to its guests and certain of its cause,
+    with a silent knight for her guard.
 + known topic fact s1 text lore.figures.manor.rya
     Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s2 text lore.peoples.recusants.hunters_of_kin
@@ -930,8 +931,8 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic fact s1 text lore.figures.manor.tanith
-    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
-    guard.
+    Tanith, in white silk and a mask, is the lady of Volcano Manor, gracious to its guests and certain of its cause,
+    with a silent knight for her guard.
 + known topic fact s3 text lore.figures.manor.tanith#gone
     Tanith is gone from the hall where she received Volcano Manor's guests.
 + known topic fact s1 text lore.figures.manor.rya
@@ -939,11 +940,13 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
 + known topic fact s2 text lore.figures.manor.rya#away
     Rya has not been in her room at Volcano Manor of late.
 + known topic fact s2 text lore.figures.manor.bernahl
-    Bernahl is a veteran knight who joined Volcano Manor. He teaches the arts of battle and says plainly what he thinks.
+    Bernahl, with the beasts on his helm, is a veteran knight who joined Volcano Manor. He teaches the arts of battle
+    and says plainly what he thinks.
 + known topic fact s2 text lore.figures.manor.bernahl#left
     Bernahl has left Volcano Manor since its lord fell.
 + known topic fact s2 text lore.figures.manor.diallos
-    Diallos, a young knight of House Hoslow, came to join Volcano Manor, and has seemed unsure that he should have.
+    Diallos, a young knight of House Hoslow with flowers on his helm, came to join Volcano Manor, and has seemed unsure
+    that he should have.
 + known topic fact s2 text lore.figures.manor.diallos#left
     Diallos has gone from Volcano Manor since its lord fell.
 + known topic fact s2 text lore.peoples.recusants.hunters_of_kin
@@ -1011,14 +1014,15 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
 + known topic fact s1 text lore.figures.manor.tanith
-    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
-    guard.
+    Tanith, in white silk and a mask, is the lady of Volcano Manor, gracious to its guests and certain of its cause,
+    with a silent knight for her guard.
 + known topic fact s1 text lore.figures.manor.rya
     Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s2 text lore.figures.manor.rya#away
     Rya has not been in her room at Volcano Manor of late.
 + known topic fact s2 text lore.figures.manor.bernahl
-    Bernahl is a veteran knight who joined Volcano Manor. He teaches the arts of battle and says plainly what he thinks.
+    Bernahl, with the beasts on his helm, is a veteran knight who joined Volcano Manor. He teaches the arts of battle
+    and says plainly what he thinks.
 + known topic fact s2 text lore.figures.manor.bernahl#left
     Bernahl has left Volcano Manor since its lord fell.
 + known topic fact s2 text lore.peoples.recusants.hunters_of_kin

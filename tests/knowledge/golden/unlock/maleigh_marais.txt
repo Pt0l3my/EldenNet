@@ -11,8 +11,8 @@ known topic rumour s0 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
 known topic rumour s0 text lore.figures.as_found.tanith
-    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
-    silent knight beside her.
+    The lady of Volcano Manor, masked and dressed in white silk, has long received the Tarnished who came to her house
+    as guests, gracious to each, with a silent knight beside her.
 known topic rumour s0 text lore.history.shattering.sieges
     The first host to march on Leyndell in the Shattering was a league of lords. It fell apart from within before it
     could take the city, and treachery is spoken of.

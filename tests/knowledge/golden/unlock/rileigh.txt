@@ -17,8 +17,8 @@ known topic rumour s0 text lore.beasts.vermin.pests
     Pale creatures like prawns as tall as a man crawl about the lands touched by the scarlet rot, with spears in their
     many arms. They make those spears themselves, so they are no mere beasts.
 known topic rumour s0 text lore.figures.as_found.tanith
-    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
-    silent knight beside her.
+    The lady of Volcano Manor, masked and dressed in white silk, has long received the Tarnished who came to her house
+    as guests, gracious to each, with a silent knight beside her.
 known topic rumour s0 text lore.figures.the_hold.vyke
     Vyke sat at the Roundtable once, and is still counted the Tarnished who came nearest to the throne. He left one day
     and told nobody why.

@@ -266,8 +266,8 @@ known topic rumour s0 text lore.beasts.horrors.creeping_hands
 known topic rumour s0 text lore.customs.roads.night_roads#captain
     The black riders of the night once had an omen for their captain, and were the death of many a great warrior.
 known topic rumour s0 text lore.figures.as_found.seluvis
-    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
-    to him.
+    A preceptor in sorcery, a haughty man in a wide hat, has long kept one of the three towers behind Caria Manor, and
+    has looked down on whoever came to him.
 known topic rumour s0 text lore.figures.as_found.thops
     A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
     spare key to his academy.
