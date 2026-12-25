@@ -51,7 +51,12 @@ that I read tells.
   before everything she says. EldenNet could read that one number instead of looking for a body.
 - **How she speaks:** 4655 stands with it for what she has to say place by place, the table below. 4653 stands instead for what comes by itself.
 - **She stays away while** 1042369415 stands, which is from Ranni's coming to the church until Ranni is heard out.
+  And LIKELY once 110 stands (`story.forge`): the graces' talk looks at it before anything of hers, and nothing sets 4653 with it. The talk never
+  asks 118 (`story.erdtree_burned`), which the game sets in the event before 110's.
 - **In play** (Lodestar, round 49): her body stands on the set of the summoned from before her first word.
+- **In play** (Lodestar, round 51, the church in the east of Limgrave): 1046389201 stands as the list opens. 4651 is set at the choice, 4652 and 4655 a
+  second before her first line, 1046389202 and 1046389203 as it is said. 1046389200 is set as the talk ends, and 1046389201, 4652 and 4655 are taken back. 4653 never stood: she
+  was called.
 - **Each thing she has to say has a flag for "there is something" and one or two for "it was said".** The first goes on while the Tarnished rests
   within a region of the map, and off again. This is the table for jobs in the game. The nearest grace is by the map alone, and the order is the
   one in which her talk goes through them.
@@ -118,7 +123,7 @@ doesn't tell which way.
 | his lady's tower at the Three Sisters | m60_34_50 | 1034500740 | 20109020 | talks | 3609 `blaidd.sworn` |
 | at the door of his lady's tower | m60_34_50 | 1034500741 | 20109120 | talks | LIKELY 3617 `blaidd.mad` |
 | by the old gaol in Limgrave | m60_44_34 | 1044340710 | 20109110 | talks | 3607 `blaidd.darriwil` |
-| inside the old gaol in Limgrave | m60_44_35 | 1044350700 | 20109210 | talks | 3615 `blaidd.imprisoned` |
+| inside the old gaol in Limgrave | m60_44_35 | 1044350700 | 20109210 | talks | 3615 `blaidd.imprisoned`, 1044350715 set |
 | Limgrave | m60_44_35 | 1044350701 | 502160010 | a voice, LIKELY no body seen | 3615 `blaidd.imprisoned`, until his talk has set 1044359260 |
 | Limgrave | m60_44_35 | 1044350702 | 20109310 | called by a sign | the sign is taken, until 1044350800 |
 | Limgrave | m60_44_35 | 1044350703 | 502160110 | a voice, LIKELY no body seen | no script switches it: always |
@@ -133,13 +138,13 @@ doesn't tell which way.
 |---|---|---|---|---|---|
 | Leyndell | m11_00 | 11000710 | 41109034 | talks | 3947 `boc.attendant` |
 | Leyndell in ashes | m11_05 | 11050730 | 41109170 | talks | 3947 `boc.attendant` |
-| the academy's great library, 14 m from its queen's place | m14_00 | 14000720 | 523420024 | talks | 3948 `boc.reborn` |
+| the academy's great library, 14 m from its queen's place | m14_00 | 14000720 | 523420024 | talks | 3948 `boc.reborn`; the same body lies there dead |
 | the academy, 61 m from its queen's place, LIKELY outside the library's door | m14_00 | 14000721 | 41109024 | talks | 3949 `boc.at_queens_door` |
-| the cave on the coast of Limgrave | m31_15 | 31150700 | 41109110 | talks | 3946 `boc.collapsed` |
+| the cave on the coast of Limgrave | m31_15 | 31150700 | 41109110 | talks | 3946 `boc.collapsed`; the script also looks at 1043379353 |
 | Liurnia | m60_36_48 | 1036480700 | 41109120 | talks | 3947 `boc.attendant` |
 | Liurnia | m60_39_40 | 1039400710 | 41109020 | talks | LIKELY 3947 `boc.attendant` (y1.121) |
 | the plateau | m60_39_51 | 1039510700 | 41109030 | talks | 3947 `boc.attendant` |
-| Limgrave | m60_43_37 | 1043370750 | 41109010 | talks | 3945 |
+| Limgrave | m60_43_37 | 1043370750 | 41109010 | talks | 3945; the script also looks at 1043379353, 1043379357 |
 
 **`alexander`**, block 3660: 7 places with a talk
 
@@ -151,7 +156,7 @@ doesn't tell which way.
 | LIKELY the mountaintops | m60_13_13_02 | 1052530700 | 44909850 | called by a sign | the sign is taken, until 1252520800 |
 | LIKELY the mountaintops | m60_13_13_02 | 1052530701 | 44909850 | called by a sign | the sign is taken, until 1252520800 |
 | Mt. Gelmir | m60_35_53 | 1035530700 | 44909732 | talks | 3669 `alexander.stuck_again`, 3670 `alexander.lava` |
-| Liurnia | m60_39_44 | 1039440700 | 44909620 | talks | 3669 `alexander.stuck_again` |
+| Liurnia | m60_39_44 | 1039440700 | 44909620 | talks | 3669 `alexander.stuck_again`; the script also looks at 1039449214 |
 | Stormhill | m60_43_39 | 1043390710 | 44909310 | talks | 3665 |
 | the red castle in Caelid | m60_51_36 | 1051360705 | 44909540 | talks | 3667 `alexander.festival` |
 | the dunes, on the field of the festival's fight | m60_52_38 | 1052380706 | 44909640 | talks | 3668 `alexander.on_field` |
@@ -161,7 +166,7 @@ doesn't tell which way.
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
 | the city about the Haligtree | m15_00 | 15000700 | 523480056 | talks | 4190 `millicent.at_tree` |
-| the Haligtree | m15_00 | 15000701 | 533480056 | talks | no script switches it: always |
+| the Haligtree | m15_00 | 15000701 | 533480056 | LIKELY called by a sign | LIKELY a sign is taken |
 | the Haligtree | m15_00 | 15000702 | 523480156 | talks | no script switches it: always |
 | the Haligtree | m15_00 | 15000703 | 523480256 | talks | 4191, 4192 |
 | the precipice under the plateau | m39_20 | 39200705 | 533481026 | talks, called by a sign | the sign is taken, until 39200800 |
@@ -180,22 +185,22 @@ doesn't tell which way.
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
-| a height in Leyndell | m11_00 | 11000725 | 523510034 | talks | 4208 `corhyn.in_capital`, 4209 `corhyn.riddle_answered` |
+| a height in Leyndell | m11_00 | 11000725 | 523510034 | talks | 4208 `corhyn.in_capital` or 4209 `corhyn.riddle_answered` with 11009554 |
 | the ashen capital | m11_05 | 11050710 | 523510070 | talks | LIKELY 4210 `corhyn.in_ash` |
 | the Roundtable Hold | m11_10 | 11100770 | 523510079 | talks | 4205 |
 | the plateau | m60_40_52 | 1040520705 | 523510030 | talks | 4206 `corhyn.left_hold` |
-| the plateau | m60_40_54 | 1040540705 | 523510130 | talks | 4207 `corhyn.found_master`, 4208 `corhyn.in_capital` |
+| the plateau | m60_40_54 | 1040540705 | 523510130 | talks | 4207 `corhyn.found_master` or 4208 `corhyn.in_capital` with 1040549254 |
 | a bridge on the Mountaintops of the Giants | m60_51_56 | 1051560720 | 523510050 | talks | 4209 `corhyn.riddle_answered`, 4211 `corhyn.lost` |
 
 **`yura`**, block 3620: 6 places with a talk
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
-| the Roundtable Hold | m11_10 | 11100730 | 523180079 | talks | a script only puts it away |
+| the Roundtable Hold | m11_10 | 11100730 | 523180079 | talks | never: a script puts it away as the map starts |
 | Liurnia | m60_35_46 | 1035460710 | 523180020 | talks | LIKELY 3627 |
-| Liurnia | m60_35_46 | 1035460711 | 533181020 | talks | no script switches it: always |
+| Liurnia | m60_35_46 | 1035460711 | 533181020 | LIKELY called by a sign | LIKELY a sign is taken |
 | a church on the Altus Plateau | m60_39_52 | 1039520701 | 523180330 | talks | LIKELY 3630 `yura.dying` |
-| Limgrave | m60_43_35 | 1043350710 | 523180010 | talks | 3626 |
+| Limgrave | m60_43_35 | 1043350710 | 523180010 | talks | 3626 without 1043369200 or 3626 with 1043360800 |
 | LIKELY Limgrave | m60_43_36 | 1043360700 | 533181110 | called by a sign | the sign is taken, until 1043360800 |
 | Limgrave | m60_43_38 | 1043380700 | 533181010 | talks | 3625, 3626 |
 | Limgrave | m60_44_38 | 1044380710 | 523180210 | talks | 3625 |
@@ -215,8 +220,8 @@ doesn't tell which way.
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
 | Volcano Manor | m16_00 | 16000710 | 523090038 | talks | LIKELY 3689 `patches.manor` |
-| a cave in Limgrave | m31_00 | 31000701 | 523090110 | talks | 3685, 3686 |
-| a cave in Limgrave | m31_00 | 31000703 | 523090310 | talks | 3691 `patches.ambush_again`, 3692 `patches.last_shop`, 3694 `patches.begged_off` |
+| a cave in Limgrave | m31_00 | 31000701 | 523090110 | talks | 3685 with 31000800 and without 31002704 or 3686 |
+| a cave in Limgrave | m31_00 | 31000703 | 523090310 | talks | 3691 `patches.ambush_again`, 3692 `patches.last_shop` or 3694 `patches.begged_off`; the same body lies there dead |
 | a cave in Limgrave | m31_00 | 31000800 | 523090010 | talks | other numbers than stages |
 | a cave in Limgrave | m31_00 | 31000850 | 523090210 | talks | 3691 `patches.ambush_again` |
 | LIKELY Caelid | m60_13_09_02 | 1052380340 | 533090040 | on the festival's field | the festival; called there, until 1252380800 |
@@ -229,24 +234,24 @@ doesn't tell which way.
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
-| Leyndell | m11_00 | 11000735 | 533260034 | talks | no script switches it: always |
+| Leyndell | m11_00 | 11000735 | 533260034 | LIKELY called by a sign | LIKELY a sign is taken |
 | Farum Azula | m13_00 | 13000710 | 543260072 | talks, invades | the invasion begins, until 13000180 |
 | Farum Azula | m13_00 | 13000720 | 533260072 | called by a sign | the sign is taken, until 13000850 |
 | Farum Azula | m13_00 | 13000725 | 533260072 | called by a sign | the sign is taken, until 13000850 |
 | Volcano Manor | m16_00 | 16000750 | 523260038 | talks | 3886 `bernahl.at_manor` |
-| Volcano Manor | m16_00 | 16000751 | 503260038 | a voice, LIKELY no body seen | LIKELY 3887 |
+| Volcano Manor | m16_00 | 16000751 | 503260038 | a voice, LIKELY no body seen | LIKELY 3887; the same body lies there dead |
 | Stormhill | m60_42_38 | 1042380710 | 523260010 | talks | more numbers than a job may tell |
 
 **`diallos`**, block 3440: 4 places with a talk
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
-| the Roundtable Hold | m11_10 | 11100725 | 523140079 | talks | 3445 |
-| the Roundtable Hold | m11_10 | 11100726 | 523140179 | talks | 3447 `diallos.learned` |
-| Volcano Manor | m16_00 | 16000730 | 523140038 | talks | 3448 `diallos.joined`, 3449 `diallos.in_house` |
-| by his servant's body in Liurnia | m60_37_44 | 1037440700 | 523140020 | talks | 3446 `diallos.at_body` |
-| Liurnia | m60_39_44 | 1039440710 | 523140120 | talks | 3450 `diallos.in_jarburg` |
-| Liurnia | m60_39_44 | 1039440711 | 523140220 | talks, and, dead, at 3451 | 3451 `diallos.dying` |
+| the Roundtable Hold | m11_10 | 11100725 | 523140079 | talks | 3445; the script also looks at 11109405 |
+| the Roundtable Hold | m11_10 | 11100726 | 523140179 | talks | 3447 `diallos.learned`; the script also looks at 11109405 |
+| Volcano Manor | m16_00 | 16000730 | 523140038 | talks | 3448 `diallos.joined`, 3449 `diallos.in_house` without 16002731 or 3449 `diallos.in_house` without 16009405 |
+| by his servant's body in Liurnia | m60_37_44 | 1037440700 | 523140020 | talks | 3446 `diallos.at_body`; the script also looks at 11109405 |
+| Liurnia | m60_39_44 | 1039440710 | 523140120 | talks | 3450 `diallos.in_jarburg`; the script also looks at 11109405 |
+| Liurnia | m60_39_44 | 1039440711 | 523140220 | talks, and, dead, at 3451 | 3451 `diallos.dying`; the script also looks at 11109405; the same body lies there dead |
 
 **`goldmask`**, block 4200: 4 places with a talk
 
@@ -261,7 +266,7 @@ doesn't tell which way.
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
-| Liurnia | m60_36_41 | 1036410700 | 31709020 | talks | 4105 |
+| Liurnia | m60_36_41 | 1036410700 | 31709020 | talks | 4105, not once 1051587800 |
 | the hidden snowfield | m60_47_58 | 1047580705 | 31709052 | talks | 4106 `latenna.errand_done` |
 | the snowfield | m60_49_54 | 1049540700 | 502280052 | a voice, LIKELY no body seen | 4100 and 4106 `latenna.errand_done`, until its talk has set 1049549201, and not once 1047589205 |
 | the mountaintops | m60_51_56 | 1051560715 | 502280050 | a voice, LIKELY no body seen | 4100 and 4106 `latenna.errand_done`, until its talk has set 1051569301, and not once 1047589205 |
@@ -272,32 +277,32 @@ doesn't tell which way.
 |---|---|---|---|---|---|
 | her room at Volcano Manor | m16_00 | 16000720 | 523130038 | talks | 3427 `rya.at_home`, 3428 `rya.hint_ready`, 3430 `rya.woken` |
 | Volcano Manor | m16_00 | 16000721 | 39509038 | talks | LIKELY 3427 `rya.at_home`, 3428 `rya.hint_ready` or 3430 `rya.woken`, and more numbers than a job may tell (y1.121) |
-| a room in the Manor's depths | m16_00 | 16000722 | 523130138 | talks | 3429 `rya.asks_death` |
+| a room in the Manor's depths | m16_00 | 16000722 | 523130138 | talks | 3429 `rya.asks_death`; the script also looks at 16009327 `rya.forgotten` |
 | Volcano Manor | m16_00 | 16000723 | 39509138 | talks, only ever dead | 3429 `rya.asks_death` |
 | Liurnia | m60_37_42 | 1037420700 | 523130020 | talks | LIKELY 3425 |
-| the Altus Plateau | m60_38_50 | 1038500700 | 523130130 | talks | 3426 `rya.on_plateau` |
-| the Altus Plateau | m60_38_51 | 1038510700 | 523130030 | talks | 3426 `rya.on_plateau` |
+| the Altus Plateau | m60_38_50 | 1038500700 | 523130130 | talks | 3426 `rya.on_plateau` with 1038509205 or 3426 `rya.on_plateau` with 1038502700 |
+| the Altus Plateau | m60_38_51 | 1038510700 | 523130030 | talks | 3426 `rya.on_plateau` with 1038519207 or 3426 `rya.on_plateau` with 1038512720 |
 
 **`sellen`**, block 3460: 4 places with a talk
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
-| the academy's great library | m14_00 | 14000710 | 523160024 | talks | 3468 `sellen.took_academy` |
-| beside the academy's great library | m14_00 | 14000711 | 37301024 | talks | 3469 `sellen.changed` |
-| Raya Lucaria | m14_00 | 14000712 | 533160024 | talks | no script switches it: always |
+| the academy's great library | m14_00 | 14000710 | 523160024 | talks | 3468 `sellen.took_academy`; the script also looks at 14009253 |
+| beside the academy's great library | m14_00 | 14000711 | 37301024 | talks | 3469 `sellen.changed`; the script also looks at 14002713, 14009253 |
+| Raya Lucaria | m14_00 | 14000712 | 533160024 | LIKELY called by a sign | LIKELY a sign is taken |
 | Raya Lucaria | m14_00 | 14000713 | 523160124 | talks | no script switches it: always |
 | Raya Lucaria | m14_00 | 14000730 | 533160124 | called by a sign | the sign is taken, until 14000850 |
 | Liurnia | m60_34_50 | 1034500705 | 523160020 | talks | 3465, 3466 |
-| the Weeping Peninsula | m60_41_33 | 1041330700 | 523160012 | talks | 3465, 3466, 3467, 3468 `sellen.took_academy`, 3469 `sellen.changed` |
-| the Weeping Peninsula | m60_41_33 | 1041330701 | 523160012 | talks | 3465, 3466, 3467, 3468 `sellen.took_academy`, 3469 `sellen.changed` |
-| Limgrave | m60_44_36 | 1044360700 | 523160010 | talks | 3465 |
+| the Weeping Peninsula | m60_41_33 | 1041330700 | 523160012 | talks | 3465, 3466, 3467, 3468 `sellen.took_academy` or 3469 `sellen.changed`, not once 1041339259 |
+| the Weeping Peninsula | m60_41_33 | 1041330701 | 523160012 | talks | 3465, 3466, 3467, 3468 `sellen.took_academy` or 3469 `sellen.changed`, 1041339259 set |
+| Limgrave | m60_44_36 | 1044360700 | 523160010 | talks | 3465, not once 1044369231 |
 
 **`d`**, block 4040: 3 places with a talk
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
 | the Roundtable Hold | m11_10 | 11100735 | 523190079 | talks | 4047 |
-| the Roundtable Hold | m11_10 | 11100736 | 523190179 | talks | 4048 `d.dead` |
+| the Roundtable Hold | m11_10 | 11100736 | 523190179 | talks | 4048 `d.dead`, not once 400349 |
 | a catacomb in Liurnia | m30_05 | 30050700 | 533190120 | called by a sign | the sign is taken, until 30050850 |
 | Liurnia | m60_39_44 | 1039440750 | 533190020 | called by a sign | the sign is taken, until 1039440800 |
 | Limgrave | m60_44_39 | 1044390700 | 523190010 | talks | 4045 |
@@ -308,10 +313,10 @@ doesn't tell which way.
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
 | Leyndell | m11_00 | 11000760 | 533230034 | called by a sign | the sign is taken, until 11000800 |
-| the Roundtable Hold | m11_10 | 11100745 | 523230079 | talks | 4245, 4246 |
+| the Roundtable Hold | m11_10 | 11100745 | 523230079 | talks | 4245 or 4246 without 35009315; it is also put away on something that is no flag |
 | a room of the Roundtable Hold | m11_10 | 11100746 | 523230179 | talks | 4248 |
 | beneath the capital | m35_00 | 35000715 | 523230035 | talks | LIKELY 4246 |
-| under Leyndell | m35_00 | 35000716 | 523230135 | talks, and, dead, at 4243 | LIKELY 4249 |
+| under Leyndell | m35_00 | 35000716 | 523230135 | talks, and, dead, at 4243 | LIKELY 4249; the same body lies there dead |
 | under Leyndell | m35_00 | 35000720 | 533230035 | called by a sign | the sign is taken, until 35000800 |
 | the plateau | m60_45_52 | 1045520705 | 523230033 | talks, invades | the invasion begins, until 1045520180 |
 
@@ -319,21 +324,21 @@ doesn't tell which way.
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
-| Raya Lucaria | m14_00 | 14000715 | 533120024 | talks | no script switches it: always |
+| Raya Lucaria | m14_00 | 14000715 | 533120024 | LIKELY called by a sign | LIKELY a sign is taken |
 | Raya Lucaria | m14_00 | 14000716 | 523120024 | talks | no script switches it: always |
 | at the door of the academy's great library | m14_00 | 14000717 | 523120124 | talks | 3371 `jerren.hunt_done` |
 | LIKELY Caelid | m60_13_09_02 | 1052380200 | 533121040 | on the festival's field | the festival; called there, until 1252380800 |
 | the Weeping Peninsula | m60_41_33 | 1041330710 | 523120012 | talks | 3369 `jerren.at_the_body` |
 | Caelid | m60_51_36 | 1051360700 | 523120040 | talks | LIKELY 3365, 3367 |
-| the red castle in Caelid | m60_51_36 | 1051360701 | 523120140 | talks | 3366 `jerren.herald` |
+| the red castle in Caelid | m60_51_36 | 1051360701 | 523120140 | talks | 3366 `jerren.herald`; the script also looks at 1051369203 |
 
 **`kenneth_haight`**, block 3580: 3 places with a talk
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
 | Stormveil | m10_00 | 10000725 | 523210014 | talks | 3587 `kenneth.in_court` |
-| LIKELY Limgrave | m60_45_38 | 1045380700 | 523210010 | talks | 3585 |
-| LIKELY Limgrave | m60_46_36 | 1046360700 | 523210110 | talks | 3586 `kenneth.at_fort` |
+| LIKELY Limgrave | m60_45_38 | 1045380700 | 523210010 | talks | 3585; the script also looks at 1045389203 |
+| LIKELY Limgrave | m60_46_36 | 1046360700 | 523210110 | talks | 3586 `kenneth.at_fort`; the script also looks at 1045389203 |
 
 **`nepheli_loux`**, block 4220: 3 places with a talk
 
@@ -343,7 +348,7 @@ doesn't tell which way.
 | Stormveil | m10_00 | 10000732 | 523340214 | talks | 4229 `nepheli.lord` |
 | Stormveil | m10_00 | 10000733 | 533340014 | talks, called by a sign | the sign is taken, until 10000800 |
 | Leyndell in ashes | m11_05 | 11050750 | 533340070 | called by a sign | the sign is taken, until 11050800 |
-| the Roundtable Hold | m11_10 | 11100780 | 523340079 | talks | 4226 |
+| the Roundtable Hold | m11_10 | 11100780 | 523340079 | talks | 4226 with 3966 or 4226 with 3967 |
 | the lower hall of the Roundtable Hold | m11_10 | 11100781 | 523340179 | talks | 4228 `nepheli.heartsick` |
 | under the bridge to the albinaurics' village | m60_34_42 | 1034420700 | 523340020 | talks | 4227 `nepheli.at_village` |
 | Liurnia | m60_35_42 | 1035420710 | 533340020 | called by a sign | the sign is taken, until 1035420800 |
@@ -363,7 +368,7 @@ doesn't tell which way.
 |---|---|---|---|---|---|
 | Liurnia | m60_36_43 | 1036430700 | 523310020 | talks | LIKELY 4145 |
 | the capital's outer moat | m60_44_52 | 1044520700 | 523310133 | talks | LIKELY 4146 `boggart.at_moat` |
-| the capital's outer moat | m60_44_52 | 1044520701 | 523310033 | talks | 4147 `boggart.dying` |
+| the capital's outer moat | m60_44_52 | 1044520701 | 523310033 | talks | 4147 `boggart.dying`; the same body lies there dead |
 
 **`devin`**, block 4060: 2 places with a talk
 
@@ -395,14 +400,14 @@ doesn't tell which way.
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
-| Leyndell in ashes | m11_05 | 11050850 | 523240070 | talks | a script only puts it away |
-| Leyndell in ashes | m11_05 | 11050851 | 523240070 | no talk | a script only puts it away |
-| Leyndell in ashes | m11_05 | 11050852 | 523240070 | no talk | a script only puts it away |
-| Leyndell in ashes | m11_05 | 11050853 | 523240070 | no talk | a script only puts it away |
-| Leyndell in ashes | m11_05 | 11050854 | 523240070 | no talk | a script only puts it away |
-| Leyndell in ashes | m11_05 | 11050855 | 523240070 | no talk | a script only puts it away |
-| Leyndell in ashes | m11_05 | 11050856 | 523240070 | no talk | a script only puts it away |
-| Leyndell in ashes | m11_05 | 11050857 | 523240070 | no talk | a script only puts it away |
+| Leyndell in ashes | m11_05 | 11050850 | 523240070 | talks | until 11050850 |
+| Leyndell in ashes | m11_05 | 11050851 | 523240070 | no talk | never: a script puts it away as the map starts |
+| Leyndell in ashes | m11_05 | 11050852 | 523240070 | no talk | never: a script puts it away as the map starts |
+| Leyndell in ashes | m11_05 | 11050853 | 523240070 | no talk | never: a script puts it away as the map starts |
+| Leyndell in ashes | m11_05 | 11050854 | 523240070 | no talk | never: a script puts it away as the map starts |
+| Leyndell in ashes | m11_05 | 11050855 | 523240070 | no talk | never: a script puts it away as the map starts |
+| Leyndell in ashes | m11_05 | 11050856 | 523240070 | no talk | never: a script puts it away as the map starts |
+| Leyndell in ashes | m11_05 | 11050857 | 523240070 | no talk | never: a script puts it away as the map starts |
 | the Roundtable Hold | m11_10 | 11100750 | 523240079 | talks | 3965 |
 | the Roundtable Hold | m11_10 | 11100751 | 523240179 | talks | 3966, 3967 |
 
@@ -419,24 +424,24 @@ doesn't tell which way.
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
 | the Roundtable Hold, by the fire | m11_10 | 11100710 | 523200079 | talks | 3707 `roderika.in_hold` |
-| the Roundtable Hold, by the forge | m11_10 | 11100711 | 523200179 | talks | 3708 `roderika.tuner`, 3709 `roderika.settled` |
-| the Roundtable Hold, her third place | m11_10 | 11100712 | 523200279 | talks | 3709 `roderika.settled` |
+| the Roundtable Hold, by the forge | m11_10 | 11100711 | 523200179 | talks | 3708 `roderika.tuner` or 3709 `roderika.settled` with 11109279 |
+| the Roundtable Hold, her third place | m11_10 | 11100712 | 523200279 | talks | 3709 `roderika.settled`, not once 11109279 |
 | Stormhill | m60_41_38 | 1041380720 | 523200010 | talks | 3705 |
 
 **`rogier`**, block 3900: 2 places with a talk
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
-| Stormveil | m10_00 | 10000715 | 523250114 | talks | 3905 |
+| Stormveil | m10_00 | 10000715 | 523250114 | talks | 3905, not once 10002164 |
 | Stormveil | m10_00 | 10000716 | 533250014 | called by a sign | the sign is taken, until 10000850 |
-| the Roundtable Hold | m11_10 | 11100755 | 523250079 | talks | 3907 |
+| the Roundtable Hold | m11_10 | 11100755 | 523250079 | talks | 3907; one step more asks too many numbers to be told; the same body lies there dead |
 
 **`thops`**, block 3800: 2 places with a talk
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
 | Raya Lucaria | m14_00 | 14000740 | 523330024 | talks | 3806 `thops.dead` |
-| LIKELY Liurnia | m60_39_39 | 1039390700 | 523330020 | talks | 3805 |
+| LIKELY Liurnia | m60_39_39 | 1039390700 | 523330020 | talks | 3805; the script also looks at 1039399203 |
 
 **`albus`**, block 3540: 1 place with a talk
 
@@ -461,17 +466,17 @@ doesn't tell which way.
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
 | the Roundtable Hold | m11_10 | 11100765 | 523390079 | talks | `story.forge` is not set and `gideon.ambush_done` is not set |
-| the Roundtable Hold | m11_10 | 11100766 | 543390079 | no talk | no script switches it: always |
+| the Roundtable Hold | m11_10 | 11100766 | 543390079 | LIKELY invades | LIKELY an invasion begins |
 
 **`gostoc`**, block 3260: 1 place with a talk
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
 | Stormveil | m10_00 | 10000700 | 36650014 | talks | 10009514 is set |
-| Stormveil | m10_00 | 10000701 | 36650114 | talks | more numbers than a job may tell |
-| Stormveil | m10_00 | 10000702 | 36650214 | talks | more numbers than a job may tell |
-| Stormveil | m10_00 | 10000703 | 36650314 | talks | more numbers than a job may tell |
-| Stormveil | m10_00 | 10000704 | 36650414 | talks | more numbers than a job may tell |
+| Stormveil | m10_00 | 10000701 | 36650114 | talks | LIKELY 10009510 set; one step more asks too many numbers to be told |
+| Stormveil | m10_00 | 10000702 | 36650214 | talks | LIKELY 10009511 set; one step more asks too many numbers to be told |
+| Stormveil | m10_00 | 10000703 | 36650314 | talks | LIKELY 10009512 set; one step more asks too many numbers to be told |
+| Stormveil | m10_00 | 10000704 | 36650414 | talks | LIKELY 10009513 set; one step more asks too many numbers to be told |
 | Stormveil | m10_00 | 10000706 | 36650514 | talks | LIKELY 3269 |
 | the storm castle's hall | m10_00 | 10000707 | 36650614 | talks | LIKELY 3270 `gostoc.in_court` |
 
@@ -506,7 +511,7 @@ doesn't tell which way.
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
 | Liurnia | m60_39_44 | 1039440705 | 44919020 | talks | LIKELY 3825, 3826 `jar_bairn.awake` or 3828, and more numbers than a job may tell (y1.121) |
-| Liurnia | m60_39_44 | 1039440706 | 44919120 | talks | 3827 |
+| Liurnia | m60_39_44 | 1039440706 | 44919120 | talks | 3827; the script also looks at 1039449253 |
 | Liurnia | m60_39_44 | 1039440707 | 44919220 | talks | LIKELY 3828 |
 | Liurnia | m60_39_44 | 1039440708 | 44919320 | talks | LIKELY 3825, 3826 `jar_bairn.awake` or 3828, and more numbers than a job may tell (y1.121) |
 
@@ -526,14 +531,14 @@ doesn't tell which way.
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
-| Liurnia | m60_37_46 | 1037460710 | 60910020 | talks | 3725 |
+| Liurnia | m60_37_46 | 1037460710 | 60910020 | talks | 3725, not once 1037462716; the script also looks at 1037460701, 1037460800, 1037462717 |
 | Liurnia | m60_37_46 | 1037460715 | 503300020 | a voice, LIKELY no body seen | no script switches it: always |
 
 **`pidia`**, block 3560: 1 place with a talk
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
-| Liurnia | m60_35_50 | 1035500700 | 36709020 | talks | 3565, 3566, 3567, 3568 |
+| Liurnia | m60_35_50 | 1035500700 | 36709020 | talks | 3565, 3566, 3567 or 3568; the script also looks at 1035509202, 1035509203, 1035509204, 1035509205 |
 | Liurnia | m60_35_50 | 1035500701 | 36709920 | talks | 3569 `seluvis.dead` |
 
 **`rennala`**, block 3460: 1 place with a talk
@@ -550,7 +555,7 @@ doesn't tell which way.
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
 | Liurnia | m60_34_50 | 1034500700 | 523070020 | talks | 3566 |
-| Liurnia | m60_34_50 | 1034500701 | 523070120 | talks | 3567, 3568 |
+| Liurnia | m60_34_50 | 1034500701 | 523070120 | talks | 3567 or 3568; the script also looks at 1034509328, 1034509336, 1034509346 |
 | Liurnia | m60_34_50 | 1034500703 | 523070220 | talks | 3569 `seluvis.dead` |
 
 **`shabriri`**, block 3620: 1 place with a talk

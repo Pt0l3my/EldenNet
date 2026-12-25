@@ -2405,3 +2405,23 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   ask for nothing else.
 - **`ranni`'s height after the ring:** 1035420150 is set once, by an event that asks no other flag. LIKELY it waits for the ring being given.
 - **`boc`'s service** (1036489210) needs 3947 and is set by each of his five talks.
+
+### y1.130 The table of appearances against a real game: it holds for Melina, Margit and the Hold, six rows were wrong, and every body has its exact condition now
+
+`2026-12-25` · FACT for what the round saw and the scripts say, LIKELY for the meanings · `#devkit` `#bodies` `#talk` `#combat` · refs: Lodestar's 37 (round 51); y1.115, y1.117, y1.127, y1.129; `leads/appearances.toml`
+
+- **Borne out in play** (round 51, 700 flags, three characters): Melina's flags at the church in the east of Limgrave, in the order the table has them; 10002855 within a second of Margit's bar; 10000716 by its sign; 15 rows of the Hold.
+  - **So + 2005 says that the fight has begun,** FACT for Margit and LIKELY for the 41 others. 10002852 comes with 10002703 as he begins to speak in the middle of the fight. A load clears all three.
+- **Why six rows were wrong:** the table named the stages a body comes by and left out what else the same step asks, though the runs had told it.
+  - `d` 11100736 stands dead at 4048 only until 400349, what lies on him taken.
+  - `roderika` 11100711: at 3709 only with 11109279; 11100712 only without.
+  - `yura` 11100730 never stands: a script puts it away as the map starts, and nothing read brings it out.
+  - `ensha` 11100766: a row of the kind that invades, switched by nothing read. It isn't there until it is called, LIKELY.
+  - `dung_eater` 11100745: the script puts it away as well with 4245 standing, so on something that is no flag. Not known.
+  - `rogier` 11100755: seen with 3907 clear and 3903 set, so LIKELY his body stays when he is dead. One step of it asks too much to be told.
+- **The mend:** every body's condition is worked out anew from each way through its steps. Of the 228 bodies of others 65 had something to add or to correct: `with` and `without` beside a number, `asked` where the file doesn't tell which way, `corpse`, `never`. Five more helpers by a sign and one invader are told as such.
+  - `gideon_ofnir`'s seven further bodies in the ashes never stand by themselves either.
+  - `blaidd` in the gaol is a voice alone (1044350701) until 1044350715, and stands there himself (1044350700) after it.
+- **118 and Melina:** a character with 118 set had no row to call her. The graces' talk never asks 118. It asks 110 before anything of hers, and the game sets the two in events that follow each other. There 1046389200 stood from the start too, so her words at that grace had LIKELY been
+  said, and that alone is reason enough.
+- **What to keep:** a table made of the answers has to carry the whole question. The rows looked right because the stage alone is right most of the time.
