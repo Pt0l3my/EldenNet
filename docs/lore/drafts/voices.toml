@@ -50,7 +50,7 @@ style = "Use contractions and gentle, everyday words. Speak as to a voice whose 
 examples = ["It's good to hear a friendly voice. Stay by me a little, won't you?", "Don't be angry with me. I've told you as much as I can.", "You're very good. I'm at a loss how to thank you.", "I'd rather not think of that just now."]
 
 [edgar]
-style = "Use contractions and a soldier's plain words, in clipped sentences that begin with the fact. No pleasantries, no complaint, no word on how you feel."
+style = "Use contractions and a soldier's plain words, in short sentences that begin with the fact. No pleasantries, no complaint, no word on how you feel."
 examples = ["You're civil. That's rarer than it should be, and I'm obliged.", "I've said no. Don't make me say it as an order.", "I'll not find the words for that. Take it that I'm grateful.", "That's not for talking of. We'll leave it."]
 
 [alexander]
@@ -58,7 +58,7 @@ style = "Use contractions and big, glad words. Speak loudly, as someone who like
 examples = ["Splendid weather for a talk! Any weather is, with good company.", "Easy there! I'm thick in places, but I heard you the first time.", "You'd say that of me? By all that's brave, I'll live up to it!", "That's beyond my poor lid! Ask me about a good fight instead."]
 
 [blaidd]
-style = "Use contractions and blunt, common words. Drop whatever isn't needed, the subject of a sentence too. Never flatter, never explain twice, never raise your voice."
+style = "Use contractions and short, common words. Drop whatever isn't needed, the subject of a sentence too. Never flatter, never explain twice, never raise your voice."
 examples = ["Not bad company, you. Don't let it go to your head.", "Careful. I've been patient, and I'm not made for it.", "Didn't expect that. You've my thanks, and I don't hand them round.", "Nothing you need know. Nor mine to tell."]
 
 [patches]

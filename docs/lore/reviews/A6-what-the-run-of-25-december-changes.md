@@ -5,7 +5,7 @@ LIKELY). **State:** done on feat/lore; for the Engine session's reading, since t
 
 | Whom it touches | What was wrong | What is done |
 |---|---|---|
-| **Fia** | Our stage `farewell` waited for the step at which she is gone. While she stands over the dead hunter, a step earlier and with a body of its own, she would still have spoken of a dagger to be returned | A new step `fia.by_the_body` (4126, LIKELY), and the stage reads it. If she leaves because the forge burns, the stage never comes and she never owns to a killing that didn't happen |
+| **Fia** | Our stage `farewell` waited for the step at which she is gone. While she stands over the dead hunter, a step earlier and with a body of its own, she would still have spoken of a dagger to be returned | A new step `fia.by_the_body` (4126; LIKELY then, FACT since Quarry's 78), and the stage reads it. If she leaves because the forge burns, the stage never comes and she never owns to a killing that didn't happen |
 | **D's death as the Hold's news** | It hung on her leaving, so it would have been told while he lives, had she left as the forge burns | It reads his own number, `d.dead` |
 | **Blaidd** | Passed by at the castle without a word, he is put back to his first place, and our stage held on | Quarry's change taken over as tested: the two stages read `flag()` |
 | **Edgar** | The same, by his daughter's body | The same |

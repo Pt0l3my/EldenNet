@@ -1,7 +1,7 @@
 # V40: can they be told apart by how they speak?
 
-The plan, written on 2026-12-25 before any answer exists. **State:** waits for the Engine's fields `voice.style` and
-`voice.examples` (B102). Its files are made then, and nothing below changes after the first answer is seen.
+The plan, written on 2026-12-25 before any answer exists. **State:** made, waits for its answers. Nothing
+below changes after the first one is seen.
 
 ## 1. The question
 
@@ -57,3 +57,12 @@ Rogier for them, ask Varré and Melina to do nearly without, and leave Nepheli f
 
 The reader is Lore, who wrote the lines, and may know a person by their matter and not their sound. That is the same in
 all three arms, so the differences stand, but the plain shares say little.
+
+## 7. Added on 2026-12-25, with the files made and before any answer
+
+- The arm *both* is what ships now, and is called `positive` in the files, as in every set.
+- Varré's and Rogier's older voice fields were shortened when the sentence came, for room. The arm *before* has them as
+  they were; *style* and *both* have them short.
+- The Engine session has taken the openers and sayings out of the voice block for everybody: the program lends one now
+  and then. That holds in all three arms.
+- The new wants (B102) stand in all three arms.

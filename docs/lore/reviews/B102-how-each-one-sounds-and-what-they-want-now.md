@@ -1,9 +1,9 @@
 # B102: how each one sounds, and what they want now
 
-Written on 2026-12-25, for the Engine's K813.2, which passes on the owner's reading of our prompts. **State:** on
-paper. The texts are in [drafts/voices.toml](../drafts/voices.toml) and [drafts/wants.toml](../drafts/wants.toml). They
-go into the personas once the Engine's fields `voice.style` and `voice.examples` are there, and `seeks` for a stage, if
-it agrees.
+Written on 2026-12-25, for the Engine's K813.2, which passes on the owner's reading of our prompts. **State:** in
+the 43 people's files on feat/lore since 2026-12-25: every sentence, every want, and the example lines of the five; the
+other example lines wait for V40. The texts are in [drafts/voices.toml](../drafts/voices.toml) and
+[drafts/wants.toml](../drafts/wants.toml).
 
 ## 1. What was wrong
 
@@ -79,3 +79,19 @@ out of four. The bars are written into its sheet before any answer exists.
   register without a style takes that register's sentence. All 41 sentences go in at once. The example lines go in for
   five people first, and the rest wait for the measure. Proposed as the five: Varré, Roderika, Rogier, Nepheli and
   Melina, who are among the first one meets.
+
+## Put in (2026-12-25)
+
+What the engine's own caps changed on the way in, in the drafts and the files alike:
+
+- **Voice.** Varré's voice block came to about 247 tokens and Rogier's to 236, over a cap of 230. What the new sentence
+  says already is gone from their older fields: that Varré's sentences are measured and his voice never raised, and
+  that Rogier is easy.
+- **Two words.** The lint refuses adjectives of effect in a voice. Blaidd's "blunt" words are "short" ones now, and
+  Edgar's "clipped" sentences "short" as well.
+- **Wants.** The private block has room for 350 tokens and is not cut when it runs over. I reckoned it for 44 people at
+  every state the tests know. The longer wants put Kalé over it, so his third is shorter, and so are two of D's and one
+  of Diallos'. Two people are still over: D at two stages (357 and 353 tokens; 361 and 358 before) and Diallos at one
+  (356; 355 before).
+- **First stage.** Its wants stand with the person's own, since the first stage may have none.
+- **Sellen's stone.** She has looks of her own while she is in it (sheet V38).
