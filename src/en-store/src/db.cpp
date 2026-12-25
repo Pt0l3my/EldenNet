@@ -95,6 +95,22 @@ std::string number_text(std::int64_t v) {
   return std::string(buf, r.ptr);
 }
 
+namespace {
+
+// A file grows to 512 MB and no further (ARCH §10.2), so nothing of ours can fill the player's disk: a write past it
+// fails as on a full disk. That is a million spoken lines or more. SQLite keeps the limit in pages, for the connection.
+Result<void> cap_size(const Db& d) {
+  auto size = Stmt::prepare(d, "PRAGMA page_size");
+  if (!size) return Unexpected{size.error()};
+  auto row = size->step();
+  if (!row) return Unexpected{row.error()};
+  const std::int64_t page = *row ? size->i64(0) : 0;
+  if (page <= 0) return Unexpected{Fault::Other};
+  return execute_batch(d, "PRAGMA max_page_count = " + number_text(kMaxFileBytes / page));
+}
+
+}  // namespace
+
 std::optional<std::int64_t> number_of(std::string_view text) noexcept {
   std::int64_t v = 0;
   const auto r = std::from_chars(text.data(), text.data() + text.size(), v);
@@ -149,6 +165,7 @@ Result<Db> Db::open(const std::filesystem::path& path, FileKind kind, bool creat
     if (!*r || jm->text(0) != "wal") return Unexpected{Fault::IoErr};
   }
   if (auto r = execute_batch(d, pragmas_of(kind)); !r) return Unexpected{r.error()};
+  if (auto r = cap_size(d); !r) return Unexpected{r.error()};
   if (id == 0) {
     if (auto r = exec(d, "PRAGMA application_id = " + number_text(app_id)); !r) return Unexpected{r.error()};
   }
