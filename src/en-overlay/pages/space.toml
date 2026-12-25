@@ -1897,8 +1897,8 @@ name = "Compatibility"
 sections = [{ id = "versions", title = "Versions and start", blocks = [{ kind = "component", component = "check_list", topic = "system.status", props = { field = "compatibility" } }] }]
 
 # ---- System › Performance and System › Traces (PAGES §4.6.7). Performance: EldenNet's own steps this session (the
-# reader's on T2, each reading it builds, the core's on T6) and C3's limits for the reader's; no frame cost (EldenNet
-# has no callback on GraceUI's frame in this version) and no memory (it counts none), so those tiles wait for a source;
+# reader's on T2, each reading it builds, the core's on T6), the frames it puts words over heads in (O257, by GraceUI's
+# measure) and C3's limits for the reader's and those; no memory (it counts none), so that tile waits for a source;
 # and Storage in words: the played character's file, its backups and what is held in memory. Traces: each line's call, from its request to its first page
 # shown, against C5's targets, with no text. Both live (GraceUI D252).
 
@@ -1913,7 +1913,7 @@ related = ["system.status", "system.traces"]
 help.purpose = "See how long EldenNet's own steps take while you play, and whether they stay within its limits."
 help.steps = [
   "Read the tiles: the time within which 99 in 100 of the core's steps and of the reader's finish.",
-  "EldenNet reads the game on a thread of its own, and GraceUI draws its panels: none of it runs in the game's frame.",
+  "EldenNet reads the game on a thread of its own. Only words over people's heads are placed in the game's own frame.",
   "Look down Budgets: each of EldenNet's limits beside what it measured, passed or a warning.",
   "Read Tasks for each kind of step: how many ran, their mean, the time 99 in 100 finish within, and the longest.",
   "Storage says what this version keeps, and until when.",
@@ -1922,13 +1922,13 @@ help.steps = [
 [[page.sections]]
 id = "now"
 title = "This session"
-description = "Measured on EldenNet's own threads: none of its code runs in the game's frame in this version."
+description = "Measured on EldenNet's own threads, and in the game's frame for words over people's heads."
 blocks = [{ kind = "component", component = "stat_tiles", topic = "system.performance" }]
 
 [[page.sections]]
 id = "budgets"
 title = "Budgets"
-description = "EldenNet's limits for its reader's steps, beside what it measured this session."
+description = "EldenNet's limits for reading the game and for its part of a frame, beside what it measured."
 
 [[page.sections.blocks]]
 kind = "component"

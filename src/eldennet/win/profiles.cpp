@@ -628,7 +628,9 @@ void profiles_request(Shell& s, const ec::Core& core, ov::Space& space, ov::Prof
     make(s, *g_profiles, core, space, std::move(request));
     return true;
   });
-  if (!done) space.answer_profile(request, refusal("internal"));  // a fault: still answered once
+  if (done) return;
+  en::proto::ffi_guard(en::proto::Component::DllMain,
+                       [&] { space.answer_profile(request, refusal("internal")); });  // a fault: still answered once
 }
 
 void profiles_llm_event(Shell& s, en::proto::LlmEvent event) noexcept {

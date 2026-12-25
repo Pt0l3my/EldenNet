@@ -4,7 +4,8 @@ The engine is C++20 with CMake and Ninja (O60, ARCH §2.6). It builds four ways:
 tests that need no Windows; for Windows with MinGW-w64, whose test programs run under Wine; for Windows with clang-cl
 and lld-link against Microsoft's CRT and SDK, the release build; and on Linux with Clang's sanitizers and libFuzzer.
 Every build has 0 warnings, and every module the DLL links keeps `en_dll_module`'s rules (no static object with a
-dynamic initialiser or an exit-time destructor; ARCH §3.1, §1.7).
+dynamic initialiser or an exit-time destructor; ARCH §3.1, §1.7; with Clang, no number that loses its upper part without
+a cast, ARCH §2.4).
 
 ## Linux: GCC or Clang
 
@@ -286,8 +287,9 @@ cmake --build build-cl
   at 4fafbf7>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
   commands, and each page's in-game structure (`grace-dev --dump`) matches `tests/pages/golden/`. The fixture states'
   `topics.json` are what en_overlay_tests builds (`EN_UPDATE_FIXTURES=1` writes them anew; `EN_UPDATE_GOLDENS=1` the
-  dumps), and no text of any page is cut short in the menu, at its own size and at its largest, on a full HD screen and on the Steam Deck's (`--cut-words`, GraceUI
-  0.2.143, D380). Every dump passes grace-dev's check of a mod's draw list: since GraceUI 0.2.49 (D256) what is out of view
+  dumps), no text of any page is cut short in the menu, at its own size and at its largest, on a full HD screen and on
+  the Steam Deck's (`--cut-words`, GraceUI 0.2.143, D380), and every stop of every page is within reach of a pad's
+  directions (`--reach`, GraceUI 0.2.172, D469). Every dump passes grace-dev's check of a mod's draw list: since GraceUI 0.2.49 (D256) what is out of view
   costs nothing, so Docs' document, drawn whole in game since 0.2.46 (D253), no longer exits 1 there, and the preview
   takes no exit for it. And `en_pages_browser`, in a Linux build with `EN_GRACEUI_SOURCE`, GraceUI's space check (D265,
   GraceUI 0.2.58): the checkout's own browser view, built first in its `web/` (`npm ci --ignore-scripts`, then
@@ -600,10 +602,21 @@ which must build, and once for each forbidden use of the game thread's token (a 
 assignment, a token made without `issue()`, plainly and braced), each of which must fail (`WILL_FAIL`). They take the
 build tree's lock one at a time (`RESOURCE_LOCK`), and run with `ctest -R compile_fail` in the cross builds too.
 
-R1's CI grep (ARCH §10.1, §12.1) is to allow `GameThread::issue` only in `src/en-gal/src/task.cpp` and
-`src/en-tools/src/replay.cpp`, but en-proto's own tests call it too (`src/en-proto/tests/test_thread_backend.cpp` and
-the compile-fail file). When the grep is written, its allowlist needs the token's tests (and later the GAL's `FakeSys`
-tests), or the grep should leave the `tests/` folders out, as R3's leaves `fuzz/` out.
+What a compiler can't hold of ARCH §2.4's and §10.1's rules, `en_source_rules` greps for in every module's sources, the
+tests left out (`tests/source_rules/source_rules.py`, whose first lines name the rules; in every build with Python).
+
+clang-tidy runs by hand, with the checked-in `.clang-tidy`, before a merge that touches much (ARCH §2.4, R9 and R15). Its
+tree is only configured. The clang-cl one holds every source we ship; a Linux one with clang++ adds the Linux sides:
+
+```sh
+cmake -S . -B build-tidy -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/clang-cl-xwin.cmake -DEN_WITH_CURL=OFF \
+  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+python3 -I tools/tidy/tidy.py --build build-tidy                      # every source: about half an hour on four cores
+python3 -I tools/tidy/tidy.py --build build-tidy --since origin/main  # what a change touched, by its headers too
+python3 -I tools/tidy/tidy.py --build build-tidy --deep PLACE         # the costly checks, whose findings are to be read
+```
+
+No finding of the first two stands. `.clang-tidy` says which checks are left out and why.
 
 Three checks are scripts of their own, each with its test in CTest (`ctest -R 'tools_(bindings|encyclopedia|views)$'`),
 and are run on the shipped content or on a build before a merge:

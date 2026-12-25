@@ -222,7 +222,7 @@ int run_probes(const std::string& set_path, const std::string& text, const std::
                                    [&](const auto& a) { return std::find(named.begin(), named.end(), a.name) == named.end(); }),
                     set->arms.end());
   }
-  if (seeds) set->seeds = *seeds;
+  if (seeds) set->seeds = static_cast<int>(*seeds);  // 1 to 16
   auto build = en::tools::build_probe_items(*set);
   if (!build) {
     std::fprintf(stderr, "eval: the set: %s\n", build.error().c_str());

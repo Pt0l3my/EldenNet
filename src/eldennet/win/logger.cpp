@@ -357,7 +357,7 @@ HANDLE open_log() noexcept {
 }
 
 // The line each file and each start begins with: which build wrote what follows. Its bytes.
-DWORD head_line(HANDLE f, bool goes_on) noexcept {
+DWORD head_line(HANDLE f, bool goes_on) {
   if (f == INVALID_HANDLE_VALUE) return 0;
   char out[160];
   const std::uint64_t now = since_ms();

@@ -8,6 +8,7 @@
 #include <map>
 #include <set>
 #include <string_view>
+#include <type_traits>
 
 #include <toml.hpp>
 
@@ -870,12 +871,20 @@ std::vector<std::string> Persona::seed_at(std::size_t active, std::string_view k
 }
 
 namespace {
+// The entry of a record's table that is of the kind asked for, null where there is none: never a throw.
+template <typename T>
+const T* entry(const nlohmann::json* table, const char* key) noexcept {
+  const auto* of = table == nullptr ? nullptr : table->get_ptr<const nlohmann::json::object_t*>();
+  if (of == nullptr) return nullptr;
+  const auto it = of->find(key);
+  if (it == of->end()) return nullptr;
+  if constexpr (std::is_same_v<T, nlohmann::json>) return &it->second;
+  else return it->second.template get_ptr<const T*>();
+}
 // A yes or no of `[awareness]`; `unset` where the record has none.
 bool awareness_flag(const nlohmann::json& record, const char* key, bool unset) noexcept {
-  const auto aw = record.find("awareness");
-  if (aw == record.end() || !aw->is_object()) return unset;
-  const auto it = aw->find(key);
-  return it == aw->end() || !it->is_boolean() ? unset : it->get<bool>();
+  const bool* is = entry<bool>(entry<nlohmann::json>(&record, "awareness"), key);
+  return is == nullptr ? unset : *is;
 }
 }  // namespace
 

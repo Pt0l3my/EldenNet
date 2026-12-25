@@ -129,6 +129,37 @@ class PlayTest(unittest.TestCase):
         self.assertIn("An error inside EldenNet at 46.0 s, in talks (out_of_range).", a)
         self.assertIn("at 47.0 s, in talks (out_of_range): switched off for the rest of the run.", a)
 
+    def test_the_measures_of_the_release_from_a_runs_last_lines(self):
+        cost = ("ELDENNET cost steps=900 mean_us=%d p99_us=%d max_us=2000 readings=300 reading_mean_us=90 "
+                "reading_p99_us=300 core_steps=1200 core_mean_us=40 core_p99_us=250 core_max_us=5300 t=%d\n")
+        a = answer(PLAYED + cost % (900, 9000, 80000) + cost % (120, 480, 614000) +
+                   "ELDENNET answers calls=14 shown=12 unshown=1 token_median_ms=700 page_median_ms=1100 "
+                   "page_p90_ms=2900 local=0 t=614000\n")
+        self.assertIn("In the world for 10 minutes (C1).", a)
+        self.assertIn("The reader's step: 0.12 ms on average, 99 in 100 within 0.48 ms, within the target (C3); the "
+                      "core's: 0.04 ms, 99 in 100 within 0.25 ms, the longest 5.3 ms.", a)
+        self.assertIn("The first page of 12 answers: half within 1.1 s, nine in ten within 2.9 s, within the target "
+                      "for a model in the cloud (C5).", a)
+        a = answer(PLAYED + cost % (151, 480, 80000) +
+                   "ELDENNET answers calls=3 shown=3 unshown=0 page_median_ms=2600 local=1 t=80000\n")
+        self.assertIn("within 0.48 ms, over the target (C3)", a)
+        self.assertIn("The first page of 3 answers: half within 2.6 s, over the target for a model on a server of the "
+                      "player's own (C5).", a)
+        self.assertNotIn("Words over heads", a)
+        with_words = cost.replace(" t=", " frames=%d frame_mean_us=12 frame_p99_us=%d frame_max_us=700 t=")
+        a = answer(PLAYED + with_words % (120, 480, 0, 0, 80000))
+        self.assertNotIn("Words over heads", a)  # none stood over a head
+        a = answer(PLAYED + with_words % (120, 480, 5240, 31, 80000))
+        self.assertIn("Words over heads: 5240 frames of the game's, 0.01 ms of each on average, 99 in 100 within "
+                      "0.03 ms, within the target (C3).", a)
+        self.assertIn("over the target (C3)", answer(PLAYED + with_words % (120, 480, 5240, 639, 80000)))
+        # The world left for the title and entered again: the time at the title is no play.
+        a = answer(START + "ELDENNET change what=phase to=in_world t=60000\n"
+                   "ELDENNET change what=phase to=title t=360000\n"
+                   "ELDENNET change what=phase to=in_world t=960000\n"
+                   "ELDENNET gate result=passed t=1080000\n")
+        self.assertIn("In the world for 7 minutes (C1).", a)
+
     def test_a_run_begins_at_its_boot_line_and_another_form_is_passed_over(self):
         runs = play.runs(START + "a line of someone else's\nELDENNET broken line here\n" + PLAYED)
         self.assertEqual([len(r) for r in runs], [2, 17])

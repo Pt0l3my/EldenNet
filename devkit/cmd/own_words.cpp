@@ -99,7 +99,7 @@ constexpr auto kKeys = std::to_array<Key>({
     U("archives"), U("usable"), B("oodle"), U("system_error"),
     U("words_on_end"), U("files"), U("not_read"), B("cut"), U("own_words"),
     U("binders"), U("not_there"), U("tables"), U("texts"), W("fault", kFaultWords),
-    A("found"), A("file", Type::Label), U("line"), U("word"), U("words"), B("whole"),
+    A("found"), A("file", Type::Label), U("line"), U("word"), U("words"), B("whole"), B("name"),
 });
 constexpr gal::report::Vocabulary kVocabulary{"devkit_words", 1, kKeys, 4u << 20};
 constexpr std::size_t kMostFound = 10'000;  // in the report; the log says how many there were
@@ -157,6 +157,22 @@ std::vector<TextWord> words_of(std::string_view s) {
   return out;
 }
 
+bool reads_as_name(std::string_view s) {
+  constexpr std::size_t kNameWords = 10;
+  constexpr auto kClosing = std::to_array<std::string_view>(
+      {" ", "\t", "\"", "'", ")", "]", "\xe2\x80\x99", "\xe2\x80\x9d", "\xc2\xbb", "\xc2\xa0"});
+  constexpr auto kEnding = std::to_array<std::string_view>(
+      {".", "!", "?", ",", ";", ":", "-", ">", "\xe2\x80\xa6", "\xe2\x80\x93", "\xe2\x80\x94", "\xe2\x80\x95"});
+  const auto ends = [&](std::string_view with) { return s.ends_with(with); };
+  while (true) {
+    const auto closing = std::find_if(kClosing.begin(), kClosing.end(), ends);
+    if (closing == kClosing.end()) break;
+    s.remove_suffix(closing->size());
+  }
+  return s.find('\n') == std::string_view::npos && std::none_of(kEnding.begin(), kEnding.end(), ends) &&
+         words_of(s).size() <= kNameWords;
+}
+
 void OwnWords::add(std::string_view text) {
   if (!all_.empty()) {
     all_.push_back(0);
@@ -206,7 +222,11 @@ void OwnWords::compare(std::string_view text, std::uint64_t which) {
       while (p + n < all_.size() && j + n < theirs.size() && all_[p + n] != 0 && all_[p + n] == theirs[j + n]) ++n;
       if (n < kWordsOnEnd) continue;  // two sixes with one key
       Found& f = found_[p];
-      if (n >= f.words) f.whole = (f.whole && n == f.words) || n == theirs.size();
+      if (n > f.words) f.whole = f.line = false;  // what was as long as it is no longer the longest
+      if (n >= f.words && n == theirs.size()) {
+        f.whole = true;
+        f.line = f.line || !reads_as_name(text);
+      }
       f.words = std::max(f.words, n);
       const auto at = std::lower_bound(f.texts.begin(), f.texts.end(), which);
       if (at == f.texts.end() || *at != which) f.texts.insert(at, which);
@@ -226,7 +246,8 @@ std::vector<Stretch> OwnWords::stretches() const {
     if (std::uint64_t{p} + f.words <= end) continue;
     end = std::uint64_t{p} + f.words;
     const Place& at = places_[p];
-    out.push_back({at.file, at.line, at.place, f.words, static_cast<std::uint32_t>(f.texts.size()), f.whole});
+    out.push_back({at.file, at.line, at.place, f.words, static_cast<std::uint32_t>(f.texts.size()), f.whole,
+                   f.whole && !f.line});
   }
   return out;
 }
@@ -320,6 +341,7 @@ proto::Expected<std::string, gal::report::Problem> write_report(const WordsCheck
     w.number("words", s.words);
     w.number("texts", s.texts);
     w.boolean("whole", s.whole);
+    w.boolean("name", s.name);
     w.end_object();
   }
   w.end_array();

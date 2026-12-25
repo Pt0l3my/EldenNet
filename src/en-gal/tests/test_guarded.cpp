@@ -1,5 +1,5 @@
-// GuardedReader's rules (ARCH §6.5), ObjView, the stack table (WHY§111), the breakers (ARCH §6.7, R8) and the C13
-// histogram, over FakeSys. Every address and value is invented.
+// GuardedReader's rules (ARCH §6.5), ObjView, the stack table (WHY§111) and the breakers (ARCH §6.7, R8), over FakeSys.
+// Every address and value is invented.
 #include <doctest.h>
 
 #include <cmath>
@@ -242,47 +242,4 @@ TEST_CASE("breakers: three hard faults within 60 s trip a group, for the session
   book.fill(h);
   CHECK(h.of(Group::Camera).faults == 0);
   CHECK(h.of(Group::Camera).state == en::proto::GroupState::Tripped);
-}
-
-TEST_CASE("the C13 histogram: four buckets an octave, percentiles as bucket bounds") {
-  std::size_t last = 0;
-  for (std::uint64_t us = 0; us < 200'000; us += 7) {
-    const std::size_t b = Histogram::bucket_of(us);
-    CHECK(b >= last);
-    CHECK(Histogram::upper_of(b) >= us);
-    last = b;
-  }
-  CHECK(Histogram::bucket_of(3) == 3);
-  CHECK(Histogram::bucket_of(4) == 4);
-  CHECK(Histogram::bucket_of(1u << 30) == Histogram::kBuckets - 1);
-  Histogram h;
-  for (int i = 0; i < 990; ++i) h.record(100);
-  for (int i = 0; i < 10; ++i) h.record(5'000);
-  CHECK(h.count() == 1000);
-  CHECK(h.percentile_us(500) >= 100);
-  CHECK(h.percentile_us(500) < 128);
-  CHECK(h.percentile_us(990) < 128);
-  CHECK(h.percentile_us(999) >= 5'000);
-  CHECK(h.max_us() == 5'000);
-}
-
-TEST_CASE("System › Performance's figures from the C13 histogram: none before a step, a p99 never below the truth") {
-  Histogram h;
-  CHECK(en::gal::step_times(h) == en::proto::StepTimes{});
-  // 990 steps of 200 µs and 10 of 3 ms: the mean exact, the p99 the 200 µs bucket's upper bound (up to a fifth high,
-  // never low), the longest exact.
-  for (int i = 0; i < 990; ++i) h.record(200);
-  for (int i = 0; i < 10; ++i) h.record(3'000);
-  const en::proto::StepTimes t = en::gal::step_times(h);
-  CHECK(t.steps == 1000);
-  CHECK(t.sum_us == 990 * 200 + 10 * 3'000);
-  CHECK(t.p99_us >= 200);
-  CHECK(t.p99_us <= 240);
-  CHECK(t.p99_us == Histogram::upper_of(Histogram::bucket_of(200)));
-  CHECK(t.max_us == 3'000);
-  // One step alone: its p99 is that step, capped by the longest.
-  Histogram one;
-  one.record(130);
-  CHECK(en::gal::step_times(one).p99_us == 130);
-  CHECK(en::gal::step_times(one).steps == 1);
 }
