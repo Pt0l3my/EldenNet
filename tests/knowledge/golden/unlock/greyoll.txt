@@ -7,6 +7,11 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == greyoll @ after_godrick
+known topic fact s0 text lore.beasts.vermin.pests
+    Pale creatures like prawns as tall as a man crawl about the lands touched by the scarlet rot, with spears in their
+    many arms. They make those spears themselves, so they are no mere beasts.
+known topic fact s0 text lore.beasts.wolves_and_hounds.lions
+    Old lions are kept to guard castles and forts, with a blade bound to one paw. They are quicker than they look.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs

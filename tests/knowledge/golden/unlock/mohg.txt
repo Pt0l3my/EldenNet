@@ -18,6 +18,9 @@ known topic rumour s0 text lore.beasts.the_dead.risen
     stir.
 known topic rumour s0 text lore.beasts.the_dead.risen#shades
     Pale shades linger where people died, murmuring. They answer no one and harm no one.
+known topic rumour s0 text lore.beasts.the_dead.risen#rotting
+    Not all of the walking dead are bones. Rotting corpses drift about graves and old battlefields in crowds, slow and
+    dull, and are dangerous by their number.
 known topic rumour s0 text lore.customs.faith.saint_trina
     Saint Trina is spoken of as a giver of sleep, with clerics of the saint's own. Those who tell of the saint agree on
     little else.
@@ -47,6 +50,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 known topic rumour s0 text lore.things.from_the_land.yellow_flowers
     A small flower of a dusty yellow grows all over the land, and folk say it comes up where the Erdtree's leaves once
     fell.
+known topic fact s0 text lore.beasts.horrors.tree_wardens
+    By many of the minor Erdtrees stands a huge, headless thing like a walking tree stump, with a great staff. It
+    strikes down whoever comes to the tree. Fire hurts it most.
+known topic fact s0 text lore.beasts.horrors.tree_wardens#why
+    The guards of the minor Erdtrees are called avatars. They came up when the Elden Ring was shattered, to protect the
+    Erdtree's young.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs

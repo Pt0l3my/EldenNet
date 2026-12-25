@@ -647,6 +647,28 @@ TEST_CASE("a stage met in more than one region: its `where` as the region has it
   CHECK(has(wrong("region = \"liurnia\"", "region = \"limgrave\""), "stages[0].where_in: names a region twice"));
 }
 
+TEST_CASE("a stage that lets them talk after a sleep says its state outright (K799.3)") {
+  const auto after = [](const char* state, const char* rest) {
+    return with(kWren, "state = \"asleep\"\n", "state = \"" + std::string(state) + "\"\n") +
+           "[[stages]]\nid = \"last\"\nwhen = \"runes >= 3\"\n" + rest;
+  };
+  for (const char* state : {"asleep", "senseless"}) {
+    CAPTURE(state);
+    CHECK(has(errors_of(kIndex, after(state, "gist = \"You have met.\"\n").c_str()),
+              "stages[2].state: must be set, since talk is allowed here and the stage before leaves them " + std::string(state)));
+    // Said outright, either way; or a stage where nobody talks.
+    for (const char* rest : {"state = \"awake\"\n", "state = \"asleep\"\n", "chat = \"refuse\"\nroad = \"You are gone.\"\n",
+                             "chat = \"mute\"\nroad = \"You are gone.\"\n"}) {
+      CAPTURE(rest);
+      const std::string text = after(state, rest);
+      CHECK(load_content(pack_of(kIndex, text.c_str())).has_value());
+    }
+  }
+  // Nothing is asked of a stage after one that is awake.
+  const std::string awake = after("awake", "gist = \"You have met.\"\n");
+  CHECK(load_content(pack_of(kIndex, awake.c_str())).has_value());
+}
+
 TEST_CASE("a stage's Journey line and title: read as a pair, a stage of its own, and never in a prompt (S14.3.d)") {
   const std::string journeyed = with(with(kWren, "gist = \"You have met before.\"\n", ""), "state = \"asleep\"",
                                      "state = \"asleep\"\njourney = \"The netmender spoke of the ford.\"\n"
@@ -684,7 +706,7 @@ TEST_CASE("a stage's own seed lines: kept by the later stages key by key, a stag
   // own `greet`, which `after` keeps; `last` sets its own `beckon` alone and keeps `later`'s greeting.
   const std::string seeded = std::string(kWren) +
                              "[stages.seed]\ngreet = [\"Oh. You.\", \"Leave me be.\", \"Not now.\"]\n"
-                             "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n"
+                             "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\nstate = \"awake\"\n"
                              "[[stages]]\nid = \"last\"\nwhen = \"runes >= 4\"\n"
                              "[stages.seed]\nbeckon = [\"Over here.\", \"A word.\", \"Wait.\"]\n"
                              "[seed]\ngreet = [\"Well met.\", \"Hello.\", \"Good day.\"]\n"
@@ -727,7 +749,7 @@ TEST_CASE("a stage's own seed lines: kept by the later stages key by key, a stag
 
 TEST_CASE("a persona met under a false name: a stage's own name holds until a later one sets another") {
   const std::string text = with(kWren, "state = \"asleep\"", "state = \"asleep\"\nname = \"Aldis\"") +
-                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n"
+                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\nstate = \"awake\"\n"
                            "[[stages]]\nid = \"last\"\nwhen = \"runes >= 4\"\nname = \"Wren\"\n";
   auto pack = load_content(pack_of(kIndex, text.c_str()));
   REQUIRE(pack.has_value());
@@ -749,7 +771,7 @@ TEST_CASE("a stage's own self (StageSelf): how the persona looks and speaks from
                            "[stages.self]\nwhat_they_are = \"A heap of wet nets.\"\ncadence = \"In scraps.\"\n"
                            "register = \"broken\"\nreply_words_max = 10\nopeners = []\ntics = []\n"
                            "deflections = [\"Gone.\", \"Can't.\", \"No.\"]\n"
-                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n"
+                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\nstate = \"awake\"\n"
                            "[[stages]]\nid = \"last\"\nwhen = \"runes >= 4\"\n[stages.self]\ncadence = \"Slow and whole.\"\n";
   auto pack = load_content(pack_of(kIndex, text.c_str()));
   REQUIRE(pack.has_value());
@@ -806,7 +828,7 @@ TEST_CASE("the names a persona calls others by, and what one who doesn't know it
                                 "schema = 1\nseen_as = \"a mender of nets\"\n"
                                 "calls = [{ who = \"kale\", name = \"the peddler\" }]\n");
   const std::string text = with(seen.c_str(), "state = \"asleep\"", "state = \"asleep\"\nseen_as = \"a sleeper\"") +
-                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n";
+                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\nstate = \"awake\"\n";
   const auto files = pack_of(kIndex, text.c_str());
   auto pack = load_content(files);
   REQUIRE(pack.has_value());
@@ -834,7 +856,7 @@ TEST_CASE("the names a persona calls others by, and what one who doesn't know it
 
 TEST_CASE("a stage's summary: who a persona has become, for the decisions alone, kept by the later stages") {
   const std::string text = with(kWren, "state = \"asleep\"", "state = \"asleep\"\nsummary = \"A keeper of bees.\"") +
-                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n"
+                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\nstate = \"awake\"\n"
                            "[public]\nsummary = \"A mender of nets.\"\n";
   CHECK(has(errors_of(kIndex, with(kWren, "at = \"limgrave\"", "at = \"limgrave\"\nsummary = \"A.\"").c_str()),
             "stages[0].summary: the base stage's is public.summary"));
@@ -856,7 +878,7 @@ TEST_CASE("a stage's summary: who a persona has become, for the decisions alone,
 
 TEST_CASE("a stage's name: what the speaker is called from there on, kept by the later stages") {
   const std::string text = with(kWren, "state = \"asleep\"", "state = \"asleep\"\nname = \"Jenny\"") +
-                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n";
+                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\nstate = \"awake\"\n";
   CHECK(has(errors_of(kIndex, with(kWren, "at = \"limgrave\"", "at = \"limgrave\"\nname = \"Jenny\"").c_str()),
             "stages[0].name: the base stage's is display_name_fallback"));
   CHECK(has(errors_of(kIndex, with(kWren, "state = \"asleep\"", "state = \"asleep\"\nname = \"\"").c_str()),
@@ -980,7 +1002,7 @@ TEST_CASE("O245: the visits of one who travels along later: their stages, region
       "[presence.visits]\nstages = [\"tower\"]\nnot_in = [\"roundtable\"]\nwhere = \"You show yourself to them.\"\n"
       "[[presence.visits.moment]]\non = \"land\"\nwords = \"They came into {}, a new land.\"\n"
       "[[presence.visits.moment]]\non = \"quiet\"\nwords = \"It has been quiet.\"\n[voice]";
-  const std::string text = with(kWren, "[voice]", visits) + "[[stages]]\nid = \"tower\"\nwhen = \"runes >= 3\"\n";
+  const std::string text = with(kWren, "[voice]", visits) + "[[stages]]\nid = \"tower\"\nwhen = \"runes >= 3\"\nstate = \"awake\"\n";
   const auto errors = [&](const char* from, const char* to) {
     return errors_of(kIndex, with(text, from, to).c_str());
   };
@@ -1072,7 +1094,7 @@ TEST_CASE("errors name the file, the line and the key, and never quote a value")
   }
   SUBCASE("sixteen stages at most (NPC §3.2; WHY§1230)") {
     std::string more = kWren;
-    for (int i = 0; i < 14; ++i) more += "[[stages]]\nid = \"s" + std::to_string(i) + "\"\nwhen = \"runes >= 2\"\n";
+    for (int i = 0; i < 14; ++i) more += "[[stages]]\nid = \"s" + std::to_string(i) + "\"\nwhen = \"runes >= 2\"\nstate = \"awake\"\n";
     const auto files = pack_of(kIndex, more.c_str());
     const auto sixteen = load_content(files);
     CHECK(sixteen.has_value());

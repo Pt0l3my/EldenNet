@@ -43,6 +43,13 @@ text    = "The academy trains sorcerers, and its gates are shut to strangers."
   lexicon = ["Cuckoos", "Liurnia"]
   text    = "The academy's soldiers are called Cuckoos. In the war they answered to nobody for what they did in Liurnia."
 
+  # B99: the scholars who went to war.
+  [[entry.part]]
+  id      = "battlemages"
+  audience = ["kind:sorcery", "kind:learned", "home:liurnia", "home:raya_lucaria", "kind:warrior~rumour"]
+  topics  = ["battlemage", "battle mage", "sorcerer at war"]
+  text    = "When the academy shut its gates in the war, only its battlemages went out. Their sorceries are made for fighting: one goes off like a cannon, another falls like a great hammer."
+
 # B49: what they serve is left out.
 [[entry]]
 id      = "lore.peoples.sorcerers.crystal_folk"

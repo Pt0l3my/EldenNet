@@ -467,6 +467,15 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       s.chat = enum_of<ChatMode>(*v, kChat, ChatMode::Mute);
       s.own_chat = true;
     }
+    // `state` is inherited and `chat` is not: without this, a stage after a sleep would let them talk and leave them
+    // silent, with nothing to show for it (K799.3).
+    if (i != 0 && !s.state && s.chat == ChatMode::Allowed) {
+      if (const Conscious was = p.state_at(i - 1); was == Conscious::Asleep || was == Conscious::Senseless) {
+        errors.add(file.path, s.line,
+                   at + ".state: must be set, since talk is allowed here and the stage before leaves them " +
+                       std::string(to_string(was)));
+      }
+    }
     if (const auto v = st["at"].value<std::string>()) {
       s.at = *v;
     } else if (!p.stages.empty()) {
