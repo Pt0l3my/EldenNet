@@ -94,6 +94,8 @@ def check_tree(cache, kind):
     for option in ("EN_HOOKS", "EN_ACTIONS", "EN_FREEZE"):
         if cache.get(option, "OFF") == "ON":
             raise Refused("%s must be off" % option)
+    if kind == "player" and cache.get("EN_GAME_TALK", "off") != "off":  # O267: a player's own choice, off by itself
+        raise Refused("EN_GAME_TALK must be off")
     return label
 
 
@@ -196,11 +198,13 @@ def notices(build):
     return "\n".join(out) + "\n"
 
 
-def readme(kind, label, grace_version, commit):
-    """README.txt from its template: `{{#play}}` ... `{{/play}}` stand in a play package alone."""
+def readme(kind, label, grace_version, commit, talk="off"):
+    """README.txt from its template: `{{#play}}` ... `{{/play}}` stand in a play package alone, and `{{#dry}}` ... in one
+    that makes its versions of the game's own talk and only logs them (EN_GAME_TALK, O267)."""
     with open(os.path.join(HERE, "README.txt.in"), encoding="utf-8") as f:
         text = f.read()
-    text = re.sub(r"\{\{#play\}\}\n(.*?)\{\{/play\}\}\n", r"\1" if kind == "play" else "", text, flags=re.S)
+    for part, stands in (("play", kind == "play"), ("dry", talk == "dry")):
+        text = re.sub(r"\{\{#%s\}\}\n(.*?)\{\{/%s\}\}\n" % (part, part), r"\1" if stands else "", text, flags=re.S)
     title = "EldenNet %s" % label
     text = (text.replace("@TITLE@", title).replace("@UNDERLINE@", "=" * len(title)).replace("@COMMIT@", commit)
             .replace("@GRACE_VERSION@", grace_version))
@@ -250,6 +254,7 @@ def steps(label):
 
 def package(kind, build, graceui, engine, out):
     label = check_tree(shared.cache(build), kind)
+    talk = shared.cache(build).get("EN_GAME_TALK", "off")
     commit = shared.git_commit()
     if kind == "player" and commit.endswith("+changes"):
         raise Refused("a player's package is built from a clean checkout")
@@ -273,7 +278,7 @@ def package(kind, build, graceui, engine, out):
     files += shared.gal_files()
     grace, version = graceui_files(graceui)
     files += grace
-    files.append(("README.txt", shared.crlf(readme(kind, label, version, commit))))
+    files.append(("README.txt", shared.crlf(readme(kind, label, version, commit, talk))))
     if kind == "play":
         files.append(("steps.toml", steps(label)))
     for name, source in (("LICENSE.txt", "LICENSE"), ("THIRD_PARTY.md", "THIRD_PARTY.md")):

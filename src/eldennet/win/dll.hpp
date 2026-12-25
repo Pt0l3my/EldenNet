@@ -67,6 +67,11 @@ inline constexpr bool kProbeBuild = true;
 #else
 inline constexpr bool kProbeBuild = false;
 #endif
+#ifdef EN_GAME_TALK
+inline constexpr std::string_view kGameTalk = EN_GAME_TALK;  // a test build's debug.game_talk where the file says nothing
+#else
+inline constexpr std::string_view kGameTalk = "off";
+#endif
 
 // ---- Time: QPC, the snapshots' own clock ----
 [[nodiscard]] std::uint64_t mono_ms() noexcept;   // since the machine's start, as the snapshots and the Marks

@@ -569,7 +569,8 @@ python3 -I tools/release/build.py player --build build-cl-rel --graceui <graceui
 Linux `eldennet-engine` of the same commit: no package is written while `lint --gal gal --for talk --release` says that
 a release build could not hold a conversation on gal/'s proved entries. `play` in place of `player` packs the probe build
 (`-DEN_PROBE=ON -DEN_VERSION_LABEL=0.1.0-play.N`), which may also rest on gal/'s leads, for the owner's first play of the
-whole; it is never shipped to players. The script's own notes list what else it refuses, and `en_release_package_tests`
+whole; it is never shipped to players. `-DEN_GAME_TALK=dry` beside it makes the package that follows the game's own talk
+and only logs what would have been said (O267); its README.txt says so, and a player's package is refused with it. The script's own notes list what else it refuses, and `en_release_package_tests`
 holds each reason. Before a package leaves: `sha256sum -c SHA256SUMS`, the launcher's `--help` under Wine, a fake-game
 case started from the unzipped folder, and the privacy sweep on the zip; a release's `SHA256SUMS` is then signed by hand.
 

@@ -120,6 +120,12 @@ set(EN_DLL_SOURCES
 # One DLL per flavour: `release` links en_gal_game, `probe` en_gal_game_probe and brings EN_PROBE (ARCH §2.5).
 # Each has its own version resource, configured from win/eldennet.rc.in with the build's label (and, for the probe
 # build, SpecialBuild "probe"); the label is in the log's boot line too.
+# O267 before it is on a page: what a test build does with the game's own talk while settings.toml says nothing of
+# debug.game_talk. `dry` makes the package that only logs. A release has no such default (tools/release/build.py).
+set(EN_GAME_TALK "off" CACHE STRING "The probe build's debug.game_talk where settings.toml doesn't say: off, dry, after or over")
+if(NOT EN_GAME_TALK MATCHES "^(off|dry|after|over)$")
+  message(FATAL_ERROR "EN_GAME_TALK must be off, dry, after or over")
+endif()
 function(en_dll target gal special)
   set(EN_RC_FLAGS 0x0)
   set(EN_RC_SPECIAL "")
@@ -134,6 +140,9 @@ function(en_dll target gal special)
   set_target_properties(${target} PROPERTIES OUTPUT_NAME eldennet)
   target_compile_definitions(${target} PRIVATE EN_DLL_VERSION_LABEL="${EN_VERSION_LABEL}"
     "EN_DLL_VERSION_NUMBERS=${PROJECT_VERSION_MAJOR}, ${PROJECT_VERSION_MINOR}, ${PROJECT_VERSION_PATCH}")
+  if(special)
+    target_compile_definitions(${target} PRIVATE EN_GAME_TALK="${EN_GAME_TALK}")
+  endif()
   # en_llm: the AI pages' model client (its WinHTTP loaded by its full path, never imported); en_store: T9 and the
   # playthrough files (SQLite); advapi32 for secrets.toml's access list (write_private).
   target_link_libraries(${target} PRIVATE en_shell ${gal} en_core en_store en_gal en_overlay en_voice en_llm en_proto

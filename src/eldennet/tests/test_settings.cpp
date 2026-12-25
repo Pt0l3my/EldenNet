@@ -54,6 +54,14 @@ TEST_CASE("settings: the game's own talk is left alone unless the file says how 
   CHECK(way("after") == TakenWay::After);
   CHECK(way("over") == TakenWay::Over);
   CHECK(parse_settings("schema = 2\ndebug = { game_talk = \"on\" }\n", false).refused);
+  // A test build's own way stands until the player's file says otherwise.
+  const auto unsaid = [](const char* text) { return parse_settings(text, true, TakenWay::Dry).settings.behaviour.game_talk; };
+  CHECK(unsaid("schema = 2\n") == TakenWay::Dry);
+  CHECK(unsaid("schema = 2\nnobody = 1\n") == TakenWay::Dry);  // refused, so the defaults stand
+  CHECK(unsaid("schema = 2\ndebug = { game_talk = \"off\" }\n") == TakenWay::Off);
+  CHECK(en::shell::game_talk_of("dry") == TakenWay::Dry);
+  CHECK(en::shell::game_talk_of("over") == TakenWay::Over);
+  CHECK(en::shell::game_talk_of("") == TakenWay::Off);
 }
 
 TEST_CASE("settings: ARCH §11.5's tables for later increments are accepted and not read") {

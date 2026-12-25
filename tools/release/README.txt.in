@@ -19,6 +19,18 @@ send the packed logs: F5, System, Logs, Pack all logs. If the game covers the
 panel, set it to borderless window.
 
 {{/play}}
+{{#dry}}
+ONE THING RUNS OUT OF SIGHT. When you talk to someone with the game's own talk
+key, EldenNet asks your AI provider how they would say the same in their own
+words, and only writes down in the log how long it took. The game speaks as it
+always does. With a paid provider, each such talk costs a few answers. To turn
+it off, close the game, open %APPDATA%\EldenNet\config\settings.toml in Notepad
+and add these two lines at its end (the second alone if [debug] is there):
+
+[debug]
+game_talk = "off"
+
+{{/dry}}
 INSTALL
 
 1. Unpack the folder EldenNet anywhere outside the game's own folder, and keep

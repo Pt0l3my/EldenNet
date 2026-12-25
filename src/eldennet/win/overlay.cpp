@@ -761,7 +761,8 @@ void take_config(Shell& s, SpaceState& st) {
   // Read before the pages' last change was written: that write brings another reading.
   if (!again->settings || st.unwritten || (st.posted_ms != 0 && again->at_ms <= st.posted_ms)) return;
   if (const Unsaved left = unsaved(); left.settings || (left.saved_ms != 0 && again->at_ms <= left.saved_ms)) return;
-  const en::shell::LoadedSettings now = en::shell::parse_settings(*again->settings, kProbeBuild);
+  const en::shell::LoadedSettings now =
+      en::shell::parse_settings(*again->settings, kProbeBuild, en::shell::game_talk_of(kGameTalk));
   const bool was_refused = std::exchange(s.settings_refused, now.refused);
   std::size_t taken = 0;
   if (now.refused) {

@@ -281,7 +281,8 @@ Guards look_for_guards(Shell& s) {
 // settings.toml (ARCH §11.5) into the shell, with its problems logged; the file's text, for the AI files after it.
 std::optional<std::string> read_settings(Shell& s) {
   auto [text, held] = read_config(s.paths.data + L"\\config\\settings.toml", en::shell::kMaxSettingsBytes);
-  const en::shell::LoadedSettings loaded = en::shell::parse_settings(text.value_or(""), kProbeBuild);
+  const en::shell::LoadedSettings loaded =
+      en::shell::parse_settings(text.value_or(""), kProbeBuild, en::shell::game_talk_of(kGameTalk));
   s.settings = loaded.settings;
   s.settings_refused = loaded.refused;
   set_log_level(s.settings.log_level);

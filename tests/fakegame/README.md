@@ -323,16 +323,18 @@ in what was sent, the reply in what came back, the address nowhere (O183, O239).
 `launcher-eldennet-graceui-talk-as-table`: the first conversation again, with the fake game's table cut to the fields that
 the game's own table (`gal/layouts/2.7.2.0-ww.toml`) has, as a player meets it: what the reader has no place for must not
 read as an answer of the game's. `FAKEGAME_AS_TABLE=1` in the environment cuts the table of any launcher case so.
-`launcher-eldennet-graceui-talk-taken`: the game's own talk
-in the person's own words (O267), with the switch that hides nothing (`debug.game_talk = "after"`): the player talks to the
-third near character with the game's key (`--talk-spans`), whose talk says two lines, waits five seconds for a choice and
-says one line behind the first answer (`--talk-script`: from and to in seconds of the world, and the line's number). The
-lines' words come from a file of the test's (`ELDENNET_TEST_LINES`), in place of the reader of talk scripts and the game's
-tables. Each passage has to be asked for and ready before the game comes to it, then stand on the screen within a second and a
-half of the game's own line, be told and be kept, in the person's words; no word of the game's stands in any log, and none
-of the replies' in eldennet.log. `launcher-eldennet-graceui-talk-reader`: the same talk with
-the switch that only watches (`dry`) and the devkit's own reader beside the game, as the DLL starts it: it can't read this
-game, says why, is ended and not tried again, and the talk is the game's own. `launcher-eldennet-graceui-talk-real-start`:
+`launcher-eldennet-graceui-talk-taken`: the game's own talk in the person's own words (O267), with the switch that
+hides nothing (`debug.game_talk = "after"`): the player talks to the third near character with the game's key
+(`--talk-spans`), whose talk says two lines, waits five seconds for a choice and says one line behind the first answer
+(`--talk-script`: from and to in seconds of the world, and the line's number). The lines' words come from a file of the
+test's (`ELDENNET_TEST_LINES`), in place of the reader of talk scripts and the game's tables. Each passage has to be
+asked for and ready before the game comes to it, then stand on the screen within a second and a half of the game's own
+line, be told and be kept, in the person's words; no word of the game's stands in any log, and none of the replies' in
+eldennet.log. `launcher-eldennet-graceui-talk-dry`: the same with the way of the package that only logs, where nothing
+may be shown, told or kept. `launcher-eldennet-graceui-talk-reader`: the same talk with the switch that only watches
+(`dry`) and the devkit's own reader beside the game, as the DLL starts it: it can't read this game, says why, is ended
+and not tried again, and the talk is the game's own.
+`launcher-eldennet-graceui-talk-real-start`:
 the first conversation from the real game's start, with the same cut table:
 nothing of the game's objects there for four seconds but the task hub, the characters, the HUD, the save's slot and the
 clock missing for the whole title, twenty seconds of it, and all there in the world (`--late-statics 240`). No group is
