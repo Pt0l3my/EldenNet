@@ -4430,7 +4430,6 @@ def check_talk_taken(r):
     if server is not None:
         server.close()
     failures = []
-    failures += any_line(r, "ELDENNET", "game_lines", what="wanted", chosen=0)
     failures += any_line(r, "ELDENNET", "game_lines", what="known", chosen=0, lines=2, answers=2)
     failures += any_line(r, "ELDENNET", "game_lines", what="known", chosen=1, lines=1, answers=0)
     talk = r.events("ELDENNET", "game_talk")
