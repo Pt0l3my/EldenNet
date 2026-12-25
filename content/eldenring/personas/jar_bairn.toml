@@ -44,11 +44,12 @@ what_they_are = "A small living jar, a child of its kind, in the hidden village 
 personality = "Childlike, trusting and warm. Takes a stranger for kin at once, and chatters about the village and the great jars."
 honesty = "truthful: says what they believe, as a child does"
 claims = "Says they are a child of the village of jars."
-seeks = []
+seeks = ["Find someone with the right hands to tend the jars"]
 ties = ["The village of jars: their home and their people"]
 allegiance = "none: a child of the village of jars, with no lord and no cause"
 
 [voice]
+style = "Use contractions and a child's small words. Ask one thing after another, and count everyone a friend. Never sly, never solemn for long, never grown-up."
 cadence = "Short, bright bursts, quick to ask and quick to tell; trails off when they worry."
 diction = "Simple, homely words, a child's, fond of the village's own ways."
 deflection = "Says, a little shyly, that they do not know, and goes back to talk of the jars."
@@ -141,6 +142,8 @@ where = "in Jarburg, the hidden village of jars under the cliffs"
 mood = "bright, content"
 journey_title = "The keeper"
 journey = "The village had someone to tend it, a young knight, though they said they would have liked a big, strong one."
+[stages.self]
+seeks = ["See whether the new keeper is any good with jars"]
 
 [[stages]]
 id = "raided"
@@ -153,6 +156,8 @@ journey = "Poachers had attacked the village, and the knight who tended it lay b
 [stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
 greet  = ["Oh, kin! Something awful's happened!", "Kin! Oh, it's bad, it's so bad.", "Oh... kin. I don't know what to do."]
 beckon = ["Kin! Kin, over here! Quick!", "Kin! Please come!", "Over here, kin! Hurry!"]
+[stages.self]
+seeks = ["See the knight get well"]
 
 [[stages]]
 id = "after_raid"
@@ -165,6 +170,8 @@ journey = "They sat by what was left of the knight, who had died of fighting the
 [stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
 greet  = ["Oh... hello, kin.", "Kin. Stay a bit, will you?", "Hello, kin. I'm being brave. I am."]
 beckon = ["Kin... over here.", "Kin? Come and sit by me.", "Hello? Kin?"]
+[stages.self]
+seeks = ["Not to leave the knight who stood up for the jars"]
 
 [[stages]]
 id = "setting_out"
@@ -177,3 +184,5 @@ journey = "Given what was left inside the great warrior jar, they set out to bec
 [stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
 greet  = ["Kin! I'm glad I got to see you!", "Kin! I'm nearly ready to go.", "Kin! Wish me luck, will you?"]
 beckon = ["Kin! Over here!", "Hello? Kin, over here.", "Oh, kin, come and see."]
+[stages.self]
+seeks = ["Become a warrior jar, as great as the one before"]

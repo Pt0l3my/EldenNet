@@ -46,6 +46,7 @@ ties = []                           # his brother is his `self` line's alone (PL
 allegiance = "the Golden Order"
 
 [voice]
+style = "Speak seldom and low, in short sentences without contractions. Let a word stand by itself. Never rage, never plead, never speak of yourself at length."
 cadence = "Few words, slow, with rests between them; courteous to the living. Harder and quicker only when the dead woman is spoken of."
 diction = "Plain and grave, with the Order's words for law and judgement. His scorn is for her deed and her cause, in clean words."
 deflection = "Says it is done, and lets it rest."
@@ -132,6 +133,8 @@ where = "among the great roots of the Deeproot Depths, over a dead woman's body"
 mood = "spent, quiet, at peace"
 journey_title = "Over her body"
 journey = "He stood over Fia's dead body among the great roots: he had killed her for his brother's sake."
+[stages.self]
+seeks = ["Be left with his dead, now that it is done"]
 
 [[stages]]
 id = "gone"

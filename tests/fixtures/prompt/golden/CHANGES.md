@@ -5,6 +5,10 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-25 `pilot_start` fnv1a64:802879c4025df2b7: the next two changes together: the Recall line in few words, and the
+  pilot's own sentence and next steps.
+- 2026-12-25 `pilot_middle` fnv1a64:69ac36c6722a2d98: the same.
+- 2026-12-25 `pilot_late` fnv1a64:71da05a5538712ed: the same.
 - 2026-12-25 `pilot_start` fnv1a64:dddb665f4b680660: block 11 asks for the Recall line in few words, the words above that
   answer this or "nothing" (O181, WHY§1870). 13 tokens fewer.
 - 2026-12-25 `pilot_middle` fnv1a64:740da0b0c3ae5d20: the same.
@@ -13,6 +17,10 @@ golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines 
 - 2026-12-25 `long_talk` fnv1a64:765c4e64b8b6f5c7: the same.
 - 2026-12-25 `crowded_regen` fnv1a64:a3a79146c4ffa96c: the same.
 - 2026-12-25 `over_cap` fnv1a64:839d711c2e12c307: the same.
+- 2026-12-25 `pilot_late` fnv1a64:be8236ff78168cec: the pilot's own sentence on how he speaks stands in the register's
+  place, and his wants are next steps (Lore's sheet B102). 6 tokens fewer.
+- 2026-12-25 `pilot_middle` fnv1a64:12eb1d89f2ef2067: the same. 6 tokens fewer.
+- 2026-12-25 `pilot_start` fnv1a64:76740aee1d7c80e5: the same. 7 tokens fewer.
 - 2026-12-25 `pilot_middle` fnv1a64:fc008f8bc3471b03: block 9 tells what was otherwise at the last meeting ("At your
   last meeting: in other armour."; WHY§1861). 12 tokens more.
 - 2026-12-25 `pilot_middle` fnv1a64:2dec5cb5e880c522: in block 7 the line that meets the talk best stands last, next to

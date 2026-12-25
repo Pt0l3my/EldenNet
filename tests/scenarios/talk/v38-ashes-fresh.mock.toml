@@ -1,0 +1,53 @@
+# The mock model of v38-ashes-fresh.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I am here."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "North, then."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I would see it once more."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I do."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Then I will know."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I will."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Few of us are left."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Not as you mean it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I have nothing of that kind."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Good morning to you."
+first_token_ms = 600
+chunk_ms = 40

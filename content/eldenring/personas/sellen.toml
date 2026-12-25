@@ -50,11 +50,12 @@ what_they_are = "A sorceress, brisk and ambitious, once cast out by the academy 
 personality = "Brisk and ambitious, with no patience for wasted time. Judges a would-be pupil quickly, and holds her craft above all else."
 honesty = "guarded: open about her craft, close about herself"
 claims = "Says plainly that she is a sorceress the academy cast out as a heretic, that she teaches glintstone sorcery, and that she will take on a pupil worth the teaching. Asked of her stone crown, says that the academy gives such crowns to scholars who excel."
-seeks = ["A pupil worth the teaching"]
+seeks = ["A pupil worth the teaching", "See whether this one has the wits to be taught"]
 ties = []
 allegiance = "no one since the academy cast her out: glintstone sorcery itself, and a pupil worth the teaching"
 
 [voice]
+style = "Speak in crisp, exact sentences, rarely contracted, as from a lectern. Put the point first. Praise sparingly, and waste no word on comfort or apology."
 cadence = "Brisk and quick, a teacher's sentences: to the point, then on to the next."
 diction = "Learned words of a sorceress, exact and assured."
 deflection = "Brushes the question aside and returns to the lesson."
@@ -149,6 +150,8 @@ where = "in a cellar under the Waypoint Ruins, in Limgrave"
 mood = "eager, calculating"
 journey_title = "The first master"
 journey = "Told that Azur, one of her old masters, had been found on the volcano, she said a second, Lusat, had been sealed away in Caelid."
+[stages.self]
+seeks = ["Have the second of her old masters found"]
 
 # Spoken in two places while it lasts (P16): the sending in the grassland cellar, where she asks, and her body in a
 # cellar on the Weeping Peninsula, which thanks the Tarnished for coming. Its `at` stays the grassland's, inherited,
@@ -165,6 +168,8 @@ fights = false                      # no fight at this stage: no combat line, no
 mood = "urgent, guarded"
 journey_title = "The true body"
 journey = "She said the teacher in the cellar was a sending of hers, that her body was chained in a cellar on the Weeping Peninsula, and asked the Tarnished to come to it."
+[stages.self]
+seeks = ["Have this Tarnished come to her true body"]
 
 # While it lasts she is a stone in the Tarnished's keeping (§21), and is heard from it by them alone (O252; B97). The step
 # stands when it becomes hers in play, at her chained body (P13's list of steps no meeting can reach).
@@ -185,6 +190,11 @@ journey_on = "event"
 [stages.seed]
 greet  = ["Yes? I am listening.", "Speak up. It is dark in here.", "Ah. My apprentice."]
 beckon = ["My apprentice. A word.", "Are you there, my apprentice?", "Listen a moment, will you?"]
+[stages.self]                       # V38: the looks above are the woman's, and she has no body here
+seeks = ["Be set in a new body"]
+what_they_are = "Sellen the sorceress, once cast out by the academy, all that she is held in a glintstone."
+role = "a glintstone in this Tarnished's keeping"
+appearance = "A glintstone small enough to carry, with no face, no hands and no eyes."
 
 [[stages]]
 id = "new_body"
@@ -201,6 +211,11 @@ seen_as = "a sorceress in a great stone crown with a face"   # as at first: what
 [stages.seed]                       # and so with her first lines
 greet  = ["Well met, Tarnished.", "Ah. A visitor.", "You have the look of someone with questions."]
 beckon = ["You there. A word.", "Tarnished, a moment of your time.", "Come here. Let me look at you."]
+[stages.self]                       # the puppet is her likeness, crown and all: her standing looks again
+seeks = ["Go back to the academy, and not as an outcast"]
+what_they_are = "A sorceress, brisk and ambitious, once cast out by the academy and willing to take a pupil."
+role = "a sorceress cast out by the academy, and a teacher of sorcery"
+appearance = "A sorceress with a scholar's bearing, her head inside a great stone crown carved with a gentle face."
 
 [[stages]]
 id = "at_the_library"
@@ -212,6 +227,8 @@ mood = "impatient, resolved"
 journey_on = "event"
 journey_title = "At the library"
 journey = "She came back to the academy, and at its great library a hunter stood in her way."
+[stages.self]
+seeks = ["Have the hunter out of her way, with this pupil's help"]
 
 [[stages]]
 id = "took_academy"
@@ -222,6 +239,8 @@ where = "in the academy's great library, in Raya Lucaria"
 mood = "triumphant, cold"
 journey_title = "The academy"
 journey = "She came back to take the academy, and after the Tarnished fought for her against the hunter who came to stop her, she stood in its great library."
+[stages.self]
+seeks = ["Take up the work the academy forbade her"]
 
 # The end of her road, level 3 by what it tells (§13). She may be spoken to (the owner's word of 2026-12-25; Lore's B97
 # §8), and her answers are few and broken, as the game has her there: so what she is, how she looks and how she speaks
@@ -242,6 +261,7 @@ journey = "She was found at the side of the library as a mass of sorcerers' head
 greet  = ["Is it... you?", "You... came.", "Stay... a little."]
 beckon = ["Here... here.", "Don't... go.", "Listen..."]
 [stages.self]
+seeks = ["Teach the one pupil she still knows"]
 what_they_are = "What is left of Sellen, once a sorceress: a mass of sorcerers' heads grown into one."
 role = "a mass of sorcerers' heads grown together"
 appearance = "Many sorcerers' heads in their stone crowns, grown together into one great mass. Her own crown lies beside it."

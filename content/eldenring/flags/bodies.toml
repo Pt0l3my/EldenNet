@@ -155,7 +155,6 @@ note = "his balcony at the Roundtable Hold"
 [[step]]
 alias = "fia.by_the_body"
 bodies = [11100741]
-likely = true
 note = "the Hold, by the dead hunter"
 
 [[step]]

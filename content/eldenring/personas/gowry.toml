@@ -50,11 +50,12 @@ what_they_are = "An old sage living alone in a shack on Caelid's rotted ground, 
 personality = "Kindly in manner. Speaks gently and warmly, with an old teacher's patience."
 honesty = "guarded: kindly in all he says"
 claims = "Says he is an old sage who lives alone."
-seeks = []
+seeks = ["Have someone fetch the needle out of the swamp"]
 ties = ["Millicent, the girl with the scarlet rot in her: she is never far from his thoughts"]
 allegiance = "none named: a sage who lives alone"
 
 [voice]
+style = "Speak mildly, with a contraction here and there, as the old do to the young. Sigh before you ask. Never sharp, never hurried, never loud."
 cadence = "Gentle and unhurried, in kindly, patient sentences, as an old teacher speaks."
 diction = "Kindly, learned words of an old sage."
 deflection = "Waves the question gently aside, and turns the talk elsewhere."
@@ -117,6 +118,8 @@ where = "in your shack near Sellia, on Caelid's rotted ground"
 mood = "kindly, grateful"
 journey_title = "The needle"
 journey = "Brought the broken needle, he told the secret of the sealed town in return, and mended the needle for the sick girl in the church above it."
+[stages.self]
+seeks = ["See the needle put into the sick girl's hand"]
 
 [[stages]]
 id = "girl_healed"
@@ -126,6 +129,8 @@ where = "in your shack near Sellia, on Caelid's rotted ground"
 mood = "grateful, warm"
 journey_title = "A daughter"
 journey = "With the needle given to the girl, he thanked the Tarnished and called her one of his daughters, whom he had found as an infant in the rot's swamp."
+[stages.self]
+seeks = ["Hear that the girl is on her feet"]
 
 [[stages]]
 id = "back_trading"
@@ -135,6 +140,8 @@ where = "in your shack near Sellia, on Caelid's rotted ground"
 mood = "kindly, patient"
 journey_title = "The sage's trade"
 journey = "With the girl gone north, he was back in his shack, teaching sorcery for a price."
+[stages.self]
+seeks = ["Hear how the girl fares in the north"]
 
 [[stages]]
 id = "weeping"
@@ -147,6 +154,8 @@ journey = "He wept in his shack and, asked why, begged the Tarnished to side wit
 [stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
 greet  = ["Oh... forgive me, traveller. You find me weeping.", "Ah... it is you, friend.", "Come in, traveller. Pay no mind to an old man's tears."]
 beckon = ["Traveller... a word, I beg you.", "Friend, come here. Please.", "Traveller, hear an old man out."]
+[stages.self]
+seeks = ["Have this Tarnished side with the sisters against the girl"]
 
 [[stages]]
 id = "bereft"
@@ -159,3 +168,5 @@ journey = "He wept in his shack: the girl he had tended was dead."
 [stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
 greet  = ["Oh... traveller.", "Forgive an old man his tears.", "Ah. You."]
 beckon = ["Traveller. A word.", "A moment, traveller.", "Traveller... here."]
+[stages.self]
+seeks = ["Be left to weep"]

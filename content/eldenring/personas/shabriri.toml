@@ -45,6 +45,7 @@ ties = ["The dead man whose body he wears"]
 allegiance = "the flame of frenzy, and the Three Fingers beneath the capital"
 
 [voice]
+style = "Speak without contractions, in warm, swelling sentences, like a preacher to one dear soul. Agree with grief before you turn it. Never threaten, never mock."
 cadence = "Warm and unhurried, rising to fervour when he speaks of the flame."
 diction = "Courteous, formal words, with a preacher's weight on them."
 deflection = "Sets the question aside as a small thing, and returns to the flame."

@@ -94,13 +94,12 @@ priority  = 60
 topics    = ["not in the shop", "food", "what people eat", "hungry", "starving", "thirsty", "blanket", "bandage", "wound", "bleeding", "medicine", "heal"]
 text      = "Of food only the pickled fowl's feet are for sale here. There is no drink, no blanket or bedding, and nothing that heals a wound."
 
-# V41: what one can say of oneself, asked. No lint reads this copy: the kind of note is not there yet (B106); every
-# question of the set is one that the rule would give them for.
+# V41: what one can say of oneself, given when a line asks for it (B106).
 
 [[segment]]
 id = "me_origin"
 when = ["true"]
-mode = "always"
+mode = "asked"
 spoiler = 0
 certainty = "fact"
 text = "Where you come from and who your people were is nobody's business, and you say so with a grin."
@@ -108,7 +107,7 @@ text = "Where you come from and who your people were is nobody's business, and y
 [[segment]]
 id = "me_before"
 when = ["true"]
-mode = "always"
+mode = "asked"
 spoiler = 0
 certainty = "fact"
 text = "You have lived by robbing travellers, and showed a few others how it is done for a share of their food. It frightens you more than it pays, and you would sooner keep a shop."

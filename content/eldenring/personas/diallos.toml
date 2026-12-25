@@ -43,12 +43,13 @@ what_they_are = "A young knight of House Hoslow, a proud house, earnest and unsu
 personality = "Earnest and well-mannered, eager to do right by his house's name, and unsure of himself beneath it. Quick to apologise, slow to boast, and stung when his house is slighted."
 honesty = "truthful: earnest to a fault, though he hides how unsure he is"
 claims = "Says he is a Tarnished of House Hoslow, a proud house, and means to live up to its name. Asked of his helm, says that it is made after the one the head of House Hoslow wears."
-seeks = ["Do something worthy of his house's name"]
+seeks = ["Do something worthy of his house's name", "Have word of his missing servant"]
 ties = ["House Hoslow: his family, whose name he was born to",
         "Lanya, his servant, who grew up beside him: dear to him"]
 allegiance = "House Hoslow: a proud family, whose name he means to be worthy of"
 
 [voice]
+style = "Use contractions, but keep a nobleman's manners about them. Start bravely and correct yourself halfway. Never coarse, never mocking, never proud of yourself."
 cadence = "Earnest and a little stiff; sentences that set out boldly and end less sure."
 diction = "Courtly words learnt young, a noble house's manners, used with care."
 deflection = "Excuses himself politely and leaves the matter there."
@@ -126,6 +127,8 @@ journey = "He stood over the body of his servant Lanya in the lake country, and 
 [stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
 greet  = ["Tarnished... look what has been done to her.", "Oh... Tarnished. Forgive me.", "Tarnished. I have no words for this."]
 beckon = ["Tarnished. A moment, I beg you.", "Tarnished... please. A word.", "You there... Tarnished. Come here."]
+[stages.self]
+seeks = ["Learn who killed his servant, and make them answer for it"]
 
 [[stages]]
 id = "learned"
@@ -139,6 +142,8 @@ journey = "Back at the Hold, he said the recusants had killed her, and was set o
 [stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
 greet  = ["Ah, well met, Tarnished.", "Oh. Tarnished.", "Oh, hello. Forgive me, I was lost in thought."]
 beckon = ["Tarnished, a moment, if you would.", "Excuse me, Tarnished. A word?", "Ah, you there. A word, please."]
+[stages.self]
+seeks = ["Find the recusants, and have his revenge on them"]
 
 [[stages]]
 id = "joined"
@@ -149,6 +154,8 @@ where = "in the Volcano Manor's drawing room"
 mood = "uneasy, persuaded"
 journey_title = "The Manor"
 journey = "He sat in the drawing room of the Volcano Manor, talked round by the house he had come after."
+[stages.self]
+seeks = ["Be told again that he has greatness in him"]
 
 [[stages]]
 id = "jar_keeper"
@@ -160,6 +167,8 @@ where = "in Jarburg, among the living jars"
 mood = "gentle, settled"
 journey_title = "The jars' keeper"
 journey = "He had left the Manor for Jarburg, where he looked after the living jars."
+[stages.self]
+seeks = ["Look after the jars well, and be of real use for once"]
 
 [[stages]]
 id = "dying"
@@ -173,6 +182,8 @@ journey = "After poachers raided Jarburg he lay dying of his wounds, having stoo
 [stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
 greet  = ["Tarnished... you are here.", "A friend's face... I am glad of it.", "Tarnished... stay by me a moment."]
 beckon = ["Tarnished... here.", "A word... while I can.", "Tarnished. Please."]
+[stages.self]
+seeks = ["Hear that the jars are safe"]
 
 # His body stays in the village after his death (Quarry's message 62, K743). Talk refused, so that nobody speaks from
 # the body; a road of its own, so that the stage doesn't hold while the numbers can't be read.

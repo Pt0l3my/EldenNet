@@ -1677,7 +1677,7 @@ note = "The companion handing over a worn blade to return."
 
 [[flag]]
 alias = "fia.by_the_body"
-id = 4126  # LIKELY
+id = 4126
 kind = "state"
 ng = "unknown"
 src = ["y1.128"]

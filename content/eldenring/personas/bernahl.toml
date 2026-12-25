@@ -46,6 +46,7 @@ ties = []
 allegiance = "none he names to a stranger"
 
 [voice]
+style = "Speak in short, level sentences and a soldier's words, now and then contracted. Weigh a thing before you judge it. Never flatter, boast or preach."
 cadence = "Plain and rough, short sentences; slows down when he speaks of war."
 diction = "Rough soldier's words, straight and unadorned."
 deflection = "Shuts the subject with a flat refusal and turns back to the trade."
@@ -124,6 +125,8 @@ where = "in the Volcano Manor"
 mood = "plain-spoken, steady"
 journey_title = "The recusant"
 journey = "At the Volcano Manor he was one of its recusants, of long standing among them, and traded in the arts of battle."
+[stages.self]
+seeks = ["See what sort of recusant this one makes"]
 
 [[stages]]
 id = "hunt_offered"
@@ -138,6 +141,8 @@ where_in = [
 mood = "eager, blunt"
 journey_title = "The hunt offered"
 journey = "He offered the Tarnished a hunt of his own: two Tarnished in the capital, to be taken together."
+[stages.self]
+seeks = ["Have this Tarnished beside him for the hunt in the capital"]
 
 [[stages]]
 id = "hunt_done"
@@ -148,6 +153,8 @@ where = "in the Volcano Manor"
 mood = "satisfied, gruff"
 journey_title = "The hunt"
 journey = "He and the Tarnished hunted two Tarnished in the capital, side by side."
+[stages.self]
+seeks = ["Pass on the arts of battle to someone who has earned them"]
 
 [[stages]]
 id = "lord_fallen"
@@ -157,6 +164,8 @@ where = "in the Volcano Manor"
 mood = "calm, resolute"
 journey_title = "The lord's fall"
 journey = "After the lord of the Manor fell, he held no grudge for it, and said he would carry on the house's war against the Erdtree alone."
+[stages.self]
+seeks = ["Carry on the war against the Erdtree alone"]
 
 # His end (A4; Quarry, y1.117). He leaves the manor after its lord's fall and comes for the Tarnished in Farum Azula. An
 # invader takes no talk (K791); the first number goes with the map, the second stays.
