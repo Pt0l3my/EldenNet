@@ -5,6 +5,7 @@
 #include <set>
 #include <tuple>
 
+#include "en/dk/talk_rows.hpp"
 #include "talk_calls.hpp"
 #include "talk_through.hpp"
 #include "talk_words.hpp"
@@ -17,17 +18,9 @@ using Given = TalkWords::Given;
 
 constexpr std::int64_t kSmall = 100;       // the largest number that is told
 constexpr std::uint32_t kPlaces = 8;       // of a call's numbers, that are looked at
-constexpr std::size_t kLongestRun = 1000;  // rows
 
 bool holds(Numbers sorted, std::int64_t n) {
   return n >= INT32_MIN && n <= INT32_MAX && std::binary_search(sorted.begin(), sorted.end(), static_cast<std::int32_t>(n));
-}
-
-// The place of a call's number when the call asks first (TalkNow::if_bank): one further on.
-std::optional<std::size_t> first_of(const Talk::Call& c, const TalkNow& leads, std::int32_t bank, std::int32_t kind) {
-  if (bank == 0 || c.kind != kind) return std::nullopt;
-  if (c.bank == bank) return 0;
-  return leads.if_bank != 0 && c.bank == leads.if_bank && bank == kTalkDoes ? std::optional<std::size_t>(1) : std::nullopt;
 }
 
 // Of a counted value: how many scripts have it.
@@ -468,23 +461,12 @@ SpokenRows spoken_rows(std::span<const TalkToCount> talks, std::span<const std::
   std::map<std::uint32_t, std::set<std::int32_t>> of;
   for (const TalkToCount& t : talks) {
     std::set<std::int32_t>& its = of[t.number];
-    bool unknown = false;
-    go_through_talk(
-        *t.talk, TalkMachines(*t.talk),
-        [&](std::uint32_t which, const Given& numbers) {
-          const auto place = first_of(t.talk->calls()[which], leads, leads.says_bank, leads.says_kind);
-          if (!place || *place >= numbers.size()) return;
-          const auto& n = numbers[*place];
-          if (!n) {
-            unknown = true;
-          } else if (holds(rows, *n)) {
-            its.insert(static_cast<std::int32_t>(*n));
-          } else {
-            no_row.insert(*n);
-          }
-        },
-        [](const TalkWords&) {});
-    out.unknown += unknown;
+    const NamedRows named = named_rows(*t.talk, leads);
+    for (const std::int64_t n : named.rows) {
+      if (holds(rows, n)) its.insert(static_cast<std::int32_t>(n));
+      else no_row.insert(n);
+    }
+    out.unknown += named.unknown;
     starts.insert(its.begin(), its.end());
   }
   std::map<std::int32_t, std::span<const std::int32_t>> run;  // by its start
@@ -492,7 +474,7 @@ SpokenRows spoken_rows(std::span<const TalkToCount> talks, std::span<const std::
   for (const std::int32_t start : starts) {
     const auto at = static_cast<std::size_t>(std::lower_bound(rows.begin(), rows.end(), start) - rows.begin());
     std::size_t end = at + 1;
-    while (end < rows.size() && end - at < kLongestRun && std::int64_t{rows[end]} == std::int64_t{rows[end - 1]} + 1) {
+    while (end < rows.size() && end - at < kLongestTalkRun && std::int64_t{rows[end]} == std::int64_t{rows[end - 1]} + 1) {
       if (starts.contains(rows[end])) behind.insert(rows[end]);
       ++end;
     }

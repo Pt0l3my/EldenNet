@@ -10,7 +10,11 @@
 #include "en/dk/model.hpp"
 #include "en/dk/pixels.hpp"
 #include "en/dk/placement.hpp"
+#include "en/dk/talk_leads.hpp"
+#include "en/dk/talk_rows.hpp"
 #include "en/dk/tile_mask.hpp"
+#include "en/dk/voice_pick.hpp"
+#include "en/dk/voice_sound.hpp"
 #include "next.hpp"
 
 namespace en::dk::child {
@@ -420,6 +424,49 @@ messages::Answer Reader::reply(const messages::Lines& question) {
   if (!script && script.error().kind == FaultKind::NotFound) return out;
   if (!script) return messages::Fault{question.id, word(script.error().kind)};
   return lines_of(**script, number, question);
+}
+
+messages::Answer Reader::reply(const messages::Voice& question) {
+  const auto fault = [&](FaultKind why) { return messages::Fault{question.id, word(why)}; };
+  game_.install.keep_rows();
+  if (!talks_->named) {
+    const TalkNow leads = talk_leads();
+    talks_->named.emplace();
+    talks_->scripts.each(files(), [&](std::uint32_t talk, const Talk& script) {
+      talks_->named->emplace(talk, named_rows(script, leads).rows);
+    });
+  }
+  std::vector<std::int32_t> sheet;
+  for (const auto& r : question.sheet) sheet.push_back(r.row);
+  const PersonsRows theirs = persons_rows(*talks_->named, question.talks, sheet);
+  messages::VoiceFound out;
+  out.id = question.id, out.scripts = theirs.scripts, out.rows = static_cast<std::uint32_t>(theirs.rows.size());
+  std::vector<VoicedRow> rows;
+  for (const std::size_t i : theirs.rows) {
+    if (rows.size() < kMostVoicedRows) rows.push_back({question.sheet[i].row, question.sheet[i].voices});
+  }
+  if (rows.empty()) return out;
+  if (!talks_->banks) {
+    auto banks = VoiceBanks::open(game_.install);
+    if (!banks) return fault(banks.error().kind);
+    talks_->banks.emplace(std::move(*banks));
+  }
+  const auto pick = pick_voice(game_.install, *talks_->banks, {.rows = rows, .nth = question.nth});
+  if (!pick) return fault(pick.error().kind);
+  if (pick->parts.empty()) return out;
+  const auto sound = voice_sound(game_.install, *pick);
+  if (!sound) return fault(sound.error().kind);
+  if (sound->samples.size() * 2 > messages::kMostAnswered || pick->parts.size() > messages::kMostSpoken) {
+    return fault(FaultKind::TooLarge);
+  }
+  for (const VoicePick::Part& p : pick->parts) out.parts.push_back({rows[p.row].row, p.which, p.alone});
+  out.choices = pick->choices, out.rate = sound->rate;
+  out.sound.reserve(sound->samples.size() * 2);
+  for (const std::int16_t sample : sound->samples) {
+    const auto n = static_cast<std::uint16_t>(sample);
+    out.sound += static_cast<char>(n & 0xff), out.sound += static_cast<char>(n >> 8);
+  }
+  return out;
 }
 
 messages::Answer Reader::answer(const messages::Question& question) {

@@ -5,7 +5,7 @@
 //
 // A message is two lengths of four bytes, low byte first, then the head and the body. The head is one JSON object of
 // words of ours, whole numbers and booleans, written in one way only. All that is the player's or the game's is in the
-// body: the executable's path, a text, a picture. Neither side trusts the other: whatever breaks a rule is Broken, and
+// body: the executable's path, a text, a picture, a sound. Neither side trusts the other: whatever breaks a rule is Broken, and
 // whoever reads it ends the talk.
 #include <array>
 #include <cstddef>
@@ -20,9 +20,9 @@
 
 namespace en::dk::messages {
 
-inline constexpr std::uint32_t kVersion = 3;                 // raised with every change to what stands below
+inline constexpr std::uint32_t kVersion = 4;                 // raised with every change to what stands below
 inline constexpr std::size_t kMostHead = std::size_t{16} << 10;
-inline constexpr std::size_t kMostAsked = std::size_t{128} << 10;  // the body of a question
+inline constexpr std::size_t kMostAsked = std::size_t{256} << 10;  // the body of a question
 inline constexpr std::size_t kMostAnswered = std::size_t{1} << 20;  // the body of an answer
 inline constexpr std::size_t kMostWaiting = 16;              // questions without their answer, at any time
 inline constexpr std::size_t kMostTables = 400;              // in one answer
@@ -38,6 +38,12 @@ inline constexpr std::size_t kMostKnown = 16;                // answers to what 
 inline constexpr std::size_t kMostChosen = 16;               // choices of one talk
 inline constexpr std::size_t kMostOffers = 16;               // answers to one choice
 inline constexpr std::size_t kMostLines = 32;                // before a choice, and behind each of its answers
+inline constexpr std::size_t kMostTalks = 64;                // of one person
+inline constexpr std::size_t kMostSheet = 20'000;            // rows of the talk sheet
+inline constexpr std::size_t kSheetRowBytes = 12;
+inline constexpr std::size_t kMostSpoken = 16;               // recordings in one sample
+inline constexpr std::uint32_t kMostRate = 192'000;          // samples a second
+static_assert(kMostSheet * kSheetRowBytes <= kMostAsked);
 
 // An image's levels, as both sides reckon them: the first is the image itself, each has sides half as long as the one
 // before, rounded down but never 0, and the last is the first that lies in one tile. Its tiles count from the top left,
@@ -133,7 +139,21 @@ struct Lines {
   std::vector<std::int32_t> chosen;         // what the player answers, one choice after another: kMostChosen at most
   friend bool operator==(const Lines&, const Lines&) = default;
 };
-using Question = std::variant<Open, Check, Maps, Tile, Tables, Text, Packs, Pack, Image, Lines>;
+// A sample of a person's voice for the player's own voice server (0013 §21, O260): some of what they say in the game.
+// Which rows are theirs the reader takes from the talks' scripts, so it is told the sheet's numbers, which the asker has.
+struct Voice {
+  struct Row {  // of the talk sheet
+    std::int32_t row = 0;
+    std::array<std::int32_t, 2> voices{};  // the numbers of its two voices, as they stand there
+    friend bool operator==(const Row&, const Row&) = default;
+  };
+  std::uint32_t id = 0;
+  std::vector<std::uint32_t> talks;  // the person's, all that are known: from 1 to kMostTalks, rising
+  std::uint32_t nth = 0;             // another sample, when this one isn't a good one; past the last it begins again
+  std::vector<Row> sheet;            // the whole sheet: from 1 to kMostSheet, rising
+  friend bool operator==(const Voice&, const Voice&) = default;
+};
+using Question = std::variant<Open, Check, Maps, Tile, Tables, Text, Packs, Pack, Image, Lines, Voice>;
 
 // ---- Answers.
 
@@ -239,13 +259,31 @@ struct LinesFound {
   bool more = false;                  // something was left out for a limit above
   friend bool operator==(const LinesFound&, const LinesFound&) = default;
 };
+// The sample, or none, which is no fault: then `parts` is empty, and the two counts say how far the reader came. The
+// words are the rows' own, one after the other, for the asker to read. It stands in no file and no log.
+struct VoiceFound {
+  struct Part {
+    std::int32_t row = 0;     // of the sheet
+    std::uint32_t which = 0;  // of its two voices
+    bool sure = true;         // that this recording has the row's words: its voice has no other recording
+    friend bool operator==(const Part&, const Part&) = default;
+  };
+  std::uint32_t id = 0;
+  std::uint32_t scripts = 0;  // of the talks asked for, how many have a script
+  std::uint32_t rows = 0;     // of the sheet, that this person says and nobody else does
+  std::vector<Part> parts;    // in the order they are heard, with a short pause between: kMostSpoken at most
+  std::uint32_t choices = 0;  // how many different samples `nth` has
+  std::uint32_t rate = 0;     // samples a second, kMostRate at most
+  std::string sound;          // one channel, each sample a signed number of 16 bits, low byte first
+  friend bool operator==(const VoiceFound&, const VoiceFound&) = default;
+};
 struct Fault {
   std::uint32_t id = 0;
   Outcome why = Outcome::Failed;  // never Ok
   friend bool operator==(const Fault&, const Fault&) = default;
 };
 using Answer = std::variant<Ready, Checked, MapsFound, TileDrawn, TablesFound, TextFound, Fault, PacksFound, PackFound,
-                            ImageDrawn, LinesFound>;
+                            ImageDrawn, LinesFound, VoiceFound>;
 
 // ---- A message's bytes.
 
@@ -262,7 +300,7 @@ enum class Broken : std::uint8_t {
   Word,        // a word that isn't known
   Fields,      // one missing, one too many, or one of another kind
   Range,       // a number outside its range
-  Body,        // no UTF-8, an empty path, or names that aren't one a line for each image
+  Body,        // no UTF-8, an empty path, names that aren't one a line for each image, or a sheet that isn't one
 };
 [[nodiscard]] std::string_view to_string(Broken broken) noexcept;
 

@@ -2,7 +2,6 @@
 
 #include <utility>
 
-#include "en/dk/bnd4.hpp"
 #include "en/dk/placement.hpp"
 
 namespace en::dk {
@@ -69,14 +68,21 @@ void TalkScripts::keep(std::vector<std::byte> bytes, std::size_t file, std::uint
   one_.emplace(One{talk, std::move(bytes), std::move(*script)});
 }
 
+std::optional<Binder> TalkScripts::open(const GameFiles& files, MapId map, std::vector<std::byte>& bytes) {
+  auto read = files.read(talks_path(map));
+  if (!read && read.error().kind == FaultKind::NotFound) return std::nullopt;
+  if (read) bytes = std::move(*read);
+  auto binder = read ? open_binder(bytes) : proto::Expected<Binder, Fault>(proto::Unexpected{read.error()});
+  if (binder) return std::move(*binder);
+  if (!refused_) refused_ = binder.error();
+  ++unread_binders_;
+  return std::nullopt;
+}
+
 bool TalkScripts::look(const GameFiles& files, MapId map, std::uint32_t talk) {
-  auto bytes = files.read(talks_path(map));
-  if (!bytes && bytes.error().kind == FaultKind::NotFound) return false;
-  const auto binder = bytes ? open_binder(*bytes) : proto::Expected<Binder, Fault>(proto::Unexpected{bytes.error()});
-  if (!binder) {
-    if (!refused_) refused_ = binder.error();
-    return false;
-  }
+  std::vector<std::byte> bytes;
+  const auto binder = open(files, map, bytes);
+  if (!binder) return false;
   std::optional<std::size_t> its;
   for (std::size_t i = 0; i < binder->files().size(); ++i) {
     const auto n = talk_number(binder->name(binder->files()[i]));
@@ -85,7 +91,7 @@ bool TalkScripts::look(const GameFiles& files, MapId map, std::uint32_t talk) {
     if (*n == talk && !its) its = i;
   }
   if (!its) return false;
-  keep(std::move(*bytes), *its, talk);
+  keep(std::move(bytes), *its, talk);
   return true;
 }
 
@@ -122,6 +128,27 @@ proto::Expected<const Talk*, Fault> TalkScripts::script(const GameFiles& files, 
     if (!looked_.contains(number(map)) && look(files, map, talk)) return found();
   }
   return proto::Unexpected{refused_.value_or(Fault{FaultKind::NotFound, 0, 0, 0})};
+}
+
+std::uint32_t TalkScripts::each(const GameFiles& files, const std::function<void(std::uint32_t, const Talk&)>& take) {
+  if (maps_.empty()) maps_ = every_map();
+  std::set<std::uint32_t> seen;
+  std::uint32_t unread = 0;
+  const std::uint32_t before = unread_binders_;
+  for (const MapId map : maps_) {
+    std::vector<std::byte> bytes;
+    const auto binder = open(files, map, bytes);
+    for (std::size_t i = 0; binder && i < binder->files().size(); ++i) {
+      const auto n = talk_number(binder->name(binder->files()[i]));
+      if (!n) continue;
+      places_.try_emplace(*n, Place{map, i});
+      if (!seen.insert(*n).second) continue;
+      if (const auto talk = Talk::open(binder->files()[i].bytes)) take(*n, *talk);
+      else ++unread;
+    }
+  }
+  next_ = maps_.size();
+  return unread + (unread_binders_ - before);
 }
 
 proto::Expected<const std::vector<Standing::Body>*, Fault> Standing::bodies(const GameFiles& files, MapId map) {

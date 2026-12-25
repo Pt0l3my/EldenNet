@@ -1,10 +1,12 @@
 #pragma once
 // The answers of the dashboard's reader (proposal 0013 §13.4) to the questions of en/dk/messages.hpp, from the player's
 // own game. It keeps what was read last, the tiles' list, one text binder, the icons' list and one icon's pack, where
-// the talks' scripts lie and one of them, and who stands on a few maps, and nothing else. Used by one thread.
+// the talks' scripts lie and one of them, which rows each speaks, who stands on a few maps, and where the voices'
+// recordings lie, and nothing else: no sound. Used by one thread.
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -20,6 +22,7 @@
 #include "en/dk/talk_scripts.hpp"
 #include "en/dk/text.hpp"
 #include "en/dk/texture.hpp"
+#include "en/dk/voice_banks.hpp"
 
 namespace en::dk::child {
 
@@ -84,6 +87,7 @@ class Reader {
   [[nodiscard]] messages::Answer reply(const messages::Pack& question);
   [[nodiscard]] messages::Answer reply(const messages::Image& question);
   [[nodiscard]] messages::Answer reply(const messages::Lines& question);
+  [[nodiscard]] messages::Answer reply(const messages::Voice& question);
 
   PlayerGame game_;
   std::optional<Drawn> drawn_;
@@ -93,6 +97,8 @@ class Reader {
   struct Talks {  // on its own, for a map of the standard library's may throw when it moves
     TalkScripts scripts;
     Standing standing;
+    std::optional<std::map<std::uint32_t, std::vector<std::int64_t>>> named;  // of the sheet, by every talk there is
+    std::optional<VoiceBanks> banks;
   };
   std::unique_ptr<Talks> talks_ = std::make_unique<Talks>();
 };

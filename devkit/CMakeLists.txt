@@ -29,7 +29,8 @@ target_link_libraries(en_devkit PUBLIC en_proto en_gal)
 en_link_rule(en_devkit ALLOW en_proto en_gal en_third_party)
 
 # The game's next lines (0013 §20, O267), for the reader's own process and the counts, and never for the game's.
-add_library(en_devkit_next_lines STATIC src/next_lines.cpp src/talk_leads.cpp src/talk_scripts.cpp)
+add_library(en_devkit_next_lines STATIC src/next_lines.cpp src/talk_leads.cpp src/talk_rows.cpp
+  src/talk_scripts.cpp)
 en_dll_module(en_devkit_next_lines)
 target_include_directories(en_devkit_next_lines PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(en_devkit_next_lines PUBLIC en_devkit)
@@ -121,10 +122,10 @@ endif()
 add_executable(eldennet-devkit-child WIN32 child/main.cpp child/reader.cpp child/next.cpp child/system.cpp)
 set_target_properties(eldennet-devkit-child PROPERTIES OUTPUT_NAME eldennet-devkit)
 target_compile_definitions(eldennet-devkit-child PRIVATE EN_DK_VERSION="${EN_VERSION_LABEL}")
-target_link_libraries(eldennet-devkit-child PRIVATE en_dk_messages en_devkit_next_lines en_devkit en_gal en_proto
-  Threads::Threads)
-en_link_rule(eldennet-devkit-child ALLOW en_dk_messages en_devkit_next_lines en_devkit en_gal en_proto en_third_party
-  Threads::Threads)
+target_link_libraries(eldennet-devkit-child PRIVATE en_dk_messages en_devkit_next_lines en_devkit_sound en_devkit_voices
+  en_devkit en_gal en_proto Threads::Threads)
+en_link_rule(eldennet-devkit-child ALLOW en_dk_messages en_devkit_next_lines en_devkit_sound en_devkit_voices en_devkit
+  en_vorbis en_gal en_proto en_third_party Threads::Threads)
 if(WIN32)
   configure_file(${CMAKE_CURRENT_SOURCE_DIR}/child/child.rc.in ${CMAKE_CURRENT_BINARY_DIR}/child.rc @ONLY)
   target_sources(eldennet-devkit-child PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/child.rc)
@@ -162,7 +163,7 @@ if(EN_BUILD_TESTS)
     tests/test_map_area.cpp tests/test_installed.cpp tests/test_messages.cpp tests/test_heights.cpp
     tests/test_caves.cpp tests/test_script.cpp tests/test_switches.cpp
     tests/test_talk.cpp tests/test_next_lines.cpp tests/test_talk_count.cpp tests/test_talk_named.cpp tests/invented_talk.cpp
-    tests/test_talk_scripts.cpp tests/test_next.cpp child/next.cpp
+    tests/test_talk_scripts.cpp tests/test_talk_rows.cpp tests/test_next.cpp child/next.cpp
     tests/test_image_forms.cpp tests/test_icons.cpp tests/test_voices.cpp tests/test_voice_pick.cpp
     tests/test_voice_sound.cpp tests/invented_sound.cpp tests/spoken_sound.cpp
     tests/test_model_count.cpp tests/test_own_words.cpp)

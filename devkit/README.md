@@ -15,7 +15,7 @@ later, plugin authors. The decisions are O73 to O75, O79 and O102; the plan is
 
 | `en_dk_messages` | `messages` | What EldenNet's dashboard and the program below say to each other, written, read and checked by one text of the rules for both sides (0013 §13.3, §13.4). It holds nothing of the reader, and it is all of the devkit that `eldennet.dll` may link: the configuration stops otherwise |
 | `en_devkit_voices`, `en_devkit_sound` | `include/en/dk`, `src`, `vorbis` | People's voices: which recordings make a sample of a voice, and the sample decoded, below. Only the second has libvorbis behind it (`cmake/vorbis.cmake`; THIRD_PARTY.md), and neither can reach `eldennet.dll` or the dashboard |
-| `eldennet-devkit-child` | `child` | `eldennet-devkit.exe`, the reader in a process of its own, for the dashboard's tools while the game is closed (0013 §13; proposal 0014) and for the game's next lines (proposal 0018). It answers through its two pipes: a self-test, which maps there are, one tile of a map, a binder's text tables, one text, how many icons there are, what one icon's pack holds, one tile of an image in it (0013 §18), and the next lines of somebody's talk (0013 §20). It has no command line, writes no file and no log, gives up the right to write before it reads its first message, and ends when its input closes. `eldennet.dll` starts it for the pages under Tools, with the game closed and only once the player has agreed to Safe use there; a talk's next lines are asked for while the game runs, behind a setting of their own (O267) (`src/eldennet`: `devkit.hpp`, `win/reader_process.hpp`) |
+| `eldennet-devkit-child` | `child` | `eldennet-devkit.exe`, the reader in a process of its own, for the dashboard's tools while the game is closed (0013 §13; proposal 0014) and for the game's next lines (proposal 0018) and voices (O260). It answers through its two pipes: a self-test, which maps there are, one tile of a map, a binder's text tables, one text, how many icons there are, what one icon's pack holds, one tile of an image in it (0013 §18), the next lines of somebody's talk (0013 §20), and a sample of a person's voice (0013 §21). It has no command line, writes no file and no log, gives up the right to write before it reads its first message, and ends when its input closes. `eldennet.dll` starts it for the pages under Tools, with the game closed and only once the player has agreed to Safe use there; a talk's next lines and a voice's sample are asked for while the game runs, each behind a setting of its own (O267, O260) (`src/eldennet`: `devkit.hpp`, `win/reader_process.hpp`) |
 
 The key check and the match passed on the owner's PC on 2026-12-22, on game 2.7.2.0: the keys, the indexes, the paths,
 the encryption, the digests, the packing and the binders are facts for that version (0013 §9). So are the map's models,
@@ -51,7 +51,9 @@ without keeping a bank open. `voice_pick` chooses among a person's rows: one rec
 `voice_sound` decodes the pick, in memory alone: 16 bits, one channel, at most 60 seconds, written to no file and no log.
 The sound engine leaves the code books and some bits out of its recordings, so the decoder first writes the plain Vorbis
 stream's heads and packets (`vorbis_set_up`), and libvorbis does the rest. It has decoded invented recordings alone so
-far: the tests make them with libvorbis's own encoder and compare every sample. No program links it yet.
+far: the tests make them with libvorbis's own encoder and compare every sample. The program `eldennet-devkit.exe` answers with it:
+whoever asks names the person's talks and hands over the talk sheet's numbers, and `talk_rows` finds which rows that person
+says and nobody else does.
 
 The images that a viewer is to show one day (0013 §18) are only counted so far (`image_forms`, DataPiler DP55): of up to 200
 packs of each kind how many images have which format, size and levels. No number, name or pixel of one is handed over.
