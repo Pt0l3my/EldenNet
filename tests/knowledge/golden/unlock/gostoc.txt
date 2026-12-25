@@ -581,6 +581,9 @@ known topic rumour s0 text lore.powers.dragons.ancient#war
 known topic rumour s0 text lore.powers.dragons.ancient#cult
     After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
     shape taught them as a priestess.
+known topic rumour s0 text lore.powers.grace.tarnished#eyes
+    Grace once showed as a touch of gold in the eyes of the land's people. When it was taken from the Tarnished's
+    forebears, their eyes went dull.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
