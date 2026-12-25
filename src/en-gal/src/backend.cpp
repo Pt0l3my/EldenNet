@@ -315,6 +315,7 @@ proto::Capabilities ErBackend::probe(const GameThread&) {
 
 Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto::WorldSnapshot& out) {
   if (inert_) return Unexpected{proto::ReadError::Inert};
+  reading_since_us_ = sys_.now_us();
   reader_.begin_tick();
   book_.begin_tick();
   tick_.fill(kUnread);
@@ -861,6 +862,10 @@ ErBackend::Body ErBackend::read_chr(const GameThread& gt, const ObjView& c, cons
   if (!ch.dead) {
     if (leads.animation) ch.rests = rests_in_a_pose(*leads.animation);
     if (leads.noticed && *leads.noticed >= 1) ch.noticed = *leads.noticed > 1;
+    // Loaded, near and not there: the reader's own answer, which the core's There then leaves alone.
+    if (confirmed(Fld::ChrSwitchedOn)) {
+      if (const auto on = c.bit(b_.field(Fld::ChrSwitchedOn))) ch.off = !*on;
+    }
   }
   ch.recv_dmg_type = recv;
   ch.throw_state = thr;
@@ -1865,6 +1870,7 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
               }
               if (near_leads_ && one.distance >= 0 && one.distance <= opts_.keep_within_m) {
                 // What a job asks of each: as the table has it, lead or not.
+                one.switched_on = c->bit(b_.field(Fld::ChrSwitchedOn));
                 const std::uint64_t parts_at = c->ptr(b_.field(Fld::ChrParts)).value_or(0);
                 const auto parts = parts_at != 0 ? object(gt, Group::World, Cls::Parts, parts_at, kParts, nullptr, false)
                                                  : std::nullopt;
