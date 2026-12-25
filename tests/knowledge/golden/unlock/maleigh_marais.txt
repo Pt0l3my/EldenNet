@@ -13,16 +13,34 @@ known topic rumour s0 text lore.beasts.horrors.stone_gargoyles
 known topic rumour s0 text lore.figures.as_found.tanith
     The lady of Volcano Manor, masked and dressed in white silk, has long received the Tarnished who came to her house
     as guests, gracious to each, with a silent knight beside her.
+known topic rumour s0 v0 lore.figures.carian.rennala#queen
+    Rennala is the queen who keeps to the great library of the lake's academy.
+known topic rumour s0 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
+known topic rumour s0 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
+known topic rumour s0 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 known topic rumour s0 text lore.history.shattering.sieges
     The first host to march on Leyndell in the Shattering was a league of lords. It fell apart from within before it
     could take the city, and treachery is spoken of.
 known topic rumour s0 text lore.history.shattering.sieges#second
     When a second host came against Leyndell, a defender known as the Fell Omen killed its champions, and the city held.
+known topic rumour s0 text lore.peoples.homelands.this_land#lie
+    Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with
+    the capital. Caelid lies east.
 known topic rumour s0 text lore.peoples.homelands.eochaid
     Eochaid was a small realm that is long gone. Its swords are told of still: they left the hand, and fought by their
     owner's will alone.
 known topic rumour s0 text lore.peoples.nobles.hoslow
     House Hoslow is an old fighting house, known for knights who carry the whip.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
+known topic rumour s0 text lore.places.caelid.rot_country#beasts
+    What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp.
+known topic rumour s0 text lore.places.caelid.rot_country#fire
+    Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
 known topic rumour s0 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 known topic rumour s0 text lore.places.gelmir.mountain#war
@@ -48,6 +66,17 @@ known topic rumour s0 text lore.places.leyndell.capital#walls
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 known topic rumour s0 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
+known topic rumour s0 v0 lore.places.limgrave.castle#lord
+    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
+    him do not come down whole.
+known topic rumour s0 v0 lore.places.limgrave.castle#warden
+    A horned warden has long barred the bridge to Stormveil Castle against all comers.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
 known topic rumour s0 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 known topic rumour s0 text lore.places.liurnia.manor#seat
@@ -120,14 +149,23 @@ known topic rumour s0 text lore.places.liurnia.ruins#fringe
 known topic rumour s0 text lore.places.liurnia.ruins#lookout
     A lookout tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and strikes
     at whoever comes near.
+known topic rumour s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
+    to one who carries the academy's key.
+known topic rumour s0 text lore.places.roundtable.hold
+    The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
+known topic rumour s0 v0 lore.places.volcano_manor.house#judge
+    Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
 known topic rumour s0 text lore.powers.dragons.ancient#war
     Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
     before.
 known topic rumour s0 text lore.powers.dragons.ancient#cult
     After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
     shape taught them as a priestess.
+known topic rumour s0 text lore.powers.fingers.two_fingers
+    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -304,8 +342,14 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
 
 == maleigh_marais @ after_godrick
 = as @ fresh
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -315,11 +359,23 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
 
 == maleigh_marais @ after_mohg
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v1 lore.places.leyndell.capital#king
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -329,11 +385,23 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
 
 == maleigh_marais @ after_morgott
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v1 lore.places.leyndell.capital#king
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -343,8 +411,17 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
 
 == maleigh_marais @ after_radahn
 = as @ fresh
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -355,8 +432,17 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
 
 == maleigh_marais @ after_rykard
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -367,14 +453,26 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
 
 == maleigh_marais @ ashen
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v1 lore.places.leyndell.capital#king
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
 + known topic rumour s3 text lore.places.leyndell.capital#ash
     Leyndell lies buried in ash, and little of the royal capital can be walked as it was.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -388,8 +486,17 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
 
 == maleigh_marais @ capital_reached
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -400,12 +507,24 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
 
 == maleigh_marais @ erdtree_burned
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v1 lore.places.leyndell.capital#king
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -419,8 +538,17 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
 
 == maleigh_marais @ festival
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -434,14 +562,26 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
 
 == maleigh_marais @ late_on
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s2 v1 lore.places.leyndell.capital#king
     Morgott, the king who held Leyndell unseen through the Shattering, is dead.
 + known topic rumour s3 text lore.places.leyndell.capital#ash
     Leyndell lies buried in ash, and little of the royal capital can be walked as it was.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -455,7 +595,10 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
 
 == maleigh_marais @ midway
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.powers.grace.road#on
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic fact s1 v2 lore.powers.grace.road#on
@@ -464,8 +607,17 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
 
 == maleigh_marais @ two_runes
 = as @ fresh
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord

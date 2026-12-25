@@ -108,6 +108,11 @@ without = ["lore.peoples.ancients.night_folk#offence"]   # she knows better (B68
 [[belongs.tie]]
 to = "lore.places.limgrave.church"
 
+[[belongs.tie]]                     # her father, and the powers that chose her: no hearsay to her (B119)
+to = "lore.figures.golden_lineage.radagon#base"
+[[belongs.tie]]
+to = "lore.powers.fingers.two_fingers#base"
+
 [[belongs.tie]]                     # her own house: her counsellor names her its first heir while she is served
 to      = "lore.figures.carian.rennala"
 when    = ["since('in_service')"]
