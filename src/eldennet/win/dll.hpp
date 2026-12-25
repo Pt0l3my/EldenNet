@@ -601,7 +601,7 @@ void conversation_out(Shell& s, en::core::Outputs& out) noexcept;
 
 // ---- The game's own lines for the talk at hand (game_lines.cpp; O267) ----
 // T6, after each step of the core: what it wants to know of the talk; asked for once, whenever it changes.
-void lines_want(const std::optional<en::core::TalkWant>& want) noexcept;
+void lines_want(Shell& s, const std::optional<en::core::TalkWant>& want) noexcept;
 // T6, each wake, with the newest snapshot or none: the reader of the game's talk scripts beside the game while
 // debug.game_talk is on and the Tarnished in the world, and the answer, for the core, once it is there.
 [[nodiscard]] std::optional<en::core::CoreInput::GameLines> lines_tick(Shell& s, const en::core::Core& core,

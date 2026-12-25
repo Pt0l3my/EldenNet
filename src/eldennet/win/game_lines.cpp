@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "dll.hpp"
+#include "en/proto/ffi_guard.hpp"
 #include "en/shell/talk_read.hpp"
 #include "en/shell/talk_scripts.hpp"
 #include "reader_process.hpp"
@@ -38,29 +39,32 @@ namespace {
 
 constexpr std::uint64_t kUseMs = 60'000;  // from one of the log's lines on what the reader uses to the next
 
-// T6's alone. (std::optional's own constructor is constexpr: nothing runs when the DLL is loaded.)
-constinit std::optional<en::core::TalkWant> g_want{};
-constinit bool g_asked = false;  // since the last answer
-
 struct Talk {
+  std::optional<en::core::TalkWant> wanted;  // by the core, now
+  bool asked = false;                        // since the tests' file last answered
   ReaderPipe process;
   TalkScripts scripts;
   TalkReading reading;
-  std::optional<en::core::TalkWant> want;  // as last given to the reading, and whose it was
+  std::optional<en::core::TalkWant> want;    // as last given to the reading, and whose it was
   TalkWhose whose;
-  bool warmed = false;                     // the game's tables proved, before the first talk needs them
-  std::uint64_t used_ms = 0;               // the last look at what the reader uses
-  std::uint8_t words = 0;                  // the talk's words, as last logged
+  bool warmed = false;                       // the game's tables proved, before the first talk needs them
+  std::uint64_t used_ms = 0;                 // the last look at what the reader uses
+  std::uint8_t words = 0;                    // the talk's words, as last logged
   Talk(std::wstring program, std::string game)
       : process(std::move(program)), scripts(process, std::string(kVersionLabel), std::move(game)) {}
 };
-constinit Talk* g_talk = nullptr;  // made when the setting is first on, never destroyed
+constinit Talk* g_talk = nullptr;  // T6's alone: made when the setting is first on, never destroyed
 
 // The game's own executable, for the reader's first question; empty for none.
 std::string game_path() {
   std::wstring room(32'768, L'\0');
   const DWORD n = GetModuleFileNameW(nullptr, room.data(), static_cast<DWORD>(room.size()));
   return n > 0 && n < room.size() ? utf8_of(std::wstring_view(room.data(), n)) : std::string();
+}
+
+Talk& talk(const Shell& s) {
+  if (g_talk == nullptr) g_talk = new Talk(s.paths.dll_dir + L"\\eldennet-devkit.exe", game_path());
+  return *g_talk;
 }
 
 // What the reader's process holds and has cost so far: the first package's question (Quarry's ESQ24.5).
@@ -131,9 +135,8 @@ TalkWhose whose_of(const Talk& t, const std::optional<en::core::TalkWant>& want,
 std::optional<en::core::CoreInput::GameLines> read_talk(Shell& s, const en::proto::WorldSnapshot* snapshot, bool on,
                                                         std::uint64_t now) {
   if (!on && (g_talk == nullptr || !g_talk->scripts.runs())) return std::nullopt;
-  if (g_talk == nullptr) g_talk = new Talk(s.paths.dll_dir + L"\\eldennet-devkit.exe", game_path());
-  Talk& t = *g_talk;
-  const std::optional<en::core::TalkWant> want = on ? g_want : std::nullopt;
+  Talk& t = talk(s);
+  const std::optional<en::core::TalkWant> want = on ? t.wanted : std::nullopt;
   TalkWhose whose = whose_of(t, want, snapshot);
   if (want && whose.row == 0) return std::nullopt;  // nobody by that handle was seen yet
   // A body that walks on to the next square is the same one: what was asked for them holds.
@@ -195,11 +198,13 @@ std::optional<en::core::CoreInput::GameLines> from_file(const en::core::TalkWant
 
 }  // namespace
 
-void lines_want(const std::optional<en::core::TalkWant>& want) noexcept {
+void lines_want(Shell& s, const std::optional<en::core::TalkWant>& want) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
-    if (want == g_want) return;
-    g_want = want;
-    g_asked = want.has_value();
+    if (!want && g_talk == nullptr) return;
+    Talk& t = talk(s);
+    if (want == t.wanted) return;
+    t.wanted = want;
+    t.asked = want.has_value();
   });
 }
 
@@ -210,10 +215,11 @@ std::optional<en::core::CoreInput::GameLines> lines_tick(Shell& s, const en::cor
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
 #if EN_PROBE
     if (GetEnvironmentVariableW(L"ELDENNET_TEST_LINES", nullptr, 0) != 0) {
-      if (!std::exchange(g_asked, false)) return;
-      out = from_file(*g_want);
-      log(Line("game_lines").word("what", "known").num("chosen", out ? out->choices : 0)
-              .num("lines", out ? out->ahead.size() : 0).num("answers", out ? out->answers.size() : 0));
+      if (g_talk == nullptr || !std::exchange(g_talk->asked, false)) return;
+      out = from_file(*g_talk->wanted);
+      if (!out) return;
+      log(Line("game_lines").word("what", "known").num("chosen", out->choices).num("lines", out->ahead.size())
+              .num("answers", out->answers.size()));
       return;
     }
 #endif

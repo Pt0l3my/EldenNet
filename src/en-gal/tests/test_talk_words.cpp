@@ -65,7 +65,11 @@ struct Talking {
   std::vector<proto::TalkTold> told(const proto::TalkAsk& a, double seconds = 2.0) {
     r.io.talk_count = 0;
     r.io.talk_ask = a;
+    AllocWatch::news = 0;
+    AllocWatch::deletes = 0;
     r.run(seconds, 60, true);
+    CHECK(AllocWatch::news.load() == 0);  // the game's thread neither takes memory nor gives it back (R6)
+    CHECK(AllocWatch::deletes.load() == 0);
     return {r.io.talk.begin(), r.io.talk.begin() + static_cast<std::ptrdiff_t>(r.io.talk_count)};
   }
   bool all_ok() {
