@@ -169,7 +169,7 @@ text    = "A highway follows the east shore of Liurnia's lake north from the cli
 
   [[entry.part]]
   id      = "soldiers"
-  topics  = ["academy's soldiers", "soldiers of the lake", "camps on the highway", "garrison"]
+  topics  = ["academy's soldiers", "soldiers of the lake", "camps on the highway", "garrison", "liurnia"]
   text    = "Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take every traveller for an enemy."
 
   # B28: a landmark.
