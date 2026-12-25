@@ -52,3 +52,14 @@ only suspects what the gift means. Rogier speaks of a friend and companion witho
 D. Both wordings are in the drafts as `next`; V41's pack keeps the first ones, since it was out already.
 
 **Next.** If V41 bears it out, the same for the other 35.
+
+**Later the same day: where the second half of the rule is too loose.** "Nothing was found, and the line says you" also
+holds for the lines that only keep a talk going: "Are you sure?", "Would you wait here for me?". On 40 such lines the
+notes would have come 40 times, on 40 more 36 times. I tried a list of phrases that stop it. It worked on the 40 it was
+written for and hardly at all on the next 40 (28 still came), so no list will do it. One plain part helps and costs
+nothing: **the second half asks for a question** (a question mark, or a question word first). Of the 160 real questions
+none is lost by it, and 21 of the 80 empty lines fall away.
+
+What is left costs 40 to 70 words in a turn where nothing else was found. Whether it does harm is what V41's U counts:
+a note's matter told though nobody asked. If U fails there, the second half goes, and the words of the first are
+widened. The words alone find 28, 39, 15 and 10 of the four lists of 40.
