@@ -35,6 +35,13 @@ hardest stages. Three no longer fitted: Hyetta as maiden asked as if she expecte
 has arrived now. Varré, beaten on his lord's ground, praised with a smile, and is tired and bitter now, without his
 example lines. Gostoc over his dead lord murmured humbly, and gloats there until he remembers who is listening.
 
+**Subjects.** What a person starts a talk about can't be changed by a stage. I read all of them, and six had a word that
+goes stale; each has one now that holds on the whole road: Boc is small among bigger folk (no more "plain"), Nepheli
+speaks of what is worth a fight, Hyetta of what the light asks, Gostoc of the gate and the ways around it, Sellen of
+what the academy did to her, Kenneth of the state of the land. Corhyn's on prayers and churches don't fit the ashes, and
+Tanith's on guests don't fit her lord's body; these stay, since no neutral word would do. Nobody speaks first in the
+first build that can be played, so nothing hangs on it yet.
+
 **The same in the one line that two decisions read.** Who is spoken to, and who speaks first, is decided by a summary
 of each person, and a stage may have its own (P18). Six had one, and Sellen's last. Sixteen more have one now, where
 the first meeting's would mislead: Ranni in the doll, Latenna with the Tarnished, Sellen in the stone and in the new
