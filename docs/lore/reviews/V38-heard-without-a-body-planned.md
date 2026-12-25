@@ -1,5 +1,7 @@
 # V38: heard without a body, or without the one they had
 
+**Run and read on 2026-12-25:** the results are in `V38-to-V41-what-they-showed.md`.
+
 **For:** Lore. **Runs on:** the owner's two models, once the three can speak. **Sets:** `tests/v38/v38.toml` on
 `feat/lore`. **Words under test:** B97.
 
