@@ -4001,6 +4001,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-25, engine 208de15f, WHY§1920): that side is built and tested on the stand-in game with nothing hidden
     (proposal 0018 §8), and the wording's first run on the owner's models is read (WHY§1921). Next: Quarry's reader far
     enough to reach a line, then a package that only logs what would have been ready in time.
+    Later the same day (WHY§1922): a third wording was run beside it and is no better. The shipped one stays.
 - u The prompts after the owner's reading of them beside SkyrimNet's [active]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
@@ -5424,6 +5425,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     tricks, was run on the owner's two models and read: one plain sentence takes the made-up roads and days from 34 to 10
     of 120 and costs one ordinary answer; none of them stops an odd word said to order, and that is left. Before it goes into
     the prompt, a set of what each character does know is with the owner, to show that it silences nothing true.
+    Later the same day (WHY§1923): that set is read. The sentence takes the made-up things from 48 to 10 of 252, but
+    Ranni then says that she never heard of Stormveil, for her notes hold nothing on it. Every character is asked about
+    twenty great names at every build now (engine 4d12e6a6); Lore closes the 31 gaps found, and then the sentence goes
+    into block 1, after one more short run.
     And clang-tidy, which the design counts on, has read every source for the first time (WHY§1914): no fault that a
     player could meet; from now on it is a command with a checked-in configuration.
 - b GraceUI in game: the close matrix, the Steam Deck and HDR, the ABI and handshake tests, pairing

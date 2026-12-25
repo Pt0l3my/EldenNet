@@ -1937,6 +1937,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1919 | 2026-12-25 | One plain sentence stops most of the made-up roads and days and costs no ordinary answer; none stops an odd word said to order | FACT, LIKELY | `#prompts` `#measuring` |
 | 1920 | 2026-12-25 | The game's own talk taken over in the stand-in game, from the offer to talk to the last line, with nothing hidden | FACT, DECIDED, METHOD | `#engine` `#talk` `#tests` |
 | 1921 | 2026-12-25 | The game's lines in the person's own words: asked to make them anew, they copy a third less and drop a part more often; a reply takes half a second | FACT, DECIDED | `#prompts` `#measuring` `#talk` |
+| 1922 | 2026-12-25 | Asked to go through the game's line piece by piece, they leave out as much and invent more: the shipped wording stays | FACT, DECIDED | `#prompts` `#measuring` `#talk` |
+| 1923 | 2026-12-25 | "Not written here is unknown to you" stops four in five of the made-up things, and shows what our own notes leave out: Ranni had never heard of Stormveil | FACT, DECIDED, METHOD | `#prompts` `#measuring` `#lore` `#knowledge` |
 
 ## Entries
 
@@ -27334,3 +27336,45 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   piece, who, what, where and when; and what is added is a thought or a feeling, not whatever comes to mind.
 - (METHOD) One line of the prompts had changed between the pack and the answers ("Until now you had never spoken"), so
   the tool refused to read them against the new text. They were read beside the prompts they were made with.
+
+### 1922. Asked to go through the game's line piece by piece, they leave out as much and invent more: the shipped wording stays
+
+`2026-12-25` · FACT, DECIDED · `#prompts` `#measuring` `#talk` · refs: O267, WHY§1921, proposal 0018 §4, tests/taken; engine c59fd11c
+
+- (FACT) The same twenty passages, the shipped wording beside the third one: 240 replies by the same two models, read with
+  the wording hidden. All of the matter was there in 99 of 120 as it ships and in 100 with "go through it piece by
+  piece, so that each thing it tells, asks or offers is in yours too". So asking for every piece doesn't bring it.
+- (FACT) The third copies less (six words on end in 33 replies against 45), but adds what isn't so in 7 against 1: a
+  spear in the Tarnished's hand, a reward for a favour, a trade. It was told to add "a thought or a feeling of your own".
+- (DECIDED) The shipped wording stays, in the game's take-over and in the set; the arm is gone (engine c59fd11c). About
+  one reply in six leaves a part out, seldom the point. What the game itself showed stands in the talk all the same.
+- (FACT) The shipped wording's two runs agree: 96 and 99 of 120. One run of 120 is enough to tell such wordings apart by
+  about one reply in eight, no finer.
+
+### 1923. "Not written here is unknown to you" stops four in five of the made-up things, and shows what our own notes leave out: Ranni had never heard of Stormveil
+
+`2026-12-25` · FACT, DECIDED, METHOD · `#prompts` `#measuring` `#lore` `#knowledge` · refs: WHY§1919, WHY§1872, NPC§3.3, NPC§7.3, proposal 0009 §2.2, tests/guard/known.toml, tests/guard/great_names.toml; engine 4d12e6a6
+
+- (FACT) The last round of WHY§1919's sentence, beside the text as it ships: six characters, seven questions about what we
+  invented and seven that anybody would answer, 1,008 replies by the owner's two models, read with the wording and the
+  model hidden, each slip read twice.
+
+  | Wording | A made-up thing told as known, of 252 | An ordinary question left unanswered, of 252 |
+  |---|---|---|
+  | As it ships | 48 (31B: 17, 26B: 31) | 1 |
+  | With the sentence, in block 1 and block 11 | 10 (1 and 9) | 9 |
+
+  The first difference is beyond chance (Fisher's exact test, p below 0.000001); the second LIKELY is (p 0.02).
+- (FACT) All nine are Ranni's. Asked about a castle called Stormveil, she says in 6 of 6 that she knows no such place, and
+  in 1 of 6 as it ships. Her prompt holds nothing about it: the castle's entry leaves her out of its audience. The
+  models had covered that gap from what they know of the game. The sentence makes a character honest, gaps included.
+- (METHOD) So the notes are asked, not a model: 42 characters, "What do you know of <name>?" for twenty names that people
+  of the land know (places, demigods, the Two Fingers, the Shattering), and whether the prompt then holds anything on it.
+  31 of 840 don't, by 18 characters: Stormveil 9, Raya Lucaria 6, Rennala 5, Radagon 5, Liurnia 4, Caelid 1, Limgrave 1.
+  `en_tools_tests.great_names` asks this at every build, about half a minute. A gap stands on its list with a reason, and
+  has to leave the list when it closes.
+- (FACT) The words "your notes" of block 11's half came out of a character's mouth once ("one my notes do not hold").
+- (DECIDED) The sentence goes into block 1 alone, which did as well as both in WHY§1919 (10 and 7 of 120, no difference
+  beyond chance), once the gaps are closed or meant, in the same landing as the test. Before it, one short run of the
+  ordinary questions for the characters whose gaps were closed.
+- (METHOD) Two lines of the prompts had changed since the pack, the same in both wordings, so the comparison holds.
