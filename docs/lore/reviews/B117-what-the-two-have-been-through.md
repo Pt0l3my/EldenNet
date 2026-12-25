@@ -6,10 +6,10 @@
 ## The fault
 
 Past somebody's first stage, and with no talk remembered, the prompt says: "What has passed between you and this
-Tarnished is told above, and you remember no earlier talk with them." I read the late prompts of eight later
-moments whole, and saw that the sentence is untrue where nothing above it tells of this Tarnished. A script that goes
-through every later stage with talk (188 of them) found 37 such stages, in 20 people. Millicent on the plateau, for one, said nothing
-of who had brought her the needle that keeps her alive: the line that tells it stood for one stage only.
+Tarnished is told above, and you remember no earlier talk with them." I read the late prompts of eight later moments
+whole, and saw that the sentence is untrue where nothing above it tells of this Tarnished. A script that goes through
+every later stage with talk (188 of them) found 37 such stages, in 20 people. Millicent on the plateau, for one, said
+nothing of who had brought her the needle that keeps her alive: the line that tells it stood for one stage only.
 
 ## The mend
 
