@@ -1881,6 +1881,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1905 | 2026-12-25 | Every stop of every page is within reach of a pad; the check for it is not yet safe to run each time | FACT, METHOD | `#graceui` `#pages` `#tests` |
 | 1906 | 2026-12-25 | A game closed while a thread opens a file could end as a crash: the C++ runtime is left alone at the process's end | FACT, DECIDED | `#engine` `#launcher` `#graceui` `#tests` |
 | 1907 | 2026-12-25 | The empty chat box came back after an internal error; and no box closes as idle while it is being written in | FACT, DECIDED | `#engine` `#overlay` `#tests` |
+| 1908 | 2026-12-25 | An internal error loses none of the player's words, and a play's logs are read from the page's own archive | FACT, METHOD | `#engine` `#logs` `#tests` |
 
 ## Entries
 
@@ -26399,3 +26400,19 @@ ARCH §8.4
   for a minute, but nothing said so.
 - (DECIDED) The overlay tells the core that the line changed, at most every 10 s and with nothing of what was typed,
   and the two minutes begin again. Nothing of it is logged. An open box that nobody touches still closes.
+
+### 1908. An internal error loses none of the player's words, and a play's logs are read from the page's own archive
+
+`2026-12-25` · FACT, METHOD · `#engine` `#logs` `#tests` · refs: ARCH§8.9, NPC§5.7, O255, O258, WHY§1829, WHY§1907
+
+- (FACT) A line named with `@` to somebody else waits until the page up has played out. An internal error in that time,
+  or content read again, dropped it, and nothing said so. It is now the draft of the box it was sent from (engine
+  89f33307), as it already was where the other walks off. After an error nobody else's box opens.
+- (FACT) A line whose own step failed was in no box and in no record either: the overlay had emptied its input, and the
+  step's record is thrown away with the step. The core reads the event it held once more as it lets the talk go, and
+  keeps the words for the next opening, once. The same goes for the text of a box that was being closed.
+- (METHOD) Quarry's walk at random (`test_walk.cpp`: every word typed is said, or in a box) now has the internal error
+  among its steps. Thirty thousand walks lose no word. With one line of the code broken on purpose it fails within 900.
+- (METHOD) `tools/calls/play.py` and `calls.py` open the `.7z` that Pack all logs makes, without unpacking it to the disk,
+  so a player's evening is read from the one file. play.py tells of Floating Text, what was said unasked and why not,
+  errors inside, and crash records.

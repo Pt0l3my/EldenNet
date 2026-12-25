@@ -2343,8 +2343,10 @@ an event's audience bounds every reader: a speaker choice offers only candidates
   the second disables it for the session (R8). *As built (2026-12-25, WHY§1829, engine 1349f4c9):* four parts, each inside a
   handler of the core's step: the conversation, what is said unasked, the memory jobs, and the bark pools' job. A reset
   lets go of what the part was doing: the conversation ends as after any fault, its calls cancelled and what was said
-  kept, and the box with nobody in it (O255) goes for good, with the same notice (WHY§1907); a memory being written is put off (its job's error `internal`). Off, the part's calls and hints go, the level is
-  L3, and the talk key says why. An exception outside the four leaves the step: the shell puts a new core in the old
+  kept, and the box with nobody in it (O255) goes for good, with the same notice (WHY§1907). No word of the player's goes
+  with it: a line that waited, for the page up or behind a reply, and one the exception came upon as it was taken, is the
+  draft of the box's next opening (WHY§1908). A memory being written is put off (its job's error `internal`). Off, the
+  part's calls and hints go, the level is L3, and the talk key says why. An exception outside the four leaves the step: the shell puts a new core in the old
   one's place for the `core_fault` banner alone, shuts the gate, cancels the calls and gives the game its input back.
 
 ```cpp
