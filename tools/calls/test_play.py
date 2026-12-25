@@ -4,12 +4,19 @@
 """
 import contextlib
 import io
+import lzma
 import pathlib
+import re
+import struct
 import sys
 import tempfile
 import unittest
+import zlib
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import calls  # noqa: E402
+import packed  # noqa: E402
 import play  # noqa: E402
 
 START = """ELDENNET boot pid=7 dll=eldennet.dll version=9.9.9-play.9 t=0
@@ -37,7 +44,91 @@ def answer(text, i=-1):
     return "\n".join(play.answer(play.runs(text)[i]))
 
 
+def packed_as_eldennet_does(files):
+    """A `.7z` in the one form src/eldennet/src/archive.cpp writes: one LZMA stream, a plain header behind it."""
+    def number(n):
+        if n < 0x80:
+            return bytes([n])
+        return b"\xff" + struct.pack("<Q", n)
+
+    lzma1 = {"id": lzma.FILTER_LZMA1, "dict_size": 1 << 16, "lc": 3, "lp": 0, "pb": 2}
+    pack = lzma.LZMACompressor(lzma.FORMAT_RAW, filters=[lzma1])
+    held = {n: t for n, t in files.items() if t}
+    whole = b"".join(held.values())
+    stream = pack.compress(whole) + pack.flush()
+    head = bytes([1, 4, 6, 0, 1, 9]) + number(len(stream)) + bytes([0, 7, 11, 1, 0, 1, 0x23, 3, 1, 1, 5, 93])
+    head += struct.pack("<I", 1 << 16) + bytes([12]) + number(len(whole)) + bytes([0, 8, 13]) + number(len(held))
+    if len(held) > 1:
+        head += bytes([9]) + b"".join(number(len(t)) for t in list(held.values())[:-1])
+    head += bytes([10, 1]) + b"".join(struct.pack("<I", zlib.crc32(t)) for t in held.values()) + bytes([0, 0, 5])
+    names = b"\0" + "".join(n + "\0" for n in files).encode("utf-16-le")
+    head += number(len(files)) + bytes([17]) + number(len(names)) + names
+    if len(held) != len(files):
+        bits = bytearray((len(files) + 7) // 8)
+        for i, t in enumerate(files.values()):
+            bits[i // 8] |= 0 if t else 0x80 >> i % 8
+        none = len(files) - len(held)
+        head += bytes([14]) + number(len(bits)) + bytes(bits)
+        head += bytes([15]) + number((none + 7) // 8) + (((1 << none) - 1) << -none % 8).to_bytes((none + 7) // 8, "big")
+    head += bytes([0, 0])
+    first = struct.pack("<QQI", len(stream), len(head), zlib.crc32(head))
+    return packed.SIGNATURE + struct.pack("<I", zlib.crc32(first)) + first + stream + head
+
+
 class PlayTest(unittest.TestCase):
+    def test_the_archive_that_pack_all_logs_makes_is_read_as_the_folder_is(self):
+        files = {"eldennet.log": (START + PLAYED).encode(), "requests.log": b"", "crashes/crash-1.json": b"{}",
+                 "GraceUI/graceui.log": b"GRACEUI boot\n"}
+        whole = packed_as_eldennet_does(files)
+        self.assertEqual(packed.read_7z(whole), files)
+        with tempfile.TemporaryDirectory() as d:
+            at = pathlib.Path(d) / "EldenNet-logs.7z"
+            at.write_bytes(whole)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(play.main([str(at), "--short"]), 0)
+                self.assertEqual(play.main([d]), 1)  # a folder with the archive in it, and no log
+            self.assertIn("Crash records: crashes/crash-1.json", out.getvalue())
+            self.assertIn("Run 2 of 2: EldenNet 9.9.9-play.9", out.getvalue())
+            self.assertIn("no eldennet.log here, but: EldenNet-logs.7z", out.getvalue())
+            sent = "[2026-03-09 01:02:03.040] " + '{"request": 17, "purpose": "reply", "body": {}}\n'
+            at.write_bytes(packed_as_eldennet_does({"requests.log": sent.encode(), "replies.log": b""}))
+            out = io.StringIO()
+            self.assertEqual(calls.main([str(at)], out), 0)
+            self.assertEqual(out.getvalue().split()[0], "17")
+            for i in (9, 20, 40, len(whole) - 3):  # a byte of it changed: refused, never half read
+                at.write_bytes(whole[:i] + bytes([whole[i] ^ 0x55]) + whole[i + 1:])
+                with contextlib.redirect_stdout(io.StringIO()) as said:
+                    self.assertEqual(play.main([str(at)]), 1)
+                self.assertIn("can't be read", said.getvalue())
+            at.write_bytes(whole[:-5])
+            with self.assertRaises(ValueError):
+                packed.Logs(at)
+
+    def test_every_word_of_the_talk_key_has_its_sentence(self):
+        source = (HERE.parents[1] / "src/en-core/src/conversation/conversation.cpp").read_text(encoding="utf-8")
+        written = set(re.findall(r'note_key\("([a-z_]+)"', source))
+        self.assertGreater(len(written), 5)
+        self.assertEqual(written - set(play.KEYS), set())
+
+    def test_floating_text_the_unasked_lines_and_an_error_inside(self):
+        a = answer(PLAYED + "ELDENNET key what=free who=none t=40000\n"
+                   "ELDENNET floating page=head state=on body=1 t=41000\n"
+                   "ELDENNET floating page=foot state=on body=1 t=42000\n"
+                   "ELDENNET floating_run frames=600 moved=580 spent_us=9000 mean_us=15 gap_us=33400 t=43000\n"
+                   "ELDENNET bark_note what=admitted id=1 trigger=engaged class=bark seed=1 why=none t=44000\n"
+                   "ELDENNET bark_note what=admitted id=2 trigger=low_hp class=bark seed=0 why=none t=45000\n"
+                   "ELDENNET bark_note what=shown id=1 trigger=engaged class=bark seed=1 why=none t=45100\n"
+                   "ELDENNET bark_note what=dropped id=2 trigger=low_hp class=bark seed=0 why=gate.scripted t=45200\n"
+                   "ELDENNET part_fault part=conversation off=0 kind=out_of_range t=46000\n"
+                   "ELDENNET part_fault part=conversation off=1 kind=out_of_range t=47000\n")
+        self.assertIn("The talk key, 1 time from 40.0 s: the box opened with nobody at hand.", a)
+        self.assertIn("Floating Text: pages went over a head 1 time and to the foot of the screen 1 time; 600 frames "
+                      "drawn, 580 of them moved, the camera's readings 33.4 ms apart at most.", a)
+        self.assertIn("Said unasked: 1 shown of 2 let through; not shown: 1 gate scripted.", a)
+        self.assertIn("An error inside EldenNet at 46.0 s, in talks (out_of_range).", a)
+        self.assertIn("at 47.0 s, in talks (out_of_range): switched off for the rest of the run.", a)
+
     def test_a_run_begins_at_its_boot_line_and_another_form_is_passed_over(self):
         runs = play.runs(START + "a line of someone else's\nELDENNET broken line here\n" + PLAYED)
         self.assertEqual([len(r) for r in runs], [2, 17])
