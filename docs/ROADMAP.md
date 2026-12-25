@@ -5551,6 +5551,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     kind of server they didn't know. Next: the first package with voices.
     Later the same day (WHY§1883, WHY§1884): the second check spoke, in the sample's own voice; the words wait up to two
     seconds for theirs, and the page has a button that makes and opens the recordings' folder.
+    The first package with voices, 0.1.0-prealpha.11 with GraceUI 0.2.173, went to the owner that evening: 31 cases of
+    the stand-in game pass on it.
 
 ### S17.3 Later [idea]
 
