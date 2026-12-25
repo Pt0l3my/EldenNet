@@ -288,6 +288,38 @@ TEST_CASE("a line sent while the box moves to another waits in their box") {
   }
 }
 
+TEST_CASE("a text left with somebody outlives a line named to them with `@` in another's box") {
+  Rig r;
+  r.observer = true;
+  r.add(character(kWren, 4100, 2.0f, 5.0f));
+  r.keeper(9.0f, 60.0f);
+  r.hears = std::vector<std::string>{"lantern_keeper", "wren"};
+  r.open_box();
+  REQUIRE(r.conv.partner() == "wren");
+  r.close(proto::CloseReason::Escape, "About that net");
+  r.find(kWren)->dist_m = 9.0f;
+  r.find(kWren)->bearing_deg = 60.0f;
+  r.keeper(2.5f);
+  r.wait(3250);
+  r.open();
+  REQUIRE(r.conv.partner() == "lantern_keeper");
+  r.ui(proto::UiEvent{proto::UiEvent::Submit{"Will you mend my net?", "wren"}});
+  REQUIRE(r.conv.partner() == "wren");
+  CHECK(r.last.ui.chat.draft.empty());  // the box is the line's
+  r.delta("For a price. ");
+  r.finish();
+  r.wait(6000);
+  r.close(proto::CloseReason::Escape);
+  REQUIRE(r.conv.state() == ConvState::Closed);
+  r.keeper(9.0f, 60.0f);
+  r.find(kWren)->dist_m = 2.0f;
+  r.find(kWren)->bearing_deg = 5.0f;
+  r.wait(3250);
+  r.open();
+  REQUIRE(r.conv.partner() == "wren");
+  CHECK(r.last.ui.chat.draft == "About that net");
+}
+
 TEST_CASE("a box that goes with its line stays gone when the line moves to another, picked or named with `@`") {
   Rig r;
   two(r);

@@ -306,3 +306,38 @@ TEST_CASE("the box with nobody in it closes after two minutes, and never under t
   r.wait(121000);
   CHECK_FALSE(r.conv.box_open());
 }
+
+TEST_CASE("a text left with somebody outlives a line they answer from the box with nobody in it") {
+  Rig r;
+  r.observer = true;
+  r.open_box();
+  r.close(proto::CloseReason::Escape, "About  that lantern");
+  alone(r, 14.0f, {"lantern_keeper"});
+  CHECK(r.last.ui.chat.draft.empty());  // theirs, not anybody's
+  SUBCASE("the box gone with the line") { r.send("Still burning?"); }
+  SUBCASE("the box closed after it") {
+    r.say("Still burning?");
+    r.delta("Aye, still. ");
+    r.finish();
+    r.wait(6000);
+    r.close(proto::CloseReason::Escape);
+  }
+  SUBCASE("another line sent in it, and words typed after that") {
+    r.say("Still burning?");
+    r.delta("Aye, still. ");
+    r.finish();
+    r.wait(6000);
+    r.say("All night?");
+    r.close(proto::CloseReason::FocusLost, "And who");
+  }
+  const bool typed = r.of(Commit::Kind::PlayerSaid).size() == 2;
+  r.keeper(40.0f);
+  r.wait(3000);
+  REQUIRE(r.conv.state() == ConvState::Closed);
+  CHECK_FALSE(r.toasted("Not sent: your line waits in the chat box."));  // that is for a line that was sent
+  r.keeper(2.5f);
+  r.wait(3250);
+  r.open();
+  REQUIRE(r.conv.partner() == "lantern_keeper");
+  CHECK(r.last.ui.chat.draft == (typed ? "About that lantern And who" : "About that lantern"));
+}

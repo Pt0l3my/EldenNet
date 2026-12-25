@@ -285,7 +285,10 @@ struct KeptDraft {
   std::string persona;
   std::string text;
   Mono until = 0;
-  std::string sent;  // of it, the lines that were sent and never went (keep_waiting): the box doesn't hold them
+  // At its head, what no box holds: lines that were sent and never went (keep_waiting), and a text from before a talk
+  // that a line began, whose box never showed it (unshown). `line`: one that was sent is among it.
+  std::string sent;
+  bool line = false;
 };
 
 }  // namespace
@@ -1067,9 +1070,9 @@ struct Conversation::Impl {
     return {};
   }
 
-  void keep_draft(const std::string& persona, const std::string& text) {
+  void keep_draft(const std::string& persona, const std::string& text, std::string sent = {}, bool line = false) {
     std::erase_if(drafts, [&](const KeptDraft& d) { return d.persona == persona; });
-    if (!text.empty()) drafts.push_back(KeptDraft{persona, text, now + T::kDraftMs, {}});
+    if (!text.empty()) drafts.push_back(KeptDraft{persona, text, now + T::kDraftMs, std::move(sent), line});
   }
 
   // The lines sent to `persona` that never went, of the draft kept for them.
@@ -1090,23 +1093,38 @@ struct Conversation::Impl {
     }
     line = clean_line(line);
     if (line.empty()) return;
-    std::string sent = clean_line(line + " " + kept_sent(conv->persona_id));
-    keep_draft(conv->persona_id, clean_line(line + " " + kept_draft(conv->persona_id)));
-    drafts.back().sent = std::move(sent);
+    keep_draft(conv->persona_id, clean_line(line + " " + kept_draft(conv->persona_id)),
+               clean_line(line + " " + kept_sent(conv->persona_id)), true);
   }
 
-  // The box closed with `text` in it. The lines that never went are not in the box, and stay before its text.
+  // The box closed with `text` in it, or none: its line was taken. What the box never held stays, before its text.
   void box_closed(const std::string& persona, const std::string& text) {
     std::string sent = kept_sent(persona);
     if (sent.empty()) return keep_draft(persona, text);
-    keep_draft(persona, clean_line(sent + " " + text));
-    drafts.back().sent = std::move(sent);
+    const std::string all = clean_line(sent + " " + text);
+    keep_draft(persona, all, std::move(sent), line_waits(persona));
+  }
+
+  // A talk begun by a line, its box opened with nothing in it: what waited for them stays theirs for the next box.
+  void unshown(const std::string& persona) {
+    for (KeptDraft& d : drafts) {
+      if (d.persona == persona) d.sent = d.text = clean_line(d.text);
+    }
+    conv->box_draft.clear();
+  }
+
+  // Whether a line that was sent waits for them unseen.
+  [[nodiscard]] bool line_waits(const std::string& persona) const {
+    return std::ranges::any_of(
+        drafts, [&](const KeptDraft& d) { return d.persona == persona && d.until > now && d.line; });
   }
 
   // The draft for a box that opens: all of it is the box's own text from here on.
   [[nodiscard]] std::string draft_for_box(const std::string& persona) {
     for (KeptDraft& d : drafts) {
-      if (d.persona == persona) d.sent.clear();
+      if (d.persona != persona) continue;
+      d.sent.clear();
+      d.line = false;
     }
     std::string own = kept_draft(persona);
     // What was typed for whoever hears is typed for them now, if nothing else was.
@@ -1220,23 +1238,13 @@ struct Conversation::Impl {
     const Free f = std::move(*free);
     free.reset();
     keep_draft({}, {});
-    // What waits for them from an earlier talk stays theirs for the next box: this one's text is the line.
-    const std::string& id = cast()->persona(to->binding.persona).id;
-    std::optional<KeptDraft> before;
-    for (const KeptDraft& d : drafts) {
-      if (d.persona == id && d.until > now) before = d;
-    }
     open(*to, nullptr, f.id);
-    conv->box_draft.clear();
+    unshown(conv->persona_id);  // this box's text is the line
     conv->spoke_up = true;
     conv->hearing = f.hearing;
     std::erase(conv->hearing, conv->persona);
     if (in->world.gap_hold) conv->gap_since = now;  // S14.1.q: the line waits for the gate, as in an open talk
     on_submit(e);
-    if (before) {
-      std::erase_if(drafts, [&](const KeptDraft& d) { return d.persona == before->persona; });
-      drafts.push_back(std::move(*before));
-    }
   }
 
   // The box with nobody in it, each step: what closes an open box closes it.
@@ -1317,7 +1325,7 @@ struct Conversation::Impl {
       const Candidate* c = hearer(to);
       if (c == nullptr || !would_open(*c)) return give_back(to, line);
       if (e.leaves) box_goes();  // the new conversation's box is as this one's
-      keep_draft(conv->persona_id, {});
+      box_closed(conv->persona_id, {});
       conv->retarget = snap()->chars[c->chr].handle;
       conv->retarget_line = std::move(line);
       end(EndReason::Retarget, false);
@@ -1326,7 +1334,7 @@ struct Conversation::Impl {
     // The line is taken: a box that goes with it is gone from here (the overlay answers Close{Shut}, its input empty),
     // and the conversation goes on without it, until the talk key brings it back or one of its ends comes.
     if (e.leaves) box_goes();
-    keep_draft(conv->persona_id, {});  // the box held input: its own text, not the store's copy, is the draft now
+    box_closed(conv->persona_id, {});  // the box held input: its own text, not the store's copy, is the draft now
     const bool addressed = !to.empty();  // `@` the header's target: theirs, with no decision (§9.2)
     // A later line replaces the queued one, never committed (§6.3): behind a reply not yet up, or a pick (§9.2), or
     // while a gap-only closure holds the talk (S14.1.q).
@@ -2323,7 +2331,7 @@ struct Conversation::Impl {
     conv.reset();
     // A line that never went is their draft again: said, where no open box shows it.
     const auto kept = [&] {
-      if (!boxed && !kept_sent(was).empty()) toast(ToastClass::Status, proto::ToastLevel::Info, kLineKept);
+      if (!boxed && line_waits(was)) toast(ToastClass::Status, proto::ToastLevel::Info, kLineKept);
     };
     if (!next) kept();
     if (next) {
@@ -2331,8 +2339,7 @@ struct Conversation::Impl {
         open(*c2);
         if (line) {
           // §3.5: the `@` line, the new conversation's first; the line was sent, so no draft comes back with the box.
-          keep_draft(conv->persona_id, {});
-          conv->box_draft.clear();
+          unshown(conv->persona_id);
           if (!boxed) {
             // The box went with the line, or the player closed it before the page up ended: it stays so, and they are
             // answered as the old partner would have answered. The line that waited is their draft, for its next opening.
@@ -2340,8 +2347,8 @@ struct Conversation::Impl {
             conv->gone = went;
             conv->esc_closed = by_esc;
             if (draft) {
-              keep_draft(conv->persona_id, *draft);
-              drafts.back().sent = std::move(*draft);
+              const std::string waits = clean_line(kept_sent(conv->persona_id) + " " + *draft);
+              keep_draft(conv->persona_id, waits, waits, true);
               draft.reset();
             }
           }
@@ -2353,8 +2360,8 @@ struct Conversation::Impl {
         // was sent before it and before what was typed since.
         const std::string sent = kept_sent(was), typed = kept_draft(was).substr(sent.size());
         std::string lines = clean_line(sent + " " + *line + " " + draft.value_or(std::string()));
-        keep_draft(was, clean_line(lines + " " + typed));
-        drafts.back().sent = std::move(lines);
+        const std::string all = clean_line(lines + " " + typed);
+        keep_draft(was, all, std::move(lines), true);
         kept();
       }
     }
