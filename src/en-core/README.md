@@ -280,7 +280,7 @@ the conversation part B's (above); the core holds both.
   index and the records and keeps every other file as `others`, the overrides applied; `load_speech`
   (`speech_content.hpp`) then loads `prompts/` into a `DialoguePrompt` (every block's part, the five registers, a clean
   lint) and `lexicon/banned.toml` and `safety.toml` into a `SpeechLint`, and runs block 2's content lint: each enabled
-  persona's block 2, rendered alone at each of its stages, past its 120 tokens is an error for shipped content and a
+  persona's block 2, rendered alone at each of its stages, past its 130 tokens is an error for shipped content and a
   `test_only` persona, and a warning for the player's own record (`content_warnings()`), which still renders. Any error
   refuses the whole pack and the old content stays, whichever speech parts the core was given. On success the
   built-in lint and prompt forward to the new pair; a reply already open keeps the lexicon it opened with.

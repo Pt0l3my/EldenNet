@@ -40,7 +40,8 @@ the Tarnished with no body (`[presence.visits]`'s `where`; O245), with `stage.wh
 
 Every name is always present (null, `""` or `[]` when unset), so the templates' names are fixed and the load's lint
 checks them: `name` (as the game shows it), `name_alone` (block 2's: `name` less a trailing `persona.title` after a
-space or comma, compared without regard to case; whole when it is only the title or has no title; O196), `pronoun`, `possessive`, `register`, `words_max`, `persona.*` and
+space or comma, compared without regard to case; whole when it is only the title or has no title; O196),
+`persona.identity_names` (the record's `identity` starts with "You are ", so block 2 puts no name before it; O254), `pronoun`, `possessive`, `register`, `words_max`, `persona.*` and
 `stage.*` (above); `persona.self` (block 3's later truths: the open `self` units of the NPC's knowledge file, in the
 file's order; proposal 0006 §5); `standing.tied` and `standing.land`, each `{known, heard, believed}` (block 5b's
 lines); `kb.know`, `kb.heard` and `kb.believe` (block 7's knowledge lines by certainty, each list in the selection's
@@ -62,16 +63,18 @@ comes with memory (v0.3). The Tarnished's words go in through `quote()`.
 
 The templates are `prompts/dialogue/NN_*.j2|md`, one per block: `01` to `05`, `05b`, `06` to `11`; any other numbered
 part refuses the load. Each block is rendered alone (a block that renders nothing is left out), and the blocks'
-messages are merged by role, keeping their breakpoints: cache A after block 1, one after block 5, cache B after 5b
-(left out with 5b when it is empty). `report()` gives each block's estimate against its cap and what the trim took;
-the trim and the budgets are dialogue_prompt.hpp's, whose cap table sums to 4,210 (`kBlockCapsSum`, within the 4,220
-hard cap; 3,490 and 3,500 until O204). Engine's ruling on the two blocks whose fields could pass their caps (WHY§388):
+messages are put together in `kPromptOrder` and merged by role. The prompt opens with who the persona is, by name
+(blocks 2, 3 and 4), then how people speak here (block 1), then 5 onwards (the owner, 2026-12-25). Two breakpoints are
+kept: one after block 5, cache B after 5b (left out with 5b when it is empty). `report()` gives each block's estimate
+against its cap and what the trim took; the trim and the budgets are dialogue_prompt.hpp's, whose cap table sums to
+4,220 (`kBlockCapsSum`, the hard cap; 4,210 until O254, 3,490 under a hard cap of 3,500 until O204). Engine's ruling on
+the two blocks whose fields could pass their caps (WHY§388):
 
 - **Block 7** is trimmed to its 1,000 tokens (280 until O204) by the knowledge lines the talk chose, the last first (NPC §7.3, priority
   3); past the 3,520 target the same lines go after block 6's history and block 8's keepsakes and before the nearby
   others. Its since-line, cue and `always` lines are never trimmed. `RenderedPrompt::topics_trimmed` says how many
   went, so the conversation records as shown only what the prompt held.
-- **Block 2** stays at 120 tokens and is never trimmed, though identity, role, summary and appearance at their schema
+- **Block 2** has 130 tokens (120 until the name opened every one, O254) and is never trimmed, though identity, role, summary and appearance at their schema
   caps come to about 300. The content's load checks it whole for each persona's every stage (`block_tokens`,
   speech_content.hpp): past its cap it is an error for shipped and test content, and a warning for the player's own
   files, which still render under the hard cap. The prompt goldens' fixtures are held to it too (`golden check`).

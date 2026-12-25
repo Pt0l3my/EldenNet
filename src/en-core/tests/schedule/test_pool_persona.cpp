@@ -268,8 +268,8 @@ TEST_CASE("pool persona: the prompt is the persona's block at the key's stage, i
     return t;
   };
   const std::string sys = text(in, 0);
-  CHECK(sys.find("one named character") != std::string::npos);
-  CHECK(sys.find("Who speaks: Blaidd") != std::string::npos);
+  CHECK(sys.starts_with("Who speaks: Blaidd"));  // the one it is for, before anything else (the owner, 2026-12-25)
+  CHECK(sys.find("for them, one character in") != std::string::npos);
   CHECK(sys.find("What they do: a warrior who keeps his own counsel") != std::string::npos);
   CHECK(sys.find("Where their road stands now: The man you hunted is dead") != std::string::npos);
   CHECK(sys.find("The only proper names they may use: Blaidd.") != std::string::npos);
