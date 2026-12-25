@@ -502,8 +502,10 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
     plan.answers_file = read_folder(c) / widen(kAnswersFile);
   }
   if (c.steps) {
-    ListFolder folder = make_steps_folder(c);
     plan.steps = &c.steps->file;
+  }
+  if (c.steps && !c.steps->file.steps.empty()) {
+    ListFolder folder = make_steps_folder(c);
     plan.steps_pace_s = c.o.steps_pace_s;
     plan.steps_start = std::move(folder.start);
     if (folder.path) plan.answers_file = *folder.path / widen(kAnswersFile);
@@ -596,6 +598,17 @@ int do_start(Ctx& c) {
     c.steps = load_steps(*c.o.steps);
     if (!c.steps) return kExitUsage;
   }
+#if defined(EN_LAUNCHER_SHOTS)
+  // A play package of a probe tree is started by a double click, with its list beside the launcher.
+  if (!c.steps && !c.o.read && !c.o.vanilla && c.o.spike == w::Spike::None) {
+    const fs::path beside = c.p.exe_dir / widen(kListBeside);
+    std::error_code ec;
+    if (fs::exists(beside, ec)) {
+      c.steps = load_steps(narrow(beside.wstring()));
+      if (!c.steps) c.steps = List{unread_list(), {}};
+    }
+  }
+#endif
   explain_last_crash(c.p);
   const Found found = find_game(GameAsk{c.o.game, c.o.steam}, c.p, c.cfg, c.game, true);
   say("discovery how=%s found=%d libraries=%zu manifests=%zu", found.how, found.exe ? 1 : 0, found.libraries,

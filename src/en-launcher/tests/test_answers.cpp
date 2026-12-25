@@ -62,6 +62,20 @@ TEST_CASE("answers: a package's steps become the panel's: where, what to do, wha
   CHECK(own[3].detail == "Send the logs.");
 }
 
+TEST_CASE("answers: a list that cannot be read leaves one row that says so, and nothing to answer") {
+  TaskList list(steps_tasks(unread_list()));
+  list.start(0);
+  const auto rows = list.rows(5000);
+  REQUIRE(rows.size() == 1);
+  CHECK(panel_title(rows) == "EldenNet: the steps");
+  CHECK(rows[0].title == "The list of steps can't be read");
+  CHECK(row_text(rows[0]).find("The game runs as usual") != std::string::npos);
+  MoreKeys keys;
+  keys.answers = keys.wrong_key = keys.skip_key = true;
+  CHECK(more_buttons(keys, rows).empty());
+  CHECK(button_text(rows[0], true).empty());
+}
+
 TEST_CASE("answers: each step ends with the tester's word, and the panel shows one step's text at a time") {
   TaskList list(steps_tasks(list_of(kList)));
   list.start(0);

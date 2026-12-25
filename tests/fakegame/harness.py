@@ -845,6 +845,7 @@ def check_steps(result):
     failures += any_line(result, "LAUNCHER", "task", n=2, of=6, by="test", mark=1, answer="wrong")
     failures += any_line(result, "LAUNCHER", "task", n=4, of=6, by="test", mark=1, answer="skipped")
     failures += any_line(result, "LAUNCHER", "mark", n=4)
+    failures += any_line(result, "LAUNCHER", "panel", closed=1)
     failures += said(result, "EldenNet steps: ", "Task 1 of 6: Look round. Where: the plaza Turn once. What should happen: "
                                                  "Nothing. About 1 minute.")
     lines = steps_answers(result)
@@ -922,7 +923,7 @@ def check_steps_file(result):
     failures += any_line(bad, "LAUNCHER", "steps", ok=0)
     need(any(l.startswith("EldenNet steps: ") and "object" in l for l in bad.lines), "why it is refused: %s" % bad.lines[-4:],
          failures)
-    need(not any(r.events("FAKEGAME", "init") for r in result.runs), "a game was started", failures)
+    need(not any(r.events("LAUNCHER", "started") for r in result.runs), "a game was started", failures)
     return failures
 
 
@@ -944,6 +945,42 @@ case("launcher-steps-pictures", steps_args(pace=5, frames=1800), program="{launc
      env=dict(GALTEST_ENV, EN_GALTEST_LOOK="120,200", ELDENNET_TEST_ANSWERS="2=skip|4=picture|5=wrong",
               ELDENNET_TEST_NOTE="5=" + ANSWER_WORDS),
      what="pictures and a note beside a list of steps: " + " ".join(check_steps_pictures.__doc__.split()))
+def play_package(paths):
+    """A play package as its tester has it: the launcher in a folder of its own, its list beside it."""
+    home = os.path.join(paths["case"], "package")
+    os.makedirs(home)
+    shutil.copy2(paths["launcher"], os.path.join(home, "eldennet-launcher.exe"))
+    paths["launcher"] = os.path.join(home, "eldennet-launcher.exe")
+    with open(os.path.join(home, "steps.toml"), "wb") as f:
+        f.write(STEPS_FILE.encode())
+
+
+def break_the_list(paths, _):
+    with open(os.path.join(os.path.dirname(paths["launcher"]), "steps.toml"), "wb") as f:
+        f.write(STEPS_BROKEN.encode())
+
+
+def check_steps_beside(result):
+    """A start without an option takes the list that lies beside a probe build's launcher; one that cannot be read does not
+    stop the game: the panel says so and has nothing to answer, and no folder is made for it."""
+    good, bad = result.runs
+    failures = any_line(good, "LAUNCHER", "tasks", count=6, panel=1, steps="play-harness")
+    failures += any_line(good, "LAUNCHER", "answers", on=1, file=1)
+    need(len(steps_answers(result)) >= 1, "no answers' file", failures)
+    failures += any_line(bad, "LAUNCHER", "steps", ok=0) + any_line(bad, "LAUNCHER", "tasks", count=1, panel=1)
+    failures += said(bad, "EldenNet steps: ", "The list of steps can't be read")
+    need(not bad.events("LAUNCHER", "answers") and not bad.events("LAUNCHER", "notes") and
+         not bad.events("LAUNCHER", "shots"), "a list that was refused asks for answers", failures)
+    failures += any_line(bad, "LAUNCHER", "started", ok=1) + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(bad)
+    need(not os.path.exists(steps_home(result, 2)), "a folder for a refused list", failures)
+    return failures
+
+
+PLAY_ARGS = LGAME + ["--dll", "{galtest}"] + game(frames=300)
+case("launcher-steps-beside", PLAY_ARGS, again=[PLAY_ARGS], between=break_the_list, program="{launcher}",
+     needs=LGAL_NEEDS + ("pictures",), toolchains=("clang-cl",), timeout=180, prepare=play_package, env=GALTEST_ENV,
+     check=check_steps_beside,
+     what="a play package's own list: " + " ".join(check_steps_beside.__doc__.split()))
 case("launcher-steps-crash", steps_args(pace=2, frames=720, then=["--crash", "av-read", "--crash-at", "400"]),
      program="{launcher}", needs=LGAL_NEEDS, toolchains=("clang-cl",), timeout=240, prepare=with_steps(STEPS_FILE), env=GALTEST_ENV, check=check_steps_crash,
      again=[steps_args(pace=1, frames=600), steps_args("--steps-anew", pace=1, frames=300)],
@@ -15371,7 +15408,7 @@ def check_own_again(result):
     failures += any_line(third, "LAUNCHER", "job", folder=0)
     need(not third.events("LAUNCHER", "job") or not any(e.get("folder") == "1" for e in third.events("LAUNCHER", "job")),
          "the changed file was given a folder", failures)
-    need(not third.events("FAKEGAME", "init") and files_under(home) == after, "the refused file changed something",
+    need(not third.events("LAUNCHER", "started") and files_under(home) == after, "the refused file changed something",
          failures)
     return failures
 
@@ -15388,7 +15425,7 @@ def check_own_refused(result):
     for n, (run, reason) in enumerate(zip(result.runs, reasons), 1):
         problems = [l for l in run.lines if l.startswith("LAUNCHER job ok=0")]
         need(problems and re.search(reason, " ".join(problems)), "session %d's reason: %s" % (n, problems), failures)
-        need(not run.events("FAKEGAME", "init"), "session %d started the game" % n, failures)
+        need(not run.events("LAUNCHER", "started"), "session %d started the game" % n, failures)
     need(not os.path.exists(job_home(result.paths)), "a refused file made a folder", failures)
     # What a tester sends back of a job that never had a folder (O228): the launcher's log, with its reason.
     last = os.path.join(os.path.dirname(job_home(result.paths)), "launcher-last.log")

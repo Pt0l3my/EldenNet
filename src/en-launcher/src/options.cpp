@@ -361,7 +361,7 @@ std::string usage_text() {
          "  --steps FILE         beside a plain start: a package's list of steps for its tester, on the same panel;\n"
          "                       each start's answers go to steps\\<id>-<n>; a list left with steps to do goes on at\n"
          "                       the next start, or from its first step with --steps-anew (--steps-pace-s S: the\n"
-         "                       tests' pace)\n"
+         "                       tests' pace). A probe build's launcher takes a steps.toml beside itself without it\n"
          "  --check-steps FILE   read such a list, say its steps or why it is refused, and exit\n"
          "  --spike s0a|s0b|s0c|s0d|s0d-crash  [--runs N] [--run-timeout S]   the S0 spikes: each run's folder\n"
          "                       spikes\\<word>-<n> holds EldenNet's report of it, and a panel beside the game lists\n"

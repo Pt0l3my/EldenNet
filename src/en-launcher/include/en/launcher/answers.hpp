@@ -66,6 +66,13 @@ struct AnswerHook {
 };
 [[nodiscard]] std::vector<AnswerHook> parse_answer_hook(std::string_view text);
 
+// The list a play package carries beside the launcher: a start without an option takes it (a launcher with the probe
+// option alone). One that cannot be read does not stop the game: `unread_list` stands in its place, with no step, and
+// the panel says so. After a list's last step the panel stays for so many seconds.
+inline constexpr std::string_view kListBeside = "steps.toml";
+inline constexpr std::uint32_t kListStaysS = 60;
+[[nodiscard]] en::gal::job::StepsFile unread_list();
+
 // A package's list of steps (en-gal's read_steps) as the panel's tasks: each step's text says where, what to do, what
 // should happen and about how long it takes.
 [[nodiscard]] std::vector<Task> steps_tasks(const en::gal::job::StepsFile& file);

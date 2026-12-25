@@ -71,7 +71,8 @@ std::vector<Answer> answers_so_far(std::string_view text, std::string_view sum, 
     }
     const auto n = j.find("step"), answer = j.find("answer");
     if (n == j.end()) continue;  // the start's end
-    if (!n->is_number_unsigned() || n->get<std::uint64_t>() != out.size() + 1 || answer == j.end() || !take(*answer)) break;
+    if (!n->is_number_unsigned() || n->get<std::uint64_t>() != out.size() + 1) break;
+    if (answer == j.end() || !take(*answer)) break;
   }
   if (out.size() >= steps) out.clear();
   return out;
@@ -104,6 +105,7 @@ std::vector<MoreButton> more_buttons(const MoreKeys& keys, const std::vector<Tas
 }
 
 std::string panel_title(const std::vector<TaskRow>& rows) {
+  if (rows.size() == 1 && rows[0].kind == TaskKind::End) return "EldenNet: the steps";  // unread_list
   for (std::size_t i = 0; i < rows.size(); ++i) {
     if (rows[i].state == TaskState::Now) {
       return "EldenNet: step " + std::to_string(i + 1) + " of " + std::to_string(rows.size());
@@ -157,6 +159,15 @@ std::vector<AnswerHook> parse_answer_hook(std::string_view text) {
   return out;
 }
 
+en::gal::job::StepsFile unread_list() {
+  en::gal::job::StepsFile file;
+  file.end_title = "The list of steps can't be read";
+  file.end_detail =
+      "The file steps.toml beside the launcher has a fault, so no steps are shown. The game runs as usual: play as you "
+      "like, and say so when you send your logs. This panel closes by itself.";
+  return file;
+}
+
 std::vector<Task> steps_tasks(const en::gal::job::StepsFile& file) {
   std::vector<Task> out;
   for (const en::gal::job::PlayStep& s : file.steps) {
@@ -181,7 +192,9 @@ std::vector<Task> steps_tasks(const en::gal::job::StepsFile& file) {
   Task end;
   end.kind = TaskKind::End;
   end.title = file.end_title.empty() ? std::string("That was all") : file.end_title;
-  end.detail = file.end_detail.empty() ? std::string("Thank you. Play on as you like, or quit the game.") : file.end_detail;
+  end.detail = file.end_detail.empty() ? std::string("Thank you. Play on as you like, or quit the game. This panel "
+                                                     "closes by itself in a minute.")
+                                       : file.end_detail;
   out.push_back(std::move(end));
   return out;
 }
