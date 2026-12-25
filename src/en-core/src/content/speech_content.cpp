@@ -85,10 +85,11 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
                                                             "road",     "journey", "journey_title", "journey_fell",
                                                             "summary"};
   // And what a stage makes of the persona itself (`[stages.self]`): in the prompt in the persona's own fields' stead.
-  constexpr std::array<std::string_view, 9> kSelfFacing = {
-      "self.what_they_are", "self.role",    "self.appearance", "self.personality", "self.claims",
-      "self.cadence",       "self.diction", "self.deflection", "self.tics"};
-  constexpr std::array<std::string_view, 4> kSelfNoQuotes = {"self.cadence", "self.diction", "self.deflection", "self.claims"};
+  constexpr std::array<std::string_view, 12> kSelfFacing = {
+      "self.what_they_are", "self.role",    "self.appearance", "self.personality", "self.claims", "self.seeks",
+      "self.cadence",       "self.diction", "self.deflection", "self.tics",        "self.style",  "self.examples"};
+  constexpr std::array<std::string_view, 5> kSelfNoQuotes = {"self.cadence", "self.diction", "self.deflection", "self.claims",
+                                                             "self.style"};
   constexpr std::array<std::string_view, 6> kNoQuotes = {"voice.cadence", "voice.diction",  "voice.deflection",
                                                          "voice.style",   "private.claims", "instructions"};
   constexpr std::array<std::string_view, 8> kEffectFields = {"voice.cadence",       "voice.diction",  "voice.deflection",
