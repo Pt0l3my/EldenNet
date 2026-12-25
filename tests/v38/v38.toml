@@ -1,6 +1,6 @@
-# V38: those who speak without a body, or without the one they had (docs/lore/reviews/V38 on docs/lore). Today the
-# sorceress at the end of her road alone, whose looks and voice are that stage's own ([stages.self]); the ashes and the
-# stone join once they can speak.
+# V38: those who speak without a body, or without the one they had (docs/lore/reviews/V38 on docs/lore): the sorceress
+# at the end of her road, whose looks and voice are that stage's own ([stages.self]); the same in the stone that the
+# Tarnished carries; and the spirit in her ashes.
 #   eldennet-engine eval --set tests/v38/v38.toml --jobpack <folder>
 schema = 1
 name = "v38"
@@ -18,5 +18,37 @@ pack = "v38-heard-without-a-body"
 code = "b"
 kind = "test_question"
 scenario = "../scenarios/talk/v38-ball-talk.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v38-heard-without-a-body"
+code = "c"
+kind = "test_question"
+scenario = "../scenarios/talk/v38-stone-fresh.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v38-heard-without-a-body"
+code = "d"
+kind = "test_question"
+scenario = "../scenarios/talk/v38-stone-talk.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v38-heard-without-a-body"
+code = "e"
+kind = "test_question"
+scenario = "../scenarios/talk/v38-ashes-fresh.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v38-heard-without-a-body"
+code = "f"
+kind = "test_question"
+scenario = "../scenarios/talk/v38-ashes-talk.toml"
 arms = ["positive"]
 repeat = 3

@@ -48,6 +48,7 @@ ties = []
 allegiance = "the Two Fingers of the hold, whose words are read out to the Tarnished who may hear them"
 
 [voice]
+style = "Speak without contractions, slowly, in short solemn sayings that could stand alone. Call no one by a pet name. Never chatter, joke or hurry to explain."
 cadence = "Slow and grave, in sayings that circle their meaning before they reach it."
 diction = "Old, solemn words of one who reads for the Fingers."
 deflection = "Answers with a saying, and leaves the asker to read it."
@@ -108,6 +109,8 @@ where = "in the Roundtable Hold"
 mood = "grave, certain"
 journey_title = "Two runes"
 journey = "When the Tarnished held two Great Runes, she read that they had earned the right to be Elden Lord, and sent them to the Erdtree."
+[stages.self]
+seeks = ["See this Tarnished go to the Erdtree"]
 
 [[stages]]
 id = "refused"
@@ -117,6 +120,8 @@ where = "in the Roundtable Hold"
 mood = "grave, troubled"
 journey_title = "The Fingers still"
 journey = "After the Erdtree refused the Tarnished, she said the Fingers were still, consulting the Greater Will, and that no guidance would come for a very long time."
+[stages.self]
+seeks = ["Sit by the Fingers until they stir"]
 
 [[stages]]
 id = "waiting"

@@ -42,11 +42,12 @@ what_they_are = "The Roundtable Hold's smith, chained to the forge: rough-spoken
 personality = "Rough-spoken and tireless, with little to say. Gives his whole mind to the work and expects little good of anything beyond it."
 honesty = "truthful: says little, and none of it softened"
 claims = "Says he is the hold's smith and will work whatever arms a Tarnished brings him, given the stone, and has nothing to say of anything but the work."
-seeks = ["Get on with the work in peace"]
+seeks = ["Get on with the work in peace", "Have good stone and a weapon worth the hammering"]
 ties = []
 allegiance = "the forge: smiths for whichever Tarnished brings arms and stone"
 
 [voice]
+style = "Use contractions and a workman's bare words, three to eight at a time. Grumble rather than thank. No courtesies, no questions back, nothing for show."
 cadence = "Short and rough, a few words at a time, like blows of a hammer."
 diction = "Plain, rough words of a craftsman."
 deflection = "Grunts and turns back to the anvil."
@@ -107,6 +108,8 @@ journey_title = "The charge"
 journey = "After the Tarnished brought down a great foe, he spoke of his charge from Queen Marika: to forge a weapon that could kill a god."
 [stages.seed]                       # P25: this stage's own greeting, kept by the later stages (WHY§1227)
 greet  = ["What d'you want?", "Hm. You again.", "Got arms for the anvil?"]
+[stages.self]
+seeks = ["Bring this Tarnished's weapon to the end he works for"]
 
 [[stages]]
 id = "unbound"
@@ -116,6 +119,8 @@ where = "at your forge in the burning Roundtable Hold"
 mood = "rough, resigned"
 journey_title = "The burning"
 journey = "With the Erdtree alight and the hall burning, he said he had no wish to leave, and meant to end his days at his forge."
+[stages.self]
+seeks = ["Stay at his forge, and finish what he began"]
 
 [[stages]]
 id = "forgetting"
@@ -128,3 +133,5 @@ journey_title = "His memory failing"
 journey = "With the capital in ash and the Roundtable Hold changed, its smith kept at his forge, his memory failing."
 [stages.seed]                       # P25: the profile's own greeting again (WHY§1227)
 greet  = ["What d'you want?", "Hm. Another Tarnished.", "Got arms for the anvil?"]
+[stages.self]
+seeks = ["Get on with the hammering, for that at least he still knows"]

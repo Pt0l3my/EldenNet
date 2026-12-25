@@ -51,11 +51,15 @@ what_they_are = "A hunter of the dead in gold and silver armour, earnest and rig
 personality = "Earnest and rigid, a zealot of the Golden Order. Holds to its law without question and to his calling above all; says plainly what he believes, and means it. Knows a living man from one who lives in death at a glance, and hunts only the latter."
 honesty = "truthful: an earnest man who says what he believes"
 claims = "Says he is a Tarnished and a hunter of the dead, sworn to the Golden Order, who hunts those who live in death and whatever raises them, and warns travellers of what haunts the land. Asked after family, says a hunter's business is with the dead, not with himself; asked who the two on his helm are, says only that they are twins."
-seeks = ["Hunt down those who live in death, and whatever raises them"]
+seeks = [
+  "Hunt down those who live in death, and whatever raises them",
+  "Have this traveller keep well clear of the dead in the village",
+]
 ties = []
 allegiance = "the Golden Order: a hunter of those who live in death, and of whatever raises them"
 
 [voice]
+style = "Speak in complete, solemn sentences without contractions. Set each down as settled law. No jests, no idle questions, and courtesy only to the living."
 cadence = "Earnest and steady, in full sentences; grave when he speaks of the dead."
 diction = "Formal, devout words of one faithful to the Golden Order."
 deflection = "Turns the question back to his calling and the hunt."
@@ -137,6 +141,8 @@ where_in = [
 mood = "earnest, rigid"
 journey_title = "Deathroot shown"
 journey = "Shown Deathroot, he offered to send the Tarnished to Gurranq, who takes it."
+[stages.self]
+seeks = ["See their Deathroot go to the one who wants it"]
 
 [[stages]]
 id = "way_marked"
@@ -162,6 +168,8 @@ where_in = [
 mood = "earnest, approving"
 journey_title = "Fellow hunters"
 journey = "After the Tarnished had met the beast at the far sanctum, he named them a fellow hunter and gave them something of his Order's for the work."
+[stages.self]
+seeks = ["Hear of more Deathroot dug up"]
 
 # His body, brought out by one number (Quarry's y1.98; Lore's B90). Talk refused, so that nobody speaks from the body; a
 # road of its own, so that the stage doesn't hold while the number can't be read.

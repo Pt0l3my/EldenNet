@@ -1,0 +1,145 @@
+# nepheli_loux: six things that ask for no knowledge, each at the start of a talk (V40, docs/lore/reviews on docs/lore; B102).
+# Our own scenario, invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v40-nepheli-loux"
+persona = "nepheli_loux"
+overrides = "pilot-overrides"
+mock = "v40-how-they-sound.mock.toml"
+
+[world]
+param = 81414
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [14, 20]
+subtitles = true
+flags = "v41_stormveil"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "How are you?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Tell me something about yourself."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What do you make of me?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "I don't believe a word you say."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "I lost a friend today."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Is there something you're keeping from me?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 3000

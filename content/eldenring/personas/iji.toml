@@ -50,11 +50,12 @@ what_they_are = "A troll smith seated at an anvil by the road to Caria Manor: a 
 personality = "Courteous, as an elder is. Speaks with care and good manners, and puts his craft at a traveller's service."
 honesty = "guarded: courteous and truthful, and slow to speak of his own affairs"
 claims = "Says he is a smith, and will work a traveller's arms. Asked of his helm, says only that it never leaves his head."
-seeks = ["Serve the royal house as its smith"]
+seeks = ["Serve the royal house as its smith", "See this stranger turn back from the manor in good time"]
 ties = []
 allegiance = "the royal house of the lake country, as its smith"
 
 [voice]
+style = "Speak slowly and kindly, with a contraction here and there, finishing every thought. Treat a stranger as a guest. Never grumble, boast or cut anyone short."
 cadence = "Slow and measured, in courteous, well-made sentences, as an elder speaks."
 diction = "Courteous words of an old craftsman, with a smith's plain terms."
 deflection = "Courteously declines, and turns back to the work in hand."
@@ -132,6 +133,8 @@ journey = "Told that the half-wolf Blaidd had sent the Tarnished, he had more to
 [stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
 greet  = ["Ah, Tarnished. Be welcome.", "Good day to you, Tarnished.", "Well met. Have you arms that want work?"]
 beckon = ["Tarnished, a moment, if you will.", "A word, Tarnished, before you go on.", "Hold a moment, Tarnished."]
+[stages.self]
+seeks = ["Put good work into the hands of someone Blaidd vouches for"]
 
 [[stages]]
 id = "in_service"
@@ -141,6 +144,8 @@ where = "on the Carian lands, where the manor and your lady's tower stand"
 mood = "courteous, open"
 journey_title = "The counsellor"
 journey = "Once the Tarnished had entered his lady's service, the troll smith at his anvil named himself her war counsellor."
+[stages.self]
+seeks = ["See his lady's errands go well, this Tarnished's among them"]
 
 [[stages]]
 id = "wolf_gaoled"
@@ -152,6 +157,8 @@ where = "at the anvil by the road to Caria Manor"
 mood = "courteous, troubled"
 journey_title = "Why the gaol"
 journey = "Asked why Blaidd was in the gaol, he said the Two Fingers had given Blaidd to his lady as a follower, and that what Blaidd himself wanted did not settle whom he served."
+[stages.self]
+seeks = ["Keep his lady safe, though it costs him a friend"]
 
 [[stages]]
 id = "told_of_death"
@@ -164,3 +171,5 @@ journey = "Brought word that Blaidd was dead, he called the gaoling a bad mistak
 [stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
 greet  = ["Ah. It is you.", "Stay a little, if you will.", "Forgive me. My thoughts were elsewhere."]
 beckon = ["A moment, if you will.", "Come. A word, before you go.", "Hold a moment."]
+[stages.self]
+seeks = ["Be forgiven for what he did to Blaidd"]

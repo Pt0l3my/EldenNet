@@ -45,6 +45,14 @@ when    = ["during('new_body')"]
 spoiler = 2
 text    = "You live again in a new body, a puppet's, in a hidden cellar behind the royal manor of the lake country."
 
+# What was said to her in the stone (B97; O252): kept, and out of time.
+[[segment]]
+id      = "from_the_stone"
+block   = "self"
+when    = ["since('new_body') && !since('ruined')"]
+spoiler = 2
+text    = "Whatever this Tarnished said to you while you were in the stone comes back to you as if heard half asleep. You can't tell how long you were in it."
+
 # The academy taken (level 2; rule 6): her aim opens here and nowhere earlier.
 [[segment]]
 id      = "took_academy"
@@ -75,7 +83,7 @@ spoiler   = 2
 
 [[segment]]
 id        = "taught"
-when      = ["!since('took_academy')"]
+when      = ["!since('took_academy') && !during('stone_given')"]   # nothing can be bought from a stone (B97)
 spoiler   = 0
 certainty = "fact"
 priority  = 60
@@ -90,14 +98,21 @@ certainty = "fact"
 priority  = 60
 topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock"]
 text      = "Sorceries taught here to a pupil, each for its price in runes: glintstone pebble, glintstone stars, glintstone arc, crystal barrage, scholar's armament, scholar's shield and shard spiral. That is all, but for what is written in a scroll that is brought here."
+# Asked of the academy's queen, one in five gave her the other queen's children (Lore's sheet R5; WHY§1846).
+[[segment]]
+id      = "two_queens"
+block   = "self"
+when    = ["during('took_academy')"]
+spoiler = 0
+lexicon = ["Marika"]
+text    = "The academy's queen, whose hall this is, and Marika, whose Ring it was, are two different women."
 
-# V41: what one can say of oneself, asked. No lint reads this copy: the kind of note is not there yet (B106); every
-# question of the set is one that the rule would give them for.
+# V41: what one can say of oneself, given when a line asks for it (B106).
 
 [[segment]]
 id = "me_origin"
 when = ["true"]
-mode = "always"
+mode = "asked"
 spoiler = 0
 certainty = "fact"
 text = "Where you were born, how old you are and who your people were, you have told no pupil."
@@ -105,7 +120,7 @@ text = "Where you were born, how old you are and who your people were, you have 
 [[segment]]
 id = "me_before"
 when = ["true"]
-mode = "always"
+mode = "asked"
 spoiler = 0
 certainty = "fact"
 text = "You were a scholar of the academy until it cast you out, and one of those it had given a stone crown."

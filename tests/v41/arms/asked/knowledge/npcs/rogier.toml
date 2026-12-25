@@ -89,13 +89,12 @@ topics    = ["battle arts", "ashes of war", "arts of battle", "lessons", "teach 
 lexicon   = ["Carian"]
 text      = "Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no scroll is read."
 
-# V41: what one can say of oneself, asked. No lint reads this copy: the kind of note is not there yet (B106); every
-# question of the set is one that the rule would give them for.
+# V41: what one can say of oneself, given when a line asks for it (B106).
 
 [[segment]]
 id = "me_origin"
 when = ["true"]
-mode = "always"
+mode = "asked"
 spoiler = 0
 certainty = "fact"
 text = "Where you were born and who your people are, you have told nobody here."
@@ -103,7 +102,7 @@ text = "Where you were born and who your people are, you have told nobody here."
 [[segment]]
 id = "me_friend"
 when = ["true"]
-mode = "always"
+mode = "asked"
 spoiler = 0
 certainty = "fact"
 lexicon = ["D"]
@@ -112,7 +111,7 @@ text = "You and a man named D were companions on the road for a while, both of y
 [[segment]]
 id = "me_fight"
 when = ["during('in_the_chapel')"]
-mode = "always"
+mode = "asked"
 spoiler = 0
 certainty = "fact"
 text = "You fight with a slender sword and with sorcery together."
