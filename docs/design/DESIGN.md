@@ -2983,4 +2983,5 @@ table.
 | [O263](../DECISIONS.md#o263) | A version for each test build, and in the logs? | Yes, `0.1.0-prealpha.N` from 8 on, in every log | Decided 2026-12-25 |
 | [O264](../DECISIONS.md#o264) | May the words of the game's own lines go to the dialogue model, to be retold? | Yes, with the switch saying so (recommended); only to a model on the player's own network; or no | Open |
 | [O265](../DECISIONS.md#o265) | What to test, shown over the game, with ticks and pictures? | Yes: the launcher's own panel, as the reader's rounds have it, with a file of steps in each test build | Decided 2026-12-25 |
+| [O266](../DECISIONS.md#o266) | A player writes that they want to end their life: does EldenNet itself say something? | Yes, one quiet notice a session, with a page of free help lines (recommended); the character's kind answer alone; or the notice with a switch | Open |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

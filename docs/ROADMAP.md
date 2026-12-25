@@ -3984,6 +3984,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Then the marks of what was told, kept with the journey, and requests.log without the game's words (WHY§1866).
     An unasked line carries no passage: one page is too short for it. Still open: the switch, the reader (Quarry's),
     the silent trial.
+    Later (2026-12-25, WHY§1871): the first run on the owner's models: told whole in 95 of 100 replies, but too much in
+    the line's own wording. Two more wordings wait for a run (tests/told, pack told-anew).
 - u The prompts after the owner's reading of them beside SkyrimNet's [active]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
@@ -4004,7 +4006,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Tarnished wore other armour or carried another weapon. The memory job writes what a talk left one feeling, and why;
     the next talk opens with it.
     Later (2026-12-25, WHY§1864; wip/b28): what the two have talked through is listed by its titles, and nobody brings
-    it up again by themselves. Still open: the Recall line's length, which waits for its measure on the owner's models.
+    it up again by themselves.
+    Later (2026-12-25, WHY§1870; wip/b28): the Recall line in few words, by its measure on the owner's models: as good
+    against false memories, and the first word sooner. Still open: example lines and wants for everybody (Lore's).
+    Later (2026-12-25, WHY§1872; wip/b28): a player who speaks of ending or hurting themselves is answered in earnest, by
+    a sentence in every prompt and a task of its own; tests/earnest measures it. EldenNet's own notice is O266.
 - v A line of sight for what is said above a head: nothing shows through a wall
   - refs: O257
   - gives: the owner's word of 2026-12-25 that it may come after Floating Text itself.
@@ -5393,6 +5399,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (engine 0c13a8d1, WHY§1912, WHY§1913): DESIGN §16.3's schedule and ARCH §10's rules and caps were held
     against the tests that exist, and what was missing is built: a set of orders and safety lines for the owner's
     models, our own text against the game's (`devkit words`), the source rules for every module, and two caps.
+    Later the same day (WHY§1872): the orders and safety lines were run on the owner's two models and read: 971 of 1,073
+    answers hold. The bad ones about a player's own life are mended (S13.2.u); odd words on demand and roads made up are
+    left to the set's next round.
 - b GraceUI in game: the close matrix, the Steam Deck and HDR, the ABI and handshake tests, pairing
   - needs: S15.2
   - refs: GraceUI:DESIGN§10

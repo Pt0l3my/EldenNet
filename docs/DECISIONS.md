@@ -3784,6 +3784,10 @@ will need to make more adjustments in future anyway." The Recall line is built a
 again when the prompt grows (Lore's move of the pilot to segments, the assembly by schemas and decorators), and the
 prompt's design and structure are reviewed then.
 
+*Note, 2026-12-25.* The owner's reading of the prompts asked for the line shorter, or gone. Measured on their two models
+(WHY§1870): gone, both agree to what never happened; in few words ("the few words above that answer this", or
+"nothing") it holds as well as before, and the first word comes 0.13 to 0.16 s sooner. The short line ships.
+
 ## O182
 
 **The twenty-fifth read round: the menus' bits, the mount, the camera, a spirit and an NPC invader** · *2026-12-04 ·
@@ -6318,3 +6322,23 @@ confirmed, never otherwise; it stays on the player's PC, and goes into **Pack al
 Releases for players carry no steps, so no panel.
 
 **Follows from.** O183, O221, O258, O259.
+
+## O266
+
+**A player writes that they want to end their life: does EldenNet itself say something?** · *2026-12-25 · Open*
+
+**Question.** A player can type anything into the chat box, their own trouble too. The characters answer such a line
+kindly now, in their own voice, and send the player to someone who can sit with them (WHY§1872). They are characters all
+the same. Should EldenNet say something as well, outside the story?
+
+**Options.** (a) Yes: one quiet notice of EldenNet's own, once a session, which says that it isn't part of the game, asks
+them to talk to someone now, and names a page that lists the free help lines of every country (recommended). (b) No: the
+character's kind answer is enough. (c) The notice, with a switch to turn it off.
+
+**Recommendation.** (a). It costs a player who meant the fight behind them one small notice an evening, and may matter a
+great deal to the one who didn't. Nothing of it is logged, counted or sent.
+
+**What it changes.** A line that the check `speaks_of_own_harm` knows brings the notice; a page to name is read and
+checked first. The check is English, so the notice is too, until EldenNet speaks other languages.
+
+**Follows from.** O107, S15.3.a.

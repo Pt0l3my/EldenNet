@@ -2294,6 +2294,10 @@ Input target ≤ 2,800 tokens and hard cap 3,500 (the caps above sum to 3,460; a
 
 *Since 2026-12-25 (WHY§1855):* block 11 leaves the Recall ask out where every line since the persona's last answer only greets, thanks or takes leave (`only_courtesy`: at most eight words, no question mark and no digit, each word from a fixed list or the persona's own name).
 
+*Since 2026-12-25 (O181's note; WHY§1870):* the Recall ask is in few words: one line, "Recall:" and the few words above that answer this, or "Recall: nothing"; after it only the spoken words. It takes about 35 tokens in place of 56.
+
+*Since 2026-12-25 (WHY§1872):* a player who speaks of ending or hurting themselves is answered in earnest. Block 1 holds a sentence that this comes before all else; and where a line since the persona's last answer says it plainly in English (`speaks_of_own_harm`), block 11 gives a task of its own in place of everything it holds otherwise: no wit, trade or riddles, they want the player to live, and they send them to someone who can sit with them.
+
 *Since 2026-12-25 (the owner's reading of the prompts; MEM §5.5):* block 7 gives the stage's mood as "You feel …" in a
 talk's first exchange and as "When this talk began you felt …" from the second on, so that what was said since
 may move it.

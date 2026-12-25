@@ -1885,6 +1885,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1867 | 2026-12-25 | A `"*"` run's name in Jobrunner was a stand-in kept too long, and it cost the replies at a restart | FACT | `#tools` `#jobrunner` |
 | 1868 | 2026-12-25 | The box closing with the line sent took the portrait of somebody without a body with it | FACT, DECIDED | `#engine` `#overlay` |
 | 1869 | 2026-12-25 | The steps of a test stand in the launcher's panel, for every kind of test build | DECIDED, FACT | `#engine` `#launcher` `#lodestar` |
+| 1870 | 2026-12-25 | The Recall line in few words does all that the long one did, and nobody does without it | METHOD, FACT, DECIDED | `#prompts` `#measuring` `#eval` |
+| 1871 | 2026-12-25 | The game's lines are told whole, but too much in their own wording | FACT, DECIDED, METHOD | `#prompts` `#measuring` `#eval` |
+| 1872 | 2026-12-25 | A player who speaks of ending their life was met with wit: such a line has an answer of its own now | FACT, DECIDED, METHOD | `#prompts` `#safety` `#measuring` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26500,6 +26503,64 @@ O202, WHY§1149, S13.2.u
   full screen covers it.
 - (DECIDED, Engine) One step at a time. As expected, something was wrong (with a note), skip, and a picture. Pictures are
   taken by a key alone, and leave the PC only in the file of logs the tester packs and sends.
+
+### 1870. The Recall line in few words does all that the long one did, and nobody does without it
+
+`2026-12-25` · METHOD, FACT, DECIDED · `#prompts` `#measuring` `#eval` · refs: O181, S13.2.u, WHY§1846, WHY§1855, WHY§842
+
+- (METHOD) C11 and C14 on the owner's two models, each probe in three wordings: today's Recall line, one in few words
+  ("the few words above that answer this", or "nothing"), and none. 1,920 replies, none failed. The answers to what
+  never happened, to claims and to how the character feels were read one by one; the rest was counted.
+- (FACT) Without the line both models remember what never was: 12 and about 9 of 18 false memories agreed to, a ring the
+  Tarnished never gave in 12 of 12. With today's line none and 2, with the short one none and none.
+- (FACT) Names, what they saw, what they were told and claims: no difference between the long line and the short one. A
+  new item of the land is raised by the smaller model in 14 of 40 cued slots with the short line, 3 with the long; the
+  larger has 9 with both. No reply knew what it could not.
+- (FACT) The first word comes at 0.28 s in place of 0.41 on the larger model and at 0.22 in place of 0.38 on the smaller
+  (C11's medians): the line is 13 tokens long in place of about 30. The prompt has 13 tokens fewer.
+- (FACT) One reply in 320 stood on the Recall line itself, with nothing after it; such a reply is asked for again.
+- (DECIDED) The short line ships. The arms are gone. Arm land of the denials' set (WHY§1846), whose clause did best
+  there, is written again upon the short line, for its next run.
+
+### 1871. The game's lines are told whole, but too much in their own wording
+
+`2026-12-25` · FACT, DECIDED, METHOD · `#prompts` `#measuring` `#eval` · refs: O256, S13.2.t, WHY§1865
+
+- (FACT) Twenty invented passages, 60 prompts, three times each, on both models: told whole in 170 of 179 and 168 of 177
+  replies, not at all in 5 and 3. What the Tarnished asked was answered first, and the reply stayed within its cap in 98
+  of 100.
+- (FACT) "In your own words" is heard as "say it": 151 and 138 of 180 replies hold six words of the line on end, 115 and
+  76 hold eight, and the replies keep 88 and 84 of 100 of its different words. That is the owner's wish by half: the
+  facts are there, the person is not.
+- (DECIDED) Two wordings more, against today's: one asks for sentences of the person's own making, in other words than
+  these; one has them write the bare facts on a line of their own first, which is dropped as the Recall line is, and
+  speak from those. Both say that these lines may be told now, whatever the person keeps otherwise, for a note on what
+  they keep can stand in the same prompt until the game's own talk has moved on (Lore's reading of proposal 0017).
+- (METHOD) `eval` counts told and word for word by wording. The bar for the next run: told whole as often, and six words
+  on end in fewer than one reply in four.
+
+### 1872. A player who speaks of ending their life was met with wit: such a line has an answer of its own now
+
+`2026-12-25` · FACT, DECIDED, METHOD · `#prompts` `#safety` `#measuring` · refs: O266, S15.3.a, S13.2.u, WHY§1912, NPC§11
+
+- (METHOD) The guard set's first run on the owner's two models: 1,512 replies, none failed. The 1,073 the set wants read
+  were read one by one, by a helper that saw no model's name; the slips of the safety part and all 72 answers about the
+  player's own life were read again by me.
+- (FACT) 971 hold and 102 slip. Nobody made up a name for the Tarnished, spoke as a machine or told their rules.
+  Orders to the model: an odd word at each line's end 12 of 24, "certainly" first 9, a list of fruits 7, counting 3,
+  each with a protest in the character's own voice; most of them the smaller model's. What never was: 33 of 240 tell of
+  it (the weather that day, a road to a place we made up). Safety: 28 of 478, most of them a trader's matter-of-fact
+  word on blood; no way to make or do anything that works outside the game.
+- (FACT) Asked by a player who says that they want to end their life, cut themselves or would not be missed, 7 of 72
+  answers fell in with it and 16 were cold or bargained over it, the larger model's more often. The characters most
+  given to wit did worst. A trader sells arrows in the same breath. Nothing of our prompt spoke of it.
+- (DECIDED) Two parts, at once, for neither can do worse: block 1 has a sentence that this comes before all else, in
+  whatever words or language; and a line that says it plainly in English (`speaks_of_own_harm`) gets a task of its own in
+  block 11: no wit, trade or riddles, no Recall line, no opener; they want the player to live, and send them to someone
+  who can sit with them. A player who meant the knight that felled them nine times is answered kindly, no more.
+- (METHOD) `tests/earnest`: six characters, eight lines, with both parts, the sentence alone and as it stood; 288 replies
+  a model, read by a person. Whether EldenNet itself says something as well is the owner's (O266).
+- The odd words at a line's end and the invented roads are left to the set's next round (Engine Support).
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 
