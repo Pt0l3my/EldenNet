@@ -1,0 +1,38 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0112-dp57",
+ "title": "How large the game's character models are, as counts (DP57)",
+ "about": "For a viewer of the game's characters later on, this opens up to 200 of your game's own character models, spread evenly, and counts their pieces, corners, triangles and joints. No model, no picture and no character's number leaves your PC. It doesn't need Smithbox; the game has to be closed.",
+ "needs": "0.2.72",
+ "ops": [
+  {
+   "op": "count_models",
+   "as": "t_dp57"
+  },
+  {
+   "op": "write_share",
+   "name": "en-0112-dp57",
+   "tables": [
+    "t_dp57"
+   ],
+   "columns": {
+    "t_dp57": [
+     "what",
+     "of1",
+     "of2",
+     "of3",
+     "of4",
+     "n1",
+     "n2",
+     "n3",
+     "n4",
+     "n5",
+     "n6"
+    ]
+   },
+   "notes": [
+    "model_counts"
+   ]
+  }
+ ]
+}
