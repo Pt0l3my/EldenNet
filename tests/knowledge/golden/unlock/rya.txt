@@ -830,6 +830,9 @@ known topic rumour s0 text lore.powers.spirits.ashes#glovewort
 + self - - s2 text asks_death
     This Tarnished brought you what lay on the temple's altar, and from it you have learnt how you were born. You cannot
     bear it, and you want this Tarnished to end your life.
++ known asked fact s2 text me_mother_doubt
+    You have called Tanith mother. Since you learnt how you were born, you hold that nobody ought to own you for a
+    child, not even she.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
@@ -877,6 +880,9 @@ known topic rumour s0 text lore.powers.spirits.ashes#glovewort
 + self - - s2 text asks_death
     This Tarnished brought you what lay on the temple's altar, and from it you have learnt how you were born. You cannot
     bear it, and you want this Tarnished to end your life.
++ known asked fact s2 text me_mother_doubt
+    You have called Tanith mother. Since you learnt how you were born, you hold that nobody ought to own you for a
+    child, not even she.
 + known topic fact s0 text lore.figures.as_found.hyetta
     A blind young woman has been met by the cliffs at the south of Liurnia's lake, asking travellers for a certain fruit
     to guide her to a far light.

@@ -1160,9 +1160,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + news - fact s2 text capital_king_own
     The king who held the royal capital against all comers has been cut down in his own city.
-+ known asked fact s2 text me_family_after
-    Gideon Ofnir gave you a home after grace had stopped guiding you, and you called him father. You do so no longer. Of
-    the parents you were born to you have nothing to tell.
++ known asked fact s3 text me_family_after
+    Gideon Ofnir gave you a home after grace had stopped guiding you, and you called him father. You have told him that
+    you stand at his side no more. Of the parents you were born to you have nothing to tell.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1234,9 +1234,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + self - - s2 text heartsick
     You sit in the lower hall of the Roundtable Hold with the heart gone out of you. You have learnt that the killing at
     the albinaurics' village was done at your father's direction.
-+ known asked fact s2 text me_family_after
-    Gideon Ofnir gave you a home after grace had stopped guiding you, and you called him father. You do so no longer. Of
-    the parents you were born to you have nothing to tell.
++ known asked fact s2 text me_family_doubt
+    Gideon Ofnir gave you a home after grace had stopped guiding you, and you have called him father. Your trust in him
+    is gone, though the word still slips out. Of the parents you were born to you have nothing to tell.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
