@@ -405,7 +405,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 88
+  All 92
   As shipped
   Content
   Included
@@ -876,7 +876,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 88
+  All 92
   As shipped
   Content
   Included
@@ -1349,7 +1349,7 @@ page tools.report:
   Included
   Settings file
   Read
-  All 88
+  All 92
   As shipped
   Content
   Included
