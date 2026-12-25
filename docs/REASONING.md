@@ -1888,6 +1888,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1870 | 2026-12-25 | The Recall line in few words does all that the long one did, and nobody does without it | METHOD, FACT, DECIDED | `#prompts` `#measuring` `#eval` |
 | 1871 | 2026-12-25 | The game's lines are told whole, but too much in their own wording | FACT, DECIDED, METHOD | `#prompts` `#measuring` `#eval` |
 | 1872 | 2026-12-25 | A player who speaks of ending their life was met with wit: such a line has an answer of its own now | FACT, DECIDED, METHOD | `#prompts` `#safety` `#measuring` |
+| 1873 | 2026-12-25 | C6's half second said anew: a fight's line within two seconds of what it answers | DECIDED | `#barks` `#measuring` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26563,6 +26564,16 @@ O202, WHY§1149, S13.2.u
 - (METHOD) `tests/earnest`: six characters, eight lines, with both parts, the sentence alone and as it stood; 288 replies
   a model, read by a person. Whether EldenNet itself says something as well is the owner's (O266).
 - The odd words at a line's end and the invented roads are left to the set's next round (Engine Support).
+
+### 1873. C6's half second said anew: a fight's line within two seconds of what it answers
+
+`2026-12-25` · DECIDED · `#barks` `#measuring` · refs: O262, O31, WHY§1915, DESIGN§1.3
+
+- (DECIDED) Engine Support asked (ES93) what C6 should ask for since O262. Its "95% within 0.5 s of the game change" was
+  written when a fight's lines came from a stock written ahead. O262 has each asked for as it happens, and gives the
+  model 1.5 s before a written line goes instead. So C6 is now 95% within 2 s: that second and a half, and half a second
+  for the event to be seen and the line to be drawn. That every line is shown before its rule's expiry stays at 100%.
+- No question to the owner: the number follows from what they decided, and nothing a player sees changes with it.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 

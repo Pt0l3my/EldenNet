@@ -3145,7 +3145,7 @@ expect count(line.combat) per fight in 2..=4          # 3 at the defaults: engag
 expect max(count(line.combat) per rolling 60s) <= 6 except trigger=player_fell
 expect min(gap(line.combat)) >= 2.5s except trigger=player_fell
 expect all(line.shown - event.t <= rule.expiry)            # C6: 100% shown before expiry
-expect p95(line.shown - event.t) <= 0.5s                   # C6
+expect p95(line.shown - event.t) <= 2s                     # C6 (0.5 s until O262; WHY§1873)
 expect line{trigger=engaged} within 1.0s of first Engaged; none after 2.5s
 expect none from dead speakers
 ```
