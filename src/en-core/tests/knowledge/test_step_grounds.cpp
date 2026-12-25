@@ -231,3 +231,34 @@ TEST_CASE("the steps' grounds: a fault is told by the person, the step and the s
   std::erase_if(table, [](const Person& p) { return p.id == "bernahl"; });
   CHECK(faults(shipped(), table) == Lines{"bernahl names bernahl.at_manor, which the table lacks"});
 }
+
+// The game takes two people back a step when they weren't spoken to (en-0083, en-0109): Blaidd from the castle's
+// festival, Edgar from the roadside. What had passed stays passed, so their stage may not hang on that.
+TEST_CASE("the steps' grounds: who is put back where they stood is met there again, in the stage of that place") {
+  const Shipped s = shipped();
+  const auto at = [&](const std::string& id, const std::string& passed, const std::string& now,
+                      const std::string& ground) {
+    const auto who =
+        std::find_if(s.pack.personas.begin(), s.pack.personas.end(), [&](const Persona& x) { return x.id == id; });
+    REQUIRE(who != s.pack.personas.end());
+    const auto fs = s.knowledge.fixture("schema = 1\nstate = \"back\"\njourney = 1\nregion = \"" + ground +
+                                        "\"\npassed = [" + passed + "]\n[flags]\n" + now);
+    REQUIRE(fs.has_value());
+    const auto stage = s.knowledge.active_stage(static_cast<std::size_t>(who - s.pack.personas.begin()), *fs);
+    std::vector<std::string> beside;
+    for (const Region& r : s.knowledge.regions()) {
+      if (r.key == ground) beside = r.beside;
+    }
+    return who->stages[stage].id + (who->away_at(stage, ground, beside) ? ", away" : "");
+  };
+  CHECK(at("blaidd", "\"blaidd.festival_wait\"", "\"blaidd.festival_wait\" = true\n", "caelid") == "awaiting_festival");
+  CHECK(at("blaidd", "\"blaidd.festival_wait\"", "", "limgrave") == "mistwood");
+  CHECK(at("blaidd", "\"blaidd.festival_wait\", \"blaidd.at_castle\"", "\"boss.radahn\" = true\n", "limgrave") ==
+        "mistwood");
+  CHECK(at("blaidd", "\"blaidd.darriwil\", \"blaidd.festival_wait\"", "\"blaidd.darriwil\" = true\n", "limgrave") ==
+        "after_darriwil");
+  CHECK(at("blaidd", "\"blaidd.sworn\", \"blaidd.festival_wait\"", "\"blaidd.sworn\" = true\n", "liurnia") == "sworn");
+  CHECK(at("edgar", "\"edgar.at_body\"", "\"edgar.at_body\" = true\n\"edgar.released\" = true\n",
+           "weeping_peninsula") == "bereaved");
+  CHECK(at("edgar", "\"edgar.at_body\"", "\"edgar.released\" = true\n", "weeping_peninsula") == "released");
+}
