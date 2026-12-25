@@ -190,8 +190,8 @@ journey = "On the Mountaintops of the Giants her voice told the Tarnished that t
 [[stages]]
 id = "in_the_snowfield"
 # Her voice on reaching the snowfield has no number yet (id 0; tracks.md §29): with her along, the land reached is enough
-# (B97).
-when = "passed('latenna.in_the_snowfield') || (passed('latenna.trusting') && reached('snowfield'))"
+# (B97). Her step is not asked for beside it: a step nobody can read would shut her weightier lines at this stage.
+when = "passed('latenna.trusting') && reached('snowfield')"
 at = "here"
 journey_on = "event"                # her voice, as on the Mountaintops
 road = "You have come back with this Tarnished, as a spirit, to the land you set out from. Your errand lies ahead."

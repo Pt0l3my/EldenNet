@@ -306,8 +306,8 @@ text    ink.body     1805,1019   35x25   clip1 glyphs 3 "20 m"
 fill    ground.well  1520,1029  240x5    r2 clip1
 fill    gold         1520,1029  131x5    r2 clip1
 circle  gold.hi      1642,1022   18x18   clip1
-fill    ground.2      340,1096 1540x190  r5 clip1
-stroke  rule          340,1096 1540x190  r5 w1 clip1
+fill    ground.2      340,1096 1540x250  r5 clip1
+stroke  rule          340,1096 1540x250  r5 w1 clip1
 text    gold          365,1116  173x20   clip1 glyphs 16 "Their own thoughts"
 segment ink.mute     1843,1124    4x4    w2 clip1 ^
 segment ink.mute     1847,1124    4x4    r1 w2 clip1 v
@@ -321,68 +321,74 @@ text    ink.body     1796,1229   44x25   clip1 glyphs 4 "2 min"
 fill    ground.well  1520,1239  213x5    r2 clip1
 fill    gold         1520,1239   11x5    r2 clip1
 circle  gold.hi      1522,1232   18x18   clip1
-fill    ground.2      340,1306 1540x190  r5 clip1
-stroke  rule          340,1306 1540x190  r5 w1 clip1
-text    gold          365,1326   67x20   clip1 glyphs 6 "At rest"
-segment ink.mute     1843,1334    4x4    w2 clip1 ^
-segment ink.mute     1847,1334    4x4    r1 w2 clip1 v
-line    rule          365,1361 1490x1    clip1
-text    ink.hi        365,1377  141x28   clip1 glyphs 13 "Remarks at rest"
-text    ink.faint     521,1380  177x25   clip1 glyphs 17 "Waits on a game check"
-text    gold         1323,1379  152x25   clip1 glyphs 16 "Lives in Reactions"
-fill    gold         1805,1377   50x28   r14 clip1
-circle  on.gold      1831,1381   20x20   clip1
+line    rule          365,1271 1490x1    clip1
+text    ink.hi        365,1287  328x28   clip1 glyphs 31 "Time between a companion's thoughts"
+text    ink.body     1788,1289   52x25   clip1 glyphs 5 "10 min"
+fill    ground.well  1520,1299  213x5    r2 clip1
+fill    gold         1520,1299   32x5    r2 clip1
+circle  gold.hi      1543,1292   18x18   clip1
+fill    ground.2      340,1366 1540x190  r5 clip1
+stroke  rule          340,1366 1540x190  r5 w1 clip1
+text    gold          365,1386   67x20   clip1 glyphs 6 "At rest"
+segment ink.mute     1843,1394    4x4    w2 clip1 ^
+segment ink.mute     1847,1394    4x4    r1 w2 clip1 v
 line    rule          365,1421 1490x1    clip1
-text    ink.hi        365,1437  234x28   clip1 glyphs 21 "Remarks at rest, a minute"
-text    gold         1348,1439  127x25   clip1 glyphs 13 "Lives in Pacing"
-text    ink.body     1831,1439    9x25   clip1 glyphs 1 "2"
-fill    ground.well  1520,1449  240x5    r2 clip1
-fill    gold         1520,1449   60x5    r2 clip1
-circle  gold.hi      1571,1442   18x18   clip1
-fill    ground.2      340,1516 1540x213  r5 clip1
-stroke  rule          340,1516 1540x213  r5 w1 clip1
-text    gold          365,1536   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1566  274x1    clip1
-text    ink.hi        380,1576  112x28   clip1 glyphs 12 "Conversation"
-text    ink.mute      380,1604  160x25   clip1 glyphs 16 "Talking with named "
-text    ink.mute      380,1629  219x25   clip1 glyphs 22 "characters, and how their "
-text    ink.mute      380,1654  228x25   clip1 glyphs 23 "replies are kept in bounds."
-segment gold          607,1590   14x0    w2 clip1 v
-segment gold          616,1585    5x5    w2 clip1 v
-segment gold          616,1590    5x5    r1 w2 clip1 ^
-line    rule          669,1566  274x1    clip1
-text    ink.hi        684,1576   84x28   clip1 glyphs 9 "Reactions"
-text    ink.mute      684,1604  245x25   clip1 glyphs 24 "The moments people react to, "
-text    ink.mute      684,1629  202x25   clip1 glyphs 19 "and how long each waits "
-text    ink.mute      684,1654  135x25   clip1 glyphs 14 "before the next."
-segment gold          911,1590   14x0    w2 clip1 v
-segment gold          920,1585    5x5    w2 clip1 v
-segment gold          920,1590    5x5    r1 w2 clip1 ^
-line    rule          973,1566  274x1    clip1
-text    ink.hi        988,1576   56x28   clip1 glyphs 6 "Pacing"
-text    ink.mute      988,1604  219x25   clip1 glyphs 21 "How often people speak of "
-text    ink.mute      988,1629  219x25   clip1 glyphs 21 "their own accord, and how "
-text    ink.mute      988,1654  186x25   clip1 glyphs 19 "far their lines carry."
-segment gold         1215,1590   14x0    w2 clip1 v
-segment gold         1224,1585    5x5    w2 clip1 v
-segment gold         1224,1590    5x5    r1 w2 clip1 ^
-line    rule         1277,1566  274x1    clip1
-text    ink.hi       1292,1576   84x28   clip1 glyphs 8 "NPC types"
-text    ink.mute     1292,1604  211x25   clip1 glyphs 20 "Every kind of person and "
-text    ink.mute     1292,1629  236x25   clip1 glyphs 23 "creature, and what each may "
-text    ink.mute     1292,1654  228x25   clip1 glyphs 22 "do: speak, greet you, call "
-text    ink.mute     1292,1679  127x25   clip1 glyphs 12 "out in a fight."
-segment gold         1519,1590   14x0    w2 clip1 v
-segment gold         1528,1585    5x5    w2 clip1 v
-segment gold         1528,1590    5x5    r1 w2 clip1 ^
-line    rule         1581,1566  274x1    clip1
-text    ink.hi       1596,1576   75x28   clip1 glyphs 8 "Director"
-text    ink.mute     1596,1604  228x25   clip1 glyphs 22 "Small scenes that begin by "
-text    ink.mute     1596,1629  143x25   clip1 glyphs 14 "themselves, in a "
-text    ink.mute     1596,1654  118x25   clip1 glyphs 13 "later version."
-segment gold         1823,1590   14x0    w2 clip1 v
-segment gold         1832,1585    5x5    w2 clip1 v
-segment gold         1832,1590    5x5    r1 w2 clip1 ^
+text    ink.hi        365,1437  141x28   clip1 glyphs 13 "Remarks at rest"
+text    ink.faint     521,1440  177x25   clip1 glyphs 17 "Waits on a game check"
+text    gold         1323,1439  152x25   clip1 glyphs 16 "Lives in Reactions"
+fill    gold         1805,1437   50x28   r14 clip1
+circle  on.gold      1831,1441   20x20   clip1
+line    rule          365,1481 1490x1    clip1
+text    ink.hi        365,1497  234x28   clip1 glyphs 21 "Remarks at rest, a minute"
+text    gold         1348,1499  127x25   clip1 glyphs 13 "Lives in Pacing"
+text    ink.body     1831,1499    9x25   clip1 glyphs 1 "2"
+fill    ground.well  1520,1509  240x5    r2 clip1
+fill    gold         1520,1509   60x5    r2 clip1
+circle  gold.hi      1571,1502   18x18   clip1
+fill    ground.2      340,1576 1540x213  r5 clip1
+stroke  rule          340,1576 1540x213  r5 w1 clip1
+text    gold          365,1596   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1626  274x1    clip1
+text    ink.hi        380,1636  112x28   clip1 glyphs 12 "Conversation"
+text    ink.mute      380,1664  160x25   clip1 glyphs 16 "Talking with named "
+text    ink.mute      380,1689  219x25   clip1 glyphs 22 "characters, and how their "
+text    ink.mute      380,1714  228x25   clip1 glyphs 23 "replies are kept in bounds."
+segment gold          607,1650   14x0    w2 clip1 v
+segment gold          616,1645    5x5    w2 clip1 v
+segment gold          616,1650    5x5    r1 w2 clip1 ^
+line    rule          669,1626  274x1    clip1
+text    ink.hi        684,1636   84x28   clip1 glyphs 9 "Reactions"
+text    ink.mute      684,1664  245x25   clip1 glyphs 24 "The moments people react to, "
+text    ink.mute      684,1689  202x25   clip1 glyphs 19 "and how long each waits "
+text    ink.mute      684,1714  135x25   clip1 glyphs 14 "before the next."
+segment gold          911,1650   14x0    w2 clip1 v
+segment gold          920,1645    5x5    w2 clip1 v
+segment gold          920,1650    5x5    r1 w2 clip1 ^
+line    rule          973,1626  274x1    clip1
+text    ink.hi        988,1636   56x28   clip1 glyphs 6 "Pacing"
+text    ink.mute      988,1664  219x25   clip1 glyphs 21 "How often people speak of "
+text    ink.mute      988,1689  219x25   clip1 glyphs 21 "their own accord, and how "
+text    ink.mute      988,1714  186x25   clip1 glyphs 19 "far their lines carry."
+segment gold         1215,1650   14x0    w2 clip1 v
+segment gold         1224,1645    5x5    w2 clip1 v
+segment gold         1224,1650    5x5    r1 w2 clip1 ^
+line    rule         1277,1626  274x1    clip1
+text    ink.hi       1292,1636   84x28   clip1 glyphs 8 "NPC types"
+text    ink.mute     1292,1664  211x25   clip1 glyphs 20 "Every kind of person and "
+text    ink.mute     1292,1689  236x25   clip1 glyphs 23 "creature, and what each may "
+text    ink.mute     1292,1714  228x25   clip1 glyphs 22 "do: speak, greet you, call "
+text    ink.mute     1292,1739  127x25   clip1 glyphs 12 "out in a fight."
+segment gold         1519,1650   14x0    w2 clip1 v
+segment gold         1528,1645    5x5    w2 clip1 v
+segment gold         1528,1650    5x5    r1 w2 clip1 ^
+line    rule         1581,1626  274x1    clip1
+text    ink.hi       1596,1636   75x28   clip1 glyphs 8 "Director"
+text    ink.mute     1596,1664  228x25   clip1 glyphs 22 "Small scenes that begin by "
+text    ink.mute     1596,1689  143x25   clip1 glyphs 14 "themselves, in a "
+text    ink.mute     1596,1714  118x25   clip1 glyphs 13 "later version."
+segment gold         1823,1650   14x0    w2 clip1 v
+segment gold         1832,1645    5x5    w2 clip1 v
+segment gold         1832,1650    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
