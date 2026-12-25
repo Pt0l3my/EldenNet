@@ -32,6 +32,13 @@ text    = "Mount Gelmir is a burnt mountain west of the Altus Plateau, its slope
   topics  = ["molten rock", "lava"]
   text    = "Molten rock runs down Mount Gelmir's sides."
 
+  # B110: what is left of the war on its slopes.
+  [[entry.part]]
+  id      = "camps"
+  topics  = ["ladder", "rope ladder", "camp on the mountain", "camps on the mountain", "still camp"]
+  lexicon = ["Mount", "Gelmir"]
+  text    = "The capital's soldiers still keep camps on Mount Gelmir's slopes, and a long rope ladder hangs on the cliff below the first of them."
+
 [[entry]]
 id      = "lore.places.gelmir.fort_laiedd"
 when    = ["true"]

@@ -299,6 +299,9 @@ known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.erdtree.tree#within
     What lies within the Erdtree, no one on the road can say. Some say the souls of the dead.
+known topic fact s0 text lore.powers.erdtree.tree#keepers
+    Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let
+    nobody near.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.golden_order.order#scorn
@@ -588,8 +591,8 @@ known topic rumour s0 text lore.peoples.sorcerers.crystal_folk
     Crystalians are people of living crystal, few and silent, met in caves and mines. A blade slides off them, and a
     hammer cracks them.
 known topic rumour s0 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
+    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
+    leaf the whole year, with windmill villages and old battlefields.
 known topic rumour s0 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
     cliffs north of Liurnia's lake.

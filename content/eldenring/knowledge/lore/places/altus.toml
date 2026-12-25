@@ -9,14 +9,14 @@ id      = "lore.places.altus.plateau"
 audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["altus", "plateau", "windmill"]
+topics  = ["altus", "plateau", "windmill", "golden leaves", "leaves golden", "leaves gold", "yellow leaves", "golden wood", "autumn"]
 see     = ["lore.places.liurnia.lift", "lore.places.leyndell.capital"]
 src     = ["lore-note:places.altus.plateau"]
 lexicon = ["Altus", "Plateau"]
 content = "base"
 drafted = "assisted"
 review  = "B11-the-lands-further-on"
-text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill villages and old battlefields."
+text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden leaf the whole year, with windmill villages and old battlefields."
 
   [[entry.part]]
   id      = "ways"
@@ -67,6 +67,7 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   topics  = ["woodfolk ruins", "woodfolk"]
   lexicon = ["Woodfolk", "Ruins"]
   text    = "The Woodfolk Ruins stand near the lesser Erdtree of the Altus Plateau, and things with worms for a face roam them."
+
 
 [[entry]]
 id      = "lore.places.altus.shaded_castle"

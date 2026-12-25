@@ -148,13 +148,13 @@ always  fact    stock_lacks
 =5      fact    lore.powers.grace.guidance
 =4      fact    lore.powers.erdtree.tree#at_the_capital
 =4      fact    lore.powers.erdtree.tree#faith
+=4      fact    lore.powers.erdtree.tree#keepers
 =4      fact    lore.powers.erdtree.tree#minor
 =4      fact    lore.powers.grace.guidance#blessing
 =4      fact    lore.powers.grace.guidance#rest
 =2      fact    lore.powers.fingers.two_fingers
 =2      rumour  lore.powers.fingers.two_fingers#chosen
 =2      fact    lore.powers.fingers.two_fingers#maidenless
-=2      fact    lore.powers.fingers.two_fingers#maidens
 
 == kale_himself: kale at fresh
 always  fact    trade
