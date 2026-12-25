@@ -63,6 +63,11 @@ TEST_CASE("speech sample: a recording of three to thirty seconds, known by its c
   CHECK(a->id.size() == 16);
   CHECK(a->id == b->id);
   CHECK(a->id != c->id);
+  const auto worded = make_sample(a->wav, "Well met.");
+  REQUIRE(worded);
+  CHECK(worded->id != a->id);
+  CHECK(worded->sound == a->sound);
+  CHECK(c->sound != a->sound);
 }
 
 TEST_CASE("speech server: a sentence is made, its silent ends gone, by the model the server names") {
@@ -185,6 +190,24 @@ TEST_CASE("speech page: one without a prefix is known too") {
   Client c = client(p.base());
   CHECK(c.speak(line("Well met.", "", sample())).fault == Fault::None);
   CHECK(c.door() == Door::Page);
+}
+
+TEST_CASE("speech page: a proxy that takes the page's calls and doesn't say so; a recording's name is its sound's") {
+  PageStandIn p;
+  p.bare = true;
+  Client c = client(p.base());
+  CHECK(c.speak(line("Well met.")).fault == Fault::NeedsSample);
+  CHECK(c.door() == Door::Page);
+  const auto s = sample();
+  CHECK(c.speak(line("Well met.", "", s)).fault == Fault::None);
+  REQUIRE(p.last_data.size() == 27);
+  CHECK(p.last_data[0].is_null());
+  CHECK(p.last_data[1] == "Well met.");
+  CHECK(p.last_data[3]["path"] == "kept/sample 1.wav");
+  CHECK(p.last_upload.find("filename=\"eldennet-" + s->sound + ".wav\"") != std::string::npos);
+  // The same recording with its words written down since is the same voice there: not handed in again.
+  CHECK(c.speak(line("Again.", "", make_sample(s->wav, "Well met."))).fault == Fault::None);
+  CHECK(p.uploads == 1);
 }
 
 TEST_CASE("speech queue: sentences come back in their order; what isn't wanted doesn't") {
