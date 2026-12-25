@@ -121,15 +121,18 @@ struct Session {
   // `open_page`: GraceUI 0.2.140's open_page (D375: a page of EldenNet's opened in GraceUI's menu), with the pointer.
   explicit Session(std::uint32_t kept_talk = 0, bool bounds = true, bool pointer = false, bool open_page = false)
       : Session(Extra{}, kept_talk, bounds, pointer, open_page) {}
-  // `caps`: more of GraceUI's, as a later one has them; `steam_keyboard`: whether Steam has a keyboard to show (D276).
+  // `caps`: more of GraceUI's, as a later one has them; `steam_keyboard`: whether Steam has a keyboard to show (D276);
+  // `without`: a cap an older one has not.
   struct Extra {
     std::vector<std::string> caps;
     bool steam_keyboard = true;
+    std::string without = {};
   };
   explicit Session(const Extra& extra, std::uint32_t kept_talk = 0, bool bounds = true, bool pointer = false,
                    bool open_page = false) {
     g.caps.insert(g.caps.end(), extra.caps.begin(), extra.caps.end());
     g.steam_keyboard = extra.steam_keyboard;
+    if (!extra.without.empty()) std::erase(g.caps, extra.without);
     if (kept_talk != 0) g.kept_keys["talk"] = kept_talk;
     if (!bounds) g.caps.erase(std::remove(g.caps.begin(), g.caps.end(), std::string("panel-bounds")), g.caps.end());
     if (pointer || open_page) {
@@ -1006,7 +1009,7 @@ float middle_x(const fake::Panel& p) {
 }
 
 TEST_CASE("chat: Floating Text: a page over its speaker's head, drawn in every frame, and at the foot out of sight") {
-  Session s(Session::Extra{{"on-present"}, true});
+  Session s;
   proto::Latest<proto::RenderFeed> heads;
   s.o->surfaces()->heads(&heads);
   constexpr proto::ChrHandle kWho{0xC1};
@@ -1035,11 +1038,13 @@ TEST_CASE("chat: Floating Text: a page over its speaker's head, drawn in every f
   const auto shown = find<proto::UiEvent::PageShown>(show());
   REQUIRE(shown);
   CHECK(shown->page == m.page->id);
-  // The camera moves between two of T6's turns: the words are where the head is in the very next frame.
+  // The camera moves between two of T6's turns: the words go with the head, a reading behind, with no turn of T6's.
   feed.view[12] = 1.0f;
-  feed.qpc_us += 16'000;
-  heads.publish(feed);
-  s.g.frame(feed.qpc_us);
+  for (int i = 0; i < 8; ++i) {
+    feed.qpc_us += 16'000;
+    heads.publish(feed);
+    s.g.frame(feed.qpc_us);
+  }
   CHECK(middle_x(*over) < 960.0f - 100.0f);
   // Behind the camera: at the foot of the screen after 150 ms, and nothing over a head once the two have cross-faded.
   feed.view = {-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1};
@@ -1061,7 +1066,7 @@ TEST_CASE("chat: Floating Text: a page over its speaker's head, drawn in every f
 TEST_CASE("chat: Floating Text: a page stays at the foot without a body, a callback or frames, and is acknowledged") {
   constexpr proto::ChrHandle kWho{0xC1};
   SUBCASE("a page with no body (Floating Text off, or nobody there)") {
-    Session s(Session::Extra{{"on-present"}, true});
+    Session s;
     proto::Latest<proto::RenderFeed> heads;
     s.o->surfaces()->heads(&heads);
     proto::UiModel m;
@@ -1071,7 +1076,7 @@ TEST_CASE("chat: Floating Text: a page stays at the foot without a body, a callb
     CHECK_FALSE(s.o->surfaces()->page_over_head());
   }
   SUBCASE("a GraceUI without the callback") {
-    Session s;
+    Session s(Session::Extra{{}, true, "on-present"});
     proto::Latest<proto::RenderFeed> heads;
     s.o->surfaces()->heads(&heads);
     proto::UiModel m;
@@ -1083,7 +1088,7 @@ TEST_CASE("chat: Floating Text: a page stays at the foot without a body, a callb
     CHECK(std::string(s.o->surfaces()->floating_state()) == "off");
   }
   SUBCASE("no frames come (the game behind another window)") {
-    Session s(Session::Extra{{"on-present"}, true});
+    Session s;
     proto::Latest<proto::RenderFeed> heads;
     s.o->surfaces()->heads(&heads);
     proto::UiModel m;
