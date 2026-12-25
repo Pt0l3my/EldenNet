@@ -986,6 +986,9 @@ Outputs Core::step(CoreInput input, Mono now) {
                  },
              },
              input.payload);
+  // A snapshot is a little older than its step, and what the player did just before it may be newer: the time of the
+  // talk and the lines never goes back, where a moment ahead of it would read as an age gone by.
+  at = clock_ = std::max(at, clock_);
   store_.set_enabled(behaviour_.features.memory);
   store_.tick(now);
   if (watch_pending_) {  // the watch list of the last load (MEM §6.2): sent once, shared, never copied

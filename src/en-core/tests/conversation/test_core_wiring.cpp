@@ -118,6 +118,23 @@ TEST_CASE("a whole session: boot, the world, the talk key, a line, a reply shown
   CHECK(s.core.log().events().back().reason == EndReason::Travel);
 }
 
+TEST_CASE("a snapshot taken a moment before the key press it follows ends no talk") {
+  Session s;
+  CHECK(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
+  (void)s.feed(in(data_ready()));
+  (void)s.feed(CoreInput{proto::NetHealth{true}});
+  (void)s.feed(in(playthrough_ready()));
+  s.world(30);
+  s.t += 100;
+  CHECK(s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}}).ui.chat.view ==
+        proto::BoxView::Open);
+  const proto::WorldSnapshot late = with_keeper(test::world(s.t - 1));  // read before the press, and taken in after it
+  s.t += 5;
+  const Outputs o = s.feed(in(late));
+  CHECK(o.commits.empty());
+  CHECK(o.ui.chat.view == proto::BoxView::Open);
+}
+
 TEST_CASE("a name typed askew in a talk: the reply's call says how it was read; a line with none says nothing (B87)") {
   Session s;
   REQUIRE(s.core.load_content(content_with_overrides(), Realm::Eval).empty());

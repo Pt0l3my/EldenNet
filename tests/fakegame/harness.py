@@ -2226,8 +2226,7 @@ def check_graceui_pages(r):
         for row in block.get("table", {}).get("rows", []):
             about[row.get("part")] = row.get("version")
     need(about.get("EldenNet") == eldennet_version(r) and about.get("GraceUI") == graceui_version(r)[0] and
-         re.match(r"^[0-9]+\.[0-9]+\.[0-9]+(-[a-z][a-z0-9]*(\.[0-9]+)?)?$", about.get("Build") or ""),
-         "About's versions: %s" % about, failures)
+         about.get("Build") in (None, eldennet_version(r)), "About's versions: %s" % about, failures)
     trouble = d.get("docs/troubleshooting", {})
     need(body("docs/troubleshooting").get("title") == "Troubleshooting" and
          len(json.dumps(trouble.get("body", {}), ensure_ascii=False).encode("utf-8")) < 64 * 1024,
@@ -8295,7 +8294,7 @@ OWN_LATER = "Salt sells dear since the soldiers went home."
 OWN_IDENTITY = "You boil brine at the grey pans, and you have never left them for long."
 OWN_KNOWS = "The pans were deeper in your mother's day."
 OWN_TYPED = "Who tends these pans"
-OWN_KEYS = "1200:b,2700:b,2900:return,3600:escape"
+OWN_KEYS = "1200:b,1320:escape,2700:b,2900:return,3600:escape"
 OWN_REPORTS = "360,1140,1260,2640,2760,3660"
 OWN_REPLY = ["I do. ", "Somebody has to keep the fires in."]
 
@@ -8396,13 +8395,14 @@ def check_graceui_own(r):
          "the character's file: %s" % {k: own.get(k) for k in ("rev", "seen", "knows")}, failures)
     need(own.get("knows_when") == [{"when": "knows('%s')" % OWN_TURN, "text": OWN_LATER}],
          "the file's later truths: %s" % own.get("knows_when"), failures)
-    # The talk key: no box before, a notice in its place; a box after, and the line answered.
+    # The talk key: before, the box with nobody in it (O255), put away by Escape; after, theirs, and the line answered.
     keys = [int(e["qpc_ms"]) for e in r.events("FAKEGAME", "key_down") if e.get("key") == "0x42"]
     opened = [int(e["submitted_ms"]) for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"]
-    need(len(keys) == 2 and len(opened) == 1 and opened[0] >= keys[-1], "the talk key at %s, the box at %s" %
-         (keys, opened), failures)
-    count = {e.get("frame"): int(e.get("notices", "0")) for e in r.events("FAKEGAME", "grace")}
-    need(count.get("1260", 0) > count.get("1140", 0), "no notice for the first press: %s" % count, failures)
+    need(len(keys) == 2 and len(opened) == 2 and keys[0] <= opened[0] < keys[1] <= opened[1],
+         "the talk key at %s, the box at %s" % (keys, opened), failures)
+    pressed = [e.get("what") for e in r.events("ELDENNET", "key")]
+    need(pressed[:1] == ["free"] and pressed[1:] and "free" not in pressed[1:], "what the presses did: %s" % pressed,
+         failures)
     failures += any_line(r, "ELDENNET", "content_load", why="profile", ok=1)
     failures += any_line(r, "ELDENNET", "commit", kind="player_said", chars=len(OWN_TYPED))
     failures += any_line(r, "ELDENNET", "commit", kind="npc_said", page=0)
@@ -8421,7 +8421,7 @@ case("launcher-eldennet-graceui-own", LGAME + ["--dll", "{eldennetdll}", "--cons
           "--type-at", "2760:" + OWN_TYPED, "--grace-report", OWN_REPORTS, frames=3900),
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=300,
      prepare=install_eldennet(TALK_SETTINGS, then=install_own), during=browse_own, check=check_graceui_own,
-     what="A character of the player's own for somebody met: the talk key says they have nothing to say; Characters › "
+     what="A character of the player's own for somebody met: the talk key's box has nobody in it at first; Characters › "
           "Named NPCs lists them under the game's name, and who they are, written in a browser, is saved as a file of "
           "the player's own, refused while empty, with one truth for a turn of the land offered only once it has come; "
           "then the talk key opens the chat box and the line typed is answered from the player's words, with none of "
