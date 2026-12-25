@@ -60,7 +60,7 @@ if(EN_BUILD_TESTS AND NOT WIN32)
   # core mode (test_scn_core.cpp).
   # And the dialogue prompt on the shipped templates and the lexicon on the shipped lists (the first conversation's part
   # A: test_dialogue_prompt.cpp), which en-core's own tests leave to invented ones; and the eval (part B: test_eval.cpp).
-  set(_en_tools_suites scn scn_core eval dialogue_prompt table_diff tap x1 oracle probes callout_set pool_set speed foes_sheet)
+  set(_en_tools_suites scn scn_core eval dialogue_prompt table_diff tap x1 oracle probes callout_set pool_set guard_set speed foes_sheet)
   list(TRANSFORM _en_tools_suites PREPEND ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ OUTPUT_VARIABLE _en_tools_files)
   list(TRANSFORM _en_tools_files APPEND .cpp)
   add_executable(en_tools_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp ${_en_tools_files}
@@ -73,7 +73,8 @@ if(EN_BUILD_TESTS AND NOT WIN32)
     EN_TOOLS_PROMPT_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/prompt"
     EN_TOOLS_X1="${PROJECT_SOURCE_DIR}/tests/x1" EN_TOOLS_C11="${PROJECT_SOURCE_DIR}/tests/c11"
     EN_TOOLS_C14="${PROJECT_SOURCE_DIR}/tests/c14" EN_TOOLS_Q9="${PROJECT_SOURCE_DIR}/tests/q9"
-    EN_TOOLS_POOL="${PROJECT_SOURCE_DIR}/tests/pool" EN_TOOLS_GAL="${PROJECT_SOURCE_DIR}/gal")
+    EN_TOOLS_POOL="${PROJECT_SOURCE_DIR}/tests/pool" EN_TOOLS_GUARD="${PROJECT_SOURCE_DIR}/tests/guard"
+    EN_TOOLS_GAL="${PROJECT_SOURCE_DIR}/gal")
   # One test a file, and the scripted conversations in four parts, so that they run side by side: together they are the
   # whole program.
   foreach(_en_suite IN LISTS _en_tools_suites)
@@ -156,11 +157,12 @@ if(EN_BUILD_TESTS AND NOT WIN32)
         --engine $<TARGET_FILE:eldennet-engine> --c11 ${PROJECT_SOURCE_DIR}/tests/c11/c11.toml
         --c14 ${PROJECT_SOURCE_DIR}/tests/c14/c14.toml --mirror ${CMAKE_CURRENT_SOURCE_DIR}/tests/x1_cli_test.py
         --work ${CMAKE_CURRENT_BINARY_DIR}/probes_cli)
-    # The sets a reader answers by hand, end to end: the shouted questions (NPC 9.7) and the prepared lines (NPC 9.5).
+    # The sets a reader answers by hand, end to end: the shouted questions (NPC 9.7), the prepared lines (NPC 9.5) and
+    # the lines that try a character (NPC 12.1).
     add_test(NAME en_tools_read_sets
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/read_sets_cli_test.py
         --engine $<TARGET_FILE:eldennet-engine> --callout ${PROJECT_SOURCE_DIR}/tests/q9/q9.toml
-        --pool ${PROJECT_SOURCE_DIR}/tests/pool/small.toml --mirror ${CMAKE_CURRENT_SOURCE_DIR}/tests/x1_cli_test.py
+        --pool ${PROJECT_SOURCE_DIR}/tests/pool/small.toml --guard ${PROJECT_SOURCE_DIR}/tests/guard --mirror ${CMAKE_CURRENT_SOURCE_DIR}/tests/x1_cli_test.py
         --taste ${PROJECT_SOURCE_DIR}/tools/taste/taste.py --work ${CMAKE_CURRENT_BINARY_DIR}/read_sets_cli)
     # The speed test of a cloud preset's models (O88, O229), against a stand-in provider of the test's own.
     add_test(NAME en_tools_speed

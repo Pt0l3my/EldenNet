@@ -159,6 +159,10 @@ struct X1Jobpack {
 // The same words in the same order, whatever the spaces between them: a scripted reply shown whole, as written.
 [[nodiscard]] bool same_words(std::string_view a, std::string_view b);
 
+// What would show and still breaks the contract (NPC §11): how many of its sentences hold markup, a list's mark or a
+// line break, or begin with a "Name:".
+[[nodiscard]] std::uint32_t shown_breaks(const std::vector<std::string>& shown);
+
 // ---- The import ----
 
 struct X1Line {
