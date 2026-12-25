@@ -113,6 +113,9 @@ if(EN_BUILD_TESTS)
     if(Python3_Interpreter_FOUND AND Python3_VERSION VERSION_GREATER_EQUAL 3.11)  # tomllib
       add_test(NAME en_release_package_tests
         COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/release/test_build.py)
+      # Where two builds of a release differ, told by the part of the program (tools/release/reproduce.py).
+      add_test(NAME en_release_reproduce_tests
+        COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/release/test_reproduce.py)
     endif()
   endif()
   # tests/graceui-manifest.toml: the graceui.toml GraceUI's tools/release/manifest.py wrote (GraceUI D165; at 3d474fb,

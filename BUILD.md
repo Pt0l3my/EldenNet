@@ -573,6 +573,17 @@ whole; it is never shipped to players. The script's own notes list what else it 
 holds each reason. Before a package leaves: `sha256sum -c SHA256SUMS`, the launcher's `--help` under Wine, a fake-game
 case started from the unzipped folder, and the privacy sweep on the zip; a release's `SHA256SUMS` is then signed by hand.
 
+A release's five programs are built by `tools/release/reproduce.py`, so that anyone can get the same bytes from the same
+commit: it clones the commit into `/tmp/eldennet-release`, builds it there and prints each program's SHA-256. The place
+is always the same one because a program holds a trace of where its sources lay. `twice` builds two times and holds the
+two against each other; `compare` tells where two builds differ. The tree it leaves, `src/build-release`, goes to
+`build.py player --build`.
+
+```sh
+python3 -I tools/release/reproduce.py build --label 0.1.0-rc.1
+python3 -I tools/release/reproduce.py twice --label 0.1.0-rc.1
+```
+
 ### The speed test's package
 
 `tools/speedpkg/build.py` packs `eldennet-engine speed` for the owner's PC (O88, O229; src/en-tools/README.md): the
