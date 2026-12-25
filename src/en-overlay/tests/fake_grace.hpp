@@ -6,7 +6,7 @@
 // §50, §94; §108's publish before register_pages, GRACEUI_NOT_YET; not 1.6's uploaded files, D226, since EldenNet's
 // space has no file command, nor 1.8's on_present, D259, which EldenNet does not opt in to: set_on_present is counted
 // and refused; 0.2.69's 1.10, pad_keyboard, D276, is answered behind its cap "pad-keyboard"; 1.11's
-// set_hotkey_enabled, D280, is left empty, as EldenNet calls it not yet, nor 0.2.87's 1.13, page keys, D306, since EldenNet registers no map key; 0.2.83's 1.12, a map's tiles, D298,
+// set_hotkey_enabled, D280, is answered behind its cap "hotkey-pause"; left empty: 0.2.87's 1.13, page keys, D306, since EldenNet registers no map key; 0.2.83's 1.12, a map's tiles, D298,
 // is answered behind its cap "tiles"; 0.2.100's 1.14, a mod's lines in GraceUI's log, D323, is answered behind its cap "log", every line kept, as
 // GraceUI's mock keeps them; 0.2.126's 1.15, set_panel_bounds, D350, behind its cap "panel-bounds") and checked as
 // GraceUI checks them:
@@ -57,6 +57,7 @@ struct Hotkey {
   std::uint32_t key = 0;
   std::uint32_t chord = 0;
   bool bound = true;
+  bool enabled = true;  // false while its mod has it paused (ABI 1.11, D280): it fires nothing
 };
 
 struct Face {
@@ -120,6 +121,7 @@ struct Grace {
   std::uint32_t bounds_calls = 0;  // set_panel_bounds (ABI 1.15, D350)
   std::uint32_t bounds_refused = 0;
   std::vector<Hotkey> hotkeys;
+  std::uint32_t pauses_asked = 0;  // set_hotkey_enabled's calls taken
   std::vector<Face> faces;
   std::uint32_t faces_too_late = 0;
   bool warmed = false;              // the atlas baked: faces too late, glyph tables ready
@@ -227,7 +229,7 @@ struct Grace {
   const GraceUiApi1* api();  // the table, its size as `table_size` says
   void advance(std::uint64_t ms) { now_ms += ms; }
   // A press of a hotkey (by its action), as poll gives it: bound or not, as if the player had bound it since. Silent
-  // while a holder has input, as GraceUI's are (D77). `by`: what pressed it (GRACEUI_HOTKEY_BY_*, D243), written only
+  // while a holder has input, as GraceUI's are (D77), and while it is paused (D280). `by`: what pressed it (GRACEUI_HOTKEY_BY_*, D243), written only
   // with the "hotkey-by" cap, as GraceUI 0.2.38 writes it (an older one leaves 0).
   void press(const std::string& action, std::uint32_t count = 1, std::uint32_t by = GRACEUI_HOTKEY_BY_KEY);
   // The overlay's warm-up: the atlas baked (faces too late after it, glyph tables ready), then the display's event.

@@ -157,6 +157,9 @@ class Surfaces {
   [[nodiscard]] std::size_t choice_focus() const noexcept { return choice_focus_; }
   [[nodiscard]] std::uint32_t talk_hotkey() const noexcept { return talk_; }
   [[nodiscard]] std::uint32_t skip_hotkey() const noexcept { return skip_; }
+  // The talk and skip hotkeys paused (false) or live again (keys_live, world.hpp): paused, they neither fire nor keep
+  // their keys or the chord from the game, and the player's bindings stay. Paused from `make` on. True when that changed.
+  bool keys(bool live) noexcept;
   [[nodiscard]] const std::string& key_words() const noexcept { return key_words_; }
   [[nodiscard]] const std::string& pad_words() const noexcept { return pad_words_; }
   // The last open: when its talk key was polled, and when the box's first frame was submitted (T6's mono ms).
@@ -307,6 +310,7 @@ class Surfaces {
   std::uint32_t plain_changes_ = 0;
   std::uint32_t talk_ = 0;
   std::uint32_t skip_ = 0;
+  bool keys_live_ = true;  // as GraceUI has the two hotkeys: live when registered
   std::uint32_t talk_vk_ = kKeyTalk;
   std::string key_words_ = "B";
   std::string pad_words_;  // the pad's chord; empty: none, or GraceUI does not say

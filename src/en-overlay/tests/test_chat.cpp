@@ -164,7 +164,7 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   REQUIRE(o != nullptr);
   REQUIRE(o->surfaces() != nullptr);
   CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures faces input holder-events "
-                      "display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page");
+                      "display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page hotkey-pause");
   CHECK(std::string(r.surfaces.state) == "ready");
   CHECK(g.textures.size() == 1);  // the white texture, in the registration window
   CHECK_FALSE(g.window_closed);
@@ -1117,6 +1117,46 @@ TEST_CASE("chat: what pressed the talk hotkey (ABI 1.7): the chord alone opens b
   CHECK(typed_after(g, o, now, GRACEUI_HOTKEY_BY_CHORD, via).empty());
   CHECK(via == proto::OpenVia::TalkKey);
   CHECK(o->surfaces()->counts().swallowed == 1);
+}
+
+TEST_CASE("chat: the talk and skip keys are paused from connect on, live in a world and the game's again after (D280)") {
+  const auto opened = [](fake::Grace& g, std::unique_ptr<Overlay>& o, std::uint64_t now) {
+    g.press("talk");
+    return find<proto::UiEvent::OpenChat>(o->step(status(), nullptr, nullptr, now).ui).has_value();
+  };
+  fake::Grace g;
+  g.caps.push_back("hotkey-pause");
+  Report r;
+  auto o = connect(g, options(), r);
+  REQUIRE(o != nullptr);
+  REQUIRE(o->surfaces() != nullptr);
+  REQUIRE(g.hotkeys.size() == 2);
+  // Paused before the first step: a name typed at the title gets its B. The bindings stay, and the words of the hint.
+  CHECK_FALSE(g.hotkeys[0].enabled);
+  CHECK_FALSE(g.hotkeys[1].enabled);
+  CHECK(g.hotkeys[0].bound);
+  CHECK(o->surfaces()->key_words() == "B");
+  CHECK(g.pauses_asked == 2);
+  g.warm_up();
+  CHECK_FALSE(opened(g, o, 10'000));
+  // Live once, however often it is said.
+  CHECK(o->surfaces()->keys(true));
+  CHECK_FALSE(o->surfaces()->keys(true));
+  CHECK(g.pauses_asked == 4);
+  CHECK(g.hotkeys[0].enabled);
+  CHECK(g.hotkeys[1].enabled);
+  CHECK(opened(g, o, 10'100));
+  CHECK(o->surfaces()->keys(false));
+  CHECK_FALSE(opened(g, o, 10'200));
+  // A GraceUI without the call: the keys stay EldenNet's throughout, as before.
+  fake::Grace old;
+  auto p = connect(old, options(), r);
+  REQUIRE(p != nullptr);
+  CHECK(old.hotkeys[0].enabled);
+  CHECK_FALSE(p->surfaces()->keys(false));
+  CHECK(old.pauses_asked == 0);
+  old.warm_up();
+  CHECK(opened(old, p, 10'000));
 }
 
 TEST_CASE("chat: the hint's key words from describe_hotkey, again on a change; the swallow follows the new key") {

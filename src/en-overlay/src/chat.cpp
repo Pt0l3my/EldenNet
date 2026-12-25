@@ -311,6 +311,7 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
                                 answer.ui_scale_default;
   }
   s->describe_talk();
+  s->keys(false);  // the game's, until a world is there to talk in
   report.state = "ready";
   return s;
 }
@@ -334,6 +335,18 @@ void Surfaces::describe_talk() {
     key_words_.clear();  // unbound: the hint names no key
     talk_vk_ = 0;
   }
+}
+
+bool Surfaces::keys(bool live) noexcept {
+  const GraceUiApi1* t = api_.table();
+  if (live == keys_live_ || !api_.has_cap(GRACEUI_CAP_HOTKEY_PAUSE) || !GRACEUI_API1_COVERS(t, set_hotkey_enabled)) {
+    return false;
+  }
+  for (const std::uint32_t id : {talk_, skip_}) {
+    if (id != 0 && t->set_hotkey_enabled(me_, id, live ? 1u : 0u) != GRACEUI_OK) return false;  // asked again next time
+  }
+  keys_live_ = live;
+  return true;
 }
 
 bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto::UiEvent>& out) {
