@@ -156,3 +156,21 @@ By the Engine's yes (K791, K793), in feat/lore:
 Not written: Jerren before the library. He can still stand over the body at the Witchbane Ruins at that hour, since the
 choice waits for none of his own numbers (Quarry 70, y1.119). A stage that moves him then would shut the player's talk
 with him there. What ends his time at the ruins is asked in en-0106.
+
+## 7. Later (2026-12-25): three more who stood where their stage did not
+
+The Engine walked the Tarnished up to every body of Quarry's list (K796), and Quarry put 146 bodies of 43 people
+through the stage logic (71). What was Lore's to mend:
+
+| Who | What was wrong | Mended by |
+|---|---|---|
+| Alexander, in the lava | his body stands there by the number before, 3669, too; the stage stood in Liurnia | `lava` begins also at passed(stuck_again) with region(gelmir) |
+| Yura, by the academy | his body stands there from 3627; `at_gate` began only at his thanks | a stage `near_academy` at 3627 (LIKELY). Its road names no fight, since what sets 3627 isn't told |
+| Boc, by the lake | his body in Liurnia stands before he takes service, by numbers not told | a stage `in_liurnia`, from passed(collapsed) with region(liurnia), before `attendant` |
+
+Bernahl's `hunt_offered` named two places in one sentence, and the prompt read "You are in the Volcano Manor, or in the
+capital once the hunt is on". It now names the one where he is met (`where_in`). The next stage is the Manor's again.
+
+**The rule from it:** where two bodies of one person can stand at once, the place in the stage's condition says which of
+the two is meant. A condition on ground reached would not do: whoever had seen Gelmir before freeing Alexander would
+find him silent in Liurnia.

@@ -998,9 +998,9 @@ row = 41109020
 talk = 223006000
 does = "talk"
 answer = "likely"
+any = [{ id = 3947, alias = "boc.attendant" }]
 sure = "likely"
-src = ["en-0050", "en-0076"]
-open = ["what brings it out: the script asks more numbers than a job may tell"]
+src = ["en-0050", "en-0076", "en-0085"]
 
 [[appearance]]
 who = "boc"
@@ -2155,9 +2155,13 @@ row = 39509038
 talk = 313001600
 does = "talk"
 answer = "likely"
+any = [
+  { id = 3427, alias = "rya.at_home" },
+  { id = 3428, alias = "rya.hint_ready" },
+  { id = 3430, alias = "rya.woken" },
+]
 sure = "likely"
 src = ["en-0050", "en-0076"]
-open = ["what brings it out: the script asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "rya"
@@ -3664,9 +3668,9 @@ row = 44919020
 talk = 226006000
 does = "talk"
 answer = "likely"
+any = [{ id = 3825 }, { id = 3826, alias = "jar_bairn.awake" }, { id = 3828 }]
 sure = "likely"
 src = ["en-0050", "en-0076"]
-open = ["what brings it out: the script asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "jar_bairn"
@@ -3709,9 +3713,9 @@ row = 44919320
 talk = 226006000
 does = "talk"
 answer = "likely"
+any = [{ id = 3825 }, { id = 3826, alias = "jar_bairn.awake" }, { id = 3828 }]
 sure = "likely"
 src = ["en-0050", "en-0076"]
-open = ["what brings it out: the script asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "kale"

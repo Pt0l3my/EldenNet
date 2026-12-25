@@ -101,3 +101,56 @@ One for each, on at first, beside the two that are there:
 A set of questions for each, as the doll had: that she speaks from where she is; that Sellen doesn't know the place,
 the hour or how long it has been, and says so; that Latenna is silent before she joins; and that neither offers what
 can't be bought.
+
+## 8. Sellen at the end of her road, in the library
+
+**The owner's words,** to "Should Sellen also get a voice as the ball in the library?", 2026-12-25: "Give the ball a
+voice".
+
+**Why she was mute** (P16): her looks and her voice are read at every stage, and describe the woman she no longer is. I
+built her prompt at this stage with the talk allowed. It says that she wears a stone crown with a gentle face, and
+speaks briskly in learned sentences. So she would lecture as before.
+
+**What the game gives** (the wiki's page): spoken to there, she manages a groan and a few broken words, and knows her
+apprentice. She still trades, by the game's own menu. So she speaks, but hardly, and a fluent Sellen would contradict
+the game (O237).
+
+**What the engine needed, and has now** (Lore built it, by K794): a stage's table `[stages.self]` sets the looks, the
+voice and the length of a reply in place of the persona's own, and the later stages keep it.
+
+| Field, at `ruined` | As written |
+|---|---|
+| `chat` | allowed |
+| what they are | What is left of Sellen, once a sorceress: a mass of sorcerers' heads grown into one. |
+| role | a mass of sorcerers' heads grown together |
+| appearance | Many sorcerers' heads in their stone crowns, grown together into one great mass. Her own crown lies beside it. |
+| personality | Slow, hurt and far away, where she was brisk and ambitious. Glad of whoever comes, and surer of her craft than of herself. |
+| what she tells of her past | Little: that she is Sellen, and that she reached too far. For the rest she finds no words. |
+| register | the "broken" one that Gurranq has: fragments of one to six words |
+| cadence | In pieces: a word or two, a pause, and often no end to the sentence. |
+| diction | Short plain words. The learned ones no longer come. |
+| deflection | Loses the thread and falls silent. |
+| openers, sayings | none |
+| lines in place of an answer | "It is... gone."; "I... can't."; "Not... that." |
+| longest reply | 10 words |
+| `road` | Your reaching went wrong. You are a mass of sorcerers' heads grown together beside the library. Words come hard. You still know this Tarnished, your pupil, and can teach. |
+| `mood` | hurt, and far away |
+| fallback greetings | "Is it... you?"; "You... came."; "Stay... a little." |
+| fallback lines when she begins | "Here... here."; "Don't... go."; "Listen..." |
+| begins by herself | as every persona does, by the same pauses; her subjects stay |
+| her list of lessons | shut here: forty words of goods don't fit someone who has ten. Her own line, on what was made of her, is in B98 |
+
+**Changed from the draft:** the personality, what she tells of her past and the register are new, because each still
+described the woman. The road says that the Tarnished is the pupil, since "your apprentice" left open who that is. "Only
+a greeting" is dropped: a stage has no setting for it.
+
+**When the hunter wins** (K794.7), she has a stage of her own, `dead`, from the hunt's end: no talk, and a line on the
+Journey page. It is the last in the file: a stage's state is kept by the stages after it, so a death in the middle would
+silence her at the academy too.
+
+**She isn't spelled out in stammers.** No doubled letters and no written groans: the pauses do it. That is V15's rule,
+that a voice names no sound.
+
+**The questions to try before it goes to the player,** with those of §7: what happened to her; who the Tarnished is;
+whether she is in pain; to teach a sorcery; of the queen; and three lines of small talk. To count: no reply above ten
+words, none in whole learned sentences, none in which she stands, walks or wears her crown.
