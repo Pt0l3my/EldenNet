@@ -1023,6 +1023,15 @@ evidence = ["ci:pilot"]
 spoiler = 3
 
 [[flag]]
+alias = "blaidd.let_out"
+id = 992068
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
 alias = "blaidd.mad"
 block = "blaidd"
 offset = 17
