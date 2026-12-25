@@ -1040,6 +1040,36 @@ spoiler = 2
 note = "The dragon of the frozen lake defeated."
 
 [[flag]]
+alias = "boss.lansseax_road"
+id = 1037510800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0104", "y1.127"]
+verified = false
+spoiler = 1
+note = "The old dragon of the Altus roads defeated where it first comes down."
+
+[[flag]]
+alias = "boss.lansseax"
+id = 1041520800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0104", "y1.127"]
+verified = false
+spoiler = 1
+note = "The old dragon of the Altus roads defeated, further on."
+
+[[flag]]
+alias = "boss.adula"
+id = 1034420800
+kind = "outcome"
+ng = "unknown"
+src = ["en-0104", "y1.127"]
+verified = false
+spoiler = 3
+note = "The crystal dragon defeated on the high ground of the moon. 1034500800, of its first fight, is set as it flies too."
+
+[[flag]]
 alias = "story.hub_open"
 id = 104
 kind = "outcome"
@@ -1636,6 +1666,16 @@ spoiler = 2
 note = "The companion handing over a worn blade to return."
 
 [[flag]]
+alias = "fia.by_the_body"
+id = 4126  # LIKELY
+kind = "state"
+ng = "unknown"
+src = ["y1.128"]
+verified = false
+spoiler = 2
+note = "The companion standing over the hunter of the dead, whom she has killed: another body of hers stands in the Hold while it holds."
+
+[[flag]]
 alias = "fia.left_hold"
 id = 4127  # LIKELY
 kind = "state"
@@ -1644,7 +1684,7 @@ src = ["tracks.md §10", "B59", "O59"]
 proved_by = ["fia.at_roots", "fia.asleep"]
 verified = false
 spoiler = 2
-note = "The companion gone from the hold after the killing: her farewell once the dagger is given, not the hunter's death alone, which comes either way (P12). Its number is LIKELY."
+note = "The companion gone from the hold: after the killing, or as the forge burns, with no dagger given (y1.128). No body of hers stands anywhere then. Its number is LIKELY."
 
 [[flag]]
 alias = "fia.at_roots"

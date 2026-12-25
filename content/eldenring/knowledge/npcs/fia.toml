@@ -26,7 +26,8 @@ when    = ["during('dagger_given')"]
 spoiler = 2
 text    = "You have given this Tarnished a worn dagger and asked that it be returned to its owner."
 
-# The deed done, and her leaving (level 2).
+# The deed done, and her leaving (level 2). The stage is hers by his body: she also
+# leaves as the forge burns, with no dagger given (Quarry, y1.128), and then it never comes.
 [[segment]]
 id      = "farewell"
 block   = "self"

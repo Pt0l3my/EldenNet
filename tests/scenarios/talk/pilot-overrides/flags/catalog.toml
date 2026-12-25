@@ -750,6 +750,33 @@ evidence = ["ci:pilot"]
 spoiler = 2
 
 [[flag]]
+alias = "boss.lansseax_road"
+id = 992064
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "boss.lansseax"
+id = 992065
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "boss.adula"
+id = 992066
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
 alias = "story.hub_open"
 id = 990020
 kind = "outcome"
@@ -1263,6 +1290,15 @@ spoiler = 2
 [[flag]]
 alias = "fia.dagger_given"
 id = 990054
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "fia.by_the_body"
+id = 992067
 kind = "state"
 ng = "unknown"
 verified = true
