@@ -179,6 +179,12 @@ function(en_dll_module target)
   endif()
 endfunction()
 
+# A DLL of ours that links en_gal_game is entered through en-gal's src/sys/entry.cpp, which leaves the C++ runtime alone
+# as the process ends: ARCH §1.7.
+function(en_dll_entry target)
+  target_link_options(${target} PRIVATE /ENTRY:en_dll_entry)
+endfunction()
+
 if(EN_BUILD_TESTS)
   enable_testing()
   add_library(en_doctest INTERFACE)

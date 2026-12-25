@@ -855,6 +855,16 @@ case("launcher-spike-s0a", LGAME + ["--dll", "{galtest}", "--spike", "s0a", "--r
      check=lambda r: check_spike("s0a", 3, ready=3, crashes=0, timeout=0)(r) + check_spike_report_s0a(r),
      what="--spike s0a --runs 3: each run starts, injects, reaches Ready at the title, is closed; the tally passes; "
           "spike-report reads the log: three early runs pass their rules, the late load not run yet")
+# The game's end while a thread of ours opens a file (ARCH §1.7). The thread is stopped where it stands, and the C++
+# runtime, which used to close its files then, took the one half made for a fault of ours: two ends in three were told
+# as crashes (0xC0000409) with a thread as busy as this one, and one in some 250 with galtest's own few lines.
+case("launcher-exit-busy-files", LGAME + ["--dll", "{galtest}", "--spike", "s0a", "--runs", "6",
+                                          "--run-timeout", "60"] +
+     ["--", "--forever", "--stay-title", "--fps", "60", "--status-file", "{status}"], program="{launcher}",
+     needs=LGAL_NEEDS, toolchains=("clang-cl",), env=dict(GALTEST_ENV, EN_GALTEST_BUSY_FILES="1"), timeout=240,
+     check=check_spike("s0a", 6, ready=6, crashes=0, timeout=0),
+     what="six games closed while a thread of the DLL's opens files without a pause: each ends as a game does, none as "
+          "a crash")
 case("launcher-spike-s0d-crash", LGAME + ["--dll", "{galtest}", "--spike", "s0d-crash", "--runs", "2",
                                           "--run-timeout", "60"] +
      ["--", "--forever", "--stay-title", "--fps", "60", "--status-file", "{status}"], program="{launcher}",

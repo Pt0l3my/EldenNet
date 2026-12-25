@@ -123,6 +123,7 @@ function(en_dll target gal special)
   configure_file(${CMAKE_CURRENT_SOURCE_DIR}/win/eldennet.rc.in ${CMAKE_CURRENT_BINARY_DIR}/${target}.rc @ONLY)
   add_library(${target} SHARED ${EN_DLL_SOURCES} ${CMAKE_CURRENT_BINARY_DIR}/${target}.rc)
   en_dll_module(${target})
+  en_dll_entry(${target})
   set_target_properties(${target} PROPERTIES OUTPUT_NAME eldennet)
   target_compile_definitions(${target} PRIVATE EN_DLL_VERSION_LABEL="${EN_VERSION_LABEL}")
   # en_llm: the AI pages' model client (its WinHTTP loaded by its full path, never imported); en_store: T9 and the

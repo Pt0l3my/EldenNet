@@ -9,6 +9,8 @@
 //                       service's own-thread provider, as EldenNet v1 starts (proposal 0005 §9.4; O101): a reader
 //                       thread, no registration, no call into the game
 //   EN_GALTEST_STATUS   a file the lines are appended to as well (a run with no console, on Windows)
+//   EN_GALTEST_BUSY_FILES  1: a thread that opens and closes a file beside the status file without a pause, so that
+//                       the game ends in the middle of one (the C++ runtime at the process's end: ARCH §1.7)
 //   EN_GALTEST_COPY     seh (default) or rpm: the copy primitive (ARCH §6.5, S0-D)
 //   EN_GALTEST_FAULT    <group>:<every>: the probe's fault injection, from EN_GALTEST_FAULT_AFTER s in the world
 //   EN_GALTEST_FAULT_AFTER  seconds (default 2)
@@ -426,12 +428,29 @@ DWORD WINAPI reader_main(void* arg) noexcept {
   });
 }
 
+// EN_GALTEST_BUSY_FILES=1: a file opened and closed for the life of the process, so that wherever the game ends, the C++
+// runtime was most likely opening one (en-gal's src/sys/entry.cpp).
+DWORD WINAPI busy_files(void*) noexcept {
+  return en::proto::ffi_guard(en::proto::Component::DllMain, DWORD{1}, [] {
+    const std::string path = std::string(g_status_file) + ".busy";
+    for (;;) {
+      std::ofstream f(path, std::ios::app | std::ios::binary);
+      f.put('.');
+    }
+    return DWORD{0};
+  });
+}
+
 DWORD WINAPI t1(void*) noexcept {
   return en::proto::ffi_guard(en::proto::Component::DllMain, DWORD{1}, [] {
     const std::string status_file = env("EN_GALTEST_STATUS");
     if (status_file.size() < sizeof g_status_file) std::memcpy(g_status_file, status_file.c_str(), status_file.size() + 1);
     const std::string dir = env("EN_GALTEST_DIR");
     const bool rpm = env("EN_GALTEST_COPY") == "rpm";
+    if (g_status_file[0] != '\0' && env("EN_GALTEST_BUSY_FILES") == "1") {
+      const HANDLE busy = CreateThread(nullptr, 0, busy_files, nullptr, 0, nullptr);
+      if (busy != nullptr) CloseHandle(busy);
+    }
     line("boot pid=%lu copy=%s", GetCurrentProcessId(), rpm ? "rpm" : "seh");
     using IS = en::proto::watch::InitState;
     if (const std::string watcher = env("EN_GALTEST_WATCHER"); !watcher.empty()) {
