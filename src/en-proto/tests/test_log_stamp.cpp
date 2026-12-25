@@ -1,6 +1,7 @@
 // The stamp each row of the logs opens with (log_stamp.hpp).
 #include <doctest.h>
 
+#include <ostream>  // doctest prints std::string_view through it
 #include <string>
 
 #include "en/proto/log_stamp.hpp"
