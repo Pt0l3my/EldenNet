@@ -101,7 +101,9 @@ struct LayoutNearLead {
 // the set of the summoned, and whoever in the slots of the fight's place is called to a fight. The handle keys the tally
 // and is written nowhere.
 struct BodySeen {
-  enum How : std::uint8_t { kBar = 1, kTalk = 2, kSummoned = 3, kCalled = 4 };
+  // kBar: while the bar is up, and from then on by the same handle. kCalledElsewhere: called, and of another block than
+  // the fight's place.
+  enum How : std::uint8_t { kBar = 1, kTalk = 2, kSummoned = 3, kCalled = 4, kCalledElsewhere = 5 };
   enum State : std::uint8_t {
     kUnread = 0,   // the table places no sets, or a copy was refused
     kNoSet = 1,    // the set its handle names is not there, or is another place's by now
@@ -121,7 +123,7 @@ struct BodySeen {
 };
 
 struct BodiesSeen {
-  static constexpr std::size_t kMost = 4 + 16 + 8, kNearAsked = 8;
+  static constexpr std::size_t kMost = 4 + 16 + 16, kNearAsked = 8;
   std::array<BodySeen, kMost> ones{};
   std::size_t n = 0;
   // The eight nearest, each asked for by its handle as well: how many ended in each state, those of a place with a set

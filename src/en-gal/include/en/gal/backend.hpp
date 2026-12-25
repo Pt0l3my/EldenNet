@@ -604,8 +604,15 @@ class ErBackend final : public proto::GameBackend {
     std::uint64_t next = 0;      // where the next look begins: a slot, or in the open field a handle
     std::uint8_t quiet = 0;      // passes that have ended with nobody new since the last one was met
     bool met = false;            // somebody new in the pass under way
-    std::array<std::uint64_t, kCalledMost> who{};
+    // A job's look alone: every second pass goes through all the pairs of the open field, in whatever block they stand;
+    // it looks at four times as many at once and holds twice as many; and the bar's holder is asked for on once the
+    // bar has gone.
+    bool wide = false, all = false;
+    std::uint64_t bar = 0;
+    std::array<std::uint64_t, 2 * kCalledMost> who{};
     std::size_t n = 0;
+    [[nodiscard]] std::size_t most() const noexcept { return wide ? 2 * kCalledMost : kCalledMost; }
+    [[nodiscard]] std::uint32_t a_look() const noexcept { return wide ? 4 * kSlotsALook : kSlotsALook; }
   };
   void look_for_the_called(const proto::GameThread& gt, Called& fight);
   static void meet(Called& fight, std::uint64_t handle) noexcept;

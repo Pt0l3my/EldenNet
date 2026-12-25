@@ -13949,7 +13949,8 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p60-rest": [1] * 8, "p60-near": [1] * 9, "p60-liurnia": [1] * 9, "p60-gelmir": [1] * 5,
                 "p61-cave": [1] * 3, "p61-rogier": [1] * 4, "p61-melina": [1] * 8,
                 "p61-people": [1] * 3, "p61-field": [1] * 3,
-                "p62-turn": [1] * 10, "p62-hold": [1] * 7}
+                "p62-turn": [1] * 10, "p62-hold": [1] * 7,
+                "p63-blaidd": [1] * 4, "p63-castle": [1] * 6, "p63-radahn": [1] * 8}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -14694,7 +14695,7 @@ def job_bodies(d, family):
     ash = [r for r in rows if r["how"] == 3]
     need(ash and {(r["who"], r["near"], r["kind"]) for r in ash} == {(ash[0]["who"], 0, 81700)},
          "who stands on the set of the summoned: %s" % ash, failures)
-    return failures, {how: [r for r in rows if r["how"] == how] for how in (1, 2, 4)}
+    return failures, {how: [r for r in rows if r["how"] == how] for how in (1, 2, 4, 5)}
 
 
 def job_fall(name, family):
@@ -14761,12 +14762,44 @@ def job_behind(name, spoken, speakers, presses):
         need(pictured == list(range(1, presses + 1)), "the presses' pictures: %s" % pictured, failures)
         return failures + more
 
-    judged.__doc__ = """People spoken to from behind (package 62): each of %d is visited without a word and then spoken to
-    twice, and the talk's record names them with a line in those steps and nobody in the others.""" % speakers
+    judged.__doc__ = """People spoken to (packages 62 and 63): the talk's record names each of %d with a line in the steps
+    that ask for a talk, and nobody in the others.""" % speakers
     return judged
 
 
+def job_festival(result, d, foes, pictured, folder):
+    """A great foe of the open field with two called to the fight (package 63): both stand near before the call, loaded
+    and not switched on; called, they are off the near list and found by their handles; the foe is found by its own after
+    its fall and after its bar has gone; and two are spoken to at the end."""
+    text = PACKAGE.read_job("p63-radahn")[0].decode()
+    failures, stands = job_fields(d, text)
+    more, by = job_bodies(d, 1)
+    states = [(r["near"], r["dead"], r["health"]) for r in by[1]]
+    need(len({r["who"] for r in by[1]}) == 1 and states[:1] == [(1, 0, 2)] and states[-1:] == [(0, 1, 0)] and
+         by[1][-1]["looks"] > 60, "the foe, whose bar goes three seconds after its fall: %s" % by[1], failures)
+    called = [r for r in by[4] if r["type"] == 19]
+    need(len({r["who"] for r in called}) == 2 and {(r["near"], r["dead"]) for r in called} == {(0, 0)} and
+         sum(r["looks"] for r in called) > 200 and not by[5], "who was called: %s, elsewhere %s" % (by[4], by[5]), failures)
+    off = {r[0] for r in rows_by(d["layout_reads"]["leads_rows"], 10) if r[6] == 0}
+    need(len(off) == 2, "who is loaded and not switched on: %s" % off, failures)
+    who = [s for s in stands.get("talk_record.speaker", []) if s[5] == 3 and s[6] in (4, 5)]
+    need(sorted({s[1] for s in who}) == [6, 7], "whom the speaker's field names: %s" % who, failures)
+    asked = [f for first, last in tomllib.loads(text)["seek"]["flags"] for f in range(first, last + 1)]
+    own = [r["flag"] for r in foes.get("flag_rows") or [] if r.get("flag_kind") == "job"]
+    need(own == asked, "the job's flags: %s" % own, failures)
+    need(pictured == list(range(1, 9)), "the presses' pictures: %s" % pictured, failures)
+    return failures + more
+
+
 JOB_CASES = {
+    "p63-blaidd": ("5", ["--talk-spans", "21,23,26,28", "--talk-lines", "--talk-who", "0,0", "--voice", "--prompt"], 4500,
+                   job_behind("p63-blaidd", [2, 3], 1, 4)),
+    "p63-castle": ("5", ["--talk-spans", "21,23,26,28,36,38", "--talk-lines", "--talk-who", "0,1,2", "--voice", "--prompt"],
+                   5100, job_behind("p63-castle", [2, 3, 5], 3, 6)),
+    # (The first near is the great foe; the sixth and the eighth are called in the fifteenth second.)
+    "p63-radahn": ("5", ["--sets", "2", "--bar-span", "10,42,0", "--kill-at-s", "39", "--summon-span", "15,60",
+                         "--summons-apart", "--near-off", "1,6,0,1,8,0,14,6,1,14,8,1", "--talk-spans", "46,48,51,53",
+                         "--talk-lines", "--talk-who", "1,2", "--voice"], 6000, job_festival),
     "p62-turn": ("5", ["--talk-spans", "16,18,21,23,36,38,41,43,56,58,61,63", "--talk-lines", "--talk-who", "0,0,1,1,0,0",
                        "--voice", "--prompt"], 6600, job_behind("p62-turn", [2, 3, 5, 6, 8, 9], 2, 10)),
     "p62-hold": ("5", ["--talk-spans", "36,38,41,43", "--talk-lines", "--talk-who", "0,0", "--voice", "--prompt"], 5400,

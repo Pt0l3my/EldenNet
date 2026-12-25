@@ -1,0 +1,74 @@
+# Package 63's second job: the festival's guests in the plaza of the red castle, up to Jerren's opening. By Quarry's
+# table Jerren stands there while 3366 does and Alexander while 3667 does; package 61 found both set for one character.
+# Several people with a voice stand together here, so the job also shows whom the near list holds and who is switched on.
+# Places: the players' wiki, read 2026-12-25, a lead until the round shows them.
+schema = 1
+id = "p63-castle"
+what = "The festival's guests at Redmane Castle"
+
+[seek]
+bodies = true
+flags = [[3360, 3369], [3600, 3619], [3660, 3679], [9410, 9413], [1052382800, 1052382809], [1252380800, 1252380809]]
+fields = ["talk_record.speaker", "speech_a.offer_kind", "talk_record.last_speaker", "talk_record.line",
+          "menus.subtitle_talk", "menus.subtitle_event", "menus.screen_state", "menus.open_kinds", "vitals.noticed",
+          "animation.number", "character.switched_on", "view.fov"]
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load a character at Redmane Castle"
+detail = "ABOUT 8 MINUTES, no fight. WHO: the character of 1-blaidd.cmd. WHERE: Redmane Castle, in the south-east of Caelid, the grace Chamber Outside the Plaza. NOT LIT? From the grace Impassable Greatbridge the waygate leads into the castle; go north through the doorway. When you can move at the grace, press Pause."
+button = "I am at the plaza's grace"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Go into the plaza, and stand in its middle"
+detail = "WHERE: from the grace Chamber Outside the Plaza go through the doorway into the wide open yard. The guests stand about in it. NO TALK KEY yet. When you are in the middle and see several of them, press Pause. NOBODY THERE, or a fight begins? Then the festival is not on: quit, and tell me."
+button = "I am in the plaza"
+expect = ["looks"]
+
+[[step]]
+wait = 15
+title = "Turn slowly once round"
+
+[[step]]
+do = "Talk to Iron Fist Alexander"
+detail = "WHO: Alexander, the great living jar with arms and legs. WHERE: in the plaza. Talk to him until you hear a line for the second time, then press Pause. NOT THERE? Press Pause all the same."
+button = "Alexander repeats himself"
+expect = ["looks"]
+
+[[step]]
+do = "Talk to Blaidd"
+detail = "WHO: Blaidd, the tall swordsman with the head of a wolf. WHERE: in the plaza. Talk to him until you hear a line for the second time, then press Pause. NOT THERE? Press Pause all the same."
+button = "Blaidd repeats himself"
+expect = ["looks"]
+
+[[step]]
+do = "Try the talk key with the other guests"
+detail = "WHO: Finger Maiden Therolina, a woman in a pale robe and hood; and, if they stand there too, Tragoth in horned armour, Lionel in great round plate, Okina in a mask. WHERE: in the plaza, near Jerren. Go close to each, and press the talk key if the game offers it. When you have been to all you found, press Pause."
+button = "I have been to all of them"
+expect = ["looks"]
+
+[[step]]
+do = "Talk to Jerren: he opens the festival"
+detail = "WHO: Jerren, an old swordsman, loud and plain-spoken. WHERE: on the north side of the plaza, on the right of the stairs. Hear him out. A film follows: let it play. When you can move again, press Pause. From now on the way to Starscourge Radahn is open."
+button = "The festival is open"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. The next job is 3-radahn.cmd, with the same character."
