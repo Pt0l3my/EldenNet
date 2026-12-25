@@ -551,7 +551,7 @@ void spawn() {
     w.npcs.push_back(npc);
     w.parts.push_back(parts);
     const float ring = options().near_ring ? 2.0f + 2.0f * static_cast<float>(i)   // --near-ring (program.hpp)
-                                           : 4.0f + 3.0f * static_cast<float>(i);
+                                           : static_cast<float>(options().ring_from) + 3.0f * static_cast<float>(i);
     w.motion.push_back(NpcMotion{ring, 0.7f * static_cast<float>(i), 0.3f + 0.05f * static_cast<float>(i)});
   }
   auto* roster = get<FG::ActorRosterImp>(fg_get_roster);

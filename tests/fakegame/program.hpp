@@ -349,6 +349,9 @@ struct Options {
   // 3 m apart), so that five of the six (the fourth is dead) stand within the speech's 16 m, none on its edge: the
   // chat box's foot case, with "+N more".
   bool near_ring = false;
+  // --ring-from M: the characters near circle the player at M, M + 3, M + 6 m and on: from 9, three of them hear the
+  // player and none is within the talk key's 8 m (the chat box opened with nobody in it).
+  std::uint32_t ring_from = 4;
   // --block-at-frame F: at frame F the player crosses into another block, as --block-at-s does by the world's seconds;
   // by frames, for a case whose other steps are by frames (the world's seconds follow the wall clock).
   std::uint64_t block_at_frame = 0;
