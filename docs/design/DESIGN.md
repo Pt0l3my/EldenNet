@@ -73,7 +73,7 @@ flowchart LR
    verified flags on every flag frame and told in a cached "As things stand now" block (§7.8, §10, §10.6).
 10. **Spoilers by grounding alone, gated by event flags.** The playthrough state is the one mechanism: every prompt and
     every background job says what the NPC knows at its stage, what it is doing and its own part in its quest, and
-    nothing more. An unverified flag can hide content but never unlock it, and a few test questions per character check
+    nothing more. A flag with no id yet can hide content but never unlock it (O209), and a few test questions per character check
     what the model already knows of the game (§10.4, O36, O86).
 11. **Persistence:** one SQLite file per playthrough, keyed by SteamID, slot and character fingerprint, partitioned by journey. Playtime is the rollback clock. The `.sl2` is never touched, and the launcher keeps save backups (§3.6, §10.5).
 12. **One OpenAI-compatible streaming client** with 7 job slots, each with budgets, timeouts and fallbacks, and decision
@@ -1927,8 +1927,9 @@ Cards remember nothing. Their per-handle cooldowns live in RAM and clear on rest
      eval-only data, the topics of each character's test questions;
   3. runtime names: a character's own name stays out of its own prompt fields until the game has shown it (§7.2);
   4. the developer-label firewall.
-- **Verified unlocks only:** `spoiler ≥ 2` content unlocks only when every flag in its predicate is verified (P2
-  §7.4), and an unverified flag can hide content but never unlock it. In the knowledge files each criterion of a
+- **Unlocks by a read flag only:** `spoiler ≥ 2` content unlocks only when every flag in its predicate has an id from
+  research, confirmed in play or not (O209, which withdrew the verified-only half of P2 §7.4); one with no id yet can
+  hide content but never unlock it. In the knowledge files each criterion of a
   list passes this on its own (O173), at the unit's effective spoiler, the highest along its chain. A unit of spoiler
   1 or more is never open at every state (KN5). v1 ships strict mode only.
 - **Review, not lint:** authored stage texts, roads, knowledge texts and bio fields are reviewed when they are
