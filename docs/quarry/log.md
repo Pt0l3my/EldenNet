@@ -2611,3 +2611,17 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - A job names up to ten kinds of step. The reader tells whose script each is in, its first four numbers and the kinds of question asked last before it, on every way there.
 - **A state may be reached from many others,** and a machine from many calls. So "asked before" goes back only as far as the nearest state that asks something, on each way. All that lies further back would be nearly every question there is.
 - **What speaks, offers an answer or sets a flag is refused twice,** by DataPiler's check of the job and by the reader. A number that is a row of the talk sheet or a text is held back, and the row says so.
+
+### y1.146 The reader's own process tells a body's next lines: its talk from the map, the script looked for near it first
+
+`2026-12-25` · FACT on invented files, LIKELY for the times · `#devkit` `#dialogue` · refs: O267, proposal 0018 P1; 0013 §20.11; `test/next-lines` bb68d0e7
+
+- `Lines` is answered by `eldennet-devkit.exe`: a body or a talk's number in, rows of the talk sheet out, up to the choice and behind each answer, with the flags that it asks and wasn't told.
+- **A script's map stands nowhere but in the maps' binders.** Looking near the body first keeps the first answer short. A talk that has no script costs a look at all 32,216 numbers of maps, once: LIKELY three to five seconds on the owner's PC.
+- **A pitfall:** the standard library of Windows' compiler doesn't promise that a `std::map` or `std::set` moves without throwing, and GCC's does. A class that holds one can't stand in our `Expected` by itself there; behind a `unique_ptr` it can. Only clang-cl finds it.
+
+### y1.147 A test on wip/b28 still expects the wait of one second
+
+`2026-12-25` · FACT · `#engine` `#talk` · refs: WHY§1884; `wip/b28` 16d378db, `test_aloud.cpp`
+
+- 16d378db lets the words wait two seconds for their voice instead of one. The case "a voice that fails or comes too late" goes on looking for the page after 1.1 s, so it fails each time on that head: 1,065 of the core's 1,066 cases pass. LIKELY it needs 1,900 ms where it has 900 (not tried).
