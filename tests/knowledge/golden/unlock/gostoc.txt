@@ -395,6 +395,10 @@ known topic rumour s0 text lore.figures.as_found.irina
 known topic rumour s0 text lore.figures.carian.loretta
     Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
     find a home for the albinaurics.
+known topic rumour s0 text lore.figures.golden_lineage.malenia#unbeaten
+    As the tale has it, nobody ever beat Malenia with the sword. Even Radahn only fought her to a draw.
+known topic rumour s0 text lore.figures.redmane.radahn#strongest
+    Of the demigods who went to war over the shards, most who tell of it call Radahn the strongest.
 known topic rumour s0 text lore.figures.redmane.oneil
     O'Neil commanded men who had been sent away in punishment, in the war in Caelid. His lord fled and he did not. He
     was last seen with his standard, in the swamp of Aeonia.

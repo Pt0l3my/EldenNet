@@ -143,3 +143,27 @@ TEST_CASE("the history and the next prompt read only what was shown: the pages, 
     CHECK(r.stub.prompt.history[1].text == "Shown. Not yet.");
   }
 }
+
+TEST_CASE("the session's log holds the newest 4,096 lines, and a page of one that has left it is lost with it") {
+  MemoryLog log;
+  Commit c;
+  c.persona = "wren";
+  c.kind = Commit::Kind::NpcSaid;
+  for (std::uint32_t i = 1; i <= MemoryLog::kCapacity + 3; ++i) {
+    c.conv = c.reply = i;
+    c.text = "Line " + std::to_string(i) + ".";
+    log.apply(c);
+  }
+  REQUIRE(log.events().size() == MemoryLog::kCapacity);
+  CHECK(log.dropped() == 3);
+  CHECK(log.events().front().text == "Line 4.");
+  c.kind = Commit::Kind::NpcPage;
+  c.text = "More.";
+  c.conv = c.reply = 2;
+  log.apply(c);
+  CHECK(log.events().size() == MemoryLog::kCapacity);
+  CHECK(log.events().front().text == "Line 4.");
+  c.conv = c.reply = 4;
+  log.apply(c);
+  CHECK(log.events().front().text == "Line 4. More.");
+}

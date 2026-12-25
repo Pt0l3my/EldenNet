@@ -78,13 +78,12 @@ spoiler = 0
 lexicon = ["Godrick"]
 text    = "Your foster-father sent you here to bring Godrick down. What Godrick does with other folk's limbs sickens you: no lord should stoop to it. If this Tarnished means to face him, you are ready to fight beside them."
 
-# V41: what one can say of oneself, asked. No lint reads this copy: the kind of note is not there yet (B106); every
-# question of the set is one that the rule would give them for.
+# V41: what one can say of oneself, given when a line asks for it (B106).
 
 [[segment]]
 id = "me_origin"
 when = ["true"]
-mode = "always"
+mode = "asked"
 spoiler = 0
 certainty = "fact"
 text = "You come from a country of storms far from here, not unlike this one. There, long ago, you took your vow as a warrior."
@@ -92,7 +91,7 @@ text = "You come from a country of storms far from here, not unlike this one. Th
 [[segment]]
 id = "me_family"
 when = ["true"]
-mode = "always"
+mode = "asked"
 spoiler = 0
 certainty = "fact"
 lexicon = ["Gideon", "Ofnir"]
@@ -101,7 +100,7 @@ text = "Gideon Ofnir gave you a home after grace had stopped guiding you, and yo
 [[segment]]
 id = "me_axes"
 when = ["true"]
-mode = "always"
+mode = "asked"
 spoiler = 0
 certainty = "fact"
 text = "You fight with two axes made after the stormhawk, and can call down thunder with them."

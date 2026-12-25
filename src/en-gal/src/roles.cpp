@@ -242,6 +242,9 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::Parts, "animation", Kind::Ptr, kWorld, true},
     {Cls::Animation, "number", Kind::Int, kWorld, true},
     {Cls::Vitals, "noticed", Kind::Int, kWorld, true},
+    // Round 51's tapes, a lead: set while the game has the body switched on. A snapshot says `off` by it only where the
+    // table calls it confirmed (Engine's K830); a job reads it as it is.
+    {Cls::Character, "switched_on", Kind::Bit, kWorld, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};

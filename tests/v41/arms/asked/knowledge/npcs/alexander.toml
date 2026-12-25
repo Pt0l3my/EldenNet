@@ -57,13 +57,12 @@ when    = ["during('duel')"]
 spoiler = 3
 text    = "You have come to the falling city for one last fight, and you have asked this Tarnished, whom you count a true warrior, to give it to you. You do not mean to leave the field."
 
-# V41: what one can say of oneself, asked. No lint reads this copy: the kind of note is not there yet (B106); every
-# question of the set is one that the rule would give them for.
+# V41: what one can say of oneself, given when a line asks for it (B106).
 
 [[segment]]
 id = "me_origin"
 when = ["true"]
-mode = "always"
+mode = "asked"
 spoiler = 0
 certainty = "fact"
 text = "You come from a village of living jars. You left it to become a champion, and took nobody along."
@@ -71,7 +70,7 @@ text = "You come from a village of living jars. You left it to become a champion
 [[segment]]
 id = "me_inside"
 when = ["true"]
-mode = "always"
+mode = "asked"
 spoiler = 0
 certainty = "fact"
 text = "You were made to hold fallen warriors, and there are great ones among those inside you. What they never reached in life, you mean to reach with them."

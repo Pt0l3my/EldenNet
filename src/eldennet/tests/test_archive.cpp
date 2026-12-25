@@ -34,6 +34,7 @@ struct Made {
   std::optional<ArchiveMade> made;
 };
 
+// Those named *.jpg are stored.
 Made archive(const std::vector<std::pair<std::string, Data>>& files, std::uint64_t written = 133'800'000'000'000'000u) {
   std::vector<ArchiveFile> list;
   for (const auto& [name, data] : files) {
@@ -42,7 +43,7 @@ Made archive(const std::vector<std::pair<std::string, Data>>& files, std::uint64
                                  if (n != 0) std::memcpy(to.data(), data.data() + at, n);
                                  at += n;
                                  return std::optional<std::size_t>(n);
-                               }});
+                               }, name.ends_with(".jpg")});
   }
   Made m;
   m.made = write_7z(list, [&](std::uint64_t at, std::span<const std::uint8_t> b) {
@@ -141,6 +142,56 @@ TEST_CASE("archive: the container holds each file's name, time, size and check")
   CHECK(holds({'r', 0, 0xE9, 0, 'p', 0, 'l', 0, 'i', 0, 'e', 0, 's'}));  // UTF-16
   const std::uint32_t first = crc(files[0].second);
   CHECK(holds({0x0A, 1, static_cast<int>(first & 0xFF), static_cast<int>(first >> 8 & 0xFF)}));
+}
+
+TEST_CASE("archive: a stored file lies behind the packed ones as it is, each stream with its own files (O265)") {
+  Data a(5'000), b(70'003);
+  std::mt19937 rng(7);
+  for (Data* d : {&a, &b}) {
+    for (std::uint8_t& x : *d) x = static_cast<std::uint8_t>(rng());
+  }
+  const Data log = bytes("ELDENNET start\nELDENNET start\n"), answers = bytes("{\"step\":1}\n");
+  const Made m = archive({{"shots/a.jpg", a}, {"eldennet.log", log}, {"shots/b.jpg", b}, {"answers.jsonl", answers}});
+  REQUIRE(m.made.has_value());
+  CHECK(m.made->bytes == m.file.size());
+  CHECK(m.made->unpacked == a.size() + b.size() + log.size() + answers.size());
+  const std::span<const std::uint8_t> all(m.file);
+  const auto streams = static_cast<std::size_t>(le(m.file, 12, 8)), header = static_cast<std::size_t>(le(m.file, 20, 8));
+  REQUIRE(32 + streams + header == m.file.size());
+  CHECK(le(m.file, 28, 4) == crc(all.subspan(32 + streams, header)));
+  const std::size_t packed = streams - a.size() - b.size();
+  const auto out = check::unlzma(LzmaEncoder::properties(), all.subspan(32, packed), log.size() + answers.size());
+  REQUIRE(out.has_value());
+  Data want = log;
+  want.insert(want.end(), answers.begin(), answers.end());
+  CHECK((*out == want));
+  CHECK(std::equal(a.begin(), a.end(), all.begin() + static_cast<std::ptrdiff_t>(32 + packed)));
+  CHECK(std::equal(b.begin(), b.end(), all.begin() + static_cast<std::ptrdiff_t>(32 + packed + a.size())));
+  const auto h = all.subspan(32 + streams);
+  const auto at = [&](std::initializer_list<int> part) {
+    Data p;
+    for (const int x : part) p.push_back(static_cast<std::uint8_t>(x));
+    return std::search(h.begin(), h.end(), p.begin(), p.end()) - h.begin();
+  };
+  CHECK(at({0x06, 0, 2, 0x09}) == 2);           // two streams
+  CHECK(at({0x07, 0x0B, 2, 0, 1, 0x23}) > 0);   // two folders, LZMA the first
+  CHECK(at({1, 1, 0, 0x0C}) > 0);               // Copy the second
+  CHECK(at({0x08, 0x0D, 2, 2, 0x09}) > 0);      // two files in each
+
+  // Pictures alone, and one of nothing among them.
+  const Made alone = archive({{"a.jpg", a}, {"none.jpg", {}}});
+  REQUIRE(alone.made.has_value());
+  CHECK(le(alone.file, 12, 8) == a.size());
+  CHECK(std::equal(a.begin(), a.end(), alone.file.begin() + 32));
+}
+
+TEST_CASE("archive: the newest pictures that fit") {
+  const std::vector<Weighed> files = {{40, 10}, {30, 30}, {50, 20}, {10, 5}};
+  CHECK((newest_within(files, 1000, 9) == std::vector<bool>{true, true, true, true}));
+  CHECK((newest_within(files, 1000, 2) == std::vector<bool>{false, true, true, false}));
+  CHECK((newest_within(files, 90, 9) == std::vector<bool>{false, true, true, true}));  // 40 is too large, 10 fits
+  CHECK((newest_within(files, 0, 9) == std::vector<bool>{false, false, false, false}));
+  CHECK(newest_within({}, 5, 5).empty());
 }
 
 TEST_CASE("archive: none of its files has a byte, or there are none") {

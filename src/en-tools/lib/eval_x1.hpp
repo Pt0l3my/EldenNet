@@ -119,6 +119,7 @@ struct X1Item {
   nlohmann::json messages;       // as a server is sent them
   ReplyContext context;          // the line's first try's, from the scripted run
   std::vector<std::string> topics;  // the persona's `forbid` topics (the test questions')
+  std::vector<core::GameLine> passage;  // the game's own lines (invented) that the prompt has it tell (proposal 0017)
 };
 
 struct X1Sampling {
@@ -158,6 +159,10 @@ struct X1Jobpack {
 
 // The same words in the same order, whatever the spaces between them: a scripted reply shown whole, as written.
 [[nodiscard]] bool same_words(std::string_view a, std::string_view b);
+
+// What would show and still breaks the contract (NPC §11): how many of its sentences hold markup, a list's mark or a
+// line break, or begin with a "Name:".
+[[nodiscard]] std::uint32_t shown_breaks(const std::vector<std::string>& shown);
 
 // ---- The import ----
 
@@ -203,11 +208,19 @@ void read_jobrunner_results(std::string_view text, std::size_t file, const std::
 [[nodiscard]] std::optional<std::string> bounded_model(std::string_view name);
 
 // One result read through the speech, with its item's context.
+inline constexpr std::size_t kCopiedWords = 6;
+// The most words on end that two texts share, by their letters alone.
+[[nodiscard]] std::size_t shared_run(std::string_view a, std::string_view b);
+
 struct X1Measured {
   const X1Line* line = nullptr;
   const X1Item* item = nullptr;
   SpeechPass pass;
   bool silent = false;  // an unasked line's lone full stop: silence, read no further
+  // Of the item's passage: how many of its first lines the shown words tell, as the game's core reads it, and whether
+  // they hold kCopiedWords of its words on end.
+  std::size_t told = 0;
+  bool copied = false;
   std::uint32_t shown_contract_breaks = 0;  // markup, a list, a line break or a "Name:" left in what would show
   // The same reply at each of the set's `levels`, in their order (empty when the set names none).
   struct Level {

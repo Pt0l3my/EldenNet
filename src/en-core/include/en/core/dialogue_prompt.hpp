@@ -96,6 +96,8 @@ static_assert(kBlockCapsSum == 4220 && kBlockCapsSum <= kPromptHardCap);
 // voice is cut for it (O109 (b)): where one stands, block 4's cap, the target and the hard cap are this much higher.
 // No shipped profile holds `instructions`.
 inline constexpr std::uint16_t kNoteRoom = 70;
+// Block 11's room for the game's own lines to be told on a turn (proposal 0017 §4) and the words that hand them over.
+inline constexpr std::uint16_t kPassageRoom = 210;
 inline constexpr std::size_t kKeptExchanges = 2;
 inline constexpr std::array<std::string_view, 5> kRegisters = {"archaic-regal", "formal", "colloquial", "broken",
                                                                "chant"};

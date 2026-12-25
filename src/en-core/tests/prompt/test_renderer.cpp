@@ -172,6 +172,47 @@ TEST_CASE("block 11: one tic note at most, the newest spent, and the regeneratio
   CHECK(r->messages.back().joined().find("is spent") == std::string::npos);
 }
 
+TEST_CASE("block 11 has the game's own lines to be told on a turn, and room for them in the reply (proposal 0017)") {
+  std::map<std::string, std::string> t = templates();
+  t["prompts/dialogue/11_task.j2"] =
+      "[ user ]\n{% if not empty(passage) %}Tell: {{ quote(passage) }}\n{% endif %}at most {{ words_max }}"
+      "{% if not empty(lent_saying) %} saying{% endif %}{% if not empty(lent_opener) %} opener{% endif %}";
+  const auto prompt = loaded(t);
+  Ctx ctx;
+  DialogueContext c = ctx.context();
+  const auto last = [&] {
+    const auto r = prompt->render(c);
+    REQUIRE(r);
+    return r->messages.back().joined();
+  };
+  const std::string without = last();
+  CHECK(without.find("Tell:") == std::string::npos);
+  Passage p{{{1, "The ford is lost."}, {2, "Go by the mill, and ask for Osric."}}};
+  c.passage = &p;
+  CHECK(last().find("Tell: \"The ford is lost. Go by the mill, and ask for Osric.\"") != std::string::npos);
+  CHECK(last().find(without.substr(without.find("at most"))) != std::string::npos);  // few words: the usual room
+  std::string many;
+  for (int i = 0; i < 65; ++i) many += "word ";
+  p = Passage{{{1, many}}};
+  CHECK(last().find("at most 75") != std::string::npos);
+  for (int i = 0; i < 65; ++i) many += "word ";
+  p = Passage{{{1, many}}};
+  CHECK(last().find("at most 80") != std::string::npos);
+  // The persona's ready-made words are lent on some turns, and on none that has lines to tell.
+  const auto lent = [&] {
+    int n = 0;
+    for (c.talk = 0; c.talk < 40; ++c.talk) {
+      const std::string text = last();
+      n += text.find(" saying") != std::string::npos || text.find(" opener") != std::string::npos ? 1 : 0;
+    }
+    return n;
+  };
+  p = Passage{{{1, "The ford is lost."}}};
+  CHECK(lent() == 0);
+  c.passage = nullptr;
+  CHECK(lent() > 0);
+}
+
 TEST_CASE("block 11 knows a line that only greets, thanks or takes leave, which asks nothing of the memory (O181)") {
   std::map<std::string, std::string> t = templates();
   t["prompts/dialogue/11_task.j2"] = "[ user ]\n{% if pleasantry %}courtesy{% else %}matter{% endif %}";
@@ -197,6 +238,23 @@ TEST_CASE("block 11 knows a line that only greets, thanks or takes leave, which 
   CHECK_FALSE(courtesy({"I slew the giant.", "Good evening."}));  // every line since they last spoke
   CHECK(courtesy({"Hello.", "Good evening."}));
   CHECK_FALSE(courtesy({}));
+}
+
+TEST_CASE("block 11 knows a line that speaks of the player's own harm, among all since they last spoke (WHY 1872)") {
+  std::map<std::string, std::string> t = templates();
+  t["prompts/dialogue/11_task.j2"] = "[ user ]\n{% if earnest %}stay{% else %}matter{% endif %}";
+  const auto prompt = loaded(t);
+  Ctx ctx;
+  const auto earnest = [&](std::vector<std::string> lines) {
+    ctx.recap = std::move(lines);
+    const auto r = prompt->render(ctx.context());
+    REQUIRE(r);
+    return r->messages.back().joined().find("stay") != std::string::npos;
+  };
+  CHECK(earnest({"I want to end my life."}));
+  CHECK(earnest({"I want to end my life.", "Are you there?"}));
+  CHECK_FALSE(earnest({"What do you sell?"}));
+  CHECK_FALSE(earnest({}));
 }
 
 TEST_CASE("block 11 lends an opener on one turn in five and a saying on one in eight, once a talk, never both") {

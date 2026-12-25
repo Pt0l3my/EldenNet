@@ -1,5 +1,6 @@
 // The journal's form and block 8 (memory.hpp; MEM §2.2, §2.3, §2.4, §4.3, §4.4).
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <nlohmann/json.hpp>
 
@@ -228,6 +229,30 @@ std::vector<std::string> settled_of(std::string_view shown_context) {
       if (id.is_string()) settle(out, std::array{id.get<std::string>()});
     }
   }
+  return out;
+}
+
+std::vector<std::uint32_t> told_marks(std::string_view shown_context) {
+  const json a = json::parse(shown_context, nullptr, false);
+  std::vector<std::uint32_t> out;
+  if (!a.is_array()) return out;
+  for (const json& e : a) {
+    if (!e.is_object() || !e.contains("told") || !e["told"].is_array()) continue;
+    for (const json& mark : e["told"]) {
+      if (!mark.is_string()) continue;
+      const std::string& text = mark.get_ref<const std::string&>();
+      std::uint32_t n = 0;
+      const auto r = std::from_chars(text.data(), text.data() + text.size(), n, 16);
+      if (text.size() == 8 && r.ec == std::errc() && r.ptr == text.data() + text.size()) out.push_back(n);
+    }
+  }
+  if (out.size() > kToldKept) out.erase(out.begin(), out.end() - static_cast<std::ptrdiff_t>(kToldKept));
+  return out;
+}
+
+std::string told_mark_text(std::uint32_t mark) {
+  std::string out(8, '0');
+  for (std::size_t i = 0; i < 8; ++i) out[7 - i] = "0123456789abcdef"[(mark >> (4 * i)) & 0xF];
   return out;
 }
 

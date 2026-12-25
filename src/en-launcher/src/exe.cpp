@@ -21,7 +21,8 @@ class FileSource final : public gal::ByteSource {
     if (offset > size_ || dst.size() > size_ - offset) return false;
     in_.clear();
     in_.seekg(static_cast<std::streamoff>(offset));
-    in_.read(reinterpret_cast<char*>(dst.data()), static_cast<std::streamsize>(dst.size()));  // a byte buffer
+    // SAFETY: a byte span read into as characters, its own length.
+    in_.read(reinterpret_cast<char*>(dst.data()), static_cast<std::streamsize>(dst.size()));
     return static_cast<std::size_t>(in_.gcount()) == dst.size();
   }
 

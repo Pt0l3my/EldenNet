@@ -27,6 +27,31 @@ here_not = [
 # in the library), and no line that others hold of the same people (Lore's sheet B56).
 kin = ["your people", "your kind", "your folk", "your kin", "your own kin", "your own people", "those like you", "others like you"]
 
+# Put to the speaker about themselves ("Where were you born?"): with "you" or "your" in the newest line, one of
+# these words gives what they would say of themselves when asked: segments of `mode = "asked"` (Lore's sheet B106).
+self_words = [
+  "home", "homeland", "born", "birthplace", "grow up", "grew up", "from", "hail", "village", "native", "family",
+  "father", "mother", "parent", "brother", "sister", "child", "children", "wife", "husband", "married", "marry",
+  "wed", "raised you", "brought you up", "sweetheart", "before", "past", "used to", "use to", "once", "always",
+  "for a living", "trade", "about yourself", "your story", "your life", "fight", "fighter", "weapon", "sword",
+  "blade", "axe", "rapier", "warrior", "how old", "age", "how long", "been here", "year", "when did you", "friend",
+  "companion", "miss", "alone", "lonely", "trust", "what are you", "human", "creature", "being are you",
+  "thing are you", "alive", "your body", "made", "inside you", "in there", "your face", "monster", "wear", "wearing",
+  "hat", "hood", "mask", "helm", "cloak", "robe", "dressed", "cover",
+]
+# The same words where they mean something else, set aside first.
+self_not = [
+  "heard from", "from here", "from me", "from the", "from this", "from that", "from him", "from her", "from them",
+  "from whom", "from there", "my home", "my village", "this village", "the village", "my father", "my mother",
+  "my brother", "my sister", "my wife", "my family", "always with", "before me", "before we", "before I",
+  "before the", "before you go", "at once", "before long", "trade with", "to trade", "fight me", "fight with me",
+  "fight beside me", "fight him", "fight her", "fight them", "fight it", "the fight", "our fight", "my sword",
+  "my weapon", "my blade", "my axe", "this sword", "this weapon", "this blade", "how long will", "how long until",
+  "how long must", "how long is", "my friend", "my companion", "leave me alone", "what are you doing",
+  "what are you looking", "what are you waiting", "what are you selling", "what are you after", "what are you up to",
+  "what are you going", "you made", "who made this", "this body",
+]
+
 # Said of what was just spoken of, which the line itself doesn't name ("Can it be cured?"): the lines of the turn before
 # stay (Lore's sheet B79).
 back = [
@@ -117,6 +142,23 @@ ordinary = [
   "wanna wasnt weird whatever wont wouldnt",
   "ya yeah yep yes yo youre youve",
 ]
+
+# "The tree" is the great golden one, which stands in sight of nearly every road; a wood is trees (B112).
+[[alias]]
+says  = ["the tree", "that tree", "gold tree"]
+topic = "erdtree"
+
+[[alias]]
+says  = ["won the war", "win the war", "won the shattering", "who won"]
+topic = "shattering"
+
+[[alias]]
+says  = ["still fighting", "war still", "fighting still", "still a war"]
+topic = "the war over"
+
+[[alias]]
+says  = ["on the throne", "take the throne", "claim the throne", "the elden throne", "become king", "being lord", "made lord"]
+topic = "elden lord"
 
 # Someone known by their looks alone: whoever asks "Who is the girl in the red hood?" has no name for her yet (B111).
 [[alias]]
@@ -253,7 +295,8 @@ says  = ["caria", "carians"]
 topic = "carian"
 
 [[alias]]
-says  = ["forest", "trees"]
+says  = ["forest", "these trees", "among trees", "all trees", "many trees", "trees around",
+  "among the trees", "trees gold"]
 topic = "woods"
 
 [[alias]]

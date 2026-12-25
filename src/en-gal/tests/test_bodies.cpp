@@ -401,14 +401,109 @@ TEST_CASE("bodies: a job's look asks for each by its handle, through a lead as w
   a.ones[0].near_too = false;
   a.ones[0].dead = true;
   a.ones[0].health = 0;
+  a.ones[0].switched_on = true;
   watch.bodies(1'200'000, a, 2, 50);
-  CHECK(watch.found().bodies == std::vector<std::uint32_t>{1, 1, 3, 1, 21'300, 7, 0, 6, 0, 1, 2, 0,   100,  //
-                                                           1, 2, 3, 1, 21'300, 7, 0, 6, 0, 1, 2, 0,   100,  //
-                                                           1, 1, 3, 0, 21'300, 7, 0, 6, 1, 0, 1, 200, 200});
+  constexpr std::uint32_t kNone = 0xFFFF'FFFF;
+  CHECK(watch.found().bodies == std::vector<std::uint32_t>{1, 1, 3, 1, 21'300, 7, 0, 6, 0, 1, kNone, 2, 0,   100,  //
+                                                           1, 2, 3, 1, 21'300, 7, 0, 6, 0, 1, kNone, 2, 0,   100,  //
+                                                           1, 1, 3, 0, 21'300, 7, 0, 6, 1, 0, 1,     1, 200, 200});
   CHECK(watch.found().bodies_near == std::vector<std::uint32_t>{0, 0, 0, 0, 0, 0, 0, 0, 24, 0});
   CHECK(watch.found().bodies_looks == 3);
   CHECK(watch.found().bodies_odd == 2);
   CHECK(watch.found().bodies_most_us == 60);
+}
+
+TEST_CASE("bodies: a job finds the called in any block of the open field, and the bar's holder once it has gone") {
+  Sets r;
+  const std::uint64_t foe = kField | 0x1730'0040u, helper = (kField - (0x100ull << 32)) | 0x1730'0009u;
+  const std::uint64_t here = kField | 0x1730'0050u;
+  r.rename(1, foe);
+  r.rename(2, helper);
+  r.rename(3, here);
+  for (const std::size_t i : {2u, 3u}) r.w->mem.put<std::int32_t>(r.w->npcs[i] + 0x1C, 19);
+  std::vector<std::array<std::uint64_t, 2>> all{{foe, r.w->npcs[1]}, {helper, r.w->npcs[2]}, {here, r.w->npcs[3]}};
+  for (std::uint32_t i = 0; i < 400; ++i) {
+    all.push_back({(kField + ((i % 5 * 0x100ull) << 32)) | (0x1730'0000u + 0x100 + i), r.w->npcs[0]});
+  }
+  r.pairs(all);
+  r.bar(foe);
+  const auto alone = std::make_unique<ErBackend::WorldAlone>();
+  BodiesSeen seen;
+  const auto how = [&](std::uint64_t handle) {
+    const auto end = seen.ones.begin() + static_cast<std::ptrdiff_t>(seen.n);
+    const auto it = std::find_if(seen.ones.begin(), end, [&](const BodySeen& o) { return o.handle == handle; });
+    return it == end || it->state != BodySeen::kFound ? 0 : int{it->how};
+  };
+  int looks = 0;
+  while (looks < 60 && (how(helper) == 0 || how(here) == 0)) {
+    r.backend->bodies_look(r.gt, *alone, seen);
+    ++looks;
+  }
+  CHECK(looks < 25);  // both passes, 32 pairs a look
+  CHECK(how(foe) == BodySeen::kBar);
+  CHECK(how(here) == BodySeen::kCalled);
+  CHECK(how(helper) == BodySeen::kCalledElsewhere);
+  // The bar goes: its holder is asked for on, and so are the two.
+  r.bar(0);
+  r.backend->bodies_look(r.gt, *alone, seen);
+  CHECK(how(foe) == BodySeen::kBar);
+  CHECK(how(here) == BodySeen::kCalled);
+  CHECK(how(helper) == BodySeen::kCalledElsewhere);
+  // A snapshot keeps to the block of the fight.
+  r.bar(foe);
+  r.leave_out(2);
+  for (int i = 0; i < 200; ++i) (void)r.look();
+  CHECK(r.one(here) != nullptr);
+  CHECK(r.one(helper) == nullptr);
+  CHECK(r.world_faults() == 0);
+}
+
+TEST_CASE("bodies: in the open field the search and the followed take few copies, and it waits in a slow snapshot") {
+  Sets r;
+  const std::uint64_t foe = kField | 0x1730'0018u;
+  const auto called = [](std::size_t npc) { return kField | (0x1730'0020u + static_cast<std::uint32_t>(npc)); };
+  r.rename(0, foe);
+  std::vector<std::array<std::uint64_t, 2>> all{{foe, r.w->npcs[0]}};
+  for (std::size_t i = 1; i < 4; ++i) {
+    r.rename(i, called(i));
+    r.w->mem.put<std::int32_t>(r.w->npcs[i] + 0x1C, 19);
+    all.push_back({called(i), r.w->npcs[i]});
+  }
+  // Four hundred of other blocks, on both sides: nine halvings to find anyone.
+  for (std::uint32_t i = 0; i < 400; ++i) {
+    const std::uint64_t block = kField + ((std::uint64_t{i % 5} * 0x100) << 32) - (0x200ull << 32);
+    if (block != kField) all.push_back({block | (0x1730'0100u + i), r.w->npcs[0]});
+  }
+  r.pairs(all);
+  r.leave_out(3);
+  const auto copies = [&] {
+    (void)r.look();
+    return r.backend->reader().copies();
+  };
+  const std::uint32_t before = copies();
+  r.bar(foe);
+  // A reading that has taken long already is not made longer: the search waits.
+  r.w->sys->clock_step_us = 400;
+  for (int i = 0; i < 10; ++i) (void)copies();
+  CHECK(r.out->chars.size() == 1);
+  r.w->sys->clock_step_us = 0;
+  // The search alone: the number of pairs, the halving at first, the pairs, and the body of each.
+  CHECK(copies() <= before + 1 + 9 + 1 + 8);
+  (void)copies();
+  CHECK(r.out->chars.size() == 4);
+  for (int i = 0; i < 10; ++i) (void)copies();
+  // Two passes later only the following is left: ten copies each, not eighteen.
+  const std::uint32_t after = copies();
+  CHECK(r.out->chars.size() == 4);
+  CHECK(after - before <= 3 * 10 + 1);
+  // One leaves and all behind it move up: found again at its new place, in the same snapshot.
+  all.erase(all.begin() + 1);
+  r.pairs(all);
+  (void)copies();
+  CHECK(r.one(called(1)) == nullptr);
+  CHECK(r.one(called(2)) != nullptr);
+  CHECK(r.one(called(3)) != nullptr);
+  CHECK(r.world_faults() == 0);
 }
 
 TEST_CASE("bodies: a snapshot follows nobody by a lead, and nobody once too little of its budget is left") {

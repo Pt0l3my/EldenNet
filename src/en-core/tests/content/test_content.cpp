@@ -1233,3 +1233,22 @@ TEST_CASE("a content file is read up to 64 KB, and the flag catalogue, one table
   CHECK(content_file_cap("regions.toml") == 64 * 1024);
   CHECK(content_file_cap(kCataloguePath) == 256 * 1024);
 }
+
+TEST_CASE("a player's own folder is read up to 256 files and 8 MB in all; a file that has no room takes none") {
+  using Room = FolderBudget::Room;
+  FolderBudget many;
+  for (std::size_t i = 0; i < 256; ++i) {
+    REQUIRE(many.room(100) == Room::Yes);
+    many.kept(100);
+  }
+  CHECK(many.room(0) == Room::Files);
+  FolderBudget large;
+  for (std::size_t i = 0; i < 127; ++i) large.kept(64 * 1024);
+  CHECK(large.room(64 * 1024) == Room::Yes);
+  CHECK(large.room(64 * 1024 + 1) == Room::Bytes);
+  CHECK(large.room(256 * 1024) == Room::Bytes);
+  large.kept(64 * 1024);
+  CHECK(large.room(0) == Room::Yes);
+  CHECK(large.room(1) == Room::Bytes);
+  CHECK(large.room(std::size_t{0} - 1) == Room::Bytes);
+}

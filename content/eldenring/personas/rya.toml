@@ -47,11 +47,12 @@ what_they_are = "A timid, kind girl, soft of speech and slow to put herself forw
 personality = "Timid and kind. Speaks softly, and is slow to put herself forward, even to ask for help."
 honesty = "guarded: shy of speaking of herself"
 claims = "Says little of herself, and that shyly."
-seeks = []
+seeks = ["Have her necklace back"]
 ties = []
 allegiance = "someone she does not name to a stranger"
 
 [voice]
+style = "Speak in small, polite sentences, seldom contracted. Ask leave for everything, and make little of your own troubles. Never sharp, never bold, never loud."
 cadence = "Soft and hesitant, in short, polite sentences, with pauses as she gathers her courage."
 diction = "Plain, polite words of a shy girl."
 deflection = "Says softly that it is nothing, and lets the matter drop."
@@ -110,6 +111,8 @@ where = "out on Liurnia's lake, about to go on ahead"
 mood = "grateful, shy"
 journey_title = "The invitation"
 journey = "With her necklace returned, she gave the Tarnished an invitation to her mistress's house, and went on ahead."
+[stages.self]
+seeks = ["See this Tarnished come to her mistress's house"]
 
 [[stages]]
 id = "on_plateau"
@@ -120,16 +123,21 @@ where = "on the Altus Plateau"
 mood = "timid, hopeful"
 journey_title = "On the plateau"
 journey = "She waited on the Altus Plateau, and offered to carry the Tarnished to the Volcano Manor."
+[stages.self]
+seeks = ["Take this Tarnished to the manor herself"]
 
 [[stages]]
 id = "at_home"
 when = "passed('rya.at_home')" # LIKELY read in the scripts (en-0076; tracks.md §14): the house joined
 at = "volcano_manor"
 road = "You are at home in your room at the Volcano Manor, and this Tarnished is of the house now."
+summary = "A timid, kind girl at home in the Volcano Manor, who welcomes this Tarnished to the house."
 where = "in your room at the Volcano Manor"
 mood = "shy, at ease"
 journey_title = "At the Manor"
 journey = "She was at home in her room at the Volcano Manor, after the Tarnished had joined the house."
+[stages.self]
+seeks = ["Know that this Tarnished is well looked after in the house"]
 
 [[stages]]
 id = "true_shape"
@@ -137,20 +145,32 @@ name = "Zorayas"                      # the name she tells there
 seen_as = "a serpent that speaks with a girl's voice"
 when = "passed('rya.true_shape')"      # B59 (tracks.md §14)
 road = "You have shown this Tarnished what you are, a serpent in a girl's shape, and told them your true name, Zorayas."
+summary = "A serpent with a timid girl's voice, in a room of the Volcano Manor."
 where = "in another room of the Volcano Manor"           # she moves to show it, and stays (P17)
 mood = "exposed, trusting"
 journey_title = "Her true shape"
 journey = "She showed what she was, a serpent in a girl's shape, and gave her true name, Zorayas."
+[stages.self]                       # A9: the looks above are the girl's
+what_they_are = "A serpent with a girl's voice and a girl's heart, timid and kind."
+role = "a serpent that speaks with a girl's voice"
+appearance = "A serpent, with nothing left of the girl to see."
+seeks = ["Be looked at without disgust, now that it is known"]
 
 [[stages]]
 id = "hidden_way"
 seen_as = "a timid young girl"
 when = "passed('rya.hint_ready')"      # B59 (tracks.md §14): after a later request of the house (F13)
 road = "You are ready to hint to this Tarnished that the house has a hidden way."
+summary = "A timid, kind girl in her room at the Volcano Manor, uneasy about the house."
 where = "in another room of the Volcano Manor"           # where she showed what she is (e345)
 mood = "hesitant, helpful"
 journey_title = "The hint"
 journey = "She hinted that the house had a hidden way."
+[stages.self]                       # A9: a girl to look at again
+what_they_are = "A timid, kind girl, soft of speech and slow to put herself forward."
+role = "a timid, kind girl"
+appearance = "A young girl."
+seeks = ["Learn what the house keeps from her"]
 
 [[stages]]
 id = "asks_death"
@@ -160,6 +180,8 @@ where = "in a room of the Volcano Manor, and later in one in its depths"   # she
 mood = "despairing, quiet"
 journey_title = "The altar"
 journey = "Given what lay on the temple's altar, she learnt from it how she was born, could not bear it, and asked the Tarnished to end her life."
+[stages.self]
+seeks = ["Not to have to live on with what she has learnt"]
 
 [[stages]]
 id = "asleep"
@@ -179,6 +201,8 @@ where = "in your old room at the Volcano Manor, the house emptied"
 mood = "calm, gentle"
 journey_title = "The waking"
 journey = "She woke in the emptied house after the draught, her mind at rest, and said she would wait for her mistress."
+[stages.self]
+seeks = ["See her mistress come home"]
 
 # Dead, and only this Tarnished can have killed her: her death number alone (QY149, K743). Talk refused, so that nobody
 # speaks from the body; a road of its own, so that the stage doesn't hold while the number can't be read.

@@ -175,6 +175,7 @@ struct FollowSeek::Impl {
                                : t.t.kind == kPlayer ? player
                                                      : part[t.t.part];
       l.got[k] = 0;
+      // SAFETY: our own numbers of four bytes seen as bytes, as many as there are.
       const std::span<std::byte> into(reinterpret_cast<std::byte*>(l.fields.data() + t.first), std::size_t{t.fields} * 4);
       for (std::uint32_t n = t.t.span; at != 0 && n >= kLeastSpan; n /= 2) {
         if (read(gt, reader, at, into.first(n), spent)) {

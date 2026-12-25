@@ -964,6 +964,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                      let_go(f.persona, out);
                      ++forgets_;
                      forgot_[f.persona] = pt;  // the motive's record starts again from here (speak.hpp)
+                     game_talk_.told.clear();  // what the file no longer knows, this session doesn't either
                    }
                  },
                  [&](CoreInput::Picture& p) { (void)store_.picture(p.journey, p.event, p.width, p.height); },
@@ -974,6 +975,10 @@ Outputs Core::step(CoreInput input, Mono now) {
                  },
                  [&](CoreInput::OffGame&) {},  // a game was heard of: too late
                  [&](CoreInput::Browse&) {},   // off game alone
+                 [&](CoreInput::GameLines& g) {
+                   game_talk_.body = g.body;
+                   game_talk_.ahead = std::move(g.ahead);
+                 },
                  [&](CoreInput::Break& b) {
                    if (!b.part) throw std::logic_error("asked for by a test");
                    breaks_[static_cast<std::size_t>(*b.part)] = true;
@@ -1578,6 +1583,7 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   for (const proto::RequestId id : b.cancels) out.cancels.push_back(id);
   if (b.own.page && !out.ui.page) out.ui.page = std::move(b.own.page);
   show_visit(out);
+  show_own_portrait(out);
   for (proto::BarkView& v : b.own.views) out.ui.barks.push_back(std::move(v));
   for (const OwnSaid& s : b.own.said) own_said(s, out);
   // ARCH §11.8: each next-speaker call's one row, at the play time it ended.
@@ -1612,6 +1618,14 @@ void Core::show_portrait(std::size_t persona, Outputs& out) const {
   }
   out.ui.chat.portrait = directory_.persona(persona).id;
   out.ui.chat.portrait_journey = store_.journey();
+}
+
+void Core::show_own_portrait(Outputs& out) const {
+  const auto who = barks_.own().page_of();
+  if (!who || !out.ui.page || out.ui.page->id.conv != 0 || out.ui.page->body.raw != 0) return;
+  if (out.ui.chat.view != proto::BoxView::Closed || !out.ui.chat.partner.empty()) return;  // a talk's, or a visit's
+  show_portrait(*who, out);
+  if (!out.ui.chat.portrait.empty()) out.ui.chat.partner = out.ui.page->speaker;
 }
 
 void Core::show_visit(Outputs& out) const {
@@ -1739,6 +1753,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.observer = identity_.loaded() && identity_.checks().passed(view_.build, "s3.observer", realm_);
   if (store_.mode() == StorePath::Mode::Open) w.store = &store_;
   w.memory_off = store_.mode() == StorePath::Mode::Off;
+  if (!game_talk_.ahead.empty()) w.game_talk = &game_talk_;
   if (content_loaded_) {
     w.world_model = &knowledge_;
     if (current_) w.player_name = std::string(current_->name.view());
@@ -1790,6 +1805,8 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   store_.write(out.events, directory_, content_loaded_ ? &known_ : nullptr, at);
   speech_events(co.commits, at, out);
   // ARCH §11.8: each decision call's one row, at the play time it ended.
+  game_talk_.told.insert(game_talk_.told.end(), co.told.begin(), co.told.end());
+  out.told_lines.insert(out.told_lines.end(), co.told.begin(), co.told.end());
   if (!co.decided.empty()) {
     const proto::Pt pt = play_at(last_.get(), augur_.world().player());
     for (const proto::DecisionPick& p : co.decided) store_.decision(p, pt);
@@ -2657,6 +2674,7 @@ void Core::start_playthrough(const proto::WorldSnapshot& s, Outputs& out) {
   visits_.clear();
   world_was_.clear();
   met_named_ = 0;
+  game_talk_ = {};
   conversation_.start_playthrough();
   // Another life goes by its own play time, and nothing recorded by the last one's is of it.
   barks_.start_playthrough();

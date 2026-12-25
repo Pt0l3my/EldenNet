@@ -111,6 +111,38 @@ TEST_CASE("call files: a request as it went out and its answer as it came, paire
   CHECK_FALSE(came.contains("attempts"));       // one attempt that went well says nothing more
 }
 
+TEST_CASE("call files: the game's own lines that a prompt carries stand in neither the entry nor the calls' view") {
+  const std::string lines = "The miller's ford is lost. He said \"never again\", and went.";
+  core::CallRecord calls;
+  calls.note(core::CallNote{core::CallNote::What::Sent, 7, 1, 1, "dialogue", "Old Lamplighter", lines}, 1000);
+  calls.note(core::CallNote{core::CallNote::What::Sent, 8, 1, 1, "dialogue", "Old Lamplighter", {}}, 1000);
+  CHECK(calls.game_words(7) == lines);
+  CHECK(calls.game_words(8).empty());  // the same reply's next request, without them
+  CHECK(calls.view().rows.at(0).text.empty());
+  const auto entry_of = [&calls](proto::RequestId id, std::string_view line) {
+    return request_entry(calls, scrub, kBuild, kWhen, 1200, id, 0, info("invented-cloud", "invented-model"),
+                         body("invented-model", line));
+  };
+  const std::string task =
+      "You have this to tell the Tarnished: \"The miller's ford is lost. He said 'never again', and went.\" Answer.";
+  json sent = object_of(entry_of(7, task));
+  CHECK(sent["body"]["messages"][1]["content"][0]["text"] ==
+        "You have this to tell the Tarnished: \"[a line of the game's own, left out]\" Answer.");
+  CHECK(sent["body"]["messages"][0]["content"] == "You are an invented lamp-keeper.\nSpeak plainly.");
+  CHECK(object_of(entry_of(8, task))["body"] == json::parse(body("invented-model", task)));  // it was told of none
+  // Not as they were given (a template that turns them round): the message goes whole.
+  const std::string turned = entry_of(7, "Tell this: THE MILLER'S FORD IS LOST.");
+  CHECK(turned.find("FORD") == std::string::npos);
+  CHECK(object_of(turned)["body"]["messages"][1] ==
+        json{{"role", "user"}, {"content", "[a line of the game's own, left out]"}});
+  // A body that is no object, or has no messages: nothing of it.
+  for (const std::string_view odd : {"The miller's ford is lost.", R"({"prompt": "The miller's ford is lost."})"}) {
+    const std::string text = request_entry(calls, scrub, kBuild, kWhen, 1200, 7, 0, info("p", "m"), odd);
+    CHECK(text.find("miller") == std::string::npos);
+    CHECK(object_of(text)["body"] == "[a line of the game's own, left out]");
+  }
+}
+
 TEST_CASE("call files: the names read for what was typed stand with the request, masked as it is (Lore's B87)") {
   core::CallRecord calls = with_reply(7);
   const auto entry_now = [&calls] {

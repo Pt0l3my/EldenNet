@@ -92,6 +92,12 @@ GraceUiPanelDesc page_panel(const Display& d) noexcept {
   return p;
 }
 
+GraceUiPanelDesc page_block(const Display& d) noexcept {
+  GraceUiPanelDesc p = page_panel(d);
+  p.width = std::min(p.width, std::floor((d.content_scale > 1.1f ? 0.70f : 0.46f) * d.width));
+  return p;
+}
+
 BoxStyle clamped(BoxStyle s) noexcept {
   s.width_pct = std::clamp(s.width_pct, kBoxWidthPct.lo, kBoxWidthPct.hi);
   s.rows = std::clamp(s.rows, kBoxRowsRange.lo, kBoxRowsRange.hi);
@@ -251,8 +257,9 @@ std::optional<GraceUiPanelDesc> portrait_panel(const Display& d, const GraceUiPa
   return p;
 }
 
-void PortraitFade::update(bool here, bool speaking, std::uint64_t now) noexcept {
-  const float want = !here ? 0.0f : speaking ? 1.0f : on() ? kPortraitQuiet : 0.0f;
+void PortraitFade::update(bool here, bool speaking, float quiet, std::uint64_t now) noexcept {
+  const float want = !here ? 0.0f : speaking ? 1.0f : quiet;
+  if (!here) since_ = 0;  // at once, a fade under way too
   if (want == to_) return;
   from_ = here ? alpha(now) : 0.0f;
   to_ = want;
@@ -723,7 +730,7 @@ GraceUiDrawList Painter::view() const noexcept {
 void paint_page(Painter& p, const Faces& f, const Display& d, const proto::PageView& page, float alpha) {
   const float s = d.content_scale;
   const GraceUiPanelDesc panel = page_panel(d);
-  const float block = std::min(panel.width, std::floor((s > 1.1f ? 0.70f : 0.46f) * d.width));
+  const float block = page_block(d).width;
   const std::u32string name = u32(upper(page.speaker));
   std::vector<std::u32string> lines;
   if (page.kind == proto::PageKind::Speech) {

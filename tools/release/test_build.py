@@ -47,6 +47,14 @@ class Package(unittest.TestCase):
         self.engine(0)
         self.graceui()
         self.eldennet("player", "0.1.0")
+        self.addCleanup(setattr, build, "STEPS", build.STEPS)
+        build.STEPS = os.path.join(self.dir, "steps")
+        self.steps()
+
+    def steps(self, name="prealpha-3", id="prealpha-3", **step):
+        one = {"title": "Ring the bell", "where": "The tower.", "do": "Ring it.", "minutes": 2, **step}
+        write(os.path.join(self.dir, "steps", name + ".toml"), 'schema = 1\nid = "%s"\n[[step]]\n%s' % (
+            id, "".join("%s = %s\n" % (k, v if isinstance(v, int) else '"%s"' % v) for k, v in one.items())))
 
     def engine(self, code, text=0):
         """An engine that says `code` of the game's table and `text` of the content."""
@@ -119,6 +127,8 @@ class Package(unittest.TestCase):
         text = files["README.txt"].decode()
         self.assertTrue(text.startswith("EldenNet 0.1.0\r\n==============\r\n"))
         self.assertNotIn("TEST BUILD", text)
+        self.assertNotIn("steps.toml", text)
+        self.assertNotIn("steps.toml", files)
         self.assertIn("GraceUI %s" % VERSION, text)
         self.assertEqual([line for line in text.split("\r\n") if len(line) > 80], [])
         # What the in-game page Installing says the download holds, it holds.
@@ -146,7 +156,27 @@ class Package(unittest.TestCase):
         self.assertNotIn("--knowledge", asked)
         with zipfile.ZipFile(self.out) as z:
             self.assertIn(b"THIS IS A TEST BUILD", z.read("EldenNet/README.txt"))
+            self.assertIn(b"Ring the bell", z.read("EldenNet/steps.toml"))
             self.assertIn(build.SPECIAL_BUILD, z.read("EldenNet/eldennet.dll"))
+
+    def test_what_to_test_is_of_this_build_and_short(self):
+        self.eldennet("play", "0.1.0-prealpha.4")
+        self.refused("no steps to test: prealpha-4.toml", "play")
+        self.steps("prealpha-4")
+        self.refused("prealpha-4.toml is not the list of this build", "play")
+        self.steps("prealpha-4", "prealpha-4", minutes=3)
+        self.refused("step 1 of prealpha-4.toml takes more than two minutes", "play")
+        self.steps("prealpha-4", "prealpha-4", title="a" * 57)
+        self.refused("step 1 of prealpha-4.toml: too long: title", "play")
+        self.steps("prealpha-4", "prealpha-4", where="")
+        self.refused("it needs a title, a place and what to do", "play")
+        self.steps("prealpha-4", "prealpha-4")
+        self.assertEqual(self.run_build("play")[0], 0)
+
+    def test_the_lists_that_are_written(self):
+        build.STEPS = os.path.join(HERE, "steps")
+        for name in os.listdir(build.STEPS):
+            self.assertIn(b"[[step]]", build.steps("0.1.0-" + name[:-len(".toml")].replace("-", ".")), name)
 
     def test_a_table_that_cannot_carry_a_conversation(self):
         self.engine(1)

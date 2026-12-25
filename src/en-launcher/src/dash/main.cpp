@@ -76,6 +76,7 @@ void open_browser(const Dash& d, std::uint32_t port) {
     return;
   }
   const std::wstring address = widen(dash_address(port));
+  // SAFETY: ShellExecute's answer is a number in a handle's clothes, by its documentation; it is never used as one.
   const auto r = reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, L"open", address.c_str(), nullptr, nullptr, SW_SHOWNORMAL));
   say("browser opened=%d port=%u code=%lld", r > 32 ? 1 : 0, port, static_cast<long long>(r > 32 ? 0 : r));
   // Without a browser to open, the player reads the address. On a thread of its own: while the box stands, the program
@@ -102,7 +103,7 @@ class EndsMeanwhile {
   EndsMeanwhile& operator=(const EndsMeanwhile&) = delete;
 
  private:
-  static void CALLBACK now(void*, BOOLEAN) { TerminateProcess(GetCurrentProcess(), static_cast<UINT>(kDone)); }
+  static void CALLBACK now(void*, BOOLEAN) noexcept { TerminateProcess(GetCurrentProcess(), static_cast<UINT>(kDone)); }
   HANDLE wait_ = nullptr;
 };
 

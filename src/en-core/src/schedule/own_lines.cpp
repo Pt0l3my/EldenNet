@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include "en/core/barks.hpp"
+#include "en/core/companions.hpp"
 #include "en/core/next_speaker.hpp"
 #include "en/core/visits.hpp"  // VisitTimes
 
@@ -804,7 +805,7 @@ void OwnLines::publish(const BarkWorld& w, const BarkContext& ctx) {
     v.count = 1;
     v.last = true;
     v.hold_ms = l.hold_ms;
-    v.body = l.speaker;  // Floating Text (O257)
+    if (!companion_of(l.speaker)) v.body = l.speaker;  // Floating Text (O257): over no one's head without a body
     page_ = std::move(v);
     page_until_ = w.now.mono + kOwnDrawMs + l.hold_ms;
   } else {

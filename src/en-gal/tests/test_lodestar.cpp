@@ -329,7 +329,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   }
   CHECK(linted.has_value());
   CHECK(text->find("\"report\": \"lodestar\"") != std::string::npos);
-  CHECK(text->find("\"schema\": 49") != std::string::npos);
+  CHECK(text->find("\"schema\": 50") != std::string::npos);
   CHECK(text->size() < report::kMaxReportBytes);
   // The read round's report may be large (the owner's words, 2026-11-24 and O211): with the sheet scan's numbers at
   // their most, two objects of 2,048 each and every number as long as it can be, it is far past 256 KiB, is
@@ -858,7 +858,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
     lodestar::LayoutFound reads;
     reads.stands.assign(9 * lodestar::LayoutWatch::kMaxStands, widest);
     reads.leads_looks = 1;
-    reads.leads.assign(9 * lodestar::LayoutWatch::kMaxLeads, widest);
+    reads.leads.assign(10 * lodestar::LayoutWatch::kMaxLeads, widest);
     reads.bodies_looks = 1;
     reads.bodies.assign(lodestar::LayoutWatch::kBodyColumns * lodestar::LayoutWatch::kMaxBodies, widest);
     reads.bodies_near.assign(10, widest);
@@ -891,7 +891,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   // fixed words, labels, and objects and arrays of those.
   const report::Vocabulary& v = lodestar::vocabulary();
   CHECK(v.kind == "lodestar");
-  CHECK(v.schema == 49);
+  CHECK(v.schema == 50);
   for (const report::Key& k : v.keys) {
     CAPTURE(k.name);
     CHECK(k.type != report::Type::Pattern);

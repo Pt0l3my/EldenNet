@@ -84,8 +84,15 @@ std::optional<std::uint32_t> ErBackend::pairs_there(const GameThread& gt) {
   return *n <= sets.most ? *n : 0;  // (all ones while the world loads)
 }
 
-std::optional<std::uint32_t> ErBackend::first_pair(const GameThread& gt, std::uint64_t handle, std::uint32_t len) {
+std::optional<std::uint32_t> ErBackend::first_pair(const GameThread& gt, std::uint64_t handle, std::uint32_t len,
+                                                   std::uint32_t& hint) {
   const std::uint64_t at = manager_at() + d_.layout().chr_sets()->pairs;
+  // Where it was: the pair there and the one before it, which must lie on the two sides of the handle.
+  if (hint != 0 && hint < len) {
+    const auto two = reader_.copy<std::array<std::uint64_t, 4>>(gt, Group::World, at + std::uint64_t{hint - 1} * kPairBytes);
+    if (!two) return std::nullopt;
+    if ((*two)[0] < handle && (*two)[2] >= handle) return hint;
+  }
   std::uint32_t low = 0, high = len;
   while (low < high) {
     const std::uint32_t mid = low + (high - low) / 2;
@@ -97,6 +104,7 @@ std::optional<std::uint32_t> ErBackend::first_pair(const GameThread& gt, std::ui
       high = mid;
     }
   }
+  hint = low;
   return low;
 }
 
@@ -111,7 +119,12 @@ ErBackend::BodyAt ErBackend::body_at(const GameThread& gt, std::uint64_t handle)
   }
   if (number == sets->first + sets->count) {
     const auto len = pairs_there(gt);
-    const auto k = len ? first_pair(gt, handle, *len) : std::nullopt;
+    auto hint = std::find_if(pair_hints_.begin(), pair_hints_.end(), [&](const PairHint& h) { return h.handle == handle; });
+    if (hint == pair_hints_.end()) {
+      hint = pair_hints_.begin() + static_cast<std::ptrdiff_t>(pair_hint_next_++ % pair_hints_.size());
+      *hint = {handle, 0};
+    }
+    const auto k = len ? first_pair(gt, handle, *len, hint->at) : std::nullopt;
     if (!k) return out;
     out.state = BodyAt::kEmpty;
     if (*k >= *len) return out;
@@ -199,7 +212,7 @@ bool ErBackend::follow(const GameThread& gt, std::uint64_t at, std::uint64_t han
 
 void ErBackend::meet(Called& fight, std::uint64_t handle) noexcept {
   const auto end = fight.who.begin() + static_cast<std::ptrdiff_t>(fight.n);
-  if (fight.n == fight.who.size() || std::find(fight.who.begin(), end, handle) != end) return;
+  if (fight.n == fight.most() || std::find(fight.who.begin(), end, handle) != end) return;
   fight.who[fight.n++] = handle;
   fight.met = true;
 }
@@ -209,8 +222,9 @@ void ErBackend::look_for_the_called(const GameThread& gt, Called& fight) {
   const std::uint32_t number = set_of(fight.foe), block = static_cast<std::uint32_t>(fight.foe >> 32);
   const auto pass_ends = [&] {
     fight.next = 0;
-    fight.quiet = fight.met ? 0 : static_cast<std::uint8_t>(fight.quiet + 1);
+    fight.quiet = fight.met ? 0 : static_cast<std::uint8_t>(std::min(fight.quiet + 1, 100));
     fight.met = false;
+    fight.all = fight.wide && !fight.all;
   };
   // Whoever stands where the set says `handle_is` stands: its own handle first, and only then its type.
   const auto body = [&](std::uint64_t at, auto handle_is) {
@@ -226,8 +240,8 @@ void ErBackend::look_for_the_called(const GameThread& gt, Called& fight) {
     if (!record || record->len == 0 || record->block != block) return;
     if (fight.next >= record->len) return pass_ends();
     const auto from = static_cast<std::uint32_t>(fight.next);
-    const std::uint32_t n = std::min<std::uint32_t>(record->len - from, kSlotsALook);
-    std::array<std::byte, kSlotsALook * 0x40> room{};
+    const std::uint32_t n = std::min<std::uint32_t>(record->len - from, fight.a_look());
+    std::array<std::byte, 4 * kSlotsALook * 0x40> room{};
     if (std::size_t{n} * sets.slot_step > room.size()) return;
     const std::span<std::byte> bytes = std::span(room).first(std::size_t{n} * sets.slot_step);
     if (!reader_.copy_into(gt, Group::World, record->slots + std::uint64_t{from} * sets.slot_step, bytes, 8)) return;
@@ -243,26 +257,28 @@ void ErBackend::look_for_the_called(const GameThread& gt, Called& fight) {
     return;
   }
   if (number != sets.first + sets.count) return;
-  // The open field: the pairs of the foe's own block, which stand together, for the handles are in order.
+  // The open field: the pairs of the foe's own block, which stand together, for the handles are in order; or all.
   const auto len = pairs_there(gt);
   if (!len) return;
-  const auto k = first_pair(gt, std::max(fight.next, std::uint64_t{block} << 32), *len);
+  const std::uint64_t from = fight.all ? fight.next : std::max(fight.next, std::uint64_t{block} << 32);
+  const auto k = first_pair(gt, from, *len, fight.next == 0 && !fight.all ? fight.first : fight.pair);
   if (!k) return;
-  const std::uint32_t n = std::min<std::uint32_t>(*len - *k, kSlotsALook);
-  std::array<std::byte, kSlotsALook * kPairBytes> room{};
+  const std::uint32_t n = std::min<std::uint32_t>(*len - *k, fight.a_look());
+  std::array<std::byte, 4 * kSlotsALook * kPairBytes> room{};
   const std::span<std::byte> bytes = std::span(room).first(std::size_t{n} * kPairBytes);
   if (n != 0 && !reader_.copy_into(gt, Group::World, manager_at() + sets.pairs + std::uint64_t{*k} * kPairBytes, bytes, 8)) {
     return;
   }
   for (std::uint32_t i = 0; i < n; ++i) {
     const auto handle = word_at<std::uint64_t>(bytes, i * kPairBytes);
-    if (static_cast<std::uint32_t>(handle >> 32) != block) return pass_ends();
+    if (!fight.all && static_cast<std::uint32_t>(handle >> 32) != block) return pass_ends();
     if (const auto at = word_at<std::uint64_t>(bytes, i * kPairBytes + 8); plausible(at)) {
       body(at, [&](std::uint64_t h) { return h == handle; });
     }
     fight.next = handle + 1;
+    fight.pair = *k + i + 1;
   }
-  if (n < kSlotsALook) pass_ends();
+  if (n < fight.a_look()) pass_ends();
 }
 
 void ErBackend::read_followed(const GameThread& gt, proto::WorldSnapshot& out) {
@@ -325,7 +341,11 @@ void ErBackend::read_followed(const GameThread& gt, proto::WorldSnapshot& out) {
       (void)follow(gt, body.at, called_.who[i], out, true);
     }
   }
-  if (called_.quiet < kQuietPasses && called_.n < called_.who.size() && room()) look_for_the_called(gt, called_);
+  // The search comes last, and waits where the reading has taken long already: a snapshot is not to be slow for it.
+  if (called_.quiet < kQuietPasses && called_.n < called_.most() && room() &&
+      sys_.now_us() - reading_since_us_ < kSearchWithinUs) {
+    look_for_the_called(gt, called_);
+  }
 }
 
 void ErBackend::bodies_look(const GameThread& gt, const WorldAlone& alone, BodiesSeen& out) {
@@ -372,6 +392,7 @@ void ErBackend::bodies_look(const GameThread& gt, const WorldAlone& alone, Bodie
     one.type = static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrType)).value_or(BodySeen::kNotRead));
     one.team = static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrTeam)).value_or(BodySeen::kNotRead));
     one.dead = c->bit(b_.field(Fld::ChrDead)).value_or(false);
+    one.switched_on = c->bit(b_.field(Fld::ChrSwitchedOn));
     proto::Meter hp;
     std::array<float, 3> pos{};
     if (read_parts(gt, *c, hp, pos, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, false) == Parts::Read) {
@@ -383,14 +404,14 @@ void ErBackend::bodies_look(const GameThread& gt, const WorldAlone& alone, Bodie
     const auto [state, at] = look(handle);
     tell(handle, how, state, at);
   };
-  std::uint64_t foe = 0;
+  std::uint64_t foe = 0, bar = 0;
   if (const auto hud = item_object(gt, Group::Ui, Item::Hud)) {
     if (const FieldLayout* bars = b_.field(Fld::BossBars)) {
       for (std::uint32_t k = 0; k < std::min<std::uint32_t>(bars->len, 3); ++k) {
         const std::size_t at = std::size_t{bars->at()} + std::size_t{k} * bars->stride;
         if (at + bars->stride > hud->bytes().size()) break;
         const auto h = ObjView(hud->bytes().subspan(at, bars->stride)).u64(b_.field(Fld::BarHandle)).value_or(0);
-        if (foe == 0 && is_handle(h)) foe = h;
+        if (foe == 0 && is_handle(h)) foe = bar = h;
         ask(h, BodySeen::kBar);
       }
     }
@@ -415,11 +436,20 @@ void ErBackend::bodies_look(const GameThread& gt, const WorldAlone& alone, Bodie
   if (foe != 0 && (asked_.foe == 0 || asked_.foe >> 32 != foe >> 32 || set_of(asked_.foe) != set_of(foe))) {
     asked_ = Called{};
     asked_.foe = foe;
+    asked_.wide = true;
+  }
+  if (bar != 0) {
+    asked_.bar = bar;
+  } else if (asked_.bar != 0) {
+    ask(asked_.bar, BodySeen::kBar);
   }
   for (const auto& o : near_by) {
     if (o.has_type && o.type == proto::kChrTypeWhiteSummonNpc && set_of(o.handle) != sets->summoned) meet(asked_, o.handle);
   }
-  for (std::size_t i = 0; i < asked_.n; ++i) ask(asked_.who[i], BodySeen::kCalled);
+  for (std::size_t i = 0; i < asked_.n; ++i) {
+    const bool elsewhere = asked_.who[i] >> 32 != asked_.foe >> 32;
+    ask(asked_.who[i], elsewhere ? BodySeen::kCalledElsewhere : BodySeen::kCalled);
+  }
   if (asked_.foe != 0 && reader_.copies_left() >= kFollowCopies) look_for_the_called(gt, asked_);
   // And the nearest, whom the list has given with their addresses.
   for (std::size_t i = 0; i < std::min<std::size_t>(near_by.size(), BodiesSeen::kNearAsked); ++i) {

@@ -1,0 +1,256 @@
+# hewg's talk of the set "told" (tests/told/told.toml; O256; proposal 0017 §8 item 3): four invented passages, each given
+# on three turns: beside a word that asks nothing, one that asks what one has to say, and a question of something else.
+# The third reply tells it. Every line is ours; the game has none of these names.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "told-hewg"
+persona = "hewg"
+overrides = "pilot-overrides"
+mock = "told-hewg.mock.toml"
+
+[world]
+param = 81424
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v19p_hold"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "game_lines"
+ahead = [
+  [9124, "Bring me black iron, if you find any."],
+  [9125, "The seam at Gallow Rise still has some, or it did."],
+  [9126, "With that, I can put an edge on this that will not turn."],
+]
+
+[[step]]
+do = "say"
+text = "Good evening."
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["You have this to tell the Tarnished", "With that, I can put an edge on this that will not turn."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "say"
+text = "Is there something on your mind?"
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["You have this to tell the Tarnished", "With that, I can put an edge on this that will not turn."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "say"
+text = "Do you ever sleep?"
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["You have this to tell the Tarnished", "With that, I can put an edge on this that will not turn."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "game_lines"
+ahead = [
+  [9127, "The girl hasn't eaten."],
+  [9128, "Three days now. She'll not take it from me."],
+  [9129, "See if she'll take it from you."],
+]
+
+[[step]]
+do = "say"
+text = "What have you to tell me?"
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+told = 3
+prompt_has = ["You have this to tell the Tarnished", "See if she'll take it from you."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "say"
+text = "Is it always this cold here?"
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 5
+failures = 0
+prompt_has = ["You have this to tell the Tarnished", "See if she'll take it from you."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "say"
+text = "Here I am again."
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 6
+failures = 0
+prompt_has = ["You have this to tell the Tarnished", "See if she'll take it from you."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "game_lines"
+ahead = [
+  [9130, "I made a sword for a man named Aldous."],
+  [9131, "He never came back for it."],
+  [9132, "It hangs there yet. I oil it, every winter."],
+]
+
+[[step]]
+do = "say"
+text = "What do you make of my sword?"
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 7
+failures = 0
+told = 6
+prompt_has = ["You have this to tell the Tarnished", "It hangs there yet. I oil it, every winter."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "say"
+text = "Hm."
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 8
+failures = 0
+prompt_has = ["You have this to tell the Tarnished", "It hangs there yet. I oil it, every winter."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "say"
+text = "Speak, I am listening."
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 9
+failures = 0
+prompt_has = ["You have this to tell the Tarnished", "It hangs there yet. I oil it, every winter."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "game_lines"
+ahead = [
+  [9133, "Don't touch the hammer."],
+  [9134, "It's not yours, and it's not mine."],
+  [9135, "It belongs to her who put me in these chains."],
+]
+
+[[step]]
+do = "say"
+text = "I see."
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 10
+failures = 0
+told = 9
+prompt_has = ["You have this to tell the Tarnished", "It belongs to her who put me in these chains."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "say"
+text = "Go on."
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 11
+failures = 0
+prompt_has = ["You have this to tell the Tarnished", "It belongs to her who put me in these chains."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "say"
+text = "Have you eaten today?"
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 12
+failures = 0
+prompt_has = ["You have this to tell the Tarnished", "It belongs to her who put me in these chains."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "expect"
+told = 12

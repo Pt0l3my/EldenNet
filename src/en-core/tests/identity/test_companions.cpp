@@ -698,6 +698,59 @@ TEST_CASE("companions through the core: one shut in is told nothing of the way: 
   }
 }
 
+TEST_CASE("companions through the core: a line she says unasked names her portrait while it is up (O243)") {
+  struct Folder {  // removed with everything in it
+    std::filesystem::path path =
+        std::filesystem::temp_directory_path() / ("en-core-own-portrait-" + std::to_string(std::random_device{}()));
+    ~Folder() {
+      std::error_code ec;
+      std::filesystem::remove_all(path, ec);
+    }
+  } folder;
+  Travel r(folder.path / "saves");
+  r.core.set_game_build("2.7.2.0-ww");  // whose checks these are
+  r.flags = kDollAnswered;
+  r.world(30);
+  REQUIRE(r.core.store().mode() == StorePath::Mode::Open);
+  bool kept = false;
+  SUBCASE("none taken yet") {}
+  SUBCASE("taken") { kept = true; }
+  if (kept) (void)r.feed(CoreInput{CoreInput::PortraitTaken{1, kDoll}});
+  r.world(200);
+  r.requests.clear();
+  r.region = "liurnia";  // a land new to the journey, reached with her: hers to remark on
+  std::optional<proto::PageView> page;
+  proto::ChatBox box;
+  for (int i = 0; i < 400 && !page; ++i) {
+    r.world(1);
+    for (const proto::LlmRequest& q : std::vector<proto::LlmRequest>(r.requests)) {
+      if (q.id < kOwnLineRequests || !std::holds_alternative<proto::ChatRequest>(q.body)) continue;
+      proto::LlmEvent d;
+      d.kind = proto::EventKind::Delta;
+      d.id = q.id;
+      d.text = "So the bridge stays down.";
+      (void)r.feed(CoreInput{d});
+      proto::LlmEvent e;
+      e.kind = proto::EventKind::Ended;
+      e.id = q.id;
+      e.chat = proto::ChatResult{};
+      (void)r.feed(CoreInput{e});
+    }
+    r.requests.clear();
+    if (r.last.ui.page && r.last.ui.page->id.conv == 0) {
+      page = r.last.ui.page;
+      box = r.last.ui.chat;
+    }
+  }
+  REQUIRE(page);
+  CHECK(page->body.raw == 0);  // over no one's head
+  CHECK(box.view == proto::BoxView::Closed);
+  CHECK(box.portrait == (kept ? kDoll : ""));
+  CHECK(box.partner == (kept ? page->speaker : ""));
+  r.world(80);
+  CHECK(r.last.ui.chat.portrait.empty());  // gone with the line
+}
+
 TEST_CASE("companions through the core: one shut in hears nothing that is said to somebody else") {
   Travel r;
   r.flags = kDollAnswered;

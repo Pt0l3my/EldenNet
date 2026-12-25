@@ -189,6 +189,14 @@ struct PartnerFacts {
 
 [[nodiscard]] std::optional<NotConversable> conversable(const PartnerFacts& p, const Surroundings& w, Mono now) noexcept;
 
+// The game's own talk of one who has one (proposal 0017): whose body, the lines ahead in the script's order up to where
+// it waits, and those told in this journey before. Kept in memory alone.
+struct GameTalk {
+  proto::ChrHandle body;
+  std::vector<GameLine> ahead;
+  std::vector<std::uint32_t> told;
+};
+
 // What the core knows of the world on a step, besides its event.
 struct ConversationWorld {
   const proto::WorldSnapshot* snapshot = nullptr;  // the newest snapshot the core holds; null before the first
@@ -247,6 +255,7 @@ struct ConversationWorld {
   bool memory_off = false;
   // The world model and the flag state the view came from: the since-line and the cue read them (MEM §12.6, §12.13).
   const Knowledge* world_model = nullptr;
+  const GameTalk* game_talk = nullptr;  // null: nobody's lines are known, and a talk goes on without
   std::string player_name;  // the Tarnished's own, as the game shows it: never read as another's (spelling.hpp)
   const FlagState* flags = nullptr;
   // One who visits the Tarnished with no body (O245; visits.hpp), by its index, and what its prompt says of where it is.
@@ -326,7 +335,8 @@ struct CallNote {
   // (light_catch), never a word; one note a catch. CallOut: a call-out sent (callout.hpp), a row of its own. Shown: the
   // line of a common character's call (its own live line, a call-out's reply) came on screen, by its request, `text`
   // its words, or empty where a written line stood in for an answer that did not come or pass. NameRead (Lore's B87): a
-  // word of the line the reply answers, `text` as typed, was read as `name`; one note a word.
+  // word of the line the reply answers, `text` as typed, was read as `name`; one note a word. Sent: `text` holds the
+  // lines of the game's own that the prompt carries (proposal 0017), so that no file of ours takes them.
   enum class What : std::uint8_t {
     Sent,
     Withheld,
@@ -345,7 +355,8 @@ struct CallNote {
   proto::ReplyId reply = 0;
   std::string slot;              // Sent and Batch: the request's slot; Light: what came of the catch
   std::string speaker;           // Sent: as shown; Batch: the card's label
-  std::string text;              // RecallLine: its text (never shown, stored or committed); Light: the short ids
+  std::string text;              // RecallLine: its text (never shown, stored or committed); Light: the short ids;
+                                 // Sent: the game's own lines in the prompt
   std::string name{};            // NameRead: the name
 
   friend bool operator==(const CallNote&, const CallNote&) = default;
@@ -379,6 +390,7 @@ struct ConversationOutput {
   bool nobody = false;
   bool call = false;
   std::optional<KeyNote> key;  // the talk key went down on this step
+  std::vector<std::uint32_t> told;  // the game's own lines a reply told, by their numbers (proposal 0017)
 };
 
 // A line of an earlier session for the chat box's history, and whom it was with (its persona's id), for a Forget.

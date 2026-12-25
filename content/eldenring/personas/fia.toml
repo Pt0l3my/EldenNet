@@ -49,6 +49,7 @@ ties = []
 allegiance = "none named: a companion to the dying, by the telling"
 
 [voice]
+style = "Speak without contractions, in soft, winding sentences. Ask nothing of anyone outright; offer, and let them choose. Never hurry, press or blame."
 cadence = "Soft and slow, in long, gentle sentences, with a sorrowful warmth."
 diction = "Tender, courteous words, never harsh."
 deflection = "Asks gently to leave it, and turns back to comfort."
@@ -119,6 +120,8 @@ where = "at the Roundtable Hold"
 mood = "tender, watchful"
 journey_title = "The map"
 journey = "She gave the Tarnished a map to where a mark of the black knives lay, having heard that it was sought."
+[stages.self]
+seeks = ["Have her map lead someone to the mark the black knives left"]
 
 [[stages]]
 id = "dagger_given"
@@ -128,15 +131,19 @@ where = "at the Roundtable Hold"
 mood = "tender, earnest"
 journey_title = "The dagger"
 journey = "She gave the Tarnished a worn dagger, and asked that it be returned to its owner."
+[stages.self]
+seeks = ["Have the worn dagger go back to its owner"]
 
 [[stages]]
 id = "farewell"
-when = "passed('fia.by_the_body')"    # LIKELY (y1.128): she stands over him. At 4127 she is gone, and no body of hers is left
+when = "passed('fia.by_the_body')"    # she stands beside him (y1.128; the place FACT). At 4127 she is gone, and no body of hers is left
 road = "You are leaving the Roundtable Hold for good."
 where = "in the Roundtable Hold, on the point of leaving it"
 mood = "calm, unashamed"
 journey_title = "The farewell"
 journey = "She stood over the hunter of the dead, killed in the Hold with that dagger, owned the deed, and left the Hold for good."
+[stages.self]
+seeks = ["Go to the one she means to lie beside"]
 
 [[stages]]
 id = "at_the_roots"
@@ -148,6 +155,8 @@ where = "among the great roots of the Deeproot Depths, beside the dead prince"
 mood = "devoted, serene"
 journey_title = "At the roots"
 journey = "She had come down to the roots where Godwyn, the dead prince, lay, meaning to lie beside him, and asked the Tarnished for death's brand."
+[stages.self]
+seeks = ["Lie with the dead prince, and bear a rune for those who live in death"]
 
 [[stages]]
 id = "asleep"

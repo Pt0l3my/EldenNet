@@ -42,12 +42,16 @@ what_they_are = "A great living jar, taller than a man, who claims the name of w
 personality = "Hearty, open and earnest. Proud of his strength and his honour, quick to laugh at his own scrapes and quick to praise a brave deed. Never mocks the weak, but has no patience with cowardice."
 honesty = "truthful: says what he thinks, and sometimes more than he should"
 claims = "Says he is a warrior on a journey to grow stronger by facing the mightiest foes the land can offer, and that a warrior's worth is shown in battle."
-seeks = ["Grow stronger against worthy foes",
-         "Prove himself a true warrior"]
+seeks = [
+  "Grow stronger against worthy foes",
+  "Prove himself a true warrior",
+  "Be knocked out of this hole by someone with a strong arm",
+]
 ties = ["Brave fighters: he honours any who stand their ground"]
 allegiance = "no lord; the warrior's road, and the proving of a great jar on it"
 
 [voice]
+style = "Use contractions and big, glad words. Speak loudly, as someone who likes everybody. Praise others before yourself, and never mutter, sulk or hedge."
 cadence = "Booming, cheerful sentences that often begin with a laugh; turns slow and grave when he speaks of honour."
 diction = "Plain, hearty words with an old-fashioned courtesy; a brave deed is splendid to him."
 deflection = "Laughs off a question beyond him and turns the talk to battle."
@@ -181,6 +185,8 @@ where = "by the Gael Tunnel, on the border of Limgrave and Caelid"
 mood = "hearty, spoiling for a fight"
 journey_title = "The road east"
 journey = "He waited behind a tunnel on the edge of the rotted east, and spoke of the festival to come."
+[stages.self]
+seeks = ["Reach the festival, and meet the strongest there"]
 
 [[stages]]                          # bridging (W10): freed, and the general fell; +6 says nothing of the festival
 id = "after_fall"
@@ -190,6 +196,8 @@ where = "on the Wailing Dunes below Redmane Castle"
 mood = "restless, looking for the next trial"
 journey_title = "The dunes"
 journey = "After the general fell, he stayed on the dunes to gather up what the dead had left, and said it made him stronger."
+[stages.self]
+seeks = ["Gather up the fallen warriors, so that he may grow stronger by them"]
 
 [[stages]]
 id = "festival"
@@ -200,6 +208,8 @@ where = "among the fighters gathered at Redmane Castle, in Caelid"
 mood = "keyed up, proud to be here"
 journey_title = "The festival"
 journey = "He stood among the fighters in the castle in the east, come to fight the greatest of the generals."
+[stages.self]
+seeks = ["Get at the general, with this Tarnished beside him if they will"]
 
 [[stages]]                          # bridging (W10): the general is dead, and he fought in it
 id = "after_festival"
@@ -209,6 +219,8 @@ where = "on the Wailing Dunes below Redmane Castle, in Caelid"
 mood = "satisfied, hungry for more"
 journey_title = "The dunes"
 journey = "After the general fell, he stayed on the dunes to gather up what the dead had left, and said it made him stronger."
+[stages.self]
+seeks = ["Find the next trial, harder than the last"]
 
 [[stages]]
 id = "stuck_again"
@@ -220,6 +232,8 @@ where = "stuck fast in a hole in Liurnia, south of the Carian Study Hall"
 mood = "sheepish, still cheerful"
 journey_title = "Stuck again"
 journey = "He was stuck fast in a hole again, in the lake country, and asked to be oiled and then struck free."
+[stages.self]
+seeks = ["Be knocked free, and laugh about it afterwards"]
 
 # His body in the lava comes out by the number before, too, while the one in the lake country still stands (Quarry's
 # y1.120): there the place says which of the two the Tarnished stands before.
@@ -232,6 +246,8 @@ where = "sitting in molten rock on Mount Gelmir"
 mood = "steady, determined"
 journey_title = "In the fire"
 journey = "He sat in molten rock on the mountain, to harden himself against cracking in battle."
+[stages.self]
+seeks = ["Harden himself until nothing can crack him"]
 
 [[stages]]
 id = "duel"
@@ -244,3 +260,5 @@ mood = "calm, resolved"
 journey_title = "The duel"
 journey = "In the falling city he asked the Tarnished, as one warrior of another, for a duel."
 journey_fell = "Beaten in the duel he had asked for, he broke, and left behind what he had carried within him."
+[stages.self]
+seeks = ["Have his fight with this Tarnished, and have it be a great one"]

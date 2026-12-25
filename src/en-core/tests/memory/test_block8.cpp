@@ -297,6 +297,20 @@ TEST_CASE("block 8: what the last talk left it feeling stands in the first excha
   CHECK(tarnished_block(&once, &j, now).feeling.empty());
 }
 
+TEST_CASE("the marks of the game's own lines told, as a talk's context carries them on (proposal 0017)") {
+  CHECK(told_mark_text(0x00ab12cdu) == "00ab12cd");
+  CHECK(told_marks(R"([{"talked":["a.one"]},{"told":["00ab12cd","ffffffff"]}])") ==
+        std::vector<std::uint32_t>{0x00ab12cdu, 0xffffffffu});
+  for (const char* none : {"", "null", "[]", R"([{"told":"00ab12cd"}])", R"([{"told":[7,"","ab12cd","00ab12cdee","-0ab12cd"]}])"}) {
+    CHECK(told_marks(none).empty());
+  }
+  std::string many = R"([{"told":[)";
+  for (std::uint32_t i = 0; i < 200; ++i) many += (i > 0 ? ",\"" : "\"") + told_mark_text(i) + "\"";
+  const std::vector<std::uint32_t> kept = told_marks(many + "]}]");
+  REQUIRE(kept.size() == kToldKept);
+  CHECK(kept.back() == 199);  // the newest are kept
+}
+
 TEST_CASE("block 8: what the two have talked through before is named, the newest first, and yields its room") {
   // Each once, the newest last, and no more than are kept.
   std::vector<std::string> list = settled_of(R"([{"gear":[1,2]},{"talked":["a.one","a.two"]},{"unit":"moths"}])");

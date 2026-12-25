@@ -3239,7 +3239,7 @@ void Space::logs_opened(bool ok) {
 }
 
 void Space::logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes,
-                        std::vector<std::uint8_t> data) {
+                        std::vector<std::uint8_t> data, std::size_t pictures, std::size_t left) {
   if (!logs_packing_) return;
   json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", logs_packing_->second}};
   json failed = r;
@@ -3250,9 +3250,18 @@ void Space::logs_packed(std::string_view file, std::size_t files, std::uint64_t 
     std::string size = std::to_string(tenths / 10) + "." + std::to_string(tenths % 10) + " MB";
     if (tenths == 0) size = std::to_string(std::max<std::uint64_t>(bytes / 1024, 1)) + " KB";
     r["ok"] = true;
-    r["detail"] = std::string(file) + " holds " + std::to_string(files) + (files == 1 ? " file" : " files") + ", " + size +
+    std::string test;  // what of a test's went with them
+    if (pictures != 0) {
+      test = std::to_string(pictures) + (pictures == 1 ? " of them a picture" : " of them pictures") + " from your test, ";
+    }
+    r["detail"] = std::string(file) + " holds " + std::to_string(files) + (files == 1 ? " file" : " files") + ", " + test +
+                  size +
                   (data.empty() ? " packed. It is in the logs folder, which opened on this PC."
-                                : " packed. Your browser saves it with its downloads.");
+                                : " packed. Your browser saves it with its downloads.") +
+                  (left == 0 ? std::string()
+                             : " " + std::to_string(left) + (left == 1 ? " older picture" : " older pictures") +
+                                   " had no room, and " + (left == 1 ? "is" : "are") +
+                                   " in the steps folder, beside the logs folder.");
     if (!data.empty()) {
       file_answer_ = FileAnswer{logs_packing_->first, text_of(r), text_of(failed), std::string(file), std::move(data)};
       logs_packing_.reset();

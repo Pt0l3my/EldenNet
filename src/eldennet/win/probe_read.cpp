@@ -847,11 +847,12 @@ class Body final : public en::gal::TaskBody {
           }
           watch->felled(frame.qpc_now_us, std::span(layout_felled_.data(), n));
         }
-        // And of each, where a job asks for them, round 48's two leads (package 60).
+        // And of each, where a job asks for them, round 48's two leads (package 60) and round 51's.
         if (leads) {
           for (std::size_t i = 0; i < layout_near_n_; ++i) {
             const auto& one = alone.near_ones[i];
-            layout_leads_[i] = {one.handle, one.param, one.entity, one.dead, one.animation, one.noticed};
+            layout_leads_[i] = {one.handle, one.param, one.entity, one.dead, one.animation, one.noticed,
+                                one.switched_on};
           }
           leads_watch->leads(frame.qpc_now_us, std::span(layout_leads_.data(), layout_near_n_));
         }

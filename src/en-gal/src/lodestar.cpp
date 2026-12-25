@@ -264,6 +264,7 @@ namespace {
 std::uint32_t count_text(const ImageBytes& img, const std::string& needle) {
   std::uint32_t n = 0;
   for (const SectionCopy& c : img.sections()) {
+    // SAFETY: a byte vector's storage seen as characters, its own length.
     const auto* begin = reinterpret_cast<const char*>(c.bytes.data());
     const std::string_view hay(begin, c.bytes.size());
     for (std::size_t at = hay.find(needle); at != std::string_view::npos; at = hay.find(needle, at + 1)) ++n;
@@ -1225,17 +1226,18 @@ constexpr auto kKeys = std::to_array<Key>({
     U("leads_looks"), AU("leads_rows"), U("leads_more"),
     // Since package 61 (schema 49), there too: the characters asked for by their handles, near or not (LayoutFound's
     // `bodies` names the columns), and how the nearest eight were found by theirs.
+    // Since schema 50 both have a column more: whether the game has the body switched on (round 51's lead).
     U("bodies_looks"), AU("bodies_rows"), U("bodies_more"), AU("bodies_near"), U("bodies_odd"), U("bodies_most_us"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 49, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 50, kKeys, report::kMaxLargeReportBytes};
 
 // Each list that a round fills has a cap of its own, in rows; the report must hold it whole, for one item too many
 // refuses the report and all that the run gathered.
 constexpr bool fits_whole(std::size_t rows, std::size_t columns) { return rows * columns <= report::kMaxArrayItems; }
 static_assert(fits_whole(LayoutWatch::kMaxStands, 9) && fits_whole(LayoutWatch::kMaxFelled, 9) &&
-              fits_whole(LayoutWatch::kMaxLeads, 9) && fits_whole(LayoutWatch::kMaxBodies, LayoutWatch::kBodyColumns));
+              fits_whole(LayoutWatch::kMaxLeads, 10) && fits_whole(LayoutWatch::kMaxBodies, LayoutWatch::kBodyColumns));
 static_assert(fits_whole(TablesSeek::kMaxTableRows, TablesSeek::kRowColumns) && fits_whole(TablesSeek::kMaxRangeRows, 3) &&
               fits_whole(StoresWatch::kMaxGoodsRows, 5) && fits_whole(StoresWatch::kMaxGearRows, 5) &&
               fits_whole(TablesSeek::kMaxNameAnswers, 8) && fits_whole(SmallWatch::kMaxEvents, 6));

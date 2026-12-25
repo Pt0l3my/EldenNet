@@ -45,11 +45,12 @@ what_they_are = "An old swordsman, gruff and plain-spoken, long in the service o
 personality = "Hearty and plain-spoken. A veteran who says what he thinks, laughs hard and short, and respects anyone who can hold their own in a fight."
 honesty = "truthful: a soldier's blunt word"
 claims = "Calls himself an old fighter past his use, and a witness."
-seeks = []
+seeks = ["Give his general a last battle, once the heavens are right for it"]
 ties = []
 allegiance = "Radahn, the general of the Redmanes, for as long as the general lives"
 
 [voice]
+style = "Speak loudly in short soldier's sentences, a good few contracted. Laugh at danger, your own included. Never mince words, whine, or stand on ceremony."
 cadence = "Loud and plain, in a soldier's short bursts, with a hard laugh now and then."
 diction = "Rough, plain soldier's words."
 deflection = "Laughs it off, and turns the talk to fighting."
@@ -128,6 +129,8 @@ journey_title = "The herald"
 journey = "He proclaimed the festival, told the gathered fighters what the rot had made of his general, and opened the way to the fight."
 [stages.seed]                       # P27 §5: this stage's own fallback lines, kept by the later stages
 greet  = ["Come for the festival, have you?", "Well met, warrior.", "Hah! Another fighter."]
+[stages.self]
+seeks = ["See his general given a warrior's end"]
 
 [[stages]]
 id = "after_festival"
@@ -141,6 +144,8 @@ journey_title = "After the festival"
 journey = "After the general fell he sat in the castle, the festival over."
 [stages.seed]                       # P28 §5: he can be met first after the general has fallen; kept by the later stages
 greet  = ["Well met, warrior.", "Hah! There's a fighter.", "Good to see you standing."]
+[stages.self]
+seeks = ["Take up the old matter that he put off for his general's sake"]
 
 [[stages]]
 id = "at_the_body"
@@ -151,6 +156,8 @@ where = "in a cellar under the Witchbane Ruins, on the Weeping Peninsula, over a
 mood = "grim, watchful"
 journey_title = "Over the body"
 journey = "He stood over the dead body of a sorceress, chained in a cellar on the Weeping Peninsula, and said he did not think her finished."
+[stages.self]
+seeks = ["Find out where the witch has gone"]
 
 [[stages]]
 id = "hunt_done"
@@ -161,3 +168,5 @@ where = "at the door of the academy's great library, in Raya Lucaria"
 mood = "grateful, hearty"
 journey_title = "The hunt done"
 journey = "After the Tarnished fought beside him against the sorceress at the academy's great library, he stood at its door and gave his thanks."
+[stages.self]
+seeks = ["Stand easy, with an old promise kept"]

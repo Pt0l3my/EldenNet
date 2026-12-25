@@ -33,6 +33,40 @@ void mask_all(const CallScrub& scrub, ordered& v) {
   }
 }
 
+// The strings of a request's messages without the game's own lines it carries (proposal 0017; `words` as the prompt's
+// `quote` writes them): how often they stood there.
+std::size_t leave_out(ordered& v, const std::string& words) {
+  std::size_t found = 0;
+  if (v.is_string()) {
+    std::string& text = v.get_ref<std::string&>();
+    for (std::size_t at = text.find(words); at != std::string::npos; at = text.find(words, at)) {
+      text.replace(at, words.size(), kGameLinesLeftOut);
+      at += kGameLinesLeftOut.size();
+      ++found;
+    }
+  } else if (v.is_structured()) {
+    for (auto it = v.begin(); it != v.end(); ++it) found += leave_out(it.value(), words);
+  }
+  return found;
+}
+
+// Where they don't stand as they were given, the last message, whose task they belong to, goes whole.
+void leave_out_game_words(ordered& sent, std::string_view words) {
+  std::string quoted(words);
+  std::replace(quoted.begin(), quoted.end(), '"', '\'');
+  const auto messages = sent.find("messages");
+  if (messages == sent.end() || !messages->is_array() || messages->empty()) {
+    sent = kGameLinesLeftOut;
+    return;
+  }
+  if (leave_out(*messages, quoted) > 0) return;
+  if (messages->back().is_object()) {
+    messages->back()["content"] = kGameLinesLeftOut;
+  } else {
+    messages->back() = kGameLinesLeftOut;
+  }
+}
+
 std::string entry(std::string_view when, const ordered& e) {
   return "[" + std::string(when) + "] " + e.dump(2, ' ', false, ordered::error_handler_t::replace) + "\n";
 }
@@ -90,13 +124,19 @@ std::string request_entry(const core::CallRecord& calls, const CallScrub& scrub,
   if (info.stripped) e["stripped"] = true;
   if (info.minimal_effort) e["minimal_effort"] = true;
   ordered sent = ordered::parse(body.begin(), body.end(), nullptr, false);
+  const std::string_view game_words = calls.game_words(id);
   if (!sent.is_object()) {  // never so for en-llm's own bodies: as it is, as one text
-    e["body"] = masked(scrub, body);
+    e["body"] = game_words.empty() ? masked(scrub, body) : std::string(kGameLinesLeftOut);
     return entry(when, e);
   }
   std::string model;
   if (const auto m = sent.find("model"); m != sent.end() && m->is_string()) model = model_shown(m->get<std::string>());
+  if (!game_words.empty()) leave_out_game_words(sent, game_words);
   mask_all(scrub, sent);
+  if (!sent.is_object()) {
+    e["body"] = std::move(sent);
+    return entry(when, e);
+  }
   if (!model.empty()) sent["model"] = scrub ? scrub(model) : model;
   e["body"] = std::move(sent);
   return entry(when, e);
