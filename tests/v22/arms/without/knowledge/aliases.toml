@@ -618,6 +618,10 @@ says  = ["black plant", "plant with eyes"]
 topic = "deathroot"
 
 [[alias]]
+says  = ["sword is blunt", "sword is broken", "blade is blunt", "blade is broken", "axe is blunt", "axe is broken"]
+topic = "mend my sword"
+
+[[alias]]
 says  = ["riders in black", "black armour", "riders at night"]
 topic = "black rider"
 

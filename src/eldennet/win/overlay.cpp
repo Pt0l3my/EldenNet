@@ -455,20 +455,6 @@ void fill_space(const Shell& s, const en::core::Core& core, const en::proto::Wor
   f.session_ms = since_ms();
 }
 
-// System › Performance's figures (en-proto's perf.hpp): the reader's steps and its readings (the task's histograms, on
-// T2), the core's steps (shell.cpp's, on T6), and the conversations' log the core keeps in memory: EldenNet's own.
-void fill_perf(const Shell& s, const en::core::Core& core, en::proto::PerfView& p) {
-  if (const en::gal::GalTask* task = s.task_set.load(std::memory_order_acquire) ? s.task : nullptr) {
-    p.reader = en::gal::step_times(task->status().task_us);
-    p.reading = en::gal::step_times(task->status().build_us);
-  }
-  p.core = en::gal::step_times(s.core_us);
-  p.log_known = true;
-  p.log_entries = core.log().events().size();
-  p.log_dropped = core.log().dropped();
-  p.log_capacity = en::core::MemoryLog::kCapacity;
-}
-
 // A capture's end in the log's words (GraceUI D369).
 const char* capture_word(std::uint32_t status) noexcept {
   switch (status) {
@@ -688,6 +674,14 @@ bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool
     said("now");
     return true;
   }
+  if (e.key.rfind("voice.", 0) == 0) {  // the spoken voices' (O260), likewise
+    if (!voice_change(s, e)) {
+      said("refused", LogLevel::Warn);
+      return false;
+    }
+    said("now");
+    return true;
+  }
   if (e.key.rfind("floating.", 0) == 0) {  // Floating Text's (O257), likewise
     if (!floating_edit(st.floating, e)) {
       said("refused", LogLevel::Warn);
@@ -853,6 +847,26 @@ void log_ui(const en::proto::UiEvent& e) {
 }
 
 }  // namespace
+
+// System › Performance's figures (en-proto's perf.hpp): the reader's steps and its readings (the task's histograms, on
+// T2), the core's steps (shell.cpp's, on T6), the frames with words over heads (GraceUI's measure of the callback, on
+// the game's own drawing thread), and the conversations' log the core keeps in memory: EldenNet's own.
+en::proto::PerfView perf_view(const Shell& s, const en::core::Core& core) noexcept {
+  en::proto::PerfView p;
+  if (const en::gal::GalTask* task = s.task_set.load(std::memory_order_acquire) ? s.task : nullptr) {
+    p.reader = en::gal::step_times(task->status().task_us);
+    p.reading = en::gal::step_times(task->status().build_us);
+  }
+  p.core = en::gal::step_times(s.core_us);
+  const OverlayLink* link = s.overlay.load(std::memory_order_acquire);
+  const en::overlay::Surfaces* sf = link != nullptr ? link->overlay->surfaces() : nullptr;
+  if (sf != nullptr && sf->follower() != nullptr) p.frame = en::proto::step_times(sf->follower()->cost());
+  p.log_known = true;
+  p.log_entries = core.log().events().size();
+  p.log_dropped = core.log().dropped();
+  p.log_capacity = en::core::MemoryLog::kCapacity;
+  return p;
+}
 
 void connect_overlay(Shell& s, bool banner_path) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
@@ -1063,8 +1077,9 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       facts.payloads = &ai_payloads(s);
       // System › Traces (the same record's lines) and System › Performance (EldenNet's own steps and its log).
       facts.traces = &ai_traces(s);
-      fill_perf(s, core, perf);
+      perf = perf_view(s, core);
       facts.perf = &perf;
+      facts.voice = voice_facts(s);  // Voice › Text-to-speech (voice.cpp)
       // AI › Models and servers' Combat lines card (PAGES §4.6.2): the pools' state and counts, as the core holds
       // them now.
       pools = core.pools_view();
@@ -1117,6 +1132,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     if (space != nullptr) flush_settings(*space, now);
     if (pages) {
       if (space->space.take_setup_invite()) link->invite = true;
+      if (space->space.take_voice_try()) voice_try(s);
       for (const en::overlay::SpaceNote& n : space->space.take_notes()) {
         Line l("page");
         l.word("what", note_word(n.what)).word(n.what == en::overlay::SpaceNote::What::Command ? "name" : "topic",
@@ -1342,16 +1358,20 @@ void overlay_served(Shell& s, std::uint64_t now) noexcept {
 
 void overlay_stop(Shell& s, std::uint64_t now) noexcept {
   devkit_stop(now);
-  if (g_space != nullptr && g_space->unwritten) {
+  // Two guards: whatever becomes of the last write, GraceUI is told that nothing is served any more.
+  en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    if (g_space == nullptr || !g_space->unwritten) return;
     g_space->changed_ms = 0;  // written now, without the quiet wait
     flush_settings(*g_space, now);
-  }
-  OverlayLink* link = s.overlay.load(std::memory_order_acquire);
-  if (link == nullptr || link->lost) return;
-  const GraceUiStatus st = link->overlay->stop_serving();
-  link->lost = true;
-  link->served_ms = 0;  // and the next look says that nothing is served
-  log(Line("served").word("what", "stopped").num("status", st), st == GRACEUI_OK ? LogLevel::Info : LogLevel::Warn);
+  });
+  en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    OverlayLink* link = s.overlay.load(std::memory_order_acquire);
+    if (link == nullptr || link->lost) return;
+    const GraceUiStatus st = link->overlay->stop_serving();
+    link->lost = true;
+    link->served_ms = 0;  // and the next look says that nothing is served
+    log(Line("served").word("what", "stopped").num("status", st), st == GRACEUI_OK ? LogLevel::Info : LogLevel::Warn);
+  });
 }
 
 HANDLE overlay_wake(Shell& s) noexcept {

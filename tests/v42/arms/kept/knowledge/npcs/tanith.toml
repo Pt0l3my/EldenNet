@@ -1,0 +1,117 @@
+# Tanith's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §22, §29 and §31), in our own words. The lore she holds
+# is derived from her persona's `[belongs]` (proposal 0009).
+schema = 1
+npc    = "tanith"
+drafted = "assisted"
+review  = "B75-the-middle-hours"  # P28 read the tracks, P31 §31 her daughter
+
+# ---- Block 3, her own road (tracks.md §29): told matter, each opened by a stage of her persona's track ----
+
+# Her lord while the house is new to them (sheet B75): she answers for it alone, and tells of him after the hunts.
+[[segment]]
+id      = "house_new"
+block   = "self"
+when    = ["during('joined') || during('first_letter')"]
+spoiler = 1
+text    = "While this Tarnished is new to the house, you alone answer for it. Who its lord is, you tell those who have done its hunts."
+
+# Her lord (level 2): who he is, which is state, from `lord_told` on (P28 §7).
+[[segment]]
+id      = "lord_told"
+block   = "self"
+when    = ["since('lord_told')"]
+spoiler = 2
+lexicon = ["Rykard", "Erdtree"]
+text    = "Your lord is Rykard, who truly rules the house: he scorned to contend with others for the little grace the Erdtree deals out, and raised the house against it, heresy or no."
+
+# What she has told of him (level 2): while it holds, at `lord_told` and `audience_offered` alone (P28 §7).
+[[segment]]
+id      = "lord_said"
+block   = "self"
+when    = ["during('lord_told') || during('audience_offered')"]
+spoiler = 2
+text    = "You have told this Tarnished so, and that one who keeps to the house's path will one day be brought before him."
+
+# ---- Her daughter (tracks.md §31): each opened by a talk of hers on the daughter's own road, keyed on the talk ----
+# Each also waits for `joined` (O207, KN12: a line at level 2 opens on a stage reached): the daughter is met in the
+# house's own rooms, which only one taken into the house can reach.
+
+# Her daughter, the true shape seen (level 2): until the next of these opens, and never at her vigil.
+[[segment]]
+id      = "daughter_seen"
+block   = "self"
+when    = ["since('joined') && passed('tanith.daughter_seen') && !passed('tanith.daughter_troubles') && !passed('tanith.draught_given') && !passed('tanith.daughter_forgot') && !passed('tanith.daughter_dead') && !since('at_the_body')"]
+spoiler = 2
+lexicon = ["Zorayas"]
+text    = "Rya is your adopted daughter, Zorayas by her true name. This Tarnished has seen her true shape; you have asked them to deal gently with her."
+
+# Her daughter's troubles (level 2): until the next of these opens, and never at her vigil.
+[[segment]]
+id      = "daughter_troubles"
+block   = "self"
+when    = ["since('joined') && passed('tanith.daughter_troubles') && !passed('tanith.draught_given') && !passed('tanith.daughter_forgot') && !passed('tanith.daughter_dead') && !since('at_the_body')"]
+spoiler = 2
+text    = "You have told this Tarnished, whom your daughter Rya trusts, that some truths are kinder left alone, and that no one answers for their birth."
+
+# The draught (level 2): until the next of these opens, and never at her vigil.
+[[segment]]
+id      = "draught_given"
+block   = "self"
+when    = ["since('joined') && passed('tanith.draught_given') && !passed('tanith.daughter_forgot') && !passed('tanith.daughter_dead') && !since('at_the_body')"]
+spoiler = 2
+text    = "You think your daughter Rya has gone seeking an answer. You gave this Tarnished a draught for her, should it hurt her, knowing it wrongs her."
+
+# The draught given (level 2): until the next of these opens, and never at her vigil.
+[[segment]]
+id      = "daughter_forgot"
+block   = "self"
+when    = ["since('joined') && passed('tanith.daughter_forgot') && !passed('tanith.daughter_dead') && !since('at_the_body')"]
+spoiler = 2
+text    = "This Tarnished gave your daughter Rya the draught you sent, to make her forget. You reproach yourself, and doubt you were fit to be her mother."
+
+# Her daughter dead (level 2): until the next of these opens, and never at her vigil.
+[[segment]]
+id      = "daughter_dead"
+block   = "self"
+when    = ["since('joined') && passed('tanith.daughter_dead') && !since('at_the_body')"]
+spoiler = 2
+text    = "This Tarnished has told you your daughter Rya is dead by their hand. You thanked them for the plain word, and asked to be left alone."
+
+# With her lord (level 3).
+[[segment]]
+id      = "at_the_body"
+block   = "self"
+when    = ["since('at_the_body')"]
+spoiler = 3
+text    = "You are where your lord fell, with what is left of him, and you eat of it: you mean to take him into yourself. Nothing will move you from him."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "manor_lord_own"
+block     = "news"
+by        = "own"
+when      = ["since('lord_fallen')"]
+news      = "w:manor_lord_fallen"
+spoiler   = 2
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_before"
+when      = ["passed('tanith.joined')"]
+mode      = "asked"
+spoiler   = 2
+certainty = "fact"
+text      = "You were a dancer in another land when the lord of this house first saw you. He took you for his consort, and you have stayed at his side."
+
+# V42: what they keep to themselves.
+
+[[segment]]
+id        = "me_kept"
+when      = ["!passed('tanith.joined')"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked where you come from, or of your people, you say that it was another land, and that a guest hears no more of it than that."

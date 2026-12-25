@@ -239,6 +239,7 @@ mood = "proud, at ease with the Tarnished"
 journey_title = "His lady's blade"
 journey = "In his lady's tower he stood as her sworn blade, and greeted the Tarnished as one more in her service."
 [stages.self]
+allegiance = "Ranni, his lady, whose sworn blade he is"
 seeks = ["Get his lady's errand under way"]
 
 [[stages]]

@@ -784,7 +784,8 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"features.fight_lines", true},
                 {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
                 {"features.memory", true}, {"features.labels", true}, {"floating.size", 100},
-                {"floating.height", 0}, {"floating.name", false}};
+                {"floating.height", 0}, {"floating.name", false}, {"voice.on", false}, {"voice.volume", 80},
+                {"voice.server", ""}, {"voice.everyone", ""}, {"voice.model", ""}};
   // Reactions' forty as described: en_shell_tests holds each to the core's own default and bounds.
   const json described = json::parse(settings_description());
   int forty = 0;
@@ -804,11 +805,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 92);
+  CHECK(s.values().size() == 97);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 92);
+  CHECK(body["description"].size() == 97);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -3293,6 +3294,13 @@ TEST_CASE("space: System › Performance: its tiles, C3's limits beside the figu
   CHECK(b["budgets"]["checks"][0]["detail"] == "0.12 ms, within its 0.15 ms limit");
   CHECK(b["budgets"]["checks"][1]["state"] == "warn");
   CHECK(b["budgets"]["checks"][1]["detail"] == "0.64 ms, over its 0.50 ms limit");
+  // The words over people's heads, in the game's own frame (Floating Text): a limit and a row of their own.
+  REQUIRE(b["budgets"]["checks"].size() == 3);
+  CHECK(b["budgets"]["checks"][2] == json{{"label", "Words over heads: 99 frames in 100"}, {"state", "pass"},
+                                          {"detail", "0.03 ms, within its 0.50 ms limit"}});
+  REQUIRE(b["tasks"]["rows"].size() == 4);
+  CHECK(b["tasks"]["rows"][3] == json{{"task", "Words over heads: each frame"}, {"steps", "5,240"}, {"mean", "0.01 ms"},
+                                      {"p99", "0.03 ms"}, {"longest", "0.18 ms"}});
   // The played character's file by its size, its backups by count and newest time; never a path.
   REQUIRE(b["storage"]["items"].size() == 3);
   CHECK(b["storage"]["items"][0] ==
@@ -3310,13 +3318,16 @@ TEST_CASE("space: System › Performance: its tiles, C3's limits beside the figu
   CHECK(b["budgets"]["checks"].empty());
   REQUIRE(b["tasks"]["rows"].size() == 1);
   CHECK(b["tasks"]["rows"][0]["task"] == "The core: each step");
-  // Before the DLL fills any, nothing; and no figure of a frame's or of memory, which EldenNet has no source for.
+  // Before the DLL fills any, nothing; and no figure of memory or of the frame rate, which EldenNet has no source for,
+  // nor of a frame before words have stood over a head in one.
   SpaceFacts none = facts_of("title");
   none.perf = nullptr;
   CHECK(s.body("system.performance", none) == json::object());
   for (const char* state : kStates) {
-    const std::string text = s.body("system.performance", facts_of(state)).dump();
-    for (const char* never : {"frame", "Frame", "memory use", "FPS"}) {
+    const SpaceFacts f = facts_of(state);
+    const std::string text = s.body("system.performance", f).dump();
+    CHECK((text.find("frame") != std::string::npos) == (f.perf != nullptr && f.perf->frame.steps != 0));
+    for (const char* never : {"frame rate", "Frame rate", "memory use", "FPS"}) {
       CHECK_MESSAGE(text.find(never) == std::string::npos, never);
     }
   }

@@ -23,7 +23,8 @@ id      = "keeper_come"
 block   = "self"
 when    = ["during('keeper_come')"]
 spoiler = 2
-text    = "The village has someone to tend it now, a young knight. You would have liked a big, strong one."
+lexicon = ["Diallos"]
+text    = "The village has someone to tend it now, a young knight named Diallos. You would have liked a big, strong one, but his hands are just right for it."
 
 # The raid (level 2): the knight hurt.
 [[segment]]
@@ -31,7 +32,8 @@ id      = "raided"
 block   = "self"
 when    = ["during('raided')"]
 spoiler = 2
-text    = "Poachers attacked the village. The knight who tended it fought them, and was badly hurt."
+lexicon = ["Diallos"]
+text    = "Poachers attacked the village. Diallos, the knight who tended it, fought them, and was badly hurt."
 
 # After the raid (level 2): the knight dead.
 [[segment]]
@@ -39,7 +41,8 @@ id      = "after_raid"
 block   = "self"
 when    = ["during('after_raid')"]
 spoiler = 2
-text    = "Poachers attacked the village. The knight who tended it fought them and died, and you sit by what is left of him."
+lexicon = ["Diallos"]
+text    = "Poachers attacked the village. Diallos, the knight who tended it, fought them and died, and you sit by what is left of him. You want to be a warrior of his kind one day, one who protects the others."
 
 # Setting out (level 3): the great jar's end needs the giants' mountain.
 [[segment]]
@@ -48,3 +51,13 @@ block   = "self"
 when    = ["during('setting_out')"]
 spoiler = 3
 text    = "This Tarnished brought you what was left inside the great warrior jar, and you have taken it in. You are setting out to become a warrior jar yourself."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_origin"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You are a living jar, and still a small one. You have no mother and no father, as jars are made. The village is your home, and the others in it are all your family."

@@ -33,7 +33,8 @@ id      = "hunt_done"
 block   = "self"
 when    = ["during('hunt_done')"]
 spoiler = 2
-text    = "You and this Tarnished have hunted two Tarnished in the capital, side by side."
+lexicon = ["Vargram", "Wilhelm"]
+text    = "You and this Tarnished have hunted two Tarnished in the capital, side by side: Vargram, and Wilhelm the sorcerer."
 
 # The lord's fall (level 2).
 [[segment]]
@@ -73,3 +74,13 @@ certainty = "fact"
 priority  = 60
 topics    = ["battle arts", "ashes of war", "arts of battle", "lessons", "teach me", "lesson cost", "arts cost", "your price", "goods in stock"]
 text      = "Battle arts for sale here for runes: stamp, kick, endure, war cry, spinning slash, impaling thrust, quickstep, storm blade, parry, eruption and assassin's gambit, and an ash that takes the art out of a weapon. That is all, and no scroll or prayer book is read here."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_helm"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "The small beasts on your helm, with their eyes and ears covered, stand for an oath: to let nothing you see or hear turn you from what you have set out to do."

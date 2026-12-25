@@ -27,7 +27,7 @@ deflections = [
   "Me? I'm only a servant, I know nothing of that.",
   "Best not to ask, eh? Best not.",
 ]
-subjects = ["the castle's main gate, and the side way in",
+subjects = ["the castle's gate, and the ways around it",
             "a humble servant's lot",
             "the castle's dangers"]
 stirs = ["a stranger in the castle",

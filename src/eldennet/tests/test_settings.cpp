@@ -701,6 +701,39 @@ TEST_CASE("settings: Floating Text's size, height and names, within their bounds
   }
 }
 
+TEST_CASE("settings: the spoken voices, off until the player turns them on, and back from the pages' edits (O260)") {
+  CHECK_FALSE(parse_settings("", false).settings.voice.on);
+  const LoadedSettings s = parse_settings(
+      "[voice]\non = true\nserver = \"localhost:7860\"\nvolume = 55\neveryone = \"harbour\"\nmodel = \"m\"\n", false);
+  REQUIRE(s.problems.empty());
+  CHECK(s.settings.voice == VoiceSettings{true, "localhost:7860", 55, "harbour", "m"});
+  for (const std::string& wrong : {std::string("on = 1"), std::string("volume = 101"), std::string("server = 7860"),
+                                   "server = \"" + std::string(201, 'x') + "\"", std::string("everyone = \"a\\nb\""),
+                                   std::string("colour = \"red\"")}) {
+    CAPTURE(wrong);
+    const LoadedSettings r = parse_settings("[voice]\n" + wrong + "\n", false);
+    CHECK(r.refused);
+    REQUIRE(r.problems.size() == 1);
+    CHECK(r.problems[0].where.rfind("voice.", 0) == 0);
+    CHECK(r.settings.voice == VoiceSettings{});
+  }
+  std::vector<SettingsEdit> edits;
+  for (const SettingsEdit& e : page_values(s.settings)) {
+    if (e.key.rfind("voice.", 0) == 0) edits.push_back(e);
+  }
+  CHECK(edits.size() == 5);
+  const auto edited = edit_settings("[chat]\nwidth = 30\n", edits, false);
+  REQUIRE(edited.ok);
+  CHECK(parse_settings(edited.text, false).settings.voice == s.settings.voice);
+  VoiceSettings by_edits;
+  for (const SettingsEdit& e : edits) CHECK(voice_edit(by_edits, e));
+  CHECK(by_edits == s.settings.voice);
+  CHECK_FALSE(voice_edit(by_edits, SettingsEdit{"voice.volume", false, false, {}, true, 101}));
+  CHECK_FALSE(voice_edit(by_edits, SettingsEdit{"voice.server", true, false, std::string(201, 'x'), false, 0}));
+  CHECK_FALSE(voice_edit(by_edits, SettingsEdit{"voice.colour", true, false, "red", false, 0}));
+  CHECK(by_edits == s.settings.voice);
+}
+
 TEST_CASE("settings: encyclopedia.whole, the whole book's switch: read, refused when it is no boolean, and written") {
   CHECK_FALSE(Settings{}.book_whole);
   const LoadedSettings s = parse_settings("schema = 2\n[encyclopedia]\nwhole = true\n", false);

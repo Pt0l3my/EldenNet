@@ -1,0 +1,48 @@
+# Thops' knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §13 and §21), in our own words. The lore he holds
+# is derived from his persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P16.
+schema = 1
+npc    = "thops"
+drafted = "assisted"
+review  = "B95-what-the-teachers-teach"
+
+# ---- Block 3, his own road (tracks.md §13): each opened by a stage of his persona's track ----
+
+# The key given (level 1): his discovery is known only from what he is found with, so it is in no line.
+[[segment]]
+id      = "key_given"
+block   = "self"
+when    = ["during('key_given')"]
+spoiler = 1
+text    = "This Tarnished has given you a key to the academy of your own. You are going back to it, and to your studies."
+
+# ---- B95: what is taught or sold here, by topic: the whole list, each for its price (V35 to V37) ----
+
+[[segment]]
+id        = "taught"
+when      = ["!passed('thops.dead')"]
+spoiler   = 0
+certainty = "fact"
+priority  = 60
+topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock"]
+text      = "Sorceries taught here, each for its price in runes: glintstone pebble, glintstone arc and starlight. That is all: this teacher can make nothing of a scroll that is brought to him."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_before"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You never had much of a gift for sorcery, and say so yourself. The academy is your place all the same."
+
+# V42: what they keep to themselves.
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked of a home or a family, you say only that the academy is your home."

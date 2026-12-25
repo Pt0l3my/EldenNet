@@ -1,0 +1,138 @@
+#pragma once
+// The characters' voices (SN09 §7.1 V4; O260): the core's orders (proto::SpeechOrder) taken to the speech server and to
+// the mixer, and how each sentence stands told back. One thread uses it and never waits here: the server's and the
+// sound device's threads are their own.
+//
+// A server that fails three times on end is left alone for half a minute: nobody has a voice meanwhile, so that a talk
+// doesn't wait for it page by page.
+#include <array>
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <memory>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "en/proto/speech.hpp"
+#include "en/voice/mixer.hpp"
+#include "en/voice/output.hpp"
+#include "en/voice/speech.hpp"
+
+namespace en::voice {
+
+// Who speaks, with what and through whom.
+struct Cast {
+  bool on = true;       // off: nobody has a voice; the player's own try goes on
+  Server server;        // no address: likewise, and no try
+  double volume = 0.8;  // 0 to 1
+  std::map<std::string, std::shared_ptr<const Sample>, std::less<>> samples;  // by persona
+  // For those of `people` without a sample of their own: a sample, or one of the server's voices by its name.
+  std::shared_ptr<const Sample> everyone;
+  std::string everyone_voice;
+  std::vector<std::string> people;
+};
+
+// What a sentence is for a voice: without quotation marks and asterisks, a dash as the pause it stands for. Empty when
+// nothing in it can be said ("...").
+[[nodiscard]] std::string to_say(std::string_view text);
+
+// One sentence of the server's, for the log: numbers alone.
+struct SpeechNote {
+  Fault fault = Fault::None;
+  int status = 0;
+  std::uint32_t took_ms = 0;
+  std::uint32_t length_ms = 0;
+  std::size_t letters = 0;
+};
+
+// The player's own try of the server, from the settings' page.
+struct Trial {
+  enum class At : std::uint8_t { None, Running, Done };
+  At at = At::None;
+  SpeechNote note;                         // once Done
+  OutputState output = OutputState::Idle;  // where its sound went
+};
+
+class Voices {
+ public:
+  static constexpr int kFailures = 3;  // on end, and the server rests
+  static constexpr std::uint64_t kRestMs = 30'000;
+  // The longest a sentence's sound may be: this, and so much more for each letter (four times a slow speaker's).
+  static constexpr std::uint64_t kLongestMs = 3'000, kLetterMs = 250;
+  static constexpr int kPauseMs = 120;  // between two sentences of one voice
+
+  explicit Voices(std::shared_ptr<llm::TransportFactory> transport, std::shared_ptr<llm::Clock> clock = nullptr);
+  Voices(const Voices&) = delete;
+  Voices& operator=(const Voices&) = delete;
+
+  // Called on another thread once the server has answered.
+  void set_notify(std::function<void()> notify) { speech_.set_notify(std::move(notify)); }
+  // What was asked for goes; what sounds is stopped.
+  void use(Cast cast);
+  void volume(double volume) { mixer_->volume(volume); }
+
+  void take(std::span<const proto::SpeechOrder> orders);
+  // Whoever gave the orders is gone: every voice falls silent and is forgotten.
+  void forget_all();
+  // What the server and the mixer have done since; true when `now()` has changed. `ms`: any steady clock's.
+  bool poll(std::uint64_t ms);
+  [[nodiscard]] const proto::SpeechNow& now() const noexcept { return now_; }
+
+  // Where the listener is, and where each speaker is: `where` gives nothing for one who isn't in sight of the reader,
+  // who then stays where they last stood; one with no body is heard from beside the listener.
+  void place(const Ear& ear, const std::function<std::optional<std::array<float, 3>>(proto::ChrHandle)>& where);
+
+  // Says `text` once through the server, with a sample if there is one; its end is in trial().
+  void try_it(std::string_view text);
+  [[nodiscard]] const Trial& trial() const noexcept { return trial_; }
+
+  [[nodiscard]] std::vector<SpeechNote> notes();  // since the last call
+  [[nodiscard]] bool resting() const noexcept { return rest_until_ != 0; }
+  [[nodiscard]] const Output& output() const noexcept { return output_; }
+  [[nodiscard]] Mixer& mixer() noexcept { return *mixer_; }  // for the tests
+
+ private:
+  struct Piece {
+    proto::SpeechState state;
+    proto::SpeechId voice = 0;
+    std::uint64_t job = 0;  // 0: not with the server
+    std::size_t letters = 0;
+    Sound sound;
+    bool dropped = false;
+  };
+  struct Speaker {
+    proto::SpeechId voice = 0;
+    proto::ChrHandle body;
+    std::uint64_t channel = 0;           // the mixer's voice; another after each stop
+    std::vector<proto::SpeechId> given;  // to that channel, in order
+    bool placed = false;
+  };
+  [[nodiscard]] Speaker& speaker(proto::SpeechId voice);
+  [[nodiscard]] Piece* piece(proto::SpeechId id);
+  [[nodiscard]] Line line_of(const std::string& persona, std::string text) const;
+  void silence(Speaker& s);
+  void took(Made& made);
+  void judge(Fault fault);
+  void tell_voiced();
+
+  Speech speech_;
+  std::shared_ptr<Mixer> mixer_;
+  Output output_;
+  Cast cast_;
+  std::vector<Piece> pieces_;
+  std::vector<Speaker> speakers_;
+  std::uint64_t channels_ = 0;
+  proto::SpeechNow now_;
+  std::vector<SpeechNote> notes_;
+  Trial trial_;
+  std::uint64_t trial_job_ = 0;
+  std::size_t trial_letters_ = 0;
+  int failures_ = 0;
+  std::uint64_t rest_until_ = 0;
+  std::uint64_t ms_ = 0;
+};
+
+}  // namespace en::voice

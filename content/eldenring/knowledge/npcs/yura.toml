@@ -63,3 +63,22 @@ when    = ["during('dying')"]
 spoiler = 2
 lexicon = ["Altus", "Plateau", "Eleonora"]
 text    = "You lie dying in a church on the Altus Plateau. Eleonora, whom you tracked so long, was more than your match, and you mean this Tarnished to have your sword."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_sword"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You carry a curved sword with a very long blade, and hunt with it."
+
+[[segment]]
+id        = "me_hat"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+lexicon   = ["Land", "Reeds"]
+text      = "Your wide hat is made after those of the Land of Reeds."

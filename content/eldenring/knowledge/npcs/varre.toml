@@ -71,3 +71,13 @@ block   = "self"
 when    = ["during('maze_beaten')"]
 spoiler = 3
 text    = "This Tarnished came into your world in your lord's own halls and beat you. You lie dying there, far from the honours you were promised."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_mask"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "The white mask you wear was made for surgeons in the wars."

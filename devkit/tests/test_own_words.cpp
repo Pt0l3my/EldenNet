@@ -75,7 +75,34 @@ TEST_CASE("own words: six on end are told, five are not") {
                                "oh I sold the marrow lanterns by the way"});
   REQUIRE(more.size() == 2);
   CHECK((more[0].place == 2 && more[0].words == 7 && more[0].texts == 2 && !more[0].whole));
-  CHECK((more[1].place == 4 && more[1].words == 6 && more[1].whole));
+  CHECK((more[1].place == 4 && more[1].words == 6 && more[1].whole && more[1].name));
+}
+
+TEST_CASE("own words: a whole text of the game's is a name only where it reads as one") {
+  const auto one = [](std::string_view text) {
+    const auto s = met("he said I sold the last marrow lantern today and went", {std::string(text)});
+    REQUIRE(s.size() == 1);
+    CHECK((s[0].words == 7 && s[0].whole));
+    return s[0].name;
+  };
+  CHECK(one("I sold the last marrow lantern today") == true);
+  CHECK(one("(I Sold the Last Marrow Lantern Today) ") == true);
+  CHECK(one("I sold the last marrow lantern today.") == false);
+  CHECK(one("\"I sold the last marrow lantern today!\"") == false);
+  CHECK(one("\xe2\x80\x9cI sold the last marrow lantern today\xe2\x80\xa6\xe2\x80\x9d ") == false);
+  CHECK(one("I sold the last marrow lantern today\xe2\x80\x94") == false);
+  CHECK(one("I sold the last\nmarrow lantern today") == false);
+  // The same words as a name and as a line that somebody says: a line.
+  const auto both = met("a b c d e f", {"A B C D E F", "a b c d e f.", "A B C D E F"});
+  REQUIRE(both.size() == 1);
+  CHECK((both[0].whole && !both[0].name && both[0].texts == 3));
+  // A longer text of the game's has more of our words than the line: what is told is the longer.
+  const auto longer = met("a b c d e f g", {"a b c d e f.", "A B C D E F G"});
+  REQUIRE(longer.size() == 1);
+  CHECK((longer[0].words == 7 && longer[0].name));
+  CHECK_FALSE(cmd::reads_as_name("a b c d e f g h i j k"));
+  CHECK(cmd::reads_as_name("a b c d e f g h i j"));
+  CHECK_FALSE(cmd::reads_as_name("a b c<br>"));
 }
 
 TEST_CASE("own words: a stretch never reaches from one file into the next, nor over a word that is not ours") {

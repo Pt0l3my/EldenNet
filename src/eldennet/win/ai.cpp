@@ -297,7 +297,8 @@ void fill_offered(AiState& st) {
   if (!st.config) return;
   for (const llm::ProviderConfig& p : st.config->providers) {
     std::string name = !p.name.empty() ? p.name : llm::service_name(models, p.base_url);
-    st.names[p.id] = name.empty() ? p.id : std::move(name);
+    if (name.empty()) name = p.id;
+    st.names[p.id] = std::move(name);
   }
 }
 

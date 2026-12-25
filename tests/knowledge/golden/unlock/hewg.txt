@@ -10,6 +10,10 @@
 self - - s0 text chain
     Of the chain you say only that you are held to this forge to serve the Tarnished who come. None of them put it on
     you: it was on you before any of them came.
+known asked fact s0 text me_what
+    You are one of the misbegotten, and a monster in your own eyes.
+known asked fact s0 text me_years
+    You do not die here. You have stood at this anvil for one Tarnished after another, for a very long time.
 known topic rumour s0 text lore.beasts.horrors.star_beasts
     Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
     them without a touch.
@@ -277,6 +281,7 @@ known topic fact s0 text lore.peoples.misbegotten.servants#punishment
 == hewg @ ashen
 = as @ fresh
 - self - - s0 text chain
+- known asked fact s0 text me_years
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text charge
@@ -353,6 +358,7 @@ known topic fact s0 text lore.peoples.misbegotten.servants#punishment
 == hewg @ late_on
 = as @ fresh
 - self - - s0 text chain
+- known asked fact s0 text me_years
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text charge

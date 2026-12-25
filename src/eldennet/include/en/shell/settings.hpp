@@ -92,6 +92,20 @@ struct FloatingSettings {
 inline constexpr core::WholeBounds kFloatingSize{75, 200};
 inline constexpr core::Bounds kFloatingHeight{-1.0f, 2.0f};
 
+// The spoken voices (O260; Voice › Text-to-speech), settings.toml's `[voice]`: the player's own speech server. Its address
+// is theirs, for no log.
+struct VoiceSettings {
+  bool on = false;            // voice.on
+  std::string server;         // voice.server: as typed; en-voice's check_server says whether it can be used
+  std::uint32_t volume = 80;  // voice.volume: per cent
+  std::string everyone;       // voice.everyone: the server's voice, by its name, for those without a recording
+  std::string model;          // voice.model: the server's model, "" for the first it names
+
+  friend bool operator==(const VoiceSettings&, const VoiceSettings&) = default;
+};
+inline constexpr core::WholeBounds kVoiceVolume{0, 100};
+inline constexpr std::size_t kVoiceTextMax = 200;  // bytes, as a page's typed value
+
 struct Settings {
   bool enabled = true;            // false: Off (T1 exits at once)
   bool record_sessions = false;   // debug.record_sessions: the recorder (ARCH §7.5)
@@ -102,6 +116,7 @@ struct Settings {
   std::uint32_t journey_pictures = 300;  // journey.pictures: kept per journey (en-overlay's pictures.hpp, WHY§1129)
   ChatBoxSettings chat;           // chat.*: the chat box's width, rows, text size, ground and times
   FloatingSettings floating;      // floating.*: Floating Text's size, height and names
+  VoiceSettings voice;            // voice.*: the spoken voices' switch, server, volume and fallbacks
   bool book_whole = false;        // encyclopedia.whole: the whole book shows (encyclopedia.hpp), by its page's switch
   bool setup_done = false;        // setup.done: First light was finished (setup.hpp); a mark, on no page
   core::Behaviour behaviour;      // features, range, pacing, reactions, autonomy, pools and allow, for set_behaviour
@@ -141,6 +156,9 @@ struct SettingsEdit {
 
   friend bool operator==(const SettingsEdit&, const SettingsEdit&) = default;
 };
+
+// One of the voices' settings changed: `v` with it applied, or false for a key or a value outside its bounds.
+[[nodiscard]] bool voice_edit(VoiceSettings& v, const SettingsEdit& e);
 
 // The Combat lines card's setting (PAGES §4.5, §4.6.2): the bark pools' batches per session, a behaviour key.
 inline constexpr std::string_view kPoolJobsKey = "pools.max_jobs_per_session";

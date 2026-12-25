@@ -9,6 +9,9 @@
 == iji @ fresh
 known topic fact s0 text stock
     For sale at this anvil are smithing stones of the somber kind, for arms unlike any other. That is the whole stock.
+known asked fact s0 text me_what
+    You are a troll, and have been a smith to the lake's royal house. You are old and could have stopped long ago, but
+    you have no mind to.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -160,6 +163,8 @@ known topic fact s0 text lore.figures.golden_lineage.radagon
     Godfrey was sent away.
 known topic fact s0 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say. Some say that he is dead.
+known topic fact s0 text lore.figures.golden_lineage.radagon#lord
+    Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
 known topic fact s0 text lore.figures.golden_lineage.radagon#why
     Why Radagon left Rennala, no one has ever learnt. Some say that he loved the queen in the capital more.
 known topic fact s0 text lore.figures.golden_lineage.radagon_champion

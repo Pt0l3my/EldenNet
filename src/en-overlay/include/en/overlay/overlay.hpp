@@ -269,7 +269,7 @@ class Overlay {
   bool caps_menu_key_ = false;  // has_cap("notice-keys") (D393)
   bool caps_served_ = false;  // has_cap("browser-view") and the table covers browser_view and stop_serving (D408)
   void* wake_ = nullptr;      // GraceUI's wait handle without the surfaces (the game closed)
-  void follow_portrait(const proto::ChatBox& box) noexcept;
+  void follow_portrait(const proto::ChatBox& box);
   std::string portrait_key_;         // the portrait asked for, none when empty, at this side in pixels
   std::uint32_t portrait_side_ = 0;
   std::uint64_t portrait_id_ = 0;    // GraceUI's texture for it, the same at every ask

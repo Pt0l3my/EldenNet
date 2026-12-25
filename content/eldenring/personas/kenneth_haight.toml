@@ -28,7 +28,7 @@ deflections = [
 subjects = ["the house of Haight and its rights",
             "the proper order of things in Limgrave",
             "the loyalty owed to rightful lords",
-            "the sorry state of the land"]
+            "the state of the land"]
 stirs = ["any slight to his house",
          "talk of who rules Limgrave",
          "a show of good manners"]
@@ -119,6 +119,7 @@ mood = "restless, high-minded"
 journey_title = "Back at the fort"
 journey = "Back in his fort, he said he could knight no one until Limgrave had a true lord, and that he meant to find one."
 [stages.self]                       # A9: he claims the land for himself no more
+allegiance = "the house of Haight, and the true lord he looks for, to set Limgrave in order"
 what_they_are = "A nobleman, grand in speech and sure he knows how the land should be ruled."
 claims = "Says he is the heir of the house of Haight, and that Limgrave needs a true lord, whom he will serve."
 seeks = ["Hear of a lord worthy of Limgrave"]
@@ -134,5 +135,6 @@ mood = "proud, content"
 journey_title = "The new court"
 journey = "He stood behind the seat of the storm castle's new lord, the lord he had been looking for."
 [stages.self]                       # A9: found
+allegiance = "Nepheli Loux, whom he holds to be Limgrave's true lord, and the house of Haight at her side"
 claims = "Says he is the heir of the house of Haight, and that Limgrave has its true lord at last."
 seeks = ["See the new lord of Limgrave well served and rightly advised"]

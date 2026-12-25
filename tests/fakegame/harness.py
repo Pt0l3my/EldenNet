@@ -40,6 +40,7 @@ import zlib
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pages"))
 import browser  # noqa: E402  (tests/pages/browser.py: a browser of the tests' own, for GraceUI's server)
 import fake_models  # noqa: E402  (tests/pages/fake_models.py: a fake model server of the tests' own, on loopback)
+import fake_voices  # noqa: E402  (tests/pages/fake_voices.py: a fake speech server of the tests' own, likewise)
 
 AV = 0xC0000005
 
@@ -4217,6 +4218,71 @@ case("launcher-eldennet-graceui-talk-goes", LGAME + ["--dll", "{eldennetdll}", "
           "third; B brings it back in the same talk, and a second line sends it away again")
 
 
+# The spoken voices (O260): the same conversation with voices on, a recording of the partner's own in the voices folder,
+# and a speech server that takes SkyrimNet's calls alone. Each sentence of the reply is asked for once, in order, with
+# the one recording handed over once under a name made of its sound; the reply's first page waits for its sentence, and
+# the next comes when that is said, not when it is read. This PC has no sound device: the voices keep their time without
+# one. What is said, the server's address and the recording's name are in no log line.
+VOICE_RUNS = {}
+ALOUD_REPLY = ["Evening, traveller. ", "The lamp burns low tonight, but it still burns, ",
+               "as it has for as long as I have kept it. ", "Sit a while, if the road will let you."]
+
+
+def install_aloud(paths):
+    install_talk(paths)
+    TALK_RUNS[paths["case"]].scripted = [list(ALOUD_REPLY)]
+    server = VOICE_RUNS[paths["case"]] = fake_voices.FakeVoices()
+    en = os.path.join(paths["appdata"], "EldenNet")
+    with open(os.path.join(en, "config", "settings.toml"), "a") as f:
+        f.write('\n[voice]\non = true\nserver = "localhost:%d"\n' % server.port)
+    os.makedirs(os.path.join(en, "voices"))
+    with open(os.path.join(en, "voices", "Lantern Keeper.wav"), "wb") as f:
+        f.write(fake_voices.tone(5, rate=22050))
+    with open(os.path.join(en, "voices", "Lantern Keeper.txt"), "w") as f:
+        f.write("Invented words of an invented voice.")
+    with open(os.path.join(en, "voices", "nobody-at-all.wav"), "wb") as f:
+        f.write(fake_voices.tone(5))
+
+
+def check_talk_aloud(r):
+    server = VOICE_RUNS.pop(r.paths["case"])
+    server.close()
+    failures = check_talk(r)
+    reply = re.split(r"(?<=\.) ", "".join(ALOUD_REPLY))
+    need(server.said == reply, "the sentences asked for: %d of %d" % (len(server.said), len(reply)), failures)
+    need(len(server.names) == 1 and re.fullmatch(r"eldennet-[0-9a-f]{16}\.wav", server.names[0]),
+         "the recordings handed over: %s" % server.names, failures)
+    failures += any_line(r, "ELDENNET", "voice_files", files=2, good=2)
+    failures += any_line(r, "ELDENNET", "voices", on=1, server=1, own=1, everyone=0, files=2)
+    failures += any_line(r, "ELDENNET", "voice_output", state="no_device")
+    made = r.events("ELDENNET", "voice_line")
+    need([e.get("letters") for e in made] == [str(len(p)) for p in reply] and not any(e.get("failed") for e in made),
+         "the sentences made: %s" % made, failures)
+    # The pages keep the voice's time: the first page up once its sentence is made, the next once both of its sentences
+    # are said, which takes longer than to read them.
+    shown = [int(e["t"]) for e in r.events("ELDENNET", "chat") if e.get("what") == "page_shown"]
+    lengths, ready = [int(e.get("length_ms", 0)) for e in made], [int(e["t"]) for e in made]
+    print("pages at %s; sentences of %s ms, ready at %s" % (shown, lengths, ready))
+    need(len(shown) == 2 and len(lengths) == 3 and 0 <= shown[0] - ready[0] <= 250 and
+         0 <= shown[1] - shown[0] - sum(lengths[:2]) <= 1500, "the pages don't keep the voice's time", failures)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    for words in ("Keeper", "keeper.wav", "localhost", ":%d" % server.port, "Invented", "road"):
+        need(words not in text, "the log holds %s" % words, failures)
+    return failures
+
+
+case("launcher-eldennet-graceui-talk-aloud", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+          "--grace-report", TALK_REPORTS, "--grace-probe", TALK_PAGE_PROBE, "--grace-probe", TALK_BOX_PROBE,
+          frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_aloud), check=check_talk_aloud,
+     what="The spoken voices (O260): the reply's sentences made by a speech server that takes SkyrimNet's calls alone, "
+          "with the partner's own recording from the voices folder; the pages keep the voice's time; no sound device, "
+          "and no word, address or name in the log")
+
+
 # The same conversation with a table that has only the rows EldenNet's own table of the game has (as_table), as a player
 # meets it: what the reader has no place for must not read as an answer. A talk that asks the game whether its subtitles
 # are on, and takes no answer for no, shows no line in the lower third.
@@ -6571,6 +6637,11 @@ def check_soak(r):
         # Asked for faster than the server takes them, the later half was left out for a time, and nothing told of it.
         unseen = {t for t in SOAK_TOPICS if not t.startswith("workshop.")} - SOAK_SILENT - d.get("topics", set())
         need(not unseen, "topics that never came: %s" % sorted(unseen), failures)
+    # Every ten minutes the log tells what our own steps took and how fast the lines came (DESIGN's C3 and C5).
+    if "talk" in SOAK_PLAYED and len(rows) >= 8:
+        failures += any_line(r, "ELDENNET", "cost", steps=(1000, 1e9), p99_us=(1, 1e6), core_steps=(1000, 1e9))
+        failures += any_line(r, "ELDENNET", "answers", calls=(8, 1e6), shown=(8, 1e6), page_median_ms=(0, 60000),
+                             token_median_ms=(0, 60000), local=(0, 1))
     # What is held. The heap grows at first, in steps, as lists reach their bounds (the log's page, the calls', a
     # conversation's), so a short run is held to a coarse limit, and a long one to its second half.
     for key, more in (("handles", 8), ("threads", 4)):
@@ -8719,6 +8790,9 @@ def check_graceui_hand(r):
     failures += any_line(r, "ELDENNET", "content_load", why="files", ok=1, held=1)
     failures += any_line(r, "ELDENNET", "content_load", why="files", ok=0)
     failures += any_line(r, "ELDENNET", "commit", kind="npc_said", page=0)
+    # A minute after the world began, beside the readings: what EldenNet's own steps took (DESIGN's C3).
+    failures += any_line(r, "ELDENNET", "cost", steps=(1, 1e6), p99_us=(1, 1e6), readings=(1, 1e6),
+                         core_steps=(1, 1e6), core_max_us=(1, 1e7))
     need(any(OWN_IDENTITY in p for p in prompts), "no prompt held the file's words, of %d" % len(prompts), failures)
     failures += check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))

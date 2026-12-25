@@ -13,6 +13,8 @@ known topic fact s0 text taught
     Sorceries taught here to a pupil, each for its price in runes: glintstone pebble, glintstone stars, glintstone arc,
     crystal barrage, scholar's armament and scholar's shield. That is all, but for what is written in a scroll that is
     brought here.
+known asked fact s0 text me_before
+    You were a scholar of the academy until it cast you out, and one of those it had given a stone crown.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -495,6 +497,8 @@ known topic rumour s0 text lore.figures.golden_lineage.radagon
     Godfrey was sent away.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say. Some say that he is dead.
+known topic rumour s0 text lore.figures.golden_lineage.radagon#lord
+    Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#why
     Why Radagon left Rennala, no one has ever learnt. Some say that duty called him.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#statue

@@ -108,3 +108,13 @@ spoiler = 2
 lexicon = ["Nokron", "Eternal", "City", "Limgrave", "Mistwood"]
 over    = ["lore.powers.grace.road#on"]   # B75: this errand, not the common road
 text    = "The two of you are to find Nokron, the Eternal City, for your lady. It lies somewhere under Limgrave. You mean to go down by the well in the Mistwood and look for the road from there."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_family"
+when      = ["passed('blaidd.sworn')"]
+mode      = "asked"
+spoiler   = 2
+certainty = "fact"
+text      = "You and your lady were brought up together, like brother and sister, and the queen her mother was glad of it. Of any other family you don't speak."

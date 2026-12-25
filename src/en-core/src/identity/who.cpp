@@ -162,9 +162,12 @@ proto::Expected<Identity, std::vector<ContentError>> Identity::build(const Conte
       if (rs == p.record.end() || !rs->is_array()) continue;
       for (std::size_t i = 0; i < rs->size(); ++i) {
         const auto me = (*rs)[i].find("self");
-        if (me == (*rs)[i].end() || !has_signature_word(me->value("what_they_are", std::string()), id.cards_.words.signature)) continue;
-        errors.push_back(ContentError{p.file, 0, "stages[" + std::to_string(i) + "].self.what_they_are: uses a coined word " +
-                                                     "of the signature list (seed rule 5; O193)"});
+        if (me == (*rs)[i].end()) continue;
+        for (const char* key : {"what_they_are", "allegiance"}) {
+          if (!has_signature_word(me->value(key, std::string()), id.cards_.words.signature)) continue;
+          errors.push_back(ContentError{p.file, 0, "stages[" + std::to_string(i) + "].self." + key +
+                                                       ": uses a coined word of the signature list (seed rule 5; O193)"});
+        }
       }
     }
   }

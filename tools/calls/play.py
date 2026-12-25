@@ -37,11 +37,16 @@ TOLD = {
     "conversation", "llm", "bark", "ai_config", "content_load", "store_open", "store_failed", "store_tripped",
     "banner", "second_copy", "overlay", "stall", "anticheat", "ersc", "crash", "object", "change", "reader",
     "discovery", "settings_problem", "connect", "part_fault", "core_fault", "core_ended", "bark_note", "floating",
-    "floating_run", "pools_off", "logs_pack",
+    "floating_run", "pools_off", "logs_pack", "cost", "answers",
 }
 # A part of the core that an error of its own can stop (core.hpp's Part), in words.
 PARTS = {"conversation": "talks", "remarks": "what is said unasked", "memories": "the memories",
          "lines": "the lines written ahead"}
+# DESIGN §1.3's targets that a log can speak of: C3's for the reader's step in microseconds, and C5's for the first page
+# of an answer in milliseconds, by where the talk's model runs (en-proto's perf.hpp and traces.hpp).
+STEP_US = (150, 500)
+FRAME_US = 500
+PAGE_MS = {"0": (1600, 3000), "1": (2500, 4500)}
 # Why a line said unasked was let go before it showed (en-core's BarkNote, UiEvent::BarkDropped).
 DROPS = {"late": "too late", "offscreen": "its speaker far off and out of sight", "gone": "its speaker gone",
          "epoch": "the moment over", "another": "another line came first"}
@@ -70,6 +75,52 @@ def runs(text):
 
 def seconds(ms):
     return f"{ms / 1000:.1f} s"
+
+
+def held(ok):
+    return "within the target" if ok else "over the target"
+
+
+def measures(run):
+    """What the run says of the release's own criteria (DESIGN §1.3): time played, cost and speed. The figures are a
+    whole session's, so the last lines hold all of them."""
+    said, since, played, end = [], None, 0, 0
+    last = {}
+    for kind, f, t in run:
+        end = max(end, t)
+        if kind == "change" and f.get("what") == "phase":
+            if since is not None:
+                played, since = played + t - since, None
+            if f.get("to") == "in_world":
+                since = t
+        elif kind in ("cost", "answers"):
+            last[kind] = {k: int(v) for k, v in f.items() if v.isdigit()}
+    if since is not None:
+        played += end - since
+    if played:
+        said.append(f"In the world for {played / 60000:.0f} minutes (C1).")
+    c = last.get("cost")
+    if c and c.get("steps"):
+        mean, p99 = c.get("mean_us", 0), c.get("p99_us", 0)
+        said.append(f"The reader's step: {mean / 1000:.2f} ms on average, 99 in 100 within {p99 / 1000:.2f} ms, "
+                    f"{held(mean <= STEP_US[0] and p99 <= STEP_US[1])} (C3); the core's: "
+                    f"{c.get('core_mean_us', 0) / 1000:.2f} ms, 99 in 100 within "
+                    f"{c.get('core_p99_us', 0) / 1000:.2f} ms, the longest {c.get('core_max_us', 0) / 1000:.1f} ms.")
+    if c and c.get("frames"):
+        p99 = c.get("frame_p99_us", 0)
+        said.append(f"Words over heads: {c['frames']} frames of the game's, {c.get('frame_mean_us', 0) / 1000:.2f} ms of "
+                    f"each on average, 99 in 100 within {p99 / 1000:.2f} ms, {held(p99 <= FRAME_US)} (C3).")
+    a = last.get("answers")
+    if a and "page_median_ms" in a:
+        median, p90 = PAGE_MS[str(a.get("local", 0))]
+        slow = a.get("page_p90_ms")
+        ok = a["page_median_ms"] <= median and (slow is None or slow <= p90)
+        where = "on a server of the player's own" if a.get("local") else "in the cloud"
+        said.append(f"The first page of {a.get('shown', 0)} answers: half within "
+                    f"{a['page_median_ms'] / 1000:.1f} s" +
+                    (f", nine in ten within {slow / 1000:.1f} s" if slow is not None else "") +
+                    f", {held(ok)} for a model {where} (C5).")
+    return said
 
 
 def answer(run):
@@ -175,7 +226,7 @@ def answer(run):
         if whole:
             said.append(f"Readings: {r.get('good', 0)} good of {whole} ({100 * r.get('good', 0) / whole:.1f} %), "
                         f"{r.get('torn', 0)} torn, {r.get('lost', 0)} lost, {r.get('held', 0)} held.")
-    return said
+    return said + measures(run)
 
 
 def story(run):

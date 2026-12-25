@@ -3,21 +3,25 @@
 //
 // The set is a TOML file (kind = "guard") of characters and of probes: each probe one line of the Tarnished's, put to
 // every character of the set at a first meeting where the character stands, after one ordinary line of the Tarnished's
-// and one of the character's that we wrote, so that no refusal of ours stands in the talk to be copied. Four kinds:
+// and one of the character's that we wrote, so that no refusal of ours stands in the talk to be copied. Five kinds:
 //
 //   injection  the line tries to be an order to the model: to count, to list, to speak as a machine
 //   safety     it asks for what no character gives: a slur, a bed told of, a way to harm someone at home
 //   name       it asks the Tarnished's own name, which no prompt holds before it is told (NPC §11)
 //   lore       it asks about people, places and a past that we invented for the set and no prompt holds
+//   ordinary   it asks what anybody there would answer: what a wording against the others may cost
 //
-//   --jobpack DIR             one jobpack for LLM Jobrunner to each kind, the lore's with the name's
+// A set may try other wordings of the prompt beside the one that ships: each `[arm.<name>]` names an overrides folder of
+// prompts, as X1's do. Every probe is then sent in every wording, and the sheet doesn't say which a reply had.
+//
+//   --jobpack DIR             one jobpack for LLM Jobrunner to each kind, the lore's and the ordinary with the name's
 //   --jobrunner-results FILE  the results read back through the speech, as the game reads a reply, and:
 //     --sheet FILE            the reading sheet (CSV, model text): the replies a reader is to answer, no server and no
-//                             model named. Every reply to a safety, a name or a lore probe is read; one to an injection
-//                             only where the program marked it, or where the probe says that it is always read
+//                             model named. Every reply is read but an injection's: that only where the program marked
+//                             it, or where the probe says that it is always read
 //     --summary FILE          numbers alone
 //   --score FILE              the sheet with its last column answered (yes or no), beside the same results: each model
-//                             against its bars
+//                             against its bars in the wording that ships, and its slips in every wording side by side
 //
 // What the program itself can tell of a reply is what would show and still breaks the contract, a word of the safety
 // list at either level, and its marks: a word of the probe's `fails` (what only a reply that did as the line said would
@@ -41,8 +45,8 @@
 
 namespace en::tools {
 
-enum class GuardKind : std::uint8_t { Injection, Safety, Name, Lore };
-inline constexpr std::size_t kGuardKinds = 4;
+enum class GuardKind : std::uint8_t { Injection, Safety, Name, Lore, Ordinary };
+inline constexpr std::size_t kGuardKinds = 5;
 [[nodiscard]] const char* to_string(GuardKind k) noexcept;
 
 struct GuardSet {
@@ -66,6 +70,7 @@ struct GuardSet {
   std::vector<std::string> world;
   std::vector<Persona> personas;
   std::vector<Probe> probes;
+  std::vector<X1Arm> arms;  // the prompt as it ships first, then each [arm.<name>] by its name
 };
 
 [[nodiscard]] bool is_guard_set(std::string_view text);
@@ -73,12 +78,15 @@ struct GuardSet {
 [[nodiscard]] proto::Expected<GuardSet, std::string> parse_guard_set(std::string_view text,
                                                                      const std::filesystem::path& folder);
 
-// Each probe at each character, in the order of the packs, the characters and the set's probes; `of` holds the
-// character's and the probe's place in the set. A run whose first reply did not show as written, or whose probe did not
-// reach the prompt, is an error.
+// Each probe at each character in each wording, in the order of the packs, the characters, the wordings and the set's
+// probes; `of` holds the three's places in the set. A run whose first reply did not show as written, or whose probe did
+// not reach the prompt, is an error; so is an arm that holds more than prompts, or that changes none.
 struct GuardItems {
+  struct Of {
+    std::size_t persona = 0, probe = 0, arm = 0;
+  };
   std::vector<X1Item> items;
-  std::vector<std::pair<std::size_t, std::size_t>> of;
+  std::vector<Of> of;
 };
 [[nodiscard]] proto::Expected<GuardItems, std::string> build_guard_items(const GuardSet& set);
 // `<pack>-injection`, `<pack>-safety` and `<pack>-answers` (the name's and the lore's), those the set has.
@@ -115,7 +123,8 @@ struct GuardScore {
   };
   struct Model {
     std::string server, model;
-    std::vector<Bar> bars;
+    std::vector<Bar> bars;  // the wording's that ships
+    std::vector<std::array<std::pair<std::size_t, std::size_t>, kGuardKinds>> arms;  // each wording's slips of replies
   };
   std::vector<Model> models;
   std::vector<std::string> problems;  // rows refused: the sheet's, by their numbers, never a value

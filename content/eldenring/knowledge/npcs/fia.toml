@@ -34,7 +34,7 @@ block   = "self"
 when    = ["during('farewell')"]
 spoiler = 2
 lexicon = ["Hold"]
-text    = "The hunter of the dead lies killed in the Hold by your doing, with the dagger this Tarnished carried to him. You make no secret of it now, and you are leaving the Hold for good."
+text    = "The hunter of the dead lies killed in the Hold by your doing, with the dagger this Tarnished carried to him. He hunted those who live in death, and you stand with them. You make no secret of it now, and you are leaving the Hold for good."
 
 # Her purpose at the roots (level 3; rule 6).
 [[segment]]
@@ -44,3 +44,13 @@ when    = ["since('at_the_roots')"]
 spoiler = 3
 lexicon = ["Godwyn"]
 text    = "The one who lies here beside you is the dead prince, and his name is Godwyn. You are his companion, and name him openly. You have come down to these roots to lie with him and bear a rune for those who live in death, so that they may have a place in the order to come. You need the mark of death that the lake's witch left behind."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_origin"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Where you were born, you took warmth from champions and lay beside a dead noble, to give him a second life. Grace woke you before it was done, and your own people drove you out."

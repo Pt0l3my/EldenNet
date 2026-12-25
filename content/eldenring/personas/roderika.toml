@@ -47,12 +47,6 @@ allegiance = "no lord: the companions of her road, who went up to the castle wit
 
 [voice]
 style = "Use contractions, and soft, simple words in short sentences. Half say a thing, then say it again more plainly. Never sharp with anyone."
-examples = [
-  "It's easier when someone's here. You needn't say anything clever.",
-  "Please don't press me. I'll only say it badly.",
-  "You're kind. I'd forgotten how that felt, truly.",
-  "Could we leave that? I'd rather hear about you.",
-]
 cadence = "Soft and halting, trailing off when grief catches her; steadier when someone is kind."
 diction = "Gentle, well-bred words, never coarse."
 deflection = "Asks, quietly, to leave it, and falls silent."

@@ -18,6 +18,7 @@
 #include "en/core/lived.hpp"
 #include "en/core/speech_lint.hpp"  // DeflectionRing
 #include "en/core/toasts.hpp"
+#include "en/core/voiced.hpp"
 #include "en/core/witnessed.hpp"  // aged_line
 
 namespace en::core {
@@ -130,21 +131,6 @@ struct Candidate {
   Binding binding;
 };
 
-// The letters and marks of a text, its spaces left out: how much of a reply was said, however its pages were cut.
-std::size_t solid(std::string_view text) {
-  return text.size() - static_cast<std::size_t>(std::count(text.begin(), text.end(), ' '));
-}
-
-// The text past its first `n` of those.
-std::string past(std::string_view text, std::size_t n) {
-  std::size_t i = 0;
-  while (i < text.size() && (n > 0 || text[i] == ' ')) {
-    if (text[i] != ' ') --n;
-    ++i;
-  }
-  return std::string(text.substr(i));
-}
-
 struct Tail {
   proto::PageView view;  // a page of a reply that is no longer the current one
   std::string unsaid;    // what of it is committed once it shows
@@ -152,6 +138,8 @@ struct Tail {
   std::optional<Mono> shown_at;
   Mono stay_ms = 0;      // how long it stays from its first visible frame
   Mono created = 0;
+  std::unique_ptr<Voiced> voiced;  // what of the reply is still being said (SN09 V3), and the page's part of it
+  Voiced::Share share;
 };
 
 struct ReplyRun {
@@ -174,6 +162,7 @@ struct ReplyRun {
   std::optional<Mono> shown_at;  // the on-screen page's PageShown
   std::uint8_t acked = 0;        // pages shown
   std::size_t said = 0;          // how much of its text is committed (solid): the pages shown, or all an open box shows
+  std::unique_ptr<Voiced> voiced;  // the reply said aloud beside its pages; none for one without a voice
   std::optional<Passage> passage;  // the game's own lines it was given to tell (proposal 0017), its regeneration too
   std::uint8_t commits = 0;
 };
@@ -318,6 +307,7 @@ struct Conversation::Impl {
   std::deque<proto::RequestId> decision_calls;
   proto::ConvId next_conv = 1;
   std::uint64_t epoch = 0;
+  VoiceBook voices;  // the replies' voices, each ended once its reply is gone
   std::optional<Mono> quiet_until;
   Toasts toasts;
   std::vector<KeptDraft> drafts;
@@ -1419,6 +1409,7 @@ struct Conversation::Impl {
     cancel_request(r);
     if (r.on_screen) {
       conv->tail = tail_of(r, std::min<Mono>(T::kCutOffMs, r.pages[*r.on_screen].hold_ms));
+      if (conv->tail->voiced) conv->tail->voiced->cut();
     }
     if (r.commits > 0 && cut) {
       Commit c;
@@ -1439,6 +1430,46 @@ struct Conversation::Impl {
       out += (out.empty() ? "" : " ") + rest;
     }
     return out;
+  }
+
+  // Where a page lies in the reply's text.
+  [[nodiscard]] static Voiced::Share share(const ReplyRun& r, std::uint8_t index) {
+    Voiced::Share s;
+    for (std::uint8_t i = 0; i < index; ++i) s.from += solid(r.pages[i].text);
+    s.to = s.from + solid(r.pages[index].text);
+    return s;
+  }
+
+  // The persona's voice for a reply (SN09 V3; O260): where it has one and its allowance `tts` lets it be heard.
+  [[nodiscard]] std::unique_ptr<Voiced> voice_of_partner() {
+    if (in == nullptr || in->world.voice == nullptr) return nullptr;
+    const std::vector<std::string>& voiced = in->world.voice->voiced;
+    if (std::find(voiced.begin(), voiced.end(), conv->persona_id) == voiced.end()) return nullptr;
+    if (!allows(conv->persona, Allow::Tts)) return nullptr;
+    return std::make_unique<Voiced>(voices.last(), conv->persona_id, body());
+  }
+
+  // The words of the reply so far, to its voice.
+  static void aloud(ReplyRun& r) {
+    if (r.voiced) r.voiced->text(whole(r), r.sentences_done);
+  }
+
+  // Whether the page may take the screen: a voiced one waits a moment for its sound.
+  [[nodiscard]] bool may_show(ReplyRun& r, std::uint8_t index) const {
+    return !r.voiced || r.voiced->ready(share(r, index), now);
+  }
+
+  // Whether the page up has had its time: read, or said.
+  [[nodiscard]] bool over(ReplyRun& r) const {
+    const std::uint32_t hold = r.pages[*r.on_screen].hold_ms;
+    return r.voiced ? r.voiced->over(share(r, *r.on_screen), *r.shown_at, hold, now) : now >= *r.shown_at + hold;
+  }
+
+  // What the voices of this step are to do, and an end to those whose reply is gone.
+  void order_voices() {
+    const std::array<Voiced*, 2> speaking{conv && conv->tail ? conv->tail->voiced.get() : nullptr,
+                                          conv && conv->reply ? conv->reply->voiced.get() : nullptr};
+    voices.orders(speaking, out->voice);
   }
 
   // What of a page is not committed yet: all of it, or, once an open box showed the words, less or nothing.
@@ -1522,6 +1553,7 @@ struct Conversation::Impl {
     const std::uint16_t words = p.words_at(stage_of(conv->persona));
     r.pager = parts.pager.open(r.passage ? PageContext{words_for(*r.passage, words), sentences_for(*r.passage)}
                                          : PageContext{words});
+    r.voiced = voice_of_partner();
     r.sentences_done = false;
     r.kept_any = false;
     r.recall_noted = false;
@@ -2022,6 +2054,7 @@ struct Conversation::Impl {
     if (r.sentences_done) return;
     r.sentences_done = true;
     r.pager->end();
+    aloud(r);
   }
 
   // No sentence follows from the stream (it ended, or the sanitizer said so). A reply that shows nothing of the
@@ -2065,7 +2098,10 @@ struct Conversation::Impl {
       switch (v.action) {
         case LintAction::Pass: {
           const Take t = r.pager->push(std::move(s));
-          if (t != Take::Over) r.kept_any = true;
+          if (t != Take::Over) {
+            r.kept_any = true;
+            aloud(r);
+          }
           if (t != Take::Kept) {  // the reply is full (§8.5): Full, or Over when no Full came first
             cancel_request(r);
             end_sentences(r);
@@ -2252,7 +2288,7 @@ struct Conversation::Impl {
     while (history.size() > kHistoryCap) history.pop_front();
   }
 
-  [[nodiscard]] Tail tail_of(const ReplyRun& r, Mono stay) const {
+  [[nodiscard]] Tail tail_of(ReplyRun& r, Mono stay) const {
     Tail t;
     t.view = page_view(r, *r.on_screen);
     t.unsaid = r.shown_at ? std::string() : unsaid(r, *r.on_screen);
@@ -2260,6 +2296,8 @@ struct Conversation::Impl {
     t.shown_at = r.shown_at;
     t.stay_ms = stay;
     t.created = now;
+    t.share = share(r, *r.on_screen);
+    t.voiced = std::move(r.voiced);
     return t;
   }
 
@@ -2285,11 +2323,13 @@ struct Conversation::Impl {
       const Mono end = std::max(*r.shown_at + T::kSkipMinMs, now);
       const Mono hold = end - *r.shown_at;
       r.pages[*r.on_screen].hold_ms = static_cast<std::uint32_t>(std::min<Mono>(hold, r.pages[*r.on_screen].hold_ms));
+      if (r.voiced) r.voiced->skip(share(r, *r.on_screen), now);
       return;
     }
     if (conv->tail && conv->tail->shown_at && e.page == conv->tail->view.id) {
       const Mono end = std::max(*conv->tail->shown_at + T::kSkipMinMs, now);
       conv->tail->stay_ms = std::min(conv->tail->stay_ms, end - *conv->tail->shown_at);
+      if (conv->tail->voiced) conv->tail->voiced->skip(conv->tail->share, now);
     }
   }
 
@@ -2544,8 +2584,18 @@ struct Conversation::Impl {
     hold();
     if (!conv) return;
     if (conv->hold == Hold::None && now - conv->idle_from >= T::kIdleMs) return end(EndReason::Idle, true);
-    if (conv->hold == Hold::None) pump();
+    if (conv->hold == Hold::None) {
+      pump();
+    } else {
+      quieten();
+    }
     box_says();
+  }
+
+  // What is said falls silent for now, as its page leaves the screen: the page that comes back is said again.
+  void quieten() {
+    if (conv->reply && conv->reply->voiced) conv->reply->voiced->hold();
+    if (conv->tail && conv->tail->voiced) conv->tail->voiced->hold();
   }
 
   [[nodiscard]] bool pacing() const {
@@ -2621,6 +2671,7 @@ struct Conversation::Impl {
       toast(ToastClass::Degraded, proto::ToastLevel::Warning, kDegraded);
       return end(EndReason::Degraded, true);
     }
+    quieten();
     if (!conv->gap_since) {
       conv->gap_since = now;
       if (conv->picking) {
@@ -2721,7 +2772,9 @@ struct Conversation::Impl {
     }
     if (conv->tail) {
       Tail& t = *conv->tail;
-      const bool gone = t.shown_at ? now >= *t.shown_at + t.stay_ms : now - t.created >= T::kUnackedTailMs;
+      const bool gone = !t.shown_at ? now - t.created >= T::kUnackedTailMs
+                        : t.voiced  ? t.voiced->over(t.share, *t.shown_at, t.stay_ms, now)
+                                    : now >= *t.shown_at + t.stay_ms;
       if (gone) {
         conv->tail.reset();
         if (!conv->reply) return after_reply();
@@ -2735,28 +2788,26 @@ struct Conversation::Impl {
     }
     if (r.on_screen) {
       if (settle_last(r)) return;  // the queued line went: the reply is the tail now
-      if (!r.shown_at || now < *r.shown_at + r.pages[*r.on_screen].hold_ms) return;
+      if (!r.shown_at || !over(r)) return;
       const auto next = static_cast<std::uint8_t>(*r.on_screen + 1);
-      if (next < r.pages.size()) return publish(r, next);
-      const Sealing s = r.pager->next(now);
-      if (s.kind == Sealing::Kind::Page) {
+      if (next >= r.pages.size()) {
+        const Sealing s = r.pager->next(now);
+        if (s.kind == Sealing::Kind::Wait) return;  // the page stays up until the next is sealed
+        if (s.kind != Sealing::Kind::Page) return done(r);
         r.pages.push_back(s.page);
-        return publish(r, next);
       }
-      if (s.kind == Sealing::Kind::Wait) return;  // the page stays up until the next is sealed
-      return done(r);
+      if (may_show(r, next)) publish(r, next);
+      return;
     }
     if (conv->tail || conv->failure_until) return;  // page 1 waits for the page up (§6.3)
-    if (!r.kept_any && !r.sentences_done) return;
-    const Sealing s = r.pager->next(now);
-    if (s.kind == Sealing::Kind::Page) {
+    if (r.pages.empty()) {
+      if (!r.kept_any && !r.sentences_done) return;
+      const Sealing s = r.pager->next(now);
+      if (s.kind == Sealing::Kind::Done) return failure(ToastClass::Provider, proto::ToastLevel::Error, kProviderFailed);
+      if (s.kind != Sealing::Kind::Page) return;
       r.pages.push_back(s.page);
-      return publish(r, 0);
     }
-    if (s.kind == Sealing::Kind::Done) {
-      if (r.pages.empty()) return failure(ToastClass::Provider, proto::ToastLevel::Error, kProviderFailed);
-      done(r);
-    }
+    if (may_show(r, 0)) publish(r, 0);
   }
 
   // §6.3 (WHY§432): a page sealed while the reply still streamed is not marked last, so once no sentence follows, the
@@ -2966,6 +3017,10 @@ struct Conversation::Impl {
     }
     if (input.world.snapshot != nullptr && input.world.fresh) observe(*input.world.snapshot);
     refresh_flags();
+    if (conv && input.world.voice != nullptr) {
+      if (conv->reply && conv->reply->voiced) conv->reply->voiced->told(input.world.voice->lines);
+      if (conv->tail && conv->tail->voiced) conv->tail->voiced->told(input.world.voice->lines);
+    }
     if (input.ui != nullptr) {
       std::visit(
           [&](const auto& ev) {
@@ -3002,6 +3057,7 @@ struct Conversation::Impl {
     listen();
     o.nobody = !conv && !free && input.world.chat_held.empty() && !near_target();  // the call-out goes before one who travels along
     o.ui = model();
+    order_voices();
     in = nullptr;
     out = nullptr;
     return o;
@@ -3042,6 +3098,7 @@ struct Conversation::Impl {
     candidates.clear();
     best.reset();
     stable.reset();
+    order_voices();
     in = nullptr;
     out = nullptr;
   }

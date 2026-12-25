@@ -9,6 +9,10 @@
 == yura @ after_godrick
 self - - s0 text unnamed_quarry
     If asked for one you hunt above all the rest, you say that this is your own affair for now.
+known asked fact s0 text me_sword
+    You carry a curved sword with a very long blade, and hunt with it.
+known asked fact s0 text me_hat
+    Your wide hat is made after those of the Land of Reeds.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -478,6 +482,8 @@ known topic rumour s0 text lore.figures.as_found.alexander
     A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
 known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s0 text lore.figures.golden_lineage.radagon#lord
+    Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
 known topic rumour s0 text lore.figures.redmane.radahn#strongest
     Of the demigods who went to war over the shards, most who tell of it call Radahn the strongest.
 known topic rumour s0 text lore.figures.road.alexander_jarburg

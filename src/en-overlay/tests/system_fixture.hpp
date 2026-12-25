@@ -21,8 +21,8 @@ inline pr::StepTimes steps_of(std::uint64_t steps, std::uint64_t mean_us, std::u
 }
 
 // Starting: the core's first steps, no reading yet, the log empty. At the title the reader's steps and readings within
-// C3's limits; in the world the reader's p99 over its 0.5 ms limit (a warning), the log holding a conversation's
-// entries; in the multiplayer state the log full, its oldest given way; at L1 (an unknown build) the core alone.
+// C3's limits; in the world the reader's p99 over its 0.5 ms limit (a warning), frames with words over heads within
+// theirs, the log holding a conversation's entries; in the multiplayer state the log full, its oldest given way; at L1 (an unknown build) the core alone.
 inline const pr::PerfView* perf_fixture(std::string_view state) {
   const auto base = [](std::uint64_t entries) {
     pr::PerfView p;
@@ -48,6 +48,7 @@ inline const pr::PerfView* perf_fixture(std::string_view state) {
     p.reader = steps_of(117'800, 120, 639, 4'800);
     p.reading = steps_of(9'600, 160, 383, 3'900);
     p.core = steps_of(80'100, 22, 95, 6'100);
+    p.frame = steps_of(5'240, 9, 31, 180);
     return p;
   }();
   static const pr::PerfView multiplayer = [&] {

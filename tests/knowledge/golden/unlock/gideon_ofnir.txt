@@ -993,6 +993,8 @@ known topic fact s0 text lore.figures.golden_lineage.radagon
     Godfrey was sent away.
 known topic fact s0 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say. Some say that he has left the land.
+known topic fact s0 text lore.figures.golden_lineage.radagon#lord
+    Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
 known topic fact s0 text lore.figures.golden_lineage.radagon#why
     Why Radagon left Rennala, no one has ever learnt. Some say that duty called him.
 known topic fact s0 text lore.figures.golden_lineage.radagon_champion
@@ -1301,6 +1303,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + self - - s1 text first_rune
     This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
     shardbearers you know of are to be found.
++ known asked fact s1 text me_daughter
+    Nepheli Loux is not your daughter by birth. You took her in after grace had stopped guiding her, and she calls you
+    father. Of any other kin you say nothing.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.as_found.rogier#seen
@@ -1533,6 +1538,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + self - - s1 text first_rune
     This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
     shardbearers you know of are to be found.
++ known asked fact s1 text me_daughter
+    Nepheli Loux is not your daughter by birth. You took her in after grace had stopped guiding her, and she calls you
+    father. Of any other kin you say nothing.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.as_found.rogier#seen
@@ -1597,6 +1605,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     shardbearers you know of are to be found.
 + news - fact s2 text manor_lord
     Inside the burning mountain, the one the manor served has been slain.
++ known asked fact s1 text me_daughter
+    Nepheli Loux is not your daughter by birth. You took her in after grace had stopped guiding her, and she calls you
+    father. Of any other kin you say nothing.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.as_found.rogier#seen
@@ -1958,6 +1969,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + self - - s1 text first_rune
     This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
     shardbearers you know of are to be found.
++ known asked fact s1 text me_daughter
+    Nepheli Loux is not your daughter by birth. You took her in after grace had stopped guiding her, and she calls you
+    father. Of any other kin you say nothing.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.as_found.rogier#seen
@@ -2135,6 +2149,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     shardbearers you know of are to be found.
 + news - fact s2 text manor_lord
     Inside the burning mountain, the one the manor served has been slain.
++ known asked fact s1 text me_daughter
+    Nepheli Loux is not your daughter by birth. You took her in after grace had stopped guiding her, and she calls you
+    father. Of any other kin you say nothing.
 + known topic rumour s0 text lore.figures.as_found.hyetta
     A blind young woman has been met by the cliffs at the south of Liurnia's lake, asking travellers for a certain fruit
     to guide her to a far light.
@@ -2195,6 +2212,9 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 + self - - s1 text first_rune
     This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
     shardbearers you know of are to be found.
++ known asked fact s1 text me_daughter
+    Nepheli Loux is not your daughter by birth. You took her in after grace had stopped guiding her, and she calls you
+    father. Of any other kin you say nothing.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
 + known topic rumour s1 v1 lore.figures.as_found.rogier#seen

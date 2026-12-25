@@ -31,6 +31,7 @@
 #include <vector>
 
 #include "en/overlay/surfaces.hpp"
+#include "en/proto/histogram.hpp"
 #include "en/proto/latest.hpp"
 #include "en/proto/render.hpp"
 #include "en/proto/ui.hpp"
@@ -175,6 +176,8 @@ class Follower {
   // The newest sheet a frame has been drawn with (its seq), whatever of it was in sight.
   [[nodiscard]] std::uint64_t drawn() const noexcept { return drawn_.load(std::memory_order_acquire); }
   [[nodiscard]] Drawn take_counts() noexcept;
+  // What each frame that had words cost, this session (System › Performance).
+  [[nodiscard]] const proto::Histogram& cost() const noexcept { return cost_; }
 
   // The present thread's: the frame at `now_us` into `list`; false when there is nothing to draw.
   bool frame(std::uint64_t now_us, GraceUiDrawList& list) noexcept;
@@ -216,6 +219,7 @@ class Follower {
   std::atomic<std::uint32_t> spent_us_{0};
   std::atomic<std::uint64_t> spent_all_us_{0};
   std::atomic<bool> drew_{false};  // in the frame before
+  proto::Histogram cost_;
   proto::Latest<proto::RenderFeed>* feed_ = nullptr;
   std::array<proto::RenderFeed, 4> kept_{};  // the last readings, the newest at newest_
   std::size_t kept_count_ = 0;

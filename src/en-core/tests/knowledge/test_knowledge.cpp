@@ -186,7 +186,8 @@ TEST_CASE("the pilot loads with every strict check and lint clean: no error, no 
     f.text.replace(f.text.find("then a dry aside."), 17, "then \xE2\x80\x9C" "a dry aside\xE2\x80\x9D.");  // typographic quotes
     f.text.replace(f.text.find("what the castle's soldiers do to trade"), 38, "how are the roads further on?");
     f.text += "\n[[stages]]\nid = \"a_ruin\"\nwhen = \"passed('boss.godrick')\"\n[stages.self]\n"  // what a stage makes of him
-              "role = \"a quest giver\"\ncadence = \"Says \xE2\x80\x9C" "no\xE2\x80\x9D.\"\n";
+              "role = \"a quest giver\"\ncadence = \"Says \xE2\x80\x9C" "no\xE2\x80\x9D.\"\n"
+              "subjects = [\"nails\", \"rope\", \"what is it worth?\"]\n";
   }
   auto pack = load_content(files);
   REQUIRE(pack.has_value());
@@ -197,6 +198,9 @@ TEST_CASE("the pilot loads with every strict check and lint clean: no error, no 
   CHECK(has_part(seen, "public.summary: holds a banned word (PL5)"));
   CHECK(has_part(seen, "voice.cadence: a quoted sample line (PL5; NPC §3.3)"));
   CHECK(has_part(seen, "subjects: must be a noun phrase (PL4)"));
+  CHECK(std::any_of(seen.begin(), seen.end(), [](const std::string& s) {
+    return s.find("stages[") != std::string::npos && s.find("].self.subjects: must be a noun phrase (PL4)") != std::string::npos;
+  }));
   CHECK_FALSE(has_part(seen, "quest goods"));
   CHECK(has_part(seen, "self.role: holds a banned word (PL5)"));
   CHECK(has_part(seen, "self.cadence: a quoted sample line (PL5; NPC §3.3)"));

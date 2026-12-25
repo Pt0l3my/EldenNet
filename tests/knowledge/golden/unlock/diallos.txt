@@ -7,6 +7,9 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == diallos @ fresh
+known asked fact s0 text me_brother
+    You have an older brother, who leads your house. He is a stern man of few words, and you have wanted all your life
+    to be like him.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -132,6 +135,8 @@ known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 known topic fact s0 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
+known topic fact s0 text lore.figures.golden_lineage.radagon#lord
+    Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -1024,7 +1029,10 @@ known topic fact s0 text lore.peoples.nobles.hoslow
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 text lore.places.volcano_manor.house
 + self - - s2 text jar_keeper
-    You have left the Volcano Manor. You live in Jarburg now, among the living jars, and look after them.
+    You have left the Volcano Manor and its hunts, and sworn never to lift a sword again. You live in Jarburg now, among
+    the living jars, and look after them.
++ known asked fact s2 text me_brothers_word
+    Your brother never thought that you were made to be a champion, and you have come to think that he was right.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

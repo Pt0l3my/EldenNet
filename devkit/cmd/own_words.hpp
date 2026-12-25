@@ -29,13 +29,19 @@ struct TextWord {
 };
 [[nodiscard]] std::vector<TextWord> words_of(std::string_view text);
 
+// Whether a text of the game's reads as a name or a title: one line of ten words at most, with no mark at its end that
+// closes or breaks off a sentence (a closing quotation mark or bracket is looked through), and no tag there. A line
+// that somebody says is often as short, and that is what the check is for: in doubt it is a line.
+[[nodiscard]] bool reads_as_name(std::string_view text);
+
 // Words of ours that a text of the game has too, as many on end as there are.
 struct Stretch {
   std::uint32_t file = 0;
   std::uint32_t line = 0, place = 0;  // of the first word
   std::uint32_t words = 0;
   std::uint32_t texts = 0;            // of the game, that have at least six of them on end from the first word on
-  bool whole = false;                 // it is a text of the game's from end to end: a name or a title, as a rule
+  bool whole = false;                 // it is a text of the game's from end to end
+  bool name = false;                  // and every such text reads as a name
 };
 
 class OwnWords {
@@ -53,7 +59,7 @@ class OwnWords {
  private:
   struct Found {
     std::uint32_t words = 0;
-    bool whole = false;
+    bool whole = false, line = false;  // a text from end to end; one that does not read as a name
     std::vector<std::uint64_t> texts;  // sorted
   };
   struct Place {

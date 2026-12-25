@@ -6,9 +6,11 @@
 // - **A passage** (§4): the next lines together, for the game cuts one thought into several: four at most, 400 bytes at
 //   most, the first line whole whatever its length up to 800. It ends where the script waits, which is the end of what
 //   the reader gives.
-// - **Told** (§5): the reply holds the passage's matter: every name in it, and half of its other telling words or more,
-//   by their stems, one at least of each line's; else its first lines are told, as many as the reply holds the matter
-//   of. It errs on the side of "not told": telling a thing twice is a small fault, never telling it a large one.
+// - **Told** (§5): the reply holds the passage's matter: every name in it, and a third of its other telling words or
+//   more, by their stems, one at least of each line that has matter of its own; else its first lines are told, as many
+//   as the reply holds the matter of. A third, for whoever tells a thing in their own words keeps its names and few of
+//   its words (240 replies read, WHY§1876). It errs on the side of "not told": telling a thing twice is a small fault,
+//   never telling it a large one.
 // - **At rest** (§5): when a passage was given on three turns and not taken up, the telling rests until the next talk,
 //   or until the game's own talk moves on: what comes after isn't told before it.
 #pragma once

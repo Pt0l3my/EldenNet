@@ -36,7 +36,7 @@ commands = ["settings.set", "settings.reset", "selftest.run", "models.list", "pr
             "providers.key", "providers.use", "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
             "report.build", "report.part", "report.save", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey",
             "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset",
-            "wizard.step", "wizard.restart", "encyclopedia.whole", "logs.open", "logs.pack"]
+            "wizard.step", "wizard.restart", "encyclopedia.whole", "logs.open", "logs.pack", "voice.try"]
 # A model's draft of the player's notes: answered within 90 s (D216; NPC §4.7's 20 s to the first token, 60 s in all).
 # And the archive of all logs, which a slow disk and long logs hold up (O258).
 slow_commands = ["profile.draft", "logs.pack"]
@@ -45,7 +45,7 @@ slow_commands = ["profile.draft", "logs.pack"]
 # (b), the profile editor's writing commands: the player's notes are saved, reset and restored on this PC alone.
 sensitive_commands = ["providers.add", "providers.remove", "providers.key", "profile.save", "profile.reset",
                       "profile.restore", "recording.set", "memory.forget_npc", "memory.forget_journey",
-                      "report.save", "logs.open", "logs.pack"]
+                      "report.save", "logs.open", "logs.pack", "voice.try"]
 # Answered with a file, which the browser saves (GraceUI D464; O258).
 download_commands = ["logs.pack"]
 # And report.save (PAGES §4.6.8, GraceUI D263): the report's file is written on this PC, on its player's own press.
@@ -161,6 +161,11 @@ shape = "state"
 
 [[topic]]
 id = "selftest"
+shape = "state"
+
+# Voice › Text-to-speech (O260): how the voices stand in a sentence, how the player's own try went, and the recordings.
+[[topic]]
+id = "voice"
 shape = "state"
 
 # First light, the first-run setup (PAGES §4.6.10; GraceUI D278's flow): the step shown, those checked, what Next waits
@@ -678,6 +683,69 @@ label = "Floating Text names"
 help = "Shows who is speaking, above their words, once you know the name. Takes effect at once."
 synonyms = ["floating", "subtitles", "name", "speaker", "who", "heads"]
 home = "settings.interface"
+effect = "now"
+availability = "live"
+
+# The spoken voices (O260; Voice › Text-to-speech), settings.toml's `[voice]`: a speech server of the player's own, on
+# this PC or in the home network and nowhere else, for a recording may go with a sentence (O62).
+[[setting]]
+key = "voice.on"
+type = "bool"
+default = false
+label = "Spoken voices"
+help = "Characters with a voice say their answers aloud, from where they stand, through your own speech server. Their words show as before, and stay until they are said. Takes effect from the next answer."
+synonyms = ["voice", "voices", "tts", "speech", "spoken", "aloud", "sound", "audio", "hear"]
+home = "voice.tts"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "voice.volume"
+type = "integer"
+default = 80
+min = 0
+max = 100
+step = 5
+unit = "%"
+label = "Volume"
+help = "How loud the voices are beside the game's own sound. Takes effect at once."
+synonyms = ["voice", "voices", "volume", "loud", "loudness", "quiet", "sound"]
+home = "voice.tts"
+effect = "now"
+availability = "live"
+
+[[setting]]
+key = "voice.server"
+type = "text"
+default = ""
+example = "127.0.0.1:7860"
+label = "Address"
+help = "Where your speech server answers, as its own window shows it: on this PC, or on another PC of your home by its number. EldenNet sends sentences and recordings there and nowhere else. Takes effect at once."
+synonyms = ["voice", "server", "address", "tts", "speech", "port", "url", "higgs", "xtts"]
+home = "voice.tts"
+effect = "now"
+availability = "live"
+sensitive = true
+
+[[setting]]
+key = "voice.everyone"
+type = "text"
+default = ""
+label = "A voice for everyone else"
+help = "One of your server's own voices, by its name there, for characters without a recording. Left empty, they are read, not heard, unless the folder holds everyone.wav. Takes effect at once."
+synonyms = ["voice", "everyone", "default", "fallback", "speaker", "name"]
+home = "voice.tts"
+effect = "now"
+availability = "live"
+
+[[setting]]
+key = "voice.model"
+type = "text"
+default = ""
+label = "Model"
+help = "The speech model's name, for a server that holds several. Left empty, it is the first one the server names. Takes effect at once."
+synonyms = ["voice", "model", "tts", "speech", "name"]
+home = "voice.tts"
 effect = "now"
 availability = "live"
 
@@ -1897,8 +1965,8 @@ name = "Compatibility"
 sections = [{ id = "versions", title = "Versions and start", blocks = [{ kind = "component", component = "check_list", topic = "system.status", props = { field = "compatibility" } }] }]
 
 # ---- System › Performance and System › Traces (PAGES §4.6.7). Performance: EldenNet's own steps this session (the
-# reader's on T2, each reading it builds, the core's on T6) and C3's limits for the reader's; no frame cost (EldenNet
-# has no callback on GraceUI's frame in this version) and no memory (it counts none), so those tiles wait for a source;
+# reader's on T2, each reading it builds, the core's on T6), the frames it puts words over heads in (O257, by GraceUI's
+# measure) and C3's limits for the reader's and those; no memory (it counts none), so that tile waits for a source;
 # and Storage in words: the played character's file, its backups and what is held in memory. Traces: each line's call, from its request to its first page
 # shown, against C5's targets, with no text. Both live (GraceUI D252).
 
@@ -1913,7 +1981,7 @@ related = ["system.status", "system.traces"]
 help.purpose = "See how long EldenNet's own steps take while you play, and whether they stay within its limits."
 help.steps = [
   "Read the tiles: the time within which 99 in 100 of the core's steps and of the reader's finish.",
-  "EldenNet reads the game on a thread of its own, and GraceUI draws its panels: none of it runs in the game's frame.",
+  "EldenNet reads the game on a thread of its own. Only words over people's heads are placed in the game's own frame.",
   "Look down Budgets: each of EldenNet's limits beside what it measured, passed or a warning.",
   "Read Tasks for each kind of step: how many ran, their mean, the time 99 in 100 finish within, and the longest.",
   "Storage says what this version keeps, and until when.",
@@ -1922,13 +1990,13 @@ help.steps = [
 [[page.sections]]
 id = "now"
 title = "This session"
-description = "Measured on EldenNet's own threads: none of its code runs in the game's frame in this version."
+description = "Measured on EldenNet's own threads, and in the game's frame for words over people's heads."
 blocks = [{ kind = "component", component = "stat_tiles", topic = "system.performance" }]
 
 [[page.sections]]
 id = "budgets"
 title = "Budgets"
-description = "EldenNet's limits for its reader's steps, beside what it measured this session."
+description = "EldenNet's limits for reading the game and for its part of a frame, beside what it measured."
 
 [[page.sections.blocks]]
 kind = "component"
@@ -3294,25 +3362,35 @@ blocks = [{ kind = "component", component = "statement", props = { text = "Peopl
 id = "voice.tts"
 category = "voice"
 name = "Text-to-speech"
-description = "Characters who speak their lines aloud, in version 1.5."
-tag = "wip"
-related = ["behaviour.conversation", "settings.interface"]
-help.purpose = "Read what spoken voices will add."
+description = "Characters heard as well as read, through a speech server of your own."
+increment = "1.5"
+related = ["behaviour.conversation", "settings.interface", "ai.models"]
+help.purpose = "Let characters say their answers aloud. A speech server of yours makes the sound, on this PC or on another one of your home."
 help.steps = [
-  "Read what version 1.5 adds, and what holds until then.",
-  "Until then, Settings › Interface holds how a line is shown.",
-  "A line you missed is on History › Conversations.",
+  "Start your speech server, give its address, and press Try it: you hear one sentence, or read what is in the way.",
+  "Give characters their voices: put a recording for each into the folder, under Recordings.",
+  "Turn Spoken voices on. The next answer is heard from where its speaker stands.",
+  "When the server fails or is too slow, the words show as they do without it.",
 ]
 
 [[page.sections]]
-id = "later"
-title = "In version 1.5"
-blocks = [{ kind = "component", component = "statement", props = { text = "Characters will say their lines aloud, each in the voice the game gives them where it has one. The voices will be made on your PC from your own copy of the game, and stay there." } }]
+id = "voices"
+title = "Voices"
+blocks = [{ kind = "settings", keys = ["voice.on", "voice.volume"] }, { kind = "component", component = "computed_sentence", topic = "voice" }]
 
 [[page.sections]]
-id = "now"
-title = "Until then"
-blocks = [{ kind = "component", component = "statement", props = { text = "Every line is text: in the chat box when you talk with somebody, and over the speaker's head or at the side of the screen when they speak up." } }]
+id = "server"
+title = "Your speech server"
+description = "Any server with the OpenAI speech call (/v1/audio/speech), or one that SkyrimNet speaks through: its Higgs servers, or PandorumLLM's Proxy TTS. The first sentence takes longest, while the server loads."
+blocks = [{ kind = "settings", keys = ["voice.server"] }, { kind = "component", component = "computed_sentence", topic = "voice", props = { field = "tried", empty = "Not tried yet." } }]
+advanced = [{ kind = "settings", keys = ["voice.everyone", "voice.model"] }]
+actions = [{ id = "try", label = "Try it", command = "voice.try", tone = "primary" }]
+
+[[page.sections]]
+id = "recordings"
+title = "Recordings"
+description = "In %APPDATA%\\EldenNet\\voices: one WAV file for each character, 3 to 30 seconds of that voice alone, named as the character is. What it says goes into a .txt file of the same name. everyone.wav is for all without one."
+blocks = [{ kind = "component", component = "table", topic = "voice", props = { field = "files", empty = "No recording yet." } }]
 
 [[page]]
 id = "voice.stt"

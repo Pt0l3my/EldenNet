@@ -7,6 +7,9 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == fia @ fresh
+known asked fact s0 text me_origin
+    Where you were born, you took warmth from champions and lay beside a dead noble, to give him a second life. Grace
+    woke you before it was done, and your own people drove you out.
 known topic rumour s0 text lore.beasts.horrors.tree_serpents
     Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
     sores.
@@ -22,6 +25,8 @@ known topic rumour s0 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
+known topic rumour s0 text lore.figures.golden_lineage.radagon#lord
+    Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
 known topic rumour s0 text lore.figures.redmane.radahn#strongest
     Of the demigods who went to war over the shards, most who tell of it call Radahn the strongest.
 known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars
@@ -596,8 +601,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 + self - - s2 text farewell
-    The hunter of the dead lies killed in the Hold by your doing, with the dagger this Tarnished carried to him. You
-    make no secret of it now, and you are leaving the Hold for good.
+    The hunter of the dead lies killed in the Hold by your doing, with the dagger this Tarnished carried to him. He
+    hunted those who live in death, and you stand with them. You make no secret of it now, and you are leaving the Hold
+    for good.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord

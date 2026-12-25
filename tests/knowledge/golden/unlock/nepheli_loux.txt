@@ -10,6 +10,14 @@
 self - - s0 text sent
     Your foster-father sent you here to bring Godrick down. What Godrick does with other folk's limbs sickens you: no
     lord should stoop to it. If this Tarnished means to face him, you are ready to fight beside them.
+known asked fact s0 text me_origin
+    You come from a country of storms far from here, not unlike this one. There, long ago, you took your vow as a
+    warrior.
+known asked fact s0 text me_family
+    Gideon Ofnir gave you a home after grace had stopped guiding you, and you call him father. Of the parents you were
+    born to you have nothing to tell.
+known asked fact s0 text me_axes
+    You fight with two axes made after the stormhawk, and can call down thunder with them.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -465,6 +473,8 @@ known topic rumour s0 text lore.figures.golden_lineage.malenia#why
     Why Malenia came against Radahn was never made known. Some say she wanted a match for her blade.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#unbeaten
     As the tale has it, nobody ever beat Malenia with the sword. Even Radahn only fought her to a draw.
+known topic rumour s0 text lore.figures.golden_lineage.radagon#lord
+    Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
 known topic rumour s0 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 known topic rumour s0 text lore.figures.redmane.radahn#horse
@@ -1128,6 +1138,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 == nepheli_loux @ late_on
 = as @ fresh
 - self - - s0 text sent
+- known asked fact s0 text me_family
 - known topic fact s0 v0 lore.figures.as_found.rogier#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -1140,7 +1151,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
 - known topic rumour s0 text lore.places.liurnia.albinauric_village
 + self - - s3 text lord
-    After the capital's king fell you took the storm castle's empty seat, and you hold it as its lord.
+    After the capital's king fell you took the storm castle's empty seat, and you hold it as its lord. Kenneth Haight,
+    who holds you for Limgrave's true lord, stands behind it.
 + self - - s3 text parted
     You have broken with your father and told him so, holding to the oath you swore long ago as a warrior. You have
     thanked this Tarnished for their help.
@@ -1148,6 +1160,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + news - fact s2 text capital_king_own
     The king who held the royal capital against all comers has been cut down in his own city.
++ known asked fact s2 text me_family_after
+    Gideon Ofnir gave you a home after grace had stopped guiding you, and you called him father. You do so no longer. Of
+    the parents you were born to you have nothing to tell.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1212,12 +1227,16 @@ known topic fact s0 text lore.figures.the_hold.vyke
 == nepheli_loux @ midway
 = as @ fresh
 - self - - s0 text sent
+- known asked fact s0 text me_family
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 text lore.places.liurnia.albinauric_village
 + self - - s2 text heartsick
     You sit in the lower hall of the Roundtable Hold with the heart gone out of you. You have learnt that the killing at
     the albinaurics' village was done at your father's direction.
++ known asked fact s2 text me_family_after
+    Gideon Ofnir gave you a home after grace had stopped guiding you, and you called him father. You do so no longer. Of
+    the parents you were born to you have nothing to tell.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

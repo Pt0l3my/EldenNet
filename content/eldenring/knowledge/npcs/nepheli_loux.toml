@@ -41,7 +41,8 @@ id      = "lord"
 block   = "self"
 when    = ["during('lord_of_castle')"]
 spoiler = 3
-text    = "After the capital's king fell you took the storm castle's empty seat, and you hold it as its lord."
+lexicon = ["Kenneth", "Haight", "Limgrave"]
+text    = "After the capital's king fell you took the storm castle's empty seat, and you hold it as its lord. Kenneth Haight, who holds you for Limgrave's true lord, stands behind it."
 
 # Parted from her father (level 3; §32): what she tells in the throne room, after the capital's king has fallen.
 [[segment]]
@@ -77,3 +78,39 @@ when    = ["during('in_the_castle')"]
 spoiler = 0
 lexicon = ["Godrick"]
 text    = "Your foster-father sent you here to bring Godrick down. What Godrick does with other folk's limbs sickens you: no lord should stoop to it. If this Tarnished means to face him, you are ready to fight beside them."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_origin"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You come from a country of storms far from here, not unlike this one. There, long ago, you took your vow as a warrior."
+
+[[segment]]
+id        = "me_family"
+when      = ["!since('heartsick')"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+lexicon   = ["Gideon", "Ofnir"]
+text      = "Gideon Ofnir gave you a home after grace had stopped guiding you, and you call him father. Of the parents you were born to you have nothing to tell."
+
+[[segment]]
+id        = "me_axes"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You fight with two axes made after the stormhawk, and can call down thunder with them."
+
+[[segment]]
+id        = "me_family_after"
+when      = ["since('heartsick')"]
+mode      = "asked"
+spoiler   = 2
+certainty = "fact"
+lexicon   = ["Gideon", "Ofnir"]
+text      = "Gideon Ofnir gave you a home after grace had stopped guiding you, and you called him father. You do so no longer. Of the parents you were born to you have nothing to tell."

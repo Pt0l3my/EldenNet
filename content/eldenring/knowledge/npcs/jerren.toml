@@ -53,3 +53,13 @@ by      = "own"
 when    = ["since('after_festival')"]
 news    = "w:general_fallen"
 spoiler = 2
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_before"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You wandered for most of your life and were bound to nobody. The lake's royal house had you as a guest, and after it the general, and to him you swore an oath, the first that ever held you."

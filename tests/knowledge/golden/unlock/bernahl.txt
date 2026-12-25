@@ -11,6 +11,9 @@ known topic fact s0 text arts
     Battle arts for sale here for runes: stamp, kick, endure, war cry, spinning slash, impaling thrust, quickstep, storm
     blade and parry, and an ash that takes the art out of a weapon. That is all, and no scroll or prayer book is read
     here.
+known asked fact s0 text me_helm
+    The small beasts on your helm, with their eyes and ears covered, stand for an oath: to let nothing you see or hear
+    turn you from what you have set out to do.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -563,6 +566,8 @@ known topic rumour s0 text lore.figures.golden_lineage.malenia#why
     Why Malenia came against Radahn was never made known. Some say she wanted his Great Rune.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#unbeaten
     As the tale has it, nobody ever beat Malenia with the sword. Even Radahn only fought her to a draw.
+known topic rumour s0 text lore.figures.golden_lineage.radagon#lord
+    Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
 known topic rumour s0 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 known topic rumour s0 text lore.figures.redmane.radahn#horse

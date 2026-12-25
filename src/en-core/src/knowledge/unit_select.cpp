@@ -52,12 +52,14 @@ bool is_question(std::string_view line, const std::vector<std::string>& words) {
 }
 
 // Whether a line is put to the speaker's own person: it says "you", and one of `words` stands in it, once the phrases of
-// `aside` are taken out. `nothing_named`: the line names no topic, so that "you" is all it speaks of.
+// `aside` are taken out. `nothing_named`: the line names no topic, so that "you" is all it speaks of; a phrase set aside
+// is named too ("What do you want from me?").
 bool of_yourself(std::vector<std::string> line, const std::vector<std::vector<std::string>>& words,
                  const std::vector<std::vector<std::string>>& aside, bool nothing_named) {
   for (const std::vector<std::string>& p : aside) {
     for (std::size_t at = 0; !p.empty() && at + p.size() <= line.size(); ++at) {
       if (!same_phrase(p, std::span(line).subspan(at, p.size()))) continue;
+      nothing_named = false;
       for (std::size_t k = at; k < at + p.size(); ++k) line[k].clear();  // a gap, so that no phrase forms across it
     }
   }
@@ -309,6 +311,8 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
     const std::vector<std::string>& name = book_names_[r];
     if (name.empty() || !line.holds(name)) continue;
     const KnowledgeFiles::BookRecord& record = files_.records[r];
+    // Its own record, whether an entry is about it or not: nobody is told that they know nothing of themselves (V38).
+    if (std::string_view(record.id).substr(record.id.find('.') + 1) == who->id) continue;
     if (std::any_of(record.entries.begin(), record.entries.end(),
                     [&](std::size_t e) { return files_.entries[e].about == who->id; })) {
       continue;

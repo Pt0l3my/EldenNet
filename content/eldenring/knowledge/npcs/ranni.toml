@@ -164,3 +164,14 @@ block   = "self"
 when    = ["during('pledged') && passed('ranni.order_told')"]
 spoiler = 3
 text    = "You told this Tarnished of your order: moon, stars and a cold dark in the golden order's place, far from this land, so that no life here is held by it."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_family"
+when      = ["since('in_tower')"]
+mode      = "asked"
+spoiler   = 1
+certainty = "fact"
+lexicon   = ["Rennala", "Radagon", "Carian"]
+text      = "Your mother is Rennala, queen of the Carian house, and your father was Radagon, who left her."

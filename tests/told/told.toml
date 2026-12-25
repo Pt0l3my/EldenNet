@@ -1,56 +1,55 @@
 # "Told": does a character tell the game's own lines in their own words (O256; proposal 0017 §8 item 3)? Twenty invented
 # passages, four each for five characters of different manner, each beside a word that asks nothing, one that asks what
-# they have to say, and a question of something else: 60 prompts in three wordings, twice each, 360 replies. Read for
+# they have to say, and a question of something else: 60 prompts in two wordings, twice each, 240 replies. Read for
 # each: is it told whole, does en-core's `tells` see it so, is the question answered first, and how much of it is the
 # line word for word.
 # The first run (WHY§1871): told whole in 95 of 100 replies, by both models, but with six words of the line on end in more
-# than three of four. Two arms ask for more of their own: `anew` in other words, `facts` by way of the bare facts first.
+# than three of four. The second (WHY§1876) tried two arms that ask for more of their own: `anew`, in sentences of their
+# own making, kept the facts in 233 of 240 and copied in under half; `facts`, by way of the bare facts first, copied as
+# before. `anew` ships since; `former` is the wording it took the place of.
 #   eldennet-engine eval --set tests/told/told.toml --jobpack <folder>
 schema = 1
 name = "told"
 
-[arm.anew]
-overrides = "arms/anew"
-
-[arm.facts]
-overrides = "arms/facts"
+[arm.former]
+overrides = "arms/former"
 
 [[run]]
-pack = "told-anew"
+pack = "told"
 code = "told"
 kind = "voice"
 scenario = "../scenarios/talk/told-kale.toml"
-arms = ["positive", "anew", "facts"]
+arms = ["positive", "former"]
 repeat = 2
 
 [[run]]
-pack = "told-anew"
+pack = "told"
 code = "told"
 kind = "voice"
 scenario = "../scenarios/talk/told-boc.toml"
-arms = ["positive", "anew", "facts"]
+arms = ["positive", "former"]
 repeat = 2
 
 [[run]]
-pack = "told-anew"
+pack = "told"
 code = "told"
 kind = "voice"
 scenario = "../scenarios/talk/told-hewg.toml"
-arms = ["positive", "anew", "facts"]
+arms = ["positive", "former"]
 repeat = 2
 
 [[run]]
-pack = "told-anew"
+pack = "told"
 code = "told"
 kind = "voice"
 scenario = "../scenarios/talk/told-patches.toml"
-arms = ["positive", "anew", "facts"]
+arms = ["positive", "former"]
 repeat = 2
 
 [[run]]
-pack = "told-anew"
+pack = "told"
 code = "told"
 kind = "voice"
 scenario = "../scenarios/talk/told-fia.toml"
-arms = ["positive", "anew", "facts"]
+arms = ["positive", "former"]
 repeat = 2

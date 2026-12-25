@@ -50,12 +50,6 @@ allegiance = "none named: no maiden of the Fingers"
 
 [voice]
 style = "Speak in one or two short sentences, seldom contracted. State the thing and stop. Do not explain yourself, soften it, or say how you feel."
-examples = [
-  "I am here. Rest as long as you need.",
-  "You have had my answer. It will not change.",
-  "There was no need to say that. I am glad you did.",
-  "That is not a thing I can speak of. Let us go on.",
-]
 cadence = "Calm and even, a few plain words at a time; never hurried, and never more than the matter needs."
 diction = "Plain, present-day words; nothing ornate."
 deflection = "Lets the question pass and turns back to the road ahead."
@@ -147,6 +141,59 @@ when = ["since('accord') && reached('snowfield')"]
 [[belongs.tie]]
 to   = "lore.places.haligtree.tree#base"
 when = ["since('accord') && reached('haligtree')"]
+
+# Who lives in each (V39).
+[[belongs.tie]]
+to   = "lore.peoples.commoners.folk#few"
+when = ["since('accord')"]
+[[belongs.tie]]
+to   = "lore.places.limgrave.roads#soldiers"
+when = ["since('accord')"]
+[[belongs.tie]]
+to   = "lore.places.stormhill.hill#giant"
+when = ["since('accord')"]
+[[belongs.tie]]
+to   = "lore.places.limgrave.castle#lord"
+when = ["since('accord') && reached('stormveil')"]
+[[belongs.tie]]
+to   = "lore.places.liurnia.highways#soldiers"
+when = ["since('accord') && reached('liurnia')"]
+[[belongs.tie]]
+to   = "lore.peoples.sorcerers.academy_folk#base"
+when = ["since('accord') && reached('raya_lucaria')"]
+[[belongs.tie]]
+to   = "lore.places.caelid.redmane_castle#host"
+when = ["since('accord') && reached('caelid')"]
+[[belongs.tie]]
+to   = "lore.places.dragonbarrow.sanctum#beast"
+when = ["since('accord') && reached('dragonbarrow')"]
+[[belongs.tie]]
+to   = "lore.places.altus.plateau#dominula"
+when = ["since('accord') && reached('altus')"]
+[[belongs.tie]]
+to   = "lore.places.gelmir.hermit_village#base"
+when = ["since('accord') && reached('gelmir')"]
+[[belongs.tie]]
+to   = "lore.places.gelmir.mountain#camps"
+when = ["since('accord') && reached('gelmir')"]
+[[belongs.tie]]
+to   = "lore.places.underground.rivers#ancestors"
+when = ["since('accord') && reached('underground')"]
+[[belongs.tie]]
+to   = "lore.places.mountaintops.snows#zamor"
+when = ["since('accord') && reached('mountaintops')"]
+[[belongs.tie]]
+to   = "lore.places.mountaintops.snows#garrison"
+when = ["since('accord') && reached('mountaintops')"]
+[[belongs.tie]]
+to   = "lore.places.mountaintops.hidden_field#yelough_anix"
+when = ["since('accord') && reached('snowfield')"]
+[[belongs.tie]]
+to   = "lore.places.haligtree.tree#state"
+when = ["since('accord') && reached('haligtree')"]
+[[belongs.tie]]
+to   = "lore.places.farum_azula.city#beastmen"
+when = ["since('accord') && reached('farum_azula')"]
 
 [[belongs.tie]]                     # a tale no longer once they stand there (B100)
 to     = "lore.places.haligtree.tale"

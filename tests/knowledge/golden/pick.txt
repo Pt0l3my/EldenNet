@@ -167,6 +167,7 @@ always  fact    stock_lacks
 =5      fact    lore.history.age_of_the_tree.lake_wars#twice
 =5      fact    lore.places.liurnia.church_of_vows#wedding
 =4      fact    lore.figures.golden_lineage.radagon
+=4      fact    lore.figures.golden_lineage.radagon#lord
 =4      fact    lore.figures.golden_lineage.radagon#since
 =4      rumour  lore.figures.golden_lineage.radagon#statue
 =4      fact    lore.figures.golden_lineage.radagon#why

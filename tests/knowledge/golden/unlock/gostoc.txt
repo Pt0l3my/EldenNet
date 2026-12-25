@@ -974,7 +974,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s3 text new_court
-    The storm castle has a new lord, and you serve in her hall. You still have things to sell.
+    The storm castle has a new lord, Nepheli Loux, and you serve in her hall. You still have things to sell.
 + news - fact s2 text castle_own
     The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + known topic fact s3 text stock_at_court
