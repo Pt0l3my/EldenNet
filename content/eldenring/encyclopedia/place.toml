@@ -554,9 +554,9 @@ regions = ["roundtable"]
 entries = ["lore.places.roundtable.hold", "lore.places.roundtable.company"]
 see = [
   "person.diallos", "person.nepheli_loux", "person.hewg", "person.enia", "person.corhyn", "person.gideon_ofnir",
-  "person.fia", "person.d", "person.rogier", "person.roderika", "person.twin_maidens", "person.ensha",
-  "power.erdtree", "power.two_fingers", "power.tarnished", "thing.smithing_and_the_mines", "thing.remembrances",
-  "person.dung_eater", "person.alberich",
+  "person.fia", "person.d", "person.rogier", "person.roderika", "person.twin_maidens", "person.ensha", "power.erdtree",
+  "power.two_fingers", "power.tarnished", "thing.smithing_and_the_mines", "thing.remembrances", "person.dung_eater",
+  "person.alberich", "person.vyke",
 ]
 opens = "part"
 

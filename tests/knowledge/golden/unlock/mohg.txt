@@ -47,6 +47,9 @@ known topic rumour s0 text lore.powers.grace.guidance#rest
     Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
 known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
+known topic rumour s0 text lore.things.crafts.unalloyed_gold
+    Gold with nothing else mixed into it is called unalloyed, and few have ever known how to make it. What is wrought of
+    it is held to shut out the will of powers from beyond.
 known topic rumour s0 text lore.things.from_the_land.yellow_flowers
     A small flower of a dusty yellow grows all over the land, and folk say it comes up where the Erdtree's leaves once
     fell.
@@ -139,6 +142,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
     Ring was broken.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.things.crafts.thrown#holy_water
+    The Golden Order's faithful bless pots of water for use against those who live in death. One felled by such a pot
+    does not rise again.
 known topic fact s0 text lore.things.from_the_land.sunflowers
     Tall golden flowers stand about the minor Erdtrees, with their faces turned to the great one. What is made from them
     hurts the risen dead.

@@ -20,6 +20,12 @@ known topic fact s0 text lore.customs.faith.churches#priests
     Most churches have no priest now, and stand open to whoever passes.
 known topic fact s0 text lore.customs.oaths.signs
     A sign of gold left on the ground calls the one who left it to fight at the finder's side, for that one fight.
+known topic fact s0 text lore.customs.oaths.signs#messages
+    Tarnished leave words on the ground for one another, written with a withered finger. Some are a help to whoever
+    comes after, and some are a cruel joke.
+known topic fact s0 text lore.customs.oaths.signs#stains
+    Where a Tarnished has died, a stain of blood may stay on the ground. Whoever touches it sees a shade act out how
+    they fell.
 known topic fact s0 text lore.customs.roads.night_roads
     Few travel the roads by night: worse things are abroad then than by day.
 known topic fact s0 text lore.customs.roads.night_roads#riders
@@ -68,6 +74,9 @@ known topic fact s0 text lore.figures.the_hold.diallos
 known topic fact s0 text lore.figures.the_hold.twin_maidens
     The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
     not speak.
+known topic fact s0 text lore.figures.the_hold.vyke
+    Vyke sat at the Roundtable once, and is still counted the Tarnished who came nearest to the throne. He left one day
+    and told nobody why.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake

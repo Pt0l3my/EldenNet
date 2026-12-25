@@ -172,6 +172,11 @@ known topic fact s0 text lore.things.crafts.smithing#miners
     Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
 known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic fact s0 text lore.things.crafts.tailoring
+    Armour and clothes can be altered with a tailor's tools, so that a cloak comes off or a helmet sits differently.
+    Tarnished see to it while they rest at grace.
+known topic fact s0 text lore.things.crafts.tailoring#soap
+    Mushrooms give a soap that takes off mud, blood and a little poison.
 known topic rumour s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
 known topic rumour s0 text lore.beasts.dragons.dragons
@@ -239,6 +244,9 @@ known topic rumour s0 text lore.figures.redmane.radahn#horse
     horse he rode.
 known topic rumour s0 text lore.figures.redmane.radahn#stars
     The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
+known topic rumour s0 text lore.figures.redmane.oneil
+    O'Neil commanded men who had been sent away in punishment, in the war in Caelid. His lord fled and he did not. He
+    was last seen with his standard, in the swamp of Aeonia.
 known topic rumour s0 text lore.peoples.giants.trolls
     Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
     carriages.
@@ -356,8 +364,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#road
 known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 known topic rumour s0 text lore.places.raya_lucaria.academy
-    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
-    academy's key.
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
+    to one who carries the academy's key.
 known topic rumour s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic rumour s0 text lore.places.roundtable.hold#peace
@@ -380,6 +388,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s0 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic rumour s0 text lore.powers.spirits.ashes#glovewort
+    What strengthens ashes is glovewort, a pale flower found growing among tombs. Common ashes take the grave kind. The
+    ashes of the renowned need ghost glovewort, and that is rarer.
 known topic rumour s0 text lore.things.crafts.poison_cure
     Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
 known topic rumour s0 text lore.things.from_the_land.berries
@@ -395,6 +406,9 @@ known topic rumour s0 text lore.things.wayside.golems
     stranger comes close.
 known topic rumour s0 text lore.things.wayside.talismans
     Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead.
+known topic rumour s0 text lore.things.wayside.talismans#twig
+    One talisman is a dry twig, held to come from the Erdtree. It breaks when its bearer dies, and their runes stay with
+    them.
 known topic rumour s0 text lore.things.wayside.sky_stones
     In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
     They are believed to come from a temple up there.
@@ -416,6 +430,9 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 
 == millicent @ after_morgott
 = as @ after_godrick
@@ -431,6 +448,9 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 
 == millicent @ after_radahn
 = as @ after_godrick
@@ -454,6 +474,9 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 
 == millicent @ ashen
 = as @ after_godrick
@@ -474,6 +497,9 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 
 == millicent @ capital_reached
 = as @ after_godrick
@@ -481,6 +507,9 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 
 == millicent @ erdtree_burned
 = as @ after_godrick
@@ -501,6 +530,9 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 
 == millicent @ festival
 = as @ after_godrick
@@ -511,6 +543,9 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     capital.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 
 == millicent @ fresh
 = as @ after_godrick
@@ -563,6 +598,9 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 
 == millicent @ midway
 = as @ after_godrick
@@ -583,6 +621,9 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     him do not come down whole.
 + known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 
 == millicent @ two_runes
 = as @ after_godrick
@@ -590,3 +631,6 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.

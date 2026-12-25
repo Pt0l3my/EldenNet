@@ -12,7 +12,7 @@ regions = ["liurnia"]
 entries = ["lore.peoples.albinaurics.made_folk"]
 see = [
   "person.albus", "place.haligtree", "place.village_of_the_albinaurics", "power.erdtree", "power.golden_order",
-  "person.latenna", "person.phillia", "person.pidia",
+  "person.latenna", "person.phillia", "person.pidia", "person.loretta",
 ]
 opens = "start"
 

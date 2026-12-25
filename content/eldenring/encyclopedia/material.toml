@@ -485,3 +485,12 @@ opens = "start"
   [[record.note]]
   id = "dung"
   text = "It lies hidden in woods and thickets, and stays fresh for ever. People throw it at one another in pots."
+
+[[record]]
+id = "material.unalloyed_gold"
+kind = "material"
+title = "Unalloyed gold"
+themes = ["craft", "rot"]
+entries = ["lore.things.crafts.unalloyed_gold"]
+see = ["power.scarlet_rot"]
+opens = "start"

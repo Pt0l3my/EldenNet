@@ -27,6 +27,9 @@ known topic fact s0 text lore.beasts.horrors.star_beasts
     them without a touch.
 known topic fact s0 text lore.figures.as_found.miriel
     The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
+known topic fact s0 text lore.figures.carian.loretta
+    Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
+    find a home for the albinaurics.
 known topic fact s0 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -66,8 +69,8 @@ known topic fact s0 text lore.places.liurnia.lake_country
 known topic fact s0 text lore.places.liurnia.lake_country#academy
     An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
 known topic fact s0 text lore.places.raya_lucaria.academy
-    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
-    academy's key.
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
+    to one who carries the academy's key.
 known topic fact s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
 known topic fact s0 text lore.powers.moon_and_stars.stars#moon
@@ -91,6 +94,9 @@ known topic fact s0 text lore.powers.sorcery.first_masters
     and the academy put them out.
 known topic fact s0 text lore.powers.sorcery.cast_out
     The academy has put out some of its own masters for what they went looking for in their studies.
+known topic fact s0 text lore.things.keys_and_tokens.memory_stones
+    Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind. Several
+    lie at the top of the lone towers that people call rises.
 known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.
@@ -114,6 +120,9 @@ known topic rumour s0 text lore.peoples.ancients.night_folk
 known topic rumour s0 text lore.peoples.ancients.night_folk#lord
     The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver
     that takes shapes.
+known topic rumour s0 text lore.peoples.ancients.night_folk#larval
+    At the heart of such living silver sits a thing called a larval tear, half matter and half creature. The academy's
+    queen is said to need one to make a person anew.
 known topic rumour s0 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
@@ -188,6 +197,8 @@ known topic rumour s0 text lore.powers.gods.outer
     them.
 known topic rumour s0 text lore.powers.gods.outer#kinds
     The rot, the giants' fire and the oldest rites of the dead are each said to have a god of their own behind them.
+known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
+    Memory stones are told to be splinters of a black moon that hung over the city of the night people.
 
 == rennala @ after_mohg
 = as @ after_godrick
@@ -199,6 +210,9 @@ known topic rumour s0 text lore.powers.gods.outer#kinds
     Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 
 == rennala @ after_morgott
 = as @ after_godrick
@@ -210,6 +224,9 @@ known topic rumour s0 text lore.powers.gods.outer#kinds
     Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 
 == rennala @ after_radahn
 = as @ after_godrick
@@ -224,6 +241,9 @@ known topic rumour s0 text lore.powers.gods.outer#kinds
     Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 
 == rennala @ ashen
 = as @ after_godrick
@@ -236,6 +256,9 @@ known topic rumour s0 text lore.powers.gods.outer#kinds
     Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic rumour s0 v1 lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep.
 
@@ -249,6 +272,9 @@ known topic rumour s0 text lore.powers.gods.outer#kinds
     Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 
 == rennala @ erdtree_burned
 = as @ after_godrick
@@ -260,6 +286,9 @@ known topic rumour s0 text lore.powers.gods.outer#kinds
     Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 
 == rennala @ festival
 = as @ after_godrick
@@ -271,6 +300,9 @@ known topic rumour s0 text lore.powers.gods.outer#kinds
     Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 
 == rennala @ fresh
 = as @ after_godrick
@@ -288,6 +320,9 @@ known topic rumour s0 text lore.powers.gods.outer#kinds
     Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 
 == rennala @ midway
 = as @ after_godrick
@@ -307,6 +342,9 @@ known topic rumour s0 text lore.powers.gods.outer#kinds
 + known topic fact s2 text lore.figures.carian.seluvis
     Seluvis is known as a preceptor in sorcery with a tower of his own at the Three Sisters, and for looking down on the
     others in the same lady's service.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 
 == rennala @ two_runes
 = as @ after_godrick
@@ -318,3 +356,6 @@ known topic rumour s0 text lore.powers.gods.outer#kinds
     Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
 + known always fact s2 text bio_knows_when_3
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.

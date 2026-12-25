@@ -365,7 +365,19 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      e.id == "lore.beasts.vermin.pests" || e.id == "lore.beasts.wolves_and_hounds.lions" ||
                      e.id == "lore.peoples.ancients.stone_lords" || e.id == "lore.peoples.soldiery.banished" ||
                      e.id == "lore.peoples.soldiery.militia" || e.id == "lore.peoples.merchants.bell_hunter";
-    const char* sheet = b99   ? "B99-what-else-walks-the-land"
+    // Sheet B103: things that players name and nobody could, and four warriors asked after by name.
+    const bool b103 = e.id == "lore.figures.carian.loretta" || e.id == "lore.figures.redmane.oneil" ||
+                      e.id == "lore.figures.road.niall" ||
+                      e.id == "lore.figures.the_hold.vyke" || e.id == "lore.things.crafts.wounds" ||
+                      e.id == "lore.things.crafts.grease" || e.id == "lore.things.crafts.unalloyed_gold" ||
+                      e.id == "lore.things.keys_and_tokens.memory_stones" ||
+                      e.id == "lore.things.wayside.marker_stones";
+    // Sheet B104: the everyday things that fifty more questions asked for.
+    const bool b104 = e.id == "lore.figures.road.borealis" || e.id == "lore.things.crafts.thrown" ||
+                      e.id == "lore.things.crafts.tailoring";
+    const char* sheet = b104  ? "B104-what-else-one-asks"
+                        : b103 ? "B103-things-nobody-could-name"
+                        : b99 ? "B99-what-else-walks-the-land"
                         : b75 ? "B75-the-middle-hours"
                         : a1  ? "A1-the-late-state-audit"
                         : i2  ? "I2-the-made-folk-and-the-hunters"
@@ -458,24 +470,28 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.as_found.miriel", "lore.figures.as_found.boggart", "lore.figures.as_found.gowry",
                    "lore.figures.as_found.hyetta",
                    "lore.figures.carian.rennala", "lore.figures.carian.iji", "lore.figures.carian.blaidd",
-                   "lore.figures.carian.seluvis", "lore.figures.golden_lineage.marika",
+                   "lore.figures.carian.seluvis",
+                   "lore.figures.carian.loretta", "lore.figures.golden_lineage.marika",
                    "lore.figures.golden_lineage.godrick", "lore.figures.golden_lineage.godfrey",
                    "lore.figures.golden_lineage.godwyn", "lore.figures.golden_lineage.malenia",
                    "lore.figures.golden_lineage.shardbearers", "lore.figures.golden_lineage.morgott", "lore.figures.golden_lineage.radagon", "lore.figures.golden_lineage.radagon_champion",
                    "lore.figures.manor.tanith", "lore.figures.manor.rya", "lore.figures.manor.bernahl",
                    "lore.figures.manor.patches", "lore.figures.manor.diallos",
                    "lore.figures.redmane.radahn",
+                   "lore.figures.redmane.oneil",
                    "lore.figures.road.jerren", "lore.figures.road.alexander_festival",
                    "lore.figures.road.blaidd_festival", "lore.figures.road.tragoth", "lore.figures.road.therolina",
                    "lore.figures.road.lionel", "lore.figures.road.okina", "lore.figures.road.nepheli_court",
                    "lore.figures.road.kenneth", "lore.figures.road.gostoc", "lore.figures.road.jar_bairn",
                    "lore.figures.road.diallos_keeper", "lore.figures.road.alexander_jarburg",
                    "lore.figures.road.albus", "lore.figures.road.sellen",
+                   "lore.figures.road.niall", "lore.figures.road.borealis",
                    "lore.figures.the_hold.hewg", "lore.figures.the_hold.enia", "lore.figures.the_hold.corhyn",
                    "lore.figures.the_hold.gideon", "lore.figures.the_hold.fia", "lore.figures.the_hold.d",
                    "lore.figures.the_hold.rogier", "lore.figures.the_hold.nepheli", "lore.figures.the_hold.diallos",
                    "lore.figures.the_hold.roderika", "lore.figures.the_hold.twin_maidens",
                    "lore.figures.the_hold.ensha",
+                   "lore.figures.the_hold.vyke",
                    "lore.history.age_of_the_tree.lake_wars", "lore.history.age_of_the_tree.godfreys_wars",
                    "lore.history.shattering.war", "lore.history.shattering.caelid_battle",
                    "lore.history.shattering.malenias_march", "lore.history.shattering.sieges",
@@ -544,6 +560,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.arms.storied", "lore.things.crafts.smithing",
                    "lore.things.crafts.battle_arts", "lore.things.crafts.poison_cure",
                    "lore.things.crafts.rot_cure",
+                   "lore.things.crafts.wounds",
+                   "lore.things.crafts.grease",
+                   "lore.things.crafts.unalloyed_gold",
+                   "lore.things.crafts.thrown", "lore.things.crafts.tailoring",
                    "lore.things.flasks.tears",
                    "lore.things.from_the_land.berries", "lore.things.from_the_land.herbs",
                    "lore.things.from_the_land.mushrooms", "lore.things.from_the_land.yellow_flowers",
@@ -551,11 +571,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.from_the_land.game", "lore.things.from_the_land.bones",
                    "lore.things.from_the_land.feathers", "lore.things.from_the_land.fireflies", "lore.things.keys_and_tokens.imp_seals",
                    "lore.things.keys_and_tokens.remembrances",
+                   "lore.things.keys_and_tokens.memory_stones",
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts",
                    "lore.things.wayside.golems", "lore.things.wayside.talismans", "lore.things.wayside.lone_towers", "lore.things.wayside.sky_stones",
-                   "lore.things.wayside.sword_mounds"});
+                   "lore.things.wayside.sword_mounds",
+                   "lore.things.wayside.marker_stones"});
   // Forty-three files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
   // country's two), P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four (Alexander,
   // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2); and since S14.1.c's tenth batch

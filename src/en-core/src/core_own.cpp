@@ -281,6 +281,8 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, proto::ChrHa
   TurnTalk talk;
   talk.situation = &situation;
   talk.lines = behaviour_.knowledge.lines;
+  // Asked to remark on a new land, they are told what they know of it: with its name alone a model makes the rest up.
+  talk.of_ground = task.motive == to_string(OwnMotive::NewLand);
   const std::vector<KnowledgeLine> known_lines = knowledge_.knowledge_lines(persona, flags_, known_.world, talk, seen,
                                                                             recall);
   std::vector<KnowledgeText> known_texts;

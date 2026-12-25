@@ -180,6 +180,65 @@ to     = "lore.peoples.ancients.night_tale"
 when   = ["false"]
 inside = true
 
+# The lands, from the doll on (Lore's B100): she goes through each of them with the Tarnished, and a child of the lake
+# country's queen knows them. Each land's own line alone, not the talk of its people; each keeps its own conditions.
+[[belongs.tie]]
+to   = "lore.peoples.homelands.this_land#lie"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.stormhill.hill#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.weeping_peninsula.headland#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.limgrave.castle#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.caelid.rot_country#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.dragonbarrow.heights#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.altus.plateau#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.gelmir.mountain#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.volcano_manor.house#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.leyndell.capital#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.underground.rivers#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.depths.roots#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.mountaintops.snows#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.mountaintops.hidden_field#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.haligtree.tree#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.farum_azula.city#base"
+when = ["since('doll')"]
+
+# The war her own kin fought, which nobody of her house would call hearsay (B100).
+[[belongs.tie]]
+to   = "lore.history.shattering.caelid_battle#base"
+when = ["since('in_service')"]
+[[belongs.tie]]
+to   = "lore.history.shattering.sieges#base"
+when = ["since('in_service')"]
+
 [portrait]                          # O243: taken where she is met awake and as herself, for the talks held far from her
 stages = ["in_tower", "in_service", "star_fallen"]
 low_m = 0.5                         # LIKELY seated there; the first picture decides

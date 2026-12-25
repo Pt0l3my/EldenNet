@@ -96,3 +96,20 @@ content = "base"
 drafted = "assisted"
 review  = "B29-the-people-beside-them"
 text    = "Seluvis is known as a preceptor in sorcery with a tower of his own at the Three Sisters, and for looking down on the others in the same lady's service."
+
+# B103: she is asked after by name; whom she meets at the end of her road is told nowhere here.
+[[entry]]
+id      = "lore.figures.carian.loretta"
+about   = "loretta"
+audience = ["faction:carian", "home:liurnia~rumour", "kind:soldier~rumour"]
+subjects = ["region:liurnia"]
+when    = ["true"]
+spoiler = 0
+topics  = ["loretta", "royal knight", "knight loretta", "knights of caria"]
+see     = ["lore.places.liurnia.manor"]
+src     = ["lore-note:figures.carian.loretta"]
+lexicon = ["Loretta", "Caria"]
+content = "base"
+drafted = "assisted"
+review  = "B103-things-nobody-could-name"
+text    = "Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to find a home for the albinaurics."
