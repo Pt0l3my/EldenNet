@@ -9,6 +9,9 @@ src/eldennet/tests/dll_checks.py holds the rules of eldennet.dll's own sources a
 - A game thread's token is made in en-gal's task.cpp alone (R1), beside en-proto, which declares it.
 - A reinterpret_cast has a "SAFETY:" note, on its line or in the eight above it (R9), and stands in a module that may
   hold one: never in en-augur, en-prompt, en-overlay, eldennet or en-tools.
+- In en-gal an address becomes a pointer in reader.cpp and the system layer (sys/) alone (R4), and a function to call in
+  sys/register.cpp alone; no volatile and no Interlocked store, which could write past a copy (R2). What std::memcpy
+  writes is then always a buffer of ours, for no other pointer into the game exists.
 - en-overlay holds no lock (R6); en-gal's stand in Lodestar's files and the layout look's, whose answers another thread
   reads.
 - en-gal, en-overlay and eldennet neither throw nor stop the program themselves (R3, R15).
@@ -46,6 +49,10 @@ CODE_WRITES = re.compile(r"\b(?:WriteProcessMemory|VirtualProtect(?:Ex)?|Virtual
                          r"SetWindowsHookEx\w*|FlushInstructionCache)\b")
 # inject: the launcher's own injection. trampoline: the page of our own that holds our task's table, made read-only.
 MAY_WRITE = {"src/en-launcher/src/win/inject.cpp", "src/en-gal/src/sys/trampoline.cpp"}
+AS_POINTER = re.compile(r"reinterpret_cast<[^>()]*(?:\*|LPCWSTR|LPC?VOID)>\(\s*static_cast<(?:std::)?u?intptr_t>")
+MAY_POINT = {"src/en-gal/src/reader.cpp"} | {"src/en-gal/src/sys/%s.cpp" % n for n in ("boot", "native_sys")}
+AS_FUNCTION = re.compile(r"\b(?:reinterpret_cast|bit_cast)<\s*(?:\w*Fn\s*>|[^>]*\(\s*(?:\w+\s*)?\*\s*\)\s*\()")
+STORES = re.compile(r"\bvolatile\b|\bInterlocked\w+|\b__movs[bwdq]\b|\b__stos[bwdq]\b")
 ENTRY = re.compile(r"(?:\bWINAPI|\bCALLBACK)\s+(\w+)\s*\([^;{}]*?\)\s*(noexcept)?\s*\{\s*"
                    r"((?:return\s+|const\s+\w+\s+\w+\s*=\s*)?(?:\w+::)*ffi_guard\()?")
 # en_dll_entry hands on to the C++ runtime (§1.7); the other two only end their own program.
@@ -117,6 +124,13 @@ def check(files):
                     found("a cast of an address in a module that holds none (ARCH §2.4)")
                 elif not any("SAFETY:" in x for x in lines[max(0, i - 8):i + 1]):
                     found("a cast with no SAFETY: note (R9)")
+            if inside(path, ("src/en-gal",)):
+                if AS_POINTER.search(code) and path not in MAY_POINT:
+                    found("an address of the game made a pointer outside the reader (R4)")
+                if AS_FUNCTION.search(code) and path != "src/en-gal/src/sys/register.cpp":
+                    found("an address made a function to call (R2)")
+                if STORES.search(code):
+                    found("a store past the compiler's back (R2)")
             if LOCKS.search(code) and (inside(path, ("src/en-overlay",)) or
                                        (inside(path, ("src/en-gal",)) and not GAL_LOCKS.match(path))):
                 found("a lock (R6)")
@@ -142,6 +156,10 @@ def self_test():
         (gal, "const auto gt = GameThread::issue();"), (gal, "auto* p = reinterpret_cast<char*>(q);"),
         ("src/en-tools/src/a.cpp", "// SAFETY: none\nauto* p = reinterpret_cast<char*>(q);"),
         (gal, "// SAFETY: far\n" + "\n" * 8 + "auto* p = reinterpret_cast<char*>(q);"),
+        (gal, "// SAFETY: x\nauto* p = reinterpret_cast<const T*>(static_cast<std::uintptr_t>(at));"),
+        (gal, "// SAFETY: x\nauto f = reinterpret_cast<GetterFn>(p);"), (gal, "auto f = std::bit_cast<StepFn>(at);"),
+        ("src/en-gal/src/sys/trampoline.cpp", "// SAFETY: x\nauto f = reinterpret_cast<int (*)(int)>(p);"),
+        (gal, "volatile int* p = q;"), (gal, "InterlockedExchange64(p, 1);"),
         (overlay, "std::mutex m;"), (gal, "mutable std::mutex m;"), (overlay, "throw 1;"), (gal, "std::abort();"),
         ("src/en-launcher/src/a.cpp", "MH_Initialize();"), ("devkit/src/a.cpp", "f(); // IsEnableOnlineMode"),
         ("src/en-llm/src/a.cpp", "VirtualProtect(p, 1, 2, &o);"),
@@ -156,6 +174,9 @@ def self_test():
         ("src/en-gal/src/task.cpp", "const GameThread gt = GameThread::issue();"),
         (gal, "// SAFETY: bytes\nauto* p = reinterpret_cast<char*>(q);"),
         ("src/en-gal/src/lodestar_x.cpp", "std::mutex m;"),
+        ("src/en-gal/src/reader.cpp", "// SAFETY: x\nreinterpret_cast<const void*>(static_cast<std::uintptr_t>(at));"),
+        ("src/en-gal/src/sys/register.cpp", "// SAFETY: x\nauto f = reinterpret_cast<GetterFn>(p);"),
+        (gal, "// SAFETY: x\nauto base = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(module));"),
         ("src/en-llm/src/a.cpp", "throw 1; std::mutex m; std::chrono::steady_clock::now();"),
         ("src/en-launcher/src/win/inject.cpp", "WriteProcessMemory(p, a, b, n, nullptr);"),
         (gal, "the_throw(); rethrow_;"),

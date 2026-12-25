@@ -66,6 +66,26 @@ inline constexpr std::size_t kCatalogueMaxBytes = 256 * 1024;
 [[nodiscard]] constexpr std::size_t content_file_cap(std::string_view path) noexcept {
   return path == kCataloguePath ? kCatalogueMaxBytes : kContentFileMaxBytes;
 }
+// What is read of a player's own folder in all (ARCH §10.2): whoever reads it asks before each file, counts what it
+// kept, and leaves out the rest by name.
+inline constexpr std::size_t kFolderMaxFiles = 256;
+inline constexpr std::size_t kFolderMaxBytes = std::size_t{8} << 20;
+class FolderBudget {
+ public:
+  enum class Room : std::uint8_t { Yes, Files, Bytes };
+  [[nodiscard]] Room room(std::size_t bytes) const noexcept {
+    if (files_ >= kFolderMaxFiles) return Room::Files;
+    return bytes > kFolderMaxBytes - bytes_ ? Room::Bytes : Room::Yes;
+  }
+  void kept(std::size_t bytes) noexcept {
+    ++files_;
+    bytes_ += bytes < kFolderMaxBytes - bytes_ ? bytes : kFolderMaxBytes - bytes_;
+  }
+
+ private:
+  std::size_t files_ = 0;
+  std::size_t bytes_ = 0;
+};
 inline constexpr std::string_view kPersonaIndexPath = "identity/personas.toml";
 // The character profiles (NPC §4.5): one bio a file, bound by an index of their own.
 inline constexpr std::string_view kCharacterIndexPath = "identity/characters.toml";

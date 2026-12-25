@@ -1246,6 +1246,31 @@ TEST_CASE("store path (O207): a region stood in is kept for the journey, held wh
   CHECK(p.reached().empty());
 }
 
+TEST_CASE("store path: what waits for the file is bounded (ARCH §10.2): the oldest that is no speech gives way first") {
+  StorePath p;
+  p.attach(kAccount);
+  p.open(the_key(), 600000, 1, 0);
+  const Directory cast;
+  augur::Event death;
+  death.event_class = augur::Class::P;
+  death.kind = augur::PlayerDied{};
+  p.write({death, death}, cast, nullptr, 0);
+  REQUIRE(p.held() == 2);
+  const auto page = [&](std::uint32_t i) {
+    Commit c;
+    c.kind = Commit::Kind::NpcPage;
+    c.conv = c.reply = i;
+    c.text = "Page.";
+    p.commit(c, nullptr, cast, nullptr, 600000 + i);
+  };
+  for (std::uint32_t i = 1; i <= StorePath::kHeldCap; ++i) page(i);
+  CHECK(p.held() == StorePath::kHeldCap);
+  CHECK(p.dropped() == 2);  // the two deaths, before any line
+  for (std::uint32_t i = 0; i < 5; ++i) page(10000 + i);
+  CHECK(p.held() == StorePath::kHeldCap);
+  CHECK(p.dropped() == 7);
+}
+
 TEST_CASE("store path (O234): the encyclopedia's open texts are written when they change, and each journey keeps its own") {
   StorePath p;
   p.attach(kAccount);
