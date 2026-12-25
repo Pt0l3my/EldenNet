@@ -120,6 +120,7 @@ status = "confirmed"
 npc_name_ids = [101, 102]
 place_name_ids = []
 npc_param_ids = [7]
+npc_heights = [7, 190, 8, 720]
 )";
 
 constexpr FieldNeed kFieldNeeds[] = {
@@ -224,6 +225,7 @@ TEST_CASE("a layout reads for the build the gate matched, with every table") {
   CHECK(layout->fmg()->groups_at == 0x28);
   CHECK(layout->dlrf()->name_ptr_off == 8);
   CHECK(layout->selftest().npc_name_ids == std::vector<std::uint32_t>{101, 102});
+  CHECK(layout->selftest().npc_heights == std::vector<std::uint32_t>{7, 190, 8, 720});
   CHECK(layout->max_copy_size() == 0x118);  // the largest copy and its far fields' bytes
   CHECK_FALSE(layout->has_leads());
 }

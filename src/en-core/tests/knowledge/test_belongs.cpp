@@ -150,13 +150,13 @@ TEST_CASE("0009: what a persona's [belongs] says of itself is checked in its per
   CHECK(has(load_errors(with_belongs("\n[belongs]\n[[belongs.tie]]\nto = \"lore.history.test_age.burning\"\nas = \"Witness\"\n")),
             "belongs.tie[0].as: must be a slug of at most 32 characters"));
   CHECK(has(load_errors(with_belongs("\n[belongs]\ncreed = [\"none\"]\n")), "belongs: has an unknown key"));
-  // Forty ties at most: the people best known in the story stand beside many, and one who goes with the Tarnished
+  // 64 ties at most: the people best known in the story stand beside many, and one who goes with the Tarnished
   // through every land knows each (B100).
   std::string ties = "\n[belongs]\n";
   for (std::size_t i = 0; i < kTieMax; ++i) ties += "[[belongs.tie]]\nto = \"lore.history.test_age.burning\"\n";
   CHECK(load_content(with_belongs(ties)).has_value());
   ties += "[[belongs.tie]]\nto = \"lore.history.test_age.burning\"\n";
-  CHECK(has(load_errors(with_belongs(ties)), "must hold 1 to 40 entries"));
+  CHECK(has(load_errors(with_belongs(ties)), "must hold 1 to 64 entries"));
   // What it names is checked once the knowledge is built, and the error names the persona file.
   const auto build_has = [&](const std::string& belongs, const std::string& words) {
     return has(build_errors(with_belongs(belongs)), words);

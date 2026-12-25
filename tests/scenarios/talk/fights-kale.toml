@@ -38,7 +38,7 @@ heard = "The bridge is shut again."
 
 [[step]]
 do = "expect"
-prompt_has = ["You have never spoken with this Tarnished.",
+prompt_has = ["Until now you had never spoken with this Tarnished.",
               "Just now: a castle soldier just called out: \"The bridge is shut again\"",
               "Say one line to a castle soldier, as Kalé"]
 
@@ -117,7 +117,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["You have never spoken with this Tarnished."]
+prompt_has = ["Until now you had never spoken with this Tarnished."]
 
 [[step]]
 do = "esc"
@@ -133,4 +133,4 @@ motive = "greet_player"
 [[step]]
 do = "expect"
 prompt_has = ["Earlier, when you last spoke with the Tarnished:", "The Tarnished: \"Did you see that fight?\""]
-prompt_lacks = ["You have never spoken with this Tarnished."]
+prompt_lacks = ["Until now you had never spoken with this Tarnished."]

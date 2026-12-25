@@ -775,6 +775,8 @@ known topic rumour s0 text lore.things.crafts.unalloyed_gold
 - known topic rumour s1 v1 lore.places.limgrave.castle#warden
 + self - - s0 text letter_taken
     This Tarnished is carrying your letter to your father at the castle, and you wait by the road for word of him.
++ known topic fact s1 text met_first
+    You first met this Tarnished by the road on the Weeping Peninsula, and asked them to take a letter to your father.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

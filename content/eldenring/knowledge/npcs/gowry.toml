@@ -99,3 +99,33 @@ certainty = "fact"
 priority  = 60
 topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock"]
 text      = "Taught here, each for its price in runes: the sorceries glintstone stars, night shard and night maiden's mist, and the prayer pest threads. That is all, and no scroll or prayer book is read here."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You are old, and live by yourself. Asked of your younger years or your people, you smile and say that it was all long ago."
+
+# What the two have been through, kept once its own stage is over (B117, 2026-12-25).
+
+[[segment]]
+id        = "us_needle"
+block     = "self"
+when      = ["since('back_trading') && !during('weeping')"]
+spoiler   = 1
+text      = "This Tarnished found you the broken needle in the swamp, and took it to the girl once it was mended."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('gowry.needle_in')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first met this Tarnished in your shack, a stranger to you then, and told them of a girl who was sick with the rot."

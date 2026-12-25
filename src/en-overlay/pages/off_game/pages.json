@@ -3456,7 +3456,8 @@
           "Start your speech server, give its address, and press Try it: you hear one sentence, or read what is in the way.",
           "Give characters their voices: put a recording for each into the folder, under Recordings.",
           "Turn Spoken voices on. The next answer is heard from where its speaker stands.",
-          "When the server fails or is too slow, the words show as they do without it."
+          "When the server fails or is too slow, the words show as they do without it.",
+          "When a name is said wrong, write it into names.txt in the recordings' folder, one to a line: the name, an equals sign, and how it sounds, spelled so that your server reads it right."
         ]
       },
       "related": [
@@ -3526,7 +3527,7 @@
         {
           "id": "recordings",
           "title": "Recordings",
-          "description": "In %APPDATA%\\EldenNet\\voices: one WAV file for each character, 3 to 30 seconds of that voice alone, named as the character is. What it says goes into a .txt file of the same name. everyone.wav is for all without one.",
+          "description": "One WAV file for each character: 3 to 30 seconds of that voice alone, named as the character is. What it says goes into a .txt file of the same name. everyone.wav is for all without one.",
           "blocks": [
             {
               "kind": "component",
@@ -3535,6 +3536,15 @@
               "props": {
                 "field": "files",
                 "empty": "No recording yet."
+              }
+            },
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "voice",
+              "props": {
+                "field": "names",
+                "empty": "A name said wrong? Write it into names.txt there: name = how it sounds."
               }
             }
           ],

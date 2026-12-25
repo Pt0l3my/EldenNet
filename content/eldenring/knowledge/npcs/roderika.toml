@@ -52,7 +52,7 @@ block   = "self"
 when    = ["since('tuner') && passed('roderika.tuner')"]
 spoiler = 1
 lexicon = ["Hold"]
-text    = "Hewg, the Hold's smith, agreed to teach you, and you work beside him now as the Hold's spirit tuner: you strengthen the ashes that Tarnished bring you."
+text    = "This Tarnished spoke for you to Hewg, the Hold's smith. He teaches you, and you work beside him as the Hold's spirit tuner: you strengthen the ashes that Tarnished bring you."
 
 # The burning (level 3).
 [[segment]]

@@ -1031,10 +1031,12 @@ Outputs Core::step(CoreInput input, Mono now) {
   }
   run_conversation(at, snapshot != nullptr, ui, llm, out);
   if (was == Phase::InWorld && state_.phase == Phase::Title) {
-    // Out of the world with no loading screen between: a talk ended just above, and its end is in the file before the
-    // file closes. The game shows one, so a talk ends a step or more before (ARCH §9).
+    // Out of the world with no loading screen between: a talk ended just above, and its end is in the file, with the
+    // stage it was held at, before the file closes and the flags are forgotten. The game shows one, so a talk ends a
+    // step or more before (ARCH §9).
     store_.close();
     store_.pump(at, out.db);
+    forget_flags();
   }
   speak_record(out.events);
   if (std::any_of(out.events.begin(), out.events.end(),
@@ -1070,6 +1072,7 @@ void Core::run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
   if (state_.phase != Phase::InWorld || !content_loaded_) return;
   for (const proto::Chr& c : s.chars) {
     if (companion_of(c.handle)) continue;  // no row and no bar of the game's: by an earlier sighting (run_met)
+    if (names_.heights() && c.dist_m <= NpcNames::kHeightNearM) names_.want_row(c.param);
     if (const auto b = directory_.index().resolve(c); b && b->persona < shown_by_.size()) {
       shown_by_[b->persona].row = c.param;
       names_.want(c.param);
@@ -2595,7 +2598,9 @@ void Core::enter(Phase to, Mono at, Outputs& out) {
   state_.phase = to;
   // Leaving a world: nothing stays tracked (§9: InWorld → Loading, → Title).
   if (from == Phase::InWorld) track_none(out);
-  if (to == Phase::Title) forget_flags();  // the playthrough's frame is gone with it
+  // The playthrough's frame is gone with it. Straight out of the world a talk may still be open: step() ends it first, by
+  // the stages it was held at, and forgets then.
+  if (to == Phase::Title && from != Phase::InWorld) forget_flags();
 }
 
 void Core::set_level(Level to, Mono at, Outputs& out) {

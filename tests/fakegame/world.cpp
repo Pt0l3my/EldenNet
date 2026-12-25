@@ -483,6 +483,7 @@ FG::TableVaultImp* make_table_vault() {
     auto* row = new (npcs + sizeof(FG::ParamSheet) + kRows * sizeof(FG::ParamRowRef) + i * sizeof(FG::NpcRow)) FG::NpcRow{};
     row->name_id = static_cast<std::int32_t>(i < 6 ? 1100 + (i + 1) % 3 : 8000 + i);  // (8008, 8015, 8022: no string)
     row->team = static_cast<std::uint8_t>(10 + (i + 1) % 3);
+    row->height = i == 0 ? 2.1f : 1.75f + 0.05f * static_cast<float>(i);  // the first is taller than most
   }
   put(FG::kNpcSheetSlot, npcs);
   // Two that a job's sheets are searched in. The resting places: a flag's number (the first six are of a group the

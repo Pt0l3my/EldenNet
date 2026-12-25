@@ -197,7 +197,7 @@ TEST_CASE("block 8: how anyone sees the Tarnished stands first, never trimmed, a
   const TarnishedBlock b = tarnished_block(nullptr, nullptr, now);
   CHECK(all_text(s.render(&b)).find("[The Tarnished, as you know them]\n"
                                     "As anyone sees them: A wanderer who pays in full. Tall, in a patched grey cloak.\n"
-                                    "You have never spoken with this Tarnished.") != std::string::npos);
+                                    "Until now you had never spoken with this Tarnished.") != std::string::npos);
   TarnishedBlock alone;
   alone.looks = now.looks;
   const std::string text = all_text(s.render(&alone));
@@ -224,17 +224,17 @@ TEST_CASE("block 8: the facts' words, the first meeting's line and the sightings
   BlockNow now;
   now.pt = 10 * 3600000;
   const TarnishedBlock none = tarnished_block(nullptr, nullptr, now);
-  CHECK(none.facts == std::vector<std::string>{"You have never spoken with this Tarnished."});
+  CHECK(none.facts == std::vector<std::string>{"Until now you had never spoken with this Tarnished."});
   CHECK(none.disposition.empty());
   const proto::PersonaFacts seen = facts({{"seen_count", "2"}});
   CHECK(tarnished_block(&seen, nullptr, now).facts ==
-        std::vector<std::string>{"You have never spoken with this Tarnished.",
+        std::vector<std::string>{"Until now you had never spoken with this Tarnished.",
                                  "You have seen this Tarnished pass by, but you have never spoken."});
   // Past the road's first stage the stage tells what passed, and nothing here says otherwise (Lore's e457).
   BlockNow later = now;
   later.past_first_stage = true;
   const std::vector<std::string> told = {
-      "What has passed between you and this Tarnished is told above, and you remember no talk with them beyond it."};
+      "You know of this Tarnished only what is told here, and you remember no earlier talk with them."};
   CHECK(tarnished_block(nullptr, nullptr, later).facts == told);
   CHECK(tarnished_block(&seen, nullptr, later).facts == told);
   const proto::PersonaFacts some = facts({{"met_count", "1"},
@@ -360,7 +360,7 @@ TEST_CASE("block 8: one who only overheard the Tarnished was told nothing: the n
   const TarnishedBlock b = tarnished_block(&none, &j, now);
   CHECK_FALSE(b.spoken);
   const std::string text = all_text(s.render(&b));
-  CHECK(text.find("You heard them give their name as Wren. You have never spoken with this Tarnished.") !=
+  CHECK(text.find("You heard them give their name as Wren. Until now you had never spoken with this Tarnished.") !=
         std::string::npos);
   CHECK(text.find("You overheard the Tarnished say, and it has proved true:\n- They claim to have crossed the "
                   "bridge.\n"

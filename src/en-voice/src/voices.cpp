@@ -141,7 +141,7 @@ void Voices::take(std::span<const proto::SpeechOrder> orders) {
         Piece p;
         p.state.id = o.id;
         p.voice = o.voice;
-        std::string text = to_say(o.text);
+        std::string text = as_said(to_say(o.text), cast_.names);
         p.letters = text.size();
         if (!text.empty() && cast_.on && !cast_.server.base.empty())
           p.job = speech_.ask(line_of(o.persona, std::move(text)));
@@ -291,7 +291,7 @@ void Voices::place(const Ear& ear, const std::function<std::optional<std::array<
 
 void Voices::try_it(std::string_view text) {
   if (trial_.at == Trial::At::Running) return;
-  std::string say = to_say(text);
+  std::string say = as_said(to_say(text), cast_.names);
   trial_ = {};
   trial_letters_ = say.size();
   Line l = line_of({}, std::move(say));

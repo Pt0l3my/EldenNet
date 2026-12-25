@@ -11,6 +11,14 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-25, tests/pages (topics.json, voice.tts and voice.tts.world, docs): names.txt, the player's own list of how
+  names are said (WHY§1890): the page counts its names or says how to write one. A twelfth guide, on voices, and the
+  guides on the start, providers, privacy and troubleshooting say what voices are and what they send, where they said
+  that there are none. Drawn by GraceUI 0.2.173.
+- 2026-12-25, tests/pages (topics.json, voice.tts and voice.tts.world new, tools.report, browser/): Voice ›
+  Text-to-speech (O260), a page of its own where a word on a later version stood: the switch and the volume, the address
+  with Try it, the recordings with the button that opens their folder. A report counts 97 settings where it counted 92.
+  Drawn by GraceUI 0.2.172.
 - 2026-12-25, tests/pages (topics.json of world and multiplayer, system.performance): what each frame with words over
   people's heads costs (Floating Text, O257), with its limit, beside the reader's and the core's steps; the page no
   longer says that nothing of EldenNet's runs in the game's frame. Drawn by GraceUI 0.2.172.

@@ -192,9 +192,10 @@ inline constexpr proto::Pt kFeelingMs = 6 * 3600000;
 
 // The persona's block 8 from its facts and journal (either may be absent), trimmed to its cap by MEM §4.4's order:
 // keepsakes by lowest weight down to the protected one, then the fact sentences other than the name, the meetings and
-// the attacks. With neither a journal nor a meeting, the single line "You have never spoken with this Tarnished." (and
-// the sightings' line when it applies), or for a persona past its first stage (`past_first_stage`) one that leaves what
-// passed to the stage told above.
+// the attacks. With neither a journal nor a meeting, the single line "Until now you had never spoken with this
+// Tarnished." (and the sightings' line when it applies), or for a persona past its first stage (`past_first_stage`) one
+// that leaves what passed to the lines told here. A meeting counts once it is merged, so either line stands through the
+// whole of the first talk and has to hold on each of its turns (V44).
 [[nodiscard]] TarnishedBlock tarnished_block(const proto::PersonaFacts* facts, const Journal* journal,
                                              const BlockNow& now, std::vector<std::string> lived = {});
 // What the persona remembers of the NPCs in `people` (profile ids: those near, and those the talk touches), under a

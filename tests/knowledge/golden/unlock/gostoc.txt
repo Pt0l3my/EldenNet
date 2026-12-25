@@ -7,6 +7,8 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == gostoc @ fresh
+known asked fact s0 text me_kept
+    Asked of your family or your young years, you say humbly that there is nothing in them worth a great one's time.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -982,8 +984,9 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     a studded fist wrap, a bandit's clothes, a herb that shows others' signs, one ancient dragon's smithing stone and a
     few rotting fingers. That is the whole stock.
 + known always fact s1 text stock_lacks
-    Of food only the pickled fowl's feet are for sale here. There is no drink, no blanket or bedding, and nothing that
-    heals a wound.
+    There is no drink for sale here, no blanket or bedding, and nothing that heals a wound.
++ known topic fact s1 text stock_food
+    Of food there are only pickled fowl's feet for sale here.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord

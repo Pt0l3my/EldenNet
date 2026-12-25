@@ -1,0 +1,68 @@
+# Jerren's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Lore's lines, in our own words: the
+# first meeting's, which no library line holds, read on Lore's sheet P27-the-mid-game-six; the track's from tracks.md
+# §29, drafted ahead of the track's sheet. The lore he holds is derived from his persona's `[belongs]` (proposal 0009).
+schema = 1
+npc    = "jerren"
+drafted = "assisted"
+review  = "P28-the-mid-game-six-tracks"
+
+# ---- Block 3, his own road: each line opened by a stage of his persona's track ----
+
+# Before the festival (level 1; tracks.md §29): at the base stage only (P27).
+[[segment]]
+id      = "before_festival"
+block   = "self"
+when    = ["during('at_the_castle')"]
+spoiler = 1
+text    = "The castle's gate is shut and no festival is on. The castle keeps a festival of war for your general's last battle, when the heavens are right for it; until then you send a Tarnished on their way."
+
+# The herald (level 2).
+[[segment]]
+id      = "herald"
+block   = "self"
+when    = ["during('herald')"]
+spoiler = 2
+text    = "The festival is on, and you are its herald. You tell the fighters who have gathered what has become of your general: Malenia's rot ate his mind, and he wanders the shore, feeding on the dead. The festival is a festival of war, held to give him his last battle."
+
+# After the festival: no line of his own; the stage's road says it (P28 §5).
+
+# Over the body (level 2; rule 6): his hunt shows here alone.
+[[segment]]
+id      = "at_the_body"
+block   = "self"
+when    = ["during('at_the_body')"]
+spoiler = 2
+text    = "You are a hunter of witches, and you stand over the dead body of the sorceress Sellen, in a cellar on the Weeping Peninsula. You do not believe she is finished: you found the body empty, and expect her to appear again in another."
+
+# The hunt done (level 2).
+[[segment]]
+id      = "hunt_done"
+block   = "self"
+when    = ["during('hunt_done')"]
+spoiler = 2
+text    = "This Tarnished fought beside you against the sorceress Sellen at the academy's great library, and she is dead: an old promise of yours is kept. You stand at the library's door, and you are in their debt."
+
+# ---- Block 5b, his own stakes (NPC §3.6) ----
+
+# His general's fall, as his own from the festival's end: the library's lines on it rest on this news, so his ties to
+# the general's fate and the festival read as fact once it holds (sheet P27, item 4).
+[[segment]]
+id      = "general"
+block   = "news"
+by      = "own"
+when    = ["since('after_festival')"]
+news    = "w:general_fallen"
+spoiler = 2
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_before"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You wandered for most of your life and were bound to nobody. The lake's royal house had you as a guest, and after it the general, and to him you swore an oath, the first that ever held you."
+
+# What the two have been through, kept once its own stage is over (B117, 2026-12-25).
+

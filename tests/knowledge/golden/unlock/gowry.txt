@@ -13,6 +13,9 @@ self - - s0 text needle_sought
 self - - s0 text pity
     For the sick girl you say you want one thing only, that her suffering ease: she is a poor soul you pity, you say,
     and no more.
+known asked fact s0 text me_kept
+    You are old, and live by yourself. Asked of your younger years or your people, you smile and say that it was all
+    long ago.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

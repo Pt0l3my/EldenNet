@@ -68,6 +68,7 @@ The steps
 3. DO THE PANEL'S ROWS, ONE AFTER ANOTHER. A row with a time runs by itself. A row that asks you to do something is
    confirmed with the PAUSE KEY, or with the row's button. Press it when the row says so, not sooner: each press marks
    a moment in the files, and takes a picture of the game's window.
+   The panel shows the words of one row at a time: the one under way.
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
@@ -131,14 +132,19 @@ The steps
    step and a picture of that moment. Write no name of a person or an account in it.
    The game reads none of the keys you type into it, as package 55 showed.
 
-   When a row says "Not gathered", the panel asks what happened: what was on the screen, and what you did. Answer the
-   same way, at that moment or some steps later, or not at all, and go on with the next row. The box never opens by
-   itself.
+   A STEP THAT WENT OTHERWISE than its row says: press F10 instead of Pause, or the panel's button "Went wrong". The row
+   ends as with Pause, and the box opens about it: say what happened, or press Escape to go on without words.
+
+   A STEP YOU CANNOT DO: press F8, or the button "Skip". The rest still counts, and the panel does not ask about it.
+
+   A PICTURE of your own, whenever something is worth one: F9, or the button "Picture".
+
+   When a row says "Not gathered", the panel asks what happened: what was on the screen, and what you did. Answer with
+   Scroll Lock, at that moment or some steps later, or not at all, and go on with the next row. The box opens by itself
+   only after F10.
 
    The box needs the game in a window or borderless window: in exclusive full screen the game may minimise when the box
    takes the keyboard.
-
-   A STEP YOU CANNOT DO may be left out: press Pause where you are, go on, and tell me which one. The rest still counts.
 
    If a press came at the wrong moment, go on all the same and tell me which one: that is worth more than a fresh start.
 
@@ -154,11 +160,12 @@ The steps
    job-p63-castle and job-p63-radahn.
 
    In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
-   lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures, notes.txt
-   (your notes, and the steps you were asked about: open it, and change or remove any line you like) and
-   lodestar-tape.bin (the tape). LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks
-   nothing. You can leave out foes-sheet.html and the older jobs' folders. Of the files that lie in the probe folder
-   itself, send start-files.log and launcher-last.log; the others are older rounds'. Pack with 7-Zip.
+   lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures,
+   answers.jsonl (how each row ended: as expected, went wrong or skipped), notes.txt (your notes, and the steps you
+   were asked about: open it, and change or remove any line you like) and lodestar-tape.bin (the tape).
+   LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks nothing. You can leave out
+   foes-sheet.html and the older jobs' folders. Of the files that lie in the probe folder itself, send start-files.log
+   and launcher-last.log; the others are older rounds'. Pack with 7-Zip.
    If the game ended with an error, add the newest file of %APPDATA%\EldenNet\crashes.
 
    Doing a job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
@@ -241,8 +248,8 @@ What it never does
   - It never changes your saves or the game's files (steam_appid.txt aside, which the launcher writes beside the game
     while it starts, and removes; eldennet-launcher.exe --cleanup removes it if a crash left it).
   - It never runs anything else, uses the network, keeps keys or sends anything anywhere. You send the files yourself.
-    The launcher holds two keys while the job runs, Pause and Scroll Lock, and gives them back when the game ends. The
-    note box takes the keyboard only while it is open.
+    The launcher holds five keys while the job runs, Pause, Scroll Lock, F8, F9 and F10, and gives them back when the
+    game ends. The note box takes the keyboard only while it is open.
   - It never writes a letter of any text, your character's name or your account's number into a report, a table, a tape
     or a log. The pictures are pictures, and the only files of these jobs that can show one. Your notes are in notes.txt
     alone, in your own words: I read them, write down what they teach me and not the words, and delete the file.

@@ -306,13 +306,13 @@
       },
       {
         "about": "What leaves this PC, where it goes and when",
-        "headings": "Where your provider can be · When EldenNet calls a model · The model's name · What a conversation sends · What a call-out, Combat and Target selector send · What a memory sends · What a profile draft sends · What Try every job and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
+        "headings": "Where your provider can be · When EldenNet calls a model · The model's name · What a conversation sends · What a call-out, Combat and Target selector send · What a memory sends · What a profile draft sends · What Try every job and the model lists send · What voices send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
         "id": "provider",
         "title": "What is sent to your provider"
       },
       {
         "about": "What EldenNet keeps on this PC, and how to clear it",
-        "headings": "What EldenNet keeps on this PC · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
+        "headings": "What EldenNet keeps on this PC · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Voices · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
         "id": "privacy",
         "title": "Privacy"
       },
@@ -329,8 +329,14 @@
         "title": "Keys and pad"
       },
       {
+        "about": "Characters heard as well as read, through your own speech server",
+        "headings": "What you need · The first voice · Recordings · A name said wrong · When words and voice don't come together · When nobody is heard · What your server gets · See also",
+        "id": "voices",
+        "title": "Voices"
+      },
+      {
         "about": "What each message means, and what to do",
-        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Stopped after an internal error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When words do not stand over somebody's head · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · E14: EldenNet's own files are incomplete · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
+        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Stopped after an internal error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When words do not stand over somebody's head · When nobody is heard aloud · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · E14: EldenNet's own files are incomplete · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
         "id": "troubleshooting",
         "title": "Troubleshooting"
       },
@@ -562,7 +568,7 @@
           ],
           [
             {
-              "text": "Conversation is in text. You write in a box on screen, and what characters say stands over their heads. Characters only talk: they take no other action."
+              "text": "You write in a box on screen, and what characters say stands over their heads. Characters only talk: they take no other action."
             }
           ],
           [
@@ -598,7 +604,14 @@
           ],
           [
             {
-              "text": "There are no voices: lines are text only."
+              "text": "The game's own voices are not used: a character speaks aloud only with a recording and a speech server of your own, as "
+            },
+            {
+              "doc": "voices",
+              "text": "Voices"
+            },
+            {
+              "text": " tells."
             }
           ],
           [
@@ -3772,7 +3785,7 @@
             "value": "Read"
           },
           {
-            "label": "All 92",
+            "label": "All 97",
             "value": "As shipped"
           }
         ],
@@ -3845,7 +3858,7 @@
     ],
     "share": {
       "file": "eldennet-report-2026-11-25.txt",
-      "text": "EldenNet bug report, 2026-11-25\n\nWhat happened\nIn your words:\nThe lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc closed it.\n\nVersions\nEldenNet: 0.1.0\nBuild: 0.1.0\nGraceUI: 0.2.12\nGraceUI needed: 0.2.12 or later\nGame build: 3.14.15.0, supported\nStarted by: The EldenNet launcher\n\nState\nState: AI paused\nWhy: AI is paused for this session.\nStart: Started\nOffline and solo: Confirmed\nReading the game: 9600 readings so far\nWhat it can read: 9 of 11 groups have passed their self-tests\nStopped after faults: The camera\nProblems: The camera: EldenNet stopped reading it after faults.\nAI: AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.\nThe log: Writing\nRecording: On\nThis session: 1 h 5 min\n\nSettings\nSettings file: Read\nAll 92: As shipped\n\nRecent log\nNewest lines:\n0:00:00  boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev\n0:00:00  gate result=passed ms=11\n0:00:00  init state=settings\n0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12\n0:00:06  init state=ready\n0:00:06  change what=phase to=title\n0:01:01  change what=phase to=in_world\n0:20:00  tripped group=camera\n"
+      "text": "EldenNet bug report, 2026-11-25\n\nWhat happened\nIn your words:\nThe lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc closed it.\n\nVersions\nEldenNet: 0.1.0\nBuild: 0.1.0\nGraceUI: 0.2.12\nGraceUI needed: 0.2.12 or later\nGame build: 3.14.15.0, supported\nStarted by: The EldenNet launcher\n\nState\nState: AI paused\nWhy: AI is paused for this session.\nStart: Started\nOffline and solo: Confirmed\nReading the game: 9600 readings so far\nWhat it can read: 9 of 11 groups have passed their self-tests\nStopped after faults: The camera\nProblems: The camera: EldenNet stopped reading it after faults.\nAI: AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.\nThe log: Writing\nRecording: On\nThis session: 1 h 5 min\n\nSettings\nSettings file: Read\nAll 97: As shipped\n\nRecent log\nNewest lines:\n0:00:00  boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev\n0:00:00  gate result=passed ms=11\n0:00:00  init state=settings\n0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12\n0:00:06  init state=ready\n0:00:06  change what=phase to=title\n0:01:01  change what=phase to=in_world\n0:20:00  tripped group=camera\n"
     }
   },
   "selftest": {
@@ -7330,6 +7343,48 @@
         "value": "0.0187"
       }
     ]
+  },
+  "voice": {
+    "files": {
+      "columns": [
+        {
+          "id": "file",
+          "label": "File"
+        },
+        {
+          "id": "whose",
+          "label": "Whose voice"
+        },
+        {
+          "id": "state",
+          "label": "State"
+        }
+      ],
+      "rows": [
+        {
+          "file": "lantern_keeper.wav",
+          "state": "8 s, with its words",
+          "whose": "Lantern-Keeper"
+        },
+        {
+          "file": "everyone.wav",
+          "state": "9 s, without its words",
+          "whose": "Everyone else"
+        },
+        {
+          "file": "old take.wav",
+          "state": "Too short: 3 seconds at least",
+          "whose": ""
+        }
+      ]
+    },
+    "names": {
+      "sentence": "3 names are said as names.txt has them."
+    },
+    "sentence": "1 character has a voice of their own, the others the voice for everyone. A sentence takes about 0.6 s to make.",
+    "tried": {
+      "sentence": "Made in 0.9 s, 4.2 s long: you should hear it now."
+    }
   },
   "wizard": {
     "checks": [

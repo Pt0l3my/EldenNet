@@ -134,7 +134,15 @@ json voice_body(const VoiceFacts& f) {
       {"rows", std::move(rows)}};
   json tried = json::object();
   if (std::string s = tried_words(f); !s.empty()) tried["sentence"] = std::move(s);
-  return json{{"sentence", state_words(f)}, {"tried", std::move(tried)}, {"files", std::move(files)}};
+  json names = json::object();
+  if (f.names != 0) {
+    names["sentence"] = std::to_string(f.names) + (f.names == 1 ? " name is" : " names are") +
+                        " said as names.txt has " + (f.names == 1 ? "it." : "them.");
+  }
+  return json{{"sentence", state_words(f)},
+              {"tried", std::move(tried)},
+              {"names", std::move(names)},
+              {"files", std::move(files)}};
 }
 
 }  // namespace en::overlay

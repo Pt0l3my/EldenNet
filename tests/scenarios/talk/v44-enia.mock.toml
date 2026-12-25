@@ -1,0 +1,43 @@
+# What enia has said in the talk of v44-enia.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "The Fingers marked your step before I did, Tarnished."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "An old reader is as the Fingers leave her. Today they are still."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I read what the Two Fingers say, and speak it to the one who bears a Great Rune."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A lamp that is never put out burns through its oil."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You bear one Great Rune. The Fingers would see a second beside it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "My mouth has grown used to other work."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The Two Fingers move, and I give their meaning to the bearer of a Great Rune."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Go while the road still knows you."
+first_token_ms = 600
+chunk_ms = 40

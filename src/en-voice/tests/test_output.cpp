@@ -34,6 +34,8 @@ TEST_CASE("output: a voice is played in its own time, with a device or without o
     CHECK(took.count() > 0.4);
     CHECK(took.count() < 5.0);
   }
+  // Without a device it says so after the voice has passed too: a page that tells the player reads it at any time.
+  if (out.opened() == 0) CHECK(out.state() == OutputState::NoDevice);
   MESSAGE("opened " << out.opened() << ", refusal " << out.refusal() << ", " << output_state_name(out.state()));
 }
 

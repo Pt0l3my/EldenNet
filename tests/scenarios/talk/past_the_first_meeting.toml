@@ -33,7 +33,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["You have never spoken with this Tarnished."]
+prompt_has = ["Until now you had never spoken with this Tarnished."]
 
 [[step]]
 do = "esc"
@@ -62,6 +62,6 @@ state = "open"
 npc_lines = 2
 failures = 0
 prompt_has = [
-  "What has passed between you and this Tarnished is told above, and you remember no talk with them beyond it.",
+  "You know of this Tarnished only what is told here, and you remember no earlier talk with them.",
 ]
 prompt_lacks = ["You have never spoken"]

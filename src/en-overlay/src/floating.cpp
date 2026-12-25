@@ -48,7 +48,15 @@ float text_px(const Display& d, const Style& s, float scale) noexcept {
   return kTextPx * d.content_scale * (static_cast<float>(s.size_pct) / 100.0f) * scale;
 }
 
-float lift(const Style& s) noexcept { return barks::kLabelHeightM + s.height_m; }
+float lift(const Style& s, float tall_m) noexcept {
+  const bool known = std::isfinite(tall_m) && tall_m > 0.0f && tall_m <= kTallestM;
+  return std::max(barks::kLabelHeightM, known ? tall_m + kOverTallM : 0.0f) + s.height_m;
+}
+
+float tall_of(const std::vector<Tall>& all, proto::ChrHandle body) noexcept {
+  const auto it = std::find_if(all.begin(), all.end(), [&](const Tall& t) { return t.body == body; });
+  return it == all.end() ? 0.0f : it->m;
+}
 
 std::vector<std::u32string> even_lines(std::u32string_view text, std::size_t chars, std::size_t lines) {
   std::vector<std::u32string> rows = barks::wrap_chars(text, chars, lines);
@@ -351,7 +359,7 @@ std::uint32_t Follower::on_present(void* user, const GraceUiPresentFrame* frame,
 // ---- Where a page is ----
 
 void PagePlace::update(const proto::PageView* page, const barks::Camera& camera, const Display& d, const Style& style,
-                       bool works, std::uint64_t now) noexcept {
+                       bool works, std::uint64_t now, float tall_m) noexcept {
   if (page == nullptr) {
     *this = PagePlace{};
     return;
@@ -369,7 +377,7 @@ void PagePlace::update(const proto::PageView* page, const barks::Camera& camera,
     } else if (const proto::Head* h = barks::head_of(*camera.feed, page->body); h == nullptr) {
       unread = true;
     } else if (h->present) {
-      const barks::Projection pr = barks::in_sight(*camera.feed, h->pos, lift(style), d.width / d.height);
+      const barks::Projection pr = barks::in_sight(*camera.feed, h->pos, lift(style, tall_m), d.width / d.height);
       sees = pr.on_screen && pr.dist_m <= (over_ ? kPageFarM : kPageNearM);
     }
   }

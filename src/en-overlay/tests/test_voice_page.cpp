@@ -78,6 +78,11 @@ TEST_CASE("voice page: every trouble has words of its own") {
 TEST_CASE("voice page: the try and the recordings") {
   VoiceFacts f = good();
   CHECK(voice_body(f)["tried"].empty());
+  CHECK(voice_body(f)["names"].empty());
+  f.names = 1;
+  CHECK(voice_body(f)["names"]["sentence"] == "1 name is said as names.txt has it.");
+  f.names = 12;
+  CHECK(voice_body(f)["names"]["sentence"] == "12 names are said as names.txt has them.");
   f.tried = VoiceFacts::Try::Running;
   CHECK(voice_body(f)["tried"]["sentence"] == "Your server is making the sentence.");
   f.tried = VoiceFacts::Try::Done;

@@ -811,7 +811,9 @@ struct SheetCase {          // what an entry's shelf points to, and what that po
 struct NpcRow {              // 0x10 bytes
   std::int32_t name_id;      // 0x00
   std::uint8_t team;         // 0x04
-  std::uint8_t spare[11];
+  std::uint8_t spare[3];
+  float height;              // 0x08, metres
+  std::uint8_t spare1[4];
 };
 inline constexpr std::uint32_t kNpcSheetSlot = 6, kSheets = 8;
 class TableVaultImp {  // SoloParamRepository's role

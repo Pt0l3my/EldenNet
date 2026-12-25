@@ -106,6 +106,20 @@ TEST_CASE("floating: the settings within their bounds, and what they do to the s
   CHECK(lift(Style{100, 0.5f, false}) == doctest::Approx(barks::kLabelHeightM + 0.5f));
 }
 
+TEST_CASE("floating: a giant's words stand over their head, and nobody's lower than everybody's") {
+  CHECK(lift(Style{}, 7.0f) == doctest::Approx(7.0f + kOverTallM));
+  CHECK(lift(Style{100, -0.5f, false}, 7.0f) == doctest::Approx(6.5f + kOverTallM));  // the player's setting on top
+  CHECK(lift(Style{}, 1.7f) == doctest::Approx(barks::kLabelHeightM));  // most people
+  CHECK(lift(Style{}, 0.9f) == doctest::Approx(barks::kLabelHeightM));  // one who crouches
+  for (const float no : {0.0f, -3.0f, 400.0f, std::numeric_limits<float>::quiet_NaN(),
+                         std::numeric_limits<float>::infinity()}) {
+    CHECK(lift(Style{}, no) == doctest::Approx(barks::kLabelHeightM));
+  }
+  CHECK(tall_of({{kB, 3.0f}, {kA, 4.5f}}, kA) == 4.5f);
+  CHECK(tall_of({{kB, 3.0f}}, kA) == 0.0f);
+  CHECK(tall_of({}, kA) == 0.0f);
+}
+
 TEST_CASE("floating: lines as even as their words allow, and nothing of a page left out") {
   CHECK(even_lines(U"Short one.", 45, 3) == std::vector<std::u32string>{U"Short one."});
   const std::u32string_view text = U"The road runs on past the lamp, and nobody who took it came back.";
@@ -458,6 +472,18 @@ TEST_CASE("floating: what a frame with words cost is counted by GraceUI's measur
   CHECK(t.steps == 3);  // the first of the four told of a frame without words, and the last's own cost comes next
   CHECK(t.sum_us == 120);
   CHECK(t.max_us == 40);
+}
+
+TEST_CASE("floating: a page stands over a giant's head where that is in sight, though a person's place is not") {
+  const proto::PageView p = page(kA);
+  proto::RenderFeed f = camera_feed();
+  head(f, kA, 0, -9.0f, 8);  // the head() of the fixture puts the place for words at y: far below what is seen
+  const barks::Camera camera{&f, kNow, true};
+  PagePlace person, giant;
+  person.update(&p, camera, kHd, Style{}, true, kNow);
+  CHECK_FALSE(person.over());
+  giant.update(&p, camera, kHd, Style{}, true, kNow, 9.0f + barks::kLabelHeightM);
+  CHECK(giant.over());
 }
 
 TEST_CASE("floating: a page's place: over the head in sight and near, else at the foot, held 150 ms, cross-faded") {

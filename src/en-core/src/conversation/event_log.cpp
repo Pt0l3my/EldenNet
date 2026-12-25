@@ -54,10 +54,11 @@ void MemoryLog::forget(std::string_view persona) {
 }
 
 std::vector<LoggedEvent> MemoryLog::last_lines(std::string_view persona, proto::ConvId before, std::size_t n) const {
-  // The newest conversation with the persona before `before`, and its last n lines.
+  // The newest conversation before `before` in which the persona said something, and its last n lines: the chat box
+  // opened and closed again, or a line nobody answered, is no talk of theirs (facts.cpp's meeting(), the store's bundle).
   proto::ConvId last = 0;
   for (const LoggedEvent& e : events_) {
-    if (e.persona == persona && e.conv != before && e.conv < before && e.conv > last) last = e.conv;
+    if (e.persona == persona && e.kind == Commit::Kind::NpcSaid && e.conv < before && e.conv > last) last = e.conv;
   }
   std::vector<LoggedEvent> out;
   if (last == 0) return out;

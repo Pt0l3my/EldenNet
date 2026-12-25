@@ -61,3 +61,24 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 text      = "You are a living jar, and still a small one. You have no mother and no father, as jars are made. The village is your home, and the others in it are all your family."
+
+# What the two have been through, kept once its own stage is over (B117, 2026-12-25).
+
+[[segment]]
+id        = "us_hands"
+block     = "self"
+when      = ["since('keeper_come') && passed('jar_bairn.asked')"]
+spoiler   = 1
+text      = "You once looked at this Tarnished's hands, to see if they would do to tend the jars. They were too rough."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('jar_bairn.asked')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+lexicon   = ["Jarburg"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first met this Tarnished on the steps of Jarburg, and asked if they had come to tend the jars."

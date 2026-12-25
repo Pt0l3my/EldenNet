@@ -236,10 +236,16 @@ class Surfaces {
   // stopped coming, and pages are at the foot of the screen until they do again; "on").
   void floating(const floating::Style& s) noexcept;
   void heads(proto::Latest<proto::RenderFeed>* feed) noexcept { heads_ = feed; }
+  // How tall those near are, where the game's table says so: words stand over the head of a giant too.
+  void tall(std::vector<floating::Tall> tall) noexcept;
   [[nodiscard]] const char* floating_state() const noexcept;
   // What the present thread drew while something stood over a head, once it all has gone; none between.
   [[nodiscard]] std::optional<floating::Drawn> take_floating_run() noexcept;
   [[nodiscard]] bool page_over_head() const noexcept { return place_.over(); }  // the page up, or its last place
+  // How far over its speaker's place the page up stands when it is over their head, in metres; 0 with none up.
+  [[nodiscard]] float page_lift() const noexcept {
+    return said_ ? floating::lift(floating_, floating::tall_of(tall_, said_->body)) : 0.0f;
+  }
   [[nodiscard]] std::uint64_t floating_panel() const noexcept { return over_.id; }  // for the tests: 0 before its first
   [[nodiscard]] const floating::Follower* follower() const noexcept { return follower_.get(); }  // ... and its blocks
 
@@ -346,6 +352,7 @@ class Surfaces {
   std::unique_ptr<floating::Follower> follower_;
   floating::Writer writer_;
   floating::Style floating_;
+  std::vector<floating::Tall> tall_;  // T6's
   floating::PagePlace place_;
   bool over_ran_ = false;  // take_floating_run's: something stood there, and has gone
   std::optional<proto::PageView> said_;  // the page up, or the last one while it fades

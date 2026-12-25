@@ -293,6 +293,11 @@ When there is no reply to show, "…" stands in its place.
 - Too high, too low or too small? Floating Text height and Floating Text size are on the same page.
 - The game's own subtitles stay where the game puts them.
 
+## When nobody is heard aloud
+
+Voice › Text-to-speech says at its top how the voices stand, and **Try it** says what is in the way.
+[Voices](doc:voices#When nobody is heard) lists the usual reasons, and what to do about a name said wrong.
+
 ## When somebody stays quiet
 
 **Tools › Event monitor** lists the moments somebody might have said something of their own accord, the newest first,

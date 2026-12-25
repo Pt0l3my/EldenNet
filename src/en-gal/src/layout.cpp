@@ -1293,6 +1293,8 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     layout.selftest_.npc_name_ids = read_ids(s, "npc_name_ids", errors);
     layout.selftest_.place_name_ids = read_ids(s, "place_name_ids", errors);
     layout.selftest_.npc_param_ids = read_ids(s, "npc_param_ids", errors);
+    layout.selftest_.npc_heights = read_ids(s, "npc_heights", errors);
+    if (layout.selftest_.npc_heights.size() % 2 != 0) errors.add(s.where("npc_heights"), "is not rows and heights by turns");
     s.done();
   }
   // The build's table, since schema 2 (proposal 0005 §5): in a schema 1 file both keys are unknown, and refused so.
