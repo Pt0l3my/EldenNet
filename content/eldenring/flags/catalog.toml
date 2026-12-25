@@ -1097,6 +1097,17 @@ spoiler = 0
 note = "The seamster lying beaten in the sea cave."
 
 [[flag]]
+alias = "boc.things_back"
+id = 31159206  # LIKELY: set by his talk in the sea cave
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §9", "Quarry 73"]
+proved_by = ["boc.attendant"]
+verified = false
+spoiler = 0
+note = "The seamster given his sewing things in the sea cave."
+
+[[flag]]
 alias = "boc.attendant"
 block = "boc"
 offset = 7

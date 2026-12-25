@@ -810,6 +810,16 @@ evidence = ["ci:pilot"]
 spoiler = 0
 
 [[flag]]
+alias = "boc.things_back"
+id = 992063
+kind = "state"
+ng = "unknown"
+proved_by = ["boc.attendant"]
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 0
+
+[[flag]]
 alias = "boc.attendant"
 block = "boc"
 offset = 7
