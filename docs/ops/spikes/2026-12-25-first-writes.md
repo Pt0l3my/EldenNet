@@ -299,3 +299,47 @@ Asked on 2026-12-25 and answered the same day (K855):
 7. One question to the owner, for the look-at and the first row together, and not before package 62's files are read.
    *Later, 2026-12-25 (K882):* they are read, and Engine asks it as O268: the look for ten seconds on Varre or Kenneth
    Haight, the save's copy compared, and one talk without its text and voice. The turn is not in it.
+
+## 6. How it is built (O268: the owner said yes on 2026-12-25)
+
+The yes covers three changes and nothing beside them (K918): one standing person's head turned to the player for ten
+seconds; the compare whether a save keeps the game's list of lines, answered with "the same" or "not the same" only; and
+one talk already heard, with the subtitle and the voice of its lines gone, then put back. The compare comes before the
+talk. All three go into a package of their own, whose texts Engine reads first.
+
+1. **The code that writes is a file of its own, `eldennet-trial.dll`.** `eldennet.dll` holds none of it, in no build: neither
+   the player's, nor the owner's plays, nor the packages that read. Only the package of the trials carries the file, and
+   only a job whose start file says `--allow-write` loads it. The packers of every other package refuse it. This is
+   stricter than section 1, point 1: the probe build alone would have brought the code into the plays too.
+2. **It knows five places and no other:** the look on a person's speech part (8 bytes), and in a row of the game's list of
+   lines the numbers of the text and of the voice, for either body (4 bytes each). A caller names the place's kind, never
+   a size.
+3. **Before each write it looks for itself:** the memory is the game's own data (private, writable, not the program's code),
+   the number that says whose place it is still stands beside it (the person's handle; the row's own number in the
+   list), and the place holds what it held at rest or what we wrote. Otherwise it writes nothing and gives the place up.
+4. **It puts back by itself:** at the caller's word, when a place's time is over (12 s for the look, 110 s for a row),
+   when the caller has not been heard for two seconds, and at the owner's key. After the key it takes no order until
+   the game is started anew.
+5. **Two threads.** The rows are written once each. Only the look is written again and again, about once a millisecond,
+   by the file's own thread.
+6. **The compare is made by the launcher** while the game runs, from the game's save as it lies on the disk, on the
+   owner's PC. It finds the sealed copy of the sheets by the bytes alone (the longest stretch in which every value
+   comes equally often), and says one of three things: the same, not the same, not told.
+
+**The order of the compare.** A changed row that is back before the save is looked at would prove nothing, and a copy that
+is sealed anew at every save would look changed without us. So:
+
+| Step | The row | What is compared |
+|---|---|---|
+| Rest at a grace: the game saves | as it is | kept as the first |
+| Rest again | as it is | with the first: does it stay the same without us? |
+| The number of the last row in the list is set to none | changed | |
+| Rest again | changed | with the first: **the question** |
+| The number goes back; rest again | as it is | with the first |
+
+It is the last row of the list, a line that nobody near the grace speaks. If the second save already differs from the
+first, the compare can tell nothing this way, and the talk is not tried until another way is found.
+
+**The talk learns its own rows.** The owner opens a talk that the person repeats, once as it is. The program keeps in memory
+which rows were spoken, and no number of them goes anywhere. Then the same talk with the text at none, with the voice at
+none, with both, and once more as it is. If other rows come than the ones learned, it stays as it is and the report says so.
