@@ -588,6 +588,25 @@ void rebuild_near() {
   if (options().sets != 0) fill_sets(roster, w.npcs);
 }
 
+// --near-rig: a body's joints and the mark over its head, made at the first call.
+void pose_rig(FG::Actor& actor, bool sits) {
+  if (actor.a.rig == nullptr) {
+    actor.a.rig = make<FG::Rig>();
+    actor.a.rig->joints = static_cast<FG::RigJoint*>(static_cast<void*>(make<std::array<FG::RigJoint, FG::kRigJoints>>()));
+    actor.a.rig->mark = make<FG::RigMark>();
+    actor.a.parts->motion->spare[15] = 0x3F;  // its turn, the four numbers before its place: none, (0, 0, 0, 1)
+    actor.a.parts->motion->spare[14] = 0x80;
+  }
+  const float head = sits ? 0.85f : 1.6f;
+  for (std::uint32_t k = 0; k < FG::kRigJoints; ++k) {
+    const float up = k == FG::kRigHead ? head : 0.04f * head * static_cast<float>(std::min(k, 24u));
+    actor.a.rig->joints[k] = {{0.02f, up, 0.05f, 1.0f}, {0.0f, 0.6f, 0.0f, 0.8f}, {1.0f, 1.0f, 1.0f, 1.0f}};
+  }
+  const float* pos = actor.a.parts->motion->pos;
+  float* at = actor.a.rig->mark->at;
+  at[0] = pos[0] + 0.05f, at[1] = pos[1] + head + 0.1f, at[2] = pos[2] + 0.02f, at[3] = 1.0f;
+}
+
 void spawn() {
   WorldState& w = state();
   ++w.generation;
@@ -1682,12 +1701,18 @@ void FG::MotionTask::run(const FrameInfo* frame) {
   w.player->p.map_id = w.player->a.block_id;
   for (std::size_t i = 0; i < w.npcs.size(); ++i) {
     fakegame::NpcMotion& m = w.motion[i];
-    m.angle += m.speed * frame->dt;
+    if (o.near_rig.empty()) m.angle += m.speed * frame->dt;
     if (m.angle > 2.0f * fakegame::kPi) m.angle -= 2.0f * fakegame::kPi;
     float* p = w.npcs[i]->a.parts->motion->pos;
     p[0] = pp[0] + m.radius * std::cos(m.angle);
     p[1] = pp[1];
     p[2] = pp[2] + m.radius * std::sin(m.angle);
+  }
+  // --near-rig S,E: where everybody's joints and the mark over the head are now.
+  if (!o.near_rig.empty()) {
+    const bool sits = w.world_s >= static_cast<float>(o.near_rig[0]) && w.world_s < static_cast<float>(o.near_rig[1]);
+    fakegame::pose_rig(*w.player, sits);
+    for (std::size_t i = 0; i < w.npcs.size(); ++i) fakegame::pose_rig(*w.npcs[i], i == 0);
   }
   // --foe-ahead M: the hostile actor (--foe-actor) in the middle of the view, M metres from the player.
   if (o.foe_ahead != 0 && o.foe_actor != 0 && o.foe_actor <= w.npcs.size()) {

@@ -475,6 +475,21 @@ struct GripPart {
   std::uint64_t spare;
   GripNode* node;             // 0x08: the throw's state stands behind the part, as in the game (round 39)
 };
+struct RigJoint {             // a joint in the body's own axes (--near-rig)
+  float at[4];
+  float turn[4];              // a quaternion
+  float scale[4];
+};
+inline constexpr std::uint32_t kRigJoints = 32, kRigHead = 20;
+struct RigMark {
+  std::uint8_t spare[0x30];
+  float at[4];                // 0x30: a tenth of a metre over the head, in the world
+};
+struct Rig {
+  std::uint8_t spare[0x10];
+  RigJoint* joints;           // 0x10: kRigJoints of them
+  RigMark* mark;              // 0x18
+};
 struct ActorParts {           // the modules block
   VitalsPart* vitals;         // 0x00
   AnimPart* anim;             // 0x08: none but with --near-life
@@ -501,7 +516,8 @@ struct ActorFields {          // from +0x08
   std::uint64_t last_hit_by;  // 0x28
   ActorParts* parts;          // 0x30
   std::uint64_t felled_by;    // 0x38: who felled it (a death's; last_hit_by is a blow's)
-  std::uint8_t spare1[0x20];  // 0x40
+  Rig* rig;                   // 0x40: nothing but with --near-rig
+  std::uint8_t spare1[0x18];  // 0x48
 };
 
 class Actor {

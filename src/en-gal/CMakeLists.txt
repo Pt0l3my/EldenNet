@@ -70,6 +70,7 @@ set(EN_GAL_GAME_SOURCES
   src/place_rows.cpp
   src/lodestar_layout.cpp
   src/lodestar_small.cpp
+  src/lodestar_points.cpp
   src/lodestar_phase.cpp
   src/lodestar_fields.cpp
   src/lodestar_seek.cpp
@@ -131,6 +132,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_lodestar_tape.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_lodestar_tables.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_lodestar_small.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_lodestar_points.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_layout_look.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_backend.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_task.cpp

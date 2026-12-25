@@ -228,6 +228,10 @@ struct Options {
   // near_off: triples (second, who, on): from then on the game has the who-th character near (from 1) switched off (0)
   // or on again (1): it stays loaded and on the list. Everybody is switched on at first.
   std::vector<std::uint32_t> near_off;
+  // near_rig: two seconds of the world (package 64): everybody stands still and has a rig behind the actor's spare word,
+  // its joints in the body's own axes and a mark over its head in the world. Between the two seconds the player sits;
+  // the first character near sits all the time.
+  std::vector<std::uint32_t> near_rig;
   // summons_apart (with voice and summon_span): the near list leaves out whoever is summoned, as the game's own does
   // (rounds 30 to 32).
   bool summons_apart = false;

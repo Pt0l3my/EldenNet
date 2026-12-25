@@ -113,6 +113,28 @@ TEST_CASE("job file: package 50's four jobs, each with its marks, its watches an
   check_limits(*settings, true);
 }
 
+TEST_CASE("job file: package 64's two jobs look for the points that move with a body, beside a tape") {
+  std::uint32_t seen = 0;
+  for (const auto& [name, text] : kAllJobs) {
+    const auto job = read_job(text, kWord);
+    REQUIRE(job);
+    const bool points = name == "p64-head" || name == "p64-hold";
+    CHECK(job->points == points);
+    if (!points) continue;
+    ++seen;
+    CHECK(job->bodies);
+    CHECK_FALSE(job->needs_word());
+    CHECK(job->watches == std::vector<Watch>{{Object::Near, 0, 0x1000}, {Object::NearParts, 0, 0x400, false, 13}});
+    CHECK(job->marks() == (name == "p64-head" ? 8 : 3));
+    check_limits(*job, false);
+  }
+  CHECK(seen == 2);
+  // Without a watch there is no tape, and nothing says that a step was looked at.
+  std::string alone(kP50Tables);
+  alone.replace(alone.find("[seek]\n"), 7, "[seek]\npoints = true\n");
+  CHECK(refusal(alone).find("seek.points: needs a [[watch]]") != std::string::npos);
+}
+
 TEST_CASE("job file: package 51's three jobs: which field each step waits for, and what needs the owner's word") {
   // Each step with a mark that asks for a field's change, by the field's own label: a field added to a file's list moves
   // the numbers its steps name.
@@ -259,6 +281,7 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\nfields = [\"hud.hud_state\", \"hud.hud_state\"]\n[[watch]]", "seek.fields[1]: is named twice"},
       {"[[watch]]", "[seek]\nfields = [\"hud.0x78\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
       {"[[watch]]", "[seek]\nbodies = true\n[[watch]]", "seek.bodies: needs fields"},
+      {"[[watch]]", "[seek]\npoints = 1\n[[watch]]", "seek.points"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.name\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
       {"[[watch]]", "[seek]\nfields = [\"item_id.id[2]\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},

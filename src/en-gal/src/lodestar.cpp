@@ -1200,6 +1200,11 @@ constexpr auto kKeys = std::to_array<Key>({
     // value only where it reads below 32 or all ones.
     O("small_watch"), U("small_looks"), U("small_absent"), AU("small_looks_by"), AU("small_words"), AU("small_events"),
     U("small_events_more"),
+    // Since schema 51 (package 64): what the walks from a body found (lodestar.hpp's PointsFound): counts alone. The
+    // points are in the file beside the report.
+    O("body_points"), U("point_looks"), U("point_subjects"), U("point_subjects_more"), U("point_objects"),
+    U("point_refused"), U("points_kept"), U("points_held"), U("points_more"), U("point_changes"), U("point_bytes"),
+    U("point_breaks"), U("point_turns_cut"), B("point_full"), AU("point_walks"),
     // Since package 51 (schema 41): the ids of the text tables a job names, by group (never a text); and a job's readings
     // through the build's table, rows of numbers (layout_look.hpp's LayoutFound names each row's columns): a value, or
     // whether a pointer is there, or whom a handle names by the number of a kind; no address and no handle.
@@ -1230,7 +1235,7 @@ constexpr auto kKeys = std::to_array<Key>({
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 50, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 51, kKeys, report::kMaxLargeReportBytes};
 
 // Each list that a round fills has a cap of its own, in rows; the report must hold it whole, for one item too many
 // refuses the report and all that the run gathered.
@@ -2955,6 +2960,25 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     numbers(w, "small_words", f.words);
     numbers(w, "small_events", f.events);
     w.number("small_events_more", f.events_more);
+    w.end_object();
+  }
+  if (found.points) {
+    const PointsFound& f = *found.points;
+    w.begin_object("body_points");
+    w.number("point_looks", f.looks);
+    w.number("point_subjects", f.subjects);
+    w.number("point_subjects_more", f.subjects_more);
+    w.number("point_objects", f.objects);
+    w.number("point_refused", f.refused);
+    w.number("points_kept", f.kept);
+    w.number("points_held", f.points);
+    w.number("points_more", f.points_more);
+    w.number("point_changes", f.changes);
+    w.number("point_bytes", f.bytes);
+    w.number("point_breaks", f.breaks);
+    w.number("point_turns_cut", f.turns_cut);
+    w.boolean("point_full", f.full);
+    numbers(w, "point_walks", f.walked);
     w.end_object();
   }
   if (found.layout) {
