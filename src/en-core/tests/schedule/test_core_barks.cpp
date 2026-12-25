@@ -67,6 +67,7 @@ struct Field {
   std::optional<proto::PageView> page;      // the lower third after the last step
   bool ack = true;
   bool keeper = false;  // the Lantern-Keeper at 2 m
+  std::int64_t late = 0;  // how much older than its step each snapshot is; below 0: read after the step's time was
   std::optional<proto::ChrHandle> speaks;  // whom the game's own talk record names
   std::optional<proto::ChrHandle> locked;  // the Tarnished's lock-on
   std::optional<float> lens;               // the game's camera at this angle, 9 m off
@@ -126,6 +127,7 @@ struct Field {
       for (const std::uint32_t v : to_ack) (void)feed(CoreInput{proto::UiEvent{proto::UiEvent::BarkShown{v, t}}});
       to_ack.clear();
       proto::WorldSnapshot s = test::world(t);
+      s.mono_ms = static_cast<Mono>(static_cast<std::int64_t>(t) - late);
       s.player->handle = proto::ChrHandle{1};
       s.player->hp = proto::Meter{400, 400};
       s.player->locked_on = locked;
@@ -899,6 +901,59 @@ TEST_CASE("core own lines: the Lantern-Keeper greets: a live call, a page at Cam
   CHECK(f.requests.size() == 1);
 }
 
+TEST_CASE("core own lines: a kill remarked on has just happened, also by snapshots older than their steps") {
+  Field f(true);
+  SUBCASE("read at the step's own time") {}
+  SUBCASE("a few milliseconds old, as in game") { f.late = 5; }
+  SUBCASE("read after the step's time was") { f.late = -1; }
+  f.start(content_with_overrides());
+  f.keeper = true;
+  // Every call is answered, and its page shown.
+  const auto answered = [&f] {
+    std::vector<std::string> told;
+    for (const proto::LlmRequest& r : std::exchange(f.requests, {})) {
+      const auto* chat = std::get_if<proto::ChatRequest>(&r.body);
+      if (chat != nullptr && chat->slot == proto::kDialogue) {
+        std::string& all = told.emplace_back();
+        for (const auto& m : chat->messages) all += m.joined() + "\n";
+      }
+      proto::LlmEvent d;
+      d.kind = proto::EventKind::Delta;
+      d.id = r.id;
+      d.text = "Rest a while by the lamp.";
+      (void)f.feed(CoreInput{d});
+      proto::LlmEvent e;
+      e.kind = proto::EventKind::Ended;
+      e.id = r.id;
+      e.chat = proto::ChatResult{};
+      (void)f.feed(CoreInput{e});
+      f.snaps(1);
+      if (f.page) (void)f.feed(CoreInput{proto::UiEvent{proto::UiEvent::PageShown{f.page->id, f.t}}});
+    }
+    return told;
+  };
+  f.snaps(8);
+  (void)answered();  // the greeting
+  f.snaps(60);
+  (void)answered();
+  f.chars.assign(1, soldier(kSoldier, {4, 0, 0}, 500));
+  f.snaps(2);
+  f.strike(kSoldier, 100);
+  f.snaps(2);
+  (void)answered();
+  f.snaps(4);  // the soldier's own line is up by now: nothing but snapshots comes around the kill
+  f.strike(kSoldier, 400);
+  f.chars[0].dead = true;
+  std::vector<std::string> told;
+  for (int i = 0; i < 20 && told.empty(); ++i) {
+    f.snaps(1);
+    told = answered();
+  }
+  REQUIRE(told.size() == 1);
+  CHECK(told[0].find("Just now: the Tarnished just killed") != std::string::npos);
+  CHECK(told[0].find("a moment ago") == std::string::npos);
+}
+
 TEST_CASE("core own lines: with no word on a line of the game's own there, a greeting lets the game speak first") {
   // The Lantern-Keeper as the shipped characters are: no record of whether the game speaks when the Tarnished comes.
   std::vector<ContentFile> files = content_with_overrides();
@@ -1430,6 +1485,8 @@ TEST_CASE("core call-out: no other line within 3 s of the answer, as after a con
 
 TEST_CASE("core call-out: danger closes the box and keeps the line for the next; the key in danger says so") {
   Sentry f;
+  SUBCASE("by a snapshot of the step's own time") {}
+  SUBCASE("by one read after the step's time was: the box's end, in that step, still keeps it") { f.late = -1; }
   (void)f.key();
   REQUIRE(f.ui.chat.view == proto::BoxView::Open);
   f.chars[0].pos = {9, 0, 0};  // it has come within 10 m, unaware as it is

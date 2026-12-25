@@ -268,7 +268,7 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, proto::ChrHa
   }
   // The situation as a spoken turn's (proposal 0010 §2.2 point 4): the place, the named ones near and what the persona
   // perceived lately; v1's own lines (stage talk, a greeting, autonomy) have no prompting event.
-  const TurnSituation situation = situation_of(last_.get(), directory_, persona, &recent_, last_ ? last_->mono_ms : 0);
+  const TurnSituation situation = situation_of(last_.get(), directory_, persona, &recent_, clock_);
   if (const MemoryBundle* b = store_.mode() == StorePath::Mode::Open ? store_.bundle(p.id) : nullptr;
       b != nullptr && b->journal && tarnished) {
     // What it remembers of those near (MEM §4.3).

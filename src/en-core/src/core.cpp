@@ -909,7 +909,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                    } else if (const auto* p = std::get_if<proto::UiEvent::PageShown>(&e.event);
                               p != nullptr && p->page.conv == 0) {
                      own_ui = &e;  // an own line's page: no conversation's
-                   } else if (callout_.takes(e, now)) {
+                   } else if (callout_.takes(e, std::max(now, clock_))) {
                      callout_ui = &e;
                    } else {
                      if (std::holds_alternative<proto::UiEvent::OpenChat>(e.event) &&
@@ -986,9 +986,10 @@ Outputs Core::step(CoreInput input, Mono now) {
                  },
              },
              input.payload);
-  // A snapshot is a little older than its step, and what the player did just before it may be newer: the time of the
-  // talk and the lines never goes back, where a moment ahead of it would read as an age gone by.
-  at = clock_ = std::max(at, clock_);
+  // A snapshot is a little older than its step, by whose time what happens in it is noted, and what the player did just
+  // before it may be newer: the talk and the lines go by the newest of them, which never goes back. A moment ahead of
+  // their time would read as an age gone by.
+  at = clock_ = std::max({at, now, clock_});
   store_.set_enabled(behaviour_.features.memory);
   store_.tick(now);
   if (watch_pending_) {  // the watch list of the last load (MEM §6.2): sent once, shared, never copied
