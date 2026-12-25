@@ -169,6 +169,14 @@ cmake --build build-cl
   must stop with its own reason in the log, its words on the pages where pages are served, and the game going on to its
   own end. `-quiet`: the reader stops with the gate open (`probe.quiet_*`), for long, in a conversation and over a
   loading screen, and the gate shuts after 5 s (WHY§1820).
+- **The soak** (DESIGN C1, C3; WHY§1824; a probe build): `launcher-eldennet-graceui-soak` plays the same two minutes
+  round after round in the real DLL: a loading screen, a fight, a talk of two lines and the memory made of it, the menu
+  paged through, F11's view, and a browser that comes, reads eight pages and goes. After each round it reads what the
+  process holds (the heap in use, handles, threads, and the launcher's own from outside) and says so. In a full run it
+  has four rounds, some nine minutes, and is held to coarse limits, for lists that keep their last few hundred rows
+  still fill in the first hours. `EN_SOAK_ROUNDS=60` and more, by hand (`harness.py run launcher-eldennet-graceui-soak`),
+  hold the second half to 64 KB a round; `EN_SOAK_PARTS` (`menu`, or `storm,fight,talk`: everything the reader reads
+  moved each five seconds, stutters, and a loading screen in mid-talk) and `EN_SOAK_KEYS` say which part a growth is of.
 - **GraceUI's cases** (`ctest -R fakegame.launcher-eldennet-graceui`, clang-cl) need a test build of GraceUI, built from
   GraceUI's own repository as its BUILD.md says, in a build tree of its own:
 
@@ -641,6 +649,9 @@ CTest replays each corpus once (`en_fuzz_<target>_corpus`), and `--target en_fuz
 | `en_fuzz_report` | A byte for the mode, then a text for the lint, or a run of writer calls (keys and values from the input) | A text the lint accepts that is not one JSON object of words, labels, patterns and whole numbers; a report the writer gives that the lint refuses, or that holds a string offered that is not a word or a label |
 | `en_fuzz_derive` | Two bytes for a static's slot, then an executable, derived with invented leads as probe-exe does | A report the derivation writes that the lint refuses; a pattern outside 1 to 64 bytes with 4 fixed, or a capture outside its pattern; a complete run without its idiom, registration or group |
 | `en_fuzz_config` | Up to four texts split at NUL bytes: providers.toml, models.toml, settings.toml and secrets.toml, through en-llm's `parse_config` | Anything but a `ConfigError` leaving it; an abort (toml++'s assertions, which en-proto's pre-check must keep it from) |
+| `en_fuzz_content` | A byte for the file (from 224 on the cast's and the player's own), a byte for how its text is made, then the text: a file of the player's overrides folder (a persona, a layer, a character of their own, the Tarnished's bio, `disable.toml`, or any shipped file outside the cast and the lore), the text whole or put in place of a stretch of the shipped file's, through en-core's `make_content` with a cast of one | A refusal with no error, or one that says nothing; the shipped files themselves refused |
+| `en_fuzz_memory` | A byte for how the answer ended and which job it is of, then a model's answer to a memory job, through en-core's `validate_reply`, or to a lived one, through `validate_lived`, over invented evidence | A journal outside its bounds: no summary, a weight or a disposition out of range, a keepsake with no text, two of one id, or one that cites what the evidence does not hold; a lived entry with no words, with a banned one, or citing no keepsake; a record the store would not give back as written |
+| `en_fuzz_command` | A byte for the state, then up to eight texts split at NUL bytes: a view's command to EldenNet's space as `name arguments` or a whole frame, or a topic watched (`+topic`) or left (`-topic`), over the fixture states' facts, the space's frames made after each | An answer that is no result frame of the command's own id; a published frame that is no JSON; an address taken that is none |
 
 ```sh
 cmake -S . -B build-fuzz -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS=-O1 -DEN_FUZZ=ON
