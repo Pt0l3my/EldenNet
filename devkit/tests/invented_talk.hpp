@@ -15,6 +15,8 @@ Words plain(std::int64_t n);
 Words flag(std::int64_t n);  // whether it is set
 Words flag(const Words& n);
 Words elsewise();                 // something the game knows that is no flag
+Words ask(std::int64_t question);  // such a thing, by its number
+Words still_out();                 // whether the machine that was called is still at it
 Words handed(std::int64_t turn);  // a number the machine was handed
 Words came_back();                // what the machine that was called came back with
 Words with(std::uint8_t what, const Words& a, const Words& b);

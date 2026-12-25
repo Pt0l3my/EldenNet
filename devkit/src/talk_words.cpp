@@ -67,6 +67,7 @@ Value held_against(std::uint8_t how, const Condition& c, std::int64_t b) {
 }
 
 Value held_against(std::uint8_t how, const CameBack& back, std::int64_t b) {
+  if (back.out) return how == kIs ? Value{known(false)} : Value{Unknown{}};
   Condition out{back.other, back.other};
   for (const auto& [number, ways] : back.with) (*compare(how, number, b) ? out.yes : out.no).join(ways);
   return out;
@@ -125,7 +126,9 @@ std::optional<std::int64_t> TalkWords::number(const Value& v) {
 Condition TalkWords::so(const Value& v) {
   if (const auto n = number(v)) return known(*n != 0);
   if (const auto* c = std::get_if<Condition>(&v)) return *c;
-  if (const auto* back = std::get_if<CameBack>(&v)) return std::get<Condition>(held_against(kIsNot, *back, 0));
+  if (const auto* back = std::get_if<CameBack>(&v); back != nullptr && !back->out) {
+    return std::get<Condition>(held_against(kIsNot, *back, 0));
+  }
   return {};
 }
 
@@ -177,7 +180,12 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
       if (its_number == kFlag && given.size() == 1 && given[0] > 0) {
         const auto its = static_cast<std::uint32_t>(given[0]);
         asked.push_back(its);
-        right = pile.put(Condition::of(its, true));
+        if (known_ == nullptr) {
+          right = pile.put(Condition::of(its, true));
+        } else {
+          const auto set = known_->flag(its);
+          right = pile.put(set ? Value{std::int64_t{*set}} : Value{Unknown{}});
+        }
       } else {
         // The last number given is the first one taken.
         if (its_number == kCount && given.size() == 2 && given[1] > 0 && given[0] > 0 && given[0] <= 32) {
@@ -186,7 +194,8 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
         if (its_number && others.size() < kMostOthers) {
           for (const std::int64_t n : given) others.emplace_back(*its_number, n);
         }
-        right = pile.put(Unknown{});
+        const auto answer = known_ != nullptr && its_number ? known_->other(*its_number) : std::nullopt;
+        right = pile.put(answer ? Value{*answer} : Value{Unknown{}});
       }
     } else if ((byte >= kPlus && byte <= kIsNot && byte != kMinusOne) || byte == kAnd || byte == kOr) {
       const auto b = pile.take(), a = pile.take();
@@ -217,6 +226,7 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
       kept_[byte - kKeep] = pile.values.back();  // and it stays on the pile
     } else if (byte >= kFetch && byte < kFetch + kept_.size()) {
       right = pile.put(kept_[byte - kFetch]);
+      fetched = true;
     } else if (byte == kHanded) {
       const auto turn = pile.take();
       if (!turn) return std::nullopt;
@@ -225,7 +235,7 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
       const auto handed = there ? given_[static_cast<std::size_t>(*n)] : std::nullopt;
       right = pile.put(handed ? Value{*handed} : Value{Unknown{}});
     } else if (byte == kStillOut) {
-      right = pile.put(Unknown{});
+      right = pile.put(known_ != nullptr && known_->out ? Value{std::int64_t{*known_->out}} : Value{Unknown{}});
     } else if (byte == kCameBack) {
       right = pile.put(back_ ? Value{*back_} : Value{Unknown{}});
     } else if (byte == kEnd) {

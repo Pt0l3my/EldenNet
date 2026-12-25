@@ -36,6 +36,9 @@ A talk script is read for two things and for nothing else: where it sets or clea
 it asks on the way there (DP52, 0013 §16), and which flags it sets, clears and asks at all, for up to ten talks that the
 caller names (DP54, 0013 §17). Nothing of what is said is handed over, nor the number of a line.
 
+A trial, which no program links, follows a talk script by what is known now to the lines that it would say next
+(`next_lines`, 0013 §20): their places in the script, and why it stopped. It has read invented scripts alone.
+
 The images that a viewer is to show one day (0013 §18) are only counted so far (`image_forms`, DataPiler DP55): of up to 200
 packs of each kind how many images have which format, size and levels. No number, name or pixel of one is handed over.
 Where their packs lie is a lead, which the same count bears out or not.

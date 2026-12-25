@@ -8,6 +8,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <optional>
 #include <span>
@@ -26,16 +27,25 @@ struct Unknown {
 struct CameBack {
   std::map<std::int64_t, Ways> with;
   Ways other = Ways::none();
+  bool out = false;  // it is still at it, and equal to no number: a lead
 
   [[nodiscard]] Condition is(std::int64_t number) const;
 };
 using Value = std::variant<Unknown, std::int64_t, Condition, CameBack>;
 
+// What is known of the game while one way through a script is run (en/dk/next_lines.hpp). Without it a flag is a
+// condition, and all else that is asked isn't known.
+struct TalkKnown {
+  std::function<std::optional<bool>(std::uint32_t flag)> flag;
+  std::function<std::optional<std::int64_t>(std::int64_t question)> other;
+  std::optional<bool> out;  // whether the machine that was called is still at it
+};
+
 class TalkWords {
  public:
   using Given = std::vector<std::optional<std::int64_t>>;  // the numbers that a machine is handed, where they are known
 
-  explicit TalkWords(const Given& given) : given_(given) {}
+  explicit TalkWords(const Given& given, const TalkKnown* known = nullptr) : given_(given), known_(known) {}
 
   // None when the words don't come out: a byte that isn't known, or a pile that doesn't fit.
   [[nodiscard]] std::optional<Value> work_out(std::span<const std::byte> words);
@@ -46,6 +56,7 @@ class TalkWords {
 
   std::vector<std::uint32_t> asked;  // the flags asked so far, as they came
   std::uint8_t stopped = 0;          // the byte at which words that don't come out stop
+  bool fetched = false;              // a value was taken that was kept before
   // What asks the game something else with numbers, by its own number, and each of these: to find out how a flag is
   // asked for should it be otherwise.
   std::vector<std::pair<std::int64_t, std::int64_t>> others;
@@ -55,6 +66,7 @@ class TalkWords {
   struct Pile;
 
   const Given& given_;
+  const TalkKnown* known_;
   std::array<Value, 8> kept_;  // words may keep a value for those that are asked after them
   std::optional<CameBack> back_;
 };

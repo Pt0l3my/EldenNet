@@ -1,0 +1,297 @@
+#include <doctest.h>
+
+#include <cstdint>
+#include <map>
+#include <optional>
+#include <random>
+#include <utility>
+#include <vector>
+
+#include "en/dk/next_lines.hpp"
+#include "en/dk/talk.hpp"
+#include "invented_talk.hpp"
+
+// Talks made up here, and so is what speaks in them: which call it is in the game's isn't known.
+using namespace en::dk;
+using invented::both;
+using invented::Bytes;
+using invented::came_back;
+using invented::either;
+using invented::fetched;
+using invented::flag;
+using invented::handed;
+using invented::is;
+using invented::kept;
+using invented::no;
+using invented::plain;
+using invented::still_out;
+using invented::TalkBranch;
+using invented::TalkCall;
+using invented::TalkMachine;
+using invented::TalkState;
+using invented::Words;
+
+namespace {
+
+constexpr std::int32_t kSays = 77;                                             // in bank 1
+constexpr std::int64_t kNear = 201, kTalkKey = 202, kSpoken = 203, kShop = 204;  // questions
+constexpr std::int64_t kTop = 0x7fff'ffff;
+
+std::int64_t called(int n) { return kTop - n; }
+TalkCall call(int n, std::vector<Words> numbers = {}) {
+  return {6, static_cast<std::int32_t>(kTop - n), std::move(numbers)};
+}
+TalkCall set(std::int64_t which, std::int64_t on = 1) { return {1, 11, {plain(which), plain(on)}}; }
+TalkCall back(std::int64_t with) { return {7, -1, {plain(with)}}; }
+TalkCall says(const Words& line) { return {1, kSays, {line, plain(-1)}}; }
+TalkCall says(std::int64_t line) { return says(plain(line)); }
+Words asks(std::int64_t question) { return invented::ask(question); }
+TalkBranch to(int state, Words words = plain(1)) { return {std::move(words), state}; }
+TalkState does(std::vector<TalkCall> calls, std::vector<TalkBranch> branches = {}) {
+  return {std::move(branches), std::move(calls)};
+}
+TalkState waits(std::vector<TalkBranch> branches) { return {std::move(branches)}; }
+
+using Flags = std::map<std::uint32_t, bool>;
+TalkNow now(Flags flags) {
+  TalkNow n;
+  n.flag = [flags = std::move(flags)](std::uint32_t f) -> std::optional<bool> {
+    const auto at = flags.find(f);
+    return at == flags.end() ? std::nullopt : std::optional(at->second);
+  };
+  n.answers = {{kNear, 1}, {kTalkKey, 1, true}, {kSpoken, 1}};
+  n.says_bank = 1, n.says_kind = kSays;
+  return n;
+}
+
+NextLines next(const std::vector<TalkMachine>& machines, Flags flags = {}, const NextLineLimits& limits = {}) {
+  const Bytes file = invented::talk(machines);
+  const auto t = Talk::open(file);
+  REQUIRE(t);
+  CHECK(t->amiss() == 0);
+  const NextLines out = next_lines(*t, now(std::move(flags)), limits);
+  for (const NextLine& l : out.lines) {
+    REQUIRE(l.call < t->calls().size());
+    CHECK(t->calls()[l.call].kind == kSays);
+  }
+  return out;
+}
+NextLines next(std::vector<TalkState> states, Flags flags = {}) {
+  return next({TalkMachine{1, std::move(states)}}, std::move(flags));
+}
+std::vector<std::int64_t> lines(const NextLines& n) {
+  std::vector<std::int64_t> out;
+  for (const NextLine& l : n.lines) out.push_back(l.number.value_or(-1));
+  return out;
+}
+using Lines = std::vector<std::int64_t>;
+
+// Somebody who waits to be spoken to, says what flag 10 and then flag 11 leave to say, and sets each as it is told.
+std::vector<TalkMachine> teller() {
+  return {{1,
+           {waits({to(1, both(asks(kNear), asks(kTalkKey)))}),
+            does({call(0)}, {to(0, is(came_back(), 0)), to(0, no(still_out()))})}},
+          {called(0),
+           {waits({to(1, no(flag(10))), to(3, no(flag(11))), to(5)}),
+            does({says(100)}, {to(2, asks(kSpoken))}),
+            does({says(110), set(10)}, {to(6, asks(kSpoken))}),
+            does({says(200)}, {to(4, asks(kSpoken))}),
+            does({says(210), set(11)}, {to(6, asks(kSpoken))}),
+            does({says(900)}, {to(6, asks(kSpoken))}),
+            does({back(0)})}}};
+}
+
+}  // namespace
+
+TEST_CASE("the next lines: the talk that would be held now, by the flags, up to where the player has to speak again") {
+  const auto at = [&](bool ten, bool eleven) { return next(teller(), {{10, ten}, {11, eleven}}); };
+  const NextLines first = at(false, false);
+  CHECK(lines(first) == Lines{100, 110});  // and not the next talk, though its flag is set by now
+  CHECK(first.why == TalkHalt::Again);
+  CHECK(first.asks == kTalkKey);
+  CHECK(first.state == 0);
+  CHECK(first.set == Flags{{10, true}});  // held for the run alone
+  CHECK(lines(at(true, false)) == Lines{200, 210});
+  CHECK(lines(at(true, true)) == Lines{900});
+  CHECK(at(true, true).set.empty());
+}
+
+TEST_CASE("the next lines: what isn't known stops it, and never leads it on") {
+  SUBCASE("a flag nobody knows") {
+    const NextLines n = next(teller(), {{11, false}});
+    CHECK(n.lines.empty());
+    CHECK(n.why == TalkHalt::Flag);
+    CHECK(n.asks == 10);
+  }
+  SUBCASE("a question without an answer, behind a line that is sure") {
+    const NextLines n = next({does({says(1)}, {to(1, asks(kSpoken))}), waits({to(2, asks(kShop)), to(3)}),
+                              does({says(2)}), does({says(3)})});
+    CHECK(lines(n) == Lines{1});
+    CHECK(n.why == TalkHalt::Asks);
+    CHECK(n.asks == kShop);
+    CHECK(n.state == 1);
+  }
+  SUBCASE("one that makes no difference doesn't") {
+    const NextLines n = next({waits({to(1, both(flag(5), asks(kShop))), to(2, either(asks(kShop), no(flag(5))))}),
+                              does({says(1)}), does({says(2)})},
+                             {{5, false}});
+    CHECK(lines(n) == Lines{2});
+    CHECK(n.why == TalkHalt::Over);
+  }
+  SUBCASE("a step that waits for an event's flag") {
+    const NextLines n = next({does({says(1)}, {to(1, flag(5))}), does({says(2)})}, {{5, false}});
+    CHECK(lines(n) == Lines{1});
+    CHECK(n.why == TalkHalt::Waits);
+    CHECK(n.state == 0);
+  }
+  SUBCASE("a flag set that can't be told") {
+    const NextLines n = next({does({says(1)}, {to(1)}), does({{1, 11, {asks(kShop), plain(1)}}, says(2)})});
+    CHECK(lines(n) == Lines{1});
+    CHECK(n.why == TalkHalt::Unclear);
+  }
+  SUBCASE("words that don't come out") {
+    const NextLines n = next({waits({{Words{Bytes{std::byte{0x9b}}}, 1}}), does({says(1)})});
+    CHECK(n.lines.empty());
+    CHECK(n.why == TalkHalt::Odd);
+  }
+  SUBCASE("a call of a machine that isn't there") {
+    CHECK(next({does({call(3), says(1)}, {to(0, no(still_out()))})}).why == TalkHalt::Unclear);
+  }
+}
+
+TEST_CASE("the next lines: a line's number may be handed on, reckoned or not known") {
+  const std::vector<TalkMachine> machines = {
+      {1, {does({call(0, {plain(5000), asks(kShop)})}, {to(1, is(came_back(), 1))}), does({says(9)})}},
+      {called(0),
+       {does({says(handed(0)), says(invented::with(0x8c, handed(0), plain(10))), says(handed(1))}, {to(1)}),
+        does({back(1)})}}};
+  const NextLines n = next(machines);
+  REQUIRE(n.lines.size() == 4);
+  CHECK(n.lines[0].number == 5000);
+  CHECK(n.lines[1].number == 5010);
+  CHECK_FALSE(n.lines[2].number);  // the place in the script is told all the same
+  CHECK(n.lines[3].number == 9);
+  CHECK(n.lines[0].call != n.lines[1].call);
+  CHECK(n.why == TalkHalt::Over);
+}
+
+TEST_CASE("the next lines: machines that are out look at their branches with those that called them") {
+  // The one that called goes on when flag 7 is set, and the one it called sets it between two lines.
+  const std::vector<TalkMachine> machines = {
+      {1, {does({call(0)}, {to(1, flag(7)), to(2, no(still_out()))}), does({says(50)}), does({says(60)})}},
+      {called(0), {does({says(1)}, {to(1)}), does({set(7)}, {to(2)}), does({says(2)}, {to(3)}), does({back(0)})}}};
+  CHECK(lines(next(machines, {{7, false}})) == Lines{1, 50});  // dropped before its second
+  CHECK(lines(next(machines, {{7, true}})) == Lines{1, 50});
+
+  // While it is out it has come back with nothing.
+  const std::vector<TalkMachine> choice = {
+      {1, {does({call(0)}, {to(1, is(came_back(), 0)), to(2, is(came_back(), 1))}), does({says(50)}), does({says(60)})}},
+      {called(0), {waits({to(1, flag(7)), to(2)}), does({back(1)}), does({back(0)})}}};
+  CHECK(lines(next(choice, {{7, false}})) == Lines{50});
+  CHECK(lines(next(choice, {{7, true}})) == Lines{60});
+}
+
+TEST_CASE("the next lines: branches within a branch, calls on the way, and values kept") {
+  SUBCASE("the first that holds is taken, and its calls are done before what is within it") {
+    TalkBranch outer{plain(1), -1, {set(3), says(1)}, {to(1, no(flag(3))), to(2, flag(3))}};
+    const NextLines n = next({waits({to(1, plain(0)), outer, to(1)}), does({says(5)}), does({says(6)})}, {{3, false}});
+    CHECK(lines(n) == Lines{1, 6});
+  }
+  SUBCASE("one that holds and leads nowhere: whether those after it are asked isn't known") {
+    TalkBranch outer{plain(1), -1, {}, {to(1, plain(0))}};
+    CHECK(next({waits({outer, to(1)}), does({says(5)})}).why == TalkHalt::Unclear);
+    CHECK(next({waits({outer, to(1, plain(0))}), does({says(5)})}).why == TalkHalt::Waits);
+  }
+  SUBCASE("the talk's key, asked in one branch and used in the next") {
+    const NextLines n = next({waits({to(1, both(kept(0, asks(kTalkKey)), flag(3))), to(2, fetched(0))}),
+                              does({says(1)}, {to(0)}), does({says(2)}, {to(0)})},
+                             {{3, false}});
+    CHECK(lines(n) == Lines{2});
+    CHECK(n.why == TalkHalt::Again);
+  }
+  SUBCASE("a flag set as a state is left counts from there") {
+    TalkState first = does({says(1)}, {to(1)});
+    first.ends = {set(3)};
+    CHECK(lines(next({first, waits({to(2, flag(3)), to(3)}), does({says(2)}), does({says(3)})}, {{3, false}})) ==
+          Lines{1, 2});
+  }
+  SUBCASE("what is done while a state lasts may open its own way on") {
+    TalkState first = waits({to(1, flag(3))});
+    first.lasts = {set(3)};
+    CHECK(lines(next({first, does({says(2)})}, {{3, false}})) == Lines{2});
+  }
+}
+
+TEST_CASE("the next lines: a talk that goes round, and one without an end") {
+  const NextLines round = next({does({says(1)}, {to(1)}), does({says(2)}, {to(0)})});
+  CHECK(lines(round) == Lines{1, 2});  // each told once
+  CHECK(round.why == TalkHalt::Round);
+
+  // Each machine calls itself.
+  const NextLines deep = next({{1, {does({call(0)}, {to(0, no(still_out()))})}},
+                               {called(0), {does({call(0)}, {to(0, no(still_out()))})}}});
+  CHECK(deep.why == TalkHalt::TooLong);
+
+  std::vector<TalkState> many;
+  for (int i = 0; i < 300; ++i) many.push_back(does({says(i)}, {to(i + 1)}));
+  many.push_back(does({}));
+  const NextLines long_one = next({TalkMachine{1, many}}, {}, {.max_lines = 40});
+  CHECK(long_one.lines.size() == 40);
+  CHECK(long_one.why == TalkHalt::TooLong);
+  CHECK(next({TalkMachine{1, many}}, {}, {.max_steps = 10}).why == TalkHalt::TooLong);
+  CHECK(next({TalkMachine{1, many}}, {}, {.max_work = 100}).why == TalkHalt::TooLong);
+  CHECK(next(std::vector<TalkMachine>{}).why == TalkHalt::Over);
+}
+
+TEST_CASE("the next lines: calls that aren't read are counted") {
+  const NextLines n = next({does({{1, 5, {plain(3)}}, {5, 8, {}}, says(1), {1, 5, {plain(4)}}})});
+  CHECK(lines(n) == Lines{1});
+  CHECK(n.passed == std::map<std::pair<std::int32_t, std::int32_t>, std::uint32_t>{{{1, 5}, 2}, {{5, 8}, 1}});
+}
+
+TEST_CASE("the next lines: what one flag more is known of never changes a line, it only adds some") {
+  // Scripts at random. What is said with some flags unknown is what is said, as far as that goes, whichever those are.
+  std::mt19937 rng(7);
+  const auto pick = [&](int n) { return static_cast<int>(rng() % static_cast<unsigned>(n)); };
+  int further = 0;
+  for (int turn = 0; turn < 3000; ++turn) {
+    const auto word = [&]() -> Words {
+      const Words a = flag(1 + pick(6));
+      switch (pick(6)) {
+        case 0: return no(a);
+        case 1: return both(a, no(flag(1 + pick(6))));
+        case 2: return either(a, flag(1 + pick(6)));
+        case 3: return plain(1);
+        case 4: return no(still_out());
+        default: return a;
+      }
+    };
+    std::vector<TalkMachine> machines;
+    for (int m = 0; m < 3; ++m) {
+      std::vector<TalkState> states;
+      const int count = 3 + pick(5);
+      for (int s = 0; s < count; ++s) {
+        std::vector<TalkCall> calls;
+        if (pick(2) == 0) calls.push_back(says(turn * 100 + m * 20 + s));
+        if (pick(3) == 0) calls.push_back(set(1 + pick(6), pick(2)));
+        if (m < 2 && pick(3) == 0) calls.push_back(call(m));
+        if (m > 0 && pick(4) == 0) calls.push_back(back(pick(2)));
+        std::vector<TalkBranch> branches;
+        for (int b = pick(4); b > 0; --b) branches.push_back(to(pick(count), word()));
+        states.push_back(does(std::move(calls), std::move(branches)));
+      }
+      machines.push_back({m == 0 ? 1 : called(m - 1), std::move(states)});
+    }
+    Flags all, some;
+    for (std::uint32_t f = 1; f <= 6; ++f) {
+      all[f] = pick(2) == 0;
+      if (pick(3) != 0) some[f] = all[f];
+    }
+    const Lines whole = lines(next(machines, all)), part = lines(next(machines, some));
+    CAPTURE(turn);
+    REQUIRE(part.size() <= whole.size());
+    CHECK(std::equal(part.begin(), part.end(), whole.begin()));
+    further += part.size() < whole.size();
+  }
+  CHECK(further > 100);  // the turns do tell them apart
+}
