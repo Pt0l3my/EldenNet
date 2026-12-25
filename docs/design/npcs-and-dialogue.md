@@ -2621,7 +2621,7 @@ if (hit_in_sentence == 1 && !reply.regen_used) {
 - **Deflection:** the persona's least recently used `deflections[]` line in this journey (a ring). It is committed as `NpcSaid{source = deflection}`, so memory sees what was said. A regeneration that times out also ends in a deflection.
 - Provider failures (timeouts, 429, auth) follow DESIGN §2.7. They are not lint, so they produce no deflection.
 
-*Since 2026-12-04 (O181, WHY§809; WHY§843, §844):* a reply that shows nothing because of its own text is a first sentence's hard hit with no reminder category: a Recall line with nothing after it, or interjections that the opener rule held or stripped with nothing passed. It is sent again once with no reminder, then the persona deflects. The provider's path stays for the provider's own failures and for a stream cut inside its Recall line.
+*Since 2026-12-04 (O181, WHY§809; WHY§843, §844):* a reply that shows nothing because of its own text is a first sentence's hard hit with no reminder category: a Recall line with nothing after it, or never closed (since 2026-12-25, WHY§1885), or interjections that the opener rule held or stripped with nothing passed. It is sent again once with no reminder, then the persona deflects. The provider's path stays for the provider's own failures.
 
 ### 8.5 Caps and byte caps
 

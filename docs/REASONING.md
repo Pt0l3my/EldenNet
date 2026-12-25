@@ -1900,6 +1900,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1882 | 2026-12-25 | Thirteen family notes read a second time: three claimed more than their person says at that moment | FACT | `#lore` `#content` `#method` |
 | 1883 | 2026-12-25 | A page marked for a later version is never shown, and a case that writes the settings file can't notice | METHOD | `#engine` `#pages` |
 | 1884 | 2026-12-25 | A home server's first sentence takes 1.1 to 1.8 s through its proxy, so the words wait two seconds | FACT | `#engine` `#talk` |
+| 1885 | 2026-12-25 | A reply that ends inside its Recall line is asked for once more, like one with nothing after it | DECIDED | `#speech` `#conversation` |
+| 1886 | 2026-12-25 | What a character is within is measured at every stage before it ships | METHOD | `#prompt` `#content` |
+| 1887 | 2026-12-25 | Within one person, cutting a matter to one place of the profile hardly makes them say it less | FACT | `#prompt` `#eval` |
+| 1888 | 2026-12-25 | Goods named in a line that always stands are offered unasked; found by topic, only when asked for | FACT | `#prompt` `#eval` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26765,6 +26769,41 @@ That this is the proxy's check of the voice is LIKELY, not shown.
   the game runs on.
 - **The sample is the voice.** The check's own sample was made by a plain synthesiser so as to be nobody's, and so it
   sounded harsh. Such a sample tells nothing of how a character will sound, and the sheets say so.
+
+### 1885. A reply that ends inside its Recall line is asked for once more, like one with nothing after it
+
+`2026-12-25` · DECIDED · `#speech` `#conversation` · refs: O181, WHY§843, WHY§844
+
+In 3 of 1,612 replies of the owner's two models (Lore's packs V42 and V43) the first line, "Recall: …", was never closed:
+once the model stopped there, twice it went on with the answer in the same line. Nothing can tell the answer from the
+line then, so nothing was shown, and the player read "No answer: the provider failed", which wasn't so. It is a slip of
+the reply's own text: it now gets the one more try that a closed line with nothing after it always had, and the
+persona's own way out after a second slip. A provider's own failure keeps its words.
+
+### 1886. What a character is within is measured at every stage before it ships
+
+`2026-12-25` · METHOD · `#prompt` `#content` · refs: O254, WHY§1882
+
+A prompt whose block passes its cap is refused, and the character says nothing. Block 3, the private self, grew this month
+by what a stage changes of a person and by the notes about oneself, and no check measured it. The content's check does
+now (KN19): each character at each of its stages, with the most of its later truths that any known state opens there,
+against the block's 350 tokens; past it is an error.
+
+### 1887. Within one person, cutting a matter to one place of the profile hardly makes them say it less
+
+`2026-12-25` · FACT · `#prompt` `#eval` · refs: WHY§1879
+
+By Lore's pack V43: how often a matter stands in a person's fields goes with how often they say it (sheet B115), but
+taking it out of all fields but one lowers it by 8% on one model and 11% on the other in small talk, against a bar of
+25%. A link found between people was no lever within one person. The shorter fields of the twelve stay out.
+
+### 1888. Goods named in a line that always stands are offered unasked; found by topic, only when asked for
+
+`2026-12-25` · FACT · `#prompt` `#eval` · refs: WHY§1887
+
+By Lore's pack V43: a shopkeeper whose always-standing line named what he sells offered it in 19 of 32 replies of small
+talk. With the goods in a line of their own that the talk's topic finds, in none of 32, and in 4 of 4 when the
+Tarnished was hungry. What is for the asking goes by topic, not into a standing line.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 

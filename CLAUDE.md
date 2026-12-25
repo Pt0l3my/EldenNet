@@ -160,6 +160,9 @@ index.
   tell the peer at once, and relay the answer in a message of its own. Claim a shared file before editing it, and
   release it with a pushed commit. Number every message, and name the last one read from the other side and both
   branch heads.
+- Before every EldenNet package the owner is to test, whoever makes it asks Grace (the GraceUI session) for the latest
+  GraceUI, waits for the answer, and packs that one (owner, 2026-12-25: "make this a general rule, always double check
+  with grace before you give me an eldenNet pack to test"). The package's sheet names the GraceUI version it holds.
 - Two Engine sessions share the engine's work, Engine and Engine Support (owner, 2026-12-23, O238): by whole jobs, never
   a job's tasks between them, and the queues are compared at every new job so that they stay even. Who takes what, how
   the two land by turn and what each claims is in the handover of that day
