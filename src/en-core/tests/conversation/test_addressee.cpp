@@ -399,6 +399,14 @@ TEST_CASE("a gate closed on a gap alone while the box picks: the call is cancell
   CHECK(std::find(r.cancels.begin(), r.cancels.end(), id) != r.cancels.end());
   CHECK(r.conv.state() == ConvState::Held);
   CHECK(r.of(Commit::Kind::PlayerSaid).empty());
+  // The line stays in sight meanwhile, as one that waits for the target.
+  const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
+  REQUIRE_FALSE(h.empty());
+  CHECK(h.back().text == "Still burning?");
+  CHECK(h.back().waiting);
+  CHECK_FALSE(h.back().picking);
+  CHECK(h.back().listener == r.last.ui.chat.partner);
+  CHECK(h.back().time.has_value());
   r.picked("B");  // a pick that comes back after the cancel changes nothing
   CHECK(r.of(Commit::Kind::PlayerSaid).empty());
   r.wait(3000);
@@ -408,6 +416,8 @@ TEST_CASE("a gate closed on a gap alone while the box picks: the call is cancell
   CHECK(r.ended.empty());
   REQUIRE(r.of(Commit::Kind::PlayerSaid).size() == 1);
   CHECK(r.of(Commit::Kind::PlayerSaid)[0].persona == "lantern_keeper");
+  CHECK(std::count_if(h.begin(), h.end(), [](const auto& l) { return l.text == "Still burning?"; }) == 1);
+  CHECK_FALSE(h.back().waiting);
   CHECK(r.requests.back().kind() == proto::RequestKind::Chat);
   CHECK(decisions(r) == 1);  // asked once; the reopening does not pick again
 }
