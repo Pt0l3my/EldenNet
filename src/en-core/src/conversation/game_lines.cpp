@@ -164,6 +164,20 @@ std::optional<Passage> GameTelling::give() {
   return p;
 }
 
+std::vector<std::uint32_t> lines_told(const Passage& passage, std::string_view text) {
+  const std::vector<std::string> said = plain_words(text);
+  std::size_t most = 0;
+  while (most < passage.lines.size()) {
+    const Told t = told_of(said, passage.lines[most].text);
+    if (t.any && t.told == 0 && !t.named) break;
+    ++most;
+  }
+  while (most > 0 && !tells(text, passage.text(most))) --most;
+  std::vector<std::uint32_t> out;
+  for (std::size_t i = 0; i < most; ++i) out.push_back(passage.lines[i].id);
+  return out;
+}
+
 std::vector<std::uint32_t> GameTelling::replied(const Passage& passage, std::string_view reply) {
   // As many of its first lines as the reply holds the matter of. A line with matter of its own has a part in it, so that
   // one the reply said nothing of isn't carried by the ones before it; a few words between them ("All right, I'll tell

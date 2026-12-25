@@ -7,7 +7,8 @@
 #   the recorder's lines, the safety checks' file names, the S0 runs' report (spikerun.hpp), Tools › Workshop's
 #   keeping (workshop.hpp), AI › Payloads' (payloads.hpp), the entries of the calls' two files (callfiles.hpp), what a
 #   bug report must not hold (report.hpp), the archive of all logs (archive.hpp), the read round's talk as events (talkevents.hpp), its foes watch's
-#   tally (foeswatch.hpp) and Tools › Devkit's side of the devkit's reader (devkit.hpp, picture.hpp). en-tools links it for the
+#   tally (foeswatch.hpp), Tools › Devkit's side of the devkit's reader (devkit.hpp, picture.hpp) and the game's own talk
+#   read for the engine (talk_read.hpp, talk_scripts.hpp). en-tools links it for the
 #   lint's recording and spike_run vocabularies; the read-only round's report is en-gal's offline part's
 #   (lodestar.hpp), so that the launcher lints it without en-core.
 # - eldennet.dll (win/), the clang-cl build's alone (NativeSys needs structured exception handling): the Win32 shell
@@ -33,6 +34,8 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/c4.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/devkit.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/picture.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_read.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_scripts.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/types_facts.cpp)
 en_dll_module(en_shell)
 target_include_directories(en_shell PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -61,6 +64,8 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spill.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_c4.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_devkit.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_read.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_scripts.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_picture.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_types_facts.cpp)
   # en_overlay for its settings' description, whose bounds are held to the core's.
@@ -99,6 +104,7 @@ set(EN_DLL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/win/shell.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/overlay.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/conversation.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/game_lines.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/voice.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/store.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/memory.cpp
@@ -114,6 +120,12 @@ set(EN_DLL_SOURCES
 # One DLL per flavour: `release` links en_gal_game, `probe` en_gal_game_probe and brings EN_PROBE (ARCH §2.5).
 # Each has its own version resource, configured from win/eldennet.rc.in with the build's label (and, for the probe
 # build, SpecialBuild "probe"); the label is in the log's boot line too.
+# O267 before it is on a page: what a test build does with the game's own talk while settings.toml says nothing of
+# debug.game_talk. `dry` makes the package that only logs. A release has no such default (tools/release/build.py).
+set(EN_GAME_TALK "off" CACHE STRING "The probe build's debug.game_talk where settings.toml doesn't say: off, dry, after or over")
+if(NOT EN_GAME_TALK MATCHES "^(off|dry|after|over)$")
+  message(FATAL_ERROR "EN_GAME_TALK must be off, dry, after or over")
+endif()
 function(en_dll target gal special)
   set(EN_RC_FLAGS 0x0)
   set(EN_RC_SPECIAL "")
@@ -128,6 +140,9 @@ function(en_dll target gal special)
   set_target_properties(${target} PROPERTIES OUTPUT_NAME eldennet)
   target_compile_definitions(${target} PRIVATE EN_DLL_VERSION_LABEL="${EN_VERSION_LABEL}"
     "EN_DLL_VERSION_NUMBERS=${PROJECT_VERSION_MAJOR}, ${PROJECT_VERSION_MINOR}, ${PROJECT_VERSION_PATCH}")
+  if(special)
+    target_compile_definitions(${target} PRIVATE EN_GAME_TALK="${EN_GAME_TALK}")
+  endif()
   # en_llm: the AI pages' model client (its WinHTTP loaded by its full path, never imported); en_store: T9 and the
   # playthrough files (SQLite); advapi32 for secrets.toml's access list (write_private).
   target_link_libraries(${target} PRIVATE en_shell ${gal} en_core en_store en_gal en_overlay en_voice en_llm en_proto

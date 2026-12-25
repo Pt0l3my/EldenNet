@@ -1,6 +1,8 @@
 // The devkit's reader as a process of its own (reader_process.hpp).
 #include "reader_process.hpp"
 
+#include <psapi.h>
+
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -153,6 +155,17 @@ bool ReaderPipe::take(std::string& into) {
     }
   }
   return true;
+}
+
+std::optional<ReaderPipe::Use> ReaderPipe::use() const noexcept {
+  PROCESS_MEMORY_COUNTERS memory{};
+  FILETIME from{}, to{}, kernel{}, user{};
+  if (process_ == nullptr || !K32GetProcessMemoryInfo(process_, &memory, sizeof memory) ||
+      !GetProcessTimes(process_, &from, &to, &kernel, &user)) {
+    return std::nullopt;
+  }
+  const auto ticks = [](const FILETIME& t) { return std::uint64_t{t.dwHighDateTime} << 32 | t.dwLowDateTime; };
+  return Use{memory.WorkingSetSize / 1024, memory.PeakWorkingSetSize / 1024, (ticks(kernel) + ticks(user)) / 10'000};
 }
 
 std::optional<std::uint32_t> ReaderPipe::end() {

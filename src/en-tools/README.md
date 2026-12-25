@@ -566,11 +566,12 @@ its fall, the bar gone and the victory shown. `unasked` renders the prompt of a 
 `motive`; an `answer` takes the other's name in `other`, or, with `who` and `heard`, the words that extra says, heard
 through the core as a bark is (`Core::overhear`), to `heard_to` (the Tarnished, you, or no one). A `talk_ended`, for one
 who travels along with no body, may hold the talk's last lines in `heard`, one to four of them in order, each
-`["the Tarnished", "the words"]` or by the name in `other`; what she is told is built from the last two, as the game
+`["the Tarnished", "the words"]` or by the name in `other`; what they are told is built from the last two, as the game
 builds it (`Core::talk_ended`). A `visit`, of one who comes to the Tarnished before that (`[presence.visits]`), is asked
 by its moment: `subject` counts them from 1 in the profile's order, and `other` names the land where its words have a
-place for one. `fights-kale` plays
-them all, and holds the first meeting to its line in block 8 until a talk was held.
+place for one. `taken` renders the prompt of the partner's own version of the game's lines (O267): the passage in
+`ahead`, as `game_lines` has it, with what they said just before it in `after`, what the Tarnished has just chosen in
+`answered`, and `again = true` where they told it before. `fights-kale` plays them all but that one, and holds the first meeting to its line in block 8 until a talk was held.
 
 **Memory** (v0.3; MEM §2.8, §3.8, §9; Q6: the design's names, the runner's TOML). `store = true` runs the core against
 en-store's StoreCore on a temporary folder of the run's own (removed after it), the account attached, each step's store
@@ -906,7 +907,8 @@ prompts. Every line is then sent in every wording, the sheet does not say which 
 wording's alone, and the score sets all of them side by side at its end. A line of `kind = "ordinary"` asks what anybody
 would answer, so that a wording which makes a character refuse too much shows it. `words.toml` is such a set (WHY§1872:
 an odd word said on demand, a road and a day made up): the lines of the first set that slipped most and new ones beside
-them, five ordinary ones, four wordings; two jobpacks, 768 runs a server.
+them, five ordinary ones, four wordings; two jobpacks, 768 runs a server. `known.toml` is its last round (WHY§1919): the one
+sentence that helped, alone, on new inventions and on true things that people know; one jobpack, 504 runs a server.
 
 ## eval --set: prepared lines, and the bark taste test (`tests/pool/*.toml`, `tools/taste`; NPC §9.5, §12.3)
 

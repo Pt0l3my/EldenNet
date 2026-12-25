@@ -718,6 +718,18 @@
           ]
         },
         {
+          "id": "game_talk",
+          "title": "The game's own talks",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.game_talks"
+              ]
+            }
+          ]
+        },
+        {
           "id": "pictures",
           "title": "Your journey's pictures",
           "description": "A picture of the game is taken at each step of your journey and kept on this PC, for Characters › Journey. To take none, turn EldenNet's pictures off on GraceUI › Installed mods.",

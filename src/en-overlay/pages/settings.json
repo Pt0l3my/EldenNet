@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "066aaa3c80c9b98e"
+    "hash": "0dc372490aa9c483"
   },
   "settings": [
     {
@@ -114,6 +114,25 @@
       "availability": "live",
       "locked": false,
       "sensitive": true
+    },
+    {
+      "key": "features.game_talks",
+      "type": "bool",
+      "default": false,
+      "label": "EldenNet speaks the game's talks",
+      "help": "When you talk to someone with the game's own key, they say their lines in their own words, with EldenNet's subtitles and voice. The game's choices stay. The words of those lines go to the AI model you use for dialogue. Takes effect at once.",
+      "synonyms": [
+        "original lines",
+        "own words",
+        "takeover",
+        "dialogue",
+        "subtitles",
+        "features"
+      ],
+      "home": "settings.interface",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
     },
     {
       "key": "features.labels",

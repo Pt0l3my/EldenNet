@@ -250,6 +250,13 @@ void conversation_out(Shell& s, en::core::Outputs& out) noexcept {
     // the content's own id; with no one, the nearest character's row, which the content may not know.
     if (out.filmed) log(Line("filmed").flag("on", *out.filmed));  // a scene of the game's own (scene.hpp)
     if (out.spoke) log(Line("not_silent").num("row", *out.spoke));  // recorded as having no line of the game's own
+    for (const en::core::TakenNote& n : out.taken) {  // the game's own talk (O267), in numbers alone
+      Line l("game_talk");
+      l.word("what", en::core::to_string(n.what)).flag("ok", n.ok);
+      l.num("lines", n.lines).num("more", n.more).num("ms", n.ms);
+      log(l);
+    }
+    lines_want(s, out.talk_want);
     if (out.key) {
       Line l("key");
       l.word("what", out.key->what).word("who", out.key->who.empty() ? std::string_view("none") : std::string_view(out.key->who));

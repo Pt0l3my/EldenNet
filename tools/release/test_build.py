@@ -175,6 +175,13 @@ class Package(unittest.TestCase):
             self.assertIn(b"Ring the bell", z.read("EldenNet/steps.toml"))
             self.assertIn(build.SPECIAL_BUILD, z.read("EldenNet/eldennet.dll"))
 
+    def test_a_package_that_only_logs_the_games_talk_says_so(self):
+        for talk, said in (("off", False), ("dry", True)):
+            self.eldennet("play", "0.1.0-prealpha.3", EN_GAME_TALK=talk)
+            self.assertEqual(self.run_build("play")[0], 0)
+            with zipfile.ZipFile(self.out) as z:
+                self.assertEqual(b"ONE THING RUNS OUT OF SIGHT" in z.read("EldenNet/README.txt"), said)
+
     def test_what_to_test_is_of_this_build_and_short(self):
         self.eldennet("play", "0.1.0-prealpha.4")
         self.refused("no steps to test: prealpha-4.toml", "play")
@@ -211,6 +218,8 @@ class Package(unittest.TestCase):
         for label in ("0.1.0-prealpha.1", "0.1.0-lodestar.52", "0.1"):
             self.eldennet("player", label)
             self.refused("EN_VERSION_LABEL")
+        self.eldennet("player", "0.1.0", EN_GAME_TALK="dry")
+        self.refused("EN_GAME_TALK must be off")
         self.eldennet("player", "0.1.0", CMAKE_BUILD_TYPE="Debug")
         self.refused("Release one")
         self.eldennet("player", "0.1.0", CMAKE_TOOLCHAIN_FILE="cmake/mingw.cmake")

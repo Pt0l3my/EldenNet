@@ -141,8 +141,13 @@ struct LoadedSettings {
 
 inline constexpr std::size_t kMaxSettingsBytes = 64u << 10;
 
-// The file's text; `probe_build` says whether the `probe` table is allowed (EN_PROBE).
-[[nodiscard]] LoadedSettings parse_settings(std::string_view text, bool probe_build);
+// The file's text; `probe_build` says whether the `probe` table is allowed (EN_PROBE), and `game_talk` what stands for
+// debug.game_talk where the file doesn't say, or is refused: a test build's own (EN_GAME_TALK), and Off in a release.
+[[nodiscard]] LoadedSettings parse_settings(std::string_view text, bool probe_build,
+                                            core::TakenWay game_talk = core::TakenWay::Off);
+// EN_GAME_TALK's word; Off for any other.
+[[nodiscard]] core::TakenWay game_talk_of(std::string_view word) noexcept;
+[[nodiscard]] std::string_view word_of(core::TakenWay way) noexcept;
 
 // One setting changed from EldenNet's pages (its space's one command path, en-overlay's space.hpp), to be written to
 // settings.toml: a key of a table, `debug.log_level`, and its new value, a boolean, a word or a number.

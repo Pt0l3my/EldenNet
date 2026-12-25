@@ -516,6 +516,7 @@ void Core::take_content(ContentParts parts) {
   pool_cards_.insert(pool_cards_.end(), identity_.persona_cards().begin(), identity_.persona_cards().end());
   pools_.set_cards(pool_cards_);
   barks_.clear();
+  taken_.clear();  // it holds the old load's personas
   callout_.clear();
   heard_.clear();
   deeds_.clear();
@@ -716,6 +717,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
         if (to == Phase::Loading || to == Phase::Title) {
           id_cache_.clear();  // handles are not kept across (NPC §2.3)
           barks_.clear();     // nor lines, rings, keys and squads (NPC §9.5)
+          taken_.clear();     // nor a talk of the game's
           callout_.clear();
           heard_.clear();     // nor what was heard
           deeds_.clear();     // or seen
@@ -887,6 +889,8 @@ Outputs Core::step(CoreInput input, Mono now) {
                      place_in(*s);
                      scene_in(*s, out);
                      silence_in(*s, out);
+                     // P6 of proposal 0018: with its lines hidden, the game shows no subtitle for a talk of its own.
+                     if (taken_.covers()) s->ui.subtitle = true;
                      if (!s->life.main_player || state_.phase == Phase::Loading) there_.clear();
                      there_.mark(*s);
                      on_snapshot(*s, out);
@@ -977,8 +981,11 @@ Outputs Core::step(CoreInput input, Mono now) {
                  [&](CoreInput::Browse&) {},   // off game alone
                  [&](proto::SpeechNow& v) { voice_ = std::move(v); },
                  [&](CoreInput::GameLines& g) {
-                   game_talk_.body = g.body;
-                   game_talk_.ahead = std::move(g.ahead);
+                   if (g.choices == 0) {
+                     game_talk_.body = g.body;
+                     game_talk_.ahead = g.ahead;
+                   }
+                   taken_.known({g.body, g.talk, TalkAhead{g.choices, std::move(g.ahead), std::move(g.answers)}});
                  },
                  [&](CoreInput::Break& b) {
                    if (!b.part) throw std::logic_error("asked for by a test");
@@ -1036,7 +1043,14 @@ Outputs Core::step(CoreInput input, Mono now) {
                   [](const augur::Event& e) { return std::holds_alternative<augur::JourneyChanged>(e.kind); })) {
     drop_memory_run({}, out);
   }
-  if (!contain(Part::Remarks, at, out, [&] { run_barks(at, bark_ui, own_ui, callout_ui, own_llm, out); })) {
+  // Before the barks, for a page of its own keeps theirs waiting; let go with them when either fails.
+  const bool remarks = contain(Part::Remarks, at, out, [&] {
+    run_taken(at, own_ui, own_llm, out);
+    run_barks(at, bark_ui, own_ui, callout_ui, own_llm, out);
+  });
+  if (!remarks) {
+    taken_.clear();
+    out.hide_lines.clear();
     barks_.clear();
     callout_.clear();
     visits_.leave();
@@ -1523,6 +1537,12 @@ bool Core::lets(std::size_t persona, Allow key) const {
   return allowed(identity_.types(), behaviour_.allow, who, key, std::nullopt);
 }
 
+std::string Core::voice_of(std::size_t persona) const {
+  if (persona >= directory_.size() || !identity_.loaded() || !lets(persona, Allow::Tts)) return {};
+  const std::string& id = directory_.persona(persona).id;
+  return std::find(voice_.voiced.begin(), voice_.voiced.end(), id) != voice_.voiced.end() ? id : std::string();
+}
+
 void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* own_ui, const proto::UiEvent* callout_ui,
                      const proto::LlmEvent* own_llm, Outputs& out) {
   BarksIn in;
@@ -1547,11 +1567,7 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   in.own.safety = behaviour_.safety;
   in.own.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;  // O224
   in.own.voice = &voice_;  // O260
-  in.own.voiced = [this](std::size_t persona) {
-    if (persona >= directory_.size() || !identity_.loaded() || !lets(persona, Allow::Tts)) return std::string();
-    const std::string& id = directory_.persona(persona).id;
-    return std::find(voice_.voiced.begin(), voice_.voiced.end(), id) != voice_.voiced.end() ? id : std::string();
-  };
+  in.own.voiced = [this](std::size_t persona) { return voice_of(persona); };
   // NPC §9.9: a common fighter's own live line, from the pools' files and held to their rules.
   const PoolJobInput pool = pool_input(false);
   in.live.speech = in.own.speech;
@@ -2695,6 +2711,7 @@ void Core::start_playthrough(const proto::WorldSnapshot& s, Outputs& out) {
   world_was_.clear();
   met_named_ = 0;
   game_talk_ = {};
+  taken_.clear();
   conversation_.start_playthrough();
   // Another life goes by its own play time, and nothing recorded by the last one's is of it.
   barks_.start_playthrough();

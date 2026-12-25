@@ -95,6 +95,20 @@ static_assert(static_cast<int>(msg::Binder::Items) == static_cast<int>(overlay::
               static_cast<int>(msg::Binder::Menus) == static_cast<int>(overlay::DevkitBinder::Menus) &&
               overlay::kDevkitBinders == 2);
 
+NextAnswer next_answer(std::string_view in, std::size_t& at) {
+  std::array<char, msg::kLengthsBytes> begin{};
+  if (in.size() - at < begin.size()) return {};
+  std::copy_n(in.data() + at, begin.size(), begin.begin());
+  const auto lengths = msg::answer_lengths(begin);
+  if (!lengths) return {NextAnswer::Got::Broken, {}};
+  if (in.size() - at - begin.size() < lengths->head + lengths->body) return {};
+  at += begin.size();
+  auto answer = msg::read_answer(in.substr(at, lengths->head), in.substr(at + lengths->head, lengths->body));
+  at += lengths->head + lengths->body;
+  if (!answer) return {NextAnswer::Got::Broken, {}};
+  return {NextAnswer::Got::Whole, std::move(*answer)};
+}
+
 Devkit::Devkit(ReaderProcess& process, std::string label, std::string game)
     : process_(process), label_(std::move(label)), game_(std::move(game)) {}
 
@@ -271,18 +285,11 @@ void Devkit::ask_for_pictures(Open open, std::uint64_t now) {
 void Devkit::read(std::uint64_t now) {
   const bool more = process_.take(in_);
   std::size_t at = 0;
-  while (in_.size() - at >= msg::kLengthsBytes) {
-    std::array<char, msg::kLengthsBytes> begin{};
-    std::copy_n(in_.data() + at, begin.size(), begin.begin());
-    const auto lengths = msg::answer_lengths(begin);
-    if (!lengths) return stop(Facts::Why::Broken, now);
-    if (in_.size() - at - begin.size() < lengths->head + lengths->body) break;
-    at += begin.size();
-    const std::string_view whole(in_);
-    auto answer = msg::read_answer(whole.substr(at, lengths->head), whole.substr(at + lengths->head, lengths->body));
-    at += lengths->head + lengths->body;
-    if (!answer) return stop(Facts::Why::Broken, now);
-    if (!take(*answer, now)) return;  // stopped
+  for (;;) {
+    NextAnswer next = next_answer(in_, at);
+    if (next.got == NextAnswer::Got::Broken) return stop(Facts::Why::Broken, now);
+    if (next.got == NextAnswer::Got::Short) break;
+    if (!take(next.answer, now)) return;  // stopped
   }
   in_.erase(0, at);
   if (!more) return stop(Facts::Why::Ended, now);

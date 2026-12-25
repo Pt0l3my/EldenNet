@@ -19,6 +19,15 @@ send the packed logs: F5, System, Logs, Pack all logs. If the game covers the
 panel, set it to borderless window.
 
 {{/play}}
+{{#dry}}
+ONE THING RUNS OUT OF SIGHT, once you turn it on: F5, Settings, Interface,
+"EldenNet speaks the game's talks". When you then talk to someone with the
+game's own talk key, EldenNet asks your AI provider how they would say the same
+in their own words, and only writes down in its log how long that took. The
+game looks and sounds as it always does. With a paid provider, each such talk
+costs a few answers.
+
+{{/dry}}
 INSTALL
 
 1. Open the game's folder: in Steam, right-click ELDEN RING, choose Manage, then

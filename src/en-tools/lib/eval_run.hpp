@@ -82,6 +82,11 @@
 //                                            # whom an answer or a remark goes ("the Tarnished"), when to anyone.
 //                                            # talk_ended's `heard` = the talk's last lines, one to four in order, each
 //                                            # ["the Tarnished" or `other`, the words]: what she is told of it
+//   do = "taken"                             # the prompt of the partner's own version of the game's lines (proposal
+//                                            # 0018 §4), as `unasked` keeps one, in the same runs: `ahead` = the
+//                                            # passage's lines, as game_lines'; `after` = what they said just before
+//                                            # it, `answered` = what the Tarnished has just chosen, `again` = true: told
+//                                            # before
 //   do = "expect"                            # and: mode (the store's: off, opening, choice, open, down),
 //   fact = { persona = "kale", key = "met_count", value = "1" }      # "<none>" when unset
 //   audience = { kind = "PlayerSaid", persona = "kale", how = "direct", count = 3 }
@@ -139,6 +144,7 @@ struct EvalStep {
     Attack,
     Fell,
     GameLines,
+    Taken,
   };
   Kind kind = Kind::Wait;
   std::size_t line = 0;
@@ -151,7 +157,9 @@ struct EvalStep {
   std::optional<std::size_t> npc_lines, player_lines, failures, deflections;
   std::optional<std::size_t> regenerations, cancels;  // the run's so far: lines sent twice, requests cancelled
   std::optional<std::size_t> told;                    // the run's so far: the game's own lines that replies told
-  std::vector<core::GameLine> ahead;                  // GameLines
+  std::vector<core::GameLine> ahead;                  // GameLines, Taken
+  std::string after, answered;                        // Taken: what was said just before it, and what was chosen
+  bool again = false;                                 // Taken: told in this journey before
   std::optional<std::size_t> name_prefixes;           // the run's so far: attempts whose "Name:" step 5 took
   std::vector<std::string> prompt_has, prompt_lacks;  // Expect: in the last dialogue request's messages, or not
   std::string flags;                                  // Flags: a fixture flag state's name
@@ -246,6 +254,7 @@ struct EvalUnasked {
   std::vector<proto::Message> prompt;
   std::string flags;                   // the fixture flag state the world was in, or "" for none
   ReplyContext context;
+  std::vector<core::GameLine> passage;  // the step `taken`: the game's lines it is a version of
 };
 
 struct EvalRun {

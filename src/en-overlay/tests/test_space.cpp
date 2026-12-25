@@ -480,6 +480,47 @@ bool clean(const json& j) {
 
 }  // namespace
 
+TEST_CASE("space: the switch for the game's own talk is on the pages of a build that does something with it (O267)") {
+  const std::string key = "features.game_talks";
+  const auto row = [&](const Described& d) {
+    const json settings = json::parse(d.settings);
+    for (const json& s : settings["settings"]) {
+      if (s["key"] == key) return s["help"].get<std::string>();
+    }
+    return std::string();
+  };
+  for (const bool closed : {false, true}) {
+    CAPTURE(closed);
+    const Described none = described(closed, GameTalk::None), tries = described(closed, GameTalk::Tries),
+                    speaks = described(closed, GameTalk::Speaks);
+    CHECK(speaks.pages == std::string(closed ? off_game_pages() : space_pages()));
+    CHECK(speaks.settings == std::string(settings_description()));
+    // A build that leaves the talk alone names it nowhere, and lacks nothing else.
+    CHECK(row(none).empty());
+    CHECK(none.pages.find("game_talk") == std::string::npos);
+    CHECK_FALSE(Space(none.settings).has_setting(key));
+    json whole = json::parse(speaks.pages);
+    std::size_t taken = 0;
+    for (json& p : whole["pages"]) {
+      if (p["id"] != "settings.interface") continue;
+      json& sections = p["sections"];
+      for (std::size_t i = sections.size(); i-- > 0;) {
+        if (sections[i]["id"] == "game_talk") sections.erase(i), ++taken;
+      }
+    }
+    CHECK(taken == 1);
+    CHECK(json::parse(none.pages) == whole);
+    CHECK(json::parse(none.settings)["settings"].size() + 1 == json::parse(speaks.settings)["settings"].size());
+    // One that only tries says so, and what goes to the model all the same.
+    CHECK(tries.pages == speaks.pages);
+    CHECK(row(tries).find("only tries") != std::string::npos);
+    for (const Described* d : {&tries, &speaks}) {
+      CHECK(row(*d).find("go to the AI model you use for dialogue") != std::string::npos);
+      CHECK(Space(d->settings).values().at(key) == false);  // off until the player turns it on
+    }
+  }
+}
+
 TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increment, every topic built here") {
   const json pages = json::parse(space_pages());
   const json settings = json::parse(settings_description());
@@ -786,6 +827,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"autonomy.period_s", 120}, {"autonomy.with_you_s", 600}, {"features.chat", true}, {"features.callout", true},
                 {"features.at_graces", true}, {"features.in_doll", true}, {"features.in_ashes", true}, {"features.in_stone", true},
                 {"features.fight_lines", true},
+                {"features.game_talks", false},
                 {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
                 {"features.memory", true}, {"features.labels", true}, {"floating.size", 100},
                 {"floating.height", 0}, {"floating.name", false}, {"voice.on", true}, {"voice.volume", 80},
@@ -809,11 +851,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 97);
+  CHECK(s.values().size() == 98);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 97);
+  CHECK(body["description"].size() == 98);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();

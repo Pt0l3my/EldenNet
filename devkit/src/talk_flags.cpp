@@ -1,7 +1,6 @@
 #include "en/dk/talk_flags.hpp"
 
 #include <algorithm>
-#include <array>
 #include <map>
 #include <optional>
 #include <set>
@@ -9,6 +8,7 @@
 #include <utility>
 
 #include "hearing.hpp"
+#include "talk_calls.hpp"
 #include "talk_words.hpp"
 
 namespace en::dk {
@@ -16,37 +16,26 @@ namespace {
 
 using Given = TalkWords::Given;
 
-// Leads: the calls that set a flag or clear it, with the flag and 1 or 0; that call another machine, with the numbers
-// it is handed; and that say what the machine comes back with.
-constexpr std::int32_t kAsks = 0, kDoes = 1, kSetFlag = 11, kMachines = 6, kReturns = 7, kReturn = -1;
+constexpr std::int32_t kAsks = 0;  // a bank of this file's own (TalkSteps::takers)
 constexpr std::size_t kMostTakers = 256;
 constexpr std::size_t kMostApart =
     32;  // places in one machine that set the same flag; past it, those that ask most join
 
-bool sets_flag(const Talk::Call& c) noexcept { return c.bank == kDoes && c.kind == kSetFlag && c.numbers.count == 2; }
-
-// How a call's kind tells which machine it calls isn't known for sure: the rule that finds the most machines counts.
-constexpr std::int64_t kTop = 0x7fff'ffff;
-constexpr std::array<std::int64_t (*)(std::int64_t), 4> kRules = {
-    [](std::int64_t kind) { return kind; }, [](std::int64_t kind) { return kTop - kind; },
-    [](std::int64_t kind) { return kTop + 1 - kind; }, [](std::int64_t kind) { return -kind; }};
-
 class Walk {
  public:
   Walk(const Talk& talk, std::span<const std::uint32_t> wanted, const TalkFlagLimits& limits)
-      : talk_(talk), wanted_(wanted.begin(), wanted.end()), limits_(limits),
+      : talk_(talk), machines_(talk), wanted_(wanted.begin(), wanted.end()), limits_(limits),
         hearing_(limits.max_asks, limits.wanted_besides ? &wanted_ : nullptr), left_(limits.max_work) {
     wanted_.erase(0);
-    for (std::uint32_t m = 0; m < talk.machines().size(); ++m) by_number_.emplace(talk.machines()[m].number, m);
   }
 
   // `every`, when it is given, takes each flag that is set, cleared or asked.
   TalkSteps all(std::vector<TalkFlag>* every = nullptr) {
     every_ = every;
-    find_rule();
+    out_.calls = machines_.calls(), out_.lost = machines_.lost();
     std::set<std::uint32_t> called;
     for (const Talk::Call& c : talk_.calls()) {
-      if (const auto m = c.bank == kMachines ? machine_of(c) : std::nullopt) called.insert(*m);
+      if (const auto m = machines_.of(c)) called.insert(*m);
     }
     order_.resize(talk_.machines().size());
     for (std::uint32_t m = 0; m < talk_.machines().size(); ++m) put_in_order(m);
@@ -103,25 +92,6 @@ class Walk {
     if (spend(size(a) + size(b))) a.join(b);
   }
   void take_in(Asked& into, std::span<const std::uint32_t> more) const { hearing_.take_in(into, more); }
-
-  void find_rule() {
-    std::map<std::int32_t, std::uint32_t> kinds;
-    for (const Talk::Call& c : talk_.calls()) {
-      if (c.bank == kMachines) ++kinds[c.kind];
-    }
-    std::uint32_t most = 0;
-    for (std::size_t r = 0; r < kRules.size(); ++r) {
-      std::uint32_t found = 0;
-      for (const auto& [kind, times] : kinds) found += by_number_.contains(kRules[r](kind)) ? times : 0;
-      if (found > most) most = found, rule_ = r;
-    }
-    for (const auto& [kind, times] : kinds) out_.calls += times;
-    out_.lost = out_.calls - most;
-  }
-  [[nodiscard]] std::optional<std::uint32_t> machine_of(const Talk::Call& c) const {
-    const auto at = by_number_.find(kRules[rule_](c.kind));
-    return at == by_number_.end() ? std::nullopt : std::optional(at->second);
-  }
 
   // The states that a branch leads to, and those within it.
   void leads_to(const Talk::Range& branches, std::uint32_t depth, std::vector<std::uint32_t>& to) {
@@ -297,7 +267,6 @@ class Walk {
     for (std::uint32_t i = 0; i < calls.count; ++i) {
       const Talk::Call& c = talk_.calls()[calls.first + i];
       if (!spend(1)) return;
-      const bool sets = sets_flag(c), returns = c.bank == kReturns && c.kind == kReturn;
       Given numbers;
       TalkWords words(m.given);
       for (std::uint32_t n = 0; n < c.numbers.count; ++n) {
@@ -306,11 +275,11 @@ class Walk {
         numbers.push_back(value ? TalkWords::number(*value) : std::nullopt);
       }
       taken(words);
-      if (c.bank == kMachines) {
+      if (c.bank == kTalkMachines) {
         call(m, c, numbers, here, back);
-      } else if (sets) {
+      } else if (sets_flag(c)) {
         set_flag(m, numbers, here);
-      } else if (returns) {
+      } else if (returns(c)) {
         here.returned = true;
         const auto with = numbers.empty() ? std::nullopt : numbers.front();
         join(with ? m.gone.back.with.emplace(*with, Ways::none()).first->second : m.gone.back.other, here.ways);
@@ -337,7 +306,7 @@ class Walk {
   }
 
   void call(Machine& m, const Talk::Call& c, const Given& numbers, Here& here, std::optional<CameBack>& back) {
-    const auto machine = machine_of(c);
+    const auto machine = machines_.of(c);
     if (!machine) {
       back = CameBack{{}, Ways::free()};
       return;
@@ -386,14 +355,13 @@ class Walk {
   }
 
   const Talk& talk_;
+  const TalkMachines machines_;
   std::set<std::uint32_t> wanted_;
   const TalkFlagLimits& limits_;
   const Hearing hearing_;  // looks at `wanted_`
   std::uint64_t left_;
   std::vector<TalkFlag>* every_ = nullptr;
   std::set<TalkFlag> listed_;
-  std::map<std::int64_t, std::uint32_t> by_number_;
-  std::size_t rule_ = 0;
   std::vector<Order> order_;
   std::map<Key, Gone> done_;
   std::set<Key> going_;

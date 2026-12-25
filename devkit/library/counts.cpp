@@ -1,0 +1,294 @@
+#include "counts.hpp"
+
+#include <algorithm>
+#include <deque>
+#include <limits>
+#include <optional>
+#include <set>
+#include <span>
+#include <vector>
+
+#include "en/dk/bnd4.hpp"
+#include "en/dk/model_count.hpp"
+#include "en/dk/talk.hpp"
+#include "en/dk/talk_count.hpp"
+#include "en/dk/talk_named.hpp"
+#include "en/dk/voice_count.hpp"
+
+namespace en::dk {
+namespace {
+
+std::uint32_t told(std::uint64_t n) {
+  return static_cast<std::uint32_t>(std::min<std::uint64_t>(n, std::numeric_limits<std::uint32_t>::max()));
+}
+std::int32_t named(std::int64_t n) {
+  return static_cast<std::int32_t>(std::clamp<std::int64_t>(n, std::numeric_limits<std::int32_t>::min(),
+                                                            std::numeric_limits<std::int32_t>::max()));
+}
+std::int32_t why(const std::optional<Fault>& fault) { return fault ? number_of(fault->kind) : EN_DK_OK; }
+
+// Hands the tallies over until the caller has had enough.
+struct Giver {
+  en_dk_take_tally take;
+  void* context;
+  bool on = true;
+
+  void operator()(const en_dk_tally& t) { on = on && take(context, &t) == 0; }
+  [[nodiscard]] std::int32_t done() const { return on ? EN_DK_OK : EN_DK_STOPPED; }
+};
+
+// The talk scripts of all maps, each number once. A Talk points into its binder's bytes.
+struct Talks {
+  std::deque<std::vector<std::byte>> binders;
+  std::deque<Talk> open;
+  std::vector<TalkToCount> all;
+  std::uint32_t unread = 0, again = 0, maps_unread = 0;
+  std::int32_t refused = EN_DK_OK;  // the first
+
+  void read(const GameFiles& files, std::span<const std::uint32_t> maps) {
+    std::set<std::uint32_t> met;
+    const auto refuse = [this](std::uint32_t& count, const Fault& fault) {
+      ++count;
+      if (refused == EN_DK_OK) refused = number_of(fault.kind);
+    };
+    for (const std::uint32_t map : maps) {
+      auto bytes = files.read(talks_path(map_of(map)));
+      if (!bytes && bytes.error().kind == FaultKind::NotFound) continue;
+      if (!bytes) {
+        refuse(maps_unread, bytes.error());
+        continue;
+      }
+      binders.push_back(std::move(*bytes));
+      const auto binder = open_binder(binders.back());
+      if (!binder) {
+        refuse(maps_unread, binder.error());
+        continue;
+      }
+      for (const Binder::File& f : binder->files()) {
+        const auto number = talk_number(binder->name(f));
+        if (!number) continue;
+        if (!met.insert(*number).second) {
+          ++again;
+          continue;
+        }
+        auto talk = Talk::open(f.bytes);
+        if (!talk) {
+          refuse(unread, talk.error());
+          continue;
+        }
+        open.push_back(std::move(*talk));
+        all.push_back({*number, &open.back()});
+      }
+    }
+  }
+};
+
+template <class T, class Before>
+bool in_order(const T* list, std::uint32_t count, std::uint32_t most, const Before& before) {
+  if (count > most || (list == nullptr && count != 0)) return false;
+  return std::adjacent_find(list, list + count, [&](const T& a, const T& b) { return !before(a, b); }) == list + count;
+}
+
+std::vector<std::int32_t> rows_of(const en_dk_count_ask& ask) {
+  std::vector<std::int32_t> out;
+  for (const en_dk_line& l : std::span(ask.lines, ask.line_count)) out.push_back(l.row);
+  return out;
+}
+
+}  // namespace
+
+bool counts_ask_right(const en_dk_count_ask* ask) noexcept {
+  if (ask == nullptr || ask->map_count == 0 || ask->line_count == 0) return false;
+  return in_order(ask->lines, ask->line_count, EN_DK_LINES_MOST,
+                  [](const en_dk_line& a, const en_dk_line& b) { return a.row < b.row; }) &&
+         in_order(ask->texts, ask->text_count, EN_DK_LINES_MOST, [](std::int32_t a, std::int32_t b) { return a < b; }) &&
+         in_order(ask->people, ask->people_count, EN_DK_PEOPLE_MOST, [](const auto&, const auto&) { return true; }) &&
+         in_order(ask->maps, ask->map_count, EN_DK_MAPS_MOST, [](std::uint32_t, std::uint32_t) { return true; }) &&
+         std::all_of(ask->maps, ask->maps + ask->map_count, [](std::uint32_t map) { return map < 100'000'000; });
+}
+
+std::int32_t count_talks_for(const GameFiles& files, const en_dk_count_ask& ask, en_dk_take_tally take, void* context) {
+  Talks talks;
+  talks.read(files, std::span(ask.maps, ask.map_count));
+  if (talks.all.empty()) return talks.refused == EN_DK_OK ? EN_DK_NOT_FOUND : talks.refused;
+  const std::vector<std::int32_t> rows = rows_of(ask);
+  std::vector<PersonsTalk> people;
+  for (const auto& p : std::span(ask.people, ask.people_count)) people.push_back({p.person, p.talk});
+  TalkCountAsk a;
+  a.rows = rows, a.texts = std::span(ask.texts, ask.text_count), a.people = people;
+  a.leads = talk_leads();
+  a.fixed = {{kFlagAlwaysOff, false}, {kFlagAlwaysOn, true}};
+  const TalkCount c = count_talks(talks.all, a);
+
+  Giver give{take, context};
+  give({EN_DK_TALLY_TALKS, {talks.refused}, {c.scripts, talks.unread, talks.again, c.calls, c.lost, talks.maps_unread}});
+  for (const auto& k : c.kinds) give({EN_DK_TALLY_CALL, {k.bank, k.kind}, {k.scripts, k.times, k.least, k.most}});
+  for (const auto& n : c.numbers) {
+    give({EN_DK_TALLY_NUMBER, {n.bank, n.kind, named(n.place)}, {n.known, n.unknown, n.rows, n.texts, n.small}});
+  }
+  for (const auto& q : c.questions) {
+    give({EN_DK_TALLY_QUESTION, {named(q.question)}, {q.scripts, q.least, q.most, q.before}});
+  }
+  for (const auto& x : c.compared) give({EN_DK_TALLY_COMPARED, {named(x.question), x.with}, {x.scripts}});
+  for (const auto& f : c.fits) {
+    give({EN_DK_TALLY_FIT, {a.leads.choices[f.choice].offers, named(f.question)}, {f.scripts, f.compared, f.offered}});
+  }
+  const SpokenRows& s = c.spoken;
+  give({EN_DK_TALLY_ROWS, {named(s.no_row)}, {c.rows, c.silent, c.shared, s.starts, s.within, s.unknown}});
+  for (std::size_t i = 0; i < s.runs.size(); ++i) {
+    if (s.runs[i] != 0) give({EN_DK_TALLY_RUN, {static_cast<std::int32_t>(i) + 1}, {s.runs[i]}});
+  }
+  for (std::size_t i = 0; i < c.people.size(); ++i) {
+    give({EN_DK_TALLY_OWNER, {static_cast<std::int32_t>(i)}, {static_cast<std::uint32_t>(c.people[i])}});
+  }
+  for (const auto& x : c.answers) {
+    give({EN_DK_TALLY_ANSWER, {named(x.stir), named(x.turn), named(x.question), x.with}, {x.runs, x.lines, x.on, x.taken}});
+  }
+  for (const auto& x : c.stirs) {
+    give({EN_DK_TALLY_STIR, {named(x.question), x.with}, {x.asked, x.scripts, x.lines, x.followed, x.on}});
+  }
+  for (const auto& h : c.halts) {
+    give({EN_DK_TALLY_HALT,
+          {named(h.stir), named(h.flags), static_cast<std::int32_t>(h.why), named(h.question)},
+          {h.scripts, h.spoke}});
+  }
+  for (const auto& x : c.said) {
+    give({EN_DK_TALLY_SAID, {named(x.stir), named(x.flags)}, {x.none, x.one, x.few, x.many}});
+  }
+  give({EN_DK_TALLY_WORK, {}, {told(c.work / 1'000'000), c.cut_short}});
+  return give.done();
+}
+
+bool step_kinds_right(const en_dk_step_kind* kinds, std::uint32_t count) {
+  if (kinds == nullptr || count == 0 || count > EN_DK_STEP_KINDS_MOST) return false;
+  const TalkNow leads = talk_leads();
+  return std::all_of(kinds, kinds + count, [&](const en_dk_step_kind& k) { return may_be_named({k.bank, k.kind}, leads); });
+}
+
+std::int32_t named_steps_for(const GameFiles& files, const en_dk_count_ask& ask, std::span<const en_dk_step_kind> kinds,
+                             en_dk_take_named_step take, void* context, en_dk_named_count& count) {
+  Talks talks;
+  talks.read(files, std::span(ask.maps, ask.map_count));
+  count.scripts = static_cast<std::uint32_t>(talks.all.size()), count.unread = talks.unread + talks.maps_unread;
+  if (talks.all.empty()) return talks.refused == EN_DK_OK ? EN_DK_NOT_FOUND : talks.refused;
+  std::vector<StepKind> wanted;
+  for (const en_dk_step_kind& k : kinds) wanted.push_back({k.bank, k.kind});
+  const std::vector<std::int32_t> rows = rows_of(ask);
+  std::vector<PersonsTalk> people;
+  for (const auto& p : std::span(ask.people, ask.people_count)) people.push_back({p.person, p.talk});
+  NamedStepsAsk a;
+  a.kinds = wanted, a.rows = rows, a.texts = std::span(ask.texts, ask.text_count), a.people = people;
+  a.leads = talk_leads();
+  const NamedSteps found = find_named_steps(talks.all, a);
+  count.with = found.scripts, count.cut_short = found.cut_short;
+  for (const NamedSteps::Some& some : found.steps) {
+    const NamedStep& s = some.step;
+    en_dk_named_step out{};
+    out.bank = wanted[s.turn].bank, out.kind = wanted[s.turn].kind;
+    out.mine = !s.another, out.person = s.person, out.takes = s.takes, out.held = s.held;
+    static_assert(EN_DK_STEP_NUMBERS == NamedStep::kNumbers);
+    for (std::size_t n = 0; n < NamedStep::kNumbers; ++n) {
+      const std::int64_t number = s.numbers[n].value_or(0);
+      if (!s.numbers[n] || number != named(number)) continue;
+      out.known |= 1u << n, out.numbers[n] = named(number);
+    }
+    std::uint32_t at = 0;
+    for (const std::int64_t question : s.own) {
+      if (at < EN_DK_STEP_ASKS) out.asks[at++] = named(question);
+    }
+    out.own = at;
+    for (const std::int64_t question : s.asks) {
+      if (at < EN_DK_STEP_ASKS) out.asks[at++] = named(question);
+    }
+    out.ask_count = static_cast<std::uint32_t>(s.own.size() + s.asks.size());
+    out.scripts = some.scripts, out.times = some.times;
+    if (take(context, &out) != 0) return EN_DK_STOPPED;
+  }
+  return EN_DK_OK;
+}
+static_assert(static_cast<int>(TalkCount::Own::Yes) == 4 && static_cast<int>(VoiceCount::Has::Enough) == 3);
+
+std::int32_t count_voices_for(const Install& game, const GameFiles& files, const en_dk_count_ask& ask,
+                              en_dk_take_tally take, void* context) {
+  std::vector<VoicedRow> rows;
+  for (const en_dk_line& l : std::span(ask.lines, ask.line_count)) rows.push_back({l.row, {l.voices[0], l.voices[1]}});
+  std::vector<std::uint32_t> persons;
+  std::vector<std::vector<std::int32_t>> their_rows;
+  if (ask.people_count != 0) {
+    Talks talks;
+    talks.read(files, std::span(ask.maps, ask.map_count));
+    const SpokenRows spoken = spoken_rows(talks.all, rows_of(ask), talk_leads());
+    for (const en_dk_person_talk& p : std::span(ask.people, ask.people_count)) {
+      const auto at = std::find(persons.begin(), persons.end(), p.person);
+      const auto which = static_cast<std::size_t>(at - persons.begin());
+      if (at == persons.end()) persons.push_back(p.person), their_rows.emplace_back();
+      if (const auto of = spoken.of.find(p.talk); of != spoken.of.end()) {
+        their_rows[which].insert(their_rows[which].end(), of->second.begin(), of->second.end());
+      }
+    }
+  }
+  const auto read = count_voices(game, {.rows = rows, .people = their_rows});
+  if (!read) return number_of(read.error().kind);
+  const VoiceCount& c = *read;
+
+  Giver give{take, context};
+  give({EN_DK_TALLY_BANKS, {why(c.why)}, {c.banks, c.unread, c.cut_short, c.made}});
+  const auto each = [&](std::uint32_t what, const auto& counts) {
+    for (std::size_t i = 0; i < counts.size(); ++i) {
+      if (counts[i] != 0) give({what, {static_cast<std::int32_t>(i)}, {counts[i]}});
+    }
+  };
+  each(EN_DK_TALLY_BANK_FOLDER, c.bank_folders);
+  for (const auto& v : c.versions) {
+    give({EN_DK_TALLY_VERSION, {named(v.version)}, {v.banks, v.entries, v.events, v.sounds, v.odd, v.elsewhere}});
+  }
+  for (std::size_t i = 0; i < c.bank_archives.size(); ++i) {
+    if (c.bank_archives[i] + c.file_archives[i] == 0) continue;
+    give({EN_DK_TALLY_ARCHIVE, {static_cast<std::int32_t>(i)}, {c.bank_archives[i], c.file_archives[i]}});
+  }
+  give({EN_DK_TALLY_RECORDINGS, {why(c.head_why)},
+        {c.recordings, c.lies[0], c.lies[1], c.lies[2], c.missing, c.headless}});
+  each(EN_DK_TALLY_FILE_PLACE, c.places);
+  for (const auto& f : c.forms) {
+    give({EN_DK_TALLY_FORM, {f.packing, f.channels, named(f.rate)}, {f.recordings}});
+  }
+  each(EN_DK_TALLY_LENGTH, c.lengths);
+  if (c.no_length != 0) give({EN_DK_TALLY_LENGTH, {static_cast<std::int32_t>(kVoiceLengths)}, {c.no_length}});
+  give({EN_DK_TALLY_READ, {why(c.broken_why)}, {c.checked, c.whole, c.empty, c.unlike}});
+  for (std::int32_t i = 0; i < 2; ++i) {
+    const VoiceCount::Way& w = c.ways[static_cast<std::size_t>(i)];
+    give({EN_DK_TALLY_WAY, {i}, {w.voiced, w.event, w.sound, w.recording, w.head, c.same}});
+  }
+  for (std::size_t i = 0; i < c.people.size(); ++i) {
+    give({EN_DK_TALLY_ENOUGH, {named(persons[i])}, {static_cast<std::uint32_t>(c.people[i])}});
+  }
+  return give.done();
+}
+
+std::int32_t count_models_for(const Install& game, Unpacker* oodle, std::uint32_t most, en_dk_take_tally take,
+                              void* context) {
+  Limits limits;
+  limits.max_stored = limits.max_unpacked = 256ull << 20;
+  const auto read = count_models(GameFiles(game, oodle, limits), most);
+  if (!read) return number_of(read.error().kind);
+  const ModelCount& c = *read;
+
+  Giver give{take, context};
+  give({EN_DK_TALLY_MODELS, {}, {c.there, c.taken, c.unread, c.without, c.several, c.coarser}});
+  give({EN_DK_TALLY_SHAPE, {},
+        {told(c.corners), told(c.triangles), c.most_corners, c.most_triangles, told(c.largest / 1024)}});
+  for (std::size_t i = 0; i < c.sizes.size(); ++i) {
+    if (c.sizes[i] != 0) give({EN_DK_TALLY_SIZE, {static_cast<std::int32_t>(i)}, {c.sizes[i]}});
+  }
+  for (std::int32_t of = 0; of < 2; ++of) {
+    const auto& faults = of == 0 ? c.why : c.broken_why;
+    for (std::size_t i = 0; i < faults.size(); ++i) {
+      if (faults[i] != 0) give({EN_DK_TALLY_FAULT, {of, number_of(static_cast<FaultKind>(i))}, {faults[i]}});
+    }
+  }
+  give({EN_DK_TALLY_PIECES, {}, {c.pieces, c.most_pieces, c.broken, c.weighted, c.hanging, c.other}});
+  give({EN_DK_TALLY_JOINTS, {}, {c.on_joint, c.on_none, c.on_missing, c.moved, c.joints, c.most_joints}});
+  return give.done();
+}
+
+}  // namespace en::dk

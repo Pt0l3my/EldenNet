@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "en/dk/geometry.hpp"
+#include "en/dk/model.hpp"
 #include "en/dk/placement.hpp"
 #include "en/dk/script.hpp"
 #include "invented.hpp"
@@ -27,13 +28,16 @@ struct Mesh {
   unsigned after = 0;
   bool four = false;       // the position has a fourth number
   bool other_first = false;  // a buffer without positions stands before the one that has them
+  std::uint32_t weighted = 0;
+  std::int32_t joint = 0;
 };
 struct ModelSpec {
-  std::vector<Mesh> meshes;
+  std::vector<Mesh> meshes = {};
   std::uint32_t version = 0x2001a;
   unsigned bits = 16;
   std::uint32_t dummies = 0, materials = 0, bones = 0;
-  en::dk::Box box;
+  en::dk::Box box = {};
+  std::vector<en::dk::Model::Joint> joints = {};  // these instead of `bones` empty ones
 };
 Bytes model(const ModelSpec& spec);
 

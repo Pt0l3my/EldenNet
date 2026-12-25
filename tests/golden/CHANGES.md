@@ -11,6 +11,10 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-25, tests/pages (topics.json, settings.interface, tools.report, browser/): the switch for the game's own talks
+  (O267), a section of its own on Settings › Interface, off at first; a report counts 98 settings where it counted 97.
+  The goldens show the page as a build has it that speaks them; the others leave the section out (space.hpp's
+  described()). Drawn by GraceUI 0.2.173.
 - 2026-12-25, tests/pages (topics.json, voice.tts and voice.tts.world, docs): names.txt, the player's own list of how
   names are said (WHY§1890): the page counts its names or says how to write one. A twelfth guide, on voices, and the
   guides on the start, providers, privacy and troubleshooting say what voices are and what they send, where they said

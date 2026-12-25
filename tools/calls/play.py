@@ -37,7 +37,7 @@ TOLD = {
     "conversation", "llm", "bark", "ai_config", "content_load", "store_open", "store_failed", "store_tripped",
     "banner", "second_copy", "overlay", "stall", "anticheat", "ersc", "crash", "object", "change", "reader",
     "discovery", "settings_problem", "connect", "part_fault", "core_fault", "core_ended", "bark_note", "floating",
-    "floating_run", "pools_off", "logs_pack", "cost", "answers",
+    "floating_run", "pools_off", "logs_pack", "cost", "answers", "game_talk", "game_lines",
 }
 # A part of the core that an error of its own can stop (core.hpp's Part), in words.
 PARTS = {"conversation": "talks", "remarks": "what is said unasked", "memories": "the memories",
@@ -120,6 +120,104 @@ def measures(run):
                     f"{a['page_median_ms'] / 1000:.1f} s" +
                     (f", nine in ten within {slow / 1000:.1f} s" if slow is not None else "") +
                     f", {held(ok)} for a model {where} (C5).")
+    return said
+
+
+def middle(values):
+    v = sorted(values)
+    return (v[(len(v) - 1) // 2] + v[len(v) // 2]) / 2
+
+
+def taken(run):
+    """The game's own talk in the person's own words (O267): how often a version was ready when the game came to its
+    line, by how much, and what the reader of the game's talk scripts made of it and cost."""
+    notes = [f for k, f, _ in run if k == "game_talk"]
+    lines = [f for k, f, _ in run if k == "game_lines"]
+    if not notes and not lines:
+        return []
+
+    def number(f, key):
+        return int(f[key]) if f.get(key, "").isdigit() else 0
+
+    def of(what):
+        return [f for f in notes if f.get("what") == what]
+
+    def good(rows):
+        return [f for f in rows if f.get("ok") == "1"]
+
+    said = []
+    met, came = of("met"), of("answered")
+    if notes:
+        s = f"The game's own talk: {times(len(of('begun')))}, and {len(met)} passages of it reached"
+        if met:
+            ready = good(met)
+            s += f"; a version stood ready for {len(ready)} of them"
+            if ready:
+                early = [number(f, "ms") for f in ready]
+                s += (f", half of the time {middle(early) / 1000:.1f} s before it was needed, "
+                      f"at least {min(early) / 1000:.1f} s")
+        said.append(s + ".")
+    if of("asked"):
+        s = f"Passages asked of the model: {len(of('asked'))}; {len(good(came))} came back good"
+        if good(came):
+            ms = [number(f, "ms") for f in good(came)]
+            s += f", half within {middle(ms) / 1000:.1f} s, the slowest after {max(ms) / 1000:.1f} s"
+        said.append(s + f", {len(came) - len(good(came))} failed or were refused.")
+    if of("chosen"):
+        chosen = of("chosen")
+        said.append(f"Answers chosen in the game's lists: {len(chosen)}, {len(good(chosen))} of them known.")
+    if of("undrawn"):
+        said.append(f"Pages of ours that never came on the screen: {len(of('undrawn'))}.")
+    ends = {}
+    for f in lines:
+        if f.get("what") in ("known", "unknown", "late"):
+            ends.setdefault(f["what"], []).append(number(f, "ms"))
+    if ends:
+        said.append("What the talk's reading came to: " + ", ".join(
+            f"{len(v)} {k} (half within {middle(v) / 1000:.1f} s)" for k, v in ends.items()) + ".")
+    halts, kinds, stops, opened = {}, {}, {}, []
+    for f in lines:
+        if f.get("what") != "reader":
+            continue
+        if f.get("does") == "road":
+            halts[f.get("how", "?")] = halts.get(f.get("how", "?"), 0) + 1
+            if "asks" in f:
+                kinds[number(f, "asks")] = kinds.get(number(f, "asks"), 0) + 1
+        elif f.get("does") == "stopped":
+            stops[f.get("how", "?")] = stops.get(f.get("how", "?"), 0) + 1
+        elif f.get("does") == "opened":
+            opened.append(number(f, "ms"))
+    if opened:
+        said.append(f"The reader of the talk scripts was open after {opened[0] / 1000:.1f} s.")
+    if halts:
+        said.append("Its answers halted at: " + ", ".join(f"{k} ({n})" for k, n in sorted(halts.items())) + ".")
+    if kinds:
+        said.append("Questions of the scripts that it can't answer, by their number: " +
+                    ", ".join(f"{k} ({n})" for k, n in sorted(kinds.items())) + ".")
+    if stops:
+        said.append("It stopped: " + ", ".join(f"{k} ({n})" for k, n in sorted(stops.items())) + ".")
+    use = [f for f in lines if f.get("what") == "reader_use"]
+    if use:
+        said.append(f"It held {max(number(f, 'most_kb') for f in use) / 1024:.0f} MB at most and used "
+                    f"{number(use[-1], 'cpu_ms') / 1000:.1f} s of the processor.")
+    words = [f for f in lines if f.get("what") == "words" and f.get("state") in ("ready", "off")]
+    if words:
+        f = words[-1]
+        said.append("The game's own words could be read." if f["state"] == "ready" else
+                    f"The game's own words could not be read (sheet {f.get('sheet', '?')}, text {f.get('text', '?')}, "
+                    f"table {f.get('table', '?')}).")
+    found = {}
+    for f in lines:
+        if f.get("what") == "texts":
+            at = found.setdefault((f.get("of") == "answers", number(f, "table")), [0, 0, 0])
+            at[0] += number(f, "read")
+            at[1] += number(f, "none") + number(f, "unread")
+            at[2] = max(at[2], number(f, "longest"))
+    for (answers, table), (read, out, longest) in sorted(found.items()):
+        where = f"in the game's table {table}" if table else "in none of the tables"
+        said.append(f"Words of its {'answers' if answers else 'lines'} {where}: {read} read" +
+                    (f", {out} without words or not read" if out else "") +
+                    (f", the longest {longest} characters" if longest else "") + ".")
     return said
 
 
@@ -216,6 +314,7 @@ def answer(run):
             s += (f"; {frames} frames drawn, {moved} of them moved, the camera's readings {gap / 1000:.1f} ms apart "
                   "at most")
         said.append(s + (f"; it was {off_why}" if off_why else "") + ".")
+    said += taken(run)
     said += faults
     if failed:
         said.append("Calls that failed: " + ", ".join(f"{n} {k}" for k, n in sorted(failed.items())) + ".")

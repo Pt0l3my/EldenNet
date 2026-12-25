@@ -1412,7 +1412,15 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         // And --voice: nothing is spoken for two seconds between a talk's two lines.
         const float mid = (talk_from + talk_to - 2.0f) / 2.0f;
         const bool pause = t.voice && w.world_s >= mid - 1.0f && w.world_s < mid + 1.0f;
-        const bool line = t.talk_lines && talking && !pause && w.world_s < talk_to - (t.voice ? 0.5f : 2.0f);
+        // --talk-script: the lines as they are given, each with its number, and nothing said between them.
+        std::uint32_t scripted = 0;
+        for (std::size_t i = 0; i + 2 < t.talk_script.size(); i += 3) {
+          if (w.world_s >= static_cast<float>(t.talk_script[i]) && w.world_s < static_cast<float>(t.talk_script[i + 1])) {
+            scripted = t.talk_script[i + 2];
+          }
+        }
+        const bool line = t.talk_lines && talking &&
+                          (t.talk_script.empty() ? !pause && w.world_s < talk_to - (t.voice ? 0.5f : 2.0f) : scripted != 0);
         const bool muted = talk_n != 0 && (talk_n == t.talk_mute ||
                                            std::find(t.talk_mutes.begin(), t.talk_mutes.end(), talk_n) != t.talk_mutes.end());
         if (line && !(t.voice && muted)) kind |= 0x200;
@@ -1426,7 +1434,8 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           auto* book = static_cast<FG::PhraseBookImp*>(fg_get_phrases());
           const auto& struck = t.struck_at;
           if (record == nullptr && (talking || !struck.empty()) && book != nullptr) {
-            record = static_cast<char*>(fakegame::alloc_block(struck.empty() ? 0x500 : 0x800));
+            // Its last field, who struck the player, is past the block that the read-only rounds' cases were made with.
+            record = static_cast<char*>(fakegame::alloc_block(struck.empty() && t.talk_script.empty() ? 0x500 : 0x800));
             const std::uint64_t none = ~std::uint64_t{0};
             std::memcpy(record + 0x4C0, &none, sizeof none);
             std::memcpy(record + 0x4C8, &none, sizeof none);
@@ -1439,8 +1448,8 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             if (talking) speaker = now_speaker;
             std::memcpy(record + 0x4C0, &now_speaker, sizeof now_speaker);
             if (was_talking && !talking) std::memcpy(record + 0x4C8, &speaker, sizeof speaker);
-            if (line && !was_line) {
-              ++line_number;
+            if (line && (!was_line || (scripted != 0 && scripted != line_number))) {
+              line_number = scripted != 0 ? scripted : line_number + 1;
               std::memcpy(record + 0x4D0, &line_number, sizeof line_number);
             }
             if (t.offer && !line) {

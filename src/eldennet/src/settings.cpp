@@ -33,6 +33,7 @@ constexpr std::string_view kSafetyKey = "safety.level";  // the behaviour's one 
 
 // ARCH §11.5's top-level tables and keys for later increments: accepted, not read in this build.
 constexpr std::array<std::string_view, 4> kLater = {"ui", "budget", "hotkeys", "augur"};
+constexpr std::array<std::string_view, 4> kGameTalk = {"off", "dry", "after", "over"};  // core::TakenWay's order
 
 // The behaviour's switches and ranges by their keys (ARCH §11.5; en-core's behaviour.hpp).
 bool* feature(core::Features& f, std::string_view key) noexcept {
@@ -51,6 +52,7 @@ bool* feature(core::Features& f, std::string_view key) noexcept {
   if (key == "in_ashes") return &f.in_ashes;
   if (key == "in_stone") return &f.in_stone;
   if (key == "fight_lines") return &f.fight_lines;
+  if (key == "game_talks") return &f.game_talks;
   return nullptr;
 }
 
@@ -250,6 +252,11 @@ void read_debug(Reader& r, const toml::table& t, Settings& s) {
       }
     } else if (key == "panel") {
       if (const auto b = r.boolean(v, where)) s.debug_panel = *b;  // the F11 view (part 12)
+    } else if (key == "game_talk") {
+      // O267, before it is on a page: the game's own talk in the person's own words, and how much of it is done.
+      if (const auto w = r.word(v, where, kGameTalk)) {
+        s.behaviour.game_talk = static_cast<core::TakenWay>(*w);
+      }
     } else if (key == "record_redact_text") {
       (void)r.boolean(v, where);  // the text redaction comes with S10.2.d's keyed hashes
     } else {
@@ -543,8 +550,18 @@ void read_probe(Reader& r, const toml::table& t, Settings& s) {
 
 }  // namespace
 
-LoadedSettings parse_settings(std::string_view text, bool probe_build) {
+core::TakenWay game_talk_of(std::string_view word) noexcept {
+  for (std::size_t i = 0; i < kGameTalk.size(); ++i) {
+    if (kGameTalk[i] == word) return static_cast<core::TakenWay>(i);
+  }
+  return core::TakenWay::Off;
+}
+
+std::string_view word_of(core::TakenWay way) noexcept { return kGameTalk[static_cast<std::size_t>(way)]; }
+
+LoadedSettings parse_settings(std::string_view text, bool probe_build, core::TakenWay game_talk) {
   LoadedSettings out;
+  out.settings.behaviour.game_talk = game_talk;
   Reader r(out);
   if (text.size() > kMaxSettingsBytes) {
     r.problem("", "the file is larger than 64 KiB");
@@ -644,6 +661,7 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build) {
   if (!out.problems.empty()) {
     out.refused = true;
     out.settings = Settings{};
+    out.settings.behaviour.game_talk = game_talk;
     out.notes.clear();
   }
   return out;
@@ -659,7 +677,8 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
   core::Behaviour held = b;
   std::vector<std::string> keys;
   for (const char* k : {"chat", "barks", "speak_up", "callout", "memory", "labels", "npc_to_npc", "self_awareness",
-                         "status_awareness", "light_check", "at_graces", "in_doll", "in_ashes", "in_stone", "fight_lines"}) {
+                         "status_awareness", "light_check", "at_graces", "in_doll", "in_ashes", "in_stone", "fight_lines",
+                         "game_talks"}) {
     keys.push_back(std::string("features.") + k);
   }
   for (const char* k : {"range.talk_m", "range.hear_m", "range.fight_m", "pacing.gap_s", "pacing.group_gap_s",

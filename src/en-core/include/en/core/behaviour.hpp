@@ -58,6 +58,9 @@ struct Features {
   // A fighter's line as the fight goes, one call for one line (O262; fight_lines.hpp). Off: its written lines, and those
   // written ahead.
   bool fight_lines = true;
+  // The game's own talk in the person's own words (O267; taken_lines.hpp): the player's yes, for the game's words go to
+  // their model with it (O264). Off until they turn it on, in a test build too.
+  bool game_talks = false;
 
   friend constexpr bool operator==(const Features&, const Features&) = default;
 };
@@ -264,8 +267,17 @@ inline constexpr std::array<std::string_view, kNpcKindCount> kNpcKinds = {
 enum class Safety : std::uint8_t { Faithful, Gentle };
 inline constexpr std::array<std::string_view, 2> kSafetyLevels = {"faithful", "gentle"};
 
+// How far a build goes with the game's own talk in the person's own words (O267; taken_lines.hpp).
+enum class TakenWay : std::uint8_t {
+  Off,
+  Dry,    // made, read and counted; nothing shown, said or hidden
+  After,  // the person's version comes after the game's own line
+  Over,   // and in its place
+};
+
 struct Behaviour {
   Features features;
+  TakenWay game_talk = TakenWay::Off;
   Ranges range;
   Pacing pacing;
   Reactions reactions;
@@ -274,6 +286,9 @@ struct Behaviour {
   KnowledgeLimits knowledge;
   Safety safety = Safety::Faithful;
   AllowTable allow;
+
+  // What is done with the game's own talk: nothing without the player's yes, whatever the build or debug.game_talk says.
+  [[nodiscard]] TakenWay talk_way() const noexcept { return features.game_talks ? game_talk : TakenWay::Off; }
 
   friend bool operator==(const Behaviour&, const Behaviour&) = default;
 };

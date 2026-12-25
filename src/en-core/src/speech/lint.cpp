@@ -67,7 +67,7 @@ bool promised(const std::vector<std::string>& words, const std::vector<LexiconEn
 // The hard lists in NPC §8.4's order: the safety list (its `gentle` part at that level alone), the promise patterns
 // with their refusals, banned.toml's words.
 std::optional<HardList> hard_of(const Lexicon& lex, std::string_view text, const std::vector<std::string>& words,
-                                bool gentle) {
+                                bool gentle, bool promises) {
   const std::vector<std::string> sw = safety_words(text);
   for (std::size_t i = 0; i < sw.size(); ++i) {
     std::string phrase(kSafetyDomain);
@@ -81,7 +81,7 @@ std::optional<HardList> hard_of(const Lexicon& lex, std::string_view text, const
       }
     }
   }
-  if (promised(words, lex.promise, lex.refusals)) return HardList::Promise;
+  if (!promises && promised(words, lex.promise, lex.refusals)) return HardList::Promise;
   if (any_of(words, lex.banned)) return HardList::Banned;
   return std::nullopt;
 }
@@ -159,6 +159,7 @@ class Reply final : public ReplyLint {
       : lex_(std::move(lex)),
         regeneration_(c.regeneration),
         gentle_(c.safety == Safety::Gentle),
+        promises_(c.promises),
         archaic_(c.archaic),
         last_opener_(c.tally.opener),
         since_opener_(c.tally.since_opener),
@@ -255,7 +256,7 @@ class Reply final : public ReplyLint {
  private:
   // The safety list first, then the light check's keys (O224), then the promise patterns and the banned words.
   std::optional<HardList> hard(std::string_view text, const std::vector<std::string>& words) const {
-    const std::optional<HardList> hit = hard_of(*lex_, text, words, gentle_);
+    const std::optional<HardList> hit = hard_of(*lex_, text, words, gentle_, promises_);
     if (hit == HardList::Safety) return hit;
     if (light_ && !light_keys_in(text, *light_).empty()) return HardList::Light;
     return hit;
@@ -377,6 +378,7 @@ class Reply final : public ReplyLint {
   std::shared_ptr<const Lexicon> lex_;
   bool regeneration_;
   bool gentle_;
+  bool promises_;
   bool archaic_;
   std::optional<std::uint8_t> last_opener_;
   std::uint8_t since_opener_ = 0;
@@ -407,7 +409,7 @@ bool lexicon_matches(const std::vector<std::string>& words, const std::vector<Le
 }
 
 std::optional<HardList> hard_hit(const Lexicon& lexicon, std::string_view text, Safety safety) {
-  return hard_of(lexicon, text, lint_words(text), safety == Safety::Gentle);
+  return hard_of(lexicon, text, lint_words(text), safety == Safety::Gentle, false);
 }
 
 SpeechLint::SpeechLint(Lexicon lexicon) : lexicon_(std::make_shared<const Lexicon>(std::move(lexicon))) {}

@@ -155,7 +155,15 @@ spikes.
   differs, makes the content's parts (en-core's `content_again.hpp`; `content_again files=… refused=… ok=… ms=…`). T6
   takes the newest once no conversation is open and no write of the editor's is on its way (`content_load why=files …
   held=…`), `held` counting the player's own files refused as they stand, whose versions before stay in use (NPC §4.7).
-  `config\` is read at the start alone.
+  `config\` it watches the same way: settings.toml and the servers' file, changed by hand, are read again and taken where
+  they hold (`settings_again`, `ai_again`).
+- **The game's own talk** (O267; `game_lines.cpp`, T6), while `debug.game_talk` is on and the Tarnished in the world:
+  eldennet-devkit.exe runs beside the game and reads the talk scripts (en-shell's `talk_scripts.hpp`); the flags a script
+  asks about and the words of its rows are read on T2 by two rings of the Shell's (`talk_asks`, `talk_tolds`), never in a
+  snapshot; `talk_read.hpp` has the order of it. The log tells the reader's steps (`game_lines what=reader does=… how=…`),
+  what it holds and has cost each minute (`reader_use`), whether the game's words can be read (`words state=…`), what
+  each reading came to (`known`, `unknown`, `late`) and which of the game's tables had its words, with the longest met
+  there (`texts of= table= …`), in counts alone; the core's own notes are `game_talk`.
 - **Own-initiative lines** (v0.4 slice 3): T2's `push_render` publishes each render feed into a triple buffer
   (en_shell's `Latest`, C3), which T6 takes each wake and hands, with whether the newest snapshot's camera group reads,
   to the surfaces (`overlay_show`), which draw the model's barks in the feed and as labels and answer `BarkShown` and
@@ -349,7 +357,9 @@ schema = 2
 enabled = true                                  # false: Off, T1 ends at once
 features = { chat = true, self_awareness = true }   # and ARCH §11.5's seven others; v0.2 acts on these two
 range = { talk_m = 8.0, hear_m = 20.0, fight_m = 40.0 }
-debug = { panel = false, record_sessions = false, log_level = "info" }  # panel: F11's view; log_level: error .. debug
+debug = { panel = false, record_sessions = false, log_level = "info",   # panel: F11's view; log_level: error .. debug
+          game_talk = "off" }                   # the game's own talk in the person's words (O267): "dry" makes and
+                                                # counts them for the log alone; "after" and "over" say them too
 overlay = { connect = true }                    # GraceUI's connect (part 12); false: headless, Connect skipped
 gal = { copy = "seh" }                          # or "rpm": ReadProcessMemory on our own process (S0-D)
 probe = { round = "read", settle_s = 10,

@@ -632,6 +632,19 @@ effect = "now"
 availability = "live"
 sensitive = true
 
+# The game's own talk in the person's own words (O267; proposal 0018 §7). It is on the pages of a build that does something
+# with it, and there alone (space.hpp's Described); one that only tries has a help of its own.
+[[setting]]
+key = "features.game_talks"
+type = "bool"
+default = false
+label = "EldenNet speaks the game's talks"
+help = "When you talk to someone with the game's own key, they say their lines in their own words, with EldenNet's subtitles and voice. The game's choices stay. The words of those lines go to the AI model you use for dialogue. Takes effect at once."
+synonyms = ["original lines", "own words", "takeover", "dialogue", "subtitles", "features"]
+home = "settings.interface"
+effect = "next_moment"
+availability = "live"
+
 # Floating Text (O257; NPC §10.3): whether what people say stands over their heads (the core's `features.labels`), and
 # its size, height and names, settings.toml's `[floating]`, their bounds floating.hpp's.
 [[setting]]
@@ -2197,6 +2210,11 @@ id = "lines"
 title = "Floating Text"
 description = "What people say, over their heads."
 blocks = [{ kind = "settings", keys = ["features.labels", "floating.size", "floating.height", "floating.name"] }]
+
+[[page.sections]]
+id = "game_talk"
+title = "The game's own talks"
+blocks = [{ kind = "settings", keys = ["features.game_talks"] }]
 
 # The journey's pictures (S14.3.e; WHY§1129; GraceUI D369): EldenNet's setting is the count alone; GraceUI's Pictures
 # switch for each mod, on its Installed mods page, is the one way to turn them off, so this section names it.

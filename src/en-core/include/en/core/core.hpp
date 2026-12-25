@@ -61,6 +61,7 @@
 #include "en/core/speak.hpp"
 #include "en/core/store_path.hpp"
 #include "en/core/there.hpp"
+#include "en/core/taken_lines.hpp"
 #include "en/core/triggers.hpp"
 #include "en/core/visits.hpp"
 #include "en/core/who.hpp"
@@ -214,9 +215,14 @@ struct CoreInput {
   struct OffGame {};
   // The game's own lines ahead of somebody's talk (proposal 0017), as the reader follows its script: whose body, the
   // lines in order up to where the script waits; none, when it has nothing to say or isn't known. The newest counts.
+  // The rest answers Outputs::talk_want (O267): for which talk, how many answers it was asked with, and where the
+  // script waits for the Tarnished's choice, what may be chosen and the lines behind each.
   struct GameLines {
     proto::ChrHandle body;
     std::vector<GameLine> ahead;
+    std::uint32_t talk = 0;
+    std::uint32_t choices = 0;
+    std::vector<TalkAhead::Answer> answers = {};
   };
   // For the tests alone, and a probe build's own switch: the part's next run throws, or the step itself without one.
   struct Break {
@@ -302,6 +308,12 @@ struct Outputs {
   std::vector<Forgot> forgot;
   // The game's own lines a reply told on this step (proposal 0017), by the game's numbers: never for a log.
   std::vector<std::uint32_t> told_lines;
+  // The game's own talk in the person's own words (O267; taken_lines.hpp): what the reader is to find out, as long as
+  // it stands; the game's lines that are to be hidden and silent, the whole list, for kTakenLeaseMs at a time; and
+  // what came of it, in numbers, for the log.
+  std::optional<TalkWant> talk_want;
+  std::vector<std::uint32_t> hide_lines;
+  std::vector<TakenNote> taken;
   // What the voice is to do, in order (SN09 V3; O260). A character's words: never logged, recorded or counted.
   std::vector<proto::SpeechOrder> voice;
   // The step's commits, already applied to the core's event log (log()): chat text, so never for a log file, a
@@ -545,6 +557,10 @@ class Core {
   // Public for the eval's sets of unasked lines, which ask for the same prompt the scheduler would.
   [[nodiscard]] bool lets(std::size_t persona, Allow key) const;
   [[nodiscard]] OwnHost own_host() const;
+  // The prompt of a line of the game's own talk in the persona's own words (taken_task.hpp; proposal 0018 §4); none
+  // when it does not render. Public for the eval's sets, as own_host is.
+  [[nodiscard]] std::optional<RenderedPrompt> taken_prompt(std::size_t persona, proto::ChrHandle as,
+                                                           const TakenTask& task) const;
   // A line said by someone here, heard as a bark or an own line is (hear()): the line as kept, or none when no one is
   // at that handle, no name is held for the speaker or no one hears it. For the eval's sets of answers alone: the
   // game's own lines come by their steps.
@@ -582,6 +598,9 @@ class Core {
   void run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const proto::LlmEvent* llm, Outputs& out);
   void run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* own_ui, const proto::UiEvent* callout_ui,
                  const proto::LlmEvent* own_llm, Outputs& out);
+  void run_taken(Mono at, const proto::UiEvent* ui, const proto::LlmEvent* llm, Outputs& out);
+  [[nodiscard]] std::optional<TakenPerson> taken_person(proto::ChrHandle who) const;
+  [[nodiscard]] std::string voice_of(std::size_t persona) const;  // the id they speak under; empty: none, or none let
   void run_callout(const proto::UiEvent* ui, BarksIn& in, const BarkContext& ctx, Outputs& out);
   void append_said(augur::Event e, Outputs& out);
   [[nodiscard]] BarkWorld bark_world(Mono at) const;
@@ -594,7 +613,10 @@ class Core {
   [[nodiscard]] std::optional<PlayMs> stage_since(std::size_t persona) const;  // since when it is at its active stage
   // Whether the Tarnished has attacked it, and the two haven't spoken since nor a later stage of its begun (O245).
   [[nodiscard]] bool wronged(std::size_t persona) const;
-  [[nodiscard]] std::optional<RenderedPrompt> own_prompt(std::size_t persona, proto::ChrHandle as, const UnaskedTask& task) const;
+  [[nodiscard]] std::optional<RenderedPrompt> own_prompt(std::size_t persona, proto::ChrHandle as,
+                                                         const UnaskedTask& task) const;
+  [[nodiscard]] std::optional<RenderedPrompt> own_prompt(std::size_t persona, proto::ChrHandle as,
+                                                         const UnaskedTask& task, const TakenTask* taken) const;
   void speak_record(const std::vector<augur::Event>& events);
   void own_said(const OwnSaid& s, Outputs& out);
   // Heard lines (heard.hpp; NPC §9.8) and deeds seen (witnessed.hpp): the step's NpcSaid events, kills and victories
@@ -741,6 +763,7 @@ class Core {
   MemoryLog log_;
   StorePath store_;
   proto::SpeechNow voice_;  // the voice as the shell last told it
+  TakenLines taken_;    // the game's own talk in the person's own words (O267)
   GameTalk game_talk_;  // CoreInput::GameLines, the newest, and what of them was told in this journey
   // PersonaAway's points for Augur (DESIGN §6.5; MEM §2.2), worked out again when the facts, the file's mode or the
   // content change (refresh_away), never per step.

@@ -43,6 +43,11 @@ sets it or takes it back: the number of the event, and which of the two. For the
 which of a script's events switch them on or off, and the numbers of up to eight flags that the same event asks first,
 with whether each has to be set or not on each of the ways that lead there. It hands over nothing else of a script.
 
+Three things it only counts, and then hands over the counts alone. What the talk scripts are made of: how many steps and
+questions of each kind, and whether a talk's lines are its own; no line's number, and no text. How the voices are packed
+and how long they are: it goes through a recording in memory, and never decodes, plays or saves one. And how large the
+characters' models are: no model, and no picture of one.
+
 The texts, the full list of characters, the pictures and the heights go into DataPiler's own files on your PC and stay
 there. A map that DataPiler draws from them stays in its workspace on your PC and is never shared. What DataPiler shares
 is numbers only, as before.

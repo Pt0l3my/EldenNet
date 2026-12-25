@@ -137,6 +137,8 @@ class DialoguePrompt final : public PromptRenderer {
                                                                          Block block) const;
   // The pack has prompts/dialogue/11_unasked (NPC §7.8): own lines can render.
   [[nodiscard]] bool has_unasked() const noexcept;
+  // And prompts/dialogue/11_taken (proposal 0018 §4): the game's own lines can be said in a person's own words.
+  [[nodiscard]] bool has_taken() const noexcept;
 
   struct Impl;
 

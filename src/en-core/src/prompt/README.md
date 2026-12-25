@@ -57,7 +57,8 @@ and `history`, each `[{tarnished, text}]`; `scene` (`place`, `time_word`, `weath
 the tally's `spent`, else the last such in the file's order; WHY§388); `reminder` (`""`,
 `"banned"`, `"promise"` or `"safety"`); the empty seams `actions_block` and `actions_tail` (DESIGN §13); and
 `unasked` (`motive`, `about`, `motive_line`, `to_whom`, `words`: an own line's task, unasked.hpp; empty strings and
-0 for a reply).
+0 for a reply); and `taken` (`words`, `again`, `after`, `answered`, `most`: a line of the game's own talk in the
+person's own words, taken_task.hpp; likewise).
 
 No name carries the player's name: it appears in no prompt until told (DESIGN §8.8), and the told-name line of block 8
 comes with memory (v0.3). The Tarnished's words go in through `quote()`.
@@ -96,6 +97,10 @@ the two blocks whose fields could pass their caps (WHY§388):
 10, and `prompts/dialogue/11_unasked.j2` for block 11, against its own cap of 120 tokens. That part is optional at load
 (a pack without it renders replies alone, and an own line's render refuses, naming the part); a second one refuses the
 load. The content's load checks each persona's largest task block against the cap (lint W5, speech_content.hpp).
+
+**A line of the game's own talk** (O267; proposal 0018 §4): a context with `taken` set does the same with
+`prompts/dialogue/11_taken.j2`, optional too, against a cap of 520 tokens, for the game's words are in it. It goes
+before `unasked`.
 
 ## Tests
 

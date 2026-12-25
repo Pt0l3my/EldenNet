@@ -67,6 +67,11 @@ inline constexpr bool kProbeBuild = true;
 #else
 inline constexpr bool kProbeBuild = false;
 #endif
+#ifdef EN_GAME_TALK
+inline constexpr std::string_view kGameTalk = EN_GAME_TALK;  // a test build's debug.game_talk where the file says nothing
+#else
+inline constexpr std::string_view kGameTalk = "off";
+#endif
 
 // ---- Time: QPC, the snapshots' own clock ----
 [[nodiscard]] std::uint64_t mono_ms() noexcept;   // since the machine's start, as the snapshots and the Marks
@@ -297,6 +302,7 @@ struct ContentRead;  // conversation.cpp: the overrides folder and the realm, as
 struct VoicesRead;   // voice.cpp: the player's recordings as T10 read them
 struct ContentNext;  // watcher.cpp: the overrides folder read again on T10, made into the content's parts
 struct SpikeState;   // spike.cpp: an S0 run's report, made by T1 at Safety in such a run
+inline constexpr std::size_t kTalkAsks = 16;
 struct Shell {
   // Off game (O76; proposal 0014 §4): the program that loaded EldenNet to serve its dashboard with the game closed;
   // null in the game. Set by T1 before any other thread starts.
@@ -385,6 +391,10 @@ struct Shell {
   bool gate_open = false;
   bool dormant = true;
   en::shell::BarkRequests bark_requests;
+  // The words of the game's own talk and the flags its script asks about (O267; game_lines.cpp): T6 asks, the game's
+  // thread answers, one ask at a time. Never in a snapshot, which is recorded.
+  en::shell::SpscRing<en::proto::TalkAsk, kTalkAsks> talk_asks;
+  en::shell::SpscRing<en::proto::TalkTold, 32> talk_tolds;
 };
 // The one Shell, made on T1 (never destroyed), or null before.
 [[nodiscard]] Shell* shell() noexcept;
@@ -595,6 +605,15 @@ bool content_tick(Shell& s, en::core::Core& core) noexcept;
 // T6, after each step of the core: its requests submitted, its cancels made, its commits and its ending logged as
 // words and numbers.
 void conversation_out(Shell& s, en::core::Outputs& out) noexcept;
+
+// ---- The game's own lines for the talk at hand (game_lines.cpp; O267) ----
+// T6, after each step of the core: what it wants to know of the talk; asked for once, whenever it changes.
+void lines_want(Shell& s, const std::optional<en::core::TalkWant>& want) noexcept;
+// T6, each wake, with the newest snapshot or none: the reader of the game's talk scripts beside the game while
+// debug.game_talk is on and the Tarnished in the world, and the answer, for the core, once it is there.
+[[nodiscard]] std::optional<en::core::CoreInput::GameLines> lines_tick(Shell& s, const en::core::Core& core,
+                                                                       const en::proto::WorldSnapshot* snapshot,
+                                                                       std::uint64_t now) noexcept;
 
 // ---- The store (store.cpp; ARCH §1.2's T9, §1.3's C8; MEM §8.2, §8.6) ----
 // T6 at its start: T9 started on <data>\saves (kept for the process, R14), and the account looked for (store_account).
