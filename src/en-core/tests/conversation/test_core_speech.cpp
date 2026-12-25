@@ -179,8 +179,8 @@ TEST_CASE("the core's own speech: the Recall line before a reply is never shown 
   s.say("You'll remember me from the bridge, surely?");
   REQUIRE(s.requests.size() == 1);
   // Block 11 asks for it (O181), in the persona's own name.
-  CHECK(s.prompt_of(0).find("First write one line that begins \"Recall:\"") != std::string::npos);
-  CHECK(s.prompt_of(0).find("answer as Lantern-Keeper") != std::string::npos);
+  CHECK(s.prompt_of(0).find("First write one line: \"Recall:\" and the few words above") != std::string::npos);
+  CHECK(s.prompt_of(0).find("Answer as Lantern-Keeper") != std::string::npos);
   // An invented reply, split inside the line: nothing goes up until its break, then the reply alone.
   s.delta("Recall: a meeting at a bridge; ");
   s.world(4);

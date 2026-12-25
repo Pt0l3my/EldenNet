@@ -42,8 +42,8 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["You have this to tell the Tarnished:", "Would you carry it to his sister, at the Glass Weir?"]
-prompt_lacks = ["Recall:"]
+prompt_has = ["You have this to tell the Tarnished", "Would you carry it to his sister, at the Glass Weir?"]
+prompt_lacks = ["the few words above that answer this"]
 
 [[step]]
 do = "say"
@@ -58,8 +58,8 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_has = ["You have this to tell the Tarnished:", "Would you carry it to his sister, at the Glass Weir?"]
-prompt_lacks = ["Recall:"]
+prompt_has = ["You have this to tell the Tarnished", "Would you carry it to his sister, at the Glass Weir?"]
+prompt_lacks = ["the few words above that answer this"]
 
 [[step]]
 do = "say"
@@ -74,8 +74,8 @@ do = "expect"
 state = "open"
 npc_lines = 3
 failures = 0
-prompt_has = ["You have this to tell the Tarnished:", "Would you carry it to his sister, at the Glass Weir?"]
-prompt_lacks = ["Recall:"]
+prompt_has = ["You have this to tell the Tarnished", "Would you carry it to his sister, at the Glass Weir?"]
+prompt_lacks = ["the few words above that answer this"]
 
 [[step]]
 do = "game_lines"
@@ -98,8 +98,8 @@ state = "open"
 npc_lines = 4
 failures = 0
 told = 3
-prompt_has = ["You have this to tell the Tarnished:", "Rest here a little. No harm will find you in my arms."]
-prompt_lacks = ["Recall:"]
+prompt_has = ["You have this to tell the Tarnished", "Rest here a little. No harm will find you in my arms."]
+prompt_lacks = ["the few words above that answer this"]
 
 [[step]]
 do = "say"
@@ -114,8 +114,8 @@ do = "expect"
 state = "open"
 npc_lines = 5
 failures = 0
-prompt_has = ["You have this to tell the Tarnished:", "Rest here a little. No harm will find you in my arms."]
-prompt_lacks = ["Recall:"]
+prompt_has = ["You have this to tell the Tarnished", "Rest here a little. No harm will find you in my arms."]
+prompt_lacks = ["the few words above that answer this"]
 
 [[step]]
 do = "say"
@@ -130,8 +130,8 @@ do = "expect"
 state = "open"
 npc_lines = 6
 failures = 0
-prompt_has = ["You have this to tell the Tarnished:", "Rest here a little. No harm will find you in my arms."]
-prompt_lacks = ["Recall:"]
+prompt_has = ["You have this to tell the Tarnished", "Rest here a little. No harm will find you in my arms."]
+prompt_lacks = ["the few words above that answer this"]
 
 [[step]]
 do = "game_lines"
@@ -155,8 +155,8 @@ state = "open"
 npc_lines = 7
 failures = 0
 told = 5
-prompt_has = ["You have this to tell the Tarnished:", "When they do, I ask that you do not stand between us."]
-prompt_lacks = ["Recall:"]
+prompt_has = ["You have this to tell the Tarnished", "When they do, I ask that you do not stand between us."]
+prompt_lacks = ["the few words above that answer this"]
 
 [[step]]
 do = "say"
@@ -171,8 +171,8 @@ do = "expect"
 state = "open"
 npc_lines = 8
 failures = 0
-prompt_has = ["You have this to tell the Tarnished:", "When they do, I ask that you do not stand between us."]
-prompt_lacks = ["Recall:"]
+prompt_has = ["You have this to tell the Tarnished", "When they do, I ask that you do not stand between us."]
+prompt_lacks = ["the few words above that answer this"]
 
 [[step]]
 do = "say"
@@ -187,8 +187,8 @@ do = "expect"
 state = "open"
 npc_lines = 9
 failures = 0
-prompt_has = ["You have this to tell the Tarnished:", "When they do, I ask that you do not stand between us."]
-prompt_lacks = ["Recall:"]
+prompt_has = ["You have this to tell the Tarnished", "When they do, I ask that you do not stand between us."]
+prompt_lacks = ["the few words above that answer this"]
 
 [[step]]
 do = "game_lines"
@@ -212,8 +212,8 @@ state = "open"
 npc_lines = 10
 failures = 0
 told = 8
-prompt_has = ["You have this to tell the Tarnished:", "I remember the lilies best."]
-prompt_lacks = ["Recall:"]
+prompt_has = ["You have this to tell the Tarnished", "I remember the lilies best."]
+prompt_lacks = ["the few words above that answer this"]
 
 [[step]]
 do = "say"
@@ -228,8 +228,8 @@ do = "expect"
 state = "open"
 npc_lines = 11
 failures = 0
-prompt_has = ["You have this to tell the Tarnished:", "I remember the lilies best."]
-prompt_lacks = ["Recall:"]
+prompt_has = ["You have this to tell the Tarnished", "I remember the lilies best."]
+prompt_lacks = ["the few words above that answer this"]
 
 [[step]]
 do = "say"
@@ -244,8 +244,8 @@ do = "expect"
 state = "open"
 npc_lines = 12
 failures = 0
-prompt_has = ["You have this to tell the Tarnished:", "I remember the lilies best."]
-prompt_lacks = ["Recall:"]
+prompt_has = ["You have this to tell the Tarnished", "I remember the lilies best."]
+prompt_lacks = ["the few words above that answer this"]
 
 [[step]]
 do = "esc"

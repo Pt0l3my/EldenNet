@@ -29,13 +29,8 @@ seeds = 6
 [arm.last]
 overrides = "arms/last"
 
-# The Recall line, every probe again (roadmap S13.2.u; O181): the owner's reading of the prompts of 2026-12-25 asks for it shorter, or gone.
-# Arm brief asks for the few words that answer the line, or "nothing"; arm bare asks for no such line.
-[arm.brief]
-overrides = "arms/brief"
-
-[arm.bare]
-overrides = "arms/bare"
+# The arms on the Recall line (roadmap S13.2.u; O181), one shorter and one without it, decided and are gone: the shorter
+# one is the wording as it ships, and without it he went along with what never happened (WHY§1870).
 
 [fixture]
 opener = "Evening. Just passing through."

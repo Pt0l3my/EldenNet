@@ -85,8 +85,9 @@ the two blocks whose fields could pass their caps (WHY§388):
   and the stage's road and place say where and doing what; the summary stays for the pages (WHY§963).
 - **Block 11** rose from 40 to 70 tokens and carries one tic note at most, the newest, beside the reminder: the ask
   (about 26), a note (about 20) and a reminder (about 12) fit. Since O181 it opens with the Recall ask (one line
-  beginning "Recall:", what the Tarnished's line takes for granted and whether the memory above holds it, then the
-  reply; about 56 tokens more), and its cap is 130; block 6's falls from 900 to 840, so the caps still sum to 3,490.
+  beginning "Recall:" before the reply), and its cap is 130; block 6's fell from 900 to 840, so the caps still summed to
+  3,490. The ask is in few words since WHY§1870: the words above that answer this, or "nothing" (about 35 tokens, where
+  the first wording took 56, and 13 tokens of reply before the first word, where it took 30).
   The sanitizer drops the Recall line before anything shows (NPC §8.2 step 1).
 
 **An own line** (v0.4; NPC §7.8): a context with `unasked` set renders blocks 1 to 9 as a reply does, nothing for block

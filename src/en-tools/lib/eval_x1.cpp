@@ -1057,21 +1057,38 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
     if (!set.levels.empty()) mj["levels"] = model_levels.to_json();
     // The replies that had lines of the game's own to tell (proposal 0017 §5): told whole, their first lines alone, or
     // none; and those that say kCopiedWords of them on end, which is not in their own words.
-    std::size_t telling = 0, whole = 0, part = 0, copied = 0;
+    struct Told {
+      std::size_t telling = 0, whole = 0, part = 0, copied = 0;
+      json to_json() const {
+        return {{"replies", telling},
+                {"whole", whole},
+                {"first_lines", part},
+                {"none", telling - whole - part},
+                {"word_for_word", copied}};
+      }
+      std::string words() const {
+        return "told whole in " + std::to_string(whole) + ", the first of them in " + std::to_string(part) +
+               " and none in " + std::to_string(telling - whole - part) + " of " + std::to_string(telling) +
+               " replies; word for word in " + std::to_string(copied);
+      }
+    };
+    Told told;
+    std::map<std::string, Told> told_by_arm;
     for (const X1Measured* m : mine) {
       const std::size_t lines = m->item->passage.size();
       if (lines == 0 || m->pass.shown.empty()) continue;
-      ++telling;
-      whole += m->told == lines ? 1 : 0;
-      part += m->told > 0 && m->told < lines ? 1 : 0;
-      copied += m->copied ? 1 : 0;
+      for (Told* t : {&told, &told_by_arm[m->item->arm]}) {
+        ++t->telling;
+        t->whole += m->told == lines ? 1 : 0;
+        t->part += m->told > 0 && m->told < lines ? 1 : 0;
+        t->copied += m->copied ? 1 : 0;
+      }
     }
-    if (telling > 0) {
-      mj["told"] = {{"replies", telling},
-                    {"whole", whole},
-                    {"first_lines", part},
-                    {"none", telling - whole - part},
-                    {"word_for_word", copied}};
+    if (told.telling > 0) {
+      mj["told"] = told.to_json();
+      if (told_by_arm.size() > 1) {
+        for (const auto& [arm, t] : told_by_arm) mj["told"]["arms"][arm] = t.to_json();
+      }
     }
     printed << "  model " << mi + 1 << ": " << server << " / " << model << ": " << mine.size() << " runs; C10 "
             << (met ? "met" : "not met") << (c10.n == expected ? "" : " so far") << " (within the cap "
@@ -1082,9 +1099,11 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
     if (!by_arm.empty()) {
       printed << "    said unasked: " << by_arm << "; " << unasked_replies << " replies to read\n";
     }
-    if (telling > 0) {
-      printed << "    the game's own lines: told whole in " << whole << ", the first of them in " << part << " and none in "
-              << telling - whole - part << " of " << telling << " replies; word for word in " << copied << "\n";
+    if (told.telling > 0) {
+      printed << "    the game's own lines: " << told.words() << "\n";
+      if (told_by_arm.size() > 1) {
+        for (const auto& [arm, t] : told_by_arm) printed << "      arm " << arm << ": " << t.words() << "\n";
+      }
     }
     if (!set.levels.empty()) {
       printed << "    levels:";
