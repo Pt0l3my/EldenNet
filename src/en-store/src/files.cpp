@@ -114,6 +114,30 @@ std::string utc_stamp(std::int64_t wall) {
          digits(secs % 60, 2) + "Z";
 }
 
+std::vector<LiveFile> live_files(const SaveFolder& folder) {
+  std::vector<LiveFile> out;
+  constexpr std::string_view kStart = "pt-s", kEnd = ".sqlite";
+  for (const fs::path& p : files_like(folder.dir, kStart, kEnd)) {
+    const std::string name = p.filename().string();
+    const std::string stem = name.substr(0, name.size() - kEnd.size());
+    const std::size_t dash = stem.find('-', kStart.size());
+    if (dash == std::string::npos) continue;
+    const auto slot = number_of(std::string_view(stem).substr(kStart.size(), dash - kStart.size()));
+    const std::string fp8 = stem.substr(dash + 1);
+    const bool hex = !fp8.empty() && fp8.size() <= 16 && fp8.find_first_not_of("0123456789abcdef") == std::string::npos;
+    if (!slot || *slot < 0 || *slot > 255 || !hex) continue;
+    LiveFile f{static_cast<std::uint8_t>(*slot), fp8, wall_of(p)};
+    // What was played last may still lie in the log alone. An empty log says nothing: a reader of the file leaves one
+    // behind, and to be looked at is not to be played.
+    const fs::path log = with_suffix(p, "-wal");
+    std::error_code ec;
+    if (const auto held = fs::file_size(log, ec); !ec && held > 0) f.changed = std::max(f.changed, wall_of(log));
+    // Only a name we would give ourselves: "pt-s03-..." is not slot 3's file.
+    if (file_stem(f.slot, f.fp8) == stem) out.push_back(std::move(f));
+  }
+  return out;
+}
+
 Result<FileIdentity> identity_of(const Db& db) {
   FileIdentity id;
   const auto text = [&](std::string_view key) -> Result<std::string> {
@@ -212,7 +236,8 @@ Result<Located> locate(const SaveFolder& folder, const proto::PlaythroughKey& ke
     if (archive_file(folder, p, wall)) out.archived_other = true;
   }
   const std::string aside = out.path.filename().string() + ".corrupt-";
-  if (!files_like(folder.dir, aside, "").empty() && restore_newest(folder, key.slot, key.fp8)) {
+  const bool was_aside = !files_like(folder.dir, aside, "").empty();
+  if (was_aside && restore_newest(folder, key.slot, key.fp8)) {
     out.restored_backup = true;
     return out;
   }
@@ -222,6 +247,7 @@ Result<Located> locate(const SaveFolder& folder, const proto::PlaythroughKey& ke
     return out;
   }
   out.create = true;
+  out.no_backup = was_aside;
   return out;
 }
 
@@ -230,10 +256,20 @@ Result<void> rotate_backup(const Db& db, const SaveFolder& folder, std::uint8_t 
   fs::create_directories(folder.backups(), ec);
   const std::string stem = file_stem(slot, fp8);
   const auto nth = [&](int n) { return folder.backups() / (stem + "." + std::to_string(n) + ".sqlite"); };
+  // Written whole before the others move along: one that cannot be (no room, say) costs none of them, and never stands
+  // half written as the newest.
+  const fs::path fresh = folder.backups() / (stem + ".new");
+  remove_quietly(fresh);
+  if (auto r = backup_into(db, fresh); !r) {
+    remove_quietly(fresh);
+    return r;
+  }
   remove_quietly(nth(3));
   fs::rename(nth(2), nth(3), ec);
   fs::rename(nth(1), nth(2), ec);
-  return backup_into(db, nth(1));
+  fs::rename(fresh, nth(1), ec);
+  if (ec) return Unexpected{Fault::IoErr};
+  return {};
 }
 
 fs::path pre_migration_backup(const SaveFolder& folder, std::uint8_t slot, std::string_view fp8, std::uint32_t from,
@@ -248,15 +284,6 @@ fs::path pre_migration_backup(const SaveFolder& folder, std::uint8_t slot, std::
   std::sort(olds.begin(), olds.end(), [](const fs::path& a, const fs::path& b) { return wall_of(a) > wall_of(b); });
   for (std::size_t i = keep > 0 ? keep - 1 : 0; i < olds.size(); ++i) remove_quietly(olds[i]);
   return target;
-}
-
-std::optional<fs::path> newest_backup(const SaveFolder& folder, std::uint8_t slot, std::string_view fp8) {
-  std::error_code ec;
-  for (int n = 1; n <= 3; ++n) {
-    const fs::path p = folder.backups() / (file_stem(slot, fp8) + "." + std::to_string(n) + ".sqlite");
-    if (fs::exists(p, ec)) return p;
-  }
-  return std::nullopt;
 }
 
 BackupInfo backups_of(const SaveFolder& folder, std::uint8_t slot, std::string_view fp8) {
@@ -276,12 +303,23 @@ bool set_aside(const fs::path& live, std::int64_t wall) {
 }
 
 bool restore_newest(const SaveFolder& folder, std::uint8_t slot, std::string_view fp8) {
-  const auto b = newest_backup(folder, slot, fp8);
-  if (!b) return false;
-  std::error_code ec;
   const fs::path live = folder.live(slot, fp8);
-  fs::copy_file(*b, live, fs::copy_options::overwrite_existing, ec);
-  return !ec;
+  // A log left behind by the file set aside would be read into the copy.
+  remove_quietly(with_suffix(live, "-wal"));
+  remove_quietly(with_suffix(live, "-shm"));
+  for (int n = 1; n <= 3; ++n) {
+    const fs::path from = folder.backups() / (file_stem(slot, fp8) + "." + std::to_string(n) + ".sqlite");
+    std::error_code ec;
+    if (!fs::exists(from, ec)) continue;
+    bool sound = false;
+    if (fs::copy_file(from, live, fs::copy_options::overwrite_existing, ec); !ec) {
+      const auto db = Db::open_to_read(live, FileKind::Playthrough);
+      sound = db && healthy(*db).value_or(false);
+    }
+    if (sound) return true;
+    remove_quietly(live);
+  }
+  return false;
 }
 
 }  // namespace en::store

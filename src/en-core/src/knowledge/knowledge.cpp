@@ -11,10 +11,12 @@
 #include <iterator>
 #include <set>
 #include <tuple>
+#include <utility>
 
 #include <toml.hpp>
 
 #include "en/prompt/messages.hpp"  // estimate_tokens
+#include "en/core/here.hpp"       // wound_word
 #include "en/core/npc_types.hpp"  // TagWords
 #include "../content/schema.hpp"
 #include "units_read.hpp"
@@ -32,6 +34,7 @@ constexpr std::array<std::string_view, 3> kReach = {"everywhere", "region", "lin
 constexpr std::array<std::string_view, 2> kNear = {"fact", "rumour"};
 constexpr std::array<std::string_view, 3> kCertaintyNames = {"fact", "rumour", "belief"};
 constexpr std::array<std::string_view, 6> kPathNames = {"own", "kept", "tie", "sky", "near", "word"};
+constexpr std::size_t kMadeAliasMax = 27;  // of a step made of others: "step_" and it make a latch key, 32 at most
 constexpr std::string_view kHere = "here";  // a stage's `at` for the ground of the meeting (NPC §3.1; K194)
 
 // ---- The files' schemas (MEM §6.1, §12.2; NPC §9.5) ----
@@ -40,7 +43,7 @@ constexpr std::array<Field, 5> kBlock = {required(text("alias", 0, 32)), require
                                          list("src", 0, 8, 0, 64), required(boolean("verified")),
                                          list("evidence", 0, 16, 0, 64)};
 constexpr Spec kBlockSpec{kBlock};
-constexpr std::array<Field, 14> kFlag = {
+constexpr std::array<Field, 17> kFlag = {
     required(text("alias", 0, 48)),
     integer("id", 0, 0xFFFFFFFF),
     text("block", 0, 32),
@@ -54,6 +57,9 @@ constexpr std::array<Field, 14> kFlag = {
     boolean("dlc"),
     boolean("core"),
     list("match", 0, 8, 1, 32),
+    list("proved_by", 1, 8, 1, 48),
+    list("when_set", 1, 4, 1, 48),
+    list("when_clear", 1, 4, 1, 48),
     text("note", 0, 200),
 };
 constexpr Spec kFlagSpec{kFlag};
@@ -61,22 +67,61 @@ constexpr std::array<Field, 3> kCatalogue = {required(integer("schema", 1, 1)), 
                                              tables("flag", 0, 0, &kFlagSpec)};
 constexpr Spec kCatalogueSpec{kCatalogue};
 
-constexpr std::array<Field, 2> kRegion = {required(text("key", 0, 32)), required(boolean("sky"))};
+// flags/bodies.toml (step_watch.hpp): the bodies a step's number puts in a place, and the numbers beside it.
+constexpr std::array<Field, 7> kStepBodies = {required(text("alias", 0, 48)),
+                                              required(integers("bodies", 8, 1, 0xFFFFFFFFLL)),
+                                              integers("set", 8, 1, 0xFFFFFFFFLL),
+                                              integers("clear", 8, 1, 0xFFFFFFFFLL),
+                                              integers("other", 8, 1, 0xFFFFFFFFLL),
+                                              boolean("likely"),
+                                              text("note", 0, 200)};
+constexpr Spec kStepBodiesSpec{kStepBodies};
+constexpr std::array<Field, 2> kBodies = {required(integer("schema", 1, 1)), tables("step", 0, 0, &kStepBodiesSpec)};
+constexpr Spec kBodiesSpec{kBodies};
+
+constexpr std::array<Field, 6> kRegion = {required(text("key", 0, 32)), text("name", 0, 40), required(boolean("sky")),
+                                          list("maps", 1, 16, 1, 6), integers("areas", 16, 1, 0xFFFFFFFFLL),
+                                          list("beside", 1, 8, 1, 32)};
 constexpr Spec kRegionSpec{kRegion};
 constexpr std::array<Field, 2> kRegions = {required(integer("schema", 1, 1)), tables("region", 0, 64, &kRegionSpec)};
 constexpr Spec kRegionsSpec{kRegions};
 
-// knowledge/aliases.toml (MEM §5.4): `[[alias]]` tables, each the words that stand for one topic word.
+// A map as regions.toml names it: "m13", an area, or "m11_10", one block of it. Nothing for any other word, and for
+// the open world's (m60, m61), whose maps hold parts of several regions.
+std::optional<RegionMap> map_of(std::string_view name, std::size_t region) {
+  const auto two = [&](std::size_t at) -> std::optional<std::uint8_t> {
+    if (name.size() < at + 2) return std::nullopt;
+    const char a = name[at], b = name[at + 1];
+    if (a < '0' || a > '9' || b < '0' || b > '9') return std::nullopt;
+    return static_cast<std::uint8_t>((a - '0') * 10 + (b - '0'));
+  };
+  const bool block = name.size() == 6 && name[3] == '_';
+  if (name.empty() || name[0] != 'm' || (name.size() != 3 && !block)) return std::nullopt;
+  RegionMap m;
+  const auto area = two(1);
+  if (!area || *area >= 60) return std::nullopt;
+  m.area = *area;
+  if (block && !(m.block = two(4))) return std::nullopt;
+  m.region = region;
+  return m;
+}
+
+// knowledge/aliases.toml (MEM §5.4): `[[alias]]` tables, each the words that stand for one topic word; and `here`, the
+// phrases that ask of the place the two stand in, which name nothing; `kin` asks after the speaker's own people, `back`
+// points at what was just spoken of.
 constexpr std::array<Field, 2> kAlias = {required(list("says", 1, 8, 0, 32)), required(text("topic", 0, 32))};
 constexpr Spec kAliasSpec{kAlias};
-constexpr std::array<Field, 2> kAliases = {required(integer("schema", 1, 1)), tables("alias", 0, 255, &kAliasSpec)};
+constexpr std::array<Field, 8> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 16, 0, 32),
+                                          list("kin", 0, 16, 0, 32), list("back", 0, 64, 0, 32),
+                                          list("names", 0, 255, 1, 24), list("ordinary", 0, 255, 0, 120),
+                                          integer("described", 0, 10), tables("alias", 0, 255, &kAliasSpec)};
 constexpr Spec kAliasesSpec{kAliases};
 
 // lexicon/public.toml (MEM §7.2): the proper nouns any authored text may use, word by word.
 constexpr std::array<Field, 2> kPublicLexicon = {required(integer("format", 1, 1)), required(list("words", 0, 255, 1, 32))};
 constexpr Spec kPublicLexiconSpec{kPublicLexicon};
 
-constexpr std::array<Field, 17> kStage = {
+constexpr std::array<Field, 18> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 400)),
     text("boss", 0, 32),
@@ -92,6 +137,7 @@ constexpr std::array<Field, 17> kStage = {
     list("topics", 0, 12, 1, 32),
     required(list("lexicon", 0, 8, 0, 32)),
     text("fallen", 12, 80),
+    text("about", 0, 32),
     list("places", 0, 6, 1, 32),
     text("note", 0, 200),
 };
@@ -188,6 +234,9 @@ std::vector<Token> lex(std::string_view s) {
 enum class Use : std::uint8_t { WorldStage, Step, PersonaStage, Tie, Library, Segment, SelfSegment, NewsSegment, Gate };
 
 constexpr bool personal(Use u) { return u == Use::Segment || u == Use::SelfSegment || u == Use::NewsSegment; }
+// What a character is told, or the encyclopedia tells the player: it outlasts a state of the game that clears, so it
+// asks whether a step has been, unless a segment says that it is of the moment (MEM §5.3).
+constexpr bool told(Use u) { return personal(u) || u == Use::Library; }
 // W1's kind of criterion, saved in the game itself: a world stage's, and O207's gate of a region, which floors.toml
 // gives (outcome flags, runes and world() only).
 constexpr bool latched(Use u) { return u == Use::WorldStage || u == Use::Gate; }
@@ -229,6 +278,8 @@ struct KnowledgeBuilder {
   const KnowledgePersona* subject = nullptr;
   // The region a library entry of `places` is filed under, while that entry is compiled (O198); empty otherwise.
   std::string_view place = {};
+  // Whether the segment being compiled says that it holds only while a state lasts (`ephemeral`; MEM §5.3).
+  bool ephemeral = false;
 
   std::size_t new_slot() {
     k.programs_.emplace_back();
@@ -338,7 +389,7 @@ struct KnowledgeBuilder {
         return;
       }
       const std::string name = t.text;
-      if (name == "flag" || name == "boss") {
+      if (name == "flag" || name == "boss" || name == "passed") {
         const auto a = string_arg();
         if (!a) return;
         expect(Token::Kind::RParen, "a call is not closed");
@@ -350,10 +401,22 @@ struct KnowledgeBuilder {
         if (alias.rfind("grace.", 0) == 0) fail(t.col, "grace flags never gate content");
         const auto i = k.catalogue_.find(alias);
         if (!i) {
-          fail(t.col, name == "boss" ? "boss() names no boss alias of the catalogue" : "flag() names no alias of the catalogue");
+          fail(t.col, name == "boss"     ? "boss() names no boss alias of the catalogue"
+                      : name == "passed" ? "passed() names no alias of the catalogue"
+                                         : "flag() names no alias of the catalogue");
           return;
         }
-        prog.push_back(Op{Op::Code::Flag, static_cast<std::uint32_t>(*i)});
+        if (name == "passed") {
+          if (latched(use)) fail(t.col, w1_refusal(use));
+          if (k.catalogue_.flags[*i].outcome) {
+            fail(t.col, "passed() asks a flag of the kind state; an outcome stays set: use flag()");
+          }
+        } else if (told(use) && !k.catalogue_.flags[*i].outcome && negated % 2 == 0 && !ephemeral) {
+          fail(t.col, use == Use::Segment || use == Use::SelfSegment
+                          ? "this line vanishes when the state clears: use passed(), or set ephemeral = true"
+                          : "this line vanishes when the state clears: use passed()");
+        }
+        prog.push_back(Op{name == "passed" ? Op::Code::Passed : Op::Code::Flag, static_cast<std::uint32_t>(*i)});
         return;
       }
       if (name == "world" || (name == "knows" && (use == Use::Segment || use == Use::SelfSegment))) {
@@ -588,18 +651,17 @@ struct KnowledgeEval {
   // O207's latch: True once the region is reached; False for another while some region is, since then where the
   // Tarnished has gone is being read; Unknown while none is. And the region's gate, the event that opens its part of
   // the game, beside it: a gate whose flags are not all verified holds nothing yet (MEM §7.4).
+  Tri stood(std::uint32_t r) const {
+    if (r < fs.reached.size() && fs.reached[r] != 0) return Tri::T;
+    return std::any_of(fs.reached.begin(), fs.reached.end(), [](std::uint8_t b) { return b != 0; }) ? Tri::F : Tri::U;
+  }
   Tri reached(std::uint32_t r) {
-    Tri stood = Tri::U;
-    if (r < fs.reached.size() && fs.reached[r] != 0) {
-      stood = Tri::T;
-    } else if (std::any_of(fs.reached.begin(), fs.reached.end(), [](std::uint8_t b) { return b != 0; })) {
-      stood = Tri::F;
-    }
-    if (stood == Tri::F || r >= regions.size() || !regions[r].gate) return stood;
+    const Tri was = stood(r);
+    if (was == Tri::F || r >= regions.size() || !regions[r].gate) return was;
     const std::size_t gate = *regions[r].gate;
     Tri open = run(gate);
     if (open == Tri::T && !atoms_ok(gate)) open = Tri::U;
-    return kleene_and(stood, open);
+    return kleene_and(was, open);
   }
 
   Tri runes(std::uint32_t n) const {
@@ -626,6 +688,9 @@ struct KnowledgeEval {
           break;
         case KnowledgeOp::Code::Flag:
           st.push_back(flag(op.a));
+          break;
+        case KnowledgeOp::Code::Passed:
+          st.push_back(fs.past(op.a));
           break;
         case KnowledgeOp::Code::Runes:
           st.push_back(runes(op.a));
@@ -678,10 +743,72 @@ struct KnowledgeEval {
     return st.size() == 1 ? st.back() : Tri::U;
   }
 
+  // The encyclopedia's reading (O234; Knowledge::book_open), for a text a place or an event opens: a place holds once
+  // the Tarnished has stood in it, whatever its gate, and what a character would have to have heard holds as the world
+  // does. The Great Runes are not asked of the reader: they have no word in the criterion, wherever they stand in it,
+  // and a criterion of nothing else has none (nullopt).
+  std::optional<Tri> read(std::size_t slot) {
+    std::vector<std::optional<Tri>> st;
+    for (const KnowledgeOp& op : programs[slot]) {
+      switch (op.code) {
+        case KnowledgeOp::Code::Const:
+          st.push_back(op.a != 0 ? Tri::T : Tri::F);
+          break;
+        case KnowledgeOp::Code::Flag:
+          st.push_back(flag(op.a));
+          break;
+        case KnowledgeOp::Code::Passed:
+          st.push_back(fs.past(op.a));
+          break;
+        case KnowledgeOp::Code::Runes:
+          st.push_back(std::nullopt);
+          break;
+        case KnowledgeOp::Code::Journey:
+          st.push_back(fs.journey >= op.a ? Tri::T : Tri::F);
+          break;
+        case KnowledgeOp::Code::Region:
+        case KnowledgeOp::Code::Reached:
+          st.push_back(stood(op.a));
+          break;
+        case KnowledgeOp::Code::Stage:
+          st.push_back(read(op.a));
+          break;
+        case KnowledgeOp::Code::World:
+        case KnowledgeOp::Code::Knows:
+          st.push_back(world_stage(op.a));
+          break;
+        case KnowledgeOp::Code::During:
+        case KnowledgeOp::Code::Since:
+        case KnowledgeOp::Code::Recall:
+          st.push_back(Tri::F);  // no text of the library asks one, and the reader is no character
+          break;
+        case KnowledgeOp::Code::Not:
+          if (!st.empty() && st.back()) st.back() = kleene_not(*st.back());
+          break;
+        case KnowledgeOp::Code::And:
+        case KnowledgeOp::Code::Or: {
+          if (st.size() < 2) return Tri::U;
+          const std::optional<Tri> b = st.back();
+          st.pop_back();
+          if (!st.back()) {
+            st.back() = b;
+          } else if (b) {
+            st.back() = op.code == KnowledgeOp::Code::And ? kleene_and(*st.back(), *b) : kleene_or(*st.back(), *b);
+          }
+          break;
+        }
+      }
+    }
+    return st.size() == 1 ? st.back() : std::optional<Tri>(Tri::U);
+  }
+
   // Every flag atom of the program, through stage() and world(), verified and valid (MEM §7.4).
   bool atoms_ok(std::size_t slot) const {
     for (const KnowledgeOp& op : programs[slot]) {
       switch (op.code) {
+        case KnowledgeOp::Code::Passed:
+          if (fs.past(op.a) == Tri::U) return false;
+          break;
         case KnowledgeOp::Code::Flag:
           if (!fs.have_frame || op.a >= fs.verified.size() || fs.verified[op.a] == 0 || fs.valid[op.a] == 0) return false;
           break;
@@ -774,13 +901,23 @@ bool Catalogue::verified(std::size_t flag, Realm realm) const noexcept {
 // O209: no step of verification stands between the research and the game. An id from research is read as it is;
 // `verified` records a check in game and gates nothing.
 bool Catalogue::read(std::size_t flag, Realm realm) const noexcept {
-  if (flag >= flags.size() || flags[flag].id == 0) return false;
-  return !flags[flag].ci || realm == Realm::Eval;
+  if (flag >= flags.size()) return false;
+  const CatalogueFlag& f = flags[flag];
+  if (f.made()) {  // of flags with an id each, never of made ones
+    const auto known = [&](std::size_t i) { return read(i, realm); };
+    return std::all_of(f.when_set.begin(), f.when_set.end(), known) &&
+           std::all_of(f.when_clear.begin(), f.when_clear.end(), known);
+  }
+  return f.id != 0 && (!f.ci || realm == Realm::Eval);
 }
 
 Tri FlagState::flag(std::size_t i) const noexcept {
   if (!have_frame || i >= bits.size() || verified[i] == 0 || valid[i] == 0) return Tri::U;
   return bits[i] != 0 ? Tri::T : Tri::F;
+}
+
+Tri FlagState::past(std::size_t i) const noexcept {
+  return i < passed.size() && passed[i] != 0 ? Tri::T : flag(i);
 }
 
 namespace {
@@ -821,7 +958,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
   // flags/catalog.toml
   if (const ContentFile* f = other(pack, kCataloguePath)) {
     const std::size_t before = errors.count();
-    if (auto t = parse(*f, kContentFileMaxBytes, errors)) {
+    if (auto t = parse(*f, kCatalogueMaxBytes, errors)) {
       Checker(f->path, errors).check(*t, kCatalogueSpec, "");
       if (errors.count() == before) {
         if (const auto* blocks = (*t)["block"].as_array()) {
@@ -860,7 +997,14 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             if (k.catalogue_.find(cf.alias)) errors.add(f->path, ln, at + ".alias: is not unique");
             const bool has_id = ft.contains("id");
             const bool has_block = ft.contains("block") || ft.contains("offset");
-            if (has_id == has_block) errors.add(f->path, ln, at + ": needs an id, or a block and its offset");
+            const bool has_when = ft.contains("when_set") || ft.contains("when_clear");
+            if (int{has_id} + int{has_block} + int{has_when} != 1) {
+              errors.add(f->path, ln, at + ": needs an id, or a block and its offset, or the flags it is made of");
+            }
+            if (has_when && (!ft.contains("when_set") || cf.outcome || cf.alias.size() > kMadeAliasMax)) {
+              errors.add(f->path, ln, at + ".when_set: a flag made of others is of the kind state, names at least one that "
+                                           "must be set, and has an alias of at most 27 characters");
+            }
             if (has_block && !(ft.contains("block") && ft.contains("offset"))) {
               errors.add(f->path, ln, at + ": a block flag needs both its block and its offset");
             }
@@ -872,10 +1016,77 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
               errors.add(f->path, ln, at + ".block: names no block of the catalogue");
             }
             if (cf.verified && evidence.empty()) errors.add(f->path, ln, at + ".verified: needs its evidence (MEM §6.3)");
-            if (cf.verified && cf.id == 0) errors.add(f->path, ln, at + ".verified: an unresolved alias is never verified");
+            if (cf.verified && cf.id == 0 && !has_when) {
+              errors.add(f->path, ln, at + ".verified: an unresolved alias is never verified");
+            }
             k.catalogue_.flags.push_back(std::move(cf));
           }
+          // The flags a step is made of, and the steps that prove an earlier one, once every row has its place.
+          for (std::size_t i = 0; i < k.catalogue_.flags.size(); ++i) {
+            for (const char* key : {"when_set", "when_clear"}) {
+              std::vector<std::size_t>& of = std::string_view(key) == "when_set" ? k.catalogue_.flags[i].when_set
+                                                                                 : k.catalogue_.flags[i].when_clear;
+              for (const std::string& name : strings_at(*flags->get(i)->as_table(), key)) {
+                const auto j = k.catalogue_.find(name);
+                if (!j || flags->get(*j)->as_table()->contains("when_set")) {
+                  errors.add(f->path, line_of(*flags->get(i)), at_index("flag", i) + "." + key +
+                                                                   ": each is a flag of the catalogue with a number of its own");
+                } else {
+                  of.push_back(*j);
+                }
+              }
+            }
+            for (const std::string& name : strings_at(*flags->get(i)->as_table(), "proved_by")) {
+              const auto j = k.catalogue_.find(name);
+              if (!j || *j == i || k.catalogue_.flags[i].outcome || k.catalogue_.flags[*j].outcome) {
+                errors.add(f->path, line_of(*flags->get(i)), at_index("flag", i) +
+                                                                 ".proved_by: each is another flag, both of the kind state");
+              } else {
+                k.catalogue_.flags[i].proved_by.push_back(*j);
+              }
+            }
+          }
         }
+      }
+    }
+  }
+
+  // flags/bodies.toml, each row by the catalogue's number for its step
+  if (const ContentFile* f = other(pack, kBodiesPath)) {
+    const std::size_t before = errors.count();
+    if (auto t = parse(*f, kContentFileMaxBytes, errors)) {
+      Checker(f->path, errors).check(*t, kBodiesSpec, "");
+      const toml::array* const rows = errors.count() == before ? (*t)["step"].as_array() : nullptr;
+      for (std::size_t i = 0; rows != nullptr && i < rows->size(); ++i) {
+        const toml::table& row = *rows->get(i)->as_table();
+        const std::size_t ln = line_of(*rows->get(i));
+        const std::string at = at_index("step", i) + ".alias";
+        const auto step = k.catalogue_.find(row["alias"].value_or(std::string_view()));
+        if (!step || k.catalogue_.flags[*step].outcome) {
+          errors.add(f->path, ln, at + ": names no step of the catalogue (kind = \"state\")");
+          continue;
+        }
+        StepBodies s;
+        s.number = k.catalogue_.flags[*step].id;
+        if (s.number == 0) {
+          errors.add(f->path, ln, at + ": has no number, so no body can bear it out");
+          continue;
+        }
+        if (std::any_of(k.step_bodies_.begin(), k.step_bodies_.end(),
+                        [&](const StepBodies& b) { return b.number == s.number; })) {
+          errors.add(f->path, ln, at + ": has a row already, by its number");
+        }
+        const auto numbers = [&](std::string_view key) {
+          std::vector<std::uint32_t> out;
+          if (const auto* list = row[key].as_array()) {
+            for (const toml::node& n : *list) out.push_back(static_cast<std::uint32_t>(n.value_or(std::int64_t{0})));
+          }
+          return out;
+        };
+        s.bodies = numbers("bodies"), s.set = numbers("set"), s.clear = numbers("clear"), s.other = numbers("other");
+        s.likely = row["likely"].value_or(false);
+        s.who = whose(k.catalogue_.flags[*step].alias);
+        k.step_bodies_.push_back(std::move(s));
       }
     }
   }
@@ -891,10 +1102,47 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             const toml::table& rt = *rs->get(i)->as_table();
             Region r;
             r.key = rt["key"].value_or(std::string());
+            r.name = rt["name"].value_or(std::string());
             r.sky = rt["sky"].value_or(false);
             if (!is_region(r.key)) errors.add(f->path, line_of(*rs->get(i)), at_index("region", i) + ".key: must be a region key");
             if (b.region_index(r.key)) errors.add(f->path, line_of(*rs->get(i)), at_index("region", i) + ".key: is not unique");
+            for (const std::string& name : strings_at(rt, "maps")) {
+              const auto map = map_of(name, k.regions_.size());
+              if (!map) {
+                errors.add(f->path, line_of(*rs->get(i)), at_index("region", i) +
+                                                              ".maps: each is a map of the game's below m60, as m13 or m11_10");
+              } else if (std::any_of(k.region_maps_.begin(), k.region_maps_.end(), [&](const RegionMap& m) {
+                           return m.area == map->area && m.block == map->block;
+                         })) {
+                errors.add(f->path, line_of(*rs->get(i)), at_index("region", i) + ".maps: a map belongs to one region");
+              } else {
+                k.region_maps_.push_back(*map);
+              }
+            }
+            if (const auto* areas = rt["areas"].as_array()) {
+              for (const toml::node& n : *areas) {
+                const auto area = static_cast<std::uint32_t>(n.value_or(std::int64_t{0}));
+                if (std::any_of(k.region_areas_.begin(), k.region_areas_.end(),
+                                [&](const RegionArea& m) { return m.area == area; })) {
+                  errors.add(f->path, line_of(*rs->get(i)), at_index("region", i) + ".areas: an area belongs to one region");
+                } else {
+                  k.region_areas_.push_back({area, k.regions_.size()});
+                }
+              }
+            }
+            r.beside = strings_at(rt, "beside");
             k.regions_.push_back(std::move(r));
+          }
+          // A border has two sides: whoever is named names back.
+          for (std::size_t i = 0; i < k.regions_.size(); ++i) {
+            for (const std::string& other : k.regions_[i].beside) {
+              const auto it = std::find_if(k.regions_.begin(), k.regions_.end(), [&](const Region& r) { return r.key == other; });
+              if (it == k.regions_.end() || other == k.regions_[i].key ||
+                  std::find(it->beside.begin(), it->beside.end(), k.regions_[i].key) == it->beside.end()) {
+                errors.add(f->path, line_of(*rs->get(i)),
+                           at_index("region", i) + ".beside: each is another region, which names this one too");
+              }
+            }
           }
         }
       }
@@ -907,6 +1155,18 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     if (auto t = parse(*f, kContentFileMaxBytes, errors)) {
       Checker(f->path, errors).check(*t, kAliasesSpec, "");
       if (errors.count() == before) {
+        for (auto [key, into] : {std::pair{"here", &k.here_}, std::pair{"kin", &k.kin_}, std::pair{"back", &k.back_}}) {
+          for (const std::string& phrase : strings_at(*t, key)) {
+            if (std::vector<std::string> words = topic_words(phrase); !words.empty()) into->push_back(std::move(words));
+          }
+        }
+        k.described_ = static_cast<std::size_t>((*t)["described"].value_or(std::int64_t{0}));
+        for (const std::string& name : strings_at(*t, "names")) {
+          for (const std::string& w : topic_words(name)) k.spelling_.add_name(w);
+        }
+        for (const std::string& some : strings_at(*t, "ordinary")) {
+          for (const std::string& w : topic_words(some)) k.spelling_.add_known(w);
+        }
         if (const auto* as = (*t)["alias"].as_array()) {
           for (std::size_t i = 0; i < as->size(); ++i) {
             const toml::table& at = *as->get(i)->as_table();
@@ -940,9 +1200,9 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
   // Ids are unique across world stages, tracks and personas (MEM §12.2), so world() and stage() never collide.
   std::set<std::string> ids;
   for (const Persona& p : pack.personas) ids.insert(p.id);
-  // Each persona's name (its display_name_fallback; O196): a word KN8 knows, as lexicon/public.toml's are.
+  // Each persona's names (its display_name_fallback and its stages' own; O196): words KN8 knows, as lexicon/public.toml's.
   for (const Persona& p : pack.personas) {
-    if (!p.display_name_fallback.empty()) k.persona_names_.push_back(p.display_name_fallback);
+    for (std::string& n : p.names()) k.persona_names_.push_back(std::move(n));
   }
 
   // world/stages.toml: read first, compiled once every slot exists.
@@ -979,6 +1239,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             w.line = st["line"].value_or(std::string());
             w.topics = strings_at(st, "topics");
             w.fallen = st["fallen"].value_or(std::string());
+            w.about = st["about"].value_or(std::string());
             w.source_line = ln;
             if (!is_slug(w.id, 32)) errors.add(f->path, ln, at + ".id: must be a slug of at most 32 characters");
             if (!ids.insert(w.id).second) errors.add(f->path, ln, at + ".id: is not unique among world stages, tracks and personas");
@@ -990,6 +1251,9 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
               errors.add(f->path, ln, at + ".boss: names no boss alias of the catalogue");
             }
             if (!w.fallen.empty() && w.boss.empty()) errors.add(f->path, ln, at + ".fallen: needs the stage's boss");
+            if (!w.about.empty() && !is_slug(w.about, 32)) {
+              errors.add(f->path, ln, at + ".about: must be a profile's id");
+            }
             // `places`, the eval's pre-screen's alone (NPC §12.5): each a topic of the stage or a word of its short.
             for (const std::string& place : strings_at(st, "places")) {
               const bool topic = std::find(w.topics.begin(), w.topics.end(), place) != w.topics.end();
@@ -1074,7 +1338,8 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     info.id = p.id;
     const nlohmann::json& rec = p.record;
     const auto rs = rec.find("stages");
-    std::string at, named, hears = "all", road;
+    std::string at, named, hears = "all", road, where;
+    std::vector<std::pair<std::string, std::string>> where_in;
     if (rs != rec.end() && rs->is_array()) {
       for (std::size_t i = 0; i < rs->size(); ++i) {
         const nlohmann::json& st = (*rs)[i];
@@ -1084,16 +1349,32 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         if (st.contains("at") && at != kHere) named = at;
         if (st.contains("hears")) hears = json_string(st, "hears");
         if (st.contains("road")) road = json_string(st, "road");
+        if (st.contains("where")) {
+          where = json_string(st, "where");
+          where_in.clear();
+        }
+        if (const auto in = st.find("where_in"); in != st.end()) {
+          for (const nlohmann::json& w : *in) where_in.emplace_back(json_string(w, "region"), json_string(w, "where"));
+        }
         si.at = at;
         si.named = named;
         si.hears = hears;
         si.road = road;
+        si.where = where;
+        si.where_in = where_in;
         si.heard = json_string(st, "heard");
         si.shows = i < p.stages.size() && p.stages[i].shows;
         const std::size_t ln = i < p.stages.size() ? p.stages[i].line : 0;
         const std::string sat = "stages[" + std::to_string(i) + "]";
         if (!k.regions_.empty() && st.contains("at") && at != kHere && !b.region_index(at)) {
           errors.add(p.file, ln, sat + ".at: names no region of regions.toml");
+        }
+        if (const auto in = st.find("where_in"); in != st.end() && !k.regions_.empty()) {
+          for (const nlohmann::json& w : *in) {
+            if (!b.region_index(json_string(w, "region"))) {
+              errors.add(p.file, ln, sat + ".where_in: names no region of regions.toml");
+            }
+          }
         }
         if (st.contains("awaits")) {
           const std::string x = json_string(st, "awaits");
@@ -1111,6 +1392,29 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       info.home = json_strings(*aw, "home");
       for (const std::string& h : info.home) {
         if (!k.regions_.empty() && !b.region_index(h)) errors.add(p.file, 0, "awareness.home: names no region of regions.toml");
+      }
+    }
+    if (p.presence && !k.regions_.empty()) {
+      for (const std::string& r : p.presence->not_in) {
+        if (!b.region_index(r)) errors.add(p.file, p.presence->line, "presence.not_in: names no region of regions.toml");
+      }
+    }
+    if (p.presence && p.presence->visits) {
+      const Visits& v = *p.presence->visits;
+      for (const std::string& r : v.not_in) {
+        if (!k.regions_.empty() && !b.region_index(r)) {
+          errors.add(p.file, v.line, "presence.visits.not_in: names no region of regions.toml");
+        }
+      }
+      for (std::size_t i = 0; i < v.moments.size(); ++i) {
+        const VisitMoment& m = v.moments[i];
+        const std::string mat = "presence.visits.moment[" + std::to_string(i) + "].is";
+        if (m.on == VisitMoment::On::World && !b.world_index(m.is)) {
+          errors.add(p.file, m.line, mat + ": names no world stage");
+        }
+        if (m.on == VisitMoment::On::Land && !m.is.empty() && !k.regions_.empty() && !b.region_index(m.is)) {
+          errors.add(p.file, m.line, mat + ": names no region of regions.toml");
+        }
       }
     }
     k.personas_.push_back(std::move(info));
@@ -1151,11 +1455,20 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       }
     }
     std::erase_if(k.files_.npcs, [&](const NpcKnowledge& n) { return !profile(n.npc); });
+    // `about`, an entry's and a world stage's: a profile of the content, one the player turned off included.
+    const auto nobody = [&](const std::string& id) {
+      return !id.empty() && !profile(id) &&
+             std::none_of(pack.rows.begin(), pack.rows.end(), [&](const PersonaRow& r) { return r.id == id; });
+    };
+    constexpr std::string_view kNobody = ".about: names no persona or character of the content";
     for (const LoreEntry& e : k.files_.entries) {
-      const bool row = std::any_of(pack.rows.begin(), pack.rows.end(), [&](const PersonaRow& r) { return r.id == e.about; });
-      if (!e.about.empty() && !row && !profile(e.about)) {
-        k.notes_.push_back(Note{ContentError{e.file, e.line, e.at + ".about: names no persona or character of the content"}, true});
-      }
+      if (nobody(e.about)) k.notes_.push_back(Note{ContentError{e.file, e.line, e.at + std::string(kNobody)}, true});
+    }
+    for (std::size_t i = 0; i < k.stages_.size(); ++i) {
+      const WorldStage& w = k.stages_[i];
+      if (!nobody(w.about)) continue;
+      k.notes_.push_back(Note{ContentError{std::string(kWorldStagesPath), w.source_line,
+                                           at_index("world_stage", i) + std::string(kNobody)}, true});
     }
     // Proposal 0010 §2.1: a subject key names a profile, a region, a boss of the catalogue, a world stage or a track.
     {
@@ -1340,6 +1653,16 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         std::vector<std::string> refs;
       };
       std::vector<Group> groups;
+      std::vector<bool> kept(be.without.size(), false);  // which of its `without` keep a line from it
+      const auto withheld = [&](const LoreEntry& e, const KnPart& part) {
+        bool out = false;
+        for (std::size_t i = 0; i < be.without.size(); ++i) {
+          const auto ref = parse_lore_ref(be.without[i]);
+          if (!ref || ref->entry != e.id || (!ref->part.empty() && ref->part != part.id)) continue;
+          out = kept[i] = true;
+        }
+        return out;
+      };
       for (std::size_t ei = 0; ei < k.files_.entries.size(); ++ei) {
         const LoreEntry& e = k.files_.entries[ei];
         if (e.about == n.npc) continue;  // its bio is its own account
@@ -1378,7 +1701,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
           for (const Audience& a : audience) {
             switch (a.who) {
               case Audience::Who::All:
-                offer(a.certainty, kAll, nullptr, to_string(a));
+                if (!be.apart) offer(a.certainty, kAll, nullptr, to_string(a));
                 break;
               case Audience::Who::Home:
                 if (has(ground, a.word)) offer(a.certainty, kGround, nullptr, to_string(a));
@@ -1407,9 +1730,14 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
           }
           const auto always = [&] { return std::find_if(got.begin(), got.end(), [](const Got& x) { return x.opens == nullptr; }); };
           const bool level0 = std::max(e.spoiler, part.spoiler) == 0;
-          if (!held_back && always() == got.end() && wanders_far && level0 && (place || !audience.empty())) {
+          // What only a faction or a bond holds stays among them: it is no talk of the road.
+          const bool among_them = !audience.empty() && std::all_of(audience.begin(), audience.end(), [](const Audience& a) {
+            return a.who == Audience::Who::Faction || a.who == Audience::Who::Tie;
+          });
+          if (!held_back && always() == got.end() && wanders_far && level0 && !among_them && (place || !audience.empty())) {
             offer(Certainty::Rumour, kFar, nullptr, "far");
           }
+          if (!got.empty() && withheld(e, part)) continue;
           // The always-open path gives the unit; a membership's path gives it once more only where it is surer, so a
           // rumour of the road becomes a fact when the bond that tells it opens (the surer open copy is the one shown).
           const auto open = always();
@@ -1423,6 +1751,10 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             n.paths.push_back(DerivedPath{ei, pi, g.certainty, g.by, g.opens != nullptr ? g.opens->at : std::string()});
           }
         }
+      }
+      for (std::size_t i = 0; i < kept.size(); ++i) {
+        if (kept[i]) continue;
+        k.notes_.push_back(Note{ContentError{be.file, be.line, "belongs.without[" + std::to_string(i) + "]: names a line the character is not given"}, true});
       }
       for (std::size_t gi = 0; gi < groups.size(); ++gi) {
         Group& g = groups[gi];
@@ -1472,17 +1804,24 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     parts(e.parts, Use::Library, e.file);
   }
   b.place = {};
+  // The encyclopedia's own notes, for the reader alone: what the library's texts may ask.
+  for (KnowledgeFiles::BookRecord& r : k.files_.records) {
+    for (KnowledgeFiles::BookProfile& p : r.profiles) criteria(p.when, Use::Library, r.file, p.at);
+    for (KnowledgeFiles::BookNote& note : r.notes) criteria(note.when, Use::Library, r.file, note.at);
+  }
   for (NpcKnowledge& n : k.files_.npcs) {
     const auto own = std::find_if(k.personas_.begin(), k.personas_.end(), [&](const KnowledgePersona& p) { return p.id == n.npc; });
     b.subject = own != k.personas_.end() ? &*own : nullptr;
     for (Segment& seg : n.segments) {
       const Use use = seg.block == UnitBlock::Self ? Use::SelfSegment : seg.block == UnitBlock::News ? Use::NewsSegment : Use::Segment;
       // A derived segment's criteria are its membership's, in the file that gives the [belongs].
-      const std::string& file = seg.derived ? n.belongs.file : n.file;
+      const std::string& file = n.file_of(seg);
+      b.ephemeral = seg.ephemeral;
       criteria(seg.when, use, file, seg.at);
       parts(seg.parts, use, file);
     }
   }
+  b.ephemeral = false;
   b.subject = nullptr;
   // Each NPC's links, resolved to the library's units (0006 §4.3): an entry gives every part, a part itself alone.
   for (NpcKnowledge& n : k.files_.npcs) {
@@ -1523,7 +1862,9 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       Segment& seg = n.segments[si];
       link(seg.link, si, kNoPart, seg.at, seg.line);
       for (std::size_t pi = 0; pi < seg.parts.size(); ++pi) link(seg.parts[pi].link, si, pi, seg.parts[pi].at, seg.parts[pi].line);
-      seg.hides = resolve(seg.over);
+      for (const std::string& ref : seg.over) {
+        for (const auto& unit : resolve(ref)) seg.hides.push_back(unit);
+      }
     }
     if (n.belongs.given && n.linked.size() > kDerivedUnitsMax) {
       errors.add(n.file, 0, "is given more than " + std::to_string(kDerivedUnitsMax) + " units of the library by its [belongs]");
@@ -1542,6 +1883,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       for (const KnowledgeOp& op : k.programs_[slot]) {
         switch (op.code) {
           case KnowledgeOp::Code::Flag:
+          case KnowledgeOp::Code::Passed:
             st.emplace_back(k.catalogue_.flags[op.a].spoiler, 0);
             break;
           case KnowledgeOp::Code::Runes: {
@@ -1646,6 +1988,9 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
   }
   errors.finish();
   if (!problems.empty()) return proto::Unexpected{std::move(problems)};
+  k.list_book();
+  k.index_texts();
+  k.index_names();
   return k;
 }
 
@@ -1656,7 +2001,94 @@ FlagState Knowledge::unread() const {
   fs.valid.assign(n, 0);
   fs.verified.assign(n, 0);
   fs.reached.assign(regions_.size(), 0);
+  fs.passed.assign(n, 0);
   return fs;
+}
+
+std::string passed_key(const CatalogueFlag& f) {
+  if (!f.made()) return "f" + std::to_string(f.id);
+  std::string key = "step_" + f.alias;
+  std::replace(key.begin(), key.end(), '.', '_');
+  return key;
+}
+
+void Knowledge::prove_steps(FlagState& fs) const {
+  for (bool more = true; more;) {  // each round marks at least one more, so it ends
+    more = false;
+    for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
+      const std::vector<std::size_t>& by = catalogue_.flags[i].proved_by;
+      if (fs.passed[i] == 0 && std::any_of(by.begin(), by.end(), [&](std::size_t j) { return fs.passed[j] != 0; })) {
+        fs.passed[i] = 1;
+        more = true;
+      }
+    }
+  }
+}
+
+void Knowledge::make_steps(FlagState& fs) const {
+  const std::vector<CatalogueFlag>& flags = catalogue_.flags;
+  const auto all = [&](const std::vector<std::size_t>& of, Tri want) {
+    return std::all_of(of.begin(), of.end(), [&](std::size_t j) { return fs.flag(j) == want; });
+  };
+  const auto any = [&](const std::vector<std::size_t>& of, Tri want) {
+    return std::any_of(of.begin(), of.end(), [&](std::size_t j) { return fs.flag(j) == want; });
+  };
+  const auto tell = [&](std::size_t i, Tri v) {
+    fs.bits[i] = v == Tri::T ? 1 : 0;
+    fs.valid[i] = v != Tri::U ? 1 : 0;
+    if (v == Tri::T) fs.passed[i] = 1;
+  };
+  std::vector<std::size_t> late;  // all of when_set set, and one of when_clear too: which came first is the question
+  for (std::size_t i = 0; i < flags.size(); ++i) {
+    if (!flags[i].made() || fs.verified[i] == 0) continue;
+    if (any(flags[i].when_set, Tri::F)) {
+      tell(i, Tri::F);
+    } else if (all(flags[i].when_set, Tri::T) && all(flags[i].when_clear, Tri::F)) {
+      tell(i, Tri::T);
+    } else {
+      tell(i, Tri::U);
+      if (all(flags[i].when_set, Tri::T) && any(flags[i].when_clear, Tri::T)) late.push_back(i);
+    }
+  }
+  for (const std::size_t i : late) {
+    const bool ruled_out = std::any_of(flags.begin(), flags.end(), [&](const CatalogueFlag& other) {
+      const auto j = static_cast<std::size_t>(&other - flags.data());
+      return j != i && fs.passed[j] != 0 && std::any_of(flags[i].when_set.begin(), flags[i].when_set.end(), [&](std::size_t s) {
+        return std::find(other.when_clear.begin(), other.when_clear.end(), s) != other.when_clear.end();
+      });
+    });
+    if (fs.passed[i] != 0 || ruled_out) tell(i, Tri::F);  // seen and since overlaid, or never come: not now, either way
+  }
+}
+
+std::vector<std::string> Knowledge::steps_set(const FlagState& fs) const {
+  std::vector<std::string> out;
+  for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
+    const CatalogueFlag& f = catalogue_.flags[i];
+    if (!f.outcome && (f.id != 0 || f.made()) && fs.flag(i) == Tri::T) out.push_back(passed_key(f));
+  }
+  return out;
+}
+
+std::optional<bool> Knowledge::number_set(std::uint32_t number, const FlagState& fs) const {
+  for (std::size_t i = 0; number != 0 && i < catalogue_.flags.size(); ++i) {
+    if (catalogue_.flags[i].id != number) continue;
+    const Tri is = fs.flag(i);
+    if (is != Tri::U) return is == Tri::T;
+  }
+  return std::nullopt;
+}
+
+std::vector<std::uint32_t> Knowledge::steps_beside(std::uint32_t number, const FlagState& fs) const {
+  const auto it = std::find_if(catalogue_.flags.begin(), catalogue_.flags.end(),
+                               [&](const CatalogueFlag& f) { return !f.outcome && f.id == number; });
+  std::vector<std::uint32_t> out;
+  for (std::size_t i = 0; it != catalogue_.flags.end() && i < catalogue_.flags.size(); ++i) {
+    const CatalogueFlag& f = catalogue_.flags[i];
+    if (f.outcome || f.id == 0 || f.id == number || whose(f.alias) != whose(it->alias) || fs.flag(i) != Tri::T) continue;
+    if (std::find(out.begin(), out.end(), f.id) == out.end() && out.size() < StepSeen::kMost) out.push_back(f.id);
+  }
+  return out;
 }
 
 proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text) const {
@@ -1669,7 +2101,7 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
   for (auto&& [key, v] : t) {
     const std::string_view kk = key.str();
     if (kk != "schema" && kk != "state" && kk != "journey" && kk != "region" && kk != "reached" && kk != "flags" &&
-        kk != "blocks" && kk != "tracks") {
+        kk != "blocks" && kk != "tracks" && kk != "unproved" && kk != "passed") {
       return proto::Unexpected{"an unknown key " + std::string(kk)};
     }
   }
@@ -1678,6 +2110,7 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
   fs.have_frame = true;
   std::fill(fs.valid.begin(), fs.valid.end(), std::uint8_t{1});
   std::fill(fs.verified.begin(), fs.verified.end(), std::uint8_t{1});
+  std::vector<std::uint8_t> named(catalogue_.flags.size(), 0);  // the aliases the state itself says something of
   fs.journey = static_cast<std::uint8_t>(std::clamp<std::int64_t>(t["journey"].value_or(std::int64_t{1}), 1, 8));
   // Where the Tarnished stands (O198): a region key of regions.toml. A state without one reads region() as Unknown.
   if (t.contains("region")) {
@@ -1712,6 +2145,17 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
       if (!i) return proto::Unexpected{"flags: an alias the catalogue lacks: " + std::string(alias.str())};
       if (!v.is_boolean()) return proto::Unexpected{"flags: a value that is not true or false"};
       fs.bits[*i] = v.value_or(false) ? 1 : 0;
+      named[*i] = 1;
+    }
+  }
+  // Aliases no frame reads, as in the game where a flag has no number or no proof yet: Unknown, whatever its bit.
+  if (t.contains("unproved")) {
+    const toml::array* as = t["unproved"].as_array();
+    if (as == nullptr) return proto::Unexpected{std::string("unproved: is not a list of aliases")};
+    for (const toml::node& a : *as) {
+      const auto i = catalogue_.find(a.value_or(std::string_view()));
+      if (!i) return proto::Unexpected{std::string("unproved: an alias the catalogue lacks")};
+      fs.valid[*i] = fs.verified[*i] = 0;
     }
   }
   if (const toml::table* blocks = t["blocks"].as_table()) {
@@ -1726,6 +2170,7 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
             for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
               if (catalogue_.flags[i].block == name.str() && catalogue_.flags[i].offset == off) {
                 fs.bits[i] = std::string_view(which) == "set" ? 1 : 0;
+                named[i] = 1;
               }
             }
           }
@@ -1745,12 +2190,44 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
           if (st == tr->steps.end()) return proto::Unexpected{"tracks: a step its track lacks: " + sid};
           // The step's flags are set: every alias its `when` names.
           for (const KnowledgeOp& op : programs_[step_when_[ti][static_cast<std::size_t>(st - tr->steps.begin())]]) {
-            if (op.code == KnowledgeOp::Code::Flag) fs.bits[op.a] = 1;
+            if (op.code == KnowledgeOp::Code::Flag || op.code == KnowledgeOp::Code::Passed) fs.bits[op.a] = named[op.a] = 1;
           }
         }
       }
     }
   }
+  // The steps seen earlier in the journey, and those set now.
+  if (t.contains("passed")) {
+    const toml::array* as = t["passed"].as_array();
+    if (as == nullptr) return proto::Unexpected{std::string("passed: is not a list of aliases")};
+    for (const toml::node& a : *as) {
+      const auto i = catalogue_.find(a.value_or(std::string_view()));
+      if (!i || catalogue_.flags[*i].outcome) {
+        return proto::Unexpected{std::string("passed: names no flag of the kind state")};
+      }
+      fs.passed[*i] = fs.verified[*i];
+      named[*i] = 1;
+    }
+  }
+  // No frame reads a flag without a number: Unknown, as in the game, where the state says nothing of it (WHY§1697). A
+  // step made of others has none, and is read by theirs.
+  for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
+    const CatalogueFlag& f = catalogue_.flags[i];
+    if (f.id == 0 && !f.made() && named[i] == 0) fs.valid[i] = fs.verified[i] = 0;
+  }
+  // A step made of others follows them, unless the state says it outright.
+  std::vector<std::size_t> said;
+  for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
+    const CatalogueFlag& f = catalogue_.flags[i];
+    if (!f.outcome && fs.bits[i] != 0) fs.passed[i] = fs.verified[i];
+    if (f.made() && fs.verified[i] != 0 && t["flags"].as_table() != nullptr && t["flags"].as_table()->contains(f.alias)) {
+      said.push_back(i);
+      fs.verified[i] = 0;
+    }
+  }
+  make_steps(fs);
+  for (const std::size_t i : said) fs.verified[i] = 1;
+  prove_steps(fs);
   return fs;
 }
 
@@ -1759,7 +2236,8 @@ WatchList Knowledge::watch(Realm realm, std::uint32_t version) const {
   w.version = version;
   std::vector<std::pair<std::uint32_t, std::size_t>> by_id;
   for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
-    if (catalogue_.read(i, realm)) by_id.emplace_back(catalogue_.flags[i].id, i);
+    // A step made of others is read by those, whose ids are here.
+    if (catalogue_.read(i, realm) && !catalogue_.flags[i].made()) by_id.emplace_back(catalogue_.flags[i].id, i);
   }
   std::sort(by_id.begin(), by_id.end());
   for (const auto& [id, i] : by_id) {
@@ -1771,9 +2249,23 @@ WatchList Knowledge::watch(Realm realm, std::uint32_t version) const {
   return w;
 }
 
+std::string_view Knowledge::region_at(proto::BlockId block) const noexcept {
+  const RegionMap* found = nullptr;
+  for (const RegionMap& m : region_maps_) {
+    if (m.area != block.area() || (m.block && *m.block != block.block())) continue;
+    if (found == nullptr || m.block) found = &m;
+  }
+  return found != nullptr ? std::string_view(regions_[found->region].key) : std::string_view();
+}
+
+std::string_view Knowledge::region_of_area(std::uint32_t area) const noexcept {
+  const auto it = std::find_if(region_areas_.begin(), region_areas_.end(), [&](const RegionArea& a) { return a.area == area; });
+  return it != region_areas_.end() ? std::string_view(regions_[it->region].key) : std::string_view();
+}
+
 FlagState Knowledge::from_frame(const WatchList& watch, const proto::FlagFrame& frame, Realm realm,
-                                std::uint8_t journey, std::string_view region,
-                                std::span<const std::string> reached) const {
+                                std::uint8_t journey, std::string_view region, std::span<const std::string> reached,
+                                bool near_grace) const {
   FlagState fs = unread();
   fs.journey = std::clamp<std::uint8_t>(journey, 1, 8);
   // Where the Tarnished stands (O198), whatever the frame: a key regions.toml lacks is no place, and reads Unknown.
@@ -1781,6 +2273,7 @@ FlagState Knowledge::from_frame(const WatchList& watch, const proto::FlagFrame& 
   for (std::size_t r = 0; r < regions_.size(); ++r) {
     if (!region.empty() && regions_[r].key == region) {
       fs.region = std::string(region);
+      if (near_grace) fs.beside = regions_[r].beside;
       fs.reached[r] = 1;
     }
     if (std::find(reached.begin(), reached.end(), regions_[r].key) != reached.end()) fs.reached[r] = 1;
@@ -1791,6 +2284,9 @@ FlagState Knowledge::from_frame(const WatchList& watch, const proto::FlagFrame& 
   for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
     if (!catalogue_.read(i, realm)) continue;
     fs.verified[i] = 1;
+    const bool seen = !catalogue_.flags[i].outcome &&
+                      std::find(reached.begin(), reached.end(), passed_key(catalogue_.flags[i])) != reached.end();
+    if (seen) fs.passed[i] = 1;
     const std::uint32_t id = catalogue_.flags[i].id;
     const auto at = std::lower_bound(watch.ids.begin(), watch.ids.end(), id);
     if (at == watch.ids.end() || *at != id) continue;
@@ -1798,7 +2294,10 @@ FlagState Knowledge::from_frame(const WatchList& watch, const proto::FlagFrame& 
     if (b >= proto::kMaxWatchFlags) continue;
     fs.bits[i] = frame.bits[b] ? 1 : 0;
     fs.valid[i] = frame.valid[b] ? 1 : 0;
+    if (!catalogue_.flags[i].outcome && fs.bits[i] != 0 && fs.valid[i] != 0) fs.passed[i] = 1;
   }
+  make_steps(fs);
+  prove_steps(fs);
   return fs;
 }
 
@@ -1816,6 +2315,17 @@ WorldView Knowledge::derive(const FlagState& fs) const {
   }
   for (std::size_t p = 0; p < personas_.size(); ++p) v.personas.push_back(active_stage(p, fs));
   return v;
+}
+
+std::vector<Knowledge::LandTurn> Knowledge::land_turns(const FlagState& fs) const {
+  std::vector<std::optional<Tri>> read(stages_.size());
+  KnowledgeEval e{programs_, stage_when_, stages_, regions_, catalogue_, fs, std::move(read)};
+  std::vector<LandTurn> out;
+  for (std::size_t x = 0; x < stages_.size(); ++x) {
+    if (stages_[x].reach == Reach::Linked) continue;
+    out.push_back({stages_[x].id, stages_[x].short_text, fs.have_frame && e.world_stage(x) == Tri::T});
+  }
+  return out;
 }
 
 std::size_t Knowledge::active_stage(std::size_t persona, const FlagState& fs) const {
@@ -1984,7 +2494,8 @@ std::vector<KnownLine> Knowledge::known_lines(std::size_t persona, const FlagSta
       own = true;  // own affairs: a tie with a certainty covers it (MEM §12.5)
       if (H == "all") paths.emplace_back(*t.tie.certainty, Path::Tie);
     }
-    if (it.world != nullptr) {
+    // The land's news of someone never comes to that one (`about`): they were there.
+    if (it.world != nullptr && (it.world->about.empty() || it.world->about != p.id)) {
       const WorldStage& w = *it.world;
       if (w.reach == Reach::Everywhere) {
         if ((H == "all" || H == "sky") && sky) {
@@ -2049,6 +2560,10 @@ Grounding Knowledge::ground(std::size_t persona, const FlagState& fs, const Worl
   if (persona >= personas_.size() || persona >= view.personas.size() || personas_[persona].stages.empty()) return g;
   const KnowledgePersona& p = personas_[persona];
   g.stage = std::min(view.personas[persona], p.stages.size() - 1);
+  KnowledgeEval e{programs_, stage_when_, stages_, regions_, catalogue_, fs, std::vector<std::optional<Tri>>(stages_.size())};
+  for (std::size_t i = g.stage + 1; i < p.stages.size(); ++i) {
+    if (e.run(p.stages[i].when) == Tri::U) g.unread.push_back(i);
+  }
   std::vector<KnownLine> lines = known_lines(persona, fs, view, seen);
   for (const KnownLine& l : lines) g.known.push_back(l.known);
   // The known set, less what a known item supersedes; then own affairs, tied, rank (higher first), id (MEM §12.6).
@@ -2081,6 +2596,58 @@ KnowledgeView Knowledge::view(const FlagState& fs) const {
   v.world = derive(fs);
   for (std::size_t p = 0; p < personas_.size(); ++p) v.personas.push_back(ground(p, fs, v.world));
   return v;
+}
+
+proto::WorldNews Knowledge::world_news(const FlagState& fs, const WorldView& view, std::span<const std::string> people,
+                                       const std::function<std::vector<Seen>(std::string_view)>& seen) const {
+  proto::WorldNews out;
+  std::vector<std::size_t> hold;
+  for (std::size_t i = 0; i < stages_.size() && i < view.stages.size(); ++i) {
+    if (view.stages[i] == Tri::T) hold.push_back(i);
+  }
+  std::stable_sort(hold.begin(), hold.end(),
+                   [&](std::size_t a, std::size_t b) { return stages_[a].rank > stages_[b].rank; });
+  const auto title = [&](std::size_t i) {
+    std::string t = stages_[i].short_text;
+    if (!t.empty() && t[0] >= 'a' && t[0] <= 'z') t[0] = static_cast<char>(t[0] - 'a' + 'A');
+    return t;
+  };
+  // Whether one of `among` (stages that hold) makes stage `i`'s line redundant.
+  const auto covered = [&](std::size_t i, const std::vector<std::size_t>& among) {
+    const std::string item = "w:" + stages_[i].id;
+    return std::any_of(among.begin(), among.end(), [&](std::size_t o) {
+      const std::vector<std::string>& s = stages_[o].supersedes;
+      return o != i && std::find(s.begin(), s.end(), item) != s.end();
+    });
+  };
+  for (const std::size_t i : hold) {
+    if (!covered(i, hold)) out.changes.push_back(proto::WorldChange{title(i), stages_[i].line});
+  }
+  std::vector<std::vector<std::pair<std::size_t, Certainty>>> knows(people.size());
+  for (std::size_t p = 0; p < people.size(); ++p) {
+    const auto who = subject(people[p]);
+    if (!who) continue;
+    std::vector<std::size_t> theirs;
+    for (const Known& k : known(*who, fs, view, seen(people[p]))) {
+      const auto at = std::find_if(hold.begin(), hold.end(),
+                                   [&](std::size_t i) { return k.item == "w:" + stages_[i].id; });
+      if (at == hold.end()) continue;
+      knows[p].emplace_back(*at, k.certainty);
+      theirs.push_back(*at);
+    }
+    std::erase_if(knows[p], [&](const auto& k) { return covered(k.first, theirs); });
+  }
+  for (const std::size_t i : hold) {
+    for (std::size_t p = 0; p < people.size(); ++p) {
+      const auto k = std::find_if(knows[p].begin(), knows[p].end(), [&](const auto& x) { return x.first == i; });
+      if (k == knows[p].end()) continue;
+      const proto::HeardAs as = k->second == Certainty::Fact     ? proto::HeardAs::Fact
+                                : k->second == Certainty::Belief ? proto::HeardAs::Belief
+                                                                 : proto::HeardAs::Rumour;
+      out.heard.push_back(proto::WorldHeard{people[p], title(i), as});
+    }
+  }
+  return out;
 }
 
 // ---- The knowledge files' criteria, for an NPC at a state (proposal 0006 §4.4) ----
@@ -2120,6 +2687,7 @@ std::vector<std::size_t> Knowledge::flags_read(const Criteria& c, std::size_t i)
     for (const KnowledgeOp& op : programs_[slot]) {
       switch (op.code) {
         case KnowledgeOp::Code::Flag:
+        case KnowledgeOp::Code::Passed:
           out.insert(op.a);
           break;
         case KnowledgeOp::Code::Runes:
@@ -2154,6 +2722,7 @@ std::vector<std::size_t> named_in(const std::vector<KnowledgeOp>& prog, bool neg
   for (const KnowledgeOp& op : prog) {
     switch (op.code) {
       case KnowledgeOp::Code::Flag:
+      case KnowledgeOp::Code::Passed:
         st.push_back({{op.a, false}});
         break;
       case KnowledgeOp::Code::Not:
@@ -2198,7 +2767,8 @@ std::vector<Knowledge::StageFlags> Knowledge::stage_flags(std::size_t subject) c
   std::vector<StageFlags> out;
   if (subject >= personas_.size()) return out;
   for (const KnowledgePersona::StageInfo& s : personas_[subject].stages) {
-    out.push_back(StageFlags{s.id, s.when < programs_.size() ? named_in(programs_[s.when]) : std::vector<std::size_t>{}});
+    out.push_back(StageFlags{s.id, s.when < programs_.size() ? named_in(programs_[s.when]) : std::vector<std::size_t>{},
+                             s.when});
   }
   return out;
 }
@@ -2233,13 +2803,14 @@ Knowledge::Asks Knowledge::asks(const Criteria& c, std::size_t i) const {
     for (const KnowledgeOp& op : programs_[slot]) {
       Asks a;
       switch (op.code) {
-        case KnowledgeOp::Code::Flag: {
+        case KnowledgeOp::Code::Flag:
+        case KnowledgeOp::Code::Passed: {
           const CatalogueFlag& f = catalogue_.flags[op.a];
           a.flags.push_back(op.a);
           if (f.alias.rfind("runes.ge", 0) == 0) {
             a.runes = static_cast<std::uint32_t>(std::atoi(f.alias.c_str() + 8));
           } else {
-            a.event = f.outcome;
+            a.event = true;  // a step of someone's own story too: it has happened (O235)
           }
           break;
         }
@@ -2296,6 +2867,115 @@ Knowledge::Asks Knowledge::asks(const Criteria& c, std::size_t i) const {
   };
   if (i >= c.programs.size()) return {};
   return walk(c.programs[i], 0);
+}
+
+Knowledge::Shut Knowledge::shut_for_good(const Criteria& c, std::uint8_t spoiler, std::size_t subject) const {
+  // What a term can come to be in some playthrough. A step with no number is neither True nor False, or False where the
+  // question is what would hold if it were read as not yet come; passed() can still be True where a later step proves it.
+  struct Term {
+    bool t = true, f = true;
+    bool staged = false;                       // it asks during() or since()
+    std::vector<std::size_t> plain, negated;   // the steps with no number, and those under an odd number of `!`
+    std::vector<std::size_t> unread;           // those of them that nothing proves either
+  };
+  constexpr std::size_t kNoStage = static_cast<std::size_t>(-1);
+  const auto unread = [&](std::size_t i) { return catalogue_.flags[i].id == 0; };
+  // `stage`: the content stage the during() and since() terms are read at.
+  std::function<Term(std::size_t, bool, std::size_t, int)> walk = [&](std::size_t slot, bool as_not_yet, std::size_t stage,
+                                                                       int depth) -> Term {
+    if (slot >= programs_.size() || depth > 8) return {};
+    std::vector<Term> st;
+    for (const KnowledgeOp& op : programs_[slot]) {
+      Term x;  // a place, the runes, the journey and a memory: either
+      switch (op.code) {
+        case KnowledgeOp::Code::Const:
+          x.t = op.a != 0;
+          x.f = !x.t;
+          break;
+        case KnowledgeOp::Code::Flag:
+        case KnowledgeOp::Code::Passed: {
+          if (!unread(op.a)) break;
+          const auto& by = catalogue_.flags[op.a].proved_by;
+          x.t = op.code == KnowledgeOp::Code::Passed && !std::all_of(by.begin(), by.end(), unread);
+          x.f = as_not_yet;
+          x.plain.push_back(op.a);
+          if (!x.t) x.unread.push_back(op.a);
+          break;
+        }
+        case KnowledgeOp::Code::During:
+        case KnowledgeOp::Code::Since:
+          x.t = stage != kNoStage && (op.code == KnowledgeOp::Code::During ? stage == op.a : stage >= op.a);
+          x.f = !x.t;
+          x.staged = true;
+          break;
+        case KnowledgeOp::Code::Stage:
+          x = walk(op.a, as_not_yet, stage, depth + 1);
+          break;
+        case KnowledgeOp::Code::World:
+        case KnowledgeOp::Code::Knows:
+          x = walk(stage_when_[op.a], as_not_yet, stage, depth + 1);
+          if (stages_[op.a].spoiler >= 2 && !as_not_yet && !x.unread.empty()) x.t = false;  // MEM §7.4
+          break;
+        case KnowledgeOp::Code::Not:
+          if (st.empty()) return {};
+          std::swap(st.back().t, st.back().f);
+          std::swap(st.back().plain, st.back().negated);
+          continue;
+        case KnowledgeOp::Code::And:
+        case KnowledgeOp::Code::Or: {
+          if (st.size() < 2) return {};
+          const Term b = std::move(st.back());
+          st.pop_back();
+          Term& a = st.back();
+          const bool both = op.code == KnowledgeOp::Code::And;
+          a.t = both ? a.t && b.t : a.t || b.t;
+          a.f = both ? a.f || b.f : a.f && b.f;
+          a.staged = a.staged || b.staged;
+          a.plain.insert(a.plain.end(), b.plain.begin(), b.plain.end());
+          a.negated.insert(a.negated.end(), b.negated.begin(), b.negated.end());
+          a.unread.insert(a.unread.end(), b.unread.begin(), b.unread.end());
+          continue;
+        }
+        default:
+          break;
+      }
+      st.push_back(std::move(x));
+    }
+    return st.size() == 1 ? std::move(st.back()) : Term{};
+  };
+  // The stages its content can stand on, each with the steps its own `when` names and nothing reads, where it can hold
+  // for all that. One that waits for its own step stands with none: a line that opens there waits with it.
+  std::vector<std::pair<std::size_t, std::vector<std::size_t>>> stands;
+  if (subject < personas_.size()) {
+    const auto& stages = personas_[subject].stages;
+    for (std::size_t i = 0; i < stages.size(); ++i) {
+      Term when = walk(stages[i].when, false, kNoStage, 0);
+      if (stages[i].shows || i == 0) stands.emplace_back(i, when.t ? std::move(when.unread) : std::vector<std::size_t>{});
+    }
+  }
+  if (stands.empty()) stands.emplace_back(kNoStage, std::vector<std::size_t>{});
+  Shut out;
+  for (std::size_t i = 0; i < c.programs.size(); ++i) {
+    const bool all_read = std::max(spoiler, i < c.reads.size() ? c.reads[i] : std::uint8_t{3}) >= 2;
+    for (const auto& [stage, of_stage] : stands) {
+      const Term now = walk(c.programs[i], false, stage, 0);
+      const bool stage_lacks = now.staged && !of_stage.empty();
+      if (now.t && (!all_read || (now.unread.empty() && !stage_lacks))) return {};
+      const Term then = walk(c.programs[i], true, stage, 0);
+      if (!then.t) continue;
+      if (!now.t) {
+        out.not_yet.insert(out.not_yet.end(), then.negated.begin(), then.negated.end());
+      } else {
+        out.named.insert(out.named.end(), now.unread.begin(), now.unread.end());
+        if (stage_lacks) out.named.insert(out.named.end(), of_stage.begin(), of_stage.end());
+      }
+    }
+  }
+  for (std::vector<std::size_t>* v : {&out.not_yet, &out.named}) {
+    std::sort(v->begin(), v->end());
+    v->erase(std::unique(v->begin(), v->end()), v->end());
+  }
+  return out;
 }
 
 bool Knowledge::reads_region(const Criteria& c, std::size_t i) const {
@@ -2375,6 +3055,153 @@ struct KnowledgeUnits {
     return out;
   }
 };
+
+// ---- The encyclopedia (proposal 0015 §4; O234) ----
+
+void Knowledge::list_book() {
+  // What a program names where it stands positively, never under `!`: an event of the story, a place.
+  struct Names {
+    bool event = false, place = false;
+  };
+  const auto names = [&](std::size_t slot) {
+    std::vector<std::pair<Names, Names>> st;  // positively, and under `!`
+    for (const KnowledgeOp& op : programs_[slot]) {
+      switch (op.code) {
+        case KnowledgeOp::Code::Not:
+          if (!st.empty()) std::swap(st.back().first, st.back().second);
+          break;
+        case KnowledgeOp::Code::And:
+        case KnowledgeOp::Code::Or: {
+          if (st.size() < 2) return Names{true, false};
+          const auto top = st.back();
+          st.pop_back();
+          st.back().first = Names{st.back().first.event || top.first.event, st.back().first.place || top.first.place};
+          st.back().second = Names{st.back().second.event || top.second.event, st.back().second.place || top.second.place};
+          break;
+        }
+        case KnowledgeOp::Code::Flag:
+        case KnowledgeOp::Code::Passed:
+        case KnowledgeOp::Code::World:
+        case KnowledgeOp::Code::Knows:
+        case KnowledgeOp::Code::Stage:
+          st.push_back({Names{true, false}, Names{}});
+          break;
+        case KnowledgeOp::Code::Reached:
+        case KnowledgeOp::Code::Region:
+          st.push_back({Names{false, true}, Names{}});
+          break;
+        default:
+          st.push_back({Names{}, Names{}});
+          break;
+      }
+    }
+    return st.size() == 1 ? st.back().first : Names{true, false};
+  };
+  const auto chain = [&](std::initializer_list<const Criteria*> levels) {
+    Names out;
+    for (const Criteria* c : levels) {
+      for (const std::size_t slot : c->programs) {
+        const Names n = names(slot);
+        out.event = out.event || n.event;
+        out.place = out.place || n.place;
+      }
+    }
+    return out;
+  };
+  const auto lock = [](BookText& t, std::uint8_t spoiler, const Names& n) {
+    t.locked = spoiler >= 2 || n.event;
+    t.by_event = t.locked && n.event;
+    t.opener = !t.locked || n.event || n.place;
+  };
+  std::size_t unit = 0;
+  book_of_.assign(files_.entries.size(), kNoPart);
+  for (std::size_t r = 0; r < files_.records.size(); ++r) {
+    const KnowledgeFiles::BookRecord& record = files_.records[r];
+    // The look-up's name for it: the title without its article, and of a place's "X, what it is" the name alone.
+    std::string_view name = record.title;
+    if (record.kind == "place") name = name.substr(0, name.find(','));
+    std::vector<std::string> words = topic_words(name);
+    if (words.size() > 1 && words.front() == "the") words.erase(words.begin());
+    book_names_.push_back(std::move(words));
+    for (const std::size_t e : record.entries) book_of_[e] = r;
+    for (std::size_t n = 0; n < record.profiles.size(); ++n) {
+      const KnowledgeFiles::BookProfile& p = record.profiles[n];
+      if (p.text.empty()) continue;  // no such profile here: KN15's, and nothing to show
+      BookText t;
+      t.id = record.id + "@" + p.id;
+      t.record = r;
+      t.unit = unit++;
+      t.version = n;
+      t.profile = true;
+      lock(t, p.spoiler, chain({&p.when}));
+      book_texts_.push_back(std::move(t));
+    }
+    for (const std::size_t ei : record.entries) {
+      const LoreEntry& e = files_.entries[ei];
+      for (std::size_t p = 0; p < e.parts.size(); ++p) {
+        const KnPart& part = e.parts[p];
+        const std::vector<Audience>& known = part.known_to.empty() ? e.known_to : part.known_to;
+        const bool told = !known.empty() && std::none_of(known.begin(), known.end(), [](const Audience& a) {
+          return a.certainty == Certainty::Fact;
+        });
+        for (std::size_t v = 0; v < part.versions.size(); ++v) {
+          if (part.versions[v].text.empty()) continue;
+          BookText t;
+          t.id = e.id + (part.id == "base" ? std::string() : "#" + part.id) + (part.versioned ? "~" + std::to_string(v) : std::string());
+          t.record = r;
+          t.unit = unit;
+          t.entry = ei;
+          t.part = p;
+          t.version = v;
+          t.told = told;
+          lock(t, part.versions[v].spoiler, chain({&e.when, &part.when, &part.versions[v].when}));
+          book_texts_.push_back(std::move(t));
+        }
+        ++unit;
+      }
+    }
+    for (std::size_t n = 0; n < record.notes.size(); ++n) {
+      BookText t;
+      t.id = record.id + "#" + record.notes[n].id;
+      t.record = r;
+      t.unit = unit++;
+      t.version = n;
+      lock(t, record.notes[n].spoiler, chain({&record.notes[n].when}));
+      book_texts_.push_back(std::move(t));
+    }
+  }
+}
+
+std::vector<std::string> Knowledge::book_open(const FlagState& fs, const WorldView& view) const {
+  std::vector<std::string> out;
+  KnowledgeEval e{programs_, stage_when_, stages_, regions_, catalogue_, fs, std::vector<std::optional<Tri>>(stages_.size())};
+  for (std::size_t x = 0; x < stages_.size() && x < view.stages.size(); ++x) e.world[x] = view.stages[x];
+  // Any criterion of a level, as everywhere; one that has no word counts only where no other has one.
+  const auto holds = [&](const Criteria& c) {
+    bool said = c.programs.empty();
+    for (const std::size_t slot : c.programs) {
+      const std::optional<Tri> v = e.read(slot);
+      if (v == Tri::T) return true;
+      said = said || v.has_value();
+    }
+    return !said;
+  };
+  for (const BookText& t : book_texts_) {
+    if (!t.locked || !t.opener) continue;  // locked, and nothing opens it: it stays so
+    bool open = false;
+    if (t.profile) {
+      open = holds(files_.records[t.record].profiles[t.version].when);
+    } else if (t.entry == kNoPart) {
+      open = holds(files_.records[t.record].notes[t.version].when);
+    } else {
+      const LoreEntry& entry = files_.entries[t.entry];
+      const KnPart& part = entry.parts[t.part];
+      open = holds(entry.when) && holds(part.when) && holds(part.versions[t.version].when);
+    }
+    if (open) out.push_back(t.id);
+  }
+  return out;
+}
 
 CriteriaView Knowledge::criteria(const Criteria& c, std::size_t subject, const FlagState& fs, const WorldView& view,
                                  std::uint8_t spoiler, std::span<const Seen> seen, const Recall& recall) const {
@@ -2502,7 +3329,7 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       o.spoiler = p.spoiler;
       o.version = part.versioned ? static_cast<int>(p.version) : -1;
       o.text = part.versions[p.version].text;
-      o.ephemeral = seg.ephemeral;
+      o.bio = seg.bio;
       if (seg.block == UnitBlock::Known && seg.certainty) {
         o.certainty = p.cap ? std::max(*seg.certainty, *p.cap) : *seg.certainty;  // no surer than the news it rests on
       }
@@ -2523,10 +3350,14 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       if (part.id == "base") hidden.insert(hidden.end(), seg.hides.begin(), seg.hides.end());  // the stand-in is open
       // A stand-in is about what it stands for (proposal 0010 §2.1), so the situation picks it as it would them.
       if (part.id == "base") {
-        for (const auto& [entry, lore_part] : seg.hides) {
-          for (std::string& key : unit_subjects(files_.entries[entry], files_.entries[entry].parts[lore_part])) {
+        for (const auto& [entry_at, lore_part] : seg.hides) {
+          for (std::string& key : unit_subjects(files_.entries[entry_at], files_.entries[entry_at].parts[lore_part])) {
             const bool held = std::find(o.subjects.begin(), o.subjects.end(), key) != o.subjects.end();
             if (!held) o.subjects.push_back(std::move(key));
+          }
+          const LoreEntry& entry = files_.entries[entry_at];
+          if (const std::string& called = entry.parts[lore_part].called; !called.empty()) {
+            o.names.push_back(Call{entry.about, called});
           }
         }
       }
@@ -2551,8 +3382,11 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       if (seg.inside && !part.versions[p->version].inside.empty()) {
         o.text = part.versions[p->version].inside;
         o.inside = true;
+      } else {
+        o.text = told_to(part.versions[p->version], file->npc, o.id);
       }
       o.subjects = unit_subjects(entry, part);
+      if (!part.called.empty()) o.names.push_back(Call{entry.about, part.called});
       for (const std::string& ref : entry.see) {
         if (const auto r = parse_lore_ref(ref)) o.related.push_back(r->entry);
       }
@@ -2584,16 +3418,27 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
   return kept;
 }
 
+std::vector<Call> Knowledge::names_known(std::size_t subject, const FlagState& fs, const WorldView& view) const {
+  std::vector<Call> out;
+  for (const OpenUnit& u : open_units(subject, fs, view)) {
+    for (const Call& c : u.names) {
+      const auto at = std::find_if(out.begin(), out.end(), [&](const Call& o) { return o.who == c.who; });
+      if (at == out.end()) {
+        out.push_back(c);
+      } else {
+        at->name = c.name;
+      }
+    }
+  }
+  return out;
+}
+
 std::string you_now(const proto::Meter& hp, bool fighting, bool self_awareness) {
   if (!self_awareness) return {};
-  const char* wounds = "unhurt";
-  if (hp.max > 0) {
-    const double share = static_cast<double>(std::min(hp.cur, hp.max)) / static_cast<double>(hp.max);
-    wounds = share >= 0.75 ? "unhurt" : share >= 0.5 ? "bloodied" : share >= 0.25 ? "badly hurt" : "barely standing";
-  }
-  const bool hurt = std::string_view(wounds) != "unhurt";
+  const std::string_view wounds = wound_word(hp);
+  const bool hurt = wounds != "unhurt";
   if (!hurt && !fighting) return {};  // a calm prompt pays nothing (NPC §7.3)
-  std::string out = wounds;
+  std::string out(wounds);
   if (fighting) out += ", in the thick of a fight";
   return out;  // the statuses' words join after S8 (DESIGN §9.9)
 }
@@ -2688,7 +3533,7 @@ std::string Knowledge::since_line(std::size_t persona, const FlagState& fs, cons
 
 std::optional<Cue> Knowledge::cue(std::size_t persona, const FlagState& fs, const WorldView& view,
                                   const NewsRecord& news) const {
-  if (!fs.have_frame || !news.seen_pt || persona >= personas_.size()) return std::nullopt;
+  if (!news.on || !fs.have_frame || !news.seen_pt || persona >= personas_.size()) return std::nullopt;
   std::vector<KnownLine> lines = known_lines(persona, fs, view, news.seen);
   std::stable_sort(lines.begin(), lines.end(), [](const KnownLine& a, const KnownLine& b) {
     if (a.known.own_affairs != b.known.own_affairs) return a.known.own_affairs;

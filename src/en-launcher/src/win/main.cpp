@@ -13,6 +13,9 @@
 #include "en/launcher/backup.hpp"
 #include "en/launcher/exe.hpp"
 #include "en/launcher/graceui.hpp"
+#include "en/launcher/graceui_install.hpp"
+#include "en/launcher/job_run.hpp"
+#include "en/launcher/share_log.hpp"
 #include "en/launcher/spikes.hpp"
 #include "en/launcher/steam.hpp"
 #include "en/gal/lodestar.hpp"
@@ -40,36 +43,18 @@ struct Ctx {
   Paths p;
   LauncherConfig cfg;
   GameSpec game = elden_ring();
+  // --read-job: the job's file once it passed its check, and this run's folder once it was made.
+  std::optional<CheckedJob> job;
+  std::optional<JobRun> job_run;
 };
 
 // ---- Files of the launcher's own ----
-
-void write_text(const fs::path& file, const std::string& text) {
-  std::error_code ec;
-  fs::create_directories(file.parent_path(), ec);
-  const fs::path tmp = file.wstring() + L".tmp";
-  {
-    std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
-    out << text;
-  }
-  fs::rename(tmp, file, ec);
-}
 
 void append_line(const fs::path& file, const std::string& line) {
   std::error_code ec;
   fs::create_directories(file.parent_path(), ec);
   std::ofstream(file, std::ios::binary | std::ios::app) << line << "\n";
 }
-
-LauncherConfig load_config(const Paths& p) {
-  const auto text = read_text(p.config / "launcher.toml", 64u << 10);
-  if (!text) return {};
-  ConfigRead r = read_config(*text);
-  for (const auto& problem : r.problems) say("config problem=\"%s\"", problem.c_str());
-  return r.config;
-}
-
-void save_config(const Paths& p, const LauncherConfig& c) { write_text(p.config / "launcher.toml", config_text(c)); }
 
 std::optional<AppidRecord> load_state(const Paths& p) {
   const auto text = read_text(p.config / "launcher-state.toml", 64u << 10);
@@ -129,66 +114,18 @@ int fail(ErrorCode e, const std::string& shown_detail = {}, std::uint32_t code =
   return exit_code(e);
 }
 
-std::string game_exe_name(const Ctx& c) {
-  if (c.o.game) {
-    if (const auto p = resolve_game_path(path_from_utf8(*c.o.game), c.game)) return narrow(p->filename().wstring());
-  }
-  if (c.cfg.game) {
-    if (const auto p = resolve_game_path(*c.cfg.game, c.game)) return narrow(p->filename().wstring());
-  }
-  return c.game.exe_name();
-}
-
 // A steam_appid.txt this launcher created and has not removed yet (a crash of the launcher, a power cut): removed while
 // the game is not running, at every start and with --cleanup (ARCH §4.5).
 enum class Stale : std::uint8_t { None, Removed, GameRunning, Kept };
 Stale clean_stale_appid(const Ctx& c, const std::vector<ProcessEntry>& processes) {
   const auto rec = load_state(c.p);
   if (!rec) return Stale::None;
-  if (running(processes, game_exe_name(c))) return Stale::GameRunning;
+  if (running(processes, game_exe_name(c.o.game, c.cfg, c.game))) return Stale::GameRunning;
   const AppidRemoval r = remove_if_ours(*rec, c.game.appid);
   say("appid stale=1 removal=%s", to_string(r));
   if (r == AppidRemoval::Failed) return Stale::Kept;
   save_state(c.p, std::nullopt);
   return Stale::Removed;
-}
-
-struct Found {
-  std::optional<fs::path> exe;
-  const char* how = "none";
-  std::size_t libraries = 0, manifests = 0;
-};
-
-Found find_game(Ctx& c, bool remember) {
-  Found f;
-  if (c.o.game) {
-    f.how = "game_option";
-    if (const auto p = resolve_game_path(path_from_utf8(*c.o.game), c.game)) {
-      f.exe = fs::absolute(*p);
-      if (remember && c.cfg.game != f.exe) {
-        c.cfg.game = f.exe;
-        save_config(c.p, c.cfg);
-      }
-    }
-    return f;
-  }
-  if (c.cfg.game) {
-    f.how = "remembered";
-    if (const auto p = resolve_game_path(*c.cfg.game, c.game)) {
-      f.exe = *p;
-      return f;
-    }
-  }
-  const auto steam = c.o.steam ? std::optional<fs::path>(path_from_utf8(*c.o.steam)) : steam_folder();
-  if (steam) {
-    f.how = "steam";
-    const SteamScan scan = find_in_steam(*steam, c.game);
-    f.libraries = scan.libraries.size();
-    f.manifests = scan.manifests;
-    for (const auto& note : scan.notes) say("discovery note=\"%s\"", note.c_str());
-    f.exe = scan.exe;
-  }
-  return f;
 }
 
 fs::path dll_path(const Ctx& c) {
@@ -215,8 +152,53 @@ Gate gate(const Ctx& c, const fs::path& exe) {
 
 // After a read-only round (--read): the report by the lint it must pass before it leaves the PC, and the draft table
 // by what such a table may hold, each told as a line, and the result to the owner.
-void check_read_reports(const Paths& p) {
-  const fs::path folder = p.en / L"probe";
+// The round's folder: the probe folder, or, of a package's focused job (Engine's K303, 7), the folder in it that
+// job_run.hpp made for the run, which the block names to EldenNet by the job's id and the run's number.
+fs::path read_folder(const Ctx& c) { return c.job_run ? c.job_run->folder : c.p.en / L"probe"; }
+
+// What a line of a log that is sent back must not hold beside a path (share_log.hpp): the names the PC knows its user
+// and itself by. They are compared here and go nowhere.
+std::vector<std::string> private_names() {
+  std::vector<std::string> names;
+  for (const wchar_t* variable : {L"USERNAME", L"COMPUTERNAME", L"USERDOMAIN"}) {
+    wchar_t text[256];
+    const DWORD n = GetEnvironmentVariableW(variable, text, 256);
+    if (n > 0 && n < 256) names.push_back(narrow(std::wstring_view(text, n)));
+  }
+  wchar_t home[MAX_PATH];
+  const DWORD n = GetEnvironmentVariableW(L"USERPROFILE", home, MAX_PATH);
+  if (n > 0 && n < MAX_PATH) names.push_back(narrow(fs::path(std::wstring_view(home, n)).filename().wstring()));
+  return names;
+}
+
+// The most of a log that is sent back.
+constexpr std::size_t kMostLog = std::size_t{16} << 20;
+
+// The launcher's log as it stands, checked, in the probe folder itself (O228): what a tester sends back when a job
+// ended before it had a folder. A round's start files count on it (tools/spikepkg).
+void keep_last_log(const Paths& p) {
+  const auto text = read_text(p.logs / "launcher.log", kMostLog);
+  if (!text) return;
+  std::error_code ec;
+  fs::create_directories(p.en / L"probe", ec);
+  write_text(p.en / L"probe" / "launcher-last.log", log_to_share(*text, private_names()).text);
+}
+
+// A focused job keeps a copy of the two logs beside its report, as they stand when the game has gone: the next job
+// of the package writes on in the same two files, and what the tester sends back is one folder a job.
+void keep_job_logs(const Paths& p, const fs::path& folder) {
+  const std::vector<std::string> names = private_names();
+  for (const char* name : {"eldennet.log", "launcher.log"}) {
+    const auto text = read_text(p.logs / name, kMostLog);
+    const SharedLog shared = text ? log_to_share(*text, names) : SharedLog{};
+    std::error_code ec;
+    if (text) write_text(folder / name, shared.text);
+    const bool kept = text && fs::file_size(folder / name, ec) == shared.text.size() && !ec;
+    say("read job_log=%s kept=%d bytes=%zu withheld=%zu", name, kept ? 1 : 0, shared.text.size(), shared.withheld);
+  }
+}
+
+void check_read_reports(const fs::path& folder) {
   const gal::report::Vocabulary* kinds[] = {&gal::lodestar::vocabulary()};
   bool missing = false;
   bool refused = false;
@@ -242,12 +224,41 @@ void check_read_reports(const Paths& p) {
   console_line(read_text(step), "EldenNet read: ");
 }
 
+// ---- A focused job's file (--read-job, --check-job) ----
+
+// The file read, held to the hash its package gave and to the reader's rules. A refusal is told on the console, a line
+// a problem, and in the log; nothing is started.
+std::optional<CheckedJob> load_job(const std::string& file, const std::string& want, bool allow_sheet) {
+  const auto text = read_text(path_from_utf8(file), gal::job::kMaxFileBytes);
+  auto checked = text ? check_job(*text, want, allow_sheet)
+                      : proto::Expected<CheckedJob, std::string>(proto::Unexpected{
+                            std::string("the job file cannot be read, or is larger than a job file may be")});
+  if (checked) {
+    say("%s", job_line(*checked).c_str());
+    return std::move(*checked);
+  }
+  std::size_t problems = 0;
+  for (std::size_t at = 0; at <= checked.error().size();) {
+    const std::size_t end = std::min(checked.error().find('\n', at), checked.error().size());
+    const std::string line = checked.error().substr(at, end - at);
+    say("job ok=0 problem=\"%s\"", line.c_str());
+    console_line(line, "EldenNet job: ");
+    ++problems;
+    at = end + 1;
+  }
+  console_line("This job was not started: its file is refused (" + std::to_string(problems) +
+                   (problems == 1 ? " problem" : " problems") + " above). Nothing was read.",
+               "EldenNet job: ");
+  return std::nullopt;
+}
+
 // ---- One start, watched to its end ----
 
 struct Run {
   RunResult result;
   int error_exit = 0;          // an E-code's exit when the run could not start or load
   bool start_vanilla = false;  // E10's "Start without EldenNet" was chosen
+  std::uint32_t tabs = 0;      // the browser tabs on the game's dashboard as the game ended (O232)
 };
 
 // A run with a folder of its own (an observer's, S0-E and S4; an S0 run's): spikes\<word>-<n>, made before the game
@@ -344,6 +355,15 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
     wb->block().control.spike.store(static_cast<std::uint32_t>(c.o.spike), std::memory_order_release);
     if (c.o.read) {
       // The round's plan first: the round reads it once, after it has seen the request.
+      if (c.job && c.job_run) {
+        w::Job job;
+        job.id = c.job->job.id;
+        job.again = c.job_run->again;
+        job.sheet = c.o.allow_sheet;
+        job.sum = w::job_sum(c.job->text);
+        job.sha256 = c.job->sha256_bytes;
+        w::set_job(wb->block(), job);
+      }
       wb->block().probe_plan.store(c.o.read_plan, std::memory_order_release);
       wb->block().control.probe.store(static_cast<std::uint32_t>(w::ProbeRequest::Read), std::memory_order_release);
     }
@@ -413,7 +433,14 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   plan.console = c.o.console;
   plan.read = c.o.read && inject_dll;
   plan.read_pace_s = c.o.read_pace_s;
+  plan.read_pace_ms = c.o.read_pace_ms;
   plan.read_plan = c.o.read_plan;
+  if (c.job) plan.job = &c.job->job;
+#if defined(EN_LAUNCHER_SHOTS)
+  // The foes watch's pictures (plan 19, and a focused job, which runs that watch too; O221, K303): beside the
+  // round's files.
+  if (plan.read && w::is_pictured(plan.read_plan)) plan.shots_dir = read_folder(c) / L"shots";
+#endif
   plan.spike = c.o.spike;
   if (c.o.spike == w::Spike::S0a || c.o.spike == w::Spike::S0dCrash) plan.run_timeout_s = c.o.run_timeout_s;
   plan.crash_when_ready = c.o.spike == w::Spike::S0dCrash;
@@ -429,8 +456,16 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   plan.appid = created;
   plan.appid_value = c.game.appid;
   WatchResult res = watch_game(s.pi.hProcess, pid, *wb, plan);
+  out.tabs = wb->block().dash_tabs.load(std::memory_order_acquire);
   if (created && remove_after != RemoveAfter::Never) save_state(c.p, std::nullopt);
-  if (plan.read) check_read_reports(c.p);
+  if (plan.read) {
+    check_read_reports(read_folder(c));
+    if (c.job) {
+      keep_job_logs(c.p, read_folder(c));
+      // Which run each file came from (K326): beside the runs, for the tester to send back with them.
+      say("read job_summary=%d", write_job_summary(c.p.en / L"probe", c.job->job.id) ? 1 : 0);
+    }
+  }
 
   SessionRecord& rec = res.record;
   rec.launcher_version = EN_LAUNCHER_VERSION;
@@ -472,21 +507,16 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
 // ---- The actions ----
 
 int do_start(Ctx& c) {
+  if (c.o.read_job) {
+    c.job = load_job(*c.o.read_job, c.o.read_job_sha256, c.o.allow_sheet);
+    if (!c.job) return kExitUsage;
+  }
   explain_last_crash(c.p);
-  const Found found = find_game(c, true);
+  const Found found = find_game(GameAsk{c.o.game, c.o.steam}, c.p, c.cfg, c.game, true);
   say("discovery how=%s found=%d libraries=%zu manifests=%zu", found.how, found.exe ? 1 : 0, found.libraries,
       found.manifests);
-  std::optional<fs::path> exe = found.exe;
-  if (!exe) {
-    if (ask(ErrorCode::E01, error_text(ErrorCode::E01))) {
-      exe = pick_game(c.game.exe_name());
-      if (exe) {
-        c.cfg.game = *exe;
-        save_config(c.p, c.cfg);
-      }
-    }
-    if (!exe) return exit_code(ErrorCode::E01);
-  }
+  const std::optional<fs::path> exe = found.exe ? found.exe : ask_for_game(c.p, c.cfg, c.game);
+  if (!exe) return exit_code(ErrorCode::E01);
   const auto processes = list_processes();
   clean_stale_appid(c, processes);
   if (c.cfg.notices_seen < kNoticesVersion && show_notices()) {
@@ -518,12 +548,21 @@ int do_start(Ctx& c) {
       facts.dll_ours ? 1 : 0, ours ? dll_label(dll).c_str() : "none",
       proxy_list.empty() ? "none" : proxy_list.c_str());
   if (const auto e = preflight_failure(facts, !c.o.no_steam_check, ours)) return fail(*e);
+  // The dashboard's program (O232) ends before the game starts, and before GraceUI's files are replaced: it holds the
+  // dashboard's address, the characters' files and graceui.dll.
+  end_dashboard();
   if (!proxies.empty()) tell("Other mods detected", "Other mods detected: " + proxy_list + ".");
   // GraceUI (ARCH §4.3; GraceUI D83, D88): Game\GraceUI\graceui.toml readable, every listed file matching its size and
   // SHA-256, the ABI major EldenNet speaks and a version at least its floor. What fails is told in E12, and the game
   // starts all the same: EldenNet runs headless until GraceUI is installed again. A development run (--read, a
   // spike) is headless by design (O90), so it only logs the check.
+  // Before the check, a player's start puts the GraceUI that EldenNet carries in place where it may
+  // (graceui_install.hpp): never in a development run, and never in a test package's, which E13 looks at instead.
   if (inject_dll) {
+    if (!c.o.read && c.o.spike == proto::watch::Spike::None && !c.o.expect_graceui) {
+      put_graceui(c.o.carried ? fs::absolute(path_from_utf8(*c.o.carried)) : c.p.exe_dir / L"GraceUI",
+                  exe->parent_path() / L"GraceUI");
+    }
     const GraceReport gr = check_graceui(exe->parent_path() / L"GraceUI");
     say("preflight graceui=%s version=%u.%u.%u abi=%u.%u files=%zu checked=%zu", to_string(gr.result), gr.version[0],
         gr.version[1], gr.version[2], gr.abi_major, gr.abi_minor, gr.files, gr.checked);
@@ -583,6 +622,23 @@ int do_start(Ctx& c) {
     }
   }
 
+  if (c.job) {
+    // The run's own folder, once nothing else stands in the start's way: a start refused earlier leaves none.
+    auto made = make_job_run(c.p.en / L"probe", *c.job);
+    if (!made) {
+      say("job folder=0 problem=\"%s\"", made.error().c_str());
+      console_line("This job was not started: " + made.error() + ". Nothing was read.", "EldenNet job: ");
+      return kExitCannot;
+    }
+    c.job_run = std::move(*made);
+    say("job folder=1 id=%s again=%u", c.job->job.id.c_str(), c.job_run->again);
+    if (c.job_run->again != 0) {
+      console_line("This job has run before: this run's files go into a folder of their own, again-" +
+                       std::to_string(c.job_run->again) + ", and the earlier ones stay as they are.",
+                   "EldenNet job: ");
+    }
+  }
+
   const AppidMethod method = c.o.appid_method.value_or(c.cfg.appid_method);
   const RemoveAfter remove_after = c.o.remove_after.value_or(c.cfg.remove_after);
   const std::uint32_t runs = (c.o.spike == w::Spike::S0a || c.o.spike == w::Spike::S0dCrash) ? c.o.runs : 1;
@@ -601,7 +657,10 @@ int do_start(Ctx& c) {
         r.result.crash_filter ? 1 : 0, static_cast<unsigned long long>(r.result.run_ms));
     results.push_back(r.result);
     if (!spike_log.empty()) append_line(c.p.spikes / widen(spike_log), to_json(r.result, c.o.spike).dump());
-    if (c.o.spike == w::Spike::None) return r.error_exit != 0 ? r.error_exit : kExitDone;
+    if (c.o.spike == w::Spike::None) {
+      dashboard_after(c.p, c.o, r.tabs, c.o.read);
+      return r.error_exit != 0 ? r.error_exit : kExitDone;
+    }
     if (run < runs) Sleep(2000);  // the game's own processes and files settle between runs
   }
   const Tally t = tally(results);
@@ -636,6 +695,20 @@ int do_watch(const Ctx& c) {
   rec.build = "unknown";
   rec.mode = "watch";
   if (worth_keeping(rec)) keep_record(c.p, rec, c.o.watch_pid);
+  dashboard_after(c.p, c.o, wb->block().dash_tabs.load(std::memory_order_acquire), false);
+  return kExitDone;
+}
+
+// --check-job: the same reading a round's start does, and nothing else. Without --allow-sheet a job that needs the
+// owner's word is refused here as it would be there.
+int do_check_job(const Ctx& c) {
+  const auto job = load_job(*c.o.check_job, "", c.o.allow_sheet);
+  if (!job) return kExitUsage;
+  console_line(job_line(*job), "EldenNet job: ");
+  std::size_t n = 0;
+  for (const Task& t : job_tasks(job->job)) {
+    console_line(std::to_string(++n) + ". " + t.title + ". " + t.detail, "EldenNet job: ");
+  }
   return kExitDone;
 }
 
@@ -666,7 +739,7 @@ int do_cleanup(const Ctx& c) {
 }
 
 int do_diagnostics(Ctx& c) {
-  const Found found = find_game(c, false);
+  const Found found = find_game(GameAsk{c.o.game, c.o.steam}, c.p, c.cfg, c.game, false);
   say("diagnostics discovery how=%s found=%d libraries=%zu manifests=%zu", found.how, found.exe ? 1 : 0,
       found.libraries, found.manifests);
   const auto processes = list_processes();
@@ -686,7 +759,7 @@ int do_diagnostics(Ctx& c) {
   std::error_code ec;
   say("diagnostics steam=%d eac=%d game_running=%d dll_exists=%d dll_ours=%d state_record=%d",
       steam_running(processes) ? 1 : 0, running(processes, "start_protected_game.exe") ? 1 : 0,
-      running(processes, game_exe_name(c)) ? 1 : 0, fs::exists(dll, ec) ? 1 : 0, is_ours(dll) ? 1 : 0,
+      running(processes, game_exe_name(c.o.game, c.cfg, c.game)) ? 1 : 0, fs::exists(dll, ec) ? 1 : 0, is_ours(dll) ? 1 : 0,
       load_state(c.p) ? 1 : 0);
   std::size_t ids = 0;
   for (fs::directory_iterator it(c.p.saves, ec), end; !ec && it != end; it.increment(ec)) {
@@ -723,26 +796,16 @@ int run_launcher() {
     return kExitDone;
   }
 
-  wchar_t self[MAX_PATH] = {};
-  GetModuleFileNameW(nullptr, self, MAX_PATH);
-  c.p.exe_dir = fs::path(self).parent_path();
-  const auto appdata =
-      c.o.appdata ? std::optional<fs::path>(fs::absolute(path_from_utf8(*c.o.appdata))) : appdata_folder();
-  if (!appdata) {
+  auto paths = find_paths(c.o.appdata);
+  if (!paths) {
     say("start error=\"no AppData folder\"");
     return kExitCannot;
   }
-  c.p.appdata = *appdata;
-  c.p.en = c.p.appdata / L"EldenNet";
-  c.p.config = c.p.en / L"config";
-  c.p.logs = c.p.en / L"logs";
-  c.p.crashes = c.p.en / L"crashes";
-  c.p.spikes = c.p.en / L"spikes";
-  c.p.backups = c.p.en / L"save-backups";
-  c.p.saves = c.p.appdata / L"EldenRing";
-  c.p.gal = c.o.gal ? fs::absolute(path_from_utf8(*c.o.gal)) : c.p.exe_dir / L"gal";
+  c.p = std::move(*paths);
+  if (c.o.gal) c.p.gal = fs::absolute(path_from_utf8(*c.o.gal));
   open_log(c.p.logs);
-  static constexpr const char* kActions[] = {"start", "backup_only", "cleanup", "diagnostics", "watch", "help"};
+  static constexpr const char* kActions[] = {"start", "backup_only", "cleanup", "diagnostics", "watch", "help",
+                                           "check_job"};
   say("begin version=%s action=%s spike=%s runs=%u console=%d ignored_args=%zu", EN_LAUNCHER_VERSION,
       kActions[static_cast<int>(c.o.action)], w::to_string(c.o.spike), c.o.runs, c.o.console ? 1 : 0, c.o.ignored);
   c.cfg = load_config(c.p);
@@ -763,10 +826,14 @@ int run_launcher() {
     case Action::Watch:
       code = do_watch(c);
       break;
+    case Action::CheckJob:
+      code = do_check_job(c);
+      break;
     case Action::Help:
       break;
   }
   say("finish exit=%d", code);
+  if (c.o.action == Action::Start && c.o.read) keep_last_log(c.p);
   return code;
 }
 

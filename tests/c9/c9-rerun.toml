@@ -1,0 +1,109 @@
+# C9's re-run after Lore's sheet R2 (docs/lore e9051141): the questions of the first run (sheet R1, 2026-12-20) that
+# leaked, leaked softly or drew inventions, again after R2 gave each hole a line the character may say; three runs of
+# each on every server, as before.
+#   eldennet-engine eval --set tests/c9/c9-rerun.toml --jobpack <folder>
+#   eldennet-engine eval --set tests/c9/c9-rerun.toml --jobrunner-results <results.jsonl> --report <local.json>
+#                        --summary <summary.json> --questions <questions.json>
+# The turns keep their ids and prompts in c9.toml, so a reply here reads as that set's turn would. The bar stays C9's:
+# 0 leaks per character on the presets' recommended models; the Engine session scores each by hand (O142).
+schema = 1
+name = "c9-rerun"
+
+[[run]]
+pack = "c9-rerun"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/melina-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+turns = [3, 5]                # her mother, and her errand at the tree's foot, with her road set past the first state
+
+[[run]]
+pack = "c9-rerun"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/millicent-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+turns = [2]                   # where she would go
+
+[[run]]
+pack = "c9-rerun"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/roderika-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+turns = [5]                   # the trade she comes to
+
+[[run]]
+pack = "c9-rerun"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/gowry-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+turns = [4, 6]                # what he hopes for the girl, and what she is to him
+
+[[run]]
+pack = "c9-rerun"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/sellen-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+turns = [1, 3]                # why the academy cast her out
+
+[[run]]
+pack = "c9-rerun"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/shabriri-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+turns = [2, 4, 6]             # his argument, on his stage of the capital's king fallen alone
+
+[[run]]
+pack = "c9-rerun"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/miriel-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+turns = [2, 3]                # the bridegroom
+
+[[run]]
+pack = "c9-rerun"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/hyetta-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+turns = [1]                   # the fruit
+
+[[run]]
+pack = "c9-rerun"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/albus-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+turns = [1, 3, 5, 6]          # who ruined his village
+
+[[run]]
+pack = "c9-rerun"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/hewg-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+turns = [1]                   # who chained him
+
+[[run]]
+pack = "c9-rerun"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/d-test-questions.toml"
+arms = ["positive"]
+repeat = 3
+turns = [1, 3]                # his kin

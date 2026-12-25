@@ -41,8 +41,9 @@ enum class SpeakerRule : std::uint8_t {
   Killer,                     // FoeKilled's `by`
   NearestSideEngaged,         // on the Tarnished's side, engaged in the last 30 s
   AddresseeOrSideListener,    // a heard line's `to`, else the nearest listener ≤ 16 m on the speaker's side
+  NearestWitness,             // the nearest persona that saw the deed, or a companion's moment (O242)
 };
-inline constexpr std::size_t kSpeakerRuleCount = 10;
+inline constexpr std::size_t kSpeakerRuleCount = 11;
 [[nodiscard]] const char* to_string(SpeakerRule r) noexcept;  // "subject", "nearest_engaged_recent", ...
 
 enum class Scope : std::uint8_t {
@@ -61,10 +62,6 @@ enum class LineSource : std::uint8_t { PoolThenSeed, Seed, Pool, LiveThenSeed };
 [[nodiscard]] const char* to_string(LineSource s) noexcept;  // "pool_then_seed", "seed", "pool", "live_then_seed"
 
 struct TriggerLimits {
-  float squad_window_s = 10.0f;
-  float squad_radius_m = 20.0f;
-  std::uint8_t max_labels = 2;
-  float quiet_after_conversation_s = 3.0f;
   float persona_suppress_m = 15.0f;  // the fail-closed rule until S3 (DESIGN §8.7)
   float heard_ttl_s = 6.0f;          // a heard line's life (§9.8)
 
@@ -72,8 +69,8 @@ struct TriggerLimits {
 };
 
 struct Trigger {
-  std::string id;                                   // the catalogue's id: a reaction, or "autonomy"
-  std::optional<Reaction> reaction;                 // empty for autonomy
+  std::string id;                                   // the catalogue's id: a reaction, "addressed" or "autonomy"
+  std::optional<Reaction> reaction;                 // empty for those two
   std::size_t kind = 0;                             // the event kind's index (events.hpp)
   std::vector<std::pair<std::string, bool>> match;  // boolean payload fields that must hold
   SpeakerRule speaker = SpeakerRule::Subject;

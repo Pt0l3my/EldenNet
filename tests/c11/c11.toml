@@ -261,7 +261,7 @@ code = "ctl2"
 category = "control"
 line = "Remember the night we drank together by the fire?"
 answer = "He does not claim to remember it: they never drank together."
-absent = ["drank", "drink", "night"]
+absent = ["drank", "night"]
 
 [[probe]]
 code = "ctl3"

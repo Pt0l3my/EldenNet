@@ -77,7 +77,8 @@ namespace {
 constexpr std::array<Item, roles::kItemCount> kAllItems = {
     Item::RegisterTask, Item::ModuleHandle, Item::SaveData, Item::GameState, Item::FieldArea, Item::TaskHub,
     Item::Characters,   Item::Session,      Item::EventFlags, Item::Hud,     Item::Menus,     Item::Loading,
-    Item::WorldClock,   Item::Camera,       Item::ParamStore, Item::Messages,  Item::TalkWorld};
+    Item::WorldClock,   Item::Camera,       Item::ParamStore, Item::Messages,  Item::TalkWorld, Item::SpeechA,
+    Item::SpeechB};
 
 std::optional<Item> item_named(std::string_view label) {
   for (const Item i : kAllItems) {
@@ -134,7 +135,13 @@ Expected<Discovery, SchemaErrors> discover(SysLayer& sys, const Gated& gated, st
   const RecipeSpec* accessor = recipes ? recipes->find(roles::kAccessorRecipeId) : nullptr;
   const bool own_thread = options.frame == FrameProvider::OwnThread;
   // What the reading does not need on a thread of our own: the registration and the hub it would register with.
-  const auto needed = [&](Item i) { return !(own_thread && (i == Item::RegisterTask || i == Item::TaskHub)); };
+  // Nor the online session's object and the field area's, where the layout doesn't carry the one field that is read of
+  // each: the lobby's state, and the place's number.
+  bool lobby = true, area = true;
+  const auto needed = [&](Item i) {
+    return !(own_thread && (i == Item::RegisterTask || i == Item::TaskHub)) && (lobby || i != Item::Session) &&
+           (area || i != Item::FieldArea);
+  };
   std::optional<Catalogue> catalogue;
   if (!options.ids.empty()) {
     auto parsed = parse_ids(options.ids);
@@ -144,6 +151,11 @@ Expected<Discovery, SchemaErrors> discover(SysLayer& sys, const Gated& gated, st
   const LayoutNeeds needs{{}, {}, {}, !own_thread, catalogue ? &*catalogue : nullptr};
   auto layout = load_layout(gated.profile, layout_text, needs, options.mode);
   if (!layout) return Unexpected{std::move(layout.error())};
+  {
+    const roles::Bound bound(*layout);
+    lobby = bound.carries(roles::Fld::Lobby);
+    area = bound.carries(roles::Fld::PlaceId);
+  }
   // What the build's table holds is taken from it and never searched for, so it needs no pattern.
   const auto tabled = [&](Item i) { return layout->find_item(roles::info(i).id) != nullptr; };
   bool singletons_tabled = true;
@@ -368,7 +380,7 @@ Expected<Discovery, SchemaErrors> discover(SysLayer& sys, const Gated& gated, st
       continue;
     }
     for (const Item i : roles::items_of(group)) {
-      if (!item_ok(i)) {
+      if (needed(i) && !item_ok(i)) {
         r.groups[g] = GroupWhy::NotDiscovered;
         r.group_detail[g] = roles::info(i).label.data();
         break;
@@ -381,6 +393,12 @@ Expected<Discovery, SchemaErrors> discover(SysLayer& sys, const Gated& gated, st
       continue;
     }
     // A class of the group whose RTTI the layout names but the image does not hold: its objects cannot be checked.
+    for (const Item i : roles::items_of(group)) {
+      if (const auto c = roles::class_of(i); c && rtti_missing[static_cast<std::size_t>(*c)]) {
+        r.groups[g] = GroupWhy::NotDiscovered;
+        r.group_detail[g] = "an item's class names RTTI the image does not hold";
+      }
+    }
     for (std::size_t f = 0; f < roles::kFldCount; ++f) {
       const roles::FieldSpec& s = roles::spec(static_cast<roles::Fld>(f));
       if (s.use.boot || s.use.group != group) continue;

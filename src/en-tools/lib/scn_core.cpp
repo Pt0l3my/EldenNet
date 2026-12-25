@@ -8,6 +8,7 @@
 
 #include "en/core/core.hpp"
 #include "en/core/speech_sanitizer.hpp"
+#include "content_once.hpp"
 #include "eval_run.hpp"
 
 namespace en::tools {
@@ -89,6 +90,29 @@ bool contains(const std::vector<std::string>& v, std::string_view s) {
 
 }  // namespace
 
+std::optional<std::string> verify_card(std::vector<core::ContentFile>& files, const std::string& id) {
+  const std::string path = "archetypes/" + id + ".toml";
+  auto text = text_of(files, path);
+  if (!text) return "card names no card file: " + id;
+  if (text->find("match = {") != std::string::npos && text->find("verified = true, evidence = [\"") != std::string::npos) {
+    return std::nullopt;  // the shipped card says so itself, by a round in the game
+  }
+  constexpr std::string_view kLead = "verified = false, evidence = []";
+  const std::size_t at = text->find(kLead);
+  if (at == std::string::npos) return "card " + id + ": its match is not an unverified lead";
+  text->replace(at, kLead.size(), "verified = true, evidence = " + std::string(kCi));
+  put_override(files, path, std::move(*text));
+  return std::nullopt;
+}
+
+std::optional<std::uint32_t> card_row(const core::Identity& identity, std::string_view id) {
+  const core::Card* c = identity.cards().find(id);
+  if (c == nullptr) return std::nullopt;
+  if (!c->match.params.empty()) return c->match.params.front();
+  if (!c->match.ranges.empty()) return c->match.ranges.front().first;
+  return std::nullopt;
+}
+
 proto::Expected<std::vector<core::ContentFile>, std::string> core_content(const Scenario& sc, const fs::path& folder) {
   std::vector<core::ContentFile> files = core::builtin_content();
   if (sc.content) {
@@ -96,26 +120,18 @@ proto::Expected<std::vector<core::ContentFile>, std::string> core_content(const 
     if (!extra) return proto::Unexpected{"content: " + extra.error()};
     for (core::ContentFile& f : *extra) files.push_back(std::move(f));
   }
-  std::vector<std::string> cards = sc.verified_cards;
-  for (const std::string& c : sc.scripted_none) {
-    if (!contains(cards, c)) cards.push_back(c);
+  for (const std::string& id : sc.verified_cards) {
+    if (const auto bad = verify_card(files, id)) return proto::Unexpected{*bad};
   }
-  for (const std::string& id : cards) {
+  for (const std::string& id : sc.scripted_none) {
     const std::string path = "archetypes/" + id + ".toml";
     auto text = text_of(files, path);
     if (!text) return proto::Unexpected{"card names no card file: " + id};
-    if (contains(sc.verified_cards, id)) {
-      const std::string from = "verified = false, evidence = []";
-      const std::size_t at = text->find(from);
-      if (at == std::string::npos) return proto::Unexpected{"card " + id + ": its match is not an unverified lead"};
-      text->replace(at, from.size(), "verified = true, evidence = " + std::string(kCi));
-    }
-    if (contains(sc.scripted_none, id)) {
-      const std::string from = "scripted = \"unknown\"";
-      const std::size_t at = text->find(from);
-      if (at == std::string::npos) return proto::Unexpected{"card " + id + ": it is not recorded unknown"};
-      text->replace(at, from.size(), "scripted = \"none\"");
-    }
+    if (text->find("scripted = \"none\"") != std::string::npos) continue;  // the shipped card says so itself
+    const std::string from = "scripted = \"unknown\"";
+    const std::size_t at = text->find(from);
+    if (at == std::string::npos) return proto::Unexpected{"card " + id + ": it is not recorded unknown"};
+    text->replace(at, from.size(), "scripted = \"none\"");
     put_override(files, path, std::move(*text));
   }
   auto checks = checks_text(sc);
@@ -164,7 +180,8 @@ std::vector<std::string> c8_problems(const Scenario& sc, const core::BarkNote& n
   } else if (who->asleep == true) {
     out.push_back(at + "an asleep speaker");
   }
-  if (n.kind_key.rfind("card:", 0) != 0 && n.kind_key.rfind("persona:", 0) != 0) {
+  const bool profile = n.kind_key.rfind("persona:", 0) == 0 || n.kind_key.rfind("character:", 0) == 0;  // NPC §4.5
+  if (n.kind_key.rfind("card:", 0) != 0 && !profile) {
     out.push_back(at + "a speaker with no voice");
   }
   if (seen.ui.banner && (n.trigger != "player_fell" || *seen.ui.banner == 5)) out.push_back(at + "over a banner");
@@ -174,13 +191,16 @@ std::vector<std::string> c8_problems(const Scenario& sc, const core::BarkNote& n
   const bool cleared =
       contains(sc.checks, "s3.detector." + n.kind_key) || (!card.empty() && contains(sc.scripted_none, card));
   if (seen.boss.active && !cleared) out.push_back(at + "in a boss fight, a kind not cleared by S3");
-  if (n.cls != core::LineClass::Combat && !card.empty() && !contains(sc.checks, "s8.sleep." + n.kind_key)) {
+  const bool answers = n.trigger == core::kAddressed;  // to the player's own call-out, which waits for no S8 (O44)
+  if (n.cls != core::LineClass::Combat && !answers && !card.empty() &&
+      !contains(sc.checks, "s8.sleep." + n.kind_key)) {
     out.push_back(at + "a calm line of a card before S8");
   }
+  if (answers && seen.boss.active) out.push_back(at + "an answer to a call-out in a boss fight");
   // C8's own-line rows (DESIGN §8.9; NPC §5.9): a persona's own line waits for S3's observer, never comes from a
   // hostile speaker or in a boss fight, and one addressed to the Tarnished shows only within range.talk_m.
   if (n.id >= core::kOwnViewIds) {
-    if (n.kind_key.rfind("persona:", 0) != 0) out.push_back(at + "an own line from a speaker with no persona");
+    if (!profile) out.push_back(at + "an own line from a speaker with no profile");
     if (!contains(sc.checks, "s3.observer")) out.push_back(at + "an own line before S3's observer");
     if (who != nullptr && world != nullptr && world->hostile(*who)) out.push_back(at + "an own line from a hostile");
     if (seen.boss.active) out.push_back(at + "an own line in a boss fight");
@@ -202,6 +222,28 @@ std::string echo_line(const proto::ChatRequest& request) {
     task.clear();
     for (const proto::Part& p : m.parts) task += p.text;
   }
+  // A call-out's (NPC §9.7): the first four words of what was called.
+  constexpr std::string_view kCalled = "calls out to the speaker: \"";
+  const auto four = [](std::string_view s) {
+    std::size_t cut = 0;
+    for (int word = 0; word < 4 && cut != std::string_view::npos; ++word) cut = s.find(' ', word == 0 ? 0 : cut + 1);
+    return std::string(s.substr(0, cut));
+  };
+  if (const std::size_t at = task.find(kCalled); at != std::string::npos) {
+    const std::string_view line = std::string_view(task).substr(at + kCalled.size());
+    std::string said = four(line.substr(0, line.find_first_of("\"?.!,")));
+    if (!said.empty() && said[0] >= 'A' && said[0] <= 'Z') said[0] = static_cast<char>(said[0] - 'A' + 'a');
+    return "You call, " + said + ".";  // no capital inside the line: the line checks read one as a name
+  }
+  // A card's own live line (NPC §9.9): the first four words of its thought, when it has one, since a card's lines are
+  // short.
+  constexpr std::string_view kThought = "Their thoughts may turn to ";
+  if (task.find("The moment: ") == 0) {
+    const std::size_t at = task.find(kThought);
+    if (at == std::string::npos) return "A long watch, this one.";
+    const std::string_view subject = std::string_view(task).substr(at + kThought.size());
+    return "Ah, " + four(subject.substr(0, subject.find_first_of(".,"))) + ".";
+  }
   constexpr std::string_view kLead = "Your turn, unasked:\n";
   const std::size_t lead = task.find(kLead);
   if (lead == std::string::npos) return "Well met.";
@@ -213,6 +255,19 @@ std::string echo_line(const proto::ChatRequest& request) {
     if (k == std::string::npos) return std::nullopt;
     return motive.substr(k + key.size());
   };
+  // A remark on a deed (NPC §9.2): what block 9 says was just seen, its first line, so that the scenario shows it there.
+  if (motive.rfind("Something has just happened", 0) == 0) {
+    constexpr std::string_view kNow = "Just now: ";
+    for (const proto::Message& m : request.messages) {
+      for (const proto::Part& p : m.parts) {
+        const std::size_t at = p.text.find(kNow);
+        if (at == std::string::npos) continue;
+        const std::string_view line = std::string_view(p.text).substr(at + kNow.size());
+        return "I saw it: " + std::string(line.substr(0, line.find_first_of(";.\n"))) + ".";
+      }
+    }
+    return "I saw nothing.";
+  }
   if (const auto s = after("your thoughts may turn to ")) return "I think on " + *s + ".";
   if (const auto s = after("speak of with them: ")) return "A matter for you: " + *s + ".";
   if (motive.rfind("A moment passes", 0) == 0) return "The road is quiet.";
@@ -224,10 +279,11 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
   if (!sc.core) return proto::Unexpected{std::string("the scenario is not in the core mode")};
   auto files = core_content(sc, folder);
   if (!files) return proto::Unexpected{files.error()};
+  std::vector<core::ContentError> errors;
+  const auto content = content_once(*files, core::Realm::Eval, errors);
+  if (!content) return proto::Unexpected{"the content does not load: " + core::describe(errors.front())};
   core::Core core;
-  if (const auto errors = core.load_content(*files, core::Realm::Eval); !errors.empty()) {
-    return proto::Unexpected{"the content does not load: " + core::describe(errors.front())};
-  }
+  core.take_content(*content);
   core.set_game_build(std::string(kBuild));
   core::Behaviour behaviour;
   for (const std::string& id : sc.off) {
@@ -237,17 +293,22 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
   }
   if (const auto bad = core.set_behaviour(behaviour)) return proto::Unexpected{"the settings are refused: " + *bad};
   core.set_line_seed(line_seed);
-  const CardRow rows = [&](std::string_view id) -> std::optional<std::uint32_t> {
-    const core::Card* c = core.identity().cards().find(id);
-    if (c == nullptr) return std::nullopt;
-    if (!c->match.params.empty()) return c->match.params.front();
-    if (!c->match.ranges.empty()) return c->match.ranges.front().first;
-    return std::nullopt;
+  const CardRow rows = [&](std::string_view id) { return card_row(core.identity(), id); };
+  // The flags the scenario sets (`at <ms> set_flag <alias> on|off`), by the catalogue's numbers.
+  struct FlagStep {
+    std::uint64_t at = 0;
+    std::uint32_t id = 0;
+    bool on = false;
   };
-  auto sim = simulate(sc, 0, 0, &rows);
-  if (!sim) return proto::Unexpected{"line " + std::to_string(sim.error().line) + ": " + sim.error().problem};
+  std::vector<FlagStep> flag_steps;
+  for (const Action& a : sc.actions) {
+    if (a.verb != "set_flag") continue;
+    const std::vector<core::CatalogueFlag>& all = core.knowledge().catalogue().flags;
+    const auto f = std::find_if(all.begin(), all.end(), [&](const core::CatalogueFlag& x) { return x.alias == a.args[0]; });
+    if (f == all.end() || f->id == 0) return proto::Unexpected{"set_flag names no number of the flag catalogue: " + a.args[0]};
+    flag_steps.push_back({a.at, f->id, a.args[1] == "on"});
+  }
   CoreRun run;
-  run.names = sim->names;
   // C7 over every seed of every card loaded.
   for (const core::Card& card : core.identity().cards().cards) {
     for (const auto& [key, lines] : card.seed) {
@@ -294,6 +355,16 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
   const auto stalled = [&](std::uint64_t t) {
     return std::any_of(stalls.begin(), stalls.end(), [&](const auto& s) { return t >= s.first && t < s.second; });
   };
+  // The player's call-outs (`at <ms> call <words>`): the talk key at the first snapshot from then on; if it opens a
+  // call-out's box, the words, and the surface's close after them; any other box is closed with Escape.
+  std::vector<std::pair<std::uint64_t, std::string>> shouts;
+  for (const Action& a : sc.actions) {
+    if (a.verb != "call") continue;
+    std::string line;
+    for (const std::string& word : a.args) line += (line.empty() ? "" : " ") + word;
+    shouts.emplace_back(a.at, std::move(line));
+  }
+  std::size_t next_shout = 0;
   std::optional<proto::WorldSnapshot> seen;  // the last snapshot the core processed
   std::vector<proto::BarkView> unacked;
   std::set<std::uint32_t> queued;
@@ -328,16 +399,23 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
     }
   };
   bool watch_seen = false;  // the core asked for its flags (`flags on`)
-  for (Step& st : sim->steps) {
+  const auto play = [&](Step st) {
     now_t = st.now;
     auto* snap = std::get_if<std::unique_ptr<proto::WorldSnapshot>>(&st.input.payload);
     if (snap != nullptr && *snap) {
-      // The game task's flag frame: every watched flag valid and false.
+      // The game task's flag frame: every watched flag valid, and false until the scenario sets it.
       if (sc.flags && watch_seen) {
         const core::WatchList& wl = core.watch_list();
         proto::FlagFrame f;
         f.watch_version = wl.version;
-        for (std::size_t i = 0; i < wl.ids.size() && i < f.valid.size(); ++i) f.valid.set(i);
+        for (std::size_t i = 0; i < wl.ids.size() && i < f.valid.size(); ++i) {
+          f.valid.set(i);
+          bool on = false;
+          for (const FlagStep& x : flag_steps) {
+            if (x.at <= st.now && x.id == wl.ids[i]) on = x.on;
+          }
+          if (on) f.bits.set(i);
+        }
         (*snap)->flags = f;
       }
       // The stand-in model's answers to the calls of the last step.
@@ -387,7 +465,24 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
       if (std::holds_alternative<proto::GameCommand::SetWatchFlags>(c.payload)) watch_seen = true;
     }
     collect(o);
+    if (snap == nullptr) return;
+    for (; next_shout < shouts.size() && shouts[next_shout].first <= st.now; ++next_shout) {
+      const auto tell = [&](proto::UiEvent e) {
+        core::Outputs told = core.step(core::CoreInput{std::move(e)}, st.now);
+        collect(told);
+        return told.ui.chat;
+      };
+      const proto::ChatBox box = tell(proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}});
+      if (box.view != proto::BoxView::Open) continue;
+      if (box.callout) (void)tell(proto::UiEvent{proto::UiEvent::Submit{shouts[next_shout].second}});
+      (void)tell(proto::UiEvent{proto::UiEvent::Close{
+          box.callout ? proto::CloseReason::Shut : proto::CloseReason::Escape, std::string(), std::string()}});
+    }
+  };
+  if (const auto e = simulate_each(sc, 0, 0, &rows, run.names, play)) {
+    return proto::Unexpected{"line " + std::to_string(e->line) + ": " + e->problem};
   }
+  run.fates = core.fates();
   return run;
 }
 

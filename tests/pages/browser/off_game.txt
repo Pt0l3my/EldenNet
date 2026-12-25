@@ -1,0 +1,1587 @@
+# eldennet: the browser view at increment 0.4, by GraceUI's space check (D265)
+== this PC's browser
+rail: Home (icon home): home
+rail: AI (icon spark): ai.models, ai.payloads, ai.director
+rail: Voice (icon voice): voice.tts, voice.stt
+rail: Characters (icon people): characters.journey, characters.named, characters.types
+rail: Map (icon map): map
+rail: History (icon history): history.events, history.conversations, history.memories
+rail: Encyclopedia (icon lamp): encyclopedia
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing, behaviour.acts
+rail: System (icon pulse): system.status, system.logs
+rail: Tools (icon tools): tools.report
+rail: Settings (icon gear): settings.general, settings.interface, settings.developer
+rail: Docs (icon book): docs
+rail: Content packs (icon cube): content
+page home:
+  Home
+  How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
+  HOW IT STANDS
+  Elden Ring is closed: these pages show what EldenNet has saved. Shown now: Slot 1, last played 27 November 2026, 14:05. Until you play again, you can read through History, set up your models, and write your notes on characters.
+  PROBLEMS
+  No problems.
+  SAVED CHARACTERS
+  The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Named NPCs and the pages of History.
+  SAVE SLOT JOURNEY PLAY TIME LAST PLAYED NOW
+  Slot 1 Journey 2 2 h 40 27 November 2026, 14:05 Shown now
+  Slot 4 Journey 1 21 min 20 November 2026, 21:40
+  Slot 2 2 October 2026, 09:12 Opens after you next play it
+  Slot 3 14 September 2026, 18:00 Cannot be read
+  RELATED
+  Status
+  How EldenNet stands on this PC, and which versions are here.
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
+  Logs
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+page ai.models:
+  Models and servers
+  Who runs the AI models, and who does each job.
+  WHERE MODELS RUN
+  Characters speak through AI models. Choose who runs them: you can change it at any time.
+  Who runs them
+  A service in the cloud
+  My own servers
+  Both
+  Dialogue is ready for when you play. Try every job checks every provider now.
+  IN THE CLOUD
+  EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
+  DETAILS
+  SERVICE KEY HOW IT STANDS MODELS
+  ACTIONS
+  OpenRouter
+  Set
+  Change
+  Answers in 0.6 s 214 models Look againUse for every jobRemove
+  ANOTHER SERVICE
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
+  YOUR OWN SERVERS
+  LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.
+  DETAILS
+  SERVER ADDRESS HOW IT STANDS MODELS
+  ACTIONS
+  Lantern box http://127.0.0.1:1234/v1 Answers at once lantern-keeper loaded, 1 more Look againUse for every jobRemove
+  Address
+  Name, if you like
+  Add server
+  WHO DOES WHAT
+  Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.
+  Dialogue
+  Default
+  OpenRouter
+  Lantern box
+  Combat
+  Default
+  OpenRouter
+  Lantern box
+  Target selector
+  Default
+  OpenRouter
+  Lantern box
+  Actions
+  Default
+  OpenRouter
+  Lantern box
+  Memory
+  Default
+  OpenRouter
+  Lantern box
+  Advanced
+  TRY IT
+  Try every job
+  Sends one short question for each job, and says how quickly its answer comes.
+  Every job gets an answer.
+  Passed
+  Dialogue
+  First words after 0.7 s: quick enough for a conversation.
+  Passed
+  Combat
+  Works. These lines are written ahead, so their speed does not matter.
+  Passed
+  Target selector
+  Answers in 0.6 s.
+  Warning
+  Memory
+  Works, but slowly: 21 s for a few words. Characters may remember a talk late.
+  COMBAT LINES
+  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
+  LIMITS
+  How long each job's answer may be, and how long EldenNet waits for it.
+  RELATED
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
+  Status
+  How EldenNet stands on this PC, and which versions are here.
+page ai.payloads:
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
+  THIS SESSION
+  CALLS
+  5
+  TOKENS IN
+  184
+  TOKENS OUT
+  42
+  FAILURES
+  0
+  In the last hour: no calls for unasked lines, and 6 of the 600 requests EldenNet may send in an hour.
+  CALLS
+  Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
+  Job
+  All
+  Try-out
+  How it ended
+  All
+  answered
+  Sort
+  Time
+  In all
+  First words
+  Tokens
+  ↓
+  DETAILS
+  CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  model list lantern-box 0.14 s answered 0:11:45
+  model list openrouter 0.61 s answered 0:11:45
+  self-test TRY-OUT talker-small 0.38 s 1.02 s 120 answered 0:11:30
+  self-test TRY-OUT talker-small 0.42 s 0.59 s 106 answered 0:11:30
+  self-test openrouter 0.30 s answered 0:11:30
+  RELATED
+  Models and servers
+  Who runs the AI models, and who does each job.
+page ai.director:
+  Director
+  WIP
+  (ARRIVES IN A LATER VERSION)
+  Small scenes that begin by themselves, in a later version.
+  IN A LATER VERSION
+  When a place has been quiet for a while, a director will choose somebody near you and hand them something to talk about, or begin a small scene between two of them.
+  UNTIL THEN
+  People speak up for reasons of their own: a greeting, news of the land, their own business, a word to one another, or something that happened in front of them.
+  RELATED
+  Speaking up
+  Who speaks without being spoken to, and about what. Changes apply the next time you play.
+  Pacing
+  How often people speak of their own accord, and how far their lines carry. Changes apply the next time you play.
+page voice.tts: present
+page voice.stt: present
+page characters.journey:
+  Journey
+  The people you have met on this journey and what happened with them, each a chain along your play time.
+  YOUR JOURNEY
+  Zoom in
+  Zoom out
+  Turn left
+  Turn right
+  Whole graph
+  Drag to turn the graph; drag with the right button or Shift held to move it; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
+  Oswin the Lamplighter
+  2 steps
+  1
+  Fought beside Oswin the Lamplighter
+  2
+  Oswin the Lamplighter
+  Great foes
+  1 step
+  1
+  A sentinel at the old tower
+  Great foes still standing
+  1
+  Fought beside
+  1
+  People met
+  1
+  From
+  to
+  11 min to 12 min of play
+  RELATED
+  Named NPCs
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+  Interface
+  How EldenNet looks in game: its chat box, and where people's lines show. Changes apply the next time you play.
+page characters.named:
+  Named NPCs
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+  NAMED NPCS
+  PEOPLE YOU HAVE MET
+  Oswin the Lamplighter
+  OTHERS WHO CAN TALK
+  Old Bram
+  A ferryman on the grey river
+  Ysolde
+  A weaver of fishing nets
+  RELATED
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+  Memories
+  What each character remembered of this journey when you last played.
+  Encyclopedia
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
+page characters.types: present
+page map: present
+page history.events:
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
+  WHAT HAPPENED
+  Newest first, the last 500 you saw or felt yourself. What people said is under Conversations.
+  Kind
+  All
+  Fights and deaths
+  Journey
+  Who
+  All
+  You
+  Oswin the Lamplighter
+  What
+  All
+  Left a great fight
+  Began a great fight
+  Fought beside you
+  Rested at a grace
+  PLAY TIME WHO WHAT KIND WHO ELSE KNOWS
+  11 min You Left a great fight Fights and deaths Oswin the Lamplighter
+  11 min You Began a great fight Fights and deaths Oswin the Lamplighter
+  11 min Oswin the Lamplighter Fought beside you Fights and deaths LIKELY
+  10 min You Rested at a grace Journey
+  RELATED
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+  Reactions
+  The moments people react to, and how long each waits before the next. Changes apply the next time you play.
+page history.conversations:
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+  CONVERSATIONS
+  OSWIN THE LAMPLIGHTER
+  11 min
+  2 lines
+  WHAT WAS SAID
+  You
+  Is the lamp yours?
+  11 min
+  Oswin the Lamplighter
+  It keeps me as I keep it.
+  11 min
+  RELATED
+  Memories
+  What each character remembered of this journey when you last played.
+  Named NPCs
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+page history.memories:
+  Memories
+  What each character remembered of this journey when you last played.
+  CHARACTERS
+  Oswin the Lamplighter
+  No keepsakes
+  THEIR JOURNAL
+  Nothing written yet.
+  BETWEEN YOU
+  Met
+  Once, after 12 min of play
+  Memory work
+  One more is being written.
+  KEEPSAKES
+  What they keep of this journey, at most eight; the protected one is never pushed out.
+  No keepsake yet.
+  BACKUPS
+  Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
+  3 backups, the newest of 27 November 2026, 14:05.
+  RELATED
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+  Named NPCs
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+  Awareness
+  What people know of their own state, of you, and of the statuses they and others suffer. Changes apply the next time you play.
+page encyclopedia:
+  Encyclopedia
+  Show the whole book
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
+  SUBJECTS
+  Theme
+  All
+  Travel
+  Danger
+  Power
+  War
+  Trade
+  Faith
+  Region
+  All
+  The low marsh
+  The far hills
+  PLACES
+  The marsh road
+  Travel, Danger · The low marsh
+  The old tower
+  Power, War · The low marsh, The far hills
+  PEOPLE
+  The lamplighter
+  Travel · The low marsh
+  PEOPLES AND ORDERS
+  The ferry folk
+  Trade, Faith
+  THINGS
+  The brass tally
+  Trade · The low marsh
+  EVENTS
+  The fall of the tower's keeper
+  Power · The far hills
+  WHAT IS KNOWN
+  The marsh road
+  The whole book is open: it may tell of what your journey has not come to yet.
+  A causeway of old stones crosses the marsh, and the lamps along it are lit every evening.
+  What people say
+  Whoever strays from it after dark is not seen again.
+  Later in the story
+  The road has gone under, and nobody walks it.
+  Travel, Danger · The low marsh
+  See also
+  The lamplighter
+  The brass tally
+  RELATED
+  Named NPCs
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
+page behaviour.conversation: present
+page behaviour.speaking: present
+page behaviour.awareness: present
+page behaviour.reactions: present
+page behaviour.pacing: present
+page behaviour.acts: present
+page system.status:
+  Status
+  How EldenNet stands on this PC, and which versions are here.
+  HEALTH
+  COMPATIBILITY
+  HEALTH
+  State
+  Game closed
+  Why
+  Elden Ring is closed: these pages show what EldenNet has saved.
+  Game build, last played
+  3.14.15.0
+  ELDENNET'S PARTS
+  Passed
+  All 2 parts pass
+  WHAT PASSES
+  RELATED
+  Logs
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  Home
+  How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
+page system.logs: present
+page tools.report:
+  Bug report
+  Write a bug report, see everything it holds, then copy it or save it.
+  WHAT HAPPENED
+  In your own words. Leave out personal details: your name, your accounts and where you live.
+  What happened
+  Add to the report
+  THE REPORT
+  Every field the report would hold, as it would be shared. Switch off a part to leave it out.
+  Versions
+  EldenNet
+  0.1.0
+  Build
+  0.1.0
+  GraceUI
+  0.2.12
+  GraceUI needed
+  0.2.12 or later
+  Game build, last played
+  3.14.15.0
+  State
+  State
+  Game closed
+  AI
+  Dialogue is ready for when you play. Try every job checks every provider now.
+  The log
+  Writing
+  Settings
+  Included
+  Settings file
+  Read
+  All 84
+  As shipped
+  Content
+  Included
+  Personas
+  2
+  Cards
+  3
+  Knowledge
+  Included
+  Event rules
+  Included
+  Your overrides
+  3 files: 2 loaded and 1 refused
+  Turned off
+  1 persona and 1 card
+  Loads this session
+  1; the last: Loaded, with 2 warnings
+  Your notes on characters
+  1 character
+  The last game's log
+  Included
+  Newest lines
+  0:00:00 boot pid=4242 dll=eldennet.dll
+  0:00:00 gate result=passed game=redacted ms=11
+  0:01:01 change what=phase to=in_world
+  0:20:00 tripped group=camera
+  Copy
+  Save
+  Say what happened first: write it above, then press Add to the report.
+  GRACEUI'S OWN LOG
+  GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.
+  RELATED
+  Logs
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  Docs
+  EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more.
+page tools.devkit: absent
+page tools.texts: absent
+page tools.map: absent
+page tools.pictures: absent
+page settings.general: present
+page settings.interface: present
+page settings.developer:
+  Developer
+  Options for testing EldenNet and reporting its problems. Changes apply the next time you play.
+  DEVELOPER
+  Developer views
+  At the next launch
+  Off
+  Record sessions
+  At the next launch
+  Off
+  Log detail
+  Errors only
+  Warnings
+  Normal
+  Detailed
+  RELATED
+  Logs
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  Status
+  How EldenNet stands on this PC, and which versions are here.
+page docs: present
+page content: present
+== a paired device
+rail: Home (icon home): home
+rail: AI (icon spark): ai.models, ai.payloads, ai.director
+rail: Voice (icon voice): voice.tts, voice.stt
+rail: Characters (icon people): characters.journey, characters.named, characters.types
+rail: Map (icon map): map
+rail: History (icon history): history.events, history.conversations, history.memories
+rail: Encyclopedia (icon lamp): encyclopedia
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing, behaviour.acts
+rail: System (icon pulse): system.status, system.logs
+rail: Tools (icon tools): tools.report
+rail: Settings (icon gear): settings.general, settings.interface, settings.developer
+rail: Docs (icon book): docs
+rail: Content packs (icon cube): content
+page home:
+  Home
+  How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
+  HOW IT STANDS
+  Elden Ring is closed: these pages show what EldenNet has saved. Shown now: Slot 1, last played 27 November 2026, 14:05. Until you play again, you can read through History, set up your models, and write your notes on characters.
+  PROBLEMS
+  No problems.
+  SAVED CHARACTERS
+  The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Named NPCs and the pages of History.
+  SAVE SLOT JOURNEY PLAY TIME LAST PLAYED NOW
+  Slot 1 Journey 2 2 h 40 27 November 2026, 14:05 Shown now
+  Slot 4 Journey 1 21 min 20 November 2026, 21:40
+  Slot 2 2 October 2026, 09:12 Opens after you next play it
+  Slot 3 14 September 2026, 18:00 Cannot be read
+  RELATED
+  Status
+  How EldenNet stands on this PC, and which versions are here.
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
+  Logs
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+page ai.models:
+  Models and servers
+  Who runs the AI models, and who does each job.
+  WHERE MODELS RUN
+  Characters speak through AI models. Choose who runs them: you can change it at any time.
+  Who runs them
+  A service in the cloud
+  My own servers
+  Both
+  Dialogue is ready for when you play. Try every job checks every provider now.
+  IN THE CLOUD
+  EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
+  DETAILS
+  SERVICE KEY HOW IT STANDS MODELS
+  ACTIONS
+  OpenRouter
+  Set
+  Change
+  Answers in 0.6 s 214 models Look againUse for every jobRemove
+  ANOTHER SERVICE
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
+  YOUR OWN SERVERS
+  LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.
+  DETAILS
+  SERVER ADDRESS HOW IT STANDS MODELS
+  ACTIONS
+  Lantern box http://127.0.0.1:1234/v1 Answers at once lantern-keeper loaded, 1 more Look againUse for every jobRemove
+  Address
+  Name, if you like
+  Add server
+  WHO DOES WHAT
+  Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.
+  Dialogue
+  Default
+  OpenRouter
+  Lantern box
+  Combat
+  Default
+  OpenRouter
+  Lantern box
+  Target selector
+  Default
+  OpenRouter
+  Lantern box
+  Actions
+  Default
+  OpenRouter
+  Lantern box
+  Memory
+  Default
+  OpenRouter
+  Lantern box
+  Advanced
+  TRY IT
+  Try every job
+  Sends one short question for each job, and says how quickly its answer comes.
+  Every job gets an answer.
+  Passed
+  Dialogue
+  First words after 0.7 s: quick enough for a conversation.
+  Passed
+  Combat
+  Works. These lines are written ahead, so their speed does not matter.
+  Passed
+  Target selector
+  Answers in 0.6 s.
+  Warning
+  Memory
+  Works, but slowly: 21 s for a few words. Characters may remember a talk late.
+  COMBAT LINES
+  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
+  LIMITS
+  How long each job's answer may be, and how long EldenNet waits for it.
+  RELATED
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
+  Status
+  How EldenNet stands on this PC, and which versions are here.
+page ai.payloads:
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
+  THIS SESSION
+  CALLS
+  5
+  TOKENS IN
+  184
+  TOKENS OUT
+  42
+  FAILURES
+  0
+  In the last hour: no calls for unasked lines, and 6 of the 600 requests EldenNet may send in an hour.
+  CALLS
+  Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
+  Job
+  All
+  Try-out
+  How it ended
+  All
+  answered
+  Sort
+  Time
+  In all
+  First words
+  Tokens
+  ↓
+  DETAILS
+  CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  model list lantern-box 0.14 s answered 0:11:45
+  model list openrouter 0.61 s answered 0:11:45
+  self-test TRY-OUT talker-small 0.38 s 1.02 s 120 answered 0:11:30
+  self-test TRY-OUT talker-small 0.42 s 0.59 s 106 answered 0:11:30
+  self-test openrouter 0.30 s answered 0:11:30
+  RELATED
+  Models and servers
+  Who runs the AI models, and who does each job.
+page ai.director:
+  Director
+  WIP
+  (ARRIVES IN A LATER VERSION)
+  Small scenes that begin by themselves, in a later version.
+  IN A LATER VERSION
+  When a place has been quiet for a while, a director will choose somebody near you and hand them something to talk about, or begin a small scene between two of them.
+  UNTIL THEN
+  People speak up for reasons of their own: a greeting, news of the land, their own business, a word to one another, or something that happened in front of them.
+  RELATED
+  Speaking up
+  Who speaks without being spoken to, and about what. Changes apply the next time you play.
+  Pacing
+  How often people speak of their own accord, and how far their lines carry. Changes apply the next time you play.
+page voice.tts: present
+page voice.stt: present
+page characters.journey:
+  Journey
+  The people you have met on this journey and what happened with them, each a chain along your play time.
+  YOUR JOURNEY
+  Zoom in
+  Zoom out
+  Turn left
+  Turn right
+  Whole graph
+  Drag to turn the graph; drag with the right button or Shift held to move it; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
+  Oswin the Lamplighter
+  2 steps
+  1
+  Fought beside Oswin the Lamplighter
+  2
+  Oswin the Lamplighter
+  Great foes
+  1 step
+  1
+  A sentinel at the old tower
+  Great foes still standing
+  1
+  Fought beside
+  1
+  People met
+  1
+  From
+  to
+  11 min to 12 min of play
+  RELATED
+  Named NPCs
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+  Interface
+  How EldenNet looks in game: its chat box, and where people's lines show. Changes apply the next time you play.
+page characters.named:
+  Named NPCs
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+  NAMED NPCS
+  PEOPLE YOU HAVE MET
+  Oswin the Lamplighter
+  OTHERS WHO CAN TALK
+  Old Bram
+  A ferryman on the grey river
+  Ysolde
+  A weaver of fishing nets
+  RELATED
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+  Memories
+  What each character remembered of this journey when you last played.
+  Encyclopedia
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
+page characters.types: present
+page map: present
+page history.events:
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
+  WHAT HAPPENED
+  Newest first, the last 500 you saw or felt yourself. What people said is under Conversations.
+  Kind
+  All
+  Fights and deaths
+  Journey
+  Who
+  All
+  You
+  Oswin the Lamplighter
+  What
+  All
+  Left a great fight
+  Began a great fight
+  Fought beside you
+  Rested at a grace
+  PLAY TIME WHO WHAT KIND WHO ELSE KNOWS
+  11 min You Left a great fight Fights and deaths Oswin the Lamplighter
+  11 min You Began a great fight Fights and deaths Oswin the Lamplighter
+  11 min Oswin the Lamplighter Fought beside you Fights and deaths LIKELY
+  10 min You Rested at a grace Journey
+  RELATED
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+  Reactions
+  The moments people react to, and how long each waits before the next. Changes apply the next time you play.
+page history.conversations:
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+  CONVERSATIONS
+  OSWIN THE LAMPLIGHTER
+  11 min
+  2 lines
+  WHAT WAS SAID
+  You
+  Is the lamp yours?
+  11 min
+  Oswin the Lamplighter
+  It keeps me as I keep it.
+  11 min
+  RELATED
+  Memories
+  What each character remembered of this journey when you last played.
+  Named NPCs
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+page history.memories:
+  Memories
+  What each character remembered of this journey when you last played.
+  CHARACTERS
+  Oswin the Lamplighter
+  No keepsakes
+  THEIR JOURNAL
+  Nothing written yet.
+  BETWEEN YOU
+  Met
+  Once, after 12 min of play
+  Memory work
+  One more is being written.
+  KEEPSAKES
+  What they keep of this journey, at most eight; the protected one is never pushed out.
+  No keepsake yet.
+  BACKUPS
+  Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
+  3 backups, the newest of 27 November 2026, 14:05.
+  RELATED
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+  Named NPCs
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+  Awareness
+  What people know of their own state, of you, and of the statuses they and others suffer. Changes apply the next time you play.
+page encyclopedia:
+  Encyclopedia
+  Show the whole book
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
+  SUBJECTS
+  Theme
+  All
+  Travel
+  Danger
+  Power
+  War
+  Trade
+  Faith
+  Region
+  All
+  The low marsh
+  The far hills
+  PLACES
+  The marsh road
+  Travel, Danger · The low marsh
+  The old tower
+  Power, War · The low marsh, The far hills
+  PEOPLE
+  The lamplighter
+  Travel · The low marsh
+  PEOPLES AND ORDERS
+  The ferry folk
+  Trade, Faith
+  THINGS
+  The brass tally
+  Trade · The low marsh
+  EVENTS
+  The fall of the tower's keeper
+  Power · The far hills
+  WHAT IS KNOWN
+  The marsh road
+  The whole book is open: it may tell of what your journey has not come to yet.
+  A causeway of old stones crosses the marsh, and the lamps along it are lit every evening.
+  What people say
+  Whoever strays from it after dark is not seen again.
+  Later in the story
+  The road has gone under, and nobody walks it.
+  Travel, Danger · The low marsh
+  See also
+  The lamplighter
+  The brass tally
+  RELATED
+  Named NPCs
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
+page behaviour.conversation: present
+page behaviour.speaking: present
+page behaviour.awareness: present
+page behaviour.reactions: present
+page behaviour.pacing: present
+page behaviour.acts: present
+page system.status:
+  Status
+  How EldenNet stands on this PC, and which versions are here.
+  HEALTH
+  COMPATIBILITY
+  HEALTH
+  State
+  Game closed
+  Why
+  Elden Ring is closed: these pages show what EldenNet has saved.
+  Game build, last played
+  3.14.15.0
+  ELDENNET'S PARTS
+  Passed
+  All 2 parts pass
+  WHAT PASSES
+  RELATED
+  Logs
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  Home
+  How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
+page system.logs: present
+page tools.report:
+  Bug report
+  Write a bug report, see everything it holds, then copy it or save it.
+  WHAT HAPPENED
+  In your own words. Leave out personal details: your name, your accounts and where you live.
+  What happened
+  Add to the report
+  THE REPORT
+  Every field the report would hold, as it would be shared. Switch off a part to leave it out.
+  Versions
+  EldenNet
+  0.1.0
+  Build
+  0.1.0
+  GraceUI
+  0.2.12
+  GraceUI needed
+  0.2.12 or later
+  Game build, last played
+  3.14.15.0
+  State
+  State
+  Game closed
+  AI
+  Dialogue is ready for when you play. Try every job checks every provider now.
+  The log
+  Writing
+  Settings
+  Included
+  Settings file
+  Read
+  All 84
+  As shipped
+  Content
+  Included
+  Personas
+  2
+  Cards
+  3
+  Knowledge
+  Included
+  Event rules
+  Included
+  Your overrides
+  3 files: 2 loaded and 1 refused
+  Turned off
+  1 persona and 1 card
+  Loads this session
+  1; the last: Loaded, with 2 warnings
+  Your notes on characters
+  1 character
+  The last game's log
+  Included
+  Newest lines
+  0:00:00 boot pid=4242 dll=eldennet.dll
+  0:00:00 gate result=passed game=redacted ms=11
+  0:01:01 change what=phase to=in_world
+  0:20:00 tripped group=camera
+  GRACEUI'S OWN LOG
+  GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.
+  RELATED
+  Logs
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  Docs
+  EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more.
+page tools.devkit: absent
+page tools.texts: absent
+page tools.map: absent
+page tools.pictures: absent
+page settings.general: present
+page settings.interface: present
+page settings.developer:
+  Developer
+  Options for testing EldenNet and reporting its problems. Changes apply the next time you play.
+  DEVELOPER
+  Developer views
+  At the next launch
+  Off
+  Record sessions
+  At the next launch
+  Off
+  Log detail
+  Errors only
+  Warnings
+  Normal
+  Detailed
+  RELATED
+  Logs
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  Status
+  How EldenNet stands on this PC, and which versions are here.
+page docs: present
+page content: present
+== this PC's browser, its flows
+page setup#notices: present
+page setup#provider: present
+page setup#selftest: present
+page setup#ready: present
+== this PC's browser, debug.panel on
+rail: Home (icon home): home
+rail: AI (icon spark): ai.models, ai.payloads, ai.director
+rail: Voice (icon voice): voice.tts, voice.stt
+rail: Characters (icon people): characters.journey, characters.named, characters.types
+rail: Map (icon map): map
+rail: History (icon history): history.events, history.conversations, history.memories
+rail: Encyclopedia (icon lamp): encyclopedia
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing, behaviour.acts
+rail: System (icon pulse): system.status, system.logs
+rail: Tools (icon tools): tools.report, tools.devkit, tools.texts, tools.map, tools.pictures
+rail: Settings (icon gear): settings.general, settings.interface, settings.developer
+rail: Docs (icon book): docs
+rail: Content packs (icon cube): content
+page home:
+  Home
+  How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
+  HOW IT STANDS
+  Elden Ring is closed: these pages show what EldenNet has saved. Shown now: Slot 1, last played 27 November 2026, 14:05. Until you play again, you can read through History, set up your models, and write your notes on characters.
+  PROBLEMS
+  No problems.
+  SAVED CHARACTERS
+  The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Named NPCs and the pages of History.
+  SAVE SLOT JOURNEY PLAY TIME LAST PLAYED NOW
+  Slot 1 Journey 2 2 h 40 27 November 2026, 14:05 Shown now
+  Slot 4 Journey 1 21 min 20 November 2026, 21:40
+  Slot 2 2 October 2026, 09:12 Opens after you next play it
+  Slot 3 14 September 2026, 18:00 Cannot be read
+  RELATED
+  Status
+  How EldenNet stands on this PC, and which versions are here.
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
+  Logs
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+page ai.models:
+  Models and servers
+  Who runs the AI models, and who does each job.
+  WHERE MODELS RUN
+  Characters speak through AI models. Choose who runs them: you can change it at any time.
+  Who runs them
+  A service in the cloud
+  My own servers
+  Both
+  Dialogue is ready for when you play. Try every job checks every provider now.
+  IN THE CLOUD
+  EldenNet comes ready for OpenRouter: a dollar there pays for roughly a thousand replies, at the prices of December 2026. Make a key at openrouter.ai/keys and paste it on its row. It is kept on this PC, sent to that service alone and never shown again.
+  DETAILS
+  SERVICE KEY HOW IT STANDS MODELS
+  ACTIONS
+  OpenRouter
+  Set
+  Change
+  Answers in 0.6 s 214 models Look againUse for every jobRemove
+  ANOTHER SERVICE
+  Any service that speaks the OpenAI API: give its address, as its site does. Its key goes on its row once it is added. If it asks for models by name, type them on AI › Models and servers, under Advanced.
+  YOUR OWN SERVERS
+  LM Studio, Ollama, llama.cpp, KoboldCpp, or any program that speaks the OpenAI API. One on this PC is found by itself. For one on another PC of your home, give its address as the program shows it. Add one for each job if you like, each under its own name.
+  DETAILS
+  SERVER ADDRESS HOW IT STANDS MODELS
+  ACTIONS
+  Lantern box http://127.0.0.1:1234/v1 Answers at once lantern-keeper loaded, 1 more Look againUse for every jobRemove
+  Address
+  Name, if you like
+  Add server
+  WHO DOES WHAT
+  Your first provider does every job. Give a job to another one here: a provider is all it needs. Stand on a row to read what the job is.
+  Dialogue
+  Default
+  OpenRouter
+  Lantern box
+  Combat
+  Default
+  OpenRouter
+  Lantern box
+  Target selector
+  Default
+  OpenRouter
+  Lantern box
+  Actions
+  Default
+  OpenRouter
+  Lantern box
+  Memory
+  Default
+  OpenRouter
+  Lantern box
+  Advanced
+  TRY IT
+  Try every job
+  Sends one short question for each job, and says how quickly its answer comes.
+  Every job gets an answer.
+  Passed
+  Dialogue
+  First words after 0.7 s: quick enough for a conversation.
+  Passed
+  Combat
+  Works. These lines are written ahead, so their speed does not matter.
+  Passed
+  Target selector
+  Answers in 0.6 s.
+  Warning
+  Memory
+  Works, but slowly: 21 s for a few words. Characters may remember a talk late.
+  COMBAT LINES
+  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
+  LIMITS
+  How long each job's answer may be, and how long EldenNet waits for it.
+  RELATED
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
+  Status
+  How EldenNet stands on this PC, and which versions are here.
+page ai.payloads:
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
+  THIS SESSION
+  CALLS
+  5
+  TOKENS IN
+  184
+  TOKENS OUT
+  42
+  FAILURES
+  0
+  In the last hour: no calls for unasked lines, and 6 of the 600 requests EldenNet may send in an hour.
+  CALLS
+  Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
+  Job
+  All
+  Try-out
+  How it ended
+  All
+  answered
+  Sort
+  Time
+  In all
+  First words
+  Tokens
+  ↓
+  DETAILS
+  CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  model list lantern-box 0.14 s answered 0:11:45
+  model list openrouter 0.61 s answered 0:11:45
+  self-test TRY-OUT talker-small 0.38 s 1.02 s 120 answered 0:11:30
+  self-test TRY-OUT talker-small 0.42 s 0.59 s 106 answered 0:11:30
+  self-test openrouter 0.30 s answered 0:11:30
+  RELATED
+  Models and servers
+  Who runs the AI models, and who does each job.
+page ai.director:
+  Director
+  WIP
+  (ARRIVES IN A LATER VERSION)
+  Small scenes that begin by themselves, in a later version.
+  IN A LATER VERSION
+  When a place has been quiet for a while, a director will choose somebody near you and hand them something to talk about, or begin a small scene between two of them.
+  UNTIL THEN
+  People speak up for reasons of their own: a greeting, news of the land, their own business, a word to one another, or something that happened in front of them.
+  RELATED
+  Speaking up
+  Who speaks without being spoken to, and about what. Changes apply the next time you play.
+  Pacing
+  How often people speak of their own accord, and how far their lines carry. Changes apply the next time you play.
+page voice.tts: present
+page voice.stt: present
+page characters.journey:
+  Journey
+  The people you have met on this journey and what happened with them, each a chain along your play time.
+  YOUR JOURNEY
+  Zoom in
+  Zoom out
+  Turn left
+  Turn right
+  Whole graph
+  Drag to turn the graph; drag with the right button or Shift held to move it; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
+  Oswin the Lamplighter
+  2 steps
+  1
+  Fought beside Oswin the Lamplighter
+  2
+  Oswin the Lamplighter
+  Great foes
+  1 step
+  1
+  A sentinel at the old tower
+  Great foes still standing
+  1
+  Fought beside
+  1
+  People met
+  1
+  From
+  to
+  11 min to 12 min of play
+  RELATED
+  Named NPCs
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+  Interface
+  How EldenNet looks in game: its chat box, and where people's lines show. Changes apply the next time you play.
+page characters.named:
+  Named NPCs
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+  NAMED NPCS
+  PEOPLE YOU HAVE MET
+  Oswin the Lamplighter
+  OTHERS WHO CAN TALK
+  Old Bram
+  A ferryman on the grey river
+  Ysolde
+  A weaver of fishing nets
+  RELATED
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+  Memories
+  What each character remembered of this journey when you last played.
+  Encyclopedia
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
+page characters.types: present
+page map: present
+page history.events:
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
+  WHAT HAPPENED
+  Newest first, the last 500 you saw or felt yourself. What people said is under Conversations.
+  Kind
+  All
+  Fights and deaths
+  Journey
+  Who
+  All
+  You
+  Oswin the Lamplighter
+  What
+  All
+  Left a great fight
+  Began a great fight
+  Fought beside you
+  Rested at a grace
+  PLAY TIME WHO WHAT KIND WHO ELSE KNOWS
+  11 min You Left a great fight Fights and deaths Oswin the Lamplighter
+  11 min You Began a great fight Fights and deaths Oswin the Lamplighter
+  11 min Oswin the Lamplighter Fought beside you Fights and deaths LIKELY
+  10 min You Rested at a grace Journey
+  RELATED
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+  Reactions
+  The moments people react to, and how long each waits before the next. Changes apply the next time you play.
+page history.conversations:
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+  CONVERSATIONS
+  OSWIN THE LAMPLIGHTER
+  11 min
+  2 lines
+  WHAT WAS SAID
+  You
+  Is the lamp yours?
+  11 min
+  Oswin the Lamplighter
+  It keeps me as I keep it.
+  11 min
+  RELATED
+  Memories
+  What each character remembered of this journey when you last played.
+  Named NPCs
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+page history.memories:
+  Memories
+  What each character remembered of this journey when you last played.
+  CHARACTERS
+  Oswin the Lamplighter
+  No keepsakes
+  THEIR JOURNAL
+  Nothing written yet.
+  BETWEEN YOU
+  Met
+  Once, after 12 min of play
+  Memory work
+  One more is being written.
+  KEEPSAKES
+  What they keep of this journey, at most eight; the protected one is never pushed out.
+  No keepsake yet.
+  BACKUPS
+  Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
+  3 backups, the newest of 27 November 2026, 14:05.
+  RELATED
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+  Named NPCs
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+  Awareness
+  What people know of their own state, of you, and of the statuses they and others suffer. Changes apply the next time you play.
+page encyclopedia:
+  Encyclopedia
+  Show the whole book
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
+  SUBJECTS
+  Theme
+  All
+  Travel
+  Danger
+  Power
+  War
+  Trade
+  Faith
+  Region
+  All
+  The low marsh
+  The far hills
+  PLACES
+  The marsh road
+  Travel, Danger · The low marsh
+  The old tower
+  Power, War · The low marsh, The far hills
+  PEOPLE
+  The lamplighter
+  Travel · The low marsh
+  PEOPLES AND ORDERS
+  The ferry folk
+  Trade, Faith
+  THINGS
+  The brass tally
+  Trade · The low marsh
+  EVENTS
+  The fall of the tower's keeper
+  Power · The far hills
+  WHAT IS KNOWN
+  The marsh road
+  The whole book is open: it may tell of what your journey has not come to yet.
+  A causeway of old stones crosses the marsh, and the lamps along it are lit every evening.
+  What people say
+  Whoever strays from it after dark is not seen again.
+  Later in the story
+  The road has gone under, and nobody walks it.
+  Travel, Danger · The low marsh
+  See also
+  The lamplighter
+  The brass tally
+  RELATED
+  Named NPCs
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
+page behaviour.conversation: present
+page behaviour.speaking: present
+page behaviour.awareness: present
+page behaviour.reactions: present
+page behaviour.pacing: present
+page behaviour.acts: present
+page system.status:
+  Status
+  How EldenNet stands on this PC, and which versions are here.
+  HEALTH
+  COMPATIBILITY
+  HEALTH
+  State
+  Game closed
+  Why
+  Elden Ring is closed: these pages show what EldenNet has saved.
+  Game build, last played
+  3.14.15.0
+  ELDENNET'S PARTS
+  Passed
+  All 2 parts pass
+  WHAT PASSES
+  RELATED
+  Logs
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  Home
+  How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
+page system.logs: present
+page tools.report:
+  Bug report
+  Write a bug report, see everything it holds, then copy it or save it.
+  WHAT HAPPENED
+  In your own words. Leave out personal details: your name, your accounts and where you live.
+  What happened
+  Add to the report
+  THE REPORT
+  Every field the report would hold, as it would be shared. Switch off a part to leave it out.
+  Versions
+  EldenNet
+  0.1.0
+  Build
+  0.1.0
+  GraceUI
+  0.2.12
+  GraceUI needed
+  0.2.12 or later
+  Game build, last played
+  3.14.15.0
+  State
+  State
+  Game closed
+  AI
+  Dialogue is ready for when you play. Try every job checks every provider now.
+  The log
+  Writing
+  Settings
+  Included
+  Settings file
+  Read
+  All 84
+  As shipped
+  Content
+  Included
+  Personas
+  2
+  Cards
+  3
+  Knowledge
+  Included
+  Event rules
+  Included
+  Your overrides
+  3 files: 2 loaded and 1 refused
+  Turned off
+  1 persona and 1 card
+  Loads this session
+  1; the last: Loaded, with 2 warnings
+  Your notes on characters
+  1 character
+  The last game's log
+  Included
+  Newest lines
+  0:00:00 boot pid=4242 dll=eldennet.dll
+  0:00:00 gate result=passed game=redacted ms=11
+  0:01:01 change what=phase to=in_world
+  0:20:00 tripped group=camera
+  Copy
+  Save
+  Say what happened first: write it above, then press Add to the report.
+  GRACEUI'S OWN LOG
+  GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.
+  RELATED
+  Logs
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  Docs
+  EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more.
+page tools.devkit:
+  Devkit
+  I agree to Safe use
+  Check my game
+  EldenNet's reader of your own copy of Elden Ring, for making and checking mods: can it read your game?
+  NOW
+  The devkit can read your copy of the game.
+  WHAT IT CAN READ
+  Passed
+  The game's archives
+  All 9 opened.
+  Passed
+  The game's own unpacker
+  Found in the game's folder.
+  Passed
+  How the map grows as you explore
+  Read.
+  Passed
+  The list of map pictures
+  Read.
+  Passed
+  A map picture
+  Read.
+  Passed
+  Item texts
+  Read.
+  Passed
+  Menu texts and spoken lines
+  Read.
+  Passed
+  Who and what stands on a map
+  Read.
+  Passed
+  A model
+  Read.
+  YOUR GAME
+  Elden Ring
+  3.14.15.0
+  Checked in
+  0.4 s
+  Can the devkit change a file?
+  No: it gave up the right to before it read anything.
+  SAFE USE
+  The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install.
+  It never changes the game's files, keeps no keys and shares nothing.
+  The viewers are for looking at your own copy.
+  WHAT WE CONDEMN
+  Sharing the game's files, models, textures, text, sounds or keys; using the game's content commercially; leaking unreleased content;
+  cheating, or any use online or against other players; getting round anti-cheat; using a copy of the game you do not own;
+  using the viewers to pass the game's assets on, as images, captures or copies.
+  The devkit is not built for any of these, and we will not help with them.
+  RELATED
+  Developer
+  Options for testing EldenNet and reporting its problems. Changes apply the next time you play.
+  Bug report
+  Write a bug report, see everything it holds, then copy it or save it.
+  Logs
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+page tools.texts:
+  Game texts
+  I agree to Safe use
+  Open my game again
+  A text of your own copy of Elden Ring, by its table and its number, for making and checking mods.
+  THE TEXT
+  Previous
+  Next
+  This page shows all that your game holds, places and words you haven't met yet among them.
+  Number 1000 in table 10 of the item texts.
+  The text
+  As your game has it
+  An invented text,
+  in two lines.
+  Text before
+  None
+  Text after
+  1010
+  Number
+  Show
+  TABLES
+  TABLE TEXTS OF NUMBERS WITH A TEXT
+  ACTIONS
+  10 Items 40 30 Open
+  11 Items 5 0 Open
+  10 Menus and spoken lines 3 3 Open
+  SAFE USE
+  The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install.
+  It never changes the game's files, keeps no keys and shares nothing.
+  The viewers are for looking at your own copy.
+  WHAT WE CONDEMN
+  Sharing the game's files, models, textures, text, sounds or keys; using the game's content commercially; leaking unreleased content;
+  cheating, or any use online or against other players; getting round anti-cheat; using a copy of the game you do not own;
+  using the viewers to pass the game's assets on, as images, captures or copies.
+  The devkit is not built for any of these, and we will not help with them.
+  RELATED
+  Devkit
+  EldenNet's reader of your own copy of Elden Ring, for making and checking mods: can it read your game?
+  Developer
+  Options for testing EldenNet and reporting its problems. Changes apply the next time you play.
+page tools.map:
+  Game map
+  I agree to Safe use
+  Open my game again
+  The map of your own copy of Elden Ring, with every piece of it found, for making and checking mods.
+  ABOVE GROUND
+  BELOW GROUND
+  THE EXPANSION
+  THE MAP
+  This page shows all that your game holds, places and words you haven't met yet among them.
+  The map as your copy of the game has it, with every map fragment found.
+  Above ground
+  700 pictures at the finest size.
+  Below ground
+  300 pictures at the finest size.
+  The expansion
+  1 picture at the finest size.
+  SAFE USE
+  The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install.
+  It never changes the game's files, keeps no keys and shares nothing.
+  The viewers are for looking at your own copy.
+  WHAT WE CONDEMN
+  Sharing the game's files, models, textures, text, sounds or keys; using the game's content commercially; leaking unreleased content;
+  cheating, or any use online or against other players; getting round anti-cheat; using a copy of the game you do not own;
+  using the viewers to pass the game's assets on, as images, captures or copies.
+  The devkit is not built for any of these, and we will not help with them.
+  RELATED
+  Devkit
+  EldenNet's reader of your own copy of Elden Ring, for making and checking mods: can it read your game?
+  Game texts
+  A text of your own copy of Elden Ring, by its table and its number, for making and checking mods.
+  Developer
+  Options for testing EldenNet and reporting its problems. Changes apply the next time you play.
+page tools.pictures:
+  Game pictures
+  I agree to Safe use
+  Open my game again
+  An item's icon in your own copy of Elden Ring, by its number, for making and checking mods.
+  THE PICTURE
+  Previous
+  Next
+  This page shows all that your game holds, places, words and pictures you haven't met yet among them.
+  Number 100.
+  Size
+  1024 by 1024 pixels
+  Format
+  BC7
+  Mip levels in the file
+  1
+  Quality
+  High
+  Number before
+  99
+  Number after
+  None
+  Number
+  Show
+  UNDER THIS NUMBER
+  PICTURE NAME IN THE GAME SIZE FORMAT
+  ACTIONS
+  1 an_invented_icon 1024 by 1024 pixels BC7 Show
+  SAFE USE
+  The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install.
+  It never changes the game's files, keeps no keys and shares nothing.
+  The viewers are for looking at your own copy.
+  WHAT WE CONDEMN
+  Sharing the game's files, models, textures, text, sounds or keys; using the game's content commercially; leaking unreleased content;
+  cheating, or any use online or against other players; getting round anti-cheat; using a copy of the game you do not own;
+  using the viewers to pass the game's assets on, as images, captures or copies.
+  The devkit is not built for any of these, and we will not help with them.
+  RELATED
+  Devkit
+  EldenNet's reader of your own copy of Elden Ring, for making and checking mods: can it read your game?
+  Game texts
+  A text of your own copy of Elden Ring, by its table and its number, for making and checking mods.
+  Developer
+  Options for testing EldenNet and reporting its problems. Changes apply the next time you play.
+page settings.general: present
+page settings.interface: present
+page settings.developer:
+  Developer
+  Options for testing EldenNet and reporting its problems. Changes apply the next time you play.
+  DEVELOPER
+  Developer views
+  At the next launch
+  On
+  Record sessions
+  At the next launch
+  Off
+  Log detail
+  Errors only
+  Warnings
+  Normal
+  Detailed
+  RELATED
+  Logs
+  The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.
+  Status
+  How EldenNet stands on this PC, and which versions are here.
+page docs: present
+page content: present

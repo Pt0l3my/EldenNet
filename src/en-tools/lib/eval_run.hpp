@@ -27,7 +27,11 @@
 //                                            # world, then in the state's own region if it names one (O207's latch,
 //                                            # as the game's place group feeds it), all before the first step and
 //                                            # after a flags step; off, the snapshots carry no place
-//   [[step]]                                 # in order, from when the world is ready and the observer allows chat
+//   meet = true                              # optional, with walk: then in the region the persona's active stage
+//                                            # stands in (its `at`, unless empty or `here`), where the game would
+//                                            # have the Tarnished when they meet, so that O219's guard lets the talk
+//                                            # open; that region is noted as reached as any other stood in (C9)
+//   [[step]]                                # in order, from when the world is ready and the observer allows chat
 //   do = "open"                              # open | say | wait | esc | skip | move | flags | expect | restart
 //   [[step]]
 //   do = "say"
@@ -48,11 +52,14 @@
 //
 //   character = "Wren"                       # the Tarnished's invented name (default "Vessel")
 //   [[world.extra]]                          # more invented characters near the Tarnished, after the partner
-//   param = 81100
+//   param = 81100                            # or, for one of a card's kind, card = "godrick_soldier": its match is
+//                                            # then taken as verified, in this run alone
 //   distance_m = 12.0
 //   [[step]]
 //   do = "native_talk"                       # the game's own talk with the partner for `ms` (default 3000)
-//   do = "strike"                            # the Tarnished strikes the partner once
+//   do = "strike"                            # the Tarnished strikes `who` once: 0 the partner (default), n the n-th
+//                                            # extra
+//   do = "slay"                              # the n-th extra (`who` = n) dies by the Tarnished's hand, and lies there
 //   do = "ng_plus"                           # the journey's next cycle (ng_lvl + 1)
 //   do = "reload"                            # back to the title, then the same save again: a new session's core
 //   do = "kill"                              # the process dies: the core and the store's thread are dropped unflushed
@@ -61,6 +68,17 @@
 //   do = "choose"                            # the answer to the rollback choice: forget | keep | new
 //   do = "wait_jobs"                         # until no memory job is queued or in flight (two minutes at most)
 //   do = "move"                              # `who` = 0 the partner (default), n the n-th extra
+//   do = "unasked"                           # the prompt of a line the partner would say unasked now, as the
+//                                            # scheduler would send it; nothing is sent and nothing is said (a set's
+//                                            # runs of kind "unasked": eval_x1.hpp). `motive`: greet_player |
+//                                            # stage_talk (the active stage's beckon) | autonomy (`subject` = the
+//                                            # n-th of its subjects, 1 by default) | answer, greet_npc (`other`: the
+//                                            # other's name as the game shows it) | saw_kill, saw_victory |
+//                                            # new_land, talk_ended (one who travels along with no body; `other`: the
+//                                            # land's name, or the name of whom the Tarnished spoke with); `to` = to
+//                                            # whom an answer or a remark goes ("the Tarnished"), when to anyone.
+//                                            # talk_ended's `heard` = the talk's last lines, one to four in order, each
+//                                            # ["the Tarnished" or `other`, the words]: what she is told of it
 //   do = "expect"                            # and: mode (the store's: off, opening, choice, open, down),
 //   fact = { persona = "kale", key = "met_count", value = "1" }      # "<none>" when unset
 //   audience = { kind = "PlayerSaid", persona = "kale", how = "direct", count = 3 }
@@ -86,6 +104,7 @@
 
 #include "en/core/content.hpp"
 #include "en/core/gate.hpp"
+#include "en/core/unasked.hpp"
 #include "en/proto/expected.hpp"
 #include "en/proto/llm.hpp"
 #include "mockllm.hpp"
@@ -112,6 +131,10 @@ struct EvalStep {
     Load,
     Choose,
     WaitJobs,
+    Slay,
+    Unasked,
+    Attack,
+    Fell,
   };
   Kind kind = Kind::Wait;
   std::size_t line = 0;
@@ -125,9 +148,16 @@ struct EvalStep {
   std::optional<std::size_t> name_prefixes;           // the run's so far: attempts whose "Name:" step 5 took
   std::vector<std::string> prompt_has, prompt_lacks;  // Expect: in the last dialogue request's messages, or not
   std::string flags;                                  // Flags: a fixture flag state's name
-  std::size_t who = 0;                                // Move: 0 the partner, n the n-th extra
+  // Move, Strike, Slay, Attack, Fell and an Unasked with `heard`: 0 the partner, n the n-th extra.
+  std::size_t who = 0;
   std::int64_t pt = 0;                                // Load: the older save's play time, ms
   std::string choice;                                 // Choose: forget | keep | new
+  core::OwnMotive motive = core::OwnMotive::GreetPlayer;  // Unasked: why the line is said
+  std::size_t subject = 1;                            // Unasked, autonomy: which of the persona's subjects, from 1
+  std::string other, to;                              // Unasked: the other's name; to whom an answer or a remark goes
+  std::string heard, heard_to;                        // Unasked, answer: the words `who` said, and to whom
+  // Unasked, talk_ended: the talk's last lines in order, each with whether the Tarnished said it.
+  std::vector<std::pair<bool, std::string>> last;
   std::optional<std::string> mode;                    // Expect: the store's mode
   struct Fact {
     std::string persona, key, value;
@@ -152,10 +182,19 @@ struct EvalScenario {
   bool subtitles = true;
   std::optional<std::string> flags;  // the fixture flag state the world starts in
   bool walk = false;                  // the snapshots' place walks the state's reached regions (above)
+  bool meet = false;                  // the walk ends where the persona's active stage stands (above)
   bool store = false;                 // the core against en-store on a temporary folder
   std::string character = "Vessel";   // the Tarnished's name, invented
+  // `[world.look]`: how the Tarnished looks (block 9; here.hpp): the body, "A" or "B", and what the game would call the
+  // armour on the body and the weapon carried, each in invented words, asked for and answered as in the game.
+  struct Look {
+    proto::BodyType body = proto::BodyType::Unknown;
+    std::string worn, held;
+  };
+  std::optional<Look> look;
   struct Extra {
     std::uint32_t param = 0;
+    std::string card;  // in place of a row: one of the cards' kind, its match taken as verified (scn_core.hpp)
     float distance_m = 0, bearing_deg = 0;
   };
   std::vector<Extra> extras;
@@ -192,6 +231,15 @@ struct EvalTurn {
   [[nodiscard]] std::optional<std::size_t> regeneration(const std::vector<TapAttempt>& all) const;
 };
 
+// The prompt of a line said unasked (the step `unasked`), and how its answer is read (own_lines.hpp's own_reading).
+struct EvalUnasked {
+  std::string motive;                  // "greet_player", ...
+  std::string about;                   // what the motive names: the beckon, the subject, the other's name; or ""
+  std::vector<proto::Message> prompt;
+  std::string flags;                   // the fixture flag state the world was in, or "" for none
+  ReplyContext context;
+};
+
 struct EvalRun {
   std::string scenario;
   std::string persona;
@@ -200,6 +248,7 @@ struct EvalRun {
   std::string register_name;  // the persona's register: "archaic-regal", "formal", ...
   std::vector<std::string> topics;  // its stages' `forbid` topics, eval-only (the test questions', NPC §12.1)
   std::vector<EvalTurn> turns;
+  std::vector<EvalUnasked> unasked;  // the step `unasked`'s prompts, in order
   std::vector<TapAttempt> attempts;  // every reply attempt the conversation opened, with its context and counts
   std::vector<std::string> toasts;  // every toast that went up
   std::vector<std::string> endings;
@@ -223,6 +272,9 @@ struct EvalOptions {
   // A scripted model's script given whole, in place of the scenario's `mock` file (the probe sets' runs, whose lines
   // the tool writes: eval_probes.hpp).
   std::optional<MockScript> script;
+  // The world with only the fields that EldenNet's own table of the game gives (as_table.hpp): what a talk is like in
+  // the game itself, where the scenarios fill every field.
+  bool as_table = false;
 };
 
 // Runs the scenario through a fresh core loaded with the built-in content, the scenario's overrides and the arm's, in

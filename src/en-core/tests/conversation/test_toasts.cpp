@@ -43,7 +43,7 @@ TEST_CASE("one per error class per minute") {
   t.step(0, false);
   t.step(7000, false);
   CHECK_FALSE(t.post(ToastClass::Timeout, ToastLevel::Error, "No answer: provider timed out", 30000));
-  CHECK(t.post(ToastClass::Auth, ToastLevel::Error, "API key rejected: paste it again on AI › Providers", 30000));  // another class
+  CHECK(t.post(ToastClass::Auth, ToastLevel::Error, "API key rejected: paste it again on AI › Models and servers", 30000));  // another class
   CHECK(t.post(ToastClass::Timeout, ToastLevel::Error, "No answer: provider timed out", 60000));
 }
 
@@ -56,6 +56,24 @@ TEST_CASE("held while a boss fight lasts, shown when it ends") {
   CHECK(t.waiting() == 1);
   t.step(21000, false);
   CHECK(texts(t) == std::vector<std::string>{"Not now: danger is near."});
+}
+
+TEST_CASE("taken down while the game hides its HUD, and shown anew after") {
+  Toasts t;
+  t.post(ToastClass::Fault, ToastLevel::Error, "a fault", 0);
+  t.post(ToastClass::Status, ToastLevel::Info, "asleep", 0);
+  t.step(0, false);
+  CHECK(texts(t).size() == 2);
+  t.step(3000, false, true);
+  CHECK(texts(t).empty());
+  CHECK(t.waiting() == 2);
+  t.step(50000, false, true);
+  t.step(51000, false);
+  CHECK(texts(t) == std::vector<std::string>{"a fault", "asleep"});
+  t.step(56999, false);
+  CHECK(texts(t).size() == 2);  // their whole time again
+  t.step(57000, false);
+  CHECK(texts(t).empty());
 }
 
 TEST_CASE("the queue holds eight, dropping the oldest info toast first; error before degradation before info") {

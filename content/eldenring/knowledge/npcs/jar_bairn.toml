@@ -31,7 +31,7 @@ id      = "raided"
 block   = "self"
 when    = ["during('raided')"]
 spoiler = 2
-text    = "Poachers attacked the village. The knight who tended it fought them, and lies badly hurt."
+text    = "Poachers attacked the village. The knight who tended it fought them, and was badly hurt."
 
 # After the raid (level 2): the knight dead.
 [[segment]]

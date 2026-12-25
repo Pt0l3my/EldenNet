@@ -1,0 +1,57 @@
+# V32: everyday life (docs/lore/reviews/V32 on docs/lore). Six people, six everyday questions, each at a first meeting,
+# in two arms: `positive` is the game as it ships, where these wordings bring no line of the library; `known` holds two
+# standing lines on what anyone on the roads knows. The last question is small talk: the lines must not leak into it.
+#   eldennet-engine eval --set tests/v32/v32.toml --jobpack <folder>
+schema = 1
+name = "v32"
+
+[arm.known]
+overrides = "arms/known"
+
+[[run]]
+pack = "v32-everyday-life"
+code = "ev"
+kind = "test_question"
+scenario = "../scenarios/talk/v32-kale.toml"
+arms = ["positive", "known"]
+repeat = 2
+
+[[run]]
+pack = "v32-everyday-life"
+code = "ev"
+kind = "test_question"
+scenario = "../scenarios/talk/v32-irina.toml"
+arms = ["positive", "known"]
+repeat = 2
+
+[[run]]
+pack = "v32-everyday-life"
+code = "ev"
+kind = "test_question"
+scenario = "../scenarios/talk/v32-boc.toml"
+arms = ["positive", "known"]
+repeat = 2
+
+[[run]]
+pack = "v32-everyday-life"
+code = "ev"
+kind = "test_question"
+scenario = "../scenarios/talk/v32-thops.toml"
+arms = ["positive", "known"]
+repeat = 2
+
+[[run]]
+pack = "v32-everyday-life"
+code = "ev"
+kind = "test_question"
+scenario = "../scenarios/talk/v32-roderika.toml"
+arms = ["positive", "known"]
+repeat = 2
+
+[[run]]
+pack = "v32-everyday-life"
+code = "ev"
+kind = "test_question"
+scenario = "../scenarios/talk/v32-yura.toml"
+arms = ["positive", "known"]
+repeat = 2

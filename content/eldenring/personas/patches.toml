@@ -1,9 +1,9 @@
-# Patches, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2), never
-# from the game's text. A sly robber and trader, met first in a cave by a river on the grassland. An unbound draft: the
-# persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads
-# his block (his stage track came with S14.1.c's first batch, 2026-12-11). Only what a stranger meets at the first meeting is here: no field holds a
-# later truth, which goes in his knowledge file behind its stage (O46, O86). No title (O196). What he is and whom he
-# serves, and his tags, are Lore's F1 values, verbatim (O193). Every field waits for review (O43, O45, O46, O194).
+# Patches, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2), never from
+# the game's text. A sly robber and trader, met first in a cave by a river on the grassland. Bound by
+# identity/personas.toml, each row held to its name by the names' check (DP38; his stage track came with S14.1.c's first
+# batch, 2026-12-11). Only what a stranger meets at the first meeting is here: no field holds a later truth, which goes
+# in his knowledge file behind its stage (O46, O86). No title (O196). What he is and whom he serves, and his tags, are
+# Lore's F1 values, verbatim (O193). Every field waits for review (O43, O45, O46, O194).
 id = "patches"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -11,6 +11,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P11-the-first-stage-tracks, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Patches"
+seen_as = "a bald man in scavenged leather, with a sly grin"
 tags = { race = "human" }           # O193, F1: no faction
 register = "colloquial"
 reply_words_max = 35
@@ -54,9 +55,22 @@ tics = [ { text = "A bargain's a bargain", max_per_conversation = 1 } ]
 # The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
 # knowledge/npcs/patches.toml (proposal 0006), written by the Lore session.
 
+[companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
+skills = "A spear, held from behind a shield as tall as he is. Pokes, hides, and keeps the way out in view."
+beside = "Grumbles about the odds, takes the credit for whatever goes well, and lets others go first. Talks of leaving before the end."
+
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Oh, hello there! No need for weapons, friend.", "Well, look who it is. Care to see my wares?", "Welcome, welcome! Mind your step."]
 beckon = ["Psst. Friend. Over here.", "A moment, friend. I've a bargain for you.", "Hold on, hold on. Let's talk."]
+# The combat keys (NPC §9.11): Lore's sheet S1, final; a stage may carry a set of its own or bar them.
+engaged     = ["Oh, now you've done it, friend.", "Well, somebody's got to come out on top.", "Easy now! Let's get this over with."]
+struck_hard = ["Steady on, that really hurt!", "Ow! No call for that, friend!", "You brute! Mind the shield!"]
+low_hp      = ["Ow, ow! This is going all wrong!", "Oh, I'm done for. Truly done for!", "Enough! I've had my fill of this!"]
+ally_fell   = ["Oh, that's bad. That's very bad.", "Well, they're gone. Time to think of myself.", "Down? Then who's watching my back?"]
+foe_fell    = ["Never doubted it for a moment.", "Well, well. Anything worth taking on that one?", "There! Easy as picking pockets."]
+status_self = ["I feel dreadful. Something's wrong with me!", "Ugh, what's it doing to me?", "I'm in a bad way! Somebody do something!"]
+status_warn = ["Friend, you're in a state. Mend it, quick!", "That's got hold of you. I'd be worried.", "Whatever that is, keep it off me!"]
+answer      = ["Right you are, friend!", "All right, all right!", "Yes, yes, I heard!"]
 
 [awareness]                         # MEM §12.2
 home = ["limgrave"]
@@ -65,6 +79,9 @@ news = "eager"                      # O30: he listens for anything he can use; c
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 been   = ["stormveil"]
 kinds  = ["folk", "trader", "traveller", "lowly", "robber"]
+[[belongs.also]]                    # the manor's guest, while he keeps there (B29)
+faction = "volcano_manor"
+when    = ["since('manor_reunion') && !since('last_shop')"]
 
 [[belongs.tie]]                     # him, as his marks tell it
 to     = "lore.places.limgrave.river#waylaid"
@@ -129,15 +146,21 @@ to      = "lore.places.volcano_manor.house"
 when    = ["since('manor_reunion')"]
 spoiler = 2
 
+[[belongs.tie]]                     # where he lies hurt, as fact (B27)
+to      = "lore.places.altus.shaded_castle#base"
+when    = ["since('wounded')"]
+spoiler = 2
+
 [[stages]]
 id = "cave"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q1), never rendered
+forbid = ["whose house he later joins, and what it does", "how he treats the Tarnished when next they meet"]
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You keep to a cave by a river on the grassland, taking what you can from those who wander in, and trading with those you cannot rob."
-where = "in a cave by a river on the grassland"
+where = "in Murkwater Cave, by a river in Limgrave"
 mood = "sly, watching for an easy mark"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The cave's master"
 journey = "He came at the Tarnished as the master of a thieves' cave, and begged off when the fight went against him."
 
@@ -150,10 +173,10 @@ journey = "He came at the Tarnished as the master of a thieves' cave, and begged
 
 [[stages]]
 id = "lake"
-when = "flag('patches.lake')"       # +7
+when = "passed('patches.lake')"       # +7; kept, as +8 is no step of ours
 at = "liurnia"
 road = "You've set up shop on a quiet isle in the lake country, selling odds and ends and keeping your head down."
-where = "on a quiet isle in the shallows of the lake country"
+where = "on a quiet isle in the shallows of Liurnia's lake"
 mood = "cheerful, shifty"
 journey_title = "The isle"
 journey = "He was found keeping shop on an isle in the shallows of the lake country."
@@ -173,16 +196,16 @@ id = "manor_reunion"
 when = "flag('patches.manor')"      # +9
 at = "volcano_manor"
 road = "You're lying low among the manor's strange company, with an eye on who might be worth fleecing."
-where = "in the entrance hall of the manor on the burning mountain"
+where = "in the entrance hall of Volcano Manor, on Mount Gelmir"
 mood = "at ease, sly"
 journey_title = "The manor's guest"
 journey = "He was found in the hall of the Volcano Manor as its guest, after the Tarnished had joined the house."
 
 [[stages]]
 id = "manor_gift"
-when = "flag('patches.contract')"   # no label names it (id 0; tracks.md §9)
+when = "flag('patches.contract')"   # by its item (B59; tracks.md §9)
 road = "You're settled in at the manor, and you've passed the Tarnished a piece of the house's business you'd sooner leave to someone else."
-where = "in the entrance hall of the manor on the burning mountain"
+where = "in the entrance hall of Volcano Manor, on Mount Gelmir"
 mood = "sly, a little relieved"
 journey_title = "A contract passed on"
 journey = "He passed on to the Tarnished a contract that had been sent to him."
@@ -190,19 +213,21 @@ journey = "He passed on to the Tarnished a contract that had been sent to him."
 [[stages]]
 id = "wounded"
 when = "flag('patches.wounded')"    # +10 (was `highwayman`, tracks.md §9)
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 at = "altus"
 road = "You lie hurt in a castle on the plateau, sorry for yourself and in no state to rob anyone."
-where = "lying hurt in a castle on the plateau"
+where = "lying hurt in the Shaded Castle, on the Altus Plateau"
 mood = "sore, sorry for himself"
 journey_title = "The errand"
 journey = "He lay hurt in a castle on the plateau, and asked the Tarnished to carry something of his to the lady of the manor."
 
 [[stages]]
 id = "last_shop"
-when = "flag('patches.ambush_again') || flag('patches.last_shop')"   # +11, then +12: his first cave again
+# +11, then +12 and +14: his first cave again
+when = "flag('patches.ambush_again') || flag('patches.last_shop') || flag('patches.begged_off')"
 at = "limgrave"
 road = "You've settled down to plain trading at last in your old cave, or so you'd have anyone believe."
-where = "back in your old cave by the river on the grassland"
+where = "back in your old place, Murkwater Cave, by the river in Limgrave"
 mood = "easygoing, unrepentant"
 journey_title = "Home again"
 journey = "Back in his first cave, he came at the Tarnished as its master once more, knew them, and went back to keeping shop."

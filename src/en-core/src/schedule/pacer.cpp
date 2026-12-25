@@ -28,6 +28,24 @@ const char* to_string(LineClass c) noexcept {
   return "combat";
 }
 
+const char* to_string(PaceHold h) noexcept {
+  switch (h) {
+    case PaceHold::None:
+      return "none";
+    case PaceHold::Cooldown:
+      return "cooldown";
+    case PaceHold::Asked:
+      return "asked";
+    case PaceHold::Gap:
+      return "gap";
+    case PaceHold::GroupGap:
+      return "group_gap";
+    case PaceHold::Window:
+      return "window";
+  }
+  return "none";
+}
+
 bool pace_before(const PaceRequest& a, const PaceRequest& b) noexcept {
   return std::make_tuple(a.cls, a.priority, b.event_mono, a.order, a.id) <
          std::make_tuple(b.cls, b.priority, a.event_mono, b.order, b.id);
@@ -76,35 +94,46 @@ bool Pacer::cooling(std::string_view key, PlayMs now) const noexcept {
   return it != cooling_.end() && it->second.until > now;
 }
 
-bool Pacer::key_free(std::string_view key, PlayMs now) const noexcept {
-  if (key.empty()) return true;
-  if (cooling(key, now)) return false;
-  return std::none_of(reservations_.begin(), reservations_.end(),
-                      [&](const auto& r) { return r.second.request.key == key; });
-}
-
-bool Pacer::group_ready(std::uint64_t group, PlayMs now) const noexcept {
-  if (group == 0) return true;
-  const auto it = groups_.find(group);
-  return it == groups_.end() || now - it->second >= ms_of(pacing_.group_gap_s);
-}
-
-bool Pacer::gaps_met(const PaceRequest& r, PlayMs now) const noexcept {
-  if (r.exempt) return true;
-  if (last_line_ && now - *last_line_ < ms_of(pacing_.gap_s)) return false;
-  if (r.cls == LineClass::Combat && r.group != 0) {
-    if (const auto it = groups_.find(r.group); it != groups_.end() && now - it->second < ms_of(pacing_.group_gap_s)) {
-      return false;
-    }
+PaceWhy Pacer::key_why(std::string_view key, PlayMs now) const noexcept {
+  if (key.empty()) return {};
+  if (const auto it = cooling_.find(key); it != cooling_.end() && it->second.until > now) {
+    return {PaceHold::Cooldown, it->second.until};
   }
-  return true;
+  const bool asked = std::any_of(reservations_.begin(), reservations_.end(),
+                                 [&](const auto& r) { return r.second.request.key == key; });
+  return asked ? PaceWhy{PaceHold::Asked, 0} : PaceWhy{};
 }
 
-bool Pacer::admissible(const PaceRequest& r, const PaceClock& now) const {
-  if (!key_free(r.key, now.play)) return false;
-  if (!gaps_met(r, now.play)) return false;
-  if (!r.exempt && in_window(r.cls, now.play) >= cap(r.cls)) return false;
-  return true;
+PaceWhy Pacer::group_why(std::uint64_t group, PlayMs now) const noexcept {
+  if (group == 0) return {};
+  const auto it = groups_.find(group);
+  if (it == groups_.end() || now - it->second >= ms_of(pacing_.group_gap_s)) return {};
+  return {PaceHold::GroupGap, it->second + ms_of(pacing_.group_gap_s)};
+}
+
+PaceWhy Pacer::gaps(const PaceRequest& r, PlayMs now) const noexcept {
+  if (r.exempt) return {};
+  if (last_line_ && now - *last_line_ < ms_of(pacing_.gap_s)) {
+    return {PaceHold::Gap, *last_line_ + ms_of(pacing_.gap_s)};
+  }
+  return r.cls == LineClass::Combat ? group_why(r.group, now) : PaceWhy{};
+}
+
+PaceWhy Pacer::why(const PaceRequest& r, const PaceClock& now) const {
+  if (const PaceWhy k = key_why(r.key, now.play); k.hold != PaceHold::None) return k;
+  if (const PaceWhy g = gaps(r, now.play); g.hold != PaceHold::None) return g;
+  if (r.exempt) return {};
+  const std::size_t most = cap(r.cls);
+  const std::size_t used = in_window(r.cls, now.play);
+  if (used < most) return {};
+  // The slot that frees next: the oldest entry past which fewer than the cap are left.
+  std::vector<PlayMs> ages;
+  for (const Entry& e : window_[class_index(r.cls)]) {
+    if (e.reservation == 0 && now.play - e.t < window_ms()) ages.push_back(e.t);
+  }
+  std::sort(ages.begin(), ages.end());
+  const std::size_t frees = used - most;
+  return {PaceHold::Window, most != 0 && frees < ages.size() ? ages[frees] + window_ms() : 0};
 }
 
 void Pacer::record(const PaceRequest& r, PlayMs at) {
@@ -125,8 +154,18 @@ void Pacer::record(const PaceRequest& r, PlayMs at) {
 
 std::optional<PaceRequest> Pacer::step(const PaceClock& now, const Holds& holds) {
   // 1. Expired, of an older epoch, or held by a gate.
+  gone_.clear();
   std::erase_if(waiting_, [&](const PaceRequest& r) {
-    return now.mono >= r.deadline || r.epoch != epoch_ || (holds && !holds(r));
+    if (r.epoch != epoch_) return true;
+    if (now.mono >= r.deadline) {
+      gone_.push_back(Gone{r.id, Gone::Why::Late, why(r, now)});
+      return true;
+    }
+    if (holds && !holds(r)) {
+      gone_.push_back(Gone{r.id, Gone::Why::Held, {}});
+      return true;
+    }
+    return false;
   });
   if (waiting_.empty()) return std::nullopt;
   // 2. The merge, best first.
@@ -137,7 +176,10 @@ std::optional<PaceRequest> Pacer::step(const PaceClock& now, const Holds& holds)
     const auto speaker = std::make_tuple(r.cls, 's', r.speaker);
     const auto group = std::make_tuple(r.cls, 'g', r.group);
     const bool by_group = r.group != 0 && r.cls != LineClass::Ambient;
-    if (taken.count(speaker) != 0 || (by_group && taken.count(group) != 0)) continue;
+    if (taken.count(speaker) != 0 || (by_group && taken.count(group) != 0)) {
+      gone_.push_back(Gone{r.id, Gone::Why::Beaten, {}});
+      continue;
+    }
     taken.insert(speaker);
     if (by_group) taken.insert(group);
     kept.push_back(std::move(r));
@@ -155,7 +197,10 @@ std::optional<PaceRequest> Pacer::step(const PaceClock& now, const Holds& holds)
   // 5. One waits per class: the best of what is left.
   std::array<bool, kLineClassCount> has{};
   for (PaceRequest& r : kept) {
-    if (has[class_index(r.cls)]) continue;
+    if (has[class_index(r.cls)]) {
+      gone_.push_back(Gone{r.id, Gone::Why::Beaten, {}});
+      continue;
+    }
     has[class_index(r.cls)] = true;
     waiting_.push_back(std::move(r));
   }
@@ -179,7 +224,7 @@ bool Pacer::shown(std::uint64_t reservation, const PaceClock& now) {
   if (it == reservations_.end()) return false;
   const PaceRequest r = it->second.request;
   const bool at_send = it->second.cooldown_at_send;
-  if (!gaps_met(r, now.play)) {
+  if (gaps(r, now.play).hold != PaceHold::None) {
     ended(reservation);
     return false;
   }

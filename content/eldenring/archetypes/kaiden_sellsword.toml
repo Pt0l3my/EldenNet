@@ -13,7 +13,6 @@ bark_words_max = 10
 lexicon = []
 ambient = true
 replies = true
-hostile_default = true
 what_they_are = "A hired blade who fights from the saddle, loyal to the coin until a better offer comes along."
 allegiance = "whoever pays, for as long as they pay, and the company's own captain above all"
 home = "open roads and the camps of whoever is paying, mostly from the saddle"
@@ -63,7 +62,7 @@ engaged = [
 ]
 struck_hard = [
   "Ugh! That cost me.",
-  "Watch the horse, watch the horse!",
+  "Argh! Keep your distance!",
   "Paid too little for this!",
 ]
 low_hp = [
@@ -72,9 +71,9 @@ low_hp = [
   "This is no way to earn a coin...",
 ]
 ally_fell = [
-  "Lost a rider! Close up!",
+  "Lost one! Close up!",
   "There goes their share.",
-  "Somebody grab that horse!",
+  "Don't stop for the fallen!",
 ]
 foe_fell = [
   "Done. Mark it paid.",
@@ -107,8 +106,8 @@ idle = [
   "Should've signed with the other company.",
 ]
 addressed = [
-  "Got coin? Then we can talk.",
-  "Not interested unless you're paying.",
+  "Somebody else is paying me today.",
+  "Save your breath. I've had my pay.",
   "Move along. The captain's watching.",
 ]
 greet_npc = [

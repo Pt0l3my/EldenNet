@@ -3,10 +3,12 @@
 // and C4: a session whose gate never opens sends nothing, whatever the player does. All data is invented.
 #include <doctest.h>
 
+#include <algorithm>
 #include <array>
 #include <string>
 #include <vector>
 
+#include "en/core/calls.hpp"
 #include "en/core/core.hpp"
 #include "en/core/stubs.hpp"
 #include "../snapshots.hpp"
@@ -114,6 +116,29 @@ TEST_CASE("a whole session: boot, the world, the talk key, a line, a reply shown
   CHECK(s.core.log().events().back().reason == EndReason::Travel);
 }
 
+TEST_CASE("a name typed askew in a talk: the reply's call says how it was read; a line with none says nothing (B87)") {
+  Session s;
+  REQUIRE(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
+  (void)s.feed(in(data_ready()));
+  (void)s.feed(CoreInput{proto::NetHealth{true}});
+  (void)s.feed(in(playthrough_ready()));
+  s.world(30);
+  (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  std::string line = "Who is malania?";
+  std::vector<proto::NameRead> want{{"malania", "malenia"}};
+  SUBCASE("a name askew") {}
+  SUBCASE("none") {
+    line = "Is the lamp yours?";
+    want.clear();
+  }
+  const Outputs o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{line}}});
+  REQUIRE(o.requests.size() == 1);
+  CallRecord calls;
+  for (const CallNote& n : o.calls) calls.note(n, 1000);
+  REQUIRE(calls.view().rows.size() == 1);
+  CHECK(calls.view().rows[0].names_read == want);
+}
+
 TEST_CASE("the pictures' framing: a persona's feet and the newest snapshot's camera; none without either") {
   Session s;
   CHECK(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
@@ -146,6 +171,36 @@ TEST_CASE("the pictures' framing: a persona's feet and the newest snapshot's cam
   CHECK_FALSE(s.core.framing("lantern_keeper"));
 }
 
+TEST_CASE("what the Tarnished perceived lately: the ride in the core's own step, for its time, and in a world alone") {
+  Session s;
+  CHECK(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
+  CHECK(s.core.seen(s.t).now.empty());  // outside a world
+  (void)s.feed(in(data_ready()));
+  (void)s.feed(CoreInput{proto::NetHealth{true}});
+  (void)s.feed(in(playthrough_ready()));
+  s.world(30);
+  REQUIRE(s.core.state().phase == Phase::InWorld);
+  const auto rides = [&] {
+    std::size_t n = 0;
+    for (const proto::SeenEvent& e : s.core.seen(s.t).now) n += e.kind == proto::SeenKind::Mounted ? 1u : 0u;
+    return n;
+  };
+  CHECK(rides() == 0);
+  s.t += 250;
+  proto::WorldSnapshot ride = with_keeper(test::world(s.t));
+  ride.player->riding = true;
+  (void)s.feed(in(ride));
+  CHECK(rides() == 1);  // Augur's own mark, kept with the short-lived entry
+  // Numbered as the store and the pages number journeys: a row of another number is never shown.
+  for (const proto::SeenEvent& e : s.core.seen(s.t).now) CHECK(e.journey == s.core.store().journey());
+  const proto::SeenEvents later = s.core.seen(s.t + 31000);
+  CHECK(std::none_of(later.now.begin(), later.now.end(),
+                     [](const proto::SeenEvent& e) { return e.kind == proto::SeenKind::Mounted; }));  // its 30 s over
+  s.t += 250;
+  (void)s.feed(in(loading(s.t)));
+  CHECK(s.core.seen(s.t).now.empty());
+}
+
 TEST_CASE("in the game's realm the test persona never resolves, so the talk key opens nothing") {
   Session s;
   CHECK(s.core.load_content(content_with_overrides(), Realm::Game).empty());
@@ -175,17 +230,23 @@ TEST_CASE("C4: with the gate closed nothing is ever sent, whatever the player do
   CHECK(s.core.log().events().empty());
 }
 
-TEST_CASE("the built-in content loads in the game's realm: the pilot's lead row binds, the test persona's none") {
+TEST_CASE("the built-in content loads in the game's realm: the shipped rows bind, the test persona's none") {
   Core core;
   CHECK(core.load_content(builtin_content(), Realm::Game).empty());
-  CHECK(core.directory().size() == 43);  // Kalé, forty-one unbound drafts (S14.1.b, no row) and the test persona
-  CHECK(core.directory().index().rows() == 1);
+  // Kalé, forty-two drafts (S14.1.b) and the test persona.
+  CHECK(persona_rows(core.directory().pack().rows) == 44);
+  std::size_t rows = 0;
+  for (const PersonaRow& r : core.directory().pack().rows) {
+    rows += r.test_only ? 0 : r.npc_params.size() + r.entity_ids.size() + r.bars.size();
+  }
+  CHECK(rows > 0);
+  CHECK(core.directory().index().rows() == rows);
   std::vector<ContentFile> broken = builtin_content();
   for (ContentFile& f : broken) {
     if (f.path == "identity/personas.toml") f.text += "\nunknown_key = 1\n";  // the index: always read
   }
   CHECK_FALSE(core.load_content(broken, Realm::Game).empty());
-  CHECK(core.directory().size() == 43);  // the old content stays
+  CHECK(persona_rows(core.directory().pack().rows) == 44);  // the old content stays
 }
 
 TEST_CASE("content loaded anew while a conversation is open ends it, its request cancelled") {

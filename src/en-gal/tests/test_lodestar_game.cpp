@@ -3972,6 +3972,59 @@ TEST_CASE("in game: the look at the set of players counts its characters, tells 
   CHECK(text->find("\"set_places\": [16, 40]") != std::string::npos);
 }
 
+TEST_CASE("in game: one who leaves the set of players in the middle of a look is not told by what they became") {
+  // The list is copied in one step and its characters in the next, a frame or more later. The invader leaves between
+  // the two and is an ordinary character again: the look must not tell a player of that type.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t manager = w.mem.alloc(0x4000), set = w.mem.alloc(0x100);
+  const std::uint64_t hero = w.mem.alloc(0x100), invader = w.mem.alloc(0x100);
+  w.mem.put<std::uint64_t>(w.at("st_characters"), manager);
+  w.mem.put<std::uint64_t>(manager + 0x2000, set);
+  w.mem.put<std::uint64_t>(manager + 0x3000, hero);
+  w.mem.put<std::uint64_t>(hero, w.base + 0x1000);
+  w.mem.put<std::uint64_t>(hero + 0x8, 0xFFF0'0000'0000'0001ull);
+  w.mem.put<std::uint64_t>(invader, w.base + 0x2000);
+  w.mem.put<std::uint64_t>(invader + 0x8, 0xFFF0'0000'0000'0002ull);
+  w.mem.put<std::uint32_t>(invader + 0x68, 8);
+  w.mem.put<std::uint64_t>(set + 0x10, hero);
+  w.mem.put<std::uint64_t>(set + 0x28, invader);
+  lodestar::SetSeek::Options o;
+  o.image = &w.sys->image();
+  o.image_base = w.base;
+  o.image_size = w.sys->image().size();
+  o.manager_slot = rva(w.at("st_characters"));
+  o.set_word = 0x2000;
+  o.main_player_word = 0x3000;
+  lodestar::SetSeek seek(o);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 70'000'000;
+  const auto look = [&](bool leave) {
+    now += 1'100'000;
+    for (int step = 0; step < 200 && seek.due(now); ++step) {
+      reader.begin_tick();
+      seek.step(gt, reader, now);
+      if (step == 0 && leave) {
+        REQUIRE(seek.due(now));  // the look is not over: its list is copied, its characters are not
+        w.mem.put<std::uint64_t>(set + 0x28, 0);
+        w.mem.put<std::uint32_t>(invader + 0x68, 5);
+      }
+    }
+    REQUIRE_FALSE(seek.due(now));
+  };
+  look(false);
+  look(true);
+  look(false);
+  const lodestar::SetFound f = seek.found();
+  CHECK(f.looks == 3);
+  CHECK(f.self_by[0] == 3);
+  CHECK(f.others_by[0] == 1);  // the first look alone
+  REQUIRE(f.kinds.size() == 1);
+  CHECK(f.kinds[0].value == 8);
+}
+
 TEST_CASE("in game: the search for where near characters are listed notes a handle's and an address's place") {
   // An invented characters manager: at 0x40 a pointer to a list of handles, at 0x60 a pointer to a list of
   // characters' addresses, and at 0x80 a handle kept in the manager's own object.
@@ -4167,8 +4220,9 @@ TEST_CASE("in game: the talk's watch tells the number, matches it with a near ch
   // Text by its shape.
   {
     const auto run = [](std::u16string_view text, bool nul, bool& to_end) {
-      std::vector<std::byte> bytes((text.size() + (nul ? 1 : 0)) * 2);
-      std::memcpy(bytes.data(), text.data(), text.size() * 2);
+      std::vector<std::byte> bytes;
+      for (const char16_t c : text) bytes.insert(bytes.end(), {std::byte(c & 0xFF), std::byte(c >> 8)});
+      if (nul) bytes.insert(bytes.end(), 2, std::byte{0});
       return Seek::text_run(bytes, 0, to_end);
     };
     bool to_end = false;

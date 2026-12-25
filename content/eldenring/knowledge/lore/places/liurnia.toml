@@ -39,13 +39,13 @@ text    = "North beyond Stormveil Castle lies Liurnia, a drowned lake country of
   topics  = ["cliff path", "pass the castle", "around the castle", "another way"]
   text    = "A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by."
 
-# B11: the north of the lake country, reviewed by Lore as the owner delegated (O194). Both open once the journey is
-# under way (one Great Rune held), or while the Tarnished stands in Liurnia (O198). Whose the manor is, and the towers
-# beyond it, are not here.
+# B11: the north of the lake country, reviewed by Lore as the owner delegated (O194). Both open. Whose the manor is,
+# and the towers beyond it, are not here.
 [[entry]]
 id      = "lore.places.liurnia.manor"
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
+audience = ["home:liurnia", "home:stormveil~rumour", "home:raya_lucaria~rumour", "home:altus~rumour", "kind:sorcery~rumour", "kind:learned~rumour", "kind:noble~rumour"]
+when    = ["true"]
+spoiler = 0
 topics  = ["caria manor", "carian manor", "manor in the north"]
 see     = ["lore.places.liurnia.lake_country"]
 src     = ["lore-note:places.liurnia.manor"]
@@ -55,12 +55,34 @@ drafted = "assisted"
 review  = "B11-the-lands-further-on"
 text    = "Caria Manor stands on the heights in the north-west of Liurnia."
 
+  # B27: the house's knights, as the lake country tells of them.
+  [[entry.part]]
+  id      = "knights"
+  audience = ["home:liurnia", "kind:sorcery~rumour", "kind:soldier~rumour"]
+  topics  = ["royal knights", "knights of the manor", "royal house"]
+  text    = "The knights of the lake country's royal house were few, and fought with sword and sorcery together."
+
+  # B38: whose seat it is; left out of B11 for want of a source.
+  [[entry.part]]
+  id      = "seat"
+  topics  = ["whose manor", "royal house", "rennala's house", "carian royal"]
+  lexicon = ["Caria", "Manor", "Rennala"]
+  text    = "Caria Manor is the seat of the lake country's royal house, and that house is Rennala's."
+
+  # B85: the siege that failed.
+  [[entry.part]]
+  id      = "siege"
+  audience = ["home:liurnia", "home:raya_lucaria~rumour", "kind:sorcery~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
+  topics  = ["siege of the manor", "attacked the manor", "manor was attacked", "graves at the manor", "dead at the manor gate", "at the gate of the manor", "died at the manor"]
+  lexicon = ["Caria", "Manor"]
+  text    = "The academy's soldiers once laid siege to Caria Manor. They were beaten, and many of them lie dead by its gate."
+
 [[entry]]
 id      = "lore.places.liurnia.lift"
 audience = ["home:liurnia", "home:altus", "kind:learned~rumour"]
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
-topics  = ["grand lift", "great lift", "dectus", "medallion"]
+when    = ["true"]
+spoiler = 0
+topics  = ["grand lift", "great lift", "dectus", "medallion", "get to the capital", "way to the capital", "road to the capital", "reach the capital", "to the plateau", "reach the plateau", "up to altus"]
 see     = ["lore.places.liurnia.lake_country", "lore.places.altus.plateau"]
 src     = ["lore-note:places.liurnia.lift"]
 lexicon = ["Grand", "Lift", "Dectus", "Altus", "Plateau"]
@@ -70,13 +92,13 @@ review  = "B11-the-lands-further-on"
 text    = "At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who brings both halves of its medallion."
 
 # B16 (the lake country from within): the ground its own people stand on, reviewed by Lore as the owner delegated
-# (O194). All of it opens once the journey is under way (one Great Rune held), like B11's, or while the Tarnished
-# stands in Liurnia (O198); the lake's soldiers, its lobsters and the ways to the academy are filed here for that. What
-# befell the village under the cliffs, the mad village in the north-east and the sealed tower in the lake are not here.
+# (O194). All of it opens, like B11's, or while the Tarnished stands in Liurnia (O198); the lake's soldiers, its
+# lobsters and the ways to the academy are filed here for that. What befell the village under the cliffs, the mad
+# village in the north-east and the sealed tower in the lake are not here.
 [[entry]]
 id      = "lore.places.liurnia.shallows"
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["lake", "shallows", "wading", "drowned town", "crossing the lake"]
 see     = ["lore.places.liurnia.lake_country", "lore.beasts.shore_and_marsh.shallows"]
 src     = ["lore-note:places.liurnia.shallows"]
@@ -101,10 +123,31 @@ text    = "Liurnia's lake is shallow enough to wade or ride across almost anywhe
   topics  = ["lobster", "great lobster", "jet of water", "lake beasts"]
   text    = "Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water."
 
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "irith"
+  topics  = ["church of irith", "church by the cliffs"]
+  lexicon = ["Church", "Irith"]
+  text    = "The Church of Irith stands at the south end of the lake country, not far from the cliffs behind Stormveil Castle."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "rose"
+  topics  = ["rose church", "church of roses", "roses", "isle"]
+  lexicon = ["Rose", "Church"]
+  text    = "The Rose Church is a ruin on an isle in the south-west of Liurnia's lake, overgrown with roses as red as blood."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "boilprawn"
+  topics  = ["prawn", "boilprawn", "shack in the lake", "food"]
+  lexicon = ["Boilprawn", "Shack"]
+  text    = "The Boilprawn Shack stands out in the shallows in the south of Liurnia's lake, and is known for its prawns."
+
 [[entry]]
 id      = "lore.places.liurnia.highways"
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["highway", "east shore", "road north", "bellum highway", "road to the manor"]
 see     = ["lore.places.liurnia.lake_country", "lore.places.liurnia.lift", "lore.places.liurnia.manor"]
 src     = ["lore-note:places.liurnia.highways"]
@@ -129,11 +172,32 @@ text    = "A highway follows the east shore of Liurnia's lake north from the cli
   topics  = ["academy's soldiers", "soldiers of the lake", "camps on the highway", "garrison"]
   text    = "Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take every traveller for an enemy."
 
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "belfries"
+  topics  = ["belfries", "bell towers", "belfry", "waygates"]
+  lexicon = ["Four", "Belfries"]
+  text    = "The Four Belfries stand on a hill west of Liurnia's lake, and there are gates among them that lead somewhere far off."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "study_hall"
+  topics  = ["study hall", "divine tower", "tower of liurnia"]
+  lexicon = ["Carian", "Study", "Hall", "Divine", "Tower"]
+  text    = "The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine Tower of Liurnia."
+
+  # B37: a landmark.
+  [[entry.part]]
+  id      = "wayside_church"
+  topics  = ["bellum church", "church by the highway"]
+  lexicon = ["Bellum", "Church", "Highway"]
+  text    = "Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers camped near it."
+
 [[entry]]
 id      = "lore.places.liurnia.church_of_vows"
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
-topics  = ["church of vows", "absolution", "atonement", "pastor"]
+when    = ["true"]
+spoiler = 0
+topics  = ["church of vows", "absolution", "atonement", "pastor", "forgiveness", "done something bad", "make amends", "be forgiven", "forgiven for", "get forgiven"]
 see     = ["lore.places.liurnia.highways", "lore.history.age_of_the_tree.lake_wars"]
 src     = ["lore-note:places.liurnia.church_of_vows"]
 lexicon = ["Church", "Vows"]
@@ -144,13 +208,20 @@ text    = "The Church of Vows stands on the heights east of Liurnia's lake, and 
 
   [[entry.part]]
   id      = "wedding"
-  topics  = ["wedding", "vows", "queen's marriage"]
+  audience = ["home:liurnia", "home:stormveil~rumour", "home:raya_lucaria~rumour", "home:altus~rumour", "kind:learned~rumour", "kind:faithful~rumour"]
+  topics  = ["wedding", "vows", "queen's marriage", "radagon", "married here", "got married", "wed here", "who was wed"]
   text    = "The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows."
+
+  [[entry.part]]
+  id      = "dew"
+  audience = ["tie:lore.places.liurnia.church_of_vows", "home:liurnia~rumour", "kind:faithful~rumour"]
+  topics  = ["celestial dew", "dew", "forgiveness", "absolution", "basin", "make amends", "atone", "water at the back", "be forgiven", "forgiven for", "get forgiven"]
+  text    = "Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion who wed the queen did so once, and those who were wronged let their grudge go."
 
 [[entry]]
 id      = "lore.places.liurnia.albinauric_village"
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["village of the albinaurics", "albinauric village", "village under the cliffs"]
 see     = ["lore.peoples.albinaurics.made_folk"]
 src     = ["lore-note:places.liurnia.albinauric_village"]
@@ -160,20 +231,18 @@ drafted = "assisted"
 review  = "B16-the-lake-country-from-within"
 text    = "The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake."
 
-  # B18: what befell it, told once the journey is well on. Level 2: who did it, and why, are level 3 and are not here.
+  # B18: what befell it. Who did it, and why, are level 3 and are not here.
   [[entry.part]]
   id      = "fate"
   audience = ["home:liurnia~rumour", "kind:learned~rumour"]
-  when    = ["runes >= 2 && reached('liurnia')"]
-  spoiler = 2
   topics  = ["village put to the sword", "slaughter", "what happened to the village"]
   text    = "The Village of the Albinaurics has been put to the sword, and almost none of its people are left."
 
 [[entry]]
 id      = "lore.places.liurnia.jarburg"
 audience = ["home:liurnia~rumour"]    # a hidden village: hearsay even to its own country (sheet P7)
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["jarburg", "village of jars", "jar village"]
 see     = ["lore.peoples.jars.living_jars"]
 src     = ["lore-note:places.liurnia.jarburg"]
@@ -188,8 +257,8 @@ text    = "Jarburg is a village of living jars, tucked under the cliffs on the e
 # name for it, which stands among the search words only; a second key, and where it lies, are not here.
 [[entry]]
 id      = "lore.places.liurnia.academy_ways"
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["bridge to the academy", "south gate", "east gate", "way into the academy"]
 see     = ["lore.places.raya_lucaria.academy", "lore.places.liurnia.shallows"]
 src     = ["lore-note:places.liurnia.academy_ways"]
@@ -200,21 +269,27 @@ text    = "Bridges reach the academy's rock from the south and from the east, an
 
   [[entry.part]]
   id      = "key"
-  topics  = ["academy key", "glintstone key", "key to the academy", "seal on the gates"]
+  topics  = ["academy key", "glintstone key", "key to the academy", "seal on the gates", "kind of key", "spare key", "what key", "the key look", "open the gates"]
   text    = "The academy's key is a piece of glintstone that answers to the seal on its gates."
 
   [[entry.part]]
   id      = "key_where"
   audience = ["home:liurnia~rumour", "home:raya_lucaria~rumour"]    # "is said to lie": hearsay to those who live there
   topics  = ["where a key lies", "islet", "sleeping dragon"]
-  text    = "A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps."
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps."
+    [[entry.part.version]]
+    # B84: he has fallen. It says neither who felled him nor that anyone did.
+    when    = ["flag('boss.islet_dragon')"]
+    text    = "A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep."
 
 # B18: the towers behind the manor, as the map names them: where three of the eight first met at level 2 stand.
 [[entry]]
 id      = "lore.places.liurnia.three_sisters"
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
-topics  = ["three sisters", "three towers", "towers behind the manor"]
+when    = ["true"]
+spoiler = 0
+topics  = ["three sisters", "three towers", "towers behind the manor", "ranni's rise", "renna's rise", "seluvis's rise", "other towers", "the other tower", "these towers", "those towers", "whose tower"]
 see     = ["lore.places.liurnia.manor"]
 src     = ["lore-note:places.liurnia.three_sisters"]
 lexicon = ["Three", "Sisters", "Caria", "Manor"]
@@ -222,3 +297,28 @@ content = "base"
 drafted = "assisted"
 review  = "B18-the-middle-of-the-journey"
 text    = "The Three Sisters are three towers on a high shelf of land behind Caria Manor."
+
+[[entry]]
+id      = "lore.places.liurnia.frenzy_tower"
+when    = ["true"]
+spoiler = 0
+topics  = ["frenzy-flaming tower", "frenzy tower", "burning tower", "tower with a yellow light", "tower of fire", "fire on that tower"]
+see     = ["lore.places.liurnia.lift", "lore.powers.frenzy.yellow_madness"]
+src     = ["lore-note:places.liurnia.frenzy_tower"]
+lexicon = ["Frenzy-Flaming", "Tower", "Grand", "Lift", "Dectus"]
+content = "base"
+drafted = "assisted"
+review  = "B28-landmarks"
+text    = "South of the Grand Lift of Dectus stands the Frenzy-Flaming Tower. A yellow fire burned on it, and took the wits of whoever stayed in its sight."
+
+  [[entry.part]]
+  id      = "village"
+  topics  = ["frenzied flame village", "mad village", "frenzied village"]
+  lexicon = ["Frenzied", "Flame", "Village"]
+  text    = "Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind."
+
+  [[entry.part]]
+  id      = "church"
+  topics  = ["church of inhibition", "church on the hill"]
+  lexicon = ["Church", "Inhibition", "Frenzied", "Flame", "Village"]
+  text    = "The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village."

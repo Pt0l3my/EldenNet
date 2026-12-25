@@ -4,6 +4,7 @@
 #include <doctest.h>
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../identity/who_rig.hpp"
@@ -163,6 +164,11 @@ TEST_CASE("gates: the line's world: loading, the HUD, banners, the epoch and a c
   Rig r;
   r.soldier(1, {5, 0, 0});
   CHECK(r.held("player_fell", 1) == Held::None);
+  r.w.player_dead = true;  // some seconds before the banner: a foe's line for a comrade must not come in between
+  CHECK(r.held("engaged", 1) == Held::Banner);
+  CHECK(r.held("player_fell", 1) == Held::None);
+  r.w.player_dead = false;
+  CHECK(r.held("engaged", 1) == Held::None);
   r.w.banner = 3;
   CHECK(r.held("engaged", 1) == Held::Banner);
   CHECK(r.held("player_fell", 1) == Held::None);  // the gloat, before the death banner
@@ -212,8 +218,23 @@ TEST_CASE("gates: the speaker: alive, conscious, a voice, allowed, in the fight 
   r.behaviour.allow["card:godrick_soldier"] = no_combat;
   CHECK(r.held("engaged", 1) == Held::Allowed);
   r.behaviour.allow.clear();
+  AllowSet silent;  // `dialogue` off silences it, whatever else is on (DESIGN §7.6)
+  silent.keys[static_cast<std::size_t>(Allow::Dialogue)] = false;
+  r.behaviour.allow["kind:humanoid"] = silent;
+  CHECK(r.held("engaged", 1) == Held::Allowed);
+  r.behaviour.allow.clear();
   r.w.actors[0].engaged = false;
   CHECK(r.held("engaged", 1) == Held::NotInFight);
+  // The last foe's fall ends the fight: who was in it within 30 s may still say a word of it, and of nothing else.
+  CHECK(r.held("foe_fell", 1) == Held::NotInFight);
+  const Mono then = std::exchange(r.w.now.mono, 40000);
+  r.w.actors[0].engaged_last = 9999;
+  CHECK(r.held("foe_fell", 1) == Held::NotInFight);
+  r.w.actors[0].engaged_last = 10000;
+  CHECK(r.held("foe_fell", 1) == Held::None);
+  CHECK(r.held("engaged", 1) == Held::NotInFight);
+  r.w.now.mono = then;
+  r.w.actors[0].engaged_last = 0;
   r.w.actors[0].engaged = true;
   r.w.actors[0].dist_m = 41;
   CHECK(r.held("engaged", 1) == Held::NotInFight);  // range.fight_m 40
@@ -301,6 +322,59 @@ augur::ActorRef card_ref(std::uint64_t h) {
 
 }  // namespace
 
+TEST_CASE("gates: once every talk is told, someone at peace nearby holds no line, and a foe still does") {
+  for (const Voicer kind : {Voicer::Named, Voicer::Merchant}) {
+    Rig r;
+    r.soldier(1, {5, 0, 0});
+    r.other(2, {5, 6, 0}, kind, "bystander");
+    CHECK(r.held("engaged", 1) != Held::None);
+    r.checks.s3_observer = Rig::ci();
+    CHECK(r.held("engaged", 1) == Held::None);
+    r.w.native_talk = true;  // heard: the talk itself holds it
+    CHECK(r.held("engaged", 1) == Held::NativeTalk);
+    r.w.native_talk = false;
+    // A foe's shouts are no talk: its own kind's detector is still asked for.
+    r.w.actors[1].hostile = true;
+    CHECK(r.held("engaged", 1) == Held::ScriptedNear);
+    r.w.actors[1].hostile = false;
+    r.w.actors[1].engaged = true;
+    CHECK(r.held("engaged", 1) == Held::ScriptedNear);
+  }
+  Rig r;  // and a kind that may shout at any time
+  r.checks.s3_observer = Rig::ci();
+  r.soldier(1, {5, 0, 0});
+  r.other(2, {5, 6, 0}, Voicer::Invader, "invader");
+  CHECK(r.held("engaged", 1) == Held::ScriptedNear);
+}
+
+TEST_CASE("gates: a call-out's: a calm card's voice with nothing scripted near, and no sleep signal asked for") {
+  const auto held = [](auto change) {
+    Rig r;
+    r.soldier(1, {15, 0, 0}).engaged = false;
+    change(r);
+    return callout_gate(r.w.actors[0], r.w, r.c());
+  };
+  CHECK(held([](Rig&) {}) == Held::None);  // the shipped record: S8 is not verified, and is not asked (O44)
+  CHECK(held([](Rig& r) { r.w.actors[0].asleep = true; }) == Held::Speaker);
+  CHECK(held([](Rig& r) { r.w.actors[0].dead = true; }) == Held::Speaker);
+  CHECK(held([](Rig& r) { r.w.actors[0].voice = false; }) == Held::Voice);
+  CHECK(held([](Rig& r) { r.w.actors[0].combat_only = true; }) == Held::Voice);
+  CHECK(held([](Rig& r) { r.behaviour.features.callout = false; }) == Held::Allowed);
+  CHECK(held([](Rig& r) { r.w.active = false; }) == Held::Inactive);
+  CHECK(held([](Rig& r) { r.w.hud_default = false; }) == Held::Hud);
+  CHECK(held([](Rig& r) { r.w.banner = true; }) == Held::Banner);
+  CHECK(held([](Rig& r) { r.w.boss_active = true; }) == Held::Boss);
+  CHECK(held([](Rig& r) { r.w.actors[0].engaged = true; }) == Held::Fight);
+  CHECK(held([](Rig& r) { r.w.player_engaged = true; }) == Held::Fight);
+  CHECK(held([](Rig& r) { r.w.native_talk = true; }) == Held::NativeTalk);
+  CHECK(held([](Rig& r) { r.w.actors[0].scripted = Scripted::Unknown, r.w.actors[0].voicer = Voicer::Card; }) ==
+        Held::ScriptedNear);
+  CHECK(held([](Rig& r) { r.persona(2, {15, 0, 5}); }) == Held::PersonaNear);
+  Rig p;
+  p.persona(2, {15, 0, 0}).engaged = false;
+  CHECK(callout_gate(p.w.actors[0], p.w, p.c()) == Held::Voice);  // a persona is talked with, never called out to
+}
+
 TEST_CASE("speaker rules: each picks by its rule; ties within 2 m prefer on screen, then the lower handle") {
   Rig r;
   const Eligible any = [](const BarkActor&) { return true; };
@@ -344,6 +418,31 @@ TEST_CASE("speaker rules: each picks by its rule; ties within 2 m prefer on scre
   r.w.actors[1].side = augur::SideId{};  // the Tarnished's side, as a test world may say
   r.w.actors[1].engaged_last = 39000;
   CHECK(pick_speaker(*r.triggers.find("foe_fell"), event_of(kn), r.w, any) == proto::ChrHandle{2});
+}
+
+TEST_CASE("speaker rules: a deed's nearest witness: a persona that saw it, never a card or one that only heard") {
+  Rig r;
+  const Eligible any = [](const BarkActor&) { return true; };
+  r.soldier(1, {3, 0, 0});
+  for (const int p : {0, 1, 2}) {
+    BarkActor& a = r.soldier(static_cast<std::uint64_t>(10 + p), {6.0f + 4.0f * static_cast<float>(p), 0, 0});
+    a.persona = p;
+    a.ref = augur::ActorRef{augur::ActorRef::Kind::Persona, a.handle, static_cast<std::uint32_t>(p), 0};
+  }
+  r.w.now.mono = 1000;
+  augur::Event kill = event_of(augur::KilledNear{});
+  const Trigger& t = *r.triggers.find("saw_kill");
+  CHECK(t.speaker == SpeakerRule::NearestWitness);
+  CHECK_FALSE(pick_speaker(t, kill, r.w, any));  // nobody saw it
+  kill.audience.push_back(augur::AudienceEntry{augur::PersonaId{0}});
+  kill.audience.back().how = augur::How::Overheard;
+  kill.audience.push_back(augur::AudienceEntry{augur::PersonaId{1}});
+  kill.audience.push_back(augur::AudienceEntry{augur::PersonaId{2}});
+  CHECK(pick_speaker(t, kill, r.w, any) == proto::ChrHandle{11});
+  CHECK(pick_speaker(t, kill, r.w, [](const BarkActor& a) { return a.handle.raw != 11; }) == proto::ChrHandle{12});
+  augur::Event won = event_of(augur::BossFightEnded{});
+  won.audience = kill.audience;
+  CHECK(pick_speaker(*r.triggers.find("saw_victory"), won, r.w, any) == proto::ChrHandle{11});
 }
 
 TEST_CASE("speaker rules: a tie within 2 m goes to the one on screen, then to the lower handle") {

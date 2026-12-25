@@ -17,8 +17,8 @@ namespace {
 std::vector<PersonaRow> rows() {
   PersonaRow r;
   r.id = "wren";
-  r.npc_params.push_back(NpcParamRow{4100, "default", 0, true, ""});
-  r.npc_params.push_back(NpcParamRow{4101, "summon", 0, false, ""});
+  r.npc_params.push_back(NpcParamRow{4100, "default", 0, true, "", "", ""});
+  r.npc_params.push_back(NpcParamRow{4101, "summon", 0, false, "", "", ""});
   return {r};
 }
 
@@ -113,10 +113,39 @@ TEST_CASE("speech.toml: the schema's errors, in fixed words; an unknown persona 
   std::vector<ContentError> warnings;
   CHECK(table("schema = 1\n[[entry]]\nmatch = { persona = \"nobody\" }\n", &warnings));
   REQUIRE(warnings.size() == 1);
-  CHECK(has_problem(warnings, "entry[0].match.persona: names no enabled persona of the pack"));
+  CHECK(has_problem(warnings, "entry[0].match.persona: names no persona of the pack"));
   const auto key = table("schema = 1\n[[entry]]\nmatch = { param = 1 }\nloud = true\n");
   REQUIRE_FALSE(key.has_value());
   CHECK(has_problem(key.error(), "entry[0]: has an unknown key \"loud\""));
+}
+
+TEST_CASE("speech.toml: a character is named by its form alone, a bar's form being \"boss\" (O217)") {
+  PersonaRow c;
+  c.id = "warden";
+  c.character = true;
+  c.npc_params.push_back(NpcParamRow{4200, "default", 4200, true, "", "", ""});
+  const auto parse = [&](const char* form, std::vector<ContentError>& warnings) {
+    const std::string text = "schema = 1\n[[entry]]\nmatch = { " + std::string(form) + " }\nperceivable = true\n"
+                             "may_speak = false\nmay_remember = true\n";
+    const std::vector<PersonaRow> all = {c};
+    return SpeechTable::parse(ContentFile{"identity/speech.toml", text, ContentOrigin::Shipped}, all, warnings);
+  };
+  std::vector<ContentError> warnings;
+  const char* boss = "persona_row = { persona = \"warden\", form = \"boss\" }";
+  CHECK_FALSE(parse(boss, warnings).has_value());  // no row of that form, and no bar
+  c.bars.push_back(BarRow{999000100, 0, true});
+  const auto t = parse(boss, warnings);
+  REQUIRE(t.has_value());
+  CHECK(warnings.empty());
+  REQUIRE(t->find_form("warden", "boss") != nullptr);
+  CHECK_FALSE(t->find_form("warden", "boss")->may_speak);
+  CHECK(t->find_form("warden", "default") == nullptr);
+  CHECK(t->find_form("other", "boss") == nullptr);
+  // The whole of it is its own file's to say: an entry naming it so is warned of, and none of its forms finds it.
+  const auto whole = parse("persona = \"warden\"", warnings);
+  REQUIRE(whole.has_value());
+  CHECK(warnings.size() == 1);
+  CHECK(whole->find_form("warden", "boss") == nullptr);
 }
 
 TEST_CASE("speech.toml: the shipped file loads; its families are mute, its merchants have nothing to say") {
@@ -127,8 +156,11 @@ TEST_CASE("speech.toml: the shipped file loads; its families are mute, its merch
   REQUIRE(troll != nullptr);
   CHECK(troll->perceivable);
   CHECK_FALSE(troll->may_speak);
-  const SpeechEntry* merchant = t.find(SpeechKey{{}, {}, 528010500, 0});
-  REQUIRE(merchant != nullptr);
-  CHECK(merchant->hint == Hint::NothingToSay);
+  for (const std::uint32_t row : {32001100u, 32003099u}) {
+    const SpeechEntry* merchant = t.find(SpeechKey{{}, {}, row, 0});
+    REQUIRE(merchant != nullptr);
+    CHECK(merchant->hint == Hint::NothingToSay);
+  }
+  CHECK(t.find(SpeechKey{{}, {}, 528010500, 0}) == nullptr);  // a talk's number, once taken for a row's: nobody's
   CHECK(t.find(SpeechKey{{}, {}, 0, 8000})->brief == "a ghostly horse");
 }

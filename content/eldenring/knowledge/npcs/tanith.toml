@@ -4,9 +4,17 @@
 schema = 1
 npc    = "tanith"
 drafted = "assisted"
-review  = "P31-taniths-daughter-thread-and-the-ties"  # P28 read the tracks, P31 §31
+review  = "B75-the-middle-hours"  # P28 read the tracks, P31 §31 her daughter
 
 # ---- Block 3, her own road (tracks.md §29): told matter, each opened by a stage of her persona's track ----
+
+# Her lord while the house is new to them (sheet B75): she answers for it alone, and tells of him after the hunts.
+[[segment]]
+id      = "house_new"
+block   = "self"
+when    = ["during('joined') || during('first_letter')"]
+spoiler = 1
+text    = "While this Tarnished is new to the house, you alone answer for it. Who its lord is, you tell those who have done its hunts."
 
 # Her lord (level 2): who he is, which is state, from `lord_told` on (P28 §7).
 [[segment]]
@@ -33,7 +41,7 @@ text    = "You have told this Tarnished so, and that one who keeps to the house'
 [[segment]]
 id      = "daughter_seen"
 block   = "self"
-when    = ["since('joined') && flag('tanith.daughter_seen') && !flag('tanith.daughter_troubles') && !flag('tanith.draught_given') && !flag('tanith.daughter_forgot') && !flag('tanith.daughter_dead') && !since('at_the_body')"]
+when    = ["since('joined') && passed('tanith.daughter_seen') && !passed('tanith.daughter_troubles') && !passed('tanith.draught_given') && !passed('tanith.daughter_forgot') && !passed('tanith.daughter_dead') && !since('at_the_body')"]
 spoiler = 2
 lexicon = ["Zorayas"]
 text    = "Rya is your adopted daughter, Zorayas by her true name. This Tarnished has seen her true shape; you have asked them to deal gently with her."
@@ -42,7 +50,7 @@ text    = "Rya is your adopted daughter, Zorayas by her true name. This Tarnishe
 [[segment]]
 id      = "daughter_troubles"
 block   = "self"
-when    = ["since('joined') && flag('tanith.daughter_troubles') && !flag('tanith.draught_given') && !flag('tanith.daughter_forgot') && !flag('tanith.daughter_dead') && !since('at_the_body')"]
+when    = ["since('joined') && passed('tanith.daughter_troubles') && !passed('tanith.draught_given') && !passed('tanith.daughter_forgot') && !passed('tanith.daughter_dead') && !since('at_the_body')"]
 spoiler = 2
 text    = "You have told this Tarnished, whom your daughter Rya trusts, that some truths are kinder left alone, and that no one answers for their birth."
 
@@ -50,7 +58,7 @@ text    = "You have told this Tarnished, whom your daughter Rya trusts, that som
 [[segment]]
 id      = "draught_given"
 block   = "self"
-when    = ["since('joined') && flag('tanith.draught_given') && !flag('tanith.daughter_forgot') && !flag('tanith.daughter_dead') && !since('at_the_body')"]
+when    = ["since('joined') && passed('tanith.draught_given') && !passed('tanith.daughter_forgot') && !passed('tanith.daughter_dead') && !since('at_the_body')"]
 spoiler = 2
 text    = "You think your daughter Rya has gone seeking an answer. You gave this Tarnished a draught for her, should it hurt her, knowing it wrongs her."
 
@@ -58,7 +66,7 @@ text    = "You think your daughter Rya has gone seeking an answer. You gave this
 [[segment]]
 id      = "daughter_forgot"
 block   = "self"
-when    = ["since('joined') && flag('tanith.daughter_forgot') && !flag('tanith.daughter_dead') && !since('at_the_body')"]
+when    = ["since('joined') && passed('tanith.daughter_forgot') && !passed('tanith.daughter_dead') && !since('at_the_body')"]
 spoiler = 2
 text    = "This Tarnished gave your daughter Rya the draught you sent, to make her forget. You reproach yourself, and doubt you were fit to be her mother."
 
@@ -66,7 +74,7 @@ text    = "This Tarnished gave your daughter Rya the draught you sent, to make h
 [[segment]]
 id      = "daughter_dead"
 block   = "self"
-when    = ["since('joined') && flag('tanith.daughter_dead') && !since('at_the_body')"]
+when    = ["since('joined') && passed('tanith.daughter_dead') && !since('at_the_body')"]
 spoiler = 2
 text    = "This Tarnished has told you your daughter Rya is dead by their hand. You thanked them for the plain word, and asked to be left alone."
 
@@ -77,3 +85,13 @@ block   = "self"
 when    = ["since('at_the_body')"]
 spoiler = 3
 text    = "You are where your lord fell, with what is left of him, and you eat of it: you mean to take him into yourself. Nothing will move you from him."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "manor_lord_own"
+block     = "news"
+by        = "own"
+when      = ["since('lord_fallen')"]
+news      = "w:manor_lord_fallen"
+spoiler   = 2

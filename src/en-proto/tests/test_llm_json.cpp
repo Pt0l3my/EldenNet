@@ -143,7 +143,7 @@ TEST_CASE("every enum's names travel both ways") {
   for (const DecisionVia v : {DecisionVia::Chat, DecisionVia::SystemOne}) round_trip(v);
   for (const RequestKind v : {RequestKind::Chat, RequestKind::Decision}) round_trip(v);
   for (const EventKind v : {EventKind::Started, EventKind::Delta, EventKind::Reset, EventKind::Ended,
-                            EventKind::WarmUpEnded, EventKind::ModelsEnded}) {
+                            EventKind::WarmUpEnded, EventKind::ModelsEnded, EventKind::ProbeEnded}) {
     round_trip(v);
   }
   CHECK(json(Purpose::OwnInitiative) == "own_initiative");
@@ -236,8 +236,21 @@ TEST_CASE("the handle's requests and events round-trip, with ids past 2^53") {
   listed.kind = EventKind::ModelsEnded;
   listed.id = 2;
   listed.provider = "invented-cloud";
-  listed.models = ModelsOutcome{ErrorClass::Auth, 401, {"invented-model-a", "invented-model-b"}, 1, milliseconds(120)};
+  listed.models = ModelsOutcome{ErrorClass::Auth, 401, {"invented-model-a", "invented-model-b"}, 1,
+                                {"invented-model-b"}, milliseconds(120)};
   round_trip(listed);
+  json before = json(listed);  // a recording from before a list said what is loaded
+  before["models"].erase("loaded");
+  before.erase("probe");
+  CHECK(before.get<LlmEvent>().models.loaded.empty());
+  LlmEvent probed;
+  probed.kind = EventKind::ProbeEnded;
+  probed.id = 3;
+  probed.probe = ProbeOutcome{ErrorClass::None, {{1234, "lmstudio", false, 4}, {11434, "ollama", true, 0}}, milliseconds(90)};
+  round_trip(probed);
+  CHECK(probed.terminal());
+  probed.probe.error = ErrorClass::GateClosed;
+  CHECK(probed.error() == ErrorClass::GateClosed);
   CHECK(listed.terminal());
   CHECK(listed.error() == ErrorClass::Auth);
   CHECK(ended_pick.error() == ErrorClass::FirstTokenTimeout);
@@ -247,8 +260,11 @@ TEST_CASE("the handle's requests and events round-trip, with ids past 2^53") {
 TEST_CASE("the model client's health round-trips, and names no provider") {
   round_trip(NetHealth{});
   round_trip(NetHealth{true});
-  CHECK(json(NetHealth{true}) == json{{"dialogue", true}, {"decisions", false}, {"decisions_first_token_ms", 0}});
+  CHECK(json(NetHealth{true}) ==
+        json{{"dialogue", true}, {"decisions", false}, {"decisions_first_token_ms", 0}, {"dialogue_local", false}});
   round_trip(NetHealth{true, true, 1500});
+  round_trip(NetHealth{true, false, 0, true});
+  CHECK(json{{"dialogue", true}, {"decisions", false}}.get<NetHealth>() == NetHealth{true});  // before the pools' (d)
   CHECK(json{{"dialogue", true}}.get<NetHealth>() == NetHealth{true});  // a recording from before S13.2.h reads
   CHECK(refusal<NetHealth>(json{{"decisions", "yes"}}) == "NetHealth.decisions: must be true or false");
   CHECK(json::object().get<NetHealth>() == NetHealth{});

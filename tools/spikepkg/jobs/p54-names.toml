@@ -1,0 +1,82 @@
+# Package 54's job 1 (JOB-FILES.md on docs/lodestar): EldenNet's own reader on the names' tables, now that it takes an
+# entry for what it is, a string's place in its table (round 41); the six entries of the list of players, of which one
+# alone may hold somebody offline; the graces' and the points' sheets by the player's place, each flag asked afresh at
+# each press; and the characters' dead bit beside their health, counted at every look, in and after a few fights.
+schema = 1
+id = "p54-names"
+what = "the names, the places found and a few fights"
+
+[seek]
+tables = true
+names = [428, 328, 18]
+sheets = [43, 87]
+fields = ["player_slot.chr[0]", "player_slot.chr[1]", "player_slot.chr[2]", "player_slot.chr[3]", "player_slot.chr[4]",
+          "player_slot.chr[5]", "characters.player_set_len", "player_character.map_id", "menus.screen_state",
+          "boss_bar.name_id[0]", "boss_bar.handle[0]", "grip_node.throw_state", "reaction.reels"]
+
+[[step]]
+wait = 60
+title = "Stay at the title screen"
+detail = "EldenNet walks the game's tables for the first time. Do not load a save until the time is up."
+
+[[step]]
+do = "Load your character"
+detail = "The one you played package 53's second job with. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 120
+title = "Stand still"
+detail = "EldenNet walks the tables a second time and proves the names' tables. Hands off until the time is up."
+
+[[step]]
+do = "Go to the smith in the Roundtable Hold"
+detail = "Travel there and walk up to him, close enough to talk, but do not talk. Stand for five seconds, then press Pause."
+button = "I stand by the smith"
+expect = ["looks"]
+
+[[step]]
+do = "Go to someone else in the Hold"
+detail = "Walk up to any other person there, close enough to talk, and do not talk. Stand for five seconds, then press Pause. If nobody else is there, press Pause all the same."
+button = "I stand by someone else"
+expect = ["looks"]
+
+[[step]]
+do = "Travel to a grace near a church or a ruin you know"
+detail = "Or near a village or a fort: a place whose name the game has already shown you. Stay at the grace and press Pause."
+button = "I stand at the grace"
+expect = ["looks"]
+
+[[step]]
+do = "Go to that place"
+detail = "Stand in the middle of it and press Pause."
+button = "I stand in it"
+expect = ["looks"]
+
+[[step]]
+do = "Go to a place you have never been to"
+detail = "Any church, ruin, village or fort that is not on your map yet. Press Pause while the game writes its name across the screen. If you have been to all you can reach, press Pause where you are and tell me."
+button = "Its name is on the screen"
+expect = ["looks"]
+
+[[step]]
+do = "Fell three ordinary enemies"
+detail = "Any three, one after another. When the last has fallen and no enemy is near, press Pause."
+button = "All three are down"
+expect = ["looks"]
+
+[[step]]
+do = "Fight where you began package 53's second job"
+detail = "Go back to the enemies that struck you first there, and fight as you like for two minutes; you need not win. Then get away and press Pause once no enemy is near."
+button = "Done, I am safe"
+expect = ["looks"]
+
+[[step]]
+wait = 30
+title = "Stand still"
+detail = "EldenNet looks the last names and places up. Hands off until the time is up."
+
+[end]
+title = "Stand a few seconds, then quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. This job's files are kept in its own folder: go on with the next job."

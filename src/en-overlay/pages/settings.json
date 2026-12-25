@@ -1,9 +1,28 @@
 {
   "schema": {
     "number": 2,
-    "hash": "749815923285ed82"
+    "hash": "e285ec0637539566"
   },
   "settings": [
+    {
+      "key": "enabled",
+      "type": "bool",
+      "default": true,
+      "label": "EldenNet on",
+      "help": "Off: no more calls to a model from now on, and from the next time you play EldenNet does nothing and has no pages in game. To turn it on again, open EldenNet's dashboard with the game closed.",
+      "synonyms": [
+        "enable",
+        "disable",
+        "off",
+        "turn off",
+        "stop"
+      ],
+      "home": "settings.general",
+      "effect": "next_launch",
+      "availability": "live",
+      "locked": false,
+      "sensitive": true
+    },
     {
       "key": "debug.panel",
       "type": "bool",
@@ -62,7 +81,7 @@
         }
       ],
       "label": "Log detail",
-      "help": "How much EldenNet writes to its log. Detailed helps with a bug report; Normal is enough otherwise. Changes at once.",
+      "help": "How much EldenNet writes to its log. Detailed helps with a bug report; Normal is enough otherwise. Takes effect at once.",
       "synonyms": [
         "log",
         "logging",
@@ -82,7 +101,7 @@
       "max": 2000,
       "step": 10,
       "label": "Pictures per journey",
-      "help": "How many pictures of the game EldenNet keeps for each journey, one for each step of its chains. Each comes to about a tenth of a MiB, so 300 come to about 30 MiB. At the limit a journey takes no more, and its later steps show their icon. Changes at once.",
+      "help": "How many pictures of the game EldenNet keeps for each journey, one for each step of its chains. Each comes to about 0.1 MB, so 300 come to about 30 MB. At the limit a journey takes no more, and its later steps show their icon. Takes effect at once.",
       "synonyms": [
         "pictures",
         "screenshots",
@@ -90,11 +109,31 @@
         "images",
         "limit"
       ],
-      "home": "characters.journey",
+      "home": "settings.interface",
       "effect": "now",
       "availability": "live",
       "locked": false,
       "sensitive": true
+    },
+    {
+      "key": "features.labels",
+      "type": "bool",
+      "default": true,
+      "label": "Lines above heads",
+      "help": "What people say unasked shows above the one who says it. Off, it shows at the lower left of the screen, with the speaker's name. Takes effect from the next line.",
+      "synonyms": [
+        "labels",
+        "floating",
+        "feed",
+        "subtitles",
+        "barks",
+        "names",
+        "features"
+      ],
+      "home": "settings.interface",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
     },
     {
       "key": "chat.width",
@@ -105,7 +144,7 @@
       "step": 1,
       "unit": "%",
       "label": "Width",
-      "help": "How much of the screen's width the chat box takes, never less than 360 pixels at the menu's size. Changes at once.",
+      "help": "How much of the screen's width the chat box takes, never less than 360 pixels at the menu's size. Takes effect at once.",
       "synonyms": [
         "chat",
         "box",
@@ -125,8 +164,8 @@
       "min": 2,
       "max": 16,
       "step": 1,
-      "label": "History rows",
-      "help": "How many rows of the conversation the chat box shows above the line you type. Older rows are a scroll away. Changes at once.",
+      "label": "Lines kept in view",
+      "help": "How many lines of the conversation the chat box shows above the one you type. Older ones are a scroll away. Takes effect at once.",
       "synonyms": [
         "chat",
         "box",
@@ -159,7 +198,7 @@
         }
       ],
       "label": "Text size",
-      "help": "The size of the chat box's words. Names and times follow, and the box grows or shrinks with them. Changes at once.",
+      "help": "The size of the chat box's words. Names and times follow, and the box grows or shrinks with them. Takes effect at once.",
       "synonyms": [
         "chat",
         "box",
@@ -182,8 +221,8 @@
       "max": 95,
       "step": 5,
       "unit": "%",
-      "label": "Ground opacity",
-      "help": "How dark the ground behind the chat box's words is: the higher, the less of the game shows through. Changes at once.",
+      "label": "Background",
+      "help": "How dark the background behind the chat box's words is: the higher, the less of the game shows through. Takes effect at once.",
       "synonyms": [
         "chat",
         "box",
@@ -201,8 +240,8 @@
       "key": "chat.times",
       "type": "bool",
       "default": true,
-      "label": "Times",
-      "help": "Shows the time of day in the game beside each line in the chat box. Changes at once.",
+      "label": "Show the time of each line",
+      "help": "Shows the time of day in the game beside each line in the chat box. Takes effect at once.",
       "synonyms": [
         "chat",
         "box",
@@ -216,31 +255,35 @@
       "locked": false
     },
     {
-      "key": "ai.preset",
+      "key": "ai.where",
       "type": "choice",
-      "default": "cloud-budget",
+      "default": "cloud",
       "choices": [
         {
-          "value": "cloud-budget",
-          "label": "Cloud budget, on OpenRouter"
+          "value": "cloud",
+          "label": "A service in the cloud"
         },
         {
-          "value": "cloud-nanogpt",
-          "label": "Cloud, on NanoGPT"
+          "value": "own",
+          "label": "My own servers"
         },
         {
-          "value": "custom",
-          "label": "Custom"
+          "value": "both",
+          "label": "Both"
         }
       ],
-      "label": "Preset",
-      "help": "Which models do the jobs. Cloud budget, on OpenRouter, suits most players; Custom keeps what your providers file says. A new preset adds its provider to Providers, where its key goes.",
+      "label": "Who runs them",
+      "help": "A service in the cloud runs them with a key of your own, and you pay it for what you use. Your own servers run on this PC or on another PC of your home, and what you type stays there. Changing it keeps what you chose for each job until you close the game.",
       "synonyms": [
-        "preset",
-        "models",
+        "where",
+        "local",
         "cloud",
+        "server",
+        "own",
+        "provider",
         "openrouter",
-        "nanogpt"
+        "ollama",
+        "lm studio"
       ],
       "home": "ai.models",
       "effect": "next_request",
@@ -252,145 +295,17 @@
       "type": "text",
       "default": "",
       "choices_from": "ai.choices.providers",
-      "label": "Conversation's provider",
-      "help": "Where Conversation's calls go: one of the providers on Providers. If it does not list the job's model, choose one of its models below. Default: the preset's provider.",
+      "label": "Dialogue",
+      "help": "What characters say outside a fight: their answers when you talk to them, and what they say on their own. Choose the provider that does it. Default: your first provider.",
       "synonyms": [
         "provider",
-        "conversation",
-        "dialogue",
-        "chat"
-      ],
-      "home": "ai.models",
-      "effect": "next_request",
-      "availability": "live",
-      "locked": false
-    },
-    {
-      "key": "slots.dialogue.model",
-      "type": "text",
-      "default": "",
-      "choices_from": "ai.choices.dialogue",
-      "label": "Conversation's model",
-      "help": "The model that answers when you talk to a character, from the models its provider lists. Reset it to use the preset's provider, model and fallback again. Default: the preset's model.",
-      "synonyms": [
+        "server",
         "model",
         "conversation",
-        "dialogue",
-        "chat"
-      ],
-      "home": "ai.models",
-      "effect": "next_request",
-      "availability": "live",
-      "locked": false
-    },
-    {
-      "key": "slots.dialogue.fallback_provider",
-      "type": "text",
-      "default": "",
-      "choices_from": "ai.choices.providers",
-      "label": "Conversation's fallback provider",
-      "help": "Where Conversation's fallback is: one of the providers on Providers. If it does not list the fallback, choose one of its models below. Default: the preset's, or none.",
-      "synonyms": [
-        "fallback",
-        "provider",
-        "conversation",
-        "dialogue",
-        "chat"
-      ],
-      "home": "ai.models",
-      "effect": "next_request",
-      "availability": "live",
-      "locked": false
-    },
-    {
-      "key": "slots.dialogue.fallback",
-      "type": "text",
-      "default": "",
-      "choices_from": "ai.choices.dialogue.fallback",
-      "label": "Conversation's fallback",
-      "help": "The model that stands in when Conversation's model fails or rests after failures, from the models its provider lists. Reset it to use the preset's fallback again. Default: the preset's fallback, or none.",
-      "synonyms": [
-        "fallback",
-        "backup",
-        "model",
-        "conversation",
-        "dialogue",
-        "chat"
-      ],
-      "home": "ai.models",
-      "effect": "next_request",
-      "availability": "live",
-      "locked": false
-    },
-    {
-      "key": "slots.bark_live.provider",
-      "type": "text",
-      "default": "",
-      "choices_from": "ai.choices.providers",
-      "label": "Quick lines' provider",
-      "help": "Where Quick lines' calls go: one of the providers on Providers. If it does not list the job's model, choose one of its models below. Default: the preset's provider.",
-      "synonyms": [
-        "provider",
-        "quick lines",
-        "barks",
-        "call-outs"
-      ],
-      "home": "ai.models",
-      "effect": "next_request",
-      "availability": "live",
-      "locked": false
-    },
-    {
-      "key": "slots.bark_live.model",
-      "type": "text",
-      "default": "",
-      "choices_from": "ai.choices.bark_live",
-      "label": "Quick lines' model",
-      "help": "The model for short lines said in the moment, such as a call-out in a fight. It needs a fast first word. Reset it to use the preset's provider, model and fallback again. Default: the preset's model.",
-      "synonyms": [
-        "model",
-        "quick lines",
-        "barks",
-        "call-outs"
-      ],
-      "home": "ai.models",
-      "effect": "next_request",
-      "availability": "live",
-      "locked": false
-    },
-    {
-      "key": "slots.bark_live.fallback_provider",
-      "type": "text",
-      "default": "",
-      "choices_from": "ai.choices.providers",
-      "label": "Quick lines' fallback provider",
-      "help": "Where Quick lines' fallback is: one of the providers on Providers. If it does not list the fallback, choose one of its models below. Default: the preset's, or none.",
-      "synonyms": [
-        "fallback",
-        "provider",
-        "quick lines",
-        "barks",
-        "call-outs"
-      ],
-      "home": "ai.models",
-      "effect": "next_request",
-      "availability": "live",
-      "locked": false
-    },
-    {
-      "key": "slots.bark_live.fallback",
-      "type": "text",
-      "default": "",
-      "choices_from": "ai.choices.bark_live.fallback",
-      "label": "Quick lines' fallback",
-      "help": "The model that stands in when Quick lines' model fails or rests after failures, from the models its provider lists. Reset it to use the preset's fallback again. Default: the preset's fallback, or none.",
-      "synonyms": [
-        "fallback",
-        "backup",
-        "model",
-        "quick lines",
-        "barks",
-        "call-outs"
+        "talk",
+        "chat",
+        "reply",
+        "greeting"
       ],
       "home": "ai.models",
       "effect": "next_request",
@@ -402,31 +317,17 @@
       "type": "text",
       "default": "",
       "choices_from": "ai.choices.providers",
-      "label": "Prepared lines' provider",
-      "help": "Where Prepared lines' calls go: one of the providers on Providers. If it does not list the job's model, choose one of its models below. Default: the preset's provider.",
+      "label": "Combat",
+      "help": "The lines fighters say in a fight, soldiers and named characters alike. They are written ahead in quiet moments, since a model answers too slowly in the middle of a fight. Choose the provider that does it. Default: Dialogue's provider, or EldenNet's own choice for OpenRouter.",
       "synonyms": [
         "provider",
-        "prepared lines",
-        "pool",
-        "batches"
-      ],
-      "home": "ai.models",
-      "effect": "next_request",
-      "availability": "live",
-      "locked": false
-    },
-    {
-      "key": "slots.bark_pool.model",
-      "type": "text",
-      "default": "",
-      "choices_from": "ai.choices.bark_pool",
-      "label": "Prepared lines' model",
-      "help": "The model that prepares lines ahead of time, in batches, while nothing waits for them. Reset it to use the preset's provider, model and fallback again. Default: the preset's model.",
-      "synonyms": [
+        "server",
         "model",
-        "prepared lines",
-        "pool",
-        "batches"
+        "combat",
+        "fight",
+        "barks",
+        "battle",
+        "lines"
       ],
       "home": "ai.models",
       "effect": "next_request",
@@ -434,18 +335,22 @@
       "locked": false
     },
     {
-      "key": "slots.bark_pool.fallback_provider",
+      "key": "slots.decisions.provider",
       "type": "text",
       "default": "",
       "choices_from": "ai.choices.providers",
-      "label": "Prepared lines' fallback provider",
-      "help": "Where Prepared lines' fallback is: one of the providers on Providers. If it does not list the fallback, choose one of its models below. Default: the preset's, or none.",
+      "label": "Target selector",
+      "help": "Works out which character you mean when several are near, and who speaks next. Choose the provider that does it. Default: Dialogue's provider, or EldenNet's own choice for OpenRouter.",
       "synonyms": [
-        "fallback",
         "provider",
-        "prepared lines",
-        "pool",
-        "batches"
+        "server",
+        "model",
+        "target",
+        "selector",
+        "decisions",
+        "addressee",
+        "who",
+        "next"
       ],
       "home": "ai.models",
       "effect": "next_request",
@@ -453,19 +358,19 @@
       "locked": false
     },
     {
-      "key": "slots.bark_pool.fallback",
+      "key": "slots.actions.provider",
       "type": "text",
       "default": "",
-      "choices_from": "ai.choices.bark_pool.fallback",
-      "label": "Prepared lines' fallback",
-      "help": "The model that stands in when Prepared lines' model fails or rests after failures, from the models its provider lists. Reset it to use the preset's fallback again. Default: the preset's fallback, or none.",
+      "choices_from": "ai.choices.providers",
+      "label": "Actions",
+      "help": "For what characters do besides talking. Nothing uses it yet: in this version characters only talk. Choose the provider that does it. Default: Dialogue's provider, or EldenNet's own choice for OpenRouter.",
       "synonyms": [
-        "fallback",
-        "backup",
+        "provider",
+        "server",
         "model",
-        "prepared lines",
-        "pool",
-        "batches"
+        "actions",
+        "gestures",
+        "do"
       ],
       "home": "ai.models",
       "effect": "next_request",
@@ -477,140 +382,1412 @@
       "type": "text",
       "default": "",
       "choices_from": "ai.choices.providers",
-      "label": "Memory's provider",
-      "help": "Where Memory's calls go: one of the providers on Providers. If it does not list the job's model, choose one of its models below. Default: the preset's provider.",
+      "label": "Memory",
+      "help": "Writes down what characters remember of you and of what happened. Choose the provider that does it. Default: Dialogue's provider, or EldenNet's own choice for OpenRouter.",
       "synonyms": [
         "provider",
-        "memory",
-        "journal"
+        "server",
+        "model",
+        "memories",
+        "remember",
+        "diary"
       ],
       "home": "ai.models",
       "effect": "next_request",
       "availability": "live",
       "locked": false
+    },
+    {
+      "key": "slots.dialogue.model",
+      "type": "text",
+      "default": "",
+      "label": "Dialogue: model name",
+      "help": "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"dialogue\". It is sent as the model's name, so type a real one where a service asks for it.",
+      "synonyms": [
+        "model",
+        "title",
+        "name",
+        "conversation",
+        "talk",
+        "chat",
+        "reply",
+        "greeting"
+      ],
+      "home": "ai.models",
+      "effect": "next_request",
+      "availability": "live",
+      "locked": false,
+      "example": "dialogue"
+    },
+    {
+      "key": "slots.bark_pool.model",
+      "type": "text",
+      "default": "",
+      "label": "Combat: model name",
+      "help": "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"combat\", or the title you gave Dialogue while Combat has no provider of its own. It is sent as the model's name, so type a real one where a service asks for it.",
+      "synonyms": [
+        "model",
+        "title",
+        "name",
+        "combat",
+        "fight",
+        "barks",
+        "battle",
+        "lines"
+      ],
+      "home": "ai.models",
+      "effect": "next_request",
+      "availability": "live",
+      "locked": false,
+      "example": "combat"
+    },
+    {
+      "key": "slots.decisions.model",
+      "type": "text",
+      "default": "",
+      "label": "Target selector: model name",
+      "help": "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"target-selector\", or the title you gave Dialogue while the target selector has no provider of its own. It is sent as the model's name, so type a real one where a service asks for it.",
+      "synonyms": [
+        "model",
+        "title",
+        "name",
+        "target",
+        "selector",
+        "decisions",
+        "addressee",
+        "who",
+        "next"
+      ],
+      "home": "ai.models",
+      "effect": "next_request",
+      "availability": "live",
+      "locked": false,
+      "example": "target-selector"
+    },
+    {
+      "key": "slots.actions.model",
+      "type": "text",
+      "default": "",
+      "label": "Actions: model name",
+      "help": "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"actions\". It is sent as the model's name, so type a real one where a service asks for it.",
+      "synonyms": [
+        "model",
+        "title",
+        "name",
+        "actions",
+        "gestures",
+        "do"
+      ],
+      "home": "ai.models",
+      "effect": "next_request",
+      "availability": "live",
+      "locked": false,
+      "example": "actions"
     },
     {
       "key": "slots.memory.model",
       "type": "text",
       "default": "",
-      "choices_from": "ai.choices.memory",
-      "label": "Memory's model",
-      "help": "The model that writes what characters remember of what happened. Reset it to use the preset's provider, model and fallback again. Default: the preset's model.",
+      "label": "Memory: model name",
+      "help": "Optional: a title of your own, under which this job's calls stand in the logs and on Payloads. Left empty, it is \"memory\", or the title you gave Dialogue while Memory has no provider of its own. It is sent as the model's name, so type a real one where a service asks for it.",
       "synonyms": [
         "model",
+        "title",
+        "name",
+        "memories",
+        "remember",
+        "diary"
+      ],
+      "home": "ai.models",
+      "effect": "next_request",
+      "availability": "live",
+      "locked": false,
+      "example": "memory"
+    },
+    {
+      "key": "pools.max_jobs_per_session",
+      "type": "integer",
+      "default": 60,
+      "min": 0,
+      "max": 600,
+      "step": 10,
+      "label": "Combat-line batches per session",
+      "help": "How many batches of combat lines EldenNet may ask for in one session, one model call each, while nothing else waits for the model. At 0 none are asked for, and fighters say their written lines. Write lines now is not counted. A change takes effect from the next batch.",
+      "synonyms": [
+        "combat lines",
+        "prepared lines",
+        "pool",
+        "pools",
+        "batches",
+        "barks",
+        "limit",
+        "calls"
+      ],
+      "home": "ai.models",
+      "effect": "next_request",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.chat",
+      "type": "bool",
+      "default": true,
+      "label": "Talk with named characters",
+      "help": "Off, the talk key does nothing, no hint shows near anybody, and an open conversation closes. Takes effect at once.",
+      "synonyms": [
+        "chat",
+        "talk",
+        "conversation",
+        "speak",
+        "features"
+      ],
+      "home": "behaviour.conversation",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.callout",
+      "type": "bool",
+      "default": true,
+      "label": "Call out to common fighters",
+      "help": "With no one to talk to, the talk key calls out to a common fighter up to 20 m off, who answers in one line. Never in a fight. Takes effect at once.",
+      "synonyms": [
+        "call out",
+        "shout",
+        "hail",
+        "soldier",
+        "enemies",
+        "features"
+      ],
+      "home": "behaviour.conversation",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.at_graces",
+      "type": "bool",
+      "default": true,
+      "label": "Melina speaks at graces",
+      "help": "Where your story allows it, she is there to talk to beside a lit site of grace, and may speak first. Off, she says nothing there; what she remembers is kept. Takes effect at once.",
+      "synonyms": [
+        "melina",
+        "grace",
+        "companion",
+        "maiden",
+        "features"
+      ],
+      "home": "behaviour.conversation",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.in_doll",
+      "type": "bool",
+      "default": true,
+      "label": "Ranni speaks through the doll",
+      "help": "Where your story allows it, she may show herself and speak first, and later she can be spoken to wherever you are, with nobody else near. Off, she does neither; what she remembers is kept. Takes effect at once.",
+      "synonyms": [
+        "ranni",
+        "doll",
+        "companion",
+        "features"
+      ],
+      "home": "behaviour.conversation",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "knowledge.lines",
+      "type": "integer",
+      "default": 10,
+      "min": 4,
+      "max": 16,
+      "step": 1,
+      "label": "Things a character recalls for a reply",
+      "help": "How many lines of what a character knows go into each reply. More lets them bring more to a talk, and makes each reply cost a little more and start a little later. Takes effect from the next reply.",
+      "synonyms": [
+        "knowledge",
+        "lines",
+        "lore",
+        "prompt",
         "memory",
-        "journal"
+        "tokens"
       ],
-      "home": "ai.models",
+      "home": "behaviour.conversation",
       "effect": "next_request",
       "availability": "live",
       "locked": false
     },
     {
-      "key": "slots.memory.fallback_provider",
-      "type": "text",
-      "default": "",
-      "choices_from": "ai.choices.providers",
-      "label": "Memory's fallback provider",
-      "help": "Where Memory's fallback is: one of the providers on Providers. If it does not list the fallback, choose one of its models below. Default: the preset's, or none.",
+      "key": "features.self_awareness",
+      "type": "bool",
+      "default": true,
+      "label": "They know how they are",
+      "help": "A character you talk with knows when they are wounded or in a fight, and may speak of it. Takes effect from the next reply.",
       "synonyms": [
-        "fallback",
-        "provider",
+        "self-awareness",
+        "wounded",
+        "hurt",
+        "health",
+        "features"
+      ],
+      "home": "behaviour.awareness",
+      "effect": "next_request",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.status_awareness",
+      "type": "bool",
+      "default": true,
+      "label": "They know of statuses",
+      "help": "Characters know when they, or somebody near, suffer poison, frost or another status. Takes effect from the next line.",
+      "synonyms": [
+        "status",
+        "poison",
+        "rot",
+        "frost",
+        "bleeding",
+        "madness",
+        "sleep",
+        "blight",
+        "features"
+      ],
+      "home": "behaviour.awareness",
+      "effect": "next_moment",
+      "availability": "check:statuses",
+      "locked": false
+    },
+    {
+      "key": "features.memory",
+      "type": "bool",
+      "default": true,
+      "label": "They remember you",
+      "help": "Named characters remember what you do and say, from one session to the next. Off, nothing more is kept or remembered from that moment, and the pages of your journey stay empty; what was kept stays in its file. Turned on again, it all comes back the next time you load your character.",
+      "synonyms": [
         "memory",
-        "journal"
+        "memories",
+        "remember",
+        "journal",
+        "forget",
+        "features"
       ],
-      "home": "ai.models",
-      "effect": "next_request",
+      "home": "behaviour.awareness",
+      "effect": "next_moment",
       "availability": "live",
       "locked": false
     },
     {
-      "key": "slots.memory.fallback",
-      "type": "text",
-      "default": "",
-      "choices_from": "ai.choices.memory.fallback",
-      "label": "Memory's fallback",
-      "help": "The model that stands in when Memory's model fails or rests after failures, from the models its provider lists. Reset it to use the preset's fallback again. Default: the preset's fallback, or none.",
+      "key": "features.speak_up",
+      "type": "bool",
+      "default": true,
+      "label": "Named characters speak unasked",
+      "help": "Named characters may greet you, bring up business of their own and think aloud. Off, they wait for you to speak. Takes effect from the next line.",
       "synonyms": [
-        "fallback",
-        "backup",
-        "model",
-        "memory",
-        "journal"
+        "speak",
+        "unasked",
+        "greet",
+        "own accord",
+        "quiet",
+        "features"
       ],
-      "home": "ai.models",
-      "effect": "next_request",
+      "home": "behaviour.speaking",
+      "effect": "next_moment",
       "availability": "live",
       "locked": false
     },
     {
-      "key": "slots.selftest.provider",
-      "type": "text",
-      "default": "",
-      "choices_from": "ai.choices.providers",
-      "label": "Self-test's provider",
-      "help": "Where Self-test's calls go: one of the providers on Providers. If it does not list the job's model, choose one of its models below. Default: the preset's provider.",
+      "key": "features.barks",
+      "type": "bool",
+      "default": true,
+      "label": "Everyone else speaks unasked",
+      "help": "Soldiers and passers-by may call out in a fight and remark at rest. Takes effect from the next line.",
       "synonyms": [
-        "provider",
-        "self-test",
-        "test"
+        "speak",
+        "unasked",
+        "barks",
+        "soldiers",
+        "enemies",
+        "call out",
+        "features"
       ],
-      "home": "ai.models",
-      "effect": "next_request",
+      "home": "behaviour.speaking",
+      "effect": "next_moment",
       "availability": "live",
       "locked": false
     },
     {
-      "key": "slots.selftest.model",
-      "type": "text",
-      "default": "",
-      "choices_from": "ai.choices.selftest",
-      "label": "Self-test's model",
-      "help": "The model the self-test measures. Reset it to use the preset's provider, model and fallback again. Default: the preset's model.",
+      "key": "features.npc_to_npc",
+      "type": "bool",
+      "default": true,
+      "label": "They talk among themselves",
+      "help": "People may greet one another and answer a line they heard. Each exchange ends by itself. Takes effect from the next line.",
       "synonyms": [
-        "model",
-        "self-test",
-        "test"
+        "speak",
+        "each other",
+        "overhear",
+        "greet",
+        "answer",
+        "features"
       ],
-      "home": "ai.models",
-      "effect": "next_request",
+      "home": "behaviour.speaking",
+      "effect": "next_moment",
       "availability": "live",
       "locked": false
     },
     {
-      "key": "slots.selftest.fallback_provider",
-      "type": "text",
-      "default": "",
-      "choices_from": "ai.choices.providers",
-      "label": "Self-test's fallback provider",
-      "help": "Where Self-test's fallback is: one of the providers on Providers. If it does not list the fallback, choose one of its models below. Default: the preset's, or none.",
+      "key": "autonomy.enabled",
+      "type": "bool",
+      "default": true,
+      "label": "Speak their own thoughts",
+      "help": "A named character near you may say something from their own concerns, with nothing to prompt it. Each such line is a call to Dialogue's provider. Takes effect from the next line.",
       "synonyms": [
-        "fallback",
-        "provider",
-        "self-test",
-        "test"
+        "autonomy",
+        "think aloud",
+        "own accord",
+        "unprompted"
       ],
-      "home": "ai.models",
-      "effect": "next_request",
+      "home": "behaviour.speaking",
+      "effect": "next_moment",
+      "availability": "requires:features.speak_up",
+      "locked": false
+    },
+    {
+      "key": "autonomy.period_s",
+      "type": "integer",
+      "default": 120,
+      "min": 30,
+      "max": 1800,
+      "step": 30,
+      "unit": "s",
+      "label": "Time between thoughts",
+      "help": "The shortest time between two such lines from the same character, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "autonomy",
+        "how often",
+        "period",
+        "wait"
+      ],
+      "home": "behaviour.speaking",
+      "effect": "next_moment",
+      "availability": "requires:autonomy.enabled",
+      "locked": false
+    },
+    {
+      "key": "reactions.engaged.on",
+      "type": "bool",
+      "default": true,
+      "label": "Enters a fight",
+      "help": "Someone calls out as they join a fight. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "engaged",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
       "availability": "live",
       "locked": false
     },
     {
-      "key": "slots.selftest.fallback",
-      "type": "text",
-      "default": "",
-      "choices_from": "ai.choices.selftest.fallback",
-      "label": "Self-test's fallback",
-      "help": "The model that stands in when Self-test's model fails or rests after failures, from the models its provider lists. Reset it to use the preset's fallback again. Default: the preset's fallback, or none.",
+      "key": "reactions.engaged.cooldown_s",
+      "type": "integer",
+      "default": 20,
+      "min": 0,
+      "max": 300,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: enters a fight",
+      "help": "How long before the same group speaks up for this again, in time played. Takes effect from the next line.",
       "synonyms": [
-        "fallback",
-        "backup",
-        "model",
-        "self-test",
-        "test"
+        "reaction",
+        "engaged",
+        "cooldown",
+        "how often",
+        "wait"
       ],
-      "home": "ai.models",
-      "effect": "next_request",
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.engaged.on",
+      "locked": false,
+      "with": {
+        "key": "reactions.engaged.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.struck_hard.on",
+      "type": "bool",
+      "default": true,
+      "label": "Takes a heavy blow",
+      "help": "Someone speaks after a blow that cost them dearly. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "struck hard",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "reactions.struck_hard.cooldown_s",
+      "type": "integer",
+      "default": 20,
+      "min": 0,
+      "max": 300,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: takes a heavy blow",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "struck hard",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.struck_hard.on",
+      "locked": false,
+      "with": {
+        "key": "reactions.struck_hard.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.low_hp.on",
+      "type": "bool",
+      "default": true,
+      "label": "Badly hurt",
+      "help": "Someone speaks when close to falling. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "low hp",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "reactions.low_hp.cooldown_s",
+      "type": "integer",
+      "default": 60,
+      "min": 0,
+      "max": 300,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: badly hurt",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "low hp",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.low_hp.on",
+      "locked": false,
+      "with": {
+        "key": "reactions.low_hp.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.ally_fell.on",
+      "type": "bool",
+      "default": true,
+      "label": "Sees one of their own fall",
+      "help": "Someone speaks when one of their side falls close by. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "ally fell",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "reactions.ally_fell.cooldown_s",
+      "type": "integer",
+      "default": 20,
+      "min": 0,
+      "max": 300,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: sees one of their own fall",
+      "help": "How long before the same group speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "ally fell",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.ally_fell.on",
+      "locked": false,
+      "with": {
+        "key": "reactions.ally_fell.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.foe_fell.on",
+      "type": "bool",
+      "default": true,
+      "label": "Fells a foe",
+      "help": "Someone speaks when their side brings a foe down. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "foe fell",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "reactions.foe_fell.cooldown_s",
+      "type": "integer",
+      "default": 20,
+      "min": 0,
+      "max": 300,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: fells a foe",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "foe fell",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.foe_fell.on",
+      "locked": false,
+      "with": {
+        "key": "reactions.foe_fell.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.player_fell.on",
+      "type": "bool",
+      "default": true,
+      "label": "Sees you fall",
+      "help": "A foe has a last word as you fall. It is never held back by Pacing. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "player fell",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "reactions.player_fell.cooldown_s",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "max": 300,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: sees you fall",
+      "help": "How long before anyone speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "player fell",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.player_fell.on",
+      "locked": false,
+      "with": {
+        "key": "reactions.player_fell.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.foe_fled.on",
+      "type": "bool",
+      "default": true,
+      "label": "A foe breaks away",
+      "help": "Someone speaks when the one they fought runs. These are written ahead only. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "foe fled",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "reactions.foe_fled.cooldown_s",
+      "type": "integer",
+      "default": 30,
+      "min": 0,
+      "max": 300,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: a foe breaks away",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "foe fled",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.foe_fled.on",
+      "locked": false,
+      "with": {
+        "key": "reactions.foe_fled.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.foe_healed.on",
+      "type": "bool",
+      "default": true,
+      "label": "A foe heals",
+      "help": "Someone speaks when the one they fight heals. These are written ahead only. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "foe healed",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "reactions.foe_healed.cooldown_s",
+      "type": "integer",
+      "default": 30,
+      "min": 0,
+      "max": 300,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: a foe heals",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "foe healed",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.foe_healed.on",
+      "locked": false,
+      "with": {
+        "key": "reactions.foe_healed.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.status_self.on",
+      "type": "bool",
+      "default": true,
+      "label": "Suffers a status",
+      "help": "Someone speaks when poison, frost or another status takes hold of them. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "status self",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:statuses",
+      "locked": false
+    },
+    {
+      "key": "reactions.status_self.cooldown_s",
+      "type": "integer",
+      "default": 30,
+      "min": 0,
+      "max": 300,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: suffers a status",
+      "help": "How long before the same person speaks of the same status again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "status self",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:statuses",
+      "locked": false,
+      "with": {
+        "key": "reactions.status_self.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.status_plea.on",
+      "type": "bool",
+      "default": true,
+      "label": "Asks for help with a status",
+      "help": "Someone asks their side for help with a status. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "status plea",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:statuses",
+      "locked": false
+    },
+    {
+      "key": "reactions.status_plea.cooldown_s",
+      "type": "integer",
+      "default": 45,
+      "min": 0,
+      "max": 300,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: asks for help with a status",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "status plea",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:statuses",
+      "locked": false,
+      "with": {
+        "key": "reactions.status_plea.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.status_warn.on",
+      "type": "bool",
+      "default": true,
+      "label": "Warns of a status",
+      "help": "Someone warns another of their side of a status. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "status warn",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:statuses",
+      "locked": false
+    },
+    {
+      "key": "reactions.status_warn.cooldown_s",
+      "type": "integer",
+      "default": 20,
+      "min": 0,
+      "max": 300,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: warns of a status",
+      "help": "How long before the same two people speak up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "status warn",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:statuses",
+      "locked": false,
+      "with": {
+        "key": "reactions.status_warn.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.status_foe.on",
+      "type": "bool",
+      "default": true,
+      "label": "Remarks on a foe's status",
+      "help": "Someone remarks on a status their foe suffers. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "status foe",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:statuses",
+      "locked": false
+    },
+    {
+      "key": "reactions.status_foe.cooldown_s",
+      "type": "integer",
+      "default": 20,
+      "min": 0,
+      "max": 300,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: remarks on a foe's status",
+      "help": "How long before the same two people speak up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "status foe",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:statuses",
+      "locked": false,
+      "with": {
+        "key": "reactions.status_foe.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.greet_player.on",
+      "type": "bool",
+      "default": true,
+      "label": "Greets you",
+      "help": "A named character greets you as you come near. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "greet player",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:features.speak_up",
+      "locked": false
+    },
+    {
+      "key": "reactions.greet_player.cooldown_s",
+      "type": "integer",
+      "default": 600,
+      "min": 0,
+      "max": 1800,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: greets you",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "greet player",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.greet_player.on",
+      "locked": false,
+      "with": {
+        "key": "reactions.greet_player.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.stage_talk.on",
+      "type": "bool",
+      "default": true,
+      "label": "Has business with you",
+      "help": "A named character starts on business of their own with you. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "stage talk",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:features.speak_up",
+      "locked": false
+    },
+    {
+      "key": "reactions.stage_talk.cooldown_s",
+      "type": "integer",
+      "default": 300,
+      "min": 0,
+      "max": 1800,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: has business with you",
+      "help": "How long before the same person starts on the same business again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "stage talk",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.stage_talk.on",
+      "locked": false,
+      "with": {
+        "key": "reactions.stage_talk.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.news.on",
+      "type": "bool",
+      "default": true,
+      "label": "Brings up news",
+      "help": "A named character may bring up news they heard since you last spoke, inside a talk you are having. Off, they still know it, and answer if you ask. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "news",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "reactions.news.cooldown_s",
+      "type": "integer",
+      "default": 60,
+      "min": 0,
+      "max": 1800,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: brings up news",
+      "help": "How long before the same piece of news is brought up again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "news",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.news.on",
+      "locked": false,
+      "with": {
+        "key": "reactions.news.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.greet_npc.on",
+      "type": "bool",
+      "default": true,
+      "label": "Greets another",
+      "help": "A named character greets another they come near. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "greet npc",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:features.npc_to_npc",
+      "locked": false
+    },
+    {
+      "key": "reactions.greet_npc.cooldown_s",
+      "type": "integer",
+      "default": 300,
+      "min": 0,
+      "max": 1800,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: greets another",
+      "help": "How long before the same two people speak up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "greet npc",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.greet_npc.on",
+      "locked": false,
+      "with": {
+        "key": "reactions.greet_npc.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.answer.on",
+      "type": "bool",
+      "default": true,
+      "label": "Answers a line they heard",
+      "help": "Someone answers a line said to them, or said close by. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "answer",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:features.npc_to_npc",
+      "locked": false
+    },
+    {
+      "key": "reactions.answer.cooldown_s",
+      "type": "integer",
+      "default": 20,
+      "min": 0,
+      "max": 1800,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: answers a line they heard",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "answer",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.answer.on",
+      "locked": false,
+      "with": {
+        "key": "reactions.answer.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.idle.on",
+      "type": "bool",
+      "default": true,
+      "label": "Remarks at rest",
+      "help": "Soldiers and passers-by speak to themselves while nothing is happening. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "idle",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:sleep",
+      "locked": false
+    },
+    {
+      "key": "reactions.idle.cooldown_s",
+      "type": "integer",
+      "default": 90,
+      "min": 0,
+      "max": 1800,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: remarks at rest",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "idle",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:sleep",
+      "locked": false,
+      "with": {
+        "key": "reactions.idle.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.saw_kill.on",
+      "type": "bool",
+      "default": true,
+      "label": "Remarks on a kill",
+      "help": "A named character remarks on a foe they saw you bring down. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "saw kill",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:features.speak_up",
+      "locked": false
+    },
+    {
+      "key": "reactions.saw_kill.cooldown_s",
+      "type": "integer",
+      "default": 60,
+      "min": 0,
+      "max": 1800,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: remarks on a kill",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "saw kill",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.saw_kill.on",
+      "locked": false,
+      "with": {
+        "key": "reactions.saw_kill.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "reactions.saw_victory.on",
+      "type": "bool",
+      "default": true,
+      "label": "Remarks on a victory",
+      "help": "A named character remarks on a great foe they saw you defeat. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "saw victory",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:features.speak_up",
+      "locked": false
+    },
+    {
+      "key": "reactions.saw_victory.cooldown_s",
+      "type": "integer",
+      "default": 600,
+      "min": 0,
+      "max": 1800,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: remarks on a victory",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "saw victory",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.saw_victory.on",
+      "locked": false,
+      "with": {
+        "key": "reactions.saw_victory.on",
+        "label": "Wait"
+      }
+    },
+    {
+      "key": "pacing.gap_s",
+      "type": "number",
+      "default": 2.5,
+      "min": 0.5,
+      "max": 10,
+      "step": 0.5,
+      "unit": "s",
+      "label": "Gap between lines",
+      "help": "The shortest silence between any two lines people say of their own accord. A reply to you is never held back. Takes effect from the next line.",
+      "synonyms": [
+        "pacing",
+        "gap",
+        "silence",
+        "pause",
+        "how often",
+        "quiet"
+      ],
+      "home": "behaviour.pacing",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "pacing.group_gap_s",
+      "type": "number",
+      "default": 8,
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "s",
+      "label": "Gap within a group",
+      "help": "How long a group in a fight waits after one of them has spoken before another does. Takes effect from the next line.",
+      "synonyms": [
+        "pacing",
+        "gap",
+        "squad",
+        "group",
+        "fight"
+      ],
+      "home": "behaviour.pacing",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "pacing.fight_max",
+      "type": "integer",
+      "default": 6,
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "label": "Lines in a fight, a minute",
+      "help": "How many lines may be said in a minute during a fight at most, both sides together. At 0 nobody speaks up in a fight. Takes effect from the next line.",
+      "synonyms": [
+        "pacing",
+        "fight",
+        "combat",
+        "limit",
+        "barks"
+      ],
+      "home": "behaviour.pacing",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "pacing.idle_max",
+      "type": "integer",
+      "default": 2,
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "label": "Remarks at rest, a minute",
+      "help": "How many remarks soldiers and passers-by may make in a minute at most while nothing is happening. At 0 they make none. Takes effect from the next line.",
+      "synonyms": [
+        "pacing",
+        "idle",
+        "ambient",
+        "remarks",
+        "limit"
+      ],
+      "home": "behaviour.pacing",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "pacing.talk_max",
+      "type": "integer",
+      "default": 4,
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "label": "Named characters' lines, a minute",
+      "help": "How many lines named characters may say in a minute at most without being spoken to: greetings, thoughts aloud and talk among themselves. At 0 they wait for you to speak. Takes effect from the next line.",
+      "synonyms": [
+        "pacing",
+        "greetings",
+        "talk",
+        "autonomy",
+        "limit"
+      ],
+      "home": "behaviour.pacing",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "range.talk_m",
+      "type": "number",
+      "default": 8,
+      "min": 3,
+      "max": 16,
+      "step": 0.5,
+      "unit": "m",
+      "label": "Talking distance",
+      "help": "How close you must be to talk with someone, and for them to greet you. Takes effect from the next line.",
+      "synonyms": [
+        "range",
+        "distance",
+        "talk",
+        "near",
+        "reach"
+      ],
+      "home": "behaviour.pacing",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "range.hear_m",
+      "type": "number",
+      "default": 20,
+      "min": 8,
+      "max": 30,
+      "step": 1,
+      "unit": "m",
+      "label": "Hearing distance",
+      "help": "How far a spoken line carries, to you and to the people around you. Takes effect from the next line.",
+      "synonyms": [
+        "range",
+        "distance",
+        "hear",
+        "overhear",
+        "reach"
+      ],
+      "home": "behaviour.pacing",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "range.fight_m",
+      "type": "number",
+      "default": 40,
+      "min": 10,
+      "max": 40,
+      "step": 1,
+      "unit": "m",
+      "label": "Fighting distance",
+      "help": "How far away someone in a fight may be and still speak up. Takes effect from the next line.",
+      "synonyms": [
+        "range",
+        "distance",
+        "fight",
+        "combat",
+        "reach"
+      ],
+      "home": "behaviour.pacing",
+      "effect": "next_moment",
       "availability": "live",
       "locked": false
     }

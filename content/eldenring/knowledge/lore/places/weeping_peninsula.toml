@@ -9,7 +9,7 @@ schema = 1
 id      = "lore.places.weeping_peninsula.headland"
 when    = ["true"]
 spoiler = 0
-topics  = ["weeping peninsula", "peninsula", "headland", "rain"]
+topics  = ["weeping peninsula", "peninsula", "headland", "raining", "rainy", "this rain", "rain here", "so much rain", "always rain", "it rain", "rain stop", "the rain"]
 see     = ["lore.places.limgrave.roads", "lore.peoples.misbegotten.servants"]
 src     = ["lore-note:places.weeping_peninsula.headland"]
 lexicon = ["Castle", "Morne"]
@@ -31,11 +31,32 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   [[entry.part]]
   id      = "castle"
   subjects = ["npc:edgar", "npc:irina"]
-  topics  = ["castle morne", "morne", "southern castle"]
+  topics  = ["castle morne", "morne", "southern castle", "castle"]
   text    = "Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends."
 
   # Under way before the Tarnished arrives, and told on the road at once, so it is open from the start.
   [[entry.part]]
   id      = "rising"
   topics  = ["risen", "uprising", "servants"]
-  text    = "The misbegotten servants of Castle Morne have risen against their masters, and hold it."
+  text    = "The misbegotten servants of Castle Morne rose against their masters and took it."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "pilgrimage"
+  topics  = ["church of pilgrimage", "pilgrims", "church on the cliff"]
+  lexicon = ["Church", "Pilgrimage"]
+  text    = "On the cliffs at the north end of the Weeping Peninsula stands the Church of Pilgrimage, open to the rain."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "ailing"
+  topics  = ["ailing village", "sick village", "mad villagers"]
+  lexicon = ["Ailing", "Village"]
+  text    = "North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes."
+
+  # B37: the ruins in the west; what lies under them is not said.
+  [[entry.part]]
+  id      = "witchbane"
+  topics  = ["witchbane ruins", "witchbane"]
+  lexicon = ["Witchbane", "Ruins"]
+  text    = "The Witchbane Ruins stand in the west of the Weeping Peninsula, and the water lying about them is foul with poison."

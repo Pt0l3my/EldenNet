@@ -65,6 +65,8 @@ enum class GroupWhy : std::uint8_t {
   PhaseB,         // a phase-B self-test failed
   Breaker,        // three hard faults in 60 s
   Off,            // off by design (status, until S8)
+  Proof,          // a param table is not the one the layout means, or the text tables not in the form it gives
+                  // (ErBackend::param_miss and text_miss say in what)
 };
 [[nodiscard]] const char* to_string(GroupWhy w) noexcept;
 
@@ -79,9 +81,11 @@ class GroupBook {
   // Takes the group off for the session; answers whether it was live before.
   bool trip(proto::Group g, GroupWhy why) noexcept;
   void set_phase_b(proto::Group g, bool passed) noexcept { at(g).phase_b = passed; }
+  [[nodiscard]] bool phase_b(proto::Group g) const noexcept { return at(g).phase_b; }
   // A hard fault; answers whether it tripped the group's breaker now.
   bool hard_fault(proto::Group g, std::uint64_t now_ms) noexcept;
   void begin_tick() noexcept;
+  [[nodiscard]] bool faulted(proto::Group g) const noexcept { return at(g).faults != 0; }  // this tick
   [[nodiscard]] std::uint32_t breaker_total(proto::Group g) const noexcept { return at(g).breaker.total(); }
   // ReadHealth's groups (ARCH §7.1).
   void fill(proto::ReadHealth& out) const noexcept;

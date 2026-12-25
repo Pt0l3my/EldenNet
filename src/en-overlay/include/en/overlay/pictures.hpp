@@ -50,6 +50,61 @@ inline constexpr float kCropMinSide = 0.25f;  // of the frame each way: a sixtee
 [[nodiscard]] std::optional<Crop> crop_of(const proto::CameraView& camera, const std::array<float, 3>& feet,
                                           float aspect) noexcept;
 
+// The crop of a portrait (O243; S14.1.v): the square, in the display's pixels, that holds the band from `band.low_m` to
+// `band.high_m` above a character's feet, seen through the camera its place was read with. A portrait is taken once and
+// shown for the whole journey, so a moment that would make a poor one gives none and the next is tried: the band behind
+// the camera, any of the square off the screen (never moved, unlike crop_of: half a face is no portrait), fewer than
+// kPortraitMinPx on a side or less than GraceUI's least, or the Tarnished standing before it. Which way the character
+// looks is not known: the snapshot has no facing.
+struct PortraitBand {
+  float low_m = 0.9f;   // a standing figure's chest
+  float high_m = 2.1f;  // and a little above its head
+};
+inline constexpr float kPortraitMinPx = 256.0f;
+inline constexpr float kPortraitLeast = 1.0f / 16.0f;   // of the frame each way (GraceUI's rule, D369)
+inline constexpr float kShouldersM = 0.9f;              // the Tarnished's breadth, arms and arms' load in it
+[[nodiscard]] std::optional<Crop> portrait_of(const proto::CameraView& camera, const std::array<float, 3>& feet,
+                                              const PortraitBand& band, const std::array<float, 3>& player,
+                                              float width_px, float height_px) noexcept;
+
+// The portraits asked of GraceUI (O243): one waiting at a time, a try every kPortraitAgainMs at most, whatever became of
+// the last. The core says whose is due (Core::portrait_due), portrait_of whether the moment is a good one.
+class Portraits {
+ public:
+  struct Taken {
+    std::uint16_t journey = 1;
+    std::string persona;
+  };
+  // j<journey>.p.<persona>: under the journey's prefix, so its forget takes the portrait too, and never a moment's key.
+  [[nodiscard]] static std::string key(std::uint16_t journey, std::string_view persona);
+  [[nodiscard]] bool ready(std::uint64_t now_ms) const noexcept;  // none waiting, and long enough since the last try
+  void tried(std::uint64_t now_ms) noexcept { tried_ms_ = now_ms; }  // a crop was asked of the camera, or a capture made
+  // Whether `crop`, from the snapshot stamped `at`, lies where the snapshot before it had it, within kPortraitStill of
+  // the frame each way: the capture is of a later frame, and a camera or a character on the move would leave the square
+  // elsewhere. The first crop, one long after the last, and the same snapshot's again answer no.
+  [[nodiscard]] bool still(const Crop& crop, std::uint64_t at) noexcept;
+  void asked(std::uint64_t ticket, std::uint16_t journey, std::string persona);
+  // The capture `ticket` ended: the portrait taken, or none (another's ticket, an end other than ok, a journey
+  // forgotten meanwhile).
+  [[nodiscard]] std::optional<Taken> ended(std::uint64_t ticket, std::uint32_t status);
+  void forgotten(std::uint16_t journey);
+  void reset() noexcept { waiting_.reset(); }  // the overlay went: no end will come
+
+ private:
+  struct Waiting {
+    std::uint64_t ticket = 0;
+    Taken what;
+    bool forgotten = false;
+  };
+  std::optional<Waiting> waiting_;
+  std::optional<std::uint64_t> tried_ms_;
+  std::optional<Crop> last_;  // the newest snapshot's square, and its stamp
+  std::uint64_t last_at_ = 0;
+};
+inline constexpr std::uint64_t kPortraitAgainMs = 2000;
+inline constexpr std::uint64_t kPortraitNextMs = 1000;  // snapshots further apart than this tell nothing of stillness
+inline constexpr float kPortraitStill = 0.015f;         // of the frame: 29 pixels of 1920
+
 class Pictures {
  public:
   // The Journey page's setting (`journey.pictures`): pictures kept per journey. A picture and its thumbnail come to

@@ -1,0 +1,23 @@
+# A flag state of V9's questions alone (tests/v9/v9.toml; docs/lore/reviews/V9 on docs/lore): the jars' new keeper come.
+# Found from the talk scenarios' folder before the fixture states, and outside those that the lint and goldens walk.
+# Invented test data, our own: catalogue aliases and their values; an alias not listed reads false. No flag id and no
+# text of the game.
+schema = 1
+state = "v9_road_keeper"
+journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "liurnia", "caelid", "altus", "roundtable"]    # the regions stood in so far (O207)
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"runes.ge1" = true
+"roderika.in_hold" = true
+"runes.ge2" = true
+"jar_bairn.asked" = true
+"jar_bairn.awake" = true
+"diallos.at_body" = true
+"diallos.learned" = true
+"diallos.joined" = true
+"diallos.in_jarburg" = true
+"jar_bairn.keeper_come" = true

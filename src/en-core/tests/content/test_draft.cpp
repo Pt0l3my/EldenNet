@@ -4,6 +4,7 @@
 // the draft; caps are kept at a sentence's end. Every text is invented.
 #include <doctest.h>
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -64,6 +65,21 @@ TEST_CASE("draft: the prompt is ours, from the pack, and reads the notes, the ki
   CHECK(joined(*m).find(std::string(401, 'n')) == std::string::npos);
   CHECK_FALSE(draft_messages({}, in));
   CHECK(draft_schema()["additionalProperties"] == false);
+  // Over a kind's card: its own phrase, and the same fields.
+  in = DraftInput{};
+  in.notes = "wardens who mutter at the river";
+  in.kind_phrase = "a common fighter";
+  in.current = {{"instructions", "Mutters."}, {"subjects", {"the river"}}};
+  m = draft_messages(others(), in);
+  REQUIRE(m);
+  const std::string kind = joined(*m);
+  CHECK(kind.find("Kind: a common fighter.") != std::string::npos);
+  CHECK(kind.find("current text, to improve: {\"instructions\":\"Mutters.\",\"subjects\":[\"the river\"]}") !=
+        std::string::npos);
+  CHECK(draft_schema()["properties"].contains("subjects"));
+  const DraftResult r = read_draft("{\"instructions\": \"Mutters at the water.\", \"subjects\": [\"the river\"]}", in,
+                                   lexicon());
+  CHECK(r.draft == nlohmann::json{{"instructions", "Mutters at the water."}, {"subjects", {"the river"}}});
 }
 
 TEST_CASE("draft: a reply read into proposals; unknown fields dropped, caps kept") {
@@ -118,6 +134,35 @@ TEST_CASE("draft: a word of the safety list discards the whole draft") {
       read_draft("{\"instructions\": \"Rows at dusk.\", \"subjects\": [\"zorblax and rivers\"]}", in, lexicon({"zorblax"}));
   CHECK(r.discarded);
   CHECK(r.draft.empty());
+}
+
+TEST_CASE("draft: a character of the player's own is drafted in all the fields they write in words") {
+  DraftInput in;
+  in.of = LayerOf::Own;
+  in.notes = "a woman who cuts reeds by the lake, owes Old Tam money";
+  in.current = {{"identity", "You cut reeds."}, {"register", "formal"}, {"reply_words_max", 20}};
+  const auto m = draft_messages(others(), in);
+  REQUIRE(m);
+  const std::string text = joined(*m);
+  CHECK(text.find("identity: who they are, said to them as \"you\", at most 40 words") != std::string::npos);
+  CHECK(text.find("subjects: three to 8 short phrases") != std::string::npos);
+  CHECK(text.find("current text, to improve: {\"identity\":\"You cut reeds.\"}") != std::string::npos);
+  CHECK(draft_schema(LayerOf::Own)["properties"].size() == draft_fields(LayerOf::Own).size());
+  CHECK(draft_schema(LayerOf::Own)["properties"]["knows"]["type"] == "array");
+  for (const std::string_view f : draft_fields(LayerOf::Own)) {
+    CHECK(std::find(kOwnFields.begin(), kOwnFields.end(), f) != kOwnFields.end());
+  }
+  const DraftResult r = read_draft(
+      "{\"brief\": \"the reed-cutter by the wide water\", \"identity\": \"You cut reeds. You owe Old Tam. You fear "
+      "Saint Morwen.\", \"knows\": [\"The lake was a field once.\", 4], \"pronouns\": \"she\", \"subjects\": \"reeds\"}",
+      in, lexicon());
+  CHECK(r.draft == nlohmann::json{{"brief", "the reed-cutter by the"},  // 24 characters at most, at a word's end
+                                  {"identity", "You cut reeds. You owe Old Tam."},
+                                  {"knows", {"The lake was a field once."}}});
+  CHECK(r.cut == 1);
+  CHECK(r.dropped == 1);
+  // A word of the safety list in any of them discards the whole.
+  CHECK(read_draft("{\"cadence\": \"Slow, like zorblax.\"}", in, lexicon({"zorblax"})).discarded);
 }
 
 }  // namespace en::core

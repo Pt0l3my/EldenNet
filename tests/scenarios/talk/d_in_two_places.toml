@@ -1,0 +1,65 @@
+# One stage in two places (NPC §3.2's `where_in`): D is met by the village and, at the same stage, in the Roundtable
+# Hold, and his prompt says each time where the two of them stand, and never both. Our own scenario; the replies only
+# end the run. Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "d_in_two_places"
+persona = "d"
+overrides = "pilot-overrides"
+mock = "d_in_two_places.mock.toml"
+
+[world]
+param = 81421
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "d_by_the_village"
+walk = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What are you watching for?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["You are by Summonwater Village, a ruin in Limgrave."]
+prompt_lacks = ["seated in the Roundtable Hold"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "d_in_the_hold"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What are you watching for?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["You are seated in the Roundtable Hold."]
+prompt_lacks = ["by Summonwater Village"]

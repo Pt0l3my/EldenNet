@@ -1,0 +1,241 @@
+# The library: figures / road (proposal 0006 §3; B30, people met on the road). Our own words, written from the research
+# note docs/authoring/lore/figures/road.md and never from the game's text. What people can say of one another who meet
+# away from the Roundtable Hold and Volcano Manor: the fighters at the festival, the new court at Stormveil Castle, the
+# jars' village, and what Latenna can say of Albus. A group is told apart by a tie its people share, to
+# its first entry or to Jarburg, open for as long as the stage that brings them there, and `about` keeps each line from
+# the one it tells of.
+schema = 1
+
+[[entry]]
+id      = "lore.figures.road.jerren"
+about   = "jerren"
+called  = "Jerren"
+audience = ["tie:lore.figures.road.jerren"]
+when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
+spoiler = 2
+topics  = ["jerren", "old swordsman", "herald", "who called", "in charge", "other fighters", "come to fight", "who else", "people here", "others here", "anyone else here", "these people"]
+see     = ["lore.places.caelid.redmane_castle"]
+src     = ["lore-note:figures.road.jerren"]
+lexicon = ["Jerren", "Redmane", "Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B30-people-met-on-the-road"
+text    = "Jerren is the old swordsman who calls the fighters together at Redmane Castle, loud and plain-spoken."
+
+[[entry]]
+id      = "lore.figures.road.alexander_festival"
+about   = "alexander"
+called  = "Alexander"
+audience = ["tie:lore.figures.road.jerren"]
+when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn') && passed('alexander.festival')"]
+spoiler = 2
+topics  = ["alexander", "big jar", "great jar", "other fighters", "come to fight", "who else", "people here", "others here", "anyone else here", "these people", "the others"]
+see     = ["lore.places.caelid.redmane_castle"]
+src     = ["lore-note:figures.road.alexander_festival"]
+lexicon = ["Alexander", "Redmane", "Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B30-people-met-on-the-road"
+text    = "Alexander is a great living jar and a hearty warrior, who came to Redmane Castle for the festival."
+
+[[entry]]
+id      = "lore.figures.road.blaidd_festival"
+about   = "blaidd"
+called  = "Blaidd"
+audience = ["tie:lore.figures.road.jerren"]
+when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn') && passed('blaidd.festival_wait')"]
+spoiler = 2
+topics  = ["blaidd", "wolf", "half-wolf", "other fighters", "come to fight", "who else", "people here", "others here", "anyone else here", "these people", "the others"]
+see     = ["lore.places.caelid.redmane_castle"]
+src     = ["lore-note:figures.road.blaidd_festival"]
+lexicon = ["Blaidd", "Redmane", "Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B30-people-met-on-the-road"
+text    = "Blaidd is a tall swordsman with the head of a wolf, who came to Redmane Castle for the festival."
+
+[[entry]]
+id      = "lore.figures.road.tragoth"
+about   = "tragoth"
+audience = ["tie:lore.figures.road.jerren"]
+when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
+spoiler = 2
+topics  = ["tragoth", "horned knight", "horns", "other fighters", "come to fight", "who else", "people here", "others here", "anyone else here", "these people", "the others"]
+see     = ["lore.places.caelid.redmane_castle"]
+src     = ["lore-note:figures.road.tragoth"]
+lexicon = ["Tragoth", "Redmane", "Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B30-people-met-on-the-road"
+text    = "Tragoth is a great man in horned armour with a heavy hammer, glad to answer anyone who calls for help in a fight."
+
+[[entry]]
+id      = "lore.figures.road.therolina"
+about   = "therolina"
+audience = ["tie:lore.figures.road.jerren"]
+when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
+spoiler = 2
+topics  = ["therolina", "finger maiden", "other fighters", "come to fight", "who else", "people here", "others here", "anyone else here", "these people", "the others"]
+see     = ["lore.places.caelid.redmane_castle"]
+src     = ["lore-note:figures.road.therolina"]
+lexicon = ["Therolina", "Redmane", "Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B30-people-met-on-the-road"
+text    = "Therolina is a finger maiden who came to Redmane Castle for the festival. She bows to everyone, and says nothing."
+
+[[entry]]
+id      = "lore.figures.road.lionel"
+about   = "lionel"
+audience = ["tie:lore.figures.road.jerren"]
+when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
+spoiler = 2
+topics  = ["lionel", "round armour", "biggest knight", "other fighters", "come to fight", "who else", "people here", "others here", "anyone else here", "these people", "the others"]
+see     = ["lore.places.caelid.redmane_castle"]
+src     = ["lore-note:figures.road.lionel"]
+lexicon = ["Lionel", "Redmane", "Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B30-people-met-on-the-road"
+text    = "Lionel is a very large knight in round plate, courtly to everyone, who came to Redmane Castle for the festival."
+
+[[entry]]
+id      = "lore.figures.road.okina"
+about   = "okina"
+audience = ["tie:lore.figures.road.jerren"]
+when    = ["flag('story.festival_on') && reached('caelid') && !boss('radahn')"]
+spoiler = 2
+topics  = ["okina", "masked swordsman", "man in the mask", "other fighters", "come to fight", "who else", "people here", "others here", "anyone else here", "these people", "the others"]
+see     = ["lore.places.caelid.redmane_castle"]
+src     = ["lore-note:figures.road.okina"]
+lexicon = ["Okina", "Land", "Reeds", "Redmane", "Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B30-people-met-on-the-road"
+text    = "Okina is what people call the masked swordsman from the Land of Reeds, who came to Redmane Castle for the festival."
+
+[[entry]]
+id      = "lore.figures.road.nepheli_court"
+about   = "nepheli_loux"
+called  = "Nepheli Loux"
+audience = ["tie:lore.figures.road.nepheli_court"]
+when    = ["flag('boss.morgott') && passed('nepheli.lord')"]
+spoiler = 3
+topics  = ["nepheli", "loux", "new lord", "who leads", "in charge", "who else", "people here", "others here", "anyone else here", "these people", "the others"]
+src     = ["lore-note:figures.road.nepheli_court"]
+lexicon = ["Nepheli", "Loux", "Stormveil", "Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B30-people-met-on-the-road"
+text    = "Nepheli Loux holds Stormveil Castle's seat as its lord. She is a warrior, steady and sparing of words."
+
+[[entry]]
+id      = "lore.figures.road.kenneth"
+about   = "kenneth_haight"
+called  = "Kenneth Haight"
+audience = ["tie:lore.figures.road.nepheli_court"]
+when    = ["flag('boss.morgott') && passed('nepheli.lord')"]
+spoiler = 3
+topics  = ["kenneth", "haight", "nobleman", "who else", "people here", "others here", "anyone else here", "these people", "the others"]
+src     = ["lore-note:figures.road.kenneth"]
+lexicon = ["Kenneth", "Haight", "Limgrave", "Stormveil", "Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B30-people-met-on-the-road"
+text    = "Kenneth Haight is a noble of eastern Limgrave, proud of his birth. He looked for a true lord to serve, and serves at Stormveil Castle now."
+
+[[entry]]
+id      = "lore.figures.road.gostoc"
+about   = "gostoc"
+called  = "Gostoc"
+audience = ["tie:lore.figures.road.nepheli_court"]
+when    = ["flag('boss.morgott') && passed('nepheli.lord')"]
+spoiler = 3
+topics  = ["gostoc", "gatekeeper", "who else", "people here", "others here", "anyone else here", "these people", "the others"]
+src     = ["lore-note:figures.road.gostoc"]
+lexicon = ["Gostoc", "Stormveil", "Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B30-people-met-on-the-road"
+text    = "Gostoc kept Stormveil Castle's gate under its last lord. He stands in the new lord's court now, and still has goods to sell."
+
+[[entry]]
+id      = "lore.figures.road.jar_bairn"
+about   = "jar_bairn"
+called  = "Jar-Bairn"
+audience = ["tie:lore.places.liurnia.jarburg"]
+when    = ["true"]
+spoiler = 0
+topics  = ["jar-bairn", "bairn", "small jar", "little jar", "who else", "people here", "others here", "anyone else here", "these people", "the others"]
+see     = ["lore.places.liurnia.jarburg"]
+src     = ["lore-note:figures.road.jar_bairn"]
+lexicon = ["Jar-Bairn", "Jarburg"]
+content = "base"
+drafted = "assisted"
+review  = "B30-people-met-on-the-road"
+text    = "Jar-Bairn is a small living jar of Jarburg, full of questions, who means to be a warrior one day."
+
+[[entry]]
+id      = "lore.figures.road.diallos_keeper"
+about   = "diallos"
+called  = "Diallos"
+audience = ["tie:lore.places.liurnia.jarburg"]
+when    = ["reached('liurnia') && passed('diallos.in_jarburg') && !(passed('diallos.dying') && boss('radahn'))"]
+spoiler = 2
+topics  = ["diallos", "keeper", "looks after", "who else", "people here", "others here", "anyone else here", "these people", "the others"]
+see     = ["lore.places.liurnia.jarburg"]
+src     = ["lore-note:figures.road.diallos_keeper"]
+lexicon = ["Diallos", "House", "Hoslow", "Jarburg"]
+content = "base"
+drafted = "assisted"
+review  = "B30-people-met-on-the-road"
+text    = "Diallos, a knight of House Hoslow, has come to Jarburg to tend its jars, and is gentle with them."
+
+[[entry]]
+id      = "lore.figures.road.alexander_jarburg"
+about   = "alexander"
+called  = "Alexander"
+audience = ["tie:lore.places.liurnia.jarburg", "kind:trader~rumour", "kind:traveller~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["alexander", "warrior jar", "big jar", "great jar"]
+src     = ["lore-note:figures.road.alexander_jarburg"]
+lexicon = ["Alexander"]
+content = "base"
+drafted = "assisted"
+review  = "B30-people-met-on-the-road"
+text    = "Alexander is a great living jar and a warrior, who went out into the world to test himself."
+
+[[entry]]
+id      = "lore.figures.road.albus"
+about   = "albus"
+called  = "Albus"
+audience = ["tie:lore.figures.road.albus"]
+when    = ["reached('liurnia')"]
+spoiler = 1
+topics  = ["albus", "old man of the village", "old albinauric"]
+see     = ["lore.places.liurnia.albinauric_village"]
+src     = ["lore-note:figures.road.albus"]
+lexicon = ["Albus"]
+content = "base"
+drafted = "assisted"
+review  = "B30-people-met-on-the-road"
+text    = "Albus is an old albinauric who hid in the ruins of his village after it was destroyed."
+
+# B31: Sellen, as her academy remembers her. Thops, who studied there with her, holds the version from inside. What the
+# charge was is not told.
+[[entry]]
+id      = "lore.figures.road.sellen"
+about   = "sellen"
+called  = "Sellen"
+audience = ["faction:academy"]
+when    = ["true"]
+spoiler = 0
+topics  = ["sellen", "sorceress"]
+src     = ["lore-note:figures.road.sellen"]
+lexicon = ["Sellen"]
+content = "base"
+drafted = "assisted"
+review  = "B31-the-names-they-say"
+text    = "Sellen was the most gifted sorceress the academy had in her day. It cast her out under a foul charge."
+inside  = "Sellen was the most gifted at the academy when you studied there, and you were far below her. It cast her out under a foul charge, and you do not believe she did it."

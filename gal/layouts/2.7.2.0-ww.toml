@@ -578,7 +578,16 @@ chr_type = { off = 0x68, ty = "i32", group = "world", status = "confirmed" }
 team = { off = 0x6C, ty = "u8", group = "world", status = "confirmed" }
 parts = { off = 0x190, ty = "ptr", group = "world", status = "confirmed" }
 on_screen = { off = 0x1C4, ty = "bit", bit = 4, group = "world", status = "confirmed" }
-dead = { off = 0x1C6, ty = "bit", bit = 0, group = "world" }
+# The game's mark for the dead, CONFIRMED by round 42 for what it is, which is NOT a death by itself. In rounds 40 to 42
+# it stood on every foe that fell, from the look in which its health reached nothing (round 42: 10,519 characters' looks
+# with both, none with the health alone). But in rounds 41 and 42 it also stood for two seconds at a time on living foes
+# of one kind, with their health left (32 looks in three stretches of round 42). So the reader takes a character for dead
+# by both together, and never by this alone.
+dead = { off = 0x1C6, ty = "bit", bit = 0, group = "world", status = "confirmed" }
+# Who felled the character, its killer's handle (Engine's K351: a field of its own). CONFIRMED by round 39: none while
+# it lived, the player on all twelve foes the player felled, the great foe on the player, and none again when the same
+# characters came back after a rest. A body that lay dead from the first look may say none: that is "not known".
+felled_by = { off = 0x180, ty = "handle", group = "world", status = "confirmed" }
 entity_id = { off = 0x1E8, ty = "u32", group = "world", status = "confirmed" }
 
 [class.player_character]
@@ -586,17 +595,60 @@ copy_size = 0x800
 status = "lead"
 [class.player_character.fields]
 locked_on = { off = 0x6B0, ty = "handle", group = "combat", status = "confirmed" }
-ride_state = { off = 0x7C8, ty = "u32", group = "player", status = "confirmed" }
+# The place in the player's own map (motion.pos less the shift of the world's origin, in every look at rest of the tapes
+# of rounds 38 and 40), and beside it the map's number, the block's in every look. CONFIRMED by round 42: by the two,
+# EldenNet's own reader found itself within ten metres of the right row at each of three places the owner stood in.
+map_pos = { off = 0x6C0, ty = "vec3f", group = "player", status = "confirmed" }
+map_id = { off = 0x6D0, ty = "u32", group = "player", status = "confirmed" }
+ride_state = { off = 0x7C8, ty = "u32", group = "player", status = "confirmed", enum = "ride" }
 
 [class.character_parts]
-copy_size = 0x70
+copy_size = 0x90
 status = "lead"
 [class.character_parts.fields]
 vitals = { off = 0x0, ty = "ptr", group = "world", status = "confirmed" }
 motion = { off = 0x68, ty = "ptr", group = "world", status = "confirmed" }
-# A LEAD of rounds 31 and 32 (Lodestar's 172, 173; WHY§1262, WHY§1265): the tenth part, as the tape numbers the
-# parts, which names whom the character speaks to (the class `speech`, below).
-speech = { off = 0x50, ty = "ptr", group = "world" }
+# Of rounds 31 and 32 (Lodestar's 172, 173; WHY§1262, WHY§1265), CONFIRMED by round 34 (Engine's K211): the tenth
+# part, as the tape numbers the parts, which names whom the character speaks to (the class `speech`, below).
+speech = { off = 0x50, ty = "ptr", group = "world", status = "confirmed" }
+# From package 50's third job, CONFIRMED by round 41 (below): the second part and the eighteenth.
+reaction = { off = 0x8, ty = "ptr", group = "combat", status = "confirmed" }
+grip = { off = 0x88, ty = "ptr", group = "combat", status = "confirmed" }
+# A LEAD of round 48: the part that leads to the animation the character is in (the class `animation`, below).
+animation = { off = 0x18, ty = "ptr", group = "world", status = "lead" }
+
+# The number is one for as long as a character reels from a hit, and nothing otherwise: no kind of a hit, so it has a
+# name of its own (Engine's K446), and the older name, recv_dmg_type, has no place. CONFIRMED by round 41, where
+# EldenNet's own reader saw it on the player, and the tape on the player and the four nearest alike: 35 of the player's
+# 37 reels began as the health fell.
+[class.reaction]
+copy_size = 0x40
+status = "lead"
+[class.reaction.fields]
+reels = { off = 0x30, ty = "i32", group = "combat", status = "confirmed" }
+
+# The part leads to an object that holds the throw's state. CONFIRMED by round 41 on both sides of four holds
+# (three critical hits of the player's, and a foe's grasp of the player): 1, 3 and 5 on the one who does it,
+# 2, 4 and 6 on the one it is done to, both in the same look, and nothing otherwise; 5 and 6 are the blow and its end,
+# and the grasp had neither. The state of a foe that died in the hold stays at 6. EldenNet's own reader saw the
+# player's side of all four.
+[class.grip]
+copy_size = 0x40
+status = "lead"
+fields = { node = { off = 0x10, ty = "ptr", group = "combat", status = "confirmed" } }
+
+[class.grip_node]
+copy_size = 0x80
+status = "lead"
+fields = { throw_state = { off = 0x68, ty = "i32", group = "combat", status = "confirmed" } }
+
+# A LEAD of round 48 (Engine's K707): the number of the animation a character is in. 703 for the whole sleep of a
+# sellsword and 1703 as he rose; 700, 701, 703 and 704 on soldiers and beasts at rest. 700 to 799 is read as "rests in a
+# pose", not as sleep: that rests on one man.
+[class.animation]
+copy_size = 0xD8
+status = "lead"
+fields = { number = { off = 0xD0, ty = "i32", group = "world", status = "lead" } }
 
 [class.vitals]
 copy_size = 0x160
@@ -608,6 +660,9 @@ fp = { off = 0x148, ty = "i32", group = "world", status = "confirmed" }
 max_fp = { off = 0x14C, ty = "i32", group = "world", status = "confirmed" }
 stamina = { off = 0x154, ty = "i32", group = "world", status = "confirmed" }
 max_stamina = { off = 0x158, ty = "i32", group = "world", status = "confirmed" }
+# A LEAD of round 48 (Engine's K707): 1 at the first look on 41 of some 45 characters, more once one had noticed the
+# player, nothing once it was dead. Four stood at 2 from the first look on, so what 2 says is not known.
+noticed = { off = 0xA0, ty = "i32", group = "world", status = "lead" }
 
 [class.motion]
 copy_size = 0x80
@@ -621,30 +676,42 @@ status = "lead"
 [class.characters.fields]
 main_player = { off = 0x1E508, ty = "ptr", far = true, group = "world", status = "confirmed" }
 by_distance = { off = 0x1F1E8, ty = "dlvector", far = true, group = "world", status = "confirmed" }
-player_set = { off = 0x10EF8, ty = "ptr", far = true, group = "session" }
-# LEADS from the twenty-seventh round, bound for the twenty-eighth to read through this file: the pointer to the
-# list of the player's summoned spirits, and the two numbers beside it that read 1 and 1 with none out and 2 and 3
-# with the tester's two (by the look of it a count of groups, and a count of characters with the one at the
-# list's start).
-summon_list = { off = 0x10FA8, ty = "ptr", far = true, group = "world" }
+player_set = { off = 0x10EF8, ty = "ptr", far = true, group = "session", status = "confirmed" }
+# The number beside the pointer. CONFIRMED by round 39 with the list's first entry: six in the world and nothing while
+# loading, and the first entry the main player, with two characters.
+player_set_len = { off = 0x10EF0, ty = "u32", far = true, group = "session", status = "confirmed" }
+# The pointer to the list of the player's summoned spirits, and the two numbers beside it that read 1 and 1 with none
+# out and 2 and 3 with the tester's two (the twenty-seventh round; read through this file from the twenty-eighth on).
+# summon_list and summon_count CONFIRMED (Engine's ruling of 2026-12-23) by rounds 31 and 32: both spirits' handles
+# read another way (static 1025's table of characters, and an object a step behind it) come and go with the list, and
+# the count agrees with the entries listed, at two and at none, the one at the list's start counted too. summon_groups
+# stays a lead: that it counts groups is a guess.
+summon_list = { off = 0x10FA8, ty = "ptr", far = true, group = "world", status = "confirmed" }
 summon_groups = { off = 0x10FC8, ty = "u32", far = true, group = "world" }
-summon_count = { off = 0x10FE0, ty = "u32", far = true, group = "world" }
+summon_count = { off = 0x10FE0, ty = "u32", far = true, group = "world", status = "confirmed" }
 
-# The list behind characters.summon_list (a lead): a character at its start in every look of the twenty-seventh
-# round, which is not yet known for what it is, and the spirits in slots of sixteen bytes from 0x140 on (two were
-# seen, at 0x140 and 0x150). Seven slots are read: with the one at the start, eight characters at most.
+[class.player_slot]
+stride = 0x10
+status = "lead"
+[class.player_slot.fields]
+chr = { off = 0x0, ty = "ptr", group = "session", status = "confirmed" }
+
+# The list behind characters.summon_list: a character at its start in every look of the twenty-seventh round, which is
+# not yet known for what it is (a lead), and the spirits in slots of sixteen bytes from 0x140 on (two were seen, at
+# 0x140 and 0x150; CONFIRMED with the list, by rounds 31 and 32). Seven slots are read: with the one at the start,
+# eight characters at most.
 [class.summons]
 copy_size = 0x1B0
 status = "lead"
 [class.summons.fields]
 head = { off = 0x0, ty = "ptr", group = "world" }
-slots = { off = 0x140, ty = "array", elem = "summon_slot", len = 7, stride = 0x10, group = "world" }
+slots = { off = 0x140, ty = "array", elem = "summon_slot", len = 7, stride = 0x10, group = "world", status = "confirmed" }
 
 [class.summon_slot]
 stride = 0x10
-status = "lead"
+status = "confirmed"
 [class.summon_slot.fields]
-chr = { off = 0x0, ty = "ptr", group = "world" }
+chr = { off = 0x0, ty = "ptr", group = "world", status = "confirmed" }
 
 [class.near_entry]
 stride = 0x10
@@ -658,11 +725,55 @@ copy_size = 0x100
 status = "lead"
 [class.menus.fields]
 open_kinds = { off = 0x1C, ty = "u32", group = "ui", status = "confirmed", bits = "open_kinds" }
-# LEADS (the twenty-seventh round; Engine's names, WHY§1005): the state of the subtitle of a talk's line, and of
-# an event's line outside a talk. Each read nothing before its first use, 3 while its subtitle was shown, and 1
-# after.
+# The state of the subtitle of a talk's line, and of a line that no talk key asked for (Engine's names,
+# WHY§1005). Each reads nothing before its first use, 3 while its subtitle is shown, and 1 after. CONFIRMED: the second
+# by round 48, in 19 of 19 such lines and in neither of the two talks. A filmed scene's subtitles are in neither.
 subtitle_talk = { off = 0x92, ty = "u8", group = "ui", status = "confirmed" }
-subtitle_event = { off = 0x93, ty = "u8", group = "ui" }
+subtitle_event = { off = 0x93, ty = "u8", group = "ui", status = "confirmed" }
+# LEADS for the game's menus (the thirty-fourth round's tape, the thirty-fifth round's reader; Engine's K211,
+# named by K264): the two of that round's fifteen in this object that were kept. Each was read in every frame of
+# the round and seen in all five holds of ten seconds. Each is still a lead: not yet seen through a fade, on a
+# grace's seat or around a death (the thirty-sixth round reads them for an evening). The reader reads them only
+# where a caller asks (the round's plan).
+#   menu_up: its top byte read one value with no menu up and through a talk's lines, and another with an NPC's
+#   list, a page under it, a shop, the main menu or the map: any menu.
+#   npc_menu: all ones while an NPC's list was up, one while a page under it was, nothing otherwise.
+# The other twelve of the fifteen are retired, each with its reason, in the catalogue (src/en-gal/src/roles.cpp):
+# not to be proposed again unread.
+menu_up = { off = 0xA8, ty = "u32", group = "ui" }
+npc_menu = { off = 0x394, ty = "u32", far = true, group = "ui" }
+# Nothing in the world, one while a save loads, 256 at the title (package 50). CONFIRMED by round 39, with two
+# characters and at every load.
+screen_state = { off = 0x730, ty = "i32", far = true, group = "ui", status = "confirmed", enum = "screen" }
+
+# The HUD's state, as the menus' plans read it (the catalogue's hud.hud_state is the same number, below; CONFIRMED by
+# round 39 on each screen it met): a number of the HUD's object whose low two bits read three with the HUD up, nothing with it
+# hidden (an NPC's menu, a shop, the map) and one in the main menu. In a class of its own, read at the HUD's place
+# only where a caller asks. (It was laid out as four bytes until package 50, whose tape showed one byte of the number
+# and another thing beside it.)
+[class.hud_leads]
+copy_size = 0x80
+status = "lead"
+[class.hud_leads.fields]
+hud_state = { off = 0x78, ty = "u8", group = "ui", status = "confirmed" }
+
+# From package 50's third and fourth jobs, CONFIRMED by round 39: the HUD's own class. Its state is the number above. The three great
+# foes' bars: the foe's handle, the number of its name, and the damage shown beside the bar (one fight so far). The banner's
+# number and a popup's talk are not in this table: the ui group reads without them.
+[class.hud]
+copy_size = 0x80
+status = "lead"
+[class.hud.fields]
+hud_state = { off = 0x78, ty = "u8", group = "ui", status = "confirmed", enum = "hud" }
+boss_bars = { off = 0x5BF0, ty = "array", far = true, elem = "boss_bar", len = 3, stride = 0x20, group = "ui", status = "confirmed" }
+
+[class.boss_bar]
+stride = 0x20
+status = "lead"
+[class.boss_bar.fields]
+name_id = { off = 0x0, ty = "i32", group = "ui", status = "confirmed" }
+handle = { off = 0x8, ty = "handle", group = "ui", status = "confirmed" }
+damage_taken = { off = 0x10, ty = "i32", group = "ui", status = "confirmed" }
 
 [class.camera]
 copy_size = 0x18
@@ -675,12 +786,19 @@ copy_size = 0x58
 status = "lead"
 [class.view.fields]
 matrix = { off = 0x10, ty = "mat4f", group = "camera", status = "confirmed" }
-fov = { off = 0x50, ty = "f32", group = "camera" }
+# CONFIRMED by the tapes of rounds 38 and 40 against who was on the screen (7,200 places of characters near): the
+# whole angle from the lower edge to the upper, in radians, followed as it changed in a fight; and no width's angle.
+fov = { off = 0x50, ty = "f32", group = "camera", status = "confirmed" }
+# LEAD, from the same tapes against the same marks of who is on the screen: the width to the height. Read as such, 95 in a
+# hundred of those marked on it stood within 0.98 of its edge, and 99 in a hundred of the others beyond 1.07.
+aspect = { off = 0x54, ty = "f32", group = "camera", status = "lead" }
 
 # The open kinds' bits (menus.open_kinds), by our own names, as the twenty-fourth to twenty-sixth rounds saw them:
 # modal 0x4 (something over the menus takes the input: a prompt, or with held), main 0x10 (the game's own menu in
-# the field), map 0x100, grace 0x1000 (a grace's own menu), system 0x8000 (the main menu's system page), page 0x1
-# (a page of the main menu is up: seen on the Equipment page). Two are LEADS, named by Engine's rulings of
+# the field), map 0x100, grace 0x1000 (a grace's own menu), status 0x2000 (the main menu's page of the character:
+# package 50's pictures), system 0x8000 (the main menu's system page), page 0x1 (a page of the main menu is up: seen
+# on the Equipment page). The status page and the system page show the character's name: no picture is taken while
+# either is up. Two are LEADS, named by Engine's rulings of
 # 2026-12-05 (WHY§961, WHY§1005). subtitle 0x20 (named line until the twenty-seventh round): it stands while a
 # talk's subtitle is shown; not with the game's subtitles off, nor for a line of an event outside a talk. It
 # stood alone through two talks for as long as each subtitle was, takes no input, and did not show with an
@@ -696,6 +814,7 @@ fov = { off = 0x50, ty = "f32", group = "camera" }
 32 = "subtitle"
 256 = "map"
 4096 = "grace"
+8192 = "status"
 32768 = "system"
 524288 = "held"
 
@@ -713,20 +832,52 @@ hour = { off = 0x8, ty = "bits", word = 8, shift = 34, width = 5, group = "place
 minute = { off = 0x8, ty = "bits", word = 8, shift = 39, width = 6, group = "place", status = "confirmed" }
 
 [class.save_data]
-copy_size = 0xA8
+copy_size = 0x140
 status = "lead"
 [class.save_data.fields]
 player_data = { off = 0x8, ty = "ptr", group = "player", status = "confirmed" }
 death_count = { off = 0x94, ty = "u32", group = "player", status = "confirmed" }
 play_time = { off = 0xA0, ty = "u32", group = "player", status = "confirmed" }
+# One from the coming of a great foe's bar to the end of the banner of its defeat (package 50). CONFIRMED by round 39,
+# where it fell back to nothing 2.6 seconds after the player's own death: its end alone is no victory.
+boss_fight = { off = 0xC0, ty = "u8", group = "player", status = "confirmed" }
+# The journeys finished: nothing in the first, one in New Game Plus. From rounds 38 and 40 to 42, by the tapes: in eight
+# recordings of four characters, nothing for the three in their first journey and one for the fourth, and the only word
+# of this object that did so outside a table that repeats. CONFIRMED by round 43: EldenNet's own reader read nothing, one
+# and nothing again as two characters were loaded in turn, as the tape did at every look the two shared. More than one
+# finished journey has not been seen.
+ng_level = { off = 0x120, ty = "u32", group = "player", range = [0, 7], status = "confirmed" }
 
 [class.player_data]
-copy_size = 0xC0
+copy_size = 0x100
 status = "lead"
 [class.player_data.fields]
 level = { off = 0x68, ty = "u32", group = "player", range = [1, 713], status = "confirmed" }
-runes = { off = 0x6C, ty = "u32", group = "player" }
-name = { off = 0x9C, ty = "utf16[16]", group = "player" }
+runes = { off = 0x6C, ty = "u32", group = "player", status = "confirmed" }
+# CONFIRMED by round 41: EldenNet's own reader told as many letters as the character's name has.
+name = { off = 0x9C, ty = "utf16[16]", group = "player", status = "confirmed" }
+# From package 50's fourth job, CONFIRMED by round 39 with two characters, and by all 21 changes of gear that its tape
+# saw. The body's number may be the one at 0xC6 instead: both told the characters apart. The gear's places: 0, 2 and 4
+# the left hand's three slots, 1, 3 and 5 the right hand's, 6 to 9 arrows and bolts, 12 to 15 the head, the chest, the
+# arms and the legs, 17 on the talismans. AT THE TITLE and while loading the sheet holds a whole default character, not
+# nothing: it says who the player is only with a main player in the world.
+body = { off = 0xBE, ty = "u8", group = "player", status = "confirmed", enum = "body" }
+archetype = { off = 0xBF, ty = "u8", group = "player", status = "confirmed" }
+keepsake = { off = 0xC3, ty = "u8", group = "player", status = "confirmed" }
+# How the weapons are held: 1 one in each hand, 3 the right hand's in both, 2 the left hand's in both. From the
+# tape of round 45, CONFIRMED by round 48: EldenNet's own reader and the tape saw it at each of the owner's presses.
+hold = { off = 0x324, ty = "u32", far = true, group = "player", status = "confirmed", enum = "hold" }
+# Which of its three slots each hand uses (0 to 2): each changed at the owner's two presses alone (round 39), and
+# EldenNet's own reader saw it change with its own hand's switch and back (round 40): CONFIRMED.
+left_slot = { off = 0x328, ty = "u32", far = true, group = "player", status = "confirmed" }
+right_slot = { off = 0x32C, ty = "u32", far = true, group = "player", status = "confirmed" }
+gear = { off = 0x398, ty = "array", far = true, elem = "item_id", len = 22, stride = 4, group = "player", status = "confirmed" }
+
+[class.item_id]
+stride = 0x4
+status = "lead"
+[class.item_id.fields]
+id = { off = 0x0, ty = "u32", group = "player", status = "confirmed" }
 
 [class.event_flags]
 copy_size = 0x48
@@ -751,8 +902,12 @@ value = { off = 0x30, ty = "u64", group = "flags", status = "confirmed" }
 # WHY§1265, WHY§1266); the labels are Lodestar's, taken in K158. CONFIRMED by round 33 (Lodestar's 182; K192;
 # WHY§1305, WHY§1309) under WHY§614's rule: talk_world.record and talk_record's speaker, last_speaker and line were
 # read by EldenNet's own reader through this file, by the watch and by the tape in one run, in three talks, one
-# without subtitles, and agreed. Their classes stay leads like every other here (WHY§615). fade and the offer's rows
-# below stay leads: no reader of ours has read them through this file yet (round 34).
+# without subtitles, and agreed. Their classes stay leads like every other here (WHY§615).
+# CONFIRMED by round 34 (Lodestar's 187 to 189; Engine's K211) under the same rule: talk_record.fade, the offer's
+# three rows (speech_a.offer_kind and offer_shown, speech_b.at_hand), character_parts.speech and speech.spoken_to
+# were read by EldenNet's own reader through this file and by the tape in one run, in three talks with two
+# characters, and agreed; spoken_to for what the round showed (the main player named through each talk). The
+# classes stay leads. The offer's two statics are the catalogue's items speech_a and speech_b since.
 [class.talk_world]
 copy_size = 0x48
 status = "lead"
@@ -763,7 +918,11 @@ record = { off = 0x40, ty = "ptr", group = "ui", status = "confirmed" }
 # set at a talk's end to who spoke, cleared (all ones) at the next talk's start; never the speaker of the line before
 # within a talk (WHY§1307). line: an id of the line while it is spoken, else all ones; not a count: within one
 # conversation the ids go by one from a round number, and the same character's other conversation starts from
-# another round number of the same family (WHY§1306). fade: one to nothing in about a second after a talk.
+# another round number of the same family (WHY§1306); round 39 read the two through four more lines of one talk. fade: one to nothing in about a second after a talk.
+# player_struck_by: who struck the player last, a handle. It changed at the moment of the hit whenever another foe
+# struck (nine of nine, six loads), held until the next load, and read all ones or nothing before. A second hit by the
+# same foe does not show in it: it says who, never when. CONFIRMED by round 40, where EldenNet's own reader saw it name
+# the striker in the look in which the health fell, and the great foe at its first hit.
 [class.talk_record]
 copy_size = 0
 status = "lead"
@@ -771,27 +930,189 @@ status = "lead"
 speaker = { off = 0x4C0, ty = "handle", far = true, group = "ui", status = "confirmed" }
 last_speaker = { off = 0x4C8, ty = "handle", far = true, group = "ui", status = "confirmed" }
 line = { off = 0x4D0, ty = "u32", far = true, group = "ui", status = "confirmed" }
-fade = { off = 0x4E0, ty = "f32", far = true, group = "ui" }
+fade = { off = 0x4E0, ty = "f32", far = true, group = "ui", status = "confirmed" }
+player_struck_by = { off = 0x508, ty = "handle", far = true, group = "combat", status = "confirmed" }
 
-# The offer to talk. offer_kind: LIKELY the kind of act offered (a talk's, and another at a body a quest leaves), all
+# The offer to talk. offer_kind: the kind of act offered (a talk's, and another at a body a quest leaves), all
 # ones when none; offer_shown: one while the offer is on screen, else nothing; at_hand: the character the offer is
-# with, else nothing.
+# with, else nothing. The three change together; from a talk's end the offer is gone until the game lets the player
+# act again (the thirty-fourth round: after the NPC's own menu is closed).
 [class.speech_a]
 copy_size = 0x60
 status = "lead"
 [class.speech_a.fields]
-offer_kind = { off = 0x2C, ty = "u32", group = "ui" }
-offer_shown = { off = 0x5C, ty = "f32", group = "ui" }
+offer_kind = { off = 0x2C, ty = "u32", group = "ui", status = "confirmed" }
+offer_shown = { off = 0x5C, ty = "f32", group = "ui", status = "confirmed" }
 
 [class.speech_b]
 copy_size = 0x150
 status = "lead"
 [class.speech_b.fields]
-at_hand = { off = 0x148, ty = "ptr", group = "ui" }
+at_hand = { off = 0x148, ty = "ptr", group = "ui", status = "confirmed" }
 
-# A character's tenth part (character_parts.speech). spoken_to: the player's handle through a talk, else all ones.
+# A character's tenth part (character_parts.speech). spoken_to: the player's handle through a talk, else all ones
+# (confirmed by round 34 for what it showed: the main player named in every frame read through three talks).
 [class.speech]
 copy_size = 0x30
 status = "lead"
 [class.speech.fields]
-spoken_to = { off = 0x28, ty = "handle", group = "world" }
+spoken_to = { off = 0x28, ty = "handle", group = "world", status = "confirmed" }
+
+# The game's two stores of tables, from the surveys of packages 50 to 52. THE TABLES OF NUMBERS, CONFIRMED by round 40
+# (EldenNet's own reader proved them in both jobs, beside a survey that shares no code with it): a list in the store itself, 194 entries, of which 192 lead to a
+# table's block, one pointer in each of the two objects on the way. A block says how many rows it has, where their data
+# begin and where they end (nine of nine sampled); a reference's second number is the row's place in the block. The
+# kinds of character are the seventh entry: its count of rows, their size and the mark of its own name are its proof
+# (Engine's K351, K358). `type`: where that name stands, right behind the rows, by 181 of the 192 tables; the mark is
+# 32 bits of FNV-1a over its letters, alike in both of round 40's surveys. name_id: the number of the kind's name, 0 or
+# less for none, from round 40's search (of 7,045 rows, 6,326 with none and 699 with one that has a text). CONFIRMED by
+# round 42: of 128 kinds that stood near, EldenNet's own reader gave 15 a name and 113 none, all 128 as the survey did.
+[class.param_store]
+copy_size = 0x90
+status = "lead"
+[class.param_store.fields]
+
+[class.param_table]
+copy_size = 0x40
+status = "lead"
+[class.param_table.fields]
+row_count = { off = 0xA, ty = "u16", group = "params", status = "confirmed" }
+data_off = { off = 0x30, ty = "u32", group = "params", status = "confirmed" }
+data_end = { off = 0x0, ty = "u32", group = "params", status = "confirmed" }
+type = { off = 0x10, ty = "u32", group = "params", status = "confirmed" }
+
+[class.param_row]
+stride = 0x18
+status = "lead"
+[class.param_row.fields]
+id = { off = 0x0, ty = "u32", group = "params", status = "confirmed" }
+data = { off = 0x8, ty = "u64", group = "params", status = "confirmed" }
+
+# What the values of four of the fields above mean, by the snapshot's own words. The screen: 0, 1 and 256 by round 39 at
+# every load of two characters; 257 stood for a frame or three as a load ended (round 38), still a load. The HUD: 3 with it
+# up in the world, 1 in the main menu, 0 with it hidden (round 39); 2 is the design's word and has not been seen, and an
+# NPC's list and a shop read 0, not 2. The mount: nothing on foot and one mounted, by the twenty-sixth round; the reader
+# takes any other number (all ones in the Roundtable Hold) as not mounted. The body: two characters of different bodies,
+# each read through this file (rounds 38 and 39).
+[enum.screen]
+values = { 0 = "InGame", 1 = "Loading", 256 = "Title", 257 = "Loading" }
+[enum.hud]
+values = { 0 = "HideAll", 1 = "ShowAll", 2 = "PopupMenu", 3 = "Default" }
+[enum.ride]
+values = { 0 = "OnFoot", 1 = "Riding" }
+[enum.body]
+values = { 0 = "B", 1 = "A" }
+[enum.hold]
+values = { 1 = "OneEach", 2 = "LeftInBoth", 3 = "RightInBoth" }
+
+[param_list]
+off = 0x88
+step = 0x48
+len = 194
+hops = [0x80, 0x80]
+refs_off = 0x40
+status = "confirmed"
+
+[param.NpcParam]
+slot = 6
+rows = 7045
+row_size = 736
+type_mark = 0xF6DAC4C0
+status = "confirmed"
+fields = { name_id = { off = 0xC, ty = "i32" } }
+
+# THE PLACES (Engine's K439): two more tables of the same list, the map's points and the graces, each row with its square
+# (the map's number byte by byte), its place in it, the number of its name and an event flag's number. A grace's area is
+# the number of the large title that a new part of the land shows. CONFIRMED by round 42, where EldenNet's own reader
+# told the place at each press and twice a second, beside the survey: at three places the row was within ten metres, and
+# the name as long as the title on the screen (two) or the name the owner gave (one). THE FLAG IS "FOUND": on the way to a place the character had never
+# been to, the reader said none for 49 seconds, and gave the point in the look in which the game wrote its name; the
+# grace beside it, not lit, was never given.
+[place_rows.points]
+slot = 87
+rows = 472
+row_size = 256
+type_mark = 0x8E8068A5
+status = "confirmed"
+[place_rows.points.fields]
+flag = { off = 0x4, ty = "u32" }
+map = { off = 0x20, ty = "u32" }
+pos = { off = 0x24, ty = "vec3f" }
+name = { off = 0x30, ty = "i32" }
+
+[place_rows.graces]
+slot = 43
+rows = 422
+row_size = 236
+type_mark = 0x1A55C8D9
+status = "confirmed"
+[place_rows.graces.fields]
+flag = { off = 0x4, ty = "u32" }
+map = { off = 0x20, ty = "u32" }
+pos = { off = 0x24, ty = "vec3f" }
+name = { off = 0x30, ty = "i32" }
+area = { off = 0x14, ty = "i32" }
+
+# THE TABLES OF TEXT (Engine's K387): the store's word leads to a list of one, whose
+# entry is the list of 512 tables. A table's word for its strings' entries is an address, and each entry is the string's
+# place in its table: so in 127 of the 129 tables of rounds 40 and 41, all that hold a string; the table's own length
+# stands beside. CONFIRMED by round 42: EldenNet's own reader proved the store and read 15 kinds' names by it, each with
+# the number, the table and the length that the survey found with no code in common, and the names of nine places.
+# Three tables of characters' names and three of places', in the order EldenNet looks (Engine's K345).
+[class.messages]
+copy_size = 0x18
+status = "lead"
+[class.messages.fields]
+tables = { off = 0x8, ty = "ptr", group = "text", status = "confirmed" }
+count = { off = 0x14, ty = "u32", group = "text", status = "confirmed" }
+
+[class.fmg]
+copy_size = 0x28
+status = "lead"
+[class.fmg.fields]
+size = { off = 0x4, ty = "u32", group = "text", status = "confirmed" }
+group_count = { off = 0xC, ty = "u32", group = "text", status = "confirmed" }
+offsets_off = { off = 0x18, ty = "u64", group = "text", status = "confirmed" }
+
+[class.fmg_group]
+stride = 0x10
+status = "lead"
+[class.fmg_group.fields]
+offset_index = { off = 0x0, ty = "i32", group = "text", status = "confirmed" }
+first_id = { off = 0x4, ty = "i32", group = "text", status = "confirmed" }
+last_id = { off = 0x8, ty = "i32", group = "text", status = "confirmed" }
+
+[fmg]
+indexing = "loaded"
+hops = [0x0]
+groups_at = 0x28
+group_stride = 0x10
+npc_names = [428, 328, 18]
+place_names = [429, 329, 19]
+# The items' names (Engine's K465), as the characters' stand: a kind's tables in the order they are searched, the
+# expansion's before the game's own. From round 42's survey of the store and round 39's tape of the gear, by the spans of
+# the tables' ids: each number worn lies within its kind's. Confirmed by round 44 for weapons, armour and talismans: the
+# reader and the walker found the same table and length for each of 16 numbers, and nine names on the screen, a bare
+# head's among them, had the length read. Those 16 were all in the game's own tables: the expansion's two of these kinds
+# have answered for none yet. Confirmed by round 47 for the goods: the reader and the walker found the same table and
+# length for each of 451 numbers, and the two that the tester used up, one each, had the length of the name on the
+# screen. 99 of the 451 were in the expansion's first table, and none of those has been held against a picture; one has
+# no name in any. A LEAD: the ashes.
+goods_names = [419, 319, 10]
+weapon_names = [410, 310, 11]
+armour_names = [413, 313, 12]
+talisman_names = [416, 316, 13]
+ash_names = [422, 322, 35]
+leads = ["ash_names"]
+status = "confirmed"
+
+# Which place of player_data's gear is what (round 39; the comment there). The numbers that stand where nothing is held
+# or worn are round 39's too: a hand's empty slot, and the bare head, chest, arms and legs, seen at the owner's own
+# undressing.
+[gear]
+left = [0, 2, 4]
+right = [1, 3, 5]
+ammo = [6, 7, 8, 9]
+armour = [12, 13, 14, 15]
+talismans = [17, 18, 19, 20]
+bare = [110000, 10000, 10100, 10200, 10300]

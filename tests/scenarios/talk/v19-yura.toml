@@ -1,0 +1,37 @@
+# yura's questions of V19: what the game itself tells, and from when
+# (docs/lore/reviews/B46 on docs/lore), each at a first meeting, a restart before it. The prompt must hold the words
+# asked for (prompt_has), or not hold them (prompt_lacks). The replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v19-yura"
+persona = "yura"
+overrides = "pilot-overrides"
+mock = "v19-yura.mock.toml"
+
+[world]
+param = 81410
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v19_yura_a"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Whom do the bloody fingers serve?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["sworn themselves to a lord of blood"]

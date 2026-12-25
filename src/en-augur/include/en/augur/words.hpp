@@ -20,7 +20,7 @@ using proto::to_string;
 [[nodiscard]] const char* to_string(SourceId v) noexcept;       // "lifecycle", "snapshot_diff", ..., "subscriber"
 [[nodiscard]] const char* to_string(ActorRef::Kind v) noexcept; // "player", "persona", "card", "mute"
 [[nodiscard]] const char* to_string(SideId::Kind v) noexcept;   // "tarnished", "card", "team"
-[[nodiscard]] const char* to_string(BossOutcome v) noexcept;    // "Victory", "Death", "Left"
+[[nodiscard]] const char* to_string(BossOutcome v) noexcept;    // "Victory", "Death", "Left", "Unknown"
 [[nodiscard]] const char* to_string(EngageVia v) noexcept;      // "Hit", "LockClosing", "Near", "LockOnly"
 [[nodiscard]] const char* to_string(AttackVia v) noexcept;      // "HpDrop", "HostilityBit"
 [[nodiscard]] const char* to_string(DisengageWhy v) noexcept;   // "Timeout", "Distance"

@@ -8,6 +8,8 @@
 #include <string>
 #include <vector>
 
+#include "en/gal/job_file.hpp"
+
 namespace en::launcher {
 
 enum class TaskKind : std::uint8_t {
@@ -55,13 +57,26 @@ class TaskList {
   explicit TaskList(std::vector<Task> tasks);
 
   // The tests' pace: every Wait lasts `pace_s`, and a Do task confirms itself `pace_s` after it began. 0: none.
-  void set_pace(std::uint32_t pace_s) noexcept { pace_s_ = pace_s; }
+  // Paced tasks keep to one schedule: each counts from when the one before was due, not from when `tick` saw it
+  // (unless `tick` came more than half a pace late: then the schedule slips, and no two tasks end together).
+  // `more_ms` lengthens every paced task by so many milliseconds: the tenth of a second that the cases written
+  // against the launcher's loop of five turns a second were timed with (the harness's PACE_MS).
+  void set_pace(std::uint32_t pace_s, std::uint32_t more_ms = 0) noexcept {
+    pace_s_ = pace_s;
+    pace_more_ms_ = pace_s != 0 ? more_ms : 0;
+  }
 
   void start(std::uint64_t now_ms) noexcept;         // the first task begins
   Change round_step(std::uint64_t now_ms) noexcept;  // the round reached its next step: a Round task under way is done
   Change tick(std::uint64_t now_ms) noexcept;        // a Wait whose time is up is done (and, paced, a Do)
   Change confirm(std::uint64_t now_ms) noexcept;     // the tester's key: a Do task under way is done
   Change end(std::uint64_t now_ms) noexcept;         // the round's watch ended: an End task under way is done
+
+  // When the task under way ends by the tests' pace, or 0 where no pace ends it (no pace; the round's own task;
+  // the last). The launcher's loop wakes at that time, not at its next turn up to a fifth of a second later, so
+  // the time between two paced marks is the pace to within the system's timer and never shorter by a turn (a case
+  // that counts a second's readings between two marks needs every span whole).
+  [[nodiscard]] std::uint64_t paced_due_ms() const noexcept;
 
   [[nodiscard]] bool started() const noexcept { return started_; }
   [[nodiscard]] bool finished() const noexcept { return started_ && current_ >= tasks_.size(); }
@@ -81,6 +96,7 @@ class TaskList {
   std::size_t current_ = 0;
   std::uint64_t began_ms_ = 0;         // the task under way
   std::uint32_t pace_s_ = 0;
+  std::uint32_t pace_more_ms_ = 0;
   std::uint32_t gathered_ = 0;
   bool started_ = false;
 };
@@ -106,5 +122,9 @@ class TaskList {
 // The read-only round's tasks (--read), in the order the tester does them.
 // `plan`: watch.hpp's kPlan*. 0: the rounds up to the seventeenth; 1: the character survey.
 [[nodiscard]] std::vector<Task> read_tasks(std::uint32_t plan = 0);
+
+// A focused job's tasks from its file (en-gal's one reader; handover-2026-11-21, JOB-FILES.md): the wait at the title,
+// the file's steps, the closing step.
+[[nodiscard]] std::vector<Task> job_tasks(const en::gal::job::JobFile& job);
 
 }  // namespace en::launcher

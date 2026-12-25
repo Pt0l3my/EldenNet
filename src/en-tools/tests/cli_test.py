@@ -195,6 +195,15 @@ def check_gal(a):
     code, so, _ = run(a.engine, "lint", "--gal", write_gal(os.path.join(base, "clean")))
     need(code == 0 and "patterns 1 (confirmed in no build: 1)" in so and "ids 0" in so,
          "lint --gal, invented: exit %s %r" % (code, so))
+    code, so, _ = run(a.engine, "lint", "--gal", os.path.join(base, "clean"), "--needs")
+    need(code == 0 and "needs of 9.8.7.0-ww, by read group" in so and "  flags: 0 of 9 fields confirmed; missing: " in so
+         and "gal/ is clean" in so, "lint --gal --needs: exit %s %r" % (code, so))
+    code, so, _ = run(a.engine, "lint", "--gal", os.path.join(base, "clean"), "--for", "talk")
+    need(code == 1 and "talk can't run yet on 9.8.7.0-ww: session, world, player, flags, ui, place, params" in so,
+         "lint --gal --for talk: exit %s %r" % (code, so))
+    for wrong in (["--needs"], ["--gal", base, "--release"], ["--gal", base, "--for", "song"], ["--for", "talk"]):
+        code, _, se = run(a.engine, "lint", *wrong)
+        need(code == 2 and "usage" in se, "lint %s: exit %s %r" % (" ".join(wrong), code, se))
     # Lodestar's catalogue and a build's table: clean together, and the table refused without or against its catalogue.
     code, so, _ = run(a.engine, "lint", "--gal",
                       write_gal(os.path.join(base, "table"), layout=INVENTED_TABLE, ids=INVENTED_IDS))
@@ -269,7 +278,7 @@ def check_lodestar(a, exe, leads):
     with open(out) as f:
         text = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 35 and d["complete"] is True, "the lodestar report's head")
+    need(d["report"] == "lodestar" and d["schema"] == 48 and d["complete"] is True, "the lodestar report's head")
     acc = d["accessor"]
     need(acc["recipe"] and acc["hits"] == 8 and acc["accepted"] == 6 and acc["expect"] == "within",
          "the accessor's counts: %s" % {k: acc[k] for k in ("hits", "accepted", "expect")})
@@ -319,9 +328,62 @@ def check_lodestar(a, exe, leads):
     code, _, se = run(a.engine, "lodestar", "find", exe, "--gal", gal)
     need(code == 2 and a.work not in se, "lodestar find without --out: %s %r" % (code, se))
     code, _, se = run(a.engine, "lodestar", "check", exe)
-    need(code == 2 and "find is the command built so far" in se, "a command not built yet: %s %r" % (code, se))
+    need(code == 2 and "find, diff and carry are the commands built so far" in se, "a command not built yet: %s %r" % (code, se))
     code, so, _ = run(a.engine, "lodestar", "find", "--help")
     need(code == 0 and "Safe use" in so and "never a running game" in so, "lodestar find --help")
+
+
+def check_tables(a):
+    """lodestar diff and carry on the shipped layout: the draft a round of its own would write is found the same, the
+    layout carried to another build passes the reader's lint once builds.toml names it, and every refusal says which
+    table, never where it lies."""
+    base = os.path.join(a.work, "tables")
+    shutil.rmtree(base, ignore_errors=True)
+    shipped = os.path.join(a.gal, "layouts", "2.7.2.0-ww.toml")
+    shutil.copytree(a.gal, os.path.join(base, "gal"))
+    with open(shipped) as f:
+        text = f.read()
+    draft, made = os.path.join(base, "lodestar-table.toml"), os.path.join(base, "gal", "layouts", "9.9.9.0-ww.toml")
+    with open(draft, "w") as f:
+        f.write(text[text.index("\n[provenance]") + 1:text.index("\n[class.") + 1])
+    code, so, se = run(a.engine, "lodestar", "diff", shipped, draft, "--same-build")
+    need(code == 0 and "every place is found" in so and not se, "lodestar diff on a draft: exit %s %r %r" % (code, so, se))
+    code, so, se = run(a.engine, "lodestar", "carry", shipped, draft, "--build", "9.9.9.0-ww", "--out", made)
+    need(code == 0 and "every entry a lead" in so and a.work not in so + se, "lodestar carry: exit %s %r %r" % (code, so, se))
+    code, so, _ = run(a.engine, "lodestar", "diff", shipped, made)
+    need(code == 0 and "no value differs, and" in so and "are still to be read" in so
+         and "moved" not in so.split("places:")[0],
+         "the carried layout against the old one: exit %s %r" % (code, so[-600:]))
+    builds = os.path.join(base, "gal", "builds.toml")
+    with open(builds) as f:
+        rows = f.read()
+    row = rows[rows.index("[[build]]"):].replace("2.7.2.0", "9.9.9.0").replace("0x6AABF7E7", "0x6AABF7E8")
+    with open(builds, "a") as f:
+        f.write("\n" + row)
+    # The old build's record is not the new one's: the layout is refused until the maintainer names its own.
+    code, so, se = run(a.engine, "lint", "--gal", os.path.join(base, "gal"))
+    need(code == 1 and "9.9.9.0-ww.toml: probe_record: is missing" in so and "(1 problems)" in so,
+         "lint --gal on the carried layout as written: exit %s %r %r" % (code, so[-600:], se[-600:]))
+    with open(made) as f:
+        text = f.read()
+    text = text.replace('derived_from = "probe"\n', 'derived_from = "probe"\nprobe_record = "docs/ops/probes/invented.md"\n', 1)
+    with open(made, "w") as f:
+        f.write(text)
+    code, so, se = run(a.engine, "lint", "--gal", os.path.join(base, "gal"))
+    need(code == 0, "lint --gal on the carried layout: exit %s %r %r" % (code, so[-600:], se[-600:]))
+    with open(made, "w") as f:
+        f.write(text.replace("off = 0xAC0", "off = 0xAC8", 1))
+    code, so, _ = run(a.engine, "lodestar", "diff", shipped, made)
+    need(code == 1 and "changed class.game_state.fields.save_slot.off 0xAC0 -> 0xAC8" in so and "not the same" in so,
+         "one place changed: exit %s %r" % (code, so[-600:]))
+    code, _, se = run(a.engine, "lodestar", "diff", shipped, os.path.join(base, "none.toml"))
+    need(code == 4 and "the second table cannot be read" in se and a.work not in se, "no second table: %s %r" % (code, se))
+    code, _, se = run(a.engine, "lodestar", "carry", shipped, shipped, "--build", "9.9.9.0-ww", "--out", made)
+    need(code == 4 and "is not one a read round writes" in se, "carry with no draft: %s %r" % (code, se))
+    for argv in (["diff", shipped], ["diff", shipped, draft, made], ["diff", shipped, draft, "--out"],
+                 ["carry", shipped, draft, "--build", "9.9.9.0-ww"]):
+        code, _, se = run(a.engine, "lodestar", *argv)
+        need(code == 2 and "usage: eldennet-engine lodestar diff" in se and a.work not in se, "usage of %s: %s" % (argv[0], code))
 
 
 def spike_log(path, spike, runs, folders=False):
@@ -489,6 +551,20 @@ def check_spike_tools(a):
                                os.path.join(work, "s0c-tampered.json"))
     need(code == 1 and sp["verdict"] == "fail" and rules_of(sp)[("gate_closed_unless_solo", None)]["value"] == 10,
          "spike-report s0c, tampered: %s %s" % (code, sp and rules_of(sp)))
+    # The role, the world and the lobby not read: no fault of the gate's where the table is said not to carry them
+    # (O230), and one where it is not said.
+    host = '"role":"Host","is_my_world":true,"lobby":"None"'
+    unread = '"role":"Unknown","is_my_world":false,"lobby":"Unknown"'
+    for name, said, clean in (("bare", ',"carries_role":false,"carries_my_world":false,"carries_lobby":false', True),
+                              ("unsaid", "", False)):
+        path = os.path.join(work, "s0c-%s.ensnap.jsonl" % name)
+        with open(path, "w") as f:
+            f.writelines(l.replace(host, unread + said) for l in lines)
+        code, _, _, sp = report_of(a, ["spike-report", "s0c", "--recording", path, "--log", log_c],
+                                   os.path.join(work, "s0c-%s.json" % name))
+        rule = sp and rules_of(sp)[("gate_closed_unless_solo", None)]
+        need(rule and (rule["status"] == "pass") == clean and (rule["value"] == 0) == clean,
+             "spike-report s0c, %s: %s %s" % (name, code, rule))
     log_c2 = spike_log(os.path.join(work, "s0c-online.jsonl"), "s0c", [("suspended", "ready", "clean", False, 2)])
     code, _, _, sp = report_of(a, ["spike-report", "s0c", "--recording", rec["s0c"], "--log", log_c2],
                                os.path.join(work, "s0c-online.json"))
@@ -605,8 +681,58 @@ def check_golden_tools(a, work, recording):
         need(code == 2 and work not in so + se, "%s: exit %s %r" % (argv, code, se[-200:]))
 
 
+def check_foes_sheet(a):
+    """The foes watch's contact sheet (K289) is a command of a tool built with the probe option, and of no other."""
+    code, so, se = run(a.engine)
+    listed = "foes-sheet" in so + se
+    with open(a.engine, "rb") as f:
+        carried = b"foes-sheet" in f.read()
+    if a.foes_sheet == "off":
+        need(not listed and not carried, "a tool without the probe option names foes-sheet (usage %s, file %s)"
+             % (listed, carried))
+        code, so, se = run(a.engine, "foes-sheet", "--folder", a.work)
+        need(code == 2 and "usage: eldennet-engine <command>" in se, "foes-sheet without the option: exit %s" % code)
+        return
+    need(listed and carried, "a tool with the probe option does not name foes-sheet")
+    folder = os.path.join(a.work, "foes-sheet")
+    shutil.rmtree(folder, ignore_errors=True)  # (a run before in the same tree left its reports there)
+    os.makedirs(os.path.join(folder, "shots"), exist_ok=True)
+    page = os.path.join(folder, "foes-sheet.html")
+    with open(page, "w") as f:
+        f.write("a page of the run before")
+    code, so, se = run(a.engine, "foes-sheet", "--folder", folder)
+    need(code == 1 and "page=none reason=no_report" in so and not os.path.exists(page) and folder not in so + se,
+         "foes-sheet on a folder with no report: exit %s %r" % (code, so))
+    with open(os.path.join(folder, "lodestar-found.json"), "w") as f:
+        f.write('{"report": "lodestar", "schema": 40, "foes": {"foe_moments": [], "holiday": "x"}}')
+    code, so, se = run(a.engine, "foes-sheet", "--folder", folder)
+    need(code == 1 and "reason=report_refused" in so and not os.path.exists(page),
+         "foes-sheet on a report its lint refuses: exit %s %r" % (code, so))
+    # A focused job's id names the folder of the job's last run inside: the refused report above is not looked at, and
+    # a run's page before the last stays.
+    job = os.path.join(folder, "job-place-2")
+    runs = [job, os.path.join(job, "again-1"), os.path.join(job, "again-2")]
+    for at in runs:
+        os.makedirs(at, exist_ok=True)
+        for name in ("foes-sheet.html", "job.toml"):
+            with open(os.path.join(at, name), "w") as f:
+                f.write("of the run before")
+    os.remove(os.path.join(runs[2], "job.toml"))  # a folder that is no run of the job's
+    code, so, se = run(a.engine, "foes-sheet", "--folder", folder, "--job", "place-2")
+    need(code == 1 and "page=none reason=no_report" in so and
+         [os.path.exists(os.path.join(at, "foes-sheet.html")) for at in runs] == [True, False, True],
+         "foes-sheet on a job's last run with no report: exit %s %r" % (code, so))
+    for argv in (["foes-sheet", "--folder"], ["foes-sheet", "--frob"], ["foes-sheet", folder],
+                 ["foes-sheet", "--job"], ["foes-sheet", "--job", ""], ["foes-sheet", "--job", "../x"],
+                 ["foes-sheet", "--job", "Place"], ["foes-sheet", "--job", "a", "--job", "b"], ["foes-sheet", "--plan", "21"]):
+        code, so, se = run(a.engine, *argv)
+        need(code == 2, "%s: exit %s" % (argv, code))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("--foes-sheet", choices=("on", "off"), default="off",
+                   help="whether this tool was built with the probe option (the contact sheet's command)")
     p.add_argument("--engine", required=True)
     p.add_argument("--writer", required=True)
     p.add_argument("--gal", help="the repository's gal/ folder, which lint --gal must pass")
@@ -794,8 +920,11 @@ def main():
 
     check_gal(a)
     check_lodestar(a, exe, leads)
+    if a.gal:
+        check_tables(a)
     if a.recordings:
         check_spike_tools(a)
+    check_foes_sheet(a)
 
     for f in FAILURES:
         print("FAIL: %s" % f)

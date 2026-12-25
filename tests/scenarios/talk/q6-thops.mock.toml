@@ -1,0 +1,19 @@
+# The scripted model for q6-thops.toml (mockllm): a short reply to each question, to end the scripted run.
+# Our own words, one reply per request, in order.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "Ask me again another day, perhaps."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A strange thing to ask. I have no answer for you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You ask much of someone you have only just met."
+first_token_ms = 600
+chunk_ms = 40

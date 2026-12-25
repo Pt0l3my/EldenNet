@@ -12,6 +12,7 @@
 // groups need present with its type, each enum table total over the range of the fields that use it and naming only
 // the snapshot enum's values, and, in a release build, no entry still a `lead`. Nothing here knows the game: what the
 // groups need comes from the caller (LayoutNeeds), and the numbers from the derivation round (O89).
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -86,7 +87,8 @@ struct FieldLayout {
 };
 
 inline constexpr std::uint32_t kMaxFarOffset = 0x100000;  // a far field's offset lies below this (1 MiB)
-inline constexpr std::uint32_t kMaxFarBytes = 32;         // and its copy is no longer than this
+inline constexpr std::uint32_t kMaxFarBytes = 32;         // and its copy is no longer than this,
+inline constexpr std::uint32_t kMaxFarArray = 0x400;      // or than this where it is an array: a bar's three, a sheet's slots
 
 struct ClassLayout {
   std::string name;
@@ -129,10 +131,22 @@ struct BitsTable {
 
 struct ParamLayout {
   std::string name;
-  std::uint32_t slot = 0;
-  std::uint32_t row_size = 0;
+  std::uint32_t slot = 0;      // its place in the store's list
+  std::uint32_t rows = 0;      // with the row's size, the proof that this place holds the table meant (K351): both are
+  std::uint32_t row_size = 0;  // tested before the first use
+  // The mark of the table's own name (FNV-1a, 32 bits), where the build's table gives it and says where the name stands
+  // (param_table's `type`): tested too (Engine's K358). The name itself is written nowhere.
+  std::optional<std::uint32_t> type_mark;
   LayoutStatus status = LayoutStatus::Lead;
   std::vector<FieldLayout> fields;
+};
+
+// The two tables of rows by which the reader names the place the player stands at (Engine's K439; place_rows.hpp): the
+// map's points and the graces. `[place_rows.points]` and `[place_rows.graces]`, each as a `[param.*]` with these four
+// fields: map, the row's square, byte by byte; pos, its place in it; name, its name's number; flag, the event flag set
+// once it is found; and of the graces a fifth, area, the number of the area's name. They are proved apart from the tables of `[param.*]`: one that fails costs the place's number alone.
+struct PlaceRowsLayout {
+  ParamLayout points, graces;
 };
 
 // The registers of register_task's arguments (ARCH §6.4): Windows x64 passes the first four in rcx, rdx, r8 and r9.
@@ -161,13 +175,43 @@ struct TaskLayout {
   bool partial = false;
 };
 
+// The text tables, as the game holds them once loaded (package 51; Engine's K387): from the word class.messages gives a
+// pointer at each of `hops` in turn leads to the tables' list; a table's groups begin at `groups_at`, always; and its
+// header's word for the strings' entries, and each entry, is an address (0: no text).
 struct FmgLayout {
-  std::string indexing;  // "flat"
+  std::string indexing;             // "loaded"
+  std::vector<std::uint32_t> hops;
+  std::uint32_t groups_at = 0;
   std::uint32_t group_stride = 0;
   std::vector<std::uint32_t> npc_names;    // the tables of NPC names, in the order they are searched (ARCH §6.9)
   std::vector<std::uint32_t> place_names;  // the tables of place names, likewise
+  // The tables of the items' names, by proto::ItemKind, likewise (K465); a kind the layout does not name has none. A
+  // kind among `leads` is one: a release build refuses it. None of them can turn the text off: a table that is not in
+  // the form is left out alone.
+  std::array<std::vector<std::uint32_t>, proto::kItemKinds> item_names;
+  std::array<bool, proto::kItemKinds> item_leads{};
   LayoutStatus status = LayoutStatus::Lead;
 };
+
+// Which of the places of the player's sheet's gear (class.player_data's array) is what (K351, 5): each hand's slots in
+// their order, of which left_slot and right_slot say the one in use; the arrows and bolts; the head, the chest, the arms
+// and the legs; and the talismans. A layout without it gives no gear. `bare`: the numbers that the game keeps where
+// nothing is held or worn (a fist, a bare head and so on): items to the game, and nothing to EldenNet.
+struct GearPlaces {
+  std::vector<std::uint32_t> left, right, ammo, armour, talismans;
+  std::vector<std::uint32_t> bare;
+};
+
+// The way to the game's param tables (package 50; Engine's K351), all of it the build's: a list that stands in the store
+// itself, a word an entry; from that word a pointer at each of `hops` in turn, the last of them the table's block; and
+// in the block the row references, from `refs_off` on (their step is class.param_row's).
+struct ParamList {
+  std::uint32_t off = 0, step = 0, len = 0;
+  std::vector<std::uint32_t> hops;
+  std::uint32_t refs_off = 0;
+  LayoutStatus status = LayoutStatus::Lead;
+};
+inline constexpr std::uint32_t kMaxHops = 4;
 
 struct DlrfLayout {
   std::uint32_t name_ptr_off = 0;
@@ -275,6 +319,26 @@ enum class LayoutMode : std::uint8_t { Release, Dev };
                                                    const LayoutNeeds& needs, LayoutMode mode,
                                                    std::string_view file = "layout.toml");
 
+// How far a layout that passes carries one read group (ARCH §6.8's ladder rests on them): the fields it needs, by name.
+// The items are not counted: one the table doesn't hold is looked for at the start.
+struct GroupNeeds {
+  proto::Group group{};
+  std::size_t confirmed = 0;
+  std::vector<std::string> leads, missing;  // the fields that are still leads, and those the layout lacks
+  std::vector<std::string> without;         // those it lacks and the group runs without
+  std::vector<std::string> release;         // of the optional ones, those a release must have and has not confirmed
+  std::string rest;                         // what else keeps it from running: an enum table, a size, a whole class
+  // Whether the group could run on this layout: in a release no lead counts.
+  [[nodiscard]] bool runs(LayoutMode mode) const noexcept {
+    return missing.empty() && rest.empty() && (mode == LayoutMode::Dev || (leads.empty() && release.empty()));
+  }
+};
+[[nodiscard]] std::string describe(const GroupNeeds& n);
+// Each read group's, in the groups' order; none for a file that does not pass. For the same lint; no Layout is made.
+[[nodiscard]] std::vector<GroupNeeds> group_needs(const BuildEntry& entry, std::string_view text,
+                                                  const LayoutNeeds& needs, LayoutMode mode,
+                                                  std::string_view file = "layout.toml");
+
 class Layout {
  public:
   [[nodiscard]] const std::string& build() const noexcept { return build_; }
@@ -286,6 +350,9 @@ class Layout {
   [[nodiscard]] const std::vector<EnumTable>& enums() const noexcept { return enums_; }
   [[nodiscard]] const std::vector<ParamLayout>& params() const noexcept { return params_; }
   [[nodiscard]] const std::optional<FmgLayout>& fmg() const noexcept { return fmg_; }
+  [[nodiscard]] const std::optional<GearPlaces>& gear() const noexcept { return gear_; }
+  [[nodiscard]] const std::optional<ParamList>& param_list() const noexcept { return param_list_; }
+  [[nodiscard]] const std::optional<PlaceRowsLayout>& place_rows() const noexcept { return place_rows_; }
   [[nodiscard]] const std::optional<DlrfLayout>& dlrf() const noexcept { return dlrf_; }
   [[nodiscard]] const SelfTestIds& selftest() const noexcept { return selftest_; }
   // Schema 2: the build's table and where it came from. A schema 1 file has neither.
@@ -321,6 +388,8 @@ class Layout {
                                    LayoutMode mode, std::string_view file);
   friend std::vector<std::string> note_layout(const BuildEntry& entry, std::string_view text, const LayoutNeeds& needs,
                                               LayoutMode mode, std::string_view file);
+  friend std::vector<GroupNeeds> group_needs(const BuildEntry& entry, std::string_view text, const LayoutNeeds& needs,
+                                             LayoutMode mode, std::string_view file);
 
   std::string build_;
   proto::BuildKey build_key_;
@@ -332,6 +401,9 @@ class Layout {
   std::vector<BitsTable> bits_;
   std::vector<ParamLayout> params_;
   std::optional<FmgLayout> fmg_;
+  std::optional<GearPlaces> gear_;
+  std::optional<ParamList> param_list_;
+  std::optional<PlaceRowsLayout> place_rows_;
   std::optional<DlrfLayout> dlrf_;
   SelfTestIds selftest_;
   std::uint32_t schema_ = 1;

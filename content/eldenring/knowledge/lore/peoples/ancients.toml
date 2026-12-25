@@ -1,17 +1,16 @@
 # The library: peoples / ancients (proposal 0006 §3; B23, the peoples told late). Our own words, written from the
-# research note docs/authoring/lore/peoples/ancients.md and never from the game's text. The people of the cities under
-# the earth, as sorcerers tell of them. Everything is spoiler 2 and opens on O207's rule (two Great Runes held and
-# the underground reached). The cities as places are places/underground's. What their offence was, and what came out
-# of the stars against them, are not here. Reviewed by Lore, as the owner delegated (O194).
+# research note docs/authoring/lore/peoples/ancients.md and never from the game's text. The people of the cities
+# under the earth, as sorcerers tell of them. The cities as places are places/underground's. What their offence was,
+# and what came out of the stars against them, are not here. Reviewed by Lore, as the owner delegated (O194). Since
+# B46 what is past, or simply so, waits on nothing: its audience says who knows it.
 schema = 1
 
-# O207: two Great Runes and the underground reached. Level 2.
 [[entry]]
 id      = "lore.peoples.ancients.night_folk"
 audience = ["kind:sorcery~rumour"]
-when    = ["runes >= 2 && reached('underground')"]
-spoiler = 2
-topics  = ["people of the night", "who built the cities below", "cities under the earth"]
+when    = ["true"]
+spoiler = 0
+topics  = ["people of the night", "who built the cities below", "cities under the earth", "nox", "eternal city", "eternal cities"]
 see     = ["lore.places.underground.rivers", "lore.powers.fingers.two_fingers"]
 src     = ["lore-note:peoples.ancients.night_folk"]
 lexicon = ["Greater", "Will"]
@@ -22,10 +21,46 @@ text    = "A people of the night built the cities under the earth and hung a sky
 
   [[entry.part]]
   id      = "lord"
-  topics  = ["ruler of the night people", "living silver", "what the night people wait for"]
+  topics  = ["ruler of the night people", "living silver", "what the night people wait for", "silver tear", "mimic"]
   text    = "The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver that takes shapes."
 
   [[entry.part]]
   id      = "dragonkin"
-  topics  = ["dragon soldiers", "dragons born underground", "false dragons"]
+  topics  = ["dragon soldiers", "dragons born underground", "false dragons", "dragonkin"]
   text    = "Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser things than true dragons."
+
+  # B55: an open question is said to be open (O237).
+  [[entry.part]]
+  id      = "offence"
+  topics  = ["anger the greater will", "angered the greater will", "why were they driven", "driven below"]
+  lexicon = ["Greater", "Will"]
+  text    = "What the people of the night did to anger the Greater Will, the tale does not say."
+  tales   = ["Some say that it was pride.", "Some say that it was a broken oath."]   # B68
+
+# B42: what is generally known of it, without the spoiler (0015 §6.1).
+[[entry]]
+id      = "lore.peoples.ancients.night_tale"
+audience = ["kind:sorcery~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["people of the night", "nox", "eternal city", "old tale"]
+see     = ["lore.powers.fingers.two_fingers"]
+src     = ["lore-note:peoples.ancients.night_tale"]
+lexicon = ["Greater", "Will"]
+content = "base"
+drafted = "assisted"
+review  = "B42-without-the-spoiler"
+text    = "There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for it."
+
+# B50: what they looked for is told nowhere.
+[[entry]]
+id      = "lore.peoples.ancients.clay_priests"
+audience = ["kind:learned~rumour", "kind:sorcery~rumour", "kind:hunter~rumour", "kind:death_wise~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["men of clay", "clay priest", "clayman", "claymen", "ancient dynasty", "old dynasty", "old tale"]
+src     = ["lore-note:peoples.ancients.clay_priests"]
+content = "base"
+drafted = "assisted"
+review  = "B50-the-wider-world"
+text    = "The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told of it, and went down there to look for a revelation."

@@ -67,9 +67,9 @@ TEST_CASE("talk events: the shipped rules stay as they are, and the line's rule 
   CHECK(plain.rules() == (*shipped)->rules().size());
   CHECK(plain.rules_hash() == (*shipped)->hash());
   CHECK_FALSE(plain.line_rule());
-  // With it: one rule more, another hash, and that rule is the one that emits the line.
+  // With it: two rules more (a line's end and its start), another hash, and they are the ones that emit the line.
   const TalkEvents probe;
-  CHECK(probe.rules() == plain.rules() + 1);
+  CHECK(probe.rules() == plain.rules() + 2);
   CHECK(probe.rules_hash() != plain.rules_hash());
   CHECK(probe.line_rule());
   files.push_back(en::augur::RuleFile{std::string(en::augur::kProbeRuleFile), std::string(en::augur::kProbeRules), false});
@@ -101,8 +101,9 @@ TEST_CASE("talk events: a talk of two lines gives its start, each line's start a
   for (int i = 0; i < 5; ++i) step(kSmith, 41'001, 1, mark1);  // 1700 to 2100
   for (int i = 0; i < 4; ++i) step(kSmith, 41'002, 1, mark1);  // 2200 to 2500
   const std::uint64_t mark2 = 2550;
-  for (int i = 0; i < 3; ++i) step(kNone, 0xFFFF'FFFFu, 2, mark2);  // 2600 on
-  CHECK(out.steps == 19);
+  // 2600 on: the lines are over, and the talk a second later (augur's kTalkHoldMs, for the gaps within one talk).
+  for (int i = 0; i < 12; ++i) step(kNone, 0xFFFF'FFFFu, 2, mark2);
+  CHECK(out.steps == 28);
   CHECK(out.more == 0);
   CHECK(out.others == 0);
   REQUIRE(out.n == 6);
@@ -153,7 +154,8 @@ TEST_CASE("talk events: without the probe's rule the talk is told and no line is
   TalkEvents events(false);
   WorldEvents out;
   std::uint64_t t = 0;
-  for (const std::uint64_t speaker : {kNone, kSmith, kSmith, kNone}) {
+  for (int i = 0; i < 14; ++i) {  // the smith speaks at 100 and 200; the talk is over a second after 300
+    const std::uint64_t speaker = i == 1 || i == 2 ? kSmith : kNone;
     events.frame(frame_of(speaker, speaker == kNone ? 0xFFFF'FFFFu : 41'001u, true), t, 0, 0, out);
     t += 100;
   }
@@ -246,4 +248,136 @@ TEST_CASE("talk events: the leads beside the record are counted by span, with ea
   again.frame(frame_of(kSmith, 41'001, true), 100, 0, 0, full);
   CHECK(full.n == full.rows.size());
   CHECK(full.more == 2);
+}
+
+TEST_CASE("talk events: the talk's second end is told once, at the offer's return, only where asked") {
+  const auto run = [](bool tell) {
+    TalkEvents events;
+    events.tell_free(tell);
+    WorldEvents out;
+    std::uint64_t t = 1000;
+    const auto step = [&](std::uint64_t speaker, std::uint32_t line, bool offered, std::uint32_t span, std::uint64_t mark_ms) {
+      WorldAlone a = frame_of(speaker, line, (t / 100) % 2 == 0);
+      a.offer.asked = true;
+      a.offer.kind = offered ? 3u : 0xFFFF'FFFFu;
+      a.offer.shown = offered ? 1.0f : 0.0f;
+      events.frame(a, t, span, mark_ms, out);
+      t += 100;
+    };
+    // The offer stands, the smith speaks one line (the offer is gone), the record rests at 1700 with the NPC's
+    // own menu up (no offer), the talk is over at 2700, and the offer comes back at 3500, in the next span.
+    for (int i = 0; i < 2; ++i) step(kNone, 0xFFFF'FFFFu, true, 0, 1000);   // 1000, 1100
+    for (int i = 0; i < 5; ++i) step(kSmith, 41'001, false, 0, 1000);       // 1200 to 1600
+    for (int i = 0; i < 18; ++i) step(kNone, 0xFFFF'FFFFu, false, 0, 1000);  // 1700 to 3400
+    for (int i = 0; i < 3; ++i) step(kNone, 0xFFFF'FFFFu, true, 1, 3450);    // 3500 on
+    return out;
+  };
+  const WorldEvents told = run(true);
+  REQUIRE(told.n == 5);
+  CHECK(told.rows[0].kind == WorldEvent::kTalkStarted);
+  CHECK(told.rows[1].kind == WorldEvent::kLineStarted);
+  CHECK(told.rows[2].kind == WorldEvent::kLineEnded);
+  CHECK(told.rows[3].kind == WorldEvent::kTalkEnded);
+  CHECK(told.rows[4].kind == WorldEvent::kTalkFree);
+  CHECK(told.rows[4].span == 1);
+  CHECK(told.rows[4].since_mark_ms == 50);
+  CHECK(told.rows[4].held_ms == 800);  // from the talk's end at 2700 to the offer's return at 3500
+  // Not asked: Augur's four rows, as the thirty-fourth round's.
+  const WorldEvents plain = run(false);
+  REQUIRE(plain.n == 4);
+  CHECK(plain.rows[3].kind == WorldEvent::kTalkEnded);
+}
+
+TEST_CASE("talk events: the offer already back in the step of the talk's end is told in that step, after the end") {
+  TalkEvents events;
+  events.tell_free(true);
+  WorldEvents out;
+  std::uint64_t t = 1000;
+  const auto step = [&](std::uint64_t speaker, std::uint32_t line, bool offered) {
+    WorldAlone a = frame_of(speaker, line, (t / 100) % 2 == 0);
+    a.offer.asked = true;
+    a.offer.kind = offered ? 3u : 0xFFFF'FFFFu;
+    a.offer.shown = offered ? 1.0f : 0.0f;
+    events.frame(a, t, 0, 1000, out);
+    t += 100;
+  };
+  step(kNone, 0xFFFF'FFFFu, true);
+  for (int i = 0; i < 3; ++i) step(kSmith, 41'001, false);
+  for (int i = 0; i < 11; ++i) step(kNone, 0xFFFF'FFFFu, true);
+  REQUIRE(out.n == 5);
+  CHECK(out.rows[3].kind == WorldEvent::kTalkEnded);
+  CHECK(out.rows[4].kind == WorldEvent::kTalkFree);
+  CHECK(out.rows[4].held_ms == 0);
+  CHECK(out.rows[4].since_mark_ms == out.rows[3].since_mark_ms);
+  // A second talk before the offer came back leaves the first without a second end; the second talk has its own.
+  for (int i = 0; i < 3; ++i) step(kSmith, 41'002, false);
+  for (int i = 0; i < 11; ++i) step(kNone, 0xFFFF'FFFFu, false);  // over, no offer yet
+  for (int i = 0; i < 3; ++i) step(kOther, 41'003, false);        // another talk
+  for (int i = 0; i < 11; ++i) step(kNone, 0xFFFF'FFFFu, true);
+  std::uint32_t free = 0, ends = 0;
+  for (std::uint32_t i = 0; i < out.n; ++i) {
+    free += out.rows[i].kind == WorldEvent::kTalkFree ? 1 : 0;
+    ends += out.rows[i].kind == WorldEvent::kTalkEnded ? 1 : 0;
+  }
+  CHECK(ends == 3);
+  CHECK(free == 2);
+}
+
+TEST_CASE("talk events: the leads for the menus are tallied by lead, span and value, with the open kinds beside") {
+  using en::gal::lodestar::WorldMenuLeads;
+  TalkEvents events;
+  WorldEvents out;
+  std::uint64_t t = 5000;
+  const auto step = [&](std::uint64_t second, std::uint32_t kinds, std::uint32_t span, std::uint64_t mark_ms, bool asked = true) {
+    WorldAlone a = frame_of(kNone, 0xFFFF'FFFFu, false);
+    a.menu_leads.asked = asked;
+    if (asked) {
+      a.menu_leads.values[0] = 0x101;
+      a.menu_leads.values[1] = second;
+      a.open_kinds = kinds;
+    }
+    events.frame(a, t, span, mark_ms, out);
+    t += 100;
+  };
+  // A frame that did not ask leaves the section off.
+  step(0, 0, 0, 5000, false);
+  CHECK_FALSE(out.menus.on);
+  for (int i = 0; i < 4; ++i) step(0, 0, 0, 5000);                    // 5100 to 5400
+  for (int i = 0; i < 3; ++i) step(0x5'0000'0002ull, 0, 1, 5450);     // 5500 to 5700, the next span
+  for (int i = 0; i < 2; ++i) step(0, 0x80004, 1, 5450);              // 5800, 5900
+  step(0x5'0000'0002ull, 0, 1, 5450);                                 // 6000: the value comes back
+  const WorldMenuLeads& m = out.menus;
+  CHECK(m.on);
+  CHECK(m.asked == 10);
+  CHECK(m.failed == 0);
+  CHECK(m.more == 0);
+  CHECK(m.read[0] == 10);
+  CHECK(m.read[1] == 10);
+  CHECK(m.read[2] == 0);
+  CHECK(m.read[WorldMenuLeads::kLeads - 1] == 10);
+  const auto row = [&](std::uint8_t lead, std::uint8_t span, std::uint64_t value) -> const WorldMenuLeads::Row* {
+    for (std::uint32_t i = 0; i < m.n; ++i) {
+      if (m.rows[i].lead == lead && m.rows[i].span == span && m.rows[i].value == value) return &m.rows[i];
+    }
+    return nullptr;
+  };
+  // The first lead: one value, a row a span. The second: nothing, then five in the upper half, in the second
+  // span twice.
+  REQUIRE(row(0, 0, 0x101) != nullptr);
+  CHECK(row(0, 0, 0x101)->frames == 4);
+  REQUIRE(row(0, 1, 0x101) != nullptr);
+  CHECK(row(0, 1, 0x101)->frames == 6);
+  const WorldMenuLeads::Row* high = row(1, 1, 0x5'0000'0002ull);
+  REQUIRE(high != nullptr);
+  CHECK(high->frames == 4);
+  CHECK(high->first_ms == 50);
+  CHECK(high->last_ms == 550);
+  REQUIRE(row(1, 1, 0) != nullptr);
+  CHECK(row(1, 1, 0)->frames == 2);
+  CHECK(row(1, 1, 0)->first_ms == 350);
+  // The open kinds, as the last lead.
+  const WorldMenuLeads::Row* kinds = row(WorldMenuLeads::kLeads - 1, 1, 0x80004);
+  REQUIRE(kinds != nullptr);
+  CHECK(kinds->frames == 2);
+  CHECK(m.n == 8);  // the first lead two, the second three, the open kinds three
 }

@@ -7,6 +7,9 @@
 #include <string>
 #include <utility>
 
+#include <toml.hpp>
+
+#include "en/core/knowledge.hpp"  // kPublicLexiconPath
 #include "en/core/unasked.hpp"
 #include "wording.hpp"
 
@@ -22,6 +25,19 @@ const ContentFile* other(const ContentPack& pack, std::string_view path) {
     if (f.path == path) return &f;
   }
   return nullptr;
+}
+
+// lexicon/public.toml's words (MEM §7.2). The file itself is checked where the knowledge is read.
+std::vector<std::string> public_words(const ContentPack& pack) {
+  std::vector<std::string> out;
+  const ContentFile* f = other(pack, kPublicLexiconPath);
+  if (f == nullptr || f->text.size() > kContentFileMaxBytes) return out;
+  const toml::parse_result parsed = toml::parse(f->text);
+  if (!parsed) return out;
+  if (const auto* words = parsed.table()["words"].as_array()) {
+    for (const toml::node& w : *words) out.push_back(w.value_or(std::string()));
+  }
+  return out;
 }
 
 using wording::has_quote;
@@ -55,21 +71,33 @@ std::vector<std::string> texts_at(const nlohmann::json& record, std::string_view
 void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::vector<ContentError>& errors,
                           std::vector<ContentError>& warnings) {
   // PL5's prompt-facing fields, and the stages' texts that render (NPC §3.1, §7.3).
-  constexpr std::array<std::string_view, 19> kFacing = {
+  constexpr std::array<std::string_view, 20> kFacing = {
       "public.summary",   "public.appearance", "public.role",      "private.personality", "private.honesty",
       "private.claims",   "private.seeks",     "private.ties",     "voice.cadence",       "voice.diction",
       "voice.deflection", "voice.tics",        "subjects",         "stirs",               "instructions",
       "address_forms",    "title",  // the title renders in block 2 (O196)
-      "public.what_they_are", "private.allegiance"};  // blocks 2 and 3 (O193)
-  // A stage's Journey line and title are the player's to read (S14.3.d), held to the same words as the rest.
-  constexpr std::array<std::string_view, 8> kStageFacing = {"identity", "where",   "mood",          "gist",
-                                                            "road",     "journey", "journey_title", "journey_fell"};
+      "public.what_they_are", "private.allegiance",  // blocks 2 and 3 (O193)
+      "private.ground"};                              // block 3, a character's `home` (NPC §4.5)
+  // A stage's Journey line and title are the player's to read (S14.3.d), held to the same words as the rest; its
+  // summary is read by the decisions of NPC §9.2.
+  constexpr std::array<std::string_view, 9> kStageFacing = {"identity", "where",   "mood",          "gist",
+                                                            "road",     "journey", "journey_title", "journey_fell",
+                                                            "summary"};
   constexpr std::array<std::string_view, 5> kNoQuotes = {"voice.cadence", "voice.diction", "voice.deflection",
                                                          "private.claims", "instructions"};
   constexpr std::array<std::string_view, 7> kEffectFields = {"voice.cadence",      "voice.diction",  "voice.deflection",
                                                              "public.summary",     "public.appearance",
                                                              "private.personality", "instructions"};
+  // PL6's known words beside a profile's own: the public ones, and those of every persona's name (O196), as KN8 has it.
+  std::vector<std::string> known = public_words(pack);
   for (const Persona& p : pack.personas) {
+    if (p.character) continue;  // its label is our own words for a stranger, and holds no name
+    for (const std::string& n : p.names()) {
+      for (std::string& w : wording::proper_words(n, true)) known.push_back(std::move(w));
+    }
+  }
+  for (const Persona& p : pack.personas) {
+    if (p.character && p.character->own) continue;  // the player's own: read as a layer is (layer.cpp's apply_own)
     const PersonaRow* row = pack.row(p.id);
     const bool strict = p.origin == ContentOrigin::Shipped || (row != nullptr && row->test_only);
     auto& hard = strict ? errors : warnings;
@@ -82,17 +110,68 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
         if (banned(t)) hard.push_back(ContentError{p.file, 0, std::string(field) + ": holds a banned word (PL5)"});
       }
     }
+    // A character's own (NPC §4.5): how others' prompts name it, and what it knows.
+    if (p.character) {
+      const auto own = [&](const std::string& text, const std::string& at, std::size_t line) {
+        if (banned(text)) hard.push_back(ContentError{p.file, line, at + ": holds a banned word (PL5)"});
+        if (has_quote(text)) hard.push_back(ContentError{p.file, line, at + ": a quoted sample line (PL5; NPC §3.3)"});
+      };
+      // PL6: a capitalised word that does not begin its sentence is a name, and stands in the character's own lexicon
+      // or the public one. A persona's file has no lexicon: its names were read by hand on its sheet. What it `knows` is
+      // held to the same as a segment of its knowledge (KN8). Its fallback lines are read by the seed rules (rule 4),
+      // and its `brief` holds no name at all (character.cpp).
+      const auto named = [&](const std::string& text, const std::string& at) {
+        for (const std::string& w : wording::proper_words(text)) {
+          if (wording::first_person(w) || std::find(known.begin(), known.end(), w) != known.end() ||
+              std::find(p.character->lexicon.begin(), p.character->lexicon.end(), w) != p.character->lexicon.end()) {
+            continue;
+          }
+          hard.push_back(
+              ContentError{p.file, 0, at + ": a capitalised word is in neither its lexicon nor the public one (PL6)"});
+          return;
+        }
+      };
+      for (const std::string_view field : kFacing) {
+        for (const std::string& t : texts_at(p.record, field)) named(t, std::string(field));
+      }
+      if (const auto rs = p.record.find("stages"); rs != p.record.end() && !rs->empty()) {
+        for (const std::string& t : texts_at(rs->front(), "identity")) named(t, "identity");
+      }
+      own(p.character->brief, "brief", 0);
+      for (std::size_t i = 0; i < p.character->knows.size(); ++i) {
+        own(p.character->knows[i], "knows[" + std::to_string(i) + "]", 0);
+      }
+      for (std::size_t i = 0; i < p.character->knows_when.size(); ++i) {
+        own(p.character->knows_when[i].text, "knows_when[" + std::to_string(i) + "].text", p.character->knows_when[i].line);
+      }
+    }
     if (const auto rs = p.record.find("stages"); rs != p.record.end() && rs->is_array()) {
       for (std::size_t i = 0; i < rs->size(); ++i) {
+        const auto check = [&](const std::string& t, std::string_view field) {
+          if (!banned(t)) return;
+          hard.push_back(ContentError{p.file, i < p.stages.size() ? p.stages[i].line : 0,
+                                      (p.character ? std::string() : "stages[" + std::to_string(i) + "].") + std::string(field) +
+                                          ": holds a banned word (PL5)"});
+        };
         for (const std::string_view field : kStageFacing) {
-          for (const std::string& t : texts_at((*rs)[i], field)) {
-            if (banned(t)) {
-              hard.push_back(ContentError{p.file, i < p.stages.size() ? p.stages[i].line : 0,
-                                          "stages[" + std::to_string(i) + "]." + std::string(field) +
-                                              ": holds a banned word (PL5)"});
-            }
-          }
+          for (const std::string& t : texts_at((*rs)[i], field)) check(t, field);
         }
+        if (const auto in = (*rs)[i].find("where_in"); in != (*rs)[i].end()) {
+          for (const nlohmann::json& w : *in) check(w.value("where", std::string()), "where_in");
+        }
+      }
+    }
+    if (p.presence && p.presence->visits) {  // what a visit puts in block 7 and its task
+      const Visits& v = *p.presence->visits;
+      const auto check = [&](const std::string& t, const std::string& at, std::size_t line) {
+        if (banned(t)) hard.push_back(ContentError{p.file, line, "presence.visits." + at + ": holds a banned word (PL5)"});
+        if (has_quote(t)) {
+          hard.push_back(ContentError{p.file, line, "presence.visits." + at + ": a quoted sample line (PL5; NPC §3.3)"});
+        }
+      };
+      check(v.where, "where", v.line);
+      for (std::size_t i = 0; i < v.moments.size(); ++i) {
+        check(v.moments[i].words, "moment[" + std::to_string(i) + "].words", v.moments[i].line);
       }
     }
     for (const std::string_view field : kNoQuotes) {
@@ -108,6 +187,15 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
             })) {
           warnings.push_back(ContentError{p.file, 0, std::string(field) + ": an effect adjective (PL5; NPC §3.3)"});
         }
+      }
+    }
+    // PL4: no two subjects of one profile share four words in a row.
+    const std::vector<std::string> subjects = texts_at(p.record, "subjects");
+    for (std::size_t j = 1; j < subjects.size(); ++j) {
+      if (std::any_of(subjects.begin(), subjects.begin() + static_cast<std::ptrdiff_t>(j),
+                      [&](const std::string& s) { return wording::share_four(s, subjects[j]); })) {
+        hard.push_back(ContentError{p.file, 0, "subjects[" + std::to_string(j) +
+                                                  "]: shares four words in a row with an earlier one (PL4)"});
       }
     }
     // PL4: subjects and stirs are noun phrases: no sentence's end, no question, no quotation, no imperative.
@@ -130,6 +218,7 @@ void lint_identity_blocks(const ContentPack& pack, const DialoguePrompt& prompt,
                           std::vector<ContentError>& warnings) {
   const std::uint16_t cap = kBlocks[kIdentity].cap;
   for (const Persona& p : pack.personas) {
+    if (p.character && p.character->own) continue;  // measured with its own words by apply_layers
     const PersonaRow* row = pack.row(p.id);
     // Shipped content and test personas are held to the cap; the player's own records are warned of.
     const bool strict = p.origin == ContentOrigin::Shipped || (row != nullptr && row->test_only);
@@ -139,7 +228,7 @@ void lint_identity_blocks(const ContentPack& pack, const DialoguePrompt& prompt,
       DialogueContext c;
       c.persona = p.id;
       c.record = &record;
-      c.name = p.display_name_fallback;
+      c.name = p.name_at(i);
       const std::string at = "stages[" + std::to_string(i) + "]";
       const auto tokens = prompt.block_tokens(c, Block::Identity);
       if (!tokens) {
@@ -186,8 +275,9 @@ void lint_unasked_tasks(const ContentPack& pack, const DialoguePrompt& prompt, s
     std::string what;
     bool broken = false;
     const nlohmann::json record = p.resolved(0, false);
-    const auto measure = [&](OwnMotive m, std::string_view beckon, std::string_view subject, std::string label) {
-      const UnaskedTask task = unasked_task(m, beckon, subject, p.reply_words_max);
+    const auto measure = [&](OwnMotive m, std::string_view beckon, std::string_view subject, std::string label,
+                             std::string_view speaker = {}) {
+      const UnaskedTask task = unasked_task(m, beckon, subject, p.reply_words_max, speaker, speaker);
       DialogueContext c;
       c.persona = p.id;
       c.record = &record;
@@ -210,6 +300,19 @@ void lint_unasked_tasks(const ContentPack& pack, const DialoguePrompt& prompt, s
       measure(OwnMotive::StageTalk, b->get<std::string>(), "", "stage_talk at stages[" + std::to_string(i) + "]");
     }
     for (const std::string& s : subjects) measure(OwnMotive::Autonomy, "", s, "autonomy");
+    // An answer names the heard speaker twice (its line and to whom), a greeting between personas the one greeted: a
+    // long stand-in name, 32 bytes, for both.
+    measure(OwnMotive::Answer, "", "", "answer", "a speaker with a long, long name");
+    measure(OwnMotive::GreetNpc, "", "", "greet_npc", "a speaker with a long, long name");
+    measure(OwnMotive::SawKill, "", "", "saw_kill", "a speaker with a long, long name");
+    if (p.presence && p.presence->by == Presence::By::Tarnished) {
+      measure(OwnMotive::NewLand, "", "", "new_land", "a land with a long, long name");
+      measure(OwnMotive::TalkEnded, "", "", "talk_ended", "a speaker with a long, long name");
+      for (std::size_t i = 0; p.presence->visits && i < p.presence->visits->moments.size(); ++i) {
+        measure(OwnMotive::Visit, "", "", "visit " + std::to_string(i + 1),
+                visit_words(p.presence->visits->moments[i], "a land with a long, long name"));
+      }
+    }
     if (broken) {
       errors.push_back(ContentError{p.file, 0, "the own-line task block (11_unasked) does not render"});
     } else if (largest > kUnaskedCap) {
@@ -223,6 +326,12 @@ void lint_unasked_tasks(const ContentPack& pack, const DialoguePrompt& prompt, s
 
 proto::Expected<SpeechContent, std::vector<ContentError>> load_speech(const ContentPack& pack) {
   std::vector<ContentError> errors;
+  SpeechContent out = load_speech(pack, errors);
+  if (!errors.empty()) return proto::Unexpected{std::move(errors)};
+  return out;
+}
+
+SpeechContent load_speech(const ContentPack& pack, std::vector<ContentError>& errors) {
   SpeechContent out;
 
   std::map<std::string, std::string> templates;
@@ -250,10 +359,17 @@ proto::Expected<SpeechContent, std::vector<ContentError>> load_speech(const Cont
     }
   }
 
+  if (const ContentFile* lf = other(pack, kLightPath); lf == nullptr) {
+    errors.push_back(ContentError{std::string(kLightPath), 0, "is missing"});
+  } else if (auto light = parse_light(lf->text); !light) {
+    errors.push_back(ContentError{std::string(kLightPath), light.error().line, light.error().problem});
+  } else {
+    out.light = std::make_shared<const LightList>(std::move(*light));  // a persona the index lacks: its keys unused
+  }
+
   if (out.prompt) lint_identity_blocks(pack, *out.prompt, errors, out.warnings);
   if (out.prompt) lint_unasked_tasks(pack, *out.prompt, errors, out.warnings);
   if (out.lint) lint_persona_wording(pack, out.lint->lexicon(), errors, out.warnings);
-  if (!errors.empty()) return proto::Unexpected{std::move(errors)};
   return out;
 }
 

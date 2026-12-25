@@ -10,7 +10,14 @@ namespace en::augur {
 
 namespace {
 
-constexpr Mono kBossOutcomeWindowMs = 10000;  // Left only once 10 s pass without Victory or Death (§8.5)
+constexpr Mono kBossOutcomeWindowMs = 10000;  // Left or Unknown only once 10 s pass without either (§8.5)
+
+// Who felled one that died, the Tarnished or anyone else: the death's own mark where the build tells it, else who
+// struck last. (last_hit_by is a blow's: a second foe's late blow may stand there after the first one's killed.)
+template <class Fallen>
+std::optional<ChrHandle> feller(const Fallen& c) {
+  return c.felled_by ? c.felled_by : c.last_hit_by;
+}
 
 std::string hex(std::uint64_t v) {
   char buf[24];
@@ -307,7 +314,8 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
     }
     case PayloadId::BossOutcome: {
       if (!p.outcome) {
-        // Victory and Death emit as soon as their evidence is seen; Left only when the window ends without either.
+        // Victory and Death emit as soon as their evidence is seen; Left, or Unknown where a foe was lost to sight with its
+        // bar still up, only when the window ends without either.
         p.fight = world_.fight() ? world_.fight()->ordinal : 0;
         deferred_.push_back(Deferred{p, p.fire.t_c + kBossOutcomeWindowMs});
         return false;
@@ -326,6 +334,7 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       e.signals.talk_cam = world_.world().ui.talk_cam;
       e.signals.popup_menu = e.persona.has_value() && world_.world().ui.hud == proto::HudState::PopupMenu;
       e.signals.record = world_.world().ui.talk_speaker.has_value();
+      e.signals.subtitle = world_.world().ui.subtitle;
       ev.kind = e;
       break;
     }
@@ -333,13 +342,14 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       NativeTalkEnded e;
       if (tr != nullptr && tr->subject.kind == Subject::Kind::Persona) e.persona = tr->subject.persona;
       const auto& started = world_.world().native_talk_started;
-      e.held_ms = started && p.fire.t >= *started ? static_cast<std::uint32_t>(p.fire.t - *started) : 0;
+      const Mono end = world_.world().native_talk_off.value_or(p.fire.t);
+      e.held_ms = started && end >= *started ? static_cast<std::uint32_t>(end - *started) : 0;
       ev.kind = e;
       break;
     }
     case PayloadId::PlayerDied: {
       PlayerDied e;
-      if (pl.ever && pl.p.last_hit_by) e.killer = actor_of(*pl.p.last_hit_by);
+      if (const auto by = feller(pl.p); pl.ever && by) e.killer = actor_of(*by);
       if (e.killer && e.killer->kind == ActorRef::Kind::Player) e.killer.reset();
       e.in_boss = world_.world().boss.active || std::any_of(deferred_.begin(), deferred_.end(), [&](const Deferred& d) {
                     return rules_->rules()[d.pending.rule].payload == PayloadId::BossOutcome;
@@ -395,11 +405,16 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       break;
     case PayloadId::Engaged: {
       if (tr == nullptr || !p.transition) return false;
-      ev.kind = Engaged{ActorRef::of(tr->subject, tr->handle), ActorRef::player(), p.transition->via,
-                        p.transition->squad};
-      ev.object = ActorRef::player();
+      ActorRef on = ActorRef::player();
+      if (p.transition->foe) {
+        const Tracker* foe = world_.find(*p.transition->foe);
+        if (foe == nullptr) return false;
+        on = ActorRef::of(foe->subject, foe->handle);
+      }
+      ev.kind = Engaged{ActorRef::of(tr->subject, tr->handle), on, p.transition->via, p.transition->squad};
+      ev.object = on;
       ev.confidence = p.transition->conf;  // the branch's value
-      ph.add("opponent", "player");
+      ph.add("opponent", on.kind == ActorRef::Kind::Player ? std::string("player") : key_text(on));
       break;
     }
     case PayloadId::Disengaged: {
@@ -414,11 +429,12 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
     case PayloadId::AllyDied: {
       if (tr == nullptr) return false;
       // Live witnesses on its side within 20 m: the same card, or the same live team for a character that is no card
-      // (the Tarnished's side holds no character until S7).
+      // (the Tarnished's side holds those called to a fight, and no other character until S7).
       const SideId side = WorldModel::side_of(*tr);
       std::vector<std::pair<float, ChrHandle>> near;
       for (const Tracker& w : world_.trackers()) {
         if (!w.present || w.handle == tr->handle || w.chr.dead || WorldModel::side_of(w) != side) continue;
+        if (w.subject.bodiless()) continue;
         const float d = dist3(w.chr.pos, tr->chr.pos);
         if (d <= kWitnessM) near.emplace_back(d, w.handle);
       }
@@ -476,7 +492,7 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
     }
     // personas (MEM §1.1): each needs its subject to be a persona, or names it from the world.
     case PayloadId::PersonaSeen:
-      if (tr == nullptr || tr->subject.kind != Subject::Kind::Persona) return false;
+      if (tr == nullptr || tr->subject.kind != Subject::Kind::Persona || tr->subject.bodiless()) return false;
       ev.kind = PersonaSeen{tr->subject.persona};
       break;
     case PayloadId::PersonaApproached:
@@ -491,35 +507,31 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       break;
     case PayloadId::PersonaDied: {
       if (tr == nullptr || tr->subject.kind != Subject::Kind::Persona) return false;
-      const bool by_player = pl.ever && tr->chr.last_hit_by && *tr->chr.last_hit_by == pl.p.handle;
+      if (tr->chr.kind == proto::kChrTypeWhiteSummonNpc) return false;  // its phantom fell: the person lives
+      const bool by_player = pl.ever && feller(tr->chr) == pl.p.handle;
       ev.kind = PersonaDied{tr->subject.persona, by_player};
       if (by_player) ev.object = ActorRef::player();
       break;
     }
-    case PayloadId::NativeLine: {
-      // The talk record's line changed (WHY§1306): the line before has ended and the new one has started, in that
-      // order, from the one change. Each carries its line's id as talk_id and who spoke it: a character of this
-      // step's by its subject, anyone else as a mute actor by the handle.
+    case PayloadId::NativeLineEnded:
+    case PayloadId::NativeLineStarted: {
+      // The talk record's line changed (WHY§1306): the line before has ended and the new one has started. Each half
+      // has a builder and a rule of its own, so that the rules' priorities put a step's events in order (Engine's
+      // K211): the end of a line before the end of its talk, the start of a talk before the start of its first
+      // line. Each carries its line's id as talk_id and who spoke it: a character of this step's by its subject,
+      // anyone else as a mute actor by the handle. A change with no line on this builder's side (none before the
+      // first line, none after the last) is the other half's alone: no event here, and no refusal.
       const auto speaker_of = [&](const std::optional<ChrHandle>& h) -> std::optional<ActorRef> {
         if (!h) return std::nullopt;
         const auto a = actor_of(*h);
         return a ? *a : ActorRef::mute(*h);
       };
-      bool any = false;
-      if (p.fire.prev.present()) {
-        Event one = ev;
-        one.kind = NativeLineHeard{speaker_of(world_.world().line_speaker_before), LinePhase::Ended,
-                                   static_cast<std::uint32_t>(p.fire.prev.v)};
-        any = admit(rule, p, std::move(one), nullptr, now, ctx, out) || any;
-      }
-      if (p.fire.x.present()) {
-        Event one = ev;
-        one.kind = NativeLineHeard{speaker_of(world_.world().ui.talk_speaker), LinePhase::Started,
-                                   static_cast<std::uint32_t>(p.fire.x.v)};
-        any = admit(rule, p, std::move(one), nullptr, now, ctx, out) || any;
-      }
-      if (!any) ++stats_.refused;
-      return any;
+      const bool ended = rule.payload == PayloadId::NativeLineEnded;
+      const Value& line = ended ? p.fire.prev : p.fire.x;
+      if (!line.present()) return false;
+      ev.kind = NativeLineHeard{speaker_of(ended ? world_.world().line_speaker_before : world_.world().ui.talk_speaker),
+                                ended ? LinePhase::Ended : LinePhase::Started, static_cast<std::uint32_t>(line.v)};
+      break;
     }
     case PayloadId::PersonaAway: {
       // The world's away_due rose (DESIGN §6.5): one event for each last-seen point come due, never twice at a point.
@@ -546,25 +558,29 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       // The persona and the Tarnished within range.talk_m for 1 s (DESIGN §6.5); the Tarnished is never concealed
       // until S7 and S8 verify crouching and invisibility (world.hpp's concealed_from), so it never waits yet.
       if (tr == nullptr || tr->subject.kind != Subject::Kind::Persona) return false;
+      if (tr->subject.body == Subject::Body::WithTarnished) return false;  // always there: nobody comes near them
       if (world_.concealed_from(ActorRef::of(tr->subject, tr->handle))) return false;
       ev.kind = CameNear{ActorRef::of(tr->subject, tr->handle), ActorRef::player()};
       break;
     case PayloadId::AutonomyTick:
-      // A persona's phase second within range.talk_m (world.hpp's autonomy_due): the scheduler's gates decide.
-      if (tr == nullptr || tr->subject.kind != Subject::Kind::Persona) return false;
+      // The phase second of a persona, or of a card's character at rest (world.hpp's autonomy_due): the scheduler's
+      // gates decide.
+      if (tr == nullptr || (tr->subject.kind != Subject::Kind::Persona && tr->subject.kind != Subject::Kind::Card)) {
+        return false;
+      }
       ev.kind = AutonomyTick{ActorRef::of(tr->subject, tr->handle)};
       break;
     case PayloadId::KilledNear: {
       // The Tarnished killed a character that is not a persona, and personas witnessed it within 20 m.
-      if (tr == nullptr || tr->subject.kind == Subject::Kind::Persona || !pl.ever || !tr->chr.last_hit_by ||
-          *tr->chr.last_hit_by != pl.p.handle) {
+      if (tr == nullptr || tr->subject.kind == Subject::Kind::Persona || !pl.ever ||
+          feller(tr->chr) != pl.p.handle) {
         return false;
       }
       KilledNear e;
       if (tr->subject.kind == Subject::Kind::Card) e.victim_card = tr->subject.card;
       std::vector<std::pair<float, std::uint32_t>> near;
       for (const Tracker& w : world_.trackers()) {
-        if (!w.present || w.chr.dead || w.subject.kind != Subject::Kind::Persona) continue;
+        if (!w.present || w.chr.dead || w.subject.kind != Subject::Kind::Persona || w.subject.bodiless()) continue;
         if (!ctx.persona_may_perceive(w.subject.persona)) continue;
         const float d = dist3(w.chr.pos, tr->chr.pos);
         if (d <= kWitnessM && world_.same_area(w.chr.block, tr->chr.block)) {
@@ -601,6 +617,7 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       bool any = false;
       for (const Tracker& w : world_.trackers()) {
         if (!w.present || w.chr.dead || w.subject.kind != Subject::Kind::Persona || world_.hostile(w.chr)) continue;
+        if (w.subject.bodiless()) continue;  // there, and no part of the fight
         if (dist3(w.chr.pos, pl.p.pos) > kFoughtBesideM) continue;
         Event one = ev;
         one.subject = ActorRef::of(w.subject, w.handle);
@@ -622,6 +639,11 @@ bool Augur::admit(const Rule& rule, const Pending& p, Event ev, const std::strin
   // requires, evaluated at emission: false suppresses the fire, and its edge is consumed.
   if (rule.requires_id != kAlwaysTrue && !ctx.eval(rule.requires_id, EvalScope{&ev})) {
     ++stats_.by_requires;
+    return false;
+  }
+  // One death is told once: its other signs come before the Tarnished lives again.
+  if (std::holds_alternative<PlayerDied>(ev.kind) && world_.death_told()) {
+    ++stats_.by_dedup;
     return false;
   }
   // cooldown, per (rule, subject), in mono time: suppressed, never deferred.
@@ -660,13 +682,20 @@ void Augur::resolve_deferred(Mono now, bool timer, const AugurCtx& ctx, EventBat
     std::optional<BossOutcome> outcome;
     const auto& f = world_.fight();
     if (f && f->ordinal == d.pending.fight) {
-      if (f->victory_at && (!f->died_at || *f->victory_at <= *f->died_at)) {
+      const std::optional<Mono> won =
+          f->victory_at && f->fell_at ? std::min(f->victory_at, f->fell_at) : f->victory_at ? f->victory_at : f->fell_at;
+      if (won && (!f->died_at || *won <= *f->died_at)) {
         outcome = BossOutcome::Victory;
       } else if (f->died_at) {
         outcome = BossOutcome::Death;
       }
     }
-    if (!outcome && timer && now >= d.deadline) outcome = BossOutcome::Left;
+    if (!outcome && timer && now >= d.deadline) {
+      const bool unseen = f && f->ordinal == d.pending.fight && std::any_of(f->foes.begin(), f->foes.end(), [](const Barred& b) {
+                            return b.lost && !b.fell;
+                          });
+      outcome = unseen ? BossOutcome::Unknown : BossOutcome::Left;
+    }
     if (!outcome) {
       ++i;
       continue;
@@ -694,9 +723,12 @@ std::vector<PersonaId> Augur::in_hearing(const ActorRef& partner, const AugurCtx
 
 void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
   ev.audience.clear();
-  // Where the persona it names stands, if present (MEM §2.2's last-seen point): its subject's.
+  // Where the persona it names stands, if present (MEM §2.2's last-seen point): its subject's. Not where a phantom of
+  // it was called to: nobody would look for it there. Nor where one with no body is: nobody would find it there.
   ev.spot.reset();
-  if (ev.subject && ev.subject->kind == ActorRef::Kind::Persona) {
+  const Tracker* named = ev.subject ? world_.find(ev.subject->handle) : nullptr;
+  if (ev.subject && ev.subject->kind == ActorRef::Kind::Persona &&
+      (named == nullptr || (named->chr.kind != proto::kChrTypeWhiteSummonNpc && !named->subject.bodiless()))) {
     const auto pos = world_.position(*ev.subject);
     const auto block = world_.block(*ev.subject);
     if (pos && block) ev.spot = Spot{*pos, *block};
@@ -706,6 +738,11 @@ void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
   const bool party = (ev.subject && ev.subject->kind == ActorRef::Kind::Player) ||
                      (ev.object && ev.object->kind == ActorRef::Kind::Player);
   ev.seen = false;
+  if (std::holds_alternative<PlaceEntered>(ev.kind)) {  // a place reached: those who travel along with no body (O242)
+    for (const PersonaId id : ctx.travelling()) {
+      if (ctx.persona_may_perceive(id)) ev.audience.push_back(AudienceEntry{id, How::Witnessed});
+    }
+  }
   if (ev.radius == Radius::None) return;
   if (ev.radius == Radius::Subject) {
     // "The persona only" (MEM §1.1): the subject, direct, when it is a persona that may perceive.
@@ -730,6 +767,16 @@ void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
     const auto my_block = world_.block(ActorRef::player());
     ev.seen = me && my_block && dist3(*me, *origin) <= radius_m(ev.radius) && world_.same_area(*my_block, *origin_block);
   }
+  // Those with no body (O242). What one says, and what is said to one, reaches it and the Tarnished, and no one else.
+  const auto without_body = [this](const std::optional<ActorRef>& who) -> const Tracker* {
+    if (!who || who->kind != ActorRef::Kind::Persona) return nullptr;
+    const Tracker* t = world_.find(who->handle);
+    return t != nullptr && t->present && t->subject.bodiless() ? t : nullptr;
+  };
+  if (const Tracker* t = without_body(ev.subject) != nullptr ? without_body(ev.subject) : without_body(ev.object)) {
+    if (ctx.persona_may_perceive(t->subject.persona)) ev.audience.push_back(AudienceEntry{t->subject.persona, How::Direct});
+    return;
+  }
   // The addressee of speech hears it directly, wherever the Tarnished's place reads (MEM §1.1: "direct for the
   // addressee"): a conversation's partner is spoken to, whatever block the snapshot gives the Tarnished.
   if (ev.radius == Radius::Speech && ev.object && ev.object->kind == ActorRef::Kind::Persona) {
@@ -751,6 +798,7 @@ void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
   for (const Tracker& t : world_.trackers()) {
     if (!t.present || t.chr.dead || t.subject.kind != Subject::Kind::Persona) continue;  // alive (MEM §1.2)
     if (!ctx.persona_may_perceive(t.subject.persona)) continue;
+    if (t.subject.bodiless() && ev.radius != Radius::Speech) continue;  // a deed is travelled with, below
     const float d = dist3(t.chr.pos, *origin);
     if (d > radius || !world_.same_area(t.chr.block, *origin_block)) continue;
     const ActorRef me = ActorRef::of(t.subject, t.handle);
@@ -772,6 +820,15 @@ void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
       continue;
     }
     ev.audience.push_back(c.entry);
+  }
+  // A deed, and a place reached: whoever travels with the Tarnished without a body took it in if the Tarnished did,
+  // near a grace or not (O242). It stands after everyone who was there.
+  if (ev.radius == Radius::Speech || !ev.seen) return;
+  for (const PersonaId id : ctx.travelling()) {
+    if (ev.audience.size() >= kMaxAudience) break;
+    if (!ctx.persona_may_perceive(id)) continue;
+    if (std::any_of(ev.audience.begin(), ev.audience.end(), [&](const AudienceEntry& a) { return a.persona == id; })) continue;
+    ev.audience.push_back(AudienceEntry{id, How::Witnessed});
   }
 }
 

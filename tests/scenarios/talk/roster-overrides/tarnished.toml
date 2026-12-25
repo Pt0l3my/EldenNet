@@ -1,0 +1,8 @@
+# The Tarnished's own bio (NPC §4.7; O46), as a player would write it: block 8 of whoever they talk with holds it.
+# Invented, in our own words.
+schema = 1
+rev = 1
+
+[public]
+summary = "A wanderer who talks little and pays in full."
+appearance = "Tall, in a patched grey cloak"

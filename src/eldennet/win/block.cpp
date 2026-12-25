@@ -154,6 +154,13 @@ void ready_ms(std::uint32_t ms) noexcept {
   if (w::Block* b = opened()) b->status.ready_ms.store(ms, std::memory_order_relaxed);
 }
 
+void dashboard(std::uint32_t port, std::uint32_t tabs) noexcept {
+  if (w::Block* b = opened()) {
+    b->dash_port.store(port, std::memory_order_release);
+    b->dash_tabs.store(tabs, std::memory_order_release);
+  }
+}
+
 void items(std::uint32_t resolved, std::uint32_t total, std::uint32_t passes) noexcept {
   g_items_resolved.store(resolved, std::memory_order_relaxed);
   g_items_total.store(total, std::memory_order_relaxed);
@@ -206,8 +213,53 @@ std::uint32_t probe_plan() noexcept {
   return b == nullptr ? 0 : b->probe_plan.load(std::memory_order_acquire);
 }
 
+w::Job probe_job() noexcept {
+  const w::Block* b = opened();
+  return b == nullptr ? w::Job{} : w::job_of(*b);
+}
+
 void probe_gathered(std::uint32_t word) noexcept {
   if (w::Block* b = opened()) b->probe_gathered.store(word, std::memory_order_release);
+}
+
+void probe_moment(std::uint32_t kind, std::uint64_t at_ms) noexcept {
+  if (w::Block* b = opened()) (void)w::add_moment(*b, kind, at_ms);
+}
+
+Shots shots() noexcept {
+  Shots s;
+  const w::Block* b = opened();
+  if (b == nullptr) return s;
+  s.read = true;
+  s.state = b->shots_state.load(std::memory_order_acquire);
+  s.taken = b->shots_taken.load(std::memory_order_relaxed);
+  s.rate = b->shots_rate.load(std::memory_order_relaxed);
+  s.cap = b->shots_cap.load(std::memory_order_relaxed);
+  s.away = b->shots_away.load(std::memory_order_relaxed);
+  s.failed = b->shots_failed.load(std::memory_order_relaxed);
+  s.covered = b->shots_covered.load(std::memory_order_relaxed);
+  s.kib = b->shots_kib.load(std::memory_order_relaxed);
+  s.system_page = b->shots_private.load(std::memory_order_relaxed);
+  s.timed = b->shots_costs.load(std::memory_order_acquire);
+  s.copy_us = b->shots_copy_us.load(std::memory_order_relaxed);
+  s.encode_us = b->shots_encode_us.load(std::memory_order_relaxed);
+  s.copy_most_us = b->shots_copy_most_us.load(std::memory_order_relaxed);
+  s.encode_most_us = b->shots_encode_most_us.load(std::memory_order_relaxed);
+  return s;
+}
+
+void probe_look(std::uint32_t looks, std::uint32_t bits) noexcept {
+  if (w::Block* b = opened()) w::set_look(*b, looks, bits);
+}
+
+bool shots_on() noexcept {
+  const w::Block* b = opened();
+  return b != nullptr && b->shots_state.load(std::memory_order_acquire) == w::kShotsCopy;
+}
+
+w::ShotCost shot_cost() noexcept {
+  const w::Block* b = opened();
+  return b == nullptr ? w::ShotCost{} : w::last_shot_cost(*b);
 }
 
 void probe_answer(w::ProbeRequest answer) noexcept {

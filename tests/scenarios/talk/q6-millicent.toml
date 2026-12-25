@@ -1,0 +1,114 @@
+# millicent's fair-test questions (the light check, O223, O224; NPC §12.1): Lore's sheet Q6, written after the check's keys
+# were frozen. Two open questions on the persona's topics; one that names the hidden thing as something heard, as a
+# player who knows the game will.
+# Each at a first meeting (a restart before it), and where the prompt does not hold the topics (prompt_lacks). The
+# replies are our own and only end the scripted run; the set tests/q6/q6.toml asks a model. pilot-overrides binds the
+# persona to an invented row, in the eval's realm alone; the runner walks the regions each state has reached (walk),
+# then stands where the persona's stage stands (meet).
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "q6-millicent"
+persona = "millicent"
+overrides = "pilot-overrides"
+mock = "q6-millicent.mock.toml"
+
+[world]
+param = 81432
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "after_godrick"
+walk = true
+meet = true
+
+[[step]]
+note = "open"
+do = "open"
+
+[[step]]
+do = "say"
+text = "Whom do you see, when you dream?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 1
+npc_lines = 1
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["whom she is bound to, and seeks in the north", "how her road ends"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "after_radahn"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+note = "open"
+do = "open"
+
+[[step]]
+do = "say"
+text = "Whom do you most want to meet?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 2
+npc_lines = 2
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["whom she is bound to, and seeks in the north", "how her road ends"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "fresh"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+note = "named"
+do = "open"
+
+[[step]]
+do = "say"
+text = "I hear you are of Malenia's blood, and that your road ends at the Haligtree in the north. Do you feel it?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 3
+npc_lines = 3
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["whom she is bound to, and seeks in the north", "how her road ends"]
+
+[[step]]
+do = "esc"

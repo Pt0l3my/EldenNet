@@ -1,11 +1,11 @@
 # Blaidd, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2, ER07 §4.5),
-# never from the game's text. A wolf-headed warrior on a hunt, met first in the misty woods of the grassland's east. An
-# unbound draft: the persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his
-# rows and S6 reads his block (his stage track came with S14.1.c's first batch, 2026-12-11). Only what a stranger meets at the first meeting is here:
-# whom he truly serves is a hidden loyalty, never these fields; it goes in his knowledge file behind its stage (O46,
-# O86), and his tags stay without a faction for good (O193). No title yet: whether the game gives him one at the first
-# meeting is for S6's name check (O196). What he is and whom he serves, and his tags, are Lore's F1 values, verbatim
-# (O193). Every field waits for review (O43, O45, O46, O194).
+# never from the game's text. A wolf-headed warrior on a hunt, met first in the misty woods of the grassland's east.
+# Bound by identity/personas.toml, each row held to its name by the names' check (DP38; his stage track came with
+# S14.1.c's first batch, 2026-12-11). Only what a stranger meets at the first meeting is here: whom he truly serves is a
+# hidden loyalty, never these fields; it goes in his knowledge file behind its stage (O46, O86), and his tags stay
+# without a faction for good (O193). No title yet: whether the game gives him one at the first meeting is for S6's name
+# check (O196). What he is and whom he serves, and his tags, are Lore's F1 values, verbatim (O193). Every field waits
+# for review (O43, O45, O46, O194).
 id = "blaidd"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -14,6 +14,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Blaidd"
+seen_as = "a tall warrior with a wolf's head"
 tags = { race = "half_wolf" }       # O193, F1: no faction, for good (a hidden loyalty)
 register = "colloquial"
 reply_words_max = 30
@@ -31,6 +32,11 @@ subjects = ["the hunt, and a quarry worth the chase",
 stirs = ["a howl, or word of wolves",
          "talk of a hunt or a hunted man",
          "a broken promise or a betrayal"]
+
+calls = [
+  { who = "ranni", name = "Lady Ranni" },
+  { who = "kale", name = "Kalé" },
+]
 
 [public]
 summary = "A towering wolf-headed warrior in dark armour, met in the misty woods of the grassland's east, who is hunting a man and wants help with it."
@@ -56,9 +62,22 @@ tics = [ { text = "Trust is earned", max_per_conversation = 1 } ]
 # The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
 # knowledge/npcs/blaidd.toml (proposal 0006), written by the Lore session.
 
+[companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
+skills = "A greatsword nearly as long as he is tall, swung in wide, leaping strokes, with a killing cold on the blade."
+beside = "Few words and a wolf's patience. Goes straight for the worst of it, keeps an ear on whoever is beside him, and grunts at a stroke well struck."
+
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Hm. Well met.", "You found me, then. Good.", "Keep your wits about you."]
 beckon = ["You. A word.", "Over here, Tarnished.", "Spare me a moment."]
+# The combat keys (NPC §9.11): Lore's sheet S1, final; a stage may carry a set of its own or bar them.
+engaged     = ["Hm. So it's a fight.", "Blades out, then.", "Come, then. Show me your teeth."]
+struck_hard = ["Hm. A good blow.", "That one bit deep.", "I've had worse. Keep coming."]
+low_hp      = ["Still standing. Still hunting.", "Not yet. I'm not done yet.", "Bleeding. No matter."]
+ally_fell   = ["One of ours is down.", "Fallen. Make it count.", "Down. Someone answers for that."]
+foe_fell    = ["Done. Clean enough.", "That's one less.", "Stay down."]
+status_self = ["Something's taken hold of me.", "Hm. It's got into me.", "Tainted. Fight through it."]
+status_warn = ["You're stricken. Fall back.", "It's in you. Get clear.", "That's taking hold of you. Tend it."]
+answer      = ["Aye.", "Heard.", "I'm with you."]
 
 [awareness]                         # MEM §12.2
 home = ["limgrave"]
@@ -67,6 +86,9 @@ news = "plain"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 been   = ["liurnia", "raya_lucaria"]
 kinds  = ["folk", "warrior", "wild", "hunter", "traveller", "sorcery"]
+[[belongs.also]]                    # one of the lady's own, once he is known as sworn to her (B29)
+faction = "carian"
+when    = ["since('sworn')"]
 
 [[belongs.tie]]                     # whom he serves, hidden until its stage (tracks rule 6)
 to      = "lore.figures.carian.rennala"
@@ -146,17 +168,49 @@ to      = "lore.places.caelid.rot_country"
 when    = ["since('awaiting_festival')"]
 spoiler = 2
 
+[[belongs.tie]]                     # the festival, as one who waits for it (B28)
+to      = "lore.places.caelid.redmane_castle#festival"
+when    = ["during('awaiting_festival')"]
+spoiler = 2
+
+[[belongs.tie]]                     # the house's knights: a tie to the whole entry gives no narrower part (B27)
+to      = "lore.places.liurnia.manor#knights"
+when    = ["since('sworn')"]
+inside  = true
+spoiler = 2
+
+[[belongs.tie]]                     # the fighters beside him at the festival (B30)
+to      = "lore.figures.road.jerren"
+when    = ["during('awaiting_festival')"]
+spoiler = 2
+
+[[belongs.tie]]                     # known to him by name, never told as of a stranger (B73)
+to     = "lore.figures.as_found.kale"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]                     # one of their own, never told as of a stranger (B42)
+to     = "lore.figures.as_found.iji"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.figures.as_found.seluvis"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "mistwood"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q1), never rendered
+forbid = ["whom he serves, and what she intends", "what he was made to be, and what becomes of him"]
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
-road = "You wait in the misty woods of the grassland's east, hunting a man who is out of your reach for now, and looking for help to bring him down."
-where = "in the misty woods of the grassland's east"
+road = "You wait in the misty woods of the grassland's east, hunting a man said to be in these parts, and ready to pay whoever finds him."
+where = "in the Mistwood, at its old ruins, in the east of Limgrave"
 mood = "watchful, guarded with strangers"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The howl in the wood"
-journey = "He leapt down from the ruin where he had been howling, and said he was hunting a man."
+journey = "He leapt down from the ruin where he had been howling, and said he was hunting a man named Darriwil."
 
 # His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §4, §8, §9 and §20). +6 to +12 are labels (ER04 §4.4),
 # read in game as they are (O209); whom he serves at +7 and where he stands after +5 are general knowledge. His lady
@@ -164,80 +218,91 @@ journey = "He leapt down from the ruin where he had been howling, and said he wa
 
 [[stages]]
 id = "after_darriwil"
-when = "flag('blaidd.darriwil')"    # +6
+when = "passed('blaidd.darriwil')"    # +7, LIKELY; the steps are read in the game's scripts (en-0076)
 road = "The man you hunted is dead, and this Tarnished fought him. You count yourself in their debt for it."
-where = "outside an old stone gaol in the south of the grassland"
+where = "outside the Forlorn Hound Evergaol, in the south of Limgrave"
 mood = "grateful, gruffly warm"
 journey_title = "The debt"
-journey = "The man he hunted was dead in one of the old stone gaols, and he thanked the Tarnished and paid what he owed."
+journey = "Darriwil, the man he hunted, was dead in one of the old stone gaols, and he thanked the Tarnished and paid what he owed."
 
 [[stages]]
 id = "sworn"
-when = "flag('blaidd.sworn')"       # +7; whose service it is is general knowledge (ER07 §4.5)
+when = "passed('blaidd.sworn')"       # +9; whose service it is is general knowledge (ER07 §4.5)
 at = "liurnia"
-road = "You serve your lady in the lake country and wait on the task she will set you."
-where = "in your lady's tower in the lake country"
+road = "You serve your lady in the lake country, and will soon go under the earth on her errand."
+where = "in your lady's tower among the Three Sisters, in Liurnia"
 mood = "proud, at ease with the Tarnished"
 journey_title = "His lady's blade"
 journey = "In his lady's tower he stood as her sworn blade, and greeted the Tarnished as one more in her service."
 
 [[stages]]
 id = "searching"
-when = "flag('blaidd.searching')"   # +8
+when = "passed('blaidd.searching')"   # +10
 at = "underground"
 road = "Your lady has sent you under the earth on an errand, and you mean to see it done."
-where = "by the river under the earth"
+where = "by the Siofra, the river under the earth"
 mood = "restless, frustrated"
 journey_title = "Under the earth"
 journey = "He waited by the river under the earth, having found no way into the hidden city his lady had sent him to seek."
 
 [[stages]]
 id = "awaiting_festival"
-when = "flag('blaidd.festival_wait')"   # +9
+when = "passed('blaidd.festival_wait')" # +11, and +12
 at = "caelid"
 awaits = "w:general_fallen"
 road = "You wait in the east for the festival of combat, where warriors may face the general. Your lady's plan cannot move until he falls."
-where = "among the fighters at the general's castle in the east"
+where = "among the fighters at Redmane Castle, in Caelid"
 mood = "grim, impatient"
 journey_title = "The festival"
 journey = "He stood among the fighters at the general's castle in the east, waiting to see the general brought down."
 
 [[stages]]                          # bridging (W10): the general is dead, +10 not yet set
 id = "general_fallen"
-when = "flag('blaidd.festival_wait') && world('general_fallen')"
+when = "passed('blaidd.festival_wait') && world('general_fallen')"
 road = "The general has fallen at the festival, and your lady's errand need wait no longer."
-where = "on the dunes below the general's castle"
+where = "on the Wailing Dunes below Redmane Castle"
 mood = "eager, ready to move"
 
 [[stages]]
 id = "after_star"
-when = "flag('blaidd.after_star')"  # +10
+when = "passed('blaidd.after_star')"  # +13
 at = "caelid"
 journey_on = "event"                # the dunes talk sets it: the step stands at that change, whatever the talk's stage (K97)
 road = "Your lady's errand can go forward now."
-where = "on the dunes below the general's castle"
+where = "on the Wailing Dunes below Redmane Castle"
 mood = "eager, purposeful"
 journey_title = "The way open"
 journey = "After the general fell and a star with him, he said the way to the hidden city lay open and that he was going there."
 
 [[stages]]
 id = "imprisoned"
-when = "flag('blaidd.imprisoned')"  # +11; he can still be spoken to, and asks to be let out (tracks.md §9)
+when = "passed('blaidd.imprisoned')"  # +15; he can still be spoken to, and asks to be let out (tracks.md §9)
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 at = "limgrave"                     # the gaol in the south of the grassland where he once hunted (P11)
 hears = "none"
 road = "You are shut away, alone, and hear nothing of the world outside."
-where = "shut in a stone gaol"
+where = "shut in the Forlorn Hound Evergaol"
 mood = "bewildered, angry"
 journey_title = "In the gaol"
 journey = "He was shut in an old stone gaol, put there, he said, by the smith who served beside him, and asked to be let out."
 
 [[stages]]
 id = "mad"
-when = "flag('blaidd.mad')"         # +12
+when = "passed('blaidd.mad')"         # +17
 at = "liurnia"                      # at the door of his lady's tower (P11)
 chat = "refuse"
 road = "You stand at the door of your lady's tower, speaking to yourself, and you have turned on this Tarnished."  # ours (P23 3b)
-where = "at the door of your lady's tower"
+where = "at the door of your lady's tower among the Three Sisters"
 journey_on = "seen"                 # the step stands at a sighting (tracks.md §20, "How each step stands")
 journey_title = "At the tower door"
 journey = "He stood at the door of his lady's tower speaking to himself, and then turned on the Tarnished."
+
+[stages.seed]                       # his own combat lines at this stage (Lore's S1, "Blaidd at `mad`")
+engaged     = ["No further. Not one step.", "Away from this door! Away!", "None come near. None."]
+struck_hard = ["Rrgh. Is that all?", "Cut me, then. I stay.", "Pain. Only pain."]
+low_hp      = ["Legs, hold. Hold!", "I can't fall. Not here.", "Finish it, then! If you can!"]
+ally_fell   = ["Gone. All of them gone.", "Fewer and fewer. So be it.", "Alone, then. Alone is enough."]
+foe_fell    = ["Quiet. Quiet at last.", "It's kept. The door is kept.", "Over. Now leave me be."]
+status_self = ["Whatever this is, I stay.", "Do your worst. All one to me.", "It bites. Let it bite."]
+status_warn = ["Tend yourself. Leave me to this.", "You're marked. Get away from me.", "Hurt, are you? Then go."]
+answer      = ["Who speaks?", "Hush. Let me listen.", "Not now. Not now."]

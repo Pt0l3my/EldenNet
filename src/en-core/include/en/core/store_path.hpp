@@ -54,12 +54,25 @@ struct StoreNotice {
 inline constexpr std::string_view kChoicePending = "(Not yet: EldenNet is waiting for your answer about this save.)";
 inline constexpr std::string_view kBackupRestored =
     "EldenNet's memory file was damaged, so its newest backup was restored.";
+inline constexpr std::string_view kMemoryAnew =
+    "EldenNet's memory file was damaged and had no backup, so a new one was started.";
 inline constexpr std::string_view kLowDisk = "Less than 200 MB of disk is free: EldenNet may stop saving memories.";
 // The shell's spill ring past its non-speech part (MEM §8.6), and no account found under the saves folder (§8.2).
 inline constexpr std::string_view kMemoryBehind = "Memory is behind; recent events are not being saved.";
 inline constexpr std::string_view kNoAccount = "Memory is off for this session: no Elden Ring save folder was found.";
-// "Memory is off for this session: " and the cause's words.
-[[nodiscard]] std::string memory_off_text(proto::db::Fault cause);
+// The playthrough began with no file to open, and one could be opened now: They remember you came on since, or the
+// account was found late. Shown on the pages alone.
+inline constexpr std::string_view kMemoryNextLoad = "Memory starts when you next load your character.";
+// "Memory is off for this session: ", or "Memory is off until you load your character again: " where the next load opens
+// the file anew (it did not open; the store has not tripped), and the cause's words.
+[[nodiscard]] std::string memory_off_text(proto::db::Fault cause, bool for_session);
+// What is wrong with the memory of the playthrough, for the pages, for as long as it holds: the notice's own words, and
+// what the player loses by it and can do. `off`: nothing is kept or read.
+struct MemoryTrouble {
+  std::string words;
+  std::string fix;
+  bool off = false;
+};
 // The events' `tod`, the game's clock when a line was committed (proposal 0012 §3.2): "HH:MM", 24-hour; anything
 // else reads as none.
 [[nodiscard]] std::string tod_text(proto::Clock c);
@@ -92,6 +105,16 @@ class StorePath {
 
   // A playthrough starts: its file is opened (the previous one closed first).
   void open(const proto::PlaythroughKey& key, proto::Pt pt_now, std::uint16_t journey, Mono now);
+  // The dashboard with the game closed (O76; proposal 0014 §6): a saved character's file, opened for reading alone in a
+  // playthrough's place. Once the store has answered, what the pages read is here as in the game (the journey, its
+  // facts, the regions stood in, the people met). Until close() nothing is sent but what reads, whatever asks. An
+  // empty `fp8` opens none: the file open now is closed.
+  void browse(std::uint8_t slot, std::string fp8, Mono now);
+  [[nodiscard]] bool reading() const noexcept { return browse_.has_value(); }
+  // With reading() and the mode Open: the play time at the file's newest record.
+  [[nodiscard]] proto::Pt read_at() const noexcept { return read_at_; }
+  // What is wrong with the playthrough's file now, or was as it opened; none at the title.
+  [[nodiscard]] std::vector<MemoryTrouble> troubles() const;
   // The playthrough ends (the title, another character): what is queued goes out, then Close. Held writes of an
   // unanswered choice are dropped: the next session asks again.
   void close();
@@ -99,8 +122,13 @@ class StorePath {
   void resolve(proto::db::Choice choice);
   // MEM §9.5 (History › Memories' Forget): one persona of the open journey forgotten, or the whole journey when
   // `persona` is empty; the store takes a backup first. What the core holds of it goes with it (facts, bundles, open
-  // jobs, news). False, and nothing sent, unless the file is open on that journey.
-  bool forget(std::uint16_t journey, const std::string& persona, proto::Pt at_pt);
+  // jobs, news). False, and nothing sent, unless the file is open on that journey. How it ended comes back as an
+  // Effect's `forgot`, with `ask`; where the store could not (no room for the backup, say) it changed nothing, and what
+  // was held here is put back.
+  bool forget(std::uint16_t journey, const std::string& persona, proto::Pt at_pt, std::uint64_t ask = 0);
+  // The memory call's input in flight is not wanted any more (a Forget, a new journey): its answer is passed over, and
+  // the next may be asked at once.
+  void drop_inputs() noexcept { input_seq_ = lived_seq_ = 0; }
   // A picture GraceUI took for one of the open journey's moments (S14.3.e; WHY§1129): its record (db::PutPicture),
   // which the store keeps only for an event of that journey it holds. False, and nothing sent, unless the file is open
   // on that journey.
@@ -122,8 +150,21 @@ class StorePath {
   // RAM at once, and written once per journey and region to the file open on that journey (held while it opens; an
   // open forgets what was noted before it, as close does). A later journey starts empty.
   void note_reached(std::uint16_t journey, std::string_view region, proto::Pt pt);
-  // The regions stood in this journey, sorted: the file's and this session's.
+  // The steps of the characters' roads seen set are kept by it too, each by its flag's number (Knowledge::steps_set).
+  // The regions stood in this journey, and those steps, sorted: the file's and this session's.
   [[nodiscard]] const std::vector<std::string>& reached() const noexcept { return reached_; }
+  [[nodiscard]] std::uint16_t reached_journey() const noexcept { return reached_journey_; }  // 0: none noted yet
+  // The encyclopedia's locked texts open on a journey now (O234), whole each time: written when they differ from the
+  // ones kept, to the file open on that journey (held while it opens). A record's own text that was open on it stays
+  // (proto::book_note). And each journey's, as kept, sorted; the revision moves whenever any does.
+  void note_book(std::uint16_t journey, std::vector<std::string> open, proto::Pt pt);
+  [[nodiscard]] std::span<const std::string> book_open(std::uint16_t journey) const noexcept;
+  [[nodiscard]] std::uint64_t book_rev() const noexcept { return book_rev_; }
+  // Someone the Tarnished meets (met.hpp; S15.1.c), kept and written by the same rules, once per journey and
+  // SightingRow::same(); at most proto::kMaxSightings of them.
+  void note_sighting(std::uint16_t journey, const proto::SightingRow& seen);
+  // Whom the Tarnished has met this journey, the first met first: the file's and this session's.
+  [[nodiscard]] const std::vector<proto::SightingRow>& sightings() const noexcept { return sightings_; }
 
   // What a result means for the core: the world may go on (the open answered, whichever way), and what to toast.
   struct Effect {
@@ -134,6 +175,13 @@ class StorePath {
     std::optional<std::vector<proto::StoredEvent>> recent_lines;
     std::optional<proto::db::LivedInputResult> lived_input;  // the lived job's (MEM §13.3)
     std::string lived_persona;
+    struct Forgot {
+      std::uint64_t ask = 0;
+      std::uint16_t journey = 1;
+      std::string persona;
+      bool done = false;
+    };
+    std::optional<Forgot> forgot;  // a Forget's end
   };
   Effect on_result(const proto::DbResult& result);
   // Time passing: a Busy open's retry.
@@ -198,9 +246,16 @@ class StorePath {
                                           const KnowledgeView* known) const;
   void add(Op op);
   void emit(Op& op);
+  // A line one NPC said to another outside any conversation, just appended as `ev`: once both have spoken, each of the
+  // two has a job up to it (MEM §3.1). One who only overheard it keeps it for its next job.
+  void note_exchange(const std::string& from, const std::string& to, proto::EventId ev, proto::Pt pt);
+  // A job for `who` up to `ev`, made by a talk with another NPC or by what it witnessed: the open one it has reaches
+  // further; a new one, when none of these was made for it in the last kSideJobEveryMs of play. A death it saw
+  // (`death`) always has its job: after the one that runs, and whatever was made lately.
+  void side_job(const std::string& who, proto::JobCause cause, proto::EventId ev, proto::Pt pt, bool death = false);
   void lift();
   void send(proto::DbRequest::Op op, bool speech);
-  void fail(proto::db::Fault cause, Effect& e);
+  void fail(proto::db::Fault cause, bool for_session, Effect& e);
 
   std::uint64_t steamid_ = 0;
   std::string account_why_;
@@ -210,10 +265,16 @@ class StorePath {
   std::optional<proto::PlaythroughKey> key_;
   proto::Pt open_pt_ = 0;
   std::uint16_t open_journey_ = 1;
+  std::optional<proto::db::Browse> browse_;  // the file is a saved character's, looked at off game
+  proto::Pt read_at_ = 0;
   std::uint64_t seq_ = 0;
   std::uint64_t open_seq_ = 0;  // the Open or Resolve in flight
   std::uint64_t fold_seq_ = 0;  // the EventsForFold in flight
   int busy_tries_ = 0;
+  // Down: why, and whether a load opens the file anew. And how this playthrough's file opened (db::Opened).
+  proto::db::Fault down_ = proto::db::Fault::Other;
+  bool down_for_session_ = false;
+  bool restored_ = false, anew_ = false, low_disk_ = false;
   std::optional<Mono> retry_at_;
   Mono now_ = 0;
   bool facts_stale_ = false;
@@ -235,6 +296,14 @@ class StorePath {
   std::uint16_t reached_journey_ = 0;                               // the journey they are of; 0: none yet
   std::vector<std::pair<std::string, proto::Pt>> unsent_reached_;  // noted while the file opens
   void take_reached();                                              // writes them once the file is open
+  std::map<std::uint16_t, std::vector<std::string>> books_;         // O234: each journey's open texts
+  std::optional<proto::db::PutBook> unsent_book_;                   // noted while no file is open
+  std::uint64_t book_rev_ = 0;
+  std::vector<proto::SightingRow> sightings_;        // S15.1.c: whom the Tarnished met on sightings_journey_
+  std::uint16_t sightings_journey_ = 0;              // 0: none yet
+  std::vector<proto::SightingRow> unsent_sightings_;  // noted while the file opens
+  void take_sightings();                             // writes them once the file is open
+  void sightings_of(std::uint16_t journey);          // empties what is of another journey
   void take_frame();                       // writes the noted frame if the open file wants it
   std::map<proto::ConvId, proto::RowId> convs_;
   std::map<std::pair<proto::ConvId, proto::ReplyId>, proto::EventId> replies_;  // each NpcSaid, for its pages
@@ -246,7 +315,35 @@ class StorePath {
   std::uint64_t lived_seq_ = 0;                                // the LivedInput in flight
   std::string lived_persona_;
   std::map<std::string, std::vector<std::pair<std::string, std::string>>, std::less<>> news_;  // item, certainty
-  std::map<std::string, proto::EventId, std::less<>> merge_after_;  // a running job's persona: the newer upto
+  // The newer upto of a persona's job that is running, or whose first save the store has not answered yet.
+  std::map<std::string, proto::EventId, std::less<>> merge_after_;
+  // The talks between NPCs going on (MEM §3.1), by the two in order: the newest line's play time, who spoke first, and
+  // whether the other has answered.
+  struct Exchange {
+    proto::Pt pt = 0;
+    std::string first;
+    bool answered = false;
+  };
+  std::map<std::pair<std::string, std::string>, Exchange> exchanges_;
+  // How many of the Tarnished's lines each NPC has overheard in each conversation still open, and when each NPC last
+  // had a job from side_job.
+  std::map<proto::ConvId, std::map<std::string, int>> overheard_;
+  std::map<std::string, proto::Pt, std::less<>> side_job_pt_;
+  // The Forgets in flight, by sequence number, each with what it took, for when the store could not.
+  struct Forgetting {
+    std::uint64_t ask = 0;
+    std::uint16_t journey = 1;
+    std::string persona;
+    std::optional<proto::Pt> before;  // the Forget before it
+    std::map<std::string, proto::PersonaFacts> facts;
+    std::map<std::string, proto::MemoryJob, std::less<>> jobs;
+    std::map<std::string, std::vector<std::pair<std::string, std::string>>, std::less<>> news;
+    std::map<std::string, proto::EventId, std::less<>> merge_after;
+    std::vector<proto::SightingRow> sightings;
+    std::vector<std::string> portraits;
+  };
+  std::map<std::uint64_t, Forgetting> forgetting_;
+  void put_back(Forgetting f);
   std::vector<Op> held_;
   std::vector<proto::DbRequest> queued_;
   bool urgent_ = false;  // speech is queued

@@ -5,10 +5,11 @@
 #include <array>
 #include <cmath>
 #include <optional>
-#include <sstream>
 #include <toml.hpp>
+#include <utility>
 
 #include "en/proto/toml_check.hpp"
+#include "en/proto/toml_keep.hpp"
 
 namespace en::shell {
 
@@ -28,8 +29,10 @@ const char* to_string(ProbeRound r) noexcept { return r == ProbeRound::Read ? "r
 
 namespace {
 
+constexpr std::string_view kSafetyKey = "safety.level";  // the behaviour's one word (O17)
+
 // ARCH §11.5's top-level tables and keys for later increments: accepted, not read in this build.
-constexpr std::array<std::string_view, 5> kLater = {"ui", "budget", "safety", "hotkeys", "augur"};
+constexpr std::array<std::string_view, 4> kLater = {"ui", "budget", "hotkeys", "augur"};
 
 // The behaviour's switches and ranges by their keys (ARCH §11.5; en-core's behaviour.hpp).
 bool* feature(core::Features& f, std::string_view key) noexcept {
@@ -42,6 +45,9 @@ bool* feature(core::Features& f, std::string_view key) noexcept {
   if (key == "npc_to_npc") return &f.npc_to_npc;
   if (key == "self_awareness") return &f.self_awareness;
   if (key == "status_awareness") return &f.status_awareness;
+  if (key == "light_check") return &f.light_check;
+  if (key == "at_graces") return &f.at_graces;
+  if (key == "in_doll") return &f.in_doll;
   return nullptr;
 }
 
@@ -54,6 +60,97 @@ std::optional<RangeKey> range_key(core::Ranges& r, std::string_view key) noexcep
   if (key == "hear_m") return RangeKey{&r.hear_m, core::Ranges::kHear};
   if (key == "fight_m") return RangeKey{&r.fight_m, core::Ranges::kFight};
   return std::nullopt;
+}
+// pacing's two gaps in seconds (NPC §9.4), and its caps in whole numbers.
+std::optional<RangeKey> pacing_gap(core::Pacing& p, std::string_view key) noexcept {
+  if (key == "gap_s") return RangeKey{&p.gap_s, core::Pacing::kGap};
+  if (key == "group_gap_s") return RangeKey{&p.group_gap_s, core::Pacing::kGroupGap};
+  return std::nullopt;
+}
+struct CountKey {
+  std::uint32_t* value;
+  core::WholeBounds bounds;
+};
+std::optional<CountKey> pacing_count(core::Pacing& p, std::string_view key) noexcept {
+  if (key == "fight_max") return CountKey{&p.fight_max, core::Pacing::kFightMax};
+  if (key == "idle_max") return CountKey{&p.idle_max, core::Pacing::kIdleMax};
+  if (key == "talk_max") return CountKey{&p.talk_max, core::Pacing::kTalkMax};
+  return std::nullopt;
+}
+// `prefix.rest`'s rest, or nothing for a key of another table.
+std::optional<std::string_view> under(std::string_view key, std::string_view prefix) noexcept {
+  if (key.size() <= prefix.size() + 1 || key.substr(0, prefix.size()) != prefix || key[prefix.size()] != '.') {
+    return std::nullopt;
+  }
+  return key.substr(prefix.size() + 1);
+}
+// `reactions.<id>.<leaf>`'s setting, for one of the catalogue's ids.
+core::ReactionSetting* reaction_key(core::Behaviour& b, std::string_view key, std::string_view leaf) noexcept {
+  const std::optional<std::string_view> rest = under(key, "reactions");
+  if (!rest || rest->size() <= leaf.size() + 1 || !rest->ends_with(leaf)) return nullptr;
+  const std::string_view id = rest->substr(0, rest->size() - leaf.size() - 1);
+  if ((*rest)[id.size()] != '.') return nullptr;
+  const std::optional<core::Reaction> r = core::reaction_of(id);
+  return r ? &b.reactions.at(*r) : nullptr;
+}
+// A behaviour key by the type of its value: a switch, a number or a whole number. A key is in one of them at most.
+bool* flag_key(core::Behaviour& b, std::string_view key) noexcept {
+  if (const auto k = under(key, "features")) return feature(b.features, *k);
+  if (key == "autonomy.enabled") return &b.autonomy.enabled;
+  core::ReactionSetting* set = reaction_key(b, key, "on");
+  return set != nullptr ? &set->on : nullptr;
+}
+std::optional<RangeKey> number_key(core::Behaviour& b, std::string_view key) noexcept {
+  if (const auto k = under(key, "range")) return range_key(b.range, *k);
+  if (const auto k = under(key, "pacing")) return pacing_gap(b.pacing, *k);
+  return std::nullopt;
+}
+std::optional<CountKey> count_key(core::Behaviour& b, std::string_view key) noexcept {
+  if (const auto k = under(key, "pacing")) return pacing_count(b.pacing, *k);
+  if (key == "autonomy.period_s") return CountKey{&b.autonomy.period_s, core::Autonomy::kPeriod};
+  if (key == kPoolJobsKey) return CountKey{&b.pools.max_jobs_per_session, core::Pools::kMaxJobs};
+  if (key == "knowledge.lines") return CountKey{&b.knowledge.lines, core::KnowledgeLimits::kLines};
+  if (core::ReactionSetting* set = reaction_key(b, key, "cooldown_s")) {
+    const auto at = static_cast<core::Reaction>(set - b.reactions.by_id.data());
+    return CountKey{&set->cooldown_s, core::Reactions::cooldown(at)};
+  }
+  return std::nullopt;
+}
+// A page's number for a whole-number key: whole, and none below 0.
+// `allow.<slot>`, a kind's, a type's or a slot's own table (NPC §1.4): the slot, or empty for any other key.
+std::string_view allow_slot(std::string_view key) noexcept {
+  constexpr std::string_view kAllow = "allow.";
+  if (key.rfind(kAllow, 0) != 0 || !core::allow_key_form(key.substr(kAllow.size()))) return {};
+  return key.substr(kAllow.size());
+}
+
+// A slot's set as settings.toml holds it: `reactions` a boolean, or a table by id when any is set by itself. A set
+// that holds both (the file's form cannot) writes every reaction out.
+toml::table allow_table(const core::AllowSet& set) {
+  toml::table out;
+  for (std::size_t i = 0; i < core::kAllowCount; ++i) {
+    if (static_cast<core::Allow>(i) == core::Allow::Reactions && !set.reactions.empty()) continue;
+    if (set.keys[i]) out.insert_or_assign(core::kAllowKeys[i], *set.keys[i]);
+  }
+  if (!set.reactions.empty()) {
+    toml::table by_id;
+    const std::optional<bool> all = set.keys[static_cast<std::size_t>(core::Allow::Reactions)];
+    for (std::size_t i = 0; i < core::kReactionCount; ++i) {
+      const auto it = set.reactions.find(static_cast<core::Reaction>(i));
+      if (it != set.reactions.end()) {
+        by_id.insert_or_assign(core::kReactionIds[i], it->second);
+      } else if (all) {
+        by_id.insert_or_assign(core::kReactionIds[i], *all);
+      }
+    }
+    out.insert_or_assign("reactions", std::move(by_id));
+  }
+  return out;
+}
+
+std::optional<std::uint32_t> whole_of(const SettingsEdit& e) noexcept {
+  if (!e.is_number || !(e.number >= 0) || e.number != std::floor(e.number) || e.number > 1e9) return std::nullopt;
+  return static_cast<std::uint32_t>(e.number);
 }
 
 std::string whole(float v) { return std::to_string(static_cast<long long>(v)); }
@@ -207,25 +304,18 @@ void read_range(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
-// pacing (NPC §9.4): the two gaps in seconds, the window and the caps in whole numbers, within the core's bounds.
+// pacing (NPC §9.4): the two gaps in seconds and the caps in whole numbers, within the core's bounds. `window_s`, a
+// setting until 2026-12-23, is let be: the window is a minute.
 void read_pacing(Reader& r, const toml::table& t, Settings& s) {
   core::Pacing& p = s.behaviour.pacing;
   for (const auto& [k, v] : t) {
     const std::string key(k.str());
     const std::string where = "pacing." + key;
-    if (key == "gap_s") {
-      if (const auto n = r.number(v, where, core::Pacing::kGap)) p.gap_s = *n;
-    } else if (key == "group_gap_s") {
-      if (const auto n = r.number(v, where, core::Pacing::kGroupGap)) p.group_gap_s = *n;
-    } else if (key == "window_s") {
-      if (const auto n = r.count(v, where, core::Pacing::kWindow)) p.window_s = *n;
-    } else if (key == "fight_max") {
-      if (const auto n = r.count(v, where, core::Pacing::kFightMax)) p.fight_max = *n;
-    } else if (key == "idle_max") {
-      if (const auto n = r.count(v, where, core::Pacing::kIdleMax)) p.idle_max = *n;
-    } else if (key == "talk_max") {
-      if (const auto n = r.count(v, where, core::Pacing::kTalkMax)) p.talk_max = *n;
-    } else {
+    if (const std::optional<RangeKey> gap = pacing_gap(p, key)) {
+      if (const auto n = r.number(v, where, gap->bounds)) *gap->value = *n;
+    } else if (const std::optional<CountKey> count = pacing_count(p, key)) {
+      if (const auto n = r.count(v, where, count->bounds)) *count->value = *n;
+    } else if (key != "window_s") {
       r.problem(where, "is not a key of settings.toml");
     }
   }
@@ -248,7 +338,9 @@ void read_reactions(Reader& r, const toml::table& t, Settings& s) {
       if (rk.str() == "on") {
         if (const auto b = r.boolean(rv, at)) set.on = *b;
       } else if (rk.str() == "cooldown_s") {
-        if (const auto n = r.count(rv, at, core::Reactions::kCooldown)) set.cooldown_s = *n;
+        if (const auto n = r.count(rv, at, core::WholeBounds{0, core::Reactions::kCooldownOnce})) {
+          set.cooldown_s = std::min(*n, core::Reactions::cooldown(*id).hi);
+        }
       } else {
         r.problem(at, "is not a key of settings.toml");
       }
@@ -285,6 +377,17 @@ void read_knowledge(Reader& r, const toml::table& t, Settings& s) {
     const std::string where = "knowledge." + std::string(k.str());
     if (k.str() == "lines") {
       if (const auto n = r.count(v, where, core::KnowledgeLimits::kLines)) s.behaviour.knowledge.lines = *n;
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
+void read_safety(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string where = "safety." + std::string(k.str());
+    if (k.str() == "level") {
+      if (const auto w = r.word(v, where, core::kSafetyLevels)) s.behaviour.safety = static_cast<core::Safety>(*w);
     } else {
       r.problem(where, "is not a key of settings.toml");
     }
@@ -412,6 +515,26 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build) {
           if (const toml::table* t = r.table(v, key)) read_journey(r, *t, s);
         } else if (key == "chat") {
           if (const toml::table* t = r.table(v, key)) read_chat(r, *t, s);
+        } else if (key == "encyclopedia") {  // the whole book's switch (en-overlay's encyclopedia.hpp)
+          if (const toml::table* t = r.table(v, key)) {
+            for (const auto& [ek, ev] : *t) {
+              if (ek.str() != "whole") {
+                r.problem("encyclopedia." + std::string(ek.str()), "is not a key of settings.toml");
+              } else if (const auto b = r.boolean(ev, "encyclopedia.whole")) {
+                s.book_whole = *b;
+              }
+            }
+          }
+        } else if (key == "setup") {  // First light's mark (en-overlay's setup.hpp)
+          if (const toml::table* t = r.table(v, key)) {
+            for (const auto& [sk, sv] : *t) {
+              if (sk.str() != "done") {
+                r.problem("setup." + std::string(sk.str()), "is not a key of settings.toml");
+              } else if (const auto b = r.boolean(sv, "setup.done")) {
+                s.setup_done = *b;
+              }
+            }
+          }
         } else if (key == "features") {
           if (const toml::table* t = r.table(v, key)) read_features(r, *t, s);
         } else if (key == "range") {
@@ -426,6 +549,8 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build) {
           if (const toml::table* t = r.table(v, key)) read_pools(r, *t, s);
         } else if (key == "knowledge") {
           if (const toml::table* t = r.table(v, key)) read_knowledge(r, *t, s);
+        } else if (key == "safety") {
+          if (const toml::table* t = r.table(v, key)) read_safety(r, *t, s);
         } else if (key == "allow") {
           if (const toml::table* t = r.table(v, key)) read_allow(r, *t, s);
         } else if (key == "probe" && probe_build) {
@@ -448,27 +573,142 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build) {
 
 bool is_behaviour_key(std::string_view key) noexcept {
   core::Behaviour b;
-  if (key.rfind("features.", 0) == 0) return feature(b.features, key.substr(9)) != nullptr;
-  if (key.rfind("range.", 0) == 0) return range_key(b.range, key.substr(6)).has_value();
-  return false;
+  return key == kSafetyKey || !allow_slot(key).empty() || flag_key(b, key) != nullptr ||
+         number_key(b, key).has_value() || count_key(b, key).has_value();
+}
+
+std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
+  core::Behaviour held = b;
+  std::vector<std::string> keys;
+  for (const char* k : {"chat", "barks", "speak_up", "callout", "memory", "labels", "npc_to_npc", "self_awareness",
+                        "status_awareness", "light_check", "at_graces", "in_doll"}) {
+    keys.push_back(std::string("features.") + k);
+  }
+  for (const char* k : {"range.talk_m", "range.hear_m", "range.fight_m", "pacing.gap_s", "pacing.group_gap_s",
+                        "pacing.fight_max", "pacing.idle_max", "pacing.talk_max", "autonomy.enabled",
+                        "autonomy.period_s"}) {
+    keys.emplace_back(k);
+  }
+  keys.emplace_back(kPoolJobsKey);
+  keys.emplace_back("knowledge.lines");
+  keys.emplace_back(kSafetyKey);
+  for (const std::string_view id : core::kReactionIds) {
+    keys.push_back("reactions." + std::string(id) + ".on");
+    keys.push_back("reactions." + std::string(id) + ".cooldown_s");
+  }
+  std::vector<SettingsEdit> out;
+  for (std::string& key : keys) {
+    SettingsEdit e;
+    if (const bool* flag = flag_key(held, key)) {
+      e.flag = *flag;
+    } else if (const auto number = number_key(held, key)) {
+      e.is_number = true;
+      // A float as the page's steps have it: 0.1 is 0.1, not the float's nearest.
+      e.number = std::round(static_cast<double>(*number->value) * 1e4) / 1e4;
+    } else if (const auto count = count_key(held, key)) {
+      e.is_number = true;
+      e.number = *count->value;
+    } else if (key == kSafetyKey) {
+      e.is_text = true;
+      e.text = core::kSafetyLevels[static_cast<std::size_t>(held.safety)];
+    }
+    e.key = std::move(key);
+    out.push_back(std::move(e));
+  }
+  return out;
+}
+
+std::vector<SettingsEdit> page_values(const Settings& s) {
+  std::vector<SettingsEdit> out = behaviour_values(s.behaviour);
+  const auto flag = [&](const char* key, bool v) {
+    SettingsEdit e;
+    e.key = key;
+    e.flag = v;
+    out.push_back(std::move(e));
+  };
+  const auto text = [&](const char* key, std::string_view v) {
+    SettingsEdit e;
+    e.key = key;
+    e.is_text = true;
+    e.text = v;
+    out.push_back(std::move(e));
+  };
+  const auto number = [&](const char* key, std::uint32_t v) {
+    SettingsEdit e;
+    e.key = key;
+    e.is_number = true;
+    e.number = v;
+    out.push_back(std::move(e));
+  };
+  flag("enabled", s.enabled);
+  flag("debug.panel", s.debug_panel);
+  flag("debug.record_sessions", s.record_sessions);
+  text("debug.log_level", to_string(s.log_level));
+  number("journey.pictures", s.journey_pictures);
+  number("chat.width", s.chat.width);
+  number("chat.rows", s.chat.rows);
+  text("chat.text_size", kChatTextSizes[s.chat.text_size % kChatTextSizes.size()]);
+  number("chat.opacity", s.chat.opacity);
+  flag("chat.times", s.chat.times);
+  for (const auto& [slot, set] : s.behaviour.allow) {
+    SettingsEdit e;
+    e.key = "allow." + slot;
+    e.allow = set;
+    out.push_back(std::move(e));
+  }
+  return out;
+}
+
+std::vector<SettingsEdit> changed_by_hand(const Settings& before, const Settings& now) {
+  std::vector<SettingsEdit> was = page_values(before);
+  const std::vector<SettingsEdit> is = page_values(now);
+  std::vector<SettingsEdit> out;
+  for (const SettingsEdit& e : is) {
+    if (std::find(was.begin(), was.end(), e) == was.end()) out.push_back(e);
+  }
+  for (SettingsEdit& e : was) {
+    if (!e.allow || std::any_of(is.begin(), is.end(), [&](const SettingsEdit& i) { return i.key == e.key; })) continue;
+    e.allow = core::AllowSet{};
+    out.push_back(std::move(e));
+  }
+  return out;
 }
 
 bool edit_behaviour(core::Behaviour& b, const SettingsEdit& e) {
-  const std::string_view key = e.key;
-  if (key.rfind("features.", 0) == 0) {
-    bool* f = feature(b.features, key.substr(9));
-    if (f == nullptr || e.is_text || e.is_number) return false;
-    *f = e.flag;
+  if (const std::string_view slot = allow_slot(e.key); !slot.empty()) {
+    if (!e.allow) return false;
+    if (e.allow->empty()) {
+      b.allow.erase(std::string(slot));
+    } else {
+      b.allow[std::string(slot)] = *e.allow;
+    }
     return true;
   }
-  if (key.rfind("range.", 0) == 0) {
-    const std::optional<RangeKey> rk = range_key(b.range, key.substr(6));
-    if (!rk || !e.is_number) return false;
-    *rk->value = static_cast<float>(e.number);
+  if (e.allow) return false;
+  if (e.key == kSafetyKey) {
+    const auto at = std::find(core::kSafetyLevels.begin(), core::kSafetyLevels.end(), e.text);
+    if (!e.is_text || at == core::kSafetyLevels.end()) return false;
+    b.safety = static_cast<core::Safety>(at - core::kSafetyLevels.begin());
     return true;
   }
-  return false;
+  if (bool* flag = flag_key(b, e.key)) {
+    if (e.is_text || e.is_number) return false;
+    *flag = e.flag;
+    return true;
+  }
+  if (const std::optional<RangeKey> number = number_key(b, e.key)) {
+    if (!e.is_number) return false;
+    *number->value = static_cast<float>(e.number);
+    return true;
+  }
+  const std::optional<CountKey> count = count_key(b, e.key);
+  const std::optional<std::uint32_t> n = whole_of(e);
+  if (!count || !n) return false;
+  *count->value = *n;
+  return true;
 }
+
+constexpr std::string_view kEnabledKey = "enabled";
 
 EditedSettings edit_settings(std::string_view text, const std::vector<SettingsEdit>& edits, bool probe_build) {
   EditedSettings out;
@@ -488,22 +728,42 @@ EditedSettings edit_settings(std::string_view text, const std::vector<SettingsEd
     table.insert_or_assign("schema", 2);
   }
   for (const SettingsEdit& e : edits) {
-    const std::size_t dot = e.key.find('.');
-    if (dot == std::string::npos || dot == 0 || dot + 1 == e.key.size() ||
-        e.key.find('.', dot + 1) != std::string::npos) {
+    if (const std::string_view slot = allow_slot(e.key); !slot.empty() && e.allow) {
+      // A slot's whole set, in place of the file's own (Characters › NPC types); an empty one leaves the file.
+      if (table.get("allow") == nullptr) table.insert_or_assign("allow", toml::table{});
+      toml::table* allow = table.get("allow")->as_table();
+      if (allow == nullptr) {
+        out.why = "not_a_table";
+        return out;
+      }
+      if (e.allow->empty()) {
+        allow->erase(slot);
+      } else {
+        allow->insert_or_assign(slot, allow_table(*e.allow));
+      }
+      if (allow->empty()) table.erase("allow");
+      continue;
+    }
+    // `table.leaf`, or `reactions.<id>.leaf`: each table on the way is made when the file has none.
+    toml::table* sub = &table;
+    std::string_view leaf = e.key;
+    int depth = 0;
+    for (std::size_t dot = leaf.find('.'); dot != std::string_view::npos; dot = leaf.find('.')) {
+      const std::string_view head = leaf.substr(0, dot);
+      leaf.remove_prefix(dot + 1);
+      if (head.empty() || ++depth > 2) {
+        out.why = "unknown_key";
+        return out;
+      }
+      if (sub->get(head) == nullptr) sub->insert_or_assign(head, toml::table{});
+      sub = sub->get(head)->as_table();
+      if (sub == nullptr) {
+        out.why = "not_a_table";
+        return out;
+      }
+    }
+    if (leaf.empty() || (depth == 0 && leaf != kEnabledKey)) {  // `enabled` alone stands outside every table
       out.why = "unknown_key";
-      return out;
-    }
-    const std::string head = e.key.substr(0, dot);
-    const std::string leaf = e.key.substr(dot + 1);
-    toml::node* node = table.get(head);
-    if (node == nullptr) {
-      table.insert_or_assign(head, toml::table{});
-      node = table.get(head);
-    }
-    toml::table* sub = node->as_table();
-    if (sub == nullptr) {
-      out.why = "not_a_table";
       return out;
     }
     if (e.is_text) {
@@ -520,14 +780,13 @@ EditedSettings edit_settings(std::string_view text, const std::vector<SettingsEd
       sub->insert_or_assign(leaf, e.flag);
     }
   }
-  std::ostringstream written;
-  written << table << "\n";
-  if (parse_settings(written.str(), probe_build).refused) {
+  std::string written = proto::toml_keep(text, table);
+  if (parse_settings(written, probe_build).refused) {
     out.why = "result_refused";
     return out;
   }
   out.ok = true;
-  out.text = written.str();
+  out.text = std::move(written);
   return out;
 }
 

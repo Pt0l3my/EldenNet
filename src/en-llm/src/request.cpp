@@ -80,6 +80,10 @@ void apply_minimal_effort(json& body, Flavor flavor) {
   body["reasoning_effort"] = level;
 }
 
+json schema_format(const json& schema) {
+  return {{"type", "json_schema"}, {"json_schema", {{"name", "answer"}, {"strict", true}, {"schema", schema}}}};
+}
+
 json render_messages(const std::vector<Message>& messages, CacheMarks marks) {
   json list = json::array();
   int breakpoints_left = kMaxBreakpoints;
@@ -136,8 +140,7 @@ json build_chat_body(const BodyInputs& in) {
   if (in.mode == BodyMode::Full) {
     if (in.stream) body["stream_options"] = {{"include_usage", true}};
     if (in.json_schema != nullptr) {
-      body["response_format"] = {{"type", "json_schema"},
-                                 {"json_schema", {{"name", "answer"}, {"strict", true}, {"schema", *in.json_schema}}}};
+      body["response_format"] = schema_format(*in.json_schema);
     }
     if (in.top_logprobs > 0) {
       body["logprobs"] = true;

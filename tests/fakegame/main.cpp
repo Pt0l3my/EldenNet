@@ -2,6 +2,7 @@
 // shows them to EldenNet: a window, then global_hinstance, then the statics), and the frame loop, which runs every
 // registered task at a set rate, with hitches, stalls, moves, loading screens, faults and DLL loads on request.
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cstdarg>
 #include <cstdio>
@@ -76,9 +77,35 @@ void load_dlls(LoadMoment moment) {
 std::atomic<std::uint32_t> g_game_keys{0};
 std::atomic<std::uint32_t> g_game_chars{0};
 
+// --paint-window: four bands of colour over the window's client area.
+void paint_bands(HWND window, HDC dc) {
+  RECT client{};
+  GetClientRect(window, &client);
+  const COLORREF colours[4] = {RGB(200, 40, 40), RGB(40, 160, 60), RGB(40, 70, 200), RGB(220, 200, 60)};
+  for (int i = 0; i < 4; ++i) {
+    RECT band = client;
+    band.left = client.right * i / 4;
+    band.right = client.right * (i + 1) / 4;
+    HBRUSH brush = CreateSolidBrush(colours[i]);
+    FillRect(dc, &band, brush);
+    DeleteObject(brush);
+  }
+}
+
 LRESULT CALLBACK window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
   if (message == WM_KEYDOWN || message == WM_SYSKEYDOWN) g_game_keys.fetch_add(1, std::memory_order_relaxed);
   if (message == WM_CHAR) g_game_chars.fetch_add(1, std::memory_order_relaxed);
+  if (g_options.paint_window && message == WM_PAINT) {
+    PAINTSTRUCT ps{};
+    HDC dc = BeginPaint(window, &ps);
+    paint_bands(window, dc);
+    EndPaint(window, &ps);
+    return 0;
+  }
+  if (g_options.paint_window && message == WM_PRINTCLIENT) {
+    paint_bands(window, reinterpret_cast<HDC>(wparam));
+    return 0;
+  }
   if (message == WM_CLOSE) {
     g_quit = true;
     DestroyWindow(window);
@@ -146,6 +173,7 @@ bool parse_keys(const std::wstring& list, std::vector<Options::KeyPress>& out) {
                                     {L"right", VK_RIGHT, 0x4D}, {L"return", VK_RETURN, 0x1C},
                                     {L"escape", VK_ESCAPE, 0x01}, {L"t", 0x54, 0x14}, {L"v", 0x56, 0x2F},
                                     {L"b", 0x42, 0x30},           {L"tab", VK_TAB, 0x0F},   {L"f11", VK_F11, 0x57},
+                                    {L"e", 0x45, 0x12},
                                     {L"end", VK_END, 0x4F},       {L"back", VK_BACK, 0x0E}, {L"space", VK_SPACE, 0x39},
                                     {L"ctrl_down", VK_CONTROL, 0x1D}, {L"ctrl_up", VK_CONTROL, 0x1D}};
   std::size_t at = 0;
@@ -387,13 +415,16 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--walk-from-s") ok = p.number(o.walk_from_s);
     else if (n == L"--walk-to-s") ok = p.number(o.walk_to_s);
     else if (n == L"--hit-at-s") ok = p.number(o.hit_at_s);
+    else if (n == L"--hit-at-frame") ok = p.number(o.hit_at_frame);
     else if (n == L"--heal-at-s") ok = p.number(o.heal_at_s);
     else if (n == L"--screen-from-s") ok = p.number(o.screen_from_s);
     else if (n == L"--screen-to-s") ok = p.number(o.screen_to_s);
     else if (n == L"--kill-at-s") ok = p.number(o.kill_at_s);
+    else if (n == L"--live-at-s") ok = p.number(o.live_at_s);
     else if (n == L"--block-at-s") ok = p.number(o.block_at_s);
     else if (n == L"--die-at-s") ok = p.number(o.die_at_s);
     else if (n == L"--big-tree") ok = p.number(o.big_tree);
+    else if (n == L"--full-tree") o.full_tree = true;
     else if (n == L"--tour-noise") o.tour_noise = true;
     else if (n == L"--menu-from-s") ok = p.number(o.menu_from_s);
     else if (n == L"--menu-to-s") ok = p.number(o.menu_to_s);
@@ -414,6 +445,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--wide-leads") o.wide_leads = true;
     else if (n == L"--level-both") o.level_both = true;
     else if (n == L"--menu-kinds") ok = p.numbers(o.menu_kinds);
+    else if (n == L"--system-on-file") ok = p.value(o.system_on_file);
     else if (n == L"--camera-follow") o.camera_follow = true;
     else if (n == L"--cam-turn") ok = p.numbers(o.cam_turn) && o.cam_turn.size() == 2;
     else if (n == L"--cam-look") ok = p.numbers(o.cam_look) && o.cam_look.size() == 2;
@@ -424,23 +456,42 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--talk-mute") ok = p.number(o.talk_mute);
     else if (n == L"--far-lists") o.far_lists = true;
     else if (n == L"--voice") o.voice = true;
+    else if (n == L"--summons-apart") o.summons_apart = true;
     else if (n == L"--tape") o.tape = true;
     else if (n == L"--tape-page") o.tape_page = true;
     else if (n == L"--prompt") o.prompt = true;
     else if (n == L"--talk-record") o.talk_record = true;
     else if (n == L"--offer") o.offer = true;
+    else if (n == L"--families") ok = p.numbers(o.families) && o.families.size() % 3 == 0;
+    else if (n == L"--paint-window") o.paint_window = true;
+    else if (n == L"--window-under") ok = p.numbers(o.window_under) && o.window_under.size() % 2 == 0;
+    else if (n == L"--window-width") ok = p.number(o.window_width) && o.window_width >= 200 && o.window_width <= 4000;
     else if (n == L"--prompt-spans") ok = p.numbers(o.prompt_spans) && o.prompt_spans.size() % 2 == 0;
     else if (n == L"--close-window-at") ok = p.number(o.close_window_at);
     else if (n == L"--talk-who") ok = p.numbers(o.talk_who);
     else if (n == L"--talk-mutes") ok = p.numbers(o.talk_mutes);
     else if (n == L"--wide-sheet") o.wide_sheet = true;
+    else if (n == L"--items") o.items = true;
+    else if (n == L"--bag") ok = p.numbers(o.bag) && o.bag.size() == 2;
+    else if (n == L"--hands") ok = p.numbers(o.hands) && o.hands.size() % 2 == 0;
     else if (n == L"--retitle-at-s") ok = p.number(o.retitle_at_s);
     else if (n == L"--retitle-for-s") ok = p.number(o.retitle_for_s);
     else if (n == L"--day-book") o.day_book = true;
     else if (n == L"--flag-set") o.flag_set = true;
+    else if (n == L"--strip-spans") ok = p.numbers(o.strip_spans) && o.strip_spans.size() % 3 == 0;
+    else if (n == L"--slot-spans") ok = p.numbers(o.slot_spans) && o.slot_spans.size() % 3 == 0;
+    else if (n == L"--struck-at") ok = p.numbers(o.struck_at) && o.struck_at.size() % 2 == 0;
+    else if (n == L"--near-blows") ok = p.numbers(o.near_blows) && o.near_blows.size() % 3 == 0;
+    else if (n == L"--near-life") ok = p.numbers(o.near_life) && o.near_life.size() % 4 == 0;
+    else if (n == L"--throw-spans") ok = p.numbers(o.throw_spans) && o.throw_spans.size() % 2 == 0;
+    else if (n == L"--bar-span") ok = p.numbers(o.bar_span) && o.bar_span.size() % 3 == 0;
+    else if (n == L"--wide-hud") ok = p.number(o.wide_hud) && o.wide_hud >= 6 && o.wide_hud <= 7680;
+    else if (n == L"--foe-flag") ok = p.numbers(o.foe_flag) && (o.foe_flag.size() == 2 || o.foe_flag.size() == 3) &&
+                                      std::ranges::none_of(std::array{0u, 7u, 4321u}, [&](std::uint32_t g) { return g == o.foe_flag[0] / 1000; });
     else if (n == L"--title-frames") ok = p.number(o.title_frames);
     else if (n == L"--load-frames") ok = p.number(o.load_frames);
     else if (n == L"--stay-title") o.stay_title = true;
+    else if (n == L"--late-statics") ok = p.number(o.late_statics);
     else if (n == L"--reload-every") ok = p.number(o.reload_every);
     else if (n == L"--actors") ok = p.number(o.actors);
     else if (n == L"--online") o.online = true;
@@ -543,8 +594,15 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--grace-report") ok = p.numbers(o.grace_report_at);
     else if (n == L"--grace-copy-at") ok = p.numbers(o.grace_copy_at);
     else if (n == L"--pad-chord-at") ok = p.numbers(o.pad_chord_at);
+    else if (n == L"--steam-keyboard") {
+      std::wstring how;
+      ok = p.value(how) && (how == L"shows" || how == L"declines");
+      if (ok) o.steam_keyboard = how == L"shows" ? 1u : 2u;
+    }
     else if (n == L"--foe-actor") ok = p.number(o.foe_actor);
     else if (n == L"--hit-foe-at") ok = p.number(o.hit_foe_at);
+    else if (n == L"--fell-foe-at") ok = p.number(o.fell_foe_at);
+    else if (n == L"--foe-ahead") ok = p.number(o.foe_ahead);
     else if (n == L"--no-camera") o.no_camera = true;
     else if (n == L"--lock-on-at") {
       ok = p.numbers(o.lock_on_at);
@@ -586,6 +644,10 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
       }
     }
     else if (n == L"--shot-at") ok = p.numbers(o.shot_at);
+    else if (n == L"--behind") {
+      ok = p.numbers(o.behind) && o.behind.size() == 2 && o.behind[0] < o.behind[1];
+      if (!ok && error.empty()) error = "--behind is two frames, the first before the second";
+    }
     else if (n == L"--shot-dir") ok = p.value(o.shot_dir);
     else if (n == L"--cursor-once") o.cursor_once = true;
     else if (n == L"--one-block") o.one_block = true;
@@ -687,9 +749,10 @@ namespace {
 void print_usage() {
   static const char* const kUsage[] = {
       "usage: fakegame [options]   (README.md describes each)",
-      "  --frames N  --forever  --fps N  --no-window  --boot-delay-ms N  --statics-delay-ms N  --field-mirror  --pass-time  --flag-set  --clock-rate N  --day-book  --slot-by-state  --slot-copy  --screen-from-s N  --screen-to-s N  --kill-at-s N  --block-at-s N  --die-at-s N  --wide-sheet  --big-tree N  --tour-noise  --menu-from-s N  --menu-to-s N  --exert-from-s N  --exert-to-s N  --mount-from-s N  --mount-to-s N  --lock-from-s N  --lock-to-s N  --travel-at-s N  --travel-back-at-s N  --menu-spans A,B,..  --mount-spans A,B,..  --lock-spans A,B,..  --exert-spans A,B,..  --travels A,B,..  --level-at-s N  --first-slot N  --play-time-s N  --retitle-at-s N  --retitle-for-s N",
-      "  --walk-from-s N  --walk-to-s N  --hit-at-s N  --heal-at-s N",
-      "  --title-frames N  --load-frames N  --stay-title  --reload-every N  --actors N  --online  --online-at F",
+      "  --frames N  --forever  --fps N  --no-window  --boot-delay-ms N  --statics-delay-ms N  --field-mirror  --pass-time  --flag-set  --clock-rate N  --day-book  --slot-by-state  --slot-copy  --screen-from-s N  --screen-to-s N  --kill-at-s N  --live-at-s N  --strip-spans A,B,S,..  --block-at-s N  --die-at-s N  --wide-sheet  --items  --big-tree N  --full-tree  --tour-noise  --menu-from-s N  --menu-to-s N  --exert-from-s N  --exert-to-s N  --mount-from-s N  --mount-to-s N  --lock-from-s N  --lock-to-s N  --travel-at-s N  --travel-back-at-s N  --menu-spans A,B,..  --mount-spans A,B,..  --lock-spans A,B,..  --exert-spans A,B,..  --travels A,B,..  --level-at-s N  --first-slot N  --play-time-s N  --retitle-at-s N  --retitle-for-s N",
+      "  --walk-from-s N  --walk-to-s N  --hit-at-s N  --hit-at-frame F  --heal-at-s N  --slot-spans F,T,H[,...]  --struck-at S,N[,...]",
+      "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --near-life S,WHO,ANIM,NOTICED[,...]  --summons-apart  --bag T1,T2  --hands S,V[,...]",
+      "  --title-frames N  --load-frames N  --stay-title  --late-statics N  --reload-every N  --actors N  --online  --online-at F",
       "  --hitch-every N  --hitch-ms M  --stall-at F  --stall-ms M  --move-every N  --move-mode poison|free|keep",
       "  --shift-groups N  --register normal|fault|ignore",
       "  --crash av-read|av-write|av-exec|div-zero|illegal|stack-overflow|breakpoint|fastfail|terminate",
@@ -697,11 +760,14 @@ void print_usage() {
       "  --game-filter  --game-filter-at F  --game-filter-result execute|continue",
       "  --load [boot|window|ready|title|world:]PATH  --selftest-task  --selftest-abi published|swapped",
       "  --selftest-object-size N  --selftest-group N  --press-pause-at F  --status-file PATH  --exit-code N",
+      "  --system-on-file PATTERN",
       "  --d3d12  --press-f11-at F,F...  --grace-report F,F...  --grace-probe x0,y0,x1,y1,r,g,b[,tol] (up to 3 times)",
       "  --grace-take-pause  --grace-lan  --press-keys F:f5|next|prior|up|down|left|right|return|escape|t|tab|f11,...",
       "  --calm  --type-at F:TEXT,...  --grace-copy-at F,...  --pad-chord-at F,...  --lock-on-at F[,G]",
-      "  --foe-actor I  --hit-foe-at F  --no-camera  --one-block  --near-ring  --block-at-frame F",
-      "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --cursor-once",
+      "  --foe-actor I  --hit-foe-at F  --fell-foe-at F  --foe-ahead M  --no-camera",
+      "  --one-block  --near-ring  --block-at-frame F",
+      "  --bar-span FROM,TO,I[,FROM,TO,I...]  --foe-flag ID,SET_AT_S[,CLEAR_AT_S]  --wide-hud N",
+      "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --behind F,F  --cursor-once",
       "  --describe  --verbose"};
   for (const char* line : kUsage) status("usage %s", line);
 }
@@ -828,6 +894,41 @@ int run(HINSTANCE instance) {
     if (!saw_world && world_phase() == Phase::World) {
       saw_world = true;
       load_dlls(LoadMoment::World);
+    }
+    if (!o.window_under.empty() && window != nullptr) {
+      // --window-under: under the launcher's panel (the screen's top right) in the spans, clear of it otherwise.
+      const float s = world_seconds();
+      bool under = false;
+      for (std::size_t i = 0; i + 1 < o.window_under.size(); i += 2) {
+        under = under || (s >= static_cast<float>(o.window_under[i]) && s < static_cast<float>(o.window_under[i + 1]));
+      }
+      static int lies = -1;  // -1: not yet placed
+      if (lies != (under ? 1 : 0)) {
+        lies = under ? 1 : 0;
+        const int wide = GetSystemMetrics(SM_CXSCREEN), high = GetSystemMetrics(SM_CYSCREEN);
+        const int width = static_cast<int>(o.window_width), height = 320;
+        SetWindowPos(window, nullptr, under ? wide - width : 0, under ? 0 : high - height, width, height,
+                     SWP_NOZORDER | SWP_NOACTIVATE);
+        status("window under=%d frame=%llu", lies, static_cast<unsigned long long>(frame));
+      }
+    }
+    if (!o.behind.empty()) {
+      static HWND other = nullptr;
+      if (frame == o.behind[0]) {
+        other = CreateWindowExW(0, L"STATIC", L"Another program", WS_POPUP | WS_VISIBLE, 0, 0, 200, 100, nullptr, nullptr,
+                                GetModuleHandleW(nullptr), nullptr);
+        SetForegroundWindow(other);
+        SetFocus(other);
+        status("behind on=1 front=%d frame=%llu", GetForegroundWindow() == other ? 1 : 0,
+               static_cast<unsigned long long>(frame));
+      } else if (frame == o.behind[1] && other != nullptr) {
+        DestroyWindow(other);
+        other = nullptr;
+        SetForegroundWindow(window);
+        SetFocus(window);
+        status("behind on=0 front=%d frame=%llu", GetForegroundWindow() == window ? 1 : 0,
+               static_cast<unsigned long long>(frame));
+      }
     }
     hub_run_frame(frame, static_cast<float>(dt_s > 0.25 ? 0.25 : dt_s));
     if (o.d3d12) present_frame();

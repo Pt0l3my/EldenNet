@@ -1,0 +1,651 @@
+# SPDX-License-Identifier: MIT
+# The encyclopedia's records of the kind "place". The rules are in themes.toml.
+
+schema = 1
+
+[[record]]
+id = "place.altus_plateau"
+kind = "place"
+title = "The Altus Plateau"
+themes = ["travel", "nature"]
+regions = ["altus"]
+entries = ["lore.places.altus.plateau"]
+see = [
+  "beast.worm_faced", "person.queen_marika", "person.shardbearers", "people.perfumers", "place.shaded_castle",
+  "place.mount_gelmir", "place.leyndell_the_royal_capital", "place.liurnia_of_the_lakes",
+  "place.grand_lift_of_dectus", "power.erdtree", "material.roadside_berries", "material.perfumers_flower",
+  "person.eleonora", "person.garris", "person.gilika", "person.godefroy", "person.goldmask", "person.magnus",
+  "person.rileigh", "person.tricia", "beast.lansseax",
+]
+opens = "start"
+
+[[record]]
+id = "place.shaded_castle"
+kind = "place"
+title = "The Shaded Castle"
+themes = ["rule", "danger"]
+regions = ["altus"]
+entries = ["lore.places.altus.shaded_castle"]
+see = ["place.altus_plateau", "person.elemer", "person.maleigh_marais", "thing.storied_arms"]
+opens = "start"
+
+[[record]]
+id = "place.caelid"
+kind = "place"
+title = "Caelid"
+themes = ["rot", "danger"]
+regions = ["caelid"]
+entries = ["lore.places.caelid.rot_country"]
+see = [
+  "person.malenia", "person.shardbearers", "event.battle_of_caelid", "place.swamp_of_aeonia",
+  "place.sellia_town_of_sorcery", "place.caelid_highway", "place.redmane_castle",
+  "place.cathedral_of_dragon_communion", "place.arena_of_caelid", "place.dragonbarrow", "place.haligtree",
+  "place.mistwood", "power.scarlet_rot", "material.mushrooms", "material.dull_yellow_flowers", "person.millicent",
+  "person.polyanna", "person.anastasia",
+]
+opens = "start"
+
+[[record]]
+id = "place.swamp_of_aeonia"
+kind = "place"
+title = "The Swamp of Aeonia"
+themes = ["rot", "danger"]
+regions = ["caelid"]
+entries = ["lore.places.caelid.swamp"]
+see = ["place.caelid", "place.sellia_town_of_sorcery", "power.scarlet_rot", "material.butterflies", "person.oneil"]
+opens = "start"
+
+[[record]]
+id = "place.sellia_town_of_sorcery"
+kind = "place"
+title = "Sellia, Town of Sorcery"
+themes = ["sorcery"]
+regions = ["caelid"]
+entries = ["lore.places.caelid.sellia"]
+see = ["place.caelid", "place.swamp_of_aeonia", "power.glintstone_sorcery", "person.gowry", "person.hugues"]
+opens = "start"
+
+[[record]]
+id = "place.caelid_highway"
+kind = "place"
+title = "The Caelid highway"
+themes = ["travel"]
+regions = ["caelid"]
+entries = ["lore.places.caelid.highway"]
+see = ["place.caelid", "place.redmane_castle", "place.roads_of_limgrave", "beast.ekzykes"]
+opens = "start"
+
+[[record]]
+id = "place.redmane_castle"
+kind = "place"
+title = "Redmane Castle"
+themes = ["war", "rule"]
+regions = ["caelid"]
+entries = ["lore.places.caelid.redmane_castle"]
+see = [
+  "person.blaidd", "person.malenia", "person.radahn", "person.jerren", "person.alexander", "person.tragoth",
+  "person.therolina", "person.lionel", "person.okina", "place.caelid", "place.caelid_highway",
+]
+opens = "part"
+
+[[record]]
+id = "place.cathedral_of_dragon_communion"
+kind = "place"
+title = "The Cathedral of Dragon Communion"
+themes = ["dragons", "faith"]
+regions = ["caelid"]
+entries = ["lore.places.caelid.cathedral"]
+see = ["place.caelid", "power.dragon_communion"]
+opens = "start"
+
+[[record]]
+id = "place.arena_of_caelid"
+kind = "place"
+title = "The arena of Caelid"
+themes = ["war"]
+regions = ["caelid"]
+entries = ["lore.places.caelid.arena"]
+see = ["custom.great_arenas", "place.caelid", "person.great_jar"]
+opens = "start"
+
+[[record]]
+id = "place.deeproot_depths"
+kind = "place"
+title = "The Deeproot Depths"
+themes = ["death", "faith"]
+regions = ["depths"]
+entries = ["lore.places.depths.roots"]
+see = ["person.godwyn", "power.deathroot", "power.erdtree", "person.siluria", "beast.fortissax"]
+opens = "shut"
+
+[[record]]
+id = "place.dragonbarrow"
+kind = "place"
+title = "Dragonbarrow"
+themes = ["dragons", "danger"]
+regions = ["dragonbarrow"]
+entries = ["lore.places.dragonbarrow.heights"]
+see = ["beast.dragons", "place.caelid", "place.bestial_sanctum", "beast.greyll", "beast.greyoll"]
+opens = "start"
+
+[[record]]
+id = "place.bestial_sanctum"
+kind = "place"
+title = "The Bestial Sanctum"
+themes = ["death", "faith"]
+regions = ["dragonbarrow"]
+entries = ["lore.places.dragonbarrow.sanctum"]
+see = ["place.dragonbarrow", "power.deathroot", "person.gurranq"]
+opens = "start"
+
+[[record]]
+id = "place.crumbling_farum_azula"
+kind = "place"
+title = "Crumbling Farum Azula"
+themes = ["dragons"]
+regions = ["farum_azula"]
+entries = ["lore.places.farum_azula.city"]
+see = ["thing.stones_from_the_sky", "power.ancient_dragons", "person.maliketh", "beast.placidusax"]
+opens = "shut"
+
+[[record]]
+id = "place.mount_gelmir"
+kind = "place"
+title = "Mount Gelmir"
+themes = ["danger", "war"]
+regions = ["gelmir"]
+entries = ["lore.places.gelmir.mountain"]
+see = [
+  "person.shardbearers", "event.shattering", "place.altus_plateau", "place.fort_laiedd", "place.hermit_village",
+  "place.volcano_manor", "material.stones_of_gas_and_acid", "person.azur", "person.ghiza",
+]
+opens = "start"
+
+[[record]]
+id = "place.fort_laiedd"
+kind = "place"
+title = "Fort Laiedd"
+themes = ["war"]
+regions = ["gelmir"]
+entries = ["lore.places.gelmir.fort_laiedd"]
+see = ["people.fire_monks", "place.mount_gelmir"]
+opens = "start"
+
+[[record]]
+id = "place.hermit_village"
+kind = "place"
+title = "Hermit Village"
+themes = ["sorcery", "danger"]
+regions = ["gelmir"]
+entries = ["lore.places.gelmir.hermit_village"]
+see = ["place.mount_gelmir", "person.gilika"]
+opens = "start"
+
+[[record]]
+id = "place.haligtree"
+kind = "place"
+title = "The Haligtree"
+themes = ["outcasts", "faith"]
+regions = ["haligtree"]
+entries = ["lore.places.haligtree.tale", "lore.places.haligtree.tree"]
+see = ["people.albinaurics", "place.caelid", "power.erdtree"]
+opens = "part"
+
+[[record]]
+id = "place.leyndell_the_royal_capital"
+kind = "place"
+title = "Leyndell, the royal capital"
+themes = ["rule", "faith"]
+regions = ["leyndell"]
+entries = ["lore.places.leyndell.capital"]
+see = [
+  "beast.dragons", "beast.gargoyles", "custom.oracle_envoys", "person.shardbearers", "event.shattering",
+  "people.perfumers", "people.omens", "place.altus_plateau", "place.mountaintops_of_the_giants",
+  "power.ancient_dragons", "power.erdtree", "power.three_fingers", "power.elden_ring", "person.esgar",
+  "person.godfrey_shade", "person.morgott", "person.mohg", "person.ordovis", "person.vargram", "person.wilhelm",
+  "event.war_with_the_ancient_dragons",
+]
+opens = "part"
+
+  [[record.note]]
+  id = "ash"
+  spoiler = 3
+  when = ["world('capital_ashen')"]
+  text = "The Erdtree burned and did not die, since the queen had long ago taken Death out of the Elden Ring. She had given it to her own shadow, the beast Maliketh, to keep. A piece had been stolen from him once, and after that he carried the rest in his own body. The Tarnished killed him in the ruins in the sky, and Death was loose in the world again. Ash fell on Leyndell until its streets were gone, and the way to the throne stood open."
+
+[[record]]
+id = "place.limgrave"
+kind = "place"
+title = "Limgrave"
+themes = ["travel"]
+regions = ["limgrave"]
+see = [
+  "place.roads_of_limgrave", "place.mistwood", "place.stormhill", "place.stormveil_castle", "place.church_of_elleh",
+  "place.murkwater_gorge", "place.coast_of_limgrave", "place.summonwater_village", "place.fort_haight",
+  "place.weeping_peninsula", "power.tarnished",
+]
+opens = "start"
+
+  [[record.note]]
+  id = "country"
+  text = "The green country in the south, where Tarnished who come back to the land take their first steps. A wide lake lies in its middle, the Mistwood grows in its east, and in the north Stormhill climbs towards the castle."
+
+[[record]]
+id = "place.roads_of_limgrave"
+kind = "place"
+title = "The roads of Limgrave"
+themes = ["travel"]
+regions = ["limgrave"]
+entries = ["lore.places.limgrave.roads"]
+see = [
+  "beast.dragons", "custom.roads_by_night", "custom.great_arenas", "person.shardbearers", "person.kenneth_haight",
+  "people.nomadic_merchants", "place.caelid_highway", "place.mistwood", "place.stormveil_castle",
+  "place.church_of_elleh", "place.summonwater_village", "place.fort_haight", "place.dragon_burnt_ruins",
+  "place.tree_sentinel_s_road", "place.waypoint_ruins", "place.forlorn_hound_evergaol", "place.stormhill",
+  "place.divine_tower_of_limgrave", "place.weeping_peninsula", "thing.map_stones", "material.roadside_berries",
+  "person.varre", "person.boc", "person.henricus", "beast.agheel", "place.limgrave",
+]
+opens = "part"
+
+[[record]]
+id = "place.mistwood"
+kind = "place"
+title = "The Mistwood"
+themes = ["nature", "danger"]
+regions = ["limgrave"]
+entries = ["lore.places.limgrave.east_woods"]
+see = [
+  "beast.bears", "place.caelid", "place.roads_of_limgrave", "place.third_church_of_marika",
+  "material.healing_herbs", "material.mushrooms", "material.dung_with_a_golden_shine", "place.limgrave",
+]
+opens = "part"
+
+[[record]]
+id = "place.stormveil_castle"
+kind = "place"
+title = "Stormveil Castle"
+themes = ["rule", "war"]
+regions = ["limgrave", "stormveil"]
+entries = ["lore.places.limgrave.castle"]
+see = [
+  "person.godrick", "person.shardbearers", "person.nepheli_loux", "person.kenneth_haight", "person.gostoc",
+  "person.rogier", "place.roads_of_limgrave", "place.liurnia_of_the_lakes", "place.lake_of_liurnia",
+  "place.highways_of_liurnia", "place.stormhill", "place.divine_tower_of_limgrave", "place.inside_stormveil_castle",
+  "material.feathers_and_fowls_feet", "person.margit", "place.limgrave",
+]
+opens = "part"
+
+[[record]]
+id = "place.church_of_elleh"
+kind = "place"
+title = "The Church of Elleh"
+themes = ["faith", "trade"]
+regions = ["limgrave"]
+entries = ["lore.places.limgrave.church"]
+see = [
+  "custom.churches", "place.roads_of_limgrave", "place.tree_sentinel_s_road", "thing.smithing_and_the_mines",
+  "person.ranni", "person.kale", "place.limgrave",
+]
+opens = "start"
+
+[[record]]
+id = "place.murkwater_gorge"
+kind = "place"
+title = "The Murkwater gorge"
+themes = ["travel", "danger"]
+regions = ["limgrave"]
+entries = ["lore.places.limgrave.river"]
+see = ["place.rivers_under_the_earth", "person.yura", "person.nerijus", "place.limgrave"]
+opens = "start"
+
+[[record]]
+id = "place.coast_of_limgrave"
+kind = "place"
+title = "The coast of Limgrave"
+themes = ["nature", "travel"]
+regions = ["limgrave"]
+entries = ["lore.places.limgrave.shore"]
+see = ["beast.beasts_of_shore_and_marsh", "people.demi_humans", "person.istvan", "place.limgrave"]
+opens = "start"
+
+[[record]]
+id = "place.summonwater_village"
+kind = "place"
+title = "Summonwater Village"
+themes = ["death"]
+regions = ["limgrave"]
+entries = ["lore.places.limgrave.summonwater"]
+see = ["beast.risen_dead", "place.roads_of_limgrave", "place.limgrave"]
+opens = "part"
+
+[[record]]
+id = "place.fort_haight"
+kind = "place"
+title = "Fort Haight"
+themes = ["war", "rule"]
+regions = ["limgrave"]
+entries = ["lore.places.limgrave.fort_haight"]
+see = ["place.roads_of_limgrave", "place.limgrave"]
+opens = "start"
+
+[[record]]
+id = "place.dragon_burnt_ruins"
+kind = "place"
+title = "The Dragon-Burnt Ruins"
+themes = ["dragons", "danger"]
+regions = ["limgrave"]
+entries = ["lore.places.limgrave.burnt_ruins"]
+see = ["beast.dragons", "place.roads_of_limgrave", "thing.trapped_chests", "beast.agheel"]
+opens = "start"
+
+[[record]]
+id = "place.third_church_of_marika"
+kind = "place"
+title = "The Third Church of Marika"
+themes = ["faith"]
+regions = ["limgrave"]
+entries = ["lore.places.limgrave.third_church"]
+see = ["person.queen_marika", "place.mistwood"]
+opens = "start"
+
+[[record]]
+id = "place.tree_sentinel_s_road"
+kind = "place"
+title = "The Tree Sentinel's road"
+themes = ["danger", "travel"]
+regions = ["limgrave"]
+entries = ["lore.places.limgrave.sentinel_road"]
+see = ["place.roads_of_limgrave", "place.church_of_elleh", "power.tarnished"]
+opens = "part"
+
+[[record]]
+id = "place.waypoint_ruins"
+kind = "place"
+title = "The Waypoint Ruins"
+themes = ["danger", "sorcery"]
+regions = ["limgrave"]
+entries = ["lore.places.limgrave.waypoint_ruins"]
+see = ["place.roads_of_limgrave", "material.poison_flowers", "material.pollen_of_the_great_flowers"]
+opens = "start"
+
+[[record]]
+id = "place.forlorn_hound_evergaol"
+kind = "place"
+title = "The Forlorn Hound Evergaol"
+themes = ["rule", "danger"]
+regions = ["limgrave"]
+entries = ["lore.places.limgrave.south_gaol"]
+see = ["custom.evergaols", "place.roads_of_limgrave", "person.darriwil"]
+opens = "start"
+
+[[record]]
+id = "place.liurnia_of_the_lakes"
+kind = "place"
+title = "Liurnia of the Lakes"
+themes = ["sorcery", "nature"]
+regions = ["liurnia", "raya_lucaria"]
+entries = ["lore.places.liurnia.lake_country"]
+see = [
+  "person.rennala", "person.shardbearers", "people.fire_monks", "people.sorcerers_of_the_academy",
+  "place.altus_plateau", "place.stormveil_castle", "place.caria_manor", "place.grand_lift_of_dectus",
+  "place.lake_of_liurnia", "place.highways_of_liurnia", "place.church_of_vows", "place.village_of_the_albinaurics",
+  "place.jarburg", "place.academy_of_raya_lucaria", "power.glintstone_sorcery", "person.hyetta", "person.adan",
+  "person.alecto", "person.bols", "person.miriam", "person.ravenmount", "person.vyke", "beast.makar",
+]
+opens = "start"
+
+[[record]]
+id = "place.caria_manor"
+kind = "place"
+title = "Caria Manor"
+themes = ["rule", "sorcery"]
+regions = ["liurnia"]
+entries = ["lore.places.liurnia.manor"]
+see = [
+  "person.rennala", "person.iji", "person.blaidd", "person.seluvis", "place.liurnia_of_the_lakes",
+  "place.highways_of_liurnia", "place.three_sisters", "person.loretta", "person.moongrum", "person.pidia",
+]
+opens = "start"
+
+[[record]]
+id = "place.grand_lift_of_dectus"
+kind = "place"
+title = "The Grand Lift of Dectus"
+themes = ["travel"]
+regions = ["liurnia"]
+entries = ["lore.places.liurnia.lift"]
+see = ["place.altus_plateau", "place.liurnia_of_the_lakes", "place.highways_of_liurnia", "place.frenzy_flaming_tower"]
+opens = "start"
+
+[[record]]
+id = "place.lake_of_liurnia"
+kind = "place"
+title = "The lake of Liurnia"
+themes = ["nature", "travel"]
+regions = ["liurnia"]
+entries = ["lore.places.liurnia.shallows"]
+see = [
+  "beast.beasts_of_shore_and_marsh", "place.stormveil_castle", "place.liurnia_of_the_lakes",
+  "place.ways_to_the_academy", "material.blood_roses", "material.crystal_buds", "material.fireflies",
+  "person.boggart", "beast.smarag",
+]
+opens = "start"
+
+[[record]]
+id = "place.highways_of_liurnia"
+kind = "place"
+title = "The highways of Liurnia"
+themes = ["travel"]
+regions = ["liurnia"]
+entries = ["lore.places.liurnia.highways"]
+see = [
+  "place.stormveil_castle", "place.liurnia_of_the_lakes", "place.caria_manor", "place.grand_lift_of_dectus",
+  "place.church_of_vows",
+]
+opens = "start"
+
+[[record]]
+id = "place.church_of_vows"
+kind = "place"
+title = "The Church of Vows"
+themes = ["faith", "rule"]
+regions = ["liurnia"]
+entries = ["lore.places.liurnia.church_of_vows"]
+see = [
+  "event.wars_of_the_lake_country", "place.liurnia_of_the_lakes", "place.highways_of_liurnia", "power.golden_order",
+  "person.miriel",
+]
+opens = "start"
+
+[[record]]
+id = "place.village_of_the_albinaurics"
+kind = "place"
+title = "The Village of the Albinaurics"
+themes = ["outcasts"]
+regions = ["liurnia"]
+entries = ["lore.places.liurnia.albinauric_village"]
+see = ["person.albus", "people.albinaurics", "place.liurnia_of_the_lakes", "person.latenna"]
+opens = "start"
+
+[[record]]
+id = "place.jarburg"
+kind = "place"
+title = "Jarburg"
+themes = ["craft"]
+regions = ["liurnia"]
+entries = ["lore.places.liurnia.jarburg"]
+see = ["person.diallos", "person.jar_bairn", "people.living_jars", "place.liurnia_of_the_lakes"]
+opens = "start"
+
+[[record]]
+id = "place.ways_to_the_academy"
+kind = "place"
+title = "The ways to the academy"
+themes = ["travel", "sorcery"]
+regions = ["liurnia"]
+entries = ["lore.places.liurnia.academy_ways"]
+see = ["beast.dragons", "place.lake_of_liurnia", "place.academy_of_raya_lucaria", "power.glintstone_sorcery"]
+opens = "part"
+
+[[record]]
+id = "place.three_sisters"
+kind = "place"
+title = "The Three Sisters"
+themes = ["sorcery", "stars"]
+regions = ["liurnia"]
+entries = ["lore.places.liurnia.three_sisters"]
+see = ["person.seluvis", "place.caria_manor", "thing.lone_rises", "beast.adula"]
+opens = "start"
+
+[[record]]
+id = "place.frenzy_flaming_tower"
+kind = "place"
+title = "The Frenzy-Flaming Tower"
+themes = ["frenzy", "danger"]
+regions = ["liurnia"]
+entries = ["lore.places.liurnia.frenzy_tower"]
+see = ["place.grand_lift_of_dectus", "power.flame_of_frenzy", "material.fruit_of_the_yellow_madness"]
+opens = "start"
+
+[[record]]
+id = "place.mountaintops_of_the_giants"
+kind = "place"
+title = "The Mountaintops of the Giants"
+themes = ["nature", "war"]
+regions = ["mountaintops"]
+entries = ["lore.places.mountaintops.snows"]
+see = [
+  "person.queen_marika", "people.trolls", "place.leyndell_the_royal_capital", "place.consecrated_snowfield",
+  "material.roadside_berries", "material.smouldering_flower", "material.crystal_buds", "person.shabriri",
+  "person.arghanthy", "person.aureliette", "person.fire_giant", "person.juno_hoslow", "person.niall",
+  "beast.borealis", "event.war_with_the_giants",
+]
+opens = "start"
+
+[[record]]
+id = "place.consecrated_snowfield"
+kind = "place"
+title = "The Consecrated Snowfield"
+themes = ["travel", "danger"]
+regions = ["snowfield"]
+entries = ["lore.places.mountaintops.hidden_field"]
+see = ["place.mountaintops_of_the_giants", "person.phillia", "beast.astel", "beast.theodorix"]
+opens = "shut"
+
+[[record]]
+id = "place.academy_of_raya_lucaria"
+kind = "place"
+title = "The Academy of Raya Lucaria"
+themes = ["sorcery", "rule"]
+regions = ["raya_lucaria", "liurnia"]
+entries = ["lore.places.raya_lucaria.academy"]
+see = [
+  "beast.iron_women", "person.sellen", "people.sorcerers_of_the_academy", "place.liurnia_of_the_lakes",
+  "place.ways_to_the_academy", "power.glintstone_sorcery", "person.thops", "person.moongrum",
+]
+opens = "start"
+
+[[record]]
+id = "place.roundtable_hold"
+kind = "place"
+title = "The Roundtable Hold"
+themes = ["grace", "trade"]
+regions = ["roundtable"]
+entries = ["lore.places.roundtable.hold", "lore.places.roundtable.company"]
+see = [
+  "person.diallos", "person.nepheli_loux", "person.hewg", "person.enia", "person.corhyn", "person.gideon_ofnir",
+  "person.fia", "person.d", "person.rogier", "person.roderika", "person.twin_maidens", "person.ensha",
+  "power.erdtree", "power.two_fingers", "power.tarnished", "thing.smithing_and_the_mines", "thing.remembrances",
+  "person.dung_eater", "person.alberich",
+]
+opens = "part"
+
+[[record]]
+id = "place.stormhill"
+kind = "place"
+title = "Stormhill"
+themes = ["travel", "war"]
+regions = ["stormhill"]
+entries = ["lore.places.stormhill.hill"]
+see = [
+  "beast.eagles_and_other_birds", "people.trolls", "place.roads_of_limgrave", "place.stormveil_castle",
+  "person.margit", "place.limgrave",
+]
+opens = "start"
+
+[[record]]
+id = "place.divine_tower_of_limgrave"
+kind = "place"
+title = "The Divine Tower of Limgrave"
+themes = ["grace", "rule"]
+regions = ["stormhill"]
+entries = ["lore.places.stormhill.tower"]
+see = ["place.roads_of_limgrave", "place.stormveil_castle"]
+opens = "start"
+
+[[record]]
+id = "place.inside_stormveil_castle"
+kind = "place"
+title = "Inside Stormveil Castle"
+themes = ["war", "danger"]
+regions = ["stormveil"]
+entries = ["lore.places.stormveil.within"]
+see = ["person.godrick", "place.stormveil_castle"]
+opens = "start"
+
+[[record]]
+id = "place.rivers_under_the_earth"
+kind = "place"
+title = "The rivers under the earth"
+themes = ["travel", "stars"]
+regions = ["underground"]
+entries = ["lore.places.underground.rivers"]
+see = [
+  "people.people_of_the_night", "place.murkwater_gorge", "power.erdtree", "material.healing_herbs",
+  "material.mushrooms", "material.stones_of_gas_and_acid", "person.devin", "beast.astel", "beast.regal_ancestor",
+  "people.clay_priests",
+]
+opens = "start"
+
+[[record]]
+id = "place.palace_of_blood"
+kind = "place"
+title = "The palace of blood"
+themes = ["blood", "danger"]
+regions = ["underground"]
+entries = ["lore.places.underground.blood_palace"]
+see = ["people.bloody_fingers", "power.power_of_blood", "person.mohg"]
+opens = "shut"
+
+[[record]]
+id = "place.volcano_manor"
+kind = "place"
+title = "Volcano Manor"
+themes = ["outcasts", "rule"]
+regions = ["volcano_manor", "gelmir"]
+entries = ["lore.places.volcano_manor.house"]
+see = [
+  "beast.iron_women", "person.shardbearers", "person.tanith", "person.rya", "person.bernahl", "person.patches",
+  "person.diallos", "people.recusants", "place.mount_gelmir", "power.erdtree", "power.golden_order",
+  "power.tarnished", "person.rykard", "person.tanith_knight", "beast.god_serpent",
+]
+opens = "part"
+
+[[record]]
+id = "place.weeping_peninsula"
+kind = "place"
+title = "The Weeping Peninsula"
+themes = ["nature", "travel"]
+regions = ["weeping_peninsula"]
+entries = ["lore.places.weeping_peninsula.headland"]
+see = ["people.misbegotten", "place.roads_of_limgrave", "person.edgar", "person.irina", "place.limgrave"]
+opens = "start"
+
+[[record]]
+id = "place.lands_between"
+kind = "place"
+title = "The Lands Between"
+themes = ["travel"]
+entries = ["lore.peoples.homelands.this_land"]
+see = ["people.land_of_reeds", "people.badlands", "people.eochaid"]
+opens = "start"

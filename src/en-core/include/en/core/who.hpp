@@ -3,14 +3,15 @@
 // of the snapshot to a persona, a card or nothing, speech.toml's precedence and the built-in rules over it, its NPC
 // type, and the cache that keeps each handle's answer. Pure; built once per content load, beside the directory.
 //
-// Resolution, in order (§2.3): 1. the persona's exact NpcParam row; 2. its non-zero entity id; (2b. a verified
-// character binding: slice 6, built-in rule (f) applying); 3. a card's verified param, range or model (O162: an
+// Resolution, in order (§2.3): 1. the persona's exact NpcParam row; 2. its non-zero entity id, then a verified
+// character binding (NPC §4.5: its row, its entity id, or the boss bar it holds now, under rule (f)); 3. a card's verified param, range or model (O162: an
 // unverified match never resolves); 4. the fallback card for a hostile character of a humanoid model; 5. nothing.
 // Then speech.toml (speech_table.hpp), then the built-in rules, in code, which no entry overrides:
 // - (a) a boss-bar holder speaks only combat lines while its bar shows (its live kind is boss);
-// - (b) a character of the invader class (S1's signal, the checks record) is mute;
-// - (c) a persona's summon row speaks only combat lines and keeps its entry's `may_remember`; any other summoned NPC
-//   (`chr_type` 19) is mute until a character profile binds it;
+// - (b) a character of the invader class (S1's signal, the checks record) is mute, but for one a character profile
+//   binds, which speaks only combat lines;
+// - (c) a persona's summon row, and a summoned NPC (`chr_type` 19) a character profile binds, speak only combat lines
+//   and keep their `may_remember`; any other summoned NPC is mute;
 // - (d) a spirit summon (S1's signal) and the player's mount (model 8000, ER05 §3) are perceived and mute;
 // - (e) an unresolved, non-hostile character with a runtime NpcName gets `nothing_to_say` (no names are read before
 //   S2, so none does yet);
@@ -44,13 +45,12 @@
 
 namespace en::core {
 
-inline constexpr std::uint32_t kMountModel = 8000;          // the player's mount's character id (ER05 §3)
-inline constexpr std::uint8_t kChrTypeWhiteSummonNpc = 19;  // ER01 §5.2: a summoned NPC
 
 struct Target {
   struct Persona {
     std::size_t index = 0;  // in the directory's pack
     std::string form;
+    bool character = false;  // a character profile's (NPC §4.5), which is a record of the same pack
     friend bool operator==(const Persona&, const Persona&) = default;
   };
   struct Card {
@@ -66,7 +66,9 @@ struct Target {
   friend bool operator==(const Target&, const Target&) = default;
 };
 
-enum class IdPath : std::uint8_t { None, Param, Entity, CardParam, CardRange, CardModel, Fallback };
+enum class IdPath : std::uint8_t {
+  None, Param, Entity, CardParam, CardRange, CardModel, Fallback, CharParam, CharEntity, CharBar, Presence
+};
 enum class Rule : std::uint8_t { None, BossBar, Invader, Summon, SpiritOrMount, NothingToSay };
 [[nodiscard]] const char* to_string(IdPath p) noexcept;  // "none", "param", "entity", "card_param", ...
 [[nodiscard]] const char* to_string(Rule r) noexcept;    // "none", "a", "b", "c", "d", "e"
@@ -152,25 +154,46 @@ class Identity {
 
   [[nodiscard]] const SpeechTable& speech() const noexcept { return speech_; }
   [[nodiscard]] const CardSet& cards() const noexcept { return cards_; }
+  // The identity pack's check (pack_check.hpp), which every resolution follows from then on; the cache is the caller's
+  // to empty.
+  void apply(const PackCheck& check) { personas_.apply(check); }
+  template <class StageOf>
+  bool at_stages(StageOf&& stage_of) { return personas_.at_stages(stage_of); }
+  // The player's layers over the cards, merged after the shipped cards' lints (profile.hpp's apply_card_layers).
+  void layer_cards(std::span<const PersonaLayer> layers, const Lexicon& lexicon, std::vector<LayerFinding>& findings);
+  // The cards of the personas who fight (cards.hpp's persona_bark_card), in the pack's persona order, their seeds held
+  // to the seed rules at load; and persona P's, if P fights.
+  [[nodiscard]] std::span<const Card> persona_cards() const noexcept { return persona_cards_; }
+  [[nodiscard]] const Card* persona_card(std::size_t persona) const noexcept;
   [[nodiscard]] const TypeTable& types() const noexcept { return types_; }
   [[nodiscard]] const Checks& checks() const noexcept { return checks_; }
   [[nodiscard]] Realm realm() const noexcept { return realm_; }
   [[nodiscard]] std::uint32_t gen() const noexcept { return gen_; }
+  void set_gen(std::uint32_t gen) noexcept { gen_ = gen; }  // the core's, as it takes the content
   [[nodiscard]] bool loaded() const noexcept { return loaded_; }
 
   // Rule (f): whether a character profile may bind this character at all (never a spirit summon or the mount).
   [[nodiscard]] bool may_bind_character(const proto::Chr& c, std::string_view build) const noexcept;
+  // On a side that is against the Tarnished; and a spirit the Tarnished called up. Block 9 says both (here.hpp).
+  [[nodiscard]] bool hostile(std::uint8_t team) const noexcept;
+  [[nodiscard]] bool spirit_summon(const proto::Chr& c, std::string_view build) const noexcept;
 
  private:
   [[nodiscard]] IdKey key_of(const proto::Chr& c, const Sighting& seen) const noexcept;
-  [[nodiscard]] bool hostile(std::uint8_t team) const noexcept;
   [[nodiscard]] bool invader(const proto::Chr& c, std::string_view build) const noexcept;
-  [[nodiscard]] bool spirit_summon(const proto::Chr& c, std::string_view build) const noexcept;
 
   IdentityIndex personas_;
-  std::vector<std::string> persona_ids_;  // by the pack's persona index
+  struct Profile {
+    std::string id;
+    bool character = false;
+    bool speaks = true;  // a character's `speech` (NPC §4.5)
+    bool own = false;    // the player's own (S15.1.c)
+  };
+  std::vector<Profile> profiles_;  // by the pack's persona index
   SpeechTable speech_;
   CardSet cards_;
+  std::vector<Card> persona_cards_;
+  std::vector<std::size_t> persona_card_of_;  // by the pack's persona index: its index in persona_cards_, or npos
   TypeTable types_;
   Checks checks_;
   Realm realm_ = Realm::Game;

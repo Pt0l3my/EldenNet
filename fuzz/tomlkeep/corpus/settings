@@ -1,0 +1,9 @@
+0# mine
+schema = 2
+
+[chat] # box
+rows = 9 # many
+x = 0.5
+
+[features]
+callout = false

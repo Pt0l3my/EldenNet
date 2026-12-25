@@ -6,8 +6,9 @@ T9 (ARCH §1.2, §2.2; MEM §8 to §10; v0.3, roadmap S12.1.a). C++20, MIT. It d
 pinned by its hashes and built as the build's one C target (cmake/sqlite.cmake, THIRD_PARTY.md); en-store reads it
 through its C API only. Its static library `en_store` is a module the DLL links (`en_dll_module`).
 
-v0.3 has one kind of file, the playthrough file (one per character, every journey inside); `pools.sqlite` comes with
-barks (v0.4), and `diag.sqlite` when a page needs history beyond a session (WHY§689).
+Two kinds of file: the playthrough file (one per character, every journey inside) and, since the bark pools (roadmap
+S13.2.a slice 9), `pools.sqlite` (global, shared by playthroughs); `diag.sqlite` comes when a page needs history beyond
+a session (WHY§689).
 
 ## What it holds
 
@@ -15,7 +16,8 @@ barks (v0.4), and `diag.sqlite` when a page needs history beyond a session (WHY�
   (set alone, first), NORMAL sync, foreign keys, a 2 s busy timeout (a test's own, shorter, when given), temp store in
   memory, an 8 MB cache, the WAL's autocheckpoint at 1,000 pages and a 4 MB journal limit, FAST secure delete, an
   untrusted schema and no mmap. A new file gets the application id `0x454E5054`; a file with another, or none that
-  reads as a database, is `NotADb`.
+  reads as a database, is `NotADb`. `FileKind::Pools` differs only where MEM §8.5's table does: a 2 MB cache, no secure
+  delete and the application id `0x454E504C`, so neither kind opens as the other.
   `Stmt` binds and reads every id as a 64-bit integer, text as UTF-8 and a number as itself, never formatted into
   SQL. `Transaction` is `BEGIN IMMEDIATE` (every request) or `EXCLUSIVE` (a migration), rolled back unless committed.
   `execute_batch` runs a whole text of statements split by SQLite's own parser (`sqlite3_prepare_v2` from the tail the
@@ -26,11 +28,13 @@ barks (v0.4), and `diag.sqlite` when a page needs history beyond a session (WHY�
   Constraint, Other); SQLite's message, which can quote SQL or a path, is never kept or logged.
 - **Numbers in text** (`number_text`, `number_of`; MEM §10): `std::to_chars` and `std::from_chars`, the shortest exact
   form with no grouping, whatever the process's locale.
-- **The migrations** (`migrate.hpp`; MEM §10). `src/migrations/pt/NNNN_name.sql`, built in (`playthrough_sql()`),
-  numbered from 1 with no gap and applied forward only by `migrate(db, set, backup)`: a newer file opens only when its
+- **The migrations** (`migrate.hpp`; MEM §10). `src/migrations/pt/` and `pools/NNNN_name.sql`, built in
+  (`playthrough_sql()`, `pools_sql()`; `migrations_of` numbers either set), numbered from 1 with no gap and applied
+  forward only by `migrate(db, set, backup, app)`: a newer file opens only when its
   `schema_min_reader` is at most this build's top (else `TooNew`, memory off); before the first migration that changes
   a file, `backup` receives a copy; each migration runs in one exclusive transaction with `user_version`, so a failure
-  leaves the file at its previous version; migration 1 writes `meta.app` and `meta.schema_min_reader`
+  leaves the file at its previous version; migration 1 writes `meta.app` (`eldennet.playthrough` or `eldennet.pools`)
+  and `meta.schema_min_reader`
   (`kSchemaMinReader`, 1: every v1.x migration is additive). `migration_lint` refuses transaction control (BEGIN,
   COMMIT, END, ROLLBACK, SAVEPOINT, RELEASE starting a statement; a trigger's own BEGIN and END are allowed) and
   `journal_mode` anywhere, skipping comments and quoted strings.
@@ -46,6 +50,14 @@ barks (v0.4), and `diag.sqlite` when a page needs history beyond a session (WHY�
   files are archived, never deleted. The store reads no name: the key carries its hash
   (`identity_of`, `soft_match`). File names' times are UTC, made without a clock or a locale (`utc_stamp`). Paths
   never leave en-store; `backups_of` answers the count and times alone, for the Memories page.
+- **Looking at a saved character** (`browse.cpp`; proposal 0014 §6), for the dashboard with the game closed; never sent
+  in the game. `Characters` lists an account's live files, the last played first, by slot, journey, play time and when
+  the file last changed, each `ready`, `older`, `newer` or `damaged`; no name, since no file holds one. `Browse` opens
+  one `ready` file by `Db::open_to_read`: a read-only connection that refuses a write, makes no checkpoint at its close
+  and leaves a crash's log where it is, with no backup, no check for an older save, no migration and no recovery. The
+  pages' queries, the bundle and the fold's events answer; everything that writes is refused (`Fault::Reading`), and a
+  fault met while looking trips nothing and sets nothing aside. Tested by the bytes and times of every file before and
+  after.
 - **The requests on one file** (`playthrough.hpp`; MEM §8.6, §8.7). A `Playthrough` is an open file with meta's
   counters (`next_event_id`, `next_conv_id`: assigned by the core, persisted with each insert, never going back, even
   after a trim) and its current journey and epoch. Each request runs inside the caller's transaction:
@@ -67,12 +79,23 @@ barks (v0.4), and `diag.sqlite` when a page needs history beyond a session (WHY�
     `en_augur_audience_grep`). A persona's query joins on its own rows, so it never reads who else perceived an event.
     The store's one event of its own, a crashed conversation's ConversationEnded, gets its persona-only audience there
     too (`insert_own`).
+- **The bark pools' file** (`pools.hpp`; NPC §9.5; MEM §8.1, §8.4). `pool_line` and `pool_key` as NPC §9.5 has them,
+  with `meta`. `put_pool_lines` keeps a validated batch (at most 16) for its key, skipping a norm the key holds
+  (`UNIQUE (key, norm)`), and marks the key `ok`; `put_pool_key` writes a key's state (`ok`, `failed` with its
+  backoff, `pending`), the backoff as a time or as a wait from the store's own time (`retry_after_ms`: the core keeps
+  no wall clock); `retire_pool_lines` retires a card's live lines of any other hash, `retired` holding the unix ms
+  of their retirement (0: live), and drops those keys; `purge_pool_lines` deletes lines retired over 30 days, at each
+  open; `pool_rows` answers a card variant's live lines, the newest 16 of each key, oldest first, by one range of the
+  key index, and its keys' states, with the store's time (`now_ms`) that their next tries count from. Times are unix
+  ms.
 - **The store's core** (`store.hpp`; MEM §8.3, §9, §3.8; O144). `StoreCore::handle(DbRequest)` answers one
   `DbResult` of the same sequence number, synchronously: the tests and the eval call it so, and T9 runs it behind C8.
   Each write is one `BEGIN IMMEDIATE` transaction; a query reads the persona's own rows. **Open**:
-  1. finds or makes the key's file (`locate`); a corrupt one is set aside and the newest backup takes its place;
+  1. finds or makes the key's file (`locate`); a corrupt one is set aside and the newest sound backup takes its place
+     (each is opened and checked before it is used), or a new file does and the answer says `started_anew`;
   2. refuses a newer file before touching it;
-  3. takes the start backup, migrates (with the pre-migration copy) and fills a new file's meta and first epoch;
+  3. takes the start backup, which reads the file whole: damage found there is treated as in step 1, in the same open;
+     then migrates (with the pre-migration copy) and fills a new file's meta and first epoch;
   4. starts a journey's epoch the file has not seen (NG+ while EldenNet was not running);
   5. checks the timeline. H is the newest play time of the current epoch: an event, a reply's last page or a
      conversation's start. Δ = H − the save's play time. Δ ≤ 0 is Clean, and 0 < Δ ≤ 5 min a silent trim.
@@ -97,13 +120,19 @@ barks (v0.4), and `diag.sqlite` when a page needs history beyond a session (WHY�
   is closed (set aside if corrupt, for the next session to restore its newest backup), and its Open answers `Tripped`
   until the session ends. Busy is never counted, nor a refusal before SQL (Invalid, NotOpen) or a newer file (TooNew).
   A failed transaction takes the open file's counters in RAM back with it, so a retried append still persists them.
+  The pools file has a breaker of its own: it opens at its first pools request (none configured: `NotOpen`), a corrupt
+  file set aside and a new one started, since its lines can be made again; its trip, or a pools file newer than this
+  build reads, answers `PoolsOff` for the session, never `Tripped`, so memory stays on, and a playthrough's trip leaves
+  the pools on. Close touches only the playthrough.
 - **T9** (`loop.hpp`; ARCH §1.2, §1.3; MEM §8.6). `Store::spawn(cfg, notify)` starts the thread and answers a
   `StoreHandle`. C8 is two bounded queues of our own, 1,024 each way. `send` never blocks: a full queue answers `Full`,
   for the shell's spill ring. The loop waits on C8 with a 250 ms timeout, drains all that is there, and runs each
   request as its own transaction, in order. A run of more than 16 consecutive appends shares one transaction; if it
   fails, they run one by one, so the bad one fails alone. Each result goes back in order, then `notify` wakes the core.
   The timeout paces housekeeping: on the first quiet 250 ms after writes, at most once per 10 s, a passive checkpoint,
-  whose result comes back (sequence number 0) only when it trips the breaker. `before_request` is the tests' stall.
+  whose result comes back (sequence number 0) only when it trips the breaker; it checkpoints the pools file too, its
+  fault counted on the pools' breaker. A query (`Bundle`, `JobInput`, `LivedInput`, `EventsForFold`, `PageQuery`,
+  `PoolQuery`) dirties nothing. `before_request` is the tests' stall.
 - **The trim** (`rollback.cpp`, MEM §9.2), in one transaction:
   - every epoch started after the cut goes whole, and the first at or before it is cut into;
   - a reply shown across the cut keeps its pages shown at or before it;
@@ -184,7 +213,15 @@ barks (v0.4), and `diag.sqlite` when a page needs history beyond a session (WHY�
   alone): the breaker's window and what it never counts; a full disk failing each write alone and the third tripping
   the file, kept as it was; a failed write, and a failed sync at a checkpoint, as IOERR tripping at once; a file found
   corrupt in session (garbled reads), closed and set aside, its Open refused for the session and its newest backup
-  restored the next; a lock held by a second connection answering Busy, mid-session and at open, never counted;
+  restored the next; damage that only the start backup finds, and a damaged newest backup passed over for the next, and
+  with none sound a new file, said once; a lock held by a second connection answering Busy, mid-session and at open,
+  never counted;
+- the pools (`test_pools.cpp`): opened at the first request with its pragmas, id, migrations and meta and no
+  playthrough, neither kind opening as the other; the shipped set numbered and clean; a batch kept and deduped by norm
+  with its key marked ok; a card variant's query, the newest 16 a key oldest first, with neighbouring variants, hashes
+  and cards left out; a key's state written over and cleared by a batch; retirement by hash, kept 29 days and purged
+  at 31; the refusals and no file configured; a corrupt file set aside and a new one started; a fault in the pools
+  tripping their breaker alone and the reverse; T9's checkpoint after a pools write alone;
 - the loop (`test_loop.cpp`): a stalled store (`before_request`) filling C8 to 1,024 with the next send answering
   Full at once and every request landing once it drains, in order; a burst with one bad append failing alone, a query
   among them in its place and the counter still persisted; the passive checkpoint's pacing;

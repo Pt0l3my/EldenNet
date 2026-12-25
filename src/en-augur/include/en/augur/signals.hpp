@@ -74,8 +74,10 @@ inline constexpr std::uint8_t kChr = 1, kPlayer = 2, kWorld = 4;
 
 // ARCH §8.3's table, in its order, with the additions of this build (marked in the README): crit_by_player (the
 // Tarnished's throw 3 while the character's is 4, for CritLanded), native_talk (talk_popup or talk_cam, for
-// NativeTalkStarted and Ended; the talk record's speaker counts beside them where the reader reads it) and lifecycle (the Lifecycle source's facts). clock_bucket and flag:<alias> are not
-// registered yet: the seven words' hours are not set down, and flags need the catalogue and FlagWatch (v0.2).
+// NativeTalkStarted and Ended; the talk record's speaker counts beside them where the reader reads it; held for a second
+// after the last of them, world.hpp's kTalkHoldMs) and lifecycle (the Lifecycle source's facts). clock_bucket and
+// flag:<alias> are not registered yet: the seven words' hours are not set down, and flags need the catalogue and
+// FlagWatch (v0.2).
 inline constexpr std::array<SignalInfo, kSignalCount> kSignals = {{
     {SignalId::HpFrac, "hp_frac", SignalType::Number, kChr | kPlayer, true},
     {SignalId::HpDelta, "hp_delta", SignalType::Number, kChr | kPlayer, true},
@@ -91,7 +93,7 @@ inline constexpr std::array<SignalInfo, kSignalCount> kSignals = {{
     {SignalId::Throw, "throw", SignalType::Enum, kChr | kPlayer, true},
     {SignalId::CritByPlayer, "crit_by_player", SignalType::Bool, kChr, true},
     {SignalId::IdleDue, "idle_due", SignalType::Bool, kChr, true},  // IdleNear's cards (v0.4): world.hpp
-    {SignalId::AutonomyDue, "autonomy_due", SignalType::Bool, kChr, true},  // AutonomyTick's personas (v0.4): world.hpp
+    {SignalId::AutonomyDue, "autonomy_due", SignalType::Bool, kChr, true},  // AutonomyTick (v0.4): world.hpp
     {SignalId::Riding, "riding", SignalType::Bool, kPlayer, true},
     {SignalId::Crouching, "crouching", SignalType::Bool, kPlayer, false},  // S7
     {SignalId::Invisible, "invisible", SignalType::Bool, kPlayer, false},  // S8

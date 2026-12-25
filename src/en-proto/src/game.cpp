@@ -56,6 +56,16 @@ const char* to_string(BodyType v) noexcept {
   return "Unknown";
 }
 
+const char* to_string(Hold v) noexcept {
+  switch (v) {
+    case Hold::Unknown: return "Unknown";
+    case Hold::OneEach: return "OneEach";
+    case Hold::RightInBoth: return "RightInBoth";
+    case Hold::LeftInBoth: return "LeftInBoth";
+  }
+  return "Unknown";
+}
+
 const char* to_string(Status v) noexcept {
   switch (v) {
     case Status::Frostbite: return "Frostbite";
@@ -67,6 +77,14 @@ const char* to_string(Status v) noexcept {
     case Status::DeathBlight: return "DeathBlight";
   }
   return "Frostbite";
+}
+
+const char* to_string(PlaceKind v) noexcept {
+  switch (v) {
+    case PlaceKind::Point: return "point";
+    case PlaceKind::Grace: return "grace";
+  }
+  return "?";
 }
 
 const char* to_string(ParamKind v) noexcept {

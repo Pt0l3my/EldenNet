@@ -1,0 +1,62 @@
+#pragma once
+// Works out the words of a talk script (en/dk/talk.hpp): a string of bytes, each of which puts a value on a pile or
+// works with those on it. What asks for a flag becomes a condition (ways.hpp), plain numbers are worked out, and all
+// else is something that isn't known.
+//
+// What each byte does is a lead: words that leave anything but one value on the pile, or take one that isn't there, are
+// counted by whoever asks.
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <map>
+#include <optional>
+#include <span>
+#include <utility>
+#include <variant>
+#include <vector>
+
+#include "ways.hpp"
+
+namespace en::dk {
+
+struct Unknown {
+  friend bool operator==(const Unknown&, const Unknown&) = default;
+};
+// What a machine that was called came back with: the ways to each number, and to one that isn't known.
+struct CameBack {
+  std::map<std::int64_t, Ways> with;
+  Ways other = Ways::none();
+
+  [[nodiscard]] Condition is(std::int64_t number) const;
+};
+using Value = std::variant<Unknown, std::int64_t, Condition, CameBack>;
+
+class TalkWords {
+ public:
+  using Given = std::vector<std::optional<std::int64_t>>;  // the numbers that a machine is handed, where they are known
+
+  explicit TalkWords(const Given& given) : given_(given) {}
+
+  // None when the words don't come out: a byte that isn't known, or a pile that doesn't fit.
+  [[nodiscard]] std::optional<Value> work_out(std::span<const std::byte> words);
+  void came_back(CameBack with) { back_ = std::move(with); }  // from here on
+
+  [[nodiscard]] static Condition so(const Value& v);  // whether it counts as true
+  [[nodiscard]] static std::optional<std::int64_t> number(const Value& v);
+
+  std::vector<std::uint32_t> asked;  // the flags asked so far, as they came
+  std::uint8_t stopped = 0;          // the byte at which words that don't come out stop
+  // What asks the game something else with numbers, by its own number, and each of these: to find out how a flag is
+  // asked for should it be otherwise.
+  std::vector<std::pair<std::int64_t, std::int64_t>> others;
+  std::vector<std::uint32_t> counted;  // of those, the flags at which a number of so many bits begins: a lead
+
+ private:
+  struct Pile;
+
+  const Given& given_;
+  std::array<Value, 8> kept_;  // words may keep a value for those that are asked after them
+  std::optional<CameBack> back_;
+};
+
+}  // namespace en::dk

@@ -53,8 +53,8 @@ bool allow_key_form(std::string_view key) noexcept {
   const std::string_view rest = key.substr(colon + 1);
   if (head == "kind") return rest != "unknown" && npc_kind_of(rest).has_value();
   if (head == "named") return row_number(rest);
-  constexpr std::array<std::string_view, 7> kPrefixes = {"persona",  "character", "mine",  "card",
-                                                         "creature", "merchant",  "summon"};
+  constexpr std::array<std::string_view, 8> kPrefixes = {"persona",  "character", "mine",   "card",
+                                                         "creature", "merchant",  "summon", "folk"};
   return std::find(kPrefixes.begin(), kPrefixes.end(), head) != kPrefixes.end() && slug(rest);
 }
 
@@ -66,12 +66,11 @@ std::optional<std::string> check_behaviour(const Behaviour& b) {
   if (out(b.range.fight_m, Ranges::kFight)) return std::string("range.fight_m");
   if (out(b.pacing.gap_s, Pacing::kGap)) return std::string("pacing.gap_s");
   if (out(b.pacing.group_gap_s, Pacing::kGroupGap)) return std::string("pacing.group_gap_s");
-  if (whole_out(b.pacing.window_s, Pacing::kWindow)) return std::string("pacing.window_s");
   if (whole_out(b.pacing.fight_max, Pacing::kFightMax)) return std::string("pacing.fight_max");
   if (whole_out(b.pacing.idle_max, Pacing::kIdleMax)) return std::string("pacing.idle_max");
   if (whole_out(b.pacing.talk_max, Pacing::kTalkMax)) return std::string("pacing.talk_max");
   for (std::size_t i = 0; i < kReactionCount; ++i) {
-    if (whole_out(b.reactions.by_id[i].cooldown_s, Reactions::kCooldown)) {
+    if (whole_out(b.reactions.by_id[i].cooldown_s, Reactions::cooldown(static_cast<Reaction>(i)))) {
       return "reactions." + std::string(kReactionIds[i]) + ".cooldown_s";
     }
   }

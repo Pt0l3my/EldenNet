@@ -9,6 +9,9 @@
 //   a cap, and others) are logged by count and shown once as a notice that names the file, the key and the line, never
 //   the text (NPC §4.7). Each load, and each file the read left out by its relative path, goes to the Content packs
 //   page's projection (en-core's content_view.hpp; PAGES §4.6.9).
+// - The folder while the game runs (ARCH §11.6): T10 watches it and makes the parts of what it now holds (watcher.cpp);
+//   T6 takes them once no conversation is open. A file that refuses the load leaves the content before in use, and one
+//   of the player's own that is refused leaves its version before; either is said in one notice.
 // - The realm (part B, identity.hpp): the game's. The tests' own switch, ELDENNET_TEST_REALM=eval in the environment,
 //   is taken by a probe build alone (the tests' DLL; CI refuses EN_PROBE in a release build) and refused by the
 //   release DLL, which logs that it was asked: a test persona never resolves in a player's game, whatever their
@@ -28,30 +31,11 @@ namespace eldennet {
 using en::shell::Line;
 using en::shell::LogLevel;
 
-struct ContentRead {
-  std::vector<en::core::ContentFile> overrides;
-  bool folder = false;         // the overrides folder exists
-  std::uint32_t refused = 0;   // its files left out: too large, too deep, unreadable, or past the count
-  std::vector<en::core::ContentError> left_out;  // the first of them, by relative path, in fixed words (Content packs)
-  en::core::Realm realm = en::core::Realm::Game;
-};
-
 namespace {
 
 constexpr std::size_t kMaxOverrideFiles = 256;
 constexpr std::size_t kMaxLeftOut = 64;  // the files left out that the Content packs page names; the rest are counted
 constexpr int kMaxDepth = 4;
-
-std::string utf8_of(std::wstring_view w) {
-  if (w.empty()) return {};
-  const int n = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, w.data(), static_cast<int>(w.size()), nullptr, 0,
-                                    nullptr, nullptr);
-  if (n <= 0) return {};
-  std::string out(static_cast<std::size_t>(n), '\0');
-  WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, w.data(), static_cast<int>(w.size()), out.data(), n, nullptr,
-                      nullptr);
-  return out;
-}
 
 // The tests' switch: ELDENNET_TEST_REALM=eval in the environment (only a probe build takes it).
 bool eval_asked() {
@@ -127,8 +111,8 @@ void read_folder(const std::wstring& root, const std::wstring& rel, int depth, C
         leave_out(out, path, "is past the 256 files read");
         continue;
       }
-      std::optional<std::string> text = read_text(root + L"\\" + path, en::core::kContentFileMaxBytes);
       std::string key = key_of(path);
+      std::optional<std::string> text = read_text(root + L"\\" + path, en::core::content_file_cap(key));
       if (!text || key.empty()) {
         leave_out(out, path, "could not be read");  // one past its cap is given, at its cap, for the load to refuse
         continue;
@@ -140,17 +124,69 @@ void read_folder(const std::wstring& root, const std::wstring& rel, int depth, C
   FindClose(h);
 }
 
+// T6: the folder's changes since the last load, as T10 made them; true when their parts were taken.
+bool take_next(Shell& s, en::core::Core& core) {
+  if (ContentNext* n = s.content_next.exchange(nullptr, std::memory_order_acq_rel)) s.content_waiting.reset(n);
+  if (!s.content_waiting || core.conversation().state() != en::proto::ConvState::Closed) return false;
+  const FolderRead standing = profiles_standing(s.content_waiting->again.files, s.content_waiting->read_at);
+  if (standing == FolderRead::Wait) return false;
+  const std::unique_ptr<ContentNext> n = std::move(s.content_waiting);
+  if (standing == FolderRead::Older) {
+    s.watch_ask.store(true, std::memory_order_release);
+    if (s.watch_wake != nullptr) SetEvent(s.watch_wake);
+    return false;
+  }
+  en::core::record_left_out(s.content_view, n->left_out);
+  // The files in use again, after a read that was refused: the page is to say that they load.
+  const bool down = s.content_view.reloads.empty() || !s.content_view.reloads.front().ok;
+  if (standing == FolderRead::Same && !down) return false;
+  const bool ok = static_cast<bool>(n->again.parts);
+  const std::vector<en::core::ContentError> errors =
+      ok ? std::vector<en::core::ContentError>{} : std::move(n->again.parts.error());
+  if (ok) core.take_content(std::move(*n->again.parts));
+  en::core::record_load(s.content_view, n->again.files, errors, core, n->realm, since_ms(),
+                        en::proto::ReloadLayer::Overrides, n->again.held);
+  const std::vector<en::core::ContentError> warnings = ok ? warnings_of(core) : std::vector<en::core::ContentError>{};
+  log(Line("content_load").word("why", "files").flag("ok", ok).num("files", n->again.files.size())
+          .num("errors", errors.size()).num("warnings", warnings.size()).num("held", n->again.held.size()),
+      ok && n->again.held.empty() ? LogLevel::Info : LogLevel::Warn);
+  // One notice, in the content layer's fixed words (draft words, for review); never the same one twice in a row.
+  std::string text;
+  if (!ok) {
+    text = "EldenNet could not load a content file, so the earlier content stays in use: " +
+           en::core::describe(errors.front());
+  } else if (!n->again.held.empty()) {
+    text = "EldenNet could not use a file of yours, so its earlier version stays in use: " +
+           en::core::describe(en::core::to_content_error(n->again.held.front()));
+  } else if (!warnings.empty()) {
+    text = "EldenNet content warning: " + en::core::describe(warnings.front());
+  }
+  if (text != s.content_said) {
+    s.content_said = text;
+    s.content_notice = std::move(text);  // empty: one not yet shown is out of date
+  }
+  if (ok) profiles_loaded(s, core, std::move(n->again.files), n->realm, std::move(n->last));
+  return ok;
+}
+
 }  // namespace
+
+std::wstring overrides_folder(const Shell& s) {
+  return s.paths.data.empty() ? std::wstring() : s.paths.data + L"\\overrides";
+}
+
+void read_overrides(const Shell& s, ContentRead& out) {
+  const std::wstring root = overrides_folder(s);
+  if (root.empty()) return;
+  const DWORD attributes = GetFileAttributesW(root.c_str());
+  out.folder = attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+  if (out.folder) read_folder(root, L"", 0, out);
+}
 
 void read_content(Shell& s) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     auto* c = new ContentRead();  // handed to T6, which keeps it for the process (R14)
-    if (!s.paths.data.empty()) {
-      const std::wstring root = s.paths.data + L"\\overrides";
-      const DWORD attributes = GetFileAttributesW(root.c_str());
-      c->folder = attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
-      if (c->folder) read_folder(root, L"", 0, *c);
-    }
+    read_overrides(s, *c);
     const bool asked = eval_asked();
     if (asked && kProbeBuild) c->realm = en::core::Realm::Eval;
     if (asked) {
@@ -159,15 +195,18 @@ void read_content(Shell& s) noexcept {
     }
     log(Line("content").flag("overrides", c->folder).num("files", c->overrides.size()).num("refused", c->refused)
             .word("realm", c->realm == en::core::Realm::Eval ? "eval" : "game"));
+    auto* from = new ContentRead(*c);  // T10's own copy: the folder is watched from what was read here
     s.content.store(c, std::memory_order_release);
     SetEvent(s.wake);
+    s.watch_from.store(from, std::memory_order_release);
+    if (s.watch_wake != nullptr) SetEvent(s.watch_wake);
   });
 }
 
 bool content_tick(Shell& s, en::core::Core& core) noexcept {
   return en::proto::ffi_guard(en::proto::Component::DllMain, false, [&] {
     ContentRead* c = s.content.exchange(nullptr, std::memory_order_acq_rel);
-    if (c == nullptr) return false;
+    if (c == nullptr) return take_next(s, core);
     std::vector<en::core::ContentFile> files = en::core::builtin_content();
     for (const en::core::ContentFile& f : c->overrides) files.push_back(f);
     const std::vector<en::core::ContentError> errors = core.load_content(files, c->realm);
@@ -179,7 +218,8 @@ bool content_tick(Shell& s, en::core::Core& core) noexcept {
     // The errors by count alone: their words name the file's keys, and the log takes words of its own shape only.
     log(Line("content_load").flag("ok", errors.empty()).num("files", files.size()).num("errors", errors.size())
             .num("personas", core.directory().size()).num("bound", core.directory().index().rows())
-            .num("warnings", warnings.size()).num("disabled", core.directory().pack().disabled_personas.size()),
+            .num("warnings", warnings.size()).num("disabled", core.directory().pack().disabled_personas.size())
+            .flag("checks", !s.build_key.empty() && core.identity().checks().record(s.build_key).build == s.build_key),
         errors.empty() && warnings.empty() ? LogLevel::Info : LogLevel::Warn);
     // Shown to the player once (NPC §4.7): the first warning's file, key and line in fixed words, and how many more.
     // Draft words, for review.
@@ -189,6 +229,7 @@ bool content_tick(Shell& s, en::core::Core& core) noexcept {
                                                      : "EldenNet content warning: ") +
                          en::core::describe(shown.front());
       if (shown.size() > 1) text += " (and " + std::to_string(shown.size() - 1) + " more)";
+      s.content_said = text;
       s.content_notice = std::move(text);
     }
     c->overrides.clear();
@@ -198,6 +239,19 @@ bool content_tick(Shell& s, en::core::Core& core) noexcept {
 
 void conversation_out(Shell& s, en::core::Outputs& out) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    // The talk key, before what it opened: a press that opens nothing may say nothing on the screen. Whom it was for by
+    // the content's own id; with no one, the nearest character's row, which the content may not know.
+    if (out.filmed) log(Line("filmed").flag("on", *out.filmed));  // a scene of the game's own (scene.hpp)
+    if (out.spoke) log(Line("not_silent").num("row", *out.spoke));  // recorded as having no line of the game's own
+    if (out.key) {
+      Line l("key");
+      l.word("what", out.key->what).word("who", out.key->who.empty() ? std::string_view("none") : std::string_view(out.key->who));
+      if (out.key->row != 0) {
+        l.num("row", out.key->row).num("model", out.key->model)
+            .num("dm", static_cast<std::uint64_t>(std::clamp(out.key->m, 0.0f, 1000.0f) * 10.0f));
+      }
+      log(l);
+    }
     for (const en::proto::RequestId id : out.cancels) ai_cancel(s, id);
     // The model calls' record (en-core's calls.hpp): each request's row and the pages shown, before the requests go,
     // so that one the model client does not take ends its row.

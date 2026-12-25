@@ -67,6 +67,8 @@ ReadHealth sample_health() {
   h.of(Group::Status) = {GroupState::Untested, false, 0};
   h.task_us_last = 187;
   h.task_us_p99 = 412;
+  h.strikers_known = false;
+  h.player_striker_known = true;
   return h;
 }
 
@@ -88,12 +90,14 @@ Player sample_player() {
   p.riding = true;
   p.locked_on = handle(2);
   p.last_hit_by = handle(3);
+  p.felled_by = handle(4);
   p.throw_state = 4;
+  p.reels = true;
   p.roundtable = true;
   p.statuses = bit_of(Status::Frostbite) | bit_of(Status::DeathBlight);
   p.block = BlockId::of(97, 44, 41, 3);
   p.pos = {-1234.5f, 0.25f, 9876.125f};
-  p.gear = {11, 22, 33, 44, 55, 66};
+  p.gear = {11, 22, 33, 44, 55, 66, Hold::RightInBoth};
   p.boss_flag = true;
   return p;
 }
@@ -109,13 +113,18 @@ Chr sample_chr(std::uint32_t n) {
   c.hp = {n * 10, n * 10 + 5};
   c.dead = n % 2 == 1;
   if (n % 3 == 0) c.last_hit_by = handle(n);
+  if (n % 4 == 1) c.felled_by = handle(n + 1);
   c.recv_dmg_type = -static_cast<std::int32_t>(n);
   c.throw_state = static_cast<std::uint8_t>(n % 6);
+  c.reels = n % 3 == 1;
   c.dist_m = 0.5f * static_cast<float>(n);
   c.bearing_deg = -179.75f + static_cast<float>(n);
   c.on_screen = n % 2 == 0;
   c.statuses = n % 4 == 0 ? bit_of(Status::Poison) : StatusSet::None;
   if (n % 5 == 0) c.asleep = n % 10 == 0;
+  if (n % 4 == 0) c.off = n % 8 == 0;
+  if (n % 3 == 1) c.rests = n % 2 == 0;
+  if (n % 5 == 1) c.noticed = n % 2 == 1;
   c.block = BlockId::of(96, static_cast<std::uint8_t>(n), 0, 0);
   c.pos = {static_cast<float>(n), -static_cast<float>(n), 1.5f};
   return c;
@@ -139,7 +148,7 @@ WorldSnapshot sample_snapshot() {
   s.session = {MultiplayRole::Host, true, LobbyState::None, 1, true, true};
   s.life = {true, Screen::InGame, 4'000'000'000u};
   s.ui = {HudState::PopupMenu, std::uint16_t{65535}, 4'200'000'000u, true, true, ChrHandle{0xFFFF'FFFF'1040'0007ull},
-          4'100'000'001u};
+          4'100'000'001u, true, 3u, true, ChrHandle{0xFFFF'FFFF'1040'0008ull}};
   s.player = sample_player();
   s.place = Place{123'456u, fs<32>("invented_vale"), true, true};
   s.clock = Clock{23, 59};
@@ -187,9 +196,16 @@ TEST_CASE("every snapshot type survives a round trip, every field away from its 
   round_trip(Capabilities{bit_of(Group::Session) | bit_of(Group::Text) | bit_of(Group::Status)});
   round_trip(Meter{1, 2});
   round_trip(Session{MultiplayRole::Invader, true, LobbyState::Joined, 4, true, false});
+  round_trip(Session{MultiplayRole::Unknown, false, LobbyState::Unknown, 1, false, true, false, false, false});
   round_trip(Life{true, Screen::Title, std::nullopt});
   round_trip(sample_player());
   round_trip(Place{std::nullopt, RegionKey{}, false, true});
+  round_trip(Place{501u, RegionKey{}, false, true, PlaceKind::Grace, 12.5f, 701u, 990.0f});
+  Place at_grace{501u, RegionKey{}, false, true};
+  at_grace.grace = NearGrace{4.5f, -30.0f, {1.0f, 2.0f, 3.0f}};  // O242
+  round_trip(at_grace);
+  // What the reader does not know of a place is not said, so an older record reads as it did.
+  CHECK(json(Place{501u, RegionKey{}, false, true}).size() == 4);
   round_trip(sample_chr(9));
   round_trip(sample_camera());
   round_trip(sample_snapshot());

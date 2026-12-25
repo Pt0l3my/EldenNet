@@ -69,6 +69,7 @@ const char* to_string(HintVerb v) {
     case HintVerb::Speak: return "speak";
     case HintVerb::Answer: return "answer";
     case HintVerb::Next: return "next";
+    case HintVerb::CallOut: return "call_out";
   }
   return "speak";
 }
@@ -187,7 +188,7 @@ constexpr std::array kPageKinds = {PageKind::Speech, PageKind::Card, PageKind::F
 constexpr std::array kSurfaces = {Surface::LowerThird, Surface::HistoryStrip};
 constexpr std::array kBoxViews = {BoxView::Closed, BoxView::Open, BoxView::Strip};
 constexpr std::array kWhos = {HistoryLine::Who::Tarnished, HistoryLine::Who::Npc};
-constexpr std::array kHintVerbs = {HintVerb::Speak, HintVerb::Answer, HintVerb::Next};
+constexpr std::array kHintVerbs = {HintVerb::Speak, HintVerb::Answer, HintVerb::Next, HintVerb::CallOut};
 constexpr std::array kToastLevels = {ToastLevel::Info, ToastLevel::Warning, ToastLevel::Error};
 constexpr std::array kOpenVias = {OpenVia::TalkKey, OpenVia::PadChord};
 constexpr std::array kCloseReasons = {CloseReason::Escape,  CloseReason::FocusLost, CloseReason::InputLost,
@@ -244,7 +245,8 @@ void read(const json& j, const At& at, ChatBox& out) {
   Fields(j, at)("view", out.view)("conv", out.conv)("state", out.state)("partner", out.partner)(
       "heard_by", out.heard_by)("heard_keys", out.heard_keys)("history", out.history)("draft", out.draft)(
       "max_chars", out.max_chars)("max_bytes", out.max_bytes)("returned", out.returned)(
-      "returned_text", out.returned_text)("returned_note", out.returned_note)
+      "returned_text", out.returned_text)("returned_note", out.returned_note)("callout", out.callout)(
+      "portrait", out.portrait)("portrait_journey", out.portrait_journey)
       .done();
 }
 
@@ -423,7 +425,10 @@ json write(const ChatBox& v) {
           {"max_bytes", v.max_bytes},
           {"returned", v.returned},
           {"returned_text", v.returned_text},
-          {"returned_note", v.returned_note}};
+          {"returned_note", v.returned_note},
+          {"callout", v.callout},
+          {"portrait", v.portrait},
+          {"portrait_journey", v.portrait_journey}};
 }
 
 json write(const TalkHint& v) { return {{"verb", to_string(v.verb)}, {"name", v.name}, {"target", v.target.raw}}; }

@@ -1,0 +1,6 @@
+# The scripted model for v17-gideon-ofnir.toml (mockllm): one short reply, in our own words.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "That is a longer story than the road allows."

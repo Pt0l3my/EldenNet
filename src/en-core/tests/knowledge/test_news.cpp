@@ -4,6 +4,10 @@
 // the strings held to block 7's template word for word. Invented data: the pilot's test catalogue and fixture states.
 #include <doctest.h>
 
+#include <algorithm>
+#include <optional>
+#include <set>
+#include <span>
 #include <string>
 #include <toml.hpp>
 #include <vector>
@@ -32,8 +36,17 @@ struct World {
 };
 
 // The pilot's overrides with test_stake bound beside him, test_only, at an invented row.
-World world() {
+World world(std::string_view castle_about = {}) {
   std::vector<ContentFile> files = builtin_content();
+  if (!castle_about.empty()) {  // the castle's news is of this one in place of its lord
+    for (ContentFile& f : files) {
+      if (f.path != kWorldStagesPath) continue;
+      const std::string_view from = "about   = \"godrick\"";
+      const auto at = f.text.find(from);
+      REQUIRE(at != std::string::npos);
+      f.text.replace(at, from.size(), "about   = \"" + std::string(castle_about) + "\"");
+    }
+  }
   for (ContentFile& f : files_under("tests/scenarios/talk/pilot-overrides/", ContentOrigin::Override)) {
     if (f.path == "identity/personas.toml") {
       f.text +=
@@ -217,6 +230,10 @@ TEST_CASE("the news cue's cooldown is the player's reactions.news.cooldown_s (O3
         r.cooldown_ms = 120'000;
         const std::optional<Cue> long_wait = w.knowledge.cue(p, fs, view, r);
         CHECK((!long_wait || long_wait->item != first->item));
+        // The player's switch off: no cue at all, whatever the cooldown.
+        r.on = false;
+        r.cued.clear();
+        CHECK_FALSE(w.knowledge.cue(p, fs, view, r));
       }
     }
   }
@@ -226,5 +243,114 @@ TEST_CASE("the news cue's cooldown is the player's reactions.news.cooldown_s (O3
   CHECK(b.reactions.at(Reaction::News).cooldown_s == 60);
   b.reactions.at(Reaction::News).cooldown_s = 21601;
   CHECK(check_behaviour(b) == std::optional<std::string>("reactions.news.cooldown_s"));
+  CHECK(ConversationWorld{}.news);
   CHECK(ConversationWorld{}.news_cooldown_ms == 60000);
+}
+
+TEST_CASE("the land's news of someone never comes to that one: near, by word or by the sky") {
+  const auto castle = [](const World& w, std::string_view who) -> std::optional<Known> {
+    const FlagState fs = state(w, "after_godrick");
+    for (const Known& k : w.knowledge.known(w.persona(who), fs, w.knowledge.derive(fs))) {
+      if (k.item == "w:castle_fallen") return k;
+    }
+    return std::nullopt;
+  };
+  // Whom it is of changes nothing for anyone else.
+  const World shipped = world();
+  const auto heard = castle(shipped, "roderika");
+  REQUIRE(heard);
+  const World hers = world("roderika");
+  CHECK(castle(hers, "kale") == castle(shipped, "kale"));
+  // She has it by a tie or a segment of her own, or not at all.
+  const auto own = castle(hers, "roderika");
+  CHECK_MESSAGE((!own || own->path == Path::Own || own->path == Path::Tie), to_string(own ? own->path : Path::Word));
+  // Someone with neither: nothing is left of it.
+  std::size_t gone = 0;
+  for (const auto& p : shipped.pack.personas) {
+    const auto k = castle(shipped, p.id);
+    if (!k || k->path == Path::Own || k->path == Path::Tie || p.id == "godrick") continue;
+    if (++gone > 1) continue;  // one is enough: a content load each
+    CHECK_FALSE(castle(world(p.id), p.id));
+  }
+  CHECK(gone > 0);
+}
+
+TEST_CASE("History › World: the changes that hold, the weightiest first, and who of the people asked for has heard") {
+  const World w = world();
+  const auto told_nothing = [](std::string_view) { return std::vector<Seen>{}; };
+  std::vector<std::string> everyone;
+  for (const auto& p : w.pack.personas) everyone.push_back(p.id);
+  const auto news = [&](const std::string& name, std::span<const std::string> people) {
+    const FlagState fs = state(w, name);
+    return w.knowledge.world_news(fs, w.knowledge.derive(fs), people, told_nothing);
+  };
+  // Nothing has come to pass: nothing is said, and no flag read says nothing either (SP1, SP6).
+  CHECK(news("fresh", everyone) == proto::WorldNews{});
+  const FlagState unread = w.knowledge.unread();
+  CHECK(w.knowledge.world_news(unread, w.knowledge.derive(unread), everyone, told_nothing) == proto::WorldNews{});
+  // One change: the stage's own words, its short as a title; who has heard is what each one's grounding knows.
+  const proto::WorldNews one = news("after_godrick", everyone);
+  REQUIRE(one.changes.size() == 1);
+  CHECK(one.changes[0].title == "The fall of the castle on the cliffs");
+  const auto castle = std::find_if(w.knowledge.stages().begin(), w.knowledge.stages().end(),
+                                   [](const WorldStage& s) { return s.id == "castle_fallen"; });
+  REQUIRE(castle != w.knowledge.stages().end());
+  CHECK(one.changes[0].line == castle->line);
+  const FlagState fs = state(w, "after_godrick");
+  const WorldView view = w.knowledge.derive(fs);
+  std::size_t heard = 0;
+  for (std::size_t p = 0; p < everyone.size(); ++p) {
+    const auto known = w.knowledge.known(p, fs, view);
+    const auto k = std::find_if(known.begin(), known.end(), [](const Known& x) { return x.item == "w:castle_fallen"; });
+    const auto h = std::find_if(one.heard.begin(), one.heard.end(),
+                                [&](const proto::WorldHeard& x) { return x.person == everyone[p]; });
+    CAPTURE(everyone[p]);
+    REQUIRE((k != known.end()) == (h != one.heard.end()));
+    if (k == known.end()) continue;
+    ++heard;
+    CHECK(h->as == (k->certainty == Certainty::Fact     ? proto::HeardAs::Fact
+                    : k->certainty == Certainty::Belief ? proto::HeardAs::Belief
+                                                        : proto::HeardAs::Rumour));
+  }
+  CHECK(heard > 0);
+  CHECK(heard < everyone.size());
+  // Only the people asked for, and a name the content has no profile for is nobody.
+  const std::vector<std::string> two = {"roderika", "nobody_of_ours"};
+  const proto::WorldNews hers = news("after_godrick", two);
+  CHECK(hers.changes == one.changes);
+  REQUIRE(hers.heard.size() == 1);
+  CHECK(hers.heard[0].person == "roderika");
+  // Someone who has not heard, but was told at an earlier meeting: it stays with them (MEM §12.7).
+  const auto deaf = std::find_if(everyone.begin(), everyone.end(), [&](const std::string& id) {
+    return std::none_of(one.heard.begin(), one.heard.end(), [&](const auto& x) { return x.person == id; });
+  });
+  REQUIRE(deaf != everyone.end());
+  const std::vector<std::string> only = {*deaf};
+  const proto::WorldNews kept = w.knowledge.world_news(fs, view, only, [](std::string_view) {
+    return std::vector<Seen>{{"w:castle_fallen", Certainty::Belief}};
+  });
+  CAPTURE(*deaf);
+  REQUIRE(kept.heard.size() == 1);
+  CHECK(kept.heard[0].as == proto::HeardAs::Belief);
+  // Every stage holds: by rank, and the burning gives way to the ash that came of it, for the land and for each who
+  // knows of the ash.
+  const proto::WorldNews all = news("ashen", everyone);
+  REQUIRE(all.changes.size() == w.knowledge.stages().size() - 1);
+  CHECK(all.changes.front().title == "The royal capital buried in ash");
+  std::vector<int> ranks;
+  for (const proto::WorldChange& c : all.changes) {
+    CHECK(c.title != "The burning of the great tree");
+    for (const WorldStage& s : w.knowledge.stages()) {
+      if (s.line == c.line) ranks.push_back(s.rank);
+    }
+  }
+  CHECK(ranks.size() == all.changes.size());
+  CHECK(std::is_sorted(ranks.rbegin(), ranks.rend()));
+  std::set<std::string> ash, burning;
+  for (const proto::WorldHeard& h : all.heard) {
+    if (h.title == "The royal capital buried in ash") ash.insert(h.person);
+    if (h.title == "The burning of the great tree") burning.insert(h.person);
+  }
+  CHECK_FALSE(ash.empty());
+  for (const std::string& id : burning) CHECK(ash.count(id) == 0);
 }

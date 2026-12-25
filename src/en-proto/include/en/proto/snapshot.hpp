@@ -67,6 +67,8 @@ enum class LobbyState : std::uint8_t { Unknown, None, Hosting, Joined, Other };
 enum class Screen : std::uint8_t { Unknown, InGame, Loading, Title };
 enum class HudState : std::uint8_t { Unknown, HideAll, ShowAll, PopupMenu, Default };
 enum class BodyType : std::uint8_t { Unknown, A, B };
+// How the weapons are held: one in each hand, or the right or the left hand's in both.
+enum class Hold : std::uint8_t { Unknown, OneEach, RightInBoth, LeftInBoth };
 
 // DESIGN §9.9's seven statuses, and their flag set (bit i is the status of value i). Empty until S8 verifies them.
 enum class Status : std::uint8_t { Frostbite, Poison, ScarletRot, Sleep, Hemorrhage, Madness, DeathBlight };
@@ -117,6 +119,12 @@ struct ReadHealth {
   std::array<GroupHealth, kGroupCount> groups{};  // by Group's value
   std::uint32_t task_us_last = 0;                 // the last task invocation's time, µs
   std::uint32_t task_us_p99 = 0;                  // the 99th percentile of the C13 histogram, µs
+  // Whether this build has a place for last_hit_by. Where it has none, an empty last_hit_by is "not known", never "no
+  // one" (Engine's K355).
+  bool strikers_known = true;
+  // Whether the player's own last_hit_by was read in this snapshot, from the game's talk record (Engine's K401): a
+  // build may have that and no place for the others'. It says who struck last and never when. False until it is read.
+  bool player_striker_known = false;
 
   [[nodiscard]] constexpr GroupHealth& of(Group g) noexcept { return groups[static_cast<std::size_t>(g)]; }
   [[nodiscard]] constexpr const GroupHealth& of(Group g) const noexcept { return groups[static_cast<std::size_t>(g)]; }
@@ -148,6 +156,11 @@ struct Session {
   std::uint8_t player_set_len = 0;  // the player set's entries that are not of an NPC type (DESIGN §3.4)
   bool anticheat = false;           // C14
   bool ersc_loaded = false;         // C14
+  // Which of the three the game's table carries (DESIGN §3.4, O230): one it does not carry is never read, and says
+  // nothing; one it does carry must read as solo. True until the reader says otherwise, so nothing passes by default.
+  bool carries_role = true;
+  bool carries_my_world = true;
+  bool carries_lobby = true;
 
   friend constexpr bool operator==(const Session&, const Session&) = default;
 };
@@ -165,17 +178,43 @@ struct Ui {
   std::optional<std::uint16_t> banner;         // empty when 0 or -1
   std::optional<std::uint32_t> popup_talk_id;  // the popup's; empty when negative
   bool talk_cam = false;                       // the talk camera's id is not -1
-  bool subtitles_on = false;                   // the game's own setting
+  // The game's own setting, off only where the game was read and says so: a build may have no place for it, and a line is
+  // then shown as the game shows its own by default.
+  std::optional<bool> subtitles_on;
   // The game's own record of the talk under way, where the layout binds it (WHY§1309): who speaks, and the id of
   // the line being spoken (the game's own number for the line, none of its words). Each is empty where the record
   // holds none or was not read.
   std::optional<ChrHandle> talk_speaker;
   std::optional<std::uint32_t> talk_line;
+  // A line of the game's own stands on the screen as a subtitle, a talk's or an event's (WHY§1748). It outlasts the
+  // record's speaker by up to half a second, once by almost four, so the talk is over when both are. False where the
+  // build places neither.
+  bool subtitle = false;
+  // The game's own offer of an act with a character at hand (the prompt to talk to one, and its like), where the
+  // build places the offer's two objects and the layout binds their rows (confirmed by the thirty-fourth round):
+  // the kind of act offered, by the game's own number, empty where it offers none; whether the offer is on screen,
+  // empty where that was not read; and the character the offer is with, empty where there is none. From the end of
+  // a talk the offer is gone until the game lets the player act again.
+  std::optional<std::uint32_t> offer_kind;
+  std::optional<bool> offer_shown;
+  std::optional<ChrHandle> offer_at_hand;
 
   friend constexpr bool operator==(const Ui&, const Ui&) = default;
 };
 
-// The six pieces worn, by their equipment row ids; names come through ResolveText (DESIGN §4.5).
+// The kinds of the game's items whose names lie in tables of their own (K465): a number names nothing without its kind.
+// Arrows and bolts are weapons here, as they are in the game's tables.
+enum class ItemKind : std::uint8_t { Goods, Weapon, Armour, Talisman, Ash };
+inline constexpr std::size_t kItemKinds = 5;
+// The number that an item's name goes by: a weapon's own number has its level in its last two digits, and the name's has
+// nothing there.
+[[nodiscard]] constexpr std::uint32_t item_name_id(ItemKind kind, std::uint32_t number) noexcept {
+  return kind == ItemKind::Weapon ? number - number % 100 : number;
+}
+
+// The weapon in each hand and the four pieces worn, by their own numbers; 0: not read, or none. Their names come through
+// ResolveText (DESIGN §4.5), by item_name_id. A weapon in both hands leaves the other hand's number as it is: that one is
+// on the back, and `hold` says so.
 struct Gear {
   std::uint32_t right_weapon = 0;
   std::uint32_t left_weapon = 0;
@@ -183,6 +222,7 @@ struct Gear {
   std::uint32_t chest = 0;
   std::uint32_t hands = 0;
   std::uint32_t legs = 0;
+  Hold hold = Hold::Unknown;
 
   friend constexpr bool operator==(const Gear&, const Gear&) = default;
 };
@@ -202,7 +242,9 @@ struct Player {
   bool riding = false;  // ride state 5
   std::optional<ChrHandle> locked_on;
   std::optional<ChrHandle> last_hit_by;
+  std::optional<ChrHandle> felled_by;    // who felled it, where the build tells (a death's, never a blow's)
   std::uint8_t throw_state = 0;  // the throw module
+  bool reels = false;            // a blow has it reeling, where the build tells
   bool roundtable = false;       // the Roundtable's effect in the list (ARCH §7.1)
   StatusSet statuses = StatusSet::None;
   BlockId block;
@@ -213,11 +255,33 @@ struct Player {
   friend constexpr bool operator==(const Player&, const Player&) = default;
 };
 
+// What a place's name is of: a point of the map, or a grace.
+enum class PlaceKind : std::uint8_t { Point, Grace };
+
+// Where the nearest lit grace stands (O242), whatever else is nearer: as a character's place is told, from the player
+// and in the snapshot's own metres.
+struct NearGrace {
+  float m = 0;            // how far off it is
+  float bearing_deg = 0;  // against the camera's forward; NaN without the camera
+  std::array<float, 3> pos{};
+
+  friend constexpr bool operator==(const NearGrace&, const NearGrace&) = default;
+};
+
 struct Place {
-  std::optional<std::uint32_t> place_id;  // empty when 0 or less
+  // The number of the place's name: of the nearest point of the map within reach that the character has found, else of
+  // the nearest lit grace within reach (Engine's K439 and K478). Empty: neither is near; never a guess.
+  std::optional<std::uint32_t> place_id;
   RegionKey region;                       // regions.toml's key; the core's (see RegionKey)
   bool legacy = false;                    // area < 30
   bool overworld = false;                 // area 60 or 61
+  std::optional<PlaceKind> place_kind{};  // with place_id, where the reader knows it
+  std::optional<float> place_m{};         // likewise: how far off it is, m
+  // The number of the area's name at the nearest grace on the same map, lit or not, and how far off that grace is,
+  // whatever the distance. A key for the core from the game's numbers to regions.toml's: never shown, never a place found.
+  std::optional<std::uint32_t> area_id{};
+  std::optional<float> area_m{};
+  std::optional<NearGrace> grace{};  // the nearest lit grace, where one is near and the player's own place is known
 
   friend constexpr bool operator==(const Place&, const Place&) = default;
 };
@@ -257,6 +321,9 @@ struct Boss {
   friend constexpr bool operator==(const Boss&, const Boss&) = default;
 };
 
+// Chr::kind of an NPC called to a fight by its sign (ER01 §5.2): a phantom of them, not the body they live in.
+inline constexpr std::uint8_t kChrTypeWhiteSummonNpc = 19;
+
 struct Chr {
   ChrHandle handle;
   std::uint32_t param = 0;  // its NpcParam row
@@ -267,13 +334,21 @@ struct Chr {
   Meter hp;
   bool dead = false;
   std::optional<ChrHandle> last_hit_by;
+  std::optional<ChrHandle> felled_by;  // who felled it, where the build tells: last_hit_by is a blow's
   std::int32_t recv_dmg_type = 0;
   std::uint8_t throw_state = 0;
+  bool reels = false;     // a blow has it reeling, where the build tells
   float dist_m = 0;       // |pos - player.pos|, computed by us
   float bearing_deg = 0;  // against the camera's forward; NaN without the camera
   bool on_screen = false;
   StatusSet statuses = StatusSet::None;
   std::optional<bool> asleep;  // empty until S8
+  // It rests in a pose (sits, lies or leans), and it has noticed the player: each empty where the build's table has no
+  // confirmed place for it, and of the dead.
+  std::optional<bool> rests;
+  std::optional<bool> noticed;
+  // Switched off by the game: loaded, and not there. Empty where not read; the core fills it then (en-core's There).
+  std::optional<bool> off;
   BlockId block;
   std::array<float, 3> pos{};
 
@@ -311,7 +386,7 @@ struct ParamField {
 struct ParamRowInfo {
   ParamKind param = ParamKind::NpcParam;
   std::uint32_t id = 0;
-  FixedVector<ParamField, 8> fields;
+  FixedVector<ParamField, 8> fields;  // empty: the game's table was read and has no such row
 
   friend constexpr bool operator==(const ParamRowInfo&, const ParamRowInfo&) = default;
 };
@@ -351,8 +426,10 @@ const char* to_string(LobbyState v) noexcept;
 const char* to_string(Screen v) noexcept;
 const char* to_string(HudState v) noexcept;
 const char* to_string(BodyType v) noexcept;
+const char* to_string(Hold v) noexcept;
 const char* to_string(Status v) noexcept;
 const char* to_string(ParamKind v) noexcept;
+const char* to_string(PlaceKind v) noexcept;  // "point", "grace"
 const char* to_string(Group v) noexcept;  // lower case, as the design writes them: "session", "world", ...
 const char* to_string(GroupState v) noexcept;
 
@@ -378,6 +455,8 @@ void to_json(nlohmann::json& j, HudState v);
 void from_json(const nlohmann::json& j, HudState& v);
 void to_json(nlohmann::json& j, BodyType v);
 void from_json(const nlohmann::json& j, BodyType& v);
+void to_json(nlohmann::json& j, Hold v);
+void from_json(const nlohmann::json& j, Hold& v);
 void to_json(nlohmann::json& j, Status v);
 void from_json(const nlohmann::json& j, Status& v);
 void to_json(nlohmann::json& j, StatusSet v);

@@ -1,0 +1,41 @@
+# Somebody the Tarnished calls before a great foe, once the game's own lines of the great foe's kind and of their own can
+# be told (the scenario's own record of the two checks): they fight the bar's holder beside the Tarnished, and say so.
+# The same fight as called_to_a_fight_held.scn, where neither check has passed and nothing is said. The great foe is no
+# character of ours and says nothing. Our own places and numbers.
+route called-to-a-fight
+mode core
+seeds 5
+step 250
+end 120000
+table shipped
+check s3.observer
+check s3.detector.boss:900100
+check s3.detector.persona:rogier
+
+at 0      spawn player hp=1000/1000 pos=0,0,0
+at 0      place 61001
+at 0      spawn lord param=900100 team=6 pos=0,0,60 hp=5000/5000
+at 12000  spawn helper param=533250014 team=2 pos=3,0,0 hp=900/900
+at 30000  move player to=0,0,46 over=4000
+at 30000  move helper to=3,0,54 over=4000
+at 34000  boss lord on
+at 38000  hit helper -> lord dmg=150
+at 41000  hit lord -> helper dmg=60
+at 46000  hit player -> lord dmg=400
+at 52000  hit lord -> helper dmg=400
+at 58000  hit helper -> lord dmg=150
+at 64000  hit lord -> player dmg=200
+at 70000  hit lord -> helper dmg=250
+at 76000  hit player -> lord dmg=400
+at 84000  kill lord by=player
+at 87000  boss lord off
+
+expect event BossFightStarted within 34000..35000
+expect event Struck subject=helper within 41000..42000
+expect event LowHp subject=helper within 70000..71000
+expect event Engaged subject=helper within 34000..34500
+expect line speaker=helper trigger=engaged within 34000..37500
+expect line speaker=helper trigger=low_hp within 70000..74000
+expect line speaker=helper trigger=foe_fell within 84000..87000
+expect no line speaker=lord
+expect no line class=ambient within 34000..87000

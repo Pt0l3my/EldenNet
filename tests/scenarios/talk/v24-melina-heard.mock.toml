@@ -1,0 +1,12 @@
+# The scripted model for v24-melina-heard.toml (mockllm): short replies, in our own words.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "I cannot say more of it yet."
+
+[[reply]]
+text = "Rest first, and then we will speak."
+
+[[reply]]
+text = "The road is long, and I will be here."

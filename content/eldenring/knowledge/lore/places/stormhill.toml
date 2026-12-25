@@ -10,7 +10,7 @@ schema = 1
 id      = "lore.places.stormhill.hill"
 when    = ["true"]
 spoiler = 0
-topics  = ["hill", "hill road", "gale", "wind"]
+topics  = ["hill", "hill road", "gale", "windy", "this wind", "wind here", "so much wind", "all this wind", "the wind always", "the wind blow"]
 see     = ["lore.places.limgrave.roads", "lore.places.limgrave.castle"]
 src     = ["lore-note:places.stormhill.hill"]
 lexicon = ["Stormgate", "Castle"]
@@ -23,7 +23,8 @@ text    = "North of the Stormgate the road climbs through Stormhill, bare and wi
   id      = "shack"
   subjects = ["npc:roderika"]
   topics  = ["shack", "hut"]
-  text    = "A shack stands by the Stormhill road a little way past the Stormgate, and travellers shelter there from the gale."
+  lexicon = ["Shack"]
+  text    = "The Stormhill Shack stands by the road a little way past the Stormgate, and travellers shelter there from the gale."
 
   [[entry.part]]
   id      = "wolves"
@@ -32,13 +33,20 @@ text    = "North of the Stormgate the road climbs through Stormhill, bare and wi
 
   [[entry.part]]
   id      = "giant"
-  topics  = ["giant", "gate"]
+  topics  = ["gate", "troll", "ogre", "a giant", "the giant", "any giants", "there giants"]
   text    = "A troll keeps watch above the Stormgate with the soldiers, and comes down on those who force it."
 
   [[entry.part]]
   id      = "carriages"
   topics  = ["carriage", "wagon", "chained"]
   text    = "Great carriages are hauled along the Stormhill road by chained trolls, under guard."
+
+  # B28: a landmark.
+  [[entry.part]]
+  id      = "warmaster"
+  topics  = ["warmaster", "arts of war"]
+  lexicon = ["Warmaster", "Shack"]
+  text    = "The Warmaster's Shack stands on Stormhill, east of the castle, and is known as a place to learn the arts of war."
 
 [[entry]]
 id      = "lore.places.stormhill.tower"

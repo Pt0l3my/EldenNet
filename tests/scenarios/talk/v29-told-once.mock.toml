@@ -1,0 +1,21 @@
+# V29: the stand-in's replies, plain on purpose: none tells the thing that the test counts.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "You have come a fair way."
+
+[[reply]]
+text = "As well as most do."
+
+[[reply]]
+text = "You have eyes. Look for yourself."
+
+[[reply]]
+text = "That is a long tale."
+
+[[reply]]
+text = "Less than you might think."
+
+[[reply]]
+text = "Think on it a while."

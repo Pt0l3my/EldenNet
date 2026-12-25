@@ -441,7 +441,7 @@ TEST_CASE("oracle (MEM 9.6): Keep keeps every row in a new epoch, and a later cr
       "persona, key"};
   std::vector<std::vector<std::string>> before;
   for (const std::string& q : first) before.push_back(rows(file, q));
-  REQUIRE(before[3].size() == 3);  // v1 to v3
+  REQUIRE(before[3].size() == 6);  // Kalé's v1 to v3, and the Lantern-Keeper's, who only stood by
   REQUIRE(before[4].size() == 1);  // lived v1
   REQUIRE(before[5].size() == 1);  // slew:godrick's proof, which v3 promoted: kept as long as v3 is
   // An older save, after A's conversation and its job, before C's: the choice, Keep, and a new conversation.
@@ -694,7 +694,7 @@ TEST_CASE("oracle (MEM 8.3, 8.6): the eval's database files hold no text that mu
   // name, one no line types, and its files are read byte by byte, the WAL, backups and archives included.
   const std::string canary = "Quillfeather";
   for (const char* name : {"wren_and_kale.toml", "star_falls.toml", "older_save.toml", "kale_news.toml",
-                           "lantern-long-reply.toml"}) {
+                           "lantern-long-reply.toml", "felled_in_sight.toml"}) {
     CAPTURE(name);
     EvalScenario s = scenario(name);
     s.store = true;

@@ -9,7 +9,7 @@ id      = "lore.peoples.soldiery.hosts"
 audience = ["kind:folk", "kind:warrior", "kind:soldier", "kind:noble", "kind:robber"]
 when    = ["true"]
 spoiler = 0
-topics  = ["soldiers", "colours", "host"]
+topics  = ["soldiers", "colours", "army", "lord's host", "great host"]
 src     = ["lore-note:peoples.soldiery.hosts"]
 content = "base"
 drafted = "assisted"
@@ -20,3 +20,30 @@ text    = "Each lord's soldiers still wear his colours and hold his ground, long
   id      = "masterless"
   topics  = ["masterless", "sword for hire", "mercenary", "fort"]
   text    = "Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own."
+
+# B39: The hired riders by name. Apart from the hosts, whose lines would bring this one along.
+[[entry]]
+id      = "lore.peoples.soldiery.kaiden"
+audience = ["kind:warrior", "kind:soldier", "kind:traveller", "kind:tarnished", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["kaiden", "northern rider", "northern horsemen"]
+src     = ["lore-note:peoples.soldiery.kaiden"]
+lexicon = ["Kaiden"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other riders."
+
+# B39: The helmed madmen; who locks them in is not known.
+[[entry]]
+id      = "lore.peoples.soldiery.helmed"
+audience = ["kind:warrior", "kind:soldier", "kind:traveller", "kind:tarnished", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["pumpkin", "pumpkin head", "round helm", "helmed madman"]
+src     = ["lore-note:peoples.soldiery.helmed"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a fight is near."

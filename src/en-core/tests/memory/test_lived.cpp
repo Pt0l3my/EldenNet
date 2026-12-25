@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "en/core/core.hpp"
+#include "en/core/light_check.hpp"
 #include "en/core/lived.hpp"
 
 using namespace en;
@@ -43,7 +44,7 @@ LivedJobInput input(std::int8_t disposition = -1) {
                           keep("k5", Keepsake::Basis::Seen, 0.9, 5 * kHour, "They warned me of the soldiers.")};
   in.journal.keepsakes[1].check_key = "slew:godrick";
   in.seeks = {"Make a living without dying for it"};
-  in.people = {{"P1", "the Tarnished"}};
+  in.people = lived_people(in.journal, {});
   return in;
 }
 
@@ -148,6 +149,16 @@ TEST_CASE("lived: MEM §13.5's rules, each with a fixture that just fails it") {
   CHECK(validate_lived(reply(json::array({toward("wary", {"k3"}, "He is quick to strike.")})), "stop", in, check)
             ->towards.empty());
   CHECK(validate_lived("no", "stop", in, check).error() == JobFailure::Parse);
+  // An entry holding a light key its prompt left live drops (O224); with no keys it stands.
+  LightKeys keys;
+  keys.words = {light_key("vexillum")->fingerprint};
+  const std::string vex = reply(json::array({toward("wary", {"k3"}, "The Tarnished carries the vexillum.")}));
+  CHECK(validate_lived(vex, "stop", in, check)->towards.size() == 1);
+  check.light = &keys;
+  const std::uint32_t before = check.dropped;
+  CHECK(validate_lived(vex, "stop", in, check)->towards.empty());
+  CHECK(check.dropped == before + 1);
+  CHECK(validate_lived(reply(json::array({toward("wary", {"k3"})})), "stop", in, check)->towards.size() == 1);
 }
 
 TEST_CASE("lived: block 8's lines, the Tarnished's first, within 100 tokens") {
@@ -163,4 +174,50 @@ TEST_CASE("lived: block 8's lines, the Tarnished's first, within 100 tokens") {
   std::size_t bytes = 0;
   for (const std::string& s : lived_lines(l)) bytes += s.size() + 1;
   CHECK(estimate_tokens(bytes) <= kLivedTokens);
+}
+
+TEST_CASE("lived: another NPC comes with its keepsakes, by its letter, with a trust of its own (MEM §13.1)") {
+  const auto name_of = [](std::string_view id) { return id == "oda" ? std::string("Oda") : std::string(); };
+  LivedJobInput in = input(0);
+  for (Keepsake& k : in.journal.keepsakes) k.about = "tarnished";
+  in.journal.keepsakes.push_back(keep("k6", Keepsake::Basis::Heard, 0.5, 6 * kHour, "Oda laughed at my prices."));
+  in.journal.keepsakes.back().about = "npc:oda";
+  in.journal.keepsakes.push_back(keep("k7", Keepsake::Basis::Heard, 0.5, 6 * kHour, "Someone unknown."));
+  in.journal.keepsakes.back().about = "npc:nobody";
+  in.people = lived_people(in.journal, name_of);
+  REQUIRE(in.people.size() == 2);  // one the content does not name has no letter
+  CHECK(in.people[1] == LivedPerson{"P2", "Oda", "npc:oda"});
+  auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  const auto m = lived_messages(pack->others, in);
+  REQUIRE(m.has_value());
+  std::string all;
+  for (const proto::Message& x : *m) all += x.joined() + "\n";
+  CHECK(all.find("k6 [0.50, heard, with P2] \"Oda laughed at my prices.\"") != std::string::npos);
+  CHECK(all.find("P2 Oda") != std::string::npos);
+  LivedCheck check;
+  check.now = 30 * kHour;
+  json t = toward("wary", {"k6"}, "Oda has a dry tongue.");
+  t["who"] = "P2";
+  t["trust_delta"] = -1;
+  auto v = validate_lived(reply(json::array({t})), "stop", in, check);
+  REQUIRE(v.has_value());
+  REQUIRE(v->towards.size() == 1);
+  CHECK(v->towards[0].who == "npc:oda");
+  CHECK(v->towards[0].trust == -1);
+  // One step an update, from where it stood; a letter nobody has is dropped.
+  in.lived = *v;
+  v = validate_lived(reply(json::array({t})), "stop", in, check);
+  REQUIRE(v.has_value());
+  CHECK(v->towards[0].trust == -2);
+  t["who"] = "P9";
+  v = validate_lived(reply(json::array({t})), "stop", in, check);
+  REQUIRE(v.has_value());
+  CHECK(v->towards.size() == 1);
+  // Block 8's own lines keep to the Tarnished; the others' come with what it remembers of those near.
+  CHECK(lived_lines(*v).empty());
+  const std::vector<std::string> near = {"oda"};
+  CHECK(lived_towards(*v, near, name_of) ==
+        std::vector<std::string>{"Of Oda, in your own words: \"Oda has a dry tongue.\""});
+  CHECK(lived_towards(*v, {}, name_of).empty());
 }

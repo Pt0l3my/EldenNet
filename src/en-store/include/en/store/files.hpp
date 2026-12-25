@@ -44,10 +44,21 @@ struct Located {
   bool create = false;            // 5: no file yet
   bool renamed = false;           // 2
   bool restored_backup = false;   // 3
+  bool no_backup = false;         // 5, where 3 found this file set aside and no sound backup of it
   bool restored_archive = false;  // 4
   bool archived_other = false;    // 3 to 5: another character's file moved to the archive
 };
 [[nodiscard]] Result<Located> locate(const SaveFolder& folder, const proto::PlaythroughKey& key, std::int64_t wall);
+
+// The folder's live files, by slot, for the list of saved characters (proposal 0014 §6): the slot and the fingerprint
+// of each name that is one of ours, with when the file (or its log) last changed, in seconds since the epoch. Nothing is
+// opened, and archived, set-aside and backup files are left out.
+struct LiveFile {
+  std::uint8_t slot = 0;
+  std::string fp8;
+  std::int64_t changed = 0;
+};
+[[nodiscard]] std::vector<LiveFile> live_files(const SaveFolder& folder);
 
 // The meta a soft match reads (MEM §8.3): never the name, only its hash.
 struct FileIdentity {
@@ -59,8 +70,9 @@ struct FileIdentity {
 // MEM §8.3's soft match: the name's hash and the archetype equal; the gifts equal, or 0xFF on either side.
 [[nodiscard]] bool soft_match(const FileIdentity& file, const proto::PlaythroughKey& key) noexcept;
 
-// The rotating backups (MEM §8.1): `.3` dropped, `.2` → `.3`, `.1` → `.2`, then a consistent copy of the open file into
-// `.1`. A playthrough start's and a forget's alike.
+// The rotating backups (MEM §8.1): a consistent copy of the open file, written beside them first, then `.3` dropped,
+// `.2` → `.3`, `.1` → `.2` and the copy → `.1`. One that cannot be written leaves the three as they were. A playthrough
+// start's and a forget's alike.
 [[nodiscard]] Result<void> rotate_backup(const Db& db, const SaveFolder& folder, std::uint8_t slot,
                                          std::string_view fp8);
 // The path for the backup before a migration from `from` to `to`, the older ones of the file beyond the last
@@ -68,9 +80,6 @@ struct FileIdentity {
 [[nodiscard]] std::filesystem::path pre_migration_backup(const SaveFolder& folder, std::uint8_t slot,
                                                          std::string_view fp8, std::uint32_t from, std::uint32_t to,
                                                          std::size_t keep = 2);
-// The newest rotating backup of this file, if any (`.1`, else `.2`, else `.3`).
-[[nodiscard]] std::optional<std::filesystem::path> newest_backup(const SaveFolder& folder, std::uint8_t slot,
-                                                                 std::string_view fp8);
 // The backups' count and times, for the Memories page's section (no path; PAGES §4.6.5).
 struct BackupInfo {
   std::size_t count = 0;
@@ -81,7 +90,8 @@ struct BackupInfo {
 // A file that read as corrupt, renamed aside with its -wal and -shm (`*.corrupt-<utc>`), so the next open restores the
 // newest backup (MEM §8.6).
 [[nodiscard]] bool set_aside(const std::filesystem::path& live, std::int64_t wall);
-// The newest backup copied into the live file's place; false when there is none or it cannot be copied.
+// The newest sound backup copied into the live file's place, one found damaged itself passed over; false when there is
+// none or it cannot be copied, and then nothing stands there.
 [[nodiscard]] bool restore_newest(const SaveFolder& folder, std::uint8_t slot, std::string_view fp8);
 // A live file moved to the archive while closed: its WAL emptied into it first (a TRUNCATE checkpoint).
 [[nodiscard]] bool archive_file(const SaveFolder& folder, const std::filesystem::path& live, std::int64_t wall);

@@ -1,0 +1,17 @@
+# Miriel: a file of V35's arm alone.
+schema = 1
+npc    = "miriel"
+drafted = "assisted"
+review  = "V35-what-the-teachers-teach"
+
+# ---- V35: what is taught or sold here (docs/lore/reviews/V35 on docs/lore) ----
+
+[[segment]]
+id        = "taught"
+when      = ["true"]
+spoiler   = 0
+certainty = "fact"
+priority  = 60
+topics    = ["what is taught here", "teach me", "do you teach", "be my teacher", "lessons", "learn from you", "sorceries", "incantations", "spells", "a new spell", "prayers"]
+lexicon   = ["Carian"]
+text      = "Taught in this church: the sorceries magic glintblade and Carian greatsword, and the prayer blessing's boon. That is all, but for what is written in a sorcery scroll or a prayer book that is brought here."

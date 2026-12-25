@@ -1,0 +1,124 @@
+# gideon_ofnir's questions of V19: what the game itself tells, and from when
+# (docs/lore/reviews/B46 on docs/lore), each at a first meeting, a restart before it. The prompt must hold the words
+# asked for (prompt_has), or not hold them (prompt_lacks). The replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v19-gideon-ofnir"
+persona = "gideon_ofnir"
+overrides = "pilot-overrides"
+mock = "v19-gideon-ofnir.mock.toml"
+
+[world]
+param = 81403
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v19_gideon_ofnir_a"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who is the lord of Volcano Manor?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["Rykard is lord of Volcano Manor"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v19_gideon_ofnir_b"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who holds the capital?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["Morgott is king in Leyndell"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v19_gideon_ofnir_c"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where is General Radahn?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["General Radahn is thought to be in Caelid"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v19_gideon_ofnir_d"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who was Rennala's husband?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+prompt_has = ["then left her to be Marika's second husband"]

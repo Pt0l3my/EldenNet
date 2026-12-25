@@ -4,8 +4,10 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <functional>
 #include <limits>
 
+#include "en/gal/roles.hpp"
 #include "toml_reader.hpp"
 
 namespace en::gal {
@@ -167,12 +169,17 @@ const ItemEntry* Layout::find_item(std::uint32_t id) const noexcept {
 bool Layout::has_leads() const noexcept {
   const auto lead = [](LayoutStatus s) { return s == LayoutStatus::Lead; };
   if (task_ && lead(task_->status)) return true;
-  if (fmg_ && lead(fmg_->status)) return true;
+  if (fmg_ && (lead(fmg_->status) || std::ranges::any_of(fmg_->item_leads, std::identity{}))) return true;
+  if (param_list_ && lead(param_list_->status)) return true;
   if (dlrf_ && lead(dlrf_->status)) return true;
   // A field's own status counts where it states one: a lead field in a confirmed class is a lead all the same.
   const auto lead_field = [&](const std::vector<FieldLayout>& fields) {
     return std::any_of(fields.begin(), fields.end(), [&](const FieldLayout& f) { return f.status && lead(*f.status); });
   };
+  if (place_rows_ && (lead(place_rows_->points.status) || lead_field(place_rows_->points.fields) ||
+                      lead(place_rows_->graces.status) || lead_field(place_rows_->graces.fields))) {
+    return true;
+  }
   return std::any_of(classes_.begin(), classes_.end(),
                      [&](const ClassLayout& c) { return lead(c.status) || lead_field(c.fields); }) ||
          std::any_of(params_.begin(), params_.end(),
@@ -408,13 +415,14 @@ std::vector<FieldLayout> read_fields(const toml::table& t, const std::string& pa
     std::optional<FieldLayout> field = read_field(*ft, std::string(key.str()), at, errors, param);
     if (!field) continue;
     if (field->is_far) {
-      // Read by a copy of its own: a type of a few bytes, anywhere in the first MiB of its object.
+      // Read by a copy of its own: a type of a few bytes, or a short array, anywhere in the first MiB of its object.
       const bool small = field->type != FieldType::Utf16 && field->type != FieldType::Mat4f &&
-                         field->type != FieldType::Array && field->type != FieldType::DlMap &&
-                         field->size != 0 && field->size <= kMaxFarBytes;
+                         field->type != FieldType::DlMap && field->size != 0 &&
+                         field->size <= (field->type == FieldType::Array ? kMaxFarArray : kMaxFarBytes);
       if (!small) {
         errors.add(at + ".far",
-                   "applies only to the whole numbers, f32, bool8, bit, bits, ptr, handle, vec3f and dlvector");
+                   "applies only to the whole numbers, f32, bool8, bit, bits, ptr, handle, vec3f, dlvector and an "
+                   "array of at most 1024 bytes");
         continue;
       }
       if (std::uint64_t{field->off} + field->size > kMaxFarOffset) {
@@ -508,8 +516,11 @@ void read_param(const toml::table& t, std::string name, const std::string& path,
   Table p(t, path, errors);
   out.name = std::move(name);
   if (const auto slot = p.integer("slot", true, 0, 1023)) out.slot = static_cast<std::uint32_t>(*slot);
+  // (Two rows at the least: a row's size is measured between neighbours, and a table of one row has none.)
+  if (const auto rows = p.integer("rows", true, 2, 0xFFFF)) out.rows = static_cast<std::uint32_t>(*rows);
   const auto row = p.integer("row_size", true, 1, kMaxCopySize);
   if (row) out.row_size = static_cast<std::uint32_t>(*row);
+  if (const auto mark = p.integer("type_mark", false, 1, 0xFFFF'FFFFLL)) out.type_mark = static_cast<std::uint32_t>(*mark);
   out.status = read_status(p, errors).value_or(LayoutStatus::Lead);
   if (const toml::table* fields = p.table("fields", true)) {
     out.fields = read_fields(*fields, p.where("fields"), errors,
@@ -583,6 +594,46 @@ std::vector<std::uint32_t> read_ids(Table& t, std::string_view key, Errors& erro
             toml_read::integer_of(*ids->get(i), toml_read::indexed(t.where(key), i), errors, 0, 0xFFFFFFFFLL)) {
       out.push_back(static_cast<std::uint32_t>(*id));
     }
+  }
+  return out;
+}
+
+// The key in [fmg] of the tables of a kind of item's names, by proto::ItemKind.
+constexpr std::array<std::string_view, proto::kItemKinds> kItemNames{"goods_names", "weapon_names", "armour_names",
+                                                                     "talisman_names", "ash_names"};
+
+// Places of the gear, each below the array's length and none named twice.
+std::vector<std::uint32_t> read_places(Table& t, std::string_view key, bool required, std::size_t most,
+                                       std::vector<std::uint32_t>& taken, Errors& errors) {
+  std::vector<std::uint32_t> out;
+  const toml::array* const list = t.array(key, required);
+  if (list == nullptr) return out;
+  if (list->empty() || list->size() > most) {
+    errors.add(t.where(key), "must be 1 to " + std::to_string(most) + " places");
+    return out;
+  }
+  for (std::size_t i = 0; i < list->size(); ++i) {
+    const std::string where = toml_read::indexed(t.where(key), i);
+    const auto at = toml_read::integer_of(*list->get(i), where, errors, 0, 63);
+    if (!at) continue;
+    if (std::ranges::find(taken, static_cast<std::uint32_t>(*at)) != taken.end()) errors.add(where, "is named twice");
+    taken.push_back(static_cast<std::uint32_t>(*at));
+    out.push_back(static_cast<std::uint32_t>(*at));
+  }
+  return out;
+}
+
+// The places of the pointers on a way through the game's objects, in turn.
+std::vector<std::uint32_t> read_hops(Table& t, Errors& errors) {
+  std::vector<std::uint32_t> out;
+  const toml::array* hops = t.array("hops", true);
+  if (hops == nullptr) return out;
+  if (hops->size() > kMaxHops) errors.add(t.where("hops"), "has more than " + std::to_string(kMaxHops) + " steps");
+  for (std::size_t i = 0; i < hops->size() && i < kMaxHops; ++i) {
+    const std::string where = toml_read::indexed(t.where("hops"), i);
+    const auto hop = toml_read::integer_of(*hops->get(i), where, errors, 0, 0xFFFF);
+    if (hop && *hop % 8 != 0) errors.add(where, "must be a multiple of 8");
+    if (hop) out.push_back(static_cast<std::uint32_t>(*hop));
   }
   return out;
 }
@@ -939,6 +990,54 @@ std::vector<std::string> note_layout(const BuildEntry& entry, std::string_view t
   return notes;
 }
 
+std::string describe(const GroupNeeds& n) {
+  const auto list = [](const char* word, const std::vector<std::string>& names) {
+    std::string out;
+    for (const std::string& name : names) out += (out.empty() ? word : ", ") + name;
+    return out;
+  };
+  const std::size_t needed = n.confirmed + n.leads.size() + n.missing.size();
+  std::string line = std::string(proto::to_string(n.group)) + ": ";
+  if (needed != 0) line += std::to_string(n.confirmed) + " of " + std::to_string(needed) + " fields confirmed";
+  line += list("; leads: ", n.leads) + list("; missing: ", n.missing);
+  if (!n.rest.empty()) line += (needed != 0 ? "; " : "") + n.rest;
+  return line + list("; runs without: ", n.without) + list("; a release needs: ", n.release);
+}
+
+std::vector<GroupNeeds> group_needs(const BuildEntry& entry, std::string_view text, const LayoutNeeds& needs,
+                                    LayoutMode mode, std::string_view file) {
+  std::vector<GroupNeeds> out;
+  const auto layout = Layout::read(entry, proto::BuildKey{}, text, needs, mode, file);
+  if (!layout) return out;
+  const roles::Bound bound(*layout);
+  for (std::size_t g = 0; g < proto::kGroupCount; ++g) {
+    GroupNeeds& n = out.emplace_back();
+    n.group = static_cast<proto::Group>(g);
+    for (std::size_t f = 0; f < roles::kFldCount; ++f) {
+      const roles::FieldSpec& s = roles::spec(static_cast<roles::Fld>(f));
+      if (s.use.boot || s.use.group != n.group) continue;
+      const FieldLayout* field = bound.field(static_cast<roles::Fld>(f));
+      std::string name = std::string(roles::label(s.cls)) + "." + std::string(s.name);
+      const bool lead = field != nullptr && field->status.value_or(bound.cls(s.cls)->status) == LayoutStatus::Lead;
+      if (roles::release_must(static_cast<roles::Fld>(f)) && (field == nullptr || lead)) n.release.push_back(name);
+      if (field == nullptr) {
+        (s.optional ? n.without : n.missing).push_back(std::move(name));
+      } else if (s.optional) {
+        continue;
+      } else if (lead) {
+        n.leads.push_back(std::move(name));
+      } else {
+        ++n.confirmed;
+      }
+    }
+    // Every field is there, or none is needed, and something else keeps the group from running.
+    if (const auto gap = bound.gap(n.group); gap && n.missing.empty()) {
+      n.rest = std::string(gap->where) + " " + gap->problem;
+    }
+  }
+  return out;
+}
+
 Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::BuildKey build_key,
                                             std::string_view text, const LayoutNeeds& needs, LayoutMode mode,
                                             std::string_view file) {
@@ -1015,22 +1114,110 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
       layout.params_.push_back(std::move(p));
     }
   }
+  if (const toml::table* rows = root.table("place_rows", false)) {
+    Table r(*rows, "place_rows", errors);
+    PlaceRowsLayout out;
+    for (const auto& [key, table] : {std::pair{"points", &out.points}, std::pair{"graces", &out.graces}}) {
+      const toml::table* t = r.table(key, true);
+      if (t == nullptr) continue;
+      const std::string path = std::string("place_rows.") + key;
+      read_param(*t, key, path, errors, *table);
+      constexpr std::array<std::pair<std::string_view, FieldType>, 5> kFields{{{"map", FieldType::U32},
+                                                                               {"pos", FieldType::Vec3f},
+                                                                               {"name", FieldType::I32},
+                                                                               {"flag", FieldType::U32},
+                                                                               {"area", FieldType::I32}}};
+      const bool graces = table == &out.graces;
+      const auto want = std::span(kFields).first(graces ? 5 : 4);
+      bool all = table->fields.size() == want.size();
+      for (const auto& [name, type] : want) {
+        const auto f = std::find_if(table->fields.begin(), table->fields.end(), [&](const FieldLayout& x) { return x.name == name; });
+        all = all && f != table->fields.end() && f->type == type && !f->is_far;
+      }
+      if (!all) {
+        errors.add(path + ".fields", graces ? "must be map (u32), pos (vec3f), name (i32), flag (u32) and area (i32)"
+                                            : "must be map (u32), pos (vec3f), name (i32) and flag (u32)");
+      }
+    }
+    r.done();
+    layout.place_rows_ = std::move(out);
+  }
   if (const toml::table* fmg = root.table("fmg", false)) {
     Table f(*fmg, "fmg", errors);
     FmgLayout out;
     if (const auto indexing = f.text("indexing", true)) {
-      if (*indexing != "flat") errors.add(f.where("indexing"), "must be flat");
+      if (*indexing != "loaded") errors.add(f.where("indexing"), "must be loaded");
       out.indexing = *indexing;
     }
+    out.hops = read_hops(f, errors);
+    if (const auto at = f.integer("groups_at", true, 0, 0x1000)) out.groups_at = static_cast<std::uint32_t>(*at);
+    if (out.groups_at % 4 != 0) errors.add(f.where("groups_at"), "must be a multiple of 4");
     if (const auto stride = f.integer("group_stride", true, 1, 256))
       out.group_stride = static_cast<std::uint32_t>(*stride);
     out.npc_names = read_ids(f, "npc_names", errors);
     out.place_names = read_ids(f, "place_names", errors);
     if (out.npc_names.size() > 8) errors.add(f.where("npc_names"), "has more than 8 tables");
     if (out.place_names.size() > 8) errors.add(f.where("place_names"), "has more than 8 tables");
+    for (std::size_t k = 0; k < kItemNames.size(); ++k) {
+      out.item_names[k] = read_ids(f, kItemNames[k], errors);
+      if (out.item_names[k].size() > 8) errors.add(f.where(kItemNames[k]), "has more than 8 tables");
+    }
+    if (const toml::array* leads = f.array("leads", false)) {
+      const auto named = toml_read::strings_of(*leads, f.where("leads"), errors, kItemNames.size(), 32);
+      for (std::size_t i = 0; named && i < named->size(); ++i) {
+        const auto k = std::ranges::find(kItemNames, (*named)[i]) - kItemNames.begin();
+        if (k == std::ssize(kItemNames) || out.item_names[static_cast<std::size_t>(k)].empty()) {
+          errors.add(toml_read::indexed(f.where("leads"), i), "names no list of items' names that is here");
+        } else {
+          out.item_leads[static_cast<std::size_t>(k)] = true;
+        }
+      }
+    }
     out.status = read_status(f, errors).value_or(LayoutStatus::Lead);
     f.done();
     layout.fmg_ = std::move(out);
+  }
+  if (const toml::table* gear = root.table("gear", false)) {
+    Table g(*gear, "gear", errors);
+    GearPlaces out;
+    std::vector<std::uint32_t> taken;
+    out.left = read_places(g, "left", true, 3, taken, errors);
+    out.right = read_places(g, "right", true, 3, taken, errors);
+    out.ammo = read_places(g, "ammo", false, 4, taken, errors);
+    out.armour = read_places(g, "armour", true, 4, taken, errors);
+    if (out.armour.size() != 4) errors.add(g.where("armour"), "must be the head's, the chest's, the arms' and the legs'");
+    out.talismans = read_places(g, "talismans", false, 8, taken, errors);
+    out.bare = read_ids(g, "bare", errors);
+    g.done();
+    const ClassLayout* const sheet = layout.find_class("player_data");
+    const FieldLayout* const array = sheet != nullptr ? sheet->field("gear") : nullptr;
+    if (array == nullptr) {
+      errors.add("gear", "needs the array class.player_data.fields.gear");
+    } else if (std::ranges::any_of(taken, [&](std::uint32_t at) { return at >= array->len; })) {
+      errors.add("gear", "names a place past the array's end");
+    }
+    layout.gear_ = std::move(out);
+  }
+  if (const toml::table* list = root.table("param_list", false)) {
+    Table l(*list, "param_list", errors);
+    ParamList out;
+    if (const auto off = l.integer("off", true, 0, kMaxFarOffset - 1)) out.off = static_cast<std::uint32_t>(*off);
+    if (const auto step = l.integer("step", true, 8, 0x1000)) out.step = static_cast<std::uint32_t>(*step);
+    if (const auto len = l.integer("len", true, 1, 4096)) out.len = static_cast<std::uint32_t>(*len);
+    if (const auto refs = l.integer("refs_off", true, 0, 0x1000)) out.refs_off = static_cast<std::uint32_t>(*refs);
+    if (out.off % 8 != 0 || out.step % 8 != 0) errors.add("param_list", "holds pointers: off and step are multiples of 8");
+    out.hops = read_hops(l, errors);
+    out.status = read_status(l, errors).value_or(LayoutStatus::Lead);
+    l.done();
+    layout.param_list_ = std::move(out);
+    for (const ParamLayout& p : layout.params_) {
+      if (p.slot >= layout.param_list_->len) errors.add("param." + p.name + ".slot", "is past the end of param_list");
+    }
+    if (layout.place_rows_) {
+      for (const ParamLayout* p : {&layout.place_rows_->points, &layout.place_rows_->graces}) {
+        if (p->slot >= layout.param_list_->len) errors.add("place_rows." + p->name + ".slot", "is past the end of param_list");
+      }
+    }
   }
   if (const toml::table* dlrf = root.table("dlrf", false)) {
     Table d(*dlrf, "dlrf", errors);
@@ -1137,6 +1324,10 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     const auto refuse = [&](const std::string& path) { errors.add(path, "is a lead, which a release build refuses"); };
     if (layout.task_ && layout.task_->status == LayoutStatus::Lead) refuse("task");
     if (layout.fmg_ && layout.fmg_->status == LayoutStatus::Lead) refuse("fmg");
+    for (std::size_t k = 0; layout.fmg_ && k < kItemNames.size(); ++k) {
+      if (layout.fmg_->item_leads[k]) refuse("fmg." + std::string(kItemNames[k]));
+    }
+    if (layout.param_list_ && layout.param_list_->status == LayoutStatus::Lead) refuse("param_list");
     if (layout.dlrf_ && layout.dlrf_->status == LayoutStatus::Lead) refuse("dlrf");
     // A lead class is refused whole, whatever its fields say of themselves; in a confirmed one, each field that
     // says it is a lead.
@@ -1157,6 +1348,15 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
         refuse("param." + p.name);
       } else {
         refuse_fields("param." + p.name, p.fields);
+      }
+    }
+    if (layout.place_rows_) {
+      for (const ParamLayout* p : {&layout.place_rows_->points, &layout.place_rows_->graces}) {
+        if (p->status == LayoutStatus::Lead) {
+          refuse("place_rows." + p->name);
+        } else {
+          refuse_fields("place_rows." + p->name, p->fields);
+        }
       }
     }
     for (const ItemEntry& i : layout.items_) {

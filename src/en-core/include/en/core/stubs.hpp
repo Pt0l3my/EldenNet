@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "en/core/conversation.hpp"
+#include "en/core/light_check.hpp"
 #include "en/core/prompt.hpp"
 #include "en/core/speech.hpp"
 
@@ -70,24 +71,30 @@ class StubSanitizer final : public Sanitizer {
 
 // Every sentence passes, except one whose text holds `marker`: a hard hit on the banned list, with NPC §8.4's actions
 // (Regenerate in the first sentence of a first try, Deflect in the first sentence of the regeneration, Stop in a later
-// sentence). No soft hits; the tally passes through unchanged.
+// sentence); and one holding a key of the context's light keys, the same with the light list (O224). No soft hits; the
+// tally passes through unchanged.
 class StubLint final : public Lint {
  public:
   explicit StubLint(std::string marker = "BANNED") : marker_(std::move(marker)) {}
 
   [[nodiscard]] std::unique_ptr<ReplyLint> open(const LintContext& context) const override {
-    return std::make_unique<Reply>(marker_, context.regeneration, context.tally);
+    return std::make_unique<Reply>(marker_, context.regeneration, context.tally, context.light);
   }
 
  private:
   class Reply final : public ReplyLint {
    public:
-    Reply(std::string marker, bool regeneration, LintTally tally)
-        : marker_(std::move(marker)), regeneration_(regeneration), tally_(tally) {}
+    Reply(std::string marker, bool regeneration, LintTally tally, std::shared_ptr<const LightKeys> light)
+        : marker_(std::move(marker)), regeneration_(regeneration), tally_(tally), light_(std::move(light)) {}
     LintVerdict check(Sentence& sentence) override {
       LintVerdict v;
-      if (marker_.empty() || sentence.text.find(marker_) == std::string::npos) return v;
-      v.hit = HardList::Banned;
+      if (light_ && !light_keys_in(sentence.text, *light_).empty()) {
+        v.hit = HardList::Light;
+      } else if (marker_.empty() || sentence.text.find(marker_) == std::string::npos) {
+        return v;
+      } else {
+        v.hit = HardList::Banned;
+      }
       if (sentence.index > 0) {
         v.action = LintAction::Stop;
       } else {
@@ -101,6 +108,7 @@ class StubLint final : public Lint {
     std::string marker_;
     bool regeneration_;
     LintTally tally_;
+    std::shared_ptr<const LightKeys> light_;
   };
 
   std::string marker_;
@@ -151,9 +159,13 @@ class StubPrompt final : public PromptRenderer {
  public:
   std::optional<PromptRefusal> refuse;  // set it to make every render fail so
   mutable std::vector<Turn> history;     // the last context's `history` (block 6's turns)
+  mutable bool left_its_place = false;   // whether it was met away from its stage's place
+  mutable Scene scene;                   // its block 9
 
   [[nodiscard]] proto::Expected<RenderedPrompt, PromptError> render(const DialogueContext& context) const override {
     history.assign(context.history.begin(), context.history.end());
+    left_its_place = context.left_its_place;
+    scene = context.scene;
     if (refuse) return proto::Unexpected{PromptError{*refuse, "the stub was told to refuse"}};
     std::string recap;
     for (const std::string& line : context.recap) {

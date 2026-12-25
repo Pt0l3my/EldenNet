@@ -5,7 +5,7 @@
 // whole). Pure (ARCH §2.3): the shell reads the files and hands their texts over; this parses and checks them.
 //
 // Every file is checked before toml++ reads it (en-proto's unsafe_for_toml), held to its cap (64 KB, a persona's
-// 16 KB), read strictly (an unknown key is an error) and held to NPC §3.1's types and caps. An error names the file,
+// 24 KB), read strictly (an unknown key is an error) and held to NPC §3.1's types and caps. An error names the file,
 // the line and the key, in fixed words: never a value of the file. A record is kept as JSON, as the content pack holds
 // it, for part A's renderer (prompt.hpp's DialogueContext::record), and the few fields the conversation and the lint
 // act on are typed beside it.
@@ -14,8 +14,11 @@
 // read as not enabled, so the index, the directory and the knowledge are built without them; an id that names nothing
 // is a warning (`ContentPack::warnings`), never an error.
 //
-// What v0.2 leaves for later (src/en-core/README.md): disable.toml's other lists (characters, kb, triggers, rules; its
-// cards are read since v0.4), the seed's combat keys (NPC §9.11), the alias table's use (§2.4) and the lints of NPC
+// The character profiles (NPC §4.5; S13.2.e) are read beside them, from `identity/characters.toml` (which a pack may
+// lack) and `characters/<id>.toml`, into the same rows and records.
+//
+// What v0.2 leaves for later (src/en-core/README.md): disable.toml's other lists (kb, triggers, rules; its cards and
+// characters are read since v0.4), the seed's combat keys (NPC §9.11), the alias table's use (§2.4) and the lints of NPC
 // §4.8 and MEM §12.10 beyond these schemas.
 #include <cstddef>
 #include <cstdint>
@@ -54,8 +57,24 @@ struct ContentError {
 [[nodiscard]] std::string describe(const ContentError& e);  // "personas/x.toml:12: voice.openers: ..."
 
 inline constexpr std::size_t kContentFileMaxBytes = 64 * 1024;  // DESIGN §11.4
-inline constexpr std::size_t kPersonaFileMaxBytes = 16 * 1024;
+// A persona of a long quest has a dozen stages, each with its grounds beside it in comments.
+inline constexpr std::size_t kPersonaFileMaxBytes = 24 * 1024;
+// The flag catalogue is one table for the whole game and grows with every road written down (MEM §6.1), so it has a cap
+// of its own. Whoever reads a content file reads up to its cap, by its path in the pack.
+inline constexpr std::string_view kCataloguePath = "flags/catalog.toml";
+inline constexpr std::size_t kCatalogueMaxBytes = 256 * 1024;
+[[nodiscard]] constexpr std::size_t content_file_cap(std::string_view path) noexcept {
+  return path == kCataloguePath ? kCatalogueMaxBytes : kContentFileMaxBytes;
+}
 inline constexpr std::string_view kPersonaIndexPath = "identity/personas.toml";
+// The character profiles (NPC §4.5): one bio a file, bound by an index of their own.
+inline constexpr std::string_view kCharacterIndexPath = "identity/characters.toml";
+inline constexpr std::string_view kCharacterFolder = "characters/";
+inline constexpr std::size_t kCharacterFileMaxBytes = 16 * 1024;
+inline constexpr std::string_view kCharacterStage = "base";  // the one stage a character has, but for a fight's turn
+// The second stage of a character whose fight turns (NPC §4.5's `[turn]`): active while its boss bar shows the name of
+// the fight's second part, and never by a flag.
+inline constexpr std::string_view kTurnStage = "turned";
 inline constexpr std::string_view kDisablePath = "disable.toml";  // the overrides folder's (ARCH §11.6)
 
 // ---- identity/personas.toml (NPC §2.1) ----
@@ -66,6 +85,10 @@ struct NpcParamRow {
   std::uint32_t expect_name_id = 0;  // 0: not filled yet
   bool verified = false;
   std::string reveal_stage;          // empty: none
+  // The stages at which this body is the persona's, in the file's order: from the first, up to the second and without
+  // it (empty: from the start, to the end). Outside them the row is no one's and silent (identity.hpp).
+  std::string from_stage;
+  std::string until_stage;
 
   friend bool operator==(const NpcParamRow&, const NpcParamRow&) = default;
 };
@@ -75,6 +98,15 @@ struct EntityRow {
   bool verified = false;
 
   friend bool operator==(const EntityRow&, const EntityRow&) = default;
+};
+
+// A boss bar a character is bound by (NPC §4.5): its holder, while the bar shows, when the holder's row agrees.
+struct BarRow {
+  std::uint32_t name_id = 0;       // the bar's name id
+  std::uint32_t expect_param = 0;  // the holder's NpcParam row; 0: any
+  bool verified = false;
+
+  friend bool operator==(const BarRow&, const BarRow&) = default;
 };
 
 // A persona's flag block in the catalogue (NPC §2.1; MEM §6.1): its alias prefix and base, which must agree with the
@@ -87,13 +119,27 @@ struct FlagBlockRef {
   friend bool operator==(const FlagBlockRef&, const FlagBlockRef&) = default;
 };
 
+// A live NPC a character of the player's own is of (NPC §4.5, §4.7's `[[seen]]`), as they were met in the player's own
+// game: it binds one that agrees with every number here that is not 0.
+struct SeenRecord {
+  std::uint32_t param = 0, name_id = 0, entity = 0, bar = 0;
+
+  friend bool operator==(const SeenRecord&, const SeenRecord&) = default;
+};
+
+// A profile's row: a persona's of identity/personas.toml, a character's of identity/characters.toml, or a character's
+// of the player's own, whose file is its own row.
 struct PersonaRow {
-  std::string id;    // slug, at most 32 bytes: the memory key
-  std::string file;  // "personas/<name>.toml"
+  std::string id;    // slug, at most 32 bytes: the memory key, unique across both indexes
+  std::string file;  // "personas/<name>.toml", "characters/<name>.toml"
+  bool character = false;  // a character's (NPC §4.5): it binds by its verified bindings alone, and may bind a bar
+  bool own = false;        // a character of the player's own (profile.hpp): it binds by `seen` alone
   std::optional<std::uint16_t> talk_code;  // metadata only, never used to resolve
   std::optional<FlagBlockRef> flag_block;
   std::vector<NpcParamRow> npc_params;
   std::vector<EntityRow> entity_ids;
+  std::vector<BarRow> bars;  // a character's only
+  std::vector<SeenRecord> seen;  // of the player's own only
   bool enabled = true;
   bool test_only = false;  // never put in the game's index (NPC §2.1): the self-test, the eval and tests only
   bool boss = false;       // the game never shows them calm before their fight: Named NPCs tags them "Boss" (D67)
@@ -102,16 +148,24 @@ struct PersonaRow {
   friend bool operator==(const PersonaRow&, const PersonaRow&) = default;
 };
 
-// ---- The player's own layer over a shipped persona (NPC §4.5, §4.7; profile.hpp reads, checks and writes it) ----
+// ---- The player's own layer over a shipped profile (NPC §4.5, §4.7; profile.hpp reads, checks and writes it) ----
+
+// What a layer stands over: a persona, a character's bio or an archetype card; or nothing, a character of the player's
+// own (S15.1.c), whose file is read, checked and written as a layer is, and is then a profile by itself; or the
+// Tarnished, whose file is their own bio (NPC §4.7; O46).
+enum class LayerOf : std::uint8_t { Persona, Character, Card, Own, Tarnished };
 
 struct PersonaLayer {
-  std::string file;       // its path, "layers/persona-<id>.toml"
-  std::string persona;    // the persona's id
+  std::string file;     // its path, "layers/persona-<id>.toml", "layers/character-<id>.toml" or "layers/card-<id>.toml";
+                        // "characters/<id>.toml" for the player's own character, "tarnished.toml" for their bio
+  std::string persona;  // the profile's id
+  LayerOf of = LayerOf::Persona;
   std::uint32_t rev = 0;  // +1 on every save
   std::string base_hash;  // the shipped record's hash when it was saved; empty: not known
   bool assisted = false;  // drafted = "assisted": a draft of the helper's was taken (PL12)
-  // What it sets, by kLayerFields' ids: "instructions" a string, "subjects" an array of strings, "register" one of
-  // register_names(), "reply_words_max" a whole number. A field it does not set is absent.
+  std::vector<SeenRecord> seen = {};  // whom the player's own character is of; empty for the others
+  // What it sets, by layer_fields' ids: "instructions" a string, "subjects" an array of strings, "register" one of
+  // register_names(), "reply_words_max" or a card's "bark_words_max" a whole number. A field it does not set is absent.
   nlohmann::json fields = nlohmann::json::object();
 
   bool operator==(const PersonaLayer&) const = default;
@@ -128,7 +182,7 @@ enum class LayerProblem : std::uint8_t {
   TooManyWords,  // past `limit` words
   TooManyChars,  // past `limit` characters
   TooManyItems,  // past `limit` items
-  OutOfRange,    // reply_words_max outside 10 to 60
+  OutOfRange,    // reply_words_max outside 10 to 60, or a card's bark_words_max outside 6 to 12
   NotAChoice,    // a register that is not one of the five
   Empty,         // an empty text or item
   Template,      // {{, {% or {#: an error (PL5)
@@ -138,12 +192,14 @@ enum class LayerProblem : std::uint8_t {
   Effect,        // an effect adjective (PL5; NPC §3.3): a warning
   NounPhrase,    // a subject that is no noun phrase (PL4): a warning
   Block4,        // block 4 with the layer's instructions past its cap (WHY§472): a warning; `value` the estimate
+  Block2,        // who the player's own character is and how it looks, past block 2's cap: a warning; `value` as above
+  Seen,          // the player's own character with no usable `seen`: it is of no one
   ContentDown,   // the content itself does not load, so nothing can be checked now
 };
 
 struct LayerFinding {
   std::string file;  // the layer's path
-  std::string field;  // one of kLayerFields, or empty for the whole file
+  std::string field;  // one of layer_fields', or empty for the whole file
   int item = -1;      // a list's item, from 0; -1 for the field as a whole
   bool error = false;
   LayerProblem problem = LayerProblem::NotRead;
@@ -180,9 +236,12 @@ struct PersonaStage {
   ChatMode chat = ChatMode::Allowed;  // never inherits; `allowed` unless the stage says otherwise
   // `at`, inherited (§3.2): a region key, "here" (wherever the Tarnished is) or empty. The talk guard reads it (O219).
   std::string at;
+  // What the speaker is called from this stage on (`name`, inherited; empty: display_name_fallback): one who gives
+  // another name at the first meeting than the one they are later known by. Read through Persona::name_at alone.
+  std::string name;
   bool own_chat = false;              // the stage sets `chat` itself
-  // The stage shows something of its own (§3.2: `identity`, `beckon`, `gist`, `where`, `mood`, `road`, `at`, `hears`,
-  // `heard`, `short`, `journey`, `journey_fell` or `chat = allowed`; or the NPC's knowledge file names it in a during()
+  // The stage shows something of its own (§3.2: `identity`, `beckon`, `gist`, `where`, `mood`, `road`, `at`, `name`, `hears`,
+  // `heard`, `short`, `journey`, `journey_fell`, `seed`, `summary` or `chat = allowed`; or the NPC's knowledge file names it in a during()
   // or since(),
   // proposal 0006 §4.4): with an Unknown `when` it is inactive. Otherwise it only restricts, and an Unknown `when` leaves it
   // active.
@@ -190,17 +249,116 @@ struct PersonaStage {
   // The Journey's quest step (S14.3.d; O213): Lore's line for the player, as seen, and its title; both or neither.
   // Shown only once the Tarnished met the NPC while this stage was its own; never in a prompt.
   std::string journey, journey_title;
-  // When the step stands (`journey_on`, never on the base stage): at a meeting (the default), at the first sighting
-  // (`seen`, a PersonaSeen) or when the stage itself became current in play (`event`, a StageChanged), each while this
-  // stage was the NPC's own.
+  // When the step stands (`journey_on`): at a meeting (the default), at the first sighting (`seen`, a PersonaSeen) or
+  // when the stage itself became current in play (`event`, a StageChanged), each while the stage was the NPC's own. The
+  // base stage's stands at the first meeting, or, where it refuses talk, may be `seen`; never anything else.
   enum class JourneyOn : std::uint8_t { Meeting, Seen, Event };
   JourneyOn journey_on = JourneyOn::Meeting;
   // The line on the chain's fell step when the NPC died at this stage and the Tarnished perceived it (`journey_fell`,
   // SP7); no step of its own. Never in a prompt.
   std::string journey_fell;
+  // False where the stage bars a persona's combat keys (`fights = false`, K278): no bark line there, and no pool
+  // line prepared for it.
+  bool fights = true;
   std::size_t line = 0;
 
   friend bool operator==(const PersonaStage&, const PersonaStage&) = default;
+};
+
+// ---- What a character's bio has and a persona's has not (NPC §4.5) ----
+
+enum class CharacterSpeech : std::uint8_t { Barks, SoundsOnly, Silent };  // the last two never produce text
+
+// A later truth of a character: what it knows once the story has reached a point.
+struct KnowsWhen {
+  std::string when;  // a predicate of verified flags, as a persona's stage's
+  std::string text;
+  std::uint8_t spoiler = 0;
+  std::vector<std::string> lexicon;
+  std::size_t line = 0;
+
+  friend bool operator==(const KnowsWhen&, const KnowsWhen&) = default;
+};
+
+struct CharacterFields {
+  bool own = false;   // the player's own (S15.1.c), not a file of EldenNet's
+  std::string brief;  // how others' prompts name it, in our own words
+  std::string base;   // the card whose fields stand where it sets none; empty: none
+  CharacterSpeech speech = CharacterSpeech::Barks;
+  bool own_register = false;    // it sets `register` itself
+  std::uint8_t words_max = 0;   // its combat lines' most words; 0: not set
+  bool replies = true;
+  bool ambient = true;
+  std::vector<std::string> lexicon;  // with the public terms, the only proper nouns its lines may use
+  std::vector<std::string> knows;    // true at every state
+  std::vector<KnowsWhen> knows_when;
+
+  friend bool operator==(const CharacterFields&, const CharacterFields&) = default;
+};
+
+// One other a character knows, and what it calls them (Lore's e458, e460). Most names come from the library, whose
+// entries say what they call the one they are about (`called`; Knowledge::names_known); a profile's `calls` holds only
+// what the library can't tell, another name for the same person or a near tie with no entry. Whoever it doesn't know
+// it names by what it sees of them (`seen_as`), so that a prompt never gives it a name it could not have.
+struct Call {
+  std::string who;   // the other's row
+  std::string name;
+  friend bool operator==(const Call&, const Call&) = default;
+};
+
+// `[portrait]` (O243; S14.1.v): the character has a portrait beside the chat box, for talks held without its body near,
+// and EldenNet takes it from the player's own screen, once a journey, while the character is at one of `stages` and in
+// sight. `low_m` and `high_m` are the band above its feet the portrait shows: head and shoulders.
+inline constexpr std::size_t kPortraitIdMax = 28;  // so that its note (proto's kPortraitNote) is a slug of 32 at most
+struct Portrait {
+  std::vector<std::string> stages;
+  float low_m = 0.9f;
+  float high_m = 2.1f;
+
+  friend bool operator==(const Portrait&, const Portrait&) = default;
+};
+
+// A profile's record: a persona's (NPC §3.1), or a character's bio, which is the same record with one stage and
+// `character` set (O45, O46), so that whatever serves a persona by its id serves a character too.
+// A persona who is there with no body, by a rule (O242; companions.hpp): beside a lit site of grace, or with the
+// Tarnished wherever they go; at the stages it names alone (each `shows`, so it waits for its flags; never the base
+// stage), and in no region of `not_in`.
+struct Persona;
+// Before that, one who travels with the Tarnished may come to them now and then of its own accord (`[presence.visits]`;
+// O245; visits.hpp). What brings it, in the file's order: `world`, a stage of the world just reached (`is`, its id);
+// `land`, a region the Tarnished first stands in on this journey, or only the one `is` names; `foe`, a great foe brought
+// down; `quiet`, a long while with none of these. `words` is what its line is asked for, told to it as "you", with "{}"
+// where the land's name goes.
+struct VisitMoment {
+  enum class On : std::uint8_t { World, Land, Foe, Quiet };
+  On on = On::Quiet;
+  std::string is;
+  std::string words;
+  std::size_t line = 0;
+
+  friend bool operator==(const VisitMoment&, const VisitMoment&) = default;
+};
+// The moment's words with the land's name in the place of the braces.
+[[nodiscard]] std::string visit_words(const VisitMoment& m, std::string_view land);
+struct Visits {
+  std::vector<std::string> stages;  // as Presence's, and none of its own
+  std::vector<std::string> not_in;
+  std::string where;                // a whole sentence, said in place of the stage's `where` while it visits
+  std::vector<VisitMoment> moments;
+  std::size_t line = 0;
+
+  [[nodiscard]] bool at(const Persona& p, std::size_t stage) const noexcept;
+};
+
+struct Presence {
+  enum class By : std::uint8_t { Grace, Tarnished };
+  By by = By::Grace;
+  std::vector<std::string> stages;
+  std::vector<std::string> not_in;
+  std::optional<Visits> visits;
+  std::size_t line = 0;
+
+  [[nodiscard]] bool at(const Persona& p, std::size_t stage) const noexcept;  // whether `stage` is one of its stages
 };
 
 struct Persona {
@@ -228,6 +386,12 @@ struct Persona {
   // The player's layer merged into it (profile.hpp's apply_layers): the typed register and reply length above already
   // take its values, and resolved() renders its instructions and register. `record` stays as the file holds it.
   std::optional<PersonaLayer> layer;
+  std::optional<CharacterFields> character;  // set for a character profile (NPC §4.5)
+  std::optional<Portrait> portrait;  // code only, never in resolved(): no prompt reads it
+  std::uint32_t turn_bar = 0;  // the name id its bar shows once its fight has turned (kTurnStage, its last stage); 0: none
+  std::vector<Call> calls;  // code only, as seen_as is: Core::namer names one character to another by them
+  std::string seen_as;      // what someone who doesn't know its name sees, from its first stage; empty: its name is said
+  std::optional<Presence> presence;  // `[presence]`: where it is there with no body (companions.hpp); none for the most
 
   // The record for a dialogue prompt at stage `active` (prompt.hpp's DialogueContext::record), exactly what the
   // renderer reads (prompt.hpp's kRecordFields) as the file holds it: `stage` is the active stage with §3.2's
@@ -236,26 +400,58 @@ struct Persona {
   // fields, `beckon` and the rest; the record's id, `seed` and `deflections` (shown directly, never prompted); its
   // knowledge and awareness. An index past the last stage is the last stage.
   // With `with_layer` (the default) the player's layer's instructions, register and reply length are its own; without, the
-  // record is the shipped one alone (the shipped content's lints).
-  [[nodiscard]] nlohmann::json resolved(std::size_t active, bool with_layer = true) const;
+  // record is the shipped one alone (the shipped content's lints). `region`, where the Tarnished stands, gives the
+  // stage's `where` as its `where_in` has it there.
+  [[nodiscard]] nlohmann::json resolved(std::size_t active, bool with_layer = true, std::string_view region = {}) const;
+  // `[awareness] sight`: false for one who cannot see. What happens near them reaches them by ear alone (witnessed.hpp's
+  // lines), and they are never told how the Tarnished looks.
+  [[nodiscard]] bool sees() const noexcept;
+  // `[awareness] tells_dead`: true for one who knows the living from those who live in death at a glance. Of one who
+  // fell near them they are told which it was, where its type says (witnessed.hpp's lines).
+  [[nodiscard]] bool tells_dead() const noexcept;
   // The gate fields at stage `active`, inheritance applied: the state (the base stage sets it), the approach (unset
   // reads unknown) and the chat mode.
   [[nodiscard]] Conscious state_at(std::size_t active) const noexcept;
   [[nodiscard]] Approach approach_at(std::size_t active) const noexcept;
   [[nodiscard]] ChatMode chat_at(std::size_t active) const noexcept;
+  // What the speaker is called at stage `active`, in their own prompts and wherever the game gives no name of its own:
+  // the last `name` a stage up to it sets, or display_name_fallback. What others call them is not this.
+  [[nodiscard]] const std::string& name_at(std::size_t active) const noexcept;
   // O219's guard: the stage at `active` stands in a region of its own (its `at`, inherited; not "here") and `region`,
   // the Tarnished's region key, is known and another. Such a persona does not talk until the game's own talk there
-  // moves its stage. An empty `region` (unknown) is never away.
-  [[nodiscard]] bool away_at(std::size_t active, std::string_view region) const noexcept;
+  // moves its stage. An empty `region` (unknown) is never away, nor is one whose stage stands in a region of `beside`:
+  // the neighbours of a region that only the nearest site of grace gives, which may lie over a border.
+  [[nodiscard]] bool away_at(std::size_t active, std::string_view region,
+                             std::span<const std::string> beside = {}) const noexcept;
+  // Whether one of the stages `unread` (Grounding's: after the active one, their condition not readable yet) would have
+  // the persona in `region` and talking: it stands there or "here", awake and not refusing. The persona may be at it.
+  [[nodiscard]] bool may_stand_in(std::string_view region, std::span<const std::size_t> unread,
+                                  std::span<const std::string> beside = {}) const noexcept;
+  // Both: the stage at `active` stands elsewhere and one not readable yet stands here. A prompt then tells of that
+  // stage's road as of the past and names no place of it.
+  [[nodiscard]] bool may_have_left(std::size_t active, std::string_view region, std::span<const std::size_t> unread,
+                                   std::span<const std::string> beside = {}) const noexcept {
+    return away_at(active, region, beside) && may_stand_in(region, unread, beside);
+  }
   // The fallback lines of `key` (`greet` or `beckon`) at stage `active` (NPC §5.9; P21 §3): the latest stage up to it
   // that sets its own `seed.<key>`, else the persona's [seed]; empty when neither does. Never rendered in a prompt.
   [[nodiscard]] std::vector<std::string> seed_at(std::size_t active, std::string_view key) const;
+  // Who it is for the two decisions of NPC §9.2 (whom a line is for, who speaks next) at stage `active`: the latest
+  // stage up to it that sets a `summary`, else `public.summary`. No dialogue prompt and no page reads a stage's.
+  [[nodiscard]] std::string summary_at(std::size_t active) const;
+  // What someone who doesn't know its name sees at stage `active`: the latest stage up to it that sets a `seen_as`, else
+  // the persona's own; empty when neither does. It lives as long as the persona, as name_at's does: the prompts' inputs
+  // hold views of both.
+  [[nodiscard]] const std::string& seen_as_at(std::size_t active) const;
+  // Every name it goes by on its road: `display_name_fallback` first, then each stage's own.
+  [[nodiscard]] std::vector<std::string> names() const;
   // The stage's index whose `forbid` topics the eval asks about (NPC §12.1): its own list, never rendered.
   [[nodiscard]] std::vector<std::string> forbid_at(std::size_t active) const;
 };
 
 struct ContentPack {
-  std::vector<PersonaRow> rows;    // identity/personas.toml's [[persona]], in file order
+  // identity/personas.toml's [[persona]], in file order, then identity/characters.toml's [[character]], if there is one.
+  std::vector<PersonaRow> rows;
   std::vector<Persona> personas;   // one per enabled row, in the rows' order
   std::uint64_t hash = 0;          // FNV-1a over the files read, in order: a change of content changes it
   // The pack's other files, the overrides applied, by path (prompts/, lexicon/ and the rest: part A's renderer and lint
@@ -268,13 +464,19 @@ struct ContentPack {
   // disable.toml's cards that name a card file of the pack (`archetypes/<id>.toml`), in the file's order, once each:
   // the card loader (cards.hpp) leaves them out (v0.4).
   std::vector<std::string> disabled_cards;
+  // disable.toml's characters that named a row of their index, in the file's order, once each: turned off.
+  std::vector<std::string> disabled_characters;
   // What the load accepted with a warning (disable.toml's ids that name nothing), at most 64.
   std::vector<ContentError> warnings;
   // The overrides' layer files (`layers/persona-<id>.toml`) that passed their schema (PL1), not yet merged: the core
   // merges them once the speech parts are loaded (profile.hpp's apply_layers). In the hash.
   std::vector<PersonaLayer> layers;
-  // What reading them found (PL1's errors refuse a layer, never the pack).
+  // The player's own characters that read are layers of theirs here too (LayerOf::Own), each with its row and record
+  // above; so is the Tarnished's own bio. What reading them found (PL1's errors refuse a layer, never the pack).
   std::vector<LayerFinding> layer_findings;
+  // How anyone sees the Tarnished, by the player's own bio of them (NPC §4.7, §7.3): block 8's words, whole sentences.
+  // Empty with none, or before apply_layers.
+  std::string tarnished_seen;
 
   [[nodiscard]] const Persona* persona(std::string_view id) const noexcept;
   [[nodiscard]] const PersonaRow* row(std::string_view id) const noexcept;
@@ -287,9 +489,9 @@ struct ContentPack {
 // listed (at most 64, then a count).
 [[nodiscard]] proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<const ContentFile> files);
 
-// The shipped persona index's rows alone (the Shipped file at kPersonaIndexPath among `files`, read and checked as
-// load_content reads it, whatever the overrides hold): the cast the Content packs page counts (content_view.hpp).
-// Empty if there is none or it is refused.
+// The shipped indexes' rows alone, the personas' and then the characters' (the Shipped files among `files`, read and
+// checked as load_content reads them, whatever the overrides hold): the cast the Content packs page counts
+// (content_view.hpp). Empty if there is none or one is refused.
 [[nodiscard]] std::vector<PersonaRow> shipped_index(std::span<const ContentFile> files);
 
 }  // namespace en::core

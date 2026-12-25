@@ -5,7 +5,7 @@
 //
 // Threads (ARCH §1.2): T1 init (boot.cpp), T2 the reader (boot.cpp: a thread of our own that steps the task; the game's
 // own thread never runs our code in v1, O101), T6 the core
-// (shell.cpp), T10 the watcher (watcher.cpp: the anti-cheat and ersc.dll checks every 60 s) and T11 the log writer
+// (shell.cpp), T10 the watcher (watcher.cpp: the anti-cheat and ersc.dll checks) and T11 the log writer
 // (logger.cpp). No other thread is made. T1 connects to GraceUI (overlay.cpp, en-overlay) and T6 alone calls it after.
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -24,6 +24,7 @@
 #include <vector>
 
 #include "en/core/calls.hpp"
+#include "en/core/content_again.hpp"
 #include "en/core/core.hpp"
 #include "en/llm/edit.hpp"
 #include "en/llm/secret.hpp"
@@ -36,15 +37,21 @@
 #include "en/proto/content_view.hpp"
 #include "en/proto/lifecycle.hpp"
 #include "en/proto/llm.hpp"
+#include "en/proto/offgame.hpp"
 #include "en/proto/ui.hpp"
 #include "en/proto/watch.hpp"
 #include "en/proto/workshop.hpp"
 #include "en/shell/c4.hpp"
+#include "en/shell/callfiles.hpp"
 #include "en/shell/logline.hpp"
 #include "en/shell/payloads.hpp"
 #include "en/shell/rings.hpp"
 #include "en/shell/settings.hpp"
 #include "en/shell/spikerun.hpp"
+
+namespace en::overlay {
+class Overlay;  // overlay.hpp: en-overlay's connection, for devkit_tiles
+}
 
 namespace eldennet {
 
@@ -70,15 +77,35 @@ void set_start() noexcept;
 // logger starts, so a second copy never writes to the shared log (ARCH §3.2). ----
 void log(const en::shell::Line& line, en::shell::LogLevel level = en::shell::LogLevel::Info) noexcept;
 void set_log_level(en::shell::LogLevel level) noexcept;
-// Starts T11 on `folder`\eldennet.log (rotated past 1 MiB, one older kept).
-bool start_logger(const std::wstring& folder) noexcept;
+// Starts T11 on `folder`\`name`.log (rotated past 1 MiB, one older kept): eldennet in the game, dashboard off game.
+bool start_logger(const std::wstring& folder, const wchar_t* name) noexcept;
+// Whether T11 has something left to write: a line, a setting, a key or a profile's layer.
+[[nodiscard]] bool logger_busy() noexcept;
 [[nodiscard]] std::uint64_t log_dropped() noexcept;
 // T6: the next line T11 wrote, for the pages' logs stream (System › Logs); false when none waits.
 bool take_log_tail(en::shell::LogEntry& out) noexcept;
+// T6: one entry for requests.log or replies.log beside the log (en-shell's callfiles.hpp; O240), for T11 to write; the
+// first of a run moves the last run's file aside. Past kCallFileWaiting bytes waiting it is left out, and that is
+// logged.
+void post_call_entry(en::shell::CallFile file, std::string text) noexcept;
+// T6, a forget: T11 deletes both files, the last run's too, in the game's names and the dashboard's.
+void post_call_files_forget() noexcept;
+// The PC's own date and time, as an entry's header gives them: 2026-12-24 21:04:05.123.
+[[nodiscard]] std::string local_time_text();
 // T1, before the core starts: where the pages' settings edits go (settings.toml), and whether `probe` is allowed there.
 void set_settings_file(const std::wstring& path, bool probe_build) noexcept;
 // T6: every edit the pages made this session, for T11 to write to settings.toml (an older batch not yet written goes).
 void post_settings_write(std::vector<en::shell::SettingsEdit> edits) noexcept;
+// T6: which of the config folder's files hold less than the pages show, for the pages to say: T11 could not write them
+// (another program holds the file, it is read-only, the disk is full), keeps the change and tries again every
+// kTryAgainMs until it is written or the game ends.
+// While one waits, and up to `saved_ms` (since_ms, the last time one that had waited was written), the files read again
+// are older than what is in use, and are not taken.
+struct Unsaved {
+  bool settings = false, providers = false, secrets = false;
+  std::uint64_t saved_ms = 0;
+};
+[[nodiscard]] Unsaved unsaved() noexcept;
 // One change of the AI pages to providers.toml or secrets.toml, for T11 to make on the file as it is then (read again,
 // edited by en-llm's edit.hpp, written beside it and renamed over; secrets.toml with an access list for this user
 // alone, ARCH §11.5). A key travels as a Secret and is never logged.
@@ -102,7 +129,7 @@ struct ProfileWrite {
   enum class Op : std::uint8_t { Write, Remove, ReadBak };
   Op op = Op::Write;
   std::wstring folder;  // the overrides folder
-  std::string rel;      // "layers/persona-<id>.toml"
+  std::string rel;      // "layers/persona-<id>.toml", "layers/character-<id>.toml" or "layers/card-<id>.toml"
   std::string text;     // Write: the file's new text
   std::uint64_t token = 0;
 };
@@ -115,6 +142,24 @@ struct ProfileWritten {
 bool post_profile_write(ProfileWrite& write) noexcept;
 // T6: the next write T11 made; false when none waits.
 bool take_profile_written(ProfileWritten& out) noexcept;
+// The bug report the player saves in game (report.cpp; PAGES §4.6.8): T11 writes it into `folder` under `file`, or
+// under the next free name of the day, never over another.
+struct ReportWrite {
+  std::wstring folder;
+  std::string file;  // "eldennet-report-2026-11-25.txt"
+  std::string text;
+};
+struct ReportWritten {
+  std::string file;  // the name it took; empty: it could not be written
+};
+// T6: false while one waits.
+bool post_report_write(ReportWrite write) noexcept;
+// T6: the one T11 made; false when none waits.
+bool take_report_written(ReportWritten& out) noexcept;
+// T6: the logs folder, for T11 to open in the PC's Explorer, a process of its own (none of the shell's own code comes
+// into the game); false while one waits. And how it went, once: nothing while it is on its way.
+bool post_logs_open() noexcept;
+std::optional<bool> take_logs_opened() noexcept;
 
 // ---- Paths and the process (platform.cpp) ----
 struct Paths {
@@ -126,7 +171,17 @@ struct Paths {
   std::wstring data_root;  // what `data` was made from (the launcher's --appdata for the watcher)
 };
 [[nodiscard]] Paths find_paths(HMODULE module);
+// A text of Windows' as UTF-8; empty for one that is no valid UTF-16.
+[[nodiscard]] std::string utf8_of(std::wstring_view w);
 [[nodiscard]] std::optional<std::string> read_text(const std::wstring& path, std::size_t max_bytes);
+// One of the config folder's files (T1, T10, T11): another program may hold it for a moment (an editor that saves it, a
+// virus scan), so it is asked for again for a third of a second while it stands there unread. `held`: it is there and
+// still could not be read, which nobody may take for a file that is missing: written anew, it would lose all it had.
+struct ConfigText {
+  std::optional<std::string> text;
+  bool held = false;
+};
+[[nodiscard]] ConfigText read_config(const std::wstring& path, std::size_t max_bytes);
 bool write_text(const std::wstring& path, std::string_view text);  // to path.part, then renamed over path
 // The same with an access list that grants this user alone (no entry inherited from the folder): secrets.toml.
 bool write_private(const std::wstring& path, std::string_view text);
@@ -135,12 +190,18 @@ bool make_dirs(const std::wstring& path);
 [[nodiscard]] bool main_window() noexcept;
 // The thread that owns that window (the game's main thread), or 0 (spike.10, WHY§289).
 [[nodiscard]] DWORD main_window_thread() noexcept;
-// The process's modules' file names, and whether one is ours by its marker (another module exporting
-// eldennet_instance_marker: R16's second copy).
-[[nodiscard]] std::vector<std::wstring> module_names();
+// The process's modules' file names, none where Windows gave no list however often it was asked: whoever looks for a
+// module there must take that as no answer, never as its absence. And whether one is ours by its marker (another module
+// exporting eldennet_instance_marker: R16's second copy).
+[[nodiscard]] std::optional<std::vector<std::wstring>> module_names();
 [[nodiscard]] std::size_t other_copies(HMODULE ours);
 [[nodiscard]] std::wstring parent_name();
+// The dashboard's program (O76; proposal 0014 §4), when the process is one: what its executable exports for us
+// (offgame.hpp). Null in the game, and in every other program.
+[[nodiscard]] en::proto::offgame::Host* off_game_host() noexcept;
 bool start_process(const std::wstring& exe, std::wstring command_line);
+// A folder of EldenNet's own in the PC's Explorer, Windows' own copy of it by its full path.
+bool open_folder(const std::wstring& folder);
 
 // ---- The watch block (block.cpp): the launcher's crash watcher and its dev console (O71, O90) ----
 namespace block {
@@ -155,6 +216,7 @@ void counts(std::uint64_t snapshots, std::uint64_t faults, std::uint64_t tripped
 void core(std::uint32_t phase, std::uint32_t level, std::uint32_t banner, std::uint32_t flags) noexcept;
 void game_thread(std::uint32_t tid) noexcept;    // the game's own: its window's
 void reader_thread(std::uint32_t tid) noexcept;  // T2, EldenNet's reader
+void dashboard(std::uint32_t port, std::uint32_t tabs) noexcept;  // the browser view as GraceUI serves it (O76)
 void init_thread(std::uint32_t tid) noexcept;
 [[nodiscard]] en::proto::watch::Spike spike() noexcept;
 [[nodiscard]] bool crash_requested() noexcept;
@@ -163,8 +225,29 @@ void init_thread(std::uint32_t tid) noexcept;
 void probe_answer(en::proto::watch::ProbeRequest answer) noexcept;
 // The read round's plan as the launcher wrote it (watch.hpp's kPlan*); 0 with no block. The round reads it once.
 [[nodiscard]] std::uint32_t probe_plan() noexcept;
+// The job of a job file's round (plan kPlanJobFile), as the launcher named it; its id lies in the block. Empty with
+// no block.
+[[nodiscard]] en::proto::watch::Job probe_job() noexcept;
 // What the round gathered, task by task, for the launcher's panel (watch.hpp's kGather*); nothing with no block.
 void probe_gathered(std::uint32_t word) noexcept;
+// The foes watch's moments (plan 19; O221, K264): the round says that a picture of the game's window is asked for
+// (watch.hpp's kMoment*, and the round's own time); the launcher, outside the game, takes it or counts why not.
+// Nothing with no block. And the launcher's counts of its pictures, for the round's report.
+void probe_moment(std::uint32_t kind, std::uint64_t at_ms) noexcept;
+struct Shots {
+  bool read = false;  // a block is there
+  std::uint32_t state = 0, taken = 0, rate = 0, cap = 0, away = 0, failed = 0, covered = 0, kib = 0;
+  // K279: kept back for the system page, and the picture path's own cost (watch.hpp's shots_*).
+  std::uint32_t system_page = 0, timed = 0, copy_most_us = 0, encode_most_us = 0;
+  std::uint64_t copy_us = 0, encode_us = 0;
+};
+[[nodiscard]] Shots shots() noexcept;
+// K279: a look of the round's and what it read (watch.hpp's kLook*), written before the look's moment, so that the
+// launcher takes no picture under the main menu's system page; and the launcher's last picture's cost, for the
+// moment's row. Nothing, and a count of nothing, with no block.
+void probe_look(std::uint32_t looks, std::uint32_t bits) noexcept;
+[[nodiscard]] en::proto::watch::ShotCost shot_cost() noexcept;
+[[nodiscard]] bool shots_on() noexcept;  // the launcher takes pictures (its state says a copy)
 // The Marks: the block's ring, or EldenNet's own with no block. The launcher's Pause stamps them until EldenNet's own
 // Mark, a GraceUI hotkey on the same key, takes the ring over (watch.hpp's MarkSource).
 [[nodiscard]] std::uint32_t marks() noexcept;
@@ -188,10 +271,16 @@ struct Items {
 // ---- The task's channels (shell.cpp): C1 to C5, and the core thread ----
 class Io;
 struct OverlayLink;  // overlay.cpp: en-overlay's connection and what T6 last showed through it
+struct ConfigAgain;  // below: settings.toml, providers.toml and secrets.toml as T10 read them again
 struct AiFilesRead;  // ai.cpp: providers.toml, models.toml and secrets.toml as T1 read them, and the transport
 struct ContentRead;  // conversation.cpp: the overrides folder and the realm, as T1 read them
+struct ContentNext;  // watcher.cpp: the overrides folder read again on T10, made into the content's parts
 struct SpikeState;   // spike.cpp: an S0 run's report, made by T1 at Safety in such a run
 struct Shell {
+  // Off game (O76; proposal 0014 §4): the program that loaded EldenNet to serve its dashboard with the game closed;
+  // null in the game. Set by T1 before any other thread starts.
+  en::proto::offgame::Host* host = nullptr;
+  std::optional<en::core::CoreInput::Browse> browse_asked;  // T6's: the saved character to show, for the core's next step
   en::shell::Settings settings;
   Paths paths;
   HMODULE module = nullptr;
@@ -225,7 +314,19 @@ struct Shell {
   std::atomic<OverlayLink*> overlay{nullptr};  // T1 publishes it once connected; T6 alone uses it after
   std::atomic<AiFilesRead*> ai_files{nullptr};  // T1 publishes it on the main path; T6 alone uses it after
   std::atomic<ContentRead*> content{nullptr};   // T1 publishes it on the main path; T6 takes it once
+  // The overrides folder while the game runs (ARCH §11.6): what T1 read of it, which starts T10's watch; T10's signal;
+  // T6 asks for one more read; and the newest made, T10 to T6, which holds it until no conversation is open.
+  std::atomic<ContentRead*> watch_from{nullptr};
+  HANDLE watch_wake = nullptr;
+  std::atomic<bool> watch_ask{false};
+  std::atomic<ContentNext*> content_next{nullptr};
+  std::unique_ptr<ContentNext> content_waiting;  // T6's
+  // The config folder's files read again by T10 once a change in it has settled, the newest alone (ARCH §11.6): T6
+  // takes what the player changed in them by hand.
+  std::atomic<ConfigAgain*> config_next{nullptr};
+  std::atomic<en::core::NameTables*> names{nullptr};  // T1 publishes it after discovery; T6 takes it once
   std::string content_notice;                    // T6's: the content's first problem in words, for one notice
+  std::string content_said;                      // T6's: the last such notice's words, never said twice in a row
   en::proto::ContentView content_view;           // T6's: Content packs' projection, each load recorded (en-core's)
   std::atomic<SpikeState*> spike{nullptr};       // an S0 run's (spike.cpp); null in every other start
   // T6's: the pages' changes of a behaviour key (features.*, range.*; WHY§476), for the core after overlay_tick.
@@ -239,15 +340,22 @@ struct Shell {
   en::shell::Payloads payloads;
   std::optional<bool> pause_asked;
   bool ai_paused = false;
+  // T6's: AI › Models and servers' "Write lines now" (the space's pools.prebake, PAGES §4.6.2), for the core's next
+  // step.
+  bool prebake_asked = false;
   // T6's: each step of the core, timed in µs (System › Performance's; en-gal's C13 histogram), T6 alone writing it.
   en::gal::Histogram core_us;
   // T6's: the memory pages' forgets the space took (memory.cpp), for the core after overlay_tick.
   std::vector<en::core::CoreInput::Forget> forgets_asked;
+  std::vector<en::core::Outputs::Forgot> forgets_ended;  // for the pages' answers (memory_requests)
   // T6's: the journey's pictures (en-overlay's pictures.hpp; S14.3.e, WHY§1129): the moments that asked a capture, each
   // journey's count against journey.pictures (the memory pages' read gives the store's), and the pictures GraceUI
   // took, for the core after overlay_tick, which records them.
   en::overlay::Pictures pictures;
   std::vector<en::core::CoreInput::Picture> pictures_taken;
+  // T6's: the portraits of those without a body near (O243): the one waiting, and those taken, for the core likewise.
+  en::overlay::Portraits portraits;
+  std::vector<en::core::CoreInput::PortraitTaken> portraits_taken;
   // T6's: the core's gate and dormancy after its last step, and the own-initiative lines' requests the DLL let through
   // or refused for them (C4, widened to bark_live and bark_pool at v0.4; c4.hpp).
   bool gate_open = false;
@@ -278,17 +386,25 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
 // lines' (with the newest render feed for the labels, or null, and whether the camera group reads in the newest
 // snapshot), and the events that raised (PageShown, Close, BarkShown, BarkDropped) for the core; nothing without
 // GraceUI. Each line's BarkShown and BarkDropped is logged by its id, its surface and its reason, never its text.
+// The browser view's port and tabs, for the launcher's block, or, with the game closed, for the program (O76): T6, at
+// most once a second.
+void overlay_served(Shell& s, std::uint64_t now) noexcept;
+// The dashboard's end with the game closed: what the pages changed handed to T11, then GraceUI's server stopped, its
+// port free. No command comes after it. T6, once.
+void overlay_stop(Shell& s, std::uint64_t now) noexcept;
 std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel& model, std::uint64_t now,
                                              const en::proto::RenderFeed* feed, bool camera_up) noexcept;
 // T6, after each step of the core, before its store requests go (S14.3.e; WHY§1129): a capture of the frame asked for
 // each moment the Journey draws (pictures.hpp's rules), against the newest snapshot's play time (none without a
 // player: none asked), dropped when GraceUI answers anything but ok (busy included: a later frame would stand for it);
-// and a journey's forget (the core's db::Forget with no persona) deleting its pictures by `j<journey>.`. Nothing is
+// and a journey's forget deleting its pictures by `j<journey>.`, once the store has done it (`forgot`). Nothing is
 // asked without GraceUI's pictures. Logged as counts and statuses alone, never a key.
 // A sighting or a stage change asks one only for the step its stage's Journey lines stand at it (stage_line).
-// A moment's character is framed by a crop of its box (pictures.hpp's crop_of, from the core's framing and the display's
-// aspect), the whole frame where any of them is missing; each capture asked is logged with whether it was cropped.
+// A moment's character is framed by a crop of its box (pictures.hpp's crop_of, from the core's framing and the
+// display's aspect), the whole frame where any of them is missing; each capture asked is logged with whether it was
+// cropped.
 void overlay_pictures(Shell& s, const en::core::Core& core, const std::vector<en::proto::DbRequest>& db,
+                      const std::vector<en::core::Outputs::Forgot>& forgot,
                       std::optional<std::uint64_t> play_ms) noexcept;
 // T6: GraceUI's wait handle for EldenNet's events (ABI 1.5), or null before the connect or without it.
 [[nodiscard]] HANDLE overlay_wake(Shell& s) noexcept;
@@ -306,11 +422,41 @@ void workshop_sent(Shell& s, const en::proto::LlmRequest& request, en::proto::Ca
 void workshop_llm(Shell& s, const en::proto::LlmEvent& event) noexcept;
 // T6, after each step of the core: its events, for Workshop's stream.
 void workshop_events(Shell& s, const std::vector<en::augur::Event>& events) noexcept;
+// T6, once the core took a forget: the newest exchange, gone.
+void workshop_forget(Shell& s) noexcept;
 // T6, each wake before the space's step: Workshop's facts, or null while Developer views are off (the keeping emptied
 // the moment they go off); the world view, the known sets and the kinds built while watched, at most once a second.
 const en::proto::WorkshopView* workshop_tick(Shell& s, const en::core::Core& core,
                                              const en::proto::WorldSnapshot* latest, en::overlay::Space& space,
                                              std::uint64_t now) noexcept;
+
+// ---- Tools › Bug report (report.cpp; PAGES §4.6.8) ----
+// T6, each wake before the space's step: today's date and what the DLL keeps out of a report.
+void report_facts(Shell& s, const en::core::Core& core, en::overlay::SpaceFacts& facts) noexcept;
+// T6, each wake after it: a report the player saved handed to T11, and T11's answer to the space.
+void report_tick(const Shell& s, en::overlay::Space& space) noexcept;
+
+// ---- Tools › Devkit (devkit.cpp; proposal 0013 §13): the devkit's reader, for the dashboard with the game closed ----
+// T6, each wake before the space's step: the reader started, asked or ended as the page and the player's agreement say
+// (en-shell's devkit.hpp), and its facts; null in the game, where it never runs.
+const en::overlay::DevkitFacts* devkit_tick(Shell& s, en::overlay::Space& space, std::uint64_t now) noexcept;
+// T6, once, at the dashboard's end: the reader ended.
+void devkit_stop(std::uint64_t now) noexcept;
+// Game map: the tiles the views asked for in this tick's step, asked of the reader; and those it has drawn, answered.
+void devkit_tiles(en::overlay::Space& space, en::overlay::Overlay& overlay, std::uint64_t now) noexcept;
+
+// ---- The config folder while the game runs (ARCH §11.6) ----
+// Its files as they were at `at_ms`; none for a file that is not there, or could not be read then.
+struct ConfigAgain {
+  std::uint64_t at_ms = 0;
+  std::optional<std::string> settings;
+  std::optional<std::string> providers;
+  std::optional<en::llm::Secret> secrets;
+};
+// T6: providers.toml and secrets.toml changed by hand, taken at once and used from the next request; the last good ones
+// stay in use for a text that is refused, which the pages say. A reading older than the pages' own last write is passed
+// over: that write brings another.
+void ai_files_again(ConfigAgain& again, Shell& s) noexcept;
 
 // ---- The AI pages (ai.cpp; PAGES §4.6.2) ----
 // T1, on the main path after Safety: providers.toml and secrets.toml from the config folder, models.toml from the
@@ -331,19 +477,22 @@ void ai_cancel(Shell& s, en::proto::RequestId id) noexcept;
 [[nodiscard]] std::string ai_slot_provider(Shell& s, std::string_view slot) noexcept;
 // T6: the model client's health as the core's ladder reads it (L3 and L4 need the dialogue slot usable).
 [[nodiscard]] en::proto::NetHealth ai_health(Shell& s) noexcept;
-// T6: a change of the space's `ai.preset` or a job's model (`slots.<slot>.model`), made and written to providers.toml.
+// T6: a change of the space's `ai.where` or a job's model (`slots.<slot>.model`), made and written to providers.toml.
 void ai_change(Shell& s, en::overlay::Space& space, en::overlay::Space::Change& change) noexcept;
 // T6: a request the space took (selftest.run, models.list, providers.add, providers.remove, providers.key, and
 // ai.pause, handed to ai_pause); a key's value is taken out of the request and the request's copy overwritten. While AI
 // is paused the self-test and the model list are refused (logged; the space refuses them first, in en-proto's
 // kAiPausedSelfTest and kAiPausedModelList).
-void ai_request(Shell& s, en::overlay::Space& space, en::overlay::AiRequest& request) noexcept;
+void ai_request(Shell& s, en::overlay::AiRequest& request) noexcept;
 // T6: a text for Tools › Workshop with each configured key's value (a provider's key, a secret header's value) and
 // anything shaped like a key (en-llm's redact_credentials) replaced; its spaces and line breaks kept.
 [[nodiscard]] std::string ai_redact(Shell& s, std::string_view text) noexcept;
 // T6: a text for AI › Payloads with each configured key's value replaced by en-proto's kKeyMask, and nothing else
 // changed: a payload is shown as it was sent and as it came (O183), the Tarnished's name included.
 [[nodiscard]] std::string ai_mask_keys(Shell& s, std::string_view text) noexcept;
+// T6: the hosts of the providers' base addresses that no preset EldenNet ships names, this PC's own aside: the player's
+// own servers, which a bug report never holds (PV5).
+[[nodiscard]] std::vector<std::string> ai_own_hosts(Shell& s) noexcept;
 
 // ---- Pause AI and the model calls' record (ai.cpp; PAGES §4.6.1, §4.6.2; D15, D18): what the pages bind ----
 // T6: Pause AI for this session, as the space's `ai.pause` with {"on": bool} asks: the core takes it in the same wake
@@ -353,6 +502,11 @@ void ai_request(Shell& s, en::overlay::Space& space, en::overlay::AiRequest& req
 void ai_pause(Shell& s, bool on) noexcept;
 // T6: whether AI is paused now, as the core holds it (State::ai_paused): the space's `status.ai_paused`.
 [[nodiscard]] bool ai_paused(const Shell& s) noexcept;
+// Whether a model may be called: the core's gate is open; or the game is closed, where nothing but the player's own
+// press sends a call (the self-test, the model list, a profile's draft) and there is no session to keep apart.
+[[nodiscard]] inline bool may_call(const Shell& s, const en::core::Core& core) noexcept {
+  return s.host != nullptr || core.state().gate_open;
+}
 // T6: the model calls' record and the session's usage (en-proto's calls.hpp): the space's `calls` and `usage`.
 [[nodiscard]] const en::proto::CallsView& ai_calls(const Shell& s) noexcept;
 // T6: the kept rows' payloads (en-proto's payloads.hpp), joined to the record as it stands now: the space's
@@ -368,10 +522,28 @@ void ai_pause_taken(Shell& s, bool on) noexcept;
 void ai_test_pause(Shell& s) noexcept;
 
 // ---- The conversation (conversation.cpp; WHY§364, part C) ----
+struct ContentRead {
+  std::vector<en::core::ContentFile> overrides;
+  bool folder = false;         // the overrides folder exists
+  std::uint32_t refused = 0;   // its files left out: too large, too deep, unreadable, or past the count
+  std::vector<en::core::ContentError> left_out;  // the first of them, by relative path, in fixed words (Content packs)
+  en::core::Realm realm = en::core::Realm::Game;
+};
+struct ContentNext {
+  en::core::ContentAgain again;
+  en::core::LastLoaded last;  // the versions of the player's own files these parts hold, for T6's loads after a write
+  std::vector<en::core::ContentError> left_out;
+  std::uint64_t read_at = 0;  // when the folder was looked at (since_ms)
+  en::core::Realm realm = en::core::Realm::Game;
+};
 // T1, on the main path: the overrides folder (%APPDATA%\EldenNet\overrides\) and the realm (the game's, or the
-// tests' Eval in a probe build alone), handed to T6.
+// tests' Eval in a probe build alone), handed to T6, and to T10, which watches the folder from then on.
 void read_content(Shell& s) noexcept;
-// T6, each wake: the content loaded into the core once T1 has read it; true on the wake that did.
+[[nodiscard]] std::wstring overrides_folder(const Shell& s);  // empty without a data folder
+// T1 and T10: the folder's files into `out`, those past the limits named in it.
+void read_overrides(const Shell& s, ContentRead& out);
+// T6, each wake: the content loaded into the core once T1 has read it, and the folder's changes since, as T10 made
+// them, taken while no conversation is open; true on a wake that took any.
 bool content_tick(Shell& s, en::core::Core& core) noexcept;
 // T6, after each step of the core: its requests submitted, its cancels made, its commits and its ending logged as
 // words and numbers.
@@ -388,18 +560,29 @@ void store_poll(Shell& s, std::vector<en::proto::DbResult>& out) noexcept;
 void store_send(Shell& s, std::vector<en::proto::DbRequest>& requests) noexcept;
 // T6, each wake: the spill ring drained into C8, and its state for the core when it changed.
 [[nodiscard]] std::optional<en::core::CoreInput::StoreBacklog> store_backlog(Shell& s) noexcept;
+// T6, off game: the account the core was told (0: none), and whether every request sent has been answered or taken.
+[[nodiscard]] std::uint64_t store_account_id() noexcept;
+[[nodiscard]] bool store_idle() noexcept;
 // T6, every 10 s: the store's counts in one log line.
 void store_status() noexcept;
 
 // ---- The memory pages (memory.cpp; S12.2.a, S12.2.b; PAGES §4.6.1, §4.6.4, §4.6.5) ----
+// The game's file version as the banner and the log say it, or "unknown".
+[[nodiscard]] std::string build_word(const Shell& s);
 // T6, each wake before the space's step: the pages' facts from the core, and the store read again when due.
-void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexcept;
+void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept;
+// T6, off game, each wake: the account's saved characters asked of the store once, and the one played last asked of the
+// core (Shell::browse_asked) when the list is here, or the next when it does not open (proposal 0014 §6).
+void saved_tick(Shell& s, const en::core::Core& core) noexcept;
 // T6: one of T9's answers to the pages' own queries (kPageSeq up), taken into the facts; false for the core's.
 bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r) noexcept;
-// T6, after the space's step: its forgets for the core (Shell::forgets_asked) and its transcripts for T9.
+// T6, after the space's step: how its last forgets ended (Shell::forgets_ended), the new ones for the core
+// (Shell::forgets_asked), and its transcripts for T9.
 void memory_requests(Shell& s, en::overlay::Space& space) noexcept;
 // T6: the pages' facts, or null before the first tick.
 [[nodiscard]] const en::overlay::MemoryFacts* memory_facts() noexcept;
+// T6: the saved characters off game; null in the game.
+[[nodiscard]] const en::overlay::SavedFacts* saved_facts(const Shell& s) noexcept;
 // A stage's Journey lines as the content gives them (S14.3.d; K72), for the graph and the pictures; none for a persona
 // or a stage the content does not hold, or a stage with neither its line nor its fell line.
 [[nodiscard]] std::optional<en::overlay::StageLine> stage_line(const en::core::Core& core, std::string_view persona,
@@ -411,10 +594,18 @@ void memory_requests(Shell& s, en::overlay::Space& space) noexcept;
 inline constexpr en::proto::RequestId kDraftRequests = en::proto::RequestId{1} << 44;
 // T6, once the content is loaded (content_tick): the files it was loaded from, the shipped pack's then the overrides
 // folder's, and the realm, kept for the editor's checks and the loads after a write.
+// `last`: the versions of the player's own files in use, where some are not as the files stand now.
 void profiles_loaded(Shell& s, const en::core::Core& core, std::vector<en::core::ContentFile> files,
-                     en::core::Realm realm) noexcept;
+                     en::core::Realm realm, std::optional<en::core::LastLoaded> last = std::nullopt) noexcept;
+// T6: how a read of the folder made at `read_at` stands to the files in use. Wait: a write of the editor's or its load
+// is on its way. Older: made before the editor's last write was taken, so the folder is to be read once more.
+enum class FolderRead : std::uint8_t { Wait, Older, Same, New };
+[[nodiscard]] FolderRead profiles_standing(const std::vector<en::core::ContentFile>& files, std::uint64_t read_at) noexcept;
 // T6, each wake before the space's step: the Characters pages' facts (null before the content is loaded).
 const en::overlay::CharacterFacts* profiles_facts(Shell& s, const en::core::Core& core, bool gate_open) noexcept;
+// Characters › NPC types' facts, from the loaded content's types and named characters and the player's `[allow]`; null
+// before the content is loaded. Call it after profiles_facts, whose rows name the characters.
+const en::overlay::TypeFacts* types_facts(const en::core::Core& core) noexcept;
 // T6: a command of the editor's the space took: made (a check answered at once, a write or a draft later).
 void profiles_request(Shell& s, const en::core::Core& core, en::overlay::Space& space,
                       en::overlay::ProfileRequest request) noexcept;

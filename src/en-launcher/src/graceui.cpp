@@ -176,6 +176,18 @@ const char* to_string(GraceCheck c) noexcept {
   return "no_folder";
 }
 
+std::filesystem::path grace_path(const std::filesystem::path& folder, std::string_view name) {
+  std::filesystem::path p = folder;
+  std::size_t start = 0;
+  for (std::size_t i = 0; i <= name.size(); ++i) {
+    if (i == name.size() || name[i] == '/') {
+      p /= name.substr(start, i - start);
+      start = i + 1;
+    }
+  }
+  return p;
+}
+
 GraceReport check_graceui(const std::filesystem::path& folder) {
   GraceReport r;
   std::error_code ec;
@@ -208,22 +220,11 @@ GraceReport check_graceui(const std::filesystem::path& folder) {
   }
   // As manifest.py's check reports them (D349): every listed file missing first, then every file not listed, then every
   // listed file of another size or hash, each kind in the order of the names (the manifest's are in it already).
-  const auto path_of = [&](const GraceFile& f) {
-    std::filesystem::path p = folder;
-    std::size_t start = 0;
-    for (std::size_t i = 0; i <= f.name.size(); ++i) {
-      if (i == f.name.size() || f.name[i] == '/') {
-        p /= f.name.substr(start, i - start);
-        start = i + 1;
-      }
-    }
-    return p;
-  };
   std::vector<std::string> listed;
   listed.reserve(m->files.size());
   for (const GraceFile& f : m->files) {
     listed.push_back(f.name);
-    if (!std::filesystem::is_regular_file(path_of(f), ec)) {
+    if (!std::filesystem::is_regular_file(grace_path(folder, f.name), ec)) {
       r.file = f.name;
       r.result = GraceCheck::FileMissing;
       return r;
@@ -238,7 +239,7 @@ GraceReport check_graceui(const std::filesystem::path& folder) {
     }
   }
   for (const GraceFile& f : m->files) {
-    const std::filesystem::path p = path_of(f);
+    const std::filesystem::path p = grace_path(folder, f.name);
     r.file = f.name;
     if (std::filesystem::file_size(p, ec) != f.size || ec) {
       r.result = GraceCheck::SizeDiffers;

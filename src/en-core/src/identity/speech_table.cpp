@@ -111,16 +111,19 @@ proto::Expected<SpeechTable, std::vector<ContentError>> SpeechTable::parse(const
         e.match.lo = im->lo;
         e.match.hi = im->hi;
         e.match.model = im->model;
-        // A persona's or a persona row's entry names a persona of the pack, and a row it has.
+        // A persona's or a persona row's entry names a persona of the pack, and a row it has. A character's voice is
+        // its profile's (NPC §1.3), so only an entry for one of its forms names one.
         if (e.match.kind == SpeechMatch::Kind::Persona || e.match.kind == SpeechMatch::Kind::PersonaRow) {
           const auto row =
-              std::find_if(rows.begin(), rows.end(), [&](const PersonaRow& r) { return r.id == e.match.persona; });
-          if (row == rows.end() || !row->enabled) {
-            warnings.push_back(
-                ContentError{file.path, e.line, at + ".match.persona: names no enabled persona of the pack"});
-          } else if (e.match.kind == SpeechMatch::Kind::PersonaRow &&
+              std::find_if(rows.begin(), rows.end(), [&](const PersonaRow& r) {
+                return r.id == e.match.persona && (!r.character || e.match.kind == SpeechMatch::Kind::PersonaRow);
+              });
+          if (row == rows.end()) {
+            warnings.push_back(ContentError{file.path, e.line, at + ".match.persona: names no persona of the pack"});
+          } else if (row->enabled && e.match.kind == SpeechMatch::Kind::PersonaRow &&
                      std::none_of(row->npc_params.begin(), row->npc_params.end(),
-                                  [&](const NpcParamRow& p) { return p.form == e.match.form; })) {
+                                  [&](const NpcParamRow& p) { return p.form == e.match.form; }) &&
+                     !(row->character && !row->bars.empty() && e.match.form == "boss")) {  // a bar's form is "boss"
             errors.add(file.path, e.line, at + ".match.persona_row.form: is no form of the persona's rows");
           }
         }
@@ -177,6 +180,14 @@ const SpeechEntry* SpeechTable::find(const SpeechKey& key) const noexcept {
         if (key.model == m.model) return &e;
         break;
     }
+  }
+  return nullptr;
+}
+
+const SpeechEntry* SpeechTable::find_form(std::string_view character, std::string_view form) const noexcept {
+  for (const SpeechEntry& e : entries_) {
+    if (e.match.kind != SpeechMatch::Kind::PersonaRow) break;  // the most specific come first
+    if (e.match.persona == character && e.match.form == form) return &e;
   }
   return nullptr;
 }

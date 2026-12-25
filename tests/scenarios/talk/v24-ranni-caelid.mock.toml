@@ -1,0 +1,12 @@
+# The scripted model for v24-ranni-caelid.toml (mockllm): short replies, in our own words.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "That is a matter for another night."
+
+[[reply]]
+text = "Ask me again when the road is quiet."
+
+[[reply]]
+text = "Go on, and I shall listen."

@@ -4,9 +4,18 @@
 schema = 1
 npc    = "albus"
 drafted = "assisted"
-review  = "P28-the-mid-game-six-tracks"
+# Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P28-the-mid-game-six-tracks.
+review  = "R2-a-line-for-each-hole"
 
 # ---- Block 3, his own road: each line opened by a stage of his persona's track ----
+
+# Who ruined his village (level 1, as the village line; sheet R2, line 9): he names no one and saw no faces.
+[[segment]]
+id      = "the_raid"
+block   = "self"
+when    = ["during('in_hiding')"]
+spoiler = 1
+text    = "You say those who came brought a curse with them and left nothing standing; you hid before they reached you, and saw no faces."
 
 # What has become of his village, as he tells it (level 1): from the base stage on (P27).
 [[segment]]

@@ -1,0 +1,9 @@
+31schema = 1
+[[provider]]
+id = "a"
+url = "http://a"
+
+[[provider]] # two
+id = "b"
+[slots.dialogue]
+model = "m"

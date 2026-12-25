@@ -37,3 +37,15 @@ block   = "self"
 when    = ["during('asks_curses')"]
 spoiler = 3
 text    = "This Tarnished beat you at the capital's moat, and you hold that they are your like. You have asked them to lay the curse you revere as a blessing on your own body, kept in its cell under the capital, over and over, until a rune of it forms, by which you hope the Golden Order can in time be tainted. Asked what curse or rune means for anyone else, you say only that the rune is for the Order."
+
+# ---- Block 5b: the world's news by a tie (Lore's W1 §5, 2026-12-19) ----
+
+# in the burning Hold he holds the fire as fact: the Hold's own line does not reach him (W1 §5)
+[[segment]]
+id        = "tree_burned"
+block     = "news"
+when      = ["true"]
+news      = "w:erdtree_burned"
+certainty = "fact"
+basis     = "flag"
+spoiler   = 2

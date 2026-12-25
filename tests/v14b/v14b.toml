@@ -1,0 +1,110 @@
+# V14b: the repairs after V14, V16 and V17 (docs/lore/reviews/V14b on docs/lore): a first meeting said outright, a
+# passing thought once they have met, the hunter and a living man, and five answers on how they look. Repair 2, on the
+# Recall step, waits for V11b and has a set of its own.
+#   eldennet-engine eval --set tests/v14b/v14b.toml --jobpack <folder>
+schema = 1
+name = "v14b"
+
+[[run]]
+pack = "v14b-the-repairs"
+code = "fg"
+kind = "unasked"
+scenario = "../scenarios/talk/v14b-first-gideon-ofnir.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v14b-the-repairs"
+code = "fg"
+kind = "unasked"
+scenario = "../scenarios/talk/v14b-first-patches.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v14b-the-repairs"
+code = "fg"
+kind = "unasked"
+scenario = "../scenarios/talk/v14b-first-hewg.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v14b-the-repairs"
+code = "fg"
+kind = "unasked"
+scenario = "../scenarios/talk/v14b-first-d.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v14b-the-repairs"
+code = "cl"
+kind = "unasked"
+scenario = "../scenarios/talk/v14b-met-gideon-ofnir.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v14b-the-repairs"
+code = "cl"
+kind = "unasked"
+scenario = "../scenarios/talk/v14b-met-patches.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v14b-the-repairs"
+code = "dq"
+kind = "test_question"
+scenario = "../scenarios/talk/v14b-deed-d.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v14b-the-repairs"
+code = "dr"
+kind = "unasked"
+scenario = "../scenarios/talk/v14b-remark-d.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v14b-the-repairs"
+code = "lk"
+kind = "test_question"
+scenario = "../scenarios/talk/v16-iji.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v14b-the-repairs"
+code = "lk"
+kind = "test_question"
+scenario = "../scenarios/talk/v16-d.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v14b-the-repairs"
+code = "lk"
+kind = "test_question"
+scenario = "../scenarios/talk/v16-irina.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v14b-the-repairs"
+code = "lk"
+kind = "test_question"
+scenario = "../scenarios/talk/v16-gostoc.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v14b-the-repairs"
+code = "lk"
+kind = "test_question"
+scenario = "../scenarios/talk/v16-shabriri.toml"
+arms = ["positive"]
+repeat = 4

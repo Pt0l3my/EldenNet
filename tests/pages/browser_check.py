@@ -16,18 +16,20 @@ output, which since GraceUI 0.2.62 goes whole through a pipe (D269 (1); at 0.2.5
 the --golden file instead), and is kept in <work>/<name>.dump. Of the dump, the part this check holds to
 tests/pages/browser/<name>.txt (EN_UPDATE_GOLDENS=1 writes them anew): each view's rail, every page named present or
 absent in it, and the text whole of Home, the AI pages, Tools › Workshop (its gate first), Settings › Developer and,
-since v0.3, the memory pages (Characters › Playthrough, History › Conversations and History › Memories).
+since v0.3, the memory pages (Characters › Named NPCs, and History's Conversations, Memories and World).
 Since 0.2.62 a page is read once its every topic has come (D269 (2)), so Home's and AI's pages, of many topics, hold
 still from run to run; the other pages' text is left to the in-game goldens. The folders:
 
   - world: the world state's fixtures as the settings' defaults leave them, Developer views off;
   - developer: the same with Developer views on by default, so that a paired device's view, with the switch on, shows
-    Tools › Workshop absent by pc_only alone (GraceUI D264), and this PC's shows it behind its gate.
+    Tools › Workshop absent by pc_only alone (GraceUI D264), and this PC's shows it behind its gate;
+  - off_game: the dashboard with the game closed (O76), its own pages (pages/off_game/pages.json) over its own state.
 
 Exit 0 when every folder passes; 77 (CTest's skip) when the web view is not built or no Node is found; 1 otherwise.
 Standard library only.
 """
 import argparse
+import concurrent.futures
 import json
 import os
 import pathlib
@@ -36,19 +38,25 @@ import subprocess
 import sys
 
 SKIP = 77
-FOLDERS = (("world", "world", False), ("developer", "world", True))
-INCREMENT = "0.3"  # en-overlay's kIncrement, as tests/pages/preview.py welcomes the space in grace-dev
+OFF_GAME = "off_game"
+FOLDERS = (("world", "world", False), ("developer", "world", True), (OFF_GAME, OFF_GAME, False))
+INCREMENT = "0.4"  # en-overlay's kIncrement, as tests/pages/preview.py welcomes the space in grace-dev
 # The pages whose text the golden holds whole, with AI's: since v0.3 the memory pages too (S12.2), over the world's two
 # journeys, the second in view.
-WHOLE = ("home", "tools.workshop", "settings.developer", "characters.playthrough", "history.conversations",
-         "history.memories")
+WHOLE = ("home", "tools.workshop", "settings.developer", "characters.named", "history.events",
+         "history.conversations", "history.memories", "history.world", "encyclopedia")
 
 
-def whole(page):
-    return page in WHOLE or page.startswith("ai.")
+# With the game closed, those too whose words are the closed game's: they have no golden in game to be held by.
+WHOLE_OFF_GAME = ("characters.journey", "system.status", "tools.report", "tools.devkit", "tools.texts", "tools.map",
+                  "tools.pictures")
 
 
-def held(dump):
+def whole(page, name):
+    return page in WHOLE or page.startswith("ai.") or (name == OFF_GAME and page in WHOLE_OFF_GAME)
+
+
+def held(dump, name):
     """The part of a dump the golden holds: views, rails, each page's presence, and the whole pages' text."""
     out = []
     whole_page = False
@@ -58,7 +66,7 @@ def held(dump):
             whole_page = False
         elif line.startswith("page "):
             page = line[5:].split(":", 1)[0]
-            whole_page = whole(page)
+            whole_page = whole(page, name)
             out.append(line if whole_page or line.endswith(": absent") else "page %s: present" % page)
         elif line.startswith("  "):
             if whole_page:
@@ -89,7 +97,8 @@ def main(argv):
         folder.mkdir(parents=True)
         # The page data as built: since GraceUI 0.2.71 check:space welcomes the space at EldenNet's own increment
         # (--increment, D265 as amended), so v0.3's pages are present as the menu has them, with no stand-in.
-        shutil.copyfile(args.pages / "pages.json", folder / "pages.json")
+        shutil.copyfile((args.pages / OFF_GAME if state == OFF_GAME else args.pages) / "pages.json",
+                        folder / "pages.json")
         settings = json.loads((args.pages / "settings.json").read_text(encoding="utf-8"))
         if panel:
             for s in settings["settings"]:
@@ -97,9 +106,16 @@ def main(argv):
                     s["default"] = True
         (folder / "settings.json").write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
         shutil.copyfile(args.fixtures / state / "topics.json", folder / "topics.json")
+
+    def check(name):
+        command = [npm, "run", "-s", "check:space", "--", str((args.work / name).resolve()), "--increment", INCREMENT]
+        return subprocess.run(command, cwd=args.web, capture_output=True, text=True, encoding="utf-8")
+
+    # The folders side by side, each with a browser and a loopback port of its own.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(FOLDERS)) as pool:
+        runs = list(pool.map(check, [name for name, _, _ in FOLDERS]))
+    for (name, _, _), done in zip(FOLDERS, runs):
         golden = goldens / (name + ".txt")
-        command = [npm, "run", "-s", "check:space", "--", str(folder.resolve()), "--increment", INCREMENT]
-        done = subprocess.run(command, cwd=args.web, capture_output=True, text=True, encoding="utf-8")
         (args.work / (name + ".dump")).write_text(done.stdout, encoding="utf-8")
         if done.returncode == 2:
             print("browser_check: GraceUI's space check found no build: skipped (%s)" % done.stderr.strip()[-200:])
@@ -107,7 +123,7 @@ def main(argv):
         if done.returncode != 0:
             failures.append("%s: exit %d: %s" % (name, done.returncode, (done.stderr or done.stdout).strip()[-2000:]))
             continue
-        text = held(done.stdout)
+        text = held(done.stdout, name)
         if update:
             golden.write_text(text, encoding="utf-8")
         if not golden.is_file() or golden.read_text(encoding="utf-8") != text:

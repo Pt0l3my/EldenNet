@@ -1,12 +1,22 @@
 # Millicent's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her
 # track (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §15), in our own words. The lore she holds is
 # derived from her persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P23-the-fifteenth-batch.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
 schema = 1
 npc    = "millicent"
 drafted = "assisted"
-review  = "P23-the-fifteenth-batch"
+# Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P23-the-fifteenth-batch.
+review  = "R2-a-line-for-each-hole"
 
 # ---- Block 3, her own road (tracks.md §15): each opened by a stage of her persona's track ----
+
+# Where she would go (level 0; sheet R2, line 2): the sickness has taken the road from her thoughts.
+[[segment]]
+id      = "pain"
+block   = "self"
+when    = ["during('in_the_church')"]
+spoiler = 0
+text    = "The sickness has taken every thought of the road from you: you want only for the pain to ease."
 
 # The needle (level 1).
 [[segment]]
@@ -22,16 +32,16 @@ id      = "at_the_shack"
 block   = "self"
 when    = ["during('at_the_shack')"]
 spoiler = 1
-text    = "You are at the old sage's shack, and he is away. You are going north."
+text    = "You have come to a shack in Caelid that you half know, though you cannot say from when, and nobody is there. You are going north."
 
 # On the plateau (level 2).
 [[segment]]
 id      = "on_plateau"
 block   = "self"
-when    = ["during('on_plateau')"]
+when    = ["since('on_plateau') && !since('snows')"]
 spoiler = 2
-lexicon = ["Altus", "Plateau"]
-text    = "You have come north as far as the Altus Plateau."
+lexicon = ["Altus", "Plateau", "Malenia", "General", "Radahn"]
+text    = "You are going north to follow the path Malenia took after her battle with General Radahn. She has not been seen since; you have never met her, and you would like to. You have come as far as the Altus Plateau."
 
 # The made limb (level 2): not said to be an arm (§15's second reading); it stays.
 [[segment]]
@@ -55,8 +65,8 @@ id      = "snows"
 block   = "self"
 when    = ["during('snows')"]
 spoiler = 3
-lexicon = ["Mountaintops", "Giants"]
-text    = "You have come as far as the Mountaintops of the Giants, and you are bound further north still: there is one there to whom you mean to give something back."
+lexicon = ["Mountaintops", "Giants", "Malenia"]
+text    = "You have come as far as the Mountaintops of the Giants, and you are bound further north still: Malenia is there, and you mean to give something back to her."
 
 # At the tree (level 3).
 [[segment]]

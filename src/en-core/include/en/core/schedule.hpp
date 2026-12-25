@@ -77,6 +77,24 @@ struct PaceRequest {
   friend bool operator==(const PaceRequest&, const PaceRequest&) = default;
 };
 
+// Which of step 3's rules refuses a request (Tools › Event monitor, PAGES §4.6.8), and the play time it lets go at by
+// itself; 0: not known (a call still out, or a cap of 0).
+enum class PaceHold : std::uint8_t {
+  None,
+  Cooldown,  // the key is cooling
+  Asked,     // a call holds the key: the same line has been asked for
+  Gap,       // the gap after any line
+  GroupGap,  // the fighting group's gap
+  Window,    // the class's lines in the window are used up
+};
+[[nodiscard]] const char* to_string(PaceHold h) noexcept;  // "none", "cooldown", "asked", "gap", "group_gap", "window"
+struct PaceWhy {
+  PaceHold hold = PaceHold::None;
+  PlayMs until = 0;
+
+  friend constexpr bool operator==(const PaceWhy&, const PaceWhy&) = default;
+};
+
 class Pacer {
  public:
   using Holds = std::function<bool(const PaceRequest&)>;
@@ -92,7 +110,11 @@ class Pacer {
   // One admission step (steps 1 to 6 above). `holds` is the gates; it is asked again of every waiting request.
   [[nodiscard]] std::optional<PaceRequest> step(const PaceClock& now, const Holds& holds);
   // Step 3 alone: whether the request would be admitted now (the reservation rule's test, and the decisions').
-  [[nodiscard]] bool admissible(const PaceRequest& r, const PaceClock& now) const;
+  [[nodiscard]] bool admissible(const PaceRequest& r, const PaceClock& now) const {
+    return why(r, now).hold == PaceHold::None;
+  }
+  // Which rule refuses it, the first in step 3's order; None: it would be admitted.
+  [[nodiscard]] PaceWhy why(const PaceRequest& r, const PaceClock& now) const;
 
   // The reservation rule. reserve() answers the reservation's id (the request's), or nothing when step 3 refuses.
   [[nodiscard]] std::optional<std::uint64_t> reserve(const PaceRequest& r, const PaceClock& now,
@@ -122,8 +144,27 @@ class Pacer {
   [[nodiscard]] std::uint32_t cap(LineClass c) const noexcept;
   // Step 3's parts that differ between speakers, for the speaker filter (NPC §9.2: "off its cooldown key; not in a
   // group under its group gap"): the key neither cooling nor reserved, and the group's gap over.
-  [[nodiscard]] bool key_free(std::string_view key, PlayMs now) const noexcept;
-  [[nodiscard]] bool group_ready(std::uint64_t group, PlayMs now) const noexcept;
+  [[nodiscard]] bool key_free(std::string_view key, PlayMs now) const noexcept {
+    return key_why(key, now).hold == PaceHold::None;
+  }
+  [[nodiscard]] bool group_ready(std::uint64_t group, PlayMs now) const noexcept {
+    return group_why(group, now).hold == PaceHold::None;
+  }
+  [[nodiscard]] PaceWhy key_why(std::string_view key, PlayMs now) const noexcept;
+  [[nodiscard]] PaceWhy group_why(std::uint64_t group, PlayMs now) const noexcept;
+
+  // The waiting requests the last step let go, with no line: for the event monitor.
+  struct Gone {
+    enum class Why : std::uint8_t {
+      Late,    // its moment passed while `pace` held it
+      Held,    // a gate closed on it
+      Beaten,  // another line of its class, speaker or group came first
+    };
+    std::uint64_t id = 0;
+    Why why = Why::Late;
+    PaceWhy pace;
+  };
+  [[nodiscard]] const std::vector<Gone>& gone() const noexcept { return gone_; }
 
  private:
   struct Entry {
@@ -140,11 +181,12 @@ class Pacer {
   };
   void record(const PaceRequest& r, PlayMs at);
   void prune(PlayMs now) const;
-  [[nodiscard]] PlayMs window_ms() const noexcept { return PlayMs{pacing_.window_s} * 1000; }
-  [[nodiscard]] bool gaps_met(const PaceRequest& r, PlayMs now) const noexcept;
+  [[nodiscard]] static constexpr PlayMs window_ms() noexcept { return PlayMs{Pacing::kWindowS} * 1000; }
+  [[nodiscard]] PaceWhy gaps(const PaceRequest& r, PlayMs now) const noexcept;
 
   Pacing pacing_;
   std::vector<PaceRequest> waiting_;
+  std::vector<Gone> gone_;
   std::optional<PlayMs> last_line_;         // the gap clock
   std::map<std::uint64_t, PlayMs> groups_;  // each fighting group's last Combat-class line
   mutable std::array<std::vector<Entry>, kLineClassCount> window_;

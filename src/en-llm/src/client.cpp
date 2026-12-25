@@ -368,6 +368,10 @@ ChatResult RequestRun::run() {
   }
   Pick first = pick_model(from_ != nullptr);
   if (!first.index) return early(first.error, first.message);
+  if (stop_.stop_requested()) {  // cancelled as its place came free: nothing is sent for it
+    c_.release_provider(first.ticket);
+    return early(ErrorClass::Cancelled, "cancelled before it was sent");
+  }
   std::string why;
   if (const ErrorClass e = start(std::move(first), BodyMode::Full, false, why); e != ErrorClass::None) return early(e, why);
   return loop();
@@ -399,10 +403,12 @@ ChatResult RequestRun::loop() {
   }
 }
 
-// The slot's models in order, from the first that is healthy and has room on its provider (ARCH §11.2's failover).
+// The slot's models in order, from the first that is healthy and has room on its provider (ARCH §11.2's failover). A
+// provider found full is full for the whole pick: should it free up between two looks, the request waits its turn for
+// its own model (Busy) and never takes the next one there, which a local server would have to load.
 RequestRun::Pick RequestRun::pick_model(bool untried_only) {
   Pick pick;
-  bool busy = false;
+  std::vector<const ProviderConfig*> full;
   bool cooling = false;
   bool keyless = false;
   for (std::size_t i = 0; i < slot_->models.size(); ++i) {
@@ -418,15 +424,16 @@ RequestRun::Pick RequestRun::pick_model(bool untried_only) {
       cooling = true;
       continue;
     }
+    if (std::find(full.begin(), full.end(), provider) != full.end()) continue;
     pick.ticket = c_.acquire_provider(*provider, priority_, preemptible_);
     if (!pick.ticket) {
-      busy = true;
+      full.push_back(provider);
       continue;
     }
     pick.index = i;
     return pick;
   }
-  if (busy) {
+  if (!full.empty()) {
     pick.error = ErrorClass::Busy;
     pick.message = "every healthy provider of slot " + slot_name_ + " is at its concurrency";
   } else {
@@ -743,6 +750,8 @@ void RequestRun::on_http_error(Live& a) {
       }
     } else if (a.used_logprobs && ascii_lower(a.error_body).find("logprob") != std::string::npos) {
       if (c_.health.note_logprobs_refused(p)) c_.emit(LogLevel::Info, "provider " + p + " refuses logprobs: not asked again");
+    } else if (refuses_model(a.error_body, a.model)) {
+      // The name was refused and nothing else read: what this provider can do is still to be seen.
     } else if (a.used_schema) {
       if (c_.health.note_schema_refused(p)) {
         c_.emit(LogLevel::Info, "provider " + p + " refuses the JSON schema: decisions read plain answers from now on");

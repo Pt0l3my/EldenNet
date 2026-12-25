@@ -2,11 +2,14 @@
 // loading, world), the program's own four tasks, and the moves of statics on request (ARCH §6.6's R5 has something to
 // meet). All values are invented.
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstring>
 #include <iterator>
+#include <map>
 #include <string>
 #include <new>
+#include <span>
 #include <utility>
 
 #include "program.hpp"
@@ -78,6 +81,8 @@ struct NpcMotion {
 };
 
 struct WorldState {
+  std::vector<std::pair<void**, void*>> held;  // --late-statics: the statics that hold nothing now, and their objects
+  std::uint8_t* hud_kid = nullptr;  // --wide-hud: the block behind the board that names the first bar's character
   Phase phase = Phase::Boot;
   std::uint64_t phase_frames = 0;
   std::uint64_t world_frames = 0;
@@ -93,6 +98,7 @@ struct WorldState {
   float world_s = 0.0f;  // seconds in the world
   bool retitled = false; // the game went back to its title once (--retitle-at-s)
   FG::Actor* at_hand = nullptr;  // --prompt: the character a talk is offered or held with now
+  std::array<std::uint32_t, 6> stripped{};  // --strip-spans: what an emptied slot held; 0: it is not emptied
   bool died = false;     // the player died (--die-at-s) and the world has not loaded again yet
   bool reborn = false;   // and it has
   bool levelled = false; // the hero gained its level (--level-at-s): the most of its focus stays ten more
@@ -103,7 +109,8 @@ struct WorldState {
   FG::MotionTask* motion_task = nullptr;
   FG::SettleTask settle_task;
   FG::MenuTask menu_task;
-  std::uint8_t* flag_blocks[3] = {nullptr, nullptr, nullptr};  // groups 0, 7 and 4321
+  // Groups 0, 7 and 4321, and --foe-flag's group where the option is given.
+  std::uint8_t* flag_blocks[4] = {nullptr, nullptr, nullptr, nullptr};
 };
 
 WorldState& state() {
@@ -173,10 +180,11 @@ FG::ActorParts* make_parts(std::int32_t max_hp, std::int32_t hp) {
   parts->motion = make<FG::MotionPart>();
   parts->react = make<FG::ReactPart>();
   parts->grip = make<FG::GripPart>();
-  *parts->vitals = FG::VitalsPart{max_hp, hp, 90, 80, 120, 110};
+  parts->grip->node = make<FG::GripNode>();
+  *parts->vitals = FG::VitalsPart{max_hp, hp, 90, 80, 120, 110, 0, 0};
   parts->motion->pos[3] = 1.0f;
   parts->react->recv_dmg_type = 0;
-  parts->grip->throw_state = 0;
+  parts->grip->node->throw_state = 0;
   void* const more[11] = {fg_static_taskloom, fg_static_roster, fg_static_lobby, fg_static_marks,
                           fg_static_gauges,   fg_static_menu,   fg_static_veil,  fg_static_sky,
                           fg_static_eye,      fg_static_tables, fg_static_phrases};
@@ -189,7 +197,9 @@ void free_parts(FG::ActorParts* parts) {
   VirtualFree(parts->vitals, 0, MEM_RELEASE);
   VirtualFree(parts->motion, 0, MEM_RELEASE);
   VirtualFree(parts->react, 0, MEM_RELEASE);
+  VirtualFree(parts->grip->node, 0, MEM_RELEASE);
   VirtualFree(parts->grip, 0, MEM_RELEASE);
+  if (parts->anim != nullptr) VirtualFree(parts->anim, 0, MEM_RELEASE);
   VirtualFree(parts, 0, MEM_RELEASE);
 }
 
@@ -198,10 +208,14 @@ constexpr std::uint32_t kFlagGroups[3] = {0, 7, 4321};
 constexpr std::uint32_t kFlagsAlways[] = {100, 4321010};
 constexpr std::uint32_t kFlagWorld = 7005;  // set while in the world
 
+// --foe-flag's group (the flag's number over a thousand); nothing without the option.
+std::uint32_t foe_flag_group() { return options().foe_flag.empty() ? 0 : options().foe_flag[0] / 1000; }
+
 void set_flag(std::uint32_t id, bool on) {
   WorldState& w = state();
-  for (int g = 0; g < 3; ++g) {
-    if (id / 1000 != kFlagGroups[g] || w.flag_blocks[g] == nullptr) continue;
+  for (int g = 0; g < 4; ++g) {
+    const std::uint32_t group = g < 3 ? kFlagGroups[g] : foe_flag_group();
+    if ((g == 3 && group == 0) || id / 1000 != group || w.flag_blocks[g] == nullptr) continue;
     std::uint8_t& byte = w.flag_blocks[g][(id % 1000) / 8];
     const auto bit = static_cast<std::uint8_t>(1u << (7 - id % 8));
     byte = on ? static_cast<std::uint8_t>(byte | bit) : static_cast<std::uint8_t>(byte & ~bit);
@@ -211,6 +225,17 @@ void set_flag(std::uint32_t id, bool on) {
 // --flag-set's flag: of the second group, in the holder's fourth block (byte 15 of it, bit 4).
 constexpr std::uint32_t kFlagLate = 7123;
 void set_late_flag() { set_flag(kFlagLate, true); }
+
+// Links records in the order of their groups into a balanced tree; answers its root.
+FG::FlagNode* balanced(std::span<FG::FlagNode> records, FG::FlagNode* parent, FG::FlagNode* head) {
+  if (records.empty()) return head;
+  const std::size_t mid = records.size() / 2;
+  FG::FlagNode& n = records[mid];
+  n.parent = parent;
+  n.left = balanced(records.first(mid), &n, head);
+  n.right = balanced(records.subspan(mid + 1), &n, head);
+  return &n;
+}
 
 FG::MarkLedgerImp* make_flag_store() {
   WorldState& w = state();
@@ -241,8 +266,40 @@ FG::MarkLedgerImp* make_flag_store() {
     n4321->right = &extra[0];
     head->right = &extra[more - 1];
   }
+  // --foe-flag: one record more, for the flag's group, with a block of its own: the right of the first record below 7,
+  // the left of the last between 7 and 4321, its right above.
+  std::uint32_t foe = 0;
+  if (const std::uint32_t group = foe_flag_group(); group != 0) {
+    auto* block = static_cast<std::uint8_t*>(alloc_block(125));
+    auto* n = make<FG::FlagNode>();
+    // SAFETY: the block's address kept as a number, as a mode-2 descriptor holds it.
+    FG::FlagNode* const above = group < 7 ? n0 : n4321;
+    *n = FG::FlagNode{head, above, head, group, 2, reinterpret_cast<std::uintptr_t>(block)};
+    (group > 7 && group < 4321 ? above->left : above->right) = n;
+    if (group > 4321) head->right = n;
+    w.flag_blocks[3] = block;
+    foe = 1;
+  }
   marks->map_head = head;
-  marks->map_count = 3 + more;
+  marks->map_count = 3 + more + foe;
+  if (options().full_tree && more == 0) {
+    // The game's 11,928 records and ours: their groups 89 apart, up to those of the areas; each names the holder's
+    // second block, which reads clear.
+    std::map<std::uint32_t, std::pair<std::uint32_t, std::uint64_t>> groups;  // mode, value
+    for (std::uint32_t k = 0; k < 11'928; ++k) groups[k * 89] = {1, 1};
+    for (const FG::FlagNode* n : {n0, n7, n4321}) groups[n->key] = {n->mode, n->value};
+    if (foe != 0) groups[foe_flag_group()] = {2, reinterpret_cast<std::uintptr_t>(w.flag_blocks[3])};
+    const std::span<FG::FlagNode> records(
+        static_cast<FG::FlagNode*>(alloc_block(sizeof(FG::FlagNode) * groups.size())), groups.size());
+    std::size_t i = 0;
+    for (const auto& [group, held] : groups) {
+      records[i++] = FG::FlagNode{head, head, head, group, held.first, held.second};
+    }
+    head->parent = balanced(records, head, head);
+    head->left = &records.front();
+    head->right = &records.back();
+    marks->map_count = groups.size();
+  }
   marks->holder = holder;
   w.flag_blocks[0] = holder;
   w.flag_blocks[1] = holder + 125 * 3;
@@ -251,28 +308,58 @@ FG::MarkLedgerImp* make_flag_store() {
   return marks;
 }
 
-// One text table: a group of consecutive ids from `first`, each with its string, and one more id with none.
-FG::PhraseTable* make_phrases(std::int32_t first, std::initializer_list<const char16_t*> names) {
-  const auto n = static_cast<std::uint32_t>(names.size());
+// One text table of groups of consecutive ids from their firsts, with the string `text_of` gives an id (none: its entry
+// stays nothing).
+template <class TextOf>
+FG::PhraseTable* make_phrase_table(std::span<const std::pair<std::int32_t, std::int32_t>> groups, const TextOf& text_of) {
+  std::uint32_t ids = 0;
   std::size_t strings = 0;
-  for (const char16_t* t : names) strings += 2 * (std::char_traits<char16_t>::length(t) + 1);
-  const std::size_t offsets_off = 0x30;
-  const std::size_t strings_off = offsets_off + 8 * (n + 1);
-  auto* base = static_cast<std::byte*>(alloc_block(strings_off + strings));
-  auto* table = new (base) FG::PhraseTable{0, 1, 0x20, offsets_off, 0};
-  const FG::PhraseGroup group{0, first, first + static_cast<std::int32_t>(n)};
-  std::memcpy(base + 0x20, &group, sizeof group);
-  std::size_t at = strings_off;
-  std::uint32_t i = 0;
-  for (const char16_t* t : names) {
-    const std::int64_t off = static_cast<std::int64_t>(at);
-    std::memcpy(base + offsets_off + 8 * i, &off, 8);
-    const std::size_t len = std::char_traits<char16_t>::length(t);
-    std::memcpy(base + at, t, 2 * len);
-    at += 2 * (len + 1);
-    ++i;
+  for (const auto& [first, n] : groups) {
+    ids += static_cast<std::uint32_t>(n);
+    for (std::int32_t id = first; id < first + n; ++id) strings += 2 * (text_of(id).size() + 1);
   }
-  return table;  // the last id's offset stays 0: no string
+  const std::size_t entries_at = sizeof(FG::PhraseTable) + sizeof(FG::PhraseGroup) * groups.size();
+  const std::size_t size = entries_at + 8 * std::size_t{ids} + strings;
+  auto* base = static_cast<std::byte*>(alloc_block(size));
+  auto* entries = reinterpret_cast<std::uint64_t*>(base + entries_at);
+  auto* table = new (base) FG::PhraseTable{
+      0, static_cast<std::uint32_t>(size), 0, static_cast<std::uint32_t>(groups.size()), ids, 0, entries, 0};
+  std::byte* at = base + entries_at + 8 * std::size_t{ids};
+  std::int32_t index = 0;
+  std::size_t g = 0;
+  for (const auto& [first, n] : groups) {
+    const FG::PhraseGroup group{index, first, first + n - 1, 0};
+    std::memcpy(base + sizeof(FG::PhraseTable) + sizeof group * g++, &group, sizeof group);
+    for (std::int32_t id = first; id < first + n; ++id, ++index) {
+      const std::u16string s = text_of(id);
+      if (s.empty()) continue;
+      entries[index] = static_cast<std::uint64_t>(at - base);
+      std::memcpy(at, s.data(), 2 * s.size());
+      at += 2 * (s.size() + 1);
+    }
+  }
+  return table;
+}
+
+// A table of one group of consecutive ids from `first`, each with its string, and one more id with none.
+FG::PhraseTable* make_phrases(std::int32_t first, std::initializer_list<const char16_t*> names) {
+  const std::pair<std::int32_t, std::int32_t> group{first, static_cast<std::int32_t>(names.size()) + 1};
+  return make_phrase_table(std::span(&group, 1), [&](std::int32_t id) {
+    const auto i = static_cast<std::size_t>(id - first);
+    return i < names.size() ? std::u16string(names.begin()[i]) : std::u16string();
+  });
+}
+
+// A text table of several groups (for the tables' survey, which learns a table's shape from its
+// groups): each a first id and how many; every seventh id has no string, the others an invented one.
+FG::PhraseTable* make_phrase_groups(std::initializer_list<std::pair<std::int32_t, std::int32_t>> groups) {
+  return make_phrase_table(std::span(groups.begin(), groups.size()), [](std::int32_t id) {
+    std::u16string s;
+    if (id % 7 == 0) return s;
+    s = u"Invented phrase";
+    for (std::int32_t i = 0; i < id % 5; ++i) s += u" and more";
+    return s;
+  });
 }
 
 FG::PhraseBookImp* make_phrase_book() {
@@ -281,27 +368,102 @@ FG::PhraseBookImp* make_phrase_book() {
   tables[FG::kNpcNameTable] = make_phrases(1100, {u"Ash Warden", u"Brine Keeper", u"Cinder Monk"});
   tables[FG::kPlaceNameTable] = make_phrases(6100100, {u"Quiet Vale"});
   tables[3] = make_phrases(500, {u"Lantern Oil"});
-  book->tables = tables;
+  // Four more, for the tables' survey alone: nothing else reads them.
+  tables[1] = make_phrase_groups({{100, 12}, {200, 1}, {300, 40}, {1000, 3}});
+  tables[4] = make_phrase_groups({{10, 5}, {20, 5}, {90, 20}});
+  tables[12] = make_phrase_groups({{5000, 2}, {5010, 2}, {5020, 2}, {5030, 300}, {9000, 1}});
+  tables[20] = make_phrase_groups({{7000, 64}, {8000, 64}, {9100, 64}});  // the last: the bars' numbers (9100 on)
+  if (options().items) {  // --items: the numbers of the sheet's gear and of its goods (an id that seven divides has none)
+    tables[14] = make_phrase_groups({{2000, 3}});
+    tables[15] = make_phrase_groups({{1000, 10}, {2000, 20}});
+    tables[16] = make_phrase_groups({{1100000, 2}, {2200000, 1}});
+    tables[17] = make_phrase_groups({{3300000, 1}, {3301000, 1}, {3302000, 1}, {3303000, 1}});
+    tables[18] = make_phrase_groups({{4400, 5}});
+  }
+  book->shelves = static_cast<void**>(alloc_block(sizeof(void*)));
+  book->shelves[0] = tables;
+  book->shelf_count = 1;
   book->count = static_cast<std::int32_t>(FG::kPhraseTables);
   return book;
 }
 
+// One sheet's block, with room for `n` rows of `size` bytes: its header, its references as `id_of` gives the ids, and
+// behind the rows its own name.
+template <class IdOf>
+std::uint8_t* make_sheet(std::uint32_t n, std::uint32_t size, std::string_view name, IdOf&& id_of) {
+  const std::uint32_t data = sizeof(FG::ParamSheet) + n * sizeof(FG::ParamRowRef), end = data + n * size;
+  auto* block = static_cast<std::uint8_t*>(alloc_block(end + name.size() + 1));
+  auto* head = new (block) FG::ParamSheet{};
+  head->row_count = static_cast<std::uint16_t>(n);
+  head->data_end = end;
+  head->type_off = end;
+  std::memcpy(block + end, name.data(), name.size());
+  head->data_off = data;
+  auto* refs = reinterpret_cast<FG::ParamRowRef*>(block + sizeof(FG::ParamSheet));
+  for (std::uint32_t i = 0; i < n; ++i) refs[i] = FG::ParamRowRef{id_of(i), 0, data + std::uint64_t{size} * i, end};
+  return block;
+}
+
 FG::TableVaultImp* make_table_vault() {
   auto* vault = make<FG::TableVaultImp>();
-  constexpr std::uint32_t kRows = 6;
-  auto* rows = static_cast<FG::ParamRowRef*>(alloc_block(sizeof(FG::ParamRowRef) * kRows));
+  const auto put = [&](std::uint32_t slot, const std::uint8_t* block) {
+    auto* inner = make<FG::SheetCase>();
+    inner->next = block;
+    auto* shelf = make<FG::SheetCase>();
+    shelf->next = inner;
+    vault->list[slot].shelf = shelf;
+  };
+  constexpr std::uint32_t kRows = 24;  // six of the actors' kinds (fill_actor), and more that never stand anywhere
+  std::uint8_t* npcs = make_sheet(kRows, sizeof(FG::NpcRow), "ACTOR_KIND_ROWS", [](std::uint32_t i) {
+    return i < 6 ? 81000 + 100 * (i + 1) : 90000 + i;  // the actors' npc_param_ids first
+  });
   for (std::uint32_t i = 0; i < kRows; ++i) {
-    auto* row = make<FG::NpcRow>();
-    row->name_id = static_cast<std::int32_t>(1100 + (i + 1) % 3);
+    auto* row = new (npcs + sizeof(FG::ParamSheet) + kRows * sizeof(FG::ParamRowRef) + i * sizeof(FG::NpcRow)) FG::NpcRow{};
+    row->name_id = static_cast<std::int32_t>(i < 6 ? 1100 + (i + 1) % 3 : 8000 + i);  // (8008, 8015, 8022: no string)
     row->team = static_cast<std::uint8_t>(10 + (i + 1) % 3);
-    rows[i] = FG::ParamRowRef{81000 + 100 * (i + 1), 0, row};  // the actors' npc_param_ids (fill_actor)
   }
-  auto* sheet = make<FG::ParamSheet>();
-  *sheet = FG::ParamSheet{rows, static_cast<std::uint16_t>(kRows), static_cast<std::uint16_t>(sizeof(FG::NpcRow)), 0, 0};
-  auto** tables = static_cast<FG::ParamSheet**>(alloc_block(sizeof(void*) * 8));
-  tables[FG::kNpcSheetSlot] = sheet;
-  vault->tables = tables;
-  vault->table_count = 8;
+  put(FG::kNpcSheetSlot, npcs);
+  // Two that a job's sheets are searched in. The resting places: a flag's number (the first six are of a group the
+  // game keeps, and 7005 is set in the world), a text's (table 12), the map as the four bytes of its number, the
+  // highest first, and where each stands, fifteen metres apart on a line through the player's ground; and a number of
+  // their area's name, one to eight of them, which no table of text has. And the lines,
+  // each with the number of its text (table 20).
+  constexpr std::uint32_t kPlaces = 64, kPlaceBytes = 0x30, kLineRows = 700, kLineBytes = 0x10;
+  const auto rows_of = [](std::uint8_t* block, std::uint32_t n) {
+    return block + sizeof(FG::ParamSheet) + n * sizeof(FG::ParamRowRef);
+  };
+  std::uint8_t* const places = make_sheet(kPlaces, kPlaceBytes, "INVENTED_PLACES_ST", [](std::uint32_t i) { return 1 + i; });
+  for (std::uint32_t i = 0; i < kPlaces; ++i) {
+    std::uint8_t* const row = rows_of(places, kPlaces) + i * kPlaceBytes;
+    const std::uint32_t flag = 7000 + i, text = 5030 + i;
+    const std::uint8_t map[4] = {0x0A, 0x1B, 0, 0};
+    const float at[3] = {15.0f * static_cast<float>(i), 12.0f, 200.0f};
+    std::memcpy(row, &flag, 4);
+    std::memcpy(row + 0x08, &text, 4);
+    std::memcpy(row + 0x10, map, 4);
+    std::memcpy(row + 0x14, at, sizeof at);
+    const std::uint32_t area = 3'000'000 + i / 8;
+    std::memcpy(row + 0x20, &area, 4);
+  }
+  put(4, places);
+  std::uint32_t last_line = 0;
+  std::uint8_t* const lines = make_sheet(kLineRows, kLineBytes, "INVENTED_LINES_ST", [&](std::uint32_t i) {
+    return last_line = i < 20 ? 7000 + i : std::max(500'000 + i * (1 + i % 3), last_line + 1);  // (the talk's are 7001 on)
+  });
+  for (std::uint32_t i = 0; i < kLineRows; ++i) {
+    const std::uint32_t text = 7000 + i % 64;
+    std::memcpy(rows_of(lines, kLineRows) + i * kLineBytes + 4, &text, 4);
+  }
+  put(7, lines);
+  // Three more, for the tables' survey alone: invented rows of a constant size, by rising ids.
+  const std::array<std::array<std::uint32_t, 4>, 3> more{{{0, 12, 0x20, 10}, {1, 200, 0x40, 1000}, {2, 9, 0x18, 70000}}};
+  for (const auto& [slot, n, size, first] : more) {
+    std::uint32_t last = first - 1;
+    put(slot, make_sheet(n, size, "INVENTED_SHEET_ST", [&, begin = first](std::uint32_t i) {
+          return last = std::max(begin + i * (1 + i % 3), last + 1);
+        }));
+  }
+  vault->table_count = FG::kSheets;
   return vault;
 }
 
@@ -348,7 +510,9 @@ void rebuild_near() {
       const float* p = npc->a.parts->motion->pos;
       const float dx = p[0] - pp[0], dy = p[1] - pp[1], dz = p[2] - pp[2];
       const float d = std::sqrt(dx * dx + dy * dy + dz * dz);
-      begin[n++] = FG::NearEntry{npc, npc == w.at_hand ? -1.0f : d, 0};  // the game's own way with the one at hand
+      if (!options().summons_apart || npc->a.chr_type != 19) {
+        begin[n++] = FG::NearEntry{npc, npc == w.at_hand ? -1.0f : d, 0};  // the game's own way with the one at hand
+      }
       const bool on = looking ? (static_cast<std::uint32_t>(w.world_s / 2.0f) + index) % 2 == 0 : d < 30.0f;
       npc->a.flags = static_cast<std::uint8_t>(on ? (npc->a.flags | (1u << FG::kActorOnScreenBit))
                                                   : (npc->a.flags & ~(1u << FG::kActorOnScreenBit)));
@@ -416,8 +580,44 @@ void despawn() {
   w.player = nullptr;
 }
 
+// --late-statics (program.hpp): the statics that hold nothing until a save is loaded, and those that hold nothing only
+// in the program's first moments.
+void** late_static(std::size_t i) {
+  static void** const kLate[] = {&fg_static_roster,  &fg_static_gauges, &fg_static_run_warden, &fg_static_sky,
+                                 &fg_static_lobby,   &fg_static_marks,  &fg_static_menu,       &fg_static_veil,
+                                 &fg_static_eye,     &fg_static_tables, &fg_static_phrases,    &fg_static_field_plot};
+  return i < sizeof kLate / sizeof kLate[0] ? kLate[i] : nullptr;
+}
+constexpr std::size_t kLateUntilAWorld = 4;  // the first four: until a save is loaded
+
+void hold_statics(std::size_t n) {
+  for (std::size_t i = 0; i < n && late_static(i) != nullptr; ++i) {
+    void** const slot = late_static(i);
+    if (*slot == nullptr) continue;
+    state().held.emplace_back(slot, *slot);
+    *slot = nullptr;
+  }
+}
+
+// Back in their places: all of them, or those that the title already has.
+void give_statics(bool all) {
+  std::vector<std::pair<void**, void*>> kept;
+  for (const auto& [slot, object] : state().held) {
+    bool late = false;
+    for (std::size_t i = 0; i < kLateUntilAWorld; ++i) late = late || late_static(i) == slot;
+    if (late && !all) {
+      kept.emplace_back(slot, object);
+    } else {
+      *slot = object;
+    }
+  }
+  state().held = std::move(kept);
+  status("statics %s", all ? "all" : "title");
+}
+
 void enter(Phase phase, std::uint64_t frame) {
   WorldState& w = state();
+  if (options().late_statics != 0 && phase != Phase::Title && !w.held.empty()) give_statics(phase == Phase::World);
   if (phase == Phase::Loading || (phase == Phase::Title && w.retitled)) despawn();  // back at the title: no world
   w.phase = phase;
   w.phase_frames = 0;
@@ -433,7 +633,10 @@ void enter(Phase phase, std::uint64_t frame) {
   }
   set_flag(kFlagWorld, phase == Phase::World);
   switch (phase) {
-    case Phase::Title: set_screen(1); break;
+    case Phase::Title:
+      set_screen(1);
+      if (options().late_statics != 0) hold_statics(w.retitled ? kLateUntilAWorld : ~std::size_t{0});
+      break;
     case Phase::Loading: set_screen(2); ++w.stats.loads; break;
     case Phase::World:
       spawn();
@@ -470,6 +673,7 @@ const char* phase_name(Phase p) {
 }
 
 Phase world_phase() { return state().phase; }
+float world_seconds() { return state().phase == Phase::World ? state().world_s : 0.0f; }
 WorldStats world_stats() { return state().stats; }
 
 void world_publish_hinstance(HINSTANCE instance) { (void)fg_boot_publish_instance(instance); }
@@ -487,7 +691,22 @@ void world_create_singletons() {
   fg_static_roster = roster;
   fg_static_lobby = make<FG::LobbyWardenImp>();
   fg_static_marks = make_flag_store();
-  fg_static_gauges = make<FG::GaugeBoardImp>();
+  if (const std::uint32_t wide = options().wide_hud; wide != 0) {
+    // --wide-hud: the board at the start of a block of 64 KiB; from 0x1000 on, words that point to blocks of 1 KiB.
+    auto* room = static_cast<std::uint8_t*>(alloc_block(0x10000));
+    fg_static_gauges = new (room) FG::GaugeBoardImp();
+    auto* kids = static_cast<std::uint8_t*>(alloc_block(std::size_t{wide} * 0x400));
+    for (std::uint32_t i = 0; i < wide; ++i) {
+      // SAFETY: a block's address kept as a number, as an object's pointer field holds it.
+      const auto at = reinterpret_cast<std::uintptr_t>(kids + std::size_t{i} * 0x400);
+      std::memcpy(room + 0x1000 + std::size_t{8} * i, &at, sizeof at);
+      const std::uint32_t number = 7 + i;  // something small in each
+      std::memcpy(kids + std::size_t{i} * 0x400 + 0x10, &number, sizeof number);
+    }
+    state().hud_kid = kids + 5 * 0x400;
+  } else {
+    fg_static_gauges = make<FG::GaugeBoardImp>();
+  }
   auto* menu = make<FG::MenuDeskImp>();
   menu->popup = make<FG::PopupState>();
   fg_static_menu = menu;
@@ -526,9 +745,34 @@ void world_create_singletons() {
   hero->h.archetype = 3;
   hero->h.body = 1;
   hero->h.keepsake = 2;
+  hero->h.hold = 1;
   for (std::size_t i = 0; i + 1 < sizeof kHeroName / sizeof kHeroName[0]; ++i) hero->h.name[i] = kHeroName[i];
   const std::uint32_t gear[6] = {1100000, 2200000, 3300000, 3301000, 3302000, 3303000};
   std::copy(std::begin(gear), std::end(gear), std::begin(hero->h.gear));
+  if (options().items && options().wide_sheet) {
+    hero->h.gear[0] += 3;  // the third level: no part of the name's number
+    constexpr std::uint32_t kGoods = 4u << 28;
+    const std::uint32_t list[8][2] = {{kGoods | 1003, 5}, {kGoods | 2001, 1}, {0, 0}, {kGoods | 1008, 2},
+                                      {1u << 28 | 123, 1}, {0xFFFF'FFFF, 0}, {kGoods | 8000, 9}, {kGoods | 2004, 1}};
+    auto* at = reinterpret_cast<std::uint8_t*>(hero) + 0xB14;
+    std::memset(at, 0, 8 * 24);
+    for (std::size_t i = 0; i < 8; ++i) std::memcpy(at + 24 * i, list[i], 8);
+    if (!options().bag.empty()) {
+      constexpr std::uint32_t kRoom = 2688, kUsed = 853;
+      auto* bag = static_cast<std::uint8_t*>(alloc_block(std::size_t{24} * kRoom));
+      std::memset(bag, 0, std::size_t{24} * kRoom);
+      for (std::uint32_t i = 0; i < kRoom; ++i) {
+        const std::uint32_t entry[2] = {i >= kUsed ? 0xFFFF'FFFF : i % 3 == 2 ? kGoods | (i == 2 ? 2001 : i == 5 ? 1003 : 3000 + i) : (i % 3) << 28 | (500 + i),
+                                        i >= kUsed ? 0u : i == 2 ? 11u : i == 5 ? 6u : 1u};
+        std::memcpy(bag + 24 * std::size_t{i} + 4, entry, 8);
+      }
+      const std::uint32_t counts[2] = {kRoom, kUsed};
+      auto* sheet = reinterpret_cast<std::uint8_t*>(hero);
+      std::memcpy(sheet + 0x414, &counts[0], 4);
+      std::memcpy(sheet + 0x418, &bag, sizeof bag);
+      std::memcpy(sheet + 0x420, &counts[1], 4);
+    }
+  }
   auto* ledger = options().wide_sheet ? new (wide(sizeof(FG::SaveLedgerImp))) FG::SaveLedgerImp()
                                       : make<FG::SaveLedgerImp>();
   ledger->f.hero = hero;
@@ -570,6 +814,7 @@ void world_frame_begin(std::uint64_t frame) {
   if (w.phase == Phase::Boot) enter(Phase::Title, frame);
   switch (w.phase) {
     case Phase::Title:
+      if (o.late_statics != 0 && !w.retitled && w.phase_frames == o.late_statics) give_statics(false);
       // The first title lasts --title-frames; the second (--retitle-at-s) --retitle-for-s seconds.
       if (!o.stay_title &&
           w.phase_frames >= (w.retitled ? std::uint64_t{o.retitle_for_s} * std::max<std::uint32_t>(o.fps, 1) : o.title_frames)) {
@@ -724,26 +969,77 @@ void FG::ClockTask::run(const FrameInfo* frame) {
       if (before < 26.0f && w.world_s >= 26.0f) w.clock_s += 3.0f * 3600.0f;
     }
     if (fakegame::options().flag_set && before < 30.0f && w.world_s >= 30.0f) fakegame::set_late_flag();
-    // --hit-at-s, --heal-at-s: the player loses 200 of its health, and has it back.
+    // --foe-flag ID,S[,E]: the flag is set at the world's second S and, where given, cleared at E.
+    if (const auto& foe = fakegame::options().foe_flag; foe.size() >= 2) {
+      const auto at = [&](std::uint32_t s) { return before < static_cast<float>(s) && w.world_s >= static_cast<float>(s); };
+      if (at(foe[1])) fakegame::set_flag(foe[0], true);
+      if (foe.size() == 3 && at(foe[2])) fakegame::set_flag(foe[0], false);
+    }
+    // --hit-at-s, --heal-at-s: the player loses 200 of its health, and has it back. --hit-at-frame: at a frame, for a
+    // case whose checks read set frames (a slow machine's seconds and frames don't keep step).
     const auto crossed = [&](std::uint32_t at) {
       return at != 0 && before < static_cast<float>(at) && w.world_s >= static_cast<float>(at);
     };
-    if (w.player != nullptr && crossed(fakegame::options().hit_at_s)) w.player->a.parts->vitals->hp -= 200;
+    if (w.player != nullptr && (crossed(fakegame::options().hit_at_s) ||
+                                (fakegame::options().hit_at_frame != 0 && frame->frame == fakegame::options().hit_at_frame))) {
+      w.player->a.parts->vitals->hp -= 200;
+    }
     if (w.player != nullptr && crossed(fakegame::options().heal_at_s)) w.player->a.parts->vitals->hp += 200;
-    // --kill-at-s: the first character near dies: its health goes to nothing and its dead bit is set.
+    // --kill-at-s: the first character near dies: its health goes to nothing and its dead bit is set, and it names
+    // the player as who struck it last and who felled it. --live-at-s: it lives again and names no one.
     if (!w.npcs.empty() && crossed(fakegame::options().kill_at_s)) {
-      w.npcs[0]->a.parts->vitals->hp = 0;
-      w.npcs[0]->a.flags = static_cast<std::uint8_t>(w.npcs[0]->a.flags | (1u << FG::kActorDeadBit));
+      FG::ActorFields& a = w.npcs[0]->a;
+      a.parts->vitals->hp = 0;
+      a.flags = static_cast<std::uint8_t>(a.flags | (1u << FG::kActorDeadBit));
+      a.last_hit_by = a.felled_by = w.player != nullptr ? w.player->a.handle : 0;
+    }
+    if (!w.npcs.empty() && crossed(fakegame::options().live_at_s)) {
+      FG::ActorFields& a = w.npcs[0]->a;
+      a.parts->vitals->hp = a.parts->vitals->max_hp;
+      a.flags = static_cast<std::uint8_t>(a.flags & ~(1u << FG::kActorDeadBit));
+      a.last_hit_by = a.felled_by = 0;
     }
     // --hit-foe-at F: the player strikes the hostile actor (--foe-actor): its health down a tenth, its last hit the
-    // player's (the barks' cases).
+    // player's (the barks' cases). --fell-foe-at F: it dies by the player's hand.
     if (const fakegame::Options& o = fakegame::options();
-        o.hit_foe_at != 0 && frame->frame == o.hit_foe_at && w.player != nullptr && o.foe_actor != 0 &&
-        o.foe_actor <= w.npcs.size()) {
-      FG::Actor* foe = w.npcs[o.foe_actor - 1];
-      foe->a.parts->vitals->hp -= foe->a.parts->vitals->max_hp / 10;
-      foe->a.last_hit_by = w.player->a.handle;
-      fakegame::status("foe_hit frame=%llu actor=%u", static_cast<unsigned long long>(frame->frame), o.foe_actor);
+        w.player != nullptr && o.foe_actor != 0 && o.foe_actor <= w.npcs.size()) {
+      FG::ActorFields& foe = w.npcs[o.foe_actor - 1]->a;
+      const auto now = static_cast<unsigned long long>(frame->frame);
+      if (o.hit_foe_at != 0 && frame->frame == o.hit_foe_at) {
+        foe.parts->vitals->hp -= foe.parts->vitals->max_hp / 10;
+        foe.last_hit_by = w.player->a.handle;
+        fakegame::status("foe_hit frame=%llu actor=%u", now, o.foe_actor);
+      }
+      if (o.fell_foe_at != 0 && frame->frame == o.fell_foe_at) {
+        foe.parts->vitals->hp = 0;
+        foe.flags = static_cast<std::uint8_t>(foe.flags | (1u << FG::kActorDeadBit));
+        foe.last_hit_by = foe.felled_by = w.player->a.handle;
+        fakegame::status("foe_felled frame=%llu actor=%u", now, o.foe_actor);
+      }
+    }
+    // --near-blows: one near strikes another, or the player does.
+    {
+      const std::vector<std::uint32_t>& blows = fakegame::options().near_blows;
+      for (std::size_t i = 0; i + 2 < blows.size(); i += 3) {
+        const std::uint32_t by = blows[i + 1], on = blows[i + 2];
+        if (!crossed(blows[i]) || on == 0 || on > w.npcs.size() || by > w.npcs.size() || w.player == nullptr) continue;
+        FG::ActorFields& a = w.npcs[on - 1]->a;
+        a.parts->vitals->hp = std::max(1, a.parts->vitals->hp - a.parts->vitals->max_hp / 10);
+        a.last_hit_by = by == 0 ? w.player->a.handle : w.npcs[by - 1]->a.handle;
+        fakegame::status("near_blow by=%u on=%u", by, on);
+      }
+    }
+    // --near-life: what one near is doing, and whether it has noticed the player.
+    {
+      const std::vector<std::uint32_t>& life = fakegame::options().near_life;
+      for (std::size_t i = 0; i + 3 < life.size(); i += 4) {
+        if (!crossed(life[i]) || life[i + 1] == 0 || life[i + 1] > w.npcs.size()) continue;
+        FG::ActorParts* const parts = w.npcs[life[i + 1] - 1]->a.parts;
+        if (parts->anim == nullptr) parts->anim = fakegame::make<FG::AnimPart>();
+        parts->anim->number = static_cast<std::int32_t>(life[i + 2]);
+        parts->vitals->noticed = static_cast<std::int32_t>(life[i + 3]);
+        fakegame::status("near_life who=%u anim=%u noticed=%u", life[i + 1], life[i + 2], life[i + 3]);
+      }
     }
     // --block-at-s, --block-at-frame: the player crosses into another block.
     if (w.player != nullptr && crossed(fakegame::options().block_at_s)) w.player->a.block_id = 0x0A1C0000u;
@@ -782,17 +1078,82 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         if (t.level_both) w.player->a.parts->vitals->max_stamina += 8;
         w.levelled = true;
       }
+      // --items: one more of the first of the goods, once.
+      if (t.items && t.wide_sheet && w.world_s >= 10.0f) {
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          const std::uint32_t six = 6;
+          std::memcpy(reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0xB18, &six, 4);
+        }
+      }
+      // --hands: how the weapons are held.
+      for (std::size_t k = 0; t.wide_sheet && k + 1 < t.hands.size(); k += 2) {
+        if (!crossed(t.hands[k])) continue;
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          std::memcpy(reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0x324, &t.hands[k + 1], 4);
+          ledger->f.hero->h.hold = t.hands[k + 1];
+        }
+      }
+      // --bag: one fewer of its first goods, and of its second.
+      for (std::size_t k = 0; k < t.bag.size(); ++k) {
+        if (!crossed(t.bag[k])) continue;
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          std::uint8_t* bag = nullptr;
+          std::memcpy(&bag, reinterpret_cast<std::uint8_t*>(ledger->f.hero) + 0x418, sizeof bag);
+          const std::uint32_t left = k == 0 ? 10 : 5;
+          std::memcpy(bag + 24 * (k == 0 ? 2 : 5) + 8, &left, 4);
+        }
+      }
+      // --strip-spans: a slot of the gear emptied for a while.
+      if (const auto& spans = fakegame::options().strip_spans; !spans.empty()) {
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          auto& gear = ledger->f.hero->h.gear;
+          for (std::uint32_t k = 0; k < std::size(gear); ++k) {
+            bool off = false;
+            for (std::size_t i = 0; i + 2 < spans.size(); i += 3) {
+              off = off || (spans[i + 2] == k && w.world_s >= static_cast<float>(spans[i]) &&
+                            w.world_s < static_cast<float>(spans[i + 1]));
+            }
+            if (off && w.stripped[k] == 0) {
+              w.stripped[k] = std::exchange(gear[k], 0xFFFF'FFFFu);
+            } else if (!off && w.stripped[k] != 0) {
+              gear[k] = std::exchange(w.stripped[k], 0u);
+            }
+          }
+        }
+      }
+      // --slot-spans: a hand's other slot for a while.
+      if (const auto& spans = fakegame::options().slot_spans; !spans.empty()) {
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          std::uint32_t slots[2] = {0, 0};
+          for (std::size_t i = 0; i + 2 < spans.size(); i += 3) {
+            if (w.world_s >= static_cast<float>(spans[i]) && w.world_s < static_cast<float>(spans[i + 1])) slots[spans[i + 2] & 1] = 1;
+          }
+          ledger->f.hero->h.left_slot = slots[0];
+          ledger->f.hero->h.right_slot = slots[1];
+        }
+      }
+      // --throw-spans: the player holds the first character near.
+      if (const auto& spans = fakegame::options().throw_spans; !spans.empty() && w.player != nullptr && !w.npcs.empty()) {
+        std::uint8_t mine = 0;
+        for (std::size_t i = 0; i + 1 < spans.size(); i += 2) {
+          const float from = static_cast<float>(spans[i]), to = static_cast<float>(spans[i + 1]);
+          if (w.world_s >= from && w.world_s < to) mine = w.world_s < from + 0.5f ? 1 : w.world_s >= to - 0.5f ? 5 : 3;
+        }
+        w.player->a.parts->grip->node->throw_state = mine;
+        w.npcs[0]->a.parts->grip->node->throw_state = mine != 0 ? 4 : 0;
+      }
       // --summon-span, --invader-span: the near characters' types, and the roster's list of summons.
       if (!t.summon_span.empty() || !t.invader_span.empty()) {
         const auto in = [&](const std::vector<std::uint32_t>& span) {
           return span.size() == 2 && w.world_s >= static_cast<float>(span[0]) && w.world_s < static_cast<float>(span[1]);
         };
-        for (std::size_t i = 0; i < w.npcs.size(); ++i) w.npcs[i]->a.chr_type = 5;
         const bool summoned = in(t.summon_span) && w.npcs.size() > 5;
-        if (summoned) w.npcs[5]->a.chr_type = 19;
-        if (summoned && t.voice && w.npcs.size() > 7) w.npcs[7]->a.chr_type = 19;
         const bool invaded = in(t.invader_span) && w.npcs.size() > 6;
-        if (invaded) w.npcs[6]->a.chr_type = 8;
+        // Each type in one write: a look may fall between two, and would tell a type that no frame has.
+        for (std::size_t i = 0; i < w.npcs.size(); ++i) {
+          const bool summon = summoned && (i == 5 || (i == 7 && t.voice));
+          w.npcs[i]->a.chr_type = summon ? 19 : invaded && i == 6 ? 8 : 5;
+        }
         if (auto* roster = static_cast<FG::ActorRosterImp*>(fg_static_roster);
             roster != nullptr && roster->f.players != nullptr && roster->f.main_player != nullptr) {
           roster->f.players[1] = FG::PlayerSlot{invaded ? w.npcs[6] : nullptr, 0};
@@ -831,7 +1192,9 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         float heading = 0.4f, pitch = 0.0f;
         if (const float x = part(t.cam_turn); x >= 0.0f) heading += x * 2.2f * fakegame::kPi;
         if (const float x = part(t.cam_look); x >= 0.0f && x < 1.0f) {
-          pitch = x < 1.0f / 3 ? 1.8f * x : x < 2.0f / 3 ? 0.6f - 3.6f * (x - 1.0f / 3) : -0.6f + 1.8f * (x - 2.0f / 3);
+          // Up over a quarter of the span, down over half of it, and back: at a look a second, and up to a fifth
+          // later, two looks at least fall within the way down of five seconds' swing (check_read_camera).
+          pitch = x < 0.25f ? 2.4f * x : x < 0.75f ? 0.6f - 2.4f * (x - 0.25f) : -0.6f + 2.4f * (x - 0.75f);
         }
         if (auto* eye = static_cast<FG::EyeRigImp*>(fg_static_eye); eye != nullptr && eye->view != nullptr) {
           const float* pp = w.player->a.parts->motion->pos;
@@ -854,6 +1217,24 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             kind = i / 2 < t.menu_kinds.size() ? t.menu_kinds[i / 2] : 1;
           }
         }
+        // --system-on-file: the main menu's system page for three seconds from each frame that finds more files
+        // matching the pattern than the frame before did.
+        if (!t.system_on_file.empty()) {
+          static float system_from = -1.0f;
+          static int files_before = -1;  // -1: not yet counted
+          int files = 0;
+          WIN32_FIND_DATAW found;
+          const HANDLE search = FindFirstFileW(t.system_on_file.c_str(), &found);
+          if (search != INVALID_HANDLE_VALUE) {
+            do {
+              ++files;
+            } while (files < 4096 && FindNextFileW(search, &found) != 0);
+            FindClose(search);
+          }
+          if (files_before >= 0 && files > files_before) system_from = w.world_s;
+          files_before = files;
+          if (system_from >= 0.0f && w.world_s < system_from + 3.0f) kind = 0x8010;
+        }
         bool talking = false;
         std::size_t talk_n = 0;  // which talk is on, from 1
         float talk_from = 0.0f, talk_to = 0.0f;
@@ -866,6 +1247,44 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           }
         }
         if (talking) kind |= 0x40;
+        // --families: which family of menu is open (0: none), and the places of the desk, of three blocks behind
+        // its words and of the gauge board that tell it (program.hpp).
+        std::uint32_t family = 0;
+        for (std::size_t i = 0; i + 2 < t.families.size(); i += 3) {
+          if (w.world_s >= static_cast<float>(t.families[i + 1]) && w.world_s < static_cast<float>(t.families[i + 2])) {
+            family = t.families[i];
+          }
+        }
+        if (!t.families.empty()) {
+          const bool npc = family == 1 || family == 2, list = npc || family == 3, system = family == 4 || family == 5;
+          const auto put64 = [](void* object, std::size_t at, std::uint64_t value) {
+            std::memcpy(static_cast<char*>(object) + at, &value, sizeof value);
+          };
+          static char* blocks[3] = {nullptr, nullptr, nullptr};
+          for (char*& block : blocks) {
+            if (block == nullptr) block = static_cast<char*>(fakegame::alloc_block(0x100));
+          }
+          put(blocks[0], 0x58, family);
+          put(blocks[1], 0x48, list ? 7u : 0u);
+          put(blocks[1], 0x8C, npc ? 0xFFFF'FFFFu : 0u);
+          put(blocks[2], 0x60, family);
+          put(blocks[2], 0x64, system ? 1u : 0u);
+          if (auto* desk = static_cast<FG::MenuDeskImp*>(fg_get_menu())) {
+            put64(desk, 0x20, list ? 0u : 0x101u);
+            put64(desk, 0x38, family != 0 ? (std::uint64_t{5} << 32) | (std::uint64_t{1} << family) : 0u);
+            put(desk, 0x48, family);
+            // The three the thirty-fifth round kept, as the game's own read there (program.hpp).
+            put(desk, 0x4C, ((family != 0 ? 2u : 1u) << 24) | (system ? 1u : 0u));
+            put64(desk, 0x80, reinterpret_cast<std::uint64_t>(blocks[0]));
+            put64(desk, 0x88, list ? reinterpret_cast<std::uint64_t>(blocks[1]) : 0u);
+            put(desk, 0x100, family == 1 ? 0xFFFF'FFFFu : family == 2 ? 1u : 0u);
+            put(desk, 0x104, family * 16);
+            put64(desk, 0x108, reinterpret_cast<std::uint64_t>(blocks[2]));
+          }
+          if (auto* gauges = static_cast<FG::GaugeBoardImp*>(fg_get_gauges())) {
+            put(gauges, 0x78, 0x40u | (family == 0 ? 3u : family == 4 ? 1u : 0u));
+          }
+        }
         if (t.prompt) {
           // --prompt: who a talk is offered with (before a talk, after it, and over --prompt-spans), in the gauge
           // board's word; nothing there during the talk, and the character stays the one at hand.
@@ -894,7 +1313,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           // --offer: the offer itself, in the lobby warden's object: its kind and whether it is on screen.
           if (t.offer) {
             if (auto* lobby = static_cast<FG::LobbyWardenImp*>(fg_get_lobby())) {
-              const bool shown = at_hand != nullptr && !talking;
+              const bool shown = at_hand != nullptr && !talking && family == 0;
               lobby->offer_kind = shown ? 3u : 0xFFFF'FFFFu;
               lobby->offer_shown = shown ? 1.0f : 0.0f;
             }
@@ -926,8 +1345,9 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           static std::uint32_t line_number = 7000;
           static std::uint64_t speaker = ~std::uint64_t{0};
           auto* book = static_cast<FG::PhraseBookImp*>(fg_get_phrases());
-          if (record == nullptr && talking && book != nullptr) {
-            record = static_cast<char*>(fakegame::alloc_block(0x500));
+          const auto& struck = t.struck_at;
+          if (record == nullptr && (talking || !struck.empty()) && book != nullptr) {
+            record = static_cast<char*>(fakegame::alloc_block(struck.empty() ? 0x500 : 0x800));
             const std::uint64_t none = ~std::uint64_t{0};
             std::memcpy(record + 0x4C0, &none, sizeof none);
             std::memcpy(record + 0x4C8, &none, sizeof none);
@@ -949,6 +1369,18 @@ void FG::ClockTask::run(const FrameInfo* frame) {
               const std::uint32_t no_line = 0xFFFF'FFFFu;
               std::memcpy(record + 0x4D0, &no_line, sizeof no_line);
             }
+            // --struck-at: who struck the player last, from the hit on.
+            static std::size_t struck_n = 0;
+            static float reels_to = 0.0f;
+            while (struck_n + 1 < struck.size() && w.world_s >= static_cast<float>(struck[struck_n])) {
+              const std::size_t by = struck[struck_n + 1];
+              struck_n += 2;
+              if (by >= w.npcs.size() || w.player == nullptr) continue;
+              std::memcpy(record + 0x508, &w.npcs[by]->a.handle, sizeof(std::uint64_t));
+              w.player->a.parts->vitals->hp -= 50;
+              reels_to = w.world_s + 0.8f;
+            }
+            if (w.player != nullptr) w.player->a.parts->react->recv_dmg_type = w.world_s < reels_to ? 1 : 0;
             const float fade = talking ? 1.0f : 0.0f;
             std::memcpy(record + 0x4E0, &fade, sizeof fade);
           }
@@ -1138,6 +1570,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
     // and the sheet's runes are lost at once; the world loads again three seconds on (step_phase).
     if (w.player != nullptr && crossed(fakegame::options().die_at_s)) {
       w.player->a.parts->vitals->hp = 0;
+      if (!w.npcs.empty()) w.player->a.last_hit_by = w.player->a.felled_by = w.npcs[0]->a.handle;
       if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger)) {
         ++ledger->f.death_count;
         if (ledger->f.hero != nullptr) ledger->f.hero->h.runes = 0;
@@ -1169,6 +1602,8 @@ void FG::MotionTask::run(const FrameInfo* frame) {
   pp[0] = 100.0f + 20.0f * std::cos(w.player_angle);
   pp[1] = 12.0f;
   pp[2] = 200.0f + 20.0f * std::sin(w.player_angle);
+  std::memcpy(w.player->p.map_pos, pp, sizeof w.player->p.map_pos);  // one map, whose origin is the world's
+  w.player->p.map_id = w.player->a.block_id;
   for (std::size_t i = 0; i < w.npcs.size(); ++i) {
     fakegame::NpcMotion& m = w.motion[i];
     m.angle += m.speed * frame->dt;
@@ -1178,11 +1613,23 @@ void FG::MotionTask::run(const FrameInfo* frame) {
     p[1] = pp[1];
     p[2] = pp[2] + m.radius * std::sin(m.angle);
   }
-  // --lock-on-at F[,G]: the player locked on to the first NPC from frame F, until frame G; a line at each change.
+  // --foe-ahead M: the hostile actor (--foe-actor) in the middle of the view, M metres from the player.
+  if (o.foe_ahead != 0 && o.foe_actor != 0 && o.foe_actor <= w.npcs.size()) {
+    if (const auto* eye = static_cast<FG::EyeRigImp*>(fg_static_eye); eye != nullptr && eye->view != nullptr) {
+      const float fx = eye->view->matrix[8], fz = eye->view->matrix[10];
+      const float len = std::max(0.001f, std::sqrt(fx * fx + fz * fz));
+      float* p = w.npcs[o.foe_actor - 1]->a.parts->motion->pos;
+      p[0] = pp[0] + static_cast<float>(o.foe_ahead) * fx / len;
+      p[2] = pp[2] + static_cast<float>(o.foe_ahead) * fz / len;
+    }
+  }
+  // --lock-on-at F[,G]: the player locked on to the foe (--foe-actor), or to the first NPC, from frame F, until frame G;
+  // a line at each change.
   if (!o.lock_on_at.empty()) {
     const bool on = !w.npcs.empty() && frame->frame >= o.lock_on_at[0] &&
                     (o.lock_on_at.size() < 2 || frame->frame < o.lock_on_at[1]);
-    const std::uint64_t target = on ? w.npcs.front()->a.handle : 0;
+    const std::size_t whom = o.foe_actor != 0 && o.foe_actor <= w.npcs.size() ? o.foe_actor - 1 : 0;
+    const std::uint64_t target = on ? w.npcs[whom]->a.handle : 0;
     if (w.player->p.locked_on != target) {
       w.player->p.locked_on = target;
       fakegame::status("lock_on frame=%llu on=%d", static_cast<unsigned long long>(frame->frame), on ? 1 : 0);
@@ -1195,12 +1642,23 @@ void FG::SettleTask::run(const FrameInfo* frame) {
   auto& w = fakegame::state();
   auto* gauges = static_cast<GaugeBoardImp*>(fg_get_gauges());
   if (gauges == nullptr) return;
-  if (w.phase == Phase::World && !w.npcs.empty() && !fakegame::options().calm) {
+  if (const auto& spans = fakegame::options().bar_span; !spans.empty()) {
+    // --bar-span: the first bar names a character only within a span, and no one outside every span.
+    gauges->bars[0] = GaugeBar{0, -1, 0};
+    for (std::size_t i = 0; i + 2 < spans.size() && w.phase == Phase::World; i += 3) {
+      if (w.world_s < static_cast<float>(spans[i]) || w.world_s >= static_cast<float>(spans[i + 1])) continue;
+      if (spans[i + 2] >= w.npcs.size()) continue;
+      gauges->bars[0] = GaugeBar{w.npcs[spans[i + 2]]->a.handle, 9100 + static_cast<std::int32_t>(spans[i + 2]),
+                                 static_cast<std::int32_t>(frame->frame % 500)};
+    }
+  } else if (w.phase == Phase::World && !w.npcs.empty() && !fakegame::options().calm) {
     gauges->bars[0] = GaugeBar{w.npcs.back()->a.handle, 9100, static_cast<std::int32_t>(frame->frame % 500)};
     if (frame->frame % 120 == 0) w.npcs.front()->a.last_hit_by = w.player != nullptr ? w.player->a.handle : 0;
   } else {
     gauges->bars[0] = GaugeBar{0, -1, 0};
   }
+  // --wide-hud: the block behind the board names the first bar's character too, with its name's number.
+  if (w.hud_kid != nullptr) std::memcpy(w.hud_kid + 0x48, &gauges->bars[0], 12);
 }
 
 void FG::MenuTask::run(const FrameInfo* frame) {

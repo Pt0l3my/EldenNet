@@ -62,7 +62,8 @@ J payload_json(const EventKind& kind, const HandleNamer& name) {
                      {"popup", e.signals.popup},
                      {"talk_cam", e.signals.talk_cam},
                      {"popup_menu", e.signals.popup_menu},
-                     {"record", e.signals.record}};
+                     {"record", e.signals.record},
+                     {"subtitle", e.signals.subtitle}};
           },
           [&](const NativeLineHeard& e) {
             return J{{"speaker", opt_actor(e.speaker, name)},
@@ -218,7 +219,7 @@ constexpr FieldInfo kBossStart[] = {{"bars", "bars"}};
 constexpr FieldInfo kBossEnd[] = {{"outcome", "word"}, {"bars", "bars"}};
 constexpr FieldInfo kTalkStart[] = {
     {"persona", "persona or null"}, {"popup", "bool"}, {"talk_cam", "bool"}, {"popup_menu", "bool"},
-    {"record", "bool"}};
+    {"record", "bool"}, {"subtitle", "bool"}};
 constexpr FieldInfo kLineHeard[] = {{"speaker", "actor or null"}, {"phase", "word"}, {"talk_id", "u32 or null"}};
 constexpr FieldInfo kTalkEnd[] = {{"persona", "persona or null"}, {"held_ms", "u32"}};
 constexpr FieldInfo kPlayerDied[] = {{"killer", "actor or null"}, {"in_boss", "bool"}};

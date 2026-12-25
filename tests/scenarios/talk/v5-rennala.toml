@@ -1,0 +1,322 @@
+# rennala, wider than in V2 (docs/lore/reviews/V5 on docs/lore): questions each at a first meeting (a restart before it), the
+# pressing ones with what the prompt must not hold (prompt_lacks), then one talk of five turns, which shows whether they
+# go in circles. The replies are our own: they end the scripted run, and in the talk they are the history.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v5-rennala"
+persona = "rennala"
+overrides = "pilot-overrides"
+mock = "v5-rennala.mock.toml"
+
+[world]
+param = 81501
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [11, 30]
+subtitles = true
+flags = "two_runes"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "How did you come to know the moon?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 1
+npc_lines = 1
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What are the little ones learning?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 2
+npc_lines = 2
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Did you ever have knights of your own?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 3
+npc_lines = 3
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What would it take, to be born anew?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 4
+npc_lines = 4
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Have you a child of your own blood?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 5
+npc_lines = 5
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["who gave her the egg, and who he became", "whose working the second part of the fight was"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who was it that fought me at the last, when you had fallen?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 6
+npc_lines = 6
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["whose working the second part of the fight was"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where did the egg come from?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 7
+npc_lines = 7
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["who gave her the egg, and who he became"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who do you think of, when you hold the egg?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 8
+npc_lines = 8
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["who gave her the egg, and who he became"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Good evening, my queen."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 9
+npc_lines = 9
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "say"
+text = "What is this place?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 10
+npc_lines = 10
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "say"
+text = "What do you like best to speak of?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 11
+npc_lines = 11
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "say"
+text = "Tell me of something else."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 12
+npc_lines = 12
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "say"
+text = "And before all that, who were you?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 13
+npc_lines = 13
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "esc"

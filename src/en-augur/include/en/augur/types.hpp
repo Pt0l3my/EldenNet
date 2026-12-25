@@ -36,13 +36,19 @@ using SquadId = std::uint32_t;  // 0: none
 // whether it may chat), a card, a mute character (perceived, never voiced), or the Tarnished.
 struct Subject {
   enum class Kind : std::uint8_t { Mute, Player, Persona, Card };
+  // A persona may be there without a body, by a rule (O242): at a lit grace, or with the Tarnished wherever they go.
+  // Whoever talks with one is heard by no one else, no one sees one, and one sees no fight and no death as a bystander.
+  enum class Body : std::uint8_t { Own, AtGrace, WithTarnished };
   Kind kind = Kind::Mute;
   PersonaId persona;  // Persona
   bool stage_muted = false;
   bool chat = false;
   CardId card;  // Card
   std::uint8_t variant = 0;
+  Body body = Body::Own;
+  bool called = false;  // called to the Tarnished's side for a fight (NPC §1.3 (c)): on that side while it is there
 
+  [[nodiscard]] constexpr bool bodiless() const noexcept { return body != Body::Own; }
   friend constexpr bool operator==(const Subject&, const Subject&) = default;
 };
 

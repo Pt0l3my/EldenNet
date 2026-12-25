@@ -57,6 +57,8 @@ TEST_CASE("options: every option, in both forms, and what follows --") {
                               "--no-steam-check",
                               "--gal",
                               "g",
+                              "--carried",
+                              "GraceUI",
                               "--steam",
                               "s",
                               "--appdata",
@@ -84,6 +86,7 @@ TEST_CASE("options: every option, in both forms, and what follows --") {
   CHECK(o.yes);
   CHECK(o.no_steam_check);
   CHECK(*o.gal == "g");
+  CHECK(*o.carried == "GraceUI");
   CHECK(*o.steam == "s");
   CHECK(*o.appdata == "ad");
   CHECK(o.spike == w::Spike::S0a);
@@ -183,6 +186,14 @@ TEST_CASE("options: --read brings the console, and keeps the backup, EldenNet's 
   CHECK(parse_ok({"--read", "--read-pace-s", "5"}).read_pace_s == 5);
   CHECK(rd.read_pace_s == 0);
   CHECK(parse_error({"--read-pace-s", "5"}) == "--read-pace-s goes with --read");
+  // Its milliseconds more a task go with the pace alone, and are 1 to 999.
+  CHECK(parse_ok({"--read", "--read-pace-s", "8", "--read-pace-ms", "100"}).read_pace_ms == 100);
+  CHECK(rd.read_pace_ms == 0);
+  CHECK(parse_error({"--read", "--read-pace-ms", "100"}) == "--read-pace-ms goes with --read-pace-s");
+  CHECK(parse_error({"--read", "--read-pace-s", "8", "--read-pace-ms", "0"}) ==
+        "--read-pace-ms is 1 to 999 milliseconds");
+  CHECK(parse_error({"--read", "--read-pace-s", "8", "--read-pace-ms", "1000"}) ==
+        "--read-pace-ms is 1 to 999 milliseconds");
   // The round's plan: 0 where none is given, 0 or 1 with --read, and nothing else.
   CHECK(rd.read_plan == 0);
   CHECK_FALSE(rd.read_plan_given);
@@ -202,14 +213,19 @@ TEST_CASE("options: --read brings the console, and keeps the backup, EldenNet's 
   const std::string plans = "--read-plan is 0 (the rounds up to the seventeenth), 1 (the survey), 2 (the sheet), 3 (the "
                             "stay), 4 (the tour), 5 (the states twice), 6 (the menus), 7 (the camera), 8 (the sets), "
                             "9 (the talk), 10 (the voice), 11 (the tape), 12 (the narrow tape), 13 (the "
-                            "speaker's tape), 14 (the lines), 15 (the body), 16 (the reader) or 17 (the events)";
+                            "speaker's tape), 14 (the lines), 15 (the body), 16 (the reader), 17 (the events), 18 "
+                            "(the families) or 19 (the foes); a package's focused jobs are files (--read-job)";
   CHECK(parse_ok({"--read", "--read-plan", "12"}).read_plan == 12);
   CHECK(parse_ok({"--read", "--read-plan", "13"}).read_plan == 13);
   CHECK(parse_ok({"--read", "--read-plan", "14"}).read_plan == 14);
   CHECK(parse_ok({"--read", "--read-plan", "15"}).read_plan == 15);
   CHECK(parse_ok({"--read", "--read-plan", "16"}).read_plan == 16);
   CHECK(parse_ok({"--read", "--read-plan", "17"}).read_plan == 17);
-  CHECK(parse_error({"--read", "--read-plan", "18"}) == plans);
+  CHECK(parse_ok({"--read", "--read-plan", "18"}).read_plan == 18);
+  CHECK(parse_ok({"--read", "--read-plan", "19"}).read_plan == 19);
+  CHECK(parse_error({"--read", "--read-plan", "20"}) == plans);  // package 50's, retired: job files now
+  CHECK(parse_error({"--read", "--read-plan", "23"}) == plans);
+  CHECK(parse_error({"--read", "--read-plan", "25"}) == plans);
   CHECK(parse_error({"--read", "--read-plan", "x"}) == plans);
   CHECK(parse_error({"--read-plan", "1"}) == "--read-plan goes with --read");
   CHECK(usage_text().find("--read-plan") != std::string::npos);
@@ -218,6 +234,34 @@ TEST_CASE("options: --read brings the console, and keeps the backup, EldenNet's 
   CHECK(parse_error({"--probe"}) == "unknown option: --probe");
   CHECK(parse_error({"--read", "--probe"}) == "unknown option: --probe");
   CHECK(usage_text().find("--probe") == std::string::npos);
+}
+
+TEST_CASE("options: a job file goes with --read and the hash its package names it by") {
+  const std::string hash(64, 'a');
+  const Options o = parse_ok({"--read", "--read-job", "jobs/one.toml", "--read-job-sha256", hash});
+  CHECK(*o.read_job == "jobs/one.toml");
+  CHECK(o.read_job_sha256 == hash);
+  CHECK(o.read_plan == w::kPlanJobFile);
+  CHECK_FALSE(o.allow_sheet);
+  CHECK(parse_ok({"--read", "--read-job=a.toml", "--read-job-sha256=" + hash, "--allow-sheet"}).allow_sheet);
+  const std::string with = "--read-job goes with --read and --read-job-sha256, and not with --read-plan";
+  CHECK(parse_error({"--read-job", "a.toml", "--read-job-sha256", hash}) == with);
+  CHECK(parse_error({"--read", "--read-job", "a.toml"}) == with);
+  CHECK(parse_error({"--read", "--read-plan", "19", "--read-job", "a.toml", "--read-job-sha256", hash}) == with);
+  CHECK(parse_error({"--read", "--read-job-sha256", hash}) == "--read-job-sha256 goes with --read-job");
+  for (const std::string& bad : {std::string(63, 'a'), std::string(65, 'a'), std::string(64, 'A'), std::string(64, 'g')}) {
+    CHECK(parse_error({"--read", "--read-job", "a.toml", "--read-job-sha256", bad}) ==
+          "--read-job-sha256 is 64 digits, 0-9 and a-f");
+  }
+  CHECK(parse_error({"--read", "--read-plan", "24"}) ==
+        "--read-plan 24 is a job file's: give the file with --read-job");
+  CHECK(parse_error({"--read", "--allow-sheet"}) == "--allow-sheet goes with --read-job or --check-job");
+  const Options check = parse_ok({"--check-job", "a.toml", "--allow-sheet"});
+  CHECK(check.action == Action::CheckJob);
+  CHECK(*check.check_job == "a.toml");
+  CHECK(parse_error({"--check-job", "a.toml", "--cleanup"}).find("go alone") != std::string::npos);
+  CHECK(usage_text().find("--read-job FILE") != std::string::npos);
+  CHECK(usage_text().find("--check-job FILE") != std::string::npos);
 }
 
 TEST_CASE("texts: the read-only round's steps follow EldenNet's answer, T1's state and the managers named") {
@@ -256,6 +300,15 @@ TEST_CASE("texts: the read-only round's steps follow EldenNet's answer, T1's sta
   CHECK(read_text(ReadStep::LoadSave, 7, 11).rfind("Now load your save. 7 of 11 managers", 0) == 0);
   CHECK(read_text(ReadStep::Done, 11, 11).rfind("All 11 managers are named. If you have not loaded your save yet", 0) == 0);
   CHECK(read_text(ReadStep::ReportsClean).find("lodestar-table.toml") != std::string::npos);
+  // A round without tasks of the tester's (the foes watch) names no key and no panel's button.
+  for (const ReadStep s : {ReadStep::LoadSave, ReadStep::Done}) {
+    const std::string text = read_text(s, 7, 11, false);
+    CHECK(text.find("Pause") == std::string::npos);
+    CHECK(text.find("panel") == std::string::npos);
+    CHECK(text.find("press ") == std::string::npos);
+    CHECK(text.find("no tasks and no time limit") != std::string::npos);
+  }
+  CHECK(read_text(ReadStep::LoadSave, 7, 11, false).rfind("Now load your save. 7 of 11 managers", 0) == 0);
 }
 
 TEST_CASE("texts: the round's draft table is checked for what a table may hold") {
@@ -302,8 +355,8 @@ TEST_CASE("texts: ARCH §4.7's wording, the ids and the exit codes") {
         "The game could not be started: the file is missing (code 2).");
   CHECK(error_text(ErrorCode::E10, "CreateRemoteThread", 5) ==
         "EldenNet could not be loaded into the game: the CreateRemoteThread step failed (code 5). The game was closed "
-        "again. Antivirus software sometimes blocks this step; see the install guide. Start the game without EldenNet "
-        "instead?");
+        "again. Antivirus software sometimes blocks this step: allow the launcher in that software, then try "
+        "again. Start the game without EldenNet instead?");
   CHECK(error_action(ErrorCode::E10) == "Start without EldenNet");
   CHECK(error_action(ErrorCode::E02).empty());
   CHECK(notices().size() == 4);

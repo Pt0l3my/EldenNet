@@ -108,12 +108,13 @@ bool LogRing::try_push(std::string_view text, std::uint64_t at_ms, LogLevel leve
 }
 
 bool LogRing::try_pop(LogEntry& out) noexcept {
-  Cell& c = (*cells_)[dequeue_ & (kSlots - 1)];
+  const std::size_t at = dequeue_.load(std::memory_order_relaxed);
+  Cell& c = (*cells_)[at & (kSlots - 1)];
   const std::size_t seq = c.seq.load(std::memory_order_acquire);
-  if (static_cast<std::ptrdiff_t>(seq) - static_cast<std::ptrdiff_t>(dequeue_ + 1) < 0) return false;
+  if (static_cast<std::ptrdiff_t>(seq) - static_cast<std::ptrdiff_t>(at + 1) < 0) return false;
   out = c.entry;
-  c.seq.store(dequeue_ + kSlots, std::memory_order_release);
-  ++dequeue_;
+  c.seq.store(at + kSlots, std::memory_order_release);
+  dequeue_.store(at + 1);
   return true;
 }
 

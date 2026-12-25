@@ -4,7 +4,8 @@
 schema = 1
 npc    = "seluvis"
 drafted = "assisted"
-review  = "P28-the-mid-game-six-tracks"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P28-the-mid-game-six-tracks.
+review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, his own road (tracks.md §29): told matter, each opened by a stage of his persona's track ----
 
@@ -12,9 +13,10 @@ review  = "P28-the-mid-game-six-tracks"
 [[segment]]
 id      = "letter"
 block   = "self"
-when    = ["since('in_his_tower') && flag('seluvis.letter_given')"]
+when    = ["since('in_his_tower') && passed('seluvis.letter_given')"]
 spoiler = 2
-text    = "Asked about the hidden city, an errand left to this Tarnished and the half-wolf, you sent them with a letter to Sellen, a sorceress in Limgrave who is in your debt and whom you had already set to the question."
+lexicon = ["Nokron"]
+text    = "Nokron, the hidden city, is an errand left to this Tarnished and the half-wolf. The one to ask is Sellen, a sorceress in Limgrave in your debt, already set to the question; you sent them to her with a letter."
 
 # The scheme (level 3): set only when interest is shown; where the starlight lies is not his to say.
 [[segment]]

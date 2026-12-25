@@ -1,13 +1,12 @@
 # Boggart, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
 # docs/authoring/lore/npcs/boggart.md), never from the game's text. A man who lives off the lake, boiling shellfish and
-# selling what he cooks, who meets a stranger with a challenge. An unbound draft: the persona index gives him no
-# NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block (his stage track
-# came with S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is here: what he has that is not his,
-# how he came by it, his later place under the capital's wall and what comes for him there wait for his stages (level 2;
-# Lore's note; tracks rule 5), so no field hints at a theft. The shack is his first stage's place, in its road and `at`
-# (WHY§982). No title: none is held in our notes (O196). What he is and whom he serves, and his tags, are Lore's values,
-# verbatim (O193); his [belongs] table is Lore's, as tried on sheet P7. Read field by field on Lore's P9 sheet (O43,
-# O45, O46, O194).
+# selling what he cooks, who meets a stranger with a challenge. Bound by identity/personas.toml, each row held to its
+# name by the names' check (DP38; his stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the
+# first meeting is here: what he has that is not his, how he came by it, his later place under the capital's wall and
+# what comes for him there wait for his stages (level 2; Lore's note; tracks rule 5), so no field hints at a theft. The
+# shack is his first stage's place, in its road and `at` (WHY§982). No title: none is held in our notes (O196). What he
+# is and whom he serves, and his tags, are Lore's values, verbatim (O193); his [belongs] table is Lore's, as tried on
+# sheet P7. Read field by field on Lore's P9 sheet (O43, O45, O46, O194).
 id = "boggart"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -16,6 +15,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # and P23-the-fifteenth-batch the stage track (S14.1.c).
 review = "P23-the-fifteenth-batch"
 display_name_fallback = "Boggart"
+seen_as = "a rough man, his face shut in an iron mask"
 tags = { race = "human" }           # O193: no faction
 register = "colloquial"
 reply_words_max = 25
@@ -34,9 +34,13 @@ subjects = ["boiled shellfish, and the cooking of it",
 stirs = ["a stranger walking in on him",
          "a stranger with runes to spend"]
 
+calls = [
+  { who = "dung_eater", name = "Dung Eater" },
+]
+
 [public]
 summary = "A man who lives off the lake, boiling shellfish, and who meets a stranger with a challenge."
-appearance = "A common man, a cook by his trade."
+appearance = "A common man, a cook by his trade, his face shut in the iron mask of a prisoner."
 role = "a rough man who lives by boiling shellfish"
 what_they_are = "A rough, surly man who boils shellfish for his living, and meets a stranger with a challenge."
 
@@ -58,9 +62,22 @@ tics = [ { text = "fresh from the pot", max_per_conversation = 1 } ]
 # The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
 # knowledge/npcs/boggart.toml (proposal 0006), written by the Lore session.
 
+[companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
+skills = "A heavy iron ball worn over the fist. No art to it: he walks in close and hits until the other stops moving."
+beside = "Grumbles the whole way and looks after his own skin first, yet stays and fights. Rough with a warning, and pleased with himself when a blow lands."
+
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Eh? Who's this, then?", "Here, what's your business?", "What d'you want, then?"]
 beckon = ["You there. A word.", "Here, you.", "You. Over here."]
+# The combat keys (NPC §9.11): Lore's sheet B88.
+engaged     = ["Right. You asked for it.", "Eh, let's have it, then.", "Come on! I've a pot on the boil."]
+struck_hard = ["Oi! That hurt!", "Gah! Watch the face!", "You'll pay for that one."]
+low_hp      = ["I'm not dying for this.", "I've had worse. Not by much.", "Still on my feet, ain't I?"]
+ally_fell   = ["Oh, that's just grand.", "Done for. Blast it.", "Should've kept your head down."]
+foe_fell    = ["Stay down.", "That's that, then.", "Hah. Not so tough now."]
+status_self = ["Ugh, me guts. What is that?", "Something's crawling in me blood.", "Worse than a bad prawn, this."]
+status_warn = ["You look rotten. Sort it out.", "Oi, that's eating you. Fix it.", "Back off and deal with that."]
+answer      = ["Yeah, yeah.", "I heard you.", "What? I'm busy."]
 
 [awareness]                         # MEM §12.2
 home = ["liurnia"]
@@ -69,50 +86,57 @@ news = "plain"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P7)
 kinds = ["folk", "robber", "lowly"]
 
+[[belongs.tie]]                     # one of their own, never told as of a stranger (B42)
+to     = "lore.figures.as_found.rya"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "in_the_shack"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q4), never rendered
+forbid = ["whom he dreads, and why", "where he ends, and by whose hand"]
 at = "liurnia"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You boil shellfish in a shack on the lake's shore, and you meet any stranger who walks in with a challenge."
-where = "in a shack on the lake's shore"
+where = "in the Boilprawn Shack, out in the shallows of Liurnia's lake"
 mood = "rough, surly"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The shack by the lake"
 journey = "He was found in a shack by the lake, a rough man boiling shellfish."
 
-# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §15, §19 and §20). No research gives his steps a
-# number yet, so his aliases are at id 0 and never read in game (O209). He sells what he cooks only once the necklace's business is done
-# (P21, e140), so the first meeting has a challenge and no food. His death is another's trap, and no line of his knows it
-# is coming (rule 5): `at_moat` holds only the warning he gives, and closes when the man he fears is let out. His dying
-# has no line of its own in tracks.md §15, so the stage refuses talk and its step stands when he is seen (§20) until
-# Lore gives it one.
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §15, §19 and §20). The numbers found so far stand in the
+# catalogue (B59, en-0076); a step of his without one is never read in game (O209). He sells what he cooks only once
+# the necklace's business is done (P21, e140), so the first meeting has a challenge and no food. His death is
+# another's trap, and no line of his knows it is coming (rule 5): `at_moat` holds only the warning he gives, and
+# closes when the man he fears is let out. His dying has no line of its own in tracks.md §15, so the stage refuses
+# talk and its step stands when he is seen (§20) until Lore gives it one.
 
 [[stages]]
 id = "prawn_seller"
-when = "flag('boggart.prawn_seller')"  # no lead yet (id 0; tracks.md §15): the necklace's business done
+when = "passed('boggart.prawn_seller')"  # LIKELY by its item (B59; tracks.md §15): the necklace's business done
 road = "The business of the necklace is settled, and you sell boiled shellfish from your shack to anyone who pays."
-where = "in your shack on the lake's shore"
+where = "in your shack, the Boilprawn Shack, out in the shallows of Liurnia's lake"
 mood = "gruff, businesslike"
 journey_title = "The prawn seller"
 journey = "With the stolen necklace sold back, he had boiled shellfish to sell from his shack."
 
 [[stages]]
 id = "at_moat"
-when = "flag('boggart.at_moat')"     # no lead yet (id 0; tracks.md §15): he has moved to the capital's moat
+when = "passed('boggart.at_moat')" # read in the scripts (en-0076; tracks.md §15): moved to the capital's moat
 at = "leyndell"
 road = "You trade now in the capital's outer moat. You dread a man you knew in gaol, the one called the Dung Eater, and will warn this Tarnished of him."
-where = "in the capital's outer moat"
+where = "in the outer moat of Leyndell, the capital"
 mood = "wary, uneasy"
 journey_title = "The moat"
 journey = "He had set up in the capital's outer moat, and warned the Tarnished of a man he had known in gaol and dreaded."
 
 [[stages]]
 id = "dying"
-when = "flag('boggart.dying')"       # no lead yet (id 0; tracks.md §15): the man he feared let out
+when = "passed('boggart.dying')" # read in the scripts (en-0076; tracks.md §15): the man he feared let out
 chat = "refuse"                     # no talk; its road is for the memory keeper and the lived journey (P23)
 road = "You lie dying in the capital's outer moat."
 journey_on = "seen"
-where = "dying in the capital's outer moat"
+where = "dying in the outer moat of Leyndell, the capital"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 journey_title = "In the moat"
 journey = "He lay dying in the moat, at the hands of the man he had dreaded."

@@ -1,0 +1,132 @@
+# The library: beasts / horrors (proposal 0006 §3; B39). Things that are neither beast nor man and that a traveller may
+# ask after: what they look like and where they keep, never how one is fought or that one waits at a given place. Our own
+# words, from the research note docs/authoring/lore/beasts/horrors.md. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+# Known to those who go underground.
+[[entry]]
+id      = "lore.beasts.horrors.basilisks"
+audience = ["kind:lowly", "kind:death_wise", "kind:traveller~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["basilisk", "bulging eyes", "dark breath", "black smoke"]
+src     = ["lore-note:beasts.horrors.basilisks"]
+lexicon = ["Basilisks"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "Basilisks live in deep, wet places: crawling things with great bulging eyes. Their dark breath kills whoever stays in it."
+
+# What it tends and whom it served is the old rites' (customs/burial).
+[[entry]]
+id      = "lore.beasts.horrors.deathbirds"
+audience = ["kind:death_wise", "kind:traveller", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["deathbird", "death bird", "giant bird", "great bird", "huge bird"]
+src     = ["lore-note:beasts.horrors.deathbirds"]
+lexicon = ["Deathbird"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "On some nights a Deathbird walks the lonely places, a huge, wasted bird with a long iron rod in its grip. By day it is gone."
+
+# That one of them carries people off to another place is left out (note).
+[[entry]]
+id      = "lore.beasts.horrors.iron_women"
+audience = ["home:raya_lucaria", "home:gelmir", "home:volcano_manor", "home:liurnia~rumour", "kind:soldier~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["iron maiden", "iron virgin", "iron woman", "abductor"]
+src     = ["lore-note:beasts.horrors.iron_women"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a man up inside them."
+
+# The beasts alone: the great star of the wastes is the journey's turn and is not here.
+[[entry]]
+id      = "lore.beasts.horrors.star_beasts"
+audience = ["kind:sorcery", "kind:learned~rumour", "kind:crafter~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["star beast", "fallingstar beast", "beast from the sky", "crystal beast"]
+src     = ["lore-note:beasts.horrors.star_beasts"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards them without a touch."
+
+# What binds the patches is left out.
+[[entry]]
+id      = "lore.beasts.horrors.stone_gargoyles"
+audience = ["home:leyndell", "home:altus~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["gargoyle", "living statue"]
+src     = ["lore-note:beasts.horrors.stone_gargoyles"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched together again."
+
+# Why they sicken no one says.
+[[entry]]
+id      = "lore.beasts.horrors.tree_serpents"
+audience = ["kind:death_wise", "kind:tarnished~rumour", "kind:traveller~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["tree spirit", "tree serpent", "tree snake", "snake of wood"]
+src     = ["lore-note:beasts.horrors.tree_serpents"]
+lexicon = ["Erdtrees"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in sores."
+
+# Of the plateau, so it opens.
+[[entry]]
+id      = "lore.beasts.horrors.worm_faces"
+audience = ["home:altus", "home:leyndell~rumour", "kind:death_wise~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["wormface", "worm face", "worms for a face", "cloaked thing"]
+src     = ["lore-note:beasts.horrors.worm_faces"]
+lexicon = ["Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death."
+
+# B49: the hands of the manor, as anyone who has gone near it tells of them.
+[[entry]]
+id      = "lore.beasts.horrors.creeping_hands"
+audience = ["home:liurnia", "kind:traveller~rumour", "kind:sorcery~rumour", "kind:hunter~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["those hands", "giant hand", "crawling hand", "severed hand", "hands in the manor", "fingercreeper"]
+src     = ["lore-note:beasts.horrors.creeping_hands"]
+lexicon = ["Caria", "Manor"]
+content = "base"
+drafted = "assisted"
+review  = "B49-the-later-regions"
+text    = "About Caria Manor, and in other lonely places, great severed hands go about on their own fingers. The small ones come in numbers, and the largest could hold a man."
+
+# B49: whose they were is told nowhere.
+[[entry]]
+id      = "lore.beasts.horrors.revenants"
+audience = ["kind:hunter", "kind:faithful~rumour", "kind:death_wise~rumour", "kind:traveller~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["revenant", "many arms", "thing with many arms"]
+src     = ["lore-note:beasts.horrors.revenants"]
+content = "base"
+drafted = "assisted"
+review  = "B49-the-later-regions"
+text    = "Revenants are pale, spiteful things with far too many arms, and come up out of the ground in an instant. A healing prayer does them more harm than a sword."
+
+  # B85: those with a bell.
+  [[entry.part]]
+  id      = "bells"
+  topics  = ["rang a bell at me", "ringing a bell at me", "pale wraith", "wraith", "hunched man with a bell", "man with a bell", "bell sent ghosts", "bell called ghosts"]
+  text    = "Hunched figures with a bell are met in ruins, often near revenants. When one rings it, pale wraiths go after whoever is in sight."

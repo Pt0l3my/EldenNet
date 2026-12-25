@@ -1,0 +1,471 @@
+// The job files' reader (job_file.hpp): package 50's four jobs as files, a file that breaks each rule, and every cut
+// and every changed byte of them. The files are the repository's own (tools/spikepkg/jobs), compiled in (gen/job_files_text.hpp),
+// so that the Windows builds read the same ones under Wine.
+#include <doctest.h>
+
+#include <algorithm>
+#include <set>
+#include <string>
+#include <string_view>
+
+#include "en/gal/job_file.hpp"
+#include "job_files_text.hpp"
+
+using namespace en::gal;
+using namespace en::gal::job;
+
+namespace {
+
+constexpr ReadOptions kWord{true};
+
+constexpr std::string_view kSmall =
+    "schema = 1\n"
+    "id = \"place-2\"\n"
+    "what = \"the place, again\"\n"
+    "[[watch]]\n"
+    "object = \"menus\"\n"
+    "from = 0x40\n"
+    "span = 0x100\n"
+    "[[step]]\n"
+    "do = \"Go\"\n"
+    "detail = \"When you can move, press Pause.\"\n"
+    "button = \"Here\"\n"
+    "expect = [\"looks\", \"changed:1\"]\n"
+    "[[step]]\n"
+    "wait = 15\n"
+    "title = \"Stand still\"\n";
+
+std::string with(std::string_view from, std::string_view to) {
+  std::string s(kSmall);
+  const std::size_t at = s.find(from);
+  REQUIRE(at != std::string::npos);
+  return s.replace(at, from.size(), to);
+}
+
+// The one problem of a file, as the tester's chat would show it.
+std::string refusal(const std::string& text, const ReadOptions& options = {}) {
+  const auto r = read_job(text, options);
+  if (r) return "accepted";
+  std::string all;
+  for (const SchemaError& e : r.error()) all += (all.empty() ? "" : " | ") + describe(e);
+  return all;
+}
+
+// What holds of every file that is accepted, whatever it says.
+void check_limits(const JobFile& job, bool word) {
+  REQUIRE(is_job_id(job.id));
+  REQUIRE(job.steps.size() <= kMaxSteps);
+  REQUIRE(job.marks() >= 1);
+  REQUIRE(job.marks() <= kMaxMarks);
+  REQUIRE(job.watches.size() <= kMaxWatches);
+  REQUIRE((word || !job.needs_word()));
+  std::uint64_t look = 0;
+  for (const Watch& w : job.watches) {
+    REQUIRE(w.span >= kLeastSpan);
+    REQUIRE(std::uint64_t{w.from} + w.span <= rule_of(w.object).extent);
+    look += std::uint64_t{w.span} * copies_of(w);
+  }
+  REQUIRE(look <= kMaxLookBytes);
+  for (const Object o : job.small_numbers) REQUIRE(rule_of(o).small_span != 0);
+  const auto plain = [](const std::string& s, std::size_t max) {
+    return s.size() <= max && std::all_of(s.begin(), s.end(), [](char c) { return c >= 0x20 && c < 0x7F; });
+  };
+  for (const Step& s : job.steps) {
+    REQUIRE(plain(s.title, kMaxTitle));
+    REQUIRE(plain(s.detail, kMaxDetail));
+    REQUIRE(plain(s.button, kMaxButton));
+    REQUIRE(!s.title.empty());
+    REQUIRE(s.wait == (s.seconds != 0));
+    REQUIRE(s.seconds <= kMaxWaitS);
+    REQUIRE((s.expect.empty() || s.mark));
+    for (const Ask& a : s.expect) REQUIRE((a.what != Expect::Changed || a.watch < job.watches.size()));
+  }
+}
+
+}  // namespace
+
+TEST_CASE("job file: package 50's four jobs, each with its marks, its watches and its seeks") {
+  const auto tables = read_job(kP50Tables);
+  REQUIRE_MESSAGE(tables, refusal(std::string(kP50Tables)));
+  CHECK(tables->marks() == 4);
+  CHECK(tables->tables);
+  CHECK(tables->watches.empty());
+  const auto place = read_job(kP50Place);
+  REQUIRE_MESSAGE(place, refusal(std::string(kP50Place)));
+  CHECK(place->marks() == 11);
+  CHECK(place->small_numbers == std::vector<Object>{Object::Menus, Object::Hud, Object::Loading});
+  CHECK(place->watches.size() == 5);
+  CHECK_FALSE(place->end_title.empty());
+  const auto great = read_job(kP50Great);
+  REQUIRE_MESSAGE(great, refusal(std::string(kP50Great)));
+  CHECK(great->marks() == 5);
+  CHECK(great->watches == std::vector<Watch>{{Object::Hud, 0, 0x10000}, {Object::Player, 0, 0x2000},
+                                             {Object::Parts, 0, 0x1000}});
+  CHECK(great->end_title.empty());
+  const auto settings = read_job(kP50Settings, kWord);
+  REQUIRE_MESSAGE(settings, refusal(std::string(kP50Settings), kWord));
+  CHECK(settings->marks() == 7);
+  CHECK(settings->needs_word());
+  for (const auto* j : {&*tables, &*place, &*great}) {
+    check_limits(*j, false);
+    CHECK_FALSE(j->needs_word());
+  }
+  check_limits(*settings, true);
+}
+
+TEST_CASE("job file: package 51's three jobs: which field each step waits for, and what needs the owner's word") {
+  // Each step with a mark that asks for a field's change, by the field's own label: a field added to a file's list moves
+  // the numbers its steps name.
+  const auto waits = [](const JobFile& j) {
+    std::vector<std::string> out;
+    for (const Step& s : j.steps) {
+      if (!s.mark) continue;
+      std::string of;
+      for (const Ask& a : s.expect) {
+        if (a.what != Expect::Field) continue;
+        REQUIRE(a.watch < j.fields.size());
+        of += (of.empty() ? "" : " ") + label(j.fields[a.watch]);
+      }
+      out.push_back(of);
+    }
+    return out;
+  };
+  using Labels = std::vector<std::string>;
+  const auto names = read_job(kP51Names);
+  REQUIRE_MESSAGE(names, refusal(std::string(kP51Names)));
+  CHECK(names->names == std::vector<std::uint32_t>{428, 328, 18});
+  CHECK(names->ranges == std::vector<std::uint32_t>{429, 329, 19});
+  CHECK(names->watches.empty());
+  CHECK(waits(*names) == Labels{"menus.screen_state", "", "", "talk_record.speaker", "menus.open_kinds hud.hud_state",
+                                "hud.hud_state", "menus.open_kinds", "menus.screen_state"});
+  check_limits(*names, false);
+  CHECK_FALSE(names->needs_word());
+  const auto character = read_job(kP51Character, kWord);
+  REQUIRE_MESSAGE(character, refusal(std::string(kP51Character), kWord));
+  CHECK(waits(*character) == Labels{"", "", "", "", "item_id.id[1]", "", "", "", "", "", "", "",
+                                    "player_data.archetype", ""});
+  CHECK(character->watches == std::vector<Watch>{{Object::Sheet, 0, 0x4000}, {Object::Player, 0, 0x1000}});
+  const auto great = read_job(kP51Great, kWord);
+  REQUIRE_MESSAGE(great, refusal(std::string(kP51Great), kWord));
+  CHECK(waits(*great) == Labels{"menus.screen_state", "reaction.recv_dmg_type", "", "", "", "",
+                                "boss_bar.name_id[0] boss_bar.handle[0]"});
+  CHECK(great->names == names->names);
+  CHECK(great->watches == std::vector<Watch>{{Object::Parts, 0, 0x400, true, 1}, {Object::Parts, 0, 0x100, true, 17},
+                                             {Object::Parts, 0, 0x200, true}, {Object::Player, 0, 0x1000, true}});
+  for (const auto* j : {&*character, &*great}) {
+    check_limits(*j, true);
+    CHECK(j->needs_word());
+  }
+  CHECK_FALSE(read_job(kP51Character).has_value());
+  CHECK_FALSE(read_job(kP51Great).has_value());
+}
+
+TEST_CASE("job file: a small one, read whole") {
+  const auto r = read_job(kSmall);
+  REQUIRE_MESSAGE(r, refusal(std::string(kSmall)));
+  CHECK(r->id == "place-2");
+  CHECK(r->what == "the place, again");
+  CHECK(r->watches == std::vector<Watch>{{Object::Menus, 0x40, 0x100}});
+  REQUIRE(r->steps.size() == 2);
+  CHECK(r->steps[0] == Step{false, 0, true, "Go", "When you can move, press Pause.", "Here",
+                            {{Expect::Looks, 0}, {Expect::Changed, 0}}});
+  CHECK(r->steps[1] == Step{true, 15, false, "Stand still", "", "", {}});
+  CHECK(folder_of(r->id) == "job-place-2");
+}
+
+TEST_CASE("job file: the sheet and the save data need the owner's word") {
+  CHECK(refusal(std::string(kP50Settings)).find("needs the owner's word") != std::string::npos);
+  for (const char* label : {"sheet", "save_data"}) {
+    const std::string text = with("\"menus\"", "\"" + std::string(label) + "\"");
+    CHECK(refusal(text) == "job file: line 4: watch[1].object: needs the owner's word: the start file does not carry "
+                           "--allow-sheet");
+    // With the word, what is left to say is that an object reached by a pointer is read from its beginning.
+    CHECK(refusal(text, kWord) == "job file: line 4: watch[1].from: must be 0: this object is read from its beginning");
+    std::string whole = text;
+    whole.erase(whole.find("from = 0x40\n"), 12);
+    CHECK(read_job(whole, kWord).has_value());
+  }
+}
+
+TEST_CASE("job file: each rule has a file that breaks it, refused with its line and the rule") {
+  struct Broken {
+    const char *from, *to, *problem;
+  };
+  const Broken all[] = {
+      {"schema = 1", "schema = 2", "schema: must be between 1 and 1"},
+      {"schema = 1\n", "", "schema: is missing"},
+      {"id = \"place-2\"", "id = \"Place\"", "id: must be 1 to 24"},
+      {"id = \"place-2\"", "id = \"-place\"", "id: must be 1 to 24"},
+      {"id = \"place-2\"", "id = \"../up\"", "id: must be 1 to 24"},
+      {"id = \"place-2\"", "id = \"aaaaaaaaaaaaaaaaaaaaaaaaa\"", "id: must be 1 to 24"},
+      {"what = \"the place, again\"\n", "", "what: is missing"},
+      {"what = \"the place, again\"", "what = \" the place\"", "what: must be plain printable text"},
+      {"what = \"the place, again\"", "what = \"a\\tb\"", "what: must be plain printable text"},
+      {"what = \"the place, again\"", "write = 1\nwhat = \"x\"", "has an unknown key \"write\""},
+      {"object = \"menus\"", "object = \"stack\"", "line 4: watch[1].object: is no object a job may name"},
+      {"object = \"menus\"", "object = \"menus\"\naddress = 0x140000000", "has an unknown key \"address\""},
+      {"object = \"menus\"\n", "", "line 4: watch[1].object: is missing"},
+      {"span = 0x100\n", "", "line 4: watch[1].span: is missing"},
+      {"span = 0x100", "span = 0x104", "must begin and end at a multiple of 8"},
+      {"from = 0x40", "from = 0x44", "must begin and end at a multiple of 8"},
+      {"from = 0x40", "from = -8", "line 4: watch[1].from: must be between 0"},
+      {"span = 0x100", "span = 0x38", "watch[1].span: must be at least 64"},
+      {"span = 0x100", "span = 0x3FC8", "goes past what may be read of this object, 16384 bytes"},
+      {"from = 0x40", "from = 0xFFFFFFF8", "goes past what may be read of this object"},
+      {"[[step]]\ndo", "[[watch]]\nobject = \"menus\"\nfrom = 0x138\nspan = 0x40\n[[step]]\ndo",
+       "line 8: watch[2]: overlaps another watch of the same object"},
+      {"do = \"Go\"\n", "", "line 8: step[1]: must have one of do and wait"},
+      {"do = \"Go\"\n", "do = \"Go\"\nwait = 3\n", "line 8: step[1]: must have one of do and wait"},
+      {"do = \"Go\"", "do = \"" "0123456789012345678901234567890123456789012345678901234567" "\"",
+       "step[1].do: must be 1 to 56 characters"},
+      {"button = \"Here\"\n", "", "line 8: step[1].button: is missing"},
+      {"button = \"Here\"", "button = \"Here\"\nmark = false", "line 8: step[1]: has an unknown key \"mark\""},
+      {"button = \"Here\"", "button = \"Here\"\nrun = \"x\"", "has an unknown key \"run\""},
+      {"[\"looks\", \"changed:1\"]", "[\"looks\", \"dance\"]", "step[1].expect[1]: must be looks, line, bar"},
+      {"[\"looks\", \"changed:1\"]", "[\"changed:2\"]", "step[1].expect: names a watch the job does not have"},
+      {"[\"looks\", \"changed:1\"]", "[\"changed:0\"]", "must be looks, line, bar, struck, fewer, changed:N or field:N"},
+      {"[\"looks\", \"changed:1\"]", "[\"changed:01\"]", "must be looks, line, bar, struck, fewer, changed:N or field:N"},
+      {"[\"looks\", \"changed:1\"]", "[\"changed:\"]", "must be looks, line, bar, struck, fewer, changed:N or field:N"},
+      {"[\"looks\", \"changed:1\"]", "[\"changed:99999999\"]", "names a watch the job does not have"},
+      {"[\"looks\", \"changed:1\"]", "[\"looks\", \"looks\"]", "is asked twice"},
+      {"wait = 15", "wait = 601", "line 13: step[2].wait: must be between 1 and 600"},
+      {"wait = 15", "wait = 0", "step[2].wait: must be between 1 and 600"},
+      {"wait = 15", "wait = 15\nbutton = \"x\"", "has an unknown key \"button\""},
+      {"wait = 15", "wait = 15\nexpect = [\"looks\"]", "is only for a step that ends with a mark"},
+      {"title = \"Stand still\"\n", "", "step[2].title: is missing"},
+      {"[[watch]]", "[seek]\nsmall = [\"player\"]\n[[watch]]", "seek.small[0]: is not an object whose small numbers"},
+      {"[[watch]]", "[seek]\nsmall = [\"hud\", \"hud\"]\n[[watch]]", "seek.small[1]: is named twice"},
+      {"[[watch]]", "[seek]\nsmall = [\"x\"]\n[[watch]]", "seek.small[0]: is no object a job may name"},
+      {"[[watch]]", "[seek]\ntables = 1\n[[watch]]", "seek.tables: must be true or false"},
+      {"[[watch]]", "[seek]\ntables = true\nnames = []\n[[watch]]", "seek.names: must be 1 to 8 numbers"},
+      {"[[watch]]", "[seek]\ntables = true\nnames = [1, 2, 3, 4, 5, 6, 7, 8, 9]\n[[watch]]", "seek.names: must be 1 to 8 numbers"},
+      {"[[watch]]", "[seek]\ntables = true\nnames = [7, 7]\n[[watch]]", "seek.names[1]: is named twice"},
+      {"[[watch]]", "[seek]\ntables = true\nnames = [7, 4096]\n[[watch]]", "seek.names[1]: must be between 0 and 4095"},
+      {"[[watch]]", "[seek]\ntables = true\nnames = [\"x\"]\n[[watch]]", "seek.names[0]: must be a"},
+      {"[[watch]]", "[seek]\nnames = [7]\n[[watch]]", "seek.names: needs tables = true"},
+      {"[[watch]]", "[seek]\nranges = [7]\n[[watch]]", "seek.ranges: needs tables = true"},
+      {"[[watch]]", "[seek]\ntables = true\nranges = [7, 7]\n[[watch]]", "seek.ranges[1]: is named twice"},
+      {"[[watch]]", "[seek]\nsheets = [18]\n[[watch]]", "seek.sheets: needs tables = true"},
+      {"[[watch]]", "[seek]\ntables = true\nsheets = [1, 2, 3, 4, 5, 6, 7, 8, 9]\n[[watch]]", "seek.sheets: must be 1 to 8 numbers"},
+      {"[[watch]]", "[seek]\ntables = true\n[seek.items]\ngoods = [7]\n[[watch]]", "seek.items: needs the owner's word"},
+      {"[[watch]]", "[seek]\n[seek.items]\ngoods = [7]\n[[watch]]", "seek.items.goods: needs tables = true"},
+      {"[[watch]]", "[seek]\ntables = true\n[seek.items]\n[[watch]]", "seek.items: must name one kind's tables"},
+      {"[[watch]]", "[seek]\ntables = true\n[seek.items]\nboots = [7]\n[[watch]]", "unknown key \"boots\""},
+      {"[[watch]]", "[seek]\ntables = true\n[seek.items]\ngoods = [7]\nlist = { off = 0, step = 24, len = 3073 }\n[[watch]]",
+       "seek.items.list.len: must be between 1 and 3072"},
+      {"[[watch]]", "[seek]\ntables = true\n[seek.items]\ngoods = [7]\nlist = { off = 2, step = 24, len = 5 }\n[[watch]]",
+       "seek.items.list: off and step are multiples of 4"},
+      {"[[watch]]", "[seek]\nfields = []\n[[watch]]", "seek.fields: must name one field at least"},
+      {"[[watch]]", "[seek]\nfields = [\"hud.hud_state\", \"hud.hud_state\"]\n[[watch]]", "seek.fields[1]: is named twice"},
+      {"[[watch]]", "[seek]\nfields = [\"hud.0x78\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
+      {"[[watch]]", "[seek]\nfields = [\"player_data.name\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
+      {"[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
+      {"[[watch]]", "[seek]\nfields = [\"item_id.id[2]\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
+      {"[\"looks\", \"changed:1\"]", "[\"field:1\"]", "step[1].expect: names a field the job does not have"},
+      {"[\"looks\", \"changed:1\"]", "[\"field:0\"]", "must be looks, line, bar, struck, fewer, changed:N or field:N"},
+      {"span = 0x100", "span = 0x100\nbehind = true", "watch[1].behind: is not for this object"},
+      {"span = 0x100", "span = 0x100\npart = 3", "watch[1].part: is not for this object"},
+      {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"parts\"\nspan = 0x100\npart = 32",
+       "watch[1].part: is no part of this object"},
+      {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"near\"\nspan = 0x100\npart = 3",
+       "watch[1].part: is not for this object"},
+      {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"near\"\nspan = 0x2010", "goes past what may be read"},
+      {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"near\"\nfrom = 0x40\nspan = 0x100",
+       "watch[1].from: must be 0"},
+      {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"near_parts\"\nspan = 0x100\npart = 32",
+       "watch[1].part: is no part of this object"},
+      {"[[watch]]", "[seek]\npattern = \"48 8B\"\n[[watch]]", "has an unknown key \"pattern\""},
+      {"[[watch]]", "[end]\ntitle = \"x\"\n[[watch]]", "end.detail: is missing"},
+      {"[[watch]]", "[[watch\n", "job file"},
+      {"the place, again", "the pl\xC3\xA5" "ce", "line 3: holds a byte that is not printable ASCII"},
+      {"the place, again", std::string_view("the\x01place").data(), "line 3: holds a byte that is not printable ASCII"},
+  };
+  std::set<std::string> seen;
+  for (const Broken& b : all) {
+    const std::string why = refusal(with(b.from, b.to));
+    CAPTURE(b.to);
+    CHECK_MESSAGE(why.find(b.problem) != std::string::npos, why);
+    CHECK(why.rfind("job file", 0) == 0);
+  }
+}
+
+TEST_CASE("job file: the items' tables by kind and the sheet's list of goods, by the owner's word alone") {
+  const std::string text = with("[[watch]]", "[seek]\ntables = true\n[seek.items]\ngoods = [419, 10]\ntalismans = [13]\n"
+                                             "list = { off = 0xB14, step = 24, len = 384 }\n[[watch]]");
+  const auto r = read_job(text, {true});
+  REQUIRE(r.has_value());
+  REQUIRE(r->items.has_value());
+  CHECK(r->items->tables[0] == std::vector<std::uint32_t>{419, 10});
+  CHECK(r->items->tables[1].empty());
+  CHECK(r->items->tables[3] == std::vector<std::uint32_t>{13});
+  CHECK(r->items->list == GoodsList{0xB14, 24, 384});
+  CHECK(r->needs_word());
+  // The list may lie behind a pointer of the sheet; and a step may ask whether it holds fewer of an item.
+  const auto changed = [&](std::string_view from, std::string_view to) {
+    std::string t = text;
+    const auto i = t.find(from);
+    REQUIRE(i != std::string::npos);
+    return t.replace(i, from.size(), to);
+  };
+  const auto behind = read_job(changed("off = 0xB14, step = 24, len = 384", "at = 0x418, off = 4, step = 24, len = 2688"), {true});
+  REQUIRE(behind.has_value());
+  CHECK(behind->items->list == GoodsList{4, 24, 2688, 0x418});
+  CHECK(refusal(changed("off = 0xB14", "at = 0x414, off = 4"), {true}).find("at is a multiple of 8") != std::string::npos);
+  const auto fewer = read_job(changed("[\"looks\", \"changed:1\"]", "[\"fewer\"]"), {true});
+  REQUIRE(fewer.has_value());
+  CHECK(std::ranges::any_of(fewer->steps, [](const Step& s) { return s.expect == std::vector<Ask>{{Expect::Fewer, 0}}; }));
+  CHECK(refusal(with("[\"looks\", \"changed:1\"]", "[\"fewer\"]")).find("[seek.items] gives none") != std::string::npos);
+}
+
+TEST_CASE("job file: every file in the repository is one the program takes") {
+  CHECK(std::size(kAllJobs) >= 17);
+  for (const JobText& job : kAllJobs) {
+    CAPTURE(job.name);
+    const auto r = read_job(job.text, kWord);
+    CHECK_MESSAGE(r, refusal(std::string(job.text), kWord));
+    if (r) CHECK(r->id == job.name);
+  }
+}
+
+TEST_CASE("job file: event flags of its own, by ranges") {
+  const auto r = read_job(with("[[watch]]", "[seek]\nflags = [[3745, 3759], [1034509400, 1034509419]]\n[[watch]]"));
+  REQUIRE(r);
+  REQUIRE(r->flags.size() == 35);
+  CHECK(r->flags.front() == 3745);
+  CHECK(r->flags[14] == 3759);
+  CHECK(r->flags[15] == 1034509400);
+  CHECK(r->flags.back() == 1034509419);
+  CHECK_FALSE(r->needs_word());
+  CHECK(read_job(kSmall)->flags.empty());
+  const auto told = [](std::string_view flags) {
+    return refusal(with("[[watch]]", "[seek]\nflags = " + std::string(flags) + "\n[[watch]]"));
+  };
+  CHECK(told("[]").find("seek.flags: must name one range at least") != std::string::npos);
+  CHECK(told("[3745]").find("seek.flags[0]") != std::string::npos);
+  CHECK(told("[[3759, 3745]]").find("seek.flags[0]") != std::string::npos);
+  CHECK(told("[[0, 3]]").find("seek.flags[0]") != std::string::npos);
+  CHECK(told("[[1, 5], [5, 6]]").find("seek.flags[1]: holds a flag that is named twice") != std::string::npos);
+  CHECK(read_job(with("[[watch]]", "[seek]\nflags = [[1, 46]]\n[[watch]]")));
+  CHECK(told("[[1, 47]]").find("seek.flags: must be 46 flags at most") != std::string::npos);
+  CHECK(told("[[1, 36], [50, 60]]").find("seek.flags: must be 46 flags at most") != std::string::npos);
+}
+
+TEST_CASE("job file: fields read through the table, ids by range, and what stands behind a part") {
+  const auto r = read_job(with(
+      "[[watch]]\nobject = \"menus\"\nfrom = 0x40\nspan = 0x100\n",
+      "[seek]\ntables = true\nranges = [429, 19]\nsheets = [18, 43]\nfields = [\"hud.hud_state\", \"boss_bar.name_id[2]\", \"character.dead\"]\n"
+      "[[watch]]\nobject = \"parts\"\nspan = 0x200\npart = 17\nbehind = true\n"
+      "[[watch]]\nobject = \"parts\"\nspan = 0x200\nbehind = true\n[[watch]]\nobject = \"player\"\nspan = 0x2000\n"
+      "[[watch]]\nobject = \"parts\"\nspan = 0x100\npart = 1\n"));
+  REQUIRE_MESSAGE(r, refusal(with("menus", "menus")));
+  CHECK(r->ranges == std::vector<std::uint32_t>{429, 19});
+  CHECK(r->sheets == std::vector<std::uint32_t>{18, 43});
+  CHECK(r->names.empty());
+  CHECK(r->fields == std::vector<LayoutAsk>{{roles::Fld::HudState, 0}, {roles::Fld::BarNameId, 2}, {roles::Fld::ChrDead, 0}});
+  CHECK_FALSE(r->needs_word());
+  REQUIRE(r->watches.size() == 4);
+  CHECK(r->watches[0] == Watch{Object::Parts, 0, 0x200, true, 17});
+  CHECK(r->watches[1] == Watch{Object::Parts, 0, 0x200, true, std::nullopt});
+  CHECK_FALSE(r->watches[2].behind);
+  // The same part twice, or every part twice, is an overlap as before.
+  CHECK(refusal(with("[[watch]]\nobject = \"menus\"\nfrom = 0x40\nspan = 0x100\n",
+                     "[[watch]]\nobject = \"parts\"\nspan = 0x200\npart = 17\n"
+                     "[[watch]]\nobject = \"parts\"\nspan = 0x100\npart = 17\n"))
+            .find("watch[2]: overlaps another watch of the same object") != std::string::npos);
+  // One part of the characters nearest, with what it leads to; the player's own part of the same place is another object.
+  const auto near = read_job(with("[[watch]]\nobject = \"menus\"\nfrom = 0x40\nspan = 0x100\n",
+                                  "[[watch]]\nobject = \"near_parts\"\nspan = 0x40\npart = 17\nbehind = true\n"
+                                  "[[watch]]\nobject = \"near_parts\"\nspan = 0x40\npart = 1\n"
+                                  "[[watch]]\nobject = \"parts\"\nspan = 0x100\npart = 17\n"));
+  REQUIRE(near);
+  CHECK(near->watches[0] == Watch{Object::NearParts, 0, 0x40, true, 17});
+  CHECK(copies_of(near->watches[0]) == kNearFollowed);
+  CHECK(copies_of(near->watches[2]) == 1);
+  // The characters nearest themselves, and every part of theirs, with one that is named alone beside it.
+  const auto all = read_job(with("[[watch]]\nobject = \"menus\"\nfrom = 0x40\nspan = 0x100\n",
+                                 "[[watch]]\nobject = \"near\"\nspan = 0x2000\nbehind = true\n"
+                                 "[[watch]]\nobject = \"near_parts\"\nspan = 0x1000\nbehind = true\n"
+                                 "[[watch]]\nobject = \"near_parts\"\nspan = 0x400\npart = 0\n"));
+  REQUIRE(all);
+  CHECK(all->watches[0] == Watch{Object::Near, 0, 0x2000, true, std::nullopt});
+  CHECK(all->watches[1] == Watch{Object::NearParts, 0, 0x1000, true, std::nullopt});
+  CHECK(copies_of(all->watches[0]) == kNearFollowed);
+  CHECK(copies_of(all->watches[1]) == 32 * kNearFollowed);
+  CHECK_FALSE(all->needs_word());
+  // A step may ask whether someone near was struck.
+  const auto struck = read_job(with("[\"looks\", \"changed:1\"]", "[\"struck\"]"));
+  REQUIRE(struck);
+  CHECK(std::ranges::any_of(struck->steps, [](const Step& s) { return s.expect == std::vector<Ask>{{Expect::Struck, 0}}; }));
+  // A field of the character's sheet: with the word, and then the whole job needs it.
+  const auto sheet = read_job(with("[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]"), kWord);
+  REQUIRE(sheet.has_value());
+  CHECK(sheet->needs_word());
+}
+
+TEST_CASE("job file: the totals, which no single part breaks") {
+  std::string many(kSmall);
+  for (int i = 0; i < 15; ++i) many += "[[step]]\ndo = \"Go\"\ndetail = \"x\"\nbutton = \"y\"\n";
+  CHECK(refusal(many) == "job file: step: must have 1 to 15 steps that end with a mark");
+  std::string none(kSmall.substr(0, kSmall.find("[[step]]")));
+  CHECK(refusal(none).find("step: is missing") != std::string::npos);
+  none += "[[step]]\nwait = 5\ntitle = \"Stand still\"\n";
+  CHECK(refusal(none) == "job file: step: must have 1 to 15 steps that end with a mark");
+  std::string steps(kSmall);
+  for (int i = 0; i < 39; ++i) steps += "[[step]]\nwait = 5\ntitle = \"Stand still\"\n";
+  CHECK(refusal(steps) == "job file: step: must be 1 to 40 tables");
+  // Every object at its whole extent at once is more than a look may cost.
+  std::string look(kSmall.substr(0, kSmall.find("[[watch]]")));
+  for (const ObjectRule& r : object_rules()) {
+    look += "[[watch]]\nobject = \"" + std::string(r.label) + "\"\nspan = " + std::to_string(r.extent) + "\n";
+  }
+  look += "[[step]]\ndo = \"Go\"\ndetail = \"x\"\nbutton = \"y\"\n";
+  CHECK(refusal(look, kWord) == "job file: watch: asks for more than 786432 bytes a look in all");
+  CHECK(refusal(std::string(kMaxFileBytes + 1, '#')) == "job file: is larger than 32 KiB");
+  CHECK(refusal("").find("schema: is missing") != std::string::npos);
+}
+
+TEST_CASE("job file: the table of objects: one row each, in the order of the list, names only where a word is needed") {
+  const auto rules = object_rules();
+  REQUIRE(rules.size() == kObjects);
+  for (std::size_t i = 0; i < rules.size(); ++i) {
+    CHECK(static_cast<std::size_t>(rules[i].object) == i);
+    CHECK(rules[i].extent % kSpanStep == 0);
+    CHECK(rules[i].small_span <= rules[i].extent);
+    CHECK((!rules[i].holds_name || rules[i].needs_word));
+    CHECK((!rules[i].from_start || rules[i].extent <= 0x4000));  // one root of the tape: no way further in
+    CHECK(&rule_of(rules[i].object) == &rules[i]);
+  }
+}
+
+TEST_CASE("job file: a folder's name comes from a good id and from nothing else") {
+  for (const char* bad : {"", "-", "a-", "-a", "A", "a_b", "a/b", "a\\b", "..", "a.b", "con:", "a b"}) {
+    CHECK_FALSE(is_job_id(bad));
+    CHECK(folder_of(bad).empty());
+  }
+  CHECK(folder_of("a") == "job-a");
+  CHECK(folder_of("a-1--b") == "job-a-1--b");
+}
+
+TEST_CASE("job file: every cut and every changed byte: refused or within the limits, never anything else") {
+  for (const std::string_view whole : {kSmall, std::string_view(kP50Tables)}) {
+    std::size_t accepted = 0;
+    for (std::size_t n = 0; n <= whole.size(); ++n) {
+      if (const auto r = read_job(whole.substr(0, n), kWord)) {
+        check_limits(*r, true);
+        ++accepted;
+      } else {
+        REQUIRE_FALSE(r.error().empty());
+      }
+    }
+    CHECK(accepted >= 1);
+    std::string text(whole);
+    for (std::size_t i = 0; i < text.size(); ++i) {
+      const char was = text[i];
+      for (const char c : {'\0', '\n', '"', '0', '9', '[', ']', '{', '}', '=', '#', '-', '\\', 'a', '\x7F', '\xFF'}) {
+        text[i] = c;
+        if (const auto r = read_job(text)) check_limits(*r, false);
+      }
+      text[i] = was;
+    }
+  }
+}

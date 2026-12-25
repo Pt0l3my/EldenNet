@@ -1,0 +1,415 @@
+#include "reader.hpp"
+
+#include <algorithm>
+#include <chrono>
+#include <type_traits>
+#include <utility>
+#include <variant>
+
+#include "en/dk/map_area.hpp"
+#include "en/dk/model.hpp"
+#include "en/dk/pixels.hpp"
+#include "en/dk/placement.hpp"
+#include "en/dk/tile_mask.hpp"
+
+namespace en::dk::child {
+namespace {
+
+using messages::Outcome;
+using proto::Unexpected;
+
+constexpr std::string_view kLanguage = "engus";
+constexpr MapId kSample{60, 42, 36, 0};  // the map whose placement file and first model the self-test reads
+constexpr std::uint32_t kPiece = 0;      // the placement file's type of a map's own piece
+
+constexpr Limits limits() noexcept {
+  Limits out;
+  out.max_stored = out.max_unpacked = std::uint64_t{64} << 20;
+  return out;
+}
+
+// A pack of textures may be larger, though not as large as the whole process may be.
+constexpr Limits pack_limits() noexcept {
+  Limits out = limits();
+  out.max_unpacked = std::uint64_t{256} << 20;
+  return out;
+}
+
+Outcome word(FaultKind kind) noexcept {
+  switch (kind) {
+    case FaultKind::NotFound: return Outcome::NotFound;
+    case FaultKind::Busy: return Outcome::Busy;
+    case FaultKind::Io: return Outcome::Io;
+    case FaultKind::Malformed: return Outcome::Malformed;
+    case FaultKind::Damaged: return Outcome::Damaged;
+    case FaultKind::TooLarge: return Outcome::TooLarge;
+    case FaultKind::Unsupported: return Outcome::Unsupported;
+    case FaultKind::NoKey: return Outcome::NoKey;
+    case FaultKind::NoOodle: return Outcome::NoOodle;
+    case FaultKind::Stopped: return Outcome::Stopped;
+  }
+  return Outcome::Failed;
+}
+Unexpected<Outcome> no(const Fault& fault) { return Unexpected{word(fault.kind)}; }
+
+template <class T>
+Outcome outcome(const proto::Expected<T, Outcome>& read) {
+  return read ? Outcome::Ok : read.error();
+}
+
+std::uint8_t sheet_of(messages::Map map) noexcept {
+  return map == messages::Map::Base ? 0 : map == messages::Map::Under ? 1 : 10;
+}
+TextBinder binder_of(messages::Binder binder) noexcept {
+  return binder == messages::Binder::Items ? TextBinder::Items : TextBinder::Menus;
+}
+
+messages::PackFound::Format format_of(PixelFormat format) noexcept {
+  using Format = messages::PackFound::Format;
+  switch (format) {
+    case PixelFormat::Bc1: return Format::Bc1;
+    case PixelFormat::Bc2: return Format::Bc2;
+    case PixelFormat::Bc3: return Format::Bc3;
+    case PixelFormat::Bc4: return Format::Bc4;
+    case PixelFormat::Bc5: return Format::Bc5;
+    case PixelFormat::Bc6: return Format::Bc6;
+    case PixelFormat::Bc7: return Format::Bc7;
+    case PixelFormat::Rgba8: return Format::Rgba8;
+    case PixelFormat::Bgra8: return Format::Bgra8;
+    case PixelFormat::Bgr8: return Format::Bgr8;
+    case PixelFormat::Other: break;
+  }
+  return Format::Other;
+}
+
+// A name for the page: a control character would break its line.
+std::string shown(std::string name) {
+  for (char& c : name) {
+    if (static_cast<unsigned char>(c) < 0x20 || c == 0x7f) c = ' ';
+  }
+  return name;
+}
+
+bool before(const TileName& a, const TileName& b) noexcept { return tile_key(a) < tile_key(b); }
+
+}  // namespace
+
+proto::Expected<Reader, Outcome> Reader::open(const std::filesystem::path& executable) {
+  auto game = open_player_game(executable, limits());
+  if (!game) return no(game.error());
+  return Reader(std::move(*game));
+}
+
+messages::Ready Reader::ready(std::string label, bool lowered) const {
+  messages::Ready out;
+  out.label = std::move(label);
+  out.game = game_.version;
+  out.archives = static_cast<std::uint32_t>(game_.install.archives());
+  out.usable = static_cast<std::uint32_t>(game_.usable());
+  out.oodle = game_.oodle_fault ? word(game_.oodle_fault->kind) : Outcome::Ok;
+  out.lowered = lowered;
+  return out;
+}
+
+GameFiles Reader::files() const noexcept { return {game_.install, game_.oodle.get(), limits()}; }
+
+Reader::Read<std::vector<TileName>> Reader::whole_tiles() const {
+  const auto bytes = files().read(kTileMasksPath);
+  if (!bytes) return no(bytes.error());
+  const auto binder = open_binder(*bytes, limits());
+  if (!binder) return no(binder.error());
+  std::vector<TileName> out;
+  for (const Binder::File& f : binder->files()) {
+    const auto sheet = mask_sheet(binder->name(f));
+    if (!sheet || (*sheet != 0 && *sheet != 1 && *sheet != 10)) continue;
+    const auto masks = read_tile_masks(f.bytes);
+    if (!masks) return no(masks.error());
+    for (const TileMask& m : masks->tiles) {
+      if (m.exists && m.level < messages::kPlaces.size()) out.push_back({*sheet, m.level, m.column, m.row, m.pieces});
+    }
+  }
+  if (out.empty()) return Unexpected{Outcome::NotFound};
+  std::sort(out.begin(), out.end(), before);
+  return out;
+}
+
+Reader::Read<const Reader::Drawn*> Reader::drawn() {
+  if (!drawn_) {
+    auto names = whole_tiles();
+    if (!names) return Unexpected{names.error()};
+    auto tiles = MapTiles::open(files());
+    if (!tiles) return no(tiles.error());
+    std::erase_if(*names, [&](const TileName& tile) { return !tiles->has(tile); });
+    drawn_.emplace(Drawn{std::move(*tiles), std::move(*names)});
+  }
+  return &*drawn_;
+}
+
+Reader::Read<messages::TileDrawn> Reader::draw(const TileName& tile) {
+  const auto map = drawn();
+  if (!map) return Unexpected{map.error()};
+  const auto picture = (*map)->tiles.read(files(), tile);
+  if (!picture) return no(picture.error());
+  const dk::Image& image = picture->image;
+  if (image.width != messages::kTileSide || image.height != messages::kTileSide) {
+    return Unexpected{Outcome::Unsupported};
+  }
+  auto pixels = to_rgba(image);
+  if (!pixels) return no(pixels.error());
+  const auto seen = keep_map(tile, image.width, image.height, *pixels);
+  if (!seen) return no(seen.error());
+  messages::TileDrawn out;
+  out.seen = static_cast<std::uint32_t>(*seen);
+  if (*seen != 0) out.pixels.assign(pixels->begin(), pixels->end());
+  return out;
+}
+
+// The newest layer's binder, which holds the older ones' tables too (0013 §12.3): an expansion's, where the player has
+// the file, or the base game's.
+Reader::Read<const Reader::Texts*> Reader::texts(TextBinder binder) {
+  if (texts_ && texts_->binder == binder) return &*texts_;
+  texts_.reset();
+  for (const TextLayer layer : {TextLayer::Second, TextLayer::First, TextLayer::Base}) {
+    auto bytes = files().read(text_path(kLanguage, binder, layer));
+    if (!bytes && bytes.error().kind == FaultKind::NotFound) continue;
+    if (!bytes) return no(bytes.error());
+    Texts out{binder, std::move(*bytes), {}, 0};
+    const auto opened = open_binder(out.bytes, limits());
+    if (!opened) return no(opened.error());
+    for (const Binder::File& f : opened->files()) {
+      auto table = TextTable::open(f.bytes);
+      if (table && f.id >= 0) out.tables.push_back({f.id, std::move(*table)});  // a table is known by its number alone
+      else ++out.refused;
+    }
+    return &texts_.emplace(std::move(out));
+  }
+  return Unexpected{Outcome::NotFound};
+}
+
+Reader::Read<const Icons*> Reader::icons() {
+  if (!icons_) {
+    auto read = Icons::open(files());
+    if (!read) return no(read.error());
+    icons_.emplace(std::move(*read));
+  }
+  return &*icons_;
+}
+
+// The pack under the number, which has to be there. One is kept: the page asks for its tiles one after the other.
+Reader::Read<const Reader::OnePack*> Reader::pack(std::uint32_t number) {
+  if (pack_ && pack_->number == number) return &*pack_;
+  pack_.reset();
+  const auto list = icons();
+  if (!list) return Unexpected{list.error()};
+  const Icons::Place* const place = (*list)->find(number);
+  if (place == nullptr) return Unexpected{Outcome::NotFound};
+  auto bytes = (*list)->read({game_.install, game_.oodle.get(), pack_limits()}, *place);
+  if (!bytes) return no(bytes.error());
+  OnePack out{number, std::move(*bytes), {}, 0};
+  const auto textures = open_textures(out.bytes);
+  if (!textures) return no(textures.error());
+  for (const Texture& t : *textures) {
+    if (out.pictures.size() == messages::kMostImages) {
+      ++out.more;
+      continue;
+    }
+    Picture& picture = out.pictures.emplace_back(Picture{shown(t.name), Outcome::Ok, {}});
+    const auto image = read_dds(t.file);
+    if (!image) {
+      picture.why = word(image.error().kind);
+      continue;
+    }
+    picture.image = *image;
+    if (image->format != PixelFormat::Bc1 && image->format != PixelFormat::Bc7) picture.why = Outcome::Unsupported;
+  }
+  return &pack_.emplace(std::move(out));
+}
+
+// How a map's placement file reads, or the first of its own pieces that has a model.
+Outcome Reader::piece_of(MapId map, bool model) const {
+  const auto bytes = files().read(placement_path(map));
+  if (!bytes) return word(bytes.error().kind);
+  const auto placement = read_placement(*bytes);
+  if (!placement) return word(placement.error().kind);
+  if (!model) return Outcome::Ok;
+  for (const Placement::Model& m : placement->models) {
+    const auto path = m.type == kPiece ? piece_path(map, m.name) : std::nullopt;
+    if (!path) continue;
+    const auto binder = files().read(*path);
+    if (!binder) return word(binder.error().kind);
+    const auto read = model_in(*binder);
+    return read ? Outcome::Ok : word(read.error().kind);
+  }
+  return Outcome::NotFound;
+}
+
+messages::Answer Reader::reply(const messages::Check& question) {
+  using messages::Part;
+  const auto begin = std::chrono::steady_clock::now();
+  messages::Checked out;
+  out.id = question.id;
+  const auto part = [&out](Part p) -> Outcome& { return out.parts[static_cast<std::size_t>(p)]; };
+  // Read anew: what is kept from before says nothing of how the files are now.
+  drawn_.reset(), texts_.reset(), icons_.reset(), pack_.reset();
+  part(Part::Masks) = outcome(whole_tiles());
+  const auto tiles = MapTiles::open(files());
+  part(Part::Tiles) = tiles ? Outcome::Ok : word(tiles.error().kind);
+  const auto map = drawn();
+  part(Part::Tile) = !map                      ? map.error()
+                     : (*map)->names.empty() ? Outcome::NotFound
+                                             : outcome(draw((*map)->names.front()));
+  for (const auto& [p, binder] : {std::pair{Part::Items, TextBinder::Items}, {Part::Menus, TextBinder::Menus}}) {
+    const auto read = texts(binder);
+    part(p) = !read                        ? read.error()
+              : (*read)->refused != 0     ? Outcome::Unsupported
+              : (*read)->tables.empty() ? Outcome::NotFound
+                                        : Outcome::Ok;
+  }
+  part(Part::Placement) = piece_of(kSample, false);
+  part(Part::Model) = piece_of(kSample, true);
+  const auto took = std::chrono::steady_clock::now() - begin;
+  out.millis = static_cast<std::uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(took).count());
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Maps& question) {
+  const auto map = drawn();
+  if (!map) return messages::Fault{question.id, map.error()};
+  const auto count = [&](messages::Map m) {
+    const auto& names = (*map)->names;
+    return static_cast<std::uint32_t>(std::count_if(
+        names.begin(), names.end(), [&](const TileName& t) { return t.sheet == sheet_of(m) && t.level == 0; }));
+  };
+  return messages::MapsFound{question.id, count(messages::Map::Base), count(messages::Map::Under),
+                             count(messages::Map::Expansion)};
+}
+
+messages::Answer Reader::reply(const messages::Tile& question) {
+  const auto map = drawn();
+  if (!map) return messages::Fault{question.id, map.error()};
+  // The game counts a tile's row from below.
+  const std::uint32_t row = messages::kPlaces[question.level] - 1 - question.row;
+  const TileName place{sheet_of(question.map), static_cast<std::uint8_t>(question.level),
+                       static_cast<std::uint8_t>(question.column), static_cast<std::uint8_t>(row), 0};
+  const auto& names = (*map)->names;
+  const auto at = std::lower_bound(names.begin(), names.end(), place, before);
+  if (at == names.end() || tile_key(*at) - at->variant != tile_key(place)) {
+    return messages::TileDrawn{question.id, 0, {}};  // no map there
+  }
+  auto drawn = draw(*at);
+  if (!drawn) return messages::Fault{question.id, drawn.error()};
+  drawn->id = question.id;
+  return std::move(*drawn);
+}
+
+messages::Answer Reader::reply(const messages::Tables& question) {
+  const auto read = texts(binder_of(question.binder));
+  if (!read) return messages::Fault{question.id, read.error()};
+  if ((*read)->tables.size() > messages::kMostTables) return messages::Fault{question.id, Outcome::TooLarge};
+  messages::TablesFound out;
+  out.id = question.id;
+  out.refused = (*read)->refused;
+  for (const Table& t : (*read)->tables) {
+    out.tables.push_back({t.number, t.table.numbers(), t.table.numbers() - t.table.without_text()});
+  }
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Text& question) {
+  using Has = messages::TextFound::Has;
+  const auto read = texts(binder_of(question.binder));
+  if (!read) return messages::Fault{question.id, read.error()};
+  const auto& tables = (*read)->tables;
+  const auto at =
+      std::find_if(tables.begin(), tables.end(), [&](const Table& t) { return t.number == question.table; });
+  if (at == tables.end()) return messages::Fault{question.id, Outcome::NotFound};
+  const TextTable& table = at->table;
+  messages::TextFound out;
+  out.id = question.id;
+  if (auto text = table.text(question.number)) {
+    out.has = Has::Text;
+    out.text = std::move(*text);
+  } else {
+    out.has = table.has(question.number) == TextTable::Has::NoNumber ? Has::NoNumber : Has::NoText;
+  }
+  table.each([&](std::int32_t number) {
+    if (number == question.number || (number > question.number && out.after)) return;
+    if (table.has(number) != TextTable::Has::Text) return;
+    (number < question.number ? out.before : out.after) = number;
+  });
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Packs& question) {
+  const auto list = icons();
+  if (!list) return messages::Fault{question.id, list.error()};
+  const auto places = (*list)->places();
+  messages::PacksFound out{question.id, static_cast<std::uint32_t>(places.size()), std::nullopt};
+  if (!places.empty()) out.first = places.front().number;
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Pack& question) {
+  using Quality = messages::PackFound::Quality;
+  const auto list = icons();
+  if (!list) return messages::Fault{question.id, list.error()};
+  messages::PackFound out;
+  out.id = question.id;
+  out.before = (*list)->before(question.number);
+  out.after = (*list)->after(question.number);
+  const Icons::Place* const place = (*list)->find(question.number);
+  if (place == nullptr) return out;
+  out.quality = place->low ? Quality::Low : Quality::High;
+  const auto read = pack(question.number);
+  if (!read) {
+    out.why = read.error();
+    return out;
+  }
+  for (const Picture& p : (*read)->pictures) {
+    auto& image = out.images.emplace_back();
+    image.name = p.name;
+    image.format = format_of(p.image.format);
+    if (p.image.width == 0) continue;  // not even its head could be read
+    image.width = p.image.width, image.height = p.image.height, image.stored = p.image.levels;
+    if (p.why == Outcome::Ok) image.levels = messages::levels_of(image.width, image.height);
+  }
+  out.more = (*read)->more;
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Image& question) {
+  const auto read = pack(question.number);
+  if (!read) return messages::Fault{question.id, read.error()};
+  if (question.image >= (*read)->pictures.size()) return messages::Fault{question.id, Outcome::NotFound};
+  const Picture& picture = (*read)->pictures[question.image];
+  if (picture.why != Outcome::Ok) return messages::Fault{question.id, picture.why};
+  const std::uint32_t width = picture.image.width, height = picture.image.height;
+  if (question.level >= messages::levels_of(width, height)) return messages::Fault{question.id, Outcome::NotFound};
+  messages::ImageDrawn out{question.id, 0, {}};
+  if (question.column >= messages::tiles_along(width, question.level) ||
+      question.row >= messages::tiles_along(height, question.level)) {
+    return out;  // past its edge
+  }
+  const auto tile = picture_tile(picture.image, question.level, question.column, question.row,
+                                 std::uint32_t{messages::kTileSide});
+  if (!tile) return messages::Fault{question.id, word(tile.error().kind)};
+  out.seen = tile->seen;
+  if (out.seen != 0) out.pixels.assign(tile->pixels.begin(), tile->pixels.end());
+  return out;
+}
+
+messages::Answer Reader::answer(const messages::Question& question) {
+  const messages::Fault failed{messages::id_of(question), Outcome::Failed};
+  try {
+    return std::visit(
+        [&](const auto& q) -> messages::Answer {
+          if constexpr (std::is_same_v<std::decay_t<decltype(q)>, messages::Open>) return failed;
+          else return reply(q);
+        },
+        question);
+  } catch (...) {
+    return failed;
+  }
+}
+
+}  // namespace en::dk::child

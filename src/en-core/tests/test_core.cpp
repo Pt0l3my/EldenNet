@@ -126,6 +126,105 @@ TEST_CASE("a slot outside 0–9 or an empty name never starts a playthrough") {
   CHECK(e.snap(world(e.t + 250)).state.phase == Phase::Title);
 }
 
+TEST_CASE("another character named in a world under way: a playthrough of its own, never the first one's (Quarry's read)") {
+  Session s;
+  s.to_title();
+  CHECK(s.to_world("Vessel").state.phase == Phase::InWorld);
+  // The same one told again, as at each world's start: nothing changes, now or at a later load.
+  s.life(playthrough_ready(3, "Vessel"));
+  CHECK(s.snap(world(s.t + 250)).state.phase == Phase::InWorld);
+  CHECK(s.core.state().playthroughs == 1);
+  // The sheet lagged behind the body: the reader names whom it holds now.
+  s.life(playthrough_ready(3, "Wanderer"));
+  auto o = s.snap(world(s.t + 250));
+  CHECK(o.state.phase == Phase::Loading);
+  for (int i = 0; i < 3; ++i) o = s.snap(world(s.t + 250));
+  CHECK(o.state.phase == Phase::InWorld);
+  CHECK(o.state.playthroughs == 2);
+  REQUIRE(s.core.playthrough().has_value());
+  CHECK(s.core.playthrough()->name == std::string_view("Wanderer"));
+}
+
+TEST_CASE("a screen that can't be read, or has no word yet, ends no world while the body stays; a loading screen does") {
+  Session s;
+  s.to_title();
+  CHECK(s.to_world().state.phase == Phase::InWorld);
+  for (int i = 0; i < 8; ++i) {
+    auto w = world(s.t + 250);
+    w.life.screen = proto::Screen::Unknown;
+    CHECK(s.snap(w).state.phase == Phase::InWorld);
+  }
+  CHECK(s.snap(world(s.t + 250)).state.phase == Phase::InWorld);
+  CHECK(s.core.state().playthroughs == 1);
+  auto w = world(s.t + 250);
+  w.life.screen = proto::Screen::Unknown;
+  w.life.load_counter = w.life.load_counter.value_or(0) + 1;
+  CHECK(s.snap(w).state.phase == Phase::Loading);
+  for (int i = 0; i < 3; ++i) s.snap(world(s.t + 250));
+  CHECK(s.core.state().phase == Phase::InWorld);
+  w = world(s.t + 250);
+  w.life.screen = proto::Screen::Loading;
+  CHECK(s.snap(w).state.phase == Phase::Loading);
+}
+
+TEST_CASE("a world shown for half a minute and not read: the state says that it still waits, until it is read") {
+  // The screen shows the world, and no player's body can be read in it.
+  Session s;
+  s.to_title();
+  const auto bare = [](Mono t) {
+    auto w = world(t);
+    w.life.main_player = false;
+    w.player.reset();
+    return w;
+  };
+  const Mono from = s.t + 250;
+  while (s.t + 250 < from + kWaitsLongMs) CHECK_FALSE(s.snap(bare(s.t + 250)).state.waits_long);
+  CHECK(s.snap(bare(s.t + 250)).state.waits_long);
+  // A loading screen is no world, however long.
+  CHECK_FALSE(s.snap(loading(s.t + 250)).state.waits_long);
+  for (int i = 0; i < 200; ++i) CHECK_FALSE(s.snap(loading(s.t + 250)).state.waits_long);
+  CHECK_FALSE(s.to_world().state.waits_long);
+  for (int i = 0; i < 200; ++i) CHECK_FALSE(s.snap(world(s.t + 250)).state.waits_long);
+  // In the world, a group that a conversation needs is still untested: the same.
+  Outputs o;
+  for (int i = 0; i < 125; ++i) {
+    auto w = world(s.t + 250);
+    w.health.groups[static_cast<std::size_t>(proto::Group::Place)].state = proto::GroupState::Untested;
+    o = s.snap(w);
+  }
+  CHECK(o.state.waits_long);
+  CHECK_FALSE(s.snap(world(s.t + 250)).state.waits_long);
+}
+
+TEST_CASE("a world read well and a gate that never opens for readings lost: still waiting; others and co-op are not") {
+  Session s;
+  s.to_title();
+  CHECK_FALSE(s.to_world().state.waits_long);
+  // Every fourth reading is lost, so the next one carries the gap and the gate's five seconds begin again.
+  Outputs o;
+  const Mono from = s.t - 250;  // the world's first reading, of the two that to_world() makes
+  for (int i = 0; s.t < from + kWaitsLongMs + 1000; ++i) {
+    auto w = world(s.t + 250);
+    w.gap = i % 4 == 0;
+    o = s.snap(w);
+    CHECK_FALSE(o.state.gate_open);
+    if (s.t < from + kWaitsLongMs) CHECK_FALSE(o.state.waits_long);
+  }
+  CHECK(o.state.waits_long);
+  // The gate opens: the wait is over.
+  for (int i = 0; i < 24; ++i) o = s.snap(world(s.t + 250));
+  CHECK(o.state.gate_open);
+  CHECK_FALSE(o.state.waits_long);
+  // With others in the world it is shut for a reason of its own, however long.
+  for (int i = 0; i < 200; ++i) {
+    auto w = world(s.t + 250);
+    w.session.player_set_len = 2;
+    o = s.snap(w);
+    CHECK_FALSE(o.state.waits_long);
+  }
+  CHECK(o.state.badge);
+}
+
 TEST_CASE("in the world: Dormant until the gate has held 5 s; then speech; co-op closes it at once with the badge") {
   Session s;
   s.to_title();
@@ -378,6 +477,32 @@ TEST_CASE("a later anti-cheat hit: banner, L1, the gate closed") {
   CHECK(o.state.level == Level::L1);
   CHECK_FALSE(o.state.gate_open);
   CHECK_FALSE(o.state.badge);  // the banner says it; no badge besides
+}
+
+TEST_CASE("a co-op mod: the gate never opens, with no banner or badge, and danger is still claimed (O230)") {
+  Session s;
+  s.to_title();
+  s.to_world();
+  std::uint32_t hp = 900;
+  const auto beside_mod = [&] {
+    auto w = world(s.t + 250);
+    w.session.ersc_loaded = true;
+    w.player->hp.cur = hp;
+    w.player->hp.max = 900;
+    return s.snap(w);
+  };
+  Outputs o;
+  for (int i = 0; i < 40; ++i) o = beside_mod();
+  CHECK_FALSE(o.state.gate_open);
+  CHECK(o.state.gate_why == Unclean::CoopMod);
+  CHECK(o.state.dormant);
+  CHECK_FALSE(o.ai_allowed);
+  CHECK_FALSE(o.state.banner.has_value());
+  CHECK_FALSE(o.state.badge);  // it says "multiplayer", and the player is alone
+  CHECK_FALSE(s.core.conversation().danger());
+  hp -= 200;  // struck: GraceUI's menu must close, whatever EldenNet itself may do
+  beside_mod();
+  CHECK(s.core.conversation().danger());
 }
 
 TEST_CASE("a null snapshot and a tick change nothing") {

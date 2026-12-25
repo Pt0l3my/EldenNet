@@ -47,6 +47,7 @@ class RecentEvents {
   // event once (a keyed event noted again counts as its newest), at most kRecentMax.
   [[nodiscard]] std::vector<SituationEvent> of(std::size_t persona, Mono now) const;
   void clear() noexcept { kept_.clear(); }
+  void forget(std::size_t persona);  // it has been made to forget (MEM §9.5): it perceived none of them
   [[nodiscard]] std::size_t size() const noexcept { return kept_.size(); }
 
  private:

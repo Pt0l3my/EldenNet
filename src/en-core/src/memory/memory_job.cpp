@@ -18,6 +18,7 @@ using json = nlohmann::json;
 
 constexpr proto::Pt kMin = 60000;
 constexpr std::size_t kTalkMax = 60, kNotesMax = 10, kContextMax = 12, kOverheardMax = 6;
+constexpr std::size_t kExchangeNotes = 3, kExchangeLines = 4;  // MEM §3.3: the talks between NPCs, and each's lines
 constexpr std::string_view kMemoryFolder = "prompts/memory";
 constexpr std::array<std::string_view, 6> kParts = {"01_frame.j2", "02_keeper.j2", "03_journal.j2",
                                                     "04_since.j2", "05_checks.j2", "06_task.j2"};
@@ -74,10 +75,55 @@ void take_event(JobLine& l, const proto::StoredEvent& e, const std::string& self
   if (talk) add_unique(l.keys, payload_strings(e, "keys"));
 }
 
-std::string name_of_actor(const std::string& key, const InputCtx& ctx) {
-  (void)ctx;
-  if (key.rfind("persona:", 0) == 0) return "someone you know";  // another persona's runtime name: not in the store
-  return "someone";
+std::string name_of_actor(std::string_view key, const InputCtx& ctx) {
+  const std::string_view who = persona_of(key);
+  if (who.empty()) return "someone";
+  const std::string name = ctx.name_of ? ctx.name_of(who) : std::string();
+  return name.empty() ? std::string("someone you know") : name;
+}
+
+// The talks between NPCs in the evidence (MEM §3.1): own-initiative lines from one profiled NPC to another, with no
+// conversation of the Tarnished's, gathered while each comes within kExchangeGapMs of the last and between the same
+// two. One the keeper neither heard nor was in never reaches its evidence.
+struct Exchange {
+  std::vector<const proto::StoredEvent*> lines;
+  std::string a, b;  // the two, by profile id
+};
+
+std::vector<Exchange> exchanges_of(const proto::db::JobInputResult& r, const std::string& keeper, const InputCtx& ctx) {
+  std::vector<Exchange> all;
+  for (const proto::StoredEvent& e : r.evidence) {
+    if (e.kind != "NpcSaid" || e.conv_id || !e.text || e.text->empty()) continue;
+    if (!augur::visible_to(e, keeper, augur::VisCtx{e.journey})) continue;
+    const std::string from(persona_of(e.subject)), to(persona_of(e.object));
+    if (from.empty() || to.empty() || from == to) continue;
+    const auto same = [&](const Exchange& x) {
+      return ((x.a == from && x.b == to) || (x.a == to && x.b == from)) && x.lines.back()->journey == e.journey &&
+             e.t_play_ms - x.lines.back()->t_play_ms <= kExchangeGapMs;
+    };
+    const auto it = std::find_if(all.rbegin(), all.rend(), same);
+    if (it != all.rend()) {
+      it->lines.push_back(&e);
+    } else {
+      all.push_back(Exchange{{&e}, from, to});
+    }
+  }
+  // An exchange is two lines or more, one of them each's (MEM §3.1): a line nobody answered is no talk.
+  std::erase_if(all, [&](const Exchange& x) {
+    const bool answered = std::any_of(x.lines.begin(), x.lines.end(),
+                                      [&](const proto::StoredEvent* e) { return persona_of(e->subject) == x.b; });
+    const auto known = [&](const std::string& id) { return id == keeper || (ctx.name_of && !ctx.name_of(id).empty()); };
+    return !answered || !known(x.a) || !known(x.b);
+  });
+  return all;
+}
+
+// Whom a keepsake is about, as the job's prompt says it: another NPC by the name the prompt gives it.
+std::string about_words(const Keepsake& k, const JobInput& in) {
+  const std::string_view who = about_npc(k);
+  if (who.empty()) return k.about;
+  const auto it = std::find_if(in.others.begin(), in.others.end(), [&](const auto& o) { return o.first == who; });
+  return it != in.others.end() ? "other: " + it->second : std::string("other");
 }
 
 const char* certainty_word(std::string_view c) {
@@ -111,6 +157,21 @@ std::string when_words(proto::Pt pt, proto::Pt now) {
   return "some time ago";
 }
 
+namespace {
+std::string region_name(const Knowledge& k, std::string_view key) {
+  for (const Region& r : k.regions()) {
+    if (r.key == key) return r.name;
+  }
+  return {};
+}
+}  // namespace
+
+bool starts_job(const proto::StoredEvent& ev, proto::How how) {
+  if (how != proto::How::Witnessed) return false;
+  return ev.kind == "PersonaAttacked" || ev.kind == "PersonaDied" ||
+         (ev.kind == "BossFightEnded" && payload_text(ev, "outcome") == "Victory");
+}
+
 JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx) {
   JobInput in;
   in.persona = r.job.persona;
@@ -118,7 +179,7 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
   in.conv = r.job.conv_id;
   const Persona* p = ctx.persona;
   if (p != nullptr) {
-    in.name = p->display_name_fallback;
+    in.name = p->name_at(ctx.stage);
     const json rec = p->resolved(ctx.stage);
     if (const auto pub = rec.find("public"); pub != rec.end() && pub->is_object()) {
       in.brief = pub->value("summary", std::string());
@@ -128,11 +189,8 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
     }
     if (const auto st = rec.find("stage"); st != rec.end() && st->is_object()) {
       in.gist = st->value("gist", std::string());
-      in.road = st->value("road", std::string());
+      if (!ctx.left_its_place) in.road = st->value("road", std::string());
     }
-  }
-  if (ctx.facts != nullptr) {
-    if (const proto::FactRow* s = find_fact(*ctx.facts, fact::kStageSeen)) in.stage_seen = s->value;
   }
   in.new_world = ctx.new_world;
   if (r.journal) in.journal = journal_of(*r.journal);
@@ -151,6 +209,7 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
   std::vector<Note> notes;
   std::map<proto::RowId, Note> overheard;  // grouped per conversation
   proto::Pt last_fall = -10 * kMin - 1;
+  std::string last_region;  // the last region a note told of (one who travels along with no body; O242)
   for (const proto::StoredEvent& e : r.evidence) {
     in.as_of_pt = std::max(in.as_of_pt, e.t_play_end_ms.value_or(e.t_play_ms));
     const auto v = augur::visible_to(e, r.job.persona, augur::VisCtx{e.journey});
@@ -174,10 +233,12 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
     }
     if (speech && how == proto::How::Overheard && e.text && e.conv_id) {
       Note& n = overheard[*e.conv_id];
+      const std::string_view partner = persona_of(e.kind == "PlayerSaid" ? e.object : e.subject);
+      const std::string name = ctx.name_of && !partner.empty() ? ctx.name_of(partner) : std::string();
       if (n.line.text.empty()) {
         n.line.kind = JobLine::Kind::Note;
         n.line.overheard = true;
-        n.line.text = "You overheard the Tarnished speaking with someone:";
+        n.line.text = "You overheard the Tarnished speaking with " + (name.empty() ? "someone" : name) + ":";
         n.line.event = e.id;
         n.line.ref = "e:" + std::to_string(e.id);
       }
@@ -185,7 +246,8 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
       n.line.player = n.line.player || e.kind == "PlayerSaid";
       const auto count = static_cast<std::size_t>(std::count(n.line.text.begin(), n.line.text.end(), '"')) / 2;
       if (count < kOverheardMax) {
-        n.line.text += std::string(" ") + (e.kind == "PlayerSaid" ? "The Tarnished: \"" : "Them: \"") + *e.text + "\"";
+        const std::string who = e.kind == "PlayerSaid" ? "The Tarnished" : name.empty() ? "Them" : name;
+        n.line.text += " " + who + ": \"" + *e.text + "\"";
       }
       n.pt = e.t_play_ms;
       continue;
@@ -203,8 +265,14 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
                   : e.kind == "PersonaDied" || e.kind == "PlayerDied"      ? "death"
                                                                            : "talk";
     if (e.kind == "PersonaAttacked") {
+      // Of another it says that they lived, unless a death of theirs is known too: told "strike the one and kill the
+      // other", a model names both as fallen (WHY§1633).
+      const bool died = std::any_of(r.evidence.begin(), r.evidence.end(), [&](const proto::StoredEvent& d) {
+        return d.kind == "PersonaDied" && d.subject == e.subject && d.t_play_ms >= e.t_play_ms;
+      });
       n.line.text = e.subject == self ? "The Tarnished struck you."
-                                      : "You saw the Tarnished strike " + name_of_actor(e.subject, ctx) + ".";
+                                      : "You saw the Tarnished strike " + name_of_actor(e.subject, ctx) +
+                                            (died ? "." : ", who lived.");
     } else if (e.kind == "FoughtBeside" && e.subject == self) {
       n.line.text = "You fought beside the Tarnished against a hard foe.";
     } else if (e.kind == "BossFightEnded" && payload_text(e, "outcome") == "Victory" && how == proto::How::Witnessed) {
@@ -217,6 +285,13 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
       if (e.t_play_ms - last_fall < 10 * kMin) continue;  // at most one fall per 10 min
       last_fall = e.t_play_ms;
       n.line.text = "You saw the Tarnished fall.";
+    } else if (e.kind == "PlaceEntered" && how == proto::How::Witnessed) {
+      // Only a companion who travels with the Tarnished witnesses a place reached (augur.cpp): one line a region, not
+      // one a place.
+      const std::string name = ctx.knowledge != nullptr ? region_name(*ctx.knowledge, e.region) : std::string();
+      if (name.empty() || e.region == last_region) continue;
+      last_region = e.region;
+      n.line.text = "You travelled with the Tarnished in " + name + ".";
     } else if (e.kind == "NativeTalkEnded" && e.subject == self) {
       n.line.text = "You and the Tarnished spoke in your usual way.";
       n.line.seen = false;
@@ -239,6 +314,32 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
     }
   }
   for (auto& [conv, n] : overheard) notes.push_back(std::move(n));
+  // The talks between NPCs, the newest three: each a note of its own, its last four lines quoted.
+  std::vector<Exchange> talks = exchanges_of(r, r.job.persona, ctx);
+  if (talks.size() > kExchangeNotes) {
+    talks.erase(talks.begin(), talks.end() - static_cast<std::ptrdiff_t>(kExchangeNotes));
+  }
+  for (const Exchange& x : talks) {
+    Note n;
+    n.line.kind = JobLine::Kind::Note;
+    n.line.exchange = true;
+    n.line.took_part = x.a == r.job.persona || x.b == r.job.persona;
+    n.line.event = x.lines.front()->id;
+    n.line.ref = "e:" + std::to_string(x.lines.front()->id);
+    n.pt = x.lines.back()->t_play_ms;
+    const auto name = [&](const std::string& id) { return name_of_actor("persona:" + id, ctx); };
+    n.line.text = !n.line.took_part ? "You overheard " + name(x.a) + " and " + name(x.b) + " talking."
+                                    : "You talked with " + name(x.a == r.job.persona ? x.b : x.a) + ".";
+    const std::size_t from = x.lines.size() > kExchangeLines ? x.lines.size() - kExchangeLines : 0;
+    for (std::size_t i = 0; i < x.lines.size(); ++i) {
+      const proto::StoredEvent& e = *x.lines[i];
+      take_event(n.line, e, self, true);
+      if (i < from) continue;
+      const std::string who = e.subject == self ? std::string("You") : name_of_actor(e.subject, ctx);
+      n.line.text += " " + who + ": \"" + *e.text + "\"";
+    }
+    notes.push_back(std::move(n));
+  }
   // Notes: at most 10, newest first.
   std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) { return a.pt > b.pt; });
   if (notes.size() > kNotesMax) notes.resize(kNotesMax);
@@ -313,6 +414,19 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
                                                                             std::to_string(n) + " of the Great Runes"});
   }
   in.checks.push_back(CheckOffer{"name", "the name the Tarnished gave as their own"});
+  // The other NPCs a keepsake may be about: those in the notes, and those the journal remembers.
+  const auto other = [&](std::string_view id) {
+    if (id.empty() || id == r.job.persona) return;
+    if (std::any_of(in.others.begin(), in.others.end(), [&](const auto& o) { return o.first == id; })) return;
+    std::string name = ctx.name_of ? ctx.name_of(id) : std::string();
+    if (!name.empty()) in.others.emplace_back(std::string(id), std::move(name));
+  };
+  for (const JobLine& l : in.notes) {
+    for (const std::string& a : l.actors) other(persona_of(a));
+  }
+  if (in.journal) {
+    for (const Keepsake& k : in.journal->keepsakes) other(about_npc(k));
+  }
   return in;
 }
 
@@ -341,9 +455,9 @@ proto::Expected<std::vector<proto::Message>, std::string> memory_messages(std::s
       char w[8];
       std::snprintf(w, sizeof w, "%.2f", k.weight);
       keepsakes.push_back({{"id", k.id},
-                           {"basis", k.basis == Keepsake::Basis::Seen ? "seen" : "said"},
+                           {"basis", to_string(k.basis)},
                            {"weight", w},
-                           {"about", k.about},
+                           {"about", about_words(k, in)},
                            {"protected", prot && *prot == i},
                            {"emotion", k.emotion},
                            {"text", k.text}});
@@ -356,7 +470,20 @@ proto::Expected<std::vector<proto::Message>, std::string> memory_messages(std::s
   };
   json checks = json::array();
   for (const CheckOffer& c : in.checks) checks.push_back({{"key", c.key}, {"meaning", c.meaning}});
+  // The rules on others are asked only of a job that holds some: a talk between NPCs, one of them seen to die, or a
+  // memory of one.
+  const auto someone = [&](const JobLine& l) {
+    return l.type == "death" && std::any_of(l.actors.begin(), l.actors.end(), [&](const std::string& a) {
+             return std::any_of(in.others.begin(), in.others.end(),
+                                [&](const auto& o) { return a == "persona:" + o.first; });
+           });
+  };
+  const bool others =
+      std::any_of(in.notes.begin(), in.notes.end(), [&](const JobLine& l) { return l.exchange || someone(l); }) ||
+      (in.journal && std::any_of(in.journal->keepsakes.begin(), in.journal->keepsakes.end(),
+                                 [](const Keepsake& k) { return !about_npc(k).empty(); }));
   const json context = {{"name", in.name},
+                        {"others", others},
                         {"brief", in.brief},
                         {"honesty", in.honesty},
                         {"gist", in.gist},
@@ -408,9 +535,9 @@ json memory_schema() {
       {"properties",
        {{"id", id},
         {"text", {{"type", "string"}, {"maxLength", 200}}},
-        {"basis", {{"enum", json::array({"said", "seen"})}}},
+        {"basis", {{"enum", json::array({"said", "seen", "heard"})}}},
         {"weight", {{"type", "number"}, {"minimum", 0}, {"maximum", 1}}},
-        {"about", {{"enum", json::array({"tarnished", "self", "world"})}}},
+        {"about", {{"enum", json::array({"tarnished", "self", "world", "other"})}}},
         {"emotion", {{"enum", emotions}}},
         {"tags", {{"type", "array"}, {"maxItems", kKeepsakeTagsMax}, {"items", {{"enum", tags}}}}},
         {"refs",
@@ -422,7 +549,10 @@ json memory_schema() {
       {"required", json::array({"summary", "keep", "keepsakes", "told_name", "disposition_delta"})},
       {"properties",
        {{"summary", {{"type", "string"}, {"maxLength", 900}}},
-        {"keep", {{"type", "array"}, {"maxItems", 8}, {"items", {{"type", "string"}, {"pattern", "^k[0-9]{1,4}$"}}}}},
+        {"keep",
+         {{"type", "array"},
+          {"maxItems", 8 + kOthersMax},
+          {"items", {{"type", "string"}, {"pattern", "^k[0-9]{1,4}$"}}}}},
         {"keepsakes", {{"type", "array"}, {"maxItems", 6}, {"items", keepsake}}},
         {"told_name", {{"type", json::array({"string", "null"})}, {"maxLength", 32}}},
         {"disposition_delta", {{"enum", json::array({-1, 0, 1})}}}}}};

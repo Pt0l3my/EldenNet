@@ -14,6 +14,11 @@ float frac_of(const proto::Meter& m) noexcept {
   return m.max == 0 ? 0.0f : static_cast<float>(m.cur) / static_cast<float>(m.max);
 }
 
+// Whether anything in the snapshot tells of the game's own talk.
+bool talk_up(const proto::Ui& ui) noexcept {
+  return ui.popup_talk_id.has_value() || ui.talk_cam || ui.talk_speaker.has_value() || ui.subtitle;
+}
+
 float distance(const std::array<float, 3>& a, const std::array<float, 3>& b) noexcept {
   const float dx = a[0] - b[0], dy = a[1] - b[1], dz = a[2] - b[2];
   return std::sqrt(dx * dx + dy * dy + dz * dz);
@@ -64,8 +69,13 @@ const Tracker* WorldModel::find(ChrHandle h) const noexcept {
 }
 
 bool WorldModel::hostile(const proto::Chr& c) const noexcept {
-  // Live team in the hostile set; a persona with clear hostility bits would not be (DESIGN §5.3): no personas yet.
-  return contains(facts_.hostile_teams, c.team);
+  // Live team in the hostile set, or it has struck the Tarnished since it came; a persona with clear hostility bits
+  // would not be (DESIGN §5.3): those bits wait for S7. A team that names no side ends no fight at once.
+  if (contains(facts_.hostile_teams, c.team)) return true;
+  const Tracker* tr = find(c.handle);
+  if (tr == nullptr) return false;
+  const bool gap = c.team == facts_.no_team && tr->foe_team_at && tr->last_seen - *tr->foe_team_at <= kSideGapMs;
+  return tr->struck_player || gap;
 }
 
 bool WorldModel::hit_by_player(const Tracker& tr) const noexcept {
@@ -88,6 +98,7 @@ void WorldModel::update(const proto::WorldSnapshot& s, const AugurCtx& ctx) {
   update_world(s, t);
   update_player(s, t);
   update_trackers(s, t, ctx);
+  update_fight(t);
   // The engagement machine, for every present character; then the trackers absent too long go.
   for (Tracker& tr : trackers_) {
     tr.transition.reset();
@@ -100,22 +111,11 @@ void WorldModel::update(const proto::WorldSnapshot& s, const AugurCtx& ctx) {
   trackers_.erase(std::remove_if(trackers_.begin(), trackers_.end(),
                                  [&](const Tracker& tr) { return !tr.present && t - tr.last_seen >= kTrackerDropMs; }),
                   trackers_.end());
-  // The persona a native talk is with: the nearest present, living persona within 3 m while a talk signal is up.
-  talk_with_.reset();
-  const bool talk = s.ui.popup_talk_id.has_value() || s.ui.talk_cam || s.ui.talk_speaker.has_value() ||
-                    s.ui.hud == proto::HudState::PopupMenu;
-  if (talk) {
-    float best = kTalkWithM;
-    for (const Tracker& tr : trackers_) {
-      if (!tr.present || tr.chr.dead || tr.subject.kind != Subject::Kind::Persona || !std::isfinite(tr.chr.dist_m)) {
-        continue;
-      }
-      if (tr.chr.dist_m <= best) {
-        best = tr.chr.dist_m;
-        talk_with_ = tr.handle;
-      }
-    }
-  }
+  // The persona a native talk is with, while a talk signal is up (talk_partner).
+  const bool talk = talk_up(s.ui) || s.ui.hud == proto::HudState::PopupMenu;
+  const bool held = world_.native_talk_since && t - world_.native_talk_off.value_or(t) < kTalkHoldMs;
+  if (talk || !held) talk_with_.reset();  // else as it was, between two parts of the talk
+  if (talk) talk_with_ = talk_partner();
   // The combat state (§8.7): damage either way, a critical hit, or any engagement at the gate's confidence.
   bool signal = player_.hp_delta_valid && player_.hp_delta > 0;
   for (const Tracker& tr : trackers_) {
@@ -124,6 +124,31 @@ void WorldModel::update(const proto::WorldSnapshot& s, const AugurCtx& ctx) {
   }
   if (signal) last_combat_signal_ = t;
   update_away(t, ctx);
+}
+
+// Whom a native talk is with: a present, living persona within 3 m, never one with no body. The game's record names who
+// speaks (WHY§1309): a persona it names is the one, or nobody while that one stands farther off, and nobody is while it
+// names a foe or the holder of a great foe's bar, whose words go past those who stand by. Where it names no one, or
+// somebody unknown here (a thing beside a persona, say, through which the game lets them speak), it is the nearest.
+std::optional<ChrHandle> WorldModel::talk_partner() const {
+  const auto somebody = [](const Tracker& tr) {
+    return tr.present && !tr.chr.dead && tr.subject.kind == Subject::Kind::Persona && !tr.subject.bodiless() &&
+           std::isfinite(tr.chr.dist_m) && tr.chr.dist_m <= kTalkWithM;
+  };
+  if (world_.ui.talk_speaker) {
+    if (const Tracker* by = find(*world_.ui.talk_speaker); by != nullptr && by->present) {
+      const bool bar = std::any_of(world_.boss.bars.begin(), world_.boss.bars.end(),
+                                   [&](const proto::BossBar& b) { return b.handle == by->handle; });
+      if (bar || hostile(by->chr)) return std::nullopt;
+      if (by->subject.kind == Subject::Kind::Persona) return somebody(*by) ? std::optional(by->handle) : std::nullopt;
+    }
+  }
+  const Tracker* best = nullptr;
+  for (const Tracker& tr : trackers_) {
+    if (somebody(tr) && (best == nullptr || tr.chr.dist_m <= best->chr.dist_m)) best = &tr;
+  }
+  if (best == nullptr) return std::nullopt;
+  return best->handle;
 }
 
 // PersonaAway's watch (DESIGN §6.5): en-core's points this step, each kept with its state while it stays where it was.
@@ -147,7 +172,8 @@ void WorldModel::update_away(Mono t, const AugurCtx& ctx) {
   for (AwayWatch& w : away_) {
     if (w.due || w.fired) continue;
     const bool perceived = std::any_of(trackers_.begin(), trackers_.end(), [&](const Tracker& tr) {
-      return tr.present && tr.subject.kind == Subject::Kind::Persona && tr.subject.persona == w.point.persona;
+      return tr.present && tr.subject.kind == Subject::Kind::Persona && tr.subject.persona == w.point.persona &&
+             !tr.subject.bodiless();
     });
     const bool near = player_.present && player_.p.block == w.point.at.block &&
                       distance(player_.p.pos, w.point.at.pos) <= tuning_.talk_m;
@@ -175,17 +201,23 @@ void WorldModel::update_world(const proto::WorldSnapshot& s, Mono t) {
   const bool was_active = world_.has_snapshot && world_.boss.active;
   world_.has_snapshot = true;
   world_.t = t;
+  strikers_known_ = s.health.strikers_known;
   world_.line_speaker_before = world_.ui.talk_speaker;
   world_.ui = s.ui;
   world_.boss = s.boss;
   world_.place = s.place;
-  const bool talk = s.ui.popup_talk_id.has_value() || s.ui.talk_cam || s.ui.talk_speaker.has_value();
-  if (talk && !world_.native_talk_since) {
-    world_.native_talk_since = t;
-    world_.native_talk_started = t;
+  if (talk_up(s.ui)) {
+    if (!world_.native_talk_since) {
+      world_.native_talk_since = t;
+      world_.native_talk_started = t;
+    }
+    world_.native_talk_off.reset();
+  } else if (world_.native_talk_since) {
+    if (!world_.native_talk_off) world_.native_talk_off = t;
+    if (t - *world_.native_talk_off >= kTalkHoldMs) world_.native_talk_since.reset();
   }
-  if (!talk) world_.native_talk_since.reset();
-  // A boss fight starts on the bars' rising edge; its Victory evidence is a victory banner seen since.
+  // A boss fight starts on the bars' rising edge; its Victory evidence is a victory banner or the game's own mark of a
+  // great foe's fall seen since, or that everyone its bars have shown is dead (update_fight).
   if (s.boss.active && !was_active) {
     BossFight f;
     f.ordinal = ++fights_;
@@ -193,13 +225,39 @@ void WorldModel::update_world(const proto::WorldSnapshot& s, Mono t) {
     f.bars = s.boss.bars;
     fight_ = f;
   }
-  if (fight_ && s.ui.banner && !fight_->victory_at && contains(facts_.victory_banners, *s.ui.banner)) {
-    fight_->victory_at = t;
+  const bool banner = s.ui.banner && contains(facts_.victory_banners, *s.ui.banner);
+  if (fight_ && !fight_->victory_at && (banner || great_fall_)) fight_->victory_at = t;
+  great_fall_ = false;
+}
+
+void WorldModel::update_fight(Mono t) {
+  if (!fight_) return;
+  BossFight& f = *fight_;
+  for (const proto::BossBar& bar : world_.boss.bars) {
+    const auto same = [&](const Barred& foe) { return foe.handle == bar.handle; };
+    if (std::any_of(f.foes.begin(), f.foes.end(), same)) continue;
+    if (!f.foes.try_push_back(Barred{bar.handle})) break;
   }
+  bool all = !f.foes.empty();
+  for (Barred& foe : f.foes) {
+    const Tracker* tr = find(foe.handle);
+    const bool here = tr != nullptr && tr->present;
+    if (here && !foe.fell) foe.fell = tr->chr.dead;
+    const auto shows = [&](const proto::BossBar& bar) { return bar.handle == foe.handle; };
+    if (here) {
+      foe.lost = false;
+    } else if (std::any_of(world_.boss.bars.begin(), world_.boss.bars.end(), shows)) {
+      foe.lost = true;
+    }
+    all = all && foe.fell;
+  }
+  if (!all) f.fell_at.reset();
+  if (all && !f.fell_at) f.fell_at = t;
 }
 
 void WorldModel::note_player_died(Mono t) {
   if (fight_ && !fight_->died_at) fight_->died_at = t;
+  death_told_ = true;
 }
 
 void WorldModel::update_player(const proto::WorldSnapshot& s, Mono t) {
@@ -209,6 +267,7 @@ void WorldModel::update_player(const proto::WorldSnapshot& s, Mono t) {
     return;
   }
   const proto::Player& p = *s.player;
+  if (!p.dead && p.hp.cur > 0) death_told_ = false;
   player_.hp_delta_valid = false;
   if (player_.has_prev && p.hp.max > 0) {
     player_.hp_delta = (static_cast<float>(player_.prev_hp) - static_cast<float>(p.hp.cur)) / static_cast<float>(p.hp.max);
@@ -227,6 +286,7 @@ void WorldModel::update_trackers(const proto::WorldSnapshot& s, Mono t, const Au
   for (Tracker& tr : trackers_) tr.present = false;
   for (const proto::Chr& c : s.chars) {
     if (s.player && c.handle == s.player->handle) continue;  // the Tarnished is its own subject
+    if (c.off == true) continue;  // loaded, and not there
     Tracker* tr = find(c.handle);
     if (tr == nullptr) {
       if (trackers_.size() >= kMaxTrackers) {
@@ -256,6 +316,8 @@ void WorldModel::update_trackers(const proto::WorldSnapshot& s, Mono t, const Au
     tr->has_prev = true;
     tr->prev_hp = c.hp.cur;
     tr->subject = ctx.classify(c);
+    if (contains(facts_.hostile_teams, c.team)) tr->foe_team_at = t;
+    if (hit_player(*tr)) tr->struck_player = tr->subject.kind != Subject::Kind::Persona && !tr->subject.called;
     tr->hist.push(HistSample{t, frac_of(c.hp), std::isfinite(c.dist_m) ? c.dist_m : 0.0f});
   }
 }
@@ -269,7 +331,46 @@ float WorldModel::drop_within(const Ring<HistSample, 32>& hist, Mono now, Mono w
   return best - hist.back().hp_frac;
 }
 
+// One called to the Tarnished's side fights whoever holds a bar: what a call is for, and the one fight between two
+// others that shows without the reads S7 is to verify (who struck another character, which live teams fight each other).
+// It begins within 8 m of a living holder, or as the called one loses health to anyone but the Tarnished within 30 m of
+// one, and ends silently once no living holder is left within 30 m: nobody flees it, and the bar's going ends it.
+void WorldModel::update_called(Tracker& tr, Mono t) {
+  const Tracker* foe = nullptr;
+  float least = kEngageEndM;
+  if (!tr.chr.dead && player_.present) {
+    for (const proto::BossBar& b : world_.boss.bars) {
+      const Tracker* x = find(b.handle);
+      if (x == nullptr || !x->present || x->chr.dead || x->handle == tr.handle) continue;
+      if (const float d = distance(x->chr.pos, tr.chr.pos); d <= least) {
+        least = d;
+        foe = x;
+      }
+    }
+  }
+  Engagement& e = tr.eng;
+  if (foe == nullptr) {
+    if (e.on) end_engagement(tr);
+    return;
+  }
+  e.last_activity = t;
+  if (e.on) {
+    e.foe = foe->handle;  // of two holders, the nearer
+    return;
+  }
+  const bool blow = tr.hp_delta_valid && tr.hp_delta > 0 && !hit_by_player(tr);
+  if (!blow && !(least <= kNearM)) return;
+  e.on = true;
+  e.via = blow ? EngageVia::Hit : EngageVia::Near;
+  e.conf = kConfGate;
+  e.since = t;
+  e.foe = foe->handle;
+  e.squad = join_squad(tr, t);
+  tr.transition = EngTransition{true, e.via, e.conf, DisengageWhy::Timeout, false, e.squad, e.foe};
+}
+
 void WorldModel::update_engagement(Tracker& tr, Mono t) {
+  if (tr.subject.called) return update_called(tr, t);
   Engagement& e = tr.eng;
   const bool alive = !tr.chr.dead;
   if (!alive || !hostile(tr.chr) || !player_.present) {
@@ -291,13 +392,17 @@ void WorldModel::update_engagement(Tracker& tr, Mono t) {
     }
   }
   const bool near = dist <= kNearM;
+  // A build that can't say who struck (ReadHealth::strikers_known) still shows the blows: with a foe that is near, or
+  // that the Tarnished is locked on to, a fight begins and goes on as its health drops, whoever's blows they are.
+  const bool struck = !strikers_known_ && (near || lock) && tr.hp_delta_valid && tr.hp_delta > 0;
   // Start conditions, strongest first (DESIGN §5.3).
   std::optional<std::pair<EngageVia, float>> best;
   if (hit) {
     best = {EngageVia::Hit, 0.9f};
-  } else if (!e.rearm) {
+  } else if (!e.rearm || struck) {
     if (closing) best = {EngageVia::LockClosing, 0.6f};
     else if (near) best = {EngageVia::Near, 0.6f};
+    else if (struck) best = {EngageVia::Hit, 0.6f};
     else if (lock) best = {EngageVia::LockOnly, 0.3f};
   }
   if (e.rearm && !near && !lock) e.rearm = false;
@@ -311,16 +416,16 @@ void WorldModel::update_engagement(Tracker& tr, Mono t) {
     e.last_activity = t;
     e.rearm = false;
     e.squad = join_squad(tr, t);
-    tr.transition = EngTransition{true, e.via, e.conf, DisengageWhy::Timeout, false, e.squad};
+    tr.transition = EngTransition{true, e.via, e.conf, DisengageWhy::Timeout, false, e.squad, {}};
     return;
   }
-  if (hit || lock) e.last_activity = t;
+  if (hit || lock || struck) e.last_activity = t;
   if (best && best->second > e.conf) {
     const float old = e.conf;
     e.conf = best->second;
     e.via = best->first;
     if (old < kConfGate && e.conf >= kConfGate) {
-      tr.transition = EngTransition{true, e.via, e.conf, DisengageWhy::Timeout, false, e.squad};
+      tr.transition = EngTransition{true, e.via, e.conf, DisengageWhy::Timeout, false, e.squad, {}};
     }
   }
   std::optional<DisengageWhy> why;
@@ -333,7 +438,7 @@ void WorldModel::update_engagement(Tracker& tr, Mono t) {
     if (tr.hist[i].t + kFledWindowMs >= t) least = std::min(least, tr.hist[i].dist);
   }
   const bool fled = dist - least >= kFledGrowM && dist > kFledBeyondM;
-  tr.transition = EngTransition{false, e.via, e.conf, *why, fled, e.squad};
+  tr.transition = EngTransition{false, e.via, e.conf, *why, fled, e.squad, {}};
   end_engagement(tr);
   if (*why == DisengageWhy::Timeout) e.rearm = true;
 }
@@ -361,6 +466,7 @@ std::uint64_t autonomy_phase(ChrHandle h, std::uint32_t period_s) noexcept {
 }
 
 SideId WorldModel::side_of(const Tracker& t) noexcept {
+  if (t.subject.called) return SideId{SideId::Kind::Tarnished, 0};
   if (t.subject.kind == Subject::Kind::Card) return SideId{SideId::Kind::Card, t.subject.card.index};
   return SideId{SideId::Kind::Team, t.chr.team};
 }
@@ -454,11 +560,12 @@ Value WorldModel::sample(SignalId id, const Tracker& tr) const noexcept {
       return Value::of(!c.dead && !combatant(tr) && c.on_screen && ring && due);
     }
     case SignalId::AutonomyDue: {
-      if (tr.subject.kind != Subject::Kind::Persona || tuning_.autonomy_period_s == 0) return Value{};
+      const bool card = tr.subject.kind == Subject::Kind::Card;
+      if ((!card && tr.subject.kind != Subject::Kind::Persona) || tuning_.autonomy_period_s == 0) return Value{};
       const std::uint64_t period = tuning_.autonomy_period_s;
-      const bool ring = std::isfinite(c.dist_m) && c.dist_m <= tuning_.talk_m;
+      const bool ring = std::isfinite(c.dist_m) && c.dist_m <= (card ? tuning_.hear_m : tuning_.talk_m);
       const bool due = (world_.t / 1000 + autonomy_phase(tr.handle, tuning_.autonomy_period_s)) % period == 0;
-      return Value::of(!c.dead && ring && due);
+      return Value::of(!c.dead && ring && due && !(card && combatant(tr)));
     }
     case SignalId::TalkingWith:
       return tr.subject.kind == Subject::Kind::Persona ? Value::of(talk_with_ && *talk_with_ == tr.handle) : Value{};
@@ -510,7 +617,7 @@ Value WorldModel::sample_world(SignalId id) const noexcept {
     case SignalId::TalkCam:
       return Value::of(world_.ui.talk_cam);
     case SignalId::NativeTalk:
-      return Value::of(world_.ui.popup_talk_id.has_value() || world_.ui.talk_cam || world_.ui.talk_speaker.has_value());
+      return Value::of(world_.native_talk_since.has_value());
     case SignalId::BossActive:
       return Value::of(world_.boss.active);
     case SignalId::AwayDue:
@@ -555,12 +662,20 @@ Stance WorldModel::stance(const ActorRef& viewer, const ActorRef& x) const noexc
   const Tracker* vt = v_player ? nullptr : find(viewer.handle);
   const Tracker* xt = x_player ? nullptr : find(x.handle);
   // enemy: engaged with the viewer at the gate's confidence, or on hostile sides (a hostile character and the
-  // Tarnished's side, which holds the Tarnished alone until S7 shows which live teams fight beside it). Between two
-  // characters, only the team-pair table would say so (S7): never yet.
-  if (v_player && xt != nullptr && (combatant(*xt) || hostile(xt->chr))) return Stance::Enemy;
-  if (x_player && vt != nullptr && (combatant(*vt) || hostile(vt->chr))) return Stance::Enemy;
+  // Tarnished's side, which holds the Tarnished and whoever was called to a fight; S7 is to show which live teams fight
+  // beside it). Between two others, only the team-pair table would say so (S7): never yet.
+  const auto fights = [](const Tracker* a, bool player, const Tracker* b) {
+    if (a == nullptr || !combatant(*a)) return false;
+    return a->eng.foe ? b != nullptr && *a->eng.foe == b->handle : player;
+  };
+  const bool v_side = v_player || (vt != nullptr && vt->subject.called);
+  const bool x_side = x_player || (xt != nullptr && xt->subject.called);
+  if (fights(vt, x_player, xt) || fights(xt, v_player, vt)) return Stance::Enemy;
+  if (v_side && xt != nullptr && !x_side && hostile(xt->chr)) return Stance::Enemy;
+  if (x_side && vt != nullptr && !v_side && hostile(vt->chr)) return Stance::Enemy;
   // turned: team_turned, never sampled until S7.
   // ally: the same card, the same live team for characters that are no card, or both on the Tarnished's side.
+  if (v_side && x_side) return Stance::Ally;
   if (vt != nullptr && xt != nullptr && side_of(*vt) == side_of(*xt)) return Stance::Ally;
   return Stance::Bystander;
 }

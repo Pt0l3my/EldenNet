@@ -1,8 +1,8 @@
 #pragma once
 // The synthetic scenario DSL (ARCH §8.12, DESIGN §6.8): `tests/scenarios/*.scn`, parsed by en-tools into the inputs
 // en-core's step takes (lifecycle messages and snapshots on a fixed period) and the expectations the golden runner
-// checks. Our own form of §8.12's example for what v0.1 can say: no personas, cards, flags, speech or barks yet, so
-// `set_flag`, `say` and `expect bark` are refused with the version they wait for. Every value is invented.
+// checks. Our own form of §8.12's example for what v0.1 can say: no personas, cards, speech or barks yet, so
+// `say` and `expect bark` are refused with the version they wait for. Every value is invented.
 //
 //   route <name>                 the golden file's name: tests/golden/<name>.events.jsonl
 //   seed <n>  step <ms>  end <ms>
@@ -11,9 +11,10 @@
 //   expect audience <Kind> [field=value ...] = [<persona> ...]
 //
 // Verbs: spawn <name> team=<n> pos=x,y,z [hp=c/m] [param=<n>] [offscreen] (spawn player hp=.. pos=.. sets the
-// Tarnished's), despawn, move <who> to=x,y,z [over=<ms>], hit <a> -> <b> dmg=<n>, heal <who> amount=<n>,
-// kill <who> [by=<a>], lock <name>, unlock, throw <who> <n>, ride on|off, place <id>|none, banner <n>|none,
-// boss <name> on|off, talk on|off, ng <n>, session solo|coop, title, load [over=<ms>] [revive], wait,
+// Tarnished's), despawn <name> [bar=stays], move <who> to=x,y,z [over=<ms>], hit <a> -> <b> dmg=<n>,
+// heal <who> amount=<n>, kill <who> [by=<a>], lock <name>, unlock, throw <who> <n>, ride on|off, place <id>|none,
+// banner <n>|none,
+// boss <name> on|off [bar=<name id>], talk on|off, ng <n>, session solo|coop, title, load [over=<ms>] [revive], wait,
 // drop_snapshots <n>.
 //
 // The core mode (v0.4; NPC §9.6; the plan's §4.4), `mode core`: the core runs with the shipped content loaded in the
@@ -29,7 +30,9 @@
 //   play_time <ms>               the Tarnished's play time at the scenario's start (default 600000: a journey adopted
 //                                mid-playthrough; under 60000 the journey's start, for speaking up's record)
 //   flags on                     the game task answers the core's watch list: every snapshot carries a flag frame,
-//                                every watched flag valid and false (the first frame: the speaking-up motive's)
+//                                every watched flag valid and false (the first frame: the speaking-up motive's);
+//                                `at <ms> set_flag <alias> on|off` sets one of the catalogue's from then on
+//   table shipped                each snapshot with only the fields EldenNet's table of the game has (as_table.hpp)
 //   model echo|silence|fail      a healthy dialogue model (L4) that answers each own line's call: with a line of its
 //                                own from the task's motive (echo), a lone full stop, or a provider failure; without
 //                                `model` the ladder stays at L2 and an own line is its seed
@@ -112,6 +115,7 @@ struct Scenario {
   std::size_t seeds = 5;
   std::uint64_t play_time = 600000;
   bool flags = false;
+  bool as_table = false;
   std::string model;  // "", "echo", "silence" or "fail"
 };
 
@@ -142,6 +146,12 @@ struct Simulated {
 [[nodiscard]] proto::Expected<Simulated, ScnError> simulate(const Scenario& s, unsigned drop_percent = 0,
                                                             std::uint64_t drop_seed = 0,
                                                             const CardRow* cards = nullptr);
+
+// The same, each step handed on as it is made: an hour of play is 14,400 snapshots, some 190 MB held at once. `names`
+// holds everyone spawned so far whenever `play` is called. An action that can't be applied ends it with its error.
+[[nodiscard]] std::optional<ScnError> simulate_each(const Scenario& s, unsigned drop_percent, std::uint64_t drop_seed,
+                                                    const CardRow* cards, Names& names,
+                                                    const std::function<void(Step)>& play);
 
 // The expectations against the events, each failure as a line ("scn: line 12: expected ... ").
 [[nodiscard]] std::vector<std::string> check_expects(const Scenario& s, const std::vector<augur::Event>& events,

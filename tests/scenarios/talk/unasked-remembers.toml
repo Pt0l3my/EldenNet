@@ -1,0 +1,61 @@
+# With memories kept: what Kalé says unasked knows the talk that closed a moment ago, from the memory's own reading of it
+# (fights-kale shows the same with memory off, from the session's log; Lore's e398). Our own scenario, invented data.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "unasked-remembers"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "fights-kale.mock.toml"
+store = true
+character = "Wren"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [19, 0]
+subtitles = true
+flags = "fresh"
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "unasked"
+motive = "greet_player"
+
+[[step]]
+do = "expect"
+mode = "open"
+prompt_has = ["You have never spoken with this Tarnished."]
+prompt_lacks = ["Earlier, when you last spoke with the Tarnished"]
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Did you see that fight?"
+
+[[step]]
+do = "wait"
+ms = 7000
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "unasked"
+motive = "greet_player"
+
+[[step]]
+do = "expect"
+npc_lines = 1
+prompt_has = ["Earlier, when you last spoke with the Tarnished:", "The Tarnished: \"Did you see that fight?\"",
+              "You have spoken with the Tarnished once before."]
+prompt_lacks = ["You have never spoken with this Tarnished."]

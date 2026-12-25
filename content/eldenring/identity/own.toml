@@ -1,0 +1,10 @@
+# What a character of the player's own falls back on (NPC §4.5, §4.7; S15.1.c): how others call them until the player
+# says, and what they say when a reply of the model's cannot be used. The words fit anyone.
+schema = 1
+drafted = "assisted"
+brief = "a stranger"
+deflections = [
+  "I have no answer to give you.",
+  "Let us speak of something else.",
+  "Some things I keep to myself.",
+]

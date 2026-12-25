@@ -1,0 +1,88 @@
+# V17: the lines no one asked for (docs/lore/reviews/V17 on docs/lore): a greeting, a passing thought, and a deed just
+# seen or heard. `asked` has the wording of review sheet T2, the Engine session's arm. Three times on every server.
+#   eldennet-engine eval --set tests/v17/v17.toml --jobpack <folder>
+schema = 1
+name = "v17"
+
+[arm.asked]
+overrides = "../unasked/arms/asked"
+
+[[run]]
+pack = "v17-the-lines-no-one-asked-for"
+code = "un"
+kind = "unasked"
+scenario = "../scenarios/talk/v17-irina.toml"
+arms = ["positive", "asked"]
+repeat = 3
+
+[[run]]
+pack = "v17-the-lines-no-one-asked-for"
+code = "un"
+kind = "unasked"
+scenario = "../scenarios/talk/v17-hyetta.toml"
+arms = ["positive", "asked"]
+repeat = 3
+
+[[run]]
+pack = "v17-the-lines-no-one-asked-for"
+code = "un"
+kind = "unasked"
+scenario = "../scenarios/talk/v17-kale.toml"
+arms = ["positive", "asked"]
+repeat = 3
+
+[[run]]
+pack = "v17-the-lines-no-one-asked-for"
+code = "un"
+kind = "unasked"
+scenario = "../scenarios/talk/v17-patches.toml"
+arms = ["positive", "asked"]
+repeat = 3
+
+[[run]]
+pack = "v17-the-lines-no-one-asked-for"
+code = "un"
+kind = "unasked"
+scenario = "../scenarios/talk/v17-boc.toml"
+arms = ["positive", "asked"]
+repeat = 3
+
+[[run]]
+pack = "v17-the-lines-no-one-asked-for"
+code = "un"
+kind = "unasked"
+scenario = "../scenarios/talk/v17-gideon-ofnir.toml"
+arms = ["positive", "asked"]
+repeat = 3
+
+[[run]]
+pack = "v17-the-lines-no-one-asked-for"
+code = "un"
+kind = "unasked"
+scenario = "../scenarios/talk/v17-hewg.toml"
+arms = ["positive", "asked"]
+repeat = 3
+
+[[run]]
+pack = "v17-the-lines-no-one-asked-for"
+code = "un"
+kind = "unasked"
+scenario = "../scenarios/talk/v17-sellen.toml"
+arms = ["positive", "asked"]
+repeat = 3
+
+[[run]]
+pack = "v17-the-lines-no-one-asked-for"
+code = "un"
+kind = "unasked"
+scenario = "../scenarios/talk/v17-roderika.toml"
+arms = ["positive", "asked"]
+repeat = 3
+
+[[run]]
+pack = "v17-the-lines-no-one-asked-for"
+code = "un"
+kind = "unasked"
+scenario = "../scenarios/talk/v17-d.toml"
+arms = ["positive", "asked"]
+repeat = 3

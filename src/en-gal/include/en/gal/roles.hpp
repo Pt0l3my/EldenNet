@@ -41,8 +41,10 @@ enum class Item : std::uint8_t {
   ParamStore,    // the param tables
   Messages,      // the text tables
   TalkWorld,     // a static, by the build's table alone: the talks' object, whose pointer leads to the talk record
+  SpeechA,       // a static, by the build's table alone: the object that holds the offer's kind and whether it shows
+  SpeechB,       // a static, by the build's table alone: the object that holds the character the offer is with
 };
-inline constexpr std::size_t kItemCount = 17;
+inline constexpr std::size_t kItemCount = 19;
 
 enum class ItemKind : std::uint8_t { Function, Static, Singleton };
 
@@ -68,8 +70,11 @@ enum class Cls : std::uint8_t {
   Reaction, Grip, SaveData, Settings, PlayerData, ItemId, GameState, FieldArea, Session, Hud, BossBar, Menus,
   Popup, Loading, WorldClock, Camera, View, EventFlags, FlagNode, Messages, Fmg, FmgGroup, ParamStore, ParamTable,
   ParamRow, Summons, SummonSlot, TalkWorld, TalkRecord, SpeechA, SpeechB, Speech,
+  HudLeads,
+  GripNode,
+  Animation,
 };
-inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::Speech) + 1;
+inline constexpr std::size_t kClsCount = static_cast<std::size_t>(Cls::Animation) + 1;
 
 [[nodiscard]] std::string_view label(Cls c) noexcept;
 // The class an item's instance has (the singletons' and the statics'); nothing for the function.
@@ -87,7 +92,7 @@ enum class Fld : std::uint8_t {
   ChrHandle, ChrParam, ChrModel, ChrEntity, ChrType, ChrTeam, ChrBlock, ChrOnScreen, ChrDead, ChrLastHit, ChrParts,
   PlayerLockedOn, PlayerRide,
   PartsVitals, PartsMotion, PartsReaction, PartsGrip,
-  Hp, MaxHp, Fp, MaxFp, Stamina, MaxStamina, Pos, RecvDmg, Throw,
+  Hp, MaxHp, Fp, MaxFp, Stamina, MaxStamina, Pos, RecvDmg, Reels, Throw,
   PlayTime, Deaths, NgLevel, BossFight, SavePlayerData, SaveSettings, Subtitles,
   Level, Archetype, Body, Keepsake, Runes, Name, Role, MyWorld, Gear, ItemValue,
   SaveSlot, TalkCam, PlaceId, Lobby,
@@ -95,14 +100,32 @@ enum class Fld : std::uint8_t {
   Screen, OpenKinds, Popup, PopupTalk, LoadCounter, Hour, Minute,
   View, ViewMatrix, ViewFov, ViewAspect,
   Divisor, FlagMap, HolderBase, NodeLeft, NodeParent, NodeRight, NodeKey, NodeMode, NodeValue,
-  MsgTables, MsgCount, FmgGroupCount, FmgGroupsOff, FmgOffsetsOff, FgOffsetIndex, FgFirst, FgLast,
-  PsTables, PsCount, PtRows, PtRowCount, PtRowSize, PrId, PrData,
+  MsgTables, MsgCount, FmgGroupCount, FmgSize, FmgOffsetsOff, FgOffsetIndex, FgFirst, FgLast,
+  PtRowCount, PtDataOff, PtDataEnd, PtType, PrId, PrData,
   SubtitleTalk, SubtitleEvent,
   SummonList, SummonGroups, SummonCount, SummonHead, SummonSlots, SummonChr,
   TalkRecordPtr, TalkSpeaker, TalkLastSpeaker, TalkLine,
   TalkFade, OfferKind, OfferShown, AtHand, PartsSpeech, SpokenTo,
+  // The leads for the game's menus that the thirty-fifth round kept (roles.cpp; Engine's K264): in this order,
+  // kMenuLeadCount of them.
+  MenuUp, NpcMenu, HudLeadState,
+  // Who felled a character: a death's, never a blow's (package 50's lead; roles.cpp).
+  ChrFelledBy,
+  // Round 39's leads: which of its three slots each hand uses, and who struck the player last (roles.cpp).
+  LeftSlot, RightSlot, PlayerStruckBy,
+  // How the weapons are held: one in each hand, or one in both (round 45's tape; roles.cpp).
+  HowHeld,
+  // The main player's place in its own map, and that map's number (round 40's tapes; roles.cpp).
+  MapPos, MapId,
+  // What the grab's part leads to, which holds the throw's state (round 39's tape; roles.cpp).
+  GripNodeAt,
+  // What a character is doing, by its animation's number, and whether it has noticed the player (round 48's tapes;
+  // roles.cpp).
+  PartsAnimation, AnimationNumber, Noticed,
 };
-inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::SpokenTo) + 1;
+inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::Noticed) + 1;
+inline constexpr std::size_t kMenuLeadCount =
+    static_cast<std::size_t>(Fld::HudLeadState) - static_cast<std::size_t>(Fld::MenuUp) + 1;
 
 // The read group a field serves; `boot` for the task's own check.
 struct Use {
@@ -119,12 +142,14 @@ struct FieldSpec {
 };
 
 [[nodiscard]] const FieldSpec& spec(Fld f) noexcept;
+// Whether a release has to read an optional field all the same (roles.cpp says why at each).
+[[nodiscard]] bool release_must(Fld f) noexcept;
 [[nodiscard]] constexpr std::size_t index(Fld f) noexcept { return static_cast<std::size_t>(f); }
 [[nodiscard]] bool kind_matches(Kind kind, FieldType type) noexcept;
 
 // The enum tables the groups map raw values through (ARCH §6.3), each with the names it may give.
-enum class Enum : std::uint8_t { Lobby, Role, Screen, Hud, Body, Ride };
-inline constexpr std::size_t kEnumCount = 6;
+enum class Enum : std::uint8_t { Lobby, Role, Screen, Hud, Body, Ride, Hold };
+inline constexpr std::size_t kEnumCount = 7;
 struct EnumSpec {
   std::string_view table;
   Fld field;
@@ -144,6 +169,8 @@ class Bound {
   explicit Bound(const Layout& layout) noexcept;
   [[nodiscard]] const ClassLayout* cls(Cls c) const noexcept { return cls_[static_cast<std::size_t>(c)]; }
   [[nodiscard]] const FieldLayout* field(Fld f) const noexcept { return fld_[index(f)]; }
+  // Whether the layout has the field at all, though it may be of a kind the reader can't use (field() is null then).
+  [[nodiscard]] bool carries(Fld f) const noexcept;
   [[nodiscard]] const EnumTable* table(Enum e) const noexcept { return enum_[static_cast<std::size_t>(e)]; }
   // A class's copy size (or stride, for an element class): what one guarded copy of its object takes.
   [[nodiscard]] std::uint32_t size_of(Cls c) const noexcept;
@@ -161,6 +188,8 @@ class Bound {
   std::array<const ClassLayout*, kClsCount> cls_{};
   std::array<const FieldLayout*, kFldCount> fld_{};
   std::array<const EnumTable*, kEnumCount> enum_{};
+  bool param_list_ = false;  // the layout says where the param tables' list is (params needs it)
+  bool fmg_ = false;         // it has the text tables' own table (text needs it)
 };
 
 }  // namespace en::gal::roles

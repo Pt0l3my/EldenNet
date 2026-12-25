@@ -44,12 +44,15 @@ struct Options {
   std::uint32_t retitle_for_s = 10;    // and how long it stays there before it loads the world again
   // The parts watch's phases, in seconds of the world (they run on through a return to the title): the player moves
   // only from walk_from_s to walk_to_s (always, where both are 0), loses health at hit_at_s and has it back at
-  // heal_at_s (never, where 0).
+  // heal_at_s (never, where 0). --hit-at-frame F: loses it at frame F, for a case whose checks read set frames.
   std::uint32_t walk_from_s = 0, walk_to_s = 0, hit_at_s = 0, heal_at_s = 0;
+  std::uint64_t hit_at_frame = 0;
   // The character survey's world (the eighteenth read-only round), by the world's seconds: from screen_from_s to
   // screen_to_s the characters near pass on and off the screen, each every two seconds (the tester looks around;
   // outside it they are on screen by their distance, as always); at kill_at_s the first of them dies (never, where 0).
-  std::uint32_t screen_from_s = 0, screen_to_s = 0, kill_at_s = 0;
+  // It names the player as who struck it last and who felled it; at live_at_s it lives again, whole, and names no one
+  // (never, where 0).
+  std::uint32_t screen_from_s = 0, screen_to_s = 0, kill_at_s = 0, live_at_s = 0;
   // The sheet's world (the twentieth read-only round), by the world's seconds: at block_at_s the player crosses into
   // another block (its block id changes); at die_at_s it dies: its health goes to nothing (its dead bit stays clear:
   // that bit is the world's characters' alone), the save ledger counts the death and the sheet's runes are lost, and three seconds on the world loads again,
@@ -64,6 +67,9 @@ struct Options {
   // big_tree: so many more records in the flags' tree (groups 4322 on, each naming the holder's second block), so
   // that the walk of the tree takes as long as the game's does and outlasts a round's tasks.
   std::uint32_t big_tree = 0;
+  // full_tree: the flags' tree in the game's own size and shape, 11,928 records and more, balanced: some thirteen steps
+  // from its root to a record. Each step is a copy of the reader's, and it takes the walk for each group it watches.
+  bool full_tree = false;
   // tour_noise (with wide_sheet): the 1,792 fields from 0x400 to 0x2000 after the save ledger's start read another
   // number while the player is at the other place, as much of the game's memory does: so many fits of the place's
   // pattern that are not the place.
@@ -83,6 +89,13 @@ struct Options {
   // nothing (bit 4 of 0x53B). level_both: the level gained is two, and the most of the stamina is eight more too.
   bool wide_leads = false, level_both = false;
   std::vector<std::uint32_t> menu_kinds;
+  // system_on_file (--system-on-file PATTERN, with --wide-leads): from each frame of the world that finds more files
+  // matching the pattern (the system's own wildcards in its last part) than the frame before, the menus' kinds read
+  // 0x8010 for three seconds of the world: the main menu with its system page. With the pattern on the launcher's
+  // pictures (shots\shot-*.jpg) the page comes up between a picture and the round's next look, which is what the
+  // launcher's rule "taken, then deleted" (K279, 5) waits for; the fake game knows nothing of the launcher but its
+  // files' names.
+  std::wstring system_on_file;
   // The camera (the twenty-fifth round). camera_follow: the eye rig's view holds the camera's own transform as
   // rows (right, up, forward, position; y up), five metres behind the player and looking at it; over cam_turn
   // (from, to) it turns once round to the right and a little more, over cam_look it looks up, then down, then
@@ -149,18 +162,95 @@ struct Options {
   // each have a part of their own at the parts' 0x50, whose word at 0x28 is the main player's handle while that
   // character speaks and all ones otherwise; and the record's line number reads all ones while no line is spoken.
   bool offer = false;
+  // The menus by family (the thirty-fifth round), with wide_leads; with prompt and offer besides, no talk is
+  // offered while one is open (the offer's kind reads all ones and nothing is on screen). families: triples
+  // (family, from, to; seconds of the world): 1 an NPC's own menu, 2 a page of it, 3 a shop, 4 the main menu, 5 the
+  // map. The desk tells it in places of its own, all invented. The three the round kept, each as the game's own
+  // read there: the number at 0x4C has one in its top byte with no family open and two with any, and its lowest
+  // bit set with family 4 or 5 (a part no state of ours looks at); past the desk's first 256 bytes, the number at
+  // 0x100 reads all ones with family 1, one with family 2 and nothing otherwise; and the gauge board's number at
+  // 0x78 has in its low two bits three with no family open, one with family 4 and nothing with any other, under a
+  // higher bit that is always set. The others, which nothing of the layout binds any more: the eight bytes at 0x20
+  // read 0x101 at other times and nothing with family 1, 2 or 3 open; the eight at 0x38 read nothing at other
+  // times and five in the upper half with the family's bit in the lower; the number at 0x48 is the family's; the
+  // number at 0x104 sixteen times the family's. Three blocks stand behind the desk's words: at 0x80 always (its
+  // number at 0x58 is the family's), at 0x88 only with family 1, 2 or 3 open (at 0x48 seven, at 0x8C all ones with
+  // family 1 or 2), at 0x108 always (at 0x60 the family's number, at 0x64 one with family 4 or 5).
+  std::vector<std::uint32_t> families;
   std::uint64_t close_window_at = 0;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the
                                        // sheet scan then tells as many numbers as it does in the game
+  // --items (with wide_sheet; package 56): the phrase book has the items' tables too (14 and 15 the goods', 16 the
+  // weapons', 17 the armour's, 18 the talismans'), the sheet's right hand holds a weapon at its third level, and from
+  // 0xB14 on the sheet lists eight goods (24 bytes each: the number under its kind's four bits, how many); from the
+  // world's tenth second on there is one more of the first.
+  bool items = false;
+  // --bag T1,T2 (with items): the sheet holds at 0x418 a pointer to a list of 2,688 entries of the same form from its
+  // fifth byte on (their number at 0x414), 853 of them in use (0x420), every third one goods (the first two have names),
+  // as both of the game's tapes have it (rounds 44 and 45); at the world's second T1 there is one fewer of its first
+  // goods (eleven of them), at T2 of its second (six).
+  std::vector<std::uint32_t> bag;
+  // --hands S,V[,...] (with wide_sheet): at the world's second S the sheet's word at 0x324 becomes V, and `hold`
+  // with it: how the weapons are held.
+  std::vector<std::uint32_t> hands;
   std::uint32_t clock_rate = 60;       // game seconds a second of real time in the world (a game minute a second)
   bool day_book = false;               // the first decoy static holds a plain block that keeps the clock's packed word
                                        // twice (0x10 and 0x18 bytes in): a clock behind a static no lead names
   bool pass_time = false;              // the clock jumps twice in the world: five hours 14 s in, three hours 26 s in
   bool flag_set = false;               // a flag of the store's second block is set 30 s into the world
+  // The foes watch (the thirty-sixth round). bar_span: triples (from, to, character): the gauge board's first bar
+  // names that character near (0 the first) from the world's second `from` to its second `to`, and no one outside
+  // every span (without the option the bar names the last character at all times, as before). foe_flag: a flag's
+  // number, the world's second at which it is set and, where given, the one at which it is cleared again; the
+  // store then has a group for it (its number none of its own three; above 4321 not with --big-tree), which reads clear
+  // until then.
+  // wide_hud: the gauge board lies at the start of a block of 64 KiB, and that many words of the block, from
+  // 0x1000 on, point each to a block of 1 KiB of its own; the sixth of those names the first bar's character too,
+  // 0x48 in (a second place, one word behind the board).
+  std::vector<std::uint32_t> bar_span;
+  // strip_spans: triples (from, to, slot): the sheet's gear reads all ones in that slot (0 to 5) from the world's
+  // second `from` to its second `to`, and what it held before outside.
+  std::vector<std::uint32_t> strip_spans;
+  // slot_spans: triples (from, to, hand): the hand (0 left, 1 right) uses its second slot from the world's second `from`
+  // to its second `to`, and its first outside.
+  std::vector<std::uint32_t> slot_spans;
+  // struck_at: pairs (second, npc): the nth character near strikes the player: 50 of its health, and --talk-record's
+  // record, which then stands from the start, names who it was until another strikes (the struck of round 39).
+  // A strike makes the player reel for eight tenths of a second (ReactPart's number).
+  std::vector<std::uint32_t> struck_at;
+  // near_blows: triples (second, by, on): the by-th character near (0: the player) strikes the on-th, from 1: a tenth of
+  // its health, and its last hit is the striker's (package 57). The health never falls to nothing by it.
+  std::vector<std::uint32_t> near_blows;
+  // near_life: fours (second, who, animation, noticed): from then on the who-th character near (from 1) is in the
+  // animation of that number and has noticed the player so far (1: not at all).
+  std::vector<std::uint32_t> near_life;
+  // summons_apart (with voice and summon_span): the near list leaves out whoever is summoned, as the game's own does
+  // (rounds 30 to 32).
+  bool summons_apart = false;
+  // throw_spans: pairs (from, to): the player holds the first character near, from the world's second `from` to its
+  // second `to`: its state 1 for the first half second, 5 for the last, and 3 between; the other's is 4 throughout.
+  std::vector<std::uint32_t> throw_spans;
+  std::vector<std::uint32_t> foe_flag;
+  std::uint32_t wide_hud = 0;
+  // paint_window: the game's window draws four bands of colour of its own, so that a picture of the window is of
+  // more than one colour (the launcher's pictures in the foes watch).
+  bool paint_window = false;
+  // window_under: spans of the world's seconds (from, to, ...) in which the game's window lies at the top right of
+  // the screen, where the launcher's panel stands over it; at every other time in the world it lies at the bottom
+  // left, clear of the panel, and before the world (the title) it lies where the first span says the world's
+  // first moment does. For the pictures' rule that a covered window gets none (K268).
+  std::vector<std::uint32_t> window_under;
+  // window_width: how wide --window-under makes the game's window, frame and all (its height is 320). Wider than
+  // sixteen to nine, the launcher's picture is of the middle alone (K279: the game's drawn image).
+  std::uint32_t window_width = 520;
   std::uint64_t title_frames = 30;
   std::uint64_t load_frames = 10;
   bool stay_title = false;
+  // late_statics: the statics as the real game has them (Lodestar's nineteen runs, 2026-12-24): for the title's first
+  // N frames all but the task hub are empty; after them the roster, the gauges, the run warden and the clock stay
+  // empty until a world loads, and are empty again at the second title. 0: every static from the start.
+  std::uint64_t late_statics = 0;
   std::uint64_t reload_every = 0;  // world frames between loading screens; 0 never
   std::uint32_t actors = 6;        // besides the main player; at most kMaxNear - 1
   bool online = false;
@@ -231,17 +321,23 @@ struct Options {
   // --pad-chord-at F,F... presses the chat box's pad chord (D-pad Up, then View: GraceUI D204) from each frame listed,
   // one read of pad 0 a frame through the test build's XInput filter (GraceUI_Test_PadRead; Wine has no pad): Up alone
   // for 250 ms, then both for 650 ms, then neither; one `pad_chord` line of what the game read.
-  // --lock-on-at F[,G]: in the world the player locks on to the first NPC from frame F (until frame G): what EldenNet's
-  // world-state provider claims as danger in v0.1 (en-overlay's world.hpp), while its conversation's own rules do not.
+  // --lock-on-at F[,G]: in the world the player locks on to the foe (--foe-actor), or to the first NPC, from frame F
+  // (until frame G): what EldenNet's world-state provider claims as danger in v0.1 (en-overlay's world.hpp), while its
+  // conversation's own rules do not.
   std::vector<std::uint64_t> grace_copy_at;
   std::vector<std::uint64_t> pad_chord_at;
+  std::uint32_t steam_keyboard = 0;  // --steam-keyboard: 0 none, 1 "shows", 2 "declines"
   std::vector<std::uint64_t> lock_on_at;
   // Own-initiative lines (v0.4 slice 3; the barks' cases): --foe-actor I puts the I-th character near (from 1) on a
   // hostile team, 6 (a number of ours that EldenNet's core counts hostile, as its teams.toml would); --hit-foe-at F has
   // the player strike it at frame F (its health a tenth of its most lower, its last hit the player's), with one
-  // `foe_hit` line; --no-camera leaves the camera's view unset, so that the camera group reads nothing.
+  // `foe_hit` line, and --fell-foe-at F kills it at frame F by the player's hand, with one `foe_felled` line;
+  // --no-camera leaves the camera's view unset, so that the camera group reads nothing. --foe-ahead M
+  // (the call-out's case) keeps it M metres ahead of the player along the camera's view, instead of on its ring.
   std::uint32_t foe_actor = 0;
+  std::uint32_t foe_ahead = 0;
   std::uint64_t hit_foe_at = 0;
+  std::uint64_t fell_foe_at = 0;
   bool no_camera = false;
   // --one-block: every character near in the player's own block (0x0A1B0000, outside the open world's areas), so that
   // all of them are in one place for Augur's hearing and witness tests (the chat box's crowd case); otherwise each
@@ -271,6 +367,9 @@ struct Options {
   std::uint32_t swap_height = 540;
   std::uint32_t swap_format = 28;  // DXGI_FORMAT_R8G8B8A8_UNORM; 24, DXGI_FORMAT_R10G10B10A2_UNORM, on request
   std::vector<std::uint64_t> shot_at;
+  // --behind F,F: from the first frame until the second another window of ours lies in front with the keyboard, as when
+  // the player goes to another program (Alt+Tab).
+  std::vector<std::uint64_t> behind;
   std::wstring shot_dir;
   // --cursor-once: the cursor put in the window at the first key press alone (as GraceUI's harness puts it), so that
   // the later presses move no mouse; otherwise it is put there before every press.
@@ -386,6 +485,8 @@ void world_create_singletons();  // every singleton, published in its static
 void world_register_tasks();     // the program's own four tasks, through the program's own call sites
 void world_frame_begin(std::uint64_t frame);  // phases, loading screens, moves, the session's turn online
 Phase world_phase();
+// The seconds the world has run (0 before it begins).
+float world_seconds();
 void world_move_all();
 void world_publish_hinstance(HINSTANCE instance);
 void world_build_for_describe();  // the actors and props, so that each class has a live vtable

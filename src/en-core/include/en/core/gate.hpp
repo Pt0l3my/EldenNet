@@ -21,11 +21,14 @@ inline constexpr Mono kGateMaxGapMs = 1000;  // a longer wait between two snapsh
 enum class Unclean : std::uint8_t {
   None,           // clean
   Gap,            // the snapshot is marked `gap` (an unread one was overwritten, or the budget ran out)
-  SessionFailed,  // the `session` group is not Ok: untested yet, failed its self-test or tripped
+  SessionFailed,  // the `session` group failed its self-test or tripped
   AntiCheat,      // an anti-cheat module (C14)
+  CoopMod,        // a co-op mod's module (C14; O230)
   NotSolo,        // in a world, but not one's own solo world: the role, the world, the lobby or the player set
   Lobby,          // at the title, with a lobby that is not None (or not read)
   Loading,        // neither in a world nor at the title: a loading screen, or a screen not read
+  Unread,         // what says it is not read yet: the `session` group untested in a world, or where the table carries the
+                  // lobby's state; or a set of players that does not hold the player
 };
 
 [[nodiscard]] const char* to_string(Unclean why) noexcept;  // "none", "gap", "session_failed", ...
@@ -56,10 +59,15 @@ class Gate {
   [[nodiscard]] bool session_failed() const noexcept { return session_failed_; }
   // Since when the snapshots have been clean (the hold's start), while they are.
   [[nodiscard]] std::optional<Mono> clean_since() const noexcept { return clean_since_; }
+  // Closed by a gap alone (S14.1.q; WHY§1352): the snapshot that closed it was marked `gap` while every other clause
+  // held, and nothing unclean of another kind has come since. A conversation holds through such a closure rather than
+  // ending. False while open, and once any other clause fails.
+  [[nodiscard]] bool gap_alone() const noexcept { return gap_alone_; }
 
  private:
   bool open_ = false;
   bool session_failed_ = false;
+  bool gap_alone_ = false;
   Verdict last_{};
   std::optional<Mono> clean_since_;
   std::optional<Mono> last_ms_;

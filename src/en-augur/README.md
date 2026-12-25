@@ -69,7 +69,7 @@ is Mute until cards exist (v0.4).
 | Event | v0.1 | From |
 |---|---|---|
 | `PlaceEntered` | emitted | `place_id` stable 2 s; P, dedup 10 min per place |
-| `BossFightStarted`, `BossFightEnded` | emitted | `boss_active`'s edges; Victory on a victory banner, Death on a PlayerDied, Left 10 s on (the boss flag's evidence waits for flags) |
+| `BossFightStarted`, `BossFightEnded` | emitted | `boss_active`'s edges; Victory on a victory banner, Death on a PlayerDied, the caller's word that the game has marked a great foe as fallen (`note_great_fall`), or on every foe its bars showed seen dead; Left 10 s on, or Unknown where a foe was lost to sight with its bar still up |
 | `NativeTalkStarted`, `NativeTalkEnded` | emitted, no persona | the popup's talk id, the talk camera or the game's talk record naming a speaker (`ui.talk_speaker`, WHY§1309; read where the layout binds the record, a probe build today) (T, 0.6); `hud == PopupMenu` with a persona within 3 m waits for personas |
 | `PlayerDied` | emitted | the dead bit, the death count, banner 5: three rules, one event (dedup 5 s) |
 | `MountChanged` | emitted | the ride edge (K 30 s) |
@@ -87,7 +87,7 @@ is Mute until cards exist (v0.4).
 | `FoeKilled` | waits (v0.4) | S7's check of `last_hit_by` for NPC attackers |
 | `StatusStarted`, `StatusEnded`, `StatusBurst` | waits (v0.4) | S8's statuses |
 | `PlayerSaid`, `NpcSaid`, `Callout*`, `Conversation*` | waits (v0.2 on) | the Pipeline source: the chat, the call-out |
-| `NativeLineHeard` | the probe build only | its builder is here (`native_line`: a change of the talk record's line id, `ui.talk_line`, ends the line before and starts the new one; `talk_id` is the line's id; WHY§1306); its rule is `probe_rules.hpp`'s, which only the probe build loads beside the shipped set (Engine's K192). No shipped rule emits it: a release build takes it with its own item (v0.2 on) |
+| `NativeLineHeard` | the probe build only | its two builders are here (`native_line_ended` and `native_line_started`: a change of the talk record's line id, `ui.talk_line`, ends the line before and starts the new one; `talk_id` is the line's id; WHY§1306), one for each half so that a rule for each takes its own priority and one step tells a line's end before its talk's end and a talk's start before its first line's start (Engine's K211); its two rules are `probe_rules.hpp`'s, which only the probe build loads beside the shipped set (Engine's K192). No shipped rule emits it: a release build takes it with its own item (v0.2 on) |
 | `NpcThought`, `DecisionMade` | never in v1 | reserved seams |
 
 A rule file naming a kind that waits is refused at load with the version and source it waits for. Bark rules are
@@ -112,8 +112,9 @@ What this build adds to the schema, each the smallest reading of a rule the cata
   (`data_ready`, `playthrough_ready`, `loading_started`, `loading_ended`, `title_reached`, `gate_changed`,
   `group_tripped`, `ladder_changed`), so that every event, the lifecycle's included, has a rule file.
 - `payload` may be left out when one builder makes the kind (`boss_outcome` must be named: it defers).
-- Signals: `crit_by_player` (CritLanded), `native_talk` (talk popup, talk camera or the talk record's speaker),
-  `native_line` (the talk record's line id, for the probe build's rule) and `lifecycle` (the facts) join §8.3's
+- Signals: `crit_by_player` (CritLanded), `native_talk` (talk popup, talk camera or the talk record's speaker, held for
+  a second after the last of them: between two parts of one talk the record names no speaker for 0.07 to 0.15 s),
+  `native_line` (the talk record's line id, for the probe build's two rules) and `lifecycle` (the facts) join §8.3's
   registry. `clock_bucket` is not registered (the seven words' hours are not set down), nor `flag:<alias>`
   (v0.2: a rule naming one is refused); `team_turned`, `crouching` and `invisible` are registered and never sampled
   until their spikes verify them. `idle_due` (v0.4) is a card's idle check: true in the second of its phase, once
@@ -142,7 +143,8 @@ through the catalogue's aliases; WHY§474) until Augur reads the catalogue and r
   lands on the first input past its second: deterministic for every replay.
 - **First samples.** No detector fires on one; the engagement machine is not a detector, so a hostile first seen
   within 8 m engages on that snapshot.
-- **Engagement.** Only with a live character on a hostile live team, and a Tarnished present. A stronger condition
+- **Engagement.** Only with a live character on a hostile live team, or one who has struck the Tarnished, and a Tarnished
+  present. A foe whose live team names no side stays one for 10 s of it (`kSideGapMs`; seen in play for 3.6 s). A stronger condition
   raises the confidence and re-emits only when it crosses 0.6. `LockClosing` compares with the oldest sample within the
   last 2 s. After a Timeout, Near and lock-on start it again only once neither holds (else a hostile standing near would
   engage every 12 s); a hit always does. A character lost (absent 2 s), no longer hostile, or with no Tarnished, ends
@@ -158,6 +160,8 @@ through the catalogue's aliases; WHY§474) until Augur reads the catalogue and r
   only when it is the Tarnished (unseen beyond 20 m); another character's is unknown until S7. For the Tarnished struck,
   its `last_hit_by` names the attacker if that is a present character within 20 m, else the hit is unseen. An unseen
   hit names no attacker (`att` empty; its key says `unseen`, an unknown one `none`).
+- **Whose hand a death was at** (PlayerDied's killer, PersonaDied's `by_player`, KilledNear): the death's own mark,
+  `felled_by`, where the build tells it, else `last_hit_by`, which is a blow's and may name whoever struck last.
 - **The boss outcome.** `fight_id` is the session's ordinal of the fight (the start's EventId is not given when its key
   is made). Victory's evidence is a victory banner at any snapshot since the fight began (it may show before the bars
   go), Death's a PlayerDied emitted since; the earlier wins; Left when 10 s pass from the falling edge without either.

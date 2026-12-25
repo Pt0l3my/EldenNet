@@ -154,6 +154,38 @@ TEST_CASE("block 8: MEM §4.3's example, word for word on the shipped templates"
                   "- They mean to take the castle on the cliffs, or so they say.") != std::string::npos);
 }
 
+TEST_CASE("block 8: how anyone sees the Tarnished stands first, never trimmed, and alone without a store") {
+  Shipped s;
+  const Journal j = example();
+  BlockNow now;
+  now.pt = 205 * kMin;
+  now.looks = "A wanderer who pays in full. Tall, in a patched grey cloak.";
+  const TarnishedBlock b = tarnished_block(nullptr, nullptr, now);
+  CHECK(all_text(s.render(&b)).find("[The Tarnished, as you know them]\n"
+                                    "As anyone sees them: A wanderer who pays in full. Tall, in a patched grey cloak.\n"
+                                    "You have never spoken with this Tarnished.") != std::string::npos);
+  TarnishedBlock alone;
+  alone.looks = now.looks;
+  const std::string text = all_text(s.render(&alone));
+  CHECK(text.find("As anyone sees them: A wanderer who pays in full.") != std::string::npos);
+  CHECK(text.find("grey cloak.\n\n\n") == std::string::npos);
+  // The player's words count towards the cap, and the lightest keepsakes give way to them.
+  BlockNow plain = now;
+  plain.looks.clear();
+  CHECK(block_tokens(b) > block_tokens(tarnished_block(nullptr, nullptr, plain)));
+  Journal full = j;
+  for (int i = 0; i < 4; ++i) {
+    full.keepsakes.push_back(keep(("x" + std::to_string(i)).c_str(), std::string(180, 'a').c_str(),
+                                  Keepsake::Basis::Seen, 0.3 + 0.05 * i, 100 * kMin));
+  }
+  now.looks = std::string(560, 'b');
+  const auto kept = [](const TarnishedBlock& t) { return t.seen.size() + t.proved.size() + t.said.size(); };
+  const TarnishedBlock tight = tarnished_block(nullptr, &full, now);
+  CHECK(tight.looks == now.looks);
+  CHECK(block_tokens(tight) <= kBlock8Cap);
+  CHECK(kept(tight) < kept(tarnished_block(nullptr, &full, plain)));
+}
+
 TEST_CASE("block 8: the facts' words, the first meeting's line and the sightings") {
   BlockNow now;
   now.pt = 10 * 3600000;
@@ -164,6 +196,13 @@ TEST_CASE("block 8: the facts' words, the first meeting's line and the sightings
   CHECK(tarnished_block(&seen, nullptr, now).facts ==
         std::vector<std::string>{"You have never spoken with this Tarnished.",
                                  "You have seen this Tarnished pass by, but you have never spoken."});
+  // Past the road's first stage the stage tells what passed, and nothing here says otherwise (Lore's e457).
+  BlockNow later = now;
+  later.past_first_stage = true;
+  const std::vector<std::string> told = {
+      "What has passed between you and this Tarnished is told above, and you remember no talk with them beyond it."};
+  CHECK(tarnished_block(nullptr, nullptr, later).facts == told);
+  CHECK(tarnished_block(&seen, nullptr, later).facts == told);
   const proto::PersonaFacts some = facts({{"met_count", "1"},
                                           {"last_met_pt", std::to_string(now.pt - 2 * 3600000)},
                                           {"times_attacked", "2"},
@@ -189,6 +228,38 @@ TEST_CASE("block 8: the facts' words, the first meeting's line and the sightings
   CHECK(tarnished_block(&long_ago, &j, now).disposition == "You have not made up your mind about the Tarnished.");
   j.disposition = 2;
   CHECK(tarnished_block(&long_ago, &j, now).disposition == "You trust the Tarnished, as far as you trust anyone.");
+}
+
+TEST_CASE("block 8: one who only overheard the Tarnished was told nothing: the name and the words say so") {
+  Shipped s;
+  Journal j;
+  j.told_name = "Wren";
+  j.told_name_verified = true;
+  j.told_name_heard = true;
+  j.keepsakes = {keep("k1", "I overheard the newcomer tell Kalé of the castle.", Keepsake::Basis::Said, 0.4, kMin),
+                 keep("k2", "They claim to have crossed the bridge.", Keepsake::Basis::Said, 0.4, 2 * kMin)};
+  j.keepsakes[1].check_key = "ever:invented";
+  BlockNow now;
+  now.pt = 10 * kMin;
+  now.proved = [](std::string_view k) { return k == "ever:invented"; };
+  const proto::PersonaFacts none = facts({});
+  const TarnishedBlock b = tarnished_block(&none, &j, now);
+  CHECK_FALSE(b.spoken);
+  const std::string text = all_text(s.render(&b));
+  CHECK(text.find("You heard them give their name as Wren. You have never spoken with this Tarnished.") !=
+        std::string::npos);
+  CHECK(text.find("You overheard the Tarnished say, and it has proved true:\n- They claim to have crossed the "
+                  "bridge.\n"
+                  "You overheard the Tarnished say (their word only, not proof):\n"
+                  "- I overheard the newcomer tell Kalé of the castle.\n") != std::string::npos);
+  CHECK(text.find("told you") == std::string::npos);
+  // Once the two have talked, it is told as ever; the name stays heard until the Tarnished gives it to the persona.
+  const proto::PersonaFacts once = facts({{"met_count", "1"}});
+  const TarnishedBlock two = tarnished_block(&once, &j, now);
+  const std::string later = all_text(s.render(&two));
+  CHECK(later.find("You heard them give their name as Wren. You have spoken with the Tarnished once before.") !=
+        std::string::npos);
+  CHECK(later.find("The Tarnished told you (their word only, not proof):") != std::string::npos);
 }
 
 TEST_CASE("block 8: within 450 tokens, the lightest keepsakes go first, the protected one never, then the facts") {
@@ -239,4 +310,51 @@ TEST_CASE("block 6 (a): the header says things have moved on; T5: blocks 1 to 5 
     ++systems;
   }
   CHECK(systems >= 1);
+}
+
+TEST_CASE("block 8: what others said stands apart, and what the NPC remembers of those near comes last (MEM §4.3)") {
+  Shipped s;
+  Journal j = example();
+  using Basis = Keepsake::Basis;
+  j.keepsakes.push_back(keep("k4", "Oda says the Tarnished mended a lamp.", Basis::Heard, 0.5, 210 * kMin));
+  Keepsake oda = keep("k5", "Oda grumbles about the bridge.", Basis::Heard, 0.4, 211 * kMin);
+  oda.about = "npc:oda";
+  Keepsake bram = keep("k6", "Bram let his forge go cold.", Basis::Heard, 0.9, 212 * kMin);
+  bram.about = "npc:bram";
+  j.keepsakes.push_back(oda);
+  j.keepsakes.push_back(bram);
+  proto::JournalVersion v;
+  v.version = j.version;
+  v.keepsakes = keepsakes_json(j.keepsakes);
+  REQUIRE(journal_of(v).has_value());
+  CHECK(journal_of(v)->keepsakes == j.keepsakes);  // "heard" and "npc:" round-trip
+  CHECK(j.keepsakes[*protected_keepsake(j)].id == "k3");  // never one about another NPC, however heavy
+  const proto::PersonaFacts f = example_facts();
+  BlockNow now;
+  now.pt = 202 * kMin;
+  TarnishedBlock b = tarnished_block(&f, &j, now);
+  REQUIRE(b.heard.size() == 1);
+  CHECK(b.others.empty());
+  const std::string alone = all_text(s.render(&b));
+  CHECK(alone.find("Others told you of the Tarnished (their word only, not proof):\n"
+                   "- Oda says the Tarnished mended a lamp.") != std::string::npos);
+  CHECK(alone.find("grumbles") == std::string::npos);  // nobody it remembers is near
+  const std::vector<std::string> near = {"oda"};
+  const std::vector<std::string> towards = {"Of Oda, in your own words: \"She has a dry tongue.\""};
+  add_others(b, j, near, towards);
+  const std::string with = all_text(s.render(&b));
+  CHECK(with.find("[Others, as you remember them]\n- Of Oda, in your own words: \"She has a dry tongue.\"\n"
+                  "- Oda grumbles about the bridge.") != std::string::npos);
+  CHECK(with.find("forge") == std::string::npos);
+  // Only in the room left: a full block takes none, and four at most.
+  for (int i = 0; i < 6; ++i) {
+    Keepsake k = keep("k" + std::to_string(20 + i), "Oda, once more.", Basis::Heard, 0.3, 0);
+    k.about = "npc:oda";
+    j.keepsakes.push_back(k);
+  }
+  add_others(b, j, near);
+  CHECK(b.others.size() == kOthersShown);
+  b.disposition = std::string(4 * 450, 'x');
+  add_others(b, j, near);
+  CHECK(b.others.empty());
 }

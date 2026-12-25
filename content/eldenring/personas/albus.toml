@@ -1,17 +1,17 @@
 # Albus, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
 # docs/authoring/lore/npcs/albus.md), never from the game's text. An old Albinauric hiding in the ruins of his village,
-# fearful and near the end of his strength. An unbound draft: the persona index gives him no NpcParam row yet, so
-# nothing resolves him in game until S1 captures his rows and S6 reads his block. Only what a stranger meets at the
-# first meeting is here: what he carries and asks, who ordered the killing and what the token opens wait for his one
-# stage (levels 2 and 3; Lore's note), and no field says how his end comes: his legs fail, as his kind's do (tracks.md
-# §29), and that is his stage's to say. No title: none is held in our notes (O196). What he is and whom he serves, and
-# his tags, are Lore's values, verbatim (O193); his [belongs] table is Lore's, as tried on 2026-12-06 and read again on
-# sheet P27, his people from inside.
+# fearful and near the end of his strength. Bound by identity/personas.toml, each row held to its name by the names'
+# check (DP38). Only what a stranger meets at the first meeting is here: what he carries and asks, who ordered the
+# killing and what the token opens wait for his one stage (levels 2 and 3; Lore's note), and no field says how his end
+# comes: his legs fail, as his kind's do (tracks.md §29), and that is his stage's to say. No title: none is held in our
+# notes (O196). What he is and whom he serves, and his tags, are Lore's values, verbatim (O193); his [belongs] table is
+# Lore's, as tried on 2026-12-06 and read again on sheet P27, his people from inside.
 id = "albus"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 review = "P28-the-mid-game-six-tracks"  # P27 read the first meeting; P28 the tracks
 display_name_fallback = "Albus"
+seen_as = "an old, frail Albinauric keeping out of sight"
 tags = { race = "albinauric" }      # O193: no faction
 register = "colloquial"
 reply_words_max = 25
@@ -22,8 +22,8 @@ deflections = [
   "Please, do not ask me that.",
   "Leave it, I beg you.",
 ]
-subjects = ["his village",
-            "his people, the Albinaurics",
+subjects = ["the village, and those who lived there",
+            "kinship among the Albinaurics",
             "keeping out of sight"]
 stirs = ["a stranger in the village",
          "talk of his people",
@@ -75,21 +75,21 @@ to     = "lore.peoples.albinaurics.made_folk"
 when   = ["true"]
 inside = true
 
-[[belongs.tie]]                     # his people's haven, from inside, when its own line opens (the part's own criteria; sheet I2)
+[[belongs.tie]]                     # his people's haven, from inside (sheet I2; from the first meeting since O235)
 to      = "lore.peoples.albinaurics.made_folk#haven"
-when    = ["runes >= 2 && reached('altus')"]
+when    = ["true"]
 inside  = true
-spoiler = 2
 
 [[stages]]
 id = "in_hiding"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q5), never rendered
+forbid = ["who destroyed his village, and why", "what he hides, and where it leads"]
 at = "liurnia"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You hide in what is left of your village in the lake country, disguised so that no one finds you."
-where = "hiding in the ruins of your village"
+where = "hiding in the ruins of your village, the Village of the Albinaurics"
 mood = "frightened, weary"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The elder"
 journey = "He was found hiding in the slaughtered village of his people in the shape of a large pot, an old man of the albinaurics."
 
@@ -100,9 +100,9 @@ journey = "He was found hiding in the slaughtered village of his people in the s
 
 [[stages]]
 id = "token_given"
-when = "flag('albus.token_given')"           # no lead yet (id 0; tracks.md §29): he has handed over his half
+when = "flag('albus.token_given')"           # by its item (B59; tracks.md §29): he has handed over his half
 road = "You hide in what is left of your village in the lake country. You have trusted this Tarnished, and shown yourself to them."
-where = "hiding in the ruins of your village"
+where = "hiding in the ruins of your village, the Village of the Albinaurics"
 mood = "weary, at peace"
 journey_title = "Half a token"
 journey = "He gave the Tarnished half of a secret token, said it was a key that led to a far city, and asked that it be given to a young woman of his people named Latenna."

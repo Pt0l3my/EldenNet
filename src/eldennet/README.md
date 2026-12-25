@@ -44,7 +44,7 @@ T1 then runs, each state logged and written to the watch block for the launcher'
 8. **Connect** (`overlay.cpp`, en-overlay): GraceUI found by graceui-sys's look (its module name, an export scan, then
    `GraceUI\graceui.dll` in the game's folder, which it loads), again every 250 ms for at most 30 s, but at once when no
    copy is installed there and none is loaded (graceui-sys's own rule, `GRACEUI_SYS_STOP_IF_ABSENT`, GraceUI D164); then
-   `connect` as `eldennet`, with its floor (GraceUI 0.2.137) and the caps it uses, and, connected, the F11 view, the
+   `connect` as `eldennet`, with its floor (GraceUI 0.2.166) and the caps it uses, and, connected, the F11 view, the
    Mark's hotkey and, on the main path, the conversation's surfaces with GraceUI's own fonts read from its folder
    (below; `surfaces state=… faces=… talk=… chord=… wake=…`). One log line, `connect ok=… outcome=… how=… looks=… installed=… graceui=… view=… mark=…
    mark_bound=… world=…` (`view=unbound` when F11 was taken first, with a line `view hotkey=unbound` beside it); a
@@ -76,6 +76,26 @@ T1 then runs, each state logged and written to the watch block for the launcher'
     (`first_reading state=running ms=…`); else Inert and its banner (`no_reading`, or the task's own reason).
 13. **Ready**: DataReady went to the core on C2; another module exporting `eldennet_instance_marker` is logged as a
     second copy that idles (the toast comes with GraceUI, ARCH §1.6). T1 ends.
+
+### With no game (O76; proposal 0014 §4)
+
+The dashboard's program loads the same DLL to show EldenNet's pages in the browser while the game is closed. It exports
+one struct, `eldennet_off_game` (en-proto's `offgame.hpp`), which T1 looks for in the process's own executable right
+after Pin; the game's executable exports no such name, so nothing else can take this path. Then:
+
+1. **Safety**: the anti-cheat check as above. The log is a file of its own, `logs\dashboard.log`, so that the last
+   session's stays as the game left it. No watch block, no crash filter, no watcher program.
+2. **Settings**, as above; `enabled = false` does not end it, since turning EldenNet on again is what the player may
+   have come for.
+3. T6, T10 and T11 start, then T7 to T9 as in the game. The core's first input is `CoreInput::OffGame`: it asks no
+   model for anything, says nothing and writes nothing. The store lists the account's saved characters (`saved
+   characters=… ready=…`) and the one played last is opened for reading alone (`browse slot=…`, `store_open`).
+4. **Connect** to the GraceUI the program loaded: the browser's view alone, with no F11 view, no Mark and none of the
+   conversation's surfaces (`connect … path=off_game`), whatever `overlay.connect` says.
+
+The struct holds the answer for the program: `Open`, or `Failed` with the reason (another release's program, anti-cheat,
+no data folder, no GraceUI). When the program sets `stop`, the file read is closed, and once T11 has written every
+setting, or two seconds later, the answer is `Stopped` and the program may end the process.
 
 The watch block's states for this start, `reader` and `first_reading`, were appended to en-proto's list; `register`
 and `first_tick` keep their numbers there for the game's task, which nothing enters now (R1, retired 2026-11-22,
@@ -122,8 +142,16 @@ spikes.
   recorded), hands each change and each of Augur's events of
   the step to the F11 view's rings, and notes a stall (a running task with no snapshot for 5 s; WHY§175). A probe build honours the launcher's
   crash request (S0-D's `s0d-crash`) on this thread.
-- **T10, the watcher**, repeats the anti-cheat module check every 60 s and notes `ersc.dll` (C14). Hot reload waits
-  for content.
+- **T10, the watcher** (`watcher.cpp`), repeats the anti-cheat module check and looks for `ersc.dll` (C14), every 5 s
+  in the first two minutes, while other mods are still being loaded, then every 60 s. What it has seen once it never
+  forgets, and a list of modules Windows would not give counts as no answer: at the start EldenNet then stays off
+  (`safety modules=0`), and later the next look asks again. From T1's read on it watches the overrides folder, and all
+  below it, by Windows' change signal, and the data folder for one made, renamed or deleted later. Half a second after
+  the last change, 5 s after the first at most (`settle.hpp`), it reads the whole folder as T1 did and, where it
+  differs, makes the content's parts (en-core's `content_again.hpp`; `content_again files=… refused=… ok=… ms=…`). T6
+  takes the newest once no conversation is open and no write of the editor's is on its way (`content_load why=files …
+  held=…`), `held` counting the player's own files refused as they stand, whose versions before stay in use (NPC §4.7).
+  `config\` is read at the start alone.
 - **Own-initiative lines** (v0.4 slice 3): T2's `push_render` publishes each render feed into a triple buffer
   (en_shell's `Latest`, C3), which T6 takes each wake and hands, with whether the newest snapshot's camera group reads,
   to the surfaces (`overlay_show`), which draw the model's barks in the feed and as labels and answer `BarkShown` and
@@ -139,6 +167,13 @@ spikes.
   counts); T11 writes `ELDENNET <event> key=value ... t=<ms since T1's start>` to `logs\eldennet.log`, rotated past
   1 MiB with one older file kept. A line holds numbers and words only (`[A-Za-z0-9_.+-]`, at most 48 characters):
   anything else a caller passes is written as `redacted`, so no path, user name or text can reach the log.
+  Beside it T11 writes the model calls' two files (O240; en_shell's `callfiles.hpp`), as SkyrimNet keeps them: every
+  request as it went out in `requests.log` and every answer as it came in `replies.log` (`dashboard-…` off game), whole,
+  masked as AI › Payloads masks (PV5). Each run begins them anew and keeps the last run's as `….1.log`; one past 32 MiB
+  is moved aside likewise; a forget deletes them all; no report, page or stream reads them. A request answering a line
+  in which a name was typed askew says how it was read (`names_read`), as its entry on the page does; `eldennet.log`
+  never does. T6 posts the entries
+  (`ai_pump`), at most 16 MiB waiting, and a write that fails is logged once (`call_files op=write ok=0`).
 
 ## GraceUI on T6 (part 12; `overlay.cpp`)
 
@@ -150,8 +185,8 @@ After each wake, once T1 has published the connection:
   pause badge**, "EldenNet paused (multiplayer)", likewise under key 2, withdrawn by an empty text. Each is logged
   (`notice what=banner|badge … status=…`).
 - **The world-state claims** (GraceUI D78), sent when they change (`world flags=…`): the title and loading from the
-  core's phase, multiplayer from the badge or the gate's session reasons, the anti-cheat from C14; danger and a game
-  menu are v0.1's stand-ins (en-overlay's `world.hpp`).
+  core's phase, multiplayer from the badge or the gate's session reasons, the anti-cheat from C14, danger from the
+  core (`Conversation::danger`); a game menu is a stand-in (en-overlay's `world.hpp`).
 - **The Mark** (O90): GraceUI's hotkey `mark` on Pause, registered when the launcher's console holds Pause (or at
   connect with `debug.panel`), then, once it is bound, the watch block's ring asked for (`marks source=asked`, then
   `source=eldennet` once the launcher has let its key go and handed it over; with no console, at once). Each press is
@@ -178,36 +213,51 @@ After each wake, once T1 has published the connection:
   every other key and table kept, comments not; a file the parse refuses is never written over) and writes it beside
   and renames it over (`settings_write ok=… keys=… why=…`). T6 does no file work for the pages.
 - **The AI pages** (`ai.cpp`; PAGES §4.6.2, ARCH §11): T1, on the main path after Safety, reads `providers.toml` and
-  `secrets.toml` from the config folder, `models.toml` from `content\eldenring\` beside the DLL, and makes en-llm's
+  `secrets.toml` from the config folder, the presets from a `models.toml` in `content\eldenring\` beside the DLL or,
+  without one, those built in (en-llm's `shipped_models()`; `models=` says which, 1 for the file), and makes en-llm's
   WinHTTP transport (the system's `winhttp.dll` by its full path); `ai_files providers=… models=… secrets=…
   transport=…`. T6 parses them with en-llm (`ai_config result=ready|missing|refused …`, a refusal by its file and line
   alone with the refusal's kind, `why=credentials|query|plain_public|plain_cloud|plain_key|scheme|other`, never its
   message; the pages say why in words, by the line), fills the space's `AiFacts` each wake (the files' parts only when they change; the
   configuration's `revision`, which rises with each edit taken; what each provider listed at its newest answered list,
-  for the pickers alone, never logged), sets the preset's row from the file, and takes the space's changes and
-  requests: the preset and Add the preset's provider (`ai_change what=preset|add`: providers.toml's `preset`, the
-  preset's missing providers added with their keys in `secrets:<id>`), a provider of one's own (`what=add_own`:
-  OpenAI-compatible; local when reached by http:// on this PC or the home network, with no key's place, which this PC's
-  may get on its row once a call asks for a key and the home network's never; else cloud with its key in
-  `secrets:<id>`), a job's pick (`what=model|provider|model_reset`: its `[slots.<slot>]` provider and model, on the
-  provider the space names, a fallback with no provider of its own kept where it was, or the table gone), a key on a
-  row (`what=key name=… set=…`: cleaned, the request's copy overwritten; a provider with no key's place gets
-  `secrets:<id>` first, `what=key_place`, but only once a call was refused for want of a key; never one whose address
-  is http:// to another computer or whose key is an environment variable's), Remove on a row (`what=remove`: only a provider no job uses, with the keys no
-  remaining provider names), each checked by parsing the result first and then posted to T11, which makes the same change on the file as it is then
-  (`ai_write file=providers|secrets ok=… why=…`; secrets.toml written with an access list for this user alone,
-  `write_private`). The self-test and the model list run on en-llm's handle (T7–T8), which T6 makes when one first
-  needs it (`ai_service ok=1 workers=…`) and tells the core's gate at each wake; its notify sets T6's wake. Each run's
-  end is one line of words and numbers (`selftest result=passed verdict=quick … first_token_ms=… tps=…`,
-  `models_list providers=… passed=…`). en-llm's own log lines are not taken (a server's message could reach them).
+  for the pickers and its row alone, never logged), and takes the space's changes and requests. Each is one edit of
+  `providers.toml` (en-llm's `ProvidersEdit`), logged as `ai_change what=…`: where models run (`where`; a job still on
+  the side left follows Dialogue, `jobs_kept`, and the picks made on a side come back with it this session,
+  `jobs_back`), a service EldenNet knows with its key
+  (`add_service`), one of the player's own (`add_own`: OpenAI-compatible, under an id of its own that never comes from
+  its address; local when reached by http:// on this PC or the home network, with no key's place, which this PC's may
+  get on its row once a call asks for a key and the home network's never; else cloud with its key in `secrets:<id>`),
+  a job's pick (`provider|model|job_reset`: a provider is all it needs), the jobs of a server of the player's own that
+  refused a title (`named`: by the model it holds loaded, or the first it lists; a try-out that met the refusal runs
+  again; a cloud service's refusal is told on the page instead), every job on one (`all_jobs`), Remove (`remove`:
+  the jobs it did go to another one where there is one), and a key on a row (`key name=… set=…`: cleaned, the request's
+  copy overwritten; a provider with no key's place gets `secrets:<id>` first, `key_place`, but only once a call was
+  refused for want of a key; never one whose address is http:// to another computer or whose key is an environment
+  variable's). Each is checked by parsing the result first and then posted to T11, which makes the same change on the
+  file as it is then (`ai_write file=providers|secrets ok=… why=…`; secrets.toml written with an access list for this
+  user alone, `write_private`).
+  Nobody has to press anything for the first set-up: a provider is asked for its models when it is added, when its key
+  is set and when the pages with the tables open (`models_list result=answered listed=… loaded=… ms=…`, one line a
+  provider), and while they are open and the player runs servers of their own with none on this PC yet, this PC is
+  searched for one every fifteen seconds (`servers_found result=ok found=… added=… ms=…`; 127.0.0.1 alone, over once
+  one was found or removed). While nobody does Dialogue, the first provider that may answer does every job at
+  once (`jobs_server`, `jobs_preset`, `jobs_service`), with no model asked for: a server of the player's own before a
+  service, which costs money, and one that has listed its models before one that has not. A server that got the jobs so,
+  before it had ever answered, gives them up to one that does, should it not answer when it is asked. The lists, the search and Try every job run on en-llm's
+  handle (T7–T8), which T6 makes when one first needs it (`ai_service ok=1 workers=…`) and tells the core's gate at
+  each wake; its notify sets T6's wake. A try-out's end is one line of words and numbers (`selftest result=passed
+  verdict=quick … first_token_ms=… tps=…`). en-llm's own log lines are not taken (a server's message could reach
+  them).
 - **The first conversation** (`conversation.cpp`, `ai.cpp`, `overlay.cpp`; WHY§364, part C): T1, on the main path,
   reads the overrides folder (`%APPDATA%\EldenNet\overrides\`, DESIGN §11.4: every `.toml`, `.md` and `.j2`, each
   within its cap) and
   the realm, the game's; `ELDENNET_TEST_REALM=eval` in the environment is the tests' switch, which a probe build alone
   takes and the release DLL refuses (`realm asked=eval accepted=0`), so a test persona never resolves in a player's
   game (NPC §2.1). T6 loads them into the core after the shipped content (`content_load ok=… personas=… bound=…
-  warnings=… disabled=…`, the last the personas the overrides' `disable.toml` turned off, ARCH §11.6); the first error or warning is shown once as a GraceUI notice (key 5, 15 s) naming its file, key and
-  line in fixed words, never the text (NPC §4.7). Each load, at the start and after a write of the profile editor's, is
+  warnings=… disabled=… checks=…`: the personas the overrides' `disable.toml` turned off, ARCH §11.6, and whether the
+  content holds a checks record for the running build, without which every check is unknown); the first error
+  or warning is shown once as a GraceUI notice (key 5, 15 s) naming its file, key and line in fixed words, never the
+  text (NPC §4.7). Each load, at the start, after a change in the folder and after a write of the profile editor's, is
   recorded for Content packs (en-core's `record_load`, PAGES §4.6.9) in T6's `ContentView`, with the files the read left
   out (a link, a folder nested too deep, past 256 files, or unreadable) by their paths relative to the folder (64
   named at most, the rest counted), which en-overlay's space publishes. Each step's
@@ -250,7 +300,7 @@ After each wake, once T1 has published the connection:
   result=refused why=paused`), and a draft is blocked with en-proto's `kAiPausedDraft`. Never stored: every start has it
   off. The tests' switch, `ELDENNET_TEST_PAUSE=on` in the environment, pauses from T6's start in a probe build alone;
   the release DLL logs `ai_pause asked=test accepted=0` and refuses. The pages bind it (`overlay.cpp`): each wake
-  `SpaceFacts::calls` is `ai_calls` and `SpaceFacts::ai_paused` is `ai_paused` (AI › Requests, Home's Model calls card
+  `SpaceFacts::calls` is `ai_calls` and `SpaceFacts::ai_paused` is `ai_paused` (AI › Payloads, Home's line on the calls
   and the Status card's line); the space's `ai.pause`, GraceUI's quick switch, comes as an `AiRequest` of kind Pause,
   which `ai_request` hands to `ai_pause` whether or not the AI files are read (`page what=command name=ai.pause key=on
   result=ok`); and the space refuses `selftest.run` and `models.list` itself while paused, in en-proto's
@@ -313,6 +363,11 @@ the old (`ok=0 key=…`): the log names the key, never its value. No page offers
 later increments (`autonomy`, `pacing`, `ui`, `pools`, `budget`, `safety`, `hotkeys`, `augur`, `reactions`, `allow`)
 are accepted as tables and not read yet. `ELDENNET_APPDATA`, in the environment, stands for `%APPDATA%` (development and the tests,
 as the launcher's `--appdata` does).
+
+## A saved bug report
+
+A bug report saved in game (Tools › Bug report) is written by T11 to `%APPDATA%\EldenNet\reports\eldennet-report-<day>.txt`
+(`win/report.cpp`, `logger.cpp`), or under the next free name of the day, never over another.
 
 ## The recorder (ARCH §7.5, numbers only)
 

@@ -1,5 +1,5 @@
 #pragma once
-// The model calls' record and Pause AI (PAGES §4.6.1's Model calls card and Pause AI, §4.6.2's AI › Requests; D15,
+// The model calls' record and Pause AI (PAGES §4.6.1's Model calls card and Pause AI, §4.6.2's AI › Payloads; D15,
 // D18; roadmap S11.4.a): one row per call EldenNet made this session and the session's usage, as en-core builds them
 // (calls.hpp there) and the DLL keeps them on T6, in plain data that en-overlay's space publishes (it links no en-core,
 // ARCH §2.3); and the words the pages show for them and for a call Pause AI refused. Every word a player reads here is
@@ -10,10 +10,12 @@
 // a server's message (a call's failure is its error class and HTTP status alone). A call's payload, its prompt as sent
 // and its whole answer (a reply's Recall line among it, O181), lives apart, in payloads.hpp, kept by the DLL for the
 // rows kept here and shown on AI › Payloads alone (O183 to O187). Ids are the configuration's: providers.toml's
-// provider ids and the models it names, a model id that looks like a path left out (PV5, as AI › Models' pickers leave
-// one out).
+// provider ids and the models it names, a model id that looks like a path left out (PV5, as AI › Models and servers'
+// pickers leave one out).
+#include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -31,12 +33,12 @@ inline constexpr std::uint64_t kCallHourMs = 3'600'000;  // "this hour": the las
 // profile drafts, and the rest arrive with their features.
 enum class CallPurpose : std::uint8_t {
   Reply,          // "reply": the Tarnished's line answered
-  OwnInitiative,  // "own-initiative line": an NPC's own line
+  OwnInitiative,  // "unasked line": an NPC's own line
   CallOut,        // "call-out reply"
   PreparedBatch,  // "prepared-line batch": lines for a pool
   Memory,         // "memory work"
   SelfTest,       // "self-test": its two requests and the model lists it asks for
-  ModelList,      // "model list": a provider's list, asked from AI › Providers (ours)
+  ModelList,      // "model list": a provider's list, asked from AI › Models and servers (ours)
   ProfileDraft,   // "profile draft": the profile editor's draft helper (ours)
   Decision,       // "decision": a decision call on the `decisions` slot (ARCH §11.8), whom the Tarnished's line
                   // addresses in v1 (ours)
@@ -61,6 +63,23 @@ enum class CallOutcome : std::uint8_t {
   Answered,       // "answered": answered where nothing is for the screen (the self-test, a model list, a draft; ours)
 };
 inline constexpr std::size_t kCallOutcomes = 9;
+inline constexpr std::size_t kCallLightIds = 3;
+inline constexpr std::size_t kCallNamesRead = 4;       // the names a row keeps, and each of their two texts' bytes
+inline constexpr std::size_t kCallNameMaxBytes = 48;
+
+// A name read for what the Tarnished typed (knowledge/aliases.toml's `names`; Lore's B87): "malania" as "malenia".
+struct NameRead {
+  std::string typed;  // as it stood in their line
+  std::string name;   // the name's own word, in lower case
+
+  friend bool operator==(const NameRead&, const NameRead&) = default;
+};
+
+// What came of a light check's catch (O224; K286 h): the reply asked again with its reminder, a reply turned aside,
+// a line cut short before the caught sentence, or the sentence, line or entry left out (an own line's first sentence,
+// a prepared line, what a memory job keeps).
+enum class LightEnd : std::uint8_t { Again, Aside, Cut, Dropped };
+inline constexpr std::size_t kLightEnds = 4;
 
 // One call. A reply is one row whatever it took: en-llm's retries, its fallback and a backup (one request), and the
 // conversation's one regeneration after a lint hit (a second request), with their attempts and tokens summed.
@@ -85,7 +104,15 @@ struct CallRow {
   ErrorClass error = ErrorClass::None;
   int http_status = 0;               // with the error: the last attempt's (or the list's) HTTP status, 0 when none came
   std::string text;                  // the displayed text, once a page was shown (PV4): never anything else
-  // System › Traces' two (traces.hpp; AI › Requests shows neither): from at_ms to its first request's first attempt
+  // The light check's catches in the call's answer (O224; K286 h): how many sentences or lines it caught, by what
+  // came of each (LightEnd's order), and the short ids of the keys, sorted, none twice, at most kCallLightIds; never a
+  // word.
+  std::array<std::uint32_t, kLightEnds> light{};
+  std::vector<std::string> light_ids;
+  // The names read for what was typed in the line the call answers, at most kCallNamesRead: for the page and for
+  // requests.log, which hold the line itself; never for eldennet.log.
+  std::vector<NameRead> names_read;
+  // System › Traces' two (traces.hpp): from at_ms to its first request's first attempt
   // sent, -1 until that request ended or when none left; and, for a line, to its first page's showing, -1 before.
   std::int64_t queue_ms = -1;
   std::int64_t first_page_ms = -1;
@@ -125,14 +152,18 @@ struct CallsView {
 
 // ---- The words the pages show (drafts for the owner's review) ----
 
-[[nodiscard]] const char* words(CallPurpose p) noexcept;  // "reply", "own-initiative line", ..., "profile draft"
+[[nodiscard]] const char* words(CallPurpose p) noexcept;  // "reply", "unasked line", ..., "profile draft"
 [[nodiscard]] const char* words(CallOutcome o) noexcept;  // "waiting", "shown", "not shown", ..., "answered"
+[[nodiscard]] const char* words(LightEnd e) noexcept;     // "asked again", "turned aside", "cut short", "left out"
 // The error class in words, a sentence of ours, as the row drawer says why (an HTTP status tells a server that could
 // not be reached, 0, from one that failed); empty for None.
 [[nodiscard]] const char* error_words(ErrorClass e, int http_status) noexcept;
 // Names for logs and tests: "reply", "own_initiative", ...; "waiting", "shown", "not_shown", ...
 [[nodiscard]] const char* to_string(CallPurpose p) noexcept;
 [[nodiscard]] const char* to_string(CallOutcome o) noexcept;
+// "again", "aside", "cut", "dropped"; and back, none for any other text.
+[[nodiscard]] const char* to_string(LightEnd e) noexcept;
+[[nodiscard]] std::optional<LightEnd> light_end_of(std::string_view name) noexcept;
 
 // Whether a model id the configuration names may be shown on a row (PV5): 1 to 200 bytes, printable, and nothing that
 // looks like a path (a backslash, a leading '/' or '~', a drive's letter, "/Users/" or "/home/"), since a local

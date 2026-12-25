@@ -37,8 +37,10 @@
 
 #include "en/gal/builds.hpp"
 #include "en/gal/derive.hpp"
+#include "en/gal/foes.hpp"
 #include "en/gal/ids.hpp"
 #include "en/gal/layout.hpp"
+#include "en/gal/layout_look.hpp"
 #include "en/gal/pe.hpp"
 #include "en/gal/recipes.hpp"
 #include "en/gal/report.hpp"
@@ -874,7 +876,11 @@ struct WorldLine {
 // One event of Augur's, against the tester's presses.
 struct WorldEvent {
   static constexpr std::uint32_t kTalkStarted = 1, kTalkEnded = 2, kLineStarted = 3, kLineEnded = 4;
-  std::uint32_t kind = 0;           // one of the four above (0: the row is empty)
+  // The thirty-fifth round's, told by the round itself beside Augur's four (no kind of Augur's): the first frame
+  // after a talk's end in which the offer to talk is on screen again, when the game lets the player act. Its
+  // held_ms is the time since that talk's end.
+  static constexpr std::uint32_t kTalkFree = 5;
+  std::uint32_t kind = 0;           // one of the five above (0: the row is empty)
   std::uint32_t span = 0;           // the marks passed when it came
   std::uint32_t since_mark_ms = 0;  // the time since that mark (before the first: since the reader's first frame)
   std::uint32_t line = 0;           // a line's: its id, the record's line number
@@ -884,7 +890,28 @@ struct WorldEvent {
   bool record = false;              // a talk's start: the talk record was among its signals
   std::uint32_t held_ms = 0;        // a talk's end: how long Augur says it held
 };
+// The thirty-fifth round, "the menus by family" (Engine's K211): what the reader's frames read of the leads for
+// the game's menus (ErBackend::WorldAlone::MenuLeads, in the catalogue's order) and of the menus' open kinds
+// beside them, as one row for each different value a lead took in a span: the lead, the span, the value, the
+// frames it stood, and the time since the span's mark at its first and at its last frame. Fixed rows.
+struct WorldMenuLeads {
+  static constexpr std::size_t kLeads = 4;    // the three leads kept (K264), then the menus' open kinds
+  static constexpr std::size_t kRows = 512;
+  struct Row {
+    std::uint8_t lead = 0, span = 0;
+    std::uint32_t frames = 0;        // 0: the row is empty
+    std::uint64_t value = 0;
+    std::uint32_t first_ms = 0, last_ms = 0;
+  };
+  bool on = false;                   // the plan asked for it
+  std::uint64_t asked = 0, failed = 0;  // frames that tried the leads, and in which an object was not reached
+  std::array<std::uint32_t, kLeads> read{};  // by lead: frames that read a value
+  std::uint32_t n = 0;               // rows in use
+  std::uint64_t more = 0;            // readings that found no row
+  std::array<Row, kRows> rows{};
+};
 struct WorldEvents {
+  WorldMenuLeads menus;
   static constexpr std::size_t kRows = 96;   // the events kept, in the order they came
   static constexpr std::size_t kSpans = 16;  // as WorldRead's: before the first mark, then after each of fifteen
   static constexpr std::size_t kSeen = 32;   // rows of `kinds` and of `hands`
@@ -1015,6 +1042,7 @@ struct WorldRead {
   std::uint64_t level_changes = 0;         //   another than in the frame before
   std::uint64_t name_frames = 0;           // a name of one to sixteen letters
   std::uint64_t name_changes = 0;          //   of another length than in the frame before
+  std::uint32_t name_letters = 0;          //   how many, the last time: for the tester to say whether it is so
   // The main player's focus and stamina through the layout (the twenty-second round): no value is written.
   std::uint64_t fp_frames = 0;             // frames with the focus and its most
   std::uint64_t fp_over = 0;               //   of them: the most nothing, or the focus above it
@@ -1438,6 +1466,149 @@ struct FollowFound {
 // stretch equal to the character's name, which the tape reads for this and never writes, is zeroed with no length.
 // Then, for each target, the 32-bit fields that changed since its last look go on the tape with their new values.
 // These are the tape's own counts; the tape itself is a file of records beside the report (TapeSeek's format).
+// The survey of the game's two stores of tables (plan 20, the first focused job; Engine's K303): what a walker of
+// the probe's own found there, by counts, ids and lengths. The rows are flat lists of numbers, so many columns a
+// row (TablesSeek's constants name them):
+//   lists (8): the word of the store's object the list stands behind (0xFFFFFFFF: the store's own object); where its
+//     first table's word stands and the step between tables' words (params), 0 and 8 (text); its entries; its level
+//     (2: its entries are lists themselves); and the tables, the nothings and the failures among its entries.
+//   counts (3): a list's row, a place in the store's object, and the number there, where it may be the list's count.
+//   shapes (9): the blocks that agreed on it; then, of a text block, where its groups' count stands, where its
+//     groups begin, 0, a group's size and the order of its three numbers (0 to 5: the places of index, first id and
+//     last id); of a param block, 0xFFFFFFFF, where its row references begin (or the word they stand behind), 1 for
+//     behind, a reference's size, 0, where in it the row's place stands and how wide, and 1 for an address.
+//   paths (4): the entries that took it; the pointers followed from an entry to its block (0 to 2), and where each
+//     stands in its object.
+//   stored (4): what a block's header stores (1 the groups' count, 2 the strings' count, 3 the groups' place, 4 the
+//     offsets' place, 5 the rows' count, 6 the rows' place, 7 the address of the list of strings, 9 a number less
+//     than 64 bytes past the end of the block's last string: its length; 10 the place of a param table's own name, at the
+//     end of its rows' data or just behind; and 8, of that list's own entries: 1 they
+//     are the strings' addresses, 0 their places in the block), where (0xFFFFFFFF: not stored, it follows what is
+//     before it), how wide, and the blocks that agreed.
+//   rows (10): the list's row, the entry (its place in the list; params: its word's place), the group (text, in a
+//     list of lists: the entry within, from 1), the state (0 nothing, 1 a table, 2 no table by any shape, 3 not
+//     readable, 4 a list); then of a text table its groups, its ids, the ids that have a string, its first and its
+//     last id, and the lengths of its first and last strings in units (the first in the high half; 0xFFFF: none);
+//     of a param table the pointers followed, its rows, a row's size, whether the block says its rows itself, its
+//     first and its last id, and the mark of its own name (FNV-1a, 32 bits; 0: none met): never the name.
+//   a sample: bytes as numbers of four bytes, after the tape's rule against text (its runs: a place, a length and a
+//     kind each): 1 the store's first bytes, 2 a block's header (never as far as a string or a row), 3 its first
+//     four groups or row references, 4 and 5 the objects on the way to it (to the pointer followed), 6 the classes
+//     of an object's words (no values), 7 the first bytes of an object where no table was found.
+// A look-up: an id the game named in the run (a line spoken, a kind of character near), and every table that holds it.
+//   text (6): the id, the list's row (0xFFFFFFFF: in no table), the entry, the group, which of the table's groups
+//     holds it, and its string's length in units (0xFFFE: in a group, with no string; 0xFFFF: not read).
+//   params (3): the id, the list's row (0xFFFFFFFF: in no table) and the entry.
+// The names' search (a job's `names`, Engine's K336), once a pass has told its tables: where in a kind's row the
+// number of its name stands, and in which tables of text the names lie. The job names the text's entries to search,
+// in the order EldenNet would. The sheets of rows that hold the kinds near are read whole, and of every 32-bit field
+// it is counted how many rows hold nothing, a number one of those tables has a string for, or another number: a
+// name's field is the one whose numbers are nearly all names. It is taken only where it stands out: with many different
+// numbers, and twice as many as the next field of any sheet; where two are close, or none will do, the counts say so
+// and no value of a row is kept (Engine's K345: rather a second run than a guess). Of the field taken, only the numbers
+// of the kinds that stood near are kept, and of a string only its length and two yes-or-no answers. A foe's bar brings
+// its own number of a name and the kind it stands for: the same name by two ways that share nothing.
+//   tables (6): the text's entry, whether a table is there, its ids, those with a string, its first and its last id.
+//   sheets (6): the params' list and the entry, its rows, a row's size, the rows read, and the kinds near it holds.
+//   fields (9): the sheet, the field's place; the rows that hold nothing (nought or less), a number with a string,
+//     one in a group with none, and one no table has; its different numbers (at most 1024, a little under the true
+//     count); and the first and the last of the job's tables that gave a string (their places in the job's order).
+//   by (4): the sheet, the field's place, the table (its place in the job's order) and the rows it gave a string for.
+//   answers (8): 1 a kind near, by its row, or 2 a foe's bar, by its own number; the kind; the sheet and the field's
+//     place (0xFFFFFFFF for a bar); the name's number; the table that gave it (its place in the job's
+//     order; 0xFFFFFFFF: none did); its string's length in units (0xFFFF: none); and what stands in the string (1 a
+//     "<", 2 a line's end, 4 another unit below a blank).
+struct TablesNames {
+  std::vector<std::uint32_t> tables, sheets, fields, by, answers;
+  std::uint32_t verdict = 0;         // 0 no field will do (so far), 1 one stands out, 2 two are too close
+  std::uint32_t sheet = 0, at = 0;   // the field taken, where one stands out
+  std::uint32_t bars_wanted = 0;
+  std::uint32_t left = 0;            // sheets not read to their end, and kinds and bars not answered yet
+};
+// The sheets' search (a job's `sheets`, for package 53), once a pass has told its tables: of each param table the job
+// names by its number in the game's list, which fields hold numbers of texts and of which text tables; by which fields
+// a row stands in the world, told by the rows near which the player stood at each press; and whether the lines spoken
+// are rows of it; and which fields hold numbers of event flags. Counts and places: of a row only its own id, where the
+// player stood by it or a line was it, of the texts that its fields name the table and the length, and of the flags
+// whether they are set. No value of a field is kept, and no text.
+//   sheets (5): the param table's number, its rows, a row's size, the rows read, and the fields told of it.
+//   fields (12): the sheet (its place in the job's order), the field's place; the rows that hold nothing (nought or
+//     less), an id of some text table (with a string or not), and another number; its different ids (at most 1024, a
+//     little under the true count); and the three text tables with most of them, each its number and the rows.
+//   arrivals (5): the press; the map's number, as the player's character has it, and the player's place in that map
+//     in decimetres (three; below nothing as two's complement; 0xFFFFFFFF: no number).
+//   places (8): the press, the sheet; where in the row the map's number stands and how (0 as the character has it,
+//     1 byte by byte; 2 and 3 the same, in a square of the open country beside the player's own), where the place's
+//     three numbers stand; the nearest row's id, how far it is in decimetres, and how many rows are within three
+//     hundred metres along each axis. The nearest first, 32 at most a sheet and a press.
+//   answers (8): 1 a line spoken or 2 an arrival; the line's number or the press; the sheet, the row's id, and how
+//     far the line's number is above it (0: the row is the line's own); the field's place, the text table and the
+//     string's length in units (0xFFFFFFFF: none). Of an arrival, the four nearest different rows of each sheet.
+//   flags (6): the sheet, the field's place; the rows whose number is a flag that is set, one that is not, and of no
+//     flag the game keeps; and the different flags (at most 1024, as above).
+//   lit (5): the press, the sheet, the row's id, the field's place, and whether that flag is set (1, 0; 0xFFFFFFFF: no
+//     such flag).
+struct TablesSheets {
+  std::vector<std::uint32_t> sheets, fields, arrivals, places, answers, flags, lit;
+  std::uint32_t lines = 0;           // the lines spoken that were asked for
+  std::uint32_t left = 0;            // sheets, arrivals, lines and answers not gone through yet
+};
+struct TablesSample {
+  std::uint32_t what = 0, list = 0, slot = 0;
+  std::vector<std::uint32_t> words, runs;
+};
+struct TablesStore {
+  bool there = false;                // the store's static held an object
+  std::uint32_t span = 0;            // bytes of it that were copied
+  std::vector<std::uint32_t> lists, counts, shapes, paths, stored, rows;
+  std::uint32_t rows_more = 0;       // rows beyond the cap
+  std::vector<TablesSample> samples;
+  std::uint32_t tables = 0, nulls = 0, failed = 0;
+  std::uint64_t items = 0;           // text: groups; params: rows
+  std::uint64_t strings = 0, present = 0;  // text: ids, and ids with a string
+  std::uint32_t searches = 0, shape_searches = 0;  // whole searches of a way, and of a shape, that found nothing
+};
+struct TablesFound {
+  std::uint32_t passes = 0, asked = 0;
+  std::vector<std::uint32_t> pass_ms, pass_copies;  // each pass: its end since the walker's first step, its copies
+  std::uint64_t copies = 0, refused = 0, cuts = 0;
+  std::uint64_t dropped = 0;         // parts of the walk that did not fit one step's share of copies, left out
+  std::uint32_t differ = 0;          // rows of the last pass that differ from the pass before
+  bool capped = false;               // the last pass ended at its cap of copies
+  std::uint32_t ids_kept = 0;        // param ids held for the look-ups
+  TablesStore text, params;
+  std::vector<std::uint32_t> text_lookups, param_lookups;
+  std::uint32_t text_wanted = 0, param_wanted = 0;
+  std::optional<TablesNames> names;  // where the job asks for the names' search
+  std::optional<TablesSheets> sheets;  // where the job asks for the sheets' search
+  // Where the job asks for items' names, 5 numbers an item: its kind (proto::ItemKind), its name's number, the first of
+  // the job's tables of that kind with a string for it (0xFFFFFFFF: none has one), the string's length in UTF-16 units
+  // (0xFFFE: a table has the number and no string; 0xFFFF: no table has it, or it did not read), and its marks (as the
+  // names' answers have them).
+  std::vector<std::uint32_t> item_lookups;
+  std::uint32_t items_wanted = 0;
+  // Where the job asks for ids (its `ranges`): of each group of those tables of text, 3 numbers: the text's entry, the
+  // group's first id and its last. Ids of texts, never a text: the place where a field of an object holds one of
+  // them is then looked for in the tape, with the game closed.
+  std::vector<std::uint32_t> text_ranges;
+  std::uint32_t text_ranges_more = 0;  // groups beyond the cap
+};
+
+// The watch of small numbers (plan 21, the place's job; lodestar_trial.hpp's SmallWatch). Of a few statics' objects,
+// their first bytes as 32-bit words, looked at from the round's start, the title and the loading screens among them,
+// where the tape may not look (no name to take out). Only a word that reads below kSmall, or all ones, is told:
+// no letter of any text is such a number, so nothing of a name or of the game's text can stand in a row.
+//   words: rows of 6: the object (its place among the round's), the word's offset, the values seen (bit n: n),
+//     whether it read all ones, its changes, and the looks in which it read anything else (never told what).
+//   events: rows of 6: milliseconds since the first look, the marks passed, the object, the offset, from, to
+//     (all ones as it is). A word's changes beyond its share, and all beyond the cap, are counted in `events_more`.
+struct SmallFound {
+  std::uint32_t looks = 0, absent = 0;  // looks; and an object that was not there or did not read, each time
+  std::vector<std::uint32_t> looks_by;  // looks, by the marks passed
+  std::vector<std::uint32_t> words, events;
+  std::uint32_t events_more = 0;
+};
+
 struct TapeFound {
   std::uint32_t looks = 0;          // looks taken
   std::uint32_t held = 0;           // looks not taken: the name was not read (fail closed)
@@ -1468,7 +1639,10 @@ struct TapeFound {
   std::uint32_t restless = 0;       // targets whose address changed more often than the restless count
   std::uint64_t wide_runs = 0;      // runs of UTF-16 text zeroed (sightings)
   std::uint64_t narrow_runs = 0;    // runs of ASCII text zeroed
-  std::uint64_t name_hits = 0;      // stretches equal to the name zeroed
+  std::uint64_t name_hits = 0;      // stretches equal to the name zeroed, and the cuts below that met one
+  std::uint64_t name_cuts = 0;      // copies in which the name's own field was cut by its place
+  std::vector<std::uint32_t> moved;  // by compared root: bit n, it read differently at the end of span n than at its
+                                     //   beginning (a job file's `changed`)
   std::uint64_t account_hits = 0;   // account ids zeroed (eight bytes by their prefix), and their lower halves
   std::uint64_t account_low_hits = 0;  //   met alone and zeroed
   std::uint32_t accounts = 0;       // different account ids met
@@ -1590,10 +1764,19 @@ struct Found {
   std::optional<TalkFound> talk;               // the talk's number and the line's text
   std::optional<FollowFound> follow;           // the follow (the twenty-eighth round)
   std::optional<TapeFound> tape;               // the tape (the twenty-ninth round)
+  std::optional<TablesFound> tables;  // the survey of the two stores of tables (plan 20)
+  std::optional<SmallFound> small;    // the watch of small numbers (plan 21)
+  std::optional<LayoutFound> layout;  // a job's readings through the build's table (layout_look.hpp)
+  std::optional<StoresFound> stores;  // and what EldenNet's own reader made of the two stores of tables (package 52)
   std::optional<SummonsFound> summons;         // the summoned spirits through the layout
   std::vector<KindTold> subtitle_talk, subtitle_event;  // the subtitles' two states, as kinds are told
   std::optional<CostFound> cost;
   std::vector<InvariantFound> invariants;
+  // The foes watch (the thirty-sixth round, en/gal/foes.hpp): the round's tally, the flags it watched in the
+  // tally's order, and whether the episodes' words were left out so that the report could be written.
+  std::shared_ptr<const WorldFoes> foes;
+  std::vector<FoeFlagTold> foe_flags;
+  bool foes_words_cut = false;
 };
 
 // Runs the offline recipes on an image read from its file. `builds` may be null (the build is then unknown). With

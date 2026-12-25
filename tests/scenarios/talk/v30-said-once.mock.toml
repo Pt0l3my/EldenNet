@@ -1,0 +1,12 @@
+# V30: the stand-in's replies, plain on purpose: none tells the thing that the test counts.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "As well as most do."
+
+[[reply]]
+text = "That is a long tale."
+
+[[reply]]
+text = "Think on it a while."

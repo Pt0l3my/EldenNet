@@ -24,18 +24,62 @@ TEST_CASE("watch block: the creator constructs and initialises it, magic last; a
   CHECK_FALSE(valid(*b));  // the block before the read round's plan was appended: refused as well
   b->header.version = 2;
   CHECK_FALSE(valid(*b));  // and the one before the round's verdicts were
+  b->header.version = 3;
+  CHECK_FALSE(valid(*b));  // and the one before the moments for a picture
+  b->header.version = 4;
+  CHECK_FALSE(valid(*b));  // and the one before the looks' bits and the pictures' cost
+  b->header.version = 5;
+  CHECK_FALSE(valid(*b));  // and the one before a job file's job
+  b->header.version = 6;
+  CHECK_FALSE(valid(*b));  // and the one before the game's dashboard
+}
+
+TEST_CASE("watch block: a job file's job is appended, and comes out as it went in") {
+  CHECK(offsetof(Block, probe_job_again) == 584);  // after the pictures' cost
+  CHECK(offsetof(Block, probe_job_id) == 600);
+  CHECK(kPlanJobFile == 24);
+  CHECK(is_plan(kPlanJobFile));
+  CHECK(is_pictured(kPlanJobFile));
+  alignas(Block) unsigned char page[kBlockSize] = {};
+  Block* b = ::new (page) Block();
+  initialise(*b, 1);
+  CHECK(job_of(*b).id.empty());
+  Job job{"place-2", 3, true, job_sum("the file"), {}};
+  job.sha256[31] = 0xAB;
+  set_job(*b, job);
+  const Job back = job_of(*b);
+  CHECK(back.id == "place-2");
+  CHECK(back.again == 3);
+  CHECK(back.sheet);
+  CHECK(back.sum == job.sum);
+  CHECK(back.sha256 == job.sha256);
+  set_job(*b, Job{std::string_view("0123456789012345678901234567890123456789"), 0, false, 0, {}});
+  CHECK(job_of(*b).id == "0123456789012345678901234567890");  // cut to the field, its NUL kept
+  CHECK(job_sum("") == 0xCBF29CE484222325ull);  // FNV-1a's own published values
+  CHECK(job_sum("a") == 0xAF63DC4C8601EC8Cull);
+  CHECK(job_sum("foobar") == 0x85944171F73967E8ull);
+}
+
+TEST_CASE("watch block: the game's dashboard is appended, not served and without a tab until EldenNet writes it") {
+  CHECK(offsetof(Block, dash_port) == 664);  // after the job's hash
+  CHECK(offsetof(Block, dash_tabs) == 668);
+  alignas(Block) unsigned char page[kBlockSize] = {};
+  Block* b = ::new (page) Block();
+  initialise(*b, 1);
+  CHECK(b->dash_port.load() == 0);
+  CHECK(b->dash_tabs.load() == 0);
 }
 
 TEST_CASE("watch block: the read round's plan is appended, zero until the launcher writes it") {
-  CHECK(kVersion == 3);
+  CHECK(kVersion == 7);
   CHECK(offsetof(Block, probe_plan) == 464);  // after the Marks: no field moved
   CHECK(offsetof(Block, marks) == 200);
-  CHECK(sizeof(Block) == 472);
+  CHECK(sizeof(Block) == 672);
   alignas(Block) unsigned char page[kBlockSize] = {};
   Block* b = ::new (page) Block();
   initialise(*b, 1);
   CHECK(b->probe_plan.load() == kPlanRounds);
-  CHECK(b->header.size == 472);
+  CHECK(b->header.size == 672);
   b->probe_plan.store(kPlanSurvey);
   CHECK(valid(*b));
   CHECK(b->probe_plan.load() == 1);
@@ -55,12 +99,103 @@ TEST_CASE("watch block: the read round's plan is appended, zero until the launch
   CHECK(kPlanBody == 15);
   CHECK(kPlanReader == 16);
   CHECK(kPlanEvents == 17);
-  CHECK(kPlanCount == 18);
+  CHECK(kPlanFamilies == 18);
+  CHECK(kPlanFoes == 19);
+  CHECK(kPlanJobFile == 24);
+  CHECK(kPlanCount == 25);
+}
+
+TEST_CASE("watch block: the plans this build runs, and those with pictures; 20 to 23 are retired") {
+  for (std::uint32_t plan = 0; plan < kPlanCount + 4; ++plan) {
+    CAPTURE(plan);
+    CHECK(is_plan(plan) == (plan <= 19 || plan == 24));
+    CHECK(is_pictured(plan) == (plan == 19 || plan == 24));
+  }
+}
+
+TEST_CASE("watch block: the moments for a picture are appended, and the launcher's counts after them") {
+  CHECK(offsetof(Block, probe_moments) == 472);  // after the round's verdicts: no field moved
+  CHECK(offsetof(Block, probe_moment_kind) == 476);
+  CHECK(offsetof(Block, probe_moment_ms) == 480);
+  CHECK(offsetof(Block, shots_taken) == 488);
+  CHECK(offsetof(Block, shots_state) == 516);
+  alignas(Block) unsigned char page[kBlockSize] = {};
+  Block* b = ::new (page) Block();
+  initialise(*b, 1);
+  Moment m = last_moment(*b);
+  CHECK(m.count == 0);
+  CHECK(m.kind == kMomentNone);
+  CHECK(add_moment(*b, kMomentFlag, 12'345) == 1);
+  CHECK(add_moment(*b, kMomentEpisodeClose, 12'900) == 2);
+  m = last_moment(*b);
+  CHECK(m.count == 2);  // two since the launcher last looked: only the last is told
+  CHECK(m.kind == kMomentEpisodeClose);
+  CHECK(m.ms == 12'900);
+  CHECK(b->shots_taken.load() == 0);
+  CHECK(b->shots_state.load() == kShotsNone);
+}
+
+TEST_CASE("watch block: a moment's kind has our own label, and a number that is no kind has the plain one") {
+  CHECK(moment_label(kMomentTest) == "test");
+  CHECK(moment_label(kMomentFlag) == "flag");
+  CHECK(moment_label(kMomentEpisodeOpen) == "episode_open");
+  CHECK(moment_label(kMomentEpisodeClose) == "episode_close");
+  CHECK(moment_label(kMomentHealthZero) == "health_zero");
+  CHECK(moment_label(kMomentEpisode) == "episode");
+  CHECK(moment_label(kMomentMenu) == "menu");
+  CHECK(moment_label(kMomentLead) == "lead");
+  CHECK(moment_label(kMomentAfter) == "after");
+  CHECK(moment_label(kMomentSteady) == "steady");
+  CHECK(moment_label(kMomentPress) == "press");
+  CHECK(moment_label(kMomentNone) == "moment");
+  CHECK(moment_label(kMomentNote) == "note");  // the launcher's own, past the round's kinds
+  CHECK(moment_label(kMomentNote + 1) == "moment");
+  CHECK(moment_label(0xFFFF'FFFFu) == "moment");
+}
+
+TEST_CASE("watch block: the looks' bits and the pictures' cost are appended, and no field moved") {
+  CHECK(offsetof(Block, probe_looks) == 520);  // after the launcher's counts
+  CHECK(offsetof(Block, probe_look_bits) == 524);
+  CHECK(offsetof(Block, shots_private) == 528);
+  CHECK(offsetof(Block, shots_costs) == 532);
+  CHECK(offsetof(Block, shots_cost_ms) == 536);
+  CHECK(offsetof(Block, shots_copy_us) == 560);
+  CHECK(offsetof(Block, shots_encode_most_us) == 576);
+  CHECK(sizeof(Block) == 672);
+  alignas(Block) unsigned char page[kBlockSize] = {};
+  Block* b = ::new (page) Block();
+  initialise(*b, 1);
+  Look l = last_look(*b);
+  CHECK(l.looks == 0);
+  CHECK(l.bits == 0);
+  set_look(*b, 7, kLookSystem);
+  l = last_look(*b);
+  CHECK(l.looks == 7);
+  CHECK(l.bits == kLookSystem);
+  CHECK((kLookSystem & kLookBlind) == 0);
+  set_look(*b, 8, 0);
+  CHECK(last_look(*b).looks == 8);
+  CHECK(last_look(*b).bits == 0);
+
+  ShotCost c = last_shot_cost(*b);
+  CHECK(c.count == 0);
+  add_shot_cost(*b, 12'345, kMomentFlag, 4'000, 21'000);
+  add_shot_cost(*b, 14'400, kMomentAfter, 6'500, 18'000);
+  c = last_shot_cost(*b);
+  CHECK(c.count == 2);  // the last one's own figures
+  CHECK(c.moment_ms == 14'400);
+  CHECK(c.kind == kMomentAfter);
+  CHECK(c.copy_us == 6'500);
+  CHECK(c.encode_us == 18'000);
+  CHECK(b->shots_copy_us.load() == 10'500);  // both summed, and the longest of each
+  CHECK(b->shots_encode_us.load() == 39'000);
+  CHECK(b->shots_copy_most_us.load() == 6'500);
+  CHECK(b->shots_encode_most_us.load() == 21'000);
+  CHECK(b->shots_private.load() == 0);
 }
 
 TEST_CASE("watch block: what the round gathered, two bits a mark, in the room the plan's word left") {
-  CHECK(offsetof(Block, probe_gathered) == 468);  // in the tail the plan's alignment left: the size is as it was
-  CHECK(sizeof(Block) == 472);
+  CHECK(offsetof(Block, probe_gathered) == 468);  // in the tail the plan's alignment left
   alignas(Block) unsigned char page[kBlockSize] = {};
   Block* b = ::new (page) Block();
   initialise(*b, 1);
@@ -199,4 +334,29 @@ TEST_CASE("watch block: names") {
   CHECK(std::string(to_string(ProbeRequest::RetiredR1)) == "retired");
   CHECK(std::string(to_string(ProbeRequest::RetiredAbsent)) == "retired");
   CHECK(std::string(to_string(ThreadKind::Reader)) == "reader");
+}
+
+TEST_CASE("watch block: a picture's name is the time and our label, and nothing else passes the rule") {
+  using namespace en::proto::watch;
+  CHECK(shot_name(12'345, kMomentFlag) == "shot-000012345-flag.jpg");
+  CHECK(shot_name(1'234'567'890'123ull, kMomentSteady) == "shot-1234567890123-steady.jpg");
+  for (std::uint32_t kind = 0; kind < kMomentKinds; ++kind) {
+    const auto parts = shot_parts(shot_name(98'765, kind));
+    REQUIRE(parts.has_value());
+    CHECK(parts->ms == 98'765);
+    CHECK(parts->kind == kind);
+  }
+  CHECK(shot_parts("shot-0000000000000012-after.jpg")->ms == 12);  // more noughts than we write: still ours
+  CHECK(is_shot_name("shot-9999999999999999999-menu.jpg"));         // nineteen digits
+  CHECK_FALSE(is_shot_name("shot-10000000000000000000-menu.jpg"));  // twenty: more than a time holds
+  for (const char* name : {"shot-000012345-flag.png", "shot-12345-flag.jpg", "shot-000012345-holiday.jpg",
+                           "shot-000012345-.jpg", "photo-000012345-flag.jpg", "lodestar-found.json", "",
+                           "../shot-000012345-flag.jpg", "shots/shot-000012345-flag.jpg",
+                           "shot-000012345-flag.jpg/", "shot-000012345-..jpg", "shot-000012345-flag.jpg ",
+                           " shot-000012345-flag.jpg", "shot-000012345-flag\\x.jpg", "shot-000012345-FLAG.jpg",
+                           "shot-00001234a-flag.jpg", "shot-000012345-flag.jpg.exe", "shot-000012345-flag\".jpg",
+                           "shot-000012345-<b>.jpg"}) {
+    CAPTURE(name);
+    CHECK_FALSE(is_shot_name(name));
+  }
 }

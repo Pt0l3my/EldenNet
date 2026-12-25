@@ -1,8 +1,9 @@
-# The library: places / roundtable (proposal 0006 §3; B7, the Tarnished's own ground and the small beasts of the first
-# roads). Our own words, written from the research note docs/authoring/lore/places/roundtable.md and never from the
-# game's text. The Hold as Tarnished speak of it, with no one in it named; what the Fingers ask there is spoiler 1 and
-# waits until the journey is under way (one Great Rune held). Its later changes wait for verified flags. Reviewed by
-# Lore on 2026-12-04, as the owner delegated that day (docs/lore/reviews/B7-tarnished-ground.md; PL12).
+# The library: places / roundtable (proposal 0006 §3; B7, the Tarnished's own ground and the small beasts of the
+# first roads). Our own words, written from the research note docs/authoring/lore/places/roundtable.md and never
+# from the game's text. The Hold as Tarnished speak of it, with no one in it named; Its later changes wait for
+# verified flags. Reviewed by Lore on 2026-12-04, as the owner delegated that day
+# (docs/lore/reviews/B7-tarnished-ground.md; PL12). Since B46 what is past, or simply so, waits on nothing: its
+# audience says who knows it.
 schema = 1
 
 [[entry]]
@@ -22,7 +23,7 @@ text    = "The Roundtable Hold is where Tarnished on the road have long gathered
 
   [[entry.part]]
   id      = "peace"
-  topics  = ["no fighting", "truce", "bloodshed"]
+  topics  = ["no fighting", "truce", "bloodshed", "fight here", "allowed to fight"]
   text    = "No blood may be shed in the Roundtable Hold: rivals have long sat at one table there."
 
   [[entry.part]]
@@ -30,11 +31,9 @@ text    = "The Roundtable Hold is where Tarnished on the road have long gathered
   topics  = ["smith", "hold's folk", "given up"]
   text    = "Some at the Roundtable Hold guide, some trade or smith, and some have given up the road."
 
-  # Tells what the Fingers ask, so it waits until the journey is under way: one Great Rune held.
+  # Tells what the Fingers ask. It waited for one Great Rune until B46 (O235).
   [[entry.part]]
   id      = "errand"
-  when    = ["runes >= 1"]
-  spoiler = 1
   topics  = ["audience", "fingers' errand", "hunt the shardbearers"]
   text    = "The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one after the rest."
 
@@ -45,5 +44,21 @@ text    = "The Roundtable Hold is where Tarnished on the road have long gathered
   audience = ["home:roundtable", "kind:guided~rumour"]
   when    = ["flag('story.erdtree_burned')"]
   spoiler = 2
-  topics  = ["hold burning", "fire in the hold", "hold on fire"]
+  topics  = ["hold burning", "fire in the hold", "hold on fire", "erdtree", "great tree"]
   text    = "The Roundtable Hold has burned from within since the Erdtree began to burn."
+
+# "Who else is here?" (B52): the Hold's own know one another anywhere, but this is asked of the place the two stand in,
+# so it opens there alone, and leads on to those who are always there.
+[[entry]]
+id      = "lore.places.roundtable.company"
+audience = ["faction:roundtable"]
+when    = ["region('roundtable')"]
+spoiler = 1
+topics  = ["who else", "anyone else", "people here", "others here", "these people", "the others"]
+see     = ["lore.places.roundtable.hold", "lore.figures.the_hold.hewg", "lore.figures.the_hold.enia", "lore.figures.the_hold.gideon", "lore.figures.the_hold.corhyn", "lore.figures.the_hold.fia"]
+src     = ["lore-note:figures.the_hold.hewg", "lore-note:figures.the_hold.enia", "lore-note:figures.the_hold.gideon"]
+lexicon = ["Roundtable", "Hold"]
+content = "base"
+drafted = "assisted"
+review  = "B52-the-hold-knows-its-own"
+text    = "The smith and the finger reader of the Roundtable Hold are always there. Others come and go."

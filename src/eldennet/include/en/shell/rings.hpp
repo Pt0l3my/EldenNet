@@ -123,6 +123,8 @@ class LogRing {
   bool try_push(std::string_view text, std::uint64_t at_ms, LogLevel level) noexcept;
   // T11 only.
   bool try_pop(LogEntry& out) noexcept;
+  // Whether a line waits to be written: any thread, true from the moment one is being pushed.
+  [[nodiscard]] bool waiting() const noexcept { return enqueue_.load() != dequeue_.load(); }
   [[nodiscard]] std::uint64_t dropped() const noexcept { return dropped_.load(std::memory_order_relaxed); }
 
  private:
@@ -132,7 +134,7 @@ class LogRing {
   };
   std::unique_ptr<std::array<Cell, kSlots>> cells_;
   std::atomic<std::size_t> enqueue_{0};
-  std::size_t dequeue_ = 0;
+  std::atomic<std::size_t> dequeue_{0};  // T11 alone writes it
   std::atomic<std::uint64_t> dropped_{0};
 };
 

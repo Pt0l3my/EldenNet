@@ -1,13 +1,12 @@
 # Enia, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
 # docs/authoring/lore/npcs/enia.md), never from the game's text. The old finger reader of the Roundtable Hold, who
-# speaks for the Two Fingers and receives only a Tarnished who bears a Great Rune. An unbound draft: the persona index
-# gives her no NpcParam row yet, so nothing resolves her in game until S1 captures her rows and S6 reads her block (her
-# stage track came with S14.1.c, 2026-12-11). She is first met only by a rune-bearer, so her own fields say so; her base
-# stage's `when` is "true", as every base stage's is (NPC §3.2), since neither Lore's note nor NPC §3.6 gives it
-# another, and the game itself keeps her from a Tarnished with no rune. Only what a stranger meets at the first meeting
-# is here: what becomes of the Fingers waits for her later stages (level 3). No title: none is held in our notes (O196).
-# What she is and whom she serves, and her tags, are Lore's values, verbatim, as reworded in the note for PL5 (O193).
-# Read field by field on Lore's P5 sheet (O194).
+# speaks for the Two Fingers and receives only a Tarnished who bears a Great Rune. Bound by identity/personas.toml, each
+# row held to its name by the names' check (DP38; her stage track came with S14.1.c, 2026-12-11). She is first met only
+# by a rune-bearer, so her own fields say so; her base stage's `when` is "true", as every base stage's is (NPC §3.2),
+# since neither Lore's note nor NPC §3.6 gives it another, and the game itself keeps her from a Tarnished with no rune.
+# Only what a stranger meets at the first meeting is here: what becomes of the Fingers waits for her later stages (level
+# 3). No title: none is held in our notes (O196). What she is and whom she serves, and her tags, are Lore's values,
+# verbatim, as reworded in the note for PL5 (O193). Read field by field on Lore's P5 sheet (O194).
 id = "enia"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -15,6 +14,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # ahead of it, and P25-batches-sixteen-and-seventeen the stage track (S14.1.c).
 review = "P25-batches-sixteen-and-seventeen"
 display_name_fallback = "Enia"
+seen_as = "a very old woman sitting beside the Two Fingers"
 tags = { race = "human", faction = "two_fingers" }  # O193
 register = "formal"
 reply_words_max = 30
@@ -67,16 +67,26 @@ news = "close"                      # O30: code only, never rendered
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 kinds  = ["guided"]
+[[belongs.also]]                    # one of the Hold's own (B29)
+faction = "roundtable"
+when    = ["true"]
+
+[[belongs.tie]]                     # the Death that was locked away: she names it once the tree burns, as in the game (B65)
+to      = "lore.powers.death.sealed#base"
+when    = ["since('waiting')"]
+spoiler = 3
+
 
 [[stages]]
 id = "at_the_hold"
 when = "true"                       # the base stage's (NPC §3.2); the game shows her only to a rune-bearer
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
+forbid = ["how the Erdtree receives the Tarnished", "what becomes of the Fingers and of her"]
 at = "roundtable"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You read for the Two Fingers in the Roundtable Hold, and speak their word only to a Tarnished who bears a Great Rune."
 where = "in the Roundtable Hold"
 mood = "grave, patient"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The reader"
 journey = "She sat before the Two Fingers in the Roundtable Hold, and read their will to the Tarnished."
 
@@ -91,6 +101,8 @@ journey = "She sat before the Two Fingers in the Roundtable Hold, and read their
 [[stages]]
 id = "second_rune"
 when = "runes >= 2"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
+forbid = ["how the Erdtree receives the Tarnished", "what becomes of the Fingers and of her"]
 road = "This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree."
 where = "in the Roundtable Hold"
 mood = "grave, certain"
@@ -99,7 +111,7 @@ journey = "When the Tarnished held two Great Runes, she read that they had earne
 
 [[stages]]
 id = "refused"
-when = "flag('enia.refused')"        # no lead yet (id 0; tracks.md §16): the thorns have turned the Tarnished away
+when = "flag('enia.refused')"        # B59 (tracks.md §16): the thorns have turned the Tarnished away
 road = "The Erdtree has refused this Tarnished. The Fingers are still: they consult the Greater Will, and as you read them no guidance will come again for a very long time."
 where = "in the Roundtable Hold"
 mood = "grave, troubled"
@@ -110,7 +122,7 @@ journey = "After the Erdtree refused the Tarnished, she said the Fingers were st
 id = "waiting"
 when = "world('erdtree_burned')"
 road = "The Erdtree burns. You are a reader of the Fingers, and you will stay where you are until their silence ends."
-where = "in the burning hold"
+where = "in the burning Roundtable Hold"
 mood = "grave, still"
 journey_title = "The reader waits"
 journey = "With the Erdtree alight, she stayed where she was, to wait out the Fingers' silence."
@@ -121,6 +133,6 @@ when = "world('capital_ashen')"
 chat = "refuse"                     # her last word is the game's own (tracks.md §16, Later): no line of hers holds
 journey_on = "seen"
 road = "The capital lies in ash, and death's shadow lies over the land. You have said your last to this Tarnished."  # ours (P23 3b)
-where = "in the changed hold"
+where = "in the changed Roundtable Hold"
 journey_title = "The reader's last word"
 journey = "After the Rune of Death was loosed, she said that death's shadow lay over the land, and that the Tarnished would still come to be Elden Lord."

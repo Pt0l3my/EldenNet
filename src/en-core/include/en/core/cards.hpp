@@ -56,6 +56,11 @@ inline constexpr std::size_t kFallbackSeedKeys = 9;
 // The keys whose seeds serve either opponent or the speaker's own side, and so never name the Tarnished: the combat
 // keys but `player_fell` (§9.5 step 11), and `answer` and `greet_npc` (rule 8).
 [[nodiscard]] bool is_opponent_neutral(std::string_view key) noexcept;
+// The combat keys a persona who fights seeds in its [seed] (NPC §9.11), 3 lines each, all of them or none.
+inline constexpr std::array<std::string_view, 8> kPersonaCombatKeys = {
+    "engaged", "struck_hard", "low_hp", "ally_fell", "foe_fell", "status_self", "status_warn", "answer"};
+inline constexpr std::uint8_t kPersonaBarkWordsMax = 10;  // a card's default (§4.1): one breath
+inline constexpr std::string_view kPersonaCardPrefix = "persona:";
 
 enum class CardSpeech : std::uint8_t { Barks, SoundsOnly, Silent };
 enum class Scripted : std::uint8_t { None, Unknown };
@@ -67,9 +72,12 @@ struct CardMatch {
   std::vector<std::uint32_t> params;
   std::vector<std::pair<std::uint32_t, std::uint32_t>> ranges;  // [lo, hi], both included
   std::vector<std::uint32_t> models;
+  std::vector<std::pair<std::uint32_t, std::uint32_t>> leads;  // its family's rows not met yet: the fallback card's
   Verification verification;  // S1's (O162): until it holds, the match never resolves
 
   [[nodiscard]] bool empty() const noexcept { return params.empty() && ranges.empty() && models.empty(); }
+  // Whether the row or the model is one of the match's, verified or not, or one of its leads.
+  [[nodiscard]] bool covers(std::uint32_t param, std::uint32_t model) const noexcept;
   friend bool operator==(const CardMatch&, const CardMatch&) = default;
 };
 
@@ -95,7 +103,6 @@ struct Card {
   std::vector<std::string> lexicon;  // the only proper nouns its lines may hold
   bool ambient = true;
   bool replies = true;
-  bool hostile_default = true;
   std::string what_they_are;
   std::string allegiance;
   std::string home;
@@ -103,13 +110,22 @@ struct Card {
   std::vector<std::string> never;  // validation data only, never rendered (O36)
   std::vector<CardVariant> variants;
   std::map<std::string, std::array<std::string, 3>, std::less<>> seed;  // by kSeedKeys' key
+  // A persona's card (NPC §9.11): by variant (its stage id), the combat lines that stage falls back to where they are
+  // not the persona's own: a stage's own set, kept by the later stages (Persona::seed_at). Empty on a card.
+  std::map<std::string, std::map<std::string, std::array<std::string, 3>, std::less<>>, std::less<>> variant_seed;
+  std::string base;  // a character's card (NPC §4.5): the card its bio stands on, whose lines it may speak; else empty
   std::vector<std::string> subjects;
   std::string instructions;
   Review review = Review::Pending;
   std::string hash;       // card_hash, 8 hex digits
-  nlohmann::json record;  // the file as it is, tables as objects
+  nlohmann::json record;  // the file as it is, tables as objects; with the player's layer's values once merged
+  std::optional<PersonaLayer> layer;  // the player's own (NPC §4.5), merged by apply_card_layers
+  nlohmann::json shipped;             // with a layer: the file's record without it; else null
 
   [[nodiscard]] bool may_speak() const noexcept { return speech == CardSpeech::Barks; }
+  [[nodiscard]] const nlohmann::json& shipped_record() const noexcept { return layer ? shipped : record; }
+  // The seed lines a key of the variant falls back to: the variant's own set where it has one, else the card's.
+  [[nodiscard]] const std::array<std::string, 3>* seed_of(std::string_view variant, std::string_view key) const;
   bool operator==(const Card&) const = default;
 };
 
@@ -120,12 +136,23 @@ struct HumanoidModel {
   friend bool operator==(const HumanoidModel&, const HumanoidModel&) = default;
 };
 
-// What the seed lints read beside the cards: banned.toml's hard lists, the context words and each card's exemptions,
-// and the signature list's fingerprints.
+// The lists of context_words.toml (rule 7, NPC §9.5 validation step 7).
+enum class ContextKind : std::uint8_t { Time, Daylight, Weather, Place };
+
+struct ContextWord {
+  LexiconEntry entry;
+  ContextKind kind = ContextKind::Place;
+};
+
+// What the seed lints and the pools' validation read beside the cards: the context words, each card's exemptions and
+// the buckets' words, and the signature list's fingerprints.
 struct SeedWords {
-  std::vector<LexiconEntry> context;                                     // time, daylight, weather and place words
+  std::vector<ContextWord> context;                                      // time, daylight, weather and place words
   std::map<std::string, std::vector<LexiconEntry>, std::less<>> exempt;  // by card id: constants of its `home`
-  std::vector<std::string> signature;                                    // sorted fingerprints (O161)
+  // [bucket]: by a context bucket of NPC §9.5 (dawn, day, dusk, night; fair, rain, snow, fog), the time, daylight or
+  // weather words a generated line of a key in that bucket may hold.
+  std::map<std::string, std::vector<LexiconEntry>, std::less<>> buckets;
+  std::vector<std::string> signature;  // sorted fingerprints (O161)
 };
 
 struct CardSet {
@@ -146,6 +173,10 @@ struct CardSet {
   [[nodiscard]] const Card* find(std::string_view id) const noexcept;
   [[nodiscard]] std::optional<std::size_t> index(std::string_view id) const noexcept;
   [[nodiscard]] bool humanoid_model(std::uint32_t model) const noexcept;
+  // Whether a hostile character that matched nothing is the fallback card (NPC §2.3 step 4): one of a humanoid model, or
+  // one a card's match covers, which is a lead until S1 (O162). The game's common soldiers each have a model of their
+  // own, so the model alone would leave them out.
+  [[nodiscard]] bool falls_back(std::uint32_t param, std::uint32_t model) const noexcept;
 };
 
 // Reads the cards from the pack's other files (archetypes.toml, the card files, humanoid_models.toml, the context words
@@ -165,5 +196,28 @@ struct CardSet {
 [[nodiscard]] std::string card_hash(const nlohmann::json& record);
 // The variant of a card for a character: `id` its entity id, or its handle's raw value when the entity is 0.
 [[nodiscard]] std::uint8_t pick_variant(const Card& card, std::uint64_t id) noexcept;
+
+// ---- A persona's combat lines (S13.2.a slice 9, part e; NPC §9.5, §9.11) ----
+//
+// A persona who fights (its [seed] holds kPersonaCombatKeys) speaks combat lines from its seeds and pools, never live.
+// Its pools run through the cards' machinery on a card made from the persona: id `persona:{id}`, its pool hash as the
+// card's hash, one variant per stage (by the stage's id, so a key's variant is the stage it was made for), its display
+// name as the label, its register, kPersonaBarkWordsMax words, its combat seeds, no ambient lines; its lexicon is its
+// own name and title, so a generated line names no one else. Its keys are therefore
+// `persona:{id}@{persona_hash}/{stage}/{trigger}/{ctx}`, and a changed persona (or player's layer) retires its lines
+// as a changed card does.
+
+// NPC §9.5's persona_hash: the persona file's hash, or, with the player's layer, BLAKE3 over both (8 hex digits).
+[[nodiscard]] std::string persona_pool_hash(const Persona& p);
+// Whether the persona fights: its [seed] holds the combat keys (the content load holds it to all of them or none).
+[[nodiscard]] bool persona_fights(const Persona& p);
+// The persona's card as above; nothing for a persona who does not fight.
+[[nodiscard]] std::optional<Card> persona_bark_card(const Persona& p);
+// The persona's id of a persona's card ("blaidd" of "persona:blaidd"); empty for a card of the archetypes.
+[[nodiscard]] std::string_view persona_of(const Card& card) noexcept;
+// A persona's card held to the seed rules line by line, as a card's seeds are (rules 1 to 9; its other fields are the
+// persona's, checked as a persona's), each problem under the persona's file.
+[[nodiscard]] std::vector<ContentError> lint_persona_card(const Card& card, const Lexicon& lexicon,
+                                                          const SeedWords& words);
 
 }  // namespace en::core

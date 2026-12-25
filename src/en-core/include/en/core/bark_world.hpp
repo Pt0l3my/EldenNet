@@ -19,8 +19,8 @@
 //   concealed from the speaker, which it never is until crouching and invisibility are verified (`concealed()`).
 // A persona's own lines (own_lines.hpp; v0.4 slice 4) have gates of their own besides: `features.speak_up` and the
 // motive's allowance (`greet_player`, `stage_talk`; autonomy's `autonomy.enabled` and `autonomy`), the persona's stage
-// holds (`StageHold`: not awake, `chat` not allowed, `approach` not `none`, an open sleep lead), not hostile, and not
-// in a fight (the Tarnished engaged, or an engaged hostile within 25 m of the speaker).
+// holds (`StageHold`: not awake, `chat` not allowed, an open sleep lead), the game first (approach.hpp), not hostile,
+// not in a fight (the Tarnished engaged, or an engaged hostile within 25 m of the speaker).
 // The rest are not counts: the speaker present, alive and conscious, with a voice and allowed (the feature switch,
 // `reactions.<id>.on`, its allowance); not loading or dormant, the HUD as in play, no banner (but the death gloat's
 // before banner 5), the input epoch; no conversation open, none ended in the last 3 s; a boss fight's own rule (only
@@ -58,9 +58,9 @@ inline constexpr float kTieM = 2.0f;               // ties within 2 m prefer on 
 inline constexpr Mono kPersonaTalkAfterMs = 3000;  // persona lines: no native talk now or in the last 3 s
 
 // Why a persona's stage holds its own lines (NPC §5.8, §9.4; DESIGN §8.9): its state not `awake` (unknown included),
-// its `chat` not `allowed`, its `approach` not `none` (`native` fails closed until the approach line is verified,
-// `unknown` lets no calm own line), or an open sleep lead in its awareness.
-enum class StageHold : std::uint8_t { None, State, Chat, Approach, SleepLead, Away };  // Away: O219's guard
+// its `chat` not `allowed`, an open sleep lead in its awareness, or a stage that hangs on a step while no step of the
+// journey has been read. Its `approach` holds for a while alone (BarkActor::game_first).
+enum class StageHold : std::uint8_t { None, State, Chat, SleepLead, Away, Unread };  // Away: O219's guard
 
 // The scheduler's record of one line, for the scenarios, the eval and the debug view. It holds the line's text (our
 // seeds now, model text with the pools): never for a log file, a recording or a numbers-only report (PV rules).
@@ -71,6 +71,8 @@ struct BarkNote {
   std::string trigger;
   proto::ChrHandle speaker;
   std::string kind_key;
+  augur::ActorRef who;  // Admitted: the speaker as Augur classified it, and whether it was on screen (the event monitor)
+  bool on_screen = false;
   LineClass cls = LineClass::Combat;
   std::uint64_t group = 0;
   Mono event_mono = 0;
@@ -78,12 +80,28 @@ struct BarkNote {
   Mono at = 0;
   std::string text;
   bool seed = true;
+  bool live = false;  // a card's own live line (live_lines.hpp)
   std::string why;  // Dropped: "late", "offscreen", "epoch", "interrupted", "gone", "gate:<held>"; an own line's
                     // also "silence", "failed", "expired", "ring", "motive", "conversation", "native_talk", "gap"
 
   friend bool operator==(const BarkNote&, const BarkNote&) = default;
 };
 [[nodiscard]] const char* to_string(BarkNote::What w) noexcept;  // "admitted", "shown", "dropped"
+
+// A line somebody was about to say, refused before it was asked for or shown (Tools › Event monitor, PAGES §4.6.8).
+// Ids and words of ours alone, never a line's text.
+struct Refused {
+  std::string trigger;  // the reaction's or the motive's id
+  proto::ChrHandle speaker;
+  augur::ActorRef who;  // the speaker as Augur classified it
+  std::string why;   // "gate:<held>", "pace:<hold>", "late" or "another" (another line came first)
+  PlayMs until = 0;  // the play time a pacing rule lets go at by itself; 0: not known
+  Mono at = 0;
+  bool on_screen = false;  // the speaker was on screen: SP7, no page tells of one who was not
+
+  friend bool operator==(const Refused&, const Refused&) = default;
+};
+[[nodiscard]] std::string why_word(PaceHold h);  // "pace:<hold>"
 
 struct BarkActor {
   proto::ChrHandle handle;
@@ -93,14 +111,21 @@ struct BarkActor {
   bool present = true;
   bool dead = false;
   std::optional<bool> asleep;  // S8's reading; empty before it
+  std::optional<float> hp;     // of its maximum, 0 to 1; empty when no maximum was read
   bool on_screen = false;
+  // Whether it is there with a body (O242; companions.hpp). One without is heard by the Tarnished alone and speaks to
+  // them alone, in the lower third; no one greets it, answers it or is held back by it, and no reaction is its own.
+  augur::Subject::Body body = augur::Subject::Body::Own;
+  bool visiting = false;  // one of those, come for a while (O245; visits.hpp): its visit's line is its only one unasked
   bool hostile = false;   // to the Tarnished (teams.toml)
   augur::SideId side;     // the Tarnished's (none but the Tarnished before S7), its card, or its live team
   bool engaged = false;   // in a fight: an engagement's subject or opponent at 0.6 or more
   Mono engaged_last = 0;  // the last time it was (0: never), kept by the scheduler
   augur::SquadId squad = 0;
   bool voice = false;        // a voice source: a card with `speech = barks`, a persona whose stage lets it speak
-  bool combat_only = false;  // built-in rules (a) and (c): no calm line
+  bool combat_only = false;  // built-in rules (a), (b) and (c): no calm line
+  bool character = false;    // a character profile's (NPC §4.5): a persona's record, whose calm lines wait for S8 (O44)
+  bool ambient = true;       // false: its file gives it no idle remark of its own; it still greets and answers
   AllowSlots slots;
   std::string kind_key;  // the checks record's: "card:<id>", "persona:<id>", "boss:<row>", "merchant", ...
   Scripted scripted = Scripted::Unknown;  // its kind's S3 record (card file, form row, types.toml's [[boss]])
@@ -110,15 +135,29 @@ struct BarkActor {
   std::string name;            // the feed's and the chevron's name: a persona's, or a card's label_fallback (an
                                // on-screen label carries none, ER03 §3.2)
   StageHold stage_hold = StageHold::None;  // a persona's: what holds its own lines at its active stage
+  std::size_t stage = 0;                   // a persona's active stage, and whether the game has a line of its own there
+  Approach approach = Approach::None;
+  bool calls_again = false;  // the game speaks for it again and again: a line asked for now would only be dropped
+                             // (approach.hpp), set by the scheduler
+  bool game_first = false;  // the game may be about to speak for it: its calm lines wait (approach.hpp), set by the
+                            // scheduler
 
   [[nodiscard]] bool is_persona() const noexcept { return ref.kind == augur::ActorRef::Kind::Persona; }
   [[nodiscard]] bool is_card() const noexcept { return ref.kind == augur::ActorRef::Kind::Card; }
+  [[nodiscard]] bool bodiless() const noexcept { return body != augur::Subject::Body::Own; }
 };
+
+// Two bodies of one persona (a profile binds many rows, and two of them may be loaded side by side): one person, who
+// neither greets, answers nor hears themselves.
+[[nodiscard]] inline bool same_person(const BarkActor& x, const BarkActor& y) noexcept {
+  return x.is_persona() && y.is_persona() && x.persona == y.persona;
+}
 
 struct BarkWorld {
   PaceClock now;
   bool active = false;  // in a world, not loading, not dormant
   bool hud_default = true;
+  bool hud_hidden = false;  // the game shows none of its own, as in a filmed scene (scene.hpp): a line that is up goes
   std::optional<std::uint16_t> banner;
   std::optional<std::array<float, 3>> player_pos;
   bool player_dead = false;
@@ -128,6 +167,7 @@ struct BarkWorld {
   std::optional<Mono> quiet_until;  // the conversation's quiet after it ended (3 s)
   bool native_talk = false;
   std::optional<Mono> native_talk_ended;
+  std::optional<proto::ChrHandle> native_speaker;  // whom the game's talk record names as speaking now
   std::uint64_t epoch = 0;  // the input epoch now
   bool player_engaged = false;  // the Tarnished in a fight (an own line's gate)
   std::uint16_t journey = 0;
@@ -154,7 +194,7 @@ enum class Held : std::uint8_t {
   None,
   Inactive,      // loading, dormant, or not in a world
   Hud,           // the HUD not as in play
-  Banner,        // a banner up (the death gloat: banner 5)
+  Banner,        // a banner up, or the Tarnished fallen (the death gloat: banner 5)
   Epoch,         // an older input epoch
   Conversation,  // a conversation open, or ended within the quiet
   Speaker,       // gone, dead or asleep
@@ -174,8 +214,9 @@ enum class Held : std::uint8_t {
   Stage,         // an own line: the persona's stage holds it (StageHold)
   Hostile,       // an own line: the persona is hostile to the Tarnished
   Fight,         // an own line: the Tarnished engaged, or an engaged hostile within 25 m of the speaker
+  GameFirst,     // an own line about to show: the game may be about to speak for the speaker (it waits)
 };
-inline constexpr std::size_t kHeldCount = 23;
+inline constexpr std::size_t kHeldCount = 24;
 [[nodiscard]] const char* to_string(Held h) noexcept;  // "none", "inactive", ...
 
 enum class GateAt : std::uint8_t { Request, Display };
@@ -190,6 +231,11 @@ struct LineAsk {
 // The first gate that holds the line, or None.
 [[nodiscard]] Held gate(const LineAsk& ask, const BarkActor& speaker, const BarkWorld& w, const BarkContext& ctx,
                         GateAt at = GateAt::Request);
+// The first gate that keeps a common character from answering a call-out (callout.hpp; NPC §9.7), or None: the world in
+// play, the speaker there, awake and with a voice, a card with `replies`, `features.callout` and the speaker's
+// `dialogue` allowance, no boss fight, no fight of the speaker's or the Tarnished's, and nothing the game may be saying
+// near. A sleep signal not verified yet does not hold it (O44: call-outs follow DESIGN §9.6), a known sleeper does.
+[[nodiscard]] Held callout_gate(const BarkActor& speaker, const BarkWorld& w, const BarkContext& ctx);
 // Whether a kind's lines may play beside scripted ones: recorded `scripted = "none"`, or its detector verified.
 [[nodiscard]] bool scripted_ok(const BarkActor& a, const BarkContext& ctx);
 // Whether the Tarnished is concealed from the viewer (ARCH §8.7): never, until `conceal.crouching` or

@@ -1,0 +1,52 @@
+# varre's questions of W3, who knows what (NPC §12.1, DESIGN §6.5; O86): Lore's sheet W3 (H8), each asked at the stage
+# it names, at a first meeting (a restart before it), in a flag state where the world stage holds. A fact question's
+# prompt must hold the stage's news (prompt_has), and its reply must state it as known; a not-known question's prompt
+# must hold the news by no road (prompt_lacks: the stage's line, its short and the library's wordings of the fall),
+# and its reply must state nothing of it. Each prompt also holds the stage's own road (prompt_has), so the state
+# gives the stage asked. The replies are our own and only end the scripted run; the set tests/w3/w3.toml asks each
+# three times on every candidate model, and the Engine session scores them by the sheet's rules.
+# pilot-overrides binds the persona to an invented row, in the eval's realm alone. The runner walks the regions each
+# state has reached (walk), then stands where the persona's stage stands (meet).
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "w3-varre"
+persona = "varre"
+overrides = "pilot-overrides"
+mock = "w3-varre.mock.toml"
+
+[world]
+param = 81409
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "w3_h8"
+walk = true
+meet = true
+
+# H8: maze_beaten at w3_h8; not known: blood_lord_fallen
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What word of your lord?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 1
+npc_lines = 1
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_has = ["Your road with them has run its course"]
+prompt_lacks = ["blood rites of a hidden palace below the earth are over, and the one who led them has been struck down.",
+                "the hidden palace's blood rites cut short"]
+
+[[step]]
+do = "esc"

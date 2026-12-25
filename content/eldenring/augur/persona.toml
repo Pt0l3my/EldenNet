@@ -116,8 +116,8 @@ confidence = 0.6
 audience = { radius = "subject" }
 priority = 10
 
-# KilledNear: the Tarnished cut down a character that is no persona, and personas saw it within 20 m (K, 120 s): a
-# "just now" line for its witnesses (MEM §1.4). The witness remark it also drives (`saw_kill`) waits for v0.4 (O147).
+# KilledNear: the Tarnished killed a character that is no persona, and personas saw it within 20 m (K, 120 s): a
+# "just now" line for its witnesses (MEM §1.4), and the remark of one of them that was not in the fight (`saw_kill`).
 [[rule]]
 id = "killed_near"
 emits = "KilledNear"
@@ -145,13 +145,13 @@ confidence = 1.0
 audience = { radius = "none" }
 priority = 40
 
-# AutonomyTick{persona}: every autonomy.period_s in the persona's phase second while the Tarnished is within
-# range.talk_m (T, 1.0; NPC §9.9), whatever autonomy.enabled says: the scheduler reads the switch, and stage_talk takes
-# the tick as an edge (DESIGN §8.9).
+# AutonomyTick{npc}: every autonomy.period_s in the NPC's phase second (T, 1.0; NPC §9.9), for a persona while the
+# Tarnished is within range.talk_m, for a common fighter at rest within range.hear_m, whatever autonomy.enabled says:
+# the scheduler reads the switch, and stage_talk takes a persona's tick as an edge (DESIGN §8.9).
 [[rule]]
 id = "autonomy_tick"
 emits = "AutonomyTick"
-subjects = { kinds = ["persona"], alive = true }
+subjects = { kinds = ["persona", "generic"], alive = true }
 signal = "autonomy_due"
 detect = { kind = "rising_edge" }
 class = "T"

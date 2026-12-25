@@ -1,0 +1,53 @@
+# Customs: the daily life of the land, as far as anything is told of it (research note: docs/authoring/lore/customs/daily.md).
+schema = 1
+
+# B50: what people live on.
+[[entry]]
+id      = "lore.customs.daily.food"
+audience = ["kind:folk", "kind:traveller", "kind:trader", "kind:hunter", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["food", "hungry", "what people eat", "meal", "cook", "supper", "bread", "fish in", "catch fish", "farmers", "still farm", "farm the land"]
+src     = ["lore-note:customs.daily.food"]
+content = "base"
+drafted = "assisted"
+review  = "B50-the-wider-world"
+text    = "Food is what the land still gives: prawns and crabs boiled by the water, hunted meat, a turtle's neck. The poor pickle birds' feet and pick them clean."
+
+# B91: what a stranger asks about living here.
+[[entry]]
+id      = "lore.customs.daily.getting_by"
+audience = ["kind:folk", "kind:traveller", "kind:trader", "kind:hunter", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["winters", "winter here", "kind of weather", "does it snow", "rain a lot"]
+src     = ["lore-note:customs.daily.getting_by"]
+lexicon = ["Weeping", "Peninsula", "Stormhill"]
+content = "base"
+drafted = "assisted"
+review  = "B91-getting-by"
+text    = "It rains on the Weeping Peninsula more days than not, the wind hardly drops on Stormhill, and in the far north-east the snow lies all year."
+
+  [[entry.part]]
+  id      = "water"
+  topics  = ["drink the water", "water safe", "safe to drink", "clean water", "drinking water", "drink from the"]
+  lexicon = ["Caelid"]
+  text    = "Some of the land's standing water is poison, and in Caelid the rot is in it, so folk look twice before they drink or wade."
+
+  [[entry.part]]
+  id      = "healing"
+  topics  = ["healers", "heals the sick", "gets sick", "medicine", "tend my wounds", "fell sick", "bleeding badly", "bleeding to death", "a physician", "stitch me up"]
+  text    = "A healer is hard to find since the war. The hurt and the sick make do with moss from the caves, herbs and prayer."
+
+# B50: the pictures alone; what one finds by them is left to the finder.
+[[entry]]
+id      = "lore.customs.daily.painters"
+audience = ["kind:learned", "kind:noble", "kind:traveller~rumour", "kind:trader~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["painter", "painting", "picture", "artist"]
+src     = ["lore-note:customs.daily.painters"]
+content = "base"
+drafted = "assisted"
+review  = "B50-the-wider-world"
+text    = "Painters once went about the land and set down what they saw. A few of their pictures still hang, in a shack here and a castle there."

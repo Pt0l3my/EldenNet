@@ -17,8 +17,11 @@
 
 #include "calls_fixture.hpp"
 #include "characters_fixture.hpp"
+#include "types_fixture.hpp"
 #include "memory_fixture.hpp"
+#include "saved_fixture.hpp"
 #include "content_fixture.hpp"
+#include "devkit_fixture.hpp"
 #include "en/overlay/docs.hpp"
 #include "en/overlay/space.hpp"
 #include "graceui.h"
@@ -46,6 +49,7 @@ SpaceFacts base() {
   f.logger = true;
   f.launcher = true;
   f.session_ms = 754'000;
+  f.today = "2026-11-25";
   return f;
 }
 
@@ -106,33 +110,44 @@ SpaceFacts multiplayer() {
 
 // Each job's fixed budgets as the DLL fills them, from en-llm's slot table (ARCH §11.4).
 std::vector<AiBudget> budgets() {
-  return {AiBudget{en::proto::kDialogue, 140, 0.8, 6000, 10000, 20000, 0},
-          AiBudget{en::proto::kBarkLive, 32, 0.9, 1500, 1500, 3000, 0},
+  return {AiBudget{en::proto::kDialogue, 180, 0.8, 6000, 10000, 20000, 0},
           AiBudget{en::proto::kBarkPool, 600, 1.0, 15000, 15000, 60000, 1},
-          AiBudget{en::proto::kMemory, 500, 0.3, 20000, 20000, 60000, 2},
-          AiBudget{en::proto::kSelftest, 32, 0.0, 10000, 10000, 20000, 0}};
+          AiBudget{en::proto::kDecisions, 100, 0.0, 1500, 3000, 5000, 0},
+          AiBudget{en::proto::kMemory, 500, 0.3, 20000, 20000, 60000, 2}};
 }
 
-// The AI pages' facts (invented ids, models and an invented address; the provider's name is the shipped preset's).
+// A job as the try-out left it: answered by its own model in so many milliseconds.
+AiJob tried(std::string_view slot, std::string provider, std::string model, std::int64_t first_ms, std::int64_t total_ms) {
+  AiJob j;
+  j.slot = slot;
+  j.state = AiStep::Passed;
+  j.provider = std::move(provider);
+  j.model = std::move(model);
+  j.first_token_ms = first_ms;
+  j.total_ms = total_ms;
+  return j;
+}
+
+// The AI pages' facts (invented ids, models and an invented address; the service's name is the shipped preset's).
 AiFacts ai_ready() {
   AiFacts ai;
   ai.files = AiFiles::Ready;
-  ai.preset = "cloud-budget";
-  ai.presets = {"cloud-budget", "cloud-nanogpt"};
+  ai.where = AiWhere::Cloud;
   ai.keys_set = {"openrouter"};
   AiProvider p;
   p.id = "openrouter";
+  p.name = "OpenRouter";
   p.cloud = true;
-  p.flavor = AiFlavor::OpenAI;
+  p.suggests = true;
   p.base_url = "https://router.example.invalid/api/v1";
   p.key = AiKey::Set;
   p.key_place = AiKeyPlace::Secrets;
   p.key_name = "openrouter";
-  p.concurrency = 2;
-  p.json = AiJson::Schema;
   p.answered_ms = 700'000;
-  p.slots = {en::proto::kDialogue, en::proto::kBarkLive, en::proto::kBarkPool, en::proto::kMemory,
-             en::proto::kSelftest};
+  p.asked = AiStep::Passed;
+  p.listed = 214;
+  p.list_ms = 640;
+  p.slots = {en::proto::kDialogue, en::proto::kBarkPool, en::proto::kDecisions, en::proto::kActions, en::proto::kMemory};
   ai.providers.push_back(p);
   // As the DLL fills them: a slot that borrows another's models has that slot's provider and models too.
   auto slot = [](std::string_view name, std::string model, std::string fallback, std::string_view same) {
@@ -148,35 +163,46 @@ AiFacts ai_ready() {
     return s;
   };
   ai.slots = {slot(en::proto::kDialogue, "talker-small", "talker-large", ""),
-              slot(en::proto::kBarkLive, "talker-small", "", ""), slot(en::proto::kBarkPool, "pool-flash", "", ""),
-              slot(en::proto::kMemory, "keeper-large", "", ""),
-              slot(en::proto::kSelftest, "talker-small", "talker-large", en::proto::kDialogue)};
+              slot(en::proto::kBarkPool, "pool-flash", "", ""),
+              slot(en::proto::kDecisions, "talker-small", "", en::proto::kBarkLive),
+              slot(en::proto::kActions, "talker-small", "talker-large", en::proto::kDialogue),
+              slot(en::proto::kMemory, "keeper-large", "", "")};
   ai.budgets = budgets();
   ai.revision = 3;
-  ai.unused = {};
-  ai.listed = true;
-  AiList l;
-  l.provider = "openrouter";
-  l.state = AiStep::Passed;
-  l.listed = 214;
-  ai.lists = {l};
-  // What the provider listed (invented ids; one shaped like a local server's model file, which no picker shows).
+  // What the service listed (invented ids; one shaped like a local server's model file, which no picker shows).
   ai.models = {AiModels{"openrouter", {"talker-small", "talker-large", "pool-flash", "keeper-large", "keeper-small",
                                         "C:\\Users\\someone\\models\\invented.gguf"}}};
   AiSelfTest& st = ai.selftest;
   st.ran = true;
   st.at_ms = 690'000;
+  AiList l;
+  l.provider = "openrouter";
+  l.state = AiStep::Passed;
+  l.listed = 214;
   st.lists = {l};
-  st.latency = AiStep::Passed;
-  st.json = AiStep::Passed;
-  st.provider = "openrouter";
-  st.model = "talker-small";
-  st.first_token_ms = 420;
-  st.tokens_per_second = 61;
-  st.first_page_ms = 666;
-  st.verdict = AiVerdict::Quick;
-  st.earlier = {AiRun{610'000, "talker-small", AiVerdict::Acceptable, true}};
+  st.jobs = {tried(en::proto::kDialogue, "openrouter", "talker-small", 420, 1900),
+             tried(en::proto::kBarkPool, "openrouter", "pool-flash", 900, 2400),
+             tried(en::proto::kDecisions, "openrouter", "talker-small", 420, 610),
+             tried(en::proto::kMemory, "openrouter", "keeper-large", 1200, 4100)};
+  st.jobs[0].first_page_ms = 666;
+  st.jobs[0].tokens_per_second = 61;
+  st.jobs[0].verdict = AiVerdict::Quick;
   return ai;
+}
+
+// The service EldenNet knows, offered with a key's field before the player has one.
+AiProvider offer() {
+  AiProvider p;
+  p.id = "openrouter";
+  p.name = "OpenRouter";
+  p.cloud = true;
+  p.offered = true;
+  p.suggests = true;
+  p.base_url = "https://router.example.invalid/api/v1";
+  p.key = AiKey::Missing;
+  p.key_place = AiKeyPlace::Secrets;
+  p.key_name = "openrouter";
+  return p;
 }
 
 // A first run: no providers.toml yet, so nothing set up but the budgets, which are code.
@@ -184,38 +210,69 @@ AiFacts ai_first_run() {
   AiFacts ai;
   ai.files = AiFiles::Missing;
   ai.budgets = budgets();
-  ai.presets = {"cloud-budget", "cloud-nanogpt"};
-  ai.preset_missing = {"openrouter"};
+  ai.offered = {offer()};
   return ai;
 }
 
-// A server of the player's own on this PC, with no key's place (its row reads Not needed), listing invented models.
+// A server of the player's own on this PC, with no key's place, listing invented models, one of them loaded.
 AiProvider lantern() {
   AiProvider p;
   p.id = "lantern-box";
+  p.name = "Lantern box";
   p.cloud = false;
   p.base_url = "http://127.0.0.1:1234/v1";
   p.key = AiKey::NotNeeded;
-  p.json = AiJson::Schema;
+  p.asked = AiStep::Passed;
+  p.listed = 2;
+  p.list_ms = 12;
+  p.loaded = {"lantern-keeper"};
   return p;
 }
 
-// The title screen's: ai_ready with that server added, Memory's pick on it (providers.toml's [slots.memory]).
+// The title screen's: ai_ready with that server added, Memory's pick on it (providers.toml's [slots.memory]) with a name
+// the player typed, and models run on both sides.
 AiFacts ai_own() {
   AiFacts ai = ai_ready();
+  ai.where = AiWhere::Both;
   AiProvider own = lantern();
   own.slots = {en::proto::kMemory};
   own.answered_ms = 705'000;
-  ai.providers[0].slots = {en::proto::kDialogue, en::proto::kBarkLive, en::proto::kBarkPool, en::proto::kSelftest};
+  ai.providers[0].slots = {en::proto::kDialogue, en::proto::kBarkPool, en::proto::kDecisions, en::proto::kActions};
   ai.providers.push_back(own);
-  ai.slots[3].provider = "lantern-box";
-  ai.slots[3].model = "lantern-keeper";
-  ai.slots[3].picked = true;
+  ai.slots[4].provider = "lantern-box";
+  ai.slots[4].model = "lantern-keeper";
+  ai.slots[4].picked = true;
   ai.models.push_back(AiModels{"lantern-box", {"lantern-keeper", "lantern-talker"}});
-  AiList l = ai.lists[0];
+  AiList l = ai.selftest.lists[0];
   l.provider = "lantern-box";
   l.listed = 2;
-  ai.lists.push_back(l);
+  ai.selftest.lists.push_back(l);
+  ai.selftest.jobs[3] = tried(en::proto::kMemory, "lantern-box", "lantern-keeper", 900, 21'000);
+  return ai;
+}
+
+// Servers of the player's own alone, a first one just found: nothing in the cloud, and every job on it, by itself alone.
+AiFacts ai_home() {
+  AiFacts ai;
+  ai.files = AiFiles::Ready;
+  ai.where = AiWhere::Own;
+  ai.budgets = budgets();
+  ai.offered = {offer()};
+  AiProvider p = lantern();
+  p.slots = {en::proto::kDialogue, en::proto::kBarkPool, en::proto::kDecisions, en::proto::kActions, en::proto::kMemory};
+  ai.providers = {p};
+  for (const std::string_view name : p.slots) {
+    AiSlot s;
+    s.slot = name;
+    s.provider = p.id;
+    s.model = name == en::proto::kDecisions ? "target-selector" : name == en::proto::kBarkPool ? "combat" : name;
+    s.titled = true;
+    s.same_as = name == en::proto::kDialogue ? std::string_view() : en::proto::kDialogue;
+    s.picked = name == en::proto::kDialogue;
+    ai.slots.push_back(s);
+  }
+  ai.models = {AiModels{"lantern-box", {"lantern-talker", "lantern-keeper"}}};
+  ai.revision = 2;
   return ai;
 }
 
@@ -227,23 +284,18 @@ const AiFacts& ai_fixture(std::string_view state) {
     AiFacts ai = ai_ready();
     ai.providers[0].cooling_s = 42;
     ai.providers[0].pairs_cooling = 1;
-    ai.slots[2].healthy = false;
-    // A second cloud provider whose key the model list refused (its row reads Refused, Health says why).
+    ai.slots[1].healthy = false;
+    // A second service whose key its model list refused.
     AiProvider spare;
     spare.id = "spare-cloud";
+    spare.name = "Spare cloud";
     spare.base_url = "https://spare.example.invalid/v1";
     spare.key = AiKey::Rejected;
     spare.key_place = AiKeyPlace::Secrets;
     spare.key_name = "spare-cloud";
-    spare.concurrency = 2;
-    spare.json = AiJson::Schema;
+    spare.asked = AiStep::Failed;
+    spare.why = AiFailure::KeyRefused;
     ai.providers.push_back(spare);
-    ai.unused = {"spare-cloud"};
-    AiList l;
-    l.provider = "spare-cloud";
-    l.state = AiStep::Failed;
-    l.why = AiFailure::KeyRefused;
-    ai.lists.push_back(l);
     return ai;
   }();
   if (state == "title") return own;
@@ -265,11 +317,19 @@ SpaceFacts banner() {
   return f;
 }
 
+// A fixture state: the dashboard with the game closed (off_game.toml), over pages of its own.
+const char* const kClosed = "off_game";
+
 // The log lines a state's session wrote, invented in the log's own vocabulary, each at the level the DLL writes it
 // (the fixtures': their topics.json, compared in the Linux builds alone, and invariant 1's check, in every build).
 void feed(Space& s, std::string_view state) {
   constexpr LogLevel info = LogLevel::Info;
   constexpr LogLevel warning = LogLevel::Warning;
+  if (state == kClosed) {
+    s.log_line("safety off_game=1 anticheat=0 protected_parent=0 modules=31 logging=1", 6, info);
+    s.log_line("off_game state=open ms=95", 95, info);
+    return;
+  }
   s.log_line("boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev", 3, info);
   s.log_line("gate result=" + std::string(state == "banner" ? "unknown_build" : "passed") + " ms=11", 11, info);
   s.log_line("init state=settings", 14, info);
@@ -291,7 +351,68 @@ void feed(Space& s, std::string_view state) {
 
 const char* const kStates[] = {"starting", "title", "world", "multiplayer", "banner"};
 
+// AI › Models and servers' Combat lines card (en-proto's pools.hpp): three invented kinds of character; closed while
+// starting and under the banner, away at the title (none met yet), a batch in flight in the world, held in multiplayer.
+const en::proto::PoolsView* pools_fixture(std::string_view state) {
+  using en::proto::PoolCardRow;
+  using en::proto::PoolState;
+  using en::proto::PoolsView;
+  const auto cards = [](bool met) {
+    return std::vector<PoolCardRow>{{"Gate warden", met, met ? 2u : 0u, met ? 18u : 0u},
+                                    {"Lamp pilgrim", met, met ? 1u : 0u, met ? 9u : 0u},
+                                    {"Reed scavenger", false, 0, 0}};
+  };
+  static const PoolsView closed = [] {
+    PoolsView p;
+    p.max_jobs = 60;
+    return p;
+  }();
+  static const PoolsView title = [&] {
+    PoolsView p = closed;
+    p.state = PoolState::Away;
+    p.cards = cards(false);
+    return p;
+  }();
+  static const PoolsView world = [&] {
+    PoolsView p = closed;
+    p.state = PoolState::Preparing;
+    p.preparing = "Lamp pilgrim";
+    p.jobs = 4;
+    p.filled = 3;
+    p.failed = 1;
+    p.cards = cards(true);
+    return p;
+  }();
+  static const PoolsView multiplayer = [&] {
+    PoolsView p = world;
+    p.state = PoolState::Held;
+    p.preparing.clear();
+    return p;
+  }();
+  if (state == "title") return &title;
+  if (state == "world") return &world;
+  if (state == "multiplayer") return &multiplayer;
+  return &closed;
+}
+
 SpaceFacts facts_of(std::string_view state) {
+  if (state == kClosed) {  // as the DLL fills them: the core never leaves its start, and no build is known
+    SpaceFacts f = base();
+    f.init = pw::InitState::Ready;
+    f.build_known = f.build_supported = f.launcher = false;
+    f.gate_open = true;
+    f.ai = &ai_fixture("title");
+    f.characters = en::overlay::test::characters_fixture("title");
+    f.types = en::overlay::test::types_fixture("title");
+    f.content = en::overlay::test::content_fixture("title");
+    f.calls = en::overlay::test::calls_fixture("title");
+    f.payloads = en::overlay::test::payloads_fixture("title");
+    f.memory = en::overlay::test::saved_memory_fixture();
+    f.saved = &en::overlay::test::saved_fixture();
+    static const en::overlay::DevkitFacts devkit = en::overlay::test::devkit_fixture();
+    f.devkit = &devkit;  // Tools › Devkit (devkit_fixture.hpp)
+    return f;
+  }
   SpaceFacts f = state == "starting" ? starting()
                  : state == "title"  ? title()
                  : state == "world"  ? world()
@@ -299,35 +420,26 @@ SpaceFacts facts_of(std::string_view state) {
                                           : banner();
   f.ai = &ai_fixture(state);
   f.characters = en::overlay::test::characters_fixture(state);  // Characters › Named NPCs (characters_fixture.hpp)
+  f.types = en::overlay::test::types_fixture(state);            // Characters › NPC types (types_fixture.hpp)
   f.content = en::overlay::test::content_fixture(state);        // Content packs (content_fixture.hpp)
-  f.calls = en::overlay::test::calls_fixture(state);            // AI › Requests, Home's Model calls (calls_fixture.hpp)
+  f.calls = en::overlay::test::calls_fixture(state);            // the session's model calls (calls_fixture.hpp)
   f.payloads = en::overlay::test::payloads_fixture(state);      // AI › Payloads (calls_fixture.hpp)
   f.perf = en::overlay::test::perf_fixture(state);              // System › Performance (system_fixture.hpp)
   f.traces = en::overlay::test::traces_fixture(state);          // System › Traces (system_fixture.hpp)
   f.workshop = en::overlay::test::workshop_fixture(state);      // Tools › Workshop (workshop_fixture.hpp)
   f.memory = en::overlay::test::memory_fixture(state);          // the memory pages (memory_fixture.hpp)
+  f.pools = pools_fixture(state);                               // AI › Models and servers' Combat lines card
   return f;
 }
 
 const char* const kAiTopics[] = {"ai.status",
                                  "providers",
-                                 "health",
-                                 "ai.jobs",
+                                 "ai.where",
                                  "ai.budgets",
+                                 "ai.pools",
                                  "selftest",
                                  "space.state",
-                                 "ai.choices.dialogue",
-                                 "ai.choices.bark_live",
-                                 "ai.choices.bark_pool",
-                                 "ai.choices.memory",
-                                 "ai.choices.selftest",
                                  "ai.choices.providers",
-                                 "ai.choices.dialogue.fallback",
-                                 "ai.choices.bark_live.fallback",
-                                 "ai.choices.bark_pool.fallback",
-                                 "ai.choices.memory.fallback",
-                                 "ai.choices.selftest.fallback",
-                                 "calls",
                                  "usage"};
 
 json frame(const std::string& text) { return json::parse(text); }
@@ -375,19 +487,39 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   for (const json& p : pages["pages"]) {
     ids.push_back(p["id"].get<std::string>());
     // Every page ships in the increment registered or an earlier one (D173): Home and System in 0.1, AI in 0.2, the
-    // memory pages in 0.3.
-    CHECK(p["increment"].get<std::string>() <= std::string(kIncrement));
+    // memory pages in 0.3. A page for a later version is tagged instead, and there from the start.
+    if (!p.contains("tag")) CHECK(p["increment"].get<std::string>() <= std::string(kIncrement));
   }
   CHECK(ids == std::vector<std::string>{"home", "system.status", "system.performance", "system.traces", "system.logs",
-                                        "settings.interface", "settings.developer", "ai.providers", "ai.models", "ai.selftest",
-                                        "ai.requests", "ai.payloads", "characters.journey", "characters.playthrough",
-                                        "characters.named", "history.conversations", "history.memories", "content",
-                                        "tools.report", "tools.workshop", "docs"});
+                                        "settings.general", "settings.interface", "setup", "settings.developer", "ai.models",
+                                        "ai.payloads", "characters.journey", "characters.named",
+                                        "characters.types", "history.events",
+                                        "history.conversations", "history.memories", "history.world",
+                                        "encyclopedia",
+                                        "content", "behaviour.conversation", "behaviour.speaking",
+                                        "behaviour.awareness", "behaviour.reactions", "behaviour.pacing",
+                                        "tools.monitor", "tools.report", "tools.workshop", "docs", "ai.director",
+                                        "voice.tts", "voice.stt", "map", "behaviour.acts"});
+  // The pages for later versions (the owner's G7): tagged, and with no control of any kind, only words and links.
+  std::vector<std::string> later;
+  for (const json& p : pages["pages"]) {
+    if (!p.contains("tag")) continue;
+    later.push_back(p["id"].get<std::string>());
+    CHECK(p["tag"] == "wip");
+    CHECK_FALSE(p.contains("increment"));  // GraceUI: one or the other
+    CHECK(p.value("actions", json::array()).empty());
+    CHECK_FALSE(p.contains("tabs"));
+    CHECK(p["description"].get<std::string>().find("version") != std::string::npos);  // says when
+    for (const json& sec : p["sections"]) {
+      for (const json& b : sec["blocks"]) CHECK(b.value("component", std::string()) == "statement");
+    }
+  }
+  CHECK(later == std::vector<std::string>{"ai.director", "voice.tts", "voice.stt", "map", "behaviour.acts"});
   // The rail holds PAGES §4.2.1's categories in their order, the slice's pages in theirs.
   std::vector<std::string> rail;
   for (const json& c : pages["categories"]) rail.push_back(c["id"].get<std::string>());
-  CHECK(rail == std::vector<std::string>{"home", "ai", "voice", "characters", "map", "history", "behaviour", "system",
-                                         "tools", "settings", "docs", "content"});
+  CHECK(rail == std::vector<std::string>{"home", "ai", "voice", "characters", "map", "history", "encyclopedia", "behaviour",
+                                         "system", "tools", "settings", "docs", "content"});
   // Its foot (protocol 1.10, GraceUI D248): Settings, Docs and Content packs, after every other category.
   std::vector<std::string> foot;
   for (const json& c : pages["categories"]) {
@@ -404,39 +536,56 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
       CHECK(s.body(id, facts_of("title")).empty());  // Tools › Workshop's: nothing while Developer views are off
     } else if (t.value("family", false)) {
       CHECK(s.body(id, facts_of("title")).empty());  // a family is never published itself, only its members (D215)
+    } else if (id == "encyclopedia.state") {
+      CHECK(s.body(id, facts_of("title")).empty());  // no journey, so no book to open whole
+      CHECK_FALSE(s.body(id, facts_of("world")).empty());
     } else {
       CHECK(s.body(id, facts_of("title")).is_object());
       CHECK_FALSE(s.body(id, facts_of("title")).empty());
     }
   }
   CHECK(pages["commands"] == json::array({"settings.set", "settings.reset", "selftest.run", "models.list",
-                                          "providers.add", "providers.remove", "providers.key", "profile.check",
-                                          "profile.save", "profile.reset", "profile.restore", "profile.draft",
-                                          "report.build", "report.part", "ai.pause", "recording.set",
-                                          "memory.forget_npc", "memory.forget_journey", "chat.reset"}));
-  // The floor's minor, GraceUI 0.2.137's (D264: register_pages refuses a newer one): 1.31's node image (D370), on
-  // 1.30's chains and private detail family (D368), 1.29's graph in parts (D363 to D365), 1.22's category icons (D277), on
-  // 1.21's confirm_after_ms and private topics (D274), 1.20's pc_only, 1.19's share
-  // (D263), 1.18's filter's own choices (D262), 1.17's browser-only page (D258), 1.16's stream's filter bar (D257),
-  // 1.15's header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and
-  // preview (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the
-  // journey graph (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
-  CHECK(pages["minor"] == 31);
-  // Pause AI for this session, the one quick switch (GraceUI §78's form), and not sensitive: a paired device may pause.
-  CHECK(pages["quick"] == json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
-                                        {"command", "ai.pause"},
-                                        {"state", {{"topic", "status"}, {"field", "ai_paused"}}}, {"home", "home"}}}));
+                                          "providers.add", "providers.remove", "providers.key", "providers.use",
+                                          "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
+                                          "report.build", "report.part", "report.save", "ai.pause", "recording.set",
+                                          "memory.forget_npc", "memory.forget_journey", "chat.reset",
+                                          "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
+                                          "allow.save", "allow.reset", "wizard.step", "wizard.restart",
+                                          "encyclopedia.whole", "logs.open"}));
+  // The floor's minor, GraceUI 0.2.166's (D264: register_pages refuses a newer one): 1.38's example in a
+  // text setting's empty field (D448), 1.37's section shown with a topic,
+  // picker on a picker's row and form field's example (D443 to D445), on 1.36's families of a row and a scope (D429 to
+  // D432), 1.35's setting beside its switch (D425 to D427), 1.34's list under headings and switch that asks (D409, D410), 1.33's row that opens a document (D400), 1.32's 128 topics a space (D379), 1.31's
+  // node image (D370), 1.30's chains and private detail family (D368), 1.29's graph in parts (D363 to D365), 1.22's
+  // category icons (D277), on 1.21's confirm_after_ms and private topics (D274), 1.20's pc_only, 1.19's share (D263),
+  // 1.18's filter's own choices (D262), 1.17's browser-only page (D258), 1.16's stream's filter bar (D257), 1.15's
+  // header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and preview
+  // (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the journey graph
+  // (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
+  CHECK(pages["minor"] == 38);
+  // Pause AI for this session, the one quick switch of its own (GraceUI §78's form), and not sensitive: a paired device
+  // may pause. The others are shortcuts to settings (PAGES §4.5), by their keys alone.
+  json quick = json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
+                             {"command", "ai.pause"},
+                             {"state", {{"topic", "status"}, {"field", "ai_paused"}}}, {"home", "home"}}});
+  for (const char* key : {"features.chat", "features.callout", "features.speak_up", "features.barks",
+                          "features.npc_to_npc", "autonomy.enabled", "features.self_awareness", "features.memory",
+                          "features.labels", "enabled"}) {
+    quick.push_back({{"key", key}});
+  }
+  CHECK(pages["quick"] == quick);
   CHECK(std::find(pages["sensitive_commands"].begin(), pages["sensitive_commands"].end(), "ai.pause") ==
         pages["sensitive_commands"].end());
-  // Home, Performance, Traces, Requests, Payloads, Workshop and the memory pages are live (D252): their topics move by
-  // themselves; no other page is.
+  // Home, Performance, Traces, Requests, Payloads, Event monitor, Workshop and the memory pages are live (D252): their
+  // topics move by themselves; no other page is.
   std::vector<std::string> live;
   for (const json& p : pages["pages"]) {
     if (p.value("live", false)) live.push_back(p["id"].get<std::string>());
   }
-  CHECK(live == std::vector<std::string>{"home", "system.performance", "system.traces", "ai.requests", "ai.payloads",
-                                         "characters.journey", "characters.playthrough", "history.conversations",
-                                         "history.memories", "tools.workshop"});
+  CHECK(live == std::vector<std::string>{"home", "system.performance", "system.traces", "ai.payloads",
+                                         "characters.journey", "characters.named", "history.events",
+                                         "history.conversations", "history.memories", "history.world",
+                                         "encyclopedia", "tools.monitor", "tools.workshop"});
   // System's pages in PAGES §4.2.1's order, Performance and Traces after Status.
   for (const json& c : pages["categories"]) {
     if (c["id"] == "system") {
@@ -457,9 +606,11 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
       for (const json& b : sec["blocks"]) {
         for (const json& a : b.value("row_actions", json::array())) {
           ++row_actions;
-          CHECK((a["command"] == "providers.remove" || a["command"] == "memory.forget_npc"));
-          CHECK(a["tone"] == "destructive");
-          CHECK_FALSE(a.value("confirm", std::string()).empty());
+          const std::string command = a["command"].get<std::string>();
+          CHECK((command == "providers.remove" || command == "providers.use" || command == "models.list" ||
+                 command == "memory.forget_npc"));
+          CHECK((a["tone"] == "destructive") == (command == "providers.remove" || command == "memory.forget_npc"));
+          CHECK(a.value("confirm", std::string()).empty() == (command == "models.list"));
         }
         if (b.contains("row_secret")) CHECK(b["row_secret"] == json{{"column", "key"}, {"command", "providers.key"},
                                                                     {"key", "id"}});
@@ -470,8 +621,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
       }
     }
   }
-  CHECK(row_actions == 2);  // Providers' Remove, Memories' Forget this NPC
-  CHECK(forms == 2);
+  CHECK(row_actions == 7);  // three on each of the two tables of Models and servers, Memories' Forget this character
+  CHECK(forms == 3);
   // Home's and System's blocks on GraceUI 0.2.7's props (D185 to D187): one topic for System › Status, its own words
   // for an empty list, the log newest first.
   std::vector<std::string> topics;
@@ -494,12 +645,38 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(block_of("system.logs", "log")["props"]["newest_first"] == true);
   CHECK(block_of("system.status", "versions")["props"]["field"] == "compatibility");
   CHECK(block_of("system.status", "versions")["topic"] == "system.status");
-  // Each job's model row is a picker on a topic of the space's own (D193).
+  // Each job's provider is a picker on a topic of the space's own (D193); its model's name is typed, and may stay empty.
   for (const json& s : settings["settings"]) {
-    if (s["key"].get<std::string>().rfind("slots.", 0) != 0) continue;
+    const std::string key = s["key"].get<std::string>();
+    if (key.rfind("slots.", 0) != 0) continue;
     CHECK(s["type"] == "text");
-    CHECK(s["choices_from"].get<std::string>().rfind("ai.choices.", 0) == 0);
+    CHECK(s["default"] == "");
     CHECK(s["home"] == "ai.models");
+    if (key.substr(key.rfind('.') + 1) == "provider") {
+      CHECK(s["choices_from"] == "ai.choices.providers");
+    } else {
+      CHECK(key.substr(key.rfind('.') + 1) == "model");
+      CHECK_FALSE(s.contains("choices_from"));
+      CHECK(s["help"].get<std::string>().rfind("Optional: ", 0) == 0);
+    }
+  }
+  // The cards of the side that runs the models, on the page and in First light alike: there while the player runs models
+  // on it (D443); where the choice is made, and who does what, always.
+  for (const char* id : {"ai.models", "setup"}) {
+    std::map<std::string, json> shown;
+    for (const json& p : pages["pages"]) {
+      if (p["id"] != id) continue;
+      std::vector<json> all = p.value("sections", json::array());
+      for (const json& tab : p.value("tabs", json::array())) {
+        for (const json& sec : tab["sections"]) all.push_back(sec);
+      }
+      for (const json& sec : all) shown[sec["id"].get<std::string>()] = sec.value("shown_with", json());
+    }
+    CHECK_MESSAGE((shown["cloud"] == json{{"topic", "ai.where"}, {"field", "cloud"}}), id);
+    CHECK_MESSAGE((shown["another"] == json{{"topic", "ai.where"}, {"field", "cloud"}}), id);
+    CHECK_MESSAGE((shown["own"] == json{{"topic", "ai.where"}, {"field", "own"}}), id);
+    CHECK_MESSAGE((shown.count("where") == 1 && shown["where"].is_null()), id);
+    CHECK_MESSAGE((shown.count("jobs") == 1 && shown["jobs"].is_null()), id);
   }
   // The settings topic sends the description and schema as registered, and no other.
   const json body = s.settings_body();
@@ -507,25 +684,104 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(body["description"] == settings["settings"]);
 }
 
+TEST_CASE("space: what is wrong with the memory is told on Home, and the memory pages say why they are empty") {
+  Space s;
+  REQUIRE(s.valid());
+  SpaceFacts f = world();
+  f.memory = nullptr;
+  const auto greyed = [&](const char* page) {
+    const json body = s.body("space.state", f);
+    return body["greyed"].value(page, std::string());
+  };
+  const auto told = [&](std::string_view label) {
+    const json errors = s.body("errors", f);
+    for (const json& c : errors["checks"]) {
+      if (c["label"].get<std::string>() == label) return c["detail"].get<std::string>();
+    }
+    return std::string();
+  };
+  const std::string off = "Memory is off for this session: the disk is full.";
+  f.memory_troubles = {{off, "Free some space on the disk, then start the game again.", true}};
+  CHECK(told(off) == "Free some space on the disk, then start the game again.");
+  CHECK(greyed("history.memories") == off);
+  CHECK(greyed("history.conversations") == off);
+  // What was wrong as the file opened leaves the pages as they are.
+  const std::string restored = "EldenNet's memory file was damaged, so its newest backup was restored.";
+  f.memory_troubles = {{restored, "What came after that backup is lost.", false}};
+  CHECK(told(restored) == "What came after that backup is lost.");
+  CHECK(greyed("history.memories") == "Load a character to see this.");
+  f.memory_troubles.clear();
+  CHECK(told(restored).empty());
+}
+
+TEST_CASE("space: a change the config folder's files don't hold is told until they do") {
+  Space s;
+  REQUIRE(s.valid());
+  SpaceFacts f = title();
+  const auto told = [&] {
+    std::vector<std::pair<std::string, std::string>> out;
+    const json errors = s.body("errors", f);
+    for (const json& c : errors["checks"]) {
+      const std::string text = c["label"].get<std::string>();
+      if (text.find("not saved") != std::string::npos) out.emplace_back(text, c["detail"].get<std::string>());
+    }
+    return out;
+  };
+  CHECK(told().empty());
+  f.unsaved_keys = true;
+  REQUIRE(told().size() == 1);
+  CHECK(told()[0].first == "Your key is not saved: it works now, and is gone at the next start.");
+  CHECK(told()[0].second == "EldenNet can't write secrets.toml: another program may hold it, or it is read-only. "
+                            "EldenNet keeps trying, and this line goes once it has.");
+  f.unsaved_settings = f.unsaved_providers = true;
+  REQUIRE(told().size() == 1);
+  CHECK(told()[0].first == "Your last changes are not saved: they work now, and are gone at the next start.");
+  CHECK(told()[0].second.find("can't write settings.toml, providers.toml and secrets.toml: another program may hold "
+                              "them, or they are read-only.") != std::string::npos);
+  // A settings file with a problem of its own has its own line, and takes no change.
+  f.unsaved_providers = f.unsaved_keys = false;
+  f.settings_refused = true;
+  CHECK(told().empty());
+}
+
 TEST_CASE("space: settings start at their defaults; settings.set validated at its one entry point") {
   Space s;
   REQUIRE(s.valid());
-  json defaults{{"debug.panel", false}, {"debug.record_sessions", false}, {"debug.log_level", "info"},
-                {"ai.preset", "cloud-budget"}, {"journey.pictures", 300}, {"chat.width", 46}, {"chat.rows", 6},
-                {"chat.text_size", "medium"}, {"chat.opacity", 80}, {"chat.times", true}};
-  for (const char* slot : {"dialogue", "bark_live", "bark_pool", "memory", "selftest"}) {
-    for (const char* row : {"provider", "model", "fallback_provider", "fallback"}) {
-      defaults[std::string("slots.") + slot + "." + row] = "";  // each job's four rows: the preset's (GraceUI D199)
+  json defaults{{"enabled", true}, {"debug.panel", false}, {"debug.record_sessions", false}, {"debug.log_level", "info"},
+                {"journey.pictures", 300}, {"chat.width", 46}, {"chat.rows", 6},
+                {"chat.text_size", "medium"}, {"chat.opacity", 80}, {"chat.times", true},
+                {"pools.max_jobs_per_session", 60}, {"pacing.gap_s", 2.5}, {"pacing.group_gap_s", 8},
+                {"pacing.fight_max", 6}, {"pacing.idle_max", 2}, {"pacing.talk_max", 4},
+                {"range.talk_m", 8}, {"range.hear_m", 20}, {"range.fight_m", 40}, {"features.speak_up", true},
+                {"features.barks", true}, {"features.npc_to_npc", true}, {"autonomy.enabled", true},
+                {"autonomy.period_s", 120}, {"features.chat", true}, {"features.callout", true},
+                {"features.at_graces", true}, {"features.in_doll", true},
+                {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
+                {"features.memory", true}, {"features.labels", true}};
+  // Reactions' forty as described: en_shell_tests holds each to the core's own default and bounds.
+  const json described = json::parse(settings_description());
+  int forty = 0;
+  for (const json& d : described["settings"]) {
+    if (d["home"] != "behaviour.reactions") continue;
+    CHECK(d["key"].get<std::string>().rfind("reactions.", 0) == 0);
+    defaults[d["key"].get<std::string>()] = d["default"];
+    ++forty;
+  }
+  CHECK(forty == 40);
+  defaults["ai.where"] = "cloud";
+  for (const char* slot : {"dialogue", "bark_pool", "decisions", "actions", "memory"}) {
+    for (const char* row : {"provider", "model"}) {
+      defaults[std::string("slots.") + slot + "." + row] = "";  // each job's two rows: EldenNet's choice (GraceUI D199)
     }
   }
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 30);
+  CHECK(s.values().size() == 84);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 30);
+  CHECK(body["description"].size() == 84);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -551,7 +807,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(error_of({{"key", "debug.log_level"}, {"value", "trace"}}) == "invalid_value");  // not one of its choices
   CHECK(error_of({{"key", "debug.panel"}, {"value", 1}}) == "invalid_value");           // not true or false
   CHECK(error_of({{"key", "debug.panel"}}) == "invalid_value");
-  CHECK(error_of({{"key", "pacing.gap_s"}, {"value", 2.5}}) == "unknown_key");  // a later increment's
+  CHECK(error_of({{"key", "voice.volume"}, {"value", 80}}) == "unknown_key");  // a later increment's
   CHECK(error_of({{"key", "debug.panel"}, {"value", true}}, "voice.sample") == "unknown_command");
   CHECK(frame(s.command("not json", f))["error"] == "bad_message");
   CHECK(s.take_changes().empty());
@@ -592,6 +848,24 @@ TEST_CASE("space: a secret is held and published as its status alone, set or emp
   CHECK(changes[0].value == "an-invented-value");  // for the DLL to store, never to publish
   s.set_value("keys.test", "another-invented-value");
   CHECK(s.values()["keys.test"] == "set");
+}
+
+// GraceUI refuses a whole space for one number whose default is off its step (its settings store), and its page lint
+// does not look; so ours is looked at here, before a preview or the game would say it.
+TEST_CASE("space: every number setting's default and most are on its step, from its least") {
+  const auto described = nlohmann::json::parse(en::overlay::settings_description());
+  std::size_t numbers = 0;
+  for (const auto& d : described.at("settings")) {
+    if (!d.contains("step")) continue;
+    CAPTURE(d.at("key").get<std::string>());
+    ++numbers;
+    const double lo = d.at("min").get<double>(), step = d.at("step").get<double>();
+    const auto on_step = [&](double v) { return std::abs((v - lo) / step - std::round((v - lo) / step)) < 1e-6; };
+    CHECK(step > 0.0);
+    CHECK(on_step(d.at("default").get<double>()));
+    CHECK(on_step(d.at("max").get<double>()));
+  }
+  CHECK(numbers >= 30);
 }
 
 TEST_CASE("space: settings.reset: a key at once; a page or every setting only once confirmed (D173)") {
@@ -637,7 +911,7 @@ TEST_CASE("space: nothing is published unwatched; a state when watched, when it 
   CHECK(out[0]["rev"] == 1);
   CHECK(out[0]["body"]["values"]["debug.log_level"] == "info");
   CHECK(out[1]["topic"] == "status");
-  CHECK(out[1]["body"]["word"] == "Dormant");
+  CHECK(out[1]["body"]["word"] == "Waiting for a character");
   CHECK(collect(s, f, 1100).empty());  // nothing changed
 
   // A command's change: the settings again at once, at the next revision.
@@ -653,7 +927,7 @@ TEST_CASE("space: nothing is published unwatched; a state when watched, when it 
   CHECK(collect(s, f, 1100).empty());
   out = collect(s, f, 1260);
   REQUIRE(out.size() == 1);
-  CHECK(out[0]["body"]["word"] == "Observing");
+  CHECK(out[0]["body"]["word"] == "AI paused");  // the world fixture's switch
   CHECK(out[0]["rev"] == 2);
 
   // Watched again (another view): the newest state at once, changed or not. Unwatched: nothing more.
@@ -711,13 +985,16 @@ TEST_CASE("space: the words: no lamp while starting, the banner's own words, abs
   Space s;
   json b = s.body("status", starting());
   CHECK_FALSE(b.contains("word"));  // no lamp before EldenNet has a level (GraceUI §24 item 1)
-  CHECK(b["items"][0] == json{{"label", "State"}, {"value", "Starting"}});
-  CHECK(b["items"][1]["value"] == "Finding what it reads in the game");
+  CHECK(b["sentence"] == "EldenNet is starting: finding what it reads in the game.");
+  SpaceFacts early = starting();
+  early.init = pw::InitState::None;
+  CHECK(s.body("status", early)["sentence"] == "EldenNet is starting.");  // no step to name yet
 
   b = s.body("status", banner());
   CHECK(b["word"] == "Inactive");
   CHECK(b["tone"] == "rot");
   CHECK(b["reason"] == "EldenNet inactive: game build 3.14.15.0 not supported yet");
+  CHECK(b["sentence"] == b["reason"]);  // Home says it whole; the lamp has it too
   CHECK(b["page"] == "system.status");
   const json errors = s.body("errors", banner());
   REQUIRE(errors["checks"].size() == 2);  // the failed start, and the settings file
@@ -726,25 +1003,99 @@ TEST_CASE("space: the words: no lamp while starting, the banner's own words, abs
   CHECK(errors["checks"][1]["state"] == "warn");
 
   b = s.body("status", multiplayer());
-  CHECK(b["word"] == "Dormant");
+  CHECK(b["word"] == "Paused online");
   CHECK(b["reason"].get<std::string>().find("online") != std::string::npos);
-  CHECK(s.body("status", world())["word"] == "Observing");
+  SpaceFacts coop = multiplayer();  // a co-op mod loaded, the player alone: the mod is named as the cause (O230)
+  coop.badge = false;
+  coop.gate_why = Unclean::CoopMod;
+  CHECK(s.body("status", coop)["word"] == "Off for now");  // for as long as the mod is loaded, alone or not
+  CHECK(s.body("status", coop)["reason"] == "EldenNet stays off while a co-op mod is loaded.");
+  CHECK(s.body("status", world())["word"] == "AI paused");
+  // The lamp says what EldenNet waits for (GR89's point 7), a word each, and never "dormant".
+  SpaceFacts waits = world();
+  waits.ai_paused = false;
+  CHECK(s.body("status", waits)["word"] == "Waiting for a model");
+  CHECK(s.body("status", waits)["tone"] == "ember");
+  waits.dormant = true;
+  waits.where = Where::Title;
+  CHECK(s.body("status", waits)["word"] == "Waiting for a character");
+  waits.where = Where::Loading;
+  CHECK(s.body("status", waits)["word"] == "Loading");
+  waits.where = Where::World;
+  waits.gate_why = Unclean::Gap;
+  CHECK(s.body("status", waits)["word"] == "Checking");
+  waits.gate_why = Unclean::Unread;
+  CHECK(s.body("status", waits)["word"] == "Checking");
+  // A world has stood for half a minute with a part of it not read: the pages say so, unless they have a surer reason.
+  waits.waits_long = true;
+  CHECK(s.body("status", waits)["word"] == "Still waiting");
+  CHECK(s.body("status", waits)["sentence"].get<std::string>().find("System › Status says which") != std::string::npos);
+  waits.dormant = false;  // the gate is open, and the clock (say) is still missing: no character can answer yet
+  CHECK(s.body("status", waits)["word"] == "Still waiting");
+  waits.gate_why = Unclean::NotSolo;
+  waits.dormant = true;
+  CHECK(s.body("status", waits)["word"] == "Paused online");
+  waits.gate_why = Unclean::AntiCheat;
+  CHECK(s.body("status", waits)["word"] == "Off for now");
+  // A group that is off: what goes on without it, and what does not.
+  SpaceFacts lost = world();
+  const auto detail = [&](en::proto::Group g) {
+    lost.tripped = 1ull << static_cast<unsigned>(g);
+    const json b = s.body("errors", lost);
+    return b["checks"][0]["detail"].get<std::string>();
+  };
+  CHECK(detail(en::proto::Group::Camera).starts_with("Everything else goes on."));
+  CHECK(detail(en::proto::Group::Place).starts_with("No character can answer without it."));
 
   // Absence is silent: no GraceUI version before one is known, no build that was not read, no read groups before a
   // snapshot, no recording that was not asked for, no problems when there are none.
   SpaceFacts bare = starting();
   bare.graceui = 0;
   bare.build_known = false;
-  const json bare_status = s.body("status", bare);  // held: a range over a temporary's member would dangle
+  CHECK_FALSE(s.body("status", bare).contains("items"));  // Home's is one sentence: the versions are System › Status's
+  const json bare_status = s.body("system.status", bare);  // held: a range over a temporary's member would dangle
   for (const json& i : bare_status["items"]) {
     CHECK(i["label"] != "GraceUI");
     CHECK(i["label"] != "Game build");
   }
-  CHECK(s.body("system.status", bare)["rows"].empty());
   const json title_system = s.body("system.status", title());
-  for (const json& c : title_system["checks"]) CHECK(c["label"] != "Recording");
+  CHECK(title_system.dump().find("\"Recording\"") == std::string::npos);
   CHECK(s.body("errors", title())["checks"].empty());
-  CHECK(s.body("system.status", world())["rows"].size() == en::proto::kGroupCount);
+  // The parts and what is read of the game, one list: what stopped, what waits, then how many pass; those are folded.
+  const json world_system = s.body("system.status", world());
+  const json& first = world_system["checks"];
+  const json& passed = world_system["passed"]["checks"];
+  REQUIRE(first.size() >= 2);
+  CHECK(first[0]["state"] == "fail");
+  CHECK(first.back() == json{{"label", std::to_string(passed.size()) + " others pass"}, {"state", "pass"}});
+  for (std::size_t i = 0; i + 1 < first.size(); ++i) CHECK(first[i]["state"] != "pass");
+  // A warning is no pass: it stands with what wants a look, and nothing of the list is lost.
+  SpaceFacts dropping = world();
+  dropping.log_dropped = 12;
+  const json warned = s.body("system.status", dropping);
+  CHECK(std::count_if(warned["checks"].begin(), warned["checks"].end(), [](const json& c) {
+          return c["label"] == "The log" && c["state"] == "warn" && c["detail"] == "12 lines dropped";
+        }) == 1);
+  CHECK(warned["passed"]["checks"].size() + 1 == passed.size());
+  CHECK(warned["checks"].size() == first.size() + 1);
+  std::size_t groups = 0;
+  for (const json& c : passed) {
+    CHECK(c["state"] == "pass");
+    groups += c["detail"] == "Read, its self-test passed" ? 1 : 0;
+  }
+  CHECK(groups > 0);
+  // A group whose place in this build was never found is off with no fault, and is not called stopped.
+  SpaceFacts absent = world();
+  absent.health.of(en::proto::Group::Place).state = en::proto::GroupState::Tripped;
+  const json without = s.body("system.status", absent)["checks"];
+  CHECK(without[0]["detail"] == "Stopped after faults");
+  CHECK(without[1] == json{{"label", "Place"}, {"state", "warn"}, {"detail", "Not read on this game build"}});
+  CHECK(s.body("errors", absent)["checks"] == s.body("errors", world())["checks"]);
+  SpaceFacts fine = world();
+  fine.tripped = 0;
+  for (en::proto::GroupHealth& g : fine.health.groups) g.state = en::proto::GroupState::Ok;
+  const json all = s.body("system.status", fine);
+  if (all["checks"].size() == 1) CHECK(all["checks"][0]["label"].get<std::string>().rfind("All ", 0) == 0);
   // The Compatibility tab reads the same topic's `compatibility` member (GraceUI D185).
   const json compatibility = s.body("system.status", title())["compatibility"]["checks"];
   REQUIRE(compatibility.size() == 3);
@@ -756,7 +1107,7 @@ TEST_CASE("space: the words: no lamp while starting, the banner's own words, abs
   }
 }
 
-TEST_CASE("space: L3 and L4 show as speaking, in their own words, not as Observing (WHY§422, §442)") {
+TEST_CASE("space: L3 and L4 show as ready to talk, in their own words, not as L2 (WHY§422, §442)") {
   Space s;
   AiFacts ai = ai_ready();
   SpaceFacts f = world();
@@ -764,11 +1115,12 @@ TEST_CASE("space: L3 and L4 show as speaking, in their own words, not as Observi
   f.ai_paused = false;  // the world fixture's pause holds the ladder at L2: off here, as it must be to speak
   f.level = Level::Speaking;
   json b = s.body("status", f);
-  CHECK(b["word"] == "Speaking");
+  CHECK(b["word"] == "Ready to talk");
   CHECK(b["tone"] == "moss");
-  CHECK(b["reason"] == "EldenNet reads the game, and NPCs speak.");
-  CHECK(b["items"][0]["value"] == "Speaking");
-  CHECK(s.body("ai.status", f)["sentence"] == "Conversation is ready: NPCs answer when you speak to them.");
+  CHECK(b["reason"] == "EldenNet is ready: characters answer when you speak to them.");
+  CHECK(b["sentence"] == b["reason"]);
+  // Nothing in the way: the AI page leads with that, never with an empty line.
+  CHECK(s.body("ai.status", f)["sentence"] == "Dialogue is ready: characters answer when you speak to them.");
   bool solo = false;
   const json system = s.body("system.status", f);  // held: a range over a temporary's member would dangle
   for (const json& i : system["items"]) solo = solo || i["label"] == "Offline and solo";
@@ -776,22 +1128,23 @@ TEST_CASE("space: L3 and L4 show as speaking, in their own words, not as Observi
 
   f.level = Level::SpeakingInPart;
   b = s.body("status", f);
-  CHECK(b["word"] == "Speaking, in part");
+  CHECK(b["word"] == "Ready to talk, in part");
   CHECK(b["tone"] == "ember");
-  CHECK(b["reason"] == "NPCs speak, but part of the game EldenNet reads has stopped: System › Status says which.");
-  CHECK(s.body("ai.status", f)["sentence"] == "Conversation is ready: NPCs answer when you speak to them.");
+  CHECK(b["reason"] == "Characters answer when you speak to them, but part of the game EldenNet reads has stopped: System "
+                       "› Status says which.");
+  CHECK(s.body("ai.status", f)["sentence"] == "Dialogue is ready: characters answer when you speak to them.");
 
   // Dormant over either speaking level, as over L2; the AI pages lead with the gate's cause, not with speech.
   for (const Level l : {Level::SpeakingInPart, Level::Speaking}) {
     SpaceFacts m = multiplayer();
     m.ai = &ai;
     m.level = l;
-    CHECK(s.body("status", m)["word"] == "Dormant");
+    CHECK(s.body("status", m)["word"] == "Paused online");
     CHECK(s.body("ai.status", m)["sentence"] == "Model calls wait while you play with others online.");
   }
   // L2 keeps its words.
   f.level = Level::Observing;
-  CHECK(s.body("status", f)["word"] == "Observing");
+  CHECK(s.body("status", f)["word"] == "Waiting for a model");
   CHECK(clean(s.body("status", f)));
 }
 
@@ -806,94 +1159,90 @@ bool holds(const json& j, std::string_view needle) {
   return false;
 }
 
-TEST_CASE("space: the AI pages' topics: projections only, the address on Providers alone, absence silent") {
+TEST_CASE("space: AI › Models and servers' topics: projections only, an address in its tables alone, absence silent") {
   const Space s;
   const SpaceFacts f = facts_of("title");
   const json providers = s.body("providers", f);
-  REQUIRE(providers["rows"].size() == 2);
-  const json& row = providers["rows"][0];
-  CHECK(row["id"] == "openrouter");
-  CHECK(row["kind"] == "Cloud");
-  CHECK(row["type"] == "OpenAI-compatible");
+  // Two tables: the services in the cloud, and the player's own servers.
+  REQUIRE(providers["services"]["rows"].size() == 1);
+  REQUIRE(providers["own"]["rows"].size() == 1);
+  const json& row = providers["services"]["rows"][0];
+  CHECK(row["id"] == "openrouter");  // the row's key, no column of its own
+  CHECK(row["name"] == "OpenRouter");
   CHECK(row["address"] == "https://router.example.invalid/api/v1");  // on this page alone (PV2)
   CHECK(row["key"] == "set");  // the row's secret (GraceUI D194): its status alone
-  CHECK(row["requests"] == "2");
-  CHECK(row["json"] == "JSON schema");
-  // A server of one's own on this PC with no key's place: Not needed (GraceUI D197), and no field.
-  CHECK(providers["rows"][1]["id"] == "lantern-box");
-  CHECK(providers["rows"][1]["kind"] == "Local");
-  CHECK(providers["rows"][1]["key"] == "none");
-  REQUIRE(providers["checks"].size() == 2);
-  CHECK(providers["checks"][0]["state"] == "pass");
-  CHECK(providers["checks"][0]["detail"] == "Lists 214 models, every job's model among them.");
-  for (const char* topic : {"ai.status", "health", "ai.jobs", "ai.budgets", "selftest", "ai.choices.dialogue",
-                            "ai.choices.memory", "ai.choices.providers", "ai.choices.dialogue.fallback"}) {
+  CHECK(row["state"] == "Answers in 0.6 s");
+  CHECK(row["state_tone"] == "moss");
+  CHECK(row["models"] == "214 models");
+  CHECK(row["answered"] == "0:11:40");
+  CHECK(row["jobs"] == "Dialogue, Combat, Target selector, Actions");
+  const auto columns = [](const json& table, bool drawer) {
+    std::vector<std::string> out;
+    for (const json& c : table["columns"]) {
+      if (c.value("drawer", false) == drawer) out.push_back(c["id"].get<std::string>());
+    }
+    return out;
+  };
+  CHECK(columns(providers["services"], false) == std::vector<std::string>{"name", "key", "state", "models"});
+  CHECK(columns(providers["services"], true) == std::vector<std::string>{"address", "jobs", "answered"});
+  // A server of the player's own shows its address and what it holds loaded, and no key's column while none needs one.
+  const json& own = providers["own"]["rows"][0];
+  CHECK(own["id"] == "lantern-box");
+  CHECK(own["name"] == "Lantern box");
+  CHECK(own["address"] == "http://127.0.0.1:1234/v1");
+  CHECK(own["state"] == "Answers at once");
+  CHECK(own["models"] == "lantern-keeper loaded, 1 more");
+  CHECK(own["jobs"] == "Memory");
+  CHECK(own["key"] == "none");
+  CHECK(columns(providers["own"], false) == std::vector<std::string>{"name", "address", "state", "models"});
+  for (const char* topic : {"ai.status", "ai.where", "ai.budgets", "selftest", "ai.choices.providers"}) {
     CHECK_FALSE(holds(s.body(topic, f), "example.invalid"));
     CHECK_FALSE(holds(s.body(topic, f), "://"));
   }
-  // A job's picker: what its provider listed, in its order, with nothing shaped like a path (PV5); a job that borrows
-  // another's models picks from the same provider's list; Memory, on the server of one's own, from that one's.
-  const json choices = s.body("ai.choices.bark_pool", f)["choices"];
-  REQUIRE(choices.size() == 5);
-  CHECK(choices[0] == json{{"value", "talker-small"}, {"label", "talker-small"}});
-  CHECK(choices[4]["value"] == "keeper-small");
-  CHECK_FALSE(holds(choices, "Users"));
-  CHECK(s.body("ai.choices.selftest", f)["choices"].size() == 5);
-  CHECK(s.body("ai.choices.memory", f)["choices"] ==
-        json::array({json{{"value", "lantern-keeper"}, {"label", "lantern-keeper"}},
-                     json{{"value", "lantern-talker"}, {"label", "lantern-talker"}}}));
-  // Every job's provider picker: the providers, in providers.toml's order.
+  // Which cards there are for where the player has models run.
+  CHECK(s.body("ai.where", f) == json{{"cloud", true}, {"own", true}});
+  CHECK(s.body("ai.where", facts_of("starting")) == json{{"cloud", true}, {"own", false}});
+  // Every job's provider picker: the providers by their names, in providers.toml's order, those of the side chosen.
   CHECK(s.body("ai.choices.providers", f)["choices"] ==
-        json::array({json{{"value", "openrouter"}, {"label", "openrouter"}},
-                     json{{"value", "lantern-box"}, {"label", "lantern-box"}}}));
-  CHECK(s.body("ai.choices.providers", facts_of("starting")) == json{{"choices", json::array()}});
-  CHECK(s.body("ai.choices.dialogue", facts_of("starting")) == json{{"choices", json::array()}});  // nothing listed
-  CHECK(s.body("ai.choices.dialogue", title()) == json{{"choices", json::array()}});
-  CHECK(s.body("ai.status", f)["sentence"].get<std::string>().find("NPCs speak once a model answers") !=
-        std::string::npos);
-  // Each card's status (GraceUI D202): a member per job, in the lamp's tones; its budgets, a job that borrows saying so.
-  const json jobs = s.body("ai.jobs", f);
-  CHECK(jobs.size() == 5);
-  for (const char* slot : {"dialogue", "bark_live", "bark_pool", "memory", "selftest"}) {
-    CHECK(jobs[slot] == json{{"word", "Ready"}, {"tone", "moss"}});
-  }
+        json::array({json{{"value", "openrouter"}, {"label", "OpenRouter"}},
+                     json{{"value", "lantern-box"}, {"label", "Lantern box"}}}));
+  AiFacts side = ai_own();
+  SpaceFacts one_side = title();
+  one_side.ai = &side;
+  side.where = AiWhere::Own;
+  CHECK(s.body("ai.choices.providers", one_side)["choices"] ==
+        json::array({json{{"value", "lantern-box"}, {"label", "Lantern box"}}}));
+  side.where = AiWhere::Cloud;
+  CHECK(s.body("ai.choices.providers", one_side)["choices"].size() == 1);
+  // A picker with nothing to choose from says what to do (GraceUI 1.37's `empty`).
+  CHECK(s.body("ai.choices.providers", facts_of("starting")) ==
+        json{{"choices", json::array()}, {"empty", "Paste a service's key first"}});
+  side = ai_first_run();
+  side.where = AiWhere::Own;
+  CHECK(s.body("ai.choices.providers", one_side)["empty"] == "Add a server first");
+  // The limits, every job's in one table (GR89's point 26), its rows in the jobs' order.
   const json budgets = s.body("ai.budgets", f);
-  CHECK(budgets.size() == 5);
-  CHECK(budgets["dialogue"]["items"] ==
-        json::array({json{{"label", "Longest answer"}, {"value", "140 tokens"}},
-                     json{{"label", "Temperature"}, {"value", "0.8"}},
-                     json{{"label", "First token within"}, {"value", "6 s, 10 s on a local server"}},
-                     json{{"label", "Whole answer within"}, {"value", "20 s"}},
-                     json{{"label", "Retries"}, {"value", "None"}}}));
-  CHECK(budgets["bark_live"]["items"][2]["value"] == "1.5 s");
-  CHECK(budgets["memory"]["items"][4]["value"] == "2");
-  CHECK(budgets["selftest"]["items"][0] == json{{"label", "Models"}, {"value", "Same as Conversation"}});
-  CHECK(budgets["selftest"]["items"][2]["value"] == "0");
-  const json health = s.body("health", f);
-  CHECK(health["rows"][0]["state"] == "Healthy");
-  CHECK(health["rows"][0]["answered"] == "0:11:40");
-  CHECK(health["rows"][0]["jobs"] == "Conversation, Quick lines, Prepared lines, Self-test");
-  CHECK(health["rows"][1]["jobs"] == "Memory");
-  const json st = s.body("selftest", f);
-  CHECK(st["sentence"] == "Quick: the first words of a reply come in about 0.67 s.");
-  REQUIRE(st["checks"].size() == 3);
-  CHECK(st["checks"][0]["label"] == "Reaches openrouter");
-  CHECK(st["checks"][1]["state"] == "pass");
-  CHECK(st["checks"][2]["state"] == "pass");
-  CHECK(st["rows"].size() == 1);
-  CHECK(st["rows"][0]["verdict"] == "Acceptable");
+  REQUIRE(budgets["rows"].size() == 4);
+  CHECK(budgets["columns"].size() == 6);
+  CHECK(budgets["rows"][0] == json{{"id", "dialogue"}, {"job", "Dialogue"}, {"longest", "180 tokens"},
+                                   {"temperature", "0.8"}, {"first", "6 s, 10 s on a local server"}, {"whole", "20 s"},
+                                   {"retries", "None"}});
+  CHECK(budgets["rows"][1]["job"] == "Combat");
+  CHECK(budgets["rows"][1]["first"] == "15 s");
+  CHECK(budgets["rows"][2]["job"] == "Target selector");
+  CHECK(budgets["rows"][2]["temperature"] == "0");
+  CHECK(budgets["rows"][3]["job"] == "Memory");
+  CHECK(budgets["rows"][3]["retries"] == "2");
 
   // GraceUI's space.state (D188): nothing greyed but at L1, where the AI pages carry the banner's words, and the memory
   // pages before a playthrough ("Load a character to see this.").
   CHECK(s.body("space.state", facts_of("world")) == json{{"greyed", json::object()}});
-  CHECK(s.body("space.state", f)["greyed"].size() == 3);  // the title: the memory pages alone
+  CHECK(s.body("space.state", f)["greyed"].size() == 5);  // the title: the memory pages and the Encyclopedia alone
   const json greyed = s.body("space.state", facts_of("banner"))["greyed"];
-  CHECK(greyed.size() == 9);  // Home and AI (PAGES §4.4), and the memory pages: System and Settings stay usable
-  CHECK(greyed["ai.selftest"] == "EldenNet inactive: game build 3.14.15.0 not supported yet");
-  CHECK(greyed["home"] == greyed["ai.selftest"]);
-  CHECK(greyed.contains("ai.providers"));
-  CHECK(greyed["ai.requests"] == greyed["ai.selftest"]);
-  CHECK(greyed["ai.payloads"] == greyed["ai.selftest"]);
+  CHECK(greyed.size() == 8);  // Home and AI (PAGES §4.4), and a journey's pages: System and Settings stay usable
+  CHECK(greyed["ai.models"] == "EldenNet inactive: game build 3.14.15.0 not supported yet");
+  CHECK(greyed["home"] == greyed["ai.models"]);
+  CHECK(greyed["ai.payloads"] == greyed["ai.models"]);
   CHECK_FALSE(greyed.contains("system.status"));
   CHECK_FALSE(greyed.contains("settings.developer"));
   SpaceFacts long_banner = facts_of("banner");
@@ -902,65 +1251,244 @@ TEST_CASE("space: the AI pages' topics: projections only, the address on Provide
   CHECK(s.body("space.state", long_banner)["greyed"]["ai.models"].get<std::string>().size() == 200);
 
   // Resting models, a key refused, the gate closed online, a first run, the banner.
-  CHECK(s.body("health", facts_of("world"))["rows"][0]["state"] == "Cooling down, 42 s left");
-  CHECK(s.body("health", facts_of("world"))["rows"][1]["state"] == "Failing: it refused its key");
-  CHECK(s.body("providers", facts_of("world"))["rows"][1]["key"] == "refused");
+  const json world = s.body("providers", facts_of("world"));
+  CHECK(world["services"]["rows"][0]["state"] == "Cooling down, 42 s left");
+  CHECK(world["services"]["rows"][0]["state_tone"] == "ember");
+  CHECK(world["services"]["rows"][1]["state"] == "Refused its key");
+  CHECK(world["services"]["rows"][1]["state_tone"] == "rot");
+  CHECK(world["services"]["rows"][1]["key"] == "refused");
   CHECK(s.body("ai.choices.providers", facts_of("world"))["choices"].size() == 1);  // no job's choice while refused
-  // The world's: the provider rate-limited, so every job on it is cooling down.
-  CHECK(s.body("ai.jobs", facts_of("world"))["bark_pool"] == json{{"word", "Cooling down"}, {"tone", "ember"}});
   CHECK(s.body("ai.status", facts_of("multiplayer"))["sentence"] ==
         "Model calls wait while you play with others online.");
-  CHECK(s.body("ai.status", facts_of("starting"))["sentence"].get<std::string>().rfind("No provider yet", 0) == 0);
   // At L1 the lead takes the banner's own words, the greyed page's one form (O95).
   CHECK(s.body("ai.status", facts_of("banner"))["sentence"] ==
         "EldenNet inactive: game build 3.14.15.0 not supported yet");
-  // Absence is silent: no table rows for providers there are not, no self-test before one runs, nothing without facts.
-  CHECK(s.body("providers", facts_of("starting"))["rows"].empty());
+  // A first run: the service EldenNet knows waits for its key on its own row, before there is a providers file.
+  const json first = s.body("providers", facts_of("starting"));
+  REQUIRE(first["services"]["rows"].size() == 1);
+  CHECK(first["services"]["rows"][0]["key"] == "");
+  CHECK(first["services"]["rows"][0]["state"] == "Waits for its key");
+  CHECK(first["services"]["rows"][0]["state_tone"] == "ember");
+  CHECK(first["services"]["rows"][0]["jobs"] == "None");
+  CHECK(first["own"]["rows"].empty());
+  // Absence is silent: no try-out before one runs, and nothing without facts.
   CHECK(s.body("selftest", facts_of("starting")).empty());
-  for (const char* topic : {"ai.status", "providers", "health", "ai.jobs", "ai.budgets", "selftest"}) {
+  for (const char* topic : {"ai.status", "providers", "ai.where", "ai.budgets", "selftest"}) {
     CHECK(s.body(topic, title()).empty());
   }
+}
 
-  // A key's status reads Missing or Rejected, and the lead says what to do.
-  AiFacts missing = ai_ready();
-  missing.providers[0].key = AiKey::Missing;
-  SpaceFacts m = title();
-  m.ai = &missing;
-  CHECK(s.body("ai.status", m)["sentence"] == "openrouter has no key yet: paste it on its row on Providers.");
-  CHECK(s.body("providers", m)["rows"][0]["key"] == "");
-  missing.providers[0].key = AiKey::Rejected;
-  CHECK(s.body("providers", m)["rows"][0]["key"] == "refused");  // GraceUI D197: Refused, the field kept
-  CHECK(s.body("ai.status", m)["sentence"] == "openrouter refused its key: paste it again on its row on Providers.");
-  CHECK(s.body("health", m)["rows"][0]["state"] == "Failing: it refused its key");
-  CHECK(s.body("ai.choices.providers", m)["choices"].empty());
-  // A provider with no key's place whose call was refused for want of one asks for a key; with none asked for, it
-  // needs none.
-  missing.providers[0].key_place = AiKeyPlace::None;
-  CHECK(s.body("ai.status", m)["sentence"] == "openrouter asks for a key: paste it on its row on Providers.");
-  CHECK(s.body("health", m)["rows"][0]["state"] == "Failing: it asks for a key");
-  CHECK(s.body("providers", m)["rows"][0]["key"] == "refused");
-  missing.providers[0].key = AiKey::NotNeeded;
-  CHECK(s.body("providers", m)["rows"][0]["key"] == "none");
-  CHECK(s.body("health", m)["rows"][0]["state"] == "Healthy");
-  missing.providers[0].key = AiKey::Rejected;
-  missing.providers[0].key_place = AiKeyPlace::Secrets;
-  // A list that missed a job's model, and a self-test that could not run its steps.
-  missing.lists[0].state = AiStep::Failed;
-  missing.lists[0].missing = {en::proto::kDialogue, en::proto::kMemory};
-  CHECK(s.body("providers", m)["checks"][0]["detail"] ==
-        "Lists 214 models, but not Conversation's or Memory's model.");
-  missing.selftest.lists[0].state = AiStep::Failed;
-  missing.selftest.lists[0].why = AiFailure::KeyRefused;
-  missing.selftest.latency = AiStep::Skipped;
-  missing.selftest.json = AiStep::Skipped;
-  missing.selftest.verdict = AiVerdict::None;
-  missing.selftest.first_token_ms = -1;
-  const json failed = s.body("selftest", m);
-  CHECK(failed["checks"][0]["detail"] == "Refused the key.");
-  CHECK(failed["checks"][1]["detail"] == "Not run: its provider did not answer.");
-  CHECK(failed["sentence"].get<std::string>().find("could not measure") != std::string::npos);
-  missing.selftest.running = true;
-  CHECK(s.body("selftest", m)["sentence"] == "The self-test is running: it takes a few seconds.");
+TEST_CASE("space: how a service or a server stands, in words and the lamp's tones; the lead says what to do") {
+  const Space s;
+  AiFacts ai = ai_home();
+  SpaceFacts f = title();
+  f.ai = &ai;
+  AiProvider& own = ai.providers[0];
+  const auto row = [&]() {
+    const json body = s.body("providers", f);  // bound first: a member of a temporary dangles (WHY§269)
+    return json(body["own"]["rows"][0]);
+  };
+  const auto lead = [&]() { return s.body("ai.status", f)["sentence"].get<std::string>(); };
+  using Stands = std::pair<std::string, std::string>;
+  const auto stands = [&]() { return Stands{row()["state"].get<std::string>(), row()["state_tone"].get<std::string>()}; };
+  CHECK(stands() == Stands{"Answers at once", "moss"});
+  own.list_ms = 1240;
+  CHECK(stands() == Stands{"Answers in 1.2 s", "moss"});
+  own.asked = AiStep::Running;
+  CHECK(stands() == Stands{"Asking for its models", "glint"});
+  own.asked = AiStep::Failed;
+  own.why = AiFailure::Unreachable;
+  CHECK(stands() == Stands{"Does not answer: is it switched on?", "rot"});
+  CHECK(lead() == "Lantern box does not answer: is it switched on?");
+  own.why = AiFailure::None;
+  CHECK(stands().second == "rot");
+  own.asked = AiStep::Passed;
+  own.listed = 0;  // it lists nothing, and needs to list nothing
+  CHECK(stands() == Stands{"Answers in 1.2 s", "moss"});
+  CHECK(row()["models"] == "");
+  const std::string address = own.base_url;
+  own.base_url = "http://127.0.0.1:11434/v1";  // Ollama's place: it answers to the names it lists alone
+  CHECK(stands() == Stands{"Answers, but it has no model yet", "ember"});
+  own.base_url = address;
+  own.listed = 3;
+  own.loaded.clear();
+  CHECK(row()["models"] == "3 models");
+  own.listed = 1;
+  CHECK(row()["models"] == "1 model");
+  own.loaded = {"C:\\Users\\someone\\models\\invented.gguf"};  // an id with a path in it is not shown (PV5)
+  CHECK(row()["models"] == "1 model");
+  own.pairs_cooling = 1;
+  CHECK(stands() == Stands{"A model of it is resting after failures", "ember"});
+  own.pairs_cooling = 2;
+  CHECK(stands().first == "2 of its models are resting after failures");
+  own.pairs_cooling = 0;
+  own.asked = AiStep::Waiting;
+  own.answered_ms = 700'000;
+  CHECK(stands() == Stands{"Answers", "moss"});  // not asked for its models, but a call of the game's got an answer
+  own.answered_ms = -1;
+  CHECK(stands() == Stands{"Not asked yet", "glint"});
+  CHECK(row()["answered"] == "Not this session");
+  // One that asks for a key: its table has the key's column from then on.
+  own.key = AiKey::Rejected;
+  own.key_place = AiKeyPlace::None;
+  CHECK(stands() == Stands{"Asks for a key", "rot"});
+  CHECK(row()["key"] == "refused");  // GraceUI D197: the field is there for one
+  CHECK(s.body("providers", f)["own"]["columns"][2]["id"] == "key");
+  CHECK(lead() == "Lantern box asks for a key: paste it on its row.");
+  CHECK(s.body("ai.choices.providers", f)["choices"].empty());
+  // A service's key, none yet or refused.
+  ai = ai_ready();
+  ai.providers[0].key = AiKey::Missing;
+  CHECK(lead() == "OpenRouter waits for its key: paste it on its row.");
+  ai.providers[0].key = AiKey::Rejected;
+  CHECK(lead() == "OpenRouter refused its key: paste it again on its row.");
+  ai.providers[0].key = AiKey::Set;
+  ai.providers[0].asked = AiStep::Failed;
+  ai.providers[0].why = AiFailure::Unreachable;
+  CHECK(lead() == "OpenRouter cannot be reached: is this PC online?");
+
+  // Nothing set up yet, on each side.
+  ai = ai_first_run();
+  CHECK(lead() == "Nobody can answer you yet: paste the key of a service below.");
+  ai.where = AiWhere::Both;
+  CHECK(lead() == "Nothing runs the models yet: paste a service's key, or add a server of your own.");
+  ai.where = AiWhere::Own;
+  CHECK(lead() == "No server yet: start one on this PC and it shows here, or add its address below.");
+  ai.searching = true;
+  CHECK(lead() == "Looking for a server on this PC.");
+  // A player who turned from the cloud to their own servers: the service answers until one of theirs does.
+  ai = ai_ready();
+  ai.where = AiWhere::Own;
+  CHECK(lead() == "No server yet: start one on this PC and it shows here, or add its address below. Until then OpenRouter answers.");
+  ai.providers.push_back(lantern());
+  ai.providers[1].asked = AiStep::Running;
+  CHECK(lead() == "Asking Lantern box for its models. Until then OpenRouter answers.");
+  // A server that answers, and nobody chosen for Dialogue.
+  ai = ai_home();
+  for (AiSlot& slot : ai.slots) slot.model.clear();
+  CHECK(lead() == "Lantern box answers. Choose it for Dialogue under Who does what.");
+  f.gate_open = false;
+  ai.providers[0].asked = AiStep::Waiting;
+  CHECK(lead().rfind("Your servers are asked for their models once", 0) == 0);
+  // A service of the player's own, added and with no key yet; then beside a server that answers, which leads.
+  f.gate_open = true;
+  ai = ai_ready();
+  for (AiSlot& slot : ai.slots) slot.model.clear();
+  ai.providers[0].key = AiKey::Missing;
+  CHECK(lead() == "OpenRouter waits for its key: paste it on its row.");
+  ai.where = AiWhere::Both;
+  ai.providers.push_back(lantern());
+  CHECK(lead() == "Lantern box answers. Choose it for Dialogue under Who does what.");
+}
+
+TEST_CASE("space: with Dialogue ready, the lead names another job that nothing answers for, else that it is ready") {
+  const Space s;
+  AiFacts ai = ai_own();
+  SpaceFacts f = facts_of("world");
+  f.ai = &ai;
+  f.level = Level::Speaking;
+  f.dormant = false;
+  f.ai_paused = false;
+  const auto lead = [&]() { return s.body("ai.status", f)["sentence"].get<std::string>(); };
+  CHECK(lead() == "Dialogue is ready: characters answer when you speak to them.");
+  ai.providers[1].asked = AiStep::Failed;
+  ai.providers[1].why = AiFailure::Unreachable;
+  CHECK(lead() == "Lantern box does not answer: is it switched on? It does Memory.");
+  ai.slots[4].fallback = "talker-small";
+  ai.slots[4].fallback_provider = "openrouter";
+  CHECK(lead() == "Lantern box does not answer: is it switched on? A stand-in does Memory until then.");
+  ai = ai_own();
+  ai.slots[1].healthy = false;
+  CHECK(lead() == "Combat's provider rests after failures, and is tried again within a minute.");
+  // Two jobs of one server, each named; Dialogue itself is ready.
+  ai = ai_own();
+  ai.slots[1].provider = "lantern-box";
+  ai.slots[1].model = "combat";
+  ai.slots[1].titled = true;
+  ai.providers[1].key = AiKey::Rejected;
+  CHECK(lead() == "Lantern box asks for a key: paste it on its row. It does Combat and Memory.");
+  // A provider that refused a job's title: said with the way to give it a name, for the jobs that have none alone.
+  ai.providers[1].key = AiKey::NotNeeded;
+  ai.providers[1].wants_name = true;
+  CHECK(lead() == "Lantern box wants a model's name: type one for Combat on AI › Models and servers, under Advanced.");
+  const auto stands = [&]() { return s.body("providers", f)["own"]["rows"][0]["state"]; };
+  CHECK(stands() == "Wants a model's name");
+  ai.slots[1].titled = false;
+  CHECK(lead() == "Dialogue is ready: characters answer when you speak to them.");
+  ai.slots[0].provider = "lantern-box";
+  ai.slots[0].titled = true;
+  CHECK(lead() == "Lantern box wants a model's name: type one for Dialogue on AI › Models and servers, under Advanced.");
+}
+
+TEST_CASE("space: Try every job says one line for each, in seconds and in words") {
+  const Space s;
+  AiFacts ai = ai_own();
+  SpaceFacts f = title();
+  f.ai = &ai;
+  const auto body = [&]() { return s.body("selftest", f); };
+  const auto line = [&](std::size_t n) {
+    const json b = body();
+    return std::pair<std::string, std::string>{b["checks"][n]["state"].get<std::string>(),
+                                               b["checks"][n]["detail"].get<std::string>()};
+  };
+  using Line = std::pair<std::string, std::string>;
+  json b = body();
+  CHECK(b["sentence"] == "Every job gets an answer.");
+  REQUIRE(b["checks"].size() == 4);
+  std::vector<std::string> labels;
+  for (const json& c : b["checks"]) labels.push_back(c["label"].get<std::string>());
+  CHECK(labels == std::vector<std::string>{"Dialogue", "Combat", "Target selector", "Memory"});
+  CHECK(line(0) == Line{"pass", "First words after 0.7 s: quick enough for a conversation."});
+  CHECK(line(1) == Line{"pass", "Works. These lines are written ahead, so their speed does not matter."});
+  CHECK(line(2) == Line{"pass", "Answers in 0.6 s."});
+  CHECK(line(3) == Line{"warn",
+                        "Works, but slowly: 21 s for a few words. Characters may remember a talk late."});
+  // Slow ones, a stand-in, one that failed, one that wants a model's name, one that could not be asked, one with nobody.
+  std::vector<AiJob>& jobs = ai.selftest.jobs;
+  jobs[0].verdict = AiVerdict::Slow;
+  jobs[0].first_page_ms = 11'400;
+  CHECK(line(0) == Line{"warn",
+                        "First words after 11 s: replies will feel late. A smaller model or a faster server helps."});
+  jobs[0].verdict = AiVerdict::Acceptable;
+  jobs[0].first_page_ms = 2'100;
+  CHECK(line(0) == Line{"warn", "First words after 2.1 s: a little late for a conversation."});
+  jobs[2].total_ms = 2'600;
+  CHECK(line(2) == Line{"warn", "Answers in 2.6 s: people wait that long before anybody answers."});
+  jobs[1].stood_in = true;
+  CHECK(line(1).first == "warn");
+  CHECK(line(1).second.rfind("Its stand-in answered, not its model. Works.", 0) == 0);
+  jobs[3].state = AiStep::Failed;
+  jobs[3].why = AiFailure::None;
+  CHECK(line(3) == Line{"fail",
+                        "lantern-keeper answered, but not in the form asked for: choose another model for it."});
+  jobs[3].model = "C:\\Users\\someone\\models\\invented.gguf";  // never shown (PV5)
+  CHECK(line(3).second.rfind("Its model answered", 0) == 0);
+  jobs[3].why = AiFailure::TimedOut;
+  CHECK(line(3).first == "fail");
+  CHECK(line(3).second.rfind("Lantern box: ", 0) == 0);
+  jobs[3].why = AiFailure::BadRequest;
+  CHECK(line(3).second.rfind("Lantern box: ", 0) == 0);  // its name is one the player typed
+  ai.slots[4].titled = true;
+  CHECK(line(3) == Line{"fail", "Lantern box wants a model's name: type one for Memory on AI › Models and servers, under "
+                                "Advanced."});
+  ai.slots[4].titled = false;
+  jobs[2].state = AiStep::Skipped;
+  jobs[2].model.clear();
+  CHECK(line(2) == Line{"warn", "Has no provider yet."});
+  jobs[2].model = "talker-small";
+  jobs[2].provider = "openrouter";
+  ai.selftest.lists[0].state = AiStep::Failed;
+  ai.selftest.lists[0].why = AiFailure::KeyRefused;
+  CHECK(line(2).first == "fail");
+  CHECK(line(2).second.rfind("OpenRouter: ", 0) == 0);
+  CHECK(body()["sentence"] == "2 of 4 jobs get an answer.");
+  // While it runs.
+  ai.selftest.running = true;
+  jobs[3].state = AiStep::Running;
+  jobs[2].state = AiStep::Waiting;
+  CHECK(body()["sentence"] == "Trying every job: it takes about ten seconds.");
+  CHECK(line(3) == Line{"wait", "Asking Lantern box."});
+  CHECK(line(2) == Line{"wait", "Waiting for its turn."});
 }
 
 namespace {
@@ -982,7 +1510,7 @@ TEST_CASE("space: a refused providers file says why on System › Status and Hom
   ai.refusal_line = 7;
   SpaceFacts f = title();
   f.ai = &ai;
-  const auto part = [&]() {
+  const auto part = [&]() {  // refused, so among what stands first
     const json body = s.body("system.status", f);  // bound first: a member of a temporary dangles (WHY§269)
     for (const json& c : body["checks"]) {
       if (c["label"] == "The providers file") return c;
@@ -992,8 +1520,8 @@ TEST_CASE("space: a refused providers file says why on System › Status and Hom
   REQUIRE(part().is_object());
   CHECK(part()["state"] == "fail");
   CHECK(part()["detail"] == "A provider with a key uses http:// to another computer, where its key would cross the "
-                            "network unencrypted: use https://, or remove its key. Correct providers.toml at line 7, "
-                            "then start the game again.");
+                            "network unencrypted: use https://, or remove its key. Correct providers.toml at line 7: "
+                            "EldenNet reads it again by itself.");
   const json problems = s.body("errors", f)["checks"];
   REQUIRE(problems.size() == 1);
   CHECK(problems[0]["label"] == "Your providers file has a problem, so EldenNet calls no model.");
@@ -1012,16 +1540,22 @@ TEST_CASE("space: a refused providers file says why on System › Status and Hom
     CHECK(part()["detail"].get<std::string>().find(said) != std::string::npos);
   }
   ai.refusal_line = 0;
-  CHECK(part()["detail"].get<std::string>().find("Correct providers.toml, then") != std::string::npos);
+  CHECK(part()["detail"].get<std::string>().find("Correct providers.toml: EldenNet reads") != std::string::npos);
+  // Refused after a hand edit while the game runs: the providers as they were stay in use, and the AI pages say what
+  // the AI can do with them, as before.
+  ai.kept = true;
+  CHECK(s.body("errors", f)["checks"][0]["label"] ==
+        "Your providers file has a problem, so EldenNet keeps the providers it had.");
+  CHECK(s.body("ai.status", f)["sentence"].get<std::string>().find("providers file") == std::string::npos);
   // A file read: nothing to say.
   ai.files = AiFiles::Ready;
   CHECK_FALSE(part().is_object());
   CHECK(s.body("errors", f)["checks"].empty());
 }
 
-TEST_CASE("space: the AI pages' commands, each answered at once; the long ones handed to the DLL") {
+TEST_CASE("space: the AI page's commands, each answered at once; the long ones handed to the DLL") {
   Space s;
-  AiFacts ai = ai_ready();
+  AiFacts ai = ai_own();
   SpaceFacts f = title();
   f.ai = &ai;
   const auto answer_of = [&](std::string_view name, const json& args = json::object()) {
@@ -1029,67 +1563,85 @@ TEST_CASE("space: the AI pages' commands, each answered at once; the long ones h
   };
   using K = AiRequest::Kind;
   CHECK(answer_of("selftest.run")["ok"] == true);
-  CHECK(answer_of("models.list")["ok"] == true);
-  CHECK(s.take_requests() == std::vector<AiRequest>{request(K::SelfTest), request(K::ListModels)});
+  CHECK(answer_of("models.list")["ok"] == true);  // every provider
+  CHECK(answer_of("models.list", {{"id", "lantern-box"}})["ok"] == true);  // Look again, on one's row
+  CHECK(s.take_requests() ==
+        std::vector<AiRequest>{request(K::SelfTest), request(K::ListModels), request(K::ListModels, "lantern-box")});
+  // A server being asked already is no reason to refuse: the DLL lets the two of them meet.
+  ai.providers[1].asked = AiStep::Running;
+  CHECK(answer_of("models.list", {{"id", "lantern-box"}})["ok"] == true);
+  CHECK(answer_of("selftest.run")["ok"] == true);
+  (void)s.take_requests();
   ai.selftest.running = true;
   CHECK(answer_of("selftest.run")["error"] == "busy");
-  CHECK(answer_of("models.list")["error"] == "not_now");
+  CHECK(answer_of("models.list")["detail"] == "The jobs are being tried: a few seconds more.");
   ai.selftest.running = false;
-  ai.listing = true;
-  CHECK(answer_of("models.list")["error"] == "busy");
-  CHECK(answer_of("selftest.run")["detail"] == "The model list is running: try again when it ends.");
-  ai.listing = false;
   f.gate_open = false;  // only while the gate allows network (GraceUI DESIGN §6.6)
   CHECK(answer_of("selftest.run")["error"] == "not_now");
+  CHECK(answer_of("models.list")["error"] == "not_now");
   f.gate_open = true;
+  ai.providers[0].key = AiKey::Missing;
+  CHECK(answer_of("models.list", {{"id", "openrouter"}})["detail"] == "OpenRouter waits for its key: paste it first.");
+  CHECK(answer_of("models.list", {{"id", "nobody"}})["detail"] == "It can be asked once it has its key.");
   ai.providers.clear();
-  CHECK(answer_of("selftest.run")["detail"].get<std::string>().rfind("Add a provider first", 0) == 0);
+  CHECK(answer_of("selftest.run")["detail"] == "Paste a service's key, or add a server, first.");
+  ai.where = AiWhere::Own;
+  CHECK(answer_of("selftest.run")["detail"] == "Add a server first.");
   ai.files = AiFiles::Refused;
   CHECK(answer_of("models.list")["detail"].get<std::string>().find("providers file") != std::string::npos);
   CHECK(s.take_requests().empty());
 
-  // The header's Add the preset's provider: the chosen preset's providers that providers.toml lacks.
-  ai = ai_first_run();
-  CHECK(answer_of("providers.add")["ok"] == true);
-  CHECK(s.take_requests() == std::vector<AiRequest>{request(K::AddPreset)});
-  ai.preset_missing.clear();
-  CHECK(answer_of("providers.add")["detail"] == "Your providers already include every one this preset uses.");
-  ai.preset_needs_probe = true;
-  CHECK(answer_of("providers.add")["error"] == "not_now");
-  s.set_value("ai.preset", "custom");
-  ai.preset_needs_probe = false;
-  CHECK(answer_of("providers.add")["detail"].get<std::string>().rfind("Custom keeps your providers file", 0) == 0);
+  // Use for every job: any provider in the list, whatever it listed, but one that waits for its key or refused it.
+  ai = ai_own();
+  ai.models.clear();
+  ai.providers[0].suggests = false;
+  CHECK(answer_of("providers.use", {{"id", "lantern-box"}})["ok"] == true);
+  CHECK(answer_of("providers.use", {{"id", "openrouter"}})["ok"] == true);
+  CHECK(s.take_requests() == std::vector<AiRequest>{request(K::UseForAll, "lantern-box"), request(K::UseForAll, "openrouter")});
+  ai.providers[0].key = AiKey::Rejected;
+  CHECK(answer_of("providers.use", {{"id", "openrouter"}})["detail"] ==
+        "OpenRouter refused its key: paste it again on its row first.");
+  CHECK(answer_of("providers.use", {{"id", "nobody"}})["error"] == "not_now");
+  ai.selftest.running = true;
+  CHECK(answer_of("providers.use", {{"id", "lantern-box"}})["detail"] == "The jobs are being tried: a few seconds more.");
+  CHECK(s.take_requests().empty());
 
-  // Remove on a provider's row: destructive, so confirmed (D173, D192); never one a job uses, and the answer says why.
-  ai = ai_ready();
+  // Remove on a row: destructive, so confirmed (D173, D192); also one that jobs use, which then go to another.
+  ai = ai_own();
   CHECK(answer_of("providers.remove", {{"id", "openrouter"}})["error"] == "confirm_required");
   CHECK(answer_of("providers.remove", {{"id", "openrouter"}, {"confirm", "yes"}})["error"] == "confirm_required");
-  json r = answer_of("providers.remove", {{"id", "openrouter"}, {"confirm", true}});
-  CHECK(r["error"] == "not_now");
-  CHECK(r["detail"] == "Conversation, Quick lines, Prepared lines, Memory and Self-test use it: on Models, choose another "
-                       "preset, or reset a job's model to the preset's.");
-  CHECK(answer_of("providers.remove", {{"id", "nobody"}, {"confirm", true}})["error"] == "invalid_value");
-  CHECK(answer_of("providers.remove", {{"confirm", true}})["error"] == "invalid_value");
-  AiProvider spare;
-  spare.id = "spare";
-  spare.base_url = "https://spare.example.invalid/v1";
-  ai.providers.push_back(spare);
-  ai.unused = {"spare"};
-  CHECK(answer_of("providers.remove", {{"id", "spare"}, {"confirm", true}})["ok"] == true);
-  CHECK(s.take_requests() == std::vector<AiRequest>{request(K::Remove, "spare")});
-  ai.listing = true;
-  CHECK(answer_of("providers.remove", {{"id", "spare"}, {"confirm", true}})["error"] == "not_now");
-  ai.listing = false;
-  // A provider one job uses names it alone.
-  ai.unused.clear();
-  ai.providers[1].slots = {en::proto::kMemory};
-  CHECK(answer_of("providers.remove", {{"id", "spare"}, {"confirm", true}})["detail"].get<std::string>().rfind(
-            "Memory uses it:", 0) == 0);
+  CHECK(answer_of("providers.remove", {{"id", "openrouter"}, {"confirm", true}})["ok"] == true);
+  CHECK(s.take_requests() == std::vector<AiRequest>{request(K::Remove, "openrouter")});
+  CHECK(answer_of("providers.remove", {{"id", "nobody"}, {"confirm", true}})["detail"] == "It is not in your list any more.");
+  CHECK(answer_of("providers.remove", {{"confirm", true}})["error"] == "not_now");
+  ai.selftest.running = true;
+  CHECK(answer_of("providers.remove", {{"id", "openrouter"}, {"confirm", true}})["error"] == "not_now");
+  ai = ai_first_run();
+  CHECK(answer_of("providers.remove", {{"id", "openrouter"}, {"confirm", true}})["detail"] ==
+        "There is nothing to remove: it has no key yet.");
+  ai = ai_own();
 
-  // While EldenNet starts or is inactive, nothing; inactive, the banner's own words.
+  // Inactive, no call goes out, in the banner's own words; what only changes the player's own files is taken, and while
+  // EldenNet starts too, once it has read them (the owner's first evening: Add did nothing).
   f.level = Level::Inactive;
+  f.gate_open = false;
   f.stop_text = "EldenNet inactive: an invented reason";
   CHECK(answer_of("selftest.run")["detail"] == "EldenNet inactive: an invented reason");
+  CHECK(answer_of("models.list")["detail"] == "EldenNet inactive: an invented reason");
+  CHECK(s.take_requests().empty());
+  f.level = Level::Starting;
+  CHECK(answer_of("selftest.run")["detail"] == "EldenNet is still starting.");
+  for (const Level level : {Level::Inactive, Level::Starting}) {
+    CAPTURE(static_cast<int>(level));
+    f.level = level;
+    CHECK(answer_of("providers.add", {{"base_url", "http://127.0.0.1:8080/v1/chat/completions"}})["ok"] == true);
+    CHECK(answer_of("providers.use", {{"id", "lantern-box"}})["ok"] == true);
+    CHECK(answer_of("providers.remove", {{"id", "lantern-box"}, {"confirm", true}})["ok"] == true);
+    CHECK(answer_of("providers.key", {{"id", "openrouter"}, {"value", "invented"}})["ok"] == true);
+    const std::vector<AiRequest> taken = s.take_requests();
+    REQUIRE(taken.size() == 4);
+    CHECK(taken[0].base_url == "http://127.0.0.1:8080/v1");
+  }
   f.ai = nullptr;
   f.level = Level::Observing;
   CHECK(answer_of("providers.add")["error"] == "not_now");
@@ -1111,14 +1663,25 @@ TEST_CASE("space: a provider of one's own from the form: its name and base URL c
   const auto add = [&](const json& name, const json& url) {
     return frame(s.command(cmd({{"name", name}, {"base_url", url}}, "providers.add"), f));
   };
-  json r = add("lantern-box", " http://127.0.0.1:1234/v1/ ");
+  json r = add(" Lantern box ", " http://127.0.0.1:1234/v1/ ");
   CHECK(r["ok"] == true);
   std::vector<AiRequest> taken = s.take_requests();
   REQUIRE(taken.size() == 1);
   CHECK(taken[0].kind == AiRequest::Kind::AddOwn);
-  CHECK(taken[0].id == "lantern-box");
+  CHECK(taken[0].name == "Lantern box");
+  CHECK(taken[0].id.empty());  // the DLL makes it, never of the address
   CHECK(taken[0].base_url == "http://127.0.0.1:1234/v1");
   CHECK(taken[0].local);
+  // An address as the player has it, and no name: the DLL gives it one.
+  CHECK(frame(s.command(cmd({{"base_url", "127.0.0.1:1234"}}, "providers.add"), f))["ok"] == true);
+  CHECK(add("", "http://127.0.0.1:11434/api/chat")["ok"] == true);
+  CHECK(add("", "https://models.example.invalid/v1/chat/completions")["ok"] == true);
+  taken = s.take_requests();
+  REQUIRE(taken.size() == 3);
+  CHECK(taken[0].base_url == "http://127.0.0.1:1234/v1");
+  CHECK(taken[0].name.empty());
+  CHECK(taken[1].base_url == "http://127.0.0.1:11434/v1");
+  CHECK(taken[2].base_url == "https://models.example.invalid/v1");
   r = add("far.cloud", "https://models.example.invalid/api/v1");
   CHECK(r["ok"] == true);
   taken = s.take_requests();
@@ -1140,28 +1703,26 @@ TEST_CASE("space: a provider of one's own from the form: its name and base URL c
     CHECK(a["error"] == "invalid_value");
     return a.value("detail", std::string());
   };
-  CHECK(refusal("", "https://models.example.invalid/v1") == "Give the provider a name.");
-  CHECK(refusal("two words", "https://models.example.invalid/v1").rfind("A provider's name is up to 32", 0) == 0);
-  CHECK(refusal(std::string(33, 'a'), "https://models.example.invalid/v1").rfind("A provider's name", 0) == 0);
-  CHECK(refusal("OpenRouter", "https://models.example.invalid/v1") ==
-        "A provider is already called that: choose another name.");
-  ai.keys_set = {"openrouter", "spare-key"};
-  CHECK(refusal("Spare-Key", "https://models.example.invalid/v1") ==
-        "A key is already kept under that name: choose another name.");
-  CHECK(refusal("box", "") == "Give the provider's base URL, such as https://api.example.com/v1.");
-  CHECK(refusal("box", "ftp://models.example.invalid/v1").rfind("A base URL starts with https://", 0) == 0);
-  CHECK(refusal("box", "https://someone:secret@models.example.invalid/v1").rfind("A base URL holds no name", 0) == 0);
+  CHECK(refusal(std::string(41, 'a'), "https://models.example.invalid/v1") == "A name is at most 40 letters long.");
+  CHECK(refusal("openrouter", "https://models.example.invalid/v1") == "One is already called that: choose another name.");
+  CHECK(refusal("Mine", "https://router.example.invalid/api/v1/") == "OpenRouter is at that address already.");
+  CHECK(refusal("box", "") == "Give its address, such as 127.0.0.1:1234 or https://api.example.com/v1.");
+  CHECK(refusal("box", "ftp://models.example.invalid/v1").rfind("An address starts with https://", 0) == 0);
+  CHECK(refusal("box", "https://someone:secret@models.example.invalid/v1").rfind("An address holds no name", 0) == 0);
   CHECK(refusal("box", "https://models.example.invalid/v1?key=1") ==
-        "A base URL ends at its path, with no ? or # after it.");
+        "An address ends before any ? or #.");
   CHECK(refusal("box", "https://models.example.invalid:99999/v1").find("port") != std::string::npos);
   CHECK(refusal("box", "https://models example/v1").find("character") != std::string::npos);
   CHECK(refusal("box", "http://192.0.2.7:1234/v1") ==
-        "http:// goes only to this PC, or to another PC of your home network by its private address, not its name: "
-        "give this server's https:// address.");
+        "http:// goes only to this PC, or to another PC of your home by its numbers (such as those your router shows), "
+        "not its name. For a service on the internet, give its https:// address.");
   CHECK(refusal("box", "http://storeroom.invalid:1234/v1").rfind("http:// goes only to this PC", 0) == 0);  // a name
   CHECK(refusal("box", "http://127.example.invalid/v1").rfind("http:// goes only to this PC", 0) == 0);
-  CHECK(refusal("box", 12).rfind("Give the provider's base URL", 0) == 0);
-  CHECK(refusal(12, "https://models.example.invalid/v1") == "Give the provider a name.");
+  CHECK(refusal("box", 12).rfind("Give its address", 0) == 0);
+  AiFacts first = ai_first_run();  // a service EldenNet knows: its row is there for the key
+  f.ai = &first;
+  CHECK(refusal("", "https://router.example.invalid/api/v1") == "OpenRouter is in the list above: paste its key there.");
+  f.ai = &ai;
   CHECK(s.take_requests().empty());
   // No typed name or address reaches a note (the log): only the command and its result.
   for (const SpaceNote& n : s.take_notes()) {
@@ -1194,6 +1755,16 @@ TEST_CASE("space: a key on a provider's row: write-only, never echoed, never pub
   // Cleared with an empty value.
   CHECK(put("openrouter", "")["ok"] == true);
   CHECK(s.take_requests() == std::vector<AiRequest>{request(AiRequest::Kind::ClearKey, "openrouter")});
+  // A service EldenNet offers takes its key before it is in the player's file: the DLL adds it with it.
+  AiFacts first = ai_first_run();
+  f.ai = &first;
+  CHECK(put("openrouter", key)["ok"] == true);
+  CHECK(put("openrouter", "")["ok"] == true);  // none to clear
+  taken = s.take_requests();
+  REQUIRE(taken.size() == 1);
+  CHECK(taken[0].kind == AiRequest::Kind::SetKey);
+  CHECK(taken[0].id == "openrouter");
+  f.ai = &ai;
   // Refused, in words that never echo it.
   r = put("openrouter", "two words");
   CHECK(r["error"] == "invalid_value");
@@ -1209,13 +1780,13 @@ TEST_CASE("space: a key on a provider's row: write-only, never echoed, never pub
   ai.providers[0].plain = false;
   ai.providers[0].key_place = AiKeyPlace::Env;
   CHECK(put("openrouter", key)["detail"].get<std::string>().find("environment variable") != std::string::npos);
-  // A provider with no key's place (a server of one's own on this PC) takes none while its row reads Not needed (GraceUI
-  // D197), and one once a call was refused for want of it; clearing none is no request.
+  // A provider with no key's place (a server of one's own on this PC) takes none while its row reads Not needed
+  // (GraceUI D197), and one once a call was refused for want of it; clearing none is no request.
   ai.providers[0].key_place = AiKeyPlace::None;
   ai.providers[0].key = AiKey::NotNeeded;
   r = put("openrouter", key);
   CHECK(r["error"] == "not_now");
-  CHECK(r["detail"] == "This provider takes no key. If it asks for one, its row says so after List models.");
+  CHECK(r["detail"] == "This one takes no key. If it asks for one, its row says so after Look again.");
   ai.providers[0].key = AiKey::Rejected;
   CHECK(put("openrouter", key)["ok"] == true);
   CHECK(put("openrouter", "")["ok"] == true);
@@ -1238,254 +1809,246 @@ TEST_CASE("space: a key on a provider's row: write-only, never echoed, never pub
   }
 }
 
-TEST_CASE("space: the preset and each job's model through settings.set: a model only from what its provider lists") {
-  Space s;
-  AiFacts ai = ai_ready();
-  SpaceFacts f = title();
-  f.ai = &ai;
-  // The model rows follow the facts: each job's model now.
-  std::vector<std::string> frames;
-  s.collect(f, 0, frames);
-  CHECK(s.values()["slots.dialogue.model"] == "talker-small");
-  CHECK(s.values()["slots.memory.model"] == "keeper-large");
-  CHECK(s.values()["slots.selftest.model"] == "talker-small");  // borrowed from Conversation
-  const auto set = [&](const std::string& key, const json& value) {
-    return frame(s.command(cmd({{"key", key}, {"value", value}}), f));
-  };
-  json r = set("slots.memory.model", "keeper-small");
-  CHECK(r["ok"] == true);
-  std::vector<Space::Change> changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.memory.model");
-  CHECK(changes[0].value == "keeper-small");
-  CHECK(s.values()["slots.memory.model"] == "keeper-small");
-  // Not one it listed, or shaped like a path, or nothing: refused, in words.
-  r = set("slots.memory.model", "invented-elsewhere");
-  CHECK(r["error"] == "invalid_value");
-  CHECK(r["detail"] == "openrouter does not list that model: press List models on Providers again.");
-  CHECK(set("slots.memory.model", "C:\\Users\\someone\\models\\invented.gguf")["error"] == "invalid_value");
-  CHECK(set("slots.memory.model", 4)["error"] == "invalid_value");
-  // A picker's Default (GraceUI D199) is the row's reset: with no pick in providers.toml, nothing to write, and the row
-  // shows the job's model again.
-  CHECK(set("slots.memory.model", "")["ok"] == true);
-  CHECK(s.take_changes().empty());
-  CHECK(s.values()["slots.memory.model"] == "keeper-large");
-  // Before a list has answered, not now.
-  ai.models.clear();
-  CHECK(set("slots.dialogue.model", "talker-large")["detail"].get<std::string>().rfind("Press List models", 0) == 0);
-  ai = ai_ready();
-  ai.slots[1].provider.clear();
-  CHECK(set("slots.bark_live.model", "talker-large")["detail"] == "Choose Quick lines' provider first.");
-  CHECK(s.take_changes().empty());
-  // A reset: the preset's model again (the DLL clears the job's [slots.*]), once the DLL has taken the pick.
-  ai = ai_ready();
-  ai.slots[3].model = "keeper-small";
-  ai.slots[3].picked = true;
-  ai.revision = 4;
-  s.collect(f, 5, frames);
-  CHECK(frame(s.command(cmd({{"scope", "key"}, {"target", "slots.memory.model"}}, "settings.reset"), f))["ok"] == true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].value == "");
-  // Once the DLL takes the edited configuration (its revision), the rows follow it again.
-  ai.revision = 5;
-  ai.slots[3].model = "keeper-large";
-  ai.slots[3].picked = false;
-  s.collect(f, 10, frames);
-  CHECK(s.values()["slots.memory.model"] == "keeper-large");
-  // A refused settings.toml does not hold them; a refused providers.toml does.
-  f.settings_refused = true;
-  CHECK(set("slots.memory.model", "keeper-small")["ok"] == true);
-  ai.files = AiFiles::Refused;
-  CHECK(set("slots.memory.model", "talker-small")["error"] == "not_now");
-  CHECK(frame(s.command(cmd({{"scope", "key"}, {"target", "slots.memory.model"}}, "settings.reset"), f))["error"] ==
-        "not_now");
-  ai.files = AiFiles::Ready;
-  // The preset: one of models.toml's, or custom.
-  CHECK(set("ai.preset", "cloud-nanogpt")["ok"] == true);
-  CHECK(set("ai.preset", "custom")["ok"] == true);
-  CHECK(set("ai.preset", "local-12gb")["error"] == "invalid_value");
-  ai.presets = {"cloud-budget"};
-  CHECK(set("ai.preset", "cloud-nanogpt")["error"] == "not_now");
-  CHECK(s.take_changes().size() == 3);
-}
-
-TEST_CASE("space: a job's provider: one of the providers, written with its model at once or waiting for one") {
+TEST_CASE("space: a job's provider through settings.set is written at once, and its model's name may stay empty") {
   Space s;
   AiFacts ai = ai_own();
   SpaceFacts f = title();
   f.ai = &ai;
   std::vector<std::string> frames;
   s.collect(f, 0, frames);
-  // The rows follow the facts: each job's provider and model now; the changed ones are Memory's, its pick.
+  // The rows follow the facts: each job's provider now, and its model's name; the changed ones are Memory's, its pick.
   CHECK(s.values()["slots.dialogue.provider"] == "openrouter");
+  CHECK(s.values()["slots.dialogue.model"] == "talker-small");  // the preset's, a real name
+  CHECK(s.values()["slots.actions.provider"] == "openrouter");  // borrowed from Dialogue
   CHECK(s.values()["slots.memory.provider"] == "lantern-box");
   CHECK(s.values()["slots.memory.model"] == "lantern-keeper");
-  CHECK(s.values()["slots.selftest.provider"] == "openrouter");  // borrowed from Conversation
-  CHECK(s.settings_body()["changed"] == json::array({"slots.memory.provider", "slots.memory.model"}));
+  CHECK(s.values()["ai.where"] == "both");
+  const json memory_only = json::array({"ai.where", "slots.memory.provider", "slots.memory.model"});
+  CHECK(s.settings_body()["changed"] == memory_only);
   const auto set = [&](const std::string& key, const json& value) {
     return frame(s.command(cmd({{"key", key}, {"value", value}}), f));
   };
-  const auto choices = [&](std::string_view topic) {
-    std::vector<std::string> out;
-    const json body = s.body(topic, f);  // held: a range-for over a temporary's member would dangle (WHY§269)
-    for (const json& c : body["choices"]) out.push_back(c["value"].get<std::string>());
+  const auto reset = [&](const char* scope, const char* target) {
+    return frame(s.command(cmd({{"scope", scope}, {"target", target}, {"confirm", true}}, "settings.reset"), f));
+  };
+  using Changes = std::vector<std::array<std::string, 3>>;
+  const auto changes = [&] {  // each its key, its value and its provider
+    Changes out;
+    for (const Space::Change& c : s.take_changes()) out.push_back({c.key, c.value.get<std::string>(), c.provider});
     return out;
   };
-  // Not one of the providers, or one whose key was refused: refused, in words. The reserved jobs have no rows.
-  json r = set("slots.bark_pool.provider", "invented-nowhere");
-  CHECK(r["error"] == "invalid_value");
-  CHECK(r["detail"] == "That provider is not in your providers file: add it on Providers first.");
+
+  // Not one of the providers, or one whose key was refused: refused, in words. The jobs with no row have none.
+  CHECK(set("slots.bark_pool.provider", "invented-nowhere")["detail"] == "That provider is not in your list: add it first.");
   CHECK(set("slots.bark_pool.provider", 5)["error"] == "invalid_value");
   ai.providers[1].key = AiKey::Rejected;
   CHECK(set("slots.bark_pool.provider", "lantern-box")["detail"] ==
-        "lantern-box asks for a key: paste it on its row on Providers first.");
+        "Lantern box asks for a key: paste it on its row first.");
   ai.providers[1].key = AiKey::NotNeeded;
-  CHECK(set("slots.actions.provider", "openrouter")["error"] == "unknown_key");
-  CHECK(set("slots.vision.model", "talker-small")["error"] == "unknown_key");
-  CHECK(s.take_changes().empty());
+  for (const char* gone : {"slots.vision.provider", "slots.bark_live.provider", "slots.draft.model",
+                           "slots.dialogue.fallback", "slots.dialogue.fallback_provider"}) {
+    CHECK(set(gone, "openrouter")["error"] == "unknown_key");
+  }
+  CHECK(changes().empty());
 
-  // A provider whose list lacks the job's model waits on its row, nothing written, and the job's models follow it.
+  // A provider is all a job needs: written at once, whether or not it has listed a model, the name typed before it gone.
+  ai.models.clear();
+  ai.providers[1].asked = AiStep::Failed;
   CHECK(set("slots.bark_pool.provider", "lantern-box")["ok"] == true);
-  CHECK(s.take_changes().empty());
+  CHECK(changes() == Changes{{"slots.bark_pool.model", "", "lantern-box"}});
   CHECK(s.values()["slots.bark_pool.provider"] == "lantern-box");
-  CHECK(s.values()["slots.bark_pool.model"] == "pool-flash");
-  CHECK(choices("ai.choices.bark_pool") == std::vector<std::string>{"lantern-keeper", "lantern-talker"});
-  CHECK(s.settings_body()["changed"] == json::array({"slots.memory.provider", "slots.memory.model"}));
-  r = set("slots.bark_pool.model", "pool-flash");
-  CHECK(r["error"] == "invalid_value");
-  CHECK(r["detail"] == "lantern-box does not list that model: press List models on Providers again.");
-  // A model of its list: the pick, written on that provider.
-  CHECK(set("slots.bark_pool.model", "lantern-talker")["ok"] == true);
-  std::vector<Space::Change> changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.bark_pool.model");
-  CHECK(changes[0].value == "lantern-talker");
-  CHECK(changes[0].provider == "lantern-box");
-  // The DLL takes it (a new revision): the job's rows count as changed now, and only they and Memory's.
-  ai.slots[2].provider = "lantern-box";
-  ai.slots[2].model = "lantern-talker";
-  ai.slots[2].picked = true;
+  CHECK(s.values()["slots.bark_pool.model"] == "");
+  CHECK(set("slots.actions.provider", "lantern-box")["ok"] == true);
+  CHECK(changes() == Changes{{"slots.actions.model", "", "lantern-box"}});
+  // The one the job has already: nothing to write.
+  CHECK(set("slots.dialogue.provider", "openrouter")["ok"] == true);
+  CHECK(changes().empty());
+  // The DLL takes them (a new revision): the title is no value of the row's, and the job counts as changed.
+  ai.slots[1].provider = "lantern-box";
+  ai.slots[1].model = "combat";
+  ai.slots[1].titled = true;
+  ai.slots[1].picked = true;
   ai.revision = 4;
   s.collect(f, 10, frames);
   CHECK(s.values()["slots.bark_pool.provider"] == "lantern-box");
-  CHECK(s.settings_body()["changed"] == json::array({"slots.bark_pool.provider", "slots.bark_pool.model",
-                                                     "slots.memory.provider", "slots.memory.model"}));
+  CHECK(s.values()["slots.bark_pool.model"] == "");
+  CHECK(s.values()["slots.actions.provider"] == "openrouter");  // the facts', as long as the DLL has it so
+  CHECK(s.settings_body()["changed"] == json::array({"ai.where", "slots.bark_pool.provider", "slots.memory.provider",
+                                                     "slots.bark_pool.model", "slots.memory.model"}));
 
-  // A provider that lists the job's model takes the job at once, with that model; the job's own again changes nothing.
-  ai.models[1].ids.push_back("talker-small");
-  CHECK(set("slots.dialogue.provider", "lantern-box")["ok"] == true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.dialogue.model");
-  CHECK(changes[0].value == "talker-small");
-  CHECK(changes[0].provider == "lantern-box");
-  CHECK(set("slots.dialogue.provider", "openrouter")["ok"] == true);
-  CHECK(s.take_changes().empty());
-  CHECK(set("slots.dialogue.model", "talker-small")["ok"] == true);  // its model now, on its provider now
-  CHECK(s.take_changes().empty());
+  // A name of the player's own, whatever the provider listed: written with the job's provider; never one like a path.
+  CHECK(set("slots.bark_pool.model", "My fighters")["ok"] == true);
+  CHECK(changes() == Changes{{"slots.bark_pool.model", "My fighters", "lantern-box"}});
+  CHECK(set("slots.memory.model", "lantern-keeper")["ok"] == true);  // as it is
+  CHECK(changes().empty());
+  CHECK(set("slots.memory.model", "C:\\Users\\someone\\models\\invented.gguf")["error"] == "invalid_value");
+  CHECK(set("slots.memory.model", 4)["error"] == "invalid_value");
+  CHECK(set("slots.memory.model", std::string(201, 'm'))["error"] == "invalid_value");
+  CHECK(changes().empty());
+  // Emptied, it is the job's own title again, and the provider stays.
+  CHECK(set("slots.memory.model", "")["ok"] == true);
+  CHECK(changes() == Changes{{"slots.memory.model", "", "lantern-box"}});
+  CHECK(s.values()["slots.memory.model"] == "");
+  CHECK(s.values()["slots.memory.provider"] == "lantern-box");
 
-  // A reset of either row takes the job's pick away: one change, an empty model; the rows count as changed no more once
-  // the DLL has taken it.
-  CHECK(frame(s.command(cmd({{"scope", "key"}, {"target", "slots.bark_pool.provider"}}, "settings.reset"), f))["ok"] ==
-        true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.bark_pool.model");
-  CHECK(changes[0].value == "");
-  ai.slots[2] = ai_ready().slots[2];
+  // A reset of either row, or the picker's Default, takes the job's pick away: one change, neither provider nor name. A
+  // job with no pick has nothing to write.
+  CHECK(reset("key", "slots.bark_pool.provider")["ok"] == true);
+  CHECK(changes() == Changes{{"slots.bark_pool.model", "", ""}});
+  CHECK(set("slots.memory.provider", "")["ok"] == true);
+  CHECK(changes() == Changes{{"slots.memory.model", "", ""}});
+  CHECK(reset("key", "slots.dialogue.model")["ok"] == true);
+  CHECK(changes().empty());
+  CHECK(reset("page", "ai.models")["ok"] == true);  // each job's once
+  Changes all = changes();
+  std::sort(all.begin(), all.end());
+  CHECK(all == Changes{{"slots.bark_pool.model", "", ""}, {"slots.memory.model", "", ""}});
+  ai.slots[1] = ai_ready().slots[1];
   ai.revision = 5;
   s.collect(f, 20, frames);
   CHECK(s.values()["slots.bark_pool.provider"] == "openrouter");
-  CHECK(s.settings_body()["changed"] == json::array({"slots.memory.provider", "slots.memory.model"}));
-  // A job with no pick but a provider waiting: its reset drops the provider, writes nothing, and the rows are the job's.
-  ai.models[1].ids.pop_back();
-  CHECK(set("slots.selftest.provider", "lantern-box")["ok"] == true);
-  CHECK(s.values()["slots.selftest.provider"] == "lantern-box");
-  CHECK(frame(s.command(cmd({{"scope", "key"}, {"target", "slots.selftest.model"}}, "settings.reset"), f))["ok"] == true);
-  CHECK(s.take_changes().empty());
-  CHECK(s.values()["slots.selftest.provider"] == "openrouter");
-  CHECK(s.values()["slots.selftest.model"] == "talker-small");
-  CHECK(choices("ai.choices.selftest").size() == 5);
-  // A provider waiting whose entry goes (the player removed it) is dropped at the next revision.
-  CHECK(set("slots.selftest.provider", "lantern-box")["ok"] == true);
-  AiFacts gone = ai_ready();
-  gone.revision = 6;
-  f.ai = &gone;
-  s.collect(f, 30, frames);
-  CHECK(s.values()["slots.selftest.provider"] == "openrouter");
-  CHECK(s.settings_body()["changed"] == json::array());
+  CHECK(s.settings_body()["changed"] == memory_only);
 
-  // A new preset leaves the picks (PAGES §4.5's rows): Memory's stay changed, and the preset's row is changed too.
-  f.ai = &ai;
-  ai.revision = 7;
-  s.collect(f, 40, frames);
-  CHECK(set("ai.preset", "cloud-nanogpt")["ok"] == true);
-  ai.preset = "cloud-nanogpt";
-  ai.revision = 8;
-  s.collect(f, 50, frames);
-  CHECK(s.settings_body()["changed"] == json::array({"ai.preset", "slots.memory.provider", "slots.memory.model"}));
-  CHECK(s.take_changes().size() == 1);  // the preset's
-
-  // A job with no model yet: its provider first, then a model of its list, written together.
-  AiFacts none = ai_own();
-  for (AiSlot& slot : none.slots) {
+  // With nobody on it, a job takes a provider first; with no provider at all, the words say to add one.
+  for (AiSlot& slot : ai.slots) {
     slot.provider.clear();
     slot.model.clear();
-    slot.picked = false;
+    slot.titled = slot.picked = false;
   }
-  none.revision = 9;
-  f.ai = &none;
-  s.collect(f, 60, frames);
-  CHECK(set("slots.dialogue.model", "talker-small")["detail"] == "Choose Conversation's provider first.");
-  CHECK(set("slots.dialogue.provider", "lantern-box")["ok"] == true);
-  CHECK(s.take_changes().empty());
-  CHECK(set("slots.dialogue.model", "lantern-talker")["ok"] == true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].provider == "lantern-box");
-  // With no provider at all, the words say to add one.
-  none.providers.clear();
-  CHECK(set("slots.memory.model", "lantern-keeper")["detail"].get<std::string>().rfind("Add a provider first", 0) == 0);
+  CHECK(set("slots.dialogue.model", "My talker")["detail"] == "Choose a provider for Dialogue first.");
+  ai.providers.clear();
+  CHECK(set("slots.memory.model", "My keeper")["detail"] == "Add a provider first.");
+  CHECK(changes().empty());
 }
 
-TEST_CASE("space: AI › Models is one card per job, each with exactly its own rows, its slot as chip, a live status") {
+TEST_CASE("space: where models run through settings.set, and what a refused file holds") {
+  Space s;
+  AiFacts ai = ai_ready();
+  SpaceFacts f = title();
+  f.ai = &ai;
+  std::vector<std::string> frames;
+  s.collect(f, 0, frames);
+  CHECK(s.values()["ai.where"] == "cloud");
+  const auto set = [&](const std::string& key, const json& value) {
+    return frame(s.command(cmd({{"key", key}, {"value", value}}), f));
+  };
+  std::vector<Space::Change> changes;
+  // A refused settings.toml does not hold the jobs' rows; a refused providers.toml does.
+  f.settings_refused = true;
+  CHECK(set("slots.memory.model", "keeper-small")["ok"] == true);
+  CHECK(s.take_changes().size() == 1);
+  ai.files = AiFiles::Refused;
+  CHECK(set("slots.memory.model", "talker-small")["error"] == "not_now");
+  CHECK(frame(s.command(cmd({{"scope", "key"}, {"target", "slots.memory.model"}}, "settings.reset"), f))["error"] ==
+        "not_now");
+  ai.files = AiFiles::Ready;
+  // Where models run: one of its three, written to providers.toml; the row then follows what the DLL has read.
+  CHECK(set("ai.where", "own")["ok"] == true);
+  CHECK(set("ai.where", "both")["ok"] == true);
+  CHECK(set("ai.where", "elsewhere")["error"] == "invalid_value");
+  CHECK(s.take_changes().size() == 2);
+  f.settings_refused = false;
+  ai.where = AiWhere::Own;
+  ai.revision = 6;
+  s.collect(f, 20, frames);
+  CHECK(s.values()["ai.where"] == "own");
+  ai.files = AiFiles::Refused;
+  CHECK(set("ai.where", "cloud")["error"] == "not_now");
+  ai.files = AiFiles::Ready;
+  // A page's reset leaves it: it is the player's set-up, and only its own row's Default changes it.
+  CHECK(frame(s.command(cmd({{"scope", "page"}, {"target", "ai.models"}, {"confirm", true}}, "settings.reset"), f))["ok"] ==
+        true);
+  for (const Space::Change& c : s.take_changes()) CHECK(c.key != "ai.where");
+  CHECK(frame(s.command(cmd({{"scope", "key"}, {"target", "ai.where"}}, "settings.reset"), f))["ok"] == true);
+  changes = s.take_changes();
+  REQUIRE(changes.size() == 1);
+  CHECK(changes[0].key == "ai.where");
+  CHECK(changes[0].value == "cloud");
+}
+
+TEST_CASE("space: AI › Models and servers sets everything up on one page, and First light shows its cards again") {
   const json pages = json::parse(space_pages());
   const json settings = json::parse(settings_description());
-  json models;
+  json models, setup;
   for (const json& p : pages["pages"]) {
     if (p["id"] == "ai.models") models = p;
+    if (p["id"] == "setup") setup = p;
   }
   REQUIRE(models.is_object());
-  std::vector<std::string> ids;
-  for (const json& sec : models["sections"]) ids.push_back(sec["id"].get<std::string>());
-  // PAGES §4.6.2's order; Decisions (0.4) and Profile drafts (0.6) are not built, and the Jobs table is gone.
-  CHECK(ids == std::vector<std::string>{"now", "preset", "dialogue", "bark_live", "bark_pool", "memory", "selftest"});
-  const std::vector<std::pair<std::string, std::string>> cards = {{"dialogue", "Conversation"},
-                                                                  {"bark_live", "Quick lines"},
-                                                                  {"bark_pool", "Prepared lines"},
-                                                                  {"memory", "Memory"},
-                                                                  {"selftest", "Self-test"}};
-  for (const auto& [slot, title] : cards) {
-    const json* card = nullptr;
-    for (const json& sec : models["sections"]) {
-      if (sec["id"] == slot) card = &sec;
-    }
-    REQUIRE(card != nullptr);
-    CHECK((*card)["title"] == title);
-    CHECK((*card)["chip"] == slot);
-    CHECK((*card)["status"] == json{{"topic", "ai.jobs"}, {"field", slot}});
-    CHECK_FALSE(card->contains("actions"));  // "Prepare lines now" waits for the pool
-    REQUIRE((*card)["blocks"].size() == 2);
-    const std::string base = "slots." + slot + ".";
-    CHECK((*card)["blocks"][0] == json{{"kind", "settings"},
-                                       {"keys", json::array({base + "provider", base + "model", base + "fallback_provider",
-                                                             base + "fallback"})}});
-    CHECK((*card)["blocks"][1] == json{{"kind", "component"}, {"component", "key_value_list"}, {"topic", "ai.budgets"},
-                                       {"props", json{{"field", slot}}}});
+  CHECK(models["name"] == "Models and servers");
+  std::vector<std::string> ids, folded;
+  for (const json& sec : models["sections"]) {
+    ids.push_back(sec["id"].get<std::string>());
+    if (sec.value("collapsed", false)) folded.push_back(ids.back());
   }
-  // One home per setting: every setting is in exactly one settings block of one page, and that page is its home; a job's
-  // four rows are its card's alone.
+  CHECK(ids == std::vector<std::string>{"where", "cloud", "another", "own", "jobs", "try", "pools", "limits"});
+  CHECK(folded == std::vector<std::string>{"another", "pools", "limits"});
+  const auto section = [](const json& all, std::string_view id) {
+    for (const json& sec : all) {
+      if (sec["id"] == std::string(id)) return sec;
+    }
+    return json();
+  };
+  // Where they run, and what the AI can do now, first.
+  const json where = section(models["sections"], "where");
+  CHECK(where["blocks"][0] == json{{"kind", "settings"}, {"keys", json::array({"ai.where"})}});
+  CHECK(where["blocks"][1]["topic"] == "ai.status");
+  // The two tables: a key on its row, and what a row's buttons do.
+  for (const auto& [id, field] : {std::pair{"cloud", "services"}, std::pair{"own", "own"}}) {
+    const json table = section(models["sections"], id)["blocks"][0];
+    CHECK(table["topic"] == "providers");
+    CHECK(table["props"]["field"] == field);
+    CHECK(table["row_secret"] == json{{"column", "key"}, {"command", "providers.key"}, {"key", "id"}});
+    std::vector<std::string> commands;
+    for (const json& a : table["row_actions"]) {
+      commands.push_back(a["command"].get<std::string>());
+      CHECK(a.contains("confirm") == (a["command"] != "models.list"));
+    }
+    CHECK(commands == std::vector<std::string>{"models.list", "providers.use", "providers.remove"});
+  }
+  for (const char* id : {"another", "own"}) {
+    const json form = section(models["sections"], id)["blocks"].back();
+    CHECK(form["kind"] == "form");
+    CHECK(form["command"] == "providers.add");
+    CHECK(form["fields"][0]["id"] == "base_url");  // the address alone will do
+    CHECK(form["fields"][1]["id"] == "name");
+  }
+  // Five jobs, each its provider, in the jobs' order; the names their models may have, behind Advanced.
+  json providers = json::array(), names = json::array();
+  for (const char* slot : {"dialogue", "bark_pool", "decisions", "actions", "memory"}) {
+    providers.push_back(std::string("slots.") + slot + ".provider");
+    names.push_back(std::string("slots.") + slot + ".model");
+  }
+  const json jobs = section(models["sections"], "jobs");
+  CHECK(jobs["blocks"] == json::array({json{{"kind", "settings"}, {"keys", providers}}}));
+  CHECK(jobs["advanced"] == json::array({json{{"kind", "settings"}, {"keys", names}}}));
+  const json tried_out = section(models["sections"], "try");
+  CHECK(tried_out["actions"][0]["command"] == "selftest.run");
+  CHECK(tried_out["blocks"][1] == json{{"kind", "component"}, {"component", "check_list"}, {"topic", "selftest"},
+                                       {"props", tried_out["blocks"][1]["props"]}});
+  // Combat lines: its batches per session, the pools' state and kinds, and "Write lines now" (PAGES §4.6.2), its
+  // confirmation saying what it costs.
+  const json pools = section(models["sections"], "pools");
+  CHECK(pools["blocks"][0] == json{{"kind", "settings"}, {"keys", json::array({"pools.max_jobs_per_session"})}});
+  CHECK(pools["blocks"][1]["topic"] == "ai.pools");
+  CHECK(pools["blocks"][2]["component"] == "table");
+  REQUIRE(pools["actions"].size() == 1);
+  CHECK(pools["actions"][0]["command"] == "pools.prebake");
+  CHECK(pools["actions"][0]["confirm"].get<std::string>().find("about 200 model calls") != std::string::npos);
+  CHECK(section(models["sections"], "limits")["blocks"][0]["topic"] == "ai.budgets");
+  // First light's third and fourth steps are the same cards, their settings as shortcuts.
+  const auto shown = [&](const json& tab, const char* id) {
+    json want = section(models["sections"], id);
+    for (json& b : want["blocks"]) {
+      if (b["kind"] == "settings") b["kind"] = "shortcuts";
+    }
+    want.erase("advanced");
+    CHECK_MESSAGE(section(tab["sections"], id) == want, id);
+  };
+  for (const char* id : {"where", "cloud", "another", "own"}) shown(setup["tabs"][2], id);
+  for (const char* id : {"jobs", "try"}) shown(setup["tabs"][3], id);
+  // One home per setting: every setting is in exactly one settings block of one page, and that page is its
+  // home.
   std::map<std::string, int> homes;
   std::map<std::string, std::string> section_of;
   for (const json& p : pages["pages"]) {
@@ -1509,208 +2072,9 @@ TEST_CASE("space: AI › Models is one card per job, each with exactly its own r
     const std::string key = s["key"].get<std::string>();
     CHECK_MESSAGE(homes[key] == 1, key);
     CHECK(section_of[key].rfind(s["home"].get<std::string>() + "/", 0) == 0);
-    if (key.rfind("slots.", 0) == 0) {
-      const std::string slot = key.substr(6, key.find('.', 6) - 6);
-      CHECK(section_of[key] == "ai.models/" + slot);
-    }
+    if (key.rfind("slots.", 0) == 0) CHECK(section_of[key] == "ai.models/jobs");
   }
   CHECK(homes.size() == settings["settings"].size());
-  for (const json& t : pages["topics"]) CHECK(t["id"] != "ai.slots");
-}
-
-TEST_CASE("space: a job's status follows its provider's health, in the lamp's tones; nothing before EldenNet knows it") {
-  Space s;
-  s.watched(sub("ai.jobs"));
-  const auto jobs_frames = [&](const SpaceFacts& f, std::uint64_t now) {
-    std::vector<json> out;
-    for (const json& j : collect(s, f, now)) {
-      if (j.value("topic", "") == "ai.jobs") out.push_back(j["body"]);
-    }
-    return out;
-  };
-  // No facts yet: no frame at all, so no card draws a status (GraceUI D202, invariant 2).
-  CHECK(jobs_frames(title(), 0).empty());
-  CHECK(s.body("ai.jobs", title()).empty());
-  AiFacts ai = ai_own();
-  SpaceFacts f = title();
-  f.ai = &ai;
-  std::vector<json> frames = jobs_frames(f, 10);
-  REQUIRE(frames.size() == 1);
-  const json ready{{"word", "Ready"}, {"tone", "moss"}};
-  CHECK(frames[0] == json{{"dialogue", ready}, {"bark_live", ready}, {"bark_pool", ready}, {"memory", ready},
-                          {"selftest", ready}});
-  CHECK(jobs_frames(f, 20).empty());  // unchanged: not again
-  // The cloud provider rate-limited: its jobs cool down; Memory, on the server of one's own, stays ready.
-  ai.providers[0].cooling_s = 30;
-  frames = jobs_frames(f, 30);
-  REQUIRE(frames.size() == 1);
-  CHECK(frames[0]["dialogue"] == json{{"word", "Cooling down"}, {"tone", "ember"}});
-  CHECK(frames[0]["selftest"] == frames[0]["dialogue"]);  // it borrows Conversation's models
-  CHECK(frames[0]["memory"] == ready);
-  ai.providers[0].cooling_s = 29;  // the seconds left are Health's: the card's word does not change with them
-  CHECK(jobs_frames(f, 40).empty());
-  // Its models resting after failures (every model of the job, its fallback too).
-  ai.providers[0].cooling_s = 0;
-  ai.slots[2].healthy = false;
-  frames = jobs_frames(f, 50);
-  REQUIRE(frames.size() == 1);
-  CHECK(frames[0]["bark_pool"] == json{{"word", "Resting after failures"}, {"tone", "ember"}});
-  CHECK(frames[0]["dialogue"] == ready);
-  // Its key refused (the model list's 401, or the health's disabled provider), or asked for: failing.
-  ai.slots[2].healthy = true;
-  ai.providers[0].key = AiKey::Rejected;
-  frames = jobs_frames(f, 60);
-  REQUIRE(frames.size() == 1);
-  CHECK(frames[0]["dialogue"] == json{{"word", "Failing"}, {"tone", "rot"}});
-  CHECK(frames[0]["bark_pool"] == frames[0]["dialogue"]);
-  CHECK(frames[0]["memory"] == ready);
-  ai.providers[0].key = AiKey::Set;
-  ai.providers[0].disabled = true;
-  CHECK(s.body("ai.jobs", f)["dialogue"]["word"] == "Failing");
-  ai.providers[1].key = AiKey::Rejected;
-  ai.providers[1].key_place = AiKeyPlace::None;
-  CHECK(s.body("ai.jobs", f)["memory"]["word"] == "Failing");
-  // Recovered: the right key again, and the provider answering.
-  ai.providers[0].disabled = false;
-  ai.providers[1].key = AiKey::NotNeeded;
-  frames = jobs_frames(f, 70);
-  REQUIRE(frames.size() == 1);
-  CHECK(frames[0]["dialogue"] == ready);
-  CHECK(frames[0]["memory"] == ready);
-  // No key kept yet, and no model at all.
-  ai.providers[0].key = AiKey::Missing;
-  CHECK(s.body("ai.jobs", f)["dialogue"] == json{{"word", "No key yet"}, {"tone", "glint"}});
-  ai.providers[0].key = AiKey::Set;
-  ai.slots[1].model.clear();
-  CHECK(s.body("ai.jobs", f)["bark_live"] == json{{"word", "No model"}, {"tone", "glint"}});
-  // A first run, with no providers file: no job, so no member, and nothing drawn; the budgets are there all the same.
-  SpaceFacts first = title();
-  first.ai = &ai_fixture("starting");
-  CHECK(s.body("ai.jobs", first).empty());
-  CHECK(s.body("ai.budgets", first).size() == 5);
-}
-
-TEST_CASE("space: a job's fallback: its provider and model from that provider's list, written together or waiting") {
-  Space s;
-  AiFacts ai = ai_own();
-  SpaceFacts f = title();
-  f.ai = &ai;
-  std::vector<std::string> frames;
-  s.collect(f, 0, frames);
-  const auto set = [&](const std::string& key, const json& value) {
-    return frame(s.command(cmd({{"key", key}, {"value", value}}), f));
-  };
-  const auto reset = [&](const std::string& key) {
-    return frame(s.command(cmd({{"scope", "key"}, {"target", key}}, "settings.reset"), f));
-  };
-  const auto choices = [&](std::string_view topic) {
-    std::vector<std::string> out;
-    const json body = s.body(topic, f);  // held: a range-for over a temporary's member would dangle (WHY§269)
-    for (const json& c : body["choices"]) out.push_back(c["value"].get<std::string>());
-    return out;
-  };
-  // The rows follow the facts: Conversation's fallback, the preset's; none for Memory; the changed rows Memory's model.
-  CHECK(s.values()["slots.dialogue.fallback"] == "talker-large");
-  CHECK(s.values()["slots.dialogue.fallback_provider"] == "openrouter");
-  CHECK(s.values()["slots.memory.fallback"] == "");
-  CHECK(s.values()["slots.memory.fallback_provider"] == "");
-  CHECK(s.settings_body()["changed"] == json::array({"slots.memory.provider", "slots.memory.model"}));
-  // A fallback's choices: what its provider listed, or, with none yet, what the job's provider listed.
-  CHECK(choices("ai.choices.dialogue.fallback").size() == 5);
-  CHECK(choices("ai.choices.memory.fallback") == std::vector<std::string>{"lantern-keeper", "lantern-talker"});
-
-  // Memory's fallback from its provider's list: written with that provider; not the job's own model there; not one it
-  // did not list.
-  json r = set("slots.memory.fallback", "lantern-keeper");
-  CHECK(r["error"] == "invalid_value");
-  CHECK(r["detail"] == "That is Memory's own model: choose another for its fallback.");
-  CHECK(set("slots.memory.fallback", "talker-large")["detail"] ==
-        "lantern-box does not list that model: press List models on Providers again.");
-  CHECK(set("slots.memory.fallback", "lantern-talker")["ok"] == true);
-  std::vector<Space::Change> changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.memory.fallback");
-  CHECK(changes[0].value == "lantern-talker");
-  CHECK(changes[0].provider == "lantern-box");
-  // A job that borrows another's models, or has none, takes no fallback until it has a model of its own.
-  r = set("slots.selftest.fallback", "talker-small");
-  CHECK(r["error"] == "not_now");
-  CHECK(r["detail"] == "Self-test uses Conversation's models: choose a model of its own first.");
-  CHECK(set("slots.selftest.fallback_provider", "lantern-box")["detail"] == r["detail"]);
-  // A fallback's provider: one of the providers, its key not refused.
-  CHECK(set("slots.bark_live.fallback_provider", "invented-nowhere")["detail"] ==
-        "That provider is not in your providers file: add it on Providers first.");
-  ai.providers[1].key = AiKey::Rejected;
-  CHECK(set("slots.bark_live.fallback_provider", "lantern-box")["detail"] ==
-        "lantern-box asks for a key: paste it on its row on Providers first.");
-  ai.providers[1].key = AiKey::NotNeeded;
-  CHECK(s.take_changes().empty());
-  // Quick lines has no fallback: its provider chosen waits on its row, its choices that provider's; then a model of it.
-  CHECK(set("slots.bark_live.fallback_provider", "lantern-box")["ok"] == true);
-  CHECK(s.take_changes().empty());
-  CHECK(s.values()["slots.bark_live.fallback_provider"] == "lantern-box");
-  CHECK(choices("ai.choices.bark_live.fallback") == std::vector<std::string>{"lantern-keeper", "lantern-talker"});
-  CHECK(set("slots.bark_live.fallback", "lantern-keeper")["ok"] == true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.bark_live.fallback");
-  CHECK(changes[0].provider == "lantern-box");
-  // A provider that lists the fallback now takes it at once; the fallback's own again changes nothing.
-  ai.models[1].ids.push_back("talker-large");
-  CHECK(set("slots.dialogue.fallback_provider", "lantern-box")["ok"] == true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.dialogue.fallback");
-  CHECK(changes[0].value == "talker-large");
-  CHECK(changes[0].provider == "lantern-box");
-  CHECK(set("slots.dialogue.fallback_provider", "openrouter")["ok"] == true);
-  CHECK(set("slots.dialogue.fallback", "talker-large")["ok"] == true);
-  CHECK(s.take_changes().empty());
-
-  // The DLL takes Conversation's and Memory's fallbacks: their fallback rows count as changed, the rest as before.
-  ai.slots[0].fallback_provider = "lantern-box";
-  ai.slots[0].fallback_picked = true;
-  ai.slots[3].fallback = "lantern-talker";
-  ai.slots[3].fallback_provider = "lantern-box";
-  ai.slots[3].fallback_picked = true;
-  ai.revision = 4;
-  s.collect(f, 10, frames);
-  CHECK(s.values()["slots.dialogue.fallback_provider"] == "lantern-box");
-  CHECK(s.settings_body()["changed"] == json::array({"slots.dialogue.fallback_provider", "slots.dialogue.fallback",
-                                                     "slots.memory.provider", "slots.memory.model",
-                                                     "slots.memory.fallback_provider", "slots.memory.fallback"}));
-  // A fallback row's reset, or its picker's Default, takes the fallback alone away.
-  CHECK(reset("slots.dialogue.fallback_provider")["ok"] == true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.dialogue.fallback");
-  CHECK(changes[0].value == "");
-  CHECK(set("slots.dialogue.fallback", "")["ok"] == true);
-  CHECK(s.take_changes().size() == 1);
-  // A reset of the job's own rows takes its whole pick away, its fallback with it: one change.
-  CHECK(reset("slots.memory.provider")["ok"] == true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 1);
-  CHECK(changes[0].key == "slots.memory.model");
-  CHECK(changes[0].value == "");
-  // A page's reset: each job's table once, the fallbacks that stand alone once each.
-  CHECK(frame(s.command(cmd({{"scope", "page"}, {"target", "ai.models"}, {"confirm", true}}, "settings.reset"),
-                        f))["ok"] == true);
-  changes = s.take_changes();
-  REQUIRE(changes.size() == 2);
-  CHECK(changes[0].key == "slots.memory.model");
-  CHECK(changes[1].key == "slots.dialogue.fallback");
-  // A provider waiting for a fallback goes when its entry does; with no model, a job takes no fallback.
-  CHECK(set("slots.memory.fallback_provider", "openrouter")["ok"] == true);
-  CHECK(s.values()["slots.memory.fallback_provider"] == "openrouter");
-  AiFacts none = ai_own();
-  none.providers.erase(none.providers.begin());
-  none.slots[1].model.clear();
-  none.revision = 5;
-  f.ai = &none;
-  s.collect(f, 20, frames);
-  CHECK(s.values()["slots.memory.fallback_provider"] == "");
-  CHECK(set("slots.bark_live.fallback", "lantern-talker")["detail"] == "Choose Quick lines' model first.");
 }
 
 TEST_CASE("space: Content packs: one topic, a member per section; relative paths, lines and fixed words alone") {
@@ -1727,30 +2091,32 @@ TEST_CASE("space: Content packs: one topic, a member per section; relative paths
   const SpaceFacts title = facts_of("title");
   const json b = s.body("content", title);
   CHECK(clean(b));
-  // Shipped content: name, version and credit; the cast's counts; knowledge and rules included, never counted (SP5).
-  std::vector<std::pair<std::string, std::string>> shipped;
-  for (const json& i : b["shipped"]["items"]) shipped.emplace_back(i["label"], i["value"]);
-  using Items = std::vector<std::pair<std::string, std::string>>;
-  CHECK(shipped == Items{{"Name", "EldenNet's own content"},
-                         {"Version", "0.1.0"},
-                         {"Credit", "Written for EldenNet, in its own words"},
-                         {"Personas", "2"},
-                         {"Cards", "3"},
-                         {"Knowledge", "Included"},
-                         {"Event rules", "Included"}});
-  // Your overrides: a row a file, or a row a problem with its line and the content layer's words.
+  // Shipped content in one sentence: the version, the cast's counts; knowledge and rules named, never counted (SP5).
+  CHECK(b["shipped"]["sentence"] == "EldenNet 0.1.0 brings 2 personas, 3 cards, what characters know and the event rules, "
+                                    "written for it in its own words.");
+  // Your overrides: a row a file, or a row a problem with its line and the content layer's words; the refused first.
   const json& rows = b["overrides"]["rows"];
   REQUIRE(rows.size() == 3);
-  CHECK(rows[0] == json{{"file", "disable.toml"}, {"state", "Loaded"}, {"line", "Line 3"},
-                        {"problem", "cards[1]: names no shipped card, so nothing is turned off"}});
-  CHECK(rows[1]["file"] == "layers/persona-ferryman.toml");
-  CHECK(rows[1]["state"] == "Refused");
-  CHECK(rows[1]["line"] == "");  // the whole file
+  CHECK(rows[0]["file"] == "layers/persona-ferryman.toml");
+  CHECK(rows[0]["state"] == "Refused");
+  CHECK(rows[0]["line"] == "");  // the whole file
+  CHECK(rows[1] == json{{"file", "disable.toml"}, {"state", "Loaded"}, {"line", "Line 3"},
+                        {"problem", "cards[1] names no shipped card, so nothing is turned off."}});
   CHECK(rows[2] == json{{"file", "layers/persona-weaver.toml"}, {"state", "Loaded"}, {"line", ""}, {"problem", ""}});
   CHECK(b["overrides"]["columns"].size() == 4);
   // Turned off: personas and cards by id.
   CHECK(b["off"]["items"] == json::array({json{{"label", "Personas"}, {"value", "heron_watcher"}},
                                           json{{"label", "Cards"}, {"value", "salt_crier"}}}));
+  // The character profiles (NPC §4.5), counted beside the personas and named when turned off; with none, no row.
+  pr::ContentView cast = *title.content;
+  cast.characters = 4;
+  cast.off_characters = {"toll_keeper"};
+  SpaceFacts with_cast = title;
+  with_cast.content = &cast;
+  const json wc = s.body("content", with_cast);
+  CHECK(wc["shipped"]["sentence"].get<std::string>().find("2 personas, 4 character profiles, 3 cards") !=
+        std::string::npos);
+  CHECK(wc["off"]["items"][1] == json{{"label", "Character profiles"}, {"value", "toll_keeper"}});
   // Reloads: time, what it read, the result.
   CHECK(b["reloads"]["rows"] == json::array({json{{"time", "0:00:06"}, {"layer", "Shipped content and your overrides"},
                                                   {"result", "Loaded, with 2 warnings"}}}));
@@ -1761,11 +2127,28 @@ TEST_CASE("space: Content packs: one topic, a member per section; relative paths
                                         {"result", "Refused for a problem: the content loaded before stays in use"}});
   const json& wrows = w["overrides"]["rows"];
   REQUIRE(wrows.size() == 5);
-  CHECK(wrows[0]["state"] == "Not loaded: another file was refused");
-  CHECK(wrows[3] == json{{"file", "personas/ferryman.toml"}, {"state", "Refused"}, {"line", "Line 12"},
-                         {"problem", "voice.cadence: is longer than 60 words"}});
+  CHECK(wrows[0] == json{{"file", "personas/ferryman.toml"}, {"state", "Refused"}, {"line", "Line 12"},
+                         {"problem", "voice.cadence is longer than 60 words."}});
+  CHECK(wrows[1]["state"] == "Not loaded: another file was refused");
   CHECK(wrows[4]["file"] == "drafts/old/a/b/c");
   CHECK(wrows[4]["state"] == "Not read");
+  CHECK(wrows[4]["problem"] == "This folder is nested too deep: four levels are read.");
+  // Every problem reads as a whole sentence, a key by its name, the file itself where no key is named.
+  const auto said = [&](const char* words) {
+    pr::ContentView v;
+    v.revision = 1;
+    v.overrides = {pr::OverrideFile{"a.toml", pr::OverrideState::Refused, {pr::ContentProblem{1, true, words}}}};
+    SpaceFacts f = title;
+    f.content = &v;
+    return s.body("content", f)["overrides"]["rows"][0]["problem"].get<std::string>();
+  };
+  CHECK(said("could not be read") == "This file could not be read.");
+  CHECK(said("(top): has an unknown key `x`") == "This file has an unknown key `x`.");
+  CHECK(said("persona.id: must be a slug of at most 32 characters") ==
+        "persona.id must be a slug of at most 32 characters.");
+  CHECK(said("persona.npc_params: a param row is bound to two personas") ==
+        "persona.npc_params: a param row is bound to two personas.");
+  CHECK(said("is refused before it is parsed: it is too large") == "This file is refused before it is parsed: it is too large.");
 
   // Absence is silent: no count of nothing, no empty list; a refused start says no content is in use.
   pr::ContentView v;
@@ -1774,7 +2157,7 @@ TEST_CASE("space: Content packs: one topic, a member per section; relative paths
   SpaceFacts f = title;
   f.content = &v;
   const json e = s.body("content", f);
-  CHECK(e["shipped"]["items"].size() == 3);  // name, version and credit alone
+  CHECK(e["shipped"]["sentence"] == "EldenNet 0.1.0 has loaded no content of its own.");
   CHECK(e["off"]["items"].empty());
   CHECK(e["overrides"]["rows"].empty());
   CHECK(e["reloads"]["rows"][0]["result"] == "Refused for 3 problems: no content is in use");
@@ -1926,12 +2309,14 @@ TEST_CASE("space: Docs: a master page, its list, and each document bundled withi
   const SpaceFacts f = facts_of("title");
   const json list = s.body(kDocsList, f);
   CHECK(list["columns"] == json::array({json{{"id", "title"}, {"label", "Document"}},
-                                        json{{"id", "headings"}, {"label", "Covers"}}}));
+                                        json{{"id", "about"}, {"label", "What it is for"}}}));
+  for (const json& r : list["rows"]) CHECK_FALSE(r["about"].get<std::string>().empty());
   std::vector<std::string> ids;
   for (const json& r : list["rows"]) ids.push_back(r["id"].get<std::string>());
   // PAGES §4.6.9's documents, in its order.
   CHECK(ids == std::vector<std::string>{"getting-started", "installing", "provider", "privacy", "spoilers", "keys",
-                                        "troubleshooting", "writing-content", "licences", "about"});
+                                        "troubleshooting", "writing-character", "writing-content",
+                                        "licences", "about"});
   std::map<std::string, std::vector<std::string>> headings;
   for (const BundledDoc& d : bundled_docs()) {
     const json body = json::parse(d.body);
@@ -2049,15 +2434,18 @@ TEST_CASE("space: Bug report: a form with one prose field, the preview with its 
         json{{"kind", "form"}, {"command", "report.build"}, {"submit", "Add to the report"},
              {"fields", {{{"id", "what"}, {"label", "What happened"}, {"max", 2000}, {"prose", true}}}}});
   CHECK((*page)["sections"][1]["blocks"][0] == json{{"kind", "component"}, {"component", "report_preview"},
-                                                    {"topic", "report"}, {"command", "report.part"}});
+                                                    {"topic", "report"}, {"command", "report.part"},
+                                                    {"share", {{"copy", true}, {"save", "report.save"}}}});
   // GraceUI's own log files (GraceUI D282), in the owner's words (O154 (a)), with no block of their own.
   CHECK((*page)["sections"][2]["id"] == "graceui_log");
   CHECK((*page)["sections"][2]["description"] ==
         "GraceUI keeps its own log in the game's GraceUI\\user folder: graceui.log for this session and "
-        "graceui-previous.log for the one before. Send them too when the menu or the dashboard went wrong.");
+        "graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.");
   CHECK((*page)["sections"][2]["blocks"].empty());
-  // No copy or save in 0.2 (PAGES §4.6.8): neither command is the space's yet.
-  for (const json& c : pages["commands"]) CHECK((c != "report.copy" && c != "report.save"));
+  // GraceUI copies by itself (D263): no command for it; its Save in game is one a paired device may never send.
+  for (const json& c : pages["commands"]) CHECK(c != "report.copy");
+  const json& sensitive = pages["sensitive_commands"];
+  CHECK(std::find(sensitive.begin(), sensitive.end(), json("report.save")) != sensitive.end());
 
   Space s;
   s.log_line("boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev", 3, LogLevel::Info);
@@ -2084,21 +2472,31 @@ TEST_CASE("space: Bug report: a form with one prose field, the preview with its 
   CHECK(value("versions", "EldenNet") == "0.1.0");
   CHECK(value("versions", "GraceUI") == "0.2.12");
   CHECK(value("versions", "Game build") == "3.14.15.0, supported");
-  CHECK(value("state", "State") == "Observing");
+  CHECK(value("state", "State") == "AI paused");
   CHECK(value("state", "Stopped after faults") == "The camera");
   CHECK(value("state", "Recording") == "On");
-  CHECK(value("settings", "Values").find("debug.log_level = \"info\"") != std::string::npos);
+  // The settings: only those the player changed, and how many are as shipped.
+  CHECK(value("settings", "Changed by you") == "(none)");
+  CHECK(value("settings", "All " + std::to_string(s.values().size())) == "As shipped");
   // A text value shaped like a local address or a path is left out, as the log's are (PV5): an invented one here.
+  AiFacts own = *f.ai;
+  for (AiSlot& slot : own.slots) slot.picked = slot.slot == "dialogue" || slot.slot == "memory";
+  SpaceFacts mine = f;
+  mine.ai = &own;
+  s.sync(mine);
+  s.set_value("debug.log_level", "debug");
   s.set_value("slots.dialogue.model", "http://192.0.2.7:8080/v1");
   s.set_value("slots.memory.model", "C:\\models\\invented.gguf");
-  const json again = s.body("report", f);
+  const json again = s.body("report", mine);
   std::string values_now;
   for (const json& p : again["parts"]) {
     if (p["id"] != "settings") continue;
     for (const json& field : p["fields"]) {
-      if (field["label"] == "Values") values_now = field["value"].get<std::string>();
+      if (field["label"] == "Changed by you") values_now = field["value"].get<std::string>();
     }
   }
+  CHECK(values_now.find("debug.log_level = \"debug\"") != std::string::npos);
+  CHECK(values_now.find("chat.width") == std::string::npos);  // as shipped: counted, never listed
   CHECK(values_now.find("slots.dialogue.model = (left out)") != std::string::npos);
   CHECK(values_now.find("slots.memory.model = (left out)") != std::string::npos);
   CHECK(values_now.find("192.0.2.7") == std::string::npos);
@@ -2206,242 +2604,330 @@ TEST_CASE("space: Bug report: the log's tail scrubbed again, settings without se
   std::string values, lines;
   for (const json& p : parts) {
     for (const json& field : p["fields"]) {
-      if (field["label"] == "Values") values = field["value"].get<std::string>();
+      if (field["label"] == "Changed by you") values = field["value"].get<std::string>();
       if (field["label"] == "Newest lines") lines = field["value"].get<std::string>();
     }
   }
-  CHECK(values == "a.model = (left out)\na.flag = true");  // never a secret, nor its status
+  CHECK(values == "a.model = (left out)");  // never a secret, nor its status; the flag is as shipped
   CHECK(std::count(lines.begin(), lines.end(), '\n') == 29);  // the newest 30
   CHECK(lines.rfind("0:00:11  tick n=11", 0) == 0);
   CHECK(lines.substr(lines.rfind('\n') + 1) == "0:00:50  ai_change what=key name=redacted host=redacted");
   CHECK(parts.dump().find("invented key") == std::string::npos);
 }
 
-TEST_CASE("space: AI › Requests and Home's Model calls: PAGES' columns and words, the sort keys, PV4 and PV5") {
-  const Space s;
-  const SpaceFacts f = facts_of("world");
-  const json calls = s.body("calls", f);
-  const json& requests = calls["requests"];
-  const auto ids_of = [](const json& columns) {
-    std::vector<std::string> ids;
-    for (const json& c : columns) ids.push_back(c["id"].get<std::string>());
-    return ids;
-  };
-  // The page data: Requests' table on `calls`' `requests` member, with its filter bar (GraceUI D250: job, purpose and
-  // outcome; sorted on the rows' hidden keys, newest first; no search, by PV4); Home's card on its `home` member.
-  const json pages = json::parse(space_pages());
-  json table, card;
-  for (const json& page : pages["pages"]) {
-    for (const json& sec : page.value("sections", json::array())) {
-      for (const json& b : sec["blocks"]) {
-        if (b.value("topic", "") != "calls") continue;
-        (page["id"] == "ai.requests" ? table : card) = b;
+namespace {
+
+// What the DLL knows in the tests: an invented key, name, playthrough's name and server.
+class TestGuard final : public en::overlay::ReportGuard {
+ public:
+  [[nodiscard]] std::string masked(std::string_view text, bool typed) const override {
+    std::string out(text);
+    for (const auto& [word, mask] : {std::pair<std::string, std::string>{"kettle-4471-teal", "[key]"},
+                                     {"Wick Lanternson", "redacted"},
+                                     {"Emberly", "[the Tarnished's name]"},
+                                     {"llm.lantern.example", "redacted"}}) {
+      for (std::size_t at = out.find(word); at != std::string::npos; at = out.find(word)) {
+        out.replace(at, word.size(), mask);
       }
     }
+    typed_ = typed_ || typed;
+    return out;
   }
-  CHECK(table["props"]["field"] == "requests");
-  CHECK(card["props"]["field"] == "home");
-  CHECK_FALSE(card.contains("filter_bar"));
-  CHECK(table["filter_bar"]["filters"] == json::array({{{"column", "slot"}, {"label", "Job"}},
-                                                       {{"column", "purpose"}, {"label", "Purpose"}},
-                                                       {{"column", "outcome"}, {"label", "Outcome"}}}));
+  [[nodiscard]] bool holds_key(std::string_view text) const override {
+    return text.find("kettle-4471-teal") != std::string_view::npos;
+  }
+  mutable bool typed_ = false;  // the player's own words were asked for as such
+};
+
+std::string share_text(const json& body) { return body.at("share").value("text", std::string()); }
+
+}  // namespace
+
+TEST_CASE("space: Bug report: what is shared is the parts that are in, as text; nothing before a word is typed") {
+  Space s;
+  s.log_line("boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev", 3, LogLevel::Info);
+  s.log_line("tripped group=camera", 1200400, LogLevel::Warning);
+  SpaceFacts f = facts_of("world");
+  CHECK(s.body("report", f)["share"] ==
+        json{{"blocked", "Say what happened first: write it above, then press Add to the report."}});
+  CHECK(frame(s.command(cmd({{"what", "The lantern keeper stopped.\nEsc closed it."}}, "report.build"), f))["ok"] == true);
+  const json body = s.body("report", f);
+  CHECK(body["share"]["file"] == "eldennet-report-2026-11-25.txt");
+  const std::string text = share_text(body);
+  CHECK(text.rfind("EldenNet bug report, 2026-11-25\n\nWhat happened\nIn your words:\nThe lantern keeper stopped.\n"
+                   "Esc closed it.\n\nVersions\nEldenNet: 0.1.0\n",
+                   0) == 0);
+  CHECK(text.find("\nGame build: 3.14.15.0, supported\n") != std::string::npos);
+  CHECK(text.find("\nSettings\nSettings file: Read\nAll ") != std::string::npos);
+  CHECK(text.find("\nRecent log\nNewest lines:\n0:00:00  boot pid=4242") != std::string::npos);
+  CHECK(text.substr(text.size() - 30) == "0:20:00  tripped group=camera\n");
+  // Every field of the preview stands in it, and nothing else does: its lines are the title's, the labels' and theirs.
+  std::size_t shown = std::string("EldenNet bug report, 2026-11-25\n").size();
+  for (const json& p : body["parts"]) {
+    shown += 1 + p["label"].get<std::string>().size() + 1;
+    for (const json& field : p["fields"]) {
+      const std::string value = field["value"].get<std::string>();
+      CHECK(text.find(value + "\n") != std::string::npos);
+      shown += field["label"].get<std::string>().size() + 2 + value.size() + 1;
+    }
+  }
+  CHECK(text.size() == shown);
+  CHECK(en::overlay::report_never(text).empty());
+  // A part switched off is not in it.
+  (void)s.command(cmd({{"id", "log"}, {"on", false}}, "report.part"), f);
+  (void)s.command(cmd({{"id", "settings"}, {"on", false}}, "report.part"), f);
+  const std::string less = share_text(s.body("report", f));
+  CHECK(less.find("Recent log") == std::string::npos);
+  CHECK(less.find("boot pid") == std::string::npos);
+  CHECK(less.find("Settings") == std::string::npos);
+  CHECK(less.find("\nContent\n") != std::string::npos);
+  // The words cleared: nothing to share again. And without a day, as before the DLL gives one, no share at all.
+  (void)s.command(cmd({{"what", ""}}, "report.build"), f);
+  CHECK(s.body("report", f)["share"].contains("blocked"));
+  f.today = {};
+  CHECK_FALSE(s.body("report", f).contains("share"));
+}
+
+TEST_CASE("space: Bug report: Save in game goes to the DLL, one at a time, and is answered with the file's name") {
+  Space s;
+  const SpaceFacts f = facts_of("title");
+  const json early = frame(s.command(cmd(json::object(), "report.save"), f, 7));
+  CHECK(early["error"] == "not_now");
+  CHECK(early["detail"] == "Say what happened first: write it above, then press Add to the report.");
+  CHECK_FALSE(s.take_report_save().has_value());
+  (void)s.command(cmd({{"what", "The lantern went out."}}, "report.build"), f);
+  (void)s.take_notes();
+  CHECK(s.command(cmd(json::object(), "report.save"), f, 8).empty());  // answered later
+  const auto notes = s.take_notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].topic == "report.save");
+  CHECK(notes[0].result == "ok");
+  CHECK(frame(s.command(cmd(json::object(), "report.save"), f, 9))["error"] == "busy");
+  const auto save = s.take_report_save();
+  REQUIRE(save.has_value());
+  CHECK(save->file == "eldennet-report-2026-11-25.txt");
+  CHECK(save->text == share_text(s.body("report", f)));
+  CHECK_FALSE(s.take_report_save().has_value());
+  CHECK(s.take_answers().empty());
+  s.report_saved("eldennet-report-2026-11-25-2.txt");
+  auto answers = s.take_answers();
+  REQUIRE(answers.size() == 1);
+  CHECK(answers[0].first == 8);
+  CHECK(frame(answers[0].second)["ok"] == true);
+  CHECK(frame(answers[0].second)["detail"] ==
+        "Saved as eldennet-report-2026-11-25-2.txt in %APPDATA%\\EldenNet\\reports.");
+  s.report_saved("again.txt");  // nothing waits: nothing said
+  CHECK(s.take_answers().empty());
+  // One that could not be written says so, and what to do instead.
+  CHECK(s.command(cmd(json::object(), "report.save"), f, 10).empty());
+  s.report_saved({});
+  answers = s.take_answers();
+  REQUIRE(answers.size() == 1);
+  CHECK(frame(answers[0].second)["error"] == "internal");
+  CHECK(frame(answers[0].second)["detail"] ==
+        "It could not be saved: EldenNet cannot write to its folder. Copy the report instead.");
+}
+
+TEST_CASE("space: Logs: the button opens the folder through the DLL, one at a time, and says what to send") {
+  Space s;
+  const SpaceFacts f = facts_of("title");
+  CHECK_FALSE(s.take_logs_open());
+  CHECK(s.command(cmd(json::object(), "logs.open"), f, 7).empty());  // answered later
+  const auto notes = s.take_notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].topic == "logs.open");
+  CHECK(notes[0].result == "ok");
+  CHECK(frame(s.command(cmd(json::object(), "logs.open"), f, 8))["error"] == "busy");
+  CHECK(s.take_logs_open());
+  CHECK_FALSE(s.take_logs_open());
+  CHECK(s.take_answers().empty());
+  s.logs_opened(true);
+  auto answers = s.take_answers();
+  REQUIRE(answers.size() == 1);
+  CHECK(answers[0].first == 7);
+  CHECK(frame(answers[0].second)["ok"] == true);
+  CHECK(frame(answers[0].second)["detail"] == "Opened on this PC. Send eldennet.log and launcher.log.");
+  s.logs_opened(true);  // nothing waits: nothing said
+  CHECK(s.take_answers().empty());
+  // One that did not open says where the folder is.
+  CHECK(s.command(cmd(json::object(), "logs.open"), f, 9).empty());
+  CHECK(s.take_logs_open());
+  s.logs_opened(false);
+  answers = s.take_answers();
+  REQUIRE(answers.size() == 1);
+  CHECK(frame(answers[0].second)["error"] == "internal");
+  CHECK(frame(answers[0].second)["detail"] == "The folder didn't open. It is %APPDATA%\\EldenNet\\logs.");
+}
+
+TEST_CASE("space: Bug report: what the DLL knows is masked wherever a foreign text comes in; the last look refuses") {
+  Space s;
+  const TestGuard guard;
+  SpaceFacts f = facts_of("world");
+  f.report = &guard;
+  s.log_line("ai_change what=key name=kettle-4471-teal", 50000, LogLevel::Info);
+  s.log_line("ai_test host=llm.lantern.example who=Emberly", 51000, LogLevel::Info);
+  s.set_value("slots.dialogue.model", "kettle-4471-teal");
+  (void)s.command(cmd({{"what", "Emberly met the keeper. I am Wick Lanternson, my server llm.lantern.example, my key "
+                                "kettle-4471-teal, my save \\\\nas\\Wick Lanternson\\Saves."}},
+                      "report.build"),
+                  f);
+  CHECK(guard.typed_);
+  const json body = s.body("report", f);
+  const std::string all = body.dump();
+  for (const char* never : {"kettle-4471", "Lanternson", "Emberly", "lantern.example", "Users"}) {
+    CHECK_MESSAGE(all.find(never) == std::string::npos, never);
+  }
+  CHECK(share_text(body).find("[the Tarnished's name] met the keeper. I am redacted, my server redacted, my key [key],") !=
+        std::string::npos);
+  // The last look at the whole text, for a mistake of ours: a text of ours that holds what it never may. A part that
+  // may be left out can be; one that is always in stops the report.
+  f.label = "0.1.0 of C:\\build";
+  CHECK(s.body("report", f)["share"] ==
+        json{{"blocked", "This report cannot be shared: Versions holds a path."}});
+  CHECK(frame(s.command(cmd(json::object(), "report.save"), f, 3))["detail"] ==
+        "This report cannot be shared: Versions holds a path.");
+  f.label = "0.1.0 at http://llm.lantern.example/v1";
+  CHECK(s.body("report", f)["share"]["blocked"] == "This report cannot be shared: Versions holds an address.");
+  f.label = "0.1.0 kettle-4471-teal";
+  CHECK(s.body("report", f)["share"]["blocked"] == "This report cannot be shared: Versions holds a key.");
+}
+
+TEST_CASE("space: Bug report: the shapes a shared report never holds, and EldenNet's own words beside them") {
+  using en::overlay::report_never;
+  for (const char* path : {"C:\\Users\\Someone", "at D:/Games", "\\\\nas\\share", "/home/someone/x", "x=C:\\a",
+                           "/Users/someone"}) {
+    CHECK_MESSAGE(report_never(path) == "path", path);
+  }
+  for (const char* address : {"http://a.example", "127.0.0.1", "at 127.0.0.1:8080", "host=127.8.9.10"}) {
+    CHECK_MESSAGE(report_never(address) == "address", address);
+  }
+  // A home network's address, by the first two of its four numbers: each range at both its ends, and what lies beside
+  // it.
+  const auto host = [](int a, int b) { return std::to_string(a) + "." + std::to_string(b) + ".4.21"; };
+  using Two = std::pair<int, int>;
+  for (const auto& [a, b] : {Two{10, 0}, Two{10, 255}, Two{172, 16}, Two{172, 31}, Two{192, 168}, Two{169, 254}}) {
+    CHECK_MESSAGE(report_never("at " + host(a, b) + ":8080") == "address", host(a, b));
+    CHECK_MESSAGE(report_never(host(a, b) + "00").empty(), host(a, b));  // with a last number no address has
+    CHECK_MESSAGE(report_never("x" + host(a, b)).empty(), host(a, b));   // at the end of a word
+  }
+  for (const auto& [a, b] : {Two{9, 255}, Two{11, 0}, Two{172, 15}, Two{172, 32}, Two{192, 167}, Two{192, 169}, Two{169, 253}}) {
+    CHECK_MESSAGE(report_never(host(a, b)).empty(), host(a, b));
+  }
+  CHECK(report_never("id 76561197960287930") == "Steam account number");
+  CHECK(report_never("key sk-invented-0123456789") == "key");
+  for (const char* ours : {"3.14.15.0, supported", "1.10.0.0", "1.16.1.0", "0.2.166 or later", "10.0.0", "Saved: yes",
+                           "ai.models/prebake", "GraceUI\\user", "a/b", "task-force", "sk-1", "7656119796028793", ""}) {
+    CHECK_MESSAGE(report_never(ours).empty(), ours);
+  }
+}
+
+TEST_CASE("space: the session's model calls in figures, over Payloads' list and on Home (O239): PV4 and PV5") {
+  const Space s;
+  const SpaceFacts f = facts_of("world");
+  // The page data: AI › Payloads has the tiles and the hour's line, then the list, whose filter bar sorts on the rows'
+  // hidden keys, newest first, with no search (PV4). No page is left for the figures alone.
+  const json pages = json::parse(space_pages());
+  json payloads;
+  for (const json& page : pages["pages"]) {
+    CHECK(page["id"] != "ai.requests");
+    if (page["id"] == "ai.payloads") payloads = page;
+  }
+  REQUIRE(payloads["sections"].size() == 2);
+  CHECK(payloads["sections"][0]["blocks"] ==
+        json::array({{{"kind", "component"}, {"component", "stat_tiles"}, {"topic", "usage"}},
+                     {{"kind", "component"}, {"component", "computed_sentence"}, {"topic", "usage"}}}));
+  const json& table = payloads["sections"][1]["blocks"][0];
+  CHECK(table["topic"] == "payloads");
+  CHECK(table["filter_bar"]["filters"] == json::array({{{"column", "job"}, {"label", "Job"}},
+                                                       {{"column", "ended"}, {"label", "How it ended"}}}));
   std::vector<std::string> keys;
   for (const json& o : table["filter_bar"]["sort"]) keys.push_back(o["key"].get<std::string>());
-  CHECK(keys == std::vector<std::string>{"at_ms", "first_token_ms", "total_ms", "tokens"});
-  CHECK(table["filter_bar"]["sort"][0]["direction"] == "descending");
+  CHECK(keys == std::vector<std::string>{"at_ms", "total_ms", "first_ms", "tokens_sum"});
   CHECK_FALSE(table["filter_bar"].contains("search"));
-  // PAGES' nine columns on the row, then why and the text shown, the row's drawer (GraceUI D256): those two alone.
-  CHECK(ids_of(requests["columns"]) == std::vector<std::string>{"time", "slot", "purpose", "speaker", "provider_model",
-                                                                 "first_token", "total", "tokens", "outcome", "why",
-                                                                 "text"});
-  const auto drawers_of = [](const json& columns) {
-    std::vector<std::string> ids;
-    for (const json& c : columns) {
-      if (c.value("drawer", false)) ids.push_back(c["id"].get<std::string>());
-    }
-    return ids;
-  };
-  CHECK(drawers_of(requests["columns"]) == std::vector<std::string>{"why", "text"});
-  CHECK(requests["columns"][9] == json{{"id", "why"}, {"label", "Why"}, {"drawer", true}});
-  CHECK(requests["columns"][10] == json{{"id", "text"}, {"label", "Text shown"}, {"drawer", true}});
-  REQUIRE(requests["rows"].size() == 8);
-  // Each row has an id, the record's, as words (a drawer follows its row by it: GraceUI reads a string id alone), one
-  // of its own.
-  std::set<std::string> row_ids;
-  for (const json& r : requests["rows"]) {
-    REQUIRE(r["id"].is_string());
-    row_ids.insert(r["id"].get<std::string>());
-  }
-  CHECK(row_ids.size() == requests["rows"].size());
-  // Newest first. A call still waiting has no first token, total or tokens: those keys are left out, so that it sorts
-  // last on them (GraceUI D250), and no text.
-  const json& waiting = requests["rows"][0];
-  CHECK(waiting["id"] == "19");
-  CHECK(waiting["at_ms"] == 3'905'000);
-  CHECK(waiting["time"] == "1:05:05");
-  CHECK(waiting["outcome"] == "waiting");
-  for (const char* key : {"first_token_ms", "first_token", "total_ms", "total", "tokens", "text", "why"}) {
-    CHECK_FALSE(waiting.contains(key));
-  }
-  const json& shown = requests["rows"][1];
-  CHECK(shown["slot"] == "Conversation");
-  CHECK(shown["purpose"] == "reply");
-  CHECK(shown["speaker"] == "Old Bram");
-  CHECK(shown["provider_model"] == "talker-small on openrouter");
-  CHECK(shown["first_token"] == "0.64 s");
-  CHECK(shown["first_token_ms"] == 640);
-  CHECK(shown["total"] == "1.72 s");
-  CHECK(shown["total_ms"] == 1720);
-  CHECK(shown["tokens"] == 858);  // in and out, a column and its sort key at once
-  CHECK(shown["outcome"] == "shown");
-  CHECK(shown["text"] == "Two coins for the crossing, friend, and the river decides how dry you land.");
-  CHECK_FALSE(shown.contains("why"));
-  // The fallback's answer reached the screen; why the first model did not answer is kept, in words.
-  CHECK(requests["rows"][2]["outcome"] == "fallback model");
-  CHECK(requests["rows"][2]["provider_model"] == "talker-large on openrouter");
-  CHECK(requests["rows"][2]["why"] == "Took too long to start its answer.");
-  // Not shown: no text, ever (PV4).
-  CHECK(requests["rows"][3]["outcome"] == "not shown");
-  CHECK_FALSE(requests["rows"][3].contains("text"));
-  CHECK(requests["rows"][4]["outcome"] == "timed out");
-  CHECK_FALSE(requests["rows"][4].contains("first_token_ms"));
-  CHECK_FALSE(requests["rows"][4].contains("tokens"));
-  CHECK(requests["rows"][5]["slot"] == "Profile drafts");
-  CHECK(requests["rows"][5]["purpose"] == "profile draft");
-  CHECK(requests["rows"][5]["outcome"] == "answered");
-  CHECK_FALSE(requests["rows"][5].contains("speaker"));
-  CHECK(requests["rows"][6]["outcome"] == "failed");
-  CHECK(requests["rows"][6]["why"] == "Failed on the provider's side.");
-  // Every purpose and outcome a filter offers is in PAGES' words (en-proto's), every job its player's label.
-  std::vector<std::string> purposes, outcomes;
-  for (std::size_t i = 0; i < en::proto::kCallPurposes; ++i) {
-    purposes.emplace_back(en::proto::words(static_cast<en::proto::CallPurpose>(i)));
-  }
-  for (std::size_t i = 0; i < en::proto::kCallOutcomes; ++i) {
-    outcomes.emplace_back(en::proto::words(static_cast<en::proto::CallOutcome>(i)));
-  }
-  for (const json& r : requests["rows"]) {
-    CHECK(std::find(purposes.begin(), purposes.end(), r["purpose"].get<std::string>()) != purposes.end());
-    CHECK(std::find(outcomes.begin(), outcomes.end(), r["outcome"].get<std::string>()) != outcomes.end());
-    const std::string job = r["slot"].get<std::string>();
-    CHECK((job == "Conversation" || job == "Profile drafts"));
-  }
-  // Home's card: the newest 20 (8 here), its own columns, the text shown its drawer, no sort key, no why; each row
-  // with the id its call has on Requests.
-  const json& home = calls["home"];
-  CHECK(ids_of(home["columns"]) == std::vector<std::string>{"time", "slot", "purpose", "speaker", "model",
-                                                             "first_token", "total", "outcome", "text"});
-  CHECK(drawers_of(home["columns"]) == std::vector<std::string>{"text"});
-  REQUIRE(home["rows"].size() == 8);
-  CHECK(home["rows"][1]["model"] == "talker-small");
-  CHECK(home["rows"][1]["text"] == shown["text"]);
-  for (std::size_t i = 0; i < home["rows"].size(); ++i) {
-    const json& r = home["rows"][i];
-    CHECK(r["id"] == requests["rows"][i]["id"]);
-    for (const char* key : {"at_ms", "first_token_ms", "total_ms", "tokens", "why", "provider_model"}) {
-      CHECK_FALSE(r.contains(key));
-    }
-  }
-  // A model list has no job and no model: its provider alone.
-  const json title_rows = s.body("calls", facts_of("title"))["requests"]["rows"];
-  REQUIRE(title_rows.size() == 5);
-  CHECK(title_rows[0]["purpose"] == "model list");
-  CHECK(title_rows[0]["provider_model"] == "lantern-box");
-  CHECK_FALSE(title_rows[0].contains("slot"));
-  CHECK(title_rows[2]["slot"] == "Self-test");
-  CHECK(title_rows[4]["purpose"] == "self-test");
 
   // The tiles, and the hour's line against the bound; cost only where a provider reported one (D18).
   const json usage = s.body("usage", f);
-  REQUIRE(usage["tiles"].size() == 6);
+  REQUIRE(usage["tiles"].size() == 5);  // the hour's unasked lines are in the sentence, beside the bound
   CHECK(usage["tiles"][0] == json{{"label", "Calls"}, {"value", "31"}});
   CHECK(usage["tiles"][1] == json{{"label", "Tokens in"}, {"value", "21,480"}});
   CHECK(usage["tiles"][2] == json{{"label", "Tokens out"}, {"value", "1,322"}});
   CHECK(usage["tiles"][3] == json{{"label", "Failures"}, {"value", "3"}});
-  CHECK(usage["tiles"][4] == json{{"label", "Own-initiative this hour"}, {"value", "0"}});
-  CHECK(usage["tiles"][5] == json{{"label", "Cost reported"}, {"value", "0.0187"}, {"unit", "by 19 calls"}});
+  CHECK(usage["tiles"][4] ==
+        json{{"label", "Cost"}, {"value", "0.0187"}, {"unit", "for 19 calls"}});
   CHECK(usage["sentence"] ==
-        "In the last hour: no own-initiative calls, and 24 of the 600 requests EldenNet may send in an hour.");
+        "In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour. The "
+        "cost is in the provider's own unit.");
+  // Home's one line: how many calls, and whether any failed.
+  CHECK(usage["home"]["sentence"] == "31 calls to a model this session, 3 failed.");
+  const auto home_of = [&](std::uint64_t made, std::uint64_t failed) {
+    en::proto::CallsView v;
+    v.usage.calls = made;
+    v.usage.failures = failed;
+    SpaceFacts x = f;
+    x.calls = &v;
+    return s.body("usage", x)["home"]["sentence"].get<std::string>();
+  };
+  CHECK(home_of(0, 0) == "No call to a model yet this session.");
+  CHECK(home_of(1, 0) == "1 call to a model this session, and it worked.");
+  CHECK(home_of(1, 1) == "1 call to a model this session, and it failed.");
+  CHECK(home_of(2400, 0) == "2,400 calls to a model this session, none failed.");
+  CHECK(home_of(4, 4) == "4 calls to a model this session, and all failed.");
   const json title_usage = s.body("usage", facts_of("title"));
-  CHECK(title_usage["tiles"].size() == 5);  // no cost reported: no cost tile
+  CHECK(title_usage["tiles"].size() == 4);  // no cost reported: no cost tile
   en::proto::CallsView one;
   one.usage.own_initiative_hour = 1;
   one.usage.requests_hour = 1;
   SpaceFacts g = f;
   g.calls = &one;
-  CHECK(s.body("usage", g)["sentence"] == "In the last hour: 1 own-initiative call, and 1 request sent.");  // no bound
+  CHECK(s.body("usage", g)["sentence"] == "In the last hour: 1 call for unasked lines, and 1 request sent.");  // no bound
 
-  // No row yet (starting, at L1): empty tables, the tiles at nought, the hour's line with no bound before the providers
-  // are read; and with no record at all, nothing (absence is silent).
-  CHECK(s.body("calls", facts_of("starting"))["requests"]["rows"].empty());
-  CHECK(s.body("calls", facts_of("banner"))["home"]["rows"].empty());
+  // No call yet (starting, at L1): an empty list, the tiles at nought, the hour's line with no bound before the
+  // providers are read; and with no record at all, nothing (absence is silent).
+  CHECK(s.body("payloads", facts_of("starting"))["rows"].empty());
+  CHECK(s.body("payloads", facts_of("banner"))["rows"].empty());
   CHECK(s.body("usage", facts_of("banner"))["sentence"] ==
-        "In the last hour: no own-initiative calls, and no requests sent.");
+        "In the last hour: no calls for unasked lines, and no requests sent.");
   SpaceFacts bare = f;
   bare.calls = nullptr;
-  CHECK(s.body("calls", bare).empty());
   CHECK(s.body("usage", bare).empty());
 
-  // PV4 and PV5: no base URL, key, path or address in any frame; a model id shaped like a path left out.
+  // PV4 and PV5: no base URL, key, path or address in any frame, and no word of a line in the list.
   en::proto::CallsView odd = *f.calls;
   odd.rows[1].model = "C:\\Users\\someone\\models\\invented.gguf";
   odd.rows[2].model = "/home/someone/invented.gguf";
   g.calls = &odd;
   Space watching;
-  watching.watched(sub("calls"));
+  watching.watched(sub("payloads"));
   watching.watched(sub("usage"));
   for (const json& out : collect(watching, g, 0)) {
     CHECK(clean(out["body"]));
-    CHECK_FALSE(holds(out["body"], "example.invalid"));
-    CHECK_FALSE(holds(out["body"], "someone"));
-    CHECK_FALSE(holds(out["body"], "fk-"));
-  }
-  CHECK(watching.body("calls", g)["requests"]["rows"][1]["provider_model"] == "openrouter");
-  CHECK_FALSE(watching.body("calls", g)["home"]["rows"][1].contains("model"));
-
-  // PV4 in the drawer, which shows only what its row holds: no frame of either table holds a text the record did not
-  // keep as shown. A row with none (not shown, timed out, failed, waiting, a draft) has no text in any frame, and a
-  // shown reply's is the record's own, on that row alone.
-  std::map<std::string, std::string> kept;
-  for (const en::proto::CallRow& r : f.calls->rows) {
-    if (!r.text.empty()) kept[std::to_string(r.id)] = r.text;
-  }
-  CHECK(kept.size() == 3);
-  Space drawn;
-  drawn.watched(sub("calls"));
-  const std::vector<json> frames = collect(drawn, f, 0);
-  REQUIRE(frames.size() == 1);
-  for (const char* member : {"requests", "home"}) {
-    for (const json& r : frames[0]["body"][member]["rows"]) {
-      const std::string id = r["id"].get<std::string>();
-      if (r.contains("text")) {
-        CHECK(kept.count(id) == 1);
-        CHECK(r["text"] == kept[id]);
-        CHECK((r["outcome"] == "shown" || r["outcome"] == "fallback model"));
-      } else {
-        CHECK(kept.count(id) == 0);
-      }
+    for (const char* bit : {"example.invalid", "someone", "fk-", "Recall", "The Tarnished:", "Two coins"}) {
+      CHECK_FALSE(holds(out["body"], bit));
     }
   }
 }
 
-TEST_CASE("space: Requests' rows hold no Recall line and no prompt, with Developer views or not (O183)") {
-  // The Recall line, with the rest of the model's whole answer, is AI › Payloads' alone (payloads.hpp).
-  Space s;
+TEST_CASE("space: an opened call's payload follows the payload and the record's row of it") {
+  // A page shown moves the record alone: what reached the screen joins the document then.
+  en::proto::CallsView calls = *facts_of("world").calls;
+  calls.rows[1].text.clear();
   SpaceFacts f = facts_of("world");
-  for (const bool developer : {false, true}) {
-    s.set_value("debug.panel", developer);
-    const json b = s.body("calls", f);
-    CHECK(b["requests"]["columns"].size() == 11);  // no Recall line column
-    const std::string text = b.dump();
-    CHECK(text.find("recall") == std::string::npos);
-    CHECK(text.find("Recall") == std::string::npos);
-    CHECK(text.find("The Tarnished:") == std::string::npos);  // the fixture's prompts never reach a row
-  }
+  f.calls = &calls;
+  Space watching;
+  watching.watched(sub("payload/18"));
+  const std::vector<json> before = collect(watching, f, 0);
+  REQUIRE(before.size() == 1);
+  CHECK_FALSE(holds(before[0]["body"], "Shown on the screen"));
+  CHECK(collect(watching, f, 1000).empty());  // nothing moved
+  calls.rows[1].text = "Two coins for the crossing.";
+  CHECK(collect(watching, f, 2000).empty());  // the record says so by its revision
+  ++calls.revision;
+  const std::vector<json> after = collect(watching, f, 3000);
+  REQUIRE(after.size() == 1);
+  CHECK(holds(after[0]["body"], "Shown on the screen"));
 }
 
-TEST_CASE("space: Requests' body stays within GraceUI's frame to a page; the oldest rows give up their text first") {
-  const Space s;
+TEST_CASE("space: Payloads' list of the longest record fits GraceUI's frame to a page") {
   en::proto::CallsView big;
   for (std::uint64_t i = 0; i < en::proto::kCallsKeptDeveloper; ++i) {
     en::proto::CallRow r;
@@ -2461,27 +2947,13 @@ TEST_CASE("space: Requests' body stays within GraceUI's frame to a page; the old
   }
   SpaceFacts f = facts_of("world");
   f.calls = &big;
-  const json body = s.body("calls", f);
-  const std::string text = body.dump();
-  CHECK(text.size() <= kCallsBodyMax);
-  const json& rows = body["requests"]["rows"];
-  REQUIRE_FALSE(rows.empty());
-  CHECK(rows[0].contains("text"));  // the newest keep their text
-  CHECK_FALSE(rows[rows.size() - 1].contains("text"));
-  bool gone = false;  // once a row gave its text up, every older one has too
-  for (const json& r : rows) {
-    if (!r.contains("text")) gone = true;
-    if (gone) CHECK_FALSE(r.contains("text"));
-  }
-  CHECK(body["home"]["rows"].size() == kCallsHomeRows);
-  for (const json& r : body["home"]["rows"]) CHECK(r.contains("text"));
-  // A frame of it fits the frame to a page.
   Space watching;
-  watching.watched(sub("calls"));
+  watching.watched(sub("payloads"));
   std::vector<std::string> frames;
   watching.collect(f, 0, frames);
   REQUIRE(frames.size() == 1);
   CHECK(frames[0].size() <= GRACEUI_FRAME_TO_PAGE_MAX);
+  CHECK(frame(frames[0])["body"]["rows"].size() == en::proto::kCallsKeptDeveloper);
 }
 
 TEST_CASE("space: Pause AI: ai.pause {on} handed to the DLL at once; status.ai_paused; model calls refused while on") {
@@ -2536,20 +3008,24 @@ TEST_CASE("space: Pause AI: ai.pause {on} handed to the DLL at once; status.ai_p
   // Off: the status says so, and its member is false from the first body, starting or not.
   json status = s.body("status", f);
   CHECK(status["ai_paused"] == false);
-  CHECK(status["items"].back() == json{{"label", "Pause AI"}, {"value", "Off"}});
+  CHECK(status["sentence"] == "At the title screen: EldenNet waits until a character is loaded.");
   CHECK(s.body("status", starting())["ai_paused"] == false);
   CHECK_FALSE(s.body("status", starting()).contains("word"));
 
-  // On, as the core holds it: the member true; the Status card's line; at the title the dormant words lead still, in
-  // the world (L2 for it, not dormant) the pause is the reason, and the AI pages lead with it (PAGES §4.4).
+  // On, as the core holds it: the member true; at the title the dormant words lead still, with the pause after them on
+  // Home; in the world (L2 for it, not dormant) the pause is the reason, Home saying how to end it, and the AI pages
+  // lead with it (PAGES §4.4).
   f.ai_paused = true;
   status = s.body("status", f);
   CHECK(status["ai_paused"] == true);
-  CHECK(status["items"].back() == json{{"label", "Pause AI"}, {"value", "On, for this session"}});
+  CHECK(status["sentence"] == "At the title screen: EldenNet waits until a character is loaded. " +
+                                  std::string(en::proto::kAiPausedStatus));
   CHECK(status["reason"] == "At the title screen: EldenNet waits until a character is loaded.");
   SpaceFacts w = facts_of("world");
-  CHECK(s.body("status", w)["word"] == "Observing");
+  CHECK(s.body("status", w)["word"] == "AI paused");
   CHECK(s.body("status", w)["reason"] == std::string(en::proto::kAiPausedStatus));
+  CHECK(s.body("status", w)["sentence"] ==
+        std::string(en::proto::kAiPausedStatus) + " No model is called until you turn Pause AI off.");
   CHECK(s.body("ai.status", w)["sentence"] ==
         "AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call "
         "one again.");
@@ -2630,8 +3106,8 @@ TEST_CASE("space: System › Performance: its tiles, C3's limits beside the figu
 
   // The title: the core's and the reader's p99, each within C3's limits, every kind of step, the log empty.
   json b = s.body("system.performance", facts_of("title"));
-  CHECK(b["tiles"] == json::array({{{"label", "The core's steps, p99"}, {"value", "0.06 ms"}},
-                                   {{"label", "Reading the game, p99"}, {"value", "0.13 ms"}}}));
+  CHECK(b["tiles"] == json::array({{{"label", "99 in 100 core steps within"}, {"value", "0.06 ms"}},
+                                   {{"label", "99 in 100 game readings within"}, {"value", "0.13 ms"}}}));
   CHECK(b["budgets"]["checks"] ==
         json::array({{{"label", "Reading the game: the mean step"}, {"state", "pass"},
                       {"detail", "0.04 ms, within its 0.15 ms limit"}},
@@ -2647,8 +3123,8 @@ TEST_CASE("space: System › Performance: its tiles, C3's limits beside the figu
   CHECK(tasks["rows"][2] == json{{"task", "The core: each step"}, {"steps", "15,300"}, {"mean", "0.02 ms"},
                                  {"p99", "0.06 ms"}, {"longest", "2.90 ms"}});
   CHECK(b["storage"]["items"] ==
-        json::array({{{"label", "Database"},
-                      {"value", "None in this version: what is said stays in memory until the game closes"}},
+        json::array({{{"label", "Memories"},
+                      {"value", "No file is open: each character's are in a file of its own, opened as you play it"}},
                      {{"label", "Kept in memory"},
                       {"value", "0 entries from this session's conversations, 4,096 at most"}}}));
 
@@ -2658,14 +3134,20 @@ TEST_CASE("space: System › Performance: its tiles, C3's limits beside the figu
   CHECK(b["budgets"]["checks"][0]["detail"] == "0.12 ms, within its 0.15 ms limit");
   CHECK(b["budgets"]["checks"][1]["state"] == "warn");
   CHECK(b["budgets"]["checks"][1]["detail"] == "0.64 ms, over its 0.50 ms limit");
-  CHECK(b["storage"]["items"][1]["value"] == "37 entries from this session's conversations, 4,096 at most");
+  // The played character's file by its size, its backups by count and newest time; never a path.
+  REQUIRE(b["storage"]["items"].size() == 3);
+  CHECK(b["storage"]["items"][0] ==
+        json{{"label", "Memories"}, {"value", "Kept in a file of this character's own, 3.4 MB"}});
+  CHECK(b["storage"]["items"][1] ==
+        json{{"label", "Backups"}, {"value", "3, the newest from 27 November 2026, 14:05"}});
+  CHECK(b["storage"]["items"][2]["value"] == "37 entries from this session's conversations, 4,096 at most");
   b = s.body("system.performance", facts_of("multiplayer"));
   CHECK(b["storage"]["items"][1]["value"] ==
         "4,096 entries from this session's conversations, 4,096 at most; the 212 oldest gave way to newer ones");
 
   // Absence is silent: before the reader's first step no reader tile, budget or row; the core's alone.
   b = s.body("system.performance", facts_of("starting"));
-  CHECK(b["tiles"] == json::array({{{"label", "The core's steps, p99"}, {"value", "0.05 ms"}}}));
+  CHECK(b["tiles"] == json::array({{{"label", "99 in 100 core steps within"}, {"value", "0.05 ms"}}}));
   CHECK(b["budgets"]["checks"].empty());
   REQUIRE(b["tasks"]["rows"].size() == 1);
   CHECK(b["tasks"]["rows"][0]["task"] == "The core: each step");
@@ -2675,10 +3157,19 @@ TEST_CASE("space: System › Performance: its tiles, C3's limits beside the figu
   CHECK(s.body("system.performance", none) == json::object());
   for (const char* state : kStates) {
     const std::string text = s.body("system.performance", facts_of(state)).dump();
-    for (const char* never : {"frame", "Frame", "memory use", "MB", "FPS"}) {
+    for (const char* never : {"frame", "Frame", "memory use", "FPS"}) {
       CHECK_MESSAGE(text.find(never) == std::string::npos, never);
     }
   }
+  // A small file, with no backup yet.
+  SpaceFacts fresh = facts_of("title");
+  MemoryFacts kept;
+  kept.loaded = true;
+  kept.bytes = 135'169;
+  fresh.memory = &kept;
+  const json stored = s.body("system.performance", fresh)["storage"]["items"];
+  CHECK(stored[0]["value"] == "Kept in a file of this character's own, 136 KB");
+  CHECK(stored[1]["value"] == "None yet");
   // A long step reads in its unit: tenths of a millisecond from 10 ms, seconds from one.
   en::proto::PerfView slow;
   slow.core = en::proto::StepTimes{1, 25'000, 25'000, 1'500'000};
@@ -2714,10 +3205,10 @@ TEST_CASE("space: System › Traces: tiles against C5's targets, the table in PA
   }
   REQUIRE(page.is_object());
   CHECK(page["live"] == true);
-  CHECK(page["related"] == json::array({"ai.requests", "ai.selftest", "settings.developer"}));
+  CHECK(page["related"] == json::array({"ai.payloads", "ai.models", "settings.developer"}));
   // Requests and Self-test name Traces among their Related now that it exists, as PAGES gives them.
   for (const json& p : pages["pages"]) {
-    if (p["id"] == "ai.requests" || p["id"] == "ai.selftest") {
+    if (p["id"] == "ai.payloads" || p["id"] == "ai.selftest") {
       CHECK(std::find(p["related"].begin(), p["related"].end(), "system.traces") != p["related"].end());
     }
   }
@@ -2725,27 +3216,29 @@ TEST_CASE("space: System › Traces: tiles against C5's targets, the table in PA
   // The world: the conversation's lines; 21 shown, so the 90th percentile too, over its 3.0 s target.
   const SpaceFacts f = facts_of("world");
   json b = s.body("traces", f);
-  CHECK(b["tiles"] == json::array({{{"label", "First page, median"}, {"value", "1.24 s"}},
-                                   {{"label", "First page, 90th percentile"}, {"value", "3.18 s"}},
-                                   {{"label", "First token, median"}, {"value", "0.66 s"}},
+  CHECK(b["tiles"] == json::array({{{"label", "Half the lines show within"}, {"value", "1.24 s"}},
+                                   {{"label", "9 in 10 lines show within"}, {"value", "3.18 s"}},
+                                   {{"label", "Half the answers start within"}, {"value", "0.66 s"}},
                                    {{"label", "Lines this session"}, {"value", "21"}, {"unit", "of 24 shown"}}}));
-  // One line in game (a computed sentence is drawn on one): the figures against C5's targets for a cloud model.
-  CHECK(b["sentence"] == "Against the targets for a cloud model, the median first page is within 1.6 s and the 90th "
-                         "percentile is over 3.0 s.");
+  // The figures against C5's targets for a cloud model.
+  CHECK(b["sentence"] == "With a cloud model EldenNet aims to show half the lines within 1.6 s, and 9 in 10 within 3.0 s. "
+                         "It does the first, not the second.");
   std::vector<std::string> ids;
   for (const json& c : b["columns"]) ids.push_back(c["id"].get<std::string>());
   CHECK(ids == std::vector<std::string>{"time", "kind", "slot", "queue", "first_token", "first_page", "total",
                                         "verdict"});
   const json& rows = b["rows"];
   REQUIRE(rows.size() == 7);
-  CHECK(rows[0] == json{{"time", "1:05:05"}, {"kind", "reply"}, {"slot", "Conversation"}});  // still waiting
-  CHECK(rows[1] == json{{"time", "1:00:55"}, {"kind", "reply"}, {"slot", "Conversation"}, {"queue", "0.04 s"},
+  CHECK(rows[0] == json{{"time", "1:05:05"}, {"kind", "reply"}, {"slot", "Dialogue"}});  // still waiting
+  CHECK(rows[1] == json{{"time", "1:00:55"}, {"kind", "reply"}, {"slot", "Dialogue"}, {"queue", "0.04 s"},
                         {"first_token", "0.64 s"}, {"first_page", "1.18 s"}, {"total", "1.72 s"},
-                        {"verdict", "quick"}});
+                        {"verdict", "quick"}, {"verdict_tone", "moss"}});
   CHECK(rows[2]["verdict"] == "slow");
+  CHECK(rows[2]["verdict_tone"] == "rot");
   CHECK(rows[3]["verdict"] == "quick");  // withheld: the persona's own line was its first page
   CHECK_FALSE(rows[4].contains("first_page"));  // timed out: no page, so no verdict
   CHECK_FALSE(rows[4].contains("verdict"));
+  CHECK_FALSE(rows[4].contains("verdict_tone"));
   CHECK_FALSE(rows[4].contains("first_token"));
   CHECK(rows[4]["total"] == "6.00 s");
 
@@ -2755,8 +3248,8 @@ TEST_CASE("space: System › Traces: tiles against C5's targets, the table in PA
   local.slots[0].provider = "lantern-box";
   SpaceFacts on_local = f;
   on_local.ai = &local;
-  CHECK(s.body("traces", on_local)["sentence"] == "Against the targets for a local model, the median first page is "
-                                                  "within 2.5 s and the 90th percentile is within 4.5 s.");
+  CHECK(s.body("traces", on_local)["sentence"] == "With a local model EldenNet aims to show half the lines within 2.5 s, "
+                                                  "and 9 in 10 within 4.5 s. It does both.");
 
   // Fewer than 10 lines: no 90th percentile, its tile and its clause left out; one quick line.
   en::proto::TracesView few;
@@ -2767,10 +3260,10 @@ TEST_CASE("space: System › Traces: tiles against C5's targets, the table in PA
   SpaceFacts one = f;
   one.traces = &few;
   b = s.body("traces", one);
-  CHECK(b["tiles"] == json::array({{{"label", "First page, median"}, {"value", "0.98 s"}},
-                                   {{"label", "First token, median"}, {"value", "0.42 s"}},
+  CHECK(b["tiles"] == json::array({{{"label", "Half the lines show within"}, {"value", "0.98 s"}},
+                                   {{"label", "Half the answers start within"}, {"value", "0.42 s"}},
                                    {{"label", "Lines this session"}, {"value", "1"}}}));
-  CHECK(b["sentence"] == "Against the target for a cloud model, the median first page is within 1.6 s.");
+  CHECK(b["sentence"] == "With a cloud model EldenNet aims to show half the lines within 1.6 s, and does.");
   CHECK(b["rows"].empty());
 
   // No line yet: the lines' tile alone, at 0; and the words for calls that ended with nothing shown.
@@ -2783,7 +3276,7 @@ TEST_CASE("space: System › Traces: tiles against C5's targets, the table in PA
   one.traces = &failed;
   b = s.body("traces", one);
   CHECK(b["sentence"] == "No line has reached the screen yet this session: 1 call for a line ended with no page "
-                         "shown. AI › Requests says why.");
+                         "shown. AI › Payloads says why.");
   CHECK(b["tiles"] == json::array({{{"label", "Lines this session"}, {"value", "0"}, {"unit", "of 1 shown"}}}));
   one.traces = nullptr;
   CHECK(s.body("traces", one) == json::object());
@@ -2809,6 +3302,7 @@ json fixture_topics(const char* state) {
   }
   for (const char* topic : kAiTopics) topics[topic] = s.body(topic, f);  // calls and usage among them
   for (const std::string& topic : en::overlay::test::characters_topics(f.characters)) topics[topic] = s.body(topic, f);
+  for (const std::string& topic : en::overlay::test::types_topics(f.types)) topics[topic] = s.body(topic, f);
   topics["content"] = s.body("content", f);
   // AI › Payloads (calls_fixture.hpp): the master list, and each call's member.
   topics["payloads"] = s.body("payloads", f);
@@ -2818,19 +3312,58 @@ json fixture_topics(const char* state) {
   }
   // The memory pages (memory_fixture.hpp): two journeys in the world, the first read only; nothing at the title. The
   // Journey's step family has a member of each shape: a person's card, a talk, and a step that is no talk.
-  for (const char* topic : {"journeys", "nearby", "memory.state", "playthrough/1", "playthrough/2",
-                            "met/1.ferry_warden", "met/1.lantern_keeper", "met/2.lantern_keeper", "conversations/1",
-                            "conversations/2", "conversation/12", "memories/1", "memories/2",
+  for (const char* topic : {"journeys", "nearby", "shortlived", "events.recent", "monitor.decisions", "world",
+                            "memory.state", "named.journey/1", "named.journey/2", "met/1.met.ferry_warden",
+                            "met/1.persona.lantern_keeper", "met/2.persona.lantern_keeper",
+                            "events/1", "events/2", "conversations/1", "conversations/2", "conversation/12",
+                            "memories/1", "memories/2",
                             "journal/1.ferry_warden", "journal/1.lantern_keeper", "journal/2.lantern_keeper",
                             "journey.graph/1", "journey.graph/2", "journey.step/1.p.ferry_warden",
                             "journey.step/1.e.105", "journey.step/1.e.103"}) {
     const json b = s.body(topic, f);
     if (!b.empty()) topics[topic] = b;
   }
+  // Nobody has met the player's own row, or most of the others: the game answers an empty body for them, so the page
+  // knows at once that the tab is not theirs.
+  if (topics.contains("journeys")) {
+    for (const auto& row : topics["named.list"]["rows"]) {
+      for (const char* journey : {"1", "2"}) {
+        const std::string member = "met/" + std::string(journey) + "." + row["id"].get<std::string>();
+        if (!topics.contains(member)) topics[member] = json::object();
+      }
+    }
+  }
+  // The Encyclopedia (memory_fixture.hpp's book): each journey's list, and each record that is open there. With the
+  // game closed the player has the whole book on, so that both states of the switch are drawn.
+  s.set_book_whole(std::string_view(state) == kClosed);
+  topics["encyclopedia.state"] = s.body("encyclopedia.state", f);
+  for (const char* journey : {"1", "2"}) {
+    const std::string list = "encyclopedia/" + std::string(journey);
+    const json rows = s.body(list, f);
+    if (rows.empty()) continue;
+    topics[list] = rows;
+    for (const json& row : rows["rows"]) {
+      const std::string member = "encyclopedia.record/" + row["id"].get<std::string>();
+      topics[member] = s.body(member, f);
+    }
+  }
   // Docs (bundled): the list, the first document, which a page's dump shows, and About, its slots filled.
   topics["docs.list"] = s.body("docs.list", f);
   topics["docs/getting-started"] = s.body("docs/getting-started", f);
   topics["docs/about"] = s.body("docs/about", f);
+  // Behaviour › Pacing: the values in words, from the settings alone.
+  topics["pacing.words"] = s.body("pacing.words", f);
+  // First light: a step of its own in each state, so that the previews draw several (setup.hpp), each step that may
+  // wait skipped on the way.
+  const std::string_view at = state;
+  const std::size_t steps = at == kClosed ? 0
+                            : at == "starting" ? 0 : at == "banner" ? 1 : at == "title" ? 2 : at == "world" ? 6 : 3;
+  for (std::size_t i = 0; i < steps; ++i) {
+    const std::string_view step = en::overlay::kSetupSteps[i];
+    const bool wait = step == "provider" || step == "selftest" || step == "lines";
+    (void)s.command(cmd({{"step", step}, {"go", wait ? "skip" : "next"}}, "wizard.step"), f);
+  }
+  topics["wizard"] = s.body("wizard", f);
   // Bug report: in the world, words of the player's own (invented) and the content left out.
   if (std::string_view(state) == "world") {
     (void)s.command(cmd({{"what", "The lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc "
@@ -2841,6 +3374,27 @@ json fixture_topics(const char* state) {
   }
   topics["report"] = s.body("report", f);
   topics["logs"] = s.log_rows();
+  if (at == kClosed) {
+    topics[std::string(en::overlay::kSavedTopic)] = s.body(en::overlay::kSavedTopic, f);
+    // Tools › Devkit: Developer views on and Safe use agreed to, and the self-test's answer.
+    s.set_value("debug.panel", true);
+    (void)s.command(cmd({{"on", true}}, en::overlay::kDevkitAgree), f);
+    for (const std::string_view topic :
+         {en::overlay::kDevkitTopic, en::overlay::kDevkitTexts, en::overlay::kDevkitMap,
+          en::overlay::kDevkitPictures}) {
+      topics[std::string(topic)] = s.body(topic, f);
+    }
+    // Its own pages' topics alone; each that is not a family's has a body, or a page would stand empty. The revisions
+    // of the game's maps are left out: a preview has no reader to draw their tiles, and without one no tile is asked
+    // for.
+    std::set<std::string> declared;
+    const json pages = json::parse(en::overlay::off_game_pages());
+    for (const json& t : pages["topics"]) declared.insert(t["id"].get<std::string>());
+    for (auto it = topics.begin(); it != topics.end();) {
+      it = declared.contains(it.key().substr(0, it.key().find('/'))) ? std::next(it) : topics.erase(it);
+    }
+    return topics;
+  }
   // Tools › Workshop: in the world, with Developer views on, its topics from the fixture's facts and three events.
   if (std::string_view(state) == "world") {
     s.set_value("debug.panel", true);
@@ -2878,7 +3432,7 @@ TEST_CASE("space: the fixture states' topics.json, which grace-dev previews (tes
   CHECK(true);
 #else
   const bool update = std::getenv("EN_UPDATE_FIXTURES") != nullptr;
-  for (const char* state : kStates) {
+  for (const char* state : {kStates[0], kStates[1], kStates[2], kStates[3], kStates[4], kClosed}) {
     const json topics = fixture_topics(state);
     const std::string text = topics.dump(2) + "\n";
     const std::string path = std::string(EN_PAGES_FIXTURES) + "/" + state + "/topics.json";
@@ -2897,7 +3451,7 @@ TEST_CASE("space: the fixture states' topics.json, which grace-dev previews (tes
 // Invariant 1 (PAGES §3) and its one exception (O183): a prompt as sent, a reasoning and a Recall line, which no view
 // shows anywhere else, reach a view in AI › Payloads' members alone, payload/<row>; not even its master list holds
 // them. Each needle is a line of the payloads fixture's own (calls_fixture.hpp). A reply's text that reached the screen
-// is no needle: AI › Requests and History show it by right.
+// is no needle: History shows it by right.
 TEST_CASE("space: a prompt and an unshown answer reach payload/<row> and no other topic (invariant 1, O183)") {
   for (const char* state : kStates) {
     INFO(state);
@@ -2937,6 +3491,47 @@ TEST_CASE("space: a prompt and an unshown answer reach payload/<row> and no othe
   }
 }
 
+// DESIGN §18's row on the bug report: whatever the session holds of the player's, none of it is in what a report
+// shares. Every line of words that the pages about people, journeys, prompts and replies show in a fixture state is
+// looked for.
+TEST_CASE("space: a bug report shares no chat, prompt, model text, profile text or memory of any fixture state") {
+  for (const char* state : {kStates[0], kStates[1], kStates[2], kStates[3], kStates[4], kClosed}) {
+    INFO(state);
+    Space s;
+    const SpaceFacts f = facts_of(state);
+    (void)s.command(cmd({{"what", "It stopped."}}, "report.build"), f);
+    const json share = s.body("report", f)["share"];
+    REQUIRE(share.contains("text"));  // and no word of EldenNet's own stops it
+    const std::string text = share["text"].get<std::string>();
+    const json topics = fixture_topics(state);
+    std::size_t looked = 0;
+    const std::function<void(const json&)> look = [&](const json& j) {
+      if (j.is_string()) {
+        const std::string words = j.get<std::string>();
+        for (std::size_t at = 0; at <= words.size();) {
+          const std::size_t end = std::min(words.find('\n', at), words.size());
+          const std::string line = words.substr(at, end - at);
+          at = end + 1;
+          if (line.size() < 12 || line.find(' ') == std::string::npos) continue;
+          if (line == "enabled = true") continue;  // Workshop's of a content file; a setting's line ends so as well
+          ++looked;
+          CHECK_MESSAGE(text.find(line) == std::string::npos, line);
+        }
+      } else if (j.is_structured()) {
+        for (const json& v : j) look(v);
+      }
+    };
+    for (auto it = topics.begin(); it != topics.end(); ++it) {
+      for (const std::string_view family :
+           {"payload/", "conversation", "workshop.", "memories/", "journal/", "named", "profiles/", "met/", "journey",
+            "world", "nearby", "events", "monitor", "encyclopedia"}) {
+        if (it.key().rfind(family, 0) == 0) look(it.value());
+      }
+    }
+    if (std::string_view(state) == "world") CHECK(looked > 300);
+  }
+}
+
 TEST_CASE("space: Settings › Interface, the chat box's five settings and Reset place and size (proposal 0012 §3.6)") {
   Space s;
   REQUIRE(s.valid());
@@ -2949,6 +3544,7 @@ TEST_CASE("space: Settings › Interface, the chat box's five settings and Reset
   CHECK((*page)["actions"][0]["command"] == "chat.reset");
   CHECK((*page)["sections"][0]["blocks"][0]["keys"] ==
         json::array({"chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"}));
+  CHECK((*page)["sections"][1]["blocks"][0]["keys"] == json::array({"features.labels"}));  // the box's focus unmoved
   // The body is held first: a loop over an element of the returned temporary would read it after it is gone.
   const json body = s.settings_body();
   for (const json& d : body.at("description")) {
@@ -3003,5 +3599,399 @@ TEST_CASE("space: Settings › Interface, the chat box's five settings and Reset
   const auto notes = s.take_notes();
   REQUIRE_FALSE(notes.empty());
   CHECK(notes.back().topic == "chat.reset");
+  CHECK(notes.back().result == "not_now");
+}
+
+TEST_CASE("space: First light, the setup's flow: its steps, what each waits for, once a session, kept at Done (D278)") {
+  using en::overlay::kSetupSteps;
+  const json pages = json::parse(space_pages());
+  const auto page = std::find_if(pages["pages"].begin(), pages["pages"].end(),
+                                 [](const json& p) { return p["id"] == "setup"; });
+  REQUIRE(page != pages["pages"].end());
+  // The page's tabs are the machine's steps, in its order, and what may be skipped agrees; no category lists it, and it
+  // homes no setting.
+  REQUIRE((*page)["tabs"].size() == kSetupSteps.size());
+  for (std::size_t i = 0; i < kSetupSteps.size(); ++i) CHECK((*page)["tabs"][i]["id"] == std::string(kSetupSteps[i]));
+  CHECK((*page)["flow"]["topic"] == "wizard");
+  CHECK((*page)["flow"]["command"] == "wizard.step");
+  CHECK((*page)["flow"]["optional"] == json::array({"provider", "selftest", "lines"}));
+  for (const json& c : pages["categories"]) {
+    for (const json& p : c["pages"]) CHECK(p != "setup");
+  }
+  const std::string text = (*page).dump();
+  CHECK(text.find("\"kind\":\"settings\"") == std::string::npos);
+
+  // A first run: no providers file, no mark. It asks once EldenNet knows its files, once, and lands on the first step.
+  AiFacts ai = ai_first_run();
+  SpaceFacts f = title();
+  f.ai = nullptr;
+  Space s;
+  std::vector<std::string> frames;
+  s.collect(f, 100, frames);
+  CHECK_FALSE(s.take_setup_invite());  // not known yet
+  CHECK(s.body("wizard", f)["start"] == false);
+  f.ai = &ai;
+  s.collect(f, 200, frames);
+  CHECK(s.take_setup_invite());
+  CHECK_FALSE(s.take_setup_invite());
+  s.collect(f, 300, frames);
+  CHECK_FALSE(s.take_setup_invite());
+  json b = s.body("wizard", f);
+  CHECK(b["start"] == true);
+  CHECK(b["step"] == "notices");
+  CHECK(b["done"] == json::array());
+  CHECK_FALSE(b.contains("blocked"));
+
+  const auto press = [&](std::string_view step, std::string_view go) {
+    return frame(s.command(cmd({{"step", step}, {"go", go}}, "wizard.step"), f));
+  };
+  // Back from the first, Skip on a step that is not optional, Done before the last, an unknown word, and a step that is
+  // not the one shown: refused, nothing moved.
+  CHECK(press("notices", "back")["error"] == "invalid_value");
+  CHECK(press("notices", "skip")["error"] == "invalid_value");
+  CHECK(press("notices", "done")["error"] == "invalid_value");
+  CHECK(press("notices", "jump")["error"] == "invalid_value");
+  CHECK(press("status", "next")["error"] == "conflict");
+  CHECK(frame(s.command(cmd(json::array(), "wizard.step"), f))["error"] == "conflict");  // names no step at all
+  CHECK(s.body("wizard", f)["step"] == "notices");
+  CHECK(press("notices", "next")["ok"] == true);
+  CHECK(press("notices", "next")["error"] == "conflict");  // the same press twice moves once
+  CHECK(press("status", "next")["ok"] == true);
+
+  // The provider's step waits for a provider that may answer, in words, and Next says them too.
+  b = s.body("wizard", f);
+  CHECK(b["step"] == "provider");
+  CHECK(b["done"] == json::array({"notices", "status"}));
+  CHECK(b["blocked"] == "Paste your key first, or skip this step.");
+  json r = press("provider", "next");
+  CHECK(r["error"] == "not_now");
+  CHECK(r["detail"] == b["blocked"]);
+  // A server of the player's own, just added: Conversation has no model of its list yet.
+  ai.where = AiWhere::Both;
+  CHECK(s.body("wizard", f)["blocked"] == "Paste a key, or add a server that answers, first; or skip this step.");
+  ai.where = AiWhere::Own;
+  CHECK(s.body("wizard", f)["blocked"] == "Add a server that answers first, or skip this step.");
+  AiProvider home = lantern();
+  home.asked = AiStep::Failed;
+  home.why = AiFailure::Unreachable;
+  ai.providers.push_back(home);
+  ai.files = AiFiles::Ready;
+  CHECK(s.body("wizard", f)["blocked"] == "Add a server that answers first, or skip this step.");
+  ai.providers[0].asked = AiStep::Passed;  // it answers: this step is done, and the next one waits for the choice
+  CHECK_FALSE(s.body("wizard", f).contains("blocked"));
+  CHECK(s.body("wizard", f).dump().find("Nobody does Dialogue yet") != std::string::npos);
+  CHECK(press("provider", "next")["ok"] == true);
+  CHECK(s.body("wizard", f)["blocked"] == "Choose a provider for Dialogue first, or skip this step.");
+  CHECK(press("selftest", "back")["ok"] == true);
+  ai = ai_ready();
+  ai.selftest = {};
+  const std::string id = [&] {
+    for (const AiSlot& a : ai.slots) {
+      if (a.slot == "dialogue") return a.provider;
+    }
+    return std::string();
+  }();
+  REQUIRE_FALSE(id.empty());
+  AiProvider* mine = nullptr;
+  for (AiProvider& p : ai.providers) {
+    if (p.id == id) mine = &p;
+  }
+  REQUIRE(mine != nullptr);
+  mine->key = AiKey::Missing;
+  CHECK(s.body("wizard", f)["blocked"] == "Paste your key first, or skip this step.");
+  mine->key = AiKey::Set;
+  CHECK_FALSE(s.body("wizard", f).contains("blocked"));
+  CHECK(press("provider", "next")["ok"] == true);
+
+  // Who does what waits for a try-out in which Conversation answered: none yet, running, failed; skipped, it is not
+  // checked.
+  CHECK(s.body("wizard", f)["blocked"] == "Press Try every job first, or skip this step.");
+  ai.selftest.ran = true;
+  ai.selftest.running = true;
+  CHECK(s.body("wizard", f)["blocked"] == "The jobs are being tried: it takes about ten seconds.");
+  ai.selftest.running = false;
+  AiJob job;
+  job.slot = en::proto::kDialogue;
+  job.state = AiStep::Failed;
+  ai.selftest.jobs = {job, tried(en::proto::kMemory, id, "keeper-large", 400, 900)};
+  CHECK(s.body("wizard", f)["blocked"] ==
+        "Dialogue got no answer: see its line, then try again or skip this step.");
+  CHECK(press("selftest", "skip")["ok"] == true);
+  b = s.body("wizard", f);
+  CHECK(b["step"] == "lines");
+  CHECK(b["done"] == json::array({"notices", "status", "provider"}));
+  // Back to it, now passed: Next checks it.
+  CHECK(press("lines", "back")["ok"] == true);
+  ai.selftest.jobs[0].state = AiStep::Passed;
+  ai.selftest.jobs[1].state = AiStep::Failed;  // a conversation is what the setup is for: Ready says the rest
+  CHECK(press("selftest", "next")["ok"] == true);
+  CHECK(s.body("wizard", f)["blocked"].get<std::string>().find("Press Write lines now") == 0);
+  CHECK(press("lines", "skip")["ok"] == true);
+
+  // The last step: what is ready, how to talk; Done is kept, once, and the setup asks no more.
+  b = s.body("wizard", f);
+  CHECK(b["step"] == "ready");
+  CHECK(b["done"] == json::array({"notices", "status", "provider", "selftest"}));
+  // It names the talk key as it is bound, and says so where it has none.
+  CHECK(b["sentence"].get<std::string>().find("press B,") != std::string::npos);
+  f.talk_key = "Mouse 4";
+  CHECK(s.body("wizard", f)["sentence"].get<std::string>().find("press Mouse 4,") != std::string::npos);
+  // The pad's way beside it where it is bound, and once where a chord is all there is.
+  f.talk_pad = "D-pad Up, then View";
+  CHECK(s.body("wizard", f)["sentence"].get<std::string>().find("press Mouse 4 (on a pad: D-pad Up, then View),") !=
+        std::string::npos);
+  f.talk_key = f.talk_pad;
+  CHECK(s.body("wizard", f)["sentence"].get<std::string>().find("on a pad") == std::string::npos);
+  // This game: one line when nothing is wrong, else the problems alone.
+  const json game = s.body("wizard", f)["game"]["checks"];
+  REQUIRE(game.size() == 1);
+  CHECK(game[0]["label"] == "Everything is in place.");
+  SpaceFacts refused = f;
+  refused.settings_refused = true;
+  const json wrong = s.body("wizard", refused)["game"]["checks"];
+  CHECK(wrong == s.body("errors", refused)["checks"]);
+  f.talk_pad = {};
+  f.talk_key = {};
+  CHECK(s.body("wizard", f)["sentence"].get<std::string>().find("The talk key has no key yet") == 0);
+  REQUIRE(b["checks"].size() == 4);
+  CHECK(b["checks"][1]["state"] == "pass");
+  CHECK(b["checks"][1]["detail"] == "OpenRouter");
+  CHECK(b["checks"][2]["detail"] == "1 of 2 jobs get an answer.");
+  CHECK(b["checks"][2]["state"] != "pass");
+  ai.selftest.jobs[1].state = AiStep::Passed;
+  CHECK(s.body("wizard", f)["checks"][2]["state"] == "pass");
+  CHECK(press("ready", "next")["error"] == "invalid_value");
+  CHECK(press("ready", "skip")["error"] == "invalid_value");
+  CHECK(s.take_changes().empty());
+  CHECK(press("ready", "done")["ok"] == true);
+  const auto changes = s.take_changes();
+  REQUIRE(changes.size() == 1);
+  CHECK(changes[0].key == en::overlay::kSetupDone);
+  CHECK(changes[0].value == true);
+  CHECK(s.body("wizard", f)["start"] == false);
+  CHECK(s.body("wizard", f)["done"].size() == 5);
+
+  // Run setup again, on Settings › General: the first step, nothing checked, and it does not ask to be shown.
+  CHECK(frame(s.command(cmd(json::object(), "wizard.restart"), f))["ok"] == true);
+  b = s.body("wizard", f);
+  CHECK(b["step"] == "notices");
+  CHECK(b["done"] == json::array());
+  CHECK(b["start"] == false);
+
+  // No asking where it was done, where a provider is ready, under the banner, or while the mark could not be kept.
+  AiFacts none = ai;
+  none.providers.clear();
+  const auto asks = [&](bool done, const AiFacts& a, bool refused, bool stopped) {
+    Space one;
+    one.set_setup_done(done);
+    SpaceFacts g = f;
+    g.ai = &a;
+    g.settings_refused = refused;
+    if (stopped) g.stop = Stop::UnknownBuild;
+    std::vector<std::string> out;
+    one.collect(g, 1, out);
+    return one.take_setup_invite();
+  };
+  CHECK(asks(false, none, false, false));
+  CHECK_FALSE(asks(true, none, false, false));
+  CHECK_FALSE(asks(false, ai, false, false));
+  CHECK_FALSE(asks(false, none, true, false));
+  CHECK_FALSE(asks(false, none, false, true));
+}
+
+TEST_CASE("space: Behaviour > Pacing: nine settings in their bounds, three presets, and the values in words (O167)") {
+  Space s;
+  REQUIRE(s.valid());
+  const SpaceFacts f = title();
+  const json pages = json::parse(space_pages());
+  const auto page = std::find_if(pages["pages"].begin(), pages["pages"].end(),
+                                 [](const json& p) { return p["id"] == "behaviour.pacing"; });
+  REQUIRE(page != pages["pages"].end());
+  REQUIRE((*page)["actions"].size() == kPacingPresets.size());
+  for (std::size_t i = 0; i < kPacingPresets.size(); ++i) {
+    CHECK((*page)["actions"][i]["command"] == std::string(kPacingPresets[i].command));
+  }
+  // Each setting's one home, taking effect at the next moment.
+  const json body = s.settings_body();
+  int eight = 0;
+  for (const json& d : body.at("description")) {
+    const std::string key = d["key"].get<std::string>();
+    if (key.rfind("pacing.", 0) != 0 && key.rfind("range.", 0) != 0) continue;
+    ++eight;
+    CHECK(d["home"] == "behaviour.pacing");
+    CHECK(d["effect"] == "next_moment");  // PAGES §4.5
+  }
+  CHECK(eight == 8);
+  const auto error_of = [&](const json& args) {
+    return frame(s.command(cmd(args), f)).value("error", std::string("none"));
+  };
+  CHECK(error_of({{"key", "pacing.gap_s"}, {"value", 0.4}}) == "invalid_value");
+  CHECK(error_of({{"key", "pacing.gap_s"}, {"value", 10.5}}) == "invalid_value");
+  CHECK(error_of({{"key", "pacing.fight_max"}, {"value", 21}}) == "invalid_value");
+  CHECK(error_of({{"key", "pacing.idle_max"}, {"value", 1.5}}) == "invalid_value");
+  CHECK(error_of({{"key", "range.talk_m"}, {"value", 2.5}}) == "invalid_value");
+  CHECK(s.take_changes().empty());
+  // The preset in use, from the values alone.
+  const auto words = [&] { return s.body(kPacingWords, f)["sentence"].get<std::string>(); };
+  CHECK(words() == "Default, unchanged.");
+  // Quiet: the five pacing keys, those that change; Reach is left alone.
+  CHECK(error_of({{"key", "range.talk_m"}, {"value", 6}}) == "none");
+  CHECK(s.take_changes().size() == 1);
+  CHECK(frame(s.command(cmd(json::object(), "pacing.quiet"), f))["ok"] == true);
+  auto changes = s.take_changes();
+  REQUIRE(changes.size() == 5);
+  CHECK(changes[0].key == "pacing.gap_s");
+  CHECK(changes[0].value == 4.0);
+  CHECK(s.values()["pacing.idle_max"] == 1);
+  CHECK(s.values()["range.talk_m"] == 6);
+  CHECK(words() == "Quiet, unchanged.");
+  // Pressed again: nothing to write. Default: every key back to its default, so none is marked changed.
+  CHECK(frame(s.command(cmd(json::object(), "pacing.quiet"), f))["ok"] == true);
+  CHECK(s.take_changes().empty());
+  CHECK(frame(s.command(cmd(json::object(), "pacing.default"), f))["ok"] == true);
+  CHECK(s.take_changes().size() == 5);
+  CHECK(s.settings_body()["changed"] == json::array({"range.talk_m"}));
+  // The player's own changes, counted from the nearest preset; the Reach moved above is none of its values.
+  const char* counts[] = {"Default, with one change of yours.", "Default, with two changes of yours.",
+                          "Default, with three changes of yours.", "Default, with four changes of yours.",
+                          "All your own: no preset's value is left."};
+  std::size_t at = 0;
+  for (const char* key : {"pacing.fight_max", "pacing.idle_max", "pacing.talk_max", "pacing.group_gap_s"}) {
+    CHECK(error_of({{"key", key}, {"value", 0}}) == "none");
+    CHECK(words() == counts[at++]);
+  }
+  CHECK(error_of({{"key", "pacing.gap_s"}, {"value", 7}}) == "none");
+  CHECK(words() == counts[at]);
+  CHECK(s.take_changes().size() == 5);
+  // The window is a minute, and no setting any more.
+  CHECK(error_of({{"key", "pacing.window_s"}, {"value", 90}}) != "none");
+  // The player's own edit of settings.toml is shown as it stands in the file, and asks for no change to be written.
+  CHECK(s.set_by_hand("pacing.fight_max", 15));
+  CHECK(s.values()["pacing.fight_max"] == 15);
+  CHECK_FALSE(s.set_by_hand("pacing.fight_max", 4'000'000));  // outside its bounds
+  CHECK_FALSE(s.set_by_hand("pacing.fight_max", "15"));       // of another kind
+  CHECK_FALSE(s.set_by_hand("pacing.no_such_key", 1));
+  CHECK(s.values()["pacing.fight_max"] == 15);
+  CHECK(s.take_changes().empty());
+  // While settings.toml is refused, a preset is not now, in words, and changes nothing.
+  SpaceFacts refused = f;
+  refused.settings_refused = true;
+  const json r = frame(s.command(cmd(json::object(), "pacing.lively"), refused));
+  CHECK(r["error"] == "not_now");
+  CHECK(r["detail"].get<std::string>().find("settings file") != std::string::npos);
+  CHECK(s.take_changes().empty());
+}
+
+TEST_CASE("space: the Combat lines card's state in words and every kind counted, never a line (PAGES §4.6.2)") {
+  using en::proto::PoolState;
+  Space s;
+  SpaceFacts f = facts_of("world");
+  CHECK(s.body("ai.pools", title()).empty());  // nothing before the DLL fills the facts (absence is silent)
+  en::proto::PoolsView p = *f.pools;
+  f.pools = &p;
+  const auto sentence = [&] { return s.body("ai.pools", f)["sentence"].get<std::string>(); };
+  // A batch in flight, named by its kind; the session's batches and the moments that failed twice counted.
+  CHECK(sentence() == "Writing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and "
+                      "will be tried again in an hour.");
+  // Every kind listed (G5), met or not, with counts alone: three columns, no line.
+  const json b = s.body("ai.pools", f);
+  REQUIRE(b["columns"].size() == 3);
+  CHECK(b["columns"][1]["numeric"] == true);
+  REQUIRE(b["rows"].size() == 3);
+  CHECK(b["rows"][0] == json{{"kind", "Gate warden"}, {"moments", "2"}, {"lines", "18"}});
+  CHECK(b["rows"][2] == json{{"kind", "Reed scavenger"}, {"moments", "Not met this session"}, {"lines", ""}});
+  // "Write lines now" running: its own batches, outside the cap.
+  p.prebake = true;
+  p.prebake_jobs = 2;
+  p.failed = 0;
+  CHECK(sentence() == "Writing lines for Lamp pilgrim. Write lines now has started 2 batches so far. 4 of 60 "
+                      "batches used this session.");
+  p.prebake = false;
+  // Each state in its own words, the first that holds (the core's order).
+  const std::pair<PoolState, std::string_view> words[] = {
+      {PoolState::Closed, "Combat lines start once EldenNet has found your saves."},
+      {PoolState::Unavailable, "New combat lines are unavailable this session, and fighters say their written lines"},
+      {PoolState::Off, "New combat lines are off, and fighters say their written lines."},
+      {PoolState::Paused, "Paused with the AI: nothing is written until you resume it. 4 of 60"},
+      {PoolState::Held, "Held: no model call may go out now."},
+      {PoolState::Talk, "Waiting while you talk: your local model serves the conversation alone."},
+      {PoolState::Fight, "Paused in a fight: writing resumes after a minute of calm."},
+      {PoolState::Prebake, "Write lines now is running: each kind of character's lines are written in turn."},
+      {PoolState::Ready, "Ready: everyone met so far has their lines."},
+      {PoolState::Away, "Batches start in the world after a minute of calm, or at once with Write lines now."},
+      {PoolState::Calming, "Waiting for a minute of calm before the next batch."},
+  };
+  for (const auto& [state, said] : words) {
+    CAPTURE(static_cast<int>(state));
+    p.state = state;
+    CHECK(sentence().rfind(said, 0) == 0);
+  }
+  // Off and the file's states say nothing of batches; Spent says the cap once.
+  p.state = PoolState::Off;
+  CHECK(sentence().find("batches used") == std::string::npos);
+  p.state = PoolState::Spent;
+  p.jobs = 60;
+  CHECK(sentence() == "This session's 60 batches are used: the rest wait for the next session, or for Write lines "
+                      "now.");
+  p.max_jobs = 1;
+  p.jobs = 1;
+  CHECK(sentence().rfind("This session's 1 batch is used", 0) == 0);
+}
+
+TEST_CASE("space: Write lines now, at the title or at rest, handed to the DLL (PAGES §4.6.2)") {
+  using en::proto::PoolState;
+  Space s;
+  AiFacts ai = ai_ready();
+  SpaceFacts f = title();
+  f.ai = &ai;
+  en::proto::PoolsView p = *pools_fixture("title");
+  f.pools = &p;
+  const auto answer_of = [&] { return frame(s.command(cmd(json::object(), "pools.prebake"), f)); };
+  const auto detail = [&] {
+    const json a = answer_of();
+    CHECK(a["error"] == "not_now");
+    return a["detail"].get<std::string>();
+  };
+  CHECK(answer_of()["ok"] == true);
+  CHECK(s.take_requests() == std::vector<AiRequest>{request(AiRequest::Kind::Prebake)});
+  // Already running: busy; at rest in the world, waiting for the minute, after the cap, or with a batch in flight:
+  // taken.
+  p.prebake = true;
+  CHECK(answer_of()["error"] == "busy");
+  p.prebake = false;
+  for (const PoolState taken : {PoolState::Calming, PoolState::Spent, PoolState::Ready, PoolState::Preparing}) {
+    p.state = taken;
+    CHECK(answer_of()["ok"] == true);
+  }
+  CHECK(s.take_requests().size() == 4);
+  // Refused, each in its own words: not at rest, the pools shut or off, the AI paused, no provider, the gate shut.
+  p.state = PoolState::Fight;
+  CHECK(detail() == "Not in a fight: try again at rest, or at the title.");
+  p.state = PoolState::Talk;
+  CHECK(detail().rfind("Not while you talk on a local model", 0) == 0);
+  p.state = PoolState::Held;
+  CHECK(detail().rfind("No model call may go out now.", 0) == 0);
+  p.state = PoolState::Off;
+  CHECK(detail() == "Set Combat-line batches per session above 0 first.");
+  p.state = PoolState::Unavailable;
+  CHECK(detail().rfind("New combat lines are unavailable this session.", 0) == 0);
+  p.state = PoolState::Closed;
+  CHECK(detail() == "Combat lines start once EldenNet has found your saves.");
+  f.pools = nullptr;
+  CHECK(detail() == "Combat lines start once EldenNet has found your saves.");
+  f.pools = &p;
+  p.state = PoolState::Away;
+  f.ai_paused = true;
+  CHECK(detail() == "Pause AI is on: resume it to have lines written.");
+  f.ai_paused = false;
+  f.gate_open = false;
+  CHECK(detail().rfind("Model calls wait until", 0) == 0);
+  f.gate_open = true;
+  ai.providers.clear();
+  CHECK(detail() == "Paste a service's key, or add a server, first: AI › Models and servers.");
+  CHECK(s.take_requests().empty());
+  const auto notes = s.take_notes();
+  REQUIRE_FALSE(notes.empty());
+  CHECK(notes.back().topic == "pools.prebake");
   CHECK(notes.back().result == "not_now");
 }

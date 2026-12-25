@@ -1,0 +1,13 @@
+# The scripted model for v14-rya.toml (mockllm): a short reply to each question, to end the
+# scripted run. Our own words.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "It is over quickly, when it comes."
+
+[[reply]]
+text = "That is another matter."
+
+[[reply]]
+text = "You and I remember it differently."

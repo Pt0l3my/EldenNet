@@ -34,6 +34,8 @@ inline constexpr std::size_t kPageMaxChars = 116;    // two wrapped lines of 58
 inline constexpr std::size_t kPageMaxBytes = 180;
 inline constexpr std::size_t kSpeakerMaxBytes = 48;  // a name line
 inline constexpr std::size_t kToastMaxBytes = 160;
+inline constexpr std::size_t kCalloutMaxChars = 80;   // a call-out, as typed (NPC §9.7)
+inline constexpr std::size_t kCalloutMaxBytes = 240;
 
 using ConvId = std::uint32_t;   // a conversation's, from 1 in a session; 0 is none
 using ReplyId = std::uint32_t;  // a reply's, from 1 within its conversation (a regeneration is the same reply)
@@ -136,6 +138,13 @@ struct ChatBox {
   std::uint32_t returned = 0;
   std::string returned_text;
   std::string returned_note;
+  // NPC §9.7: the call-out box in the chat box's place (`conv` its own number, above every conversation's): one line to
+  // a common character some way off, whose label is `partner`. No history, no names in hearing, no `@`; Enter closes it.
+  bool callout = false;
+  // O243: the partner has no body near and this journey holds their portrait: whose (a persona's id), and the journey
+  // it was taken on. Shown beside the box, where GraceUI can draw it. Empty: none.
+  std::string portrait;
+  std::uint16_t portrait_journey = 0;
 
   bool operator==(const ChatBox&) const = default;
 };
@@ -146,6 +155,7 @@ enum class HintVerb : std::uint8_t {
   Speak,   // "[B] Speak — <name>" (the talk key as bound: B by default, O153)
   Answer,  // "[B] Answer — <name>": a persona's line addressed to the Tarnished showed within 10 s (NPC §5.9)
   Next,    // "Speak to <name> next": chat armed for the persona in a native talk (NPC §5.2, rule 1)
+  CallOut, // "[B] Call out — <label>": no one to talk with, and a common character 10 to 20 m off (NPC §5.2, rule 6)
 };
 
 struct TalkHint {
@@ -204,7 +214,7 @@ enum class BarkSurface : std::uint8_t {
 // before `deadline_ms`, on the process-wide mono clock the core and the overlay share, and sends BarkShown on that
 // frame; past the deadline it drops it and sends BarkDropped{Late}. Once shown it holds its full time: the core lists
 // it until the feed's 4 s are over, and takes it out at once on an interrupt (a newer input epoch, a native talk within
-// 20 m, a loading screen), which the overlay fades over 300 ms. The display caps (at most 2 labels, the feed's 3 lines)
+// 20 m, a hidden HUD, a loading screen), which the overlay fades over 300 ms. The display caps (at most 2 labels, the feed's 3 lines)
 // are the overlay's.
 struct BarkView {
   std::uint32_t id = 0;  // the core's, unique in the session
@@ -262,7 +272,8 @@ enum class CloseReason : std::uint8_t {
 };
 
 struct UiEvent {
-  // The talk key or the chord went down (NPC §5.1): the core picks the target (NPC §5.2) and opens the box, or toasts.
+  // The talk key or the chord went down (NPC §5.1): the core picks the target (NPC §5.2) and opens the box, the
+  // conversation's or the call-out's (rule 6), or toasts.
   // It comes first and has no default member initializer, as Lifecycle's DataReady: the variant needs its default
   // constructor while this class is still being defined. The variant value-initialises it, so `via` is TalkKey.
   struct OpenChat {
@@ -351,7 +362,7 @@ const char* to_string(PageKind v);     // speech, card, failure
 const char* to_string(Surface v);      // lower_third, history_strip
 const char* to_string(BoxView v);      // closed, open, strip
 const char* to_string(HistoryLine::Who v);  // tarnished, npc
-const char* to_string(HintVerb v);     // speak, answer, next
+const char* to_string(HintVerb v);     // speak, answer, next, call_out
 const char* to_string(ToastLevel v);   // info, warning, error
 const char* to_string(OpenVia v);      // talk_key, pad_chord
 const char* to_string(CloseReason v);  // escape, focus_lost, input_lost, refused, not_now, fault, shut, open_page

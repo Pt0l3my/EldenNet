@@ -1,0 +1,63 @@
+# Package 57's third job, shortened for package 57d (JOB-FILES.md on docs/lodestar): the names of the goods that the
+# character carries, by their numbers. Package 56's job read a list of what cannot be used up, and the first run of this
+# one looked for the other list eight bytes too early, by a slip in the record of round 44, and read nothing. The tapes
+# of rounds 44 and 45 both have it: a pointer at 0x418 of the sheet, the number of its entries at 0x414 and of those in
+# use at 0x420; and in round 45 the next list begins just 2,688 entries of 24 bytes and a block's head after it, which
+# bears out its length and its step. Two goods are used up by one each, so that the entry that goes down says which
+# number the pictured one is; its name's letters are counted against the length that the report has for that number.
+# The three presses with a weapon in both hands are gone: the first run answered them (the sheet's word at 0x324).
+# It needs the owner's word (--allow-sheet), given on 2026-12-22 for every job from then on. The list is read by this
+# job alone, never by EldenNet in play.
+schema = 1
+id = "p57-bag"
+what = "the items in your bag"
+
+[seek]
+tables = true
+fields = ["player_data.left_slot", "player_data.right_slot"]
+
+[seek.items]
+goods = [419, 319, 10]
+list = { at = 0x418, off = 4, step = 24, len = 2688 }
+
+[[watch]]
+object = "sheet"
+span = 0x500
+
+[[step]]
+do = "Load your character, at a grace"
+detail = "Your usual character for tests, with two kinds of items that you have several of. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Inventory: an item you have several of"
+detail = "Choose something you can use at once and have several of, but not a flask and nothing you want to keep. When its name and how many you hold show, press Pause."
+button = "Its name and number show"
+expect = ["looks"]
+
+[[step]]
+do = "Use one of it, then look at it again"
+detail = "Use one. Open the Inventory again and go back to the same item. When its name and the new number show, press Pause."
+button = "There is one less"
+expect = ["fewer"]
+
+[[step]]
+do = "Inventory: another item you have several of"
+detail = "The same with a different item, best one with a longer or shorter name. When its name and how many you hold show, press Pause."
+button = "Its name and number show"
+expect = ["looks"]
+
+[[step]]
+do = "Use one of it, then look at it again"
+detail = "Use one. Open the Inventory again and go back to the same item. When its name and the new number show, press Pause."
+button = "There is one less"
+expect = ["fewer"]
+
+[end]
+title = "Close the menus, then quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."

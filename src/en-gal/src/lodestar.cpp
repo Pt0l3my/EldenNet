@@ -11,10 +11,13 @@
 #include "code.hpp"
 #include "en/gal/fd4.hpp"
 #include "en/gal/image_bytes.hpp"
+#include "en/gal/layout_look.hpp"
+#include "en/gal/lodestar_trial.hpp"
 #include "en/gal/resolve.hpp"
 #include "en/gal/roles.hpp"
 #include "en/gal/rtti.hpp"
 #include "en/gal/x86.hpp"
+#include "en/proto/watch.hpp"
 
 namespace en::gal::lodestar {
 
@@ -859,8 +862,31 @@ constexpr std::array<std::string_view, 4> kDiffers = {"narrow", "other_register"
 constexpr std::array<std::string_view, 4> kHolds = {"nothing", "unread", "unclassed", "classed"};
 constexpr std::array<std::string_view, 6> kWordKinds = {"zero", "small", "vtable", "image", "heap", "other"};
 // Augur's kinds of the thirty-fourth round's rows (WorldEvent's kinds from 1), in our own words.
-constexpr std::array<std::string_view, 5> kTalkEventWords = {"none", "talk_started", "talk_ended", "line_started",
-                                                             "line_ended"};
+constexpr std::array<std::string_view, 6> kTalkEventWords = {"none", "talk_started", "talk_ended", "line_started",
+                                                             "line_ended", "talk_free"};
+// The thirty-sixth round's words: what a word named a character by, how an episode ended by the round's own rule
+// (never Augur's), and what Lore's sheet takes a flag for.
+constexpr std::array<std::string_view, 3> kFoeNamedBy = {"handle", "address", "entity_id"};
+constexpr std::array<std::string_view, 4> kFoeOutcome = {"open", "felled", "died", "left"};
+// The foes watch's moments, by the launcher's own labels for them (proto::watch::moment_label), and the way its
+// pictures were taken (proto::watch::kShots*).
+constexpr std::array<std::string_view, proto::watch::kMomentKinds> kFoeMoments = {
+    "moment", "test",    "flag", "episode_open", "episode_close", "health_zero",
+    "episode", "menu", "lead", "after",        "steady", "press"};
+static_assert([] {
+  for (std::uint32_t i = 0; i < proto::watch::kMomentKinds; ++i) {
+    if (kFoeMoments[i] != proto::watch::moment_label(i)) return false;
+  }
+  return true;
+}());
+constexpr std::array<std::string_view, 3> kFoePictures = {"none", "copy", "failed"};
+static_assert(proto::watch::kShotsCopy == 1 && proto::watch::kShotsFailed == 2);
+constexpr std::array<std::string_view, 6> kFoeFlagKinds = {"defeated", "encountered", "global", "bar_in_use",
+                                                           "world",    "job"};
+// The leads for the game's menus that the thirty-fifth round kept, in the catalogue's order (roles.hpp, from
+// Fld::MenuUp), then the menus' open kinds: our own names (Engine's K264), each still a lead.
+constexpr std::array<std::string_view, WorldMenuLeads::kLeads> kMenuLeadWords = {
+    "menus.menu_up", "menus.npc_menu", "hud_leads.hud_state", "menus.open_kinds"};
 constexpr std::array<std::string_view, 3> kJumpAs = {"fraction", "whole", "hour"};
 constexpr std::array<std::string_view, 3> kTreeMatch = {"start", "index", "address"};
 constexpr std::array<std::string_view, 2> kSheetOf = {"save_data", "sheet"};
@@ -988,6 +1014,11 @@ constexpr auto kKeys = std::to_array<Key>({
     AU("spoken_read_by"), AU("spoken_self_by"), AU("spoken_other_by"), U("offer_asked"), U("offer_failed"),
     AU("offer_read_by"), AU("offer_shown_by"), AU("at_hand_by"), AU("at_hand_spoken_by"), AO("offer_kinds"),
     U("shown"), AO("hands"), U("kinds_more"), U("hands_more"),
+    // The thirty-fifth round: the menus by family. Each different value a lead took in a span (its low and its
+    // high half), with the frames it stood and the time since the span's mark at its first and its last frame;
+    // and by lead the frames that read a value.
+    O("menu_leads"), U("leads_asked"), U("leads_failed"), AU("leads_read"), U("leads_more"), AO("lead_rows"),
+    W("menu_lead", kMenuLeadWords), U("value_high"), U("first_ms"), U("last_ms"),
     // A character's other fields through the layout: counts only.
     U("fields_bound"), U("fields_frames"), U("chr_self"), U("chr_object"), U("chr_handle"), U("chr_param"),
     U("chr_kin"), U("chr_entity"), U("chr_dead"), U("chr_on_screen"), U("handles_shared"), U("objects_most"),
@@ -998,7 +1029,7 @@ constexpr auto kKeys = std::to_array<Key>({
     U("self_block_frames"), U("zero_fields_frames"), U("dead_at_zero"), AU("self_frames_by"), AU("self_dead_by"),
     AU("self_block_changes_by"), AU("calls_by"), AU("player_by"), AU("hp_zero_by"), U("clock_frames"),
     U("clock_steps"), U("clock_same"), U("clock_jumps"), U("play_frames"), U("play_rose"), U("play_fell"),
-    U("sheet_frames"), U("level_frames"), U("level_changes"), U("name_frames"), U("name_changes"),
+    U("sheet_frames"), U("level_frames"), U("level_changes"), U("name_frames"), U("name_changes"), U("name_letters"),
     U("fp_frames"), U("fp_over"), AU("fp_changes_by"), U("stamina_frames"), U("stamina_over"),
     AU("stamina_changes_by"), U("deaths_frames"), U("deaths_rose"), U("deaths_other"), U("hp_falls"),
     AU("level_changes_by"), AU("hp_most_changes_by"), AU("fp_most_changes_by"), AU("stamina_most_changes_by"),
@@ -1090,7 +1121,7 @@ constexpr auto kKeys = std::to_array<Key>({
     U("tape_cut"), U("lean_look"), B("first_again"), U("tape_passes"), U("passes_rest"), U("accounts_late"),
     U("tape_readings"), U("read_us"),
     U("tape_restless"), U("wide_runs"), U("narrow_runs"),
-    U("name_hits"), U("account_hits"), U("account_low_hits"), U("accounts"), U("account_look"), U("tape_bytes"),
+    U("name_hits"), U("name_cuts"), AU("watch_moved"), U("account_hits"), U("account_low_hits"), U("accounts"), U("account_look"), U("tape_bytes"),
     B("tape_full"), B("tape_done"), U("look_us_most"), U("look_ms_total"),
     // The thirtieth round (in game): what the tape's rule spared, its guard words, and what its copies and its
     // rule cost; and, under cost, the two halves of the searches' copies (the asking, the copy), timed apart.
@@ -1103,10 +1134,108 @@ constexpr auto kKeys = std::to_array<Key>({
     // The thirty-first round: the asking counted apart, the tape's thread and operator new, and the leaving.
     U("questions"), U("again_step"), U("again_across"), U("failed_again"), U("tape_warm_looks"), U("tape_news"),
     U("tape_news_looks"), B("left"), U("left_ms"),
+    // The thirty-sixth round: the foes watch. The places where the HUD's object, or an object one word behind it,
+    // named a character near by; the episodes, each a place naming one character from one look to a later one,
+    // with the round's own outcome; and the watched flags, as first answered, as last, and each change between.
+    O("foes"), U("foe_looks"), U("foe_looks_read"), U("head_most"), U("children_most"), U("children_more_most"),
+    U("self_hits"), U("hits_more"), U("words_unguarded"), U("words_text"), U("last_look_ms"), U("places_dropped"),
+    U("look_us"), U("look_most_us"), U("look_bytes"), U("look_bytes_most"), U("look_copies"),
+    U("gap_most_ms"), U("gaps_half_s"), U("gaps_one_s"), U("gaps_away"),
+    U("episodes_dropped"), AO("foe_places"),
+    B("in_head"), U("behind"), U("at"), W("named_by", kFoeNamedBy), U("episodes_kept"), U("dropped"),
+    // Since schema 44: every near character's dead bit beside its health, counted (foes.hpp's DeadHealth: none left
+    // without the bit, some left without it, none with it, some with it), and a row for each whose two don't agree.
+    AU("dead_health"), AO("odd_dead"), B("dead_bit"), U("odd_looks"), U("nearest_dm"), U("odd_dead_more"),
+    AO("foe_episodes"), U("place"), U("gone_ms"), U("looks_found"), U("hp_first"), U("hp_last"), U("hp_least"),
+    U("hp_most"), U("hp_gone"), B("dead_seen"), U("self_hp_gone"), B("self_zero_seen"), U("block_id"), U("hour"),
+    U("minute"), U("hour_gone"), U("minute_gone"), W("outcome", kFoeOutcome), AU("near_words"), U("words_have"),
+    U("words_out"),
+    U("words_still"), B("words_cut"), U("flags_asked"), U("flag_reads"), AO("flag_rows"),
+    W("flag_kind", kFoeFlagKinds), B("answered"), B("set_first"), B("set_now"), AO("flag_changes"), U("at_ms"),
+    U("changes_dropped"), B("first_answer"), U("changes_seen"),
+    // Since the owner's O221 (K264): the menus beside the foes (the three kept leads and the open kinds by value;
+    // the states the four took together, as the moments tell them apart), the round's moments (each a time, our
+    // own label and the row it is about; told: the one its look signalled to the launcher), and the launcher's
+    // own counts of its pictures of the game's window.
+    O("foe_menus"), U("menus_asked"), U("menus_failed"), AU("menus_read"), U("menu_rows_more"), AO("menu_rows"),
+    AO("menu_states"), U("kinds_kept"), U("menu_up_byte"), U("npc_menu"), U("hud_bits"), U("stood"), U("told_n"),
+    U("menu_states_more"),
+    AO("foe_moments"), W("moment", kFoeMoments), U("state_row"), B("told"), U("moments_more"), AU("moments_by"),
+    AU("moments_told"), AU("moments_held"),
+    // A moment's reference, for its picture (the owner, 2026-12-19): the main player's block, the game's clock and
+    // the main player's health, and the nearest characters, nearest first: the game's two numbers for each, its
+    // distance in tenths of a metre (65535: none read), and which of them have the on-screen and the dead bit
+    // (bit i: the i-th).
+    U("self_hp"), AU("near_entities"), AU("near_kind_ids"), AU("near_dm"), U("near_on_screen"), U("near_dead"),
+    O("pictures"), W("pictures_by", kFoePictures), U("taken"), U("no_rate"), U("no_cap"), U("no_front"),
+    U("no_capture"), U("no_cover"), U("kib"),
+    // Since Engine's K279 (the owner's O222; schema 39): the row an "after" follows; a pictured moment's cost
+    // outside the game (its copy and its encode, in microseconds); and, of the pictures, the moments that got
+    // none for the main menu's system page, how many pictures were timed, and each time's mean and longest.
+    U("of_row"), U("copy_us"), U("encode_us"), U("no_system"), U("timed"), U("copy_us_mean"), U("copy_us_most"),
+    U("encode_us_mean"), U("encode_us_most"),
+    // Since Engine's K300 and K303 (schema 40): the looks an episode was held open over (its place named nobody,
+    // or another, for one look); whom the places name at a moment's look (each place's row, and the game's own
+    // number for its character); and, of a focused job's moment at a press, which press it was (1: the first).
+    U("held_over"), AU("named_places"), AU("named_entities"), U("press"),
+    // The tables' survey (plan 20, Engine's K303): the two stores' lists, shapes and counts as flat rows of numbers
+    // (lodestar.hpp's TablesStore names each row's columns), the walker's own costs, and samples of headers and of
+    // the ways to them under the tape's text rule: no string's byte, and no byte of a param row's data.
+    O("tables"), U("table_passes"), AU("pass_ms"), AU("pass_copies"), U("table_copies"), U("table_cuts"),
+    U("table_dropped"), U("differ"), U("ids_kept"), O("text_store"), O("param_store"), AU("text_lookups"),
+    AU("param_lookups"), U("text_wanted"), U("param_wanted"), AU("table_lists"), AU("counts"), AU("shapes"),
+    AU("paths"), AU("stored"), AU("rows"), U("rows_more"), AO("samples"), U("what"), U("list"),
+    AU("sample_words"), AU("runs"), U("tables_found"), U("nulls"), U("failed"), U("strings"), U("present"),
+    U("shape_searches"),
+    // The names' search of a tables job (Engine's K336; lodestar.hpp's TablesNames names each row's columns): counts of
+    // the fields of the rows of kinds, and by a kind near or a foe's bar the number of its name, the table that has it
+    // and its string's length. No string, and no other value of a row.
+    O("names_search"), AU("name_tables"), AU("name_sheets"), AU("name_fields"), AU("name_fields_by"),
+    AU("name_answers"), U("name_verdict"), U("name_sheet"), U("name_at"), U("name_bars_wanted"), U("names_left"),
+    // The sheets' search of a tables job, since package 53 (lodestar.hpp's TablesSheets names each row's columns): counts
+    // of the fields that hold texts' numbers, places in a row, and the ids of rows the player stood by or lines were.
+    O("sheets_search"), AU("sheet_rows"), AU("sheet_fields"), AU("sheet_arrivals"), AU("sheet_places"),
+    AU("sheet_answers"), AU("sheet_flags"), AU("sheet_lit"), U("sheet_lines"), U("sheets_left"),
+    // The watch of small numbers (plan 21): rows of words and of their changes (lodestar.hpp's SmallFound); a
+    // value only where it reads below 32 or all ones.
+    O("small_watch"), U("small_looks"), U("small_absent"), AU("small_looks_by"), AU("small_words"), AU("small_events"),
+    U("small_events_more"),
+    // Since package 51 (schema 41): the ids of the text tables a job names, by group (never a text); and a job's readings
+    // through the build's table, rows of numbers (layout_look.hpp's LayoutFound names each row's columns): a value, or
+    // whether a pointer is there, or whom a handle names by the number of a kind; no address and no handle.
+    AU("text_ranges"), U("text_ranges_more"),
+    O("layout_reads"), U("layout_looks"), AU("layout_looks_by"), AU("layout_rows"), AU("layout_stands"),
+    U("layout_us"), U("layout_us_most"), U("felled_looks"), AU("felled_rows"), U("felled_more"),
+    // Since package 52 (schema 42): EldenNet's own reader on the two stores of tables (layout_look.hpp's StoresFound names
+    // the columns): how far each proof came and why it stopped, and by a kind near or a foe's bar the number of its
+    // name, the table that has it and its string's length. And a param table's row ends with the mark of its own name.
+    O("store_reads"), U("store_ticks"), AU("store_proofs"), AU("store_names"), U("store_names_more"),
+    // Since package 54 (schema 45): where the player stood, by the same reader: the number of the place's name and how far
+    // off it is, that name's table and its text's length, and the number of the area's name.
+    AU("store_places"), U("store_places_more"),
+    // Since package 56 (schema 46), in a job of items: the gear and the goods held, by their numbers, and each one's name
+    // by the walker (StoresFound and TablesFound name the columns); EldenNet's reader answers them among `store_names`.
+    AU("store_gear"), U("store_gear_looks"), AU("store_goods"), U("store_goods_looks"), U("store_items_more"),
+    AU("store_goods_entries"),
+    AU("item_lookups"), U("items_wanted"),
+    // Since package 57 (schema 47), beside the foes: each time a character near had less health than a look before.
+    AO("blows"), U("hp_before"), U("hp_after"), U("blows_more"),
+    // Since package 60 (schema 48), among the layout's readings: by a character near, whether it rests in a pose and how
+    // far it has noticed the player (LayoutFound's `leads` names the columns).
+    U("leads_looks"), AU("leads_rows"), U("leads_more"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 35, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 48, kKeys, report::kMaxLargeReportBytes};
+
+// Each list that a round fills has a cap of its own, in rows; the report must hold it whole, for one item too many
+// refuses the report and all that the run gathered.
+constexpr bool fits_whole(std::size_t rows, std::size_t columns) { return rows * columns <= report::kMaxArrayItems; }
+static_assert(fits_whole(LayoutWatch::kMaxStands, 9) && fits_whole(LayoutWatch::kMaxFelled, 9) &&
+              fits_whole(LayoutWatch::kMaxLeads, 9));
+static_assert(fits_whole(TablesSeek::kMaxTableRows, TablesSeek::kRowColumns) && fits_whole(TablesSeek::kMaxRangeRows, 3) &&
+              fits_whole(StoresWatch::kMaxGoodsRows, 5) && fits_whole(StoresWatch::kMaxGearRows, 5) &&
+              fits_whole(TablesSeek::kMaxNameAnswers, 8) && fits_whole(SmallWatch::kMaxEvents, 6));
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2180,7 +2309,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
           w.number("kind_number", r.param);
         }
         if (r.kind == WorldEvent::kTalkStarted) w.boolean("record", r.record);
-        if (r.kind == WorldEvent::kTalkEnded) w.number("held_ms", r.held_ms);
+        if (r.kind == WorldEvent::kTalkEnded || r.kind == WorldEvent::kTalkFree) w.number("held_ms", r.held_ms);
         w.end_object();
       }
       w.end_array();
@@ -2222,6 +2351,33 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       w.end_array();
       w.number("kinds_more", e.kinds_more);
       w.number("hands_more", e.hands_more);
+      if (e.menus.on) {
+        // The thirty-fifth round: the leads for the menus by family, a row for each value a lead took in a span.
+        const WorldMenuLeads& m = e.menus;
+        w.begin_object("menu_leads");
+        w.number("leads_asked", m.asked);
+        w.number("leads_failed", m.failed);
+        w.begin_array("leads_read");
+        for (const std::uint32_t n : m.read) w.number(n);
+        w.end_array();
+        w.number("leads_more", m.more);
+        w.begin_array("lead_rows");
+        for (std::uint32_t i = 0; i < m.n && i < m.rows.size(); ++i) {
+          const WorldMenuLeads::Row& r = m.rows[i];
+          if (r.frames == 0) continue;
+          w.begin_object();
+          w.word("menu_lead", kMenuLeadWords[r.lead < kMenuLeadWords.size() ? r.lead : 0]);
+          w.number("mark", r.span);
+          w.number("value", r.value & 0xFFFF'FFFFu);
+          w.number("value_high", r.value >> 32);
+          w.number("frames", r.frames);
+          w.number("first_ms", r.first_ms);
+          w.number("last_ms", r.last_ms);
+          w.end_object();
+        }
+        w.end_array();
+        w.end_object();
+      }
       w.end_object();
     }
     w.number("fields_bound", f.fields_bound);
@@ -2275,6 +2431,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("level_changes", f.level_changes);
     w.number("name_frames", f.name_frames);
     w.number("name_changes", f.name_changes);
+    w.number("name_letters", f.name_letters);
     w.number("fp_frames", f.fp_frames);
     w.number("fp_over", f.fp_over);
     numbers(w, "fp_changes_by", f.fp_changes_by);
@@ -2756,6 +2913,8 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("wide_runs", f.wide_runs);
     w.number("narrow_runs", f.narrow_runs);
     w.number("name_hits", f.name_hits);
+    w.number("name_cuts", f.name_cuts);
+    numbers(w, "watch_moved", f.moved);
     w.number("account_hits", f.account_hits);
     w.number("account_low_hits", f.account_low_hits);
     w.number("accounts", f.accounts);
@@ -2783,6 +2942,144 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("hand_held", f.hand_held);
     w.end_object();
   }
+  if (found.small) {
+    const SmallFound& f = *found.small;
+    w.begin_object("small_watch");
+    w.number("small_looks", f.looks);
+    w.number("small_absent", f.absent);
+    numbers(w, "small_looks_by", f.looks_by);
+    numbers(w, "small_words", f.words);
+    numbers(w, "small_events", f.events);
+    w.number("small_events_more", f.events_more);
+    w.end_object();
+  }
+  if (found.layout) {
+    const LayoutFound& f = *found.layout;
+    w.begin_object("layout_reads");
+    w.number("layout_looks", f.looks);
+    numbers(w, "layout_looks_by", f.looks_by);
+    numbers(w, "layout_rows", f.rows);
+    numbers(w, "layout_stands", f.stands);
+    w.number("layout_us", f.took_us);
+    w.number("layout_us_most", f.most_us);
+    if (f.felled_looks != 0) {
+      w.number("felled_looks", f.felled_looks);
+      numbers(w, "felled_rows", f.felled);
+      w.number("felled_more", f.felled_more);
+    }
+    if (f.leads_looks != 0) {
+      w.number("leads_looks", f.leads_looks);
+      numbers(w, "leads_rows", f.leads);
+      w.number("leads_more", f.leads_more);
+    }
+    w.end_object();
+  }
+  if (found.stores) {
+    const StoresFound& f = *found.stores;
+    w.begin_object("store_reads");
+    w.number("store_ticks", f.ticks);
+    numbers(w, "store_proofs", f.proofs);
+    numbers(w, "store_names", f.names);
+    w.number("store_names_more", f.names_more);
+    numbers(w, "store_places", f.places);
+    w.number("store_places_more", f.places_more);
+    numbers(w, "store_gear", f.gear);
+    w.number("store_gear_looks", f.gear_looks);
+    numbers(w, "store_goods", f.goods);
+    numbers(w, "store_goods_entries", {f.goods_entries.begin(), f.goods_entries.end()});
+    w.number("store_goods_looks", f.goods_looks);
+    w.number("store_items_more", f.items_more);
+    w.end_object();
+  }
+  if (found.tables) {
+    // The tables' survey. Rows of numbers only: places, counts, ids and our own labels; the samples are what the
+    // walker kept of headers and ways after the tape's text rule took every run of text out.
+    const TablesFound& f = *found.tables;
+    const auto store = [&](std::string_view key, const TablesStore& t) {
+      w.begin_object(key);
+      w.boolean("there", t.there);
+      w.number("span", t.span);
+      numbers(w, "table_lists", t.lists);
+      numbers(w, "counts", t.counts);
+      numbers(w, "shapes", t.shapes);
+      numbers(w, "paths", t.paths);
+      numbers(w, "stored", t.stored);
+      numbers(w, "rows", t.rows);
+      w.number("rows_more", t.rows_more);
+      w.begin_array("samples");
+      for (const TablesSample& x : t.samples) {
+        w.begin_object();
+        w.number("what", x.what);
+        w.number("list", x.list);
+        w.number("slot", x.slot);
+        numbers(w, "sample_words", x.words);
+        numbers(w, "runs", x.runs);
+        w.end_object();
+      }
+      w.end_array();
+      w.number("tables_found", t.tables);
+      w.number("nulls", t.nulls);
+      w.number("failed", t.failed);
+      w.number("items", t.items);
+      w.number("strings", t.strings);
+      w.number("present", t.present);
+      w.number("searches", t.searches);
+      w.number("shape_searches", t.shape_searches);
+      w.end_object();
+    };
+    w.begin_object("tables");
+    w.number("table_passes", f.passes);
+    w.number("asked", f.asked);
+    numbers(w, "pass_ms", f.pass_ms);
+    numbers(w, "pass_copies", f.pass_copies);
+    w.number("table_copies", f.copies);
+    w.number("table_refused", f.refused);
+    w.number("table_cuts", f.cuts);
+    w.number("table_dropped", f.dropped);
+    w.number("differ", f.differ);
+    w.boolean("capped", f.capped);
+    w.number("ids_kept", f.ids_kept);
+    store("text_store", f.text);
+    store("param_store", f.params);
+    numbers(w, "text_lookups", f.text_lookups);
+    numbers(w, "item_lookups", f.item_lookups);
+    w.number("items_wanted", f.items_wanted);
+    numbers(w, "param_lookups", f.param_lookups);
+    w.number("text_wanted", f.text_wanted);
+    w.number("param_wanted", f.param_wanted);
+    if (!f.text_ranges.empty()) {
+      numbers(w, "text_ranges", f.text_ranges);
+      w.number("text_ranges_more", f.text_ranges_more);
+    }
+    if (f.names) {
+      w.begin_object("names_search");
+      numbers(w, "name_tables", f.names->tables);
+      numbers(w, "name_sheets", f.names->sheets);
+      numbers(w, "name_fields", f.names->fields);
+      numbers(w, "name_fields_by", f.names->by);
+      numbers(w, "name_answers", f.names->answers);
+      w.number("name_verdict", f.names->verdict);
+      w.number("name_sheet", f.names->sheet);
+      w.number("name_at", f.names->at);
+      w.number("name_bars_wanted", f.names->bars_wanted);
+      w.number("names_left", f.names->left);
+      w.end_object();
+    }
+    if (f.sheets) {
+      w.begin_object("sheets_search");
+      numbers(w, "sheet_rows", f.sheets->sheets);
+      numbers(w, "sheet_fields", f.sheets->fields);
+      numbers(w, "sheet_arrivals", f.sheets->arrivals);
+      numbers(w, "sheet_places", f.sheets->places);
+      numbers(w, "sheet_answers", f.sheets->answers);
+      numbers(w, "sheet_flags", f.sheets->flags);
+      numbers(w, "sheet_lit", f.sheets->lit);
+      w.number("sheet_lines", f.sheets->lines);
+      w.number("sheets_left", f.sheets->left);
+      w.end_object();
+    }
+    w.end_object();
+  }
 
   if (found.cost) {
     w.begin_object("cost");
@@ -2805,6 +3102,294 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("tape_news_looks", found.cost->tape_news_looks);
     w.boolean("left", found.cost->left);
     w.number("left_ms", found.cost->left_ms);
+    w.end_object();
+  }
+  if (found.foes && found.foes->on) {
+    // The thirty-sixth round: the foes watch. What was not read is left out of a row, never written as nothing.
+    const WorldFoes& f = *found.foes;
+    w.begin_object("foes");
+    w.number("foe_looks", f.looks);
+    w.number("foe_looks_read", f.looks_read);
+    w.number("head_most", f.head_most);
+    w.number("children_most", f.children_most);
+    w.number("children_more_most", f.children_more_most);
+    w.number("self_hits", f.self_hits);
+    w.number("hits_more", f.hits_more);
+    w.number("words_unguarded", f.words_unguarded);
+    w.number("words_text", f.words_text);
+    w.number("name_hits", f.words_name);
+    w.number("account_hits", f.words_account);
+    w.number("last_look_ms", f.last_ms);
+    w.number("look_us", f.look_us);
+    w.number("look_most_us", f.look_most_us);
+    w.number("look_bytes", f.look_bytes);
+    w.number("look_bytes_most", f.look_bytes_most);
+    w.number("look_copies", f.look_copies);
+    w.number("gap_most_ms", f.gap_most_ms);
+    w.number("gaps_half_s", f.gaps_half_s);
+    w.number("gaps_one_s", f.gaps_one_s);
+    w.number("gaps_away", f.gaps_away);
+    w.number("places_dropped", f.places_dropped);
+    w.number("episodes_dropped", f.episodes_dropped);
+    w.number("held_over", f.held_over);
+    w.begin_array("dead_health");
+    for (const std::uint64_t v : f.dead_health) w.number(v);
+    w.end_array();
+    w.begin_array("odd_dead");
+    for (std::uint32_t i = 0; i < f.odd_dead_n && i < f.odd_dead.size(); ++i) {
+      const WorldFoes::OddDead& o = f.odd_dead[i];
+      w.begin_object();
+      w.number("entity_id", o.entity);
+      w.number("kind_number", o.param);
+      w.boolean("dead_bit", o.dead);
+      w.number("odd_looks", o.looks);
+      w.number("first_ms", o.first_ms);
+      w.number("last_ms", o.last_ms);
+      w.number("hp_first", o.hp_first);
+      w.number("hp_last", o.hp_last);
+      w.number("hp_most", o.hp_max);
+      if (o.dist_dm != FoesLook::kNoDistance) w.number("nearest_dm", o.dist_dm);
+      w.end_object();
+    }
+    w.end_array();
+    w.number("odd_dead_more", f.odd_dead_more);
+    w.begin_array("blows");
+    for (std::uint32_t i = 0; i < f.blow_n && i < f.blows.size(); ++i) {
+      const WorldFoes::Blow& b = f.blows[i];
+      w.begin_object();
+      w.number("at_ms", b.ms);
+      w.number("entity_id", b.entity);
+      w.number("kind_number", b.param);
+      w.number("hp_before", b.before);
+      w.number("hp_after", b.after);
+      w.end_object();
+    }
+    w.end_array();
+    w.number("blows_more", f.blows_more);
+    w.begin_array("foe_places");
+    for (std::uint32_t i = 0; i < f.place_n && i < f.places.size(); ++i) {
+      const WorldFoes::Place& p = f.places[i];
+      w.begin_object();
+      w.boolean("in_head", p.behind < 0);
+      if (p.behind >= 0) w.number("behind", static_cast<std::uint64_t>(p.behind));
+      w.number("at", p.at);
+      w.word("named_by", kFoeNamedBy[p.kind < kFoeNamedBy.size() ? p.kind : 0]);
+      w.number("episodes_kept", p.episodes);
+      w.number("dropped", p.dropped);
+      w.end_object();
+    }
+    w.end_array();
+    w.boolean("words_cut", found.foes_words_cut);
+    w.begin_array("foe_episodes");
+    for (std::uint32_t i = 0; i < f.episode_n && i < f.episodes.size(); ++i) {
+      const WorldFoes::Episode& e = f.episodes[i];
+      w.begin_object();
+      w.number("place", e.place);
+      w.number("entity_id", e.entity);
+      w.number("kind_number", e.param);
+      w.number("first_ms", e.first_ms);
+      w.number("last_ms", e.last_ms);
+      if (e.outcome != WorldFoes::kOpen) w.number("gone_ms", e.gone_ms);
+      w.number("looks_found", e.looks);
+      if (e.hp_read) {
+        w.number("hp_first", e.hp_first);
+        w.number("hp_last", e.hp_last);
+        w.number("hp_least", e.hp_least);
+        w.number("hp_most", e.hp_max);
+      }
+      if (e.hp_gone_read) w.number("hp_gone", e.hp_gone);
+      if (e.dead_seen) w.boolean("dead_seen", true);
+      if (e.self_hp_read) w.number("self_hp_gone", e.self_hp_gone);
+      if (e.self_zero_seen) w.boolean("self_zero_seen", true);
+      if (e.block != 0) w.number("block_id", e.block);
+      if (e.hour != WorldFoes::kNoTime) {
+        w.number("hour", e.hour);
+        w.number("minute", e.minute);
+      }
+      if (e.hour_gone != WorldFoes::kNoTime) {
+        w.number("hour_gone", e.hour_gone);
+        w.number("minute_gone", e.minute_gone);
+      }
+      w.word("outcome", kFoeOutcome[e.outcome < kFoeOutcome.size() ? e.outcome : 0]);
+      if (!found.foes_words_cut) {
+        w.begin_array("near_words");
+        for (const std::uint32_t word : e.words) w.number(word);
+        w.end_array();
+        w.number("words_have", e.words_have);
+        w.number("words_still", e.words_still);
+        w.number("words_out", e.words_out);
+      }
+      w.end_object();
+    }
+    w.end_array();
+    w.number("flags_asked", f.flags_asked);
+    w.number("flag_reads", f.flag_reads);
+    const std::size_t flags = std::min<std::size_t>({found.foe_flags.size(), f.flags_asked, WorldFoes::kFlags});
+    w.begin_array("flag_rows");
+    for (std::size_t i = 0; i < flags; ++i) {
+      w.begin_object();
+      w.number("flag", found.foe_flags[i].id);
+      const std::uint8_t kind = found.foe_flags[i].kind;
+      w.word("flag_kind", kFoeFlagKinds[kind < kFoeFlagKinds.size() ? kind : 0]);
+      w.boolean("answered", f.flag_valid[i]);
+      if (f.flag_valid[i]) {
+        w.boolean("set_first", f.flag_first[i]);
+        w.boolean("set_now", f.flag_now[i]);
+        w.number("changes_seen", f.flag_changes[i]);
+      }
+      w.end_object();
+    }
+    w.end_array();
+    w.begin_array("flag_changes");
+    for (std::uint32_t i = 0; i < f.change_n && i < f.changes.size(); ++i) {
+      const WorldFoes::Change& c = f.changes[i];
+      if (c.flag >= flags) continue;
+      w.begin_object();
+      w.number("flag", found.foe_flags[c.flag].id);
+      w.boolean("set", c.set);
+      if (c.first_answer) w.boolean("first_answer", true);
+      w.number("at_ms", c.ms);
+      if (c.hour != WorldFoes::kNoTime) {
+        w.number("hour", c.hour);
+        w.number("minute", c.minute);
+      }
+      w.end_object();
+    }
+    w.end_array();
+    w.number("changes_dropped", f.changes_dropped);
+    if (f.menus_on) {
+      // The menus beside the foes: the three kept leads and the open kinds, by value; then the states.
+      w.begin_object("foe_menus");
+      w.number("menus_asked", f.menus_asked);
+      w.number("menus_failed", f.menus_failed);
+      w.begin_array("menus_read");
+      for (const std::uint64_t n : f.menus_read) w.number(n);
+      w.end_array();
+      w.number("menu_rows_more", f.menu_rows_more);
+      w.begin_array("menu_rows");
+      for (std::uint32_t i = 0; i < f.menu_row_n && i < f.menu_rows.size(); ++i) {
+        const WorldFoes::MenuRow& r = f.menu_rows[i];
+        if (r.looks == 0) continue;
+        w.begin_object();
+        w.word("menu_lead", kMenuLeadWords[r.which < kMenuLeadWords.size() ? r.which : 0]);
+        w.number("value", r.value & 0xFFFF'FFFFu);
+        w.number("value_high", r.value >> 32);
+        w.number("looks_found", r.looks);
+        w.number("first_ms", r.first_ms);
+        w.number("last_ms", r.last_ms);
+        w.end_object();
+      }
+      w.end_array();
+      w.begin_array("menu_states");
+      for (std::uint32_t i = 0; i < f.menu_state_n && i < f.menu_states.size(); ++i) {
+        const WorldFoes::MenuState& r = f.menu_states[i];
+        w.begin_object();
+        w.number("kinds_kept", r.kinds);
+        w.number("menu_up_byte", r.menu_up);
+        w.number("npc_menu", r.npc_menu);
+        w.number("hud_bits", r.hud_state);
+        w.number("looks_found", r.looks);
+        w.number("first_ms", r.first_ms);
+        w.number("last_ms", r.last_ms);
+        w.number("stood", r.stood);
+        w.number("told_n", r.told);
+        w.end_object();
+      }
+      w.end_array();
+      w.number("menu_states_more", f.menu_states_more);
+      w.end_object();
+    }
+    // The round's moments: what a picture of the game's window was asked for, in the order they came.
+    w.begin_array("foe_moments");
+    for (std::uint32_t i = 0; i < f.moment_n && i < f.moments.size(); ++i) {
+      const WorldFoes::Moment& m = f.moments[i];
+      const std::uint32_t kind = m.kind < kFoeMoments.size() ? m.kind : 0;
+      w.begin_object();
+      w.number("at_ms", m.ms);
+      w.word("moment", kFoeMoments[kind]);
+      if (kind == proto::watch::kMomentFlag) {
+        if (m.what < flags) w.number("flag", found.foe_flags[m.what].id);
+      } else if (kind == proto::watch::kMomentMenu || kind == proto::watch::kMomentLead) {
+        w.number("state_row", m.what);
+      } else if (kind == proto::watch::kMomentAfter) {
+        if (m.what < f.moment_n) w.number("of_row", m.what);
+      } else if (kind == proto::watch::kMomentPress) {
+        w.number("press", m.what);
+      } else if (kind != proto::watch::kMomentHealthZero && kind != proto::watch::kMomentSteady) {
+        w.number("place", m.what);
+      }
+      w.boolean("told", m.told);
+      if (m.pictured) {
+        w.number("copy_us", m.copy_us);
+        w.number("encode_us", m.encode_us);
+      }
+      if (m.block != 0) w.number("block_id", m.block);
+      if (m.hour != WorldFoes::kNoTime) {
+        w.number("hour", m.hour);
+        w.number("minute", m.minute);
+      }
+      if (m.hp_read) w.number("self_hp", m.hp);
+      const std::size_t count = std::min<std::size_t>(m.near_n, m.nearest.size());
+      std::uint32_t shown = 0, dead = 0;
+      w.begin_array("near_entities");
+      for (std::size_t k = 0; k < count; ++k) w.number(m.nearest[k].entity);
+      w.end_array();
+      w.begin_array("near_kind_ids");
+      for (std::size_t k = 0; k < count; ++k) w.number(m.nearest[k].param);
+      w.end_array();
+      w.begin_array("near_dm");
+      for (std::size_t k = 0; k < count; ++k) {
+        w.number(m.nearest[k].dist_dm);
+        shown |= m.nearest[k].on_screen ? std::uint32_t{1} << k : 0;
+        dead |= m.nearest[k].dead ? std::uint32_t{1} << k : 0;
+      }
+      w.end_array();
+      w.number("near_on_screen", shown);
+      w.number("near_dead", dead);
+      const std::size_t named = std::min<std::size_t>(m.named_n, m.named.size());
+      w.begin_array("named_places");
+      for (std::size_t k = 0; k < named; ++k) w.number(m.named[k].place);
+      w.end_array();
+      w.begin_array("named_entities");
+      for (std::size_t k = 0; k < named; ++k) w.number(m.named[k].entity);
+      w.end_array();
+      w.end_object();
+    }
+    w.end_array();
+    w.number("moments_more", f.moments_more);
+    w.begin_array("moments_by");
+    for (const std::uint32_t n : f.moments_by) w.number(n);
+    w.end_array();
+    w.begin_array("moments_told");
+    for (const std::uint32_t n : f.moments_told) w.number(n);
+    w.end_array();
+    w.begin_array("moments_held");
+    for (const std::uint32_t n : f.moments_held) w.number(n);
+    w.end_array();
+    if (f.pictures.read) {
+      // The launcher's own counts, from outside the game: the pictures taken, and the moments that got none, by
+      // the reason (one within the second, the run's cap, the game's window not in front, the capture failing,
+      // another window lying over the game's).
+      const WorldFoes::Pictures& p = f.pictures;
+      w.begin_object("pictures");
+      w.word("pictures_by", kFoePictures[p.state < kFoePictures.size() ? p.state : 0]);
+      w.number("taken", p.taken);
+      w.number("no_rate", p.rate);
+      w.number("no_cap", p.cap);
+      w.number("no_front", p.away);
+      w.number("no_capture", p.failed);
+      w.number("no_cover", p.covered);
+      w.number("kib", p.kib);
+      w.number("no_system", p.system_page);
+      w.number("timed", p.timed);
+      if (p.timed != 0) {
+        w.number("copy_us_mean", p.copy_us / p.timed);
+        w.number("copy_us_most", p.copy_most_us);
+        w.number("encode_us_mean", p.encode_us / p.timed);
+        w.number("encode_us_most", p.encode_most_us);
+      }
+      w.end_object();
+    }
     w.end_object();
   }
   w.begin_object("table");

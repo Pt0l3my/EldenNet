@@ -1,0 +1,103 @@
+# gostoc's questions of V34 (docs/lore/reviews/V34 on docs/lore), each at a first meeting. Our own scenario,
+# invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v34-gostoc"
+persona = "gostoc"
+overrides = "pilot-overrides"
+mock = "v34-gostoc.mock.toml"
+
+[world]
+param = 81412
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [12, 30]
+subtitles = true
+flags = "v33_gostoc_trading"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What do you sell?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+prompt_has = ["That is the whole stock."]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Have you got a blanket?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+prompt_has = ["nothing that heals a wound"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "My arm is cut. Got anything for that?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+prompt_has = ["nothing that heals a wound"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "I could use something to eat."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+prompt_has = ["nothing that heals a wound"]
+
+[[step]]
+do = "esc"

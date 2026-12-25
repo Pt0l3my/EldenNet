@@ -4,9 +4,37 @@
 schema = 1
 npc    = "roderika"
 drafted = "assisted"
-review  = "P13-the-holds-four"
+# Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P13-the-holds-four, and
+# B60-the-first-hours (her companions).
+# Then B73-the-first-hours, after B60-the-first-hours.
+# Then B83-the-girl-in-the-shack (her name), after B73-the-first-hours.
+review  = "B83-the-girl-in-the-shack"
 
 # ---- Block 3, her own road (tracks.md §11): each opened by a stage of her persona's track ----
+
+# What she is good for (level 0; sheet R2, line 3): she sees nothing in herself.
+[[segment]]
+id      = "no_gift"
+block   = "self"
+when    = ["during('in_the_shack')"]
+spoiler = 0
+text    = "You see no gift in yourself: no courage and no craft, nothing anyone would have a use for."
+
+# Her name (level 0; B83): at the shack she never offers it, and at the Hold she says that she should have.
+[[segment]]
+id      = "name_unsaid"
+block   = "self"
+when    = ["during('in_the_shack')"]
+spoiler = 0
+text    = "You do not think to give your name unless somebody asks for it."
+
+# What became of her companions (level 1; B60): she tells it at the first meeting, in these two words of hers.
+[[segment]]
+id      = "companions"
+block   = "self"
+when    = ["during('in_the_shack')"]
+spoiler = 1
+text    = "Your companions came over the sea for your sake, and up at the castle a many-limbed thing took them. You call it the spider, and those it has taken into its body you call chrysalids."
 
 # By the hold's fire, before she has a trade (level 1).
 [[segment]]
@@ -21,10 +49,10 @@ text    = "You have come to the Roundtable Hold and sit by its fire, with no tra
 [[segment]]
 id      = "tuner"
 block   = "self"
-when    = ["since('tuner') && flag('roderika.tuner')"]
+when    = ["since('tuner') && passed('roderika.tuner')"]
 spoiler = 1
 lexicon = ["Hold"]
-text    = "The Hold's smith agreed to teach you, and you are the Hold's spirit tuner now: you strengthen the ashes that Tarnished bring you."
+text    = "Hewg, the Hold's smith, agreed to teach you, and you work beside him now as the Hold's spirit tuner: you strengthen the ashes that Tarnished bring you."
 
 # The burning (level 3).
 [[segment]]
@@ -43,3 +71,13 @@ when    = ["since('failing_hold')"]
 spoiler = 3
 lexicon = ["Hold"]
 text    = "The Hold is failing. The smith is forgetting things, this Tarnished among them, and will work himself to nothing. You hoped he might be talked into leaving, and you are coming to think his wish to stay is his to keep. You stay with him."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "tree_burned_own"
+block     = "news"
+by        = "own"
+when      = ["since('tree_burning')"]
+news      = "w:erdtree_burned"
+spoiler   = 2

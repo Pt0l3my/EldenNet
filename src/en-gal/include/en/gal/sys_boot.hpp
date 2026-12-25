@@ -11,6 +11,7 @@
 //   memory but the loader's own lists.
 // - module_path: the full path of the module whose code holds a function another module handed over (GraceUI's
 //   table's connect, for the files beside the copy EldenNet connects to), by the loader's lists alone.
+// - program_export: something the process's own executable exports by name (the dashboard's program, proposal 0014 §4).
 #include <cstddef>
 #include <cstdint>
 
@@ -34,6 +35,10 @@ void fault_site(std::uint64_t address, FaultSite& out) noexcept;
 
 // The address of our own module's marker export, or of any symbol in it, as a number (the module's base for `pin`).
 [[nodiscard]] std::uint64_t address_of_module(void* module) noexcept;
+
+// What the process's executable exports as `name`, or null: for the caller to read as what that export is documented to
+// be. The game exports nothing of ours.
+[[nodiscard]] void* program_export(const char* name) noexcept;
 
 // The full path of the module whose code holds `address` (a function's, as a number), written to `path`: its length
 // in characters, or 0 for no module, or a path that does not fit in `capacity` with its terminator.

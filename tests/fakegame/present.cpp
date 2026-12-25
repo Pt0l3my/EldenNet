@@ -10,12 +10,15 @@
 #include <tlhelp32.h>
 
 #include <algorithm>
+#include <array>
+#include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "graceui_sys.hpp"
@@ -306,14 +309,17 @@ bool state_of(HMODULE module, GraceUiTestState& st) {
   return get_state != nullptr && get_state(&st) != 0;
 }
 
-// The copy the report reads: the module named graceui.dll, as before, unless it idles behind another copy (D72); then
-// the first copy that does not.
+// The copy the report reads: the module named graceui.dll, as before, unless it idles behind another copy (D72) or no
+// one has asked it for anything yet; then the first copy that hosts, if one does.
 HMODULE reported_copy() {
+  const auto hosts = [](const GraceUiTestState& st) {
+    return st.host != GRACEUI_TEST_HOST_NOT_ASKED && st.host != GRACEUI_TEST_HOST_IDLE_COPY;
+  };
   HMODULE named = GetModuleHandleW(L"graceui.dll");
   GraceUiTestState st{};
-  if (named == nullptr || !state_of(named, st) || st.host != GRACEUI_TEST_HOST_IDLE_COPY) return named;
+  if (named == nullptr || !state_of(named, st) || hosts(st)) return named;
   for (const GraceCopy& c : grace_copies()) {
-    if (state_of(c.module, st) && st.host != GRACEUI_TEST_HOST_IDLE_COPY) return c.module;
+    if (state_of(c.module, st) && hosts(st)) return c.module;
   }
   return named;
 }
@@ -433,6 +439,28 @@ constexpr std::uint32_t kPadPacket = 40;    // the pad's own packet number, whic
 constexpr double kChordAnchorS = 0.25;      // Up alone (GraceUI holds the key back 150 ms after the anchor at least)
 constexpr double kChordBothS = 0.65;        // then both (400 ms complete the chord)
 
+// --- Steam's floating keyboard (--steam-keyboard; GraceUI D275, D276) ------------------------------------------------
+// The flat API's four names GraceUI calls, exported by this program itself: no file of the tests bears Steam's name:
+// GraceUI's test build is told to look for them here (GraceUI_Test_SetSteamModule), and only with the option. Each call
+// is one status line; nothing is drawn, and the words come by --type-at and --press-keys, as Steam's keyboard types.
+std::atomic<std::uint32_t> g_steam_keyboard{0};  // as Options::steam_keyboard
+
+using SteamModuleFn = void (*)(const wchar_t*);  // graceui_test.h's GraceUI_Test_SetSteamModule
+
+void stand_in_for_steam(std::uint32_t how) {
+  if (how == 0 || g_steam_keyboard.exchange(how) != 0) return;
+  const auto set = export_of<SteamModuleFn>(GetModuleHandleW(L"graceui.dll"), "GraceUI_Test_SetSteamModule");
+  std::array<wchar_t, MAX_PATH> path{};
+  const DWORD n = GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
+  const std::wstring_view whole(path.data(), n < path.size() ? n : 0);
+  const std::wstring name(whole.substr(whole.find_last_of(L'\\') + 1));  // npos + 1 is 0: the name alone
+  if (set == nullptr || name.empty()) {
+    status("steam_keyboard failed=%s", set == nullptr ? "export" : "name");
+    return;
+  }
+  set(name.c_str());
+}
+
 using PadReadFn = uint32_t (*)(uint32_t, uint32_t, uint32_t*);  // graceui_test.h's GraceUI_Test_PadRead
 
 struct ChordRun {
@@ -456,6 +484,24 @@ double seconds_now() {
 }
 
 }  // namespace
+
+// The stand-in's exports (stand_in_for_steam): Steam's flat C API's own names and signatures, as GraceUI's steam.cpp
+// reads them.
+extern "C" __declspec(dllexport) void* SteamAPI_SteamUtils_v010() {
+  static int utils = 0;
+  return &utils;
+}
+extern "C" __declspec(dllexport) bool SteamAPI_ISteamUtils_ShowFloatingGamepadTextInput(void*, int mode, int x, int y,
+                                                                                        int w, int h) {
+  const bool shows = g_steam_keyboard.load() == 1;
+  status("steam_keyboard what=%s mode=%d x=%d y=%d w=%d h=%d", shows ? "shown" : "declined", mode, x, y, w, h);
+  return shows;
+}
+extern "C" __declspec(dllexport) bool SteamAPI_ISteamUtils_DismissFloatingGamepadTextInput(void*) {
+  status("steam_keyboard what=dismissed");
+  return true;
+}
+extern "C" __declspec(dllexport) bool SteamAPI_ISteamUtils_IsSteamRunningOnSteamDeck(void*) { return false; }
 
 bool present_start(HWND window) {
   HMODULE d3d12 = LoadLibraryW(L"d3d12.dll");
@@ -896,6 +942,12 @@ void grace_report(std::uint64_t frame) {
          menu_part, server_part, shows_part, pages_part, pairing_part, tail);
 }
 
+// Wine's loader remembers the module it was last asked about, and answers a look by name with it before it looks in the
+// order of loading. Having asked the other mod's copy, the look of EldenNet, a moment later, would now
+// and then be given that copy by name, and GraceUI's own would never be asked. Another module asked about undoes it,
+// save where that copy's own thread asks about itself since: the harness's check knows both ways.
+static void forget_asked_copy() { (void)GetModuleHandleW(L"kernel32.dll"); }
+
 void grace_copy(std::uint64_t frame) {
   // Another mod's private copy: the first copy loaded that is not the game's own GraceUI\graceui.dll. Asked for ABI 1's
   // table as that mod would ask it (an idle copy answers null, D72); the mod then connects once, to that table if it
@@ -930,6 +982,7 @@ void grace_copy(std::uint64_t frame) {
     connected = st == GRACEUI_OK;
     std::snprintf(connect, sizeof connect, "%u", st);
   }
+  forget_asked_copy();
   status("grace_copy frame=%llu found=1 name=%s table=%d look=%s connect=%s copies=%zu",
          static_cast<unsigned long long>(frame), own->name.c_str(), table != nullptr ? 1 : 0, look, connect,
          copies.size());
@@ -941,6 +994,7 @@ void pad_chord_frame(std::uint64_t frame) {
     bool starts = false;
     for (const std::uint64_t at : o.pad_chord_at) starts = starts || at == frame;
     if (!starts) return;
+    stand_in_for_steam(o.steam_keyboard);
     g_chord = ChordRun{};
     g_chord.on = true;
     g_chord.frame = frame;

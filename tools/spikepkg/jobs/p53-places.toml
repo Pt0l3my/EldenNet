@@ -1,0 +1,86 @@
+# Package 53's job 1 (JOB-FILES.md on docs/lodestar): EldenNet's own reader on the two stores once more, now that it
+# leaves a table that is not in the form alone; and four of the game's sheets of rows, searched for what a place is
+# found by (Engine's K439): the graces and the places of the map, by the player's own place at each press, with the
+# numbers of their names and of their flags; and the lines spoken, each by its row.
+schema = 1
+id = "p53-places"
+what = "the names, the places and a talk"
+
+[seek]
+tables = true
+names = [428, 328, 18]
+sheets = [18, 43, 87, 90]
+fields = ["player_character.map_id", "menus.screen_state", "talk_record.line", "talk_record.speaker", "hud.hud_state"]
+
+[[step]]
+wait = 60
+title = "Stay at the title screen"
+detail = "EldenNet walks the game's tables for the first time. Do not load a save until the time is up."
+
+[[step]]
+do = "Load your usual character"
+detail = "Load it as you left it. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 120
+title = "Stand still"
+detail = "EldenNet walks the tables a second time and searches the sheets of places and of lines. Hands off until the time is up."
+
+[[step]]
+do = "Travel to a site of grace under the open sky"
+detail = "Choose any on the map. When you can move again, stay at the grace and press Pause."
+button = "I stand at the grace"
+expect = ["looks"]
+
+[[step]]
+do = "Go on until the game writes a place's name"
+detail = "Ride or run on to the next church, ruin, village or fort: any place whose name the game writes across the screen when you come near. Press Pause while the name stands there."
+button = "The name is on the screen"
+expect = ["looks"]
+
+[[step]]
+do = "Stand still in the open, far from every grace"
+detail = "Go on until the name has gone from the screen and no grace is near, then stop. Stand still for a moment and press Pause."
+button = "I stand in the open"
+expect = ["looks"]
+
+[[step]]
+do = "Travel to a grace in a cave, a tunnel or a catacomb"
+detail = "Any small dungeon you have been to. When you can move again, stay at the grace and press Pause."
+button = "I stand at the grace"
+expect = ["looks", "field:1"]
+
+[[step]]
+do = "Travel to a grace inside a castle or a great building"
+detail = "Any large place with several graces of its own. When you can move again, stay at the grace and press Pause."
+button = "I stand at the grace"
+expect = ["looks", "field:1"]
+
+[[step]]
+do = "Travel to a grace deep under the ground"
+detail = "One of the great caverns with a sky of their own, if you have been there; otherwise one in any other part of the world. When you can move again, press Pause."
+button = "I stand at the grace"
+expect = ["looks", "field:1"]
+
+[[step]]
+do = "Go to the smith in the Roundtable Hold"
+detail = "Travel there and walk up to him, close enough to talk, but do not talk yet. Then press Pause."
+button = "I stand by the smith"
+expect = ["looks", "field:1"]
+
+[[step]]
+do = "Talk to the smith"
+detail = "Start talking to him, and let every line play to its end. When his menu opens, choose nothing: press Pause, then close it."
+button = "He has spoken"
+expect = ["line", "field:3"]
+
+[[step]]
+wait = 30
+title = "Stand still"
+detail = "EldenNet looks the last places and lines up. Hands off until the time is up."
+
+[end]
+title = "Stand a few seconds, then quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. This job's files are kept in its own folder: go on with the next job."

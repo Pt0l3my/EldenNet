@@ -1,0 +1,44 @@
+# A boss whose fight turns (NPC §4.5's [turn]), in the core mode: the invented toll-warden of ../talk/roster-overrides,
+# whose bar shows a second name from 40 s to 70 s. While it does he says the second part's own lines; before it, and
+# once a new try shows his first name again, his first ones. No step of his story: no StageChanged.
+# He strikes every ten seconds, so his fight never lapses into a new one.
+# Invented rows and ids, and our own numbers.
+route boss-turn
+mode core
+seeds 5
+step 250
+end 150000
+content ../talk/roster-overrides
+check s3.observer
+check s3.detector.character:test_tollwarden
+
+at 0      spawn player hp=1000/1000 pos=0,0,0
+at 0      place 61001
+at 0      spawn warden param=99000102 model=4800 team=6 pos=0,0,9 hp=12000/12000
+at 4000   boss warden on bar=999000100
+at 5000   hit warden -> player dmg=5
+at 15000  hit warden -> player dmg=5
+at 25000  hit warden -> player dmg=5
+at 35000  hit warden -> player dmg=5
+at 40000  boss warden on bar=999000101
+at 45000  hit warden -> player dmg=5
+at 50000  hit player -> warden dmg=4000
+at 55000  hit warden -> player dmg=5
+at 65000  hit warden -> player dmg=5
+at 70000  boss warden off
+at 95000  boss warden on bar=999000100
+at 96000  hit warden -> player dmg=5
+at 106000 hit warden -> player dmg=5
+at 116000 hit warden -> player dmg=5
+at 126000 hit warden -> player dmg=5
+at 136000 hit warden -> player dmg=5
+at 140000 hit player -> warden dmg=4000
+at 146000 hit warden -> player dmg=5
+
+expect event BossFightStarted within 4000..4500
+expect line speaker=warden trigger=engaged within 5000..6000
+expect line speaker=warden trigger=struck_hard has=book within 50000..51000
+expect line speaker=warden trigger=struck_hard within 140000..141000
+expect no line speaker=warden has=book within 0..39999
+expect no line speaker=warden has=book within 70000..150000
+expect no StageChanged

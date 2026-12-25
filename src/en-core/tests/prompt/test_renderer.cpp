@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "en/core/core.hpp"  // builtin_content
 #include "en/core/dialogue_prompt.hpp"
 
 using namespace en;
@@ -229,6 +230,30 @@ TEST_CASE("the data: every name present, the record's types checked, defaults, n
   CHECK((*d)["reminder"] == "");
   CHECK((*d)["scene"]["nearby"] == json::array());
 
+  // Met away from its stage's place (O236): the road stays and is marked, and the place is left out.
+  rec["stage"]["where"] = "by the weir.";
+  for (const bool left : {false, true}) {
+    c.left_its_place = left;
+    d = dialogue_data(c);
+    REQUIRE(d);
+    CHECK((*d)["stage"]["left"] == left);
+    CHECK((*d)["stage"]["where"].is_null() == left);
+    CHECK((*d)["stage"]["road"] == "Mending the weir's nets.");
+  }
+  c.left_its_place = false;
+
+  // One who visits with no body (O245): the profile's whole sentence for where it is, in the place's stead.
+  d = dialogue_data(c);
+  REQUIRE(d);
+  CHECK((*d)["stage"]["visiting"].is_null());
+  c.visiting = "You show yourself to them.";
+  d = dialogue_data(c);
+  REQUIRE(d);
+  CHECK((*d)["stage"]["visiting"] == "You show yourself to them.");
+  CHECK((*d)["stage"]["where"].is_null());
+  CHECK((*d)["stage"]["left"] == false);
+  c.visiting = {};
+
   rec["public"] = {{"summary", 12}};
   d = dialogue_data(c);
   REQUIRE(!d);
@@ -320,6 +345,32 @@ TEST_CASE("the trim: block 6's oldest first, keeping the last two exchanges, the
   auto refused = prompt->render(c);
   REQUIRE(!refused);
   CHECK(refused.error().why == PromptRefusal::OverCap);
+}
+
+TEST_CASE("the player's note has room of its own: the target and the hard cap are higher by it where one stands") {
+  const auto prompt = loaded();
+  Ctx ctx;
+  Ctx noted;
+  noted.rec["instructions"] = "Hums while they work.";
+  const std::vector<std::string> nearby = {"a heron", "a boatman", "a dog", "a child with a basket"};
+  // Two exchanges of `n` letters a side are never trimmed: what gives way past the target is who stands near.
+  const auto at = [&](Ctx& x, std::size_t n) {
+    x.history = {{Turn::Who::Tarnished, std::string(n, 'z')}, {Turn::Who::Persona, std::string(n, 'z')}};
+    DialogueContext c = x.context();
+    c.scene.nearby = nearby;
+    return prompt->report(c);
+  };
+  std::size_t n = 5000;
+  while (n < 6000 && at(ctx, n)->nearby_trimmed == 0) n += 10;
+  REQUIRE(n < 6000);
+  CHECK(at(noted, n)->nearby_trimmed == 0);
+  CHECK(at(noted, n)->prompt.tokens > kPromptTarget);
+  CHECK(at(noted, n)->prompt.tokens <= kPromptTarget + kNoteRoom);
+  while (n < 8000 && at(ctx, n)) n += 10;  // refused past the hard cap
+  REQUIRE(n < 8000);
+  CHECK(at(noted, n));
+  CHECK(at(noted, n)->prompt.tokens > kPromptHardCap);
+  CHECK_FALSE(at(noted, n + 300));
 }
 
 TEST_CASE("block 7's knowledge lines print by certainty, each group in the given order; block 3 has the later truths") {
@@ -536,4 +587,24 @@ TEST_CASE("an own line: blocks 1 to 9, then 11_unasked in place of blocks 10 and
   const auto twice = DialoguePrompt::load(t);
   REQUIRE(!twice);
   CHECK(twice.error().detail.find("two parts 11_unasked") != std::string::npos);
+}
+
+TEST_CASE("block 9's heard lines (MEM §1.4): fragments after \"Just now:\", joined by \"; \", at most three, one stop") {
+  // The shipped templates, as the core loads them.
+  std::map<std::string, std::string> shipped;
+  for (const ContentFile& f : builtin_content()) {
+    if (f.path.rfind("prompts/", 0) == 0) shipped[f.path] = f.text;
+  }
+  const auto prompt = loaded(shipped);
+  Ctx ctx;
+  DialogueContext c = ctx.context();
+  c.scene.just_now = {"Brannoc just called out", "Mire just said to you: \"Mind the reeds.\"",
+                      "a ferryman just called out: \"Rain soon…\"", "a fourth line is never shown"};
+  const auto r = prompt->render(c);
+  if (!r) FAIL(r.error().detail);
+  const std::string text = all_text(*r);
+  INFO(text);
+  CHECK(text.find("Just now: Brannoc just called out; Mire just said to you: \"Mind the reeds.\"; a ferryman just "
+                  "called out: \"Rain soon…\".") != std::string::npos);
+  CHECK(text.find("fourth") == std::string::npos);
 }

@@ -47,9 +47,14 @@ bool Toasts::post(ToastClass cls, proto::ToastLevel level, std::string text, Mon
   return true;
 }
 
-void Toasts::step(Mono now, bool boss_fight) {
+void Toasts::step(Mono now, bool held, bool hidden) {
   std::erase_if(up_, [&](const Entry& e) { return now >= e.until; });
-  if (boss_fight) return;  // held, and shown when the fight ends
+  if (hidden) {
+    queue_.insert(queue_.begin(), up_.begin(), up_.end());  // two at most, past the queue's eight if need be
+    up_.clear();
+    return;
+  }
+  if (held) return;  // shown when the fight or the banner ends
   while (up_.size() < kVisible && !queue_.empty()) {
     auto best = queue_.begin();
     for (auto it = queue_.begin(); it != queue_.end(); ++it) {

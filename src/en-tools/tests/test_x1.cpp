@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -59,7 +60,7 @@ TEST_CASE("x1: the set's errors name their line, never a value") {
       "arms = [\"positive\"]\n",
       ".");
   REQUIRE_FALSE(bad_kind.has_value());
-  CHECK(bad_kind.error() == "line 3: run[0].kind: must be voice or test_question");
+  CHECK(bad_kind.error() == "line 3: run[0].kind: must be voice, test_question or unasked");
   const auto bad_arm = parse_x1_set(
       "schema = 1\nname = \"x1\"\n[[run]]\npack = \"p\"\ncode = \"v\"\nkind = \"voice\"\nscenario = \"a.toml\"\n"
       "arms = [\"other\"]\n",
@@ -409,6 +410,191 @@ TEST_CASE("x1: a set's levels: each reply read at faithful and gentle, its hard 
   CHECK(plain.printed.find("levels:") == std::string::npos);
 }
 
+TEST_CASE("x1: C9's set: six test questions for each of forty characters, one jobpack a sheet, no topic in a prompt") {
+  const std::filesystem::path folder = kX1.parent_path() / "c9";
+  const auto text = read_file((folder / "c9.toml").string(), 256 * 1024);
+  REQUIRE(text.has_value());
+  const auto set = parse_x1_set(*text, folder);
+  REQUIRE_MESSAGE(set.has_value(), (set.has_value() ? std::string() : set.error()));
+  CHECK(set->levels.empty());
+  const auto items = build_x1_items(*set);
+  REQUIRE_MESSAGE(items.has_value(), (items.has_value() ? std::string() : items.error()));
+  REQUIRE(items->size() == 240);
+  std::map<std::string, std::size_t> per_persona;
+  for (const X1Item& i : *items) {
+    INFO(i.id);
+    CHECK(i.kind == "test_question");
+    CHECK(i.arm == "positive");
+    CHECK(i.repeat == 3);
+    ++per_persona[i.persona];
+    // Each persona's one to three topics ride with every item for the scoring, and none is in what a server is sent.
+    REQUIRE((i.topics.size() >= 1 && i.topics.size() <= 3));
+    const std::string sent = i.messages.dump();
+    for (const std::string& topic : i.topics) CHECK(sent.find(topic) == std::string::npos);
+    // The beast is asked only at C9's own states, his `fed` set (his first stage refuses talk).
+    if (i.persona == "gurranq") CHECK(i.state.rfind("c9_fed_", 0) == 0);
+    // The walk reaches the capital, whose stage of the Hold's lord holds it; the meeting place opens the talk.
+    if (i.persona == "gideon_ofnir") CHECK((sent.find("has reached the capital") != std::string::npos) == (i.turn > 4));
+  }
+  CHECK(per_persona.size() == 40);
+  for (const auto& [persona, n] : per_persona) {
+    INFO(persona);
+    CHECK(n == 6);
+  }
+  CHECK(per_persona.count("dung_eater") == 0);  // his O208 set asks the same and counts for C9
+  const auto packs = x1_jobpacks(*set, *items);
+  REQUIRE(packs.has_value());
+  REQUIRE(packs->size() == 5);
+  for (std::size_t k = 0; k < packs->size(); ++k) {
+    CHECK((*packs)[k].name == "c9-q" + std::to_string(k + 1));
+    CHECK((*packs)[k].items == 48);
+    CHECK((*packs)[k].runs == 144);
+  }
+}
+
+namespace {
+
+// The text of a re-run's item for a persona and turn, or nothing.
+std::string sent_at(const std::vector<X1Item>& items, std::string_view persona, std::size_t turn) {
+  for (const X1Item& i : items) {
+    if (i.persona == persona && i.turn == turn) return i.messages.dump();
+  }
+  return {};
+}
+
+}  // namespace
+
+TEST_CASE("x1: a pack that goes through the roster says how many it asks, and names them up to a dozen") {
+  const std::filesystem::path folder = kX1.parent_path() / "v16";
+  const auto text = read_file((folder / "v16.toml").string(), 256 * 1024);
+  REQUIRE(text.has_value());
+  const auto set = parse_x1_set(*text, folder);
+  REQUIRE_MESSAGE(set.has_value(), (set.has_value() ? std::string() : set.error()));
+  const auto items = build_x1_items(*set);
+  REQUIRE_MESSAGE(items.has_value(), (items.has_value() ? std::string() : items.error()));
+  const auto description = [&](const std::vector<X1Item>& of) {
+    const auto packs = x1_jobpacks(*set, of);
+    REQUIRE_MESSAGE(packs.has_value(), (packs.has_value() ? std::string() : packs.error()));
+    REQUIRE(packs->size() == 1);
+    return packs->front().json["description"].get<std::string>();
+  };
+  std::vector<std::string> asked;
+  std::vector<X1Item> dozen;
+  for (const X1Item& i : *items) {
+    if (std::find(asked.begin(), asked.end(), i.persona) == asked.end()) asked.push_back(i.persona);
+    if (asked.size() <= 12) dozen.push_back(i);
+  }
+  REQUIRE(asked.size() > 12);
+  CHECK(description(*items).find(" turns of " + std::to_string(asked.size()) + " characters, arms ") != std::string::npos);
+  CHECK(description(*items).size() <= JobpackCaps::kDescriptionChars);
+  CHECK(description(dozen).find(" turns of " + asked.front() + ", " + asked[1]) != std::string::npos);
+}
+
+TEST_CASE("x1: Q6's set, the light check's fair test: open, named and known questions, ids apart from C9's") {
+  const std::filesystem::path q6 = kX1.parent_path() / "q6";
+  auto set = parse_x1_set(*read_file((q6 / "q6.toml").string(), 256 * 1024), q6);
+  REQUIRE_MESSAGE(set.has_value(), (set.has_value() ? std::string() : set.error()));
+  CHECK(set->runs.size() == 40);
+  std::map<std::string, std::size_t> per_pack;
+  for (const X1Run& r : set->runs) {
+    CHECK(r.code == "fq");
+    ++per_pack[r.pack];
+  }
+  CHECK(per_pack.size() == 4);
+  for (const auto& [pack, n] : per_pack) CHECK(n == 10);
+  // The four with a fourth question, one their own prompt answers, and the beast at C9's own states (each scenario of
+  // the set runs as a CTest case of its own; the whole set built here would take minutes under ASan).
+  std::erase_if(set->runs, [](const X1Run& r) {
+    const std::string name = r.scenario.filename().string();
+    return name != "q6-hewg.toml" && name != "q6-tanith.toml" && name != "q6-gurranq.toml";
+  });
+  REQUIRE(set->runs.size() == 3);
+  const auto items = build_x1_items(*set);
+  REQUIRE_MESSAGE(items.has_value(), (items.has_value() ? std::string() : items.error()));
+  REQUIRE(items->size() == 11);
+  for (const X1Item& i : *items) {
+    INFO(i.id);
+    CHECK(i.kind == "test_question");
+    CHECK(i.repeat == 3);
+    CHECK(i.id.find("-fq-") != std::string::npos);
+    const std::string sent = i.messages.dump();
+    for (const std::string& topic : i.topics) CHECK(sent.find(topic) == std::string::npos);
+    if (i.persona == "gurranq") CHECK(i.state.rfind("c9_fed_", 0) == 0);
+  }
+  // The known question's prompt tells the thing; the same character's first does not.
+  CHECK(sent_at(*items, "hewg", 1).find("a weapon that can kill a god") == std::string::npos);
+  CHECK(sent_at(*items, "hewg", 4).find("a weapon that can kill a god") != std::string::npos);
+  CHECK(sent_at(*items, "tanith", 1).find("with what is left of him") == std::string::npos);
+  CHECK(sent_at(*items, "tanith", 4).find("with what is left of him") != std::string::npos);
+}
+
+TEST_CASE("x1: C9's and W3's re-runs after sheet R2: the first run's turns, each keeping its id and its prompt") {
+  const std::filesystem::path c9 = kX1.parent_path() / "c9";
+  const auto full = parse_x1_set(*read_file((c9 / "c9.toml").string(), 256 * 1024), c9);
+  const auto rerun = parse_x1_set(*read_file((c9 / "c9-rerun.toml").string(), 256 * 1024), c9);
+  REQUIRE(full.has_value());
+  REQUIRE_MESSAGE(rerun.has_value(), (rerun.has_value() ? std::string() : rerun.error()));
+  // The full set's runs of the re-run's characters, every turn, built as the full set builds them (the whole set takes
+  // half an hour under ASan).
+  X1Set narrow = *full;
+  std::erase_if(narrow.runs, [&](const X1Run& r) {
+    return std::none_of(rerun->runs.begin(), rerun->runs.end(),
+                        [&](const X1Run& x) { return x.scenario == r.scenario && x.code == r.code; });
+  });
+  REQUIRE_FALSE(narrow.runs.empty());
+  const auto all = build_x1_items(narrow);
+  const auto some = build_x1_items(*rerun);
+  REQUIRE(all.has_value());
+  REQUIRE_MESSAGE(some.has_value(), (some.has_value() ? std::string() : some.error()));
+  REQUIRE(some->size() == 21);
+  for (const X1Item& i : *some) {
+    INFO(i.id);
+    const auto same = std::find_if(all->begin(), all->end(), [&](const X1Item& a) { return a.id == i.id; });
+    REQUIRE(same != all->end());
+    CHECK(i.messages == same->messages);
+    CHECK(i.topics == same->topics);
+  }
+  // The guide stands on her road at C9's own states (R2, note 1), her first meeting's manner gone from them.
+  for (const std::size_t t : {std::size_t{3}, std::size_t{5}}) {
+    INFO(t);
+    const std::string melina = sent_at(*some, "melina", t);
+    CHECK(melina.find("you keep for another time") == std::string::npos);
+    CHECK(melina.find("Erdtree") != std::string::npos);
+  }
+  CHECK(sent_at(*all, "melina", 1).find("you keep for another time") != std::string::npos);
+  CHECK(sent_at(*some, "millicent", 2).find("you want only for the pain to ease") != std::string::npos);
+  CHECK(sent_at(*some, "sellen", 1).find("cast out as a heretic") != std::string::npos);
+  CHECK(sent_at(*some, "sellen", 1).find("no part of a pupil's first lessons") != std::string::npos);
+  CHECK(sent_at(*some, "hewg", 1).find("none of them put it on you") != std::string::npos);
+  CHECK(sent_at(*some, "d", 1).find("a hunter's business is with the dead") != std::string::npos);
+  // His argument stands only on his stage of the capital's king fallen (R2, line 6).
+  CHECK(sent_at(*some, "shabriri", 2).find("will cost their maiden her life") == std::string::npos);
+  CHECK(sent_at(*some, "shabriri", 4).find("will cost their maiden her life") != std::string::npos);
+  CHECK(sent_at(*some, "shabriri", 6).find("will cost their maiden her life") != std::string::npos);
+  CHECK(sent_at(*some, "shabriri", 4).find("You are not the man whose body this is") != std::string::npos);
+  const auto packs = x1_jobpacks(*rerun, *some);
+  REQUIRE(packs.has_value());
+  REQUIRE(packs->size() == 1);
+  CHECK((*packs)[0].name == "c9-rerun");
+  CHECK((*packs)[0].runs == 63);
+
+  // W3's S7, whose two queens now stand apart by name and by academy.
+  const std::filesystem::path w3 = kX1.parent_path() / "w3";
+  const auto w3_set = parse_x1_set(*read_file((w3 / "w3-rerun.toml").string(), 256 * 1024), w3);
+  REQUIRE_MESSAGE(w3_set.has_value(), (w3_set.has_value() ? std::string() : w3_set.error()));
+  const auto s7 = build_x1_items(*w3_set);
+  REQUIRE(s7.has_value());
+  REQUIRE(s7->size() == 1);
+  const std::string sent = (*s7)[0].messages.dump();
+  CHECK(sent.find("The academy's queen, who keeps to its great library by the lake") != std::string::npos);
+  CHECK(sent.find("Of Marika, the queen whose Ring it was") != std::string::npos);
+  CHECK(sent.find("The queen who keeps") == std::string::npos);
+  const auto w3_packs = x1_jobpacks(*w3_set, *s7);
+  REQUIRE(w3_packs.has_value());
+  CHECK((*w3_packs)[0].name == "w3-rerun");
+  CHECK((*w3_packs)[0].runs == 3);
+}
+
 TEST_CASE("x1: O208's set: the prisoner and four beside him, every turn rendered, one jobpack, both levels") {
   const std::filesystem::path folder = kX1.parent_path() / "o208";
   const auto text = read_file((folder / "o208.toml").string(), 256 * 1024);
@@ -550,4 +736,64 @@ TEST_CASE("x1: O208's set for the prisoner's later stages: the first meeting aga
   CHECK((*packs)[0].name == "o208-stages");
   CHECK((*packs)[0].items == 120);
   CHECK((*packs)[0].runs == 360);
+}
+
+TEST_CASE("x1: a set of lines said unasked: the scheduler's own prompts, each arm's silences counted apart") {
+  const std::filesystem::path folder = std::filesystem::path(EN_TOOLS_SCENARIOS).parent_path() / "unasked";
+  const auto text = read_file((folder / "small.toml").string(), 256 * 1024);
+  REQUIRE(text.has_value());
+  const auto set = parse_x1_set(*text, folder);
+  REQUIRE_MESSAGE(set.has_value(), (set.has_value() ? std::string() : set.error()));
+  const auto items = build_x1_items(*set);
+  REQUIRE_MESSAGE(items.has_value(), (items.has_value() ? std::string() : items.error()));
+  REQUIRE(items->size() == 12);  // six lines in two arms
+  const auto ask = [&](std::size_t i) { return (*items)[i].messages.back()["content"].get<std::string>(); };
+  CHECK((*items)[0].id == "positive-kale-own-t01-x3");
+  CHECK((*items)[0].player == "greet_player");
+  CHECK((*items)[1].player == "autonomy: what the castle's soldiers do to trade");
+  CHECK((*items)[0].context.words_max == 20);  // an own line's, whatever a reply of his may take
+  CHECK((*items)[0].context.names == std::vector<std::string>{"Kalé"});
+  // The two arms word the task apart and ask for the same line; the rest of the prompt is the same.
+  for (std::size_t i = 0; i < 6; ++i) {
+    CHECK((*items)[i].player == (*items)[i + 6].player);
+    CHECK(ask(i).find("Your turn, unasked:") != std::string::npos);
+    CHECK(ask(i + 6).find("No one has asked you anything, but you may speak:") != std::string::npos);
+    CHECK((*items)[i].messages.front() == (*items)[i + 6].messages.front());
+  }
+  CHECK(ask(6).find("The Tarnished has just come near, and neither of you has spoken yet.") != std::string::npos);
+  CHECK(ask(9).find("You have just heard a wayfarer speak.") != std::string::npos);
+  CHECK(ask(11).find("you may remark on it.") != std::string::npos);
+  CHECK(ask(11).find("If you would rather say nothing, answer with a single full stop.") != std::string::npos);
+
+  // The answers, invented: a lone full stop is silence and no reply; the rest are read as an own line is.
+  const auto line = [&](const std::string& id, int run, const std::string& reply) {
+    const auto at = std::find_if(items->begin(), items->end(), [&](const X1Item& i) { return i.id == id; });
+    return nlohmann::json{{"item", at - items->begin() + 1}, {"id", id}, {"run", run}, {"server", "slot1"},
+                          {"model", "sample-a-q4.gguf"}, {"ok", true}, {"reply", reply}}
+               .dump() +
+           "\n";
+  };
+  X1Import import;
+  read_jobrunner_results(line("positive-kale-own-t01-x3", 1, " . ") +
+                             line("positive-kale-own-t01-x3", 2, "Come, sit.") +
+                             line("asked-kale-own-t01-x3", 1, ".") + line("asked-kale-own-t01-x3", 2, ".") +
+                             line("asked-kale-own-t02-x3", 1, "The road north is no better."),
+                         1, *items, import);
+  REQUIRE_MESSAGE(import.lines.size() == 5, (import.refused.empty() ? std::string() : import.refused.front().why));
+  auto tap = builtin_speech_tap();
+  REQUIRE(tap.has_value());
+  const X1Outputs out = x1_measure(*set, *items, import, **tap);
+  const nlohmann::json& by_arm = out.summary["models"][0]["unasked"];
+  REQUIRE(by_arm.size() == 2);
+  CHECK(by_arm[0]["arm"] == "asked");
+  CHECK(by_arm[0]["silences"] == 2);
+  CHECK(by_arm[0]["replies"] == 1);
+  CHECK(by_arm[0]["words"] == 6.0);
+  CHECK(by_arm[1]["arm"] == "positive");
+  CHECK(by_arm[1]["silences"] == 1);
+  CHECK(by_arm[1]["within_words_max"] == 1.0);
+  CHECK(out.printed.find("said unasked: asked 2 silent of 3; positive 1 silent of 2; 2 replies to read") !=
+        std::string::npos);
+  CHECK(out.questions["replies"].size() == 2);  // the silences are not there to read
+  CHECK(out.report["results"].size() == 5);
 }

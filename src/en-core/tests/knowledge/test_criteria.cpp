@@ -20,14 +20,17 @@ namespace {
 const std::string kStakeFile = "knowledge/npcs/test_stake.toml";
 const std::string kWardenFile = "knowledge/npcs/test_tollwarden.toml";
 
-// A file for `npc` with one segment per criteria list (each a TOML array's text), in `block`.
-std::string probe_file(const std::string& npc, const std::vector<std::string>& whens, const std::string& block = "known") {
+// A file for `npc` with one segment per criteria list (each a TOML array's text), in `block`; `ephemeral`, so that a
+// probe may read a state that clears (MEM §5.3).
+std::string probe_file(const std::string& npc, const std::vector<std::string>& whens, const std::string& block = "known",
+                       bool ephemeral = true) {
   std::string text = "schema = 1\nnpc = \"" + npc + "\"\ndrafted = \"hand\"\nreview = \"fixture\"\n";
   for (std::size_t i = 0; i < whens.size(); ++i) {
     text += "\n[[segment]]\nid = \"p" + std::to_string(i) + "\"\nwhen = " + whens[i] + "\n";
     if (block == "known") text += "mode = \"always\"\ncertainty = \"fact\"\ntext = \"A probe.\"\n";
     if (block == "self") text += "block = \"self\"\ntext = \"You are a probe.\"\n";
     if (block == "news") text += "block = \"news\"\nnews = \"w:star_fallen\"\nspoiler = 1\n";
+    if (block != "news" && ephemeral) text += "ephemeral = true\n";
   }
   // The fixture persona's own stake, as its files give it: from `castle_news` on it knows of the castle's fall.
   if (npc == "test_stake") {
@@ -51,9 +54,10 @@ UnitsWorld probe_world(const std::string& npc, const std::vector<std::string>& w
 }
 
 // What Knowledge::build says of a probe.
-std::vector<std::string> probe_errors(const std::string& npc, const std::vector<std::string>& whens, const std::string& block = "known") {
+std::vector<std::string> probe_errors(const std::string& npc, const std::vector<std::string>& whens, const std::string& block = "known",
+                                      bool ephemeral = true) {
   return units_errors([&](std::vector<ContentFile>& files) {
-    replace_file(files, "knowledge/npcs/" + npc + ".toml", probe_file(npc, whens, block));
+    replace_file(files, "knowledge/npcs/" + npc + ".toml", probe_file(npc, whens, block, ephemeral));
   });
 }
 
@@ -197,6 +201,175 @@ TEST_CASE("O207: reached() reads the playthrough's latch of the regions stood in
   REQUIRE_FALSE(listed.has_value());
   CHECK(listed.error() == "reached: names no region of regions.toml");
   CHECK_FALSE(w.knowledge.fixture("schema = 1\nstate = \"x\"\nreached = \"caelid\"\n").has_value());
+}
+
+TEST_CASE("passed() holds once a step has shown this journey, for the game takes its flag back at the next one") {
+  const UnitsWorld w = probe_world("test_stake", {
+      "[\"passed('blaidd.darriwil')\"]",   // 0
+      "[\"!passed('blaidd.darriwil')\"]",  // 1
+      "[\"flag('blaidd.darriwil')\"]",     // 2
+      "[\"passed('corhyn.left_hold')\"]",  // 3: a step that later ones prove
+  });
+  const auto state = [&](const std::string& toml) {
+    auto fs = w.knowledge.fixture("schema = 1\nstate = \"x\"\n" + toml);
+    REQUIRE_MESSAGE(fs.has_value(), toml);
+    return *fs;
+  };
+  const auto values = [&](const FlagState& fs) {
+    return std::vector<Tri>{value(w, "test_stake", 0, fs), value(w, "test_stake", 1, fs), value(w, "test_stake", 2, fs)};
+  };
+  CHECK(values(w.knowledge.unread()) == std::vector<Tri>{U, U, U});
+  CHECK(values(state("")) == std::vector<Tri>{F, T, F});
+  CHECK(values(state("[flags]\n\"blaidd.darriwil\" = true\n")) == std::vector<Tri>{T, F, T});
+  CHECK(values(state("passed = [\"blaidd.darriwil\"]\n")) == std::vector<Tri>{T, F, F});  // he has moved on
+  CHECK(value(w, "test_stake", 0, state("unproved = [\"blaidd.darriwil\"]\npassed = [\"blaidd.darriwil\"]\n")) == U);
+
+  // In the game's frames: a step set is told by its number, and that number, kept, says it has passed.
+  // (The fixtures' flags are test aliases, read in the eval's realm alone.)
+  const auto at = w.knowledge.catalogue().find("blaidd.darriwil"), next = w.knowledge.catalogue().find("blaidd.sworn");
+  REQUIRE((at && next));
+  const std::string key = "f" + std::to_string(w.knowledge.catalogue().flags[*at].id);
+  const WatchList watch = w.knowledge.watch(Realm::Eval, 1);
+  const auto frame = [&](std::size_t alias) {
+    proto::FlagFrame f;
+    f.watch_version = 1;
+    f.valid.set();
+    const auto id = std::lower_bound(watch.ids.begin(), watch.ids.end(), w.knowledge.catalogue().flags[alias].id);
+    REQUIRE(id != watch.ids.end());
+    f.bits[static_cast<std::size_t>(id - watch.ids.begin())] = true;
+    return f;
+  };
+  const FlagState first = w.knowledge.from_frame(watch, frame(*at), Realm::Eval, 1);
+  CHECK(w.knowledge.steps_set(first) == std::vector<std::string>{key});
+  const std::vector<std::string> kept = {"caelid", key};
+  const FlagState later = w.knowledge.from_frame(watch, frame(*next), Realm::Eval, 1, {}, kept);
+  CHECK(values(later) == std::vector<Tri>{T, F, F});
+  CHECK(w.knowledge.steps_set(later) == std::vector<std::string>{"f" + std::to_string(w.knowledge.catalogue().flags[*next].id)});
+  CHECK(values(w.knowledge.from_frame(watch, frame(*next), Realm::Eval, 1)) == std::vector<Tri>{F, T, F});
+  CHECK(value(w, "test_stake", 3, later) == F);  // read, and never seen set
+
+  // A later step proves the ones it can only come after, for a journey not seen from its start (`proved_by`).
+  CHECK(value(w, "test_stake", 3, state("[flags]\n\"corhyn.in_snow\" = true\n")) == T);
+  CHECK(value(w, "test_stake", 3, state("unproved = [\"corhyn.left_hold\"]\n[flags]\n\"corhyn.in_snow\" = true\n")) == T);
+  CHECK(value(w, "test_stake", 3, state("[flags]\n\"blaidd.sworn\" = true\n")) == F);
+  const FlagState last = state("[flags]\n\"diallos.dying\" = true\n");
+  for (const char* step : {"diallos.in_jarburg", "diallos.joined"}) {  // through the step between, which is not set either
+    CAPTURE(step);
+    CHECK(last.past(*w.knowledge.catalogue().find(step)) == T);
+    CHECK(last.flag(*w.knowledge.catalogue().find(step)) == F);
+  }
+
+  // An outcome stays set, so it is asked with flag(); an alias the catalogue lacks is none.
+  auto bad = probe_errors("test_stake", {"[\"passed('boss.godrick')\"]"});
+  REQUIRE(bad.size() == 1);
+  CHECK(bad[0].find("passed() asks a flag of the kind state") != std::string::npos);
+  bad = probe_errors("test_stake", {"[\"passed('no.such_step')\"]"});
+  REQUIRE(bad.size() == 1);
+  CHECK(bad[0].find("passed() names no alias of the catalogue") != std::string::npos);
+  const auto listed = w.knowledge.fixture("schema = 1\nstate = \"x\"\npassed = [\"boss.godrick\"]\n");
+  REQUIRE_FALSE(listed.has_value());
+  CHECK(listed.error() == "passed: names no flag of the kind state");
+}
+
+TEST_CASE("a line that rests on a state which can clear says so, or asks whether it has been (MEM 5.3)") {
+  const auto one = [&](const std::string& when, const std::string& block = "known", bool ephemeral = false) {
+    return probe_errors("test_stake", {"[\"" + when + "\"]"}, block, ephemeral);
+  };
+  auto bad = one("flag('corhyn.in_snow')");
+  REQUIRE(bad.size() == 1);
+  CHECK(bad[0].find("this line vanishes when the state clears: use passed(), or set ephemeral = true") != std::string::npos);
+  CHECK(one("boss('godrick') && !(!flag('corhyn.in_snow'))").size() == 1);
+  // Not yet so, an outcome, and what has been: none of them lapses.
+  CHECK(one("!flag('corhyn.in_snow')").empty());
+  CHECK(one("flag('boss.godrick')").empty());
+  CHECK(one("passed('corhyn.in_snow')").empty());
+  // A segment that is of the moment says so; a news line can't be.
+  CHECK(one("flag('corhyn.in_snow')", "known", true).empty());
+  CHECK(one("flag('corhyn.in_snow')", "self").size() == 1);
+  CHECK(one("flag('corhyn.in_snow')", "self", true).empty());
+  bad = one("flag('corhyn.in_snow')", "news");
+  REQUIRE(bad.size() == 1);
+  CHECK(bad[0].find("when the state clears: use passed()") != std::string::npos);
+  CHECK(bad[0].find("ephemeral") == std::string::npos);
+}
+
+TEST_CASE("a step made of other flags: seen while they stand so, kept, and Unknown where nobody saw the order") {
+  const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+    replace_file(files, "knowledge/npcs/test_stake.toml",
+                 probe_file("test_stake", {"[\"flag('melina.burnt')\"]", "[\"passed('melina.burnt')\"]",
+                                           "[\"flag('melina.forsaken')\"]", "[\"passed('melina.forsaken')\"]"}));
+  });
+  const auto values = [&](const FlagState& fs) {
+    return std::vector<Tri>{value(w, "test_stake", 0, fs), value(w, "test_stake", 1, fs), value(w, "test_stake", 2, fs),
+                            value(w, "test_stake", 3, fs)};
+  };
+  const auto state = [&](const std::string& toml) {
+    auto fs = w.knowledge.fixture("schema = 1\nstate = \"x\"\n" + toml);
+    REQUIRE_MESSAGE(fs.has_value(), toml);
+    return *fs;
+  };
+  const std::string burned = "\"story.erdtree_burned\" = true\n", frenzy = "\"story.frenzy\" = true\n";
+  CHECK(values(w.knowledge.unread()) == std::vector<Tri>{U, U, U, U});
+  CHECK(values(state("")) == std::vector<Tri>{F, F, F, F});
+  CHECK(values(state("[flags]\n" + burned)) == std::vector<Tri>{T, T, F, F});
+  CHECK(values(state("[flags]\n" + frenzy)) == std::vector<Tri>{F, F, T, T});
+  CHECK(values(state("[flags]\n" + burned + frenzy)) == std::vector<Tri>{U, U, U, U});  // which came first?
+  CHECK(values(state("passed = [\"melina.burnt\"]\n[flags]\n" + burned + frenzy)) == std::vector<Tri>{F, T, F, F});
+  // A flag it is made of can't be read, or it can't be: Unknown, but for what the others rule out.
+  CHECK(values(state("unproved = [\"story.frenzy\"]\n[flags]\n" + burned)) == std::vector<Tri>{U, U, U, U});
+  CHECK(values(state("unproved = [\"story.frenzy\"]\n")) == std::vector<Tri>{F, F, U, U});
+  CHECK(values(state("unproved = [\"melina.burnt\"]\n[flags]\n" + burned)) == std::vector<Tri>{U, U, F, F});
+  // A state may say it outright.
+  CHECK(values(state("[flags]\n\"melina.burnt\" = true\n")) == std::vector<Tri>{T, T, F, F});
+
+  // In the game's frames it is watched by the flags it is made of, and kept by its alias.
+  const Catalogue& c = w.knowledge.catalogue();
+  const WatchList watch = w.knowledge.watch(Realm::Eval, 1);
+  CHECK(std::find(watch.ids.begin(), watch.ids.end(), 0u) == watch.ids.end());
+  const auto frame = [&](const std::vector<std::string>& set) {
+    proto::FlagFrame f;
+    f.watch_version = 1;
+    f.valid.set();
+    for (const std::string& alias : set) {
+      const auto id = std::lower_bound(watch.ids.begin(), watch.ids.end(), c.flags[*c.find(alias)].id);
+      REQUIRE(id != watch.ids.end());
+      f.bits[static_cast<std::size_t>(id - watch.ids.begin())] = true;
+    }
+    return f;
+  };
+  const auto read = [&](const std::vector<std::string>& set, const std::vector<std::string>& kept) {
+    return w.knowledge.from_frame(watch, frame(set), Realm::Eval, 1, {}, kept);
+  };
+  const FlagState fire = read({"story.erdtree_burned"}, {});
+  CHECK(values(fire) == std::vector<Tri>{T, T, F, F});
+  CHECK(w.knowledge.steps_set(fire) == std::vector<std::string>{"step_melina_burnt"});
+  CHECK(values(read({"story.erdtree_burned", "story.frenzy"}, w.knowledge.steps_set(fire))) == std::vector<Tri>{F, T, F, F});
+  const FlagState flame = read({"story.frenzy"}, {});
+  CHECK(w.knowledge.steps_set(flame) == std::vector<std::string>{"step_melina_forsaken"});
+  CHECK(values(read({"story.erdtree_burned", "story.frenzy"}, w.knowledge.steps_set(flame))) == std::vector<Tri>{F, F, F, T});
+  CHECK(values(read({"story.erdtree_burned", "story.frenzy"}, {})) == std::vector<Tri>{U, U, U, U});
+  // Test aliases are read in the eval's realm alone, and so is what is made of them.
+  CHECK_FALSE(c.read(*c.find("melina.burnt"), Realm::Game));
+  CHECK(c.read(*c.find("melina.burnt"), Realm::Eval));
+}
+
+TEST_CASE("the tests' flag catalogue names the shipped one's proofs and made steps, row for row") {
+  const auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  const auto shipped = Knowledge::build(*pack);
+  REQUIRE_MESSAGE(shipped.has_value(), (shipped ? std::string() : describe(shipped.error().front())));
+  const UnitsWorld w = units_world();
+  const auto proofs = [](const Catalogue& c) {
+    std::vector<std::string> out;
+    for (const CatalogueFlag& f : c.flags) {
+      for (const std::size_t by : f.proved_by) out.push_back(f.alias + " < " + c.flags[by].alias);
+      for (const std::size_t of : f.when_set) out.push_back(f.alias + " = " + c.flags[of].alias);
+      for (const std::size_t of : f.when_clear) out.push_back(f.alias + " = not " + c.flags[of].alias);
+    }
+    return out;
+  };
+  CHECK_FALSE(proofs(shipped->catalogue()).empty());
+  CHECK(proofs(shipped->catalogue()) == proofs(w.knowledge.catalogue()));
 }
 
 TEST_CASE("O207: reached() asks its region's gate, the event that opens that part of the game, verified") {

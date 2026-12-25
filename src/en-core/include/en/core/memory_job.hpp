@@ -26,6 +26,8 @@
 
 namespace en::core {
 
+struct LightKeys;
+
 // The memory job's own range of request ids (the conversation's starts at 2^48).
 inline constexpr proto::RequestId kMemoryRequests = proto::RequestId{1} << 50;
 
@@ -43,6 +45,8 @@ struct JobLine {
   bool seen = false;       // a non-speech note perceived directly or witnessed
   bool world = false;      // a world C line (block 5b, the since-line, the cue: MEM §12.7)
   bool just_now = false;   // a "just now" context line
+  bool exchange = false;   // a talk between NPCs, the Tarnished no part of it (MEM §3.1)
+  bool took_part = false;  // an exchange the persona spoke in
   proto::EventId event = 0;
   // What a keepsake citing it takes (MEM §2.3; O202): the ref it stores (Keepsake::refs: "e:<event id>", "u:<unit>",
   // "i:<item>", "c:<conversation id>"), the kind it makes it, its events' subjects and objects (the keeper and `mute`
@@ -65,11 +69,14 @@ struct CheckOffer {
 // The job's input, assembled (MEM §3.3).
 struct JobInput {
   std::string persona, name;
-  std::string brief, honesty, gist, road, stage_seen;
+  std::string brief, honesty, gist, road;
   std::vector<std::string> new_world;  // "(heard) the fall of …": at most 3
   std::optional<Journal> journal;
   std::vector<JobLine> lines, notes, context;
   std::vector<CheckOffer> checks;
+  // The other NPCs the evidence holds or the journal remembers, by profile id with the name the prompt gives each: a
+  // keepsake about "other" is about one of them (MEM §3.6 step 6).
+  std::vector<std::pair<std::string, std::string>> others;
   bool talk_cut = false;  // the oldest talk lines were left out (60 at most)
   proto::EventId upto = 0;
   proto::Pt as_of_pt = 0;  // the newest evidence's
@@ -85,15 +92,23 @@ struct JobInput {
 struct InputCtx {
   const Persona* persona = nullptr;
   std::size_t stage = 0;
+  bool left_its_place = false;  // Persona::may_have_left: the stage's road is not where things stand now, and stays out
   const proto::PersonaFacts* facts = nullptr;
   std::vector<std::string> new_world;  // already in words, at most 3
   const Knowledge* knowledge = nullptr;
   proto::Pt now = 0;
+  // An NPC's name for a prompt, by its profile id: its record's own, never its runtime name (NPC §2.7 item 3). Unset,
+  // or empty for an id the content does not hold, it is "someone you know", and its talk is left out.
+  std::function<std::string(std::string_view persona)> name_of;
   // The knowledge model's keys for the evidence (O202; proposal 0010 §2.3: ids to keys are the model's): an event's
   // (a note's), and a shown unit's or news item's by its ref ("u:<unit>", "i:<item>"). Unset, those lines carry none.
   std::function<std::vector<std::string>(const proto::StoredEvent&)> event_keys;
   std::function<std::vector<std::string>(std::string_view persona, std::string_view ref)> context_keys;
 };
+// Whether a sight of `ev` starts a memory job of the witness's own (MEM §3.1): another NPC struck by the Tarnished or
+// dead, or a boss brought down. What it was part of itself waits for its next job: its facts say it at once (§2.2).
+[[nodiscard]] bool starts_job(const proto::StoredEvent& ev, proto::How how);
+
 [[nodiscard]] JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx);
 
 // The job's messages from prompts/memory/01 to 06 (MEM §3.4), with a retry's reminder line; and MEM §3.5's schema.
@@ -117,6 +132,7 @@ struct ValidateCtx {
   std::vector<std::string> aliases;              // the catalogue's, which never enter a journal (MEM §7.6)
   std::function<bool(std::string_view)> proved;  // a check key holds now (MEM §2.5), in Unlock mode
   proto::Pt now = 0;
+  const LightKeys* light = nullptr;  // the persona's keys the job's prompt left live (O224): a sentence holding one is unfit
 };
 
 struct Validated {
@@ -128,6 +144,7 @@ struct Validated {
   std::uint32_t off_list = 0;            // feelings off MEM §2.3's list made calm, tags off it or past two removed
   std::uint32_t unknown_keys = 0;
   std::uint32_t next_keepsake = 1;
+  std::vector<std::string> light;        // per light check catch among the dropped (O224): its keys' short ids
 };
 
 // MEM §3.6's steps 1 to 9 over the model's text: the new journal, or the failure that asks for a retry.

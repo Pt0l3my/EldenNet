@@ -120,6 +120,16 @@ struct GroundAlphas {
          (static_cast<float>(rows) * kRowPx + 6.0f + kHintsRowPx + 6.0f + kInputRowPx + 6.0f + kNamesRowPx) * t +
          10.0f;
 }
+// The call-out box (NPC §9.7, §10.1), at the foot of the chat box's panel: 0.36 of the screen's width, and 10, the
+// label's row, 6, the input, then 10: 92 px at Medium. Its edge and its caption are red, for a world that does not
+// wait.
+inline constexpr float kCalloutWidth = 0.36f;
+inline constexpr float kCalloutCaptionPx = 16.0f;
+[[nodiscard]] constexpr float callout_height(float t = 1.0f) noexcept {
+  return 10.0f + (kNamesRowPx + 6.0f + kInputRowPx) * t + 10.0f;
+}
+inline constexpr std::uint32_t kCalloutEdge = rgba(0x9E, 0x3B, 0x32, 0xFF);
+inline constexpr std::uint32_t kCalloutInk = rgba(0xC9, 0x8A, 0x80, 0xFF);
 inline constexpr std::uint32_t kMuted = rgba(0xAD, 0xA7, 0x99, 0xFF);     // times, notes, the placeholder, hints
 inline constexpr std::uint32_t kYouName = rgba(0x9D, 0xB4, 0xC7, 0xFF);   // "You"
 inline constexpr std::uint32_t kYouWords = rgba(0xB4, 0xAE, 0x9F, 0xFF);  // the Tarnished's words, in italic
@@ -164,6 +174,39 @@ struct Display {
 // offsets, §3.9); any other anchor, as given.
 [[nodiscard]] GraceUiPanelDesc page_clear_of(const Display& d, GraceUiPanelDesc page,
                                              const GraceUiPanelDesc& box) noexcept;
+// A portrait beside the box, for a persona without a body (O243): a square as high as the box within 240 to 360 px,
+// 8 px beside it with its foot level with the box's, on the side with more room (the right where they are equal), 16 px
+// free at the screen's edge. Narrower where that side has less room, down to 160 px; none under that, and none for a box
+// off the bottom anchor. `side`, when given, keeps the portrait where it is while the player drags the box. Sizes at
+// 1080, scaled with the content.
+enum class PortraitSide : std::uint8_t { Left, Right };
+inline constexpr float kPortraitMaxPx = 360.0f;
+inline constexpr float kPortraitMinPx = 240.0f;
+inline constexpr float kPortraitLeastPx = 160.0f;
+inline constexpr float kPortraitGapPx = 8.0f;
+inline constexpr float kPortraitEdgePx = 16.0f;
+inline constexpr float kPortraitPadPx = 4.0f;    // the ground around the picture
+inline constexpr float kPortraitFootPx = 48.0f;  // the picture's foot, darkened towards its edge
+inline constexpr float kPortraitQuiet = 0.6f;    // its strength while the one it shows does not speak
+inline constexpr std::uint64_t kPortraitInMs = 240;
+[[nodiscard]] PortraitSide portrait_side(const Display& d, const GraceUiPanelDesc& box) noexcept;
+[[nodiscard]] std::optional<GraceUiPanelDesc> portrait_panel(const Display& d, const GraceUiPanelDesc& box,
+                                                             std::optional<PortraitSide> side = {}) noexcept;
+// The portrait's strength over a talk: none until the one it shows first speaks, whole while their words are up, and
+// kPortraitQuiet between them, each change over kPortraitInMs; none at once when it has no place to be (the box closed,
+// no picture), so danger, which closes the box, takes it away with it.
+class PortraitFade {
+ public:
+  void update(bool here, bool speaking, std::uint64_t now) noexcept;
+  [[nodiscard]] float alpha(std::uint64_t now) const noexcept;
+  [[nodiscard]] bool on() const noexcept { return to_ > 0.0f; }
+
+ private:
+  float from_ = 0.0f;
+  float to_ = 0.0f;
+  std::uint64_t since_ = 0;
+};
+
 // Proposal 0012 §3.9: the box on the screen, in the display's pixels from its top-left corner. box_rect places
 // `style`'s size by its place: an attached edge flush, the centre line centred, a free axis by its centre's fraction,
 // never past an edge. place_of answers the place of a box at `r` (moved or resized by the player): an edge within
@@ -300,6 +343,8 @@ class Painter {
   // The clip rectangle for what follows (in the panel's pixels, within it); clip_all() for the whole panel.
   void clip(float x0, float y0, float x1, float y1);
   void clip_all();
+  // A whole texture in the rectangle, `tint` over it (white with an alpha: the picture as it is, that strong).
+  void picture(std::uint64_t texture, float x0, float y0, float x1, float y1, std::uint32_t tint);
   // A rectangle shaded from `top` at its top edge to `bottom` at its bottom edge, on the white texel.
   void vgradient(float x0, float y0, float x1, float y1, std::uint32_t top, std::uint32_t bottom);
 
@@ -394,6 +439,18 @@ struct Addressing {
   std::size_t chosen = 0;                // the one Tab or Enter completes, highlighted
   std::string_view note;                 // "Mirel the Weaver cannot hear you now.", until the line changes
 };
+// What the player's hands are on (NPC §5.6): the box opened by the pad's chord, or a pad's button pressed in it since.
+// Its hints row and its empty line then name the pad's buttons, and what A does now: with an empty line it asks for
+// Steam's floating keyboard, through GraceUI (D276), and with words in it, it sends them.
+struct BoxHands {
+  enum class Keyboard : std::uint8_t {
+    Unasked,  // none asked for in this box
+    Shown,    // Steam showed it, beside the line
+    None,     // none to show here (Steam shows it on a Deck or in Big Picture alone): the empty line says how to type
+  };
+  bool pad = false;
+  Keyboard keyboard = Keyboard::Unasked;
+};
 // The `@` list for the line `text`, its caret at `cursor`: with '@' first and the caret past it, each of `names`
 // (their indices, in their order, five at most) one of whose words starts with the letters between the two, case
 // aside; none once the line starts with a whole name of `names`.
@@ -424,8 +481,8 @@ inline constexpr std::uint64_t kTipMs = 400;
 
 // Proposal 0012 §3.8: what the pointer can click in the open box, as paint_box drew it, in the panel's own pixels. A
 // row's name by its line in `box.history` (its speaker or its listener, and only one who hears the player now, §3.5),
-// a name at the foot by its index in `box.heard_by`, "+N more", a hint by its place (0 Send, 1 Close, 2 Earlier),
-// "Latest ▾", the thumb and its track, a row of the `@` list by its index in `addressing.offers`, and the input, with
+// a name at the foot by its index in `box.heard_by`, "+N more", a hint by its place (0 Send, 1 Close, 2 Earlier;
+// for the pad 3 Settings), "Latest ▾", the thumb and its track, a row of the `@` list by its index in `addressing.offers`, and the input, with
 // where its text starts and its size, for caret_index; and §3.9's Reset while the box is away from its first place or
 // size. Fixed in size: a paint allocates nothing for it.
 enum class HitKind : std::uint8_t {
@@ -476,6 +533,10 @@ struct BoxHover {
          kind == HitKind::Gear;
 }
 
+// The portrait in a panel of `width` by `height`: the box's ground and edge, the texture inside them, its foot darkened
+// so that it stands on the screen's edge as the box does. No name on it: the box's header has it.
+void paint_portrait(Painter& out, const Display& d, float width, float height, std::uint64_t texture, float alpha);
+
 // ---- Proposal 0012 §3.6: the gear's sheet, the box's settings as shortcuts ----
 // Its rows, in order: Width, History rows, Text size, Ground opacity, Times, and Place and size (Reset); then a line
 // naming their one home, Settings › Interface › Chat box (a link where GraceUI can open a page; plain words before).
@@ -518,14 +579,16 @@ void paint_sheet(Painter& p, const Faces& f, const Display& d, const BoxStyle& s
 // for the IME (set_caret). With the view Strip, the history's rows alone: no hints, input, caret or names. `style` gives
 // its size, its rows, its text's size, its ground's opacity and whether the times show (§3.6). `addressing` gives the
 // `@` list, drawn over the rows above the input, and the note, drawn in the hints row's left (§3.5). `hits`, if given,
-// gets what the pointer can click (§3.8).
+// gets what the pointer can click (§3.8). A call-out's box (ChatBox::callout; NPC §9.7) stands in the panel's foot
+// instead: the label, the caption, the input and its caret. `hands` names the pad's buttons in place of the keys, and
+// where Steam shows no keyboard, how to type, in the empty line's place (NPC §5.6).
 Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& style, const proto::ChatBox& box,
                 const EditView& edit, const proto::PageView* strip_page, float strip_alpha, float& scroll,
                 HistoryView& view, const Addressing& addressing = {}, HitMap* hits = nullptr,
-                const BoxHover& hover = {});
+                const BoxHover& hover = {}, const BoxHands& hands = {});
 
-// The hint, "[B] Speak — Kalé", "[B] Answer — Kalé" or "Speak to Kalé next", its key boxed (`key`, the words GraceUI's
-// describe_hotkey gives; empty, no key), under the marker's diamond.
+// The hint, "[B] Speak — Kalé", "[B] Answer — Kalé", "[B] Call out — Godrick Soldier" or "Speak to Kalé next", its key
+// boxed (`key`, the words GraceUI's describe_hotkey gives; empty, no key), under the marker's diamond.
 // v0.2's surfaces read no render feed, so both sit where NPC §10.1 puts them without a camera: (0.50 W, 0.68 H).
 void paint_hint(Painter& p, const Faces& f, const Display& d, const proto::TalkHint& hint, std::string_view key);
 

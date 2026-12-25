@@ -454,6 +454,49 @@ Result<void> put_reached(Playthrough& pt, const proto::db::PutReached& r) {
   return meta_set(pt.db, key, number_text(r.pt));
 }
 
+// O234: `book.<journey>.<id>` = the play time the text was first open at, for each text of the list; the journey's
+// others go. An id with any other character than the content's own is never written (the core sends none).
+Result<void> put_book(Playthrough& pt, const proto::db::PutBook& b) {
+  auto all = books(pt.db);
+  if (!all) return Unexpected{all.error()};
+  std::vector<std::string> kept;
+  for (proto::BookHeld& h : *all) {
+    if (h.journey == b.journey) kept = std::move(h.open);
+  }
+  const std::string prefix = "book." + number_text(b.journey) + ".";
+  for (const std::string& id : b.open) {
+    const bool plain = !id.empty() && std::all_of(id.begin(), id.end(), [](char c) {
+      return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '.' || c == '#' || c == '~' || c == '@';
+    });
+    if (!plain || std::find(kept.begin(), kept.end(), id) != kept.end()) continue;
+    if (auto w = meta_set(pt.db, prefix + id, number_text(b.pt)); !w) return w;
+  }
+  for (const std::string& id : kept) {
+    if (std::find(b.open.begin(), b.open.end(), id) != b.open.end()) continue;
+    auto s = Stmt::prepare(pt.db, "DELETE FROM meta WHERE k = ?1");
+    if (!s) return Unexpected{s.error()};
+    const std::string key = prefix + id;
+    s->bind(1, std::string_view(key));
+    if (auto w = s->run(); !w) return w;
+  }
+  return {};
+}
+
+Result<void> put_sighting(Playthrough& pt, const proto::db::PutSighting& p) {
+  const proto::SightingRow& w = p.seen;
+  if (w.param == 0 && w.bar == 0) return {};
+  auto s = Stmt::prepare(pt.db,
+                         "INSERT INTO sightings (journey, param, entity, bar, name_id, first_pt, foe) "
+                         "SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?8 "
+                         "WHERE (SELECT count(*) FROM sightings WHERE journey = ?1) < ?7 "
+                         "ON CONFLICT (journey, param, entity, bar) DO NOTHING");
+  if (!s) return Unexpected{s.error()};
+  s->bind(1, std::int64_t{p.journey}).bind(2, std::int64_t{w.param}).bind(3, std::int64_t{w.entity});
+  s->bind(4, std::int64_t{w.bar}).bind(5, std::int64_t{w.name_id}).bind(6, w.first_pt);
+  s->bind(7, static_cast<std::int64_t>(proto::kMaxSightings)).bind(8, std::int64_t{w.foe ? 1 : 0});
+  return s->run();
+}
+
 // A picture GraceUI took (S14.3.e; WHY§1129): its event must be the journey's, its size 1 to 512 each way; the same event
 // again replaces the size. The row goes with its event (ON DELETE CASCADE).
 Result<void> put_picture(Playthrough& pt, const proto::db::PutPicture& p) {
@@ -739,6 +782,12 @@ Result<proto::db::PageRows> page(const Playthrough& pt, const proto::db::PageQue
     }
     case W::Backups:
       return out;  // the store answers it from the files (files.hpp's backups_of)
+    case W::Seen: {
+      auto e = events::perceived(pt.db, q.journey, proto::db::kPageSeen);
+      if (!e) return Unexpected{e.error()};
+      out.seen = std::move(*e);
+      return out;
+    }
     case W::Graph: {
       auto m = events::moments_of(pt.db, q.journey, proto::db::kPageMoments);
       if (!m) return Unexpected{m.error()};
@@ -778,6 +827,24 @@ Result<std::vector<proto::MemoryJob>> open_jobs(const Db& db) {
   return out;
 }
 
+Result<std::vector<proto::BookHeld>> books(const Db& db) {
+  auto s = Stmt::prepare(db, "SELECT CAST(substr(k, 6) AS INTEGER) AS j, k FROM meta WHERE k GLOB 'book.*' ORDER BY j, k");
+  if (!s) return Unexpected{s.error()};
+  std::vector<proto::BookHeld> out;
+  for (;;) {
+    auto r = s->step();
+    if (!r) return Unexpected{r.error()};
+    if (!*r) break;
+    const auto journey = static_cast<std::uint16_t>(s->i64(0));
+    const std::string key(s->text(1));
+    const std::size_t dot = key.find('.', 5);  // after "book." and the journey
+    if (dot == std::string::npos) continue;
+    if (out.empty() || out.back().journey != journey) out.push_back(proto::BookHeld{journey, {}});
+    out.back().open.push_back(key.substr(dot + 1));
+  }
+  return out;
+}
+
 Result<std::vector<std::string>> reached(const Db& db, std::uint16_t journey) {
   const std::string prefix = "reached." + number_text(journey) + ".";
   auto s = Stmt::prepare(db, "SELECT k FROM meta WHERE k GLOB ?1 ORDER BY k");
@@ -790,6 +857,22 @@ Result<std::vector<std::string>> reached(const Db& db, std::uint16_t journey) {
     if (!r) return Unexpected{r.error()};
     if (!*r) break;
     out.push_back(s->text(0).substr(prefix.size()));
+  }
+  return out;
+}
+
+Result<std::vector<proto::SightingRow>> sightings(const Db& db, std::uint16_t journey) {
+  auto s = Stmt::prepare(db, "SELECT param, entity, name_id, bar, first_pt, foe FROM sightings WHERE journey = ?1 "
+                             "ORDER BY first_pt, param, entity, bar");
+  if (!s) return Unexpected{s.error()};
+  s->bind(1, std::int64_t{journey});
+  std::vector<proto::SightingRow> out;
+  for (;;) {
+    auto r = s->step();
+    if (!r) return Unexpected{r.error()};
+    if (!*r) break;
+    const auto n = [&](int column) { return static_cast<std::uint32_t>(s->i64(column)); };
+    out.push_back(proto::SightingRow{n(0), n(1), n(2), n(3), s->i64(4), s->i64(5) != 0});
   }
   return out;
 }

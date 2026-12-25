@@ -1,0 +1,128 @@
+# The library: things / from_the_land (proposals 0006 §3 and 0015 §7; B43, what the land gives). Our own words, written
+# from the research note docs/authoring/lore/things/from_the_land.md and never from the game's text. What grows, flies
+# and is hunted by the roads, as anyone who lives off the land would tell it. The game's own names are search words and
+# stand in no line. The rarer things have a note in the encyclopedia alone.
+schema = 1
+
+[[entry]]
+id      = "lore.things.from_the_land.berries"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["berry", "berries", "red fruit", "red berries", "rowa", "raisin"]
+src     = ["lore-note:things.from_the_land.berries"]
+content = "base"
+drafted = "assisted"
+review  = "B43-what-the-land-gives"
+text    = "Low bushes by almost every road carry red berries. Travellers dry them for the way, and use them to keep meat and fowl from spoiling."
+
+[[entry]]
+id      = "lore.things.from_the_land.herbs"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["herb", "herba", "healing plant", "medicine plant"]
+src     = ["lore-note:things.from_the_land.herbs"]
+content = "base"
+drafted = "assisted"
+review  = "B43-what-the-land-gives"
+text    = "A small herb, faintly shining, grows in every thicket and stays green all year. Travellers gather it for their remedies."
+
+[[entry]]
+id      = "lore.things.from_the_land.mushrooms"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["mushroom", "toadstool", "throwing pot"]
+src     = ["lore-note:things.from_the_land.mushrooms"]
+content = "base"
+drafted = "assisted"
+review  = "B43-what-the-land-gives"
+text    = "Mushrooms grow wherever the ground is damp. Nearly every pot made for throwing is packed with their flesh."
+
+[[entry]]
+id      = "lore.things.from_the_land.yellow_flowers"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:faithful~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["yellow flower", "erdleaf", "common flower", "little flowers"]
+src     = ["lore-note:things.from_the_land.yellow_flowers"]
+lexicon = ["Erdtree"]
+content = "base"
+drafted = "assisted"
+review  = "B43-what-the-land-gives"
+text    = "A small flower of a dusty yellow grows all over the land, and folk say it comes up where the Erdtree's leaves once fell."
+
+[[entry]]
+id      = "lore.things.from_the_land.lightning_flowers"
+audience = ["kind:trader", "kind:traveller", "kind:crafter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["lightning flower", "fulgurbloom", "lightning struck"]
+src     = ["lore-note:things.from_the_land.lightning_flowers"]
+content = "base"
+drafted = "assisted"
+review  = "B43-what-the-land-gives"
+text    = "Where lightning has struck, a yellow flower comes up. It gives pots, arrows and greases their spark."
+
+[[entry]]
+id      = "lore.things.from_the_land.sunflowers"
+audience = ["kind:trader", "kind:traveller", "kind:faithful", "kind:crafter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["sunflower", "golden flower", "golden flowers", "big flowers"]
+src     = ["lore-note:things.from_the_land.sunflowers"]
+lexicon = ["Erdtrees"]
+content = "base"
+drafted = "assisted"
+review  = "B43-what-the-land-gives"
+text    = "Tall golden flowers stand about the minor Erdtrees, with their faces turned to the great one. What is made from them hurts the risen dead."
+
+[[entry]]
+id      = "lore.things.from_the_land.game"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["meat", "liver", "dried meat", "hunting for food", "game to hunt"]
+src     = ["lore-note:things.from_the_land.game"]
+content = "base"
+drafted = "assisted"
+review  = "B43-what-the-land-gives"
+text    = "Many travellers live by what they hunt. Meat and liver are dried for the road, and each kind hardens the eater against something."
+
+[[entry]]
+id      = "lore.things.from_the_land.bones"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["bone arrow", "make arrows", "out of arrows", "these bones", "animal bones", "use bones", "bones for", "bones good", "thin bones"]
+src     = ["lore-note:things.from_the_land.bones"]
+content = "base"
+drafted = "assisted"
+review  = "B43-what-the-land-gives"
+text    = "Whoever runs short of arrows makes them of bone: thin bones from any beast will do, and the heavy ones of great beasts make great arrows."
+
+[[entry]]
+id      = "lore.things.from_the_land.feathers"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "kind:hunter"]
+when    = ["true"]
+spoiler = 0
+topics  = ["feather", "arrow feathers", "fowl foot", "four toes"]
+src     = ["lore-note:things.from_the_land.feathers"]
+content = "base"
+drafted = "assisted"
+review  = "B43-what-the-land-gives"
+text    = "The wing feathers of hunting birds make an arrow fly further. A fowl's foot with four toes is counted lucky."
+
+[[entry]]
+id      = "lore.things.from_the_land.fireflies"
+audience = ["kind:trader", "kind:traveller", "kind:crafter", "home:liurnia"]
+when    = ["true"]
+spoiler = 0
+topics  = ["firefly", "fireflies", "glowing flies"]
+src     = ["lore-note:things.from_the_land.fireflies"]
+lexicon = ["Erdtrees"]
+content = "base"
+drafted = "assisted"
+review  = "B43-what-the-land-gives"
+text    = "Fireflies gather over still water. Those by the minor Erdtrees shine gold, and folk say that they draw runes to whoever carries them."

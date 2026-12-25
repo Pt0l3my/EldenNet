@@ -11,7 +11,9 @@ namespace {
 bool writes(const proto::DbRequest& r) {
   return !std::holds_alternative<db::Bundle>(r.op) && !std::holds_alternative<db::JobInput>(r.op) &&
          !std::holds_alternative<db::LivedInput>(r.op) && !std::holds_alternative<db::EventsForFold>(r.op) &&
-         !std::holds_alternative<db::Checkpoint>(r.op) && !std::holds_alternative<db::Close>(r.op);
+         !std::holds_alternative<db::Checkpoint>(r.op) && !std::holds_alternative<db::Close>(r.op) &&
+         !std::holds_alternative<db::Characters>(r.op) && !std::holds_alternative<db::Browse>(r.op) &&
+         !std::holds_alternative<db::PageQuery>(r.op) && !std::holds_alternative<db::PoolQuery>(r.op);
 }
 
 }  // namespace
@@ -70,7 +72,9 @@ void StoreHandle::flush_appends(std::vector<proto::DbRequest>& run) {
 
 void StoreHandle::housekeeping() {
   const std::uint64_t now = mono();
-  if (!dirty_ || !core_.open() || (checkpointed_ && now < *checkpointed_ + kCheckpointGapMs)) return;
+  if (!dirty_ || (!core_.open() && !core_.pools_open()) || (checkpointed_ && now < *checkpointed_ + kCheckpointGapMs)) {
+    return;
+  }
   proto::DbRequest req;
   req.seq = 0;
   req.op = db::Checkpoint{};

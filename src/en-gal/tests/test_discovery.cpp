@@ -41,11 +41,15 @@ TEST_CASE("discovery: every item, the singletons by name, the RTTI sets and ever
   const DiscoveryReport& r = d.report();
   for (std::size_t i = 0; i < roles::kItemCount; ++i) {
     INFO(roles::info(static_cast<Item>(i)).label);
-    // The talks' static has no pattern and is no singleton: only a build's table places it (or a round's slot).
-    const bool tabled_only = static_cast<Item>(i) == Item::TalkWorld;
+    // The talks' static and the offer's two have no pattern and are no singletons: only a build's table places
+    // them (or a round's slot).
+    const Item item = static_cast<Item>(i);
+    const bool tabled_only = item == Item::TalkWorld || item == Item::SpeechA || item == Item::SpeechB;
     CHECK(r.items[i].status == (tabled_only ? ItemStatus::Missing : ItemStatus::Resolved));
   }
   CHECK_FALSE(d.address(Item::TalkWorld).has_value());
+  CHECK_FALSE(d.address(Item::SpeechA).has_value());
+  CHECK_FALSE(d.address(Item::SpeechB).has_value());
   CHECK(d.address(Item::RegisterTask) == w.at("register_task"));
   for (const char* item : {"task_hub", "characters", "session", "event_flags", "hud", "menus", "loading", "world_clock",
                            "camera", "param_store", "messages", "save_data", "game_state", "field_area",
@@ -220,14 +224,14 @@ TEST_CASE("discovery: an optional item missing turns its group off; a structural
   CHECK(no_rtti->report().groups[static_cast<std::size_t>(Group::Place)] == GroupWhy::NotDiscovered);
   CHECK(no_rtti->report().rtti_missing == 1);
   // A layout refused (a release build refuses its leads) is an error, not a retry.
-  CHECK_FALSE(discover(*w.sys, *gated, w.patterns, replaced(w.layout, "[class.grip]\ncopy_size = 0x4\nstatus = \"confirmed\"",
-                                                            "[class.grip]\ncopy_size = 0x4\nstatus = \"lead\""))
+  CHECK_FALSE(discover(*w.sys, *gated, w.patterns, replaced(w.layout, "[class.grip_node]\ncopy_size = 0x4\nstatus = \"confirmed\"",
+                                                            "[class.grip_node]\ncopy_size = 0x4\nstatus = \"lead\""))
                   .has_value());
   DiscoveryOptions dev;
   dev.mode = LayoutMode::Dev;
   const auto lead = discover(*w.sys, *gated, w.patterns,
-                             replaced(w.layout, "[class.grip]\ncopy_size = 0x4\nstatus = \"confirmed\"",
-                                      "[class.grip]\ncopy_size = 0x4\nstatus = \"lead\""),
+                             replaced(w.layout, "[class.grip_node]\ncopy_size = 0x4\nstatus = \"confirmed\"",
+                                      "[class.grip_node]\ncopy_size = 0x4\nstatus = \"lead\""),
                              dev);
   REQUIRE(lead.has_value());
   CHECK(lead->report().layout_has_leads);

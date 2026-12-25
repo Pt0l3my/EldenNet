@@ -1,0 +1,9 @@
+# The scripted model for v13-yura.toml (mockllm): a short reply to each question, to end the
+# scripted run. Our own words.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "Time will tell, as it always does."
+first_token_ms = 600
+chunk_ms = 40

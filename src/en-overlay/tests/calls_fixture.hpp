@@ -1,5 +1,5 @@
 #pragma once
-// AI › Requests' and Home's Model calls card's invented facts for the fixture states (PAGES §4.6.1, §4.6.2;
+// The session's model calls' invented facts, for AI › Payloads and Home, for the fixture states (PAGES §4.6.1, §4.6.2;
 // tests/pages/<state>/topics.json): the model calls' record as the DLL keeps it (en-proto's calls.hpp). No game text:
 // every speaker is characters_fixture.hpp's, every line shown is ours, written for the tests, and every provider and
 // model is the AI fixture's. A row's text is a shown reply's alone, as the record keeps it (PV4).
@@ -44,9 +44,9 @@ inline pr::CallRow ended(pr::CallRow r, pr::CallOutcome outcome, std::int64_t fi
 
 // While starting and at L1 the record with no row yet (the DLL hands it over from the start); at the title the
 // self-test's run (its model list and its two
-// requests) and AI › Providers' List models; in the world the replies of a conversation before AI was paused, shown, by
-// the fallback, not shown, timed out, failed on the provider's side and one still waiting, and a profile draft, some of
-// them with a cost reported. Newest first, as the record keeps them.
+// requests) and AI › Models and servers' Look again; in the world the replies of a conversation before AI was paused,
+// shown, by the fallback, not shown, timed out, failed on the provider's side and one still waiting, and a profile
+// draft, some of them with a cost reported. Newest first, as the record keeps them.
 inline const pr::CallsView* calls_fixture(std::string_view state) {
   static const pr::CallsView title = [] {
     pr::CallsView v;
@@ -80,13 +80,16 @@ inline const pr::CallsView* calls_fixture(std::string_view state) {
     pr::CallRow shown = ended(reply(18, 3'655'000, "Old Bram", "talker-small"), O::Shown, 640, 1'720, 812, 46,
                               "Two coins for the crossing, friend, and the river decides how dry you land.");
     shown.cost = 0.00031;
+    shown.first_page_ms = 1'180;  // each first page as System › Traces' fixture has it (system_fixture.hpp)
     pr::CallRow fallback = ended(reply(17, 3'642'000, "Old Bram", "talker-large"), O::FallbackModel, 2'950, 4'100, 790,
                                  52, "Ask me again when the lamps are lit. I count better by their light.");
+    fallback.first_page_ms = 3'420;
     fallback.attempts = 2;
     fallback.fallback = true;
     fallback.error = pr::ErrorClass::FirstTokenTimeout;
     fallback.cost = 0.00118;
     pr::CallRow withheld = ended(reply(16, 3'610'000, "Ysolde", "talker-small"), O::NotShown, 700, 1'300, 760, 40);
+    withheld.first_page_ms = 1'450;
     pr::CallRow slow = ended(reply(15, 3'590'000, "Ysolde", "talker-small"), O::TimedOut, -1, 6'000, -1, -1);
     slow.attempts = 2;
     slow.error = pr::ErrorClass::FirstTokenTimeout;
@@ -101,6 +104,7 @@ inline const pr::CallsView* calls_fixture(std::string_view state) {
     pr::CallRow first = ended(reply(12, 3'480'000, "Old Bram", "talker-small"), O::Shown, 610, 1'540, 702, 38,
                               "The river is low today. Mind the third plank; it remembers every boot.");
     first.cost = 0.00028;
+    first.first_page_ms = 1'090;
     v.rows = {waiting, shown, fallback, withheld, slow, draft, failed, first};
     v.usage.calls = 31;
     v.usage.tokens_in = 21'480;

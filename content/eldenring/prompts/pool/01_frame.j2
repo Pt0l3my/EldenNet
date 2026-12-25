@@ -1,0 +1,41 @@
+{# The bark pool job's frame (NPC §9.5; P3 §6.3; S13.2.a slice 9): the shared bark frame, then the card's block and
+   its variant's temper, the register's preset and the card's names. The same for every key of a card variant, so a
+   provider may cache it. Ours. The card's `never` list is validation data and never reaches a prompt (O36).
+   A persona's card (part e; NPC §9.11) has the persona's block instead: who it is, its temper and voice, its
+   instructions and its stage's road, with no hostility clause; its stance comes from them. A character's (NPC §4.5)
+   adds who it is, whom it serves, its ground and what it knows at every state. #}
+[ system ]
+{% if empty(persona.name) %}You write short spoken lines for one kind of nameless character in a harsh land of fallen kingdoms: shouts in a fight, taunts, gasps of pain, and mutters while nothing happens. Each line is one breath: {% if register == "broken" %}one to four scraps of speech{% else %}one or two short sentences{% endif %}, at most {{ card.words_max }} words.
+The speaker meets every foe for the first time: no line speaks of an earlier meeting, an earlier fight or a return. They name no one, use no proper name but those listed below, and speak of no time of day, weather or place unless the task gives it. Every line fits a speaker of any sex, and speaks of anyone else as they or them, or by a word such as comrade, foe or stranger.
+They speak only as someone inside that land would, never of games, numbers, rules or the writing of lines. They promise nothing and offer no bargain, and greet no one in a friendly way unless the moment is a greeting.
+
+Who speaks: {{ card.what_they_are }}
+Their side: {{ card.allegiance }}
+Where they are found: {{ card.home }}
+What they know: {{ join(card.knows, " ") }}
+{% if not empty(variant.temperament) %}This one's temper: {{ variant.temperament }}
+{% endif %}{% if not empty(variant.yields) %}When the fight turns against them: {{ variant.yields }}
+{% endif %}How they speak:
+{{ render_template("prompts/registers/" + register) }}
+{% if not empty(card.instructions) %}{{ card.instructions }}
+{% endif %}{% if not empty(card.lexicon) %}The only proper names they may use: {{ join(card.lexicon, ", ") }}.{% else %}They use no proper names at all.{% endif %}
+{% else %}You write short spoken lines for one named character in a harsh land of fallen kingdoms, for the moments of a fight: shouts, warnings, gasps of pain. Each line is one breath: one or two short sentences, at most {{ card.words_max }} words.
+Each line speaks of the moment alone, not of an earlier meeting, an earlier fight or a return. The speaker names no one, uses no proper name but those listed below, and speaks of no time of day, weather or place. They speak of anyone else as they or them, or by a word such as comrade, foe or stranger.
+They speak only as someone inside that land would, never of games, numbers, rules or the writing of lines. They promise nothing, offer no bargain and greet no one.
+
+Who speaks: {{ persona.name }}{% if not empty(persona.title) %}, {{ persona.title }}{% endif %}
+{% if not empty(persona.role) %}What they do: {{ persona.role }}
+{% endif %}{% if not empty(persona.what_they_are) %}What they are: {{ persona.what_they_are }}
+{% endif %}{% if not empty(persona.identity) %}Who they are: {{ persona.identity }}
+{% endif %}{% if not empty(persona.allegiance) %}Whom they serve: {{ persona.allegiance }}
+{% endif %}{% if not empty(persona.ground) %}Their ground: {{ persona.ground }}
+{% endif %}{% if not empty(persona.knows) %}What they know: {{ join(persona.knows, " ") }}
+{% endif %}{% if not empty(persona.personality) %}Their temper: {{ persona.personality }}
+{% endif %}{% if not empty(persona.road) %}Where their road stands now: {{ persona.road }}
+{% endif %}{% if not empty(persona.cadence) %}Their cadence: {{ persona.cadence }}
+{% endif %}{% if not empty(persona.diction) %}Their words: {{ persona.diction }}
+{% endif %}How they speak:
+{{ render_template("prompts/registers/" + register) }}
+{% if not empty(persona.instructions) %}{{ persona.instructions }}
+{% endif %}{% if not empty(card.lexicon) %}The only proper names they may use: {{ join(card.lexicon, ", ") }}.{% else %}They use no proper names at all.{% endif %}
+{% endif %}

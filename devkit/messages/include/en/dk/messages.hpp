@@ -1,0 +1,236 @@
+#pragma once
+// What EldenNet's dashboard and the devkit's reader say to each other (proposal 0013 §13): the reader runs in a process
+// of its own, eldennet-devkit.exe, and the two talk over a pipe each way. Both sides link this library, so that they
+// read and write by one text of the rules. It holds nothing of the reader.
+//
+// A message is two lengths of four bytes, low byte first, then the head and the body. The head is one JSON object of
+// words of ours, whole numbers and booleans, written in one way only. All that is the player's or the game's is in the
+// body: the executable's path, a text, a picture. Neither side trusts the other: whatever breaks a rule is Broken, and
+// whoever reads it ends the talk.
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <variant>
+#include <vector>
+
+#include "en/proto/expected.hpp"
+
+namespace en::dk::messages {
+
+inline constexpr std::uint32_t kVersion = 2;                 // raised with every change to what stands below
+inline constexpr std::size_t kMostHead = std::size_t{16} << 10;
+inline constexpr std::size_t kMostAsked = std::size_t{128} << 10;  // the body of a question
+inline constexpr std::size_t kMostAnswered = std::size_t{1} << 20;  // the body of an answer
+inline constexpr std::size_t kMostWaiting = 16;              // questions without their answer, at any time
+inline constexpr std::size_t kMostTables = 400;              // in one answer
+inline constexpr std::size_t kMostLabel = 64;
+inline constexpr std::array<std::uint32_t, 3> kPlaces = {41, 31, 9};  // columns, and rows, of each level of a map
+inline constexpr std::size_t kTileSide = 256;                // pixels
+inline constexpr std::size_t kTileBytes = kTileSide * kTileSide * 4;
+inline constexpr std::size_t kMostImages = 128;              // told of one pack
+inline constexpr std::uint32_t kMostSide = 16'384;           // pixels of an image
+inline constexpr std::uint32_t kMostStored = 15;             // levels of an image as its file has them
+
+// An image's levels, as both sides reckon them: the first is the image itself, each has sides half as long as the one
+// before, rounded down but never 0, and the last is the first that lies in one tile. Its tiles count from the top left,
+// and those at the right and at the bottom may reach over its edge.
+[[nodiscard]] constexpr std::uint32_t side_at(std::uint32_t side, std::uint32_t level) noexcept {
+  return side >> level == 0 ? 1 : side >> level;
+}
+[[nodiscard]] constexpr std::uint32_t tiles_along(std::uint32_t side, std::uint32_t level) noexcept {
+  return (side_at(side, level) + std::uint32_t{kTileSide} - 1) / std::uint32_t{kTileSide};
+}
+[[nodiscard]] constexpr std::uint32_t levels_of(std::uint32_t width, std::uint32_t height) noexcept {
+  std::uint32_t last = 0;
+  while (tiles_along(width, last) > 1 || tiles_along(height, last) > 1) ++last;
+  return last + 1;
+}
+inline constexpr std::uint32_t kMostLevels = levels_of(kMostSide, 1);
+static_assert(kMostLevels == 7);
+
+// How something went: well, or the kind of fault (proposal 0013 §7), or a fault of the reader's own.
+enum class Outcome : std::uint8_t {
+  Ok, NotFound, Busy, Io, Malformed, Damaged, TooLarge, Unsupported, NoKey, NoOodle, Stopped, Failed
+};
+[[nodiscard]] std::string_view to_string(Outcome outcome) noexcept;  // "ok", "not_found" and so on
+
+enum class Map : std::uint8_t { Base, Under, Expansion };
+enum class Binder : std::uint8_t { Items, Menus };
+enum class Pictures : std::uint8_t { Icons };  // a kind of the game's pictures, each under a number of the game's
+
+// ---- Questions. `id` is the asker's own number for one, from 1 on; its answer has the same.
+
+struct Open {  // the first message, and only that; answered by Ready, or by a Fault with the id 0
+  std::string executable;  // the full path, as UTF-8
+  friend bool operator==(const Open&, const Open&) = default;
+};
+struct Check {  // the install's self-test
+  std::uint32_t id = 0;
+  friend bool operator==(const Check&, const Check&) = default;
+};
+struct Maps {  // which maps there are
+  std::uint32_t id = 0;
+  friend bool operator==(const Maps&, const Maps&) = default;
+};
+struct Tile {  // one tile's picture
+  std::uint32_t id = 0;
+  Map map = Map::Base;
+  std::uint32_t level = 0, column = 0, row = 0;  // the column and the row from the top left, below kPlaces[level]
+  friend bool operator==(const Tile&, const Tile&) = default;
+};
+struct Tables {  // the text tables of a binder
+  std::uint32_t id = 0;
+  Binder binder = Binder::Items;
+  friend bool operator==(const Tables&, const Tables&) = default;
+};
+struct Text {  // one text
+  std::uint32_t id = 0;
+  Binder binder = Binder::Items;
+  std::int32_t table = 0, number = 0;  // a table's is never below 0
+  friend bool operator==(const Text&, const Text&) = default;
+};
+struct Packs {  // how many pictures of a kind there are
+  std::uint32_t id = 0;
+  Pictures kind = Pictures::Icons;
+  friend bool operator==(const Packs&, const Packs&) = default;
+};
+struct Pack {  // what lies under one number
+  std::uint32_t id = 0;
+  Pictures kind = Pictures::Icons;
+  std::uint32_t number = 0;
+  friend bool operator==(const Pack&, const Pack&) = default;
+};
+struct Image {  // one tile of one image of a pack
+  std::uint32_t id = 0;
+  Pictures kind = Pictures::Icons;
+  std::uint32_t number = 0;
+  std::uint32_t image = 0;  // its turn in PackFound::images
+  std::uint32_t level = 0, column = 0, row = 0;  // below kMostLevels, and tiles_along(kMostSide, level)
+  friend bool operator==(const Image&, const Image&) = default;
+};
+using Question = std::variant<Open, Check, Maps, Tile, Tables, Text, Packs, Pack, Image>;
+
+// ---- Answers.
+
+struct Ready {
+  std::string label;  // the build's; another than the asker's own means two packages mixed
+  std::optional<std::array<std::uint32_t, 4>> game;  // the executable's file version
+  std::uint32_t archives = 0, usable = 0;
+  Outcome oodle = Outcome::Failed;
+  bool lowered = false;  // whether the reader could give up its right to write (§13.2)
+  friend bool operator==(const Ready&, const Ready&) = default;
+};
+// What the tools need, a file of each kind tried.
+enum class Part : std::uint8_t { Masks, Tiles, Tile, Items, Menus, Placement, Model };
+inline constexpr std::size_t kParts = 7;
+struct Checked {
+  std::uint32_t id = 0;
+  std::array<Outcome, kParts> parts{};  // by Part
+  std::uint32_t millis = 0;
+  friend bool operator==(const Checked&, const Checked&) = default;
+};
+struct MapsFound {  // how many places of the finest level have a tile; 0 for a map that isn't there
+  std::uint32_t id = 0, base = 0, under = 0, expansion = 0;
+  friend bool operator==(const MapsFound&, const MapsFound&) = default;
+};
+struct TileDrawn {
+  std::uint32_t id = 0;
+  std::uint32_t seen = 0;  // pixels that are map
+  std::string pixels;      // kTileBytes of red, green, blue and alpha, row by row from the top; none when seen is 0
+  friend bool operator==(const TileDrawn&, const TileDrawn&) = default;
+};
+struct TablesFound {
+  struct Table {
+    std::int32_t table = 0;
+    std::uint32_t numbers = 0, texts = 0;
+    friend bool operator==(const Table&, const Table&) = default;
+  };
+  std::uint32_t id = 0;
+  std::uint32_t refused = 0;  // files in the binder that are no table the reader knows
+  std::vector<Table> tables;
+  friend bool operator==(const TablesFound&, const TablesFound&) = default;
+};
+struct TextFound {
+  enum class Has : std::uint8_t { NoNumber, NoText, Text };
+  std::uint32_t id = 0;
+  Has has = Has::NoNumber;
+  std::optional<std::int32_t> before, after;  // the nearest numbers with a text; none at the table's end
+  std::string text;                           // UTF-8; it may be empty with Has::Text
+  friend bool operator==(const TextFound&, const TextFound&) = default;
+};
+struct PacksFound {
+  std::uint32_t id = 0;
+  std::uint32_t packs = 0;             // different numbers with a pack
+  std::optional<std::uint32_t> first;  // the lowest of them; none when there are none
+  friend bool operator==(const PacksFound&, const PacksFound&) = default;
+};
+struct PackFound {
+  enum class Quality : std::uint8_t { High, Low };  // the game has most packs in both; low only when high is missing
+  enum class Format : std::uint8_t { Other, Bc1, Bc2, Bc3, Bc4, Bc5, Bc6, Bc7, Rgba8, Bgra8, Bgr8 };
+  struct Image {
+    std::string name;  // the game's own, as UTF-8 without a control character
+    Format format = Format::Other;
+    std::uint32_t width = 0, height = 0;  // 0 when even that isn't known
+    std::uint32_t levels = 0;  // that can be asked for: levels_of its size, or 0 for one that the reader can't show
+    std::uint32_t stored = 0;  // that the file has
+    friend bool operator==(const Image&, const Image&) = default;
+  };
+  std::uint32_t id = 0;
+  std::optional<Quality> quality;              // none when there is no pack under the number
+  Outcome why = Outcome::Ok;                   // how the pack read: any other word, and `images` says nothing of it
+  std::optional<std::uint32_t> before, after;  // the nearest numbers with a pack; none at either end
+  std::vector<Image> images;                   // kMostImages at most; none without a pack that could be read
+  std::uint32_t more = 0;                      // how many were left out
+  friend bool operator==(const PackFound&, const PackFound&) = default;
+};
+struct ImageDrawn {
+  std::uint32_t id = 0;
+  std::uint32_t seen = 0;  // pixels that aren't wholly clear, as those past the image's edge are
+  std::string pixels;      // as TileDrawn's, and as they are stored: a colour isn't worked into its alpha
+  friend bool operator==(const ImageDrawn&, const ImageDrawn&) = default;
+};
+struct Fault {
+  std::uint32_t id = 0;
+  Outcome why = Outcome::Failed;  // never Ok
+  friend bool operator==(const Fault&, const Fault&) = default;
+};
+using Answer = std::variant<Ready, Checked, MapsFound, TileDrawn, TablesFound, TextFound, Fault, PacksFound, PackFound,
+                            ImageDrawn>;
+
+// ---- A message's bytes.
+
+struct Lengths {
+  std::size_t head = 0, body = 0;
+};
+inline constexpr std::size_t kLengthsBytes = 8;
+
+// The rule that was broken: a word for a log.
+enum class Broken : std::uint8_t {
+  HeadLength,  // none, or past the limit
+  BodyLength,  // past the limit, or not what the head asks for
+  NotOurs,     // no JSON object as this library writes one
+  Word,        // a word that isn't known
+  Fields,      // one missing, one too many, or one of another kind
+  Range,       // a number outside its range
+  Body,        // no UTF-8, an empty path, or names that aren't one a line for each image
+};
+[[nodiscard]] std::string_view to_string(Broken broken) noexcept;
+
+[[nodiscard]] proto::Expected<Lengths, Broken> question_lengths(const std::array<char, kLengthsBytes>& bytes) noexcept;
+[[nodiscard]] proto::Expected<Lengths, Broken> answer_lengths(const std::array<char, kLengthsBytes>& bytes) noexcept;
+
+[[nodiscard]] proto::Expected<Question, Broken> read_question(std::string_view head, std::string_view body);
+[[nodiscard]] proto::Expected<Answer, Broken> read_answer(std::string_view head, std::string_view body);
+
+// The whole message, its lengths first, for one write. What is given has to be within the rules above: a message that
+// its reader would refuse is written all the same, and refused there.
+[[nodiscard]] std::string bytes_of(const Question& question);
+[[nodiscard]] std::string bytes_of(const Answer& answer);
+
+[[nodiscard]] std::uint32_t id_of(const Question& question) noexcept;  // 0 for Open
+[[nodiscard]] std::uint32_t id_of(const Answer& answer) noexcept;      // 0 for Ready
+
+}  // namespace en::dk::messages

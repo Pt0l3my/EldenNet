@@ -15,7 +15,7 @@ namespace en::core {
 
 inline constexpr std::size_t kCriteriaMax = 4;  // a level's `when`: at most four criteria
 inline constexpr std::size_t kAlsoMax = 8;      // a [belongs]'s later memberships
-inline constexpr std::size_t kTieMax = 16;      // and its involvements
+inline constexpr std::size_t kTieMax = 20;      // and its involvements
 
 // One level's `when`: a list of predicates (MEM §6.5), any one of which opens the level in Unlock mode.
 struct Criteria {
@@ -50,6 +50,12 @@ struct Belongs {
   std::vector<std::string> heard;   // regions known only as told (O203): what `been` would give, as rumour at best
   std::vector<std::string> kinds;   // callings and standing, of knowledge/audience.toml's list
   std::vector<Belonging> also, ties;
+  // It stands outside the land's common talk (a spirit who knows one place and one promise): what everyone knows or has
+  // heard, the audience `all`, is not its own, and it holds what its ground, kinds and involvements give it alone.
+  bool apart = false;
+  // Library units it is never given, whatever its paths: it would know better than the line, or who it serves would,
+  // and what it knows is said nowhere. An entry names all its parts.
+  std::vector<std::string> without;
   std::size_t line = 0;
 };
 

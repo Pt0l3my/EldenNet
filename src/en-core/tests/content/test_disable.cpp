@@ -36,7 +36,10 @@ TEST_CASE("disable.toml turns a shipped persona off: no record, no index row, no
   REQUIRE(plain.has_value());
   REQUIRE(plain->persona("kale") != nullptr);
   CHECK(plain->disabled_personas.empty());
-  CHECK(IdentityIndex::build(*plain, Realm::Game).rows() == 1);  // the pilot's lead row
+  const std::size_t bound = IdentityIndex::build(*plain, Realm::Game).rows();
+  const std::size_t his = plain->row("kale")->npc_params.size();
+  CHECK(his > 0);
+  CHECK(bound > his);
 
   const auto files = shipped_with_disable("personas = [\"kale\", \"kale\"]\n");
   const auto pack = load_content(files);
@@ -47,7 +50,12 @@ TEST_CASE("disable.toml turns a shipped persona off: no record, no index row, no
   CHECK(pack->disabled_personas == std::vector<std::string>{"kale"});  // once, whatever the file repeats
   CHECK(pack->warnings.empty());
   CHECK(pack->persona("lantern_keeper") != nullptr);  // the rest untouched
-  CHECK(IdentityIndex::build(*pack, Realm::Game).rows() == 0);
+  const IdentityIndex rest = IdentityIndex::build(*pack, Realm::Game);
+  CHECK(rest.rows() == bound - his);  // his rows alone are gone
+  en::proto::Chr one_of_his;
+  one_of_his.param = plain->row("kale")->npc_params[0].param;
+  CHECK(IdentityIndex::build(*plain, Realm::Game).resolve(one_of_his).has_value());
+  CHECK_FALSE(rest.resolve(one_of_his).has_value());
   CHECK(pack->hash != plain->hash);  // a change of what is turned off is a change of the content
   CHECK(std::none_of(pack->others.begin(), pack->others.end(),
                      [](const ContentFile& f) { return f.path == kDisablePath; }));
@@ -108,22 +116,26 @@ TEST_CASE("disable.toml is checked as any content: an unknown key or a wrong typ
   CHECK(empty->warnings.empty());
 }
 
-TEST_CASE("disable.toml: every shipped persona but the pilot turned off loads clean (the fake game's editor case)") {
+TEST_CASE("disable.toml: every shipped profile but the pilot turned off loads clean (the fake game's editor case)") {
   const auto plain = load_content(builtin_content());
   REQUIRE(plain.has_value());
-  std::string list;
-  std::size_t off = 0;
+  std::string list, characters;
+  std::size_t off = 0, characters_off = 0;
   for (const PersonaRow& r : plain->rows) {
     if (r.test_only || r.id == "kale") continue;
-    list += (list.empty() ? "\"" : ", \"") + r.id + "\"";
-    ++off;
+    std::string& to = r.character ? characters : list;
+    to += (to.empty() ? "\"" : ", \"") + r.id + "\"";
+    ++(r.character ? characters_off : off);
   }
   REQUIRE(off > 1);
   Core core;
-  CHECK(core.load_content(shipped_with_disable("personas = [" + list + "]\n"), Realm::Game).empty());
+  const std::string off_lists = "personas = [" + list + "]\ncharacters = [" + characters + "]\n";
+  CHECK(core.load_content(shipped_with_disable(off_lists), Realm::Game).empty());
   CHECK(core.content_warnings().empty());
   CHECK(core.directory().pack().disabled_personas.size() == off);
+  CHECK(core.directory().pack().disabled_characters.size() == characters_off);
   CHECK(core.directory().find("kale").has_value());
   CHECK(core.directory().pack().persona("kale") != nullptr);
-  CHECK(core.directory().pack().personas.size() == plain->personas.size() - off);  // the pilot and the test persona
+  // The pilot and the test persona.
+  CHECK(core.directory().pack().personas.size() == plain->personas.size() - off - characters_off);
 }

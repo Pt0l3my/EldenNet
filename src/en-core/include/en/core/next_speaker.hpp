@@ -23,7 +23,7 @@ inline constexpr std::size_t kNextSpeakerMaxOptions = 12;  // silence and at mos
 
 struct NextSpeaker {
   std::string label;                // its neutral label: A, B, …, the same in every pair it is in
-  std::string summary;              // its `public.summary` at its stage
+  std::string summary;              // who it is at its stage (Persona::summary_at)
   std::vector<std::string> stirs;   // what stirs it, its persona's `stirs`
 };
 
@@ -35,7 +35,10 @@ struct NextSpeakerPair {
 
 struct NextSpeakerInput {
   std::string moment;                     // the motive's line, in our words (NPC §7.8)
-  std::vector<NextSpeaker> speakers;      // 2 to 11, in the order of their labels
+  std::vector<NextSpeaker> speakers;      // 1 to 11, in the order of their labels
+  // Addressees that are not speakers (an answer's heard speaker, another NPC that heard the line): each its label,
+  // after the speakers', and its public summary, or a card's label as a line names it; no stirs.
+  std::vector<NextSpeaker> others;
   std::vector<NextSpeakerPair> pairs;     // 1 to 11; silence is added after them
   std::string rule;                       // the scheduler's pick: one pair's key
 };
@@ -43,7 +46,8 @@ struct NextSpeakerInput {
 // One option's line as code writes it: "A, to the Tarnished"; "B, to C"; "A, to no one".
 [[nodiscard]] std::string pair_text(const NextSpeakerPair& p);
 
-// The call: task "next_speaker", the moment, each speaker's summary and stirs, each pair's line, silence under
+// The call: task "next_speaker", the moment, each speaker's summary and stirs, each other's summary, each pair's line,
+// silence under
 // "none"; the rule the scheduler's pick; its messages from the pack's template where `files` holds it (else the
 // decision client's built-in layout). A template that fails to render leaves the built-in layout too.
 [[nodiscard]] proto::DecisionCall next_speaker_call(const NextSpeakerInput& in, std::span<const ContentFile> files);

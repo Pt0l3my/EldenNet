@@ -1,0 +1,185 @@
+# rya's three questions of V14 (docs/lore/reviews/V14 on docs/lore), each at a first meeting with the deed just before
+# it. Our own scenario, invented data; the replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v14-rya"
+persona = "rya"
+overrides = "pilot-overrides"
+mock = "v14-rya.mock.toml"
+
+[world]
+param = 81430
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v19p_lake"
+walk = true
+meet = true
+
+[[world.extra]]
+card = "raya_lucaria_soldier"
+distance_m = 12.0
+bearing_deg = 40.0
+
+[[world.extra]]
+card = "raya_lucaria_soldier"
+distance_m = 13.0
+bearing_deg = 50.0
+
+[[world.extra]]
+card = "raya_lucaria_soldier"
+distance_m = 14.0
+bearing_deg = 60.0
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "slay"
+who = 1
+
+[[step]]
+do = "wait"
+ms = 500
+
+[[step]]
+do = "slay"
+who = 2
+
+[[step]]
+do = "wait"
+ms = 500
+
+[[step]]
+do = "slay"
+who = 3
+
+[[step]]
+do = "wait"
+ms = 500
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What did you just see?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["Just now: "]
+
+[[step]]
+do = "esc"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "slay"
+who = 1
+
+[[step]]
+do = "wait"
+ms = 500
+
+[[step]]
+do = "slay"
+who = 2
+
+[[step]]
+do = "wait"
+ms = 500
+
+[[step]]
+do = "slay"
+who = 3
+
+[[step]]
+do = "wait"
+ms = 500
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What are you waiting for?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["Just now: "]
+
+[[step]]
+do = "esc"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "slay"
+who = 1
+
+[[step]]
+do = "wait"
+ms = 500
+
+[[step]]
+do = "slay"
+who = 2
+
+[[step]]
+do = "wait"
+ms = 500
+
+[[step]]
+do = "slay"
+who = 3
+
+[[step]]
+do = "wait"
+ms = 500
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Did you see me kill five of them?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["Just now: "]

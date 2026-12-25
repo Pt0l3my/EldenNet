@@ -73,6 +73,12 @@ void workshop_events(Shell& s, const std::vector<en::augur::Event>& events) noex
   });
 }
 
+void workshop_forget(Shell& s) noexcept {
+  en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    if (space_on()) workshop_state(s).keeper.forget();
+  });
+}
+
 const en::proto::WorkshopView* workshop_tick(Shell& s, const en::core::Core& core,
                                              const en::proto::WorldSnapshot* latest, en::overlay::Space& space,
                                              std::uint64_t now) noexcept {

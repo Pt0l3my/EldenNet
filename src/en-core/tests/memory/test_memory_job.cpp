@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "en/core/core.hpp"
+#include "en/core/light_check.hpp"
 #include "en/core/memory_job.hpp"
 
 #include "../knowledge/units_rig.hpp"
@@ -172,6 +173,11 @@ TEST_CASE("memory job: a knowledge unit shown in block 7 is a context line, its 
   CHECK(in.context[2].text == "(believed) The castle road has gone quiet, and no guard comes down it.");
   CHECK(in.context[3].just_now);
 
+  // Where things stand now: its stage's road, but not while it is met away from that stage's place (O236).
+  CHECK_FALSE(in.road.empty());
+  ctx.left_its_place = true;
+  CHECK(assemble_input(r, ctx).road.empty());
+
   // With no knowledge to read, a unit is no line.
   ctx.knowledge = nullptr;
   CHECK(assemble_input(r, ctx).context.size() == 1);
@@ -270,6 +276,35 @@ TEST_CASE("memory job: steps 3 and 5, the summary's hygiene and caps") {
   CHECK(validate_reply(reply(json::array(), ""), "stop", in, ctx).error() == JobFailure::Summary);
 }
 
+TEST_CASE("memory job: a sentence holding a light key its prompt left live is unfit; the Tarnished's talk lines "
+          "and the checks block leave a key live (O224)") {
+  const Shipped s;
+  JobInput in = s.input(evidence());
+  const auto m = memory_messages(s.prompts, in, retry_reminder(JobFailure::Parse));
+  REQUIRE(m.has_value());
+  LightList list;
+  LightKeys k;
+  k.words = {light_key("vexillum")->fingerprint, light_key("killed")->fingerprint};
+  list.set("kale", k);
+  // "killed" stands only on the Tarnished's line (L3) and in the checks' "they killed", and neither silences it: a
+  // check rewords the Tarnished's claim (the Lore session's e269). "vexillum" stands nowhere.
+  REQUIRE(light_prompt_text(*m).find("they killed") == std::string::npos);
+  const auto live = light_for(list, "kale", *m);
+  REQUIRE(live);
+  CHECK(light_keys_in("the vexillum", *live).size() == 1);
+  CHECK(light_keys_in("killed", *live).size() == 1);
+  ValidateCtx ctx;
+  ctx.light = live.get();
+  const auto v = validate_reply(reply(json::array(), "Wren came by. Wren spoke of the vexillum."), "stop", in, ctx);
+  REQUIRE(v.has_value());
+  CHECK(v->journal.summary == "Wren came by.");
+  // The catch for the memory call's row (K286 h): the key's short id alone, one entry a catch, never the word.
+  REQUIRE(v->light.size() == 1);
+  CHECK(v->light[0] == light_key("vexillum")->fingerprint.substr(0, kLightShortId));
+  CHECK(v->light[0].find("vexillum") == std::string::npos);
+  CHECK(v->dropped == 1);
+}
+
 TEST_CASE("memory job: step 6, keepsakes: refs, basis, pronouns, the world model, checks, weights, the cap") {
   const Shipped s;
   JobInput in = s.input(evidence());
@@ -321,6 +356,28 @@ TEST_CASE("memory job: steps 8 and 9, the told name and the feeling; the charact
   CHECK(told->journal.told_name == std::optional<std::string>("Wren"));
   CHECK(told->journal.told_name_verified);
   CHECK(told->journal.disposition == 1);
+  CHECK_FALSE(told->journal.told_name_heard);
+  // Given to another in its hearing, it is heard (DESIGN §8.8); told to the persona itself, it is told from then on,
+  // whatever the reply says of it, and hearing it once more changes nothing.
+  proto::db::JobInputResult by = evidence();
+  by.evidence = {said(11, "PlayerSaid", "Evening. I'm Wren.", proto::How::Overheard, 9),
+                 said(12, "NpcSaid", "Evening, Wren.", proto::How::Overheard, 9, "persona:lantern_keeper")};
+  by.evidence[0].object = "persona:lantern_keeper";
+  const auto heard = validate_reply(reply(json::array(), "Someone came by.", "Wren"), "stop", s.input(by), ctx);
+  REQUIRE(heard.has_value());
+  CHECK(heard->journal.told_name == std::optional<std::string>("Wren"));
+  CHECK(heard->journal.told_name_heard);
+  JobInput again = in;
+  again.journal = heard->journal;
+  const auto now_told = validate_reply(reply(json::array(), "Wren came by."), "stop", again, ctx);
+  REQUIRE(now_told.has_value());
+  CHECK(now_told->journal.told_name == std::optional<std::string>("Wren"));
+  CHECK_FALSE(now_told->journal.told_name_heard);
+  JobInput once_more = s.input(by);
+  once_more.journal = now_told->journal;
+  const auto still = validate_reply(reply(json::array(), "Wren came by.", "Wren"), "stop", once_more, ctx);
+  REQUIRE(still.has_value());
+  CHECK_FALSE(still->journal.told_name_heard);
   // A name never said is refused, and without a told name the character's name is dropped from the journal.
   const auto unsaid = validate_reply(reply(json::array(), "Wren came by. It rained.", "Ash", 5), "stop", in, ctx);
   REQUIRE(unsaid.has_value());
@@ -427,4 +484,265 @@ TEST_CASE("memory job: step 6, MEM §2.3's fields: the feeling and tags from the
   const std::optional<Journal> back = journal_of(jv);
   REQUIRE(back.has_value());
   CHECK(back->keepsakes == w->journal.keepsakes);
+}
+
+namespace {
+
+// A line one NPC says to another, outside any conversation of the Tarnished's; `t_s` its play time in seconds.
+proto::StoredEvent between(std::int64_t id, proto::Pt t_s, std::string from, std::string to, std::string text) {
+  proto::StoredEvent e;
+  e.id = id;
+  e.kind = "NpcSaid";
+  e.t_play_ms = t_s * 1000;
+  e.text = std::move(text);
+  e.subject = "persona:" + from;
+  e.object = "persona:" + to;
+  const bool took_part = from == "kale" || to == "kale";
+  e.audience = {proto::AudienceRow{"kale", took_part ? proto::How::Direct : proto::How::Overheard}};
+  return e;
+}
+
+// Kalé talked with Oda, and overheard her with Bram the smith.
+proto::db::JobInputResult talks() {
+  proto::db::JobInputResult r;
+  r.job.id = 4;
+  r.job.persona = "kale";
+  r.job.upto_event_id = 40;
+  r.evidence = {between(31, 600, "oda", "kale", "The bridge is down again."),
+                between(32, 606, "kale", "oda", "Then I'll sell to whoever wades."),
+                between(33, 612, "oda", "kale", "I saw the Tarnished mend a lamp there."),
+                between(34, 900, "oda", "bram", "Your forge is cold."),
+                between(35, 905, "bram", "oda", "So are my hands."),
+                between(36, 990, "kale", "bram", "Good day, Bram.")};  // nobody answered: no talk
+  return r;
+}
+
+JobInput talks_input(const Shipped& s, const proto::db::JobInputResult& r) {
+  InputCtx ctx;
+  ctx.persona = s.kale();
+  ctx.knowledge = &s.knowledge;
+  ctx.now = 20 * kMin;
+  ctx.name_of = [](std::string_view id) {
+    return id == "oda" ? std::string("Oda") : id == "bram" ? std::string("Bram the smith") : std::string();
+  };
+  return assemble_input(r, ctx);
+}
+
+std::string prompt_of(const Shipped& s, const JobInput& in) {
+  const auto m = memory_messages(s.prompts, in);
+  REQUIRE(m.has_value());
+  std::string all;
+  for (const proto::Message& x : *m) all += x.joined() + "\n";
+  return all;
+}
+
+}  // namespace
+
+TEST_CASE("memory job: a talk between NPCs is one note, with who said what; one nobody answered is none") {
+  const Shipped s;
+  const JobInput in = talks_input(s, talks());
+  CHECK(in.lines.empty());
+  REQUIRE(in.notes.size() == 2);
+  const auto note = [&](bool took) {
+    return *std::find_if(in.notes.begin(), in.notes.end(), [&](const JobLine& l) { return l.took_part == took; });
+  };
+  CHECK(note(true).text ==
+        "You talked with Oda. Oda: \"The bridge is down again.\" You: \"Then I'll sell to whoever wades.\" "
+        "Oda: \"I saw the Tarnished mend a lamp there.\"");
+  CHECK(note(true).exchange);
+  CHECK(note(false).text ==
+        "You overheard Oda and Bram the smith talking. Oda: \"Your forge is cold.\" "
+        "Bram the smith: \"So are my hands.\"");
+  CHECK(note(false).exchange);
+  REQUIRE(in.others.size() == 2);
+  CHECK(in.others[0].first == "oda");
+  // The rules on others come with them, and the prompt of a job without any is what it was.
+  const std::string with = prompt_of(s, in);
+  CHECK(with.find("What one of them said is their word") != std::string::npos);
+  CHECK(with.find("\"about\": \"other\"") != std::string::npos);
+  const std::string without = prompt_of(s, s.input(evidence()));
+  CHECK(without.find("What one of them said") == std::string::npos);
+  CHECK(without.find("\"about\": \"other\"") == std::string::npos);
+  // A pause of more than half a minute parts two talks; an NPC the content does not name makes none.
+  proto::db::JobInputResult late = talks();
+  late.evidence[2].t_play_ms += 60000;
+  const JobInput parted = talks_input(s, late);
+  REQUIRE(parted.notes.size() == 2);  // the later part is Oda's alone, so no talk
+  CHECK(std::any_of(parted.notes.begin(), parted.notes.end(), [](const JobLine& l) {
+    return l.text ==
+           "You talked with Oda. Oda: \"The bridge is down again.\" You: \"Then I'll sell to whoever wades.\"";
+  }));
+  proto::db::JobInputResult stranger = talks();
+  for (proto::StoredEvent& e : stranger.evidence) {
+    if (e.object == "persona:bram") e.object = "persona:nobody";
+    if (e.subject == "persona:bram") e.subject = "persona:nobody";
+  }
+  CHECK(talks_input(s, stranger).notes.size() == 1);
+}
+
+TEST_CASE("memory job: what others said is their word, about the one the lines name (MEM §2.3, §2.5)") {
+  const Shipped s;
+  const JobInput in = talks_input(s, talks());
+  const auto id_of = [&](bool took) {
+    return std::find_if(in.notes.begin(), in.notes.end(), [&](const JobLine& l) { return l.took_part == took; })->id;
+  };
+  const std::string talked = id_of(true), overheard = id_of(false);
+  ValidateCtx ctx;
+  const auto v = validate_reply(reply(json::array({
+                                          keepsake("Oda says the Tarnished mended a lamp.", "seen", {talked}),
+                                          keepsake("Oda grumbles about the bridge.", "said", {talked}, "other"),
+                                          keepsake("Bram says his hands are cold.", "heard", {overheard}, "other"),
+                                      }),
+                                      ""),
+                                "stop", in, ctx);
+  REQUIRE(v.has_value());
+  const auto& k = v->journal.keepsakes;
+  REQUIRE(k.size() == 3);
+  using Basis = Keepsake::Basis;
+  CHECK(k[0].basis == Basis::Heard);  // never seen: Oda said it
+  CHECK(k[0].about == "tarnished");
+  CHECK(k[1].basis == Basis::Heard);
+  CHECK(k[1].about == "npc:oda");  // the only one the note involves beside Kalé
+  CHECK(k[2].about == "npc:bram");  // of the two, the one the text names
+  // A rewrite that cites nothing new keeps what it was: a word stays a word, and a sight a sight.
+  JobInput next = in;
+  next.journal = v->journal;
+  next.journal->keepsakes[0].basis = Basis::Seen;
+  const auto w = validate_reply(reply(json::array({
+                                          keepsake("The Tarnished mended a lamp.", "said", json::array(), "tarnished",
+                                                   k[0].id),
+                                          keepsake("Oda grumbles.", "seen", json::array(), "other", k[1].id),
+                                      }),
+                                      ""),
+                                "stop", next, ctx);
+  REQUIRE(w.has_value());
+  const auto of = [&](const std::string& id) {
+    return *std::find_if(w->journal.keepsakes.begin(), w->journal.keepsakes.end(),
+                         [&](const Keepsake& x) { return x.id == id; });
+  };
+  CHECK(of(k[0].id).basis == Basis::Seen);
+  CHECK(of(k[1].id).basis == Basis::Heard);
+  CHECK(of(k[1].id).about == "npc:oda");
+}
+
+TEST_CASE("memory job: the others have a room of their own: two of any one, six in all, beside the eight") {
+  const Shipped s;
+  JobInput in = talks_input(s, talks());
+  Journal j;
+  j.version = 1;
+  int n = 0;
+  const auto add = [&](std::string about, double weight) {
+    Keepsake k;
+    k.id = "k" + std::to_string(++n);
+    k.text = "Something of " + about + ".";
+    k.about = std::move(about);
+    k.basis = Keepsake::Basis::Heard;
+    k.weight = weight;
+    j.keepsakes.push_back(k);
+  };
+  for (int i = 0; i < 8; ++i) add("tarnished", 0.5);
+  for (const char* who : {"npc:a", "npc:b", "npc:c", "npc:d", "npc:e"}) add(who, 0.4);
+  add("npc:oda", 0.3);
+  add("npc:oda", 0.45);
+  in.journal = j;
+  json keep = json::array();
+  for (const Keepsake& k : j.keepsakes) keep.push_back(k.id);
+  const std::string talked =
+      std::find_if(in.notes.begin(), in.notes.end(), [](const JobLine& l) { return l.took_part; })->id;
+  ValidateCtx ctx;
+  const auto v = validate_reply(reply(json::array({
+                                          keepsake("Oda grumbles about the bridge.", "heard", {talked}, "other"),
+                                          keepsake("Oda walks the river road.", "heard", {talked}, "other"),
+                                      }),
+                                      "", nullptr, 0, keep),
+                                "stop", in, ctx);
+  REQUIRE(v.has_value());
+  CHECK(v->same_moment == 1);  // two of one talk about one person are one memory
+  const auto count = [&](const auto& of) {
+    return std::count_if(v->journal.keepsakes.begin(), v->journal.keepsakes.end(), of);
+  };
+  CHECK(count([](const Keepsake& k) { return k.about == "tarnished"; }) == 8);  // none of these gave way
+  CHECK(count([](const Keepsake& k) { return !about_npc(k).empty(); }) == 6);
+  CHECK(count([](const Keepsake& k) { return k.about == "npc:oda"; }) == 2);  // the lightest of the three went
+  CHECK(count([](const Keepsake& k) { return k.id == "k14" || k.id == "k9"; }) == 0);  // k9: the seventh of all
+}
+
+TEST_CASE("memory job: a companion who travels along remembers the lands, one line each, and no place's number (O242)") {
+  const Shipped s;
+  proto::db::JobInputResult r = talks();
+  r.evidence.clear();
+  const auto place = [&](proto::EventId id, const char* region, proto::Pt at) {
+    proto::StoredEvent e;
+    e.id = id;
+    e.kind = "PlaceEntered";
+    e.region = region;
+    e.t_play_ms = at;
+    e.audience = {proto::AudienceRow{"kale", proto::How::Witnessed}};
+    r.evidence.push_back(e);
+  };
+  place(41, "limgrave", 10 * kMin);
+  place(42, "limgrave", 11 * kMin);  // another place of the same land
+  place(43, "liurnia", 12 * kMin);
+  place(44, "nowhere_known", 13 * kMin);
+  const JobInput in = talks_input(s, r);
+  REQUIRE(in.notes.size() == 2);
+  for (const auto& n : in.notes) {
+    CHECK(n.text.rfind("You travelled with the Tarnished in ", 0) == 0);
+    CHECK(n.seen);
+    CHECK(n.type == "talk");
+  }
+  CHECK(in.notes[0].text != in.notes[1].text);
+  CHECK_FALSE(starts_job(r.evidence[0], proto::How::Witnessed));  // a road alone wakes no job
+}
+
+TEST_CASE("memory job: a death it saw is about the one who died, and asks for the rules on others") {
+  const Shipped s;
+  proto::db::JobInputResult r = talks();
+  r.evidence.clear();
+  proto::StoredEvent died;
+  died.id = 41;
+  died.kind = "PersonaDied";
+  died.t_play_ms = 10 * kMin;
+  died.subject = "persona:oda";
+  died.payload = R"({"by_player":false})";
+  died.audience = {proto::AudienceRow{"kale", proto::How::Witnessed}};
+  r.evidence = {died};
+  const JobInput in = talks_input(s, r);
+  REQUIRE(in.notes.size() == 1);
+  CHECK(in.notes[0].text == "You saw Oda die.");
+  CHECK(prompt_of(s, in).find("\"about\": \"other\"") != std::string::npos);
+  ValidateCtx ctx;
+  const auto v = validate_reply(reply(json::array({keepsake("Oda died by the ford.", "seen", {"N1"}, "other")}), ""),
+                                "stop", in, ctx);
+  REQUIRE(v.has_value());
+  REQUIRE(v->journal.keepsakes.size() == 1);
+  CHECK(v->journal.keepsakes[0].basis == Keepsake::Basis::Seen);
+  CHECK(v->journal.keepsakes[0].about == "npc:oda");
+  CHECK(v->journal.keepsakes[0].type == "death");
+  // A blow it saw the Tarnished strike is the Tarnished's own deed: no rules on others for it alone, and a "her" after
+  // the name of the one struck is hers, never the Tarnished's.
+  r.evidence[0].kind = "PersonaAttacked";
+  r.evidence[0].payload = R"({"via":"HpDrop"})";
+  const JobInput struck = talks_input(s, r);
+  REQUIRE(struck.notes.size() == 1);
+  CHECK(struck.notes[0].text == "You saw the Tarnished strike Oda, who lived.");
+  CHECK(prompt_of(s, struck).find("\"about\": \"other\"") == std::string::npos);
+  const auto kept = [&](const char* text, const char* basis) {
+    const auto w = validate_reply(reply(json::array({keepsake(text, basis, {"N1"})}), ""), "stop", struck, ctx);
+    REQUIRE(w.has_value());
+    return w->journal.keepsakes.size();
+  };
+  CHECK(kept("I saw the Tarnished strike Oda in her own shop.", "seen") == 1);
+  CHECK(kept("I saw him strike Oda in her own shop.", "seen") == 0);
+  CHECK(kept("I saw the Tarnished strike someone in her own shop.", "seen") == 0);
+  // Struck and then dead: the blow's note leaves the living out, and the death says the rest (WHY§1633).
+  proto::StoredEvent after = died;
+  after.id = 42;
+  after.t_play_ms = 10 * kMin + 5000;
+  after.payload = R"({"by_player":true})";
+  r.evidence.push_back(after);
+  const JobInput both = talks_input(s, r);
+  REQUIRE(both.notes.size() == 2);
+  CHECK(both.notes[0].text == "You saw Oda die, at the Tarnished's hand.");
+  CHECK(both.notes[1].text == "You saw the Tarnished strike Oda.");
 }

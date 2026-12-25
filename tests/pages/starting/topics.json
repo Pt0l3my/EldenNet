@@ -1,262 +1,101 @@
 {
   "ai.budgets": {
-    "bark_live": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "32 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "0.9"
-        },
-        {
-          "label": "First token within",
-          "value": "1.5 s"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "3 s"
-        },
-        {
-          "label": "Retries",
-          "value": "None"
-        }
-      ]
-    },
-    "bark_pool": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "600 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "1"
-        },
-        {
-          "label": "First token within",
-          "value": "15 s"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "60 s"
-        },
-        {
-          "label": "Retries",
-          "value": "1"
-        }
-      ]
-    },
-    "dialogue": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "140 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "0.8"
-        },
-        {
-          "label": "First token within",
-          "value": "6 s, 10 s on a local server"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "20 s"
-        },
-        {
-          "label": "Retries",
-          "value": "None"
-        }
-      ]
-    },
-    "memory": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "500 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "0.3"
-        },
-        {
-          "label": "First token within",
-          "value": "20 s"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "60 s"
-        },
-        {
-          "label": "Retries",
-          "value": "2"
-        }
-      ]
-    },
-    "selftest": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "32 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "0"
-        },
-        {
-          "label": "First token within",
-          "value": "10 s"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "20 s"
-        },
-        {
-          "label": "Retries",
-          "value": "None"
-        }
-      ]
-    }
-  },
-  "ai.choices.bark_live": {
-    "choices": []
-  },
-  "ai.choices.bark_live.fallback": {
-    "choices": []
-  },
-  "ai.choices.bark_pool": {
-    "choices": []
-  },
-  "ai.choices.bark_pool.fallback": {
-    "choices": []
-  },
-  "ai.choices.dialogue": {
-    "choices": []
-  },
-  "ai.choices.dialogue.fallback": {
-    "choices": []
-  },
-  "ai.choices.memory": {
-    "choices": []
-  },
-  "ai.choices.memory.fallback": {
-    "choices": []
+    "columns": [
+      {
+        "id": "job",
+        "label": "Job"
+      },
+      {
+        "id": "longest",
+        "label": "Longest answer"
+      },
+      {
+        "id": "temperature",
+        "label": "Temperature",
+        "numeric": true
+      },
+      {
+        "id": "first",
+        "label": "First token within"
+      },
+      {
+        "id": "whole",
+        "label": "Whole answer within"
+      },
+      {
+        "id": "retries",
+        "label": "Retries"
+      }
+    ],
+    "rows": [
+      {
+        "first": "6 s, 10 s on a local server",
+        "id": "dialogue",
+        "job": "Dialogue",
+        "longest": "180 tokens",
+        "retries": "None",
+        "temperature": "0.8",
+        "whole": "20 s"
+      },
+      {
+        "first": "15 s",
+        "id": "bark_pool",
+        "job": "Combat",
+        "longest": "600 tokens",
+        "retries": "1",
+        "temperature": "1",
+        "whole": "60 s"
+      },
+      {
+        "first": "1.5 s, 3 s on a local server",
+        "id": "decisions",
+        "job": "Target selector",
+        "longest": "100 tokens",
+        "retries": "None",
+        "temperature": "0",
+        "whole": "5 s"
+      },
+      {
+        "first": "20 s",
+        "id": "memory",
+        "job": "Memory",
+        "longest": "500 tokens",
+        "retries": "2",
+        "temperature": "0.3",
+        "whole": "60 s"
+      }
+    ]
   },
   "ai.choices.providers": {
-    "choices": []
+    "choices": [],
+    "empty": "Paste a service's key first"
   },
-  "ai.choices.selftest": {
-    "choices": []
+  "ai.pools": {
+    "columns": [
+      {
+        "id": "kind",
+        "label": "Character"
+      },
+      {
+        "id": "moments",
+        "label": "Moments ready",
+        "numeric": true
+      },
+      {
+        "id": "lines",
+        "label": "Lines",
+        "numeric": true
+      }
+    ],
+    "rows": [],
+    "sentence": "Combat lines start once EldenNet has found your saves."
   },
-  "ai.choices.selftest.fallback": {
-    "choices": []
-  },
-  "ai.jobs": {},
   "ai.status": {
-    "sentence": "No provider yet: on Providers, add the preset's provider or one of your own."
+    "sentence": "Nobody can answer you yet: paste the key of a service below."
   },
-  "calls": {
-    "home": {
-      "columns": [
-        {
-          "id": "time",
-          "label": "Time"
-        },
-        {
-          "id": "slot",
-          "label": "Job"
-        },
-        {
-          "id": "purpose",
-          "label": "Purpose"
-        },
-        {
-          "id": "speaker",
-          "label": "Speaker"
-        },
-        {
-          "id": "model",
-          "label": "Model"
-        },
-        {
-          "id": "first_token",
-          "label": "First token",
-          "numeric": true
-        },
-        {
-          "id": "total",
-          "label": "Total",
-          "numeric": true
-        },
-        {
-          "id": "outcome",
-          "label": "Outcome"
-        },
-        {
-          "drawer": true,
-          "id": "text",
-          "label": "Text shown"
-        }
-      ],
-      "rows": []
-    },
-    "requests": {
-      "columns": [
-        {
-          "id": "time",
-          "label": "Time"
-        },
-        {
-          "id": "slot",
-          "label": "Job"
-        },
-        {
-          "id": "purpose",
-          "label": "Purpose"
-        },
-        {
-          "id": "speaker",
-          "label": "Speaker"
-        },
-        {
-          "id": "provider_model",
-          "label": "Provider and model"
-        },
-        {
-          "id": "first_token",
-          "label": "First token",
-          "numeric": true
-        },
-        {
-          "id": "total",
-          "label": "Total",
-          "numeric": true
-        },
-        {
-          "id": "tokens",
-          "label": "Tokens",
-          "numeric": true
-        },
-        {
-          "id": "outcome",
-          "label": "Outcome"
-        },
-        {
-          "drawer": true,
-          "id": "why",
-          "label": "Why"
-        },
-        {
-          "drawer": true,
-          "id": "text",
-          "label": "Text shown"
-        }
-      ],
-      "rows": []
-    }
+  "ai.where": {
+    "cloud": true,
+    "own": false
   },
   "content": {},
   "docs.list": {
@@ -266,57 +105,73 @@
         "label": "Document"
       },
       {
-        "id": "headings",
-        "label": "Covers"
+        "id": "about",
+        "label": "What it is for"
       }
     ],
     "rows": [
       {
+        "about": "From a fresh install to your first conversation",
         "headings": "What this version does · What it does not do yet · What you need · Your first conversation · If something goes wrong · See also",
         "id": "getting-started",
         "title": "Getting started"
       },
       {
-        "headings": "What is in the download · Installing · Starting the game · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also",
+        "about": "What is in the download, and what each part does",
+        "headings": "What is in the download · Installing · Starting the game · The menu with the game closed · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also",
         "id": "installing",
-        "title": "Installing and starting EldenNet, and updating GraceUI"
+        "title": "Installing, starting and updating"
       },
       {
-        "headings": "Where your provider can be · When EldenNet calls a model · What a conversation sends · What a memory sends · What a profile draft sends · What the self-test and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
+        "about": "What leaves this PC, where it goes and when",
+        "headings": "Where your provider can be · When EldenNet calls a model · The model's name · What a conversation sends · What a call-out, Combat and Target selector send · What a memory sends · What a profile draft sends · What Try every job and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
         "id": "provider",
         "title": "What is sent to your provider"
       },
       {
-        "headings": "What EldenNet keeps on this PC · The logs · Crash records · Recordings · What you type, and what characters say · Your characters' memories · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
+        "about": "What EldenNet keeps on this PC, and how to clear it",
+        "headings": "What EldenNet keeps on this PC · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
         "id": "privacy",
         "title": "Privacy"
       },
       {
+        "about": "Why nobody tells you what lies ahead",
         "headings": "Each character knows what they would know · What the model may know · On the pages · No spoiler setting · See also",
         "id": "spoilers",
         "title": "Spoilers: how EldenNet keeps them"
       },
       {
-        "headings": "The defaults · Talking to a character · In GraceUI's menu · Changing a key · See also",
+        "about": "Every key and button, and where to change them",
+        "headings": "The defaults · Talking to a character · Typing on a pad · Calling out · In GraceUI's menu · Changing a key · See also",
         "id": "keys",
         "title": "Keys and pad"
       },
       {
-        "headings": "Where to look first · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · Home's state · Home's problems · The AI pages' Now line · Messages about memory · Messages in a conversation · When a character does not answer · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
+        "about": "What each message means, and what to do",
+        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
         "id": "troubleshooting",
         "title": "Troubleshooting"
       },
       {
-        "headings": "Where your files go · When EldenNet reads them · Checking your files · Your notes on a character · In the profile editor · By hand · Turning content off · What characters know · Writing well · Not in this version · See also",
+        "about": "A profile for somebody you have met",
+        "headings": "Before you write · The fields · Who they are · What anyone sees of them · What others call them · How others speak of them · What they are like · The rhythm of their speech · The words they choose · How they speak · Your notes on how they speak · What they know · What they learn later · What they like to talk about · Longest reply, in words · Then talk with them · What often goes wrong · Good manners · See also",
+        "id": "writing-character",
+        "title": "Writing your own character"
+      },
+      {
+        "about": "Your own notes and files in place of EldenNet's",
+        "headings": "Where your files go · When EldenNet reads them · Checking your files · Your notes on a character · In the profile editor · A character of your own · Yourself, as others see you · By hand · Turning content off · What characters know · Writing well · Not in this version · See also",
         "id": "writing-content",
         "title": "Writing content"
       },
       {
+        "about": "What EldenNet is made of, and whom it credits",
         "headings": "EldenNet · What EldenNet contains · GraceUI · Design credit · The game · AI assistance · See also",
         "id": "licences",
         "title": "Licences and credits"
       },
       {
+        "about": "The versions you run",
         "headings": "The project · See also",
         "id": "about",
         "title": "About"
@@ -445,7 +300,62 @@
               "text": "Characters › Named NPCs"
             },
             {
-              "text": " answer when you speak to them. In this version the list is short."
+              "text": " answer when you speak to them."
+            }
+          ],
+          [
+            {
+              "text": "Two of them can be spoken to with nobody standing there, once your story has come to it: one at sites of grace, one wherever you go. Each has a switch under Companions on "
+            },
+            {
+              "strong": true,
+              "text": "Behaviour › Conversation"
+            },
+            {
+              "text": "."
+            }
+          ],
+          [
+            {
+              "text": "They remember you from one session to the next. "
+            },
+            {
+              "strong": true,
+              "text": "History › Memories"
+            },
+            {
+              "text": " shows what each remembers."
+            }
+          ],
+          [
+            {
+              "text": "Word of what changes in the land travels among them. "
+            },
+            {
+              "strong": true,
+              "text": "History › World"
+            },
+            {
+              "text": " tells each change once it has come to pass, and which of the people you have met have heard."
+            }
+          ],
+          [
+            {
+              "text": "People also speak unasked: a greeting, a call in a fight, a word between two of them. "
+            },
+            {
+              "strong": true,
+              "text": "Behaviour › Speaking up"
+            },
+            {
+              "text": " says who may, and "
+            },
+            {
+              "strong": true,
+              "text": "Behaviour › Pacing"
+            },
+            {
+              "text": " how much."
             }
           ],
           [
@@ -493,22 +403,29 @@
         "list": [
           [
             {
-              "text": "Other characters, soldiers and passers-by say nothing."
+              "text": "Only characters with a profile hold a conversation. Soldiers and passers-by say short lines of their own, and answer when you call out to them."
             }
           ],
           [
             {
-              "text": "Characters do not speak up on their own, greet you or talk among themselves."
-            }
-          ],
-          [
+              "text": "Nobody speaks up about a status such as poison or frost. Their rows on "
+            },
             {
-              "text": "Nothing is remembered once the game closes. Within a session, a character recalls the last lines of your previous conversation with them."
+              "strong": true,
+              "text": "Behaviour › Reactions"
+            },
+            {
+              "text": " say so."
             }
           ],
           [
             {
               "text": "There are no voices: lines are text only."
+            }
+          ],
+          [
+            {
+              "text": "Characters speak and read English only, whatever language your game is in. Write to them in English. In a game set to a language with letters of its own, such as Russian, Japanese or Arabic, EldenNet shows their English names."
             }
           ],
           [
@@ -542,7 +459,7 @@
           ],
           [
             {
-              "text": "An AI provider. It can be a cloud service, with a key of your own from that service (which may charge for its use), or a model server on this PC, or one on another PC of your home network."
+              "text": "Somebody to run the AI models: a cloud service, with a key of your own from that service (which may charge for its use), or a model server of your own, on this PC or on another PC of your home network. You can use both, and give each job a server of its own."
             }
           ]
         ],
@@ -560,7 +477,7 @@
             },
             {
               "doc": "installing",
-              "text": "Installing and starting EldenNet, and updating GraceUI"
+              "text": "Installing, starting and updating"
             },
             {
               "text": " says."
@@ -587,95 +504,104 @@
               "text": "F5"
             },
             {
-              "text": ". The menu is also in your browser while the game runs: GraceUI › Browser view gives its address."
+              "text": ", at the title screen or in play. The first time, it opens on "
+            },
+            {
+              "strong": true,
+              "text": "Set up EldenNet"
+            },
+            {
+              "text": ", a few short steps. The menu is also in your browser while the game runs: GraceUI › Browser view gives its address."
             }
           ],
           [
             {
-              "text": "On "
+              "text": "Under "
             },
             {
               "strong": true,
-              "text": "Home"
+              "text": "Where models run"
             },
             {
-              "text": ", read the Status card: its State and Why rows say how EldenNet stands. It cannot read Speaking until a model answers."
+              "text": ", choose "
+            },
+            {
+              "strong": true,
+              "text": "A service in the cloud"
+            },
+            {
+              "text": ", "
+            },
+            {
+              "strong": true,
+              "text": "My own servers"
+            },
+            {
+              "text": " or "
+            },
+            {
+              "strong": true,
+              "text": "Both"
+            },
+            {
+              "text": ". For a service, paste your key on its row. For a server of your own, start it: EldenNet finds one on this PC by itself. For one on another PC of your home, give its address, as the server shows it: it takes no key."
             }
           ],
           [
             {
-              "text": "On "
+              "text": "Under "
             },
             {
               "strong": true,
-              "text": "AI › Models"
+              "text": "Who does what"
             },
             {
-              "text": ", choose a preset, or keep the one shown. A preset chooses a model for each job."
+              "text": ", your provider does every job already: give a job to another one where you like. Then press "
+            },
+            {
+              "strong": true,
+              "text": "Try every job"
+            },
+            {
+              "text": ". It takes about ten seconds, and says for each job whether its answers come, and how quickly."
             }
           ],
           [
             {
-              "text": "On "
+              "text": "Under "
             },
             {
               "strong": true,
-              "text": "AI › Providers"
+              "text": "Combat lines"
             },
             {
               "text": ", press "
             },
             {
               "strong": true,
-              "text": "Add the preset's provider"
+              "text": "Write lines now"
             },
             {
-              "text": ", then paste your key on its row. For a server of your own, fill in a name and a base URL under "
-            },
-            {
-              "strong": true,
-              "text": "Your own provider"
-            },
-            {
-              "text": " instead: a server on this PC, or one on your home network by its private address, takes no key. Then press "
+              "text": " to have what fighters say in a fight written ahead, or skip the step: EldenNet also has new ones written while you rest. "
             },
             {
               "strong": true,
-              "text": "List models"
+              "text": "Finish"
             },
             {
-              "text": "."
+              "text": " ends the setup."
             }
           ],
           [
             {
-              "text": "On "
+              "text": "Load your character. When the menu's lamp reads "
             },
             {
               "strong": true,
-              "text": "AI › Self-test"
+              "text": "Ready to talk"
             },
             {
-              "text": ", press "
-            },
-            {
-              "strong": true,
-              "text": "Run self-test"
-            },
-            {
-              "text": ". It takes a few seconds and works at the title screen too. Its verdict says whether replies will come quickly enough."
-            }
-          ],
-          [
-            {
-              "text": "Load your character. When Home's state reads "
-            },
-            {
-              "strong": true,
-              "text": "Speaking"
-            },
-            {
-              "text": ", walk up to one of the characters on Characters › Named NPCs. When you are close, a hint shows the talk key: press "
+              "text": ", walk up to one of those on Characters › Named NPCs. When you are close, a hint shows the talk key: press "
             },
             {
               "strong": true,
@@ -696,11 +622,33 @@
               "text": "Esc"
             },
             {
-              "text": " closes the box."
+              "text": " closes the box. On a pad, hold D-pad Up and press View: "
+            },
+            {
+              "doc": "keys",
+              "heading": "Typing on a pad",
+              "text": "Keys and pad"
+            },
+            {
+              "text": " says how to type."
             }
           ]
         ],
         "ordered": true
+      },
+      {
+        "paragraph": [
+          {
+            "text": "You can leave the setup at any step and come back: "
+          },
+          {
+            "strong": true,
+            "text": "Run setup again"
+          },
+          {
+            "text": ", on Settings › General, opens it. All its choices are also on one page: AI › Models and servers."
+          }
+        ]
       },
       {
         "note": [
@@ -709,7 +657,7 @@
             "text": "Note."
           },
           {
-            "text": " Model calls wait until EldenNet has confirmed that you are offline and alone in your own world. While you play with others online, EldenNet pauses."
+            "text": " Model calls wait until EldenNet has confirmed that you are offline and alone in your own world. While you play with others online, EldenNet pauses, and with a co-op mod loaded it stays off, even while you play alone."
           }
         ]
       },
@@ -767,26 +715,23 @@
     ],
     "title": "Getting started"
   },
+  "encyclopedia.state": {},
   "errors": {
     "checks": []
   },
-  "health": {
+  "events.recent": {
     "columns": [
       {
-        "id": "id",
-        "label": "Provider"
+        "id": "when",
+        "label": "Play time"
       },
       {
-        "id": "state",
-        "label": "State"
+        "id": "who",
+        "label": "Who"
       },
       {
-        "id": "answered",
-        "label": "Last answered"
-      },
-      {
-        "id": "jobs",
-        "label": "Jobs"
+        "id": "what",
+        "label": "What"
       }
     ],
     "rows": []
@@ -821,8 +766,36 @@
     }
   ],
   "memory.state": {
-    "can_forget": false,
-    "items": []
+    "can_forget": false
+  },
+  "monitor.decisions": {
+    "columns": [
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "moment",
+        "label": "Moment"
+      },
+      {
+        "id": "result",
+        "label": "Result"
+      },
+      {
+        "id": "why",
+        "label": "Why"
+      },
+      {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
+        "id": "source",
+        "label": "Source"
+      }
+    ],
+    "rows": []
   },
   "named.list": {
     "columns": [
@@ -846,61 +819,141 @@
       {
         "id": "state",
         "label": "Now"
-      },
-      {
-        "id": "disposition",
-        "label": "Disposition"
       }
     ],
     "rows": []
   },
+  "pacing.words": {
+    "sentence": "Default, unchanged."
+  },
   "payloads": {
     "columns": [
       {
+        "dot": "ended_tone",
         "id": "call",
-        "label": "Call"
+        "label": "Call",
+        "tag": "job",
+        "tag_tone": "job_tone"
       },
       {
-        "id": "detail",
-        "label": "Speaker, model and outcome"
+        "id": "who",
+        "label": "Speaker"
+      },
+      {
+        "id": "model",
+        "label": "Model"
+      },
+      {
+        "id": "first",
+        "label": "First words",
+        "numeric": true,
+        "tone": "first_tone"
+      },
+      {
+        "id": "total",
+        "label": "In all",
+        "numeric": true
+      },
+      {
+        "id": "tokens",
+        "label": "Tokens",
+        "numeric": true
+      },
+      {
+        "id": "ended",
+        "label": "Ended",
+        "tone": "ended_tone"
+      },
+      {
+        "id": "time",
+        "label": "Time",
+        "numeric": true
       }
     ],
     "rows": []
   },
   "providers": {
-    "checks": [],
-    "columns": [
-      {
-        "id": "id",
-        "label": "Provider"
-      },
-      {
-        "id": "kind",
-        "label": "Kind"
-      },
-      {
-        "id": "type",
-        "label": "Server type"
-      },
-      {
-        "id": "address",
-        "label": "Address"
-      },
-      {
-        "id": "key",
-        "label": "Key"
-      },
-      {
-        "id": "requests",
-        "label": "Requests at once",
-        "numeric": true
-      },
-      {
-        "id": "json",
-        "label": "JSON answers"
-      }
-    ],
-    "rows": []
+    "own": {
+      "columns": [
+        {
+          "id": "name",
+          "label": "Server"
+        },
+        {
+          "id": "address",
+          "label": "Address"
+        },
+        {
+          "id": "state",
+          "label": "How it stands",
+          "tone": "state_tone"
+        },
+        {
+          "id": "models",
+          "label": "Models"
+        },
+        {
+          "drawer": true,
+          "id": "jobs",
+          "label": "Jobs"
+        },
+        {
+          "drawer": true,
+          "id": "answered",
+          "label": "Last answered"
+        }
+      ],
+      "rows": []
+    },
+    "services": {
+      "columns": [
+        {
+          "id": "name",
+          "label": "Service"
+        },
+        {
+          "id": "key",
+          "label": "Key"
+        },
+        {
+          "id": "state",
+          "label": "How it stands",
+          "tone": "state_tone"
+        },
+        {
+          "id": "models",
+          "label": "Models"
+        },
+        {
+          "drawer": true,
+          "id": "address",
+          "label": "Address"
+        },
+        {
+          "drawer": true,
+          "id": "jobs",
+          "label": "Jobs"
+        },
+        {
+          "drawer": true,
+          "id": "answered",
+          "label": "Last answered"
+        }
+      ],
+      "rows": [
+        {
+          "address": "https://router.example.invalid/api/v1",
+          "answered": "Not this session",
+          "id": "openrouter",
+          "jobs": "None",
+          "key": "",
+          "models": "",
+          "name": "OpenRouter",
+          "state": "Waits for its key",
+          "state_tone": "ember"
+        }
+      ]
+    }
   },
   "report": {
     "parts": [
@@ -952,7 +1005,7 @@
           },
           {
             "label": "AI",
-            "value": "No provider yet: on Providers, add the preset's provider or one of your own."
+            "value": "Nobody can answer you yet: paste the key of a service below."
           },
           {
             "label": "The log",
@@ -979,9 +1032,8 @@
             "value": "Read"
           },
           {
-            "code": true,
-            "label": "Values",
-            "value": "debug.panel = false\ndebug.record_sessions = false\ndebug.log_level = \"info\"\njourney.pictures = 300\nchat.width = 46\nchat.rows = 6\nchat.text_size = \"medium\"\nchat.opacity = 80\nchat.times = true\nai.preset = \"cloud-budget\"\nslots.dialogue.provider = \"\"\nslots.dialogue.model = \"\"\nslots.dialogue.fallback_provider = \"\"\nslots.dialogue.fallback = \"\"\nslots.bark_live.provider = \"\"\nslots.bark_live.model = \"\"\nslots.bark_live.fallback_provider = \"\"\nslots.bark_live.fallback = \"\"\nslots.bark_pool.provider = \"\"\nslots.bark_pool.model = \"\"\nslots.bark_pool.fallback_provider = \"\"\nslots.bark_pool.fallback = \"\"\nslots.memory.provider = \"\"\nslots.memory.model = \"\"\nslots.memory.fallback_provider = \"\"\nslots.memory.fallback = \"\"\nslots.selftest.provider = \"\"\nslots.selftest.model = \"\"\nslots.selftest.fallback_provider = \"\"\nslots.selftest.fallback = \"\""
+            "label": "All 84",
+            "value": "As shipped"
           }
         ],
         "id": "settings",
@@ -1014,48 +1066,37 @@
         "label": "Recent log",
         "optional": true
       }
-    ]
+    ],
+    "share": {
+      "blocked": "Say what happened first: write it above, then press Add to the report."
+    }
   },
   "selftest": {},
+  "shortlived": {
+    "columns": [
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "what",
+        "label": "What"
+      }
+    ],
+    "rows": []
+  },
   "space.state": {
     "greyed": {
-      "characters.playthrough": "Load a character to see this.",
+      "encyclopedia": "Load a character to see this.",
       "history.conversations": "Load a character to see this.",
-      "history.memories": "Load a character to see this."
+      "history.events": "Load a character to see this.",
+      "history.memories": "Load a character to see this.",
+      "history.world": "Load a character to see this."
     }
   },
   "status": {
     "ai_paused": false,
-    "items": [
-      {
-        "label": "State",
-        "value": "Starting"
-      },
-      {
-        "label": "Why",
-        "value": "Finding what it reads in the game"
-      },
-      {
-        "label": "EldenNet",
-        "value": "0.1.0"
-      },
-      {
-        "label": "GraceUI",
-        "value": "0.2.12"
-      },
-      {
-        "label": "Game build",
-        "value": "3.14.15.0, recognised, not readable yet"
-      },
-      {
-        "label": "This session",
-        "value": "Under a minute"
-      },
-      {
-        "label": "Pause AI",
-        "value": "Off"
-      }
-    ]
+    "sentence": "EldenNet is starting: finding what it reads in the game."
   },
   "system.performance": {
     "budgets": {
@@ -1064,8 +1105,8 @@
     "storage": {
       "items": [
         {
-          "label": "Database",
-          "value": "None in this version: what is said stays in memory until the game closes"
+          "label": "Memories",
+          "value": "No file is open: each character's are in a file of its own, opened as you play it"
         },
         {
           "label": "Kept in memory",
@@ -1091,7 +1132,7 @@
         },
         {
           "id": "p99",
-          "label": "p99",
+          "label": "99 in 100 within",
           "numeric": true
         },
         {
@@ -1112,7 +1153,7 @@
     },
     "tiles": [
       {
-        "label": "The core's steps, p99",
+        "label": "99 in 100 core steps within",
         "value": "0.05 ms"
       }
     ]
@@ -1130,34 +1171,8 @@
         "state": "wait"
       },
       {
-        "detail": "Running",
-        "label": "The core",
+        "label": "4 others pass",
         "state": "pass"
-      },
-      {
-        "detail": "Checks the game's modules every minute",
-        "label": "Anti-cheat watch",
-        "state": "pass"
-      },
-      {
-        "detail": "Writing",
-        "label": "The log",
-        "state": "pass"
-      },
-      {
-        "detail": "Connected, version 0.2.12",
-        "label": "GraceUI",
-        "state": "pass"
-      }
-    ],
-    "columns": [
-      {
-        "id": "group",
-        "label": "Group"
-      },
-      {
-        "id": "state",
-        "label": "Self-test"
       }
     ],
     "compatibility": {
@@ -1186,18 +1201,41 @@
       },
       {
         "label": "Why",
-        "value": "Finding what it reads in the game"
-      },
-      {
-        "label": "Start",
-        "value": "Finding what it reads in the game"
+        "value": "EldenNet is starting: finding what it reads in the game."
       },
       {
         "label": "Game build",
         "value": "3.14.15.0, recognised, not readable yet"
+      },
+      {
+        "label": "This session",
+        "value": "Under a minute"
       }
     ],
-    "rows": []
+    "passed": {
+      "checks": [
+        {
+          "detail": "Running",
+          "label": "The core",
+          "state": "pass"
+        },
+        {
+          "detail": "Checks the game's modules every minute",
+          "label": "Anti-cheat watch",
+          "state": "pass"
+        },
+        {
+          "detail": "Writing",
+          "label": "The log",
+          "state": "pass"
+        },
+        {
+          "detail": "Connected, version 0.2.12",
+          "label": "GraceUI",
+          "state": "pass"
+        }
+      ]
+    }
   },
   "traces": {
     "columns": [
@@ -1235,7 +1273,8 @@
       },
       {
         "id": "verdict",
-        "label": "Verdict"
+        "label": "Verdict",
+        "tone": "verdict_tone"
       }
     ],
     "rows": [],
@@ -1247,8 +1286,33 @@
       }
     ]
   },
+  "types.list": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Type"
+      },
+      {
+        "id": "speaks",
+        "label": "Speech"
+      },
+      {
+        "id": "yours",
+        "label": "Your changes"
+      },
+      {
+        "drawer": true,
+        "id": "kind",
+        "label": "Kind"
+      }
+    ],
+    "rows": []
+  },
   "usage": {
-    "sentence": "In the last hour: no own-initiative calls, and no requests sent.",
+    "home": {
+      "sentence": "No call to a model yet this session."
+    },
+    "sentence": "In the last hour: no calls for unasked lines, and no requests sent.",
     "tiles": [
       {
         "label": "Calls",
@@ -1265,11 +1329,52 @@
       {
         "label": "Failures",
         "value": "0"
-      },
-      {
-        "label": "Own-initiative this hour",
-        "value": "0"
       }
     ]
+  },
+  "wizard": {
+    "checks": [
+      {
+        "detail": "EldenNet is starting: finding what it reads in the game.",
+        "label": "EldenNet on this game",
+        "state": "warn"
+      },
+      {
+        "detail": "No service has its key yet: AI › Models and servers.",
+        "label": "Where models run",
+        "state": "warn"
+      },
+      {
+        "detail": "Not tried this session: AI › Models and servers, Try every job.",
+        "label": "Who does what",
+        "state": "warn"
+      },
+      {
+        "detail": "They are written as you play.",
+        "label": "Combat lines",
+        "state": "pass"
+      }
+    ],
+    "done": [],
+    "game": {
+      "checks": [
+        {
+          "detail": "EldenNet is starting: finding what it reads in the game.",
+          "label": "EldenNet is still getting ready.",
+          "state": "warn"
+        }
+      ]
+    },
+    "sentence": "Without a model that answers, nobody can hold a conversation yet. Soldiers and passers-by still say the short lines EldenNet ships with.",
+    "start": false,
+    "step": "notices"
+  },
+  "world": {
+    "changes": {
+      "items": []
+    },
+    "heard": {
+      "items": []
+    }
   }
 }

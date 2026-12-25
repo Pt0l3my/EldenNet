@@ -56,7 +56,8 @@ TEST_CASE("the parser: what v0.1 can say, and each refusal with its line") {
     return ok;
   };
   CHECK(bad("at 0 spawn a team=6 pos=1,2,3\n", "has no route line"));
-  CHECK(bad("route r\nat 100 set_flag rest=false\n", "waits for the flag catalogue"));
+  CHECK(bad("route r\nat 100 set_flag rest=false\n", "takes an alias of the flag catalogue"));
+  CHECK(bad("route r\nmode core\nat 100 set_flag boss.margit on\n", "needs `flags on`"));
   CHECK(bad("route r\nat 100 say kale hello\n", "waits for the Pipeline source"));
   CHECK(bad("route r\nexpect bark engaged speaker=s1\n", "is expected with `expect line`"));
   CHECK(bad("route r\nat 100 dance\n", "an unknown verb"));
@@ -78,6 +79,23 @@ TEST_CASE("the parser: what v0.1 can say, and each refusal with its line") {
   auto who = parse_scn("route r\nat 0 hit ghost -> player dmg=5\n");
   REQUIRE(who);
   CHECK_FALSE(simulate(*who));
+}
+
+TEST_CASE("simulate: 32 characters at once and no more; one gone again leaves room for a new one, with its own handle") {
+  const auto played = [](bool gone) {
+    std::string text = "route r\nend 3000\n";
+    for (int i = 0; i < 32; ++i) text += "at 0 spawn a" + std::to_string(i) + " team=6 pos=1,2,3 hp=5/5\n";
+    if (gone) text += "at 1000 despawn a0\n";
+    const auto sc = parse_scn(text + "at 2000 spawn late team=6 pos=1,2,3 hp=5/5\n");
+    REQUIRE(sc);
+    return simulate(*sc);
+  };
+  const auto full = played(false);
+  REQUIRE_FALSE(full);
+  CHECK(full.error().problem == "more than 32 characters at once");
+  const auto room = played(true);
+  REQUIRE(room);
+  CHECK(room->names.size() >= 33);
 }
 
 TEST_CASE("the three routes: their expectations hold, and each golden file agrees exactly, times included") {

@@ -8,12 +8,17 @@
 #include <string_view>
 #include <utility>
 
+#include "en/core/light_check.hpp"
 #include "en/core/speech_lint.hpp"
 #include "sha256.hpp"
 #include "text.hpp"
 
 namespace en::core {
 namespace {
+
+// The replies shown without an opener before the persona may open with one again: one reply in three at most, so that
+// a model's habit of beginning every reply alike doesn't show (WHY§1500).
+constexpr std::uint8_t kOpenerRest = 2;
 
 // How many times an entry's words stand in `words`, in order and whole.
 std::size_t occurrences(const std::vector<std::string>& words, const LexiconEntry& e) {
@@ -57,6 +62,28 @@ bool promised(const std::vector<std::string>& words, const std::vector<LexiconEn
     }
   }
   return false;
+}
+
+// The hard lists in NPC §8.4's order: the safety list (its `gentle` part at that level alone), the promise patterns
+// with their refusals, banned.toml's words.
+std::optional<HardList> hard_of(const Lexicon& lex, std::string_view text, const std::vector<std::string>& words,
+                                bool gentle) {
+  const std::vector<std::string> sw = safety_words(text);
+  for (std::size_t i = 0; i < sw.size(); ++i) {
+    std::string phrase(kSafetyDomain);
+    for (std::size_t k = 0; k < kSafetyPhraseWords && i + k < sw.size(); ++k) {
+      if (k > 0) phrase += ' ';
+      phrase += sw[i + k];
+      const std::string fp = speech::sha256_hex(phrase);
+      if (std::binary_search(lex.safety_always.begin(), lex.safety_always.end(), fp)) return HardList::Safety;
+      if (gentle && std::binary_search(lex.safety_gentle.begin(), lex.safety_gentle.end(), fp)) {
+        return HardList::Safety;
+      }
+    }
+  }
+  if (promised(words, lex.promise, lex.refusals)) return HardList::Promise;
+  if (any_of(words, lex.banned)) return HardList::Banned;
+  return std::nullopt;
 }
 
 LexiconEntry entry_of(std::string_view text) { return LexiconEntry{lint_words(text), false}; }
@@ -134,10 +161,15 @@ class Reply final : public ReplyLint {
         gentle_(c.safety == Safety::Gentle),
         archaic_(c.archaic),
         last_opener_(c.tally.opener),
+        since_opener_(c.tally.since_opener),
         tics_used_(c.tally.tics),
         name_uses_(c.tally.name_uses),
-        spent_(c.tally.spent) {
-    for (const std::string& o : c.openers) openers_.push_back(lowered(o));
+        spent_(c.tally.spent),
+        light_(c.light) {
+    for (const std::string& o : c.openers) {  // "Hm." as "Hm": matched without its marks, as a reply's words are
+      bool marks = false;
+      openers_.push_back(lowered(core_of(o, marks)));
+    }
     for (std::size_t i = 0; i < c.tics.size() && i < tics_used_.size(); ++i) {
       tics_.push_back(entry_of(c.tics[i]));
       tic_max_.push_back(i < c.tic_max.size() && c.tic_max[i] > 0 ? c.tic_max[i] : 1);
@@ -208,7 +240,12 @@ class Reply final : public ReplyLint {
 
   [[nodiscard]] LintTally tally() const override {
     LintTally t;
-    t.opener = held_ ? std::nullopt : opener_used_;  // a held opener never showed
+    if (opener_used_ && !held_) {  // a held opener never showed
+      t.opener = opener_used_;
+    } else {
+      t.opener = last_opener_;
+      t.since_opener = static_cast<std::uint8_t>(std::min(255, since_opener_ + (passed_ > 0 ? 1 : 0)));
+    }
     t.tics = tics_used_;
     t.name_uses = name_uses_;
     t.spent = spent_;
@@ -216,28 +253,24 @@ class Reply final : public ReplyLint {
   }
 
  private:
+  // The safety list first, then the light check's keys (O224), then the promise patterns and the banned words.
   std::optional<HardList> hard(std::string_view text, const std::vector<std::string>& words) const {
-    const std::vector<std::string> sw = safety_words(text);
-    for (std::size_t i = 0; i < sw.size(); ++i) {
-      std::string phrase(kSafetyDomain);
-      for (std::size_t k = 0; k < kSafetyPhraseWords && i + k < sw.size(); ++k) {
-        if (k > 0) phrase += ' ';
-        phrase += sw[i + k];
-        const std::string fp = speech::sha256_hex(phrase);
-        if (std::binary_search(lex_->safety_always.begin(), lex_->safety_always.end(), fp)) return HardList::Safety;
-        if (gentle_ && std::binary_search(lex_->safety_gentle.begin(), lex_->safety_gentle.end(), fp)) {
-          return HardList::Safety;
-        }
-      }
-    }
-    if (promised(words, lex_->promise, lex_->refusals)) return HardList::Promise;
-    if (any_of(words, lex_->banned)) return HardList::Banned;
-    return std::nullopt;
+    const std::optional<HardList> hit = hard_of(*lex_, text, words, gentle_);
+    if (hit == HardList::Safety) return hit;
+    if (light_ && !light_keys_in(text, *light_).empty()) return HardList::Light;
+    return hit;
   }
 
-  // The reply's leading interjections (NPC §3.3's opener rule): at most one, from the persona's openers, not the last
-  // reply's; the others are stripped. A sentence of interjections alone keeps the next one leading (and check()
-  // holds it for that one).
+  // Whether the persona may open so now: neither of the last two replies shown began with one of its openers, and it is
+  // not the one used last, unless the persona has no other.
+  bool rested(std::uint8_t index) const {
+    if (!last_opener_) return true;
+    return since_opener_ >= kOpenerRest && (*last_opener_ != index || openers_.size() == 1);
+  }
+
+  // The reply's leading interjections (NPC §3.3's opener rule): at most one, from the persona's openers and rested;
+  // the others are stripped. A sentence of interjections alone keeps the next one leading (and check() holds it for
+  // that one).
   void openers(Sentence& sentence, LintVerdict& v) {
     const std::vector<std::string_view> tokens = tokens_of(sentence.text);
     std::size_t k = 0;
@@ -259,7 +292,7 @@ class Reply final : public ReplyLint {
       if (used_any_) {
         v.soft.push_back(SoftHit::Opener);  // a second one
         strip.push_back(true);
-      } else if (last_opener_ && *last_opener_ == index) {
+      } else if (!rested(index)) {
         v.soft.push_back(SoftHit::RepeatedOpener);
         strip.push_back(true);
         used_any_ = true;  // the reply began with one, though it was stripped
@@ -346,9 +379,11 @@ class Reply final : public ReplyLint {
   bool gentle_;
   bool archaic_;
   std::optional<std::uint8_t> last_opener_;
+  std::uint8_t since_opener_ = 0;
   std::array<std::uint8_t, 3> tics_used_;
   std::uint8_t name_uses_;
   std::optional<std::uint8_t> spent_;
+  std::shared_ptr<const LightKeys> light_;  // the keys that may fire in this reply; none: unchecked
   std::vector<std::string> openers_;
   std::vector<LexiconEntry> tics_;
   std::vector<std::uint8_t> tic_max_;
@@ -369,6 +404,10 @@ class Reply final : public ReplyLint {
 
 bool lexicon_matches(const std::vector<std::string>& words, const std::vector<LexiconEntry>& list) {
   return any_of(words, list);
+}
+
+std::optional<HardList> hard_hit(const Lexicon& lexicon, std::string_view text, Safety safety) {
+  return hard_of(lexicon, text, lint_words(text), safety == Safety::Gentle);
 }
 
 SpeechLint::SpeechLint(Lexicon lexicon) : lexicon_(std::make_shared<const Lexicon>(std::move(lexicon))) {}

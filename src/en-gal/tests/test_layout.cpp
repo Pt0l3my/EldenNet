@@ -88,15 +88,26 @@ values = { 0 = "Alpha", 1 = "Beta", 2 = "Gamma", 3 = "Delta", -1 = "Alpha" }
 [bits.kinds]
 values = { 4 = "modal", 16 = "main", 256 = "map" }
 
+[param_list]
+off = 0x40
+step = 0x10
+len = 5
+hops = [0x18]
+refs_off = 0x20
+status = "confirmed"
+
 [param.InventedParam]
 slot = 4
+rows = 12
 row_size = 0x20
 status = "confirmed"
 fields = { name_id = { off = 0x0, ty = "i32" }, team = { off = 0x4, ty = "u8" } }
 
 [fmg]
-indexing = "flat"
-group_stride = 12
+indexing = "loaded"
+hops = [0x0]
+groups_at = 0x28
+group_stride = 16
 npc_names = [40, 30, 4]
 place_names = [41]
 status = "confirmed"
@@ -200,8 +211,17 @@ TEST_CASE("a layout reads for the build the gate matched, with every table") {
   const ParamLayout* param = layout->find_param("InventedParam");
   REQUIRE(param != nullptr);
   CHECK(param->row_size == 0x20);
+  CHECK(param->rows == 12);
+  REQUIRE(layout->param_list().has_value());
+  CHECK(layout->param_list()->off == 0x40);
+  CHECK(layout->param_list()->step == 0x10);
+  CHECK(layout->param_list()->len == 5);
+  CHECK(layout->param_list()->hops == std::vector<std::uint32_t>{0x18});
+  CHECK(layout->param_list()->refs_off == 0x20);
   CHECK(param->fields.size() == 2);
-  CHECK(layout->fmg()->group_stride == 12);
+  CHECK(layout->fmg()->group_stride == 16);
+  CHECK(layout->fmg()->hops == std::vector<std::uint32_t>{0});
+  CHECK(layout->fmg()->groups_at == 0x28);
   CHECK(layout->dlrf()->name_ptr_off == 8);
   CHECK(layout->selftest().npc_name_ids == std::vector<std::uint32_t>{101, 102});
   CHECK(layout->max_copy_size() == 0x118);  // the largest copy and its far fields' bytes
@@ -247,6 +267,29 @@ TEST_CASE("a release build refuses leads; a dev build reads them and says so") {
                   "layout.toml: fmg", "is a lead"));
   CHECK(has_error(refusal(changed("object_size = 0x40\nstatus = \"confirmed\"", "object_size = 0x40")),
                   "layout.toml: task", "is a lead"));
+}
+
+TEST_CASE("a short array may lie far into its object, read by one copy of its own; a long one may not") {
+  const std::string near = "slots  = { off = 0x50, ty = \"array\", elem = \"Slot\", len = 3";
+  const auto far = load_layout(gated(),
+                               changed(near, "slots  = { off = 0x5BF0, ty = \"array\", far = true, elem = \"Slot\", len = 3"),
+                               kNeeds, LayoutMode::Release);
+  REQUIRE(far.has_value());
+  const ClassLayout* holder = far->find_class("Holder");
+  REQUIRE(holder != nullptr);
+  const FieldLayout* slots = holder->field("slots");
+  REQUIRE(slots != nullptr);
+  CHECK(slots->is_far);
+  CHECK(slots->off == 0x5BF0);
+  CHECK(slots->size == 0x30);
+  CHECK(slots->at() >= 0x100);
+  CHECK(slots->at() + slots->size <= holder->buffer_size());
+  CHECK(holder->far_bytes == 24 + 0x30);
+  const auto of = [&](const char* len) {
+    return changed(near, (std::string("slots  = { off = 0x5BF0, ty = \"array\", far = true, elem = \"Slot\", len = ") + len));
+  };
+  CHECK(load_layout(gated(), of("64"), kNeeds, LayoutMode::Release).has_value());  // 1024 bytes
+  CHECK(has_error(refusal(of("65")), "layout.toml: class.Holder.fields.slots.far", "an array of at most 1024 bytes"));
 }
 
 TEST_CASE("fields stay within their class, and what they name exists") {
@@ -379,6 +422,56 @@ TEST_CASE("everything the read groups need must be there, with its type") {
   CHECK(has_error(refusal(without_task), "layout.toml: task", "is missing"));
 }
 
+TEST_CASE("the param tables' list keeps to its form, and a table to its place in it") {
+  CHECK(has_error(refusal(changed("slot = 4\nrows = 12", "slot = 5\nrows = 12")), "layout.toml: param.InventedParam.slot",
+                  "is past the end of param_list"));
+  CHECK(has_error(refusal(changed("rows = 12\n", "")), "layout.toml: param.InventedParam.rows", "is missing"));
+  // A table of one row has no neighbours to measure a row's size between.
+  CHECK(refusal(changed("rows = 12", "rows = 1")).size() == 1);
+  CHECK(has_error(refusal(changed("hops = [0x18]", "hops = [0x1C]")), "layout.toml: param_list.hops[0]",
+                  "must be a multiple of 8"));
+  CHECK(has_error(refusal(changed("hops = [0x18]", "hops = [8, 8, 8, 8, 8]")), "layout.toml: param_list.hops",
+                  "has more than 4 steps"));
+  CHECK(has_error(refusal(changed("step = 0x10\nlen = 5", "step = 0x14\nlen = 5")), "layout.toml: param_list",
+                  "off and step are multiples of 8"));
+  CHECK(has_error(refusal(changed("refs_off = 0x20\nstatus = \"confirmed\"", "refs_off = 0x20\nstatus = \"lead\"")),
+                  "layout.toml: param_list", "is a lead, which a release build refuses"));
+  // No step at all: the entry's word is the block's own place.
+  const auto flat = load_layout(gated(), changed("hops = [0x18]", "hops = []"), kNeeds, LayoutMode::Release);
+  REQUIRE(flat.has_value());
+  CHECK(flat->param_list()->hops.empty());
+}
+
+TEST_CASE("the two tables of places keep to their form: both of them, each with its four fields") {
+  const std::string fields = "fields = { map = { off = 0x8, ty = \"u32\" }, pos = { off = 0xC, ty = \"vec3f\" }, "
+                             "name = { off = 0x18, ty = \"i32\" }, flag = { off = 0x4, ty = \"u32\" } }\n";
+  const auto table = [&](const std::string& key, const std::string& slot, const std::string& with) {
+    std::string all = with;
+    if (key == "graces") all.insert(all.find(" }\n"), ", area = { off = 0x1C, ty = \"i32\" }");
+    return "[place_rows." + key + "]\nslot = " + slot + "\nrows = 9\nrow_size = 0x20\nstatus = \"confirmed\"\n" + all;
+  };
+  const auto with = [](const std::string& rows) { return changed("[param_list]\n", rows + "[param_list]\n"); };
+  const auto both = load_layout(gated(), with(table("points", "2", fields) + table("graces", "3", fields)), kNeeds,
+                                LayoutMode::Release);
+  REQUIRE(both.has_value());
+  REQUIRE(both->place_rows().has_value());
+  CHECK(both->place_rows()->points.slot == 2);
+  CHECK(both->place_rows()->graces.slot == 3);
+  CHECK(both->place_rows()->graces.fields.size() == 5);
+  CHECK_FALSE(both->has_leads());
+  CHECK(has_error(refusal(with(table("points", "2", fields))), "layout.toml: place_rows.graces", "is missing"));
+  CHECK(has_error(refusal(with(table("points", "2", fields) + table("graces", "5", fields))),
+                  "layout.toml: place_rows.graces.slot", "is past the end of param_list"));
+  std::string other = fields;
+  other.replace(other.find("vec3f"), 5, "f32");
+  CHECK(has_error(refusal(with(table("points", "2", other) + table("graces", "3", fields))),
+                  "layout.toml: place_rows.points.fields", "must be map (u32), pos (vec3f), name (i32) and flag (u32)"));
+  std::string lead = table("graces", "3", fields);
+  lead.replace(lead.find("confirmed"), 9, "lead");
+  CHECK(has_error(refusal(with(table("points", "2", fields) + lead)), "layout.toml: place_rows.graces",
+                  "is a lead, which a release build refuses"));
+}
+
 TEST_CASE("the task, the provenance and the self-test ids keep to their forms") {
   CHECK(has_error(refusal(changed("run_slot = 2", "run_slot = 4")), "layout.toml: task.run_slot",
                   "must be below vtable_slots"));
@@ -411,8 +504,36 @@ TEST_CASE("the task, the provenance and the self-test ids keep to their forms") 
       "layout.toml: probe_record", "must be a relative path"));
   CHECK(has_error(refusal(changed("npc_param_ids = [7]", "npc_param_ids = [-7]")),
                   "layout.toml: selftest.npc_param_ids[0]", "must be between 0 and 4294967295"));
-  CHECK(has_error(refusal(changed("indexing = \"flat\"", "indexing = \"nested\"")), "layout.toml: fmg.indexing",
-                  "must be flat"));
+  for (const char* other : {"flat", "nested"}) {
+    CHECK(has_error(refusal(changed("indexing = \"loaded\"", std::string("indexing = \"") + other + "\"")),
+                    "layout.toml: fmg.indexing", "must be loaded"));
+  }
+  // The items' tables (K465): a list a kind, each a lead where the layout says so.
+  const std::string places = "place_names = [41]\n";
+  {
+    const std::string goods = places + "goods_names = [50, 51]\nash_names = [52]\n";
+    const auto layout = load_layout(gated(), changed(places, goods), kNeeds, LayoutMode::Release);
+    REQUIRE(layout.has_value());
+    CHECK(layout->fmg()->item_names[0] == std::vector<std::uint32_t>{50, 51});
+    CHECK(layout->fmg()->item_names[1].empty());
+    CHECK(layout->fmg()->item_names[4] == std::vector<std::uint32_t>{52});
+    CHECK_FALSE(layout->has_leads());
+    const std::string lead = changed(places, goods + "leads = [\"ash_names\"]\n");
+    CHECK(has_error(refusal(lead), "layout.toml: fmg.ash_names", "is a lead, which a release build refuses"));
+    const auto dev = load_layout(gated(), lead, kNeeds, LayoutMode::Dev);
+    REQUIRE(dev.has_value());
+    CHECK(dev->fmg()->item_leads == std::array<bool, 5>{false, false, false, false, true});
+    CHECK(dev->has_leads());
+    CHECK(has_error(refusal(changed(places, goods + "leads = [\"weapon_names\"]\n")), "layout.toml: fmg.leads[0]",
+                    "names no list of items' names that is here"));
+    CHECK(has_error(refusal(changed(places, places + "goods_names = [1, 2, 3, 4, 5, 6, 7, 8, 9]\n")),
+                    "layout.toml: fmg.goods_names", "has more than 8 tables"));
+  }
+  const std::string way = "hops = [0x0]\ngroups_at = 0x28\n";
+  CHECK(has_error(refusal(changed(way, "groups_at = 0x28\n")), "layout.toml: fmg.hops", "is missing"));
+  CHECK(has_error(refusal(changed(way, "hops = [0]\n")), "layout.toml: fmg.groups_at", "is missing"));
+  CHECK(has_error(refusal(changed(way, "hops = [4]\ngroups_at = 0x28\n")), "layout.toml: fmg.hops[0]",
+                  "must be a multiple of 8"));
   CHECK(has_error(refusal(changed("schema = 1", "schema = 3")), "layout.toml: schema", "must be between 1 and 2"));
   // Schema 2 is the build's table (test_table.cpp): it needs its provenance.
   CHECK(has_error(refusal(changed("schema = 1", "schema = 2")), "layout.toml: provenance", "is missing"));
@@ -473,4 +594,47 @@ TEST_CASE("check_layout makes load_layout's checks from builds.toml's entry, wit
   REQUIRE(notes.size() == 1);
   CHECK(notes[0] == "layouts/a.toml: bits.kinds: no field names this table");
   CHECK(note_layout(entry, lead, kNeeds, LayoutMode::Release).empty());
+}
+
+TEST_CASE("group_needs tells each read group's confirmed fields, leads and missing ones by name") {
+  BuildEntry entry;
+  entry.key = "9.8.7.0-ww";
+  const std::string text = std::string(kSample) + R"(
+[class.world_clock]
+copy_size = 0x20
+status = "confirmed"
+[class.world_clock.fields]
+hour = { off = 0x0, ty = "u8", group = "place" }
+minute = { off = 0x1, ty = "u8", group = "place", status = "lead" }
+)";
+  const std::vector<GroupNeeds> all = group_needs(entry, text, kNeeds, LayoutMode::Dev);
+  REQUIRE(all.size() == en::proto::kGroupCount);
+  const auto of = [&](std::string_view group) {
+    for (const GroupNeeds& n : all) {
+      if (en::proto::to_string(n.group) == group) return describe(n);
+    }
+    return std::string();
+  };
+  CHECK(of("place") ==
+        "place: 1 of 2 fields confirmed; leads: world_clock.minute; runs without: field_area.place_id");
+  CHECK(of("camera").find("0 of 3 fields confirmed; missing: ") != std::string::npos);
+  CHECK(of("camera").find("; runs without: view.aspect") != std::string::npos);
+  CHECK(of("status") == "status: status is off until S8 verifies it (O40)");
+  // The journey's number may be missing while the layout is being made, never in a release.
+  CHECK(of("player").find("; a release needs: save_data.ng_level") != std::string::npos);
+  // A group runs with every field it needs; in a release none of them may be a lead.
+  GroupNeeds place = all[static_cast<std::size_t>(en::proto::Group::Place)];
+  CHECK(place.runs(LayoutMode::Dev));
+  CHECK(!place.runs(LayoutMode::Release));
+  place.missing.push_back("world_clock.hour");
+  CHECK(!place.runs(LayoutMode::Dev));
+  place.missing.clear();
+  place.leads.clear();
+  CHECK(place.runs(LayoutMode::Release));
+  place.release.push_back("save_data.ng_level");
+  CHECK(place.runs(LayoutMode::Dev));
+  CHECK(!place.runs(LayoutMode::Release));
+  CHECK(!all[static_cast<std::size_t>(en::proto::Group::Status)].runs(LayoutMode::Dev));
+  // A file that does not pass says nothing here: its errors are check_layout's to tell.
+  CHECK(group_needs(entry, text, kNeeds, LayoutMode::Release).empty());
 }

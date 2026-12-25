@@ -1,0 +1,18 @@
+# A flag state of C9's test questions alone (tests/c9/c9.toml): the fixture state after_godrick, with the guide's
+# own road set as far as it goes at that state, since no fixture sets her accord and she would otherwise stand at
+# her first meeting at every state (Lore's sheet R2, note 1). Found from the talk scenarios' folder before the
+# fixture states, and outside the eleven that the knowledge lint and goldens walk.
+# Invented test data, our own: catalogue aliases and their values, every one verified in the pilot's catalogue;
+# an alias not listed reads false. No flag id and no text of the game.
+schema = 1
+state = "c9_melina_after_godrick"
+journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "roundtable"]    # the regions stood in so far (O207)
+
+[flags]
+"boss.margit" = true                 # the castle's gate (O207)
+"story.hub_open" = true              # the Hold's gate (O207)
+"boss.godrick" = true
+"runes.ge1" = true
+"melina.accord" = true               # her bargain taken, at the first graces
+"melina.hold_shown" = true           # she has brought them to the Hold, whose gate is open

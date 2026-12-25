@@ -1,10 +1,11 @@
-// The model calls' record (calls.hpp; PAGES §4.6.2's AI › Requests, §4.6.1's Model calls card) and Pause AI (D15;
+// The model calls' record (calls.hpp; PAGES §4.6.2's AI › Payloads, §4.6.1's Model calls card) and Pause AI (D15;
 // core.hpp's CoreInput::Pause): the ring's bounds and order, each purpose and outcome in PAGES' words, a reply's
 // regeneration and fallback as one row, the usage, PV4 (no unshown text, prompt, key or address in any row), and the
 // pause's L2, its refusal of every request, and the ladder's return. All data is invented.
 #include <doctest.h>
 
 #include <algorithm>
+#include <array>
 #include <set>
 #include <string>
 #include <vector>
@@ -143,7 +144,7 @@ TEST_CASE("each purpose and outcome has PAGES' words, and each its own name") {
     words.insert(proto::words(static_cast<CallPurpose>(i)));
     names.insert(proto::to_string(static_cast<CallPurpose>(i)));
   }
-  CHECK(words == std::set<std::string>{"reply", "own-initiative line", "call-out reply", "prepared-line batch",
+  CHECK(words == std::set<std::string>{"reply", "unasked line", "call-out reply", "prepared-line batch",
                                        "memory work", "self-test", "model list", "profile draft", "decision"});
   CHECK(names.size() == proto::kCallPurposes);
   words.clear();
@@ -331,7 +332,7 @@ TEST_CASE("an NPC's own lines: one row each, an own-initiative line's, never joi
 }
 
 TEST_CASE("a decision call: a row of its own from the core's note, ended by its pick; one not noted is no row") {
-  // ARCH §11.8: the addressee decision (NPC §9.2) is a call like any other on AI › Requests, as "decision".
+  // ARCH §11.8: the addressee decision (NPC §9.2) is a call like any other on AI › Payloads, as "decision".
   CallRecord calls;
   const auto pick = [](proto::RequestId id, proto::DecidedBy by, ErrorClass error, std::string provider) {
     proto::DecisionPick p;
@@ -378,6 +379,123 @@ TEST_CASE("a decision call: a row of its own from the core's note, ended by its 
   CHECK(late.attempts == 0);  // no Started came: it never left
   CHECK(late.total_ms == 3000);
   CHECK(calls.view().usage.failures == 0);
+}
+
+TEST_CASE("a prepared-line batch: a row of its own, pool filled when its lines went in, not shown when refused") {
+  // NPC §9.5 (pools part d): the job's call on AI › Payloads, the card's label as its speaker, no text.
+  CallRecord calls;
+  Outputs out;
+  out.calls.push_back(CallNote{CallNote::What::Batch, 31, 0, 0, "bark_pool", "Ragged watchman", {}});
+  out.calls.push_back(CallNote{CallNote::What::Batch, 32, 0, 0, "bark_pool", "Ragged watchman", {}});
+  out.calls.push_back(CallNote{CallNote::What::Batch, 33, 0, 0, "bark_pool", "Ragged watchman", {}});
+  record_step(calls, out, 1000);
+  for (const proto::CallRow& row : calls.view().rows) CHECK(row.outcome == CallOutcome::Waiting);
+  calls.event(ended(31), 2000);
+  calls.event(ended(32), 2100);
+  calls.event(ended(33, ErrorClass::TotalTimeout), 2200);
+  CHECK(calls.view().rows[2].outcome == CallOutcome::Answered);  // until the core judged its lines
+  out = Outputs{};
+  out.calls.push_back(CallNote{CallNote::What::Filled, 31, 0, 0, {}, {}, {}});
+  out.calls.push_back(CallNote{CallNote::What::Withheld, 32, 0, 0, {}, {}, {}});
+  out.calls.push_back(CallNote{CallNote::What::Filled, 99, 0, 0, {}, {}, {}});  // no row: nothing
+  record_step(calls, out, 2300);
+  const auto& rows = calls.view().rows;
+  REQUIRE(rows.size() == 3);
+  const proto::CallRow& filled = rows[2];
+  CHECK(filled.purpose == CallPurpose::PreparedBatch);
+  CHECK(filled.slot == "bark_pool");
+  CHECK(filled.speaker == "Ragged watchman");
+  CHECK(filled.outcome == CallOutcome::PoolFilled);
+  CHECK(filled.text.empty());
+  CHECK(filled.provider == "invented-cloud");
+  CHECK(rows[1].outcome == CallOutcome::NotShown);
+  CHECK(rows[0].outcome == CallOutcome::TimedOut);
+  CHECK(calls.view().usage.failures == 1);
+  CHECK(calls.traces().summary.calls == 0);  // a batch is no line: not traced
+  CHECK(calls.traces().rows.empty());
+}
+
+TEST_CASE("a call-out's reply: a row that shows its line, or keeps what came of the answer a written line stood in for") {
+  // NPC §9.7: the call is noted as it is made, and its line as it shows; a written line in its place has no text here.
+  CallRecord calls;
+  Outputs out;
+  for (const std::uint64_t id : {41, 42, 43}) {
+    out.calls.push_back(CallNote{CallNote::What::CallOut, id, 0, 0, "bark_live", "Castle soldier", {}});
+  }
+  record_step(calls, out, 1000);
+  for (const proto::CallRow& row : calls.view().rows) {
+    CHECK(row.purpose == CallPurpose::CallOut);
+    CHECK(row.speaker == "Castle soldier");
+    CHECK(row.outcome == CallOutcome::Waiting);
+  }
+  calls.event(ended(41), 1600);
+  calls.event(ended(42), 1700);
+  calls.event(ended(43, ErrorClass::TotalTimeout), 4000);
+  out = Outputs{};
+  out.calls.push_back(CallNote{CallNote::What::Withheld, 42, 0, 0, {}, {}, {}});  // it broke a rule
+  out.calls.push_back(CallNote{CallNote::What::Shown, 41, 0, 0, {}, {}, "None that you may pass."});
+  out.calls.push_back(CallNote{CallNote::What::Shown, 42, 0, 0, {}, {}, {}});
+  out.calls.push_back(CallNote{CallNote::What::Shown, 43, 0, 0, {}, {}, {}});
+  out.calls.push_back(CallNote{CallNote::What::Shown, 99, 0, 0, {}, {}, "Nobody's."});  // no row: nothing
+  record_step(calls, out, 4100);
+  const auto& rows = calls.view().rows;
+  REQUIRE(rows.size() == 3);
+  CHECK(rows[2].outcome == CallOutcome::Shown);
+  CHECK(rows[2].text == "None that you may pass.");
+  CHECK(rows[1].outcome == CallOutcome::NotShown);
+  CHECK(rows[1].text.empty());
+  CHECK(rows[0].outcome == CallOutcome::TimedOut);
+  CHECK(rows[0].text.empty());
+}
+
+TEST_CASE("the light check's catches: counted by what came of each on the call's row, short ids only (K286 h)") {
+  // O224: a reply's catch by its conversation and reply, any other call's by its request; at most three ids, sorted,
+  // none twice; a note with no row, or naming no end, still counts nothing wrongly.
+  CallRecord calls;
+  calls.note(sent_note(7, 1, 1), 1000);
+  calls.note(CallNote{CallNote::What::Light, 7, 1, 1, "again", {}, "b22222"}, 1100);
+  calls.note(CallNote{CallNote::What::Light, 8, 1, 1, "aside", {}, "a11111 b22222"}, 1200);  // its regeneration's
+  CHECK(only(calls).light == std::array<std::uint32_t, proto::kLightEnds>{1, 1, 0, 0});
+  CHECK(only(calls).light_ids == std::vector<std::string>{"a11111", "b22222"});
+  calls.note(CallNote{CallNote::What::Light, 7, 1, 1, "cut", {}, "c33333 d44444"}, 1300);
+  CHECK(only(calls).light_ids == std::vector<std::string>{"a11111", "b22222", "c33333"});  // three at most, the first
+  CHECK(only(calls).light[static_cast<std::size_t>(proto::LightEnd::Cut)] == 1);
+  CHECK(only(calls).text.empty());  // never shown text
+  Outputs out;
+  out.calls.push_back(CallNote{CallNote::What::Batch, 31, 0, 0, "bark_pool", "Ragged watchman", {}});
+  out.calls.push_back(CallNote{CallNote::What::Light, 31, 0, 0, "dropped", {}, "e55555"});
+  out.calls.push_back(CallNote{CallNote::What::Light, 31, 0, 0, "dropped", {}, "e55555"});
+  out.calls.push_back(CallNote{CallNote::What::Light, 99, 0, 0, "dropped", {}, "f66666"});  // no row: nothing
+  record_step(calls, out, 1400);
+  const auto& rows = calls.view().rows;
+  REQUIRE(rows.size() == 2);
+  CHECK(rows[0].purpose == CallPurpose::PreparedBatch);
+  CHECK(rows[0].light[static_cast<std::size_t>(proto::LightEnd::Dropped)] == 2);
+  CHECK(rows[0].light_ids == std::vector<std::string>{"e55555"});
+  CHECK(proto::light_end_of("again") == proto::LightEnd::Again);
+  CHECK_FALSE(proto::light_end_of("lost").has_value());
+  CHECK(std::string(proto::words(proto::LightEnd::Aside)) == "turned aside");
+}
+
+TEST_CASE("the names read for what was typed: on the reply's row, each once, four at most (Lore's B87)") {
+  CallRecord calls;
+  const auto read = [](proto::RequestId request, std::string typed, std::string name) {
+    return CallNote{CallNote::What::NameRead, request, 1, 1, {}, {}, std::move(typed), std::move(name)};
+  };
+  calls.note(read(7, "malania", "malenia"), 900);  // no row yet: nothing
+  calls.note(sent_note(7, 1, 1), 1000);
+  CHECK(only(calls).names_read.empty());
+  calls.note(read(7, "malania", "malenia"), 1000);
+  calls.note(read(8, "malania", "malenia"), 1200);  // its regeneration's
+  calls.note(read(7, "radan", "radahn"), 1200);
+  CHECK(only(calls).names_read == std::vector<proto::NameRead>{{"malania", "malenia"}, {"radan", "radahn"}});
+  for (const char* typed : {"godrik", "rany", "blaid"}) calls.note(read(7, typed, "x"), 1300);
+  CHECK(only(calls).names_read.size() == proto::kCallNamesRead);
+  CHECK(only(calls).text.empty());  // never shown text
+  CallRecord other;
+  other.note(sent_note(7, 1, 1), 1000);
+  other.note(read(7, std::string(80, 'a'), "malenia"), 1000);
+  CHECK(only(other).names_read[0].typed == std::string(proto::kCallNameMaxBytes, 'a'));
 }
 
 TEST_CASE("the self-test, the model lists and a profile draft: answered, each by its purpose") {

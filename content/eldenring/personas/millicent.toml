@@ -1,14 +1,13 @@
 # Millicent, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's
 # note docs/authoring/lore/npcs/millicent.md), never from the game's text. A young woman sick with the scarlet rot,
-# earnest even in her pain and past helping herself. An unbound draft: the persona index gives her no NpcParam row yet,
-# so nothing resolves her in game until S1 captures her rows and S6 reads her block (her stage track came with S14.1.c,
-# 2026-12-11). Only what a stranger meets at the first meeting is here: that she is a swordswoman (when she can stand),
-# the needle and the sage who sends it, her road north, her sisters, her end and who brought the rot wait for her stages
-# (levels 2 and 3; Lore's note; tracks rule 6), so no field names a tie to that one. She has no `seeks`: her note holds
-# none at the first meeting, and her sickness is hers to say, in her claims. The church is her first stage's place, in
-# its road and `at` (WHY§982). No title: none is held in our notes (O196). What she is and whom she serves, and her
-# tags, are Lore's values, verbatim (O193); her [belongs] table is Lore's, as tried on sheet P7. Read field by field on
-# Lore's P9 sheet (O43, O45, O46, O194).
+# earnest even in her pain and past helping herself. Bound by identity/personas.toml, each row held to its name by the
+# names' check (DP38; her stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is
+# here: that she is a swordswoman (when she can stand), the needle and the sage who sends it, her road north, her
+# sisters, her end and who brought the rot wait for her stages (levels 2 and 3; Lore's note; tracks rule 6), so no field
+# names a tie to that one. She has no `seeks`: her note holds none at the first meeting, and her sickness is hers to
+# say, in her claims. The church is her first stage's place, in its road and `at` (WHY§982). No title: none is held in
+# our notes (O196). What she is and whom she serves, and her tags, are Lore's values, verbatim (O193); her [belongs]
+# table is Lore's, as tried on sheet P7. Read field by field on Lore's P9 sheet (O43, O45, O46, O194).
 id = "millicent"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -17,6 +16,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # and P23-the-fifteenth-batch the stage track (S14.1.c).
 review = "P32-the-sweep-of-places"
 display_name_fallback = "Millicent"
+seen_as = "a sickly young woman who has lost her right arm"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
 reply_words_max = 25
@@ -35,7 +35,7 @@ stirs = ["kindness shown her",
 
 [public]
 summary = "A young woman sick with the scarlet rot, earnest even in her pain, and grateful for any kindness."
-appearance = "A young woman, worn by long sickness."
+appearance = "A young woman, worn by long sickness, who has lost her right arm."
 role = "a young woman who bears the rot"
 what_they_are = "A young woman who bears the scarlet rot, earnest and plain in speech, and grateful for any kindness."
 
@@ -52,14 +52,27 @@ cadence = "Quiet and earnest, in plain, sincere sentences."
 diction = "Plain, sincere words of a young woman."
 deflection = "Gently asks to leave it, and turns to thanks."
 openers = ["Oh", "Ah"]
-tics = [ { text = "Thank you, truly", max_per_conversation = 1 } ]
+tics = [ { text = "if I may be plain", max_per_conversation = 1 } ]
 
 # The lore she holds is derived from [belongs] below (proposal 0009); words of her own alone would go in
 # knowledge/npcs/millicent.toml (proposal 0006), written by the Lore session.
 
+[companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
+skills = "A slender curved sword, quick and light on her feet. Now and then she leaves the ground and comes down in a whirl of cuts that few can stand before."
+beside = "Watches over whoever fights beside her, is thankful for every opening made for her, and says nothing of her own pain until it slows her."
+
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Oh. Hello.", "Ah. Someone has come.", "Oh... good day to you."]
 beckon = ["A moment, please.", "Please, a word.", "Wait, please. A moment."]
+# The combat keys (NPC §9.11): Lore's sheet B88.
+engaged     = ["My hand is steady. Let's begin.", "I won't falter. Come.", "Forgive me. I must fight."]
+struck_hard = ["Ah! That hurt.", "Oh... a cruel blow.", "I felt that. I'm still standing."]
+low_hp      = ["I've borne worse than this.", "Please... a little longer.", "I won't fall here. I won't."]
+ally_fell   = ["Oh, no. No, please.", "Fallen... I'm so sorry.", "Rest now. I'll fight on."]
+foe_fell    = ["It's over. What a relief.", "There. It's done.", "Be at peace."]
+status_self = ["I know this feeling too well.", "My body won't obey me. Not now.", "It's spreading. I can bear it."]
+status_warn = ["You're unwell. Please, tend to it.", "Please, step back and heal.", "Don't just bear that. See to it."]
+answer      = ["Yes. I hear you.", "I'm here.", "Thank you. I understand."]
 
 [awareness]                         # MEM §12.2
 home = ["caelid"]
@@ -69,6 +82,11 @@ news = "close"                      # O30: code only, never rendered
 ground = []
 heard  = ["caelid"]                 # bedridden at first: the land beyond the church is hers only as told (O203)
 kinds  = ["folk"]
+
+[[belongs.tie]]                      # the old man speaks of her to travellers (B63); she is told of him by his own acts
+to     = "lore.figures.as_found.gowry"
+when   = ["false"]
+inside = true
 
 [[belongs.tie]]                     # what she holds from where she lies: the rot country around her
 to = "lore.places.caelid.rot_country"
@@ -122,45 +140,53 @@ to     = "lore.figures.golden_lineage.malenia#carried"
 when   = ["false"]
 inside = true
 
+[[belongs.tie]]                     # where her road ends: she goes to it before she has seen it (B65)
+to      = "lore.places.haligtree.tale"
+when    = ["since('snows')"]
+spoiler = 3
+
+
 [[stages]]
 id = "in_the_church"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q4), never rendered
+forbid = ["whom she is bound to, and seeks in the north", "how her road ends"]
 at = "caelid"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You lie sick with the scarlet rot in a ruined church above Caelid's sealed town, too weak now to help yourself."
-where = "in a ruined church above the sealed town"
+where = "in the Church of the Plague, a ruin above the sealed town of Sellia"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "earnest, grateful"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The sick girl"
 journey = "She lay in a church above the sealed town, far gone with the rot, and warned the Tarnished away."
 
-# Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §15, §19 and §20). No research gives her steps a
-# number yet, so her aliases are at id 0 and never read in game (O209). She hides nothing and knows less: no line of hers says what the sage is
-# or intends, nor names the one she goes north for, whom she works out as she goes (§15). Her stop at the windmill
-# village is taken as needed before the snows (F16). The places she reaches are hers from the stage that stands there,
-# by their own criteria. Dead, or fought against, she has no line (§15).
+# Her track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §15, §19 and §20). The numbers found so far stand in the
+# catalogue (B59, en-0076); a step of her without one is never read in game (O209). She hides nothing and knows less:
+# no line of hers says what the sage is or intends, nor names the one she goes north for, whom she works out as she
+# goes (§15). Her stop at the windmill village is taken as needed before the snows (F16). The places she reaches are
+# hers from the stage that stands there, by their own criteria. Dead, or fought against, she has no line (§15).
 
 [[stages]]
 id = "healed"
-when = "flag('millicent.healed')"    # no lead yet (id 0; tracks.md §15): the needle given to her
+when = "passed('millicent.healed')"   # LIKELY (B59; tracks.md §15): the needle given to her; kept (B59)
 road = "This Tarnished brought you a needle that holds the rot in you in check. You can stand again, and you mean to leave the church."
-where = "in the ruined church above the sealed town"
+where = "in the Church of the Plague, a ruin above the sealed town of Sellia"
 mood = "grateful, hopeful"
 journey_title = "The needle"
 journey = "Given a needle that held the rot in her in check, she could stand again, and meant to leave the church."
 
 [[stages]]
 id = "at_the_shack"
-when = "flag('millicent.at_shack')"  # no lead yet (id 0; tracks.md §15): she stands in the sage's place
-road = "You are at the old sage's shack, and he is away. You are going north."
-where = "in the old sage's shack"
+when = "passed('millicent.at_shack')" # read in the scripts (en-0076; tracks.md §15): she stands in the sage's place
+road = "You have come to a shack in Caelid that you half know, though you cannot say from when, and nobody is there. You are going north."
+where = "in an empty shack on Caelid's rotted ground"
 mood = "earnest, resolved"
 journey_title = "Setting out"
 journey = "She stood in the old sage's shack while he was away, and said she was going north."
 
 [[stages]]
 id = "on_plateau"
-when = "flag('millicent.on_plateau')"  # no lead yet (id 0; tracks.md §15)
+when = "passed('millicent.on_plateau')" # read in the scripts (en-0076; tracks.md §15)
 at = "altus"
 road = "You have come north as far as the Altus Plateau."
 where = "on the Altus Plateau"
@@ -170,7 +196,8 @@ journey = "She was met on the Altus Plateau, come that far north."
 
 [[stages]]
 id = "armed"
-when = "flag('millicent.armed')"     # no lead yet (id 0; tracks.md §15): the made limb given to her
+seen_as = "a young woman with a golden arm"
+when = "passed('millicent.armed')"     # B59 (tracks.md §15): the made limb given to her
 at = "altus"
 road = "This Tarnished brought you a made limb in place of the one you lack, and you can fight again."
 where = "on the Altus Plateau"
@@ -180,17 +207,17 @@ journey = "Given a made limb in place of the one she lacked, she could fight aga
 
 [[stages]]
 id = "windmill"
-when = "flag('millicent.at_windmill')"  # no lead yet (id 0; tracks.md §15; F16)
+when = "passed('millicent.at_windmill')" # read in the scripts (en-0076; tracks.md §15)
 at = "altus"
 road = "You are at the windmill village on the plateau's heights. The apostle in flayed skin who held it is dead."
-where = "in the windmill village on the plateau's heights"
+where = "in Dominula, the windmill village in the north of the Altus Plateau"
 mood = "earnest, watchful"
 journey_title = "The windmill village"
 journey = "She stood in the windmill village on the plateau's heights, after the apostle in flayed skin who held it was dead."
 
 [[stages]]
 id = "snows"
-when = "flag('millicent.in_snows')"  # no lead yet (id 0; tracks.md §15)
+when = "passed('millicent.in_snows')" # read in the scripts (en-0076; tracks.md §15)
 at = "mountaintops"
 road = "You have come as far as the Mountaintops of the Giants, and you are bound further north still: there is one there to whom you mean to give something back."
 where = "on the Mountaintops of the Giants"
@@ -200,7 +227,8 @@ journey = "She was met on the Mountaintops of the Giants, bound further north to
 
 [[stages]]
 id = "at_the_tree"
-when = "flag('millicent.at_tree')"   # no lead yet (id 0; tracks.md §15)
+when = "passed('millicent.at_tree')" # read in the scripts (en-0076; tracks.md §15)
+hears = "sky"                       # the hidden city in the far north: open sky, no word of the road; later stages inherit it (W1 §1)
 at = "haligtree"
 road = "You have reached the Haligtree, and wait in a prayer room in the city about its trunk."
 where = "in a prayer room in the city about the Haligtree's trunk"
@@ -210,10 +238,11 @@ journey = "She waited in a prayer room in the city about the Haligtree's trunk."
 
 [[stages]]
 id = "after_sisters"
-when = "flag('millicent.sisters_beaten')"  # no lead yet (id 0; tracks.md §15): the Tarnished fought for her
+when = "passed('millicent.sisters_beaten')"  # LIKELY by its item (B59; tracks.md §15): the Tarnished fought for her
 at = "haligtree"
 road = "Your four sisters came to kill you; this Tarnished stood with you. You mean to take out the needle and end as yourself, not as something the rot has changed."
 where = "sitting by a pool of rot in the city about the Haligtree's trunk"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "calm, resolved"
 journey_title = "The sisters"
 journey = "After the Tarnished stood with her against her four sisters, she said she would take the needle out herself, and end as herself."

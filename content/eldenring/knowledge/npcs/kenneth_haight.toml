@@ -33,3 +33,13 @@ when    = ["during('new_court')"]
 spoiler = 3
 lexicon = ["Limgrave"]
 text    = "You have found Limgrave the lord you were looking for, and you stand behind her seat in the storm castle."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "castle_own"
+block     = "news"
+by        = "own"
+when      = ["since('new_court')"]
+news      = "w:castle_fallen"
+spoiler   = 2

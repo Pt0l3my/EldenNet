@@ -312,3 +312,70 @@ TEST_CASE("pacer: NPC 9.11's busy fight, line for line, both cases") {
     for (std::size_t i = 1; i < lines.size(); ++i) CHECK(lines[i].first - lines[i - 1].first >= 2.5 - 1e-9);
   }
 }
+
+TEST_CASE("pacer: a refusal names its rule and when that rule lets go by itself") {
+  Pacer p;
+  Pacing pace;
+  pace.gap_s = 6;
+  pace.group_gap_s = 12;
+  pace.fight_max = 2;
+  p.set(pace);
+  const auto ask = [](std::string key, std::uint64_t group, std::uint64_t speaker) {
+    return combat(0, std::move(key), group, speaker, 1000);
+  };
+  CHECK(p.why(ask("struck|a", 1, 1), at(0)) == PaceWhy{});
+  PaceRequest first = ask("struck|a", 1, 1);
+  p.add(first);
+  REQUIRE(p.step(at(0), kAll));
+  // The key first, then the gap, then the group's gap, then the window.
+  CHECK(p.why(ask("struck|a", 1, 1), at(1)) == PaceWhy{PaceHold::Cooldown, 20'000});
+  CHECK(p.why(ask("struck|b", 2, 2), at(1)) == PaceWhy{PaceHold::Gap, 6'000});
+  CHECK(p.why(ask("struck|b", 1, 2), at(7)) == PaceWhy{PaceHold::GroupGap, 12'000});
+  CHECK(p.why(ask("struck|b", 2, 2), at(7)) == PaceWhy{});
+  p.add(ask("struck|b", 2, 2));
+  REQUIRE(p.step(at(7), kAll));
+  CHECK(p.why(ask("struck|c", 3, 3), at(14)) == PaceWhy{PaceHold::Window, 60'000});  // the first line's slot frees
+  CHECK(p.why(ask("struck|c", 3, 3), at(60)) == PaceWhy{});
+  // A call out holds its key and a slot, for as long as it takes: no time is known.
+  Pacer q;
+  q.set(pace);
+  const PaceRequest own = ask("greet|p", 0, 9);
+  REQUIRE(q.reserve(own, at(0)));
+  CHECK(q.why(ask("greet|p", 0, 9), at(1)) == PaceWhy{PaceHold::Asked, 0});
+  // admissible() and why() are one answer.
+  for (double t = 0; t < 70; t += 0.5) {
+    const PaceRequest r = ask("struck|a", 1, 1);
+    CHECK(p.admissible(r, at(t)) == (p.why(r, at(t)).hold == PaceHold::None));
+  }
+  CHECK(std::string(to_string(PaceHold::GroupGap)) == "group_gap");
+}
+
+TEST_CASE("pacer: a step says which waiting requests it let go, and why") {
+  using Why = Pacer::Gone::Why;
+  Pacer p;
+  Pacing pace;
+  pace.gap_s = 6;
+  p.set(pace);
+  p.add(combat(0, "", 1, 1));
+  const PaceRequest beaten = combat(0, "", 1, 2);  // its group's second
+  p.add(beaten);
+  REQUIRE(p.step(at(0), kAll));
+  REQUIRE(p.gone().size() == 1);
+  CHECK(p.gone()[0].id == beaten.id);
+  CHECK(p.gone()[0].why == Why::Beaten);
+  const PaceRequest late = combat(1, "", 2, 3);
+  p.add(late);
+  CHECK_FALSE(p.step(at(1), kAll));
+  CHECK(p.gone().empty());  // it waits
+  CHECK_FALSE(p.step(at(4), kAll));
+  REQUIRE(p.gone().size() == 1);
+  CHECK(p.gone()[0].id == late.id);
+  CHECK(p.gone()[0].why == Why::Late);
+  CHECK(p.gone()[0].pace == PaceWhy{PaceHold::Gap, 6'000});  // what kept it waiting
+  p.add(combat(4, "", 2, 3));
+  CHECK_FALSE(p.step(at(4), [](const PaceRequest&) { return false; }));
+  REQUIRE(p.gone().size() == 1);
+  CHECK(p.gone()[0].why == Why::Held);
+  CHECK_FALSE(p.step(at(5), kAll));
+  CHECK(p.gone().empty());  // each told once
+}

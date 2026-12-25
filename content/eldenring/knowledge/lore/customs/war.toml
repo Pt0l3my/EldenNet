@@ -18,10 +18,34 @@ text    = "The hosts hold their ground behind stakes and barricades, with great 
 
   [[entry.part]]
   id      = "horns"
-  topics  = ["war horn", "sentry", "alarm"]
+  topics  = ["war horn", "sentry", "the alarm", "sound a horn"]
   text    = "A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers."
 
   [[entry.part]]
   id      = "fields"
   topics  = ["battlefield", "sword graves", "old battle"]
   text    = "Old battlefields lie as they were left, thick with swords standing in the ground."
+
+  # B49: the white masks, as the hosts knew them.
+  [[entry.part]]
+  id      = "surgeons"
+  topics  = ["white mask", "surgeon", "war surgeon"]
+  text    = "Surgeons in white masks used to walk the field after a battle, and gave a quick end to those past mending."
+
+# B27: the great arenas. The jar before Caelid's is places/caelid's.
+[[entry]]
+id      = "lore.customs.war.arenas"
+audience = ["kind:warrior", "kind:folk~rumour", "kind:learned~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["arena", "colosseum", "duel"]
+src     = ["lore-note:customs.war.arenas"]
+content = "base"
+drafted = "assisted"
+review  = "B27-what-the-roster-is-asked"
+text    = "A great round arena stands in the north of Limgrave, and there are others in the lands beyond."
+
+  [[entry.part]]
+  id      = "rite"
+  topics  = ["rite of battle", "fights in the arena", "gladiator", "duelist"]
+  text    = "The fights once held in the great arenas were a rite as much as a contest."

@@ -13,12 +13,11 @@ bark_words_max = 10
 lexicon = []
 ambient = true
 replies = true
-hostile_default = true
 what_they_are = "A soldier of the royal capital's guard, proud of the city's old glory and sure its gates will hold."
 allegiance = "the throne of the capital and the order it keeps"
-home = "the streets, gates and long stairways of the royal capital"
+home = "the streets and gates of the royal capital, and the camps it keeps beyond its walls"
 knows = [
-  "The capital's gates have held through every siege.",
+  "The capital's gates have held against every army sent at them.",
   "Outsiders are watched from the moment they arrive.",
   "The guard is paid on time, unlike the soldiers of the provinces.",
   "Order in the streets matters more than mercy.",
@@ -40,7 +39,7 @@ subjects = [
 [[variants]]
 id = "proud"
 weight = 3
-temperament = "Haughty and certain; looks down on anyone from outside the walls."
+temperament = "Haughty and certain; looks down on anyone from outside the walls, and says so to their face in few words."
 yields = "Fights on out of pride."
 
 [[variants]]
@@ -51,7 +50,7 @@ yields = "Gives ground slowly."
 
 [seed]
 engaged = [
-  "Outsider in the streets! To arms!",
+  "An outsider! To arms!",
   "Seize it! For the throne!",
   "Shields up, it's armed!",
 ]
@@ -86,7 +85,7 @@ answer = [
   "Agreed. Keep your post.",
 ]
 status_self = [
-  "This sickness... it burns...",
+  "This sickness... it will not pass...",
   "My strength is leaving me...",
   "What is this curse on me?",
 ]

@@ -5,7 +5,8 @@
 // - **The content.** `flags/catalog.toml` (MEM §6.1: our aliases for the game's flags, each a lead until S6 verifies
 //   it), `regions.toml` (NPC §9.5's keys and their Sky column), `world/stages.toml` (the nine states of the land, MEM
 //   §12.4) and `world/tracks.toml` (tracks owned by no persona). A pack without them knows nothing of the world.
-// - **Predicates** (MEM §6.5, §6.6): `flag('alias')`, `boss('x')` (the alias `boss.x`), `stage('t', 's')` (t has reached
+// - **Predicates** (MEM §6.5, §6.6): `flag('alias')`, `passed('alias')` (a flag of the kind state, set now or seen
+//   set earlier this journey: the game takes a step's flag back at the next one), `boss('x')` (the alias `boss.x`), `stage('t', 's')` (t has reached
 //   s: that stage's `when`), `world('x')`, `region('key')`, `runes >= n` (the great runes, through `runes.ge<n>`),
 //   `journey >= n`, `true`, `false`, with `!`, `&&` and `||`, in three values (Kleene's). An alias the catalogue lacks,
 //   a raw number, `knows()` (the KB's, v0.3), a cycle of `stage()` or `world()`, or a world stage's `when` with `!`,
@@ -31,25 +32,31 @@
 // §12.10), the alias table's renames and grace flags.
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "en/core/content.hpp"
+#include "en/core/spelling.hpp"
 #include "en/core/identity.hpp"  // Realm
 #include "en/core/prompt.hpp"    // Standing
+#include "en/core/step_watch.hpp"
 #include "en/core/units.hpp"
+#include "en/proto/book.hpp"
 #include "en/proto/expected.hpp"
 #include "en/proto/snapshot.hpp"
+#include "en/proto/world_news.hpp"
 
 namespace en::core {
 
 enum class Tri : std::uint8_t { F, U, T };
 [[nodiscard]] const char* to_string(Tri v) noexcept;  // "F", "U", "T"
 
-inline constexpr std::string_view kCataloguePath = "flags/catalog.toml";
+inline constexpr std::string_view kBodiesPath = "flags/bodies.toml";  // the steps' bodies (step_watch.hpp)
 inline constexpr std::string_view kRegionsPath = "regions.toml";
 inline constexpr std::string_view kWorldStagesPath = "world/stages.toml";
 inline constexpr std::string_view kTracksPath = "world/tracks.toml";
@@ -77,7 +84,18 @@ struct CatalogueFlag {
   bool dlc = false;
   bool core = false;
   std::vector<std::string> match;  // boss aliases: the words that offer slew:<boss> (MEM §2.5)
+  std::vector<std::size_t> proved_by;  // the later steps, by their place in `flags`, that this one came before
+  // A step the game marks by no flag of its own, made of others by their places in `flags`: it has come when all of
+  // `when_set` are set and none of `when_clear` is. It has no id; passed() remembers it as it does any step.
+  std::vector<std::size_t> when_set;
+  std::vector<std::size_t> when_clear;
+  [[nodiscard]] bool made() const noexcept { return !when_set.empty(); }
 };
+
+// The latch's key of a step, kept once it was seen set in a journey (FlagState::passed; StorePath::reached): it stands
+// beside the regions stood in, whose keys never look like it. A step made of others has no number, and goes by its alias
+// (a key is 32 characters at most: kMadeAliasMax).
+[[nodiscard]] std::string passed_key(const CatalogueFlag& f);
 
 struct Catalogue {
   std::vector<CatalogueBlock> blocks;
@@ -89,7 +107,8 @@ struct Catalogue {
   // O209 a record of a check in game, which gates nothing.
   [[nodiscard]] bool verified(std::size_t flag, Realm realm) const noexcept;
   // Whether the realm reads the alias (O209): any alias with an id from research, verified in game or not; one with no
-  // id never; a test alias (`ci:` evidence) in the eval's realm alone.
+  // id never, but one made of others when each of those is read; a test alias (`ci:` evidence) in the eval's realm
+  // alone.
   [[nodiscard]] bool read(std::size_t flag, Realm realm) const noexcept;
 };
 
@@ -97,12 +116,29 @@ struct Catalogue {
 
 struct Region {
   std::string key;
+  std::string name;  // what the encyclopedia's page calls it (proposal 0015 §5); empty when no record names it
   bool sky = false;
+  std::vector<std::string> beside;  // the regions it borders, each naming it in turn
   // O207's gate (knowledge/floors.toml): the program of the event that opens this part of the game, which reached()
   // asks beside the latch. None when the gate is `open` (the part is open from the start) or not set; `gated` tells
   // the two apart, for the lint.
   std::optional<std::size_t> gate;
   bool gated = false;
+};
+
+// One of a region's `maps` in regions.toml: a whole area of the game's maps ("m13"), or one block of it ("m11_10"),
+// which goes before its area's.
+struct RegionMap {
+  std::uint8_t area = 0;
+  std::optional<std::uint8_t> block;
+  std::size_t region = 0;  // its place in regions()
+};
+
+// One of a region's `areas`: a number the game gives a stretch of the land, which each of its sites of grace carries.
+// For where no map tells: the open world, whose maps hold parts of several regions, and the caves beneath it.
+struct RegionArea {
+  std::uint32_t area = 0;
+  std::size_t region = 0;
 };
 
 enum class Reach : std::uint8_t { Everywhere, Region, Linked };
@@ -127,6 +163,9 @@ struct WorldStage {
   // A stage with a boss: the one who fell, a noun phrase in our own words by place and deed ("the one who ruled
   // ..."), for block 8's template to tell a proved slew:<boss> claim as known (MEM §2.5, §12.7; WHY§802). Empty: none.
   std::string fallen;
+  // The profile this news is of: it never comes to them as news, near, by word or by the sky. A tie or a segment of
+  // their own still tells them, and their own `knows_when`, in their own words. Empty: nobody's.
+  std::string about;
   std::size_t source_line = 0;
 };
 
@@ -166,11 +205,20 @@ struct FlagState {
   std::uint8_t journey = 1;              // the journey (NG+ cycle), 1 to 8
   std::optional<std::string> region;     // the Tarnished's region key: the snapshot's place (O198); none until the
                                          // place group maps blocks to regions.toml's keys (S2)
+  std::vector<std::string> beside;       // that region's neighbours, where the nearest site of grace alone gives it:
+                                         // one of them may be meant (O219's guard); empty where the map gives it
   std::vector<std::uint8_t> reached;     // per region of regions.toml: 1 once the Tarnished has stood in it this
                                          // journey (O207's latch, kept with the playthrough); reached() reads
                                          // Unknown while none is set, as nothing has been read of where they went
+  std::vector<std::uint8_t> passed;      // per catalogue flag of the kind state: 1 once it has been read as set this
+                                         // journey, now or earlier (kept as `reached` is). The game takes a step's flag
+                                         // back at the next one, so flag() says "now" and passed() "by now". A
+                                         // step its `proved_by` proves has passed too, though never read itself
 
   [[nodiscard]] Tri flag(std::size_t i) const noexcept;
+  // What passed() reads: True once the step has shown or a later one proves it, whatever its flag says now; else as
+  // flag().
+  [[nodiscard]] Tri past(std::size_t i) const noexcept;
   friend bool operator==(const FlagState&, const FlagState&) = default;
 };
 
@@ -228,6 +276,9 @@ inline constexpr Recall kRecallFavour{0, 0, 0, 0, true};
 // One persona's grounding at its active stage: its known set, and block 5b's lines (MEM §12.6).
 struct Grounding {
   std::size_t stage = 0;
+  // The stages after `stage` whose condition can't be read yet, since a flag of it has no number or no proof (O209), in
+  // order: the persona may stand at one of them already. O219's guard reads them.
+  std::vector<std::size_t> unread;
   std::vector<Known> known;
   Standing tied;                  // the affairs tied to its own road
   Standing land;                  // the land's
@@ -248,10 +299,10 @@ struct KnowledgeView {
 // What Knowledge compiles (knowledge.cpp): a predicate as a program in postfix order, and each persona's stages and ties.
 struct KnowledgeOp {
   enum class Code : std::uint8_t {
-    Const, Flag, Runes, Journey, Region, Stage, World, Not, And, Or, Knows, During, Since, Recall, Reached
+    Const, Flag, Runes, Journey, Region, Stage, World, Not, And, Or, Knows, During, Since, Recall, Reached, Passed
   };
   Code code = Code::Const;
-  std::uint32_t a = 0;  // Const: 0 or 1; Flag: the alias; Runes, Journey: n; Region, Reached: the region; Stage: its
+  std::uint32_t a = 0;  // Const: 0 or 1; Flag, Passed: the alias; Runes, Journey: n; Region, Reached: the region; Stage: its
                         // program; World, Knows: the world stage; During, Since: a stage of the file's own persona;
                         // Recall: n in its low 24 bits, which count in the next two (kRecallWhich), and bit 26 set
                         // when the term stands under an odd number of `!`
@@ -270,7 +321,15 @@ struct KnowledgePersona {
     std::string named;     // the last region key this stage or an earlier one gives: "here"'s fallback
     std::string hears;     // inherited: all | sky | none
     std::string road;      // inherited
+    std::string where;     // inherited: the sentence that says where it stands ("You are ...")
+    std::vector<std::pair<std::string, std::string>> where_in;  // the same in one region: its key and the sentence
     std::string heard;     // its line for other personas' ties (never inherits)
+    [[nodiscard]] const std::string& where_at(std::string_view region) const {
+      for (const auto& [key, text] : where_in) {
+        if (key == region) return text;
+      }
+      return where;
+    }
   };
   std::vector<StageInfo> stages;
   std::vector<std::string> home;
@@ -315,6 +374,7 @@ struct NewsRecord {
   std::vector<std::pair<std::string, std::int64_t>> cued;  // world_cued: [item, pt of its last cue]
   std::vector<std::string> told_bosses;     // each b of a proved slew:b keepsake rendered in this prompt's block 8
   std::int64_t pt_now = 0;
+  bool on = true;                           // reactions.news.on, the player's: off, there is no cue
   std::int64_t cooldown_ms = 60000;         // reactions.news.cooldown_s (O30), the player's: the conversation sets it
   std::string temperament = "plain";        // awareness.news: close | plain | eager
 };
@@ -358,12 +418,13 @@ struct OpenUnit {
   std::string text;
   std::vector<std::string> topics;
   std::vector<std::string> lexicon;
-  bool ephemeral = false;
   bool library = false;                // a linked unit
+  bool bio = false;                    // a character's `knows` or `knows_when` (NPC §4.5): shown every turn
   bool inside = false;                 // a library unit given by its `inside` text: the speaker is in the thing
   std::vector<std::string> subjects;   // a library unit: what it is about (proposal 0010 §2.1): its entry's id, a
                                        // place's region, a figure's profile, and its entry's and its part's keys
   std::vector<std::string> related;    // a library unit: the entries its entry's `see` names
+  std::vector<Call> names;             // a library unit, or what stands in for some: whom it names, and how
 
   friend bool operator==(const OpenUnit&, const OpenUnit&) = default;
 };
@@ -383,7 +444,19 @@ struct KnowledgeLine {
   friend bool operator==(const KnowledgeLine&, const KnowledgeLine&) = default;
 };
 
+// What the newest line asks for by a name of the encyclopedia's (proposal 0015 §6, §6.1), for the turn's prompt: the
+// titles of the records it names, a leading "The" in lower case, at most kAskedMax of each. Facts about what the speaker
+// holds, and nothing of what it doesn't: a title is the Tarnished's own word.
+struct TurnAsked {
+  std::vector<std::string> unknown;  // the speaker holds no line on it
+  std::vector<NameReading> read{};   // the names read for what was typed (spelling.hpp): for the pages alone
+
+  friend bool operator==(const TurnAsked&, const TurnAsked&) = default;
+};
+
+inline constexpr std::size_t kAskedMax = 2;
 inline constexpr std::size_t kAlwaysLinesMax = 4;  // MEM §5.4
+inline constexpr std::size_t kKnowsWhenMax = 4;    // NPC §4.5: of a character's later truths, the last that hold
 inline constexpr std::size_t kTopicLinesMax = 3;   // shared by the units and the world topic offers
 inline constexpr std::size_t kKnowledgeLinesDefault = 10;  // the setting `knowledge.lines` (behaviour.hpp)
 
@@ -398,9 +471,14 @@ inline constexpr int kPickNear = 2;     // about a named one near
 inline constexpr int kPickRelated = 2;  // beside a line the moment is about (kPickStrong by the talk, the prompting
                                         // event and what was newly learned): of its entry, of an entry its `see`
                                         // names, or of an entry whose `see` names it
-inline constexpr int kPickPlace = 1;    // about the region the two stand in
+inline constexpr int kPickPlace = 1;    // about the region the two stand in; not for what merely stands beside a line
+inline constexpr int kPickHere = 2;     // a word its stage's `where` has for it, once the newest line asks of the place
+inline constexpr int kPickHereMost = 3;  // and two or more: below one word the line names itself
 inline constexpr int kPickShown = 1;    // shown last turn: it orders the chosen, and chooses nothing
 inline constexpr int kPickStrong = 4;
+// A thing described and not named (Lore's B57): what a question's own words must come to in a library line, and how many.
+inline constexpr std::size_t kDescribedWords = 2;
+inline constexpr double kDescribedSum = 0.6;  // each word gives one by the square root of the units that hold it
 inline constexpr int kPickFloor = 2;
 
 // The turn's situation (proposal 0010 §2.2 points 1 and 4, §2.3), in the game's own ids: the knowledge model maps them
@@ -443,6 +521,7 @@ struct TurnTalk {
                                             // them
   const TurnSituation* situation = nullptr;  // proposal 0010: where the two stand, who is near, what happened
   std::size_t lines = kKnowledgeLinesDefault;  // the setting `knowledge.lines`: all of the turn's lines, standing within
+  std::span<const std::string> leave;  // the Tarnished's own name and those in hearing: never read as another name
 };
 
 // knowledge/aliases.toml (MEM §5.4): words of the Tarnished's that stand for a topic word. For matching only, never
@@ -482,6 +561,11 @@ class Knowledge {
 
   [[nodiscard]] const Catalogue& catalogue() const noexcept { return catalogue_; }
   [[nodiscard]] std::span<const Region> regions() const noexcept { return regions_; }
+  // The region a map block belongs to (regions.toml's `maps`); empty for a map none names, which is every map of the
+  // open world: one of those holds parts of several regions.
+  [[nodiscard]] std::string_view region_at(proto::BlockId block) const noexcept;
+  // The region of an area number, the nearest site of grace's (regions.toml's `areas`); empty for one none names.
+  [[nodiscard]] std::string_view region_of_area(std::uint32_t area) const noexcept;
   [[nodiscard]] std::span<const WorldStage> stages() const noexcept { return stages_; }
   [[nodiscard]] std::span<const Track> tracks() const noexcept { return tracks_; }
   [[nodiscard]] std::size_t personas() const noexcept { return personas_.size(); }
@@ -523,13 +607,14 @@ class Knowledge {
   struct StageFlags {
     std::string id;
     std::vector<std::size_t> flags;  // catalogue flags, sorted
+    std::size_t when = 0;            // its `when`, as a Criteria's program
   };
   [[nodiscard]] std::vector<StageFlags> stage_flags(std::size_t subject) const;
   // Whether one criterion reads region() itself (O198: the library's place entries may, for their own region).
   [[nodiscard]] bool reads_region(const Criteria& c, std::size_t i) const;
   // What one criterion asks for certain, whatever else holds (O207's floors): the most Great Runes, the flags that
-  // must be set, whether a place reached (reached(), which asks its region's gate) and whether an event seen (an
-  // outcome flag, a boss, a stage, a world stage's news). An `||` keeps what both sides ask; a `!` asks nothing.
+  // must be set, whether a place reached (reached(), which asks its region's gate) and whether an event seen (a
+  // flag but the runes', a boss, a stage, a world stage's news). An `||` keeps what both sides ask; a `!` asks nothing.
   struct Asks {
     std::uint32_t runes = 0;
     std::vector<std::size_t> flags;  // catalogue flags, sorted
@@ -537,6 +622,18 @@ class Knowledge {
     bool event = false;
   };
   [[nodiscard]] Asks asks(const Criteria& c, std::size_t i) const;
+  // The steps with no number that keep these criteria shut for good, where they could hold if those steps read "not
+  // yet" (KN16): nothing reads such a flag, so it is Unknown and never False. `not_yet`: a `!` asks it of them, as
+  // `!passed('step')`, though a fixture state may say it holds. `named`: from a spoiler of 2 on every flag of a
+  // criterion must be read (MEM §7.4), also on a branch it does not need, and so must those of the stage its during()
+  // or since() stands on. Both empty where a criterion can hold as things stand, and where none could even then: such
+  // a line waits for its own step (KN6), or for its stage, which is a finding of its own. `spoiler`: the highest on the
+  // unit's chain. Each term is taken by itself: what two of them can never be together is not seen.
+  struct Shut {
+    std::vector<std::size_t> not_yet, named;  // catalogue flags, sorted
+    [[nodiscard]] bool empty() const noexcept { return not_yet.empty() && named.empty(); }
+  };
+  [[nodiscard]] Shut shut_for_good(const Criteria& c, std::uint8_t spoiler, std::size_t subject = kLand) const;
   // The regions one criterion names in reached() whose gate knowledge/floors.toml does not set yet (O207).
   [[nodiscard]] std::vector<std::string> ungated(const Criteria& c, std::size_t i) const;
 
@@ -544,20 +641,43 @@ class Knowledge {
   [[nodiscard]] FlagState unread() const;
   // A fixture state (MEM §7.8; tests/fixtures/flagstates/): `[flags]` aliases set true, `[blocks]` offsets set and
   // cleared in a catalogue block (a block the catalogue lacks is a persona of a later version, and is left), `[tracks]`
-  // steps whose `when`'s aliases are set; every alias verified and valid, an alias not listed false. An alias the
-  // catalogue lacks is an error. `reached` lists the regions stood in this journey (O207), `region` among them.
+  // steps whose `when`'s aliases are set; every alias verified and valid, an alias not listed false, or Unknown where the
+  // catalogue has no number for it, as in the game: a state says true or false of such a step by naming it. An alias the
+  // catalogue lacks is an error. `reached` lists the regions stood in this journey (O207), `region` among them;
+  // `passed` the steps seen earlier in it whose flags are taken back (a flag set now has passed too);
+  // `unproved` the further aliases that read Unknown, whatever the state says of them.
   [[nodiscard]] proto::Expected<FlagState, std::string> fixture(std::string_view toml) const;
   // The watch list for a realm (WatchList), and the flag state a FlagFrame gives against it: an alias not watched is
   // Unknown; a frame of another version leaves nothing read. `region` is where the Tarnished stands, the snapshot's
   // region key (O198): kept only when it names a region of regions.toml, else region() reads Unknown. `reached` are
   // the regions the Tarnished has stood in this journey (O207's latch), `region` among them; a key regions.toml lacks
-  // is left out.
+  // is left out, and passed_key()'s of a step seen set earlier. `near_grace`: that region is the nearest site of
+  // grace's, so its neighbours come with it.
+  // The steps a state shows as set now, each as the key the playthrough's latch keeps it by: its number, not its alias,
+  // so that a number mended later starts afresh.
+  [[nodiscard]] std::vector<std::string> steps_set(const FlagState& fs) const;
+  // For the watch over the steps' numbers (step_watch.hpp): flags/bodies.toml's rows; whether a number is set, nothing
+  // where no row of the catalogue has it or its flag can't be read; and the other steps of the same character that are
+  // set, by their numbers.
+  [[nodiscard]] const std::vector<StepBodies>& step_bodies() const noexcept { return step_bodies_; }
+  [[nodiscard]] std::optional<bool> number_set(std::uint32_t number, const FlagState& fs) const;
+  [[nodiscard]] std::vector<std::uint32_t> steps_beside(std::uint32_t number, const FlagState& fs) const;
   [[nodiscard]] WatchList watch(Realm realm, std::uint32_t version) const;
   [[nodiscard]] FlagState from_frame(const WatchList& watch, const proto::FlagFrame& frame, Realm realm,
                                      std::uint8_t journey, std::string_view region = {},
-                                     std::span<const std::string> reached = {}) const;
+                                     std::span<const std::string> reached = {}, bool near_grace = false) const;
 
   [[nodiscard]] WorldView derive(const FlagState& fs) const;
+  // The turns of the land somebody without a story of their own may hear of (WorldStage; not one told through a tie
+  // alone), in the file's order, each with its short words and whether it holds: a page offers those that do, and no
+  // other is to be named to the player (SP1).
+  struct LandTurn {
+    std::string id;
+    std::string words;  // WorldStage::short_text: "the fall of the red general"
+    bool holds = false;
+    friend bool operator==(const LandTurn&, const LandTurn&) = default;
+  };
+  [[nodiscard]] std::vector<LandTurn> land_turns(const FlagState& fs) const;
   [[nodiscard]] std::size_t active_stage(std::size_t persona, const FlagState& fs) const;
   [[nodiscard]] std::vector<Known> known(std::size_t persona, const FlagState& fs, const WorldView& view,
                                          std::span<const Seen> seen = {}) const;
@@ -566,6 +686,38 @@ class Knowledge {
   [[nodiscard]] Grounding ground(std::size_t persona, const FlagState& fs, const WorldView& view,
                                  std::span<const Seen> seen = {}) const;
   [[nodiscard]] KnowledgeView view(const FlagState& fs) const;
+
+  // History › World's facts (world_news.hpp): the world stages that hold, the highest rank first, without those that
+  // another one holding supersedes; and what each of `people` knows of any that hold, `seen` giving what they were
+  // told before, without what another item they know supersedes. A person the content has no profile for is left out.
+  [[nodiscard]] proto::WorldNews world_news(const FlagState& fs, const WorldView& view,
+                                            std::span<const std::string> people,
+                                            const std::function<std::vector<Seen>(std::string_view)>& seen) const;
+
+  // The encyclopedia (proposal 0015 §3, §4; O234). A text of the book is one the page may show: a library part's text or
+  // each of its versions, a profile's public summary, or a record's own note. It is locked at spoiler level 2 or more, or when its chain names an
+  // event of the story (a flag, a boss, a world stage); every other text is open from the start, whatever else it asks.
+  struct BookText {
+    std::string id;           // "<entry>", "<entry>#<part>", "<record>@<who>" or "<record>#<note>"; "~<n>", a version
+    std::size_t record = 0;   // in KnowledgeFiles::records
+    std::size_t unit = 0;     // the texts of one part, one profile or one note: of them one is true at a time
+    std::size_t entry = kNoPart, part = 0, version = 0;  // the library's; kNoPart: the record's profile or note `version`
+    bool profile = false;
+    bool locked = false;
+    bool told = false;        // its whole audience is rumour or belief
+    bool by_event = false;    // locked, and an event is among what opens it; else a place alone does
+    bool opener = true;       // locked, and something can open it: false is KN15's
+  };
+  [[nodiscard]] std::span<const BookText> book_texts() const noexcept { return book_texts_; }
+  // The locked texts that hold on the journey `fs` reads, by id, in the book's order. A sign counts as everywhere
+  // (O209), and a place counts once the Tarnished has stood in it: the Great Runes and the gate that a character's
+  // knowledge of it also asks for are left out, since the reader has seen the place. The runes neither open a text nor
+  // hold it back, wherever they stand: a line that waits for an event or for two runes waits for the event. Kept with
+  // the playthrough (PutBook), so that a journey reads as it stood.
+  [[nodiscard]] std::vector<std::string> book_open(const FlagState& fs, const WorldView& view) const;
+  // The book with those open: of a part's texts, the last that is open. With `whole`, the player's switch, every
+  // record, and the lines still to come in `later`.
+  [[nodiscard]] proto::Book book(std::span<const std::string> open, bool whole) const;
 
   // One level's criteria (a `when` of the knowledge files, compiled by build) for a subject at a state, at the
   // unit's effective spoiler: the highest along its chain.
@@ -588,6 +740,9 @@ class Knowledge {
   [[nodiscard]] std::vector<OpenUnit> open_units(std::size_t subject, const FlagState& fs, const WorldView& view,
                                                  std::span<const Seen> seen = {}, const Recall& recall = {},
                                                  Units which = Units::All) const;
+  // Whom the subject knows by name at a state, and that name: what its open library units call those they are about
+  // (KnPart::called), the last in its file's order where two name one. What the Tarnished told it counts for nothing.
+  [[nodiscard]] std::vector<Call> names_known(std::size_t subject, const FlagState& fs, const WorldView& view) const;
 
   // Block 7's knowledge lines for a turn (MEM §5.4, §5.5; proposal 0010 §2.2): at most four `always` units, by
   // priority and then the file's order; then the pick, among the open `topic` units and the offered items that have
@@ -603,6 +758,12 @@ class Knowledge {
                                                            const WorldView& view, const TurnTalk& talk,
                                                            std::span<const Seen> seen = {},
                                                            const Recall& recall = {}) const;
+  // What the newest line asks for by name and the speaker holds nothing of, or not yet all of (TurnAsked). A record
+  // about the speaker itself is left out, and one is held when any open unit is of its entries, stands in for one, or
+  // has a topic that is the title or part of it.
+  [[nodiscard]] TurnAsked turn_asked(std::size_t subject, const FlagState& fs, const WorldView& view,
+                                     std::string_view newest, std::span<const Seen> seen = {},
+                                     const Recall& recall = {}, std::span<const std::string> leave = {}) const;
   // A turn's subject keys (proposal 0010 §2.3; O202's memory half, MEM §2.3 `keys`), from the talk and the situation
   // the pick reads: the situation's keys in the pick's order (the event that prompted the line, what was lately
   // perceived, those near, the region, the affairs newly learned), then what each open line the talk touches is about
@@ -636,6 +797,15 @@ class Knowledge {
   // content no longer holds it.
   [[nodiscard]] std::string unit_text(std::string_view npc, std::string_view id, int version) const;
   [[nodiscard]] std::span<const TopicAlias> aliases() const noexcept { return aliases_; }
+  // aliases.toml's `here`: the phrases that ask of the place itself, each split by topic_words.
+  [[nodiscard]] std::span<const std::vector<std::string>> here() const noexcept { return here_; }
+  // Its `kin`, the same way: the phrases that ask after the speaker's own people.
+  [[nodiscard]] std::span<const std::vector<std::string>> kin() const noexcept { return kin_; }
+  // Its `described`: the most library lines a turn takes by a question's own words where no topic word finds them (a
+  // thing described and not named); 0, or no such key, takes none.
+  [[nodiscard]] std::size_t described() const noexcept { return described_; }
+  // The names of knowledge/aliases.toml and the words that are none (spelling.hpp), for a line typed in a hurry.
+  [[nodiscard]] const NameSpelling& spelling() const noexcept { return spelling_; }
   // lexicon/public.toml's words (MEM §7.2): the proper nouns any authored text may use.
   [[nodiscard]] std::span<const std::string> public_lexicon() const noexcept { return public_lexicon_; }
   // The pack's personas' names (each display_name_fallback, in the pack's order; O196): KN8 knows their words as it
@@ -665,8 +835,15 @@ class Knowledge {
   [[nodiscard]] Tri eval(std::string_view expr, const FlagState& fs, const WorldView& view) const;
 
  private:
+  // Marks as passed the steps a later one proves (CatalogueFlag::proved_by).
+  void prove_steps(FlagState& fs) const;
+  // Reads the steps made of other flags (CatalogueFlag::when_set) from those, before prove_steps. Where one of
+  // `when_clear` is set as well, the step came first or never: never when another made step, which this one's flags
+  // rule out, has been seen; else Unknown, as nobody saw the order.
+  void make_steps(FlagState& fs) const;
   friend struct KnowledgeBuilder;
   friend struct KnowledgeUnits;
+  void list_book();  // build's last step: book_texts_
   [[nodiscard]] const KnowledgePersona* subject_at(std::size_t subject) const noexcept;
   [[nodiscard]] std::optional<std::size_t> step_of(std::string_view track, std::string_view step) const;
   // The pick (knowledge_lines), and with `keys` the turn's keys beside it (turn_keys).
@@ -675,7 +852,10 @@ class Knowledge {
                                                      const Recall& recall, std::vector<std::string>* keys) const;
 
   Catalogue catalogue_;
+  std::vector<StepBodies> step_bodies_;
   std::vector<Region> regions_;
+  std::vector<RegionMap> region_maps_;
+  std::vector<RegionArea> region_areas_;
   std::vector<WorldStage> stages_;
   std::vector<Track> tracks_;
   std::vector<std::vector<KnowledgeOp>> programs_;           // compiled predicates, by id
@@ -686,8 +866,29 @@ class Knowledge {
   KnowledgeFiles files_;
   std::vector<Note> notes_;
   std::vector<TopicAlias> aliases_;
+  std::vector<std::vector<std::string>> here_;
+  std::vector<std::vector<std::string>> kin_;
+  std::vector<std::vector<std::string>> back_;
+  std::size_t described_ = 0;
+  // For `described`, built at load: the library's texts by word, each word by its stems, and each text's unit. A text is
+  // one version of a part, its `inside` apart; they stand by entry, part and version.
+  struct LibraryText {
+    std::size_t unit = 0;
+    int version = -1;
+    bool inside = false;
+  };
+  std::vector<LibraryText> texts_;
+  // Sorted lists and no maps: Windows' library moves a map with an allocation, and an Expected's value may not throw.
+  std::vector<std::pair<std::string, std::vector<std::size_t>>> texts_with_;  // by stem: into texts_, ascending
+  std::vector<std::pair<std::string, std::size_t>> text_of_;                   // by unit id: its first text
+  void index_texts();
+  NameSpelling spelling_;
+  void index_names();  // the words that are no misspelled name: what the library writes small, and every search word
   std::vector<std::string> public_lexicon_;
   std::vector<std::string> persona_names_;
+  std::vector<BookText> book_texts_;  // by record, by its entries' order, then its notes
+  std::vector<std::vector<std::string>> book_names_;  // by record: its title's words, as the look-up asks for them
+  std::vector<std::size_t> book_of_;                  // by library entry: its record; kNoPart when it stands in none
 };
 
 // MEM §5.4's matching, for the selection and its tests: a text's words (accents folded, lower case, punctuation as

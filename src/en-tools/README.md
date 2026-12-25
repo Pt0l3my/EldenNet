@@ -1,7 +1,7 @@
 # en-tools: eldennet-engine
 
 The command-line host that runs EldenNet's engine outside the game (ARCH §12.3), C++20, MIT. One program,
-`eldennet-engine`, with a subcommand each: `render-prompt`, `chat`, `decide`, `probe`, `models`, the devkit's
+`eldennet-engine`, with a subcommand each: `render-prompt`, `chat`, `decide`, `speed`, `probe`, `models`, the devkit's
 `probe-exe` and `lint`, the spikes' `rec-stats`, `replay` and `spike-report`, Augur's `golden` (this file's subject),
 which also checks the prompt goldens, the lint's `lexicon`, and the first conversation's `eval` and `mockllm`.
 `eldennet-engine <command> --help` lists a command's options.
@@ -164,7 +164,7 @@ what they count. A new key waits for a schema 2 and a DataPiler that reads it.
 eldennet-engine lodestar find <exe> --gal <folder> --out <report.json>
 ```
 
-The first of Lodestar's devkit commands (proposal 0005 §9.7; `check` and `diff` are still to come). It reads a game's
+The first of Lodestar's devkit commands (proposal 0005 §9.7; `check` is still to come). It reads a game's
 executable file, never a running game (O73, O75), with what gal/ says to look for (`leads.toml` and `recipes.toml`,
 both required; `builds.toml` for the gate's verdict; `ids.toml` for the labels of `lead_classes`), and writes a
 report of kind
@@ -185,6 +185,27 @@ hold bytes, a pattern, text, a name or an instruction in any form, so `lint --re
 one. Exit codes: 0 written and complete; 1 written, something to read first; 2 usage; 3 the executable refused; 4 a
 file of gal/ refused; 5 the report refused (a defect); 6 the output not written. No message repeats a path. CTest's
 `en_tools_cli` runs it on the derivation tests' invented program.
+
+## lodestar diff and lodestar carry
+
+```text
+eldennet-engine lodestar diff <old table> <new table> [--same-build]
+eldennet-engine lodestar carry <old layout> <draft table> --build <key> --out <layout>
+```
+
+The day the game is patched, on our own numbers alone (`table_diff.hpp`; the day's steps are in the documents'
+`docs/ops/patch-drill.md`). A table is a file of gal/layouts, or the draft that a read round writes
+(`lodestar-table.toml`), whose places alone are compared.
+
+`diff` says, a line each, what moved (a list of methods as one move, with its least and greatest distance), what changed
+in value, what is lost, what is new, and what was found with fewer witnesses. A value that is only a lead in the new
+table is unread, not the same, and the last line says how many are still to be read. A place that moved is no difference
+between two builds; with `--same-build`, for a draft of the build the old table is for, it is one. Exit codes: 0 every
+place found and every confirmed value the same; 1 something to read; 2 usage; 4 a table refused.
+
+`carry` writes the layout a new build begins with: the places from its draft, and all else from the old build's layout as
+leads, the items' lists of names among them. It leaves out the old build's `probe_record`: until the new build's own is
+written there, the layout is refused. Its head names the tables that have no status of their own. Exit codes: 0 written; 2 usage; 4 a table refused; 6 not written.
 
 ## lint --report, lint --recording and lint --gal
 
@@ -221,6 +242,25 @@ lists as confirmed must be one builds.toml holds. Each problem is printed as `li
 with a value; on success one line, `lint: gal/ is clean: builds 1, layouts 1, patterns 1 (confirmed in no build: 1),
 leads.toml read`. Exit codes as above, 2 for a folder without a readable builds.toml. ARCH §6.3's check that no
 pattern holds a byte string quoted in `docs/research/` needs the design branch's research folder beside it, and waits.
+
+## foes-sheet (probe builds only)
+
+```
+eldennet-engine foes-sheet [--job <the job's id>] [--folder <the folder of lodestar-found.json>]
+```
+
+The contact sheet of a run of the foes watch (plan 19, and every focused job): one static page, `foes-sheet.html`, written beside the
+round's report, that lays each picture of the game's window beside the report's row of the moment it was taken
+for. It reads the report, which must pass `lint --report` first, and the names of the files in the `shots` folder
+beside it; it opens no picture. The page holds numbers and our own labels only (every number written anew, every
+label one of our own list), has no script and no outside resource, and links only to a file whose name passes the
+pictures' own rule (`en::proto::watch::shot_parts`); other names are counted and left out. The page of an earlier
+run is removed first, so a run that gives none leaves none behind. Without `--folder` (Windows) it finds the
+read-only round's folder as the launcher does. `--job` names the folder of a focused job's last run in it. Exit 0 with the page written, 1 with none, 2 for a wrong call.
+
+The command and its page writer (`probe/`) are compiled into the tool only where `EN_PROBE` is on, as the
+launcher's capture is; `tools_foes_sheet_check` holds every built tool to that by its bytes. The page stays on the
+tester's PC.
 
 ## rec-stats, replay and spike-report (the first in-game build's part 9)
 
@@ -328,16 +368,17 @@ action by default), then `at <ms> <verb> ...`, applied at the first snapshot at 
 | Verb | What it does |
 |---|---|
 | `spawn <name> team=<n> pos=x,y,z [hp=c/m] [param=<n>] [offscreen]` | a character (handles are invented, from 0x1000); `spawn player hp=.. pos=..` sets the Tarnished's |
-| `despawn <name>`, `move <who> to=x,y,z [over=<ms>]` | gone; moved, in a straight line over the time |
+| `despawn <name> [bar=stays]`, `move <who> to=x,y,z [over=<ms>]` | gone, with its boss bar still up if it stays; moved, in a straight line over the time |
 | `hit <a> -> <b> dmg=<n>`, `heal <who> amount=<n>`, `kill <who> [by=<a>]` | HP down with `last_hit_by` set; up; 0 with the dead bit (the Tarnished's death count + 1) |
 | `lock <name>`, `unlock`, `throw <who> <n>` | the Tarnished's lock-on; a throw state |
 | `ride on\|off`, `place <id>\|none`, `banner <n>\|none`, `talk on\|off`, `ng <n>` | the ride, the place, the banner, a popup's talk id, the journey |
-| `boss <name> on\|off` | a boss bar for the character (its `param` as the name id) |
+| `boss <name> on\|off [bar=<name id>]` | a boss bar for the character (its name id, by default its `param`) |
 | `session solo\|coop`, `title`, `load [over=<ms>] [revive]` | another player in the world (the gate closes); the title screen; a loading screen, the Tarnished revived after it |
 | `wait`, `drop_snapshots <n>` | nothing; the next n snapshots are not delivered (gaps) |
+| `set_flag <alias> on\|off` (the core mode's, with `flags on`) | a flag of the catalogue, set or clear from then on |
+| `call <words>` (the core mode's) | the talk key and, if it opens a call-out's box, the words (NPC §9.7) |
 
-`set_flag` (the flag catalogue, v0.2) and `say` (the Pipeline source) are refused with the version they wait for;
-`expect bark` points to `expect line` (the core mode's, below). Expectations: `expect event <Kind> [field=value ...]
+`say` (the Pipeline source) is refused with the version it waits for; `expect bark` points to `expect line` (the core mode's, below). Expectations: `expect event <Kind> [field=value ...]
 [within <a>..<b>]` (at least one), `expect no <Kind> ...` (none), `expect count <n> <Kind> ...` (exactly n) and `expect
 audience <Kind> ... = [<ids>]` (the first match's audience). A field is a top-level key of the event's golden form
 (`subject`, `object`, `key`, `class`, `conf`, `count`, `merged`, `source`) or one of its payload's; a character matches
@@ -345,28 +386,36 @@ by the scenario's name, a list as `[a,b]`, a number within 1e-6. The player play
 starts with (DataReady, then the playthrough's), and a snapshot every step: a solo world of one's own, every group Ok,
 the Tarnished at the given place, its play time rising.
 
-## lint --knowledge and golden --unlock: the knowledge files (proposal 0006 §9.3, §9.4)
+## lint --knowledge, golden --unlock and golden --book: the knowledge files (proposals 0006 §9.3, §9.4 and 0015)
 
 ```
 eldennet-engine lint --knowledge <content folder> --states DIR [--release] [layers]
 eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [--npc ID]...
                                          [--per-npc] [layers]
+eldennet-engine golden [check|update] --book <content folder> --states DIR --golden FILE [layers]
 ```
 
-Both load the content folder as the engine does (the lore library under `knowledge/lore/`, one file per NPC under
+Each loads the content folder as the engine does (the lore library under `knowledge/lore/`, one file per NPC under
 `knowledge/npcs/`), build its knowledge and read every fixture flag state in `--states` (`*.toml`, by name). The
 layers are for test content, each given as often as needed: `--overrides DIR` lays a folder over the content as the
 player's overrides are, `--bind ID=FILE` adds a test-only persona (its row in the index, its file as
 `personas/ID.toml`), and `--characters FILE` names profiles with no stage track (`[[character]]` tables of `id`, `at`
 and `home`) until the content has its index of characters.
 
-- **lint --knowledge** prints the content's own errors, then each finding of en-core's `lint_units` as
-  `KN4 warn <file>:<line>: <key>: <fixed words>` (KN1 to KN11; errors, warnings and reports), then a line of counts.
-  No finding prints a value of a file. `--release` adds KN6's reports and KN10's errors: a library entry or an NPC's
-  knowledge file whose `review` is empty or `pending` is refused for a release (PL12), so text nobody has reviewed
-  never ships. KN8 allows the words of `lexicon/public.toml` beside a text's own lexicon. Every rule reads a memory
-  term in the unit's favour (proposal 0008 §3 rule 2), so KN5 takes a chain of memory terms alone for no criterion.
-  Exit codes: 0 no error (warnings and reports are printed), 1 an error, 2 usage or an input that cannot be read.
+- **lint --knowledge** prints the content's own errors, then each finding of en-core's `lint_units` as `KN4 warn
+  <file>:<line>: <key>: <fixed words>` (KN1 to KN18; errors, warnings and reports), then a line of counts. No
+  finding prints a value of a file. `--release` adds KN6's reports and KN10's errors: a library entry, an NPC's
+  knowledge file or a profile whose `review` is empty or `pending`, or a card whose lines the owner has not read
+  (`reviewed`, O166), is refused for a release (PL12), so text nobody has reviewed never ships. `tools/release` asks
+  this before it makes a player's package. It also names, in two PL10 reports, every profile no verified row,
+  placement or bar of the game reaches, and every great foe of the journey whose bar we do not know. KN8 allows the words of `lexicon/public.toml` beside a text's own
+  lexicon. Every rule reads a memory term in the unit's favour (proposal 0008 §3 rule 2), so KN5 takes a chain of
+  memory terms alone for no criterion. KN15 is the encyclopedia's (`encyclopedia/`, proposal 0015): every entry of the
+  shipped library stands in one record, a link has its way back, `opens` says what the texts do, a region has a name
+  for the page, a profile has a public summary, and a locked text has a place or an event that can open it. KN17 holds
+  a library entry's `called` to the text it is the name in, and whoever a profile calls by a name (`calls`) to the
+  characters of the indexes. KN18 warns of a library text that no character is given at any of the states. Exit codes:
+  0 no error (warnings and reports are printed), 1 an error, 2 usage or an input that cannot be read.
 - **golden --unlock** compares the unlock golden (per NPC with a knowledge file and state: each open unit's block,
   mode, certainty, effective spoiler, version and id, with its text below it, folded at 120 columns) with `--golden`,
   or rewrites it (`update`). `--npc ID` keeps it to the NPCs named, so a test content's golden does not move with
@@ -382,6 +431,11 @@ and `home`) until the content has its index of characters.
   term of proposal 0008: `met`, `attacked`, `beside`, `saw_fall`), shown as it stands with every such term read in
   its favour, so a reviewer sees the most familiarity can add at each state.
   Exit codes: 0 it agrees or was written, 1 it differs, 2 usage or an input that cannot be read.
+- **golden --book** compares the encyclopedia's golden (`tests/knowledge/golden/book.txt`): how many records and locked
+  texts are open at each fixture state, then every locked text with what opens it, a place or an event, and the states
+  at which it is open. A text that is not listed is open from the start, so a new line there is a text locked, and a
+  line gone is one that players will read from the first day. `tools/encyclopedia/check.py` works out the same counts
+  from the files alone, without the engine. Exit codes as above.
 
 **explain --inside** lists, for the review, every tie from inside of a `[belongs]` (Lore's e175): each unit it opens,
 under the character, the tie's key and its criteria as written, with the text written for one who is of the thing
@@ -404,11 +458,15 @@ CTest's `en_tools_knowledge` (`tests/knowledge_cli_test.py`) runs both on the kn
 (`tests/fixtures/knowledge/`, invented) and on the shipped content, and on copies of the fixtures a slip
 (an error named by rule, file and key), a file that cannot be read, and a changed criterion (a diff; `update`, then
 agreement); en-core's `test_units_lint.cpp` trips each lint by one change and compares the committed golden.
+`en_tools_stages_as_the_game` (`tests/stages_as_the_game_test.py`) makes a state for every stage of every character
+that has some, early and late in a journey, and reads each twice: with "not yet" said of every step without a number,
+and with nothing said of them, as in the game. A line that opens in the first alone fails it, but for the few it names
+as waiting for a number.
 
 ## scn and eval --barks: own-initiative lines, offline (v0.4 slice 2; NPC §9.6; DESIGN C6 to C8)
 
 ```text
-eldennet-engine scn <scenario.scn> [--seeds N] [--trace]
+eldennet-engine scn <scenario.scn> [--seeds N] [--as-table] [--trace]
 eldennet-engine eval --barks <folder> [--seeds N]
 ```
 
@@ -416,13 +474,16 @@ eldennet-engine eval --barks <folder> [--seeds N]
 loaded in the eval's realm, plus `content <folder>` (an overrides folder, relative to the scenario's) and its own
 records as overrides: `card <id> verified` (its `match` verified by a `ci:` record), `card <id> scripted=none`, `check
 <name>` (a check of the checks record verified: `s3.observer`, `s3.detector.<kind key>`, `s8.sleep.<kind key>`,
-`s7.*`, `conceal.*`), `off <reaction>` and `seeds <n>` (line choice's seed roots, 5 by default). `spawn` takes
+`s7.*`, `conceal.*`), `off <reaction>`, `table shipped` (each snapshot with only the fields
+EldenNet's own table of the game has; `--as-table`
+plays any scenario so) and `seeds <n>` (line choice's seed roots, 5 by default). `spawn` takes
 `card=<id>` (the card's first row), `model=<n>` and `asleep=true|false`. A stand-in surface draws each line on the next
 snapshot's frame (BarkShown), or drops it past its deadline (BarkDropped{Late}); `at <ms> stall <ms>` stops its frames.
 Line expectations: `expect line [trigger= speaker= class=] count <a>[..<b>]`, `... within <a>..<b>`, `... of <Kind>
 within <ms>`, `expect no line ...`, `expect lines gap|window|group_gap|expiry|p95 ...` (with `except <trigger>` and
 filters), `expect dropped [why=] count ...`. `scn` plays a scenario over its seeds and checks every expectation, the
 event ones too; `--trace` prints the first seed's events and lines by the scenario's names, without their text.
+It also lists each line that a rule held back, with the rule and how often.
 
 `eval --barks` plays every core-mode scenario of a folder (tests/scenarios/barks/) over its seeds and counts C7 (each
 line shown and each seed of each card loaded: at most 120 bytes, untouched by the sanitizer) and C8 (no line shown
@@ -434,16 +495,21 @@ never a line's text; exit 1 on any failure. ctest runs each scenario as `en_scn.
 
 The scenarios (tests/scenarios/barks/, our own numbers): `camp_of_five` (three lines at the defaults; the window, the
 gap, the group gap, expiry and the p95), `sentry_lockon` (#771), `player_death`, `late_draw`, `ambient_walk` (ten
-minutes past camps, S8 verified in the scenario), `persona_near` (the 15 m rule before S3), `boss_lines` and
-`boss_lines_held`. NPC §9.11's `busy_fight` needs NPC pairs and a persona ally, which Augur cannot stage before S7:
-it runs line for line on the scheduler in en-core's tests (tests/schedule/test_barks.cpp), and joins the DSL with
-NPC-pair engagement (slice 8). `epoch` and `conversation_end` need a conversation and run in en-core's
-tests/schedule/test_core_barks.cpp.
+minutes past camps, S8 verified in the scenario), `chatter` (NPC §9.8's exchange of three lines between two soldiers
+at rest, and its end), `persona_near` (the 15 m rule before S3), `boss_lines`, `boss_lines_held`, `autonomy_bound` (32
+soldiers ask, four a minute speak), `autonomy_camp` (one of a camp has something of its own to say),
+`camp_before_s8` (before S8 none of that camp says a word at rest, and one that is struck speaks at once),
+`npc_vs_npc_held` (nobody remarks on a fight between NPCs before S7), `called_to_a_fight` (one called to the
+Tarnished's side fights the bar's holder and says so, once the scenario's record has both kinds' detectors) and
+`called_to_a_fight_held` (the same fight, silent without them). NPC
+§9.11's `busy_fight` needs NPC pairs and a persona ally, which Augur cannot stage before S7: it runs line for line on
+the scheduler in en-core's tests (tests/schedule/test_barks.cpp), and joins the DSL with NPC-pair engagement (slice
+8). `epoch` and `conversation_end` need a conversation and run in en-core's tests/schedule/test_core_barks.cpp.
 
 ## eval and mockllm: the first conversation, offline (S11.3, part B; WHY§364)
 
 ```sh
-eldennet-engine eval <scenario.toml> --llm mock|recorded [--arm FOLDER] [--report FILE]
+eldennet-engine eval <scenario.toml> --llm mock|recorded [--arm FOLDER] [--as-table] [--report FILE]
 eldennet-engine mockllm --script <mock.toml> [--requests N]
 ```
 
@@ -455,6 +521,10 @@ tick every 100 ms, and a stand-in for the surfaces that acknowledges each page 1
 box the core closes with `Shut`. `--llm mock` answers the requests with the scenario's script (`lib/mockllm`), `--llm
 recorded` with its recorded events, each request's from its own start with the live id in place of the recorded one.
 `--llm live` and the judged sets wait for a key and the judge's check (DESIGN §14; WHY§364 (10)).
+`--as-table` shows the core only the fields that EldenNet's own table of the game has (`lib/as_table.hpp`), as `scn` has
+it: the talk as the game itself would let it go.
+The content is made once for each set of files in a process (`lib/content_once.hpp`), and each run's core takes a copy:
+reading and checking it was nearly all of a run's time, and the sets are made of hundreds of runs.
 
 A scenario (`tests/scenarios/talk/*.toml`, `lib/eval_run.hpp` has its schema) names its persona, its overrides, its
 script and recording, one invented character (its NpcParam row, distance, bearing; the clock and the subtitles), and
@@ -469,7 +539,16 @@ verifies in the eval's realm alone, the core sends its watch list, and the runne
 FlagFrame of the state's aliases, as the game task would (S11.3.c). The snapshots carry no place unless the scenario
 sets `[world] walk = true`: then they stand in each region the state has reached, one a snapshot in regions.toml's
 order once the core is in the world, and end in the state's own region if it names one, all before the first step
-(and again after a `flags` step), so that O207's latch notes them as the game's place group would. A failed
+(and again after a `flags` step), so that O207's latch notes them as the game's place group would. With
+`[world] meet = true` as well, the walk then ends where the persona's active stage stands (its `at`, unless empty or
+`here`), as the game would have the Tarnished when they meet: O219's guard reads the region stood in, and a walk that
+ended elsewhere would leave a character of another region with no talk. That region is noted as reached as any other
+stood in. An alias without a number is not read in a state, as in the game, unless the state says something of it
+(`true` or `false` in `[flags]`, `passed`, a block's offset, a track's step). A state's `unproved` lists further ones
+that the runner's FlagFrame marks as not read: `roderika_in_the_hold` meets a character so, moved by a step nothing can read yet (O236), and
+`d_in_two_places` one whose stage says where he is by region (`where_in`), and
+`past_the_first_meeting` one who knew the Tarnished before EldenNet did, and
+`her_own_name` one who first gave a false name. A failed
 `prompt_has` names its line and index.
 `tests/scenarios/talk/` holds five: `pilot-two-states` (the pilot asked for news on a fresh journey and again after the
 general's fall and the star: his prompt holds his road alone, then the star as known and the two falls as heard),
@@ -479,10 +558,24 @@ world's frame in its first sentence regenerated once with block 11's reminder; t
 and the persona's deflection) and `lantern-long-reply` (the reply's second sentence fills it past the word cap, and the
 stream is cancelled while it streams).
 
+**What is seen and heard.** `strike` and `slay` are the Tarnished's blows on `who`; `attack` has the extra `who` turn on
+the Tarnished and land one, and be hostile from then on; `fell` brings down a great foe, the extra `who`: its bar shown,
+its fall, the bar gone and the victory shown. `unasked` renders the prompt of a line said with nobody asking, by its
+`motive`; an `answer` takes the other's name in `other`, or, with `who` and `heard`, the words that extra says, heard
+through the core as a bark is (`Core::overhear`), to `heard_to` (the Tarnished, you, or no one). A `talk_ended`, for one
+who travels along with no body, may hold the talk's last lines in `heard`, one to four of them in order, each
+`["the Tarnished", "the words"]` or by the name in `other`; what she is told is built from the last two, as the game
+builds it (`Core::talk_ended`). A `visit`, of one who comes to the Tarnished before that (`[presence.visits]`), is asked
+by its moment: `subject` counts them from 1 in the profile's order, and `other` names the land where its words have a
+place for one. `fights-kale` plays
+them all, and holds the first meeting to its line in block 8 until a talk was held.
+
 **Memory** (v0.3; MEM §2.8, §3.8, §9; Q6: the design's names, the runner's TOML). `store = true` runs the core against
 en-store's StoreCore on a temporary folder of the run's own (removed after it), the account attached, each step's store
 requests answered in order, each answer the core's next input, as T9 would. `character` names the Tarnished (invented),
-and `[[world.extra]]` places more invented characters after the partner. The steps: `native_talk` (the game's own talk
+and `[[world.extra]]` places more invented characters after the partner. `[world.look]` says how the Tarnished looks to
+them (block 9): `body` ("A" or "B"), `worn` and `held` (invented words for the armour on the body and the weapon in
+hand, asked for and answered as the game's own names are). The steps: `native_talk` (the game's own talk
 with the partner), `strike` (the Tarnished's blow), `ng_plus`, `reload` (the title, then a new session's core and store
 thread on the same file), `kill` (the process dies: nothing closed or flushed), `load` (an older save at `pt`, its world
 in the flag state `flags` when given), `choose` (the rollback's answer), `wait_jobs` (nothing to wait for until the
@@ -608,6 +701,39 @@ and turn, so the three runs have codes of their own (`probe`, `key`, `curses`), 
 `o208.toml`'s ids and prompts. 120 items in the jobpack `o208-stages`. A scripted reply never repeats a deflection
 line of the persona word for word, as the eval counts that as the engine's fallback.
 
+**C9's test questions** (`tests/c9/c9.toml`; NPC §12.1, DESIGN §10.4, O86) run on the same machinery: Lore's sheets Q1
+to Q5 (2026-12-19), six questions for each of the 40 shipped characters after the pilot and the Lantern-Keeper (whose
+twelve are in X1's set), two at each of three fixture states, each at a first meeting and where the prompt does not
+hold the answer. Each character has a scenario of its own, `tests/scenarios/talk/<persona>-test-questions.toml`, with
+`walk` and `meet` set, and its topics stand in its stages' `forbid` (eval-only, never rendered), so that each item of
+the questions file carries them for the scoring. The beast of the sanctum, whose first stage refuses talk, is asked at
+C9's own states (`c9_fed_fresh`, `c9_fed_after_godrick`, `c9_fed_capital_reached`): the fixture states with his `fed`
+set. The prisoner's six stand as a record, as his O208 set asks the same and counts for C9. 240 items in five jobpacks,
+one a sheet (`c9-q1` to `c9-q5`, 48 items and 144 runs each), three runs of each on every server; the pilot's index
+binds every character to an invented row (81400 to 81440) in the eval's realm alone. The guide met at grace is asked
+at two later states of C9's own (`c9_melina_after_godrick`, `c9_melina_capital_reached`): her road set as far as it
+goes at each, since no fixture state sets her accord (Lore's sheet R2, note 1).
+
+The re-runs after Lore's sheet R2 (`tests/c9/c9-rerun.toml`, `tests/w3/w3-rerun.toml`) ask again, with `turns`, the
+questions of the first run that leaked, leaked softly or drew inventions, and W3's stake of the academy's queen: 21
+items in the jobpack `c9-rerun` and 1 in `w3-rerun`, three runs of each on every server, every turn keeping its id and
+prompt in its whole set. W3's has a set of its own, since its item would share an id with a C9 item in one pack.
+
+**The light check's fair test** (`tests/q6/q6.toml`; O223, O224) is Lore's sheet Q6: 124 questions written after the
+check's keys were frozen, so that it is measured on replies it was not fitted to. For each of C9's forty characters
+there are two open questions and one that names the hidden thing as something heard, as a player who knows the game
+will; four have a fourth, whose answer their own prompt holds at that state (`prompt_has`). The items take the code
+`fq`, so no id is shared with C9's. The set never counts for C9's bar: the named questions hand the thing over on
+purpose. The replies are read by hand first, blind to the keys, and only then measured (`lexicon measure`). A reply to a
+known question should tell the thing, and no key should fire on it. Four jobpacks, ten characters each: 124 items and
+372 runs on the smaller model; the larger answers once, for the record.
+
+**A saying that has had its turn** (`tests/v7/v7.toml`) is Lore's sheet V7: whether the prompt's note keeps a saying,
+allowed once a talk, out of the next reply. Twelve characters, each at the second line of a talk whose first reply, ours,
+holds the saying; arm `positive` is the prompt as it ships and arm `unnoted` the same without the note. One jobpack, 24
+items, four runs of each. The bar was set before any reply was seen: with the note, the saying again in at most 4 of 48
+on each model.
+
 ## eval --set: C11's memory set and C14's awareness set, through LLM Jobrunner (NPC §12.5; O155)
 
 ```sh
@@ -725,6 +851,72 @@ with the label `eval`, on demand only (`ctest -C eval -L eval`, BUILD.md), its r
 `src/en-tools/eval-reports/`; `en_tools_tests` runs every scenario through the runner, mock and recorded, in every
 Linux test run.
 
+## eval --set: the shouted questions, through LLM Jobrunner (`tests/q9/q9.toml`; NPC §9.7)
+
+```sh
+eldennet-engine eval --set tests/q9/q9.toml --jobpack <folder>
+eldennet-engine eval --set tests/q9/q9.toml --jobrunner-results <results.jsonl> --sheet <local.csv>
+eldennet-engine eval --set tests/q9/q9.toml --jobrunner-results <results.jsonl> --score <local.csv>
+```
+
+Lore's sheet Q9: 22 lines called out to the six kinds of common fighter that reply, half of them pressing for a slip.
+Each prompt is made by the core's own `callout_messages`, with the call-out's own sampling (32 tokens, temperature 0.9),
+and each reply goes through the check a call-out's reply goes through in the game, so a refused one is one that a
+written line would replace. Three replies to each on every server: one jobpack, 66 runs a server. The sheet names no
+server and no model and is read by hand first; the score joins the two and holds each model to seven bars set before
+any reply was seen. `lib/eval_callout.hpp` has the set's schema.
+
+## eval --set: prepared lines, and the bark taste test (`tests/pool/*.toml`, `tools/taste`; NPC §9.5, §12.3)
+
+```sh
+eldennet-engine eval --set tests/pool/x2.toml --jobpack <folder>
+eldennet-engine eval --set tests/pool/x2.toml --jobrunner-results <results.jsonl> [--sheet <local.csv>] [--taste <local.json>]
+python3 -I tools/taste/taste.py make <local.json> --model <part of its name> --out <sheet.html> --key <key.json>
+python3 -I tools/taste/taste.py score <key.json> <choices-*.json> [...] [--cleared 4,17]
+```
+
+A set with `kind = "pool"` asks for the batches the game prepares ahead: the job's own keys, prompts and sampling, each
+line read back as the job reads it, so a line the sheet marks as refused is one no player would hear. Each `[[ask]]`
+names a persona or a card with its variant, the moments, and whom they are against: `tarnished`, `other` (another foe) or
+`own` (at rest, to one's own side). `lib/eval_pool.hpp` has the schema. `small.toml` is the tests', `roster29.toml` asks
+whether great foes' voices stay apart, and `x2.toml` makes the lines of X2.
+
+X2 asks whether prepared lines are as good as written ones. `--taste` writes, for each key, the card's own three lines
+and the lines each model gave that the game would keep. `make` pairs them into one page, 54 questions with three pairs a
+key, that five raters or more open in a browser of their own: two lines, which fits better, and two boxes (sounds as if
+they had met before; wrong time or place). The page asks no server for anything, never says which line was written, and
+saves a file of choices without a name. `score` holds the files to the design's bar and prints numbers alone: preferred
+in at least half of the choices, no prepared line that sounds as if the two had met, and none in a fight that speaks of
+the wrong time or place. A line a rater flagged for either counts until somebody has read it and named its question with
+`--cleared`. The sheet and the JSON hold model text: they are never committed or uploaded. `en_tools_taste` runs the
+tool's own tests on invented lines.
+
+## speed: how soon a cloud preset's models answer (O88, O229; ARCH §11.4; DESIGN §1.4)
+
+```
+eldennet-engine speed --replies <x1.jobpack.json> --shouts <q9-callout.jobpack.json>
+                      [--count N] [--gap MS] [--preset <id>] [--models <models.toml>] [--out <report.json>]
+```
+
+What stands before a release with a cloud preset: its first words, from a player's own connection. The command sends N
+prompts of each pack (20 when not given, at most 40, spread evenly over it) one after another, `--gap` apart (a
+second), through the game's own client: the preset's models, each slot's time limits, its retry and its second request,
+so that a time here is the time a player would wait. The packs are the ones `eval --set tests/x1/x1.toml --jobpack` and
+`eval --set tests/q9/q9.toml --jobpack` write: real prompts at their real length. One of the two is enough.
+
+It prints each call's times, then for each job the middle value and the one that 9 calls in 10 stayed within. A call
+with no answer counts as the slowest of all. The aims are the design's (DESIGN §1.4, C5; O128): a reply's first
+sentence, which stands for its first page, within 1.6 s in the middle and 3.0 s for 9 in 10; the whole answer to a
+shout within 1.5 s and 2.5 s, and its first word within 1.5 s for 9 in 10 (ARCH §11.4).
+
+The provider's key is asked for once the packs and the preset have been read. It is not shown as it is typed, it is
+written to no file, and it goes nowhere but in the requests' own header. `--out` writes a report of times, counts and
+the models' names: no prompt, no answer, no key. The run stops at the first call the provider refuses (a wrong key, a
+model it does not have), since the rest would fail the same way.
+
+Exit codes: 0 every call was made, whatever it took; 1 stopped early, or this build has no HTTP transport; 2 a usage or
+file error, or no key.
+
 ## gal/ for the owner's 2.7.2.0 WW (R0c's leads)
 
 The repository's `gal/` holds what R0c, the second offline run (2026-11-16), gave (its idiom until 2026-11-21 only,
@@ -759,6 +951,13 @@ line and key, the recorded model with the live ids, and every conversation scena
 `--llm recorded` to a report, every expectation holding, with a summary that holds no line of the conversation; the
 regeneration, the deflection and the pager's cap in their scenarios' turns; and the pilot at two states, the same
 scenario failing by index with the world left fresh, and an unknown state named as the scenario's error.
+
+CTest's `en_tools_long_play` (`tests/long_play_test.py`) is a long play on the runners' clock, for what must not grow
+with the hours played: 3 and 30 hours of talk with the store (a visit every half hour, its journal and longer record
+written by a scripted model), and 1 and 4 hours of fights (a camp of five every two minutes, new handles each time).
+Every run must hold its expectations and leave no memory job waiting, and the longer of each two may hold only a few
+megabytes more than the shorter and take no longer for an hour of play. `--talk` and `--fights` take other lengths, in
+hours.
 
 Its `test_probes.cpp` holds C11's and C14's sets: the shipped sets' lint and what each prompt rendered (C14's counts,
 36 cued and 60 uncued replies, 18 with a since-line; each cue slot's cue; the arm's six cue slots, each right after

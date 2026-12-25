@@ -136,6 +136,8 @@ void read(const json& j, const At& at, DecisionPick& out);
 void read(const json& j, const At& at, LlmRequest& out);
 void read(const json& j, const At& at, WarmUpOutcome& out);
 void read(const json& j, const At& at, ModelsOutcome& out);
+void read(const json& j, const At& at, FoundServer& out);
+void read(const json& j, const At& at, ProbeOutcome& out);
 void read(const json& j, const At& at, LlmEvent& out);
 void read(const json& j, const At& at, NetHealth& out);
 
@@ -211,7 +213,7 @@ constexpr std::array kReadAs = {ReadAs::Schema, ReadAs::Meaning, ReadAs::YesNo, 
 constexpr std::array kDecisionVia = {DecisionVia::Chat, DecisionVia::SystemOne};
 constexpr std::array kRequestKinds = {RequestKind::Chat, RequestKind::Decision};
 constexpr std::array kEventKinds = {EventKind::Started, EventKind::Delta, EventKind::Reset, EventKind::Ended,
-                                    EventKind::WarmUpEnded, EventKind::ModelsEnded};
+                                    EventKind::WarmUpEnded, EventKind::ModelsEnded, EventKind::ProbeEnded};
 
 void read(const json& j, const At& at, Role& out) { read_enum(j, at, kRoles, out); }
 void read(const json& j, const At& at, Purpose& out) { read_enum(j, at, kPurposes, out); }
@@ -333,21 +335,32 @@ void read(const json& j, const At& at, WarmUpOutcome& out) {
 void read(const json& j, const At& at, ModelsOutcome& out) {
   out = ModelsOutcome{};
   Fields(j, at)("error", out.error)("status", out.status)("models", out.models)("omitted", out.omitted)(
-      "time_ms", out.time)
+      "loaded", out.loaded)("time_ms", out.time)
       .done();
+}
+
+void read(const json& j, const At& at, FoundServer& out) {
+  out = FoundServer{};
+  Fields(j, at)("port", out.port)("kind", out.kind)("confirmed", out.confirmed)("models", out.models).done();
+}
+
+void read(const json& j, const At& at, ProbeOutcome& out) {
+  out = ProbeOutcome{};
+  Fields(j, at)("error", out.error)("servers", out.servers)("time_ms", out.time).done();
 }
 
 void read(const json& j, const At& at, LlmEvent& out) {
   out = LlmEvent{};
   Fields(j, at)("kind", out.kind)("id", out.id)("provider", out.provider)("model", out.model)("text", out.text)(
-      "chat", out.chat)("pick", out.pick)("warm_up", out.warm_up)("models", out.models)
+      "chat", out.chat)("pick", out.pick)("warm_up", out.warm_up)("models", out.models)("probe", out.probe)
       .done();
 }
 
 void read(const json& j, const At& at, NetHealth& out) {
   out = NetHealth{};
   Fields(j, at)("dialogue", out.dialogue)("decisions", out.decisions)("decisions_first_token_ms",
-                                                                      out.decisions_first_token_ms)
+                                                                      out.decisions_first_token_ms)(
+      "dialogue_local", out.dialogue_local)
       .done();
 }
 
@@ -372,6 +385,8 @@ json write(const DecisionPick& v);
 json write(const LlmRequest& v);
 json write(const WarmUpOutcome& v);
 json write(const ModelsOutcome& v);
+json write(const FoundServer& v);
+json write(const ProbeOutcome& v);
 json write(const LlmEvent& v);
 json write(const NetHealth& v);
 
@@ -507,7 +522,16 @@ json write(const ModelsOutcome& v) {
           {"status", v.status},
           {"models", v.models},
           {"omitted", v.omitted},
+          {"loaded", v.loaded},
           {"time_ms", v.time.count()}};
+}
+
+json write(const FoundServer& v) {
+  return {{"port", v.port}, {"kind", v.kind}, {"confirmed", v.confirmed}, {"models", v.models}};
+}
+
+json write(const ProbeOutcome& v) {
+  return {{"error", to_string(v.error)}, {"servers", list(v.servers)}, {"time_ms", v.time.count()}};
 }
 
 json write(const LlmEvent& v) {
@@ -519,11 +543,15 @@ json write(const LlmEvent& v) {
           {"chat", v.chat ? write(*v.chat) : json(nullptr)},
           {"pick", v.pick ? write(*v.pick) : json(nullptr)},
           {"warm_up", write(v.warm_up)},
-          {"models", write(v.models)}};
+          {"models", write(v.models)},
+          {"probe", write(v.probe)}};
 }
 
 json write(const NetHealth& v) {
-  return {{"dialogue", v.dialogue}, {"decisions", v.decisions}, {"decisions_first_token_ms", v.decisions_first_token_ms}};
+  return {{"dialogue", v.dialogue},
+          {"decisions", v.decisions},
+          {"decisions_first_token_ms", v.decisions_first_token_ms},
+          {"dialogue_local", v.dialogue_local}};
 }
 
 }  // namespace
@@ -579,6 +607,10 @@ void to_json(json& j, const WarmUpOutcome& v) { j = write(v); }
 void from_json(const json& j, WarmUpOutcome& v) { detail::read_root(j, "WarmUpOutcome", v); }
 void to_json(json& j, const ModelsOutcome& v) { j = write(v); }
 void from_json(const json& j, ModelsOutcome& v) { detail::read_root(j, "ModelsOutcome", v); }
+void to_json(json& j, const FoundServer& v) { j = write(v); }
+void from_json(const json& j, FoundServer& v) { detail::read_root(j, "FoundServer", v); }
+void to_json(json& j, const ProbeOutcome& v) { j = write(v); }
+void from_json(const json& j, ProbeOutcome& v) { detail::read_root(j, "ProbeOutcome", v); }
 void to_json(json& j, const LlmEvent& v) { j = write(v); }
 void from_json(const json& j, LlmEvent& v) { detail::read_root(j, "LlmEvent", v); }
 void to_json(json& j, const NetHealth& v) { j = write(v); }

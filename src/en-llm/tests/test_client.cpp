@@ -3,7 +3,10 @@
 #include <doctest.h>
 
 #include <chrono>
+#include <functional>
+#include <memory>
 #include <thread>
+#include <utility>
 
 #include "rig.hpp"
 
@@ -565,6 +568,84 @@ TEST_CASE("concurrency: one dialogue request at a time; a reply takes a busy loc
     t.join();
     CHECK(line.error == ErrorClass::Cancelled);
   }
+}
+
+// A clock that calls `hook` once, at the `at`-th look the thread that armed it takes.
+class HookClock final : public Clock {
+ public:
+  explicit HookClock(std::shared_ptr<ManualClock> clock) : clock_(std::move(clock)) {}
+  TimePoint now() const override {
+    if (hook_ && std::this_thread::get_id() == thread_ && ++looks_ == at_) std::exchange(hook_, nullptr)();
+    return clock_->now();
+  }
+  void arm(int at, std::function<void()> hook) {
+    thread_ = std::this_thread::get_id();
+    at_ = at;
+    looks_ = 0;
+    hook_ = std::move(hook);
+  }
+
+ private:
+  std::shared_ptr<ManualClock> clock_;
+  std::thread::id thread_;
+  int at_ = 0;
+  mutable int looks_ = 0;
+  mutable std::function<void()> hook_;
+};
+
+TEST_CASE("concurrency: a provider that frees up between two looks never sends a request to the fallback model") {
+  // The provider takes one request. The one it runs ends at each instant of the next one's start in turn: that one then
+  // goes to its own model or is Busy, and never to the fallback, which a local server would have to load.
+  int busy = 0;
+  int served = 0;
+  for (int at = 1; at <= 8; ++at) {
+    CAPTURE(at);
+    const auto manual = std::make_shared<ManualClock>();
+    const auto server = std::make_shared<FakeServer>(manual);
+    const auto clock = std::make_shared<HookClock>(manual);
+    ClientOptions options;
+    options.clock = clock;
+    Client client(make_config(kLocal), server, options);
+    ChatRequest request;
+    request.messages = {Message::system("You are an invented test speaker.", true), Message::user("Hello there.")};
+    // One failure of each model, so that its health is looked up by the clock from here on.
+    server->script("local-model", http_error(500, "{}"));
+    server->script("local-fallback", http_error(500, "{}"));
+    REQUIRE_FALSE(client.chat(request, nullptr, {}).ok());
+    const std::size_t before = server->requests().size();
+    REQUIRE(server->requests().back().model == "local-fallback");
+    request.slot = "bark_live";
+    request.purpose = Purpose::OwnInitiative;
+
+    server->set_auto_advance(false);
+    server->script("local-model", hang());
+    server->script("local-model", sse_reply({"Its own model."}));
+    std::stop_source stop;
+    ChatRequest first = request;
+    first.slot = "dialogue";
+    std::thread running([&] { (void)client.chat(first, nullptr, stop.get_token()); });
+    REQUIRE(wait_for_active(*server, 1));
+    clock->arm(at, [&] {
+      stop.request_stop();
+      running.join();
+      server->set_auto_advance(true);
+    });
+    const ChatResult result = client.chat(request, nullptr, {});
+    if (running.joinable()) {  // it started, or was Busy, before that many looks
+      stop.request_stop();
+      running.join();
+    }
+    const std::vector<Recorded> sent = server->requests();
+    for (std::size_t i = before; i < sent.size(); ++i) CHECK(sent[i].model != "local-fallback");
+    if (result.error == ErrorClass::Busy) {
+      ++busy;
+    } else {
+      CHECK(result.ok());
+      ++served;
+    }
+  }
+  CHECK(busy > 0);
+  CHECK(served > 0);
 }
 
 TEST_CASE("cancellation: a cancelled token sends nothing, and a cancel mid-stream keeps what came") {

@@ -52,7 +52,8 @@ TEST_CASE("types.toml: every shipped card has its type, labelled in our words; t
     CHECK_FALSE(ty->label.empty());
   }
   CHECK(t.match(46000100, 4000, {})->id == "creature:troll");
-  CHECK(t.match(528010001, 0, {})->id == "merchant:nomadic");
+  CHECK(t.match(32001110, 3200, {})->id == "merchant:nomadic");
+  CHECK(t.match(21601033, 2160, {})->id == "folk:finger_reader");
   const std::array<std::string_view, 1> mount = {"mount"};
   CHECK(t.match(0, 8000, mount)->id == "mount");
   const std::array<std::string_view, 1> boss = {"boss"};
@@ -111,6 +112,21 @@ TEST_CASE("allowances: the precedence, slot over named slot over type over live 
   CHECK(allowed(t, player, bound, Allow::Autonomy));
 }
 
+TEST_CASE("allowances: where an answer stands, for the page: the level's key, the shipped default, or nowhere") {
+  const Identity id = loaded(builtin_content());
+  const TypeTable& t = id.types();
+  AllowTable player;
+  CHECK(allow_answer(t, player, card("vulgar_militia"), Allow::Combat) == AllowAnswer{true, "humanoid", true});
+  player["kind:humanoid"] = set({{Allow::Combat, false}});
+  CHECK(allow_answer(t, player, card("vulgar_militia"), Allow::Combat) == AllowAnswer{false, "kind:humanoid", false});
+  player["card:vulgar_militia"] = set({}, {{Reaction::LowHp, false}});
+  CHECK(allow_answer(t, player, card("vulgar_militia"), Allow::Reactions, Reaction::LowHp) ==
+        AllowAnswer{false, "card:vulgar_militia", false});
+  CHECK(allow_answer(t, player, card("vulgar_militia"), Allow::Reactions, Reaction::Engaged).shipped);
+  CHECK(allow_answer(t, player, card("vulgar_militia"), Allow::Actions) == AllowAnswer{});  // a later version's
+  CHECK(allow_answer(t, player, AllowSlots{}, Allow::Dialogue) == AllowAnswer{});           // unknown: locked
+}
+
 TEST_CASE("allowances: reactions per id, then a level's reactions as a whole") {
   const Identity id = loaded(builtin_content());
   const TypeTable& t = id.types();
@@ -149,9 +165,11 @@ TEST_CASE("types.toml: its lints, in fixed words") {
   };
   CHECK(has_problem(bad("id = \"creature:troll\"\nlabel = \"Troll\"\nkind = \"creature\"",
                         "id = \"creature:troll\"\nlabel = \"Troll\"\nkind = \"merchant\""),
-                    "type[8].kind: is not the kind its id names"));
+                    "type[9].kind: is not the kind its id names"));
   CHECK(has_problem(bad("match = { card = \"demi_human\" }", "match = { range = [41000000, 41099999] }"),
                     "a card's type matches its card, and only a card's does"));
+  CHECK(has_problem(bad("match = { range = [21600000, 21601099] }", "match = { card = \"demi_human\" }"),
+                    "type[8].match: a card's type matches its card, and only a card's does"));
   CHECK(has_problem(bad("label = \"Troll\"", "label = \"A label of far more than thirty-two characters\""),
                     "must be a label of 1 to 32 characters"));
   CHECK(has_problem(bad("[default.mount]", "[default.\"creature:wyrm\"]\nlook = true\n[default.mount]"),
@@ -175,6 +193,55 @@ TEST_CASE("types.toml: its lints, in fixed words") {
   REQUIRE(fine.has_value());
   CHECK(fine->types().boss_scripted(10000050) == Scripted::None);
   CHECK(fine->types().boss_scripted(10010000) == Scripted::Unknown);
+}
+
+TEST_CASE("types.toml: a record may hold a list of rows, each once; no row beside them is its") {
+  const std::string shipped = shipped_text("identity/types.toml");
+  const auto with = [&](std::string_view match) {
+    return shipped_with({over("identity/types.toml",
+                              with_replaced(shipped, "# ---- Others ----",
+                                            "[[named]]\nmatch = " + std::string(match) + "\nscripted = \"none\"\n"))});
+  };
+  const auto id = identity_of(with("{ params = [10000050, 10000090] }"));
+  REQUIRE(id.has_value());
+  CHECK(id->types().named_scripted(10000050) == Scripted::None);
+  CHECK(id->types().named_scripted(10000090) == Scripted::None);
+  CHECK(id->types().named_scripted(10000060) == Scripted::Unknown);
+  const auto refused = [&](std::string_view match, std::string_view what) {
+    const auto got = identity_of(with(match));
+    REQUIRE_FALSE(got.has_value());
+    CHECK(has_problem(got.error(), what));
+  };
+  refused("{ params = [] }", "named[0].match.params: must hold a row");
+  refused("{ params = [10000050, 10000050] }", "named[0].match.params: must be rows, each once");
+  refused("{ params = [\"x\"] }", "named[0].match.params: must be rows, each once");
+}
+
+TEST_CASE("shipped types: a great foe is recorded as silent only where fights have shown it") {
+  const auto id = identity_of(shipped_with({}));
+  REQUIRE(id.has_value());
+  CHECK(id->types().boss_scripted(48100020) == Scripted::None);
+  CHECK(id->types().boss_scripted(48100920) == Scripted::None);
+  CHECK(id->types().boss_scripted(48100000) == Scripted::Unknown);
+  CHECK(id->types().boss_scripted(47500014) == Scripted::Unknown);  // one that speaks
+}
+
+TEST_CASE("types.toml: whether a type's own live, or live in death; a type that doesn't say is unsaid") {
+  const std::string shipped = shipped_text("identity/types.toml");
+  const auto with = [&](std::string_view life) {
+    return shipped_with({over("identity/types.toml",
+                              with_replaced(shipped, "id = \"mount\"", "id = \"mount\"\n" + std::string(life)))});
+  };
+  const auto life_of = [&](std::string_view life) {
+    const auto id = identity_of(with(life));
+    REQUIRE(id.has_value());
+    return id->types().type("mount")->life;
+  };
+  CHECK(life_of("") == Life::Unsaid);
+  CHECK(life_of("life = \"living\"") == Life::Living);
+  CHECK(life_of("life = \"in_death\"") == Life::InDeath);
+  CHECK(has_problem(problems_of(with("life = \"dead\"")), ".life: must be one of living, in_death"));
+  CHECK(has_problem(problems_of(with("life = true")), ".life: must be one of living, in_death"));
 }
 
 TEST_CASE("O193: the catalogue's [tags] words; a type's tags and a persona's among them") {

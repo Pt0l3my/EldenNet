@@ -8,6 +8,10 @@
 //   eldennet-engine eval --set <c11.toml | c14.toml> --jobrunner-results <results.jsonl> [...] [--sheet FILE]
 //                        [--summary FILE] [--no-arms]
 //   eldennet-engine eval --set <c11.toml | c14.toml> --score <sheet.csv> [--no-arms]
+//   eldennet-engine eval --set <q9.toml | pool.toml> --jobpack <folder>
+//   eldennet-engine eval --set <q9.toml | pool.toml> --jobrunner-results <results.jsonl> [...] [--sheet FILE]
+//                        [--summary FILE] [--taste FILE]
+//   eldennet-engine eval --set <q9.toml | pool.toml> --jobrunner-results <results.jsonl> [...] --score <sheet.csv>
 //   eldennet-engine eval --barks <folder> [--seeds N]
 //   eldennet-engine mockllm --script <mock.toml> [--requests N]
 //
@@ -34,6 +38,12 @@
 // --no-arms leaves the set's arms out, in each of the three, so it is the wording as it ships alone (O181: the owner
 // measures the arms later, when the prompt grows); a pack exported so is read back and scored so.
 //
+// With a set of shouts (Q9's, eval_callout.hpp: kind = "callout"), --jobpack writes its one jobpack; the results come
+// back as a reading sheet that names no server and no model, and --score reads the labelled sheet with the same results
+// and holds each model to the bars set before any reply was seen. A set of prepared lines (eval_pool.hpp: kind =
+// "pool") goes the same way: the pool job's own requests out, its batches back as a sheet of lines, and a score with no
+// bar.
+//
 // Exit codes: 0 every expectation held (eval), the jobpacks were written, the results were read with none refused,
 // every gated metric was met (--score), or the script is good (mockllm); 1 an expectation failed, a scripted run of
 // the set did not hold our history, a result line was refused, or a gated metric was not met; 2 a usage error, or an
@@ -48,6 +58,8 @@
 
 #include <vector>
 
+#include "eval_callout.hpp"
+#include "eval_pool.hpp"
 #include "eval_probes.hpp"
 #include "eval_run.hpp"
 #include "eval_x1.hpp"
@@ -62,7 +74,8 @@ namespace fs = std::filesystem;
 
 void eval_usage() {
   std::fputs(
-      "usage: eldennet-engine eval <scenario.toml> --llm mock|recorded [--arm FOLDER] [--report FILE]\n"
+      "usage: eldennet-engine eval <scenario.toml> --llm mock|recorded [--arm FOLDER] [--as-table]\n"
+      "                            [--report FILE]\n"
       "       eldennet-engine eval --set <x1.toml> --jobpack <folder>\n"
       "       eldennet-engine eval --set <x1.toml> --jobrunner-results <results.jsonl> [--jobrunner-results ...]\n"
       "                            [--report FILE] [--summary FILE] [--questions FILE]\n"
@@ -70,16 +83,21 @@ void eval_usage() {
       "       eldennet-engine eval --set <c11.toml|c14.toml> --jobrunner-results <results.jsonl> [...]\n"
       "                            [--sheet FILE] [--summary FILE] [--no-arms]\n"
       "       eldennet-engine eval --set <c11.toml|c14.toml> --score <sheet.csv> [--no-arms]\n"
+      "       eldennet-engine eval --set <q9.toml|pool.toml> --jobpack <folder>\n"
+      "       eldennet-engine eval --set <q9.toml|pool.toml> --jobrunner-results <results.jsonl> [...]\n"
+      "                            [--sheet FILE] [--summary FILE] [--taste FILE] | --score <sheet.csv>\n"
       "       eldennet-engine eval --barks <folder> [--seeds N]\n"
       "  --llm mock      the scenario's scripted model (its `mock` script; mockllm)\n"
       "  --llm recorded  the scenario's recorded model events (its `recorded` file)\n"
       "  --arm FOLDER    an overrides folder after the scenario's (the positive-wording arm's former prompts)\n"
+      "  --as-table      the core sees only the fields EldenNet's own table of the game has, as in the game itself\n"
       "  --report FILE   write the report there: it holds the conversation's text, so keep it local (eval-reports/)\n"
       "  --set FILE      X1's set (tests/x1/x1.toml): its scenarios, arms, jobpacks and repeats\n"
       "  --jobpack DIR   write the set's jobpacks for LLM Jobrunner there, one <pack>.jobpack.json each\n"
       "  --jobrunner-results FILE  a results.jsonl from a Jobrunner zip, read back through the speech\n"
       "  --summary FILE  the numbers-only summary; --questions FILE the test questions' replies with their prompts\n"
       "  --sheet FILE    a probe set's judging sheet (CSV): it holds the replies, so keep it local\n"
+      "  --taste FILE    a pool set's kept lines beside the written ones, for tools/taste (JSON; keep it local)\n"
       "  --score FILE    a probe set's sheet, labelled: each metric with its n and Wilson 95% interval\n"
       "  --no-arms       a probe set's wording as it ships alone, its arms left out (the same in all three)\n"
       "  --barks DIR     the core-mode scenarios there over their seeds: C7, C8 and their expectations\n"
@@ -247,11 +265,123 @@ int run_probes(const std::string& set_path, const std::string& text, const std::
   return import.refused.empty() ? 0 : 1;
 }
 
+// A set's one jobpack in the folder, or what stopped it.
+int write_pack(const en::proto::Expected<en::tools::X1Jobpack, std::string>& pack, const std::string& folder) {
+  if (!pack) {
+    std::fprintf(stderr, "eval: %s\n", pack.error().c_str());
+    return 1;
+  }
+  std::error_code ec;
+  fs::create_directories(folder, ec);
+  const std::string bytes = en::tools::jobpack_text(*pack);
+  if (!write_file(fs::path(folder) / (pack->name + ".jobpack.json"), bytes)) {
+    std::fputs("eval: the jobpack cannot be written\n", stderr);
+    return 2;
+  }
+  std::printf("jobpack %s: %zu items, %zu runs per server, %zu bytes\n", pack->name.c_str(), pack->items, pack->runs,
+              bytes.size());
+  return 0;
+}
+
+// Every results file against the items; false, and said, when one cannot be read.
+bool read_results(const std::vector<std::string>& results, const std::vector<en::tools::X1Item>& items,
+                  en::tools::X1Import& import) {
+  for (std::size_t f = 0; f < results.size(); ++f) {
+    const auto body = en::tools::read_file(results[f], en::tools::kResultsFileMax);
+    if (!body) {
+      std::fprintf(stderr, "eval: results file %zu cannot be read, or is larger than 64 MB\n", f + 1);
+      return false;
+    }
+    en::tools::read_jobrunner_results(*body, f + 1, items, import);
+  }
+  return true;
+}
+
+// A set of shouts: its jobpack, its reading sheet, or its score.
+int run_shouts(const std::string& text, const std::optional<std::string>& jobpack,
+               const std::vector<std::string>& results, const std::optional<std::string>& sheet,
+               const std::optional<std::string>& summary, const std::optional<std::string>& score) {
+  const auto set = en::tools::parse_callout_set(text);
+  if (!set) {
+    std::fprintf(stderr, "eval: %s\n", set.error().c_str());
+    return 2;
+  }
+  const auto items = en::tools::build_callout_items(*set);
+  if (!items) {
+    std::fprintf(stderr, "eval: %s\n", items.error().c_str());
+    return 1;
+  }
+  if (jobpack) return write_pack(en::tools::callout_jobpack(*set, *items), *jobpack);
+  const auto reader = en::tools::CalledReader::make(*set);
+  if (!reader) {
+    std::fprintf(stderr, "eval: %s\n", reader.error().c_str());
+    return 1;
+  }
+  en::tools::X1Import import;
+  if (!read_results(results, *items, import)) return 2;
+  if (score) {
+    const auto body = en::tools::read_file(*score, std::size_t{64} << 20);
+    if (!body) {
+      std::fputs("eval: the sheet cannot be read, or is larger than 64 MB\n", stderr);
+      return 2;
+    }
+    const en::tools::CalloutScore s = en::tools::score_callout_sheet(*set, *items, import, *reader, *body);
+    std::fputs(s.printed.c_str(), stdout);
+    if (s.models.empty()) return 2;
+    return s.met() ? 0 : 1;
+  }
+  const en::tools::CalloutSheet out = en::tools::callout_sheet(*set, *items, import, *reader);
+  std::fputs(out.printed.c_str(), stdout);
+  if ((sheet && !write_file(*sheet, out.sheet)) || (summary && !write_file(*summary, out.summary.dump(1) + "\n"))) {
+    std::fputs("eval: an output cannot be written\n", stderr);
+    return 2;
+  }
+  return import.refused.empty() ? 0 : 1;
+}
+
+// A set of prepared lines: its jobpack, its reading sheet, or its numbers.
+int run_pool(const std::string& text, const std::optional<std::string>& jobpack,
+             const std::vector<std::string>& results, const std::optional<std::string>& sheet,
+             const std::optional<std::string>& summary, const std::optional<std::string>& score,
+             const std::optional<std::string>& taste) {
+  const auto set = en::tools::parse_pool_set(text);
+  if (!set) {
+    std::fprintf(stderr, "eval: %s\n", set.error().c_str());
+    return 2;
+  }
+  const auto asks = en::tools::PoolAsks::make(*set);
+  if (!asks) {
+    std::fprintf(stderr, "eval: %s\n", asks.error().c_str());
+    return 1;
+  }
+  if (jobpack) return write_pack(en::tools::pool_jobpack(*set, *asks), *jobpack);
+  en::tools::X1Import import;
+  if (!read_results(results, asks->items(), import)) return 2;
+  if (score) {
+    const auto body = en::tools::read_file(*score, std::size_t{64} << 20);
+    if (!body) {
+      std::fputs("eval: the sheet cannot be read, or is larger than 64 MB\n", stderr);
+      return 2;
+    }
+    const en::tools::PoolScore s = en::tools::score_pool_sheet(*set, *asks, import, *body);
+    std::fputs(s.printed.c_str(), stdout);
+    return s.problems.empty() ? 0 : 2;
+  }
+  const en::tools::PoolSheet out = en::tools::pool_sheet(*set, *asks, import);
+  std::fputs(out.printed.c_str(), stdout);
+  if ((sheet && !write_file(*sheet, out.sheet)) || (summary && !write_file(*summary, out.summary.dump(1) + "\n")) ||
+      (taste && !write_file(*taste, en::tools::pool_taste(*set, *asks, import).dump(1) + "\n"))) {
+    std::fputs("eval: an output cannot be written\n", stderr);
+    return 2;
+  }
+  return import.refused.empty() ? 0 : 1;
+}
+
 int run_eval(int argc, char** argv) {
-  std::optional<std::string> scenario, llm, report, arm, set, jobpack, summary, questions, sheet, score, barks;
+  std::optional<std::string> scenario, llm, report, arm, set, jobpack, summary, questions, sheet, score, taste, barks;
   std::optional<std::size_t> seeds;
   std::vector<std::string> results;
-  bool no_arms = false;
+  bool no_arms = false, as_table = false;
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
     const bool more = i + 1 < argc;
@@ -279,8 +409,12 @@ int run_eval(int argc, char** argv) {
       sheet = argv[++i];
     } else if (a == "--score" && more && !score) {
       score = argv[++i];
+    } else if (a == "--taste" && more && !taste) {
+      taste = argv[++i];
     } else if (a == "--no-arms" && !no_arms) {
       no_arms = true;
+    } else if (a == "--as-table" && !as_table) {
+      as_table = true;
     } else if (a == "--barks" && more && !barks) {
       barks = argv[++i];
     } else if (a == "--seeds" && more && !seeds) {
@@ -297,9 +431,13 @@ int run_eval(int argc, char** argv) {
       scenario = a;
     }
   }
+  if (as_table && (barks || seeds || set)) {  // a set's requests are the scenarios' own
+    eval_usage();
+    return 2;
+  }
   if (barks || seeds) {
     if (!barks || scenario || llm || arm || set || report || jobpack || !results.empty() || summary || questions ||
-        sheet || score || no_arms) {
+        sheet || score || taste || no_arms) {
       eval_usage();
       return 2;
     }
@@ -308,6 +446,22 @@ int run_eval(int argc, char** argv) {
   if (set) {
     const bool single = scenario || llm || arm;
     const auto text = en::tools::read_file(*set, 256 * 1024);
+    const bool pool = text && en::tools::is_pool_set(*text);
+    if (taste && (!pool || results.empty() || score)) {  // the taste test's lines come of a pool set's results alone
+      eval_usage();
+      return 2;
+    }
+    if (pool || (text && en::tools::is_callout_set(*text))) {
+      // Shouts or prepared lines: --jobpack alone, or the results with either their sheet and summary or the score.
+      const bool pack_alone = jobpack && results.empty() && !sheet && !summary && !score;
+      const bool read = !jobpack && !results.empty() && !(score && (sheet || summary));
+      if ((!pack_alone && !read) || single || report || questions || no_arms) {
+        eval_usage();
+        return 2;
+      }
+      return pool ? run_pool(*text, jobpack, results, sheet, summary, score, taste)
+                  : run_shouts(*text, jobpack, results, sheet, summary, score);
+    }
     if (text && en::tools::probe_set_kind(*text)) {
       // A probe set: exactly one of --jobpack, --jobrunner-results and --score; the sheet and summary with the import.
       const int modes = (jobpack ? 1 : 0) + (results.empty() ? 0 : 1) + (score ? 1 : 0);
@@ -326,7 +480,7 @@ int run_eval(int argc, char** argv) {
     }
     return run_x1(*set, jobpack, results, report, summary, questions);
   }
-  if (jobpack || !results.empty() || summary || questions || sheet || score || no_arms) {
+  if (jobpack || !results.empty() || summary || questions || sheet || score || taste || no_arms) {
     eval_usage();
     return 2;
   }
@@ -347,6 +501,7 @@ int run_eval(int argc, char** argv) {
   }
   en::tools::EvalOptions options;
   if (arm) options.arm = fs::path(*arm);
+  options.as_table = as_table;
   auto run = en::tools::run_eval(*parsed, *llm == "mock" ? en::tools::EvalLlm::Mock : en::tools::EvalLlm::Recorded,
                                  options);
   if (!run) {

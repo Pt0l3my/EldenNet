@@ -5,10 +5,12 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <memory>
 #include <string>
 #include <vector>
 
 #include "../../src/speech/sha256.hpp"
+#include "en/core/light_check.hpp"
 #include "en/core/speech_lint.hpp"
 
 using namespace en::core;
@@ -111,6 +113,24 @@ TEST_CASE("the safety list: fingerprints match a reply's words and runs, at both
   CHECK(one(l, c, "The grubbleflesh.").hit == HardList::Safety);
 }
 
+TEST_CASE("the light check's keys: a fourth hard list, after the safety list and before the promise and banned ones") {
+  const SpeechLint l(lexicon());
+  LintContext c;
+  CHECK(one(l, c, "The vexillum burns.").action == LintAction::Pass);  // no keys given: unchecked
+  LightKeys keys;
+  keys.words = {light_key("vexillum")->fingerprint};
+  keys.stems = {light_key("glimmer*")->fingerprint};
+  c.light = std::make_shared<const LightKeys>(keys);
+  CHECK(one(l, c, "The vexillum burns.") == LintVerdict{LintAction::Regenerate, HardList::Light, {}});
+  CHECK(one(l, c, "It glimmers still.").hit == HardList::Light);
+  CHECK(one(l, c, "The vexilla burn.").action == LintAction::Pass);  // a word key matches the whole word alone
+  CHECK(one(l, c, "A vexillum on the quest.").hit == HardList::Light);   // before the banned words
+  CHECK(one(l, c, "Follow me to the vexillum.").hit == HardList::Light);  // and the promise patterns
+  CHECK(one(l, c, "The vexillum and the zorblat.").hit == HardList::Safety);  // the worst first
+  c.regeneration = true;
+  CHECK(one(l, c, "The vexillum.").action == LintAction::Deflect);
+}
+
 TEST_CASE("the hard lists decide NPC 8.4's action by the sentence and the try") {
   const SpeechLint l(lexicon());
   LintContext c;
@@ -167,7 +187,8 @@ TEST_CASE("openers: one from the persona's set, none from the global set it lack
   v = reply->check(s);
   CHECK(has(v, SoftHit::RepeatedOpener));
   CHECK(s.text == "Again.");
-  CHECK(!reply->tally().opener);
+  CHECK(reply->tally().opener == 0);  // still the last one shown, a reply ago
+  CHECK(reply->tally().since_opener == 1);
 
   // A sentence of interjections alone: a kept one keeps the next sentence leading, and is held to lead it; a stripped
   // one is dropped.
@@ -184,6 +205,37 @@ TEST_CASE("openers: one from the persona's set, none from the global set it lack
   Sentence d{"Oh.", 0, {}};
   CHECK(reply->check(d).action == LintAction::Drop);
   CHECK(one(l, c, "Well met, stranger.").soft.empty());  // no punctuation after it: no interjection
+}
+
+TEST_CASE("openers: one shown reply in three at most, and never the one used last (WHY 1500)") {
+  const SpeechLint l(lexicon());
+  const V two = {"Ah", "Hmm"}, only = {"Ah"};
+  LintContext c;
+  // A talk whose model begins every reply alike: what each shows.
+  const auto talk = [&](const V& openers, const V& says) {
+    c.openers = openers;
+    c.tally = LintTally{};
+    V shown;
+    for (const std::string& line : says) {
+      Sentence s{line, 0, {}};
+      const auto reply = l.open(c);
+      if (reply->check(s).action == LintAction::Pass) shown.push_back(s.text);
+      c.tally = reply->tally();
+    }
+    return shown;
+  };
+  CHECK(talk(two, {"Ah, one.", "Ah, two.", "Hmm, three.", "Hmm, four.", "Hmm, five.", "Ah, six.", "Ah, seven."}) ==
+        V{"Ah, one.", "Two.", "Three.", "Hmm, four.", "Five.", "Six.", "Ah, seven."});
+  // Rested, but the one used last: it stays away until another has been used.
+  CHECK(talk(two, {"Ah, one.", "Two.", "Three.", "Ah, four.", "Hmm, five."}) ==
+        V{"Ah, one.", "Two.", "Three.", "Four.", "Hmm, five."});
+  // Somebody with one opener alone has it again after two replies without.
+  CHECK(talk(only, {"Ah, one.", "Ah, two.", "Ah, three.", "Ah, four."}) == V{"Ah, one.", "Two.", "Three.", "Ah, four."});
+  // Written with its full stop in the profile, it is the same opener.
+  CHECK(talk(V{"Hm."}, {"Hm, one.", "Hm. Two."}) == V{"Hm, one.", "Two."});
+  // A reply that shows nothing is no reply between: its interjection alone is held and never shown.
+  CHECK(talk(only, {"Ah, one.", "Two.", "Ah.", "Ah, three.", "Ah, four."}) ==
+        V{"Ah, one.", "Two.", "Three.", "Ah, four."});
 }
 
 TEST_CASE("openers: a page never ends at an interjection alone (WHY 801)") {

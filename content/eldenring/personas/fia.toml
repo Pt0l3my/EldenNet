@@ -1,12 +1,12 @@
 # Fia, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
 # docs/authoring/lore/npcs/fia.md), never from the game's text. A tender, sorrowful woman at the Roundtable Hold, a
-# companion to the dying, who offers to hold a Tarnished a while. An unbound draft: the persona index gives her no
-# NpcParam row yet, so nothing resolves her in game until S1 captures her rows (her stage track came with S14.1.c,
-# 2026-12-11). Only what a stranger meets at the first meeting is here: whom she truly serves is hidden, so it is
-# in no field or tag (F1's rule for a hidden loyalty; O46, O86), and what she asks of a Tarnished later, her leaving
-# and her road's end wait for her stages (levels 2 and 3). The hold is her first stage's place, in its road and `at`
-# (WHY§982). No title: none is held in our notes (O196). What she is and whom she serves, and her tags, are Lore's
-# values, verbatim (O193). Read field by field on Lore's P5 sheet (O194).
+# companion to the dying, who offers to hold a Tarnished a while. Bound by identity/personas.toml, each row held to its
+# name by the names' check (DP38; her stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the
+# first meeting is here: whom she truly serves is hidden, so it is in no field or tag (F1's rule for a hidden loyalty;
+# O46, O86), and what she asks of a Tarnished later, her leaving and her road's end wait for her stages (levels 2 and
+# 3). The hold is her first stage's place, in its road and `at` (WHY§982). No title: none is held in our notes (O196).
+# What she is and whom she serves, and her tags, are Lore's values, verbatim (O193). Read field by field on Lore's P5
+# sheet (O194).
 id = "fia"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -15,6 +15,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P18-the-every-stage-fields, then P19-the-lines-shown-directly (every line shown directly).
 review = "P19-the-lines-shown-directly"
 display_name_fallback = "Fia"
+seen_as = "a sorrowful woman in a black hooded robe"
 tags = { race = "human" }           # O193: no faction, for good (a hidden loyalty)
 register = "formal"
 reply_words_max = 30
@@ -35,7 +36,7 @@ stirs = ["a weary Tarnished",
 
 [public]
 summary = "A tender, sorrowful woman, a companion to the dying, who offers to hold a weary Tarnished a while."
-appearance = "A woman of gentle, sorrowful bearing."
+appearance = "A woman of gentle, sorrowful bearing, in a robe of soft black cloth, its hood drawn over her head."
 role = "a companion to the dying"
 what_they_are = "A deathbed companion: a tender, sorrowful woman who offers to hold a Tarnished a while; something is given in it, and something taken."
 
@@ -67,6 +68,9 @@ news = "close"                      # O30: code only, never rendered
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 kinds  = ["tarnished", "guided"]
+[[belongs.also]]                    # one of the Hold's own (B29)
+faction = "roundtable"
+when    = ["true"]
 
 [[belongs.tie]]                     # her side, which she makes no secret of from her farewell on (P11, correcting §10)
 to      = "lore.beasts.the_dead.risen#live_in_death"
@@ -93,12 +97,13 @@ spoiler = 3
 [[stages]]
 id = "at_the_hold"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
+forbid = ["what she means to do, and for whom", "what passes between her and the hunter of the dead"]
 at = "roundtable"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You keep to the Roundtable Hold as a companion to the dying, offering to hold a weary Tarnished a while."
 where = "at the Roundtable Hold"
 mood = "tender, sorrowful"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "Her chamber"
 journey = "She kept a chamber of the Roundtable Hold, and offered the Tarnished a moment in her arms."
 
@@ -108,7 +113,7 @@ journey = "She kept a chamber of the Roundtable Hold, and offered the Tarnished 
 
 [[stages]]
 id = "clue"
-when = "flag('fia.clue')"           # no lead yet (id 0): the sorcerer's talk of the knives heard (tracks.md §10)
+when = "flag('fia.clue')"           # by its item (B59): the sorcerer's talk of the knives heard (tracks.md §10)
 road = "You keep to the Roundtable Hold as a companion to the dying, offering to hold a weary Tarnished a while."
 where = "at the Roundtable Hold"
 mood = "tender, watchful"
@@ -117,7 +122,7 @@ journey = "She gave the Tarnished a map to where a mark of the black knives lay,
 
 [[stages]]
 id = "dagger_given"
-when = "flag('fia.dagger_given')"   # no lead yet (id 0; tracks.md §10)
+when = "flag('fia.dagger_given')"   # by its item (B59; tracks.md §10)
 road = "You keep to the Roundtable Hold as a companion to the dying, offering to hold a weary Tarnished a while."
 where = "at the Roundtable Hold"
 mood = "tender, earnest"
@@ -126,7 +131,7 @@ journey = "She gave the Tarnished a worn dagger, and asked that it be returned t
 
 [[stages]]
 id = "farewell"
-when = "flag('fia.left_hold')"      # no lead yet (id 0): the hunter dead in the Hold (tracks.md §10)
+when = "passed('fia.left_hold')"      # LIKELY (B59; tracks.md §10): the hunter dead; kept (B59)
 road = "You are leaving the Roundtable Hold for good."
 where = "in the Roundtable Hold, on the point of leaving it"
 mood = "calm, unashamed"
@@ -135,20 +140,21 @@ journey = "She stood over the hunter of the dead, killed in the Hold with that d
 
 [[stages]]
 id = "at_the_roots"
-when = "flag('fia.at_roots')"       # no lead yet (id 0; tracks.md §10)
+when = "passed('fia.at_roots')"       # LIKELY (B59; tracks.md §10); kept (B59)
+hears = "none"                      # far under the earth; no word comes to the roots; later stages inherit it (W1 §1)
 at = "depths"
 road = "You keep beside the dead prince where he lies among the great roots."
-where = "among the great roots, beside the dead prince"
+where = "among the great roots of the Deeproot Depths, beside the dead prince"
 mood = "devoted, serene"
 journey_title = "At the roots"
-journey = "She had come down to the roots where the dead prince lay, meaning to lie beside him, and asked the Tarnished for death's brand."
+journey = "She had come down to the roots where Godwyn, the dead prince, lay, meaning to lie beside him, and asked the Tarnished for death's brand."
 
 [[stages]]
 id = "asleep"
-when = "flag('fia.asleep')"         # no lead yet (id 0): seen, never met (tracks.md §20)
+when = "flag('fia.asleep')"         # by its item (B59): seen, never met (tracks.md §20)
 chat = "refuse"
 journey_on = "seen"
 road = "You lie asleep beside the dead prince."
-where = "asleep beside the dead prince among the roots"
+where = "asleep beside the dead prince among the roots of the Deeproot Depths"
 journey_title = "The long sleep"
 journey = "Given the brand, she lay down beside the dead prince and slept."

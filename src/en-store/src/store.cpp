@@ -78,6 +78,7 @@ std::int64_t StoreCore::wall() const {
 void StoreCore::close() noexcept {
   choice_.reset();
   pt_.reset();  // the file closes with its Db
+  reading_ = false;
 }
 
 Result<void> StoreCore::init_file(const proto::PlaythroughKey& key, proto::Pt pt_now, std::uint16_t journey,
@@ -120,6 +121,7 @@ db::Opened StoreCore::do_open(const db::Open& o, std::optional<Fault>& fault) {
     return opened;
   }
   opened.restored_backup = loc->restored_backup;
+  opened.started_anew = loc->no_backup;
   opened.restored_archive = loc->restored_archive;
   opened.archived_other = loc->archived_other;
   std::optional<std::uint64_t> free;
@@ -133,39 +135,44 @@ db::Opened StoreCore::do_open(const db::Open& o, std::optional<Fault>& fault) {
   opened.low_disk = free && *free < kLowDiskBytes;
 
   bool create = loc->create;
-  auto file = Db::open(loc->path, FileKind::Playthrough, create, cfg_.busy_timeout_ms);
-  if (!file && !create && (file.error() == Fault::NotADb || file.error() == Fault::Corrupt)) {
-    // MEM §8.6: a corrupt file is set aside, and the newest backup takes its place, or a new file does.
-    (void)set_aside(loc->path, wall());
+  const auto set = playthrough_migrations();
+  Playthrough pt;
+  Result<std::uint32_t> cur = Unexpected{Fault::Other};
+  // The file open and at a version this build reads, and its start backup taken (MEM §8.1), before anything changes it.
+  // The backup reads the file whole, so damage that the open itself passed over is found here, not in the fight.
+  const auto take = [&]() -> Result<void> {
+    auto file = Db::open(loc->path, FileKind::Playthrough, create, cfg_.busy_timeout_ms);
+    if (!file) return Unexpected{file.error()};
+    pt.db = std::move(*file);
+    cur = user_version(pt.db);
+    if (!cur) return Unexpected{cur.error()};
+    // A file newer than this build may read is refused before anything touches it, its backups included (MEM §10).
+    if (*cur > top_of(set)) {
+      if (auto readable = migrate(pt.db, set, {}); !readable) return Unexpected{readable.error()};
+    }
+    if (create || opened.restored_backup) return {};  // nothing to keep, or a copy of the newest one
+    if (auto b = rotate_backup(pt.db, folder, o.key.slot, o.key.fp8); !b && is_damage(b.error())) return b;
+    return {};
+  };
+  auto taken = take();
+  if (!taken && !create && is_damage(taken.error())) {
+    // MEM §8.6: a corrupt file is set aside, and the newest sound backup takes its place, or a new file does.
+    pt.db = Db();
+    if (!set_aside(loc->path, wall())) {
+      fault = taken.error();
+      return opened;
+    }
     opened.restored_backup = restore_newest(folder, o.key.slot, o.key.fp8);
-    create = !opened.restored_backup;
-    file = Db::open(loc->path, FileKind::Playthrough, create, cfg_.busy_timeout_ms);
+    opened.started_anew = create = !opened.restored_backup;
+    taken = take();
   }
-  if (!file) {
-    fault = file.error();
+  if (!taken) {
+    fault = taken.error();
     return opened;
   }
-  Playthrough pt;
-  pt.db = std::move(*file);
   pt.folder = folder;
   pt.key = o.key;
   pt.wall = wall();
-  const auto set = playthrough_migrations();
-  auto cur = user_version(pt.db);
-  if (!cur) {
-    fault = cur.error();
-    return opened;
-  }
-  // A file newer than this build may read is refused before anything touches it, its backups included (MEM §10).
-  if (*cur > top_of(set)) {
-    auto readable = migrate(pt.db, set, {});
-    if (!readable) {
-      fault = readable.error();
-      return opened;
-    }
-  }
-  // The start backup (MEM §8.1), before anything changes the file.
-  if (!create) (void)rotate_backup(pt.db, folder, o.key.slot, o.key.fp8);
   const fs::path pre = !create && *cur > 0 && *cur < top_of(set)
                            ? pre_migration_backup(folder, o.key.slot, o.key.fp8, *cur, top_of(set))
                            : fs::path();
@@ -294,6 +301,10 @@ Result<db::Opened> StoreCore::finish_open(db::Opened opened) {
   auto jobs = open_jobs(pt_->db);
   if (!jobs) return Unexpected{jobs.error()};
   opened.open_jobs = std::move(*jobs);
+  return gather(std::move(opened));
+}
+
+Result<db::Opened> StoreCore::gather(db::Opened opened) {
   auto stale = meta_get(pt_->db, "facts_stale");
   if (!stale) return Unexpected{stale.error()};
   opened.facts_stale = stale->value_or("0") == "1";
@@ -306,6 +317,12 @@ Result<db::Opened> StoreCore::finish_open(db::Opened opened) {
   auto stood = reached(pt_->db, pt_->journey);
   if (!stood) return Unexpected{stood.error()};
   opened.reached = std::move(*stood);
+  auto kept = books(pt_->db);
+  if (!kept) return Unexpected{kept.error()};
+  opened.books = std::move(*kept);
+  auto met = sightings(pt_->db, pt_->journey);
+  if (!met) return Unexpected{met.error()};
+  opened.sightings = std::move(*met);
   auto lines = events::recent_lines(pt_->db, pt_->journey, kRecentLines);
   if (!lines) return Unexpected{lines.error()};
   opened.recent_lines = std::move(*lines);
@@ -402,7 +419,12 @@ db::Opened StoreCore::do_resolve(const db::Resolve& r, std::optional<Fault>& fau
 
 Result<std::uint64_t> StoreCore::forget(const db::Forget& f) {
   // MEM §9.5: a backup first (the undo), then one transaction, then the WAL emptied so the rows do not linger in it.
-  if (auto b = rotate_backup(pt_->db, pt_->folder, pt_->key.slot, pt_->key.fp8); !b) return Unexpected{b.error()};
+  // A copy that cannot be written is no fault of the file it copies, which is as it was: nothing is forgotten, and
+  // memory goes on. Only a file found corrupt as it is read trips the breaker here.
+  if (auto b = rotate_backup(pt_->db, pt_->folder, pt_->key.slot, pt_->key.fp8); !b) {
+    const Fault f = b.error();
+    return Unexpected{f == Fault::Corrupt || f == Fault::NotADb ? f : Fault::Backup};
+  }
   Rewind rewind(*pt_);
   auto tx = Transaction::immediate(pt_->db);
   if (!tx) return Unexpected{tx.error()};
@@ -416,6 +438,7 @@ Result<std::uint64_t> StoreCore::forget(const db::Forget& f) {
 
 Result<void> StoreCore::append_all(const std::vector<db::Append>& appends) {
   if (!pt_ || choice_) return Unexpected{Fault::NotOpen};
+  if (reading_) return Unexpected{Fault::Reading};
   pt_->wall = wall();
   Rewind rewind(*pt_);
   auto tx = Transaction::immediate(pt_->db);
@@ -429,7 +452,8 @@ Result<void> StoreCore::append_all(const std::vector<db::Append>& appends) {
 }
 
 bool Breaker::counts(Fault f) noexcept {
-  return f != Fault::Busy && f != Fault::Invalid && f != Fault::NotOpen && f != Fault::TooNew;
+  return f != Fault::Busy && f != Fault::Invalid && f != Fault::NotOpen && f != Fault::TooNew && f != Fault::Reading &&
+         f != Fault::Backup;
 }
 
 bool Breaker::note(Fault f, std::uint64_t mono_ms) {
@@ -446,6 +470,20 @@ bool Breaker::note(Fault f, std::uint64_t mono_ms) {
 }
 
 namespace {
+
+bool is_pool(const proto::DbRequest& r) {
+  return std::holds_alternative<db::PoolPut>(r.op) || std::holds_alternative<db::PoolKeyState>(r.op) ||
+         std::holds_alternative<db::PoolRetire>(r.op) || std::holds_alternative<db::PoolQuery>(r.op);
+}
+
+// What may be asked of a file open for reading: its rows, its closing, and another file. The housekeeping's checkpoint
+// is answered (it does nothing there).
+bool allowed_while_reading(const proto::DbRequest& r) {
+  return std::holds_alternative<db::Open>(r.op) || std::holds_alternative<db::Close>(r.op) ||
+         std::holds_alternative<db::Characters>(r.op) || std::holds_alternative<db::Browse>(r.op) ||
+         std::holds_alternative<db::Checkpoint>(r.op) || std::holds_alternative<db::Bundle>(r.op) ||
+         std::holds_alternative<db::EventsForFold>(r.op) || std::holds_alternative<db::PageQuery>(r.op);
+}
 
 std::string key_id(const proto::PlaythroughKey& k) {
   return std::to_string(k.steamid64) + "/" + number_text(k.slot) + "/" + k.fp8;
@@ -479,6 +517,7 @@ void StoreCore::trip(Fault cause) {
 }
 
 proto::DbResult StoreCore::handle(const proto::DbRequest& req) {
+  if (is_pool(req)) return handle_pool(req);
   // An Open of a file tripped this session answers its trip; everything else runs, and a failure is counted.
   if (const auto* o = std::get_if<db::Open>(&req.op)) {
     if (const auto f = tripped_for(o->key)) {
@@ -486,8 +525,15 @@ proto::DbResult StoreCore::handle(const proto::DbRequest& req) {
       return proto::DbResult{req.seq, db::Tripped{*f}};
     }
   }
+  // A saved character looked at off game: read, closed or left for another, and nothing else. A fault in it is the
+  // request's own answer: tripping would set a corrupt file aside, which is for the game's next open to do.
+  if (reading()) {
+    if (!allowed_while_reading(req)) return failed(req.seq, Fault::Reading);
+    return run(req);
+  }
   proto::DbResult out = run(req);
-  if (const auto* f = std::get_if<db::Failed>(&out.result); f != nullptr && pt_ && breaker_.note(f->fault, mono())) {
+  if (const auto* f = std::get_if<db::Failed>(&out.result);
+      f != nullptr && pt_ && !reading_ && breaker_.note(f->fault, mono())) {
     const Fault cause = breaker_.cause().value_or(f->fault);
     trip(cause);
     out.result = db::Tripped{cause};
@@ -535,6 +581,16 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                           close();
                           return proto::DbResult{seq, db::Done{}};
                         },
+                        [&](const db::Characters& c) { return proto::DbResult{seq, characters(c)}; },
+                        [&](const db::Browse& b) -> proto::DbResult {
+                          close();
+                          auto opened = browse(b);
+                          if (!opened) {
+                            close();
+                            return failed(seq, opened.error());
+                          }
+                          return proto::DbResult{seq, std::move(*opened)};
+                        },
                         [&](const db::Append& a) { return write([&] { return append(*pt_, a); }); },
                         [&](const db::AppendPage& p) { return write([&] { return append_page(*pt_, p); }); },
                         [&](const db::ConvOpen& c) { return write([&] { return conv_open(*pt_, c.row); }); },
@@ -554,6 +610,8 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                         [&](const db::PutFacts& f) { return write([&] { return put_facts(*pt_, f); }); },
                         [&](const db::PutFirstFrame& f) { return write([&] { return put_first_frame(*pt_, f); }); },
                         [&](const db::PutReached& r) { return write([&] { return put_reached(*pt_, r); }); },
+                        [&](const db::PutBook& b) { return write([&] { return put_book(*pt_, b); }); },
+                        [&](const db::PutSighting& p) { return write([&] { return put_sighting(*pt_, p); }); },
                         [&](const db::PutPicture& p) { return write([&] { return put_picture(*pt_, p); }); },
                         [&](const db::PutDecision& d) { return write([&] { return put_decision(*pt_, d); }); },
                         [&](const db::Forget& f) -> proto::DbResult {
@@ -565,7 +623,11 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                         },
                         [&](const db::Checkpoint&) -> proto::DbResult {
                           // Passive: it never waits for a reader. A failed sync or write is a fault like any other.
-                          if (pt_ && !choice_) {
+                          // The pools file's own fault is counted on its own breaker, never answered here.
+                          if (pools_) {
+                            if (auto r = checkpoint(pools_->db, false); !r) note_pool_fault(r.error());
+                          }
+                          if (pt_ && !choice_ && !reading_) {
                             if (auto r = checkpoint(pt_->db, false); !r) return failed(seq, r.error());
                           }
                           return proto::DbResult{seq, db::Done{}};
@@ -582,12 +644,118 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                             rows.what = q.what;
                             rows.backups = static_cast<std::uint32_t>(b.count);
                             rows.backup_walls = b.walls;
+                            std::filesystem::path file = pt_->folder.live(pt_->key.slot, pt_->key.fp8);
+                            for (const char* more : {"", "-wal"}) {
+                              std::error_code ec;
+                              const std::uintmax_t n = std::filesystem::file_size(file += more, ec);
+                              if (!ec) rows.bytes += n;
+                            }
                             return proto::DbResult{seq, std::move(rows)};
                           }
                           return query([&] { return page(*pt_, q); });
                         },
+                        // The pools' requests are handle_pool's.
+                        [&](const db::PoolPut&) { return failed(seq, Fault::Invalid); },
+                        [&](const db::PoolKeyState&) { return failed(seq, Fault::Invalid); },
+                        [&](const db::PoolRetire&) { return failed(seq, Fault::Invalid); },
+                        [&](const db::PoolQuery&) { return failed(seq, Fault::Invalid); },
                     },
                     req.op);
+}
+
+// ---- The pools file (pools.hpp) ----
+
+Result<void> StoreCore::open_pools() {
+  std::error_code ec;
+  fs::create_directories(cfg_.pools.parent_path(), ec);
+  auto file = Db::open(cfg_.pools, FileKind::Pools, true, cfg_.busy_timeout_ms);
+  if (!file && (file.error() == Fault::NotADb || file.error() == Fault::Corrupt)) {
+    // Its lines can be made again: a corrupt file is set aside and a new one started, with no backup to restore.
+    (void)set_aside(cfg_.pools, wall());
+    file = Db::open(cfg_.pools, FileKind::Pools, true, cfg_.busy_timeout_ms);
+  }
+  if (!file) return Unexpected{file.error()};
+  Pools p;
+  p.db = std::move(*file);
+  p.path = cfg_.pools;
+  p.now_ms = wall() * 1000;
+  const auto set = pools_migrations();
+  auto cur = user_version(p.db);
+  if (!cur) return Unexpected{cur.error()};
+  const fs::path pre = *cur > 0 && *cur < top_of(set) ? pools_pre_migration(cfg_.pools, *cur, top_of(set)) : fs::path{};
+  auto m = migrate(p.db, set, pre, kPoolsApp);
+  if (!m) return Unexpected{m.error()};
+  {
+    auto tx = Transaction::immediate(p.db);
+    if (!tx) return Unexpected{tx.error()};
+    auto created = meta_get(p.db, "created_by");
+    if (!created) return Unexpected{created.error()};
+    if (!*created) {
+      if (auto r = meta_set(p.db, "created_by", cfg_.build); !r) return r;
+    }
+    if (auto r = meta_set(p.db, "last_opened_by", cfg_.build); !r) return r;
+    if (auto r = purge_pool_lines(p); !r) return Unexpected{r.error()};
+    if (auto r = tx->commit(); !r) return r;
+  }
+  pools_ = std::move(p);
+  return {};
+}
+
+void StoreCore::note_pool_fault(Fault f) {
+  if (!pools_breaker_.note(f, mono())) return;
+  pools_off_ = pools_breaker_.cause().value_or(f);
+  pools_.reset();
+  // A corrupt file is set aside; the next session starts a new one (open_pools).
+  if (*pools_off_ == Fault::Corrupt || *pools_off_ == Fault::NotADb) (void)set_aside(cfg_.pools, wall());
+}
+
+proto::DbResult StoreCore::handle_pool(const proto::DbRequest& req) {
+  const std::uint64_t seq = req.seq;
+  if (pools_off_) return proto::DbResult{seq, db::PoolsOff{*pools_off_}};
+  if (!pools_) {
+    if (cfg_.pools.empty()) return failed(seq, Fault::NotOpen);
+    if (auto r = open_pools(); !r) {
+      // A file newer than this build reads stays shut for the session; any other fault is counted.
+      if (r.error() == Fault::TooNew) pools_off_ = Fault::TooNew;
+      note_pool_fault(r.error());
+      if (pools_off_) return proto::DbResult{seq, db::PoolsOff{*pools_off_}};
+      return failed(seq, r.error());
+    }
+  }
+  pools_->now_ms = wall() * 1000;
+  proto::DbResult out = run_pool(req);
+  if (const auto* f = std::get_if<db::Failed>(&out.result)) {
+    note_pool_fault(f->fault);
+    if (pools_off_) out.result = db::PoolsOff{*pools_off_};
+  }
+  return out;
+}
+
+proto::DbResult StoreCore::run_pool(const proto::DbRequest& req) {
+  const std::uint64_t seq = req.seq;
+  const auto write = [&](auto&& op) -> proto::DbResult {
+    auto tx = Transaction::immediate(pools_->db);
+    if (!tx) return failed(seq, tx.error());
+    auto r = op();
+    if (!r) return failed(seq, r.error());
+    if (auto c = tx->commit(); !c) return failed(seq, c.error());
+    return proto::DbResult{seq, db::Done{}};
+  };
+  if (const auto* p = std::get_if<db::PoolPut>(&req.op)) return write([&] { return put_pool_lines(*pools_, *p); });
+  if (const auto* k = std::get_if<db::PoolKeyState>(&req.op)) return write([&] { return put_pool_key(*pools_, *k); });
+  if (const auto* r = std::get_if<db::PoolRetire>(&req.op)) {
+    return write([&]() -> Result<void> {
+      auto n = retire_pool_lines(*pools_, *r);
+      if (!n) return Unexpected{n.error()};
+      return {};
+    });
+  }
+  if (const auto* q = std::get_if<db::PoolQuery>(&req.op)) {
+    auto rows = pool_rows(*pools_, *q);
+    if (!rows) return failed(seq, rows.error());
+    return proto::DbResult{seq, std::move(*rows)};
+  }
+  return failed(seq, Fault::Invalid);
 }
 
 }  // namespace en::store

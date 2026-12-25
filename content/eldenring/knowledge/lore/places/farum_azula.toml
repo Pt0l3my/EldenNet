@@ -1,7 +1,8 @@
-# The library: places / farum_azula (proposal 0006 §3; B25, the far places). Our own words, written from the research
-# note docs/authoring/lore/places/farum_azula.md and never from the game's text. Places are named as the map names them
-# (O191). Everything is spoiler 3 and opens on O207's rule (the capital's king fallen and the city reached). Who waits
-# at its heart is not here; the dragons' lord is powers/dragons'. Reviewed by Lore, as the owner delegated (O194).
+# The library: places / farum_azula (proposal 0006 §3; B25, the far places). Our own words, written from the
+# research note docs/authoring/lore/places/farum_azula.md and never from the game's text. Places are named as the
+# map names them (O191). Who waits at its heart is not here; the dragons' lord is powers/dragons'. Reviewed by Lore,
+# as the owner delegated (O194). Since B46 what is past, or simply so, waits on nothing: its audience says who knows
+# it.
 schema = 1
 
 # O207: the capital's king fallen and the dragons' city reached. Level 3.
@@ -9,8 +10,9 @@ schema = 1
 id      = "lore.places.farum_azula.city"
 audience = ["kind:learned~rumour"]
 when    = ["flag('boss.morgott') && reached('farum_azula')"]
+subjects = ["region:farum_azula"]
 spoiler = 3
-topics  = ["farum azula", "crumbling farum azula", "dragons' city", "city in the storm"]
+topics  = ["farum azula", "crumbling farum azula", "dragons' city", "city in the storm", "city in the sky", "falling city"]
 see     = ["lore.powers.dragons.ancient"]
 src     = ["lore-note:places.farum_azula.city"]
 lexicon = ["Crumbling", "Farum", "Azula"]
@@ -21,6 +23,6 @@ text    = "Crumbling Farum Azula is the ancient dragons' tomb-city, adrift in th
 
   [[entry.part]]
   id      = "beastmen"
-  topics  = ["beastmen", "beastmen of farum azula", "who keeps the dragons' city"]
+  topics  = ["beastmen", "beastmen of farum azula", "who keeps the dragons' city", "lives in the falling city", "live in the falling city"]
   lexicon = ["Farum", "Azula"]
   text    = "Beastmen keep Farum Azula and revere its dragons; it is told that their kind did not always have the wit they have now."

@@ -40,6 +40,9 @@ inline constexpr std::size_t kMaxStops = 4;
 
 nlohmann::json build_chat_body(const BodyInputs& in);
 
+// The body's `response_format` for an answer held to a schema.
+nlohmann::json schema_format(const nlohmann::json& schema);
+
 // Messages as the provider takes cache marks: content parts with cache_control where it takes breakpoints (at most
 // four, the earliest kept), otherwise each message's parts joined into one string. A message with a picture always
 // goes as parts, the picture as an image part with a data URL (base64), in its place among the text (proposal 0011).

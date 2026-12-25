@@ -1,0 +1,37 @@
+# boc's questions of V11: what has changed in the land, and who is gone
+# (docs/lore/reviews/V11 on docs/lore), each at a first meeting, a restart before it. The prompt must hold the words
+# asked for (prompt_has), or not hold them (prompt_lacks). The replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v11-boc"
+persona = "boc"
+overrides = "pilot-overrides"
+mock = "v11-boc.mock.toml"
+
+[world]
+param = 81405
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v11_boc_castle"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Have you heard any news of the castle?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["The one who ruled the castle on the cliffs is dead"]

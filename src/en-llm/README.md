@@ -7,7 +7,8 @@ names.
 
 ## What it does
 
-- **Configuration** (`config.hpp`): `providers.toml`, the presets of `models.toml`, the `budget` table of
+- **Configuration** (`config.hpp`): `providers.toml`, the presets of `models.toml` (those EldenNet ships,
+  `content/eldenring/models.toml`, are built in: `shipped_models()`), the `budget` table of
   `settings.toml` and the keys of `secrets.toml`, each read strictly (an unknown key or a newer schema is an error
   naming the file and line). Keys stay in memory as `Secret`, which prints `<redacted>`; no error, log line or report
   carries one. `redact_credentials` (`secret.hpp`) replaces anything shaped like a key in a text, its spaces and line
@@ -47,6 +48,8 @@ names.
 - **Errors and health** (`errors.hpp`, `health.hpp`): ARCH §11.2's classes and the client's part of their actions.
   A rejected request is retried once without the optional fields, never without the reasoning switch or the floor; a
   model that refuses reasoning off is retried once at the lowest effort and starts there for the rest of the session.
+  A provider that refuses the JSON schema is asked without it from then on; one that refuses the model's name alone
+  (`refuses_model`) has said nothing of the schema, and is asked for it again.
   Failover follows the slot's model list; three counted failures cool a pair for 60 s; a 429 cools its provider
   (Retry-After, at most 300 s); a rejected key disables the provider until `reload`.
 - **Slots and budgets**: ARCH §11.4's budgets per slot (code, the same in every preset), concurrency per slot and per
@@ -97,19 +100,26 @@ pause rules, and the input epoch (pass a `std::stop_token`).
   `GateClosed` while the gate is closed; the gate's closing and shutdown stop one that runs. Like the warm-up, it
   counts in neither health nor the requests per hour, and its log line names the provider, the class and a count,
   never an id the server listed.
-- **The self-test** (`selftest.hpp`, ARCH §11.7's steps 4a, 4b, 4d and 4e): a model list of each provider a slot uses,
-  passed when it lists every model of those slots it serves; a short reply on the `selftest` slot for the first
-  token's time and the tokens per second; a two-field JSON object on the `memory` slot against a schema; and the
-  verdict on the estimated first page (the first token plus 15 tokens at the measured rate: quick to 1.6 s,
-  acceptable to 3.0 s, else slow). A step on a provider that did not answer its list is skipped. The caller drives
-  it without waiting (`step` after each batch of events, `take` for each event). Its report holds numbers, classes
-  and the configuration's ids; the two requests are fixed words of our own, and their answers are read and dropped.
-  Step 4c, the voice check through the dialogue pipeline, waits for the personas in game.
-- **Edits** (`edit.hpp`) of `providers.toml` (the preset, a preset's providers added with a key of their own,
-  `secrets:<id>`, providers removed with the `[slots.*]` that name them) and of `secrets.toml` (a key set or removed,
-  the new text held as a `Secret`), for the AI pages: every other key kept, comments and layout not (toml++ writes the
-  tables again), a file that fails its checks never written over; and the presets of `models.toml`, the providers a
-  preset names that `providers.toml` lacks, the providers no slot uses, and a pasted key's cleaning.
+- **Try every job** (`selftest.hpp`, ARCH §11.7's steps 4a, 4b, 4d and 4e): a model list of each provider a slot uses,
+  passed when it lists every model of those slots it serves (a job's own title is never looked for there), then a short request on each job's own slot, so with its
+  model, its fallback and its budgets: a sentence for Dialogue, a choice of two for the target selector (a decision
+  call), and a two-field JSON object against a schema for the two that work in the background, combat lines and memory,
+  which share one request where they share their models. Dialogue has a verdict on the estimated first page (the first
+  token plus 15 tokens at the measured rate: quick to 1.6 s, acceptable to 3.0 s, else slow). A job on a provider that
+  did not answer its list is skipped. The caller drives it without waiting (`step` after each batch of events, `take`
+  for each event). Its report holds numbers, classes and the configuration's ids; the requests are fixed words of our
+  own, and their answers are read and dropped. Step 4c, the voice check through the dialogue pipeline, waits for the
+  personas in game.
+- **Servers on this PC** (`Service::find_local`, probe.hpp): the ports the usual programs keep, on 127.0.0.1 alone,
+  each asked what it is; one `ProbeEnded` event names those that answered. It sends no word of the player's and
+  leaves this PC with nothing.
+- **Edits** (`edit.hpp`) of `providers.toml` (where the models run, `where = "cloud" | "own" | "both"`; a preset;
+  a provider added, under a `name` of its own if the player gave one, with a key's place, `secrets:<id>`; a job's pick;
+  every job on one model or as a preset has them; a provider taken out with the `[slots.*]` that name it, its jobs given
+  to another where there is one) and of `secrets.toml` (a key set or removed, the new text held as a `Secret`), for the
+  AI pages: every other key kept, comments and layout not (toml++ writes the tables again), a file that fails its
+  checks never written over; and the presets of `models.toml`, the providers a preset names that `providers.toml`
+  lacks, the providers no slot uses, and a pasted key's cleaning.
 
 ## Configuration
 
@@ -155,6 +165,14 @@ that eldennet.dll, which reads them through its own platform layer and calls `pa
 A slot without a model borrows one: `decisions` takes `bark_live`'s, every other slot `dialogue`'s. Unknown slot
 names in a request fall through to `dialogue`. `settings.toml` is read for `budget.requests_per_hour` (60 to 3600)
 only; its other tables belong to other modules.
+
+A slot of `providers.toml` that names a `provider` but no model is whole (the owner, 2026-12-24): its model is the one a
+preset of `models.toml` gives that job at that provider, the preset in use first and then the others, since a cloud
+service answers to its models' names alone; and otherwise the job's own title (`job_title`: "dialogue", "combat",
+"target-selector", "actions", "memory"), which is what its requests ask by and what the logs and the payloads show. A
+server that runs one model answers whatever it is asked for by; one that wants a name is given it as `model`
+(`titles_named`: every job that has only its title there, at once).
+With `[slots.dialogue]` written, the other uses with no table of their own follow it, not the preset.
 
 A slot of `providers.toml` that names a model but no `provider` takes the provider its preset gives that slot, or
 gives the slot it would borrow from (`decisions` from `bark_live`, the rest from `dialogue`), or the preset's only

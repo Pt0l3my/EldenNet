@@ -10,8 +10,14 @@
 //   the next step (`closed`);
 // - `features.self_awareness` (default on): off, block 9 has no "you, now" line (NPC §7.3; O35). With no statuses
 //   before S8, `status_awareness` adds nothing yet (DESIGN §9.9).
-// The other switches (barks, speak_up, callout, memory, labels, npc_to_npc) and the ranges belong to lines an NPC
-// starts itself, the call-out, memory and the labels (v0.3 to v0.6): they are carried, checked and not read yet. The
+// - `features.light_check` (default on until the owner settles it, O224): off, no reply is checked against the light
+//   check's keys (DESIGN §10.4).
+// - `features.callout` (default on): off, the talk key on a common character opens nothing and shows no hint (NPC §9.7).
+// - `features.at_graces` and `features.in_doll` (default on; O242): off, the companion who has no body at a lit grace, or
+//   the one who travels with the Tarnished, is not there: no talk opens, nothing is said and no call is made for them
+//   (companions.hpp). What they remember is kept.
+// The other switches (barks, speak_up, memory, labels, npc_to_npc) and the ranges belong to lines an NPC starts itself,
+// memory and the labels (v0.3 to v0.6): they are carried, checked and read where those are built. The
 // conversation's own reach is NPC §5.2's, fixed (a 25° cone within 8 m, else the nearest within 5 m), not `talk_m`,
 // which bounds a line an NPC starts towards the Tarnished (DESIGN §8.9).
 //
@@ -40,6 +46,12 @@ struct Features {
   bool npc_to_npc = true;
   bool self_awareness = true;
   bool status_awareness = true;
+  // The light check (O224; light_check.hpp): on, a persona's reply is checked against its keys. On until the owner
+  // settles the default after the fair test (O224's note; L1 §6): it costs a few hashes where it does not fire.
+  bool light_check = true;
+  // The companions with no body (O242; companions.hpp), by where they are: at a lit grace, and with the Tarnished.
+  bool at_graces = true;
+  bool in_doll = true;
 
   friend constexpr bool operator==(const Features&, const Features&) = default;
 };
@@ -68,18 +80,18 @@ struct Ranges {
 };
 
 // `pacing` (NPC §9.4's three rules): the gap between any two own-initiative lines and between two Combat-class lines of
-// one fighting group (seconds), the rolling window (whole seconds) and each class's cap in it.
+// one fighting group (seconds), and each class's cap in the rolling window: a minute, fixed since 2026-12-23 (its
+// labels say "a minute"; until then settings.toml's `pacing.window_s`, which is read and does nothing now).
 struct Pacing {
   float gap_s = 2.5f;
   float group_gap_s = 8.0f;
-  std::uint32_t window_s = 60;
   std::uint32_t fight_max = 6;
   std::uint32_t idle_max = 2;  // O14's "sparse"
   std::uint32_t talk_max = 4;
 
   static constexpr Bounds kGap{0.5f, 10.0f};
   static constexpr Bounds kGroupGap{0.0f, 30.0f};
-  static constexpr WholeBounds kWindow{30, 300};
+  static constexpr std::uint32_t kWindowS = 60;
   static constexpr WholeBounds kFightMax{0, 20};
   static constexpr WholeBounds kIdleMax{0, 8};
   static constexpr WholeBounds kTalkMax{0, 12};
@@ -122,7 +134,7 @@ inline constexpr std::array<std::string_view, kReactionCount> kReactionIds = {
 
 struct ReactionSetting {
   bool on = true;
-  std::uint32_t cooldown_s = 0;  // seconds of play, 0 to 21,600
+  std::uint32_t cooldown_s = 0;  // seconds of play, within Reactions::cooldown(id)
 
   friend constexpr bool operator==(const ReactionSetting&, const ReactionSetting&) = default;
 };
@@ -135,7 +147,12 @@ struct Reactions {
       {true, 300}, {true, 20}, {true, 300}, {true, 60}, {true, 60}, {true, 600},
   }};
 
-  static constexpr WholeBounds kCooldown{0, 21600};
+  // A wait is 1,800 s at most, and 300 s for what a fight or a status brings: whoever wants one of those rarer than that
+  // turns it off, and a slider to 1,800 keeps its 20 to 60 s at the very foot.
+  [[nodiscard]] static constexpr WholeBounds cooldown(Reaction r) noexcept {
+    return {0, r <= Reaction::StatusFoe ? 300u : 1800u};
+  }
+  static constexpr std::uint32_t kCooldownOnce = 21600;  // the most until 2026-12-23: a file's wait above its most is that
 
   [[nodiscard]] const ReactionSetting& at(Reaction r) const noexcept { return by_id[static_cast<std::size_t>(r)]; }
   [[nodiscard]] ReactionSetting& at(Reaction r) noexcept { return by_id[static_cast<std::size_t>(r)]; }
@@ -231,6 +248,11 @@ inline constexpr std::array<std::string_view, kNpcKindCount> kNpcKinds = {
 // see; one that names nothing changes nothing.
 [[nodiscard]] bool allow_key_form(std::string_view key) noexcept;
 
+// `safety.level` (O17): `faithful` keeps the game's dark themes, with no sexual content and no slur; `gentle` holds
+// back graphic gore too. Each checked in what a model writes and in the lines kept from it (speech_lint.hpp).
+enum class Safety : std::uint8_t { Faithful, Gentle };
+inline constexpr std::array<std::string_view, 2> kSafetyLevels = {"faithful", "gentle"};
+
 struct Behaviour {
   Features features;
   Ranges range;
@@ -239,6 +261,7 @@ struct Behaviour {
   Autonomy autonomy;
   Pools pools;
   KnowledgeLimits knowledge;
+  Safety safety = Safety::Faithful;
   AllowTable allow;
 
   friend bool operator==(const Behaviour&, const Behaviour&) = default;

@@ -61,7 +61,7 @@ struct StoredEvent {
   std::string payload = "{}";
   std::vector<AudienceRow> audience;
   // The Tarnished perceived it (DESIGN §5.4; MEM §8.7's `seen`): Augur's audience rule for the Tarnished, which has no
-  // row of its own. The live views, History › Events and the Playthrough page's Fell read it.
+  // row of its own. The live views, History › Events and Fell on Named NPCs read it.
   bool seen = false;
   friend bool operator==(const StoredEvent&, const StoredEvent&) = default;
 };
@@ -95,6 +95,28 @@ struct ForgotRow {
   Pt at_pt = 0;         // the latest
   friend bool operator==(const ForgotRow&, const ForgotRow&) = default;
 };
+
+// A journey's open texts of the encyclopedia, as kept (db::PutBook), sorted by id; a journey with none has no entry.
+struct BookHeld {
+  std::uint16_t journey = 1;
+  std::vector<std::string> open;
+  bool operator==(const BookHeld&) const = default;
+};
+
+// Someone the Tarnished has met (NPC §4.7; MEM §8.7's `sightings`): the character's NpcParam row, its row's name id, its
+// event entity and the name id of the boss bar it held (0: none), and the play time of the first meeting in the journey.
+// Numbers only, never a name.
+struct SightingRow {
+  std::uint32_t param = 0, entity = 0, name_id = 0, bar = 0;
+  Pt first_pt = 0;
+  bool foe = false;  // met in a fight alone: behind a boss bar, or an invader
+  // Whom it is of: the same three are one row, whatever its name id read.
+  [[nodiscard]] bool same(const SightingRow& o) const noexcept {
+    return param == o.param && entity == o.entity && bar == o.bar;
+  }
+  friend bool operator==(const SightingRow&, const SightingRow&) = default;
+};
+inline constexpr std::size_t kMaxSightings = 1024;  // a journey's; past them no new one is kept
 
 // A conversation's row (MEM §8.7's `conversations`).
 struct ConversationRow {
@@ -206,6 +228,18 @@ struct Resolve {
   Choice choice = Choice::Forget;
 };
 struct Close {};
+// The dashboard with the game closed (O76, proposal 0014 §6): the account's saved characters, and one of their files
+// opened for reading alone. Nothing in it changes: no backup, no check for an older save, no migration, no recovery;
+// every request that writes is refused (Fault::Reading) until the file is closed or another is opened. Never sent in
+// the game.
+struct Characters {
+  std::uint64_t steamid64 = 0;
+};
+struct Browse {
+  std::uint64_t steamid64 = 0;
+  std::uint8_t slot = 0;
+  std::string fp8;
+};
 // A P event with its frozen audience, and the facts its fold changed, in one transaction.
 struct Append {
   StoredEvent event;
@@ -244,7 +278,8 @@ struct PutFacts {
   std::uint16_t journey = 1;
   std::vector<PersonaFacts> personas;
 };
-// Forget one profiled NPC, or the whole journey when `persona` is empty (MEM §9.5).
+// Forget one profiled NPC, or the whole journey when `persona` is empty (MEM §9.5): with the journey, the notes of the
+// portraits taken on it (kPortraitNote), whose pictures go with its own, so that each may be taken again.
 struct Forget {
   std::uint16_t journey = 1;
   std::string persona;
@@ -257,12 +292,28 @@ struct PutFirstFrame {
   FirstFrame frame;
   bool replace = false;
 };
+// The latch's note that a character's portrait was taken on the journey (O243): "pic_<persona>".
+inline constexpr std::string_view kPortraitNote = "pic_";
 // A region the Tarnished stood in (O207's latch for spoiler levels 2 and 3): kept in `meta` as
 // `reached.<journey>.<region>` with the play time it was first stood in. The first one written stands.
 struct PutReached {
   std::uint16_t journey = 1;
-  std::string region;  // a key of regions.toml
+  std::string region;  // a key of regions.toml, "f<number>": a step of a character's road, by its flag, or kPortraitNote's
   Pt pt = 0;
+};
+// The encyclopedia's locked texts that are open on a journey, by id (O234; book.hpp), whole each time: kept in `meta` as
+// `book.<journey>.<id>`, the play time each was first open at; one no longer in the list goes. An earlier journey, and
+// one looked at with the game closed, so reads as it stood.
+struct PutBook {
+  std::uint16_t journey = 1;
+  std::vector<std::string> open;
+  Pt pt = 0;
+};
+// Someone met for the first time in the journey (S15.1.c), into `sightings`. The first one written stands; one with
+// neither a row nor a bar, and one past kMaxSightings, is never written.
+struct PutSighting {
+  std::uint16_t journey = 1;
+  SightingRow seen;
 };
 // A picture GraceUI took for a moment (S14.3.e; WHY§1129; GraceUI D369): its size in pixels, kept in `pictures` while
 // its event lives. One for an event that is not the journey's, or a size outside 1 to 512, is never written; the same
@@ -309,22 +360,60 @@ struct EventsForFold {  // MEM §9.2: every event of the journey, with every aud
 // core's. Each answers PageRows of its kind: the journeys the file holds, a journey's conversations (newest first, at
 // most kPageConversations), one conversation's shown lines, a journey's memory cards, the backups' count and times, or
 // the journey graph's moments and fights (S14.3.b, S14.3.f; PAGES §4.6.4: the newest kPageMoments and kPageFights,
-// oldest first).
+// oldest first), or what the Tarnished perceived on a journey (History › Events, §4.6.5: the newest kPageSeen, newest
+// first).
 struct PageQuery {
-  enum class What : std::uint8_t { Journeys, Conversations, Transcript, Memories, Backups, Graph };
+  enum class What : std::uint8_t { Journeys, Conversations, Transcript, Memories, Backups, Graph, Seen };
   What what = What::Journeys;
-  std::uint16_t journey = 1;  // Conversations, Memories, Graph
+  std::uint16_t journey = 1;  // Conversations, Memories, Graph, Seen
   RowId conv = 0;             // Transcript
+};
+
+// The bark pools (NPC §9.5; MEM §8.1, §8.4), in `pools.sqlite`: a global file of its own, shared by playthroughs and
+// needing no account, opened at its first request. A pool key is `{card}@{card_hash}/{variant}/{trigger}/{ctx}` (the
+// core's PoolKey); `card` may be `persona:<id>` or `character:<id>` later, with their own hash and middle part. Times
+// are unix ms. The pools' requests come from their own sequence numbers (kPoolSeq up), and their answers are Done,
+// Failed, PoolRows or PoolsOff, never Tripped: a fault in the pools file never turns memory off.
+struct PoolLine {
+  std::string text;  // as validated (bark_pool.hpp): one line, no markup
+  std::string norm;  // its normalised form, the dedupe key (UNIQUE (key, norm))
+};
+// A validated batch's lines for one key, and the key marked `ok`, in one transaction. A line whose norm the key
+// already holds is skipped.
+struct PoolPut {
+  std::string card, card_hash, variant, trigger, ctx;
+  std::vector<PoolLine> lines;
+  std::string model_fp;  // the generating model's fingerprint
+};
+// A key's generation state (NPC §9.5's `failed` with its 1 h backoff, or `pending`).
+struct PoolKeyState {
+  std::string key;
+  std::string status;  // ok, failed or pending
+  std::uint32_t attempts = 0;
+  std::optional<std::int64_t> next_try_at;  // unix ms
+  // A word of ours (a CallOutcome's, `unreadable` or `too few`), never model text.
+  std::optional<std::string> last_error;
+  // Written instead of next_try_at, as the store's time plus this: the core keeps no wall clock.
+  std::optional<std::int64_t> retry_after_ms;
+};
+// A card's live lines of any other hash retired (NPC §9.5: kept 30 days for audit, never served), and their keys'
+// states dropped.
+struct PoolRetire {
+  std::string card, card_hash;
+};
+// A card variant's live lines (the newest kPoolKeyLines of each key) and its keys' states.
+struct PoolQuery {
+  std::string card, card_hash, variant;
 };
 
 }  // namespace db
 
 struct DbRequest {
-  using Op = std::variant<db::Open, db::Resolve, db::Close, db::Append, db::AppendPage, db::ConvOpen, db::ConvClose,
+  using Op = std::variant<db::Open, db::Resolve, db::Close, db::Characters, db::Browse, db::Append, db::AppendPage, db::ConvOpen, db::ConvClose,
                           db::UpsertJob, db::CommitJournal, db::CommitLived, db::PutFacts, db::Forget,
                           db::PutFirstFrame, db::Checkpoint, db::Bundle, db::JobInput, db::LivedInput,
-                          db::EventsForFold, db::PageQuery, db::PutReached, db::PutPicture,
-                          db::PutDecision>;
+                          db::EventsForFold, db::PageQuery, db::PutReached, db::PutBook, db::PutSighting, db::PutPicture,
+                          db::PutDecision, db::PoolPut, db::PoolKeyState, db::PoolRetire, db::PoolQuery>;
   std::uint64_t seq = 0;
   Op op;
   // Speech (a PlayerSaid, or an NpcSaid page) takes the speech reserve of the spill ring (MEM §8.6).
@@ -346,6 +435,8 @@ enum class Fault : std::uint8_t {
   TooNew,      // a newer schema than this build reads (MEM §10)
   NotOpen,     // no playthrough file is open, or the store tripped
   Invalid,     // a request the store refuses before SQL: a cap, an unknown persona key
+  Reading,     // the open file is a saved character looked at off game (Browse): nothing is written to it
+  Backup,      // the copy a Forget takes first could not be written: nothing was changed; never counted
   Other,
 };
 [[nodiscard]] const char* to_string(Fault f) noexcept;
@@ -405,7 +496,30 @@ struct Rollback {
                                // that matters)
 };
 
+// One saved character, as Characters lists it (proposal 0014 §6): its numbers alone. Its name is in no file.
+struct SavedCharacter {
+  enum class State : std::uint8_t {
+    Ready,    // Browse opens it
+    Older,    // written by an older EldenNet: the game's next open brings it up to date, looking never does
+    Newer,    // written by a newer EldenNet than this build reads
+    Damaged,  // not readable; the game's next open restores a backup
+  };
+  std::uint8_t slot = 0;
+  std::string fp8;
+  State state = State::Ready;
+  std::uint16_t journey = 1;     // the journey it is on
+  Pt play_ms = 0;                // the play time at its newest record
+  std::int64_t last_played = 0;  // the file's last change, seconds since the epoch
+};
+[[nodiscard]] const char* to_string(SavedCharacter::State s) noexcept;
+struct CharacterList {
+  std::vector<SavedCharacter> rows;  // the last played first; archived files are not listed
+};
+
+// After Open; and after Browse, with `reading`: what the file holds, and nothing the open would do or start.
 struct Opened {
+  bool reading = false;
+  Pt read_at = 0;  // with `reading`: the play time at the file's newest record, which its pages show as now
   Rollback rollback;
   EventId next_event_id = 1;  // the core assigns event ids from here (MEM §8.6)
   RowId next_conv_id = 1;     // and conversations' ids
@@ -413,6 +527,7 @@ struct Opened {
   std::int64_t epoch = 0;
   bool created = false;           // a new file
   bool restored_backup = false;   // the live file was corrupt and the newest backup took its place
+  bool started_anew = false;      // the live file was corrupt and no backup sound: `created`, with nothing of the old
   bool restored_archive = false;  // an archived file of this character came back
   bool archived_other = false;    // another character's file in the slot was archived
   bool migrated = false;
@@ -421,6 +536,8 @@ struct Opened {
   std::optional<FirstFrame> first_frame;    // the current journey's, as kept (PutFirstFrame)
   std::vector<ForgotRow> forgotten;         // the current journey's, the latest per persona, in persona order
   std::vector<std::string> reached;         // the current journey's regions stood in, sorted (PutReached)
+  std::vector<BookHeld> books;              // every journey's open texts of the encyclopedia, in order (PutBook)
+  std::vector<SightingRow> sightings;       // whom the Tarnished has met on it, the first met first (PutSighting)
   // The chat box's history (proposal 0012 §3.3): the current journey's newest 200 conversation lines, oldest first,
   // without audiences; once the timeline is settled (none while a Choice waits).
   std::vector<StoredEvent> recent_lines;
@@ -498,23 +615,49 @@ struct PageRows {
   std::vector<ConversationRow> conversations;  // newest first
   std::vector<StoredEvent> lines;              // Transcript: its PlayerSaid and NpcSaid rows, oldest first
   std::vector<MemoryCard> cards;               // by persona
+  std::uint64_t bytes = 0;                 // Backups: the open file's size, its write-ahead log with it
   std::uint32_t backups = 0;
   std::vector<std::int64_t> backup_walls;  // newest first
   std::vector<StoredEvent> moments;        // Graph: oldest first, without text or audience (events' moments_of)
   std::vector<StoredEvent> fights;         // Graph: oldest first, without text or audience (events' fights_of)
+  std::vector<StoredEvent> seen;  // Seen: newest first, without text; each with its audience's personas
   std::vector<EventId> pictured;  // Graph: those of its moments and fights with a picture (S14.3.e), ascending
 };
 inline constexpr std::size_t kPageConversations = 200;
 inline constexpr std::size_t kPageMoments = 3000;
 inline constexpr std::size_t kPageFights = 4096;  // a start and an end each: 2,048 fights
+inline constexpr std::size_t kPageSeen = 500;
 inline constexpr std::uint64_t kPageSeq = std::uint64_t{1} << 62;  // the pages' sequence numbers, above the core's
+
+// A pool's line as stored, and a key's state (PoolQuery's answer).
+struct PoolLineRow {
+  std::int64_t id = 0;  // pool_line's row id
+  std::string key;      // the full pool key
+  std::string text;
+  friend bool operator==(const PoolLineRow&, const PoolLineRow&) = default;
+};
+struct PoolRows {
+  std::string card, card_hash, variant;
+  std::vector<PoolLineRow> lines;  // by key, then oldest first
+  std::vector<PoolKeyState> keys;  // by key
+  std::int64_t now_ms = 0;         // the store's time at the query, unix ms: what keys' next_try_at are against
+};
+// The pools file is off for the session (its breaker tripped, or the file is newer than this build reads): the pools'
+// own Tripped, so that memory stays on.
+struct PoolsOff {
+  Fault cause = Fault::Other;
+};
+inline constexpr std::size_t kPoolKeyLines = 16;  // NPC §9.5: ≤ 16 generated lines per key
+// The pools' sequence numbers: above the core's, below the pages' (kPageSeq).
+inline constexpr std::uint64_t kPoolSeq = std::uint64_t{1} << 61;
 
 }  // namespace db
 
 struct DbResult {
   std::uint64_t seq = 0;  // the request's
   std::variant<db::Done, db::Opened, db::Resolved, db::JobSaved, db::Failed, db::Tripped, db::BundleResult,
-               db::JobInputResult, db::LivedInputResult, db::FoldEvents, db::PageRows>
+               db::JobInputResult, db::LivedInputResult, db::FoldEvents, db::PageRows, db::PoolRows, db::PoolsOff,
+               db::CharacterList>
       result;
 };
 

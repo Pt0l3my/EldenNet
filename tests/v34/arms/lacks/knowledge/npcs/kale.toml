@@ -1,0 +1,103 @@
+# Kalé's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Our own words throughout. The owner
+# reviewed it on 2026-12-04, first on the grassland sheet and then, with the links B3 added (the hill road, the river,
+# the shore, the tower, the demi-humans), on docs/lore/reviews/B3-first-meetings.md. The links B4 added since (soldiers,
+# common folk and nobles as he sees them on the road; the Weeping Peninsula and the misbegotten as rumour; the
+# Shattering as everyone tells it), and B5's (the lands beyond as rumour; the cliff path for a customer who has come
+# back) were reviewed with the whole file on docs/lore/reviews/B5-beyond.md, the same day. The four links B6 added since
+# (`old_order`: the tree, the Ring and its shards, the faith) were reviewed with the whole file on
+# docs/lore/reviews/B6-basics.md, the same day. Once a file could link 128 units (O192) he took the general ground he
+# had left for want of room (K2: the church he camps in, the beasts of the road, the dead and their rites, grace as
+# others see it, what his Tarnished customers tell, the far wonders); Lore reviewed the whole file on
+# docs/lore/reviews/K2-kale-general.md, as the owner delegated (O194), and again with B8's fifteen (the ways of the
+# road, the herds, the trolls, the churches, smithing and making; the stone gaols and the rot as rumour) on
+# docs/lore/reviews/B8-ways-and-works.md, and again with B10's seven (the queen's name, her children's and her
+# churches'; the castle's lord, the queen of the lake and the general of the east by name, and where the Tarnished come
+# from, all four as rumour) on docs/lore/reviews/B10-the-queens-house.md, and with B12's one (how the castle's gate is
+# held, and the side way round it, as rumour) on docs/lore/reviews/B12-the-feared.md, and with B13's three (the map
+# pillars of the roads as fact; the gates of light and the walking tombs as rumour) on
+# docs/lore/reviews/B13-things-by-the-wayside.md, and with B14's two (the arts of battle as fact, with the works of the
+# road; the winds that lift a rider as rumour) on docs/lore/reviews/B14-arts-and-signs.md. Since the switch to derived
+# lore (proposal 0009; docs/lore/reviews/P6-the-switch-to-derived.md) those links are gone: what the library gives him
+# follows from his persona's `[belongs]`, and each turn's lines are picked from it (proposal 0010). This file keeps his
+# own words: his lines for two pieces of news (moved from his persona file's ties, word for word), his trade, always
+# before him, and how he trades, when the talk touches it. The library's account of the road traders as a stranger
+# would tell it is kept from him by his `[belongs]`: his people's account is his own. So is the cliff path until the
+# customer has come back (a memory criterion, proposal 0008), as it was.
+schema = 1
+npc    = "kale"
+drafted = "assisted"
+# Then B73-the-first-hours, after B14-arts-and-signs, and B92-what-the-sellers-sell (his stock made whole) and
+# B93-what-they-have-not-got.
+review  = "B93-what-they-have-not-got"
+
+# His own line for the falling star; the certainty comes from the sky.
+[[segment]]
+id      = "star"
+block   = "news"
+when    = ["true"]
+news    = "w:star_fallen"
+spoiler = 1
+lexicon = []
+text    = "Something came down out of the sky and shook the land. Nobody on the road can say what it means."
+
+# His own line for the castle's fall; the certainty comes from his ground.
+[[segment]]
+id      = "castle"
+block   = "news"
+when    = ["true"]
+news    = "w:castle_fallen"
+spoiler = 1
+lexicon = []
+text    = "Travellers off the castle road say the one who ruled the castle on the cliffs is dead, and the road north lies open."
+
+# ---- Block 7, always ----
+
+# His trade, at every state.
+[[segment]]
+id        = "trade"
+when      = ["true"]
+mode      = "always"
+certainty = "fact"
+priority  = 60
+topics    = ["trade", "trader", "merchant"]
+text      = "A lone trader lives by knowing which roads are watched, which are washed out, and who pays."
+
+# ---- Block 7, by topic ----
+
+# How he trades, and what the land pays in.
+[[segment]]
+id        = "road_trade"
+when      = ["true"]
+certainty = "fact"
+priority  = 60
+topics    = ["trade", "wares", "stock", "arrows", "torch", "crafting kit", "sell", "goods in stock", "buy", "buying", "your goods", "for sale"]
+text      = "At this fire are sold arrows and bolts, throwing knives, a torch, a few clay pots, a telescope, a coat of mail, a leather shield, a herb that shows others' signs, books of recipes and some old notes. That is the whole stock. A newcomer does best to buy the crafting kit first."
+
+# What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.
+[[segment]]
+id        = "stock_lacks"
+when      = ["true"]
+mode      = "always"
+certainty = "fact"
+priority  = 60
+topics    = ["not in the shop", "food", "what people eat", "hungry", "starving", "thirsty", "blanket", "bandage", "wound", "bleeding", "medicine", "heal"]
+text      = "There is no food or drink for sale at this fire, no blanket or bedding, and nothing that heals a wound."
+
+# The howl (level 0; B31): by topic alone, until the two have met. In the game he names no one here.
+[[segment]]
+id        = "howler"
+when      = ["!passed('blaidd.darriwil')"]
+certainty = "fact"
+topics    = ["howl", "howling"]
+lexicon   = ["Mistwood"]
+text      = "The howling in the Mistwood is no beast's. The one who howls there does no harm to a well-meaning traveller, and comes down to anyone who signals to him from right below."
+
+# Blaidd, once he and this Tarnished have met (level 1; B31): by topic alone.
+[[segment]]
+id        = "blaidd"
+when      = ["passed('blaidd.darriwil')"]
+spoiler   = 1
+certainty = "fact"
+topics    = ["blaidd", "half-wolf", "wolf-headed"]
+lexicon   = ["Blaidd", "Mistwood"]
+text      = "The one who howls in the Mistwood is Blaidd, a swordsman with a wolf's head: rough and none too clever, but good at heart."

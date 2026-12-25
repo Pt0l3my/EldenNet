@@ -1,8 +1,7 @@
 # The library: peoples / sorcerers (proposal 0006 §3; B9, peoples apart and the land at war). Our own words, written
-# from the research note docs/authoring/lore/peoples/sorcerers.md and never from the game's text. The sorcerers as the
-# land sees them are spoiler 0; why the academy shut is spoiler 1 and waits until the journey is under way (one Great
-# Rune held), with no house named. The craft itself is powers/sorcery's, and the academy on its rock is
-# places/liurnia's. Reviewed by Lore, as the owner delegated (O194).
+# from the research note docs/authoring/lore/peoples/sorcerers.md and never from the game's text. The craft itself
+# is powers/sorcery's, and the academy on its rock is places/liurnia's. Reviewed by Lore, as the owner delegated
+# (O194). Since B46 what is past, or simply so, waits on nothing: its audience says who knows it.
 schema = 1
 
 [[entry]]
@@ -24,10 +23,36 @@ text    = "The academy trains sorcerers, and its gates are shut to strangers."
   topics  = ["stone crown", "stone head", "stone mask"]
   text    = "Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong to."
 
-  # Tells of the lake country's war, so it waits until the journey is under way: one Great Rune held.
+  # Tells of the lake country's war. It waited for one Great Rune until B46 (O235).
   [[entry.part]]
   id      = "shut"
-  when    = ["runes >= 1"]
-  spoiler = 1
   topics  = ["academy's knights", "royal house of the lake", "why the academy shut"]
   text    = "The academy shut its gates when the war began, and its own knights fought the royal house of the lake."
+
+  # B39: the puppets of the academy, not those of the manor.
+  [[entry.part]]
+  id      = "jointed_guards"
+  audience = ["kind:sorcery", "kind:learned", "home:liurnia", "home:raya_lucaria"]
+  topics  = ["marionette", "puppet soldier", "jointed puppet", "jointed soldier", "academy's puppet"]
+  text    = "The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes at anything."
+
+  # B49: the academy's soldiers by the name the land gives them.
+  [[entry.part]]
+  id      = "cuckoos"
+  topics  = ["cuckoo", "academy's soldier", "academy's knights"]
+  lexicon = ["Cuckoos", "Liurnia"]
+  text    = "The academy's soldiers are called Cuckoos. In the war they answered to nobody for what they did in Liurnia."
+
+# B49: what they serve is left out.
+[[entry]]
+id      = "lore.peoples.sorcerers.crystal_folk"
+audience = ["kind:sorcery", "kind:learned~rumour", "kind:crafter~rumour", "kind:traveller~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["crystalian", "crystal folk", "crystal people", "people of crystal", "made of crystal"]
+src     = ["lore-note:peoples.sorcerers.crystal_folk"]
+lexicon = ["Crystalians"]
+content = "base"
+drafted = "assisted"
+review  = "B49-the-later-regions"
+text    = "Crystalians are people of living crystal, few and silent, met in caves and mines. A blade slides off them, and a hammer cracks them."

@@ -1,0 +1,33 @@
+# Who is a foe: a soldier of the camps and roads, on the team those stand on (48), fights and speaks as one of team 6
+# does; and one on a team that no list holds is a foe from its first blow at the Tarnished, never before it, with its
+# comrade, who struck nobody, left out. Our own positions and numbers.
+route foes-by-their-blows
+mode core
+seeds 5
+step 250
+end 70000
+table shipped
+card godrick_soldier verified
+card godrick_soldier scripted=none
+off idle
+off greet_npc
+
+at 0     spawn player hp=1000/1000 pos=0,0,0
+at 0     place 61001
+at 0     spawn guard card=godrick_soldier team=48 pos=0,0,14 hp=500/500
+at 0     spawn stray card=godrick_soldier team=35 pos=60,0,0 hp=500/500
+at 0     spawn other card=godrick_soldier team=35 pos=64,0,0 hp=500/500
+at 6000  move guard to=0,0,4 over=1000
+at 9000  hit guard -> player dmg=20
+at 10000 hit player -> guard dmg=50
+at 14000 move guard to=0,0,60 over=2000
+at 30000 move stray to=4,0,0 over=1000
+at 30000 move other to=8,0,0 over=1000
+at 42000 hit stray -> player dmg=20
+at 46000 hit stray -> player dmg=20
+
+expect event Engaged subject=guard within 5000..9250
+expect line trigger=engaged speaker=guard count 1
+expect no Engaged subject=other
+expect no Engaged subject=stray within 0..41900
+expect event Engaged subject=stray within 42000..42500

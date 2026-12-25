@@ -62,6 +62,9 @@ endif()
 if(TARGET eldennet-launcher)
   list(APPEND _en_have launcher)
   list(APPEND _en_set --set launcher=$<TARGET_FILE:eldennet-launcher>)
+  if(EN_PROBE)
+    list(APPEND _en_have pictures)  # its launcher takes the read-only round's pictures (K264): no path, a word alone
+  endif()
 endif()
 
 # EldenNet's DLL (part 6): eldennet.dll, and with the probe option probe/eldennet.dll (the read-only round), each
@@ -73,6 +76,26 @@ if(TARGET eldennet AND TARGET eldennet-launcher AND TARGET eldennet-engine)
     list(APPEND _en_have eldennet_probe)
     list(APPEND _en_set --set eldennet_probe=$<TARGET_FILE:eldennet_probe>)
   endif()
+  if(TARGET eldennet_off_game_host)  # the tests' program in the place of the dashboard's (proposal 0014)
+    list(APPEND _en_have off_game_host)
+    list(APPEND _en_set --set off_game_host=$<TARGET_FILE:eldennet_off_game_host>)
+  endif()
+  if(TARGET eldennet-dashboard)
+    list(APPEND _en_have dashboard)
+    list(APPEND _en_set --set dashboard=$<TARGET_FILE:eldennet-dashboard>)
+  endif()
+endif()
+
+# The devkit's reader (proposal 0013 §13): its process as the DLL runs it, by itself on both toolchains; and Tools ›
+# Devkit through the DLL with no game, over a graceui.dll of the tests' own (src/eldennet/tests/fake_graceui_dll.cpp).
+if(TARGET eldennet_reader_check AND TARGET eldennet-devkit-child)
+  list(APPEND _en_have reader_check devkit_child)
+  list(APPEND _en_set --set reader_check=$<TARGET_FILE:eldennet_reader_check>
+    --set devkit_child=$<TARGET_FILE:eldennet-devkit-child>)
+endif()
+if(TARGET eldennet_fake_graceui)
+  list(APPEND _en_have fake_graceui)
+  list(APPEND _en_set --set fake_graceui=$<TARGET_FILE:eldennet_fake_graceui>)
 endif()
 
 # GraceUI with EldenNet (part 12): the GraceUI folder of a test build of GraceUI (GRACEUI_TEST_EXPORTS), built from
@@ -109,14 +132,17 @@ foreach(_en_case IN LISTS _en_cases)
     COMMAND ${Python3_EXECUTABLE} -I ${_en_harness} run ${_en_case} --toolchain ${_en_toolchain}
       --exe $<TARGET_FILE:fakegame> --vehprobe $<TARGET_FILE:vehprobe> ${_en_set}
       --work ${CMAKE_CURRENT_BINARY_DIR}/harness ${_en_runner_args})
+  # Twice a case's four minutes: the harness runs a case once more when it failed with EldenNet's gate closed on a gap
+  # (S14.1.r), and each try is bounded by the case's own timeout.
   set_tests_properties(fakegame.${_en_case} PROPERTIES
-    FIXTURES_REQUIRED en_wine_prefix RESOURCE_LOCK en_wine TIMEOUT 240)
+    FIXTURES_REQUIRED en_wine_prefix RESOURCE_LOCK en_wine TIMEOUT 480)
 endforeach()
-# The states twice and the menus are some thirty tasks at eight seconds each: longer than the rest's four minutes.
+# The states twice and the menus are some thirty tasks at eight seconds each: longer than the rest's four minutes (and
+# twice that, for the rerun).
 foreach(_en_long IN ITEMS launcher-eldennet-read-twice launcher-eldennet-read-menus launcher-eldennet-read-camera
     launcher-eldennet-read-sets launcher-eldennet-read-talk launcher-eldennet-read-voice
     launcher-eldennet-read-tape launcher-eldennet-read-narrow launcher-eldennet-read-speaker)
   if(TEST fakegame.${_en_long})
-    set_tests_properties(fakegame.${_en_long} PROPERTIES TIMEOUT 480)
+    set_tests_properties(fakegame.${_en_long} PROPERTIES TIMEOUT 960)
   endif()
 endforeach()

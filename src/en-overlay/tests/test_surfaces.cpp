@@ -212,6 +212,66 @@ TEST_CASE("surfaces: the lower third clear of the box: 16 px above it, or below 
   CHECK(page_clear_of(kHd, page, top).y == page.y);
 }
 
+TEST_CASE("surfaces: a portrait stands beside the box, on the side with more room") {
+  const auto left_of = [](const Display& d, const GraceUiPanelDesc& p) {
+    return std::floor((d.width - p.width) * 0.5f) + p.x;
+  };
+  // The box as it is at first (883 px, centred): the right, 8 px beside it, as high as the box, their feet level.
+  const GraceUiPanelDesc box = box_panel(kHd);
+  const auto p = portrait_panel(kHd, box);
+  REQUIRE(p);
+  CHECK(portrait_side(kHd, box) == PortraitSide::Right);
+  CHECK(p->width == p->height);
+  CHECK(p->height == doctest::Approx(box.height));
+  CHECK(left_of(kHd, *p) == doctest::Approx(left_of(kHd, box) + box.width + 8));
+  CHECK(p->y == box.y);
+  CHECK(p->anchor == GRACEUI_ANCHOR_BOTTOM);
+  CHECK(p->layer == GRACEUI_LAYER_PANEL);
+  CHECK((p->flags & GRACEUI_PANEL_TAKES_INPUT) == 0);
+  // A low box and a high one: never under 240 px nor over 360.
+  GraceUiPanelDesc low = box;
+  low.height = 120;
+  CHECK(portrait_panel(kHd, low)->height == doctest::Approx(240));
+  GraceUiPanelDesc high = box;
+  high.height = 700;
+  CHECK(portrait_panel(kHd, high)->height == doctest::Approx(360));
+  // The box moved to the right: the left side, its right edge 8 px before the box. A side given is kept.
+  GraceUiPanelDesc right = box;
+  right.x = 1920 - box.width - std::floor((1920 - box.width) * 0.5f);
+  const auto l = portrait_panel(kHd, right);
+  REQUIRE(l);
+  CHECK(portrait_side(kHd, right) == PortraitSide::Left);
+  CHECK(left_of(kHd, *l) + l->width == doctest::Approx(left_of(kHd, right) - 8));
+  CHECK_FALSE(portrait_panel(kHd, right, PortraitSide::Right));  // no room there while it is dragged
+  // Little room beside a wide box: narrower, its foot still level, 16 px free at the screen's edge; under 160 px none.
+  GraceUiPanelDesc wide = box;
+  wide.x = 0;
+  wide.width = 1920 - 2 * (200 + 8 + 16);
+  const auto n = portrait_panel(kHd, wide);
+  REQUIRE(n);
+  CHECK(n->width == doctest::Approx(200));
+  CHECK(n->height == doctest::Approx(200));
+  CHECK(left_of(kHd, *n) + n->width == doctest::Approx(1920 - 16));
+  wide.width = 1920 - 2 * (150 + 8 + 16);
+  CHECK_FALSE(portrait_panel(kHd, wide));
+  // The box near the screen's top: no part of the picture over the edge.
+  GraceUiPanelDesc up = low;
+  up.y = 1080 - 120;
+  CHECK_FALSE(portrait_panel(kHd, up));
+  // At 4K and a larger Menu size every size by the content scale (2.4).
+  const Display uhd{3840, 2160, 2.4f, 2.4f};
+  GraceUiPanelDesc small = box_panel(uhd);
+  small.height = 100;
+  const auto u = portrait_panel(uhd, small);
+  REQUIRE(u);
+  CHECK(u->height == doctest::Approx(576));
+  // No display yet, and another anchor: none.
+  CHECK_FALSE(portrait_panel(Display{}, box));
+  GraceUiPanelDesc top = box;
+  top.anchor = GRACEUI_ANCHOR_TOP;
+  CHECK_FALSE(portrait_panel(kHd, top));
+}
+
 TEST_CASE("surfaces: text, decoded, upper-cased and wrapped") {
   CHECK(decode("Kal\xC3\xA9") == U"Kalé");
   CHECK(decode("a\xFF" "b") == U"a�b");                 // a byte that starts nothing
@@ -762,6 +822,60 @@ TEST_CASE("surfaces: the hint, its key boxed, and the marker") {
   n.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
   paint_hint(n, ff.faces(), kHd, hint, "T");
   CHECK(n.glyphs() == std::string("SpeaktoLantern-Keepernext").size());  // no key for "Speak to … next"
+  hint.verb = proto::HintVerb::CallOut;
+  hint.name = "Castle soldier";
+  Painter c;
+  c.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+  paint_hint(c, ff.faces(), kHd, hint, "T");
+  CHECK_MESSAGE(valid(c, panel.width, panel.height, why), why);
+  CHECK(c.glyphs() == 1 + std::string("Callout").size() + 1 + std::string("Castlesoldier").size());
+}
+
+TEST_CASE("surfaces: a call-out's box: at the foot of the panel, 0.36 of the screen wide, the input alone to click") {
+  for (const Display& d : {kHd, Display{3840, 2160, 2.4f, 2.4f}, Display{1280, 720, 0.6f, 0.6f}}) {
+    const FakeFace ff;
+    const GraceUiPanelDesc panel = box_panel(d);
+    proto::ChatBox box;
+    box.view = proto::BoxView::Open;
+    box.callout = true;
+    box.partner = "Castle soldier";
+    box.heard_by = {"Castle soldier"};
+    box.max_chars = proto::kCalloutMaxChars;
+    Painter p;
+    p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    float scroll = 0;
+    HistoryView view;
+    HitMap hits;
+    EditView edit;
+    edit.text = "Who holds this gate?";
+    edit.cursor = edit.select_start = edit.select_end = edit.text.size();
+    std::string why;
+    const Caret caret = paint_box(p, ff.faces(), d, BoxStyle{}, box, edit, nullptr, 0, scroll, view, {}, &hits);
+    CHECK_MESSAGE(valid(p, panel.width, panel.height, why), why);
+    const float w = std::round(kCalloutWidth * d.width);
+    const float h = std::round(callout_height() * d.content_scale);
+    const int mid = static_cast<int>(panel.width / 2);
+    const float top = static_cast<float>(panel.height) - h;
+    CHECK(alpha_at(p, mid, static_cast<int>(top) - 2) == doctest::Approx(0));  // nothing above it: no history
+    CHECK(alpha_at(p, mid, static_cast<int>(top)) > 0.6f);
+    CHECK(alpha_at(p, static_cast<int>((panel.width - w) / 2) - 3, static_cast<int>(panel.height) - 20) ==
+          doctest::Approx(0));  // and nothing beside it
+    REQUIRE(hits.find(HitKind::Input));
+    for (const HitKind k : {HitKind::Gear, HitKind::Reset, HitKind::Hint, HitKind::Foot, HitKind::Speaker}) {
+      CHECK_FALSE(hits.find(k));
+    }
+    const Hit input = *hits.find(HitKind::Input);
+    CHECK(caret.x > input.x0);
+    CHECK(caret.x < input.x1);
+    CHECK(caret.y > input.y0);
+    CHECK(caret.y + caret.height <= input.y1);
+    // A label past the row's room is cut short of the caption, never over it.
+    box.partner = std::string(200, 'm');
+    Painter q;
+    q.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+    (void)paint_box(q, ff.faces(), d, BoxStyle{}, box, EditView{}, nullptr, 0, scroll, view, {}, &hits);
+    CHECK_MESSAGE(valid(q, panel.width, panel.height, why), why);
+  }
 }
 
 TEST_CASE("surfaces: the lower third's fades, and PageShown on the first submitted frame") {
@@ -983,7 +1097,7 @@ TEST_CASE("surfaces: the rollback choice: centred on the modal layer, its bullet
   panel.id = 3;
   panel.title = "An invented title";
   panel.lead = "An invented lead that runs on.";
-  panel.bullets = {proto::ChoiceBullet{proto::ChoiceTone::Save, "This save: journey 1, 0:10 of play."},
+  panel.bullets = {proto::ChoiceBullet{proto::ChoiceTone::Save, "This save: journey 1, 10 min of play."},
                    proto::ChoiceBullet{proto::ChoiceTone::Stage, "A story would go back."}};
   panel.answers = {"Forget what came after", "Keep everything", "This is a new character"};
   Painter p;
@@ -1004,7 +1118,7 @@ TEST_CASE("surfaces: the rollback choice: centred on the modal layer, its bullet
   CHECK_FALSE(has(tone_colour(proto::ChoiceTone::Undone)));
   CHECK(has(kChoiceFocus));  // the focused answer's fill
   // More bullets than fit: only whole ones, the answers' row kept.
-  panel.bullets.assign(200, proto::ChoiceBullet{proto::ChoiceTone::Undone, "A conversation, at 0:12 of play."});
+  panel.bullets.assign(200, proto::ChoiceBullet{proto::ChoiceTone::Undone, "A conversation, after 12 min of play."});
   p.reset(c.width, c.height, kWhite, 0.5f, 0.5f);
   paint_choice(p, faces, kHd, panel, 0);
   CHECK_MESSAGE(valid(p, c.width, c.height, why), why);
@@ -1319,6 +1433,28 @@ TEST_CASE("surfaces: what the pointer can click in the box (proposal 0012 §3.8)
   CHECK(hits.find(HitKind::Listener, 15));
   CHECK_FALSE(hits.find(HitKind::Speaker, 15));
   for (std::size_t i = 16; i < 20; ++i) CHECK(hits.find(HitKind::Speaker, i));
+  // The pad's hints in their place (NPC §5.6): four buttons, A first, each on the row; with nothing written, and none of
+  // Steam's keyboards to show, the same four, and the box paints as well at every text size.
+  {
+    for (const BoxHands::Keyboard k : {BoxHands::Keyboard::Shown, BoxHands::Keyboard::None}) {
+      for (const std::string& words : {std::string("hello"), std::string()}) {
+        HitMap pad;
+        Painter p;
+        p.reset(panel.width, panel.height, kWhite, 0.5f, 0.5f);
+        const EditView edit{words, words.size(), words.size(), words.size()};
+        (void)paint_box(p, f, kHd, BoxStyle{}, box, edit, nullptr, 0, scroll, view, {}, &pad, {}, BoxHands{true, k});
+        CHECK(count(pad, HitKind::Hint) == 4);
+        for (std::size_t i = 1; i < 4; ++i) {
+          const auto before = pad.find(HitKind::Hint, i - 1);
+          const auto at = pad.find(HitKind::Hint, i);
+          REQUIRE(before);
+          REQUIRE(at);
+          CHECK(before->x1 <= at->x0 + 0.01f * kHd.width);
+          CHECK(at->y0 == before->y0);
+        }
+      }
+    }
+  }
   // The foot's two names, no "+N more"; the three hints; the thumb over its track; no "Latest" at the latest.
   CHECK(hits.find(HitKind::Foot, 0));
   CHECK(hits.find(HitKind::Foot, 1));

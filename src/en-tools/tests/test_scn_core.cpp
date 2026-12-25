@@ -5,9 +5,18 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <fstream>
 #include <set>
+#include <sstream>
 #include <string>
 
+#include "as_table.hpp"
+#include "en/core/checks.hpp"
+#include "en/core/content.hpp"
+#include "en/core/core.hpp"
+#include "en/gal/builds.hpp"
+#include "en/gal/ids.hpp"
+#include "en/gal/layout.hpp"
 #include "scn.hpp"
 #include "scn_core.hpp"
 
@@ -28,6 +37,57 @@ std::string one_fight(const std::string& extra = "") {
 }
 
 }  // namespace
+
+// as_table's list is what `lint --needs` says of the shipped table: a field confirmed since has to leave it, and be
+// given to the scenarios again.
+TEST_CASE("scn core mode: the fields `table shipped` leaves out are those the shipped table lacks") {
+  const std::filesystem::path gal = std::filesystem::path(EN_TOOLS_SCENARIOS).parent_path().parent_path() / "gal";
+  const auto read = [&](const std::string& name) {
+    std::ifstream in(gal / name, std::ios::binary);
+    std::stringstream all;
+    all << in.rdbuf();
+    return all.str();
+  };
+  const auto builds = gal::parse_builds(read("builds.toml"), "builds.toml");
+  REQUIRE(builds);
+  REQUIRE(!builds->entries.empty());
+  const auto ids = gal::parse_ids(read("ids.toml"), "ids.toml");
+  REQUIRE(ids);
+  gal::LayoutNeeds needs;
+  needs.task = false;
+  needs.ids = &*ids;
+  std::set<std::string> lacks;
+  for (const gal::BuildEntry& e : builds->entries) {
+    for (const gal::GroupNeeds& g : gal::group_needs(e, read(e.layout), needs, gal::LayoutMode::Dev, e.layout)) {
+      lacks.insert(g.without.begin(), g.without.end());
+    }
+  }
+  const std::set<std::string> left_out(kNotGiven.begin(), kNotGiven.end());
+  CHECK(lacks.size() == kNotGiven.size());
+  for (const std::string& f : lacks) CHECK_MESSAGE(left_out.count(f) == 1, f);
+  for (const std::string& f : left_out) CHECK_MESSAGE(lacks.count(f) == 1, f);
+}
+
+// A build without a checks record has every check unknown: the named characters would never speak unasked there, and
+// only the log's `content_load … checks=0` would say why.
+TEST_CASE("the shipped content holds a checks record for every build the shipped table supports") {
+  const std::filesystem::path gal = std::filesystem::path(EN_TOOLS_SCENARIOS).parent_path().parent_path() / "gal";
+  std::ifstream in(gal / "builds.toml", std::ios::binary);
+  std::stringstream all;
+  all << in.rdbuf();
+  const auto builds = gal::parse_builds(all.str(), "builds.toml");
+  REQUIRE(builds);
+  const std::vector<core::ContentFile> files = core::builtin_content();
+  const auto checks = core::Checks::parse(files);
+  REQUIRE(checks);
+  std::size_t supported = 0;
+  for (const gal::BuildEntry& e : builds->entries) {
+    if (e.status != gal::BuildStatus::Supported) continue;
+    ++supported;
+    CHECK_MESSAGE(checks->record(e.key).build == e.key, e.key);
+  }
+  CHECK(supported > 0);
+}
 
 TEST_CASE("scn core mode: its words, and each refusal") {
   const auto bad = [](const std::string& text, const std::string& words) {
@@ -61,6 +121,8 @@ TEST_CASE("scn core mode: its words, and each refusal") {
   CHECK(bad("route r\nat 0 spawn a card=godrick_soldier pos=0,0,1\n", "without `mode core`"));
   CHECK(bad("route r\nmode core\ncard godrick_soldier shouts\n", "card takes"));
   CHECK(bad("route r\nmode core\nseeds 40\n", "seeds is 1 to 16"));
+  CHECK(bad("route r\nmode core\ntable mine\n", "table takes shipped"));
+  CHECK(bad("route r\ntable shipped\n", "without `mode core`"));
   CHECK(bad("route r\nmode core\ncontent /etc\n", "content takes one folder"));
   CHECK(bad("route r\nmode core\nexpect lines loud 3\n", "expect lines takes"));
   CHECK(bad("route r\nmode core\nexpect dropped why=late\n", "expect dropped takes a count"));
@@ -180,6 +242,10 @@ TEST_CASE("C8: a line shown against the scenario's own snapshot: each way to bre
   idle.trigger = "idle";
   idle.cls = core::LineClass::Ambient;
   CHECK(one(s, idle, "before S8"));
+  core::BarkNote answer = idle;  // a call-out's answer waits for no sleep signal (O44), and comes in no boss fight
+  answer.trigger = std::string(core::kAddressed);
+  CHECK(c8_problems(*sc, answer, s).empty());
+  CHECK(one(boss, answer, "a call-out in a boss fight"));
 }
 
 TEST_CASE("scn core mode: speaking up's words: play_time, flags on, the stand-in model, and has=") {
@@ -213,6 +279,13 @@ TEST_CASE("scn core mode: speaking up's words: play_time, flags on, the stand-in
   CHECK(bad("route r\nflags on\n", "without `mode core`"));
   CHECK(bad("route r\nmodel echo\n", "without `mode core`"));
   CHECK(bad("route r\nat 0 model echo\n", "without `mode core`"));
+  auto calls = parse_scn("route r\nmode core\nat 6000 call Who holds this gate?\n");
+  REQUIRE(calls);
+  REQUIRE(calls->actions.size() == 1);
+  CHECK(calls->actions[0].verb == "call");
+  CHECK(calls->actions[0].args == std::vector<std::string>{"Who", "holds", "this", "gate?"});
+  CHECK(bad("route r\nmode core\nat 0 call\n", "call takes the words"));
+  CHECK(bad("route r\nat 0 call Hail\n", "without `mode core`"));
 }
 
 TEST_CASE("the stand-in model's echo tells a greeting, a beckon and an autonomy subject apart") {
@@ -227,9 +300,11 @@ TEST_CASE("the stand-in model's echo tells a greeting, a beckon and an autonomy 
         "A matter for you: the oil.");
   CHECK(ask("A moment passes, and your thoughts may turn to the road.") == "I think on the road.");
   CHECK(ask("A moment passes.") == "The road is quiet.");
+  CHECK(ask("The Tarnished calls out to the speaker: \"Who holds this gate tonight?\"") == "You call, who holds this gate.");
+  CHECK(ask("The Tarnished calls out to the speaker: \"Hail!\"") == "You call, hail.");
 }
 
-TEST_CASE("C8's own-line rows: before S3, from no persona, in a boss fight, and addressed beyond range.talk_m") {
+TEST_CASE("C8's own-line rows: before S3, from no profile, in a boss fight, and addressed beyond range.talk_m") {
   auto with = parse_scn("route r\nmode core\ncheck s3.observer\n");
   auto without = parse_scn("route r\nmode core\n");
   REQUIRE(with);
@@ -253,7 +328,10 @@ TEST_CASE("C8's own-line rows: before S3, from no persona, in a boss fight, and 
   CHECK(has(c8_problems(*without, n, s), "before S3's observer"));
   core::BarkNote card = n;
   card.kind_key = "card:godrick_soldier";
-  CHECK(has(c8_problems(*with, card, s), "no persona"));
+  CHECK(has(c8_problems(*with, card, s), "no profile"));
+  core::BarkNote character = n;  // one with a character profile speaks for itself, as a persona does (NPC §4.5)
+  character.kind_key = "character:test_glassblower";
+  CHECK(c8_problems(*with, character, s).empty());
   proto::WorldSnapshot boss = s;
   boss.boss.active = true;
   CHECK(has(c8_problems(*with, n, boss), "an own line in a boss fight"));

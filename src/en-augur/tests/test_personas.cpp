@@ -109,7 +109,7 @@ TEST_CASE("personas: CameNear within range.talk_m for 1 s, re-armed beyond talk_
   for (; t <= 14000; t += 250) rig.step(with(t, {chr(kKale, {17, 0, 0}, 1)}));
   for (; t <= 16000; t += 250) rig.step(with(t, {chr(kKale, {11, 0, 0}, 1)}));
   CHECK(rig.of<CameNear>().size() == 3);
-  // Generics never: CameNear between NPCs is slice 5's greet_npc.
+  // Generics never: CameNear between two NPCs is the scheduler's own (en-core's pair_near.hpp, greet_npc).
   Rig g;
   for (Mono u = 0; u <= 3000; u += 250) g.step(with(u, {chr(kSoldier, {3, 0, 0}, 1)}));
   CHECK(g.of<CameNear>().empty());
@@ -134,6 +134,23 @@ TEST_CASE("personas: AutonomyTick once per autonomy.period_s, in the persona's p
     CHECK(who.kind == ActorRef::Kind::Persona);
     CHECK(who.handle.raw == kKale);
     CHECK((e.t_mono_ms / 1000 + autonomy_phase(ChrHandle{kKale}, 30)) % 30 == 0);
+  }
+  // A card's character within hear_m, out of a fight (its own live line; en-core's live_lines.hpp): every period too, and
+  // never beyond it.
+  Rig camp;
+  Subject card;
+  card.kind = Subject::Kind::Card;
+  card.card.index = 2;
+  camp.ctx.classes[kSoldier] = card;
+  camp.ctx.classes[kFar] = card;
+  camp.augur.set_tuning(Tuning{8.0f, 30, 20.0f});
+  for (Mono t = 0; t <= 95000; t += 250) camp.step(with(t, {chr(kSoldier, {18, 0, 0}, 1), chr(kFar, {21, 0, 0}, 1)}));
+  const auto thoughts = camp.of<AutonomyTick>();
+  REQUIRE(thoughts.size() >= 3);
+  REQUIRE(thoughts.size() <= 4);
+  for (const Event& e : thoughts) {
+    CHECK(std::get<AutonomyTick>(e.kind).subject.kind == ActorRef::Kind::Card);
+    CHECK(std::get<AutonomyTick>(e.kind).subject.handle.raw == kSoldier);
   }
   // Phase-staggered: two handles rarely share a phase, and the phase is the handle's alone.
   CHECK(autonomy_phase(ChrHandle{kKale}, 120) == autonomy_phase(ChrHandle{kKale}, 120));
@@ -177,6 +194,167 @@ TEST_CASE("personas: a death is witnessed within 30 m, the dead persona never pe
   REQUIRE(died.size() == 1);
   CHECK(std::get<PersonaDied>(died[0].kind).by_player);
   CHECK(audience_of(died[0]) == std::vector<std::pair<std::uint32_t, How>>{{1, How::Witnessed}});
+}
+
+TEST_CASE("personas: whose hand a death was at is the death's own mark, not the last blow's") {
+  // Of a persona (PersonaDied) and of a soldier a persona saw fall (KilledNear): struck last by `hit`, felled by `by`.
+  const auto by_player = [](std::uint32_t hit, std::uint32_t by) {
+    Rig rig;
+    rig.ctx.persona(kKale, 0);
+    rig.ctx.persona(kKeeper, 1);
+    auto kale = chr(kKale, {3, 0, 0}, 1);
+    auto soldier = chr(kSoldier, {4, 0, 0}, 6);
+    const auto keeper = chr(kKeeper, {3, 5, 0}, 1);
+    Mono t = 0;
+    for (; t <= 1000; t += 250) rig.step(with(t, {kale, soldier, keeper}));
+    for (proto::Chr* c : {&kale, &soldier}) {
+      c->dead = true;
+      c->hp = {0, 1000};
+      c->last_hit_by = ChrHandle{hit};
+      c->felled_by = ChrHandle{by};
+    }
+    rig.step(with(t, {kale, soldier, keeper}));
+    const auto died = rig.of<PersonaDied>();
+    REQUIRE(died.size() == 1);
+    CHECK(rig.of<KilledNear>().size() == (std::get<PersonaDied>(died[0].kind).by_player ? 1 : 0));
+    return std::get<PersonaDied>(died[0].kind).by_player;
+  };
+  CHECK(by_player(kKeeper, test::kPlayer));
+  CHECK_FALSE(by_player(test::kPlayer, kKeeper));
+}
+
+TEST_CASE("personas: a phantom of one called to a fight falls: no death of theirs, and no place they were last seen") {
+  const auto run = [](std::uint8_t kind) {
+    Rig rig;
+    rig.ctx.persona(kKale, 0);
+    rig.ctx.persona(kKeeper, 1);
+    auto kale = chr(kKale, {3, 0, 0}, 1);
+    kale.kind = kind;
+    const auto keeper = chr(kKeeper, {3, 5, 0}, 1);
+    Mono t = 0;
+    for (; t <= 4000; t += 250) rig.step(with(t, {kale, keeper}));
+    kale.dead = true;
+    kale.hp = {0, 1000};
+    rig.step(with(t, {kale, keeper}));
+    std::size_t placed = 0;
+    for (const Event& e : rig.of<PersonaSeen>()) placed += e.spot && std::get<PersonaSeen>(e.kind).persona == PersonaId{0};
+    return std::pair{rig.of<PersonaDied>().size(), placed};
+  };
+  CHECK(run(0) == std::pair<std::size_t, std::size_t>{1, 1});
+  CHECK(run(proto::kChrTypeWhiteSummonNpc) == std::pair<std::size_t, std::size_t>{0, 0});
+}
+
+TEST_CASE("personas: one called to a fight fights the bar's holder, on the Tarnished's side") {
+  constexpr std::uint64_t kLord = 0x400, kSoldierBy = 0x500;
+  Rig rig;
+  rig.ctx.persona(kKale, 0);
+  rig.ctx.classes[kKale].called = true;
+  rig.ctx.persona(kKeeper, 1);
+  rig.ctx.classes[kKeeper].called = true;
+  auto kale = chr(kKale, {3, 0, 0}, 2);
+  auto keeper = chr(kKeeper, {3, 5, 0}, 2);
+  auto lord = chr(kLord, {15, 0, 0}, 6);
+  const auto soldier = chr(kSoldierBy, {3, 9, 0}, 6);  // a foe with no bar, 9 m from the Tarnished and 9 from Kale
+  Mono t = 0;
+  const auto run = [&](Mono until, bool bar) {
+    for (; t <= until; t += 250) {
+      auto s = with(t, {kale, keeper, lord, soldier});
+      s.boss.active = bar;
+      if (bar) (void)s.boss.bars.try_push_back(proto::BossBar{ChrHandle{kLord}, 7777});
+      rig.step(s);
+    }
+  };
+  const auto theirs = [&](std::uint64_t who) {
+    std::vector<Event> out;
+    for (const Event& e : rig.of<Engaged>()) {
+      if (std::get<Engaged>(e.kind).subject.handle.raw == who) out.push_back(e);
+    }
+    return out;
+  };
+  const WorldModel& w = rig.augur.world();
+  // No bar: nobody has called for a fight with anyone, whoever stands near.
+  kale.pos = {12, 0, 0};
+  run(2000, false);
+  CHECK(theirs(kKale).empty());
+  // A bar, 12 m off: not yet. Within 8 m: it fights the one who holds the bar.
+  kale.pos = {3, 0, 0};
+  run(4000, true);
+  CHECK(theirs(kKale).empty());
+  kale.pos = {8, 0, 0};
+  run(6000, true);
+  auto on = theirs(kKale);
+  REQUIRE(on.size() == 1);
+  const Engaged first = std::get<Engaged>(on[0].kind);
+  CHECK(first.opponent.handle.raw == kLord);
+  CHECK(first.via == EngageVia::Near);
+  CHECK(on[0].confidence == doctest::Approx(0.6f));
+  CHECK(*on[0].key == "eng:persona:0:#400");
+  REQUIRE(on[0].object);
+  CHECK(on[0].object->handle.raw == kLord);
+  // Allies of the Tarnished and of each other, foes of who fights them.
+  const ActorRef k = first.subject, l = first.opponent, 
+                 kp = ActorRef::of(rig.ctx.classes[kKeeper], ChrHandle{kKeeper});
+  CHECK(w.stance(ActorRef::player(), k) == Stance::Ally);
+  CHECK(w.stance(k, ActorRef::player()) == Stance::Ally);
+  CHECK(w.stance(k, kp) == Stance::Ally);
+  CHECK(w.stance(k, l) == Stance::Enemy);
+  CHECK(w.stance(l, k) == Stance::Enemy);
+  CHECK(w.stance(kp, ActorRef::mute(ChrHandle{kSoldierBy})) == Stance::Enemy);
+  CHECK(WorldModel::side_of(*w.find(ChrHandle{kKale})).kind == SideId::Kind::Tarnished);
+  // The other one, 12 m from the foe, is in it from the first blow taken; one squad, the Tarnished's side.
+  CHECK(theirs(kKeeper).empty());
+  keeper.hp = {900, 1000};
+  keeper.last_hit_by = ChrHandle{kLord};
+  run(7000, true);
+  on = theirs(kKeeper);
+  REQUIRE(on.size() == 1);
+  CHECK(std::get<Engaged>(on[0].kind).via == EngageVia::Hit);
+  CHECK(std::get<Engaged>(on[0].kind).squad == first.squad);
+  // It lasts while the bar does, with no blow for longer than any other fight would, and ends silently with its foe.
+  run(30000, true);
+  CHECK(WorldModel::combatant(*w.find(ChrHandle{kKale})));
+  CHECK(theirs(kKale).size() == 1);
+  lord.dead = true;
+  lord.hp = {0, 1000};
+  run(31000, true);
+  CHECK_FALSE(WorldModel::combatant(*w.find(ChrHandle{kKale})));
+  for (const Event& e : rig.of<Disengaged>()) CHECK(std::get<Disengaged>(e.kind).subject.handle.raw == kSoldierBy);
+}
+
+TEST_CASE("personas: the Tarnished's own blow puts nobody called in a fight, and one who falls leaves a witness") {
+  constexpr std::uint64_t kLord = 0x400;
+  Rig rig;
+  rig.ctx.persona(kKale, 0);
+  rig.ctx.classes[kKale].called = true;
+  rig.ctx.persona(kKeeper, 1);
+  rig.ctx.classes[kKeeper].called = true;
+  auto kale = chr(kKale, {3, 0, 0}, 2);
+  const auto keeper = chr(kKeeper, {3, 5, 0}, 2);
+  const auto lord = chr(kLord, {15, 0, 0}, 6);
+  Mono t = 0;
+  const auto run = [&](Mono until) {
+    for (; t <= until; t += 250) {
+      auto s = with(t, {kale, keeper, lord});
+      s.boss.active = true;
+      (void)s.boss.bars.try_push_back(proto::BossBar{ChrHandle{kLord}, 7777});
+      rig.step(s);
+    }
+  };
+  run(1000);
+  kale.hp = {900, 1000};
+  kale.last_hit_by = ChrHandle{test::kPlayer};
+  run(2000);
+  CHECK(rig.of<Engaged>().empty());
+  kale.dead = true;
+  kale.hp = {0, 1000};
+  kale.last_hit_by = ChrHandle{kLord};
+  run(3000);
+  const auto fell = rig.of<AllyDied>();
+  REQUIRE(fell.size() == 1);
+  const auto& d = std::get<AllyDied>(fell[0].kind);
+  CHECK(d.side.kind == SideId::Kind::Tarnished);
+  REQUIRE(d.witnesses.size() == 1);
+  CHECK(d.witnesses[0].raw == kKeeper);
 }
 
 TEST_CASE("personas: one that may not perceive (asleep, muted) is in no audience") {
@@ -360,7 +538,7 @@ TEST_CASE("personas: a native talk with a persona within 3 m is P and the person
     s.ui.popup_talk_id = 12;
     rig.step(s);
   }
-  for (; t <= 5000; t += 250) rig.step(with(t, {kale, keeper}));
+  for (; t <= 5500; t += 250) rig.step(with(t, {kale, keeper}));  // its end is held for a second
   const auto started = rig.of<NativeTalkStarted>();
   const auto ended = rig.of<NativeTalkEnded>();
   REQUIRE(started.size() == 2);
@@ -380,6 +558,50 @@ TEST_CASE("personas: a native talk with a persona within 3 m is P and the person
     CHECK(std::get<NativeTalkStarted>(e.kind).persona == PersonaId{0});  // the nearer of the two
     CHECK(audience_of(e) == std::vector<std::pair<std::uint32_t, How>>{{0, How::Direct}});
   }
+}
+
+TEST_CASE("personas: a native talk is with whom the game's record names, never with who stands by at a foe's words") {
+  constexpr std::uint64_t kThing = 0x400;  // something beside a persona, unknown here
+  // The personas a talk was told of: two stand within 3 m, a third farther off, a foe between them.
+  const auto partners = [&](std::optional<std::uint64_t> speaker, float foe_m, std::uint8_t team, bool bar) {
+    Rig rig;
+    rig.ctx.persona(kKale, 0);
+    rig.ctx.persona(kKeeper, 1);
+    rig.ctx.persona(kFar, 2);
+    const std::vector<proto::Chr> all{chr(kKale, {1.5f, 0, 0}, 1), chr(kKeeper, {2.5f, 0, 0}, 1),
+                                      chr(kFar, {9, 0, 0}, 1), chr(kSoldier, {foe_m, 0, 0}, team),
+                                      chr(kThing, {2, 0, 0}, 1)};
+    Mono t = 0;
+    for (; t <= 1000; t += 250) rig.step(with(t, all));
+    for (; t <= 3000; t += 250) {
+      auto s = with(t, all);
+      if (speaker) {
+        s.ui.talk_speaker = ChrHandle{*speaker};
+      } else {
+        s.ui.subtitle = true;
+      }
+      if (bar) {
+        s.boss.active = true;
+        (void)s.boss.bars.try_push_back(proto::BossBar{ChrHandle{kSoldier}, 7777});
+      }
+      rig.step(s);
+    }
+    std::vector<std::uint32_t> who;
+    for (const Event& e : rig.of<NativeTalkStarted>()) {
+      if (const auto p = std::get<NativeTalkStarted>(e.kind).persona) who.push_back(p->index);
+    }
+    CHECK(rig.of<NativeTalkStarted>().size() == who.size() + 1);  // the world's own is told whoever speaks
+    return who;
+  };
+  using Who = std::vector<std::uint32_t>;
+  CHECK(partners(std::nullopt, 8, 6, false) == Who{0});  // no name: the nearest
+  CHECK(partners(kKeeper, 8, 6, false) == Who{1});       // the one it names, not the nearer one
+  CHECK(partners(kFar, 8, 6, false).empty());            // one who speaks from farther off
+  CHECK(partners(kSoldier, 8, 6, false).empty());        // a foe
+  CHECK(partners(kSoldier, 1, 6, false).empty());        // at arm's length too
+  CHECK(partners(kSoldier, 8, 1, true).empty());         // the holder of a bar, whatever its team
+  CHECK(partners(kThing, 8, 6, false) == Who{0});        // a thing one speaks through
+  CHECK(partners(0x999, 8, 6, false) == Who{0});         // somebody not seen here
 }
 
 TEST_CASE("visible_to: the journey in view, the persona's own row, and nothing for the reserved kinds") {

@@ -17,10 +17,13 @@
 #include <vector>
 
 #include "en/launcher/config.hpp"
+#include "en/launcher/notes.hpp"
 #include "en/launcher/options.hpp"
 #include "en/launcher/record.hpp"
 #include "en/launcher/s0.hpp"
+#include "en/launcher/shots.hpp"
 #include "en/launcher/spikes.hpp"
+#include "en/launcher/steam.hpp"
 #include "en/launcher/tasks.hpp"
 #include "en/launcher/texts.hpp"
 #include "en/proto/watch.hpp"
@@ -34,6 +37,7 @@ namespace fs = std::filesystem;
 [[nodiscard]] std::wstring widen(std::string_view utf8);
 [[nodiscard]] std::string narrow(std::wstring_view wide);
 [[nodiscard]] std::uint64_t mono_ms();    // QPC in ms: the snapshots' clock (watch.hpp's mono_ms)
+[[nodiscard]] std::uint64_t log_ms();     // ms since the launcher began: the `t=` of its lines
 [[nodiscard]] std::string local_stamp();  // YYYYMMDD-HHMMSS, local time
 
 // The launcher's lines: "LAUNCHER <event> key=value … t=<ms>", to standard output when there is one (a console, or a
@@ -45,11 +49,59 @@ namespace fs = std::filesystem;
 // restores the console's mode.
 void open_output(bool console);
 void open_log(const fs::path& logs_dir);
+// Another program's lines and log (the dashboard's, O232), before the first line: `who` in place of LAUNCHER, and
+// `file`.log in place of launcher.log.
+void name_lines(const char* who, const char* file);
 void close_output();
 void say(const char* fmt, ...);
 // A plain sentence for the owner, on the console only (the read-only round's steps, --read), after who says it
 // ("EldenNet read: "): never in the log, which keeps to say()'s numbers and words.
 void console_line(std::string_view text, std::string_view who);
+
+#if defined(EN_LAUNCHER_SHOTS)
+// ---- The foes watch's pictures (probe/shots.cpp; only where the probe option is on) ----
+
+// A picture is a copy of the composed desktop where the game's drawn image lies within its window's own client
+// rectangle (shot_image): the window is sent nothing.
+struct ShotTaken {
+  bool ok = false;     // a file was written
+  bool blank = false;  // the picture was of one colour throughout
+  bool cut = false;    // the window is wider than the game's image: its empty sides were left out
+  std::uint64_t bytes = 0;
+  std::uint32_t copy_us = 0;    // the copy of the screen, timed
+  std::uint32_t encode_us = 0;  // the encode and the file's writing
+};
+// The game's window is the one in front and not minimised: the only time a picture is taken.
+[[nodiscard]] bool window_in_front(HWND game);
+// Whether another window lies over the inside of the game's (shot_cover, on every top-level window above the game's
+// in the system's order). `left_out`: the launcher's own panel, where the system agreed to leave it out of copies
+// of the screen; null where it did not. A game's window that cannot be found in that order counts as covered.
+[[nodiscard]] ShotCover window_cover(HWND game, HWND left_out);
+// One picture of the game's window into `file`, its longer side at most `side`. `refuse_blank`: a picture of one
+// colour is not written (the test picture's rule).
+[[nodiscard]] ShotTaken take_shot(HWND game, const fs::path& file, std::uint32_t side, bool refuse_blank);
+// Deletes one picture of this run again (ShotHold: the round's next look read the system page).
+bool remove_shot(const fs::path& file);
+// Makes the pictures' folder and removes the pictures of an earlier run from it (files with our own names only);
+// answers how many went.
+std::uint32_t clear_shots(const fs::path& folder);
+// While it lives, the system leaves a window of the launcher's own (its panel) out of every copy of the screen, so
+// that the panel is not in a picture of the game's window it lies over. It is made for one picture and no longer: the
+// system does so for every program, and the tester's own screenshots are to show the panel (the owner, 2026-12-23).
+// Null where the system does not know how (before Windows 10's 2004): the README then has the tester drag the panel
+// aside.
+class OutOfPictures {
+ public:
+  explicit OutOfPictures(HWND own);
+  ~OutOfPictures();
+  OutOfPictures(const OutOfPictures&) = delete;
+  OutOfPictures& operator=(const OutOfPictures&) = delete;
+  [[nodiscard]] HWND window() const { return own_; }
+
+ private:
+  HWND own_ = nullptr;
+};
+#endif
 
 // ---- The context of one launcher run (main.cpp) ----
 
@@ -65,6 +117,34 @@ struct Paths {
   fs::path saves;    // %APPDATA%\EldenRing
   fs::path gal;      // gal/ beside the launcher, or --gal
 };
+
+// ---- The folders, launcher.toml and the game (game.cpp), shared with the dashboard's program ----
+
+// The folders of a run; nothing without an AppData folder. `appdata`: --appdata's, in place of %APPDATA%.
+[[nodiscard]] std::optional<Paths> find_paths(const std::optional<std::string>& appdata);
+void write_text(const fs::path& file, const std::string& text);  // beside it first, then renamed over it
+[[nodiscard]] LauncherConfig load_config(const Paths& p);
+void save_config(const Paths& p, const LauncherConfig& c);
+
+struct GameAsk {
+  std::optional<std::string> game;   // --game: the executable, or a folder holding it
+  std::optional<std::string> steam;  // --steam: Steam's folder (else the registry's)
+};
+struct Found {
+  std::optional<fs::path> exe;
+  const char* how = "none";
+  std::size_t libraries = 0, manifests = 0;
+};
+// The option's game, else the remembered one, else Steam's; `remember` keeps the option's in launcher.toml.
+[[nodiscard]] Found find_game(const GameAsk& ask, const Paths& p, LauncherConfig& cfg, const GameSpec& game,
+                              bool remember);
+// E01, and the player's pick, which launcher.toml then remembers.
+[[nodiscard]] std::optional<fs::path> ask_for_game(const Paths& p, LauncherConfig& cfg, const GameSpec& game);
+// The GraceUI that EldenNet carries put into the game's folder where it may be (graceui_install.hpp), and told.
+void put_graceui(const fs::path& carried, const fs::path& into);
+// The game's executable name, for the list of processes.
+[[nodiscard]] std::string game_exe_name(const std::optional<std::string>& game_option, const LauncherConfig& cfg,
+                                        const GameSpec& game);
 
 // ---- The system (sys.cpp) ----
 
@@ -103,6 +183,20 @@ struct Injected {
 // LoadLibraryW in the process on a thread of its own, the DLL by its absolute path (ARCH §4.6).
 [[nodiscard]] Injected inject(HANDLE process, DWORD pid, const fs::path& dll);
 
+// ---- The dashboard's program, from the launcher (dashboard.cpp; dash.hpp) ----
+
+// Asks it to end, if it runs, and waits for it, kDashAskMs at most.
+void end_dashboard();
+// Starts it after a session whose game had a browser tab on its dashboard (dash_after).
+void dashboard_after(const Paths& p, const Options& o, std::uint32_t tabs, bool development);
+// What a running game's watch block says of its dashboard, read and never written; nothing without a block.
+struct GameDashboard {
+  std::uint32_t port = 0;  // 0 while it is not served
+  std::uint32_t tabs = 0;
+  bool inactive = false;   // EldenNet has stopped itself in that game
+};
+[[nodiscard]] std::optional<GameDashboard> game_dashboard(DWORD pid);
+
 // ---- The watch block (watch.cpp) ----
 
 class WatchBlock {
@@ -128,8 +222,11 @@ class WatchBlock {
 };
 
 // The tester's panel (panel.cpp): a window of the launcher's own that lists a round's tasks, on top of the game's
-// window, never taking the keyboard. A click on its button posts kPanelConfirm to the thread that made it.
+// window, never taking the keyboard. A click on its button posts kPanelConfirm to the thread that made it, a click on
+// its line about notes kPanelNote.
 inline constexpr UINT kPanelConfirm = WM_APP + 0x45;
+inline constexpr UINT kPanelNote = WM_APP + 0x46;
+[[nodiscard]] HFONT panel_font(int points, int dpi, bool bold);  // the panel's and the note box's
 class TaskPanel {
  public:
   TaskPanel() = default;
@@ -141,14 +238,18 @@ class TaskPanel {
   // could be made; the tasks are still told on the console.
   bool open(HWND beside);
   [[nodiscard]] bool is_open() const noexcept { return hwnd_ != nullptr; }
+  [[nodiscard]] HWND window() const noexcept { return hwnd_; }
   // What it shows: painted again only when it changes. `key_works`: the Pause key confirms (else only the click).
-  void show(const std::vector<TaskRow>& rows, std::string_view footer, bool key_works);
+  // `note`: the line about notes, or nothing where no note can be written; `asks`: it is a question.
+  void show(const std::vector<TaskRow>& rows, std::string_view footer, bool key_works, std::string_view note = {},
+            bool asks = false);
   void close();
 
   // For the window's own procedure.
   void paint(HDC dc);
   [[nodiscard]] int header_height() const noexcept;
   [[nodiscard]] bool in_button(int x, int y) const noexcept;
+  [[nodiscard]] bool in_note(int x, int y) const noexcept;
 
  private:
   int layout(HDC measure, HDC draw);
@@ -162,7 +263,49 @@ class TaskPanel {
   std::string said_;
   bool key_works_ = true;
   RECT button_{0, 0, 0, 0};
+  std::wstring note_;
+  bool asks_ = false;
+  RECT note_at_{0, 0, 0, 0};
 };
+
+#if defined(EN_LAUNCHER_SHOTS)
+// The note box (probe/note.cpp; only where the probe option is on): one line of the tester's, typed over the game.
+class NoteBox {
+ public:
+  // What a message meant for the box: not the box's, taken by it, Enter, or Escape.
+  enum class Said : std::uint8_t { NotMine, Nothing, Keep, Drop };
+
+  NoteBox() = default;
+  ~NoteBox();
+  NoteBox(const NoteBox&) = delete;
+  NoteBox& operator=(const NoteBox&) = delete;
+
+  // Makes the box under `panel` (on `game`'s monitor where there is no panel). It does not take the keyboard yet.
+  bool open(HWND panel, HWND game, std::string_view heading);
+  // Brings it to the front with the keyboard; false where the system refused: a click into it does the same.
+  bool to_front();
+  [[nodiscard]] bool is_open() const noexcept { return hwnd_ != nullptr; }
+  // A message of the launcher's thread: the box's own are handled here.
+  Said handle(const MSG& msg);
+  [[nodiscard]] std::string words() const;
+  // Closes it, and gives the front to `game` if the box had it.
+  void close(HWND game);
+  // The tests' hand (NoteHook): the words, then Enter or Escape through the thread's own queue.
+  void put(std::string_view words, bool keep);
+
+  // For the window's own procedure.
+  void paint(HDC dc);
+  void take_keys();
+
+ private:
+  HWND hwnd_ = nullptr;
+  HWND edit_ = nullptr;
+  HFONT title_font_ = nullptr;
+  HFONT text_font_ = nullptr;
+  std::wstring heading_;
+  RECT heading_at_{0, 0, 0, 0};
+};
+#endif
 
 // What the watch loop is asked to do beyond watching (a spike's run).
 struct WatchPlan {
@@ -170,7 +313,9 @@ struct WatchPlan {
   bool read = false;     // --read: the read-only round's steps in plain words (the block's probe request was written
                          // before loading), and the tester's panel with the round's tasks
   std::uint32_t read_pace_s = 0;  // --read-pace-s: the tests' pace for the tasks (tasks.hpp); 0 none
+  std::uint32_t read_pace_ms = 0;  // --read-pace-ms: each paced task so much longer
   std::uint32_t read_plan = 0;    // --read-plan: which of the read round's task lists (watch.hpp's kPlan*)
+  const gal::job::JobFile* job = nullptr;  // --read-job: the job whose steps the panel shows (plan kPlanJobFile)
   proto::watch::Spike spike = proto::watch::Spike::None;
   // A run with a folder of its own (spikes.hpp): the folder, where the launcher says whether the panel was shown. An S0
   // run (s0.hpp): eldennet.dll's report of it there, the S0 kind's tasks for this run of the launcher's runs; a run of
@@ -182,6 +327,9 @@ struct WatchPlan {
   std::uint32_t run_timeout_s = 0;          // > 0: end the run once T1 stops, or at this limit
   bool crash_when_ready = false;            // s0d-crash: ask for a crash once T1 has stopped (Ready, a banner, inert)
   bool count_connections = false;           // s0c
+  // The foes watch's pictures (plan 19; shots.hpp): the folder they go to. Set only by a launcher that holds the
+  // capture (EN_LAUNCHER_SHOTS: the probe option's tree); without it no picture is taken.
+  std::optional<fs::path> shots_dir;
   std::optional<RemoveAfter> remove_appid;  // Window: remove our appid file once the window shows
   std::optional<AppidRecord> appid;
   std::uint32_t appid_value = 0;

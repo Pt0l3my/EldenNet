@@ -33,20 +33,35 @@ std::optional<Unsafe> safe_context(const Surroundings& w) noexcept {
   return std::nullopt;
 }
 
+std::optional<Unsafe> callout_context(const Surroundings& w) noexcept {
+  if (!w.active) return Unsafe::NotActive;
+  if (w.player_dead || w.riding) return Unsafe::Player;
+  if (w.boss) return Unsafe::Boss;
+  if (w.combat) return Unsafe::Combat;
+  if (w.engaged_hostile_m <= 25.0f) return Unsafe::Hostiles;
+  if (w.hostile_m <= 10.0f) return Unsafe::Hostiles;                    // J1 #18: the one called to included
+  if (!w.caps_combat && w.hostile_m <= 25.0f) return Unsafe::Hostiles;  // stricter without the combat group
+  if (w.menu || w.banner) return Unsafe::Menu;
+  return std::nullopt;
+}
+
 std::optional<NotConversable> conversable(const PartnerFacts& p, const Surroundings& w, Mono now) noexcept {
   if (p.persona == nullptr || p.chr == nullptr) return NotConversable::Unavailable;
   if (p.chr->dead) return NotConversable::Dead;
   const Conscious state = p.persona->state_at(p.stage);
   if (state == Conscious::Asleep || state == Conscious::Senseless) return NotConversable::Asleep;  // unknown talks
-  // Muted: may_speak, the row check and the pack's state, and the dialogue allowance (§1.4): none of them is read in
-  // v0.2 (no speech.toml, no types.toml, no name ids), so a resolved persona may speak.
+  if (p.muted) return NotConversable::Muted;
   if (p.persona->chat_at(p.stage) != ChatMode::Allowed) return NotConversable::Stage;
   // O219: a stage that stands in a region the Tarnished is known not to stand in has nothing to say there until the
-  // game's own talk moves it; `here` stands wherever they are.
-  if (p.persona->away_at(p.stage, w.region)) return NotConversable::Away;
+  // game's own talk moves it; `here` stands wherever they are. Unless a later stage, whose flag can't be read yet, has
+  // the persona on this ground: it may be at that one, and no talk of the game would ever move the stage EldenNet reads.
+  // In the open world the region is the nearest site of grace's, so a stage in a neighbour's is not away either.
+  if (!p.companion && p.persona->away_at(p.stage, w.region, w.beside) && !p.persona->may_stand_in(w.region, p.unread, w.beside)) {
+    return NotConversable::Away;
+  }
   if (p.hostile) return NotConversable::Hostile;  // the +1/+2/+3 bits wait for the catalogue
   if (p.attacked_at && now - *p.attacked_at < ConversationTimes::kAttackedMs) return NotConversable::RecentlyAttacked;
-  if (w.native) return NotConversable::NativeTalk;  // before S3 the observer cannot tell how near: any native talk
+  if (w.native_near) return NotConversable::NativeTalk;  // before S3 any: the observer cannot tell how near
   if (p.summon || p.holds_boss_bar) return NotConversable::Busy;
   if (!w.caps_conversation) return NotConversable::Unavailable;
   return std::nullopt;

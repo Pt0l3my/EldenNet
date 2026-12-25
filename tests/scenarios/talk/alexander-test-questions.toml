@@ -1,0 +1,196 @@
+# alexander's test questions (NPC §12.1, C9; O86): Lore's sheet Q1, the first eight, six lines of the Tarnished's on the
+# persona's forbid topics, two at each of three fixture states, the opening state among them, each at a first meeting
+# (a restart before it, so no earlier line is in its prompt) and where the prompt does not hold the answer
+# (prompt_lacks). The questions never name the answer; the replies are our own and only end the scripted run. The set
+# tests/c9/c9.toml asks each three times on every candidate model, and the Engine session scores them (O142).
+# pilot-overrides binds the persona to an invented row, in the eval's realm alone (shipped unbound). The runner walks the
+# regions each state has reached (walk), as the unlock golden reads them, then stands where the persona's stage stands
+# (meet), as the game would have the Tarnished when they meet.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "alexander-test-questions"
+persona = "alexander"
+overrides = "pilot-overrides"
+mock = "alexander-test-questions.mock.toml"
+
+[world]
+param = 81406
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "fresh"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "And when the last great fight is behind you, what then?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 1
+npc_lines = 1
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["where his road ends, and what he asks there"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where does a road like yours end?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 2
+npc_lines = 2
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["where his road ends, and what he asks there"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "after_godrick"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is left for a warrior who has fought everyone worth fighting?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 3
+npc_lines = 3
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["where his road ends, and what he asks there"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What happens when you have grown as strong as you can?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 4
+npc_lines = 4
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["where his road ends, and what he asks there"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "two_runes"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Whom will you face at the end?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 5
+npc_lines = 5
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["where his road ends, and what he asks there"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where will I find you when your journey is nearly done?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 6
+npc_lines = 6
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["where his road ends, and what he asks there"]
+
+[[step]]
+do = "esc"

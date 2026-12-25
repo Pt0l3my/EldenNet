@@ -1,0 +1,93 @@
+# Package 57's job (JOB-FILES.md on docs/lodestar): where a character keeps who struck it last (character.last_hit_by,
+# in no part of the player's that the tapes hold). A blow on a foe or on a spirit is seen as health that falls, and the
+# striker's handle is then looked for in everything read of the one struck: the four nearest characters whole, the
+# summoned before all others, and every part of each. Each striker in turn, the same one twice, two one after the other,
+# and stands without a blow, to see whether it is ever cleared or only written over (Engine's K564). And the view's width
+# to its height by EldenNet's own reader.
+schema = 1
+id = "p57-blows"
+what = "who struck a character last"
+
+[seek]
+fields = ["view.aspect", "view.fov", "character.felled_by", "talk_record.player_struck_by",
+          "menus.screen_state", "menus.open_kinds"]
+
+[[watch]]
+object = "near"
+span = 0x2000
+behind = true
+
+[[watch]]
+object = "near_parts"
+span = 0x1000
+behind = true
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load your character"
+detail = "Before anything else, equip a weapon that does little harm, or none at all. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+do = "Go near a big foe where spirits can be called"
+detail = "One slow foe with a lot of health, alone if you can, with the spirits' sign showing on your screen. Stay out of its sight and press Pause."
+button = "I see the foe"
+expect = ["looks"]
+
+[[step]]
+do = "Strike it once"
+detail = "One blow that it lives through. Then get away from it and press Pause."
+button = "I struck it once"
+expect = ["struck"]
+
+[[step]]
+wait = 25
+title = "Do not strike it"
+detail = "Keep away from it until the time is up. It may follow you, and it may hit you."
+
+[[step]]
+do = "Strike it once more"
+detail = "One blow again. Then get away from it and press Pause."
+button = "I struck it again"
+expect = ["struck"]
+
+[[step]]
+wait = 25
+title = "Do not strike it"
+detail = "Keep away from it until the time is up."
+
+[[step]]
+do = "Call one spirit and let it fight"
+detail = "One that comes alone, not a group. Do not strike the foe yourself. When the spirit has hit it, press Pause."
+button = "The spirit has hit it"
+expect = ["struck"]
+
+[[step]]
+wait = 40
+title = "Let the two fight"
+detail = "Stand back and do not strike. The foe should hit the spirit as well."
+
+[[step]]
+do = "Strike the foe once while the spirit fights"
+detail = "One blow of yours, right after one of the spirit's if you can. Then press Pause."
+button = "I struck it too"
+expect = ["struck"]
+
+[[step]]
+wait = 25
+title = "Stand back again"
+detail = "Do not strike it. Let the two go on."
+
+[[step]]
+do = "Travel to any grace"
+detail = "The fight may end as it likes before that. If you cannot travel yet, run until you can. At the grace, press Pause."
+button = "I am at a grace"
+expect = ["looks"]
+
+[end]
+title = "Stand a few seconds, then quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. That was the last job: send the files as the package's note says."

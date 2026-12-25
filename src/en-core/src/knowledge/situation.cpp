@@ -8,6 +8,7 @@
 #include <nlohmann/json.hpp>
 
 #include "en/augur/words.hpp"  // to_string(BossOutcome)
+#include "en/core/companions.hpp"
 
 namespace en::core {
 
@@ -60,6 +61,10 @@ std::vector<std::int32_t> stored_bars(std::string_view payload) {
 
 bool perceived_kind(std::string_view kind) noexcept {
   return std::find(kPerceived.begin(), kPerceived.end(), kind) != kPerceived.end();
+}
+
+void RecentEvents::forget(std::size_t persona) {
+  for (Kept& k : kept_) std::erase(k.perceivers, static_cast<std::uint32_t>(persona));
 }
 
 void RecentEvents::note(const augur::Event& e, const Directory& cast) {
@@ -117,6 +122,7 @@ TurnSituation situation_of(const proto::WorldSnapshot* snap, const Directory& ca
     for (const proto::Chr& c : snap->chars) {  // nearest first
       if (s.nearby.size() >= kNearMax) break;
       if (c.dist_m > kNearM || c.dead || (snap->player && c.handle == snap->player->handle)) continue;
+      if (companion_of(c.handle)) continue;  // no one but the Tarnished knows of a companion with no body
       const auto b = cast.index().resolve(c);
       if (!b || b->persona == speaker || b->persona >= cast.size()) continue;
       const std::string& id = cast.persona(b->persona).id;

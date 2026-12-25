@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: MIT
+# The encyclopedia's records of the kind "event". The rules are in themes.toml.
+
+schema = 1
+
+[[record]]
+id = "event.wars_of_the_lake_country"
+kind = "event"
+title = "The wars of the lake country"
+themes = ["war", "rule", "sorcery"]
+regions = ["liurnia", "raya_lucaria"]
+entries = ["lore.history.age_of_the_tree.lake_wars"]
+see = ["person.rennala", "place.church_of_vows", "power.golden_order", "thing.sword_mounds"]
+opens = "start"
+
+  [[record.note]]
+  id = "account"
+  text = "Twice the Golden Order sent its hosts into Liurnia, whose royal house drew its sorcery from the moon. Red-haired Radagon made his name in the first war. The second had no winner. It ended at the Church of Vows, where Radagon made amends for the harm he had done and wed Rennala, the queen. Years later he was called back to the capital to be another queen's husband. Rennala's heart broke. The academy she had led shut her away, and its knights marched on her family's manor and lost."
+
+[[record]]
+id = "event.shattering"
+kind = "event"
+title = "The Shattering"
+themes = ["war", "rule"]
+entries = ["lore.history.shattering.war", "lore.history.shattering.sieges"]
+see = [
+  "beast.risen_dead", "custom.hosts_and_their_camps", "person.queen_marika", "person.godwyn",
+  "event.battle_of_caelid", "people.perfumers", "people.common_folk", "people.soldiers_of_the_hosts",
+  "place.mount_gelmir", "place.leyndell_the_royal_capital", "power.ancient_dragons", "power.golden_order",
+  "power.elden_ring", "event.night_of_the_black_knives",
+  "thing.sword_mounds",
+]
+opens = "start"
+
+  [[record.note]]
+  id = "account"
+  text = "The Elden Ring broke, and the queen who had borne it was seen no more. Her children and their kin each took up a great shard, and the power of it drove them against each other. Lords who had joined to take Leyndell fell out among themselves before its walls, and the city held, then and later. The least of them was beaten and begged for his life. The two strongest met in Caelid, and neither won. Nobody won the war. It only stopped, and every host sits there still."
+
+[[record]]
+id = "event.battle_of_caelid"
+kind = "event"
+title = "The battle of Caelid"
+themes = ["war", "rot"]
+regions = ["caelid"]
+entries = ["lore.history.shattering.caelid_battle", "lore.history.shattering.malenias_march"]
+see = ["person.malenia", "person.radahn", "event.shattering", "place.caelid", "power.scarlet_rot"]
+opens = "start"
+
+  [[record.note]]
+  id = "account"
+  text = "Late in the war Malenia led her knights the whole length of the land, from the far north to Caelid, where Radahn met her with his soldiers in red. They were the strongest two left, and neither could beat the other. In the end Malenia let go the rot she had carried in her from birth. It took the field, and then the country. One of her knights carried her home asleep. Radahn's soldiers have fought the rot with fire from that day to this."
+
+[[record]]
+id = "event.war_with_the_giants"
+kind = "event"
+title = "The war with the giants"
+themes = ["war", "rule"]
+regions = ["mountaintops"]
+see = ["people.trolls", "person.godfrey", "power.erdtree", "place.mountaintops_of_the_giants"]
+opens = "start"
+
+  [[record.note]]
+  id = "account"
+  text = "Giants once held the mountains of the far north and kept a great forge there, whose flame the Erdtree's people feared. A host of champions marched against them with Godfrey at its head. In the fighting the trolls, lesser kin of the giants, went over to the Erdtree's side. The giants were destroyed. One alone was left alive, bound to mind a fire that nobody had been able to put out. The Erdtree's own age is counted from that war."
+
+[[record]]
+id = "event.war_with_the_ancient_dragons"
+kind = "event"
+title = "The war with the ancient dragons"
+themes = ["war", "dragons"]
+regions = ["leyndell"]
+see = ["power.ancient_dragons", "person.godwyn", "place.leyndell_the_royal_capital"]
+opens = "start"
+
+  [[record.note]]
+  id = "account"
+  text = "Long before the Shattering an ancient dragon came down on Leyndell and broke walls that nothing had broken before. War with the ancient dragons followed. Godwyn, the queen's golden son, fought one of the greatest among them, beat it, and then made a friend of it. When peace came, the capital's knights learnt to pray for the dragons' lightning as they prayed to the tree. The body of a great dragon still lies across the city's roofs, grey as stone."
+
+[[record]]
+id = "event.night_of_the_black_knives"
+kind = "event"
+title = "The Night of the Black Knives"
+themes = ["death", "rule"]
+see = ["person.godwyn", "person.queen_marika", "event.shattering"]
+opens = "start"
+
+  [[record.note]]
+  id = "account"
+  text = "One cold night killers struck at the queen's house, with knives that carried a stolen piece of Death. Godwyn the Golden was the first to fall, and the first demigod who ever died: until then nobody had thought that one of them could. Others of the queen's kin fell after him. He was buried at the roots of the Erdtree, as the great dead are. Who had sent the knives was never made known. The breaking of the Elden Ring came after it, and then the war."
+
+[[record]]
+id = "event.godfreys_wars"
+kind = "event"
+title = "Godfrey's wars"
+themes = ["war", "rule"]
+regions = ["weeping_peninsula", "caelid"]
+entries = ["lore.history.age_of_the_tree.godfreys_wars"]
+see = ["person.godfrey", "people.trolls", "power.tarnished", "thing.sword_mounds"]
+opens = "start"

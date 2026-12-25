@@ -1,7 +1,7 @@
-# The library: beasts / the_dead (proposal 0006 §3; B6, what everyone knows). Our own words, written from the research
-# note docs/authoring/lore/beasts/the_dead.md and never from the game's text. What is met of the dead who do not lie
-# still; their name and the hunt are spoiler 1 and wait until the journey is under way (one Great Rune held). Reviewed
-# by the owner on 2026-12-04 (docs/lore/reviews/B6-basics.md; PL12).
+# The library: beasts / the_dead (proposal 0006 §3; B6, what everyone knows). Our own words, written from the
+# research note docs/authoring/lore/beasts/the_dead.md and never from the game's text. What is met of the dead who
+# do not lie still; Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B6-basics.md; PL12). Since B46 what is
+# past, or simply so, waits on nothing: its audience says who knows it.
 schema = 1
 
 [[entry]]
@@ -22,21 +22,17 @@ text    = "In graveyards and catacombs the bones of the dead get up and fight, a
   topics  = ["ghost", "pale shade", "phantom"]
   text    = "Pale shades linger where people died, murmuring. They answer no one and harm no one."
 
-  # Names them as the faith does, so it waits until the journey is under way: one Great Rune held.
+  # Names them as the faith does. It waited for one Great Rune until B46 (O235).
   [[entry.part]]
   id      = "live_in_death"
   audience = ["kind:death_wise", "kind:learned~rumour"]
-  when    = ["runes >= 1"]
-  spoiler = 1
   topics  = ["live in death", "deathless", "risen dead"]
   text    = "The risen dead and those who tend them are called those who live in death, and the faith hunts them."
 
-  # B20: the boatmen, as those who hunt the dead know them and travellers have seen. Waits until the journey is under way.
+  # B20: the boatmen, as those who hunt the dead know them and travellers have seen. Open since B46 (O235).
   [[entry.part]]
   id      = "boatmen"
   audience = ["kind:death_wise", "kind:traveller~rumour"]
-  when    = ["runes >= 1"]
-  spoiler = 1
-  topics  = ["boatman", "boatmen of bone", "skeleton in a boat"]
+  topics  = ["boatman", "boatmen of bone", "skeleton in a boat", "tibia mariner", "mariner"]
   lexicon = ["Deathroot"]
   text    = "Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry Deathroot."

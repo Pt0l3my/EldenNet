@@ -1,0 +1,29 @@
+// The version resource of eldennet-devkit.exe, with the build's label (EN_VERSION_LABEL). CMake configures it.
+1 VERSIONINFO
+FILEVERSION 0,1,0,0
+PRODUCTVERSION 0,1,0,0
+FILEFLAGSMASK 0x3F
+FILEFLAGS 0x0
+FILEOS 0x40004
+FILETYPE 0x1
+FILESUBTYPE 0x0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "080904B0"
+    BEGIN
+      VALUE "CompanyName", "EldenNet"
+      VALUE "FileDescription", "EldenNet's devkit: a read-only reader of your own game's files, for the dashboard"
+      VALUE "FileVersion", "0.1.0.0"
+      VALUE "InternalName", "eldennet-devkit"
+      VALUE "LegalCopyright", "MIT licence"
+      VALUE "OriginalFilename", "eldennet-devkit.exe"
+      VALUE "ProductName", "EldenNet"
+      VALUE "ProductVersion", "@EN_VERSION_LABEL@"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0809, 1200
+  END
+END

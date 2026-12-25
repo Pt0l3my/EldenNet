@@ -51,6 +51,9 @@ class EnvironmentCore {
   std::string stack_problem(const Target& target) const;
   std::string render_target(const Target& target, const json& context);
   void clear_cache();
+  RenderUse fresh_use() const noexcept {
+    return RenderUse{0, options_.max_steps, options_.max_value, options_.max_output};
+  }
 
   const FunctionRegistry& registry() const noexcept { return registry_; }
   const TemplateSource& source() const noexcept { return *source_; }
@@ -81,7 +84,7 @@ thread_local Frame* innermost = nullptr;
 class Frame final : public RenderHost {
  public:
   Frame(EnvironmentCore& core, std::string name, const json& context)
-      : core_(core), name_(std::move(name)), context_(context), outer_(innermost) {
+      : core_(core), name_(std::move(name)), context_(context), outer_(innermost), use_(core.fresh_use()) {
     innermost = this;
   }
   ~Frame() override { innermost = outer_; }
@@ -89,6 +92,7 @@ class Frame final : public RenderHost {
   Frame& operator=(const Frame&) = delete;
 
   const json& context() const override { return context_; }
+  RenderUse& use() const noexcept override { return outer_ != nullptr ? outer_->use() : use_; }
 
   std::string render_child(std::string_view name, const json& context, bool folder_only,
                            const Site& caller) override {
@@ -122,7 +126,60 @@ class Frame final : public RenderHost {
   std::string name_;
   const json& context_;
   Frame* outer_;
+  mutable RenderUse use_;  // the outermost render's own; those inside it count in that one
 };
+
+// A template's text as it is written, refused past `most` bytes: inja writes to a stream, and a stream alone would take
+// whatever a loop gives it.
+class BoundedText final : public std::streambuf {
+ public:
+  BoundedText(std::size_t most, Site at) : most_(most), at_(std::move(at)) {}
+  [[nodiscard]] std::string take() { return std::move(text_); }
+
+ protected:
+  int_type overflow(int_type c) override {
+    if (traits_type::eq_int_type(c, traits_type::eof())) return traits_type::not_eof(c);
+    const char one = traits_type::to_char_type(c);
+    put(&one, 1);
+    return c;
+  }
+  std::streamsize xsputn(const char* s, std::streamsize n) override {
+    put(s, static_cast<std::size_t>(n));
+    return n;
+  }
+
+ private:
+  void put(const char* s, std::size_t n) {
+    if (n > most_ - text_.size()) {
+      throw TemplateError("the template gives more than " + std::to_string(most_ / 1024) + " KB of text", at_);
+    }
+    text_.append(s, n);
+  }
+  std::size_t most_;
+  Site at_;
+  std::string text_;
+};
+
+constexpr std::size_t kValueDepth = 32;  // as deep as any JSON EldenNet reads (ARCH §10.2)
+
+// The bytes a value holds, near enough, counted until they pass `most`; one nested too deep counts as past it.
+std::size_t weigh(const json& value, std::size_t most, std::size_t depth) {
+  if (depth > kValueDepth) return most + 1;
+  std::size_t bytes = sizeof(json);
+  if (value.is_string()) return bytes + value.get_ref<const std::string&>().size();
+  if (value.is_array()) {
+    for (const json& item : value) {
+      if (bytes > most) break;
+      bytes += weigh(item, most, depth + 1);
+    }
+  } else if (value.is_object()) {
+    for (const auto& [key, item] : value.get_ref<const json::object_t&>()) {
+      if (bytes > most) break;
+      bytes += key.size() + weigh(item, most, depth + 1);
+    }
+  }
+  return bytes;
+}
 
 bool has_template_extension(std::string_view file) {
   const std::span<const std::string_view> extensions = template_extensions();
@@ -194,6 +251,26 @@ void lint_variables(const Compiled& compiled, const json& context, std::vector<F
 }  // namespace
 
 RenderHost* current_host() noexcept { return innermost; }
+
+void spend_step(const Site& at) {
+  if (innermost == nullptr) return;
+  RenderUse& use = innermost->use();
+  if (++use.steps > use.max_steps) {
+    throw TemplateError("the render takes more than " + std::to_string(use.max_steps) + " steps", at);
+  }
+}
+
+void spend_value(const json& value, const Site& at) {
+  if (innermost == nullptr) return;
+  RenderUse& use = innermost->use();
+  const std::size_t bytes = weigh(value, use.max_value, 1);
+  if (bytes > use.max_value) {
+    throw TemplateError("a value here holds more than " + std::to_string(use.max_value / 1024) +
+                            " KB, or nests deeper than " + std::to_string(kValueDepth) + " levels",
+                        at);
+  }
+  use.steps += bytes / 256;  // the next step finds it spent
+}
 
 EnvironmentCore::EnvironmentCore(std::shared_ptr<const TemplateSource> source, FunctionRegistry registry,
                                  EnvironmentOptions options)
@@ -345,7 +422,9 @@ std::shared_ptr<const Compiled> EnvironmentCore::load(const Target& file) {
 }
 
 std::string EnvironmentCore::run(const Compiled& compiled, const json& context) {
-  std::ostringstream out;
+  BoundedText written(innermost != nullptr ? innermost->use().max_output : options_.max_output, Site{compiled.name});
+  std::ostream out(&written);
+  out.exceptions(std::ios::badbit);  // so what the buffer throws comes out, instead of a stream gone bad in silence
   try {
     parser_.render_to(out, compiled.tmpl, context);  // reads the parser's settings only: safe beside a parse
   } catch (const TemplateError&) {
@@ -356,7 +435,7 @@ std::string EnvironmentCore::run(const Compiled& compiled, const json& context) 
   } catch (const std::exception& error) {
     throw TemplateError(std::string("the render failed: ") + error.what(), Site{compiled.name});
   }
-  std::string text = out.str();
+  std::string text = written.take();
   check_unresolved(text, compiled.name);
   return text;
 }

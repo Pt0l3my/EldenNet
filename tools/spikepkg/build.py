@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Builds a spike package of EldenNet for the owner's PC (the first in-game build's part 10): a development build,
-labelled 0.1.0-spikes.N (GraceUI's spikes) or 0.1.0-lodestar.N (Lodestar's runs) and never shipped to players, zipped
-with gal/, the licences and SHA256SUMS. Run it with `python3 -I`, from anywhere:
+labelled 0.1.0-spikes.N (GraceUI's spikes), 0.1.0-lodestar.N (Lodestar's runs) or 0.1.0-devkit.N (the devkit's), and
+never shipped to players, zipped with gal/ (all but the devkit's), the licences and SHA256SUMS. Run it with `python3 -I`, from anywhere:
 
     build.py s0 --build build-cl-rel --out EldenNet-S0.zip [--engine build/src/en-tools/eldennet-engine]
     build.py s0e-s4 --build build-cl-rel --graceui <graceui>/build-cl-test --out EldenNet-Spikes.zip
     build.py find --build build-cl-rel --out EldenNet-Find.zip [--engine build/src/en-tools/eldennet-engine]
     build.py read --build build-cl-rel --out EldenNet-Read.zip [--engine build/src/en-tools/eldennet-engine]
+    build.py devkit --build build-cl-rel --out EldenNet-Devkit.zip
+    build.py library --build build-cl-rel --out EldenNet-Devkit-Library.zip
 
 The build tree must be a clang-cl Release one with its label set (EN_VERSION_LABEL), as its kind asks. `--engine` is a
 Linux eldennet-engine of the same commit, which checks gal/ (lint --gal) before it is packed. The zip is the same for
@@ -34,9 +36,21 @@ It holds no launcher and no DLL: nothing in it starts or enters the game.
 
 `read` is Lodestar's read-only round in game (proposal 0005, step L5): the clang-cl Release tree's
 eldennet-launcher.exe, the probe build of eldennet.dll (EN_PROBE on, a 0.1.0-lodestar.N label) and
-eldennet-engine.exe, gal/ (with recipes.toml and ids.toml and no patterns.toml), read.cmd, which starts the launcher
-with --read and the round's plan (READ_PLAN), and README-READ.txt, in one folder, EldenNet-Read/. The round calls
+eldennet-engine.exe, gal/ (with recipes.toml and ids.toml and no patterns.toml), a start file for each focused job
+(READ_JOBS), which starts the launcher with --read and the job's file by its hash, the job files in jobs/, JOBS.json
+(each start file and job file with its SHA-256) and README-READ.txt, in one folder, EldenNet-Read/. The round calls
 nothing in the game.
+
+`devkit` is the devkit's look at the map's files and the text (proposal 0013 §12.3; the key check, §9.1, and the
+match, §9.2, went before it): the clang-cl Release tree's eldennet-engine.exe (a 0.1.0-devkit.N label), check.cmd, which the
+owner double-clicks and which asks for the game's executable in a window, and README-DEVKIT.txt, in one folder,
+EldenNet-Devkit/. The run writes two reports and its own log into send-back/, and those three files are all that comes
+back: the owner copies nothing out of a console. It holds no gal/, no launcher and no DLL.
+
+`library` is the devkit's reader for DataPiler's own helper process (O75, O79; DataPiler DP39): eldennet-devkit.dll and
+its README, in one folder, EldenNet-Devkit-Library/. This script alone builds that file, which is in no default build,
+and checks that it exports the calls of devkit/library/eldennet_devkit.h and nothing else. Every other kind refuses to
+pack it. Nothing in the package runs by itself, and nothing comes back.
 
 Nothing is read from outside the repository and the build trees (GraceUI's commit from its own source tree), and the
 package holds nothing personal: no path of this PC (each text file is checked), no key. The privacy sweep still runs
@@ -44,6 +58,7 @@ on the zip before it leaves.
 """
 import argparse
 import hashlib
+import json
 import os
 import re
 import subprocess
@@ -56,7 +71,13 @@ DATE = (2026, 1, 1, 0, 0, 0)
 SPIKES_LABEL = re.compile(r"0\.1\.0-spikes\.[0-9]+")
 S0_LABEL = re.compile(r"0\.1\.0-s0\.[0-9]+")
 FIND_LABEL = re.compile(r"0\.1\.0-lodestar\.[0-9]+")
+DEVKIT_LABEL = re.compile(r"0\.1\.0-devkit\.[0-9]+")
 DISCLOSURE_SOURCE = os.path.join(REPO, "src", "en-tools", "src", "probe_exe.cpp")
+
+
+LIBRARY = "eldennet-devkit.dll"
+LIBRARY_FOLDER = "EldenNet-Devkit-Library"
+LIBRARY_IMPORTS = {"KERNEL32.dll"}  # what the library may need of Windows
 
 
 def fail(text):
@@ -74,9 +95,10 @@ def cache(build):
     return values
 
 
-def disclosure():
-    """The devkit's disclosure as probe-exe --help prints it, from its source (one text, two places)."""
-    with open(DISCLOSURE_SOURCE, encoding="utf-8") as f:
+def disclosure(source=None):
+    """The devkit's disclosure as probe-exe --help prints it, from its source (one text, two places), or as another
+    source's command does."""
+    with open(source or DISCLOSURE_SOURCE, encoding="utf-8") as f:
         src = f.read()
     start = src.index('"Safe use.')
     end = src.index('";', start) + 1  # the literal's own end: the text holds semicolons of its own
@@ -151,6 +173,8 @@ PERSONAL = re.compile(r"(?i)(/home/|/root/|/tmp/|[A-Z]:\\Users\\|scratchpad)")
 def pack(files, folder, out, label):
     """SHA256SUMS of every file, then the zip: one folder, entries sorted and dated DATE, so the same inputs give the
     same zip."""
+    if folder != LIBRARY_FOLDER and any(n.lower().endswith(LIBRARY) or b"en_dk_open" in d for n, d in files):
+        fail("%s is for DataPiler alone and goes into no other package" % LIBRARY)
     sums = "".join("%s  %s\n" % (hashlib.sha256(d).hexdigest(), n) for n, d in files)
     files.append(("SHA256SUMS", sums.encode()))
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
@@ -171,15 +195,15 @@ def pack(files, folder, out, label):
 
 def launcher_checks(name, data, label):
     """What the kinds check in eldennet-launcher.exe and eldennet.dll: the label, no merged manifest, and the
-    launcher's own manifest embedded as written."""
+    launcher's own manifest, in it and in eldennet-dashboard.exe, embedded as written."""
     if label.encode("utf-16-le") not in data and label.encode() not in data:
         fail("%s does not carry the label %s" % (name, label))
     if b"ms_asmv1:" in data:  # a linker-merged manifest Windows refuses with a side-by-side error (spike.1)
         fail("%s carries a merged manifest with namespaced attributes" % name)
-    if name == "eldennet-launcher.exe":
+    if name in ("eldennet-launcher.exe", "eldennet-dashboard.exe"):
         with open(os.path.join(REPO, "src", "en-launcher", "src", "win", "launcher.manifest"), "rb") as f:
             if f.read().strip() not in data:
-                fail("eldennet-launcher.exe does not embed launcher.manifest as it stands")
+                fail("%s does not embed launcher.manifest as it stands" % name)
 
 
 def gal_files():
@@ -223,6 +247,15 @@ RUNS = [
      ["--console", "--expect-graceui", "GraceUI\\graceui.toml", "--spike", "s0e_alone", "--inject-at", "suspended",
       "--also", "GraceUI\\graceui.dll", "--also", "grace-spike.dll"]),
 ]
+
+
+def read_number():
+    """The read package's own number, from its jobs' names (p59-...): two packages may carry the same programs, whose
+    label is then the first one's."""
+    numbers = {job.split("-")[0] for _, job, _ in READ_JOBS}
+    if len(numbers) != 1 or not re.fullmatch(r"p[0-9]+", min(numbers)):
+        fail("the read jobs are not of one package: %s" % sorted(numbers))
+    return min(numbers)[1:]
 
 
 def run_cmd(run, what, options, label):
@@ -411,29 +444,158 @@ def find(a):
     return pack(files, "EldenNet-Find", a.out, label)
 
 
-# The read round's plan this package's read.cmd names (the launcher's --read-plan; watch.hpp's kPlan*): 17, the
-# talk as events (the thirty-fourth round: three talks; plan 16's reading, EldenNet's own Augur stepped on the
-# reader's thread over each of the reader's frames, and the leads beside the talk record read through the layout).
-READ_PLAN = 17
+# The read package's jobs (Engine's K303, K306 and K315), in the order the owner runs them: a start file of its own and
+# a job file each (jobs/<id>.toml: what the job watches and what it asks of the owner, as data that the package's
+# programs read; handover-2026-11-21/JOB-FILES.md on docs/lodestar). The last word says whether the job reads the
+# character's sheet or the save data, which the owner has allowed (on 2026-12-22 for every job from then on; before,
+# package by package): only then does its start file carry --allow-sheet. No job reads another's output, and a job
+# that fails or is left out stops none after it.
+READ_JOBS = [
+    ("1-rest.cmd", "p60-rest", False),
+    ("2-limgrave.cmd", "p60-near", False),
+    ("3-liurnia.cmd", "p60-liurnia", False),
+    ("4-gelmir.cmd", "p60-gelmir", False),
+]
+# The jobs of packages 59 to 50, in no package now: the harness still runs them, package 50's four as the proof that a job
+# file does what the compiled job did (JOB-FILES.md, section 7).
+PROOF_JOBS = [
+    ("1-margit.cmd", "p59-margit", True),
+    ("2-shack.cmd", "p59-shack", False),
+    ("3-hold.cmd", "p59-hold", False),
+    ("4-road.cmd", "p59-road", False),
+    ("1-camp.cmd", "p58-camp", False),
+    ("2-lines.cmd", "p58-lines", False),
+    ("3-foe.cmd", "p58-foe", False),
+    ("4-hands.cmd", "p58-hands", True),
+    ("3-bag.cmd", "p57-bag", True),
+    ("5-tower.cmd", "p57-tower", False),
+    ("1-blows.cmd", "p57-blows", False),
+    ("2-doll.cmd", "p57-doll", False),
+    ("4-church.cmd", "p57-church", False),
+    ("1-items.cmd", "p56-items", True),
+    ("1-journey.cmd", "p55-journey", True),
+    ("1-names.cmd", "p54-names", False),
+    ("2-journey.cmd", "p54-journey", True),
+    ("1-places.cmd", "p53-places", False),
+    ("2-holds.cmd", "p53-holds", False),
+    ("1-names.cmd", "p52-names", False),
+    ("2-fight.cmd", "p52-fight", True),
+    ("1-names.cmd", "p51-names", False),
+    ("2-character.cmd", "p51-character", True),
+    ("3-great-foe.cmd", "p51-great", True),
+    ("1-tables.cmd", "p50-tables", False),
+    ("2-place.cmd", "p50-place", False),
+    ("3-great-foe.cmd", "p50-great", False),
+    ("4-settings.cmd", "p50-settings", True),
+]
+JOBS = os.path.join(HERE, "jobs")
+WORD_OBJECTS = {"sheet", "save_data"}  # the objects whose reading needs the owner's word (en-gal's job_file.cpp)
+WORD_CLASSES = {"player_data", "save_data", "item_id"}  # and the classes, for a job's fields (layout_look.cpp)
 
 
-def read_cmd(label, plan=READ_PLAN, what="the read-only round"):
-    """read.cmd: from the package's own folder, the launcher with --read and the run's plan, then a pause so that its console stays readable. It names nothing outside the package's folder."""
+def read_job(job):
+    """A job file's bytes as they are, its SHA-256 and its text parsed. The launcher and the DLL hold it to every rule;
+    what is checked here is what the package adds: its name is its id, and the word is asked for where it is needed."""
+    import tomllib  # Python 3.11 and later
+    with open(os.path.join(JOBS, job + ".toml"), "rb") as f:
+        data = f.read()
+    parsed = tomllib.loads(data.decode("ascii"))
+    if parsed.get("id") != job:
+        fail("jobs/%s.toml has another id" % job)
+    return data, hashlib.sha256(data).hexdigest(), parsed
+
+
+def needs_word(parsed):
+    """Whether a job file asks for something that only the owner's word lets it read."""
+    fields = parsed.get("seek", {}).get("fields", [])
+    return "items" in parsed.get("seek", {}) or any(w["object"] in WORD_OBJECTS for w in parsed.get("watch", [])) or \
+        any(f.split(".")[0] in WORD_CLASSES for f in fields)
+
+
+def read_cmd(label, name, job, word):
+    """One job's start file: from the package's own folder, the launcher with --read and the job's file by its hash;
+    once the launcher has ended, the tool's contact sheet of the job's pictures (K289; it finds the job's last run by
+    the same id); then a pause so that its console stays readable.
+
+    What it does goes into files too, in the probe folder that the owner sends back, so that no line of the console is
+    ever asked for (the owner's word, 2026-12-22): start-files.log has the launcher's exit code and the sheet's own
+    line (its others say where the page lies, and stay on the console). The launcher itself leaves launcher-last.log
+    there, its log with every private line withheld, for a job that ended before it had a folder."""
+    _, sha, parsed = read_job(job)
+    probe = "%APPDATA%\\EldenNet\\probe"
+    if word != needs_word(parsed):
+        fail("%s: the owner's word is %s for a job that %s it" % (name, "given" if word else "missing",
+                                                                 "does not need" if word else "needs"))
     return crlf("\n".join([
         "@echo off",
-        "rem EldenNet's package %s: %s. README-READ.txt has the steps." % (label, what),
+        "rem EldenNet's package %s (%s), %s: %s. README-READ.txt has the steps." % (
+            read_number(), label, name[:-4], parsed["what"]),
         "rem It starts the game offline with EldenNet loaded. EldenNet only reads: it calls nothing in the game.",
+        "rem When the game has closed, a page that lays the job's pictures beside the report's rows is written.",
         "setlocal",
         "cd /d \"%~dp0\"",
-        "eldennet-launcher.exe --read --read-plan %d" % plan,
+        "eldennet-launcher.exe --read --read-job jobs\\%s.toml --read-job-sha256 %s%s" % (
+            job, sha, " --allow-sheet" if word else ""),
+        "set \"EN_LAUNCHER=%ERRORLEVEL%\"",
         "echo.",
-        "echo The run has ended (the launcher's exit code: %ERRORLEVEL%). README-READ.txt says what to send back.",
+        "if not exist \"%s\" mkdir \"%s\"" % (probe, probe),
+        "set \"EN_SHEET=%TEMP%\\eldennet-foes-sheet.txt\"",
+        "eldennet-engine.exe foes-sheet --job %s > \"%%EN_SHEET%%\" 2>&1" % job,
+        "set \"EN_PAGE=%ERRORLEVEL%\"",
+        "type \"%EN_SHEET%\"",
+        ">> \"%s\\start-files.log\" echo %s %s: launcher exit=%%EN_LAUNCHER%% page exit=%%EN_PAGE%%" % (
+            probe, label, name),
+        "\"%%SystemRoot%%\\System32\\find.exe\" \"foes-sheet: \" < \"%%EN_SHEET%%\" >> \"%s\\start-files.log\"" % probe,
+        "del \"%EN_SHEET%\"",
+        "echo.",
+        "echo This job has ended (the launcher's exit code: %EN_LAUNCHER%). Its files are in the probe folder's",
+        "echo job-%s. README-READ.txt says what comes next." % job,
         "pause", ""]))
+
+
+def gal_hash(files):
+    """One SHA-256 for gal/: of its files' own, each with its path, as SHA256SUMS lists them (Engine's K345: a package
+    may differ from the verified one by an addition to gal/, and says which gal/ it carries)."""
+    lines = "".join("%s  %s\n" % (hashlib.sha256(data).hexdigest(), rel) for rel, data in sorted(files))
+    return hashlib.sha256(lines.encode()).hexdigest()
+
+
+def unplaced_fields(parsed, layout):
+    """The fields a job file names that the game's table has no place for: the round would say so of each, too late."""
+    missing = []
+    for text in parsed.get("seek", {}).get("fields", []):
+        owner, name = text.split("[")[0].split(".")
+        if name not in layout.get("class", {}).get(owner, {}).get("fields", {}):
+            missing.append(text)
+    return missing
+
+
+def read_job_files(label):
+    """The jobs' start files, their job files, and JOBS.json: each job's two files with their SHA-256, its id and its
+    folder, in order, and gal/'s hash."""
+    import tomllib
+    layouts = [tomllib.loads(data.decode("utf-8")) for rel, data in gal_files() if "layouts/" in rel]
+    files, rows = [], []
+    for name, job, word in READ_JOBS:
+        data = read_cmd(label, name, job, word)
+        text, sha, parsed = read_job(job)
+        for layout in layouts:
+            if unplaced_fields(parsed, layout):
+                fail("%s names fields that gal/ has no place for: %s" % (job, unplaced_fields(parsed, layout)))
+        files += [(name, data), ("jobs/%s.toml" % job, text)]
+        rows.append({"job": len(rows) + 1, "start_file": name, "sha256": hashlib.sha256(data).hexdigest(),
+                     "id": job, "job_file": "jobs/%s.toml" % job, "job_sha256": sha, "folder": "job-" + job,
+                     "what": parsed["what"], "allow_sheet": word})
+    if len({r["id"] for r in rows}) != len(rows):
+        fail("two of the package's jobs have one id")
+    listed = {"label": label, "gal_sha256": gal_hash(gal_files()), "jobs": rows}
+    files.append(("JOBS.json", (json.dumps(listed, indent=2) + "\n").encode()))
+    return files
 
 
 def read(a):
     """The package for Lodestar's read-only round in game (proposal 0005, step L5): the launcher, the probe build of
-    the DLL, the engine, gal/, read.cmd and its README."""
+    the DLL, the engine, gal/, a start file for each job, their list and the README."""
     c = cache(a.build)
     label = c.get("EN_VERSION_LABEL", "")
     if c.get("CMAKE_BUILD_TYPE") != "Release" or c.get("EN_PROBE") != "ON" or not FIND_LABEL.fullmatch(label):
@@ -463,18 +625,21 @@ def read(a):
         if name == "eldennet.dll" and b"lodestar-found.json" not in data and \
                 "lodestar-found.json".encode("utf-16-le") not in data:
             fail("eldennet.dll has no read-only round")
-        if name == "eldennet-launcher.exe" and (b"--read" not in data or b"--read-plan" not in data):
-            fail("eldennet-launcher.exe has no --read with --read-plan")
+        if name == "eldennet-launcher.exe" and (b"--read" not in data or b"--read-job" not in data):
+            fail("eldennet-launcher.exe has no --read with --read-job")
+        if name == "eldennet-engine.exe" and b"foes-sheet" not in data:
+            fail("eldennet-engine.exe has no foes-sheet command (the start files run it; the probe option's tool has it)")
         launcher_checks(name, data, label)
         files.append((name, data))
-    files.append(("read.cmd", read_cmd(label)))
+    files += read_job_files(label)
     files += gal_files()
     with open(os.path.join(HERE, "README-READ.txt.in"), encoding="utf-8") as f:
-        title = "EldenNet, the read-only round (package %s)" % label
-        readme = (f.read().replace("@LABEL@", label).replace("@UNDERLINE@", "=" * len(title))
+        title = "EldenNet, the read-only round: package %s" % read_number()
+        readme = (f.read().replace("@LABEL@", label).replace("@PACKAGE@", read_number()).replace("@UNDERLINE@", "=" * len(title))
                   .replace("@COMMIT@", git_commit()).replace("@DISCLOSURE@", disclosure()))
-    if "--read --read-plan %d)" % READ_PLAN not in readme:
-        fail("README-READ.txt.in does not name the start file's plan (--read --read-plan %d)" % READ_PLAN)
+    for name, job, _ in READ_JOBS:
+        if name not in readme or "job-" + job not in readme:
+            fail("README-READ.txt.in does not name %s and its folder job-%s" % (name, job))
     if re.search(r"@[A-Z]+@", readme):
         fail("README-READ.txt has a placeholder left")
     files.append(("README-READ.txt", crlf(readme)))
@@ -626,12 +791,176 @@ def s0(a):
     return pack(files, "EldenNet-S0", a.out, label)
 
 
+# The character rows of the six names that no map places (docs/quarry/log.md y1.11), for the event scripts.
+SCRIPT_ROWS = (33209000, 33209010, 523350000, 523350010, 523350052, 523350068, 523350079, 533350000, 533350068,
+               523560000, 523610000, 523700000, 523710000)
+
+
+def check_cmd(label):
+    """check.cmd: from the package's own folder, the look on what is chosen in the window (or on the executable dropped
+    onto it), then the lint on what it wrote, then a pause. The three files that come back are in send-back/, the log of
+    the run among them. Outside the package's folder it names only the folder where a probe build of EldenNet leaves its
+    reports."""
+    log = ">> send-back\\devkit-map-log.txt "
+    look = ("eldennet-engine.exe devkit map %s --out send-back\\devkit-map.json --text "
+            "send-back\\devkit-text.json --talk \"%%APPDATA%%\\EldenNet\\probe\"" + "".join(" --number %d" % n for n in SCRIPT_ROWS))
+    return crlf("\n".join([
+        "@echo off",
+        "rem EldenNet's package %s: the devkit's look at the map, the scripts and the text. README-DEVKIT.txt has the steps."
+        % label,
+        "rem The game's files are read, never changed. The game's process is never opened.",
+        "setlocal",
+        "cd /d \"%~dp0\"",
+        "if not exist send-back mkdir send-back",
+        "for %%F in (devkit-map.json devkit-text.json devkit-map-log.txt) do "
+        "if exist send-back\\%%F del send-back\\%%F",
+        "if \"%~1\"==\"\" goto :ask",
+        look % "\"%~1\"",
+        "goto :ran",
+        ":ask",
+        look % "--ask",
+        ":ran",
+        "set CHECK=%ERRORLEVEL%",
+        "for %%F in (devkit-map.json devkit-text.json) do if exist send-back\\%%F " + log
+        + "2>&1 eldennet-engine.exe lint --report send-back\\%%F",
+        log + "echo The run has ended (exit code: %CHECK%).",
+        "echo.",
+        "echo The run has ended (exit code: %CHECK%). Send back the files in the folder send-back, in Quarry's chat.",
+        "pause",
+        "exit /b %CHECK%", ""]))
+
+
+def devkit(a):
+    """The package for the devkit's look at the map's files and the text (proposal 0013 §12.3): the engine, check.cmd and
+    the README. No gal/, no launcher and no DLL: nothing in it enters the game."""
+    c = cache(a.build)
+    label = c.get("EN_VERSION_LABEL", "")
+    if c.get("CMAKE_BUILD_TYPE") != "Release" or not DEVKIT_LABEL.fullmatch(label):
+        fail("the build tree must be Release, with EN_VERSION_LABEL=0.1.0-devkit.N")
+    if "clang-cl" not in c.get("CMAKE_TOOLCHAIN_FILE", ""):
+        fail("the build tree must be the clang-cl one")
+    with open(os.path.join(a.build, "src", "en-tools", "eldennet-engine.exe"), "rb") as f:
+        engine = f.read()
+    if label.encode() not in engine:
+        fail("eldennet-engine.exe does not carry the label %s" % label)
+    if any(w not in engine for w in (b"devkit_map", b"devkit_text", b"--talk", b"known_found")):
+        fail("eldennet-engine.exe has no devkit map and devkit text, or none that this package's check.cmd can use")
+    text = disclosure()
+    if disclosure(os.path.join(REPO, "devkit", "cmd", "devkit.cpp")) != text:
+        fail("the devkit command's disclosure is not the one probe-exe prints")
+    files = [("eldennet-engine.exe", engine), ("check.cmd", check_cmd(label))]
+    with open(os.path.join(HERE, "README-DEVKIT.txt.in"), encoding="utf-8") as f:
+        title = "EldenNet, the devkit's second look at the map and the text (package %s)" % label
+        readme = (f.read().replace("@LABEL@", label).replace("@UNDERLINE@", "=" * len(title))
+                  .replace("@COMMIT@", git_commit()).replace("@DISCLOSURE@", text))
+    if re.search(r"@[A-Z]+@", readme):
+        fail("README-DEVKIT.txt has a placeholder left")
+    files.append(("README-DEVKIT.txt", crlf(readme)))
+    with open(os.path.join(REPO, "LICENSE"), encoding="utf-8") as f:
+        files.append(("LICENSE.txt", crlf(f.read())))
+    with open(os.path.join(REPO, "THIRD_PARTY.md"), encoding="utf-8") as f:
+        files.append(("THIRD_PARTY.md", crlf(f.read())))
+    files.append(("THIRD-PARTY-NOTICES.txt", crlf(notices(a.build))))
+    for name, data in files:
+        if not name.endswith(".exe") and PERSONAL.search(data.decode("utf-8")):
+            fail("%s holds a path of this PC" % name)
+    return pack(files, "EldenNet-Devkit", a.out, label)
+
+
+def exports_and_imports(data):
+    """The names a 64-bit DLL exports, and the DLLs it imports from, at load or later."""
+    def u16(at):
+        return int.from_bytes(data[at:at + 2], "little")
+
+    def u32(at):
+        return int.from_bytes(data[at:at + 4], "little")
+
+    pe = u32(0x3C)
+    if data[:2] != b"MZ" or data[pe:pe + 4] != b"PE\0\0" or u16(pe + 24) != 0x20B:
+        fail("%s is no 64-bit Windows library" % LIBRARY)
+    sections = [pe + 24 + u16(pe + 20) + 40 * i for i in range(u16(pe + 6))]
+
+    def at_rva(rva):
+        for x in sections:
+            if u32(x + 12) <= rva < u32(x + 12) + u32(x + 16):
+                return rva - u32(x + 12) + u32(x + 20)
+        fail("%s names a place outside its sections" % LIBRARY)
+
+    def text(rva):
+        at = at_rva(rva)
+        return data[at:data.index(b"\0", at)].decode("ascii")
+
+    folders = pe + 24 + 112
+    exports, imports = [], set()
+    if u32(folders):
+        table = at_rva(u32(folders))
+        names = at_rva(u32(table + 32))
+        exports = [text(u32(names + 4 * i)) for i in range(u32(table + 24))]
+        if u32(table + 20) != len(exports):
+            fail("%s exports something without a name" % LIBRARY)
+    for folder, step, name in ((1, 20, 12), (13, 32, 4)):
+        if u32(folders + 8 * folder):
+            at = at_rva(u32(folders + 8 * folder))
+            while u32(at + name):
+                imports.add(text(u32(at + name)))
+                at += step
+    return exports, imports
+
+
+def library(a):
+    """The devkit's reader for DataPiler, which this function alone builds: the DLL, its README and the licences."""
+    c = cache(a.build)
+    label = c.get("EN_VERSION_LABEL", "")
+    if c.get("CMAKE_BUILD_TYPE") != "Release" or not DEVKIT_LABEL.fullmatch(label):
+        fail("the build tree must be Release, with EN_VERSION_LABEL=0.1.0-devkit.N")
+    if "clang-cl" not in c.get("CMAKE_TOOLCHAIN_FILE", ""):
+        fail("the build tree must be the clang-cl one")
+    made = subprocess.run(["cmake", "--build", a.build, "--target", "en_devkit_library"], capture_output=True,
+                          text=True)
+    if made.returncode:
+        fail("the library doesn't build:\n" + made.stdout[-2000:])
+    with open(os.path.join(a.build, "devkit", LIBRARY), "rb") as f:
+        data = f.read()
+    launcher_checks(LIBRARY, data, label)
+    with open(os.path.join(REPO, "devkit", "library", "eldennet_devkit.h"), encoding="utf-8") as f:
+        header = f.read()
+    calls = re.findall(r"^EN_DK_API [^;(]*?(en_dk_\w+)\(", header, re.M)
+    interface = re.search(r"^#define EN_DK_ABI (\d+)u$", header, re.M)
+    if not interface:
+        fail("eldennet_devkit.h names no interface")
+    exports, imports = exports_and_imports(data)
+    if not calls or sorted(exports) != sorted(calls):
+        fail("%s exports %s, and its header has %s" % (LIBRARY, sorted(exports), sorted(calls)))
+    if not imports <= LIBRARY_IMPORTS:
+        fail("%s needs %s" % (LIBRARY, sorted(imports - LIBRARY_IMPORTS)))
+    for word in (b"nlohmann", b"toml++", b"inja"):
+        if word in data:
+            fail("%s holds a library that this package has no licence text for" % LIBRARY)
+    with open(os.path.join(HERE, "README-LIBRARY.txt.in"), encoding="utf-8") as f:
+        title = "EldenNet's devkit, the reader for DataPiler (package %s)" % label
+        readme = (f.read().replace("@LABEL@", label).replace("@UNDERLINE@", "=" * len(title))
+                  .replace("@COMMIT@", git_commit()).replace("@FOLDER@", LIBRARY_FOLDER)
+                  .replace("@INTERFACE@", interface.group(1))
+                  .replace("@DISCLOSURE@", disclosure(os.path.join(REPO, "devkit", "cmd", "devkit.cpp"))))
+    if re.search(r"@[A-Z]+@", readme):
+        fail("README-LIBRARY.txt has a placeholder left")
+    files = [(LIBRARY, data), ("README-LIBRARY.txt", crlf(readme))]
+    with open(os.path.join(REPO, "LICENSE"), encoding="utf-8") as f:
+        files.append(("LICENSE.txt", crlf(f.read())))
+    for name, content in files:
+        if name != LIBRARY and PERSONAL.search(content.decode("utf-8")):
+            fail("%s holds a path of this PC" % name)
+    if PERSONAL.search(data.decode("latin-1")):
+        fail("%s holds a path of this PC" % LIBRARY)
+    return pack(files, LIBRARY_FOLDER, a.out, label)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("kind", choices=["s0", "s0e-s4", "find", "read"])
+    p.add_argument("kind", choices=["s0", "s0e-s4", "find", "read", "devkit", "library"])
     p.add_argument("--build", required=True, help="the clang-cl Release tree: with EN_PROBE on and a 0.1.0-s0.N label "
-                   "(s0), with EN_PROBE off and a 0.1.0-spikes.N label (s0e-s4), or with a 0.1.0-lodestar.N label "
-                   "(find; read, with EN_PROBE on)")
+                   "(s0), with EN_PROBE off and a 0.1.0-spikes.N label (s0e-s4), with a 0.1.0-lodestar.N label "
+                   "(find; read, with EN_PROBE on), or with a 0.1.0-devkit.N label (devkit, library)")
     p.add_argument("--graceui", help="s0e-s4: GraceUI's clang-cl Release tree with GRACEUI_TEST_EXPORTS")
     p.add_argument("--out", required=True, help="the zip to write")
     p.add_argument("--engine", help="a Linux eldennet-engine of the same commit, for lint --gal")
@@ -642,6 +971,10 @@ def main():
         return spikes(a)
     if a.kind == "find":
         return find(a)
+    if a.kind == "devkit":
+        return devkit(a)
+    if a.kind == "library":
+        return library(a)
     return read(a)
 
 

@@ -31,6 +31,8 @@ constexpr std::array<ItemInfo, kItemCount> kItems = {{
     {"param_store", ItemKind::Singleton, false, 1014},
     {"messages", ItemKind::Singleton, false, 1015},
     {"talk_world", ItemKind::Static, false, 1016},
+    {"speech_a", ItemKind::Static, false, 1020},
+    {"speech_b", ItemKind::Static, false, 1021},
 }};
 
 constexpr std::array<std::string_view, kClsCount> kClasses = {
@@ -39,7 +41,8 @@ constexpr std::array<std::string_view, kClsCount> kClasses = {
     "player_data", "item_id",    "game_state", "field_area",  "session",     "hud",        "boss_bar",
     "menus",       "popup",      "loading",    "world_clock", "camera",      "view",       "event_flags",
     "flag_node",   "messages",   "fmg",        "fmg_group",   "param_store", "param_table", "param_row",
-    "summons",     "summon_slot", "talk_world",  "talk_record", "speech_a",    "speech_b",    "speech"};
+    "summons",     "summon_slot", "talk_world",  "talk_record", "speech_a",    "speech_b",    "speech",
+    "hud_leads",   "grip_node",  "animation"};
 
 constexpr Use B{true, Group::Session};
 constexpr Use use(Group g) { return Use{false, g}; }
@@ -67,7 +70,7 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::Character, "block_id", Kind::Int, kWorld, false},
     {Cls::Character, "on_screen", Kind::Bit, kWorld, false},
     {Cls::Character, "dead", Kind::Bit, kWorld, false},
-    {Cls::Character, "last_hit_by", Kind::Int, kCombat, false},
+    {Cls::Character, "last_hit_by", Kind::Int, kCombat, true},  // without it, ReadHealth::strikers_known is false
     {Cls::Character, "parts", Kind::Ptr, kWorld, false},
     {Cls::PlayerCharacter, "locked_on", Kind::Int, kCombat, true},
     {Cls::PlayerCharacter, "ride_state", Kind::Int, kPlayer, true},
@@ -82,11 +85,16 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::Vitals, "stamina", Kind::Int, kWorld, true},
     {Cls::Vitals, "max_stamina", Kind::Int, kWorld, true},
     {Cls::Motion, "pos", Kind::Vec3, kWorld, false},
-    {Cls::Reaction, "recv_dmg_type", Kind::Int, kCombat, false},
-    {Cls::Grip, "throw_state", Kind::Int, kCombat, false},
+    // (Kept by its old name alone: what stood there says that a character reels, and never what struck it.)
+    {Cls::Reaction, "recv_dmg_type", Kind::Int, kCombat, true},
+    {Cls::Reaction, "reels", Kind::Int, kCombat, true},
+    {Cls::GripNode, "throw_state", Kind::Int, kCombat, false},
     {Cls::SaveData, "play_time", Kind::Int, kPlayer, false},
     {Cls::SaveData, "death_count", Kind::Int, kPlayer, false},
-    {Cls::SaveData, "ng_level", Kind::Int, kPlayer, false},
+    // How many times the game was finished with this character. Where the layout lacks it, every journey reads as the
+    // first: right for a character on its first, and a later one would keep the one before's memories and stages. So a
+    // development build does without it and a release doesn't (release_must).
+    {Cls::SaveData, "ng_level", Kind::Int, kPlayer, true},
     {Cls::SaveData, "boss_fight", Kind::Int, kPlayer, true},
     {Cls::SaveData, "player_data", Kind::Ptr, kPlayer, false},
     {Cls::SaveData, "settings", Kind::Ptr, kUi, true},
@@ -97,16 +105,21 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::PlayerData, "keepsake", Kind::Int, kPlayer, false},
     {Cls::PlayerData, "runes", Kind::Int, kPlayer, false},
     {Cls::PlayerData, "name", Kind::Text, kPlayer, false},
-    {Cls::PlayerData, "multiplay_role", Kind::Int, kSession, false},
-    {Cls::PlayerData, "is_my_world", Kind::Int, kSession, false},
+    // Solo play (O230): these two and the lobby's state must read as solo where the layout carries them, and are not
+    // asked where it doesn't; the player set, which must hold one, always is. One the layout carries and cannot be read
+    // by (another kind) is no absence: its group has a gap (Bound::gap).
+    {Cls::PlayerData, "multiplay_role", Kind::Int, kSession, true},
+    {Cls::PlayerData, "is_my_world", Kind::Int, kSession, true},
     {Cls::PlayerData, "gear", Kind::Array, kPlayer, true},
     {Cls::ItemId, "id", Kind::Int, kPlayer, true},
     {Cls::GameState, "save_slot", Kind::Int, kPlayer, false},
     {Cls::GameState, "talk_cam_id", Kind::Int, kUi, true},
-    {Cls::FieldArea, "place_id", Kind::Int, kPlace, false},
-    {Cls::Session, "lobby_state", Kind::Int, kSession, false},
+    // The place's name by the area's own number. No build's table has it: the nearest row of the place names' sheet, or
+    // the nearest lit grace, is to say it instead (Engine's K439). Without it the group reads the time of day alone.
+    {Cls::FieldArea, "place_id", Kind::Int, kPlace, true},
+    {Cls::Session, "lobby_state", Kind::Int, kSession, true},
     {Cls::Hud, "hud_state", Kind::Int, kUi, false},
-    {Cls::Hud, "banner_id", Kind::Int, kUi, false},
+    {Cls::Hud, "banner_id", Kind::Int, kUi, true},  // without it no banner is known: nothing waits for one to pass
     {Cls::Hud, "boss_bars", Kind::Array, kUi, false},
     {Cls::BossBar, "handle", Kind::Int, kUi, false},
     {Cls::BossBar, "name_id", Kind::Int, kUi, false},
@@ -136,18 +149,19 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::Messages, "tables", Kind::Ptr, kText, false},
     {Cls::Messages, "count", Kind::Int, kText, false},
     {Cls::Fmg, "group_count", Kind::Int, kText, false},
-    {Cls::Fmg, "groups_off", Kind::Int, kText, false},
+    {Cls::Fmg, "size", Kind::Int, kText, true},  // the table's own length: the bound of its strings, where it stands
     {Cls::Fmg, "offsets_off", Kind::Int, kText, false},
     {Cls::FmgGroup, "offset_index", Kind::Int, kText, false},
     {Cls::FmgGroup, "first_id", Kind::Int, kText, false},
     {Cls::FmgGroup, "last_id", Kind::Int, kText, false},
-    {Cls::ParamStore, "tables", Kind::Ptr, kParams, false},
-    {Cls::ParamStore, "count", Kind::Int, kParams, false},
-    {Cls::ParamTable, "rows", Kind::Ptr, kParams, false},
+    // A param table's block (package 50): how many rows it has, where the first one's data begin and where the last
+    // one's have ended; and a row's reference, its id and where its data begin. Every place is from the block's start.
     {Cls::ParamTable, "row_count", Kind::Int, kParams, false},
-    {Cls::ParamTable, "row_size", Kind::Int, kParams, true},
+    {Cls::ParamTable, "data_off", Kind::Int, kParams, false},
+    {Cls::ParamTable, "data_end", Kind::Int, kParams, false},
+    {Cls::ParamTable, "type", Kind::Int, kParams, true},  // where its own name stands
     {Cls::ParamRow, "id", Kind::Int, kParams, false},
-    {Cls::ParamRow, "data", Kind::Ptr, kParams, false},
+    {Cls::ParamRow, "data", Kind::Int, kParams, false},
     // The state of the subtitle of a talk's line and of an event's line (the twenty-seventh round; Engine's names,
     // WHY§1005): a byte each, leads. What a value says is the layout's to note, a build at a time.
     {Cls::Menus, "subtitle_talk", Kind::Int, kUi, true},
@@ -168,16 +182,66 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::TalkRecord, "speaker", Kind::Int, kUi, true},
     {Cls::TalkRecord, "last_speaker", Kind::Int, kUi, true},
     {Cls::TalkRecord, "line", Kind::Int, kUi, true},
-    // Leads beside the talk record, read through the layout from the thirty-fourth round so that each can be
-    // confirmed or dropped (Engine's K192): the record's fraction that fades after a talk; the offer to talk (in
-    // the object of the layout's lead item speech_a the kind of act offered and whether the offer is on screen, in
-    // speech_b's the character the offer is with); and a character's part that names whom it speaks to.
+    // Beside the talk record, confirmed by the thirty-fourth round (Engine's K211): the record's fraction that
+    // fades after a talk; the offer to talk (in the object of the item speech_a the kind of act offered and whether
+    // the offer is on screen, in speech_b's the character the offer is with), read where the build's table places
+    // the two statics (Item::SpeechA, Item::SpeechB); and a character's part that names whom it speaks to.
     {Cls::TalkRecord, "fade", Kind::F32, kUi, true},
     {Cls::SpeechA, "offer_kind", Kind::Int, kUi, true},
     {Cls::SpeechA, "offer_shown", Kind::F32, kUi, true},
     {Cls::SpeechB, "at_hand", Kind::Ptr, kUi, true},
     {Cls::Parts, "speech", Kind::Ptr, kWorld, true},
     {Cls::Speech, "spoken_to", Kind::Int, kWorld, true},
+    // LEADS for the game's menus (the thirty-fifth round; Engine's K211, named by K264): three of that round's
+    // fifteen, each seen in all five holds of ten seconds by EldenNet's reader. Read by world_alone only where the
+    // caller asks (set_menu_leads). menu_up: one value of its top byte with no menu and through a talk's lines,
+    // another with an NPC's list, a page under it, a shop, the main menu or the map. npc_menu: all ones while an
+    // NPC's list is up, one while a page under it is, nothing otherwise. hud_state (class hud_leads: the HUD's
+    // object read a second time, at its own size, so that a layout can bind it without binding the HUD's class,
+    // whose state the ui group's check and every snapshot would then ask for): its low two bits tell the HUD up,
+    // hidden, and the main menu apart. Not yet seen through a fade, on a grace's seat or around a death.
+    //
+    // RETIRED by the thirty-fifth round (2026-12-19), by their labels in that round's layout: not to be proposed
+    // again unread. Each was read in every frame of the round by the reader.
+    //   menus.lead_a (+0x18)         never changed; the tape's "nothing" there was its text rule's run
+    //   menus.lead_b (+0x20)         never changed; the same run
+    //   menus.lead_c (+0xA4)         one byte differs in the main menu, and for six seconds with no menu up
+    //   menus.lead_f (+0x8E0)        half an address, one for each page: a pointer, no state
+    //   menus.child_a (+0x80)        a pointer that stood throughout
+    //   menus.child_b (+0x88)        a pointer that stood throughout
+    //   menus.child_c (+0x31E8)      a pointer that stood throughout
+    //   menu_child_a.lead_a (+0x58)  nothing or one with any menu: says no more than menu_up, one object further
+    //   menu_child_b.lead_a (+0x148) the same
+    //   menu_child_b.lead_b (+0x18C) the upper half of an address that reads all ones with any menu
+    //   menu_child_c.lead_a (+0x660) never changed
+    //   menu_child_c.lead_b (+0x664) never changed
+    {Cls::Menus, "menu_up", Kind::Int, kUi, true},
+    {Cls::Menus, "npc_menu", Kind::Int, kUi, true},
+    {Cls::HudLeads, "hud_state", Kind::Int, kUi, true},
+    // Who felled a character: its killer's handle, by package 50's third job, and nothing at a blow (Engine's K351:
+    // a field of its own, so that a death reads it and a blow only last_hit_by). Of the world's group, beside `dead`:
+    // a lead, read where the build's table binds it.
+    {Cls::Character, "felled_by", Kind::Int, kWorld, true},
+    // Round 39's leads, which nothing of the snapshot reads yet: the slot each hand uses, 0 to 2 of its three among the
+    // gear; and in the talk record the handle of who struck the player last, the player alone.
+    {Cls::PlayerData, "left_slot", Kind::Int, kPlayer, true},
+    {Cls::PlayerData, "right_slot", Kind::Int, kPlayer, true},
+    {Cls::TalkRecord, "player_struck_by", Kind::Int, kCombat, true},
+    // Round 45's tape: the word before the two slots says how the weapons are held.
+    {Cls::PlayerData, "hold", Kind::Int, kPlayer, true},
+    // The tapes of rounds 38 and 40: beside each other in the main player's object the place where it stands in its own
+    // map, which does not move when the game shifts the world's origin as motion.pos does, and the map's number. What
+    // the rows of graces and of places are to be compared with (Engine's K439).
+    {Cls::PlayerCharacter, "map_pos", Kind::Vec3, kPlayer, true},
+    {Cls::PlayerCharacter, "map_id", Kind::Int, kPlayer, true},
+    // Round 39's tape: the throw's state is not in the part itself but in what its pointer leads to.
+    {Cls::Grip, "node", Kind::Ptr, kCombat, false},
+    // Round 48's tapes, leads both (Engine's K707). The number of the animation a character is in: 700 to 799 while it
+    // rests in a pose. And how far it has noticed the player: 1 before, more after, nothing once it is dead. A snapshot
+    // says either only where the table calls the field confirmed; a job reads them as they are.
+    {Cls::Parts, "animation", Kind::Ptr, kWorld, true},
+    {Cls::Animation, "number", Kind::Int, kWorld, true},
+    {Cls::Vitals, "noticed", Kind::Int, kWorld, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};
@@ -186,6 +250,7 @@ constexpr std::string_view kScreenNames[] = {"InGame", "Loading", "Title"};
 constexpr std::string_view kHudNames[] = {"HideAll", "ShowAll", "PopupMenu", "Default"};
 constexpr std::string_view kBodyNames[] = {"A", "B"};
 constexpr std::string_view kRideNames[] = {"OnFoot", "Riding"};
+constexpr std::string_view kHoldNames[] = {"OneEach", "RightInBoth", "LeftInBoth"};
 constexpr std::array<EnumSpec, kEnumCount> kEnums = {{
     {"lobby", Fld::Lobby, kLobbyNames},
     {"multiplay_role", Fld::Role, kRoleNames},
@@ -193,6 +258,7 @@ constexpr std::array<EnumSpec, kEnumCount> kEnums = {{
     {"hud", Fld::HudState, kHudNames},
     {"body", Fld::Body, kBodyNames},
     {"ride", Fld::PlayerRide, kRideNames},
+    {"hold", Fld::HowHeld, kHoldNames},
 }};
 
 constexpr Item kSessionItems[] = {Item::Session, Item::SaveData, Item::Characters};
@@ -239,6 +305,7 @@ bool is_int(FieldType t) {
 const ItemInfo& info(Item item) noexcept { return kItems[index(item)]; }
 std::string_view label(Cls c) noexcept { return kClasses[static_cast<std::size_t>(c)]; }
 const FieldSpec& spec(Fld f) noexcept { return kFields[index(f)]; }
+bool release_must(Fld f) noexcept { return f == Fld::NgLevel; }
 const EnumSpec& spec(Enum e) noexcept { return kEnums[static_cast<std::size_t>(e)]; }
 
 std::optional<Cls> class_of(Item item) noexcept {
@@ -260,6 +327,8 @@ std::optional<Cls> class_of(Item item) noexcept {
     case Item::ParamStore: return Cls::ParamStore;
     case Item::Messages: return Cls::Messages;
     case Item::TalkWorld: return Cls::TalkWorld;
+    case Item::SpeechA: return Cls::SpeechA;
+    case Item::SpeechB: return Cls::SpeechB;
   }
   return std::nullopt;
 }
@@ -297,7 +366,8 @@ std::span<const Item> items_of(Group g) noexcept {
   return {};
 }
 
-Bound::Bound(const Layout& layout) noexcept {
+Bound::Bound(const Layout& layout) noexcept
+    : param_list_(layout.param_list().has_value()), fmg_(layout.fmg().has_value()) {
   for (std::size_t c = 0; c < kClsCount; ++c) cls_[c] = layout.find_class(kClasses[c]);
   for (std::size_t f = 0; f < kFldCount; ++f) {
     const ClassLayout* c = cls_[static_cast<std::size_t>(kFields[f].cls)];
@@ -316,6 +386,11 @@ Bound::Bound(const Layout& layout) noexcept {
     }
     enum_[e] = t;
   }
+}
+
+bool Bound::carries(Fld f) const noexcept {
+  const ClassLayout* c = cls(spec(f).cls);
+  return c != nullptr && c->field(spec(f).name) != nullptr;
 }
 
 std::uint32_t Bound::size_of(Cls c) const noexcept {
@@ -344,11 +419,18 @@ std::optional<Bound::Gap> Bound::gap(Group g) const noexcept {
   if (g == Group::Status) return Gap{"status", "is off until S8 verifies it (O40)"};
   for (std::size_t f = 0; f < kFldCount; ++f) {
     const FieldSpec& s = kFields[f];
-    if (s.use.boot || s.use.group != g || s.optional) continue;
+    if (s.use.boot || s.use.group != g) continue;
+    // Of the session's fields one the layout carries has to be read, optional or not: it says whether play is solo.
+    if (s.optional && !(g == Group::Session && carries(static_cast<Fld>(f)))) continue;
     if (auto gap = check_field(*this, static_cast<Fld>(f))) return gap;
   }
   for (const Fld f : also_of(g)) {
     if (auto gap = check_field(*this, f)) return gap;
+  }
+  if (g == Group::Text && !fmg_) return Gap{"fmg", "is missing: the way to the text tables, and where their groups begin"};
+  if (g == Group::Params) {
+    if (!param_list_) return Gap{"param_list", "is missing: where the param tables' list is"};
+    if (size_of(Cls::ParamStore) == 0) return Gap{label(Cls::ParamStore), "has no copy size or stride"};
   }
   for (std::size_t e = 0; e < kEnumCount; ++e) {
     const FieldSpec& s = kFields[index(kEnums[e].field)];

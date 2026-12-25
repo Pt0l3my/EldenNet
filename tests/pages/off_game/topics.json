@@ -1,0 +1,6247 @@
+{
+  "ai.budgets": {
+    "columns": [
+      {
+        "id": "job",
+        "label": "Job"
+      },
+      {
+        "id": "longest",
+        "label": "Longest answer"
+      },
+      {
+        "id": "temperature",
+        "label": "Temperature",
+        "numeric": true
+      },
+      {
+        "id": "first",
+        "label": "First token within"
+      },
+      {
+        "id": "whole",
+        "label": "Whole answer within"
+      },
+      {
+        "id": "retries",
+        "label": "Retries"
+      }
+    ],
+    "rows": [
+      {
+        "first": "6 s, 10 s on a local server",
+        "id": "dialogue",
+        "job": "Dialogue",
+        "longest": "180 tokens",
+        "retries": "None",
+        "temperature": "0.8",
+        "whole": "20 s"
+      },
+      {
+        "first": "15 s",
+        "id": "bark_pool",
+        "job": "Combat",
+        "longest": "600 tokens",
+        "retries": "1",
+        "temperature": "1",
+        "whole": "60 s"
+      },
+      {
+        "first": "1.5 s, 3 s on a local server",
+        "id": "decisions",
+        "job": "Target selector",
+        "longest": "100 tokens",
+        "retries": "None",
+        "temperature": "0",
+        "whole": "5 s"
+      },
+      {
+        "first": "20 s",
+        "id": "memory",
+        "job": "Memory",
+        "longest": "500 tokens",
+        "retries": "2",
+        "temperature": "0.3",
+        "whole": "60 s"
+      }
+    ]
+  },
+  "ai.choices.providers": {
+    "choices": [
+      {
+        "label": "OpenRouter",
+        "value": "openrouter"
+      },
+      {
+        "label": "Lantern box",
+        "value": "lantern-box"
+      }
+    ],
+    "empty": "Add a server first"
+  },
+  "ai.status": {
+    "sentence": "Dialogue is ready for when you play. Try every job checks every provider now."
+  },
+  "ai.where": {
+    "cloud": true,
+    "own": true
+  },
+  "content": {
+    "off": {
+      "items": [
+        {
+          "label": "Personas",
+          "value": "heron_watcher"
+        },
+        {
+          "label": "Cards",
+          "value": "salt_crier"
+        }
+      ]
+    },
+    "overrides": {
+      "columns": [
+        {
+          "id": "file",
+          "label": "File"
+        },
+        {
+          "id": "state",
+          "label": "State"
+        },
+        {
+          "id": "line",
+          "label": "Where"
+        },
+        {
+          "id": "problem",
+          "label": "Problem"
+        }
+      ],
+      "rows": [
+        {
+          "file": "layers/persona-ferryman.toml",
+          "line": "",
+          "problem": "reply_words_max: refused: Must be a whole number from 10 to 60.",
+          "state": "Refused"
+        },
+        {
+          "file": "disable.toml",
+          "line": "Line 3",
+          "problem": "cards[1] names no shipped card, so nothing is turned off.",
+          "state": "Loaded"
+        },
+        {
+          "file": "layers/persona-weaver.toml",
+          "line": "",
+          "problem": "",
+          "state": "Loaded"
+        }
+      ]
+    },
+    "reloads": {
+      "columns": [
+        {
+          "id": "time",
+          "label": "Time"
+        },
+        {
+          "id": "layer",
+          "label": "What it read"
+        },
+        {
+          "id": "result",
+          "label": "Result"
+        }
+      ],
+      "rows": [
+        {
+          "layer": "Shipped content and your overrides",
+          "result": "Loaded, with 2 warnings",
+          "time": "0:00:06"
+        }
+      ]
+    },
+    "shipped": {
+      "sentence": "EldenNet 0.1.0 brings 2 personas, 3 cards, what characters know and the event rules, written for it in its own words."
+    }
+  },
+  "conversation/12": {
+    "lines": [
+      {
+        "own": true,
+        "text": "Is the lamp yours?",
+        "when": "11 min",
+        "who": "You"
+      },
+      {
+        "text": "It keeps me as I keep it.",
+        "when": "11 min",
+        "who": "Oswin the Lamplighter"
+      }
+    ]
+  },
+  "conversations/1": {
+    "columns": [
+      {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
+        "id": "lines",
+        "label": "Lines"
+      },
+      {
+        "id": "ended",
+        "label": "How it ended"
+      }
+    ],
+    "rows": [
+      {
+        "ended": "You travelled",
+        "id": "7",
+        "lines": "6 lines",
+        "when": "2 h 26",
+        "with": "Oswin the Lamplighter"
+      }
+    ]
+  },
+  "conversations/2": {
+    "columns": [
+      {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
+        "id": "lines",
+        "label": "Lines"
+      },
+      {
+        "id": "ended",
+        "label": "How it ended"
+      }
+    ],
+    "rows": [
+      {
+        "ended": "Still open",
+        "id": "12",
+        "lines": "2 lines",
+        "when": "11 min",
+        "with": "Oswin the Lamplighter"
+      }
+    ]
+  },
+  "devkit": {
+    "agreed": true,
+    "checks": [
+      {
+        "detail": "All 9 opened.",
+        "label": "The game's archives",
+        "state": "pass"
+      },
+      {
+        "detail": "Found in the game's folder.",
+        "label": "The game's own unpacker",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "How the map grows as you explore",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "The list of map pictures",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "A map picture",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "Item texts",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "Menu texts and spoken lines",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "Who and what stands on a map",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "A model",
+        "state": "pass"
+      }
+    ],
+    "items": [
+      {
+        "label": "Elden Ring",
+        "value": "3.14.15.0"
+      },
+      {
+        "label": "Checked in",
+        "value": "0.4 s"
+      },
+      {
+        "label": "Can the devkit change a file?",
+        "value": "No: it gave up the right to before it read anything."
+      }
+    ],
+    "sentence": "The devkit can read your copy of the game."
+  },
+  "devkit.map": {
+    "agreed": true,
+    "items": [
+      {
+        "label": "Above ground",
+        "value": "700 pictures at the finest size."
+      },
+      {
+        "label": "Below ground",
+        "value": "300 pictures at the finest size."
+      },
+      {
+        "label": "The expansion",
+        "value": "1 picture at the finest size."
+      }
+    ],
+    "sentence": "The map as your copy of the game has it, with every map fragment found."
+  },
+  "devkit.pictures": {
+    "agreed": true,
+    "columns": [
+      {
+        "id": "picture",
+        "label": "Picture"
+      },
+      {
+        "id": "name",
+        "label": "Name in the game"
+      },
+      {
+        "id": "size",
+        "label": "Size"
+      },
+      {
+        "id": "format",
+        "label": "Format"
+      }
+    ],
+    "items": [
+      {
+        "label": "Size",
+        "value": "1024 by 1024 pixels"
+      },
+      {
+        "label": "Format",
+        "value": "BC7"
+      },
+      {
+        "label": "Mip levels in the file",
+        "value": "1"
+      },
+      {
+        "label": "Quality",
+        "value": "High"
+      },
+      {
+        "label": "Number before",
+        "value": "99"
+      },
+      {
+        "label": "Number after",
+        "value": "None"
+      }
+    ],
+    "rows": [
+      {
+        "format": "BC7",
+        "id": "0",
+        "name": "an_invented_icon",
+        "picture": "1",
+        "size": "1024 by 1024 pixels"
+      }
+    ],
+    "sentence": "Number 100."
+  },
+  "devkit.texts": {
+    "agreed": true,
+    "columns": [
+      {
+        "id": "table",
+        "label": "Table"
+      },
+      {
+        "id": "kind",
+        "label": "Texts of"
+      },
+      {
+        "id": "numbers",
+        "label": "Numbers"
+      },
+      {
+        "id": "texts",
+        "label": "With a text"
+      }
+    ],
+    "items": [
+      {
+        "label": "Text before",
+        "value": "None"
+      },
+      {
+        "label": "Text after",
+        "value": "1010"
+      }
+    ],
+    "parts": [
+      {
+        "fields": [
+          {
+            "code": true,
+            "label": "As your game has it",
+            "value": "An invented text,\nin two lines."
+          }
+        ],
+        "id": "text",
+        "included": true,
+        "label": "The text",
+        "optional": false
+      }
+    ],
+    "rows": [
+      {
+        "id": "items/10",
+        "kind": "Items",
+        "numbers": "40",
+        "table": "10",
+        "texts": "30"
+      },
+      {
+        "id": "items/11",
+        "kind": "Items",
+        "numbers": "5",
+        "table": "11",
+        "texts": "0"
+      },
+      {
+        "id": "menus/10",
+        "kind": "Menus and spoken lines",
+        "numbers": "3",
+        "table": "10",
+        "texts": "3"
+      }
+    ],
+    "sentence": "Number 1000 in table 10 of the item texts."
+  },
+  "docs.list": {
+    "columns": [
+      {
+        "id": "title",
+        "label": "Document"
+      },
+      {
+        "id": "about",
+        "label": "What it is for"
+      }
+    ],
+    "rows": [
+      {
+        "about": "From a fresh install to your first conversation",
+        "headings": "What this version does · What it does not do yet · What you need · Your first conversation · If something goes wrong · See also",
+        "id": "getting-started",
+        "title": "Getting started"
+      },
+      {
+        "about": "What is in the download, and what each part does",
+        "headings": "What is in the download · Installing · Starting the game · The menu with the game closed · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also",
+        "id": "installing",
+        "title": "Installing, starting and updating"
+      },
+      {
+        "about": "What leaves this PC, where it goes and when",
+        "headings": "Where your provider can be · When EldenNet calls a model · The model's name · What a conversation sends · What a call-out, Combat and Target selector send · What a memory sends · What a profile draft sends · What Try every job and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
+        "id": "provider",
+        "title": "What is sent to your provider"
+      },
+      {
+        "about": "What EldenNet keeps on this PC, and how to clear it",
+        "headings": "What EldenNet keeps on this PC · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
+        "id": "privacy",
+        "title": "Privacy"
+      },
+      {
+        "about": "Why nobody tells you what lies ahead",
+        "headings": "Each character knows what they would know · What the model may know · On the pages · No spoiler setting · See also",
+        "id": "spoilers",
+        "title": "Spoilers: how EldenNet keeps them"
+      },
+      {
+        "about": "Every key and button, and where to change them",
+        "headings": "The defaults · Talking to a character · Typing on a pad · Calling out · In GraceUI's menu · Changing a key · See also",
+        "id": "keys",
+        "title": "Keys and pad"
+      },
+      {
+        "about": "What each message means, and what to do",
+        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
+        "id": "troubleshooting",
+        "title": "Troubleshooting"
+      },
+      {
+        "about": "A profile for somebody you have met",
+        "headings": "Before you write · The fields · Who they are · What anyone sees of them · What others call them · How others speak of them · What they are like · The rhythm of their speech · The words they choose · How they speak · Your notes on how they speak · What they know · What they learn later · What they like to talk about · Longest reply, in words · Then talk with them · What often goes wrong · Good manners · See also",
+        "id": "writing-character",
+        "title": "Writing your own character"
+      },
+      {
+        "about": "Your own notes and files in place of EldenNet's",
+        "headings": "Where your files go · When EldenNet reads them · Checking your files · Your notes on a character · In the profile editor · A character of your own · Yourself, as others see you · By hand · Turning content off · What characters know · Writing well · Not in this version · See also",
+        "id": "writing-content",
+        "title": "Writing content"
+      },
+      {
+        "about": "What EldenNet is made of, and whom it credits",
+        "headings": "EldenNet · What EldenNet contains · GraceUI · Design credit · The game · AI assistance · See also",
+        "id": "licences",
+        "title": "Licences and credits"
+      },
+      {
+        "about": "The versions you run",
+        "headings": "The project · See also",
+        "id": "about",
+        "title": "About"
+      }
+    ]
+  },
+  "docs/about": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "EldenNet lets characters of the game hold a free conversation with you, in their own voice, written by an AI model you choose. It reads the game and never changes it, and works only offline, alone in your own world."
+          }
+        ]
+      },
+      {
+        "table": {
+          "columns": [
+            {
+              "id": "part",
+              "label": "Part"
+            },
+            {
+              "id": "version",
+              "label": "Version"
+            }
+          ],
+          "rows": [
+            {
+              "part": "EldenNet",
+              "version": "0.1.0"
+            },
+            {
+              "part": "GraceUI",
+              "version": "0.2.12"
+            },
+            {
+              "part": "Build",
+              "version": "0.1.0"
+            }
+          ]
+        }
+      },
+      {
+        "paragraph": [
+          {
+            "text": "System › Status › Compatibility says whether this version of EldenNet supports your game's build, and which GraceUI it needs."
+          }
+        ]
+      },
+      {
+        "heading": "The project",
+        "level": 2
+      },
+      {
+        "paragraph": [
+          {
+            "text": "EldenNet is free software under the MIT License, developed with AI assistance. Its engine follows the logic and structure of SkyrimNet, whose author permits EldenNet to build on it: "
+          },
+          {
+            "doc": "licences",
+            "text": "Licences and credits"
+          },
+          {
+            "text": " gives the credit in full."
+          }
+        ]
+      },
+      {
+        "paragraph": [
+          {
+            "text": "EldenNet is not affiliated with or endorsed by FromSoftware or Bandai Namco."
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "paragraph": [
+          {
+            "doc": "getting-started",
+            "text": "Getting started"
+          },
+          {
+            "text": " · "
+          },
+          {
+            "doc": "licences",
+            "text": "Licences and credits"
+          },
+          {
+            "text": " · "
+          },
+          {
+            "doc": "privacy",
+            "text": "Privacy"
+          }
+        ]
+      }
+    ],
+    "title": "About"
+  },
+  "docs/getting-started": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "EldenNet lets characters of the game hold a conversation with you. You type a line; the character answers in their own voice, in text on screen, written by an AI model that you choose. This page takes you from a fresh install to your first conversation."
+          }
+        ]
+      },
+      {
+        "heading": "What this version does",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "The characters listed on "
+            },
+            {
+              "strong": true,
+              "text": "Characters › Named NPCs"
+            },
+            {
+              "text": " answer when you speak to them."
+            }
+          ],
+          [
+            {
+              "text": "Two of them can be spoken to with nobody standing there, once your story has come to it: one at sites of grace, one wherever you go. Each has a switch under Companions on "
+            },
+            {
+              "strong": true,
+              "text": "Behaviour › Conversation"
+            },
+            {
+              "text": "."
+            }
+          ],
+          [
+            {
+              "text": "They remember you from one session to the next. "
+            },
+            {
+              "strong": true,
+              "text": "History › Memories"
+            },
+            {
+              "text": " shows what each remembers."
+            }
+          ],
+          [
+            {
+              "text": "Word of what changes in the land travels among them. "
+            },
+            {
+              "strong": true,
+              "text": "History › World"
+            },
+            {
+              "text": " tells each change once it has come to pass, and which of the people you have met have heard."
+            }
+          ],
+          [
+            {
+              "text": "People also speak unasked: a greeting, a call in a fight, a word between two of them. "
+            },
+            {
+              "strong": true,
+              "text": "Behaviour › Speaking up"
+            },
+            {
+              "text": " says who may, and "
+            },
+            {
+              "strong": true,
+              "text": "Behaviour › Pacing"
+            },
+            {
+              "text": " how much."
+            }
+          ],
+          [
+            {
+              "text": "Each of them has a profile EldenNet wrote in its own words, and knows what anyone would know on first meeting them. "
+            },
+            {
+              "doc": "spoilers",
+              "text": "Spoilers: how EldenNet keeps them"
+            },
+            {
+              "text": " says more."
+            }
+          ],
+          [
+            {
+              "text": "You can add notes of your own on how a character speaks, on the same page under "
+            },
+            {
+              "strong": true,
+              "text": "Your notes"
+            },
+            {
+              "text": "."
+            }
+          ],
+          [
+            {
+              "text": "Conversation is in text, in a box on screen. Characters only talk: they take no other action."
+            }
+          ],
+          [
+            {
+              "text": "EldenNet reads the game and never changes it. It writes nothing into the game, and it never edits your saves."
+            }
+          ]
+        ],
+        "ordered": false
+      },
+      {
+        "heading": "What it does not do yet",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "Only characters with a profile hold a conversation. Soldiers and passers-by say short lines of their own, and answer when you call out to them."
+            }
+          ],
+          [
+            {
+              "text": "Nobody speaks up about a status such as poison or frost. Their rows on "
+            },
+            {
+              "strong": true,
+              "text": "Behaviour › Reactions"
+            },
+            {
+              "text": " say so."
+            }
+          ],
+          [
+            {
+              "text": "There are no voices: lines are text only."
+            }
+          ],
+          [
+            {
+              "text": "Characters speak and read English only, whatever language your game is in. Write to them in English. In a game set to a language with letters of its own, such as Russian, Japanese or Arabic, EldenNet shows their English names."
+            }
+          ],
+          [
+            {
+              "text": "Some parts of the menu have no pages yet, and are not shown."
+            }
+          ],
+          [
+            {
+              "text": "Playing on a Steam Deck or under Proton is not covered by this version."
+            }
+          ]
+        ],
+        "ordered": false
+      },
+      {
+        "heading": "What you need",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "The game on PC, through Steam. EldenNet works only offline, alone in your own world, without Easy Anti-Cheat, and its launcher starts the game that way."
+            }
+          ],
+          [
+            {
+              "text": "GraceUI, the menu and on-screen layer EldenNet draws through. It comes with EldenNet."
+            }
+          ],
+          [
+            {
+              "text": "Somebody to run the AI models: a cloud service, with a key of your own from that service (which may charge for its use), or a model server of your own, on this PC or on another PC of your home network. You can use both, and give each job a server of its own."
+            }
+          ]
+        ],
+        "ordered": false
+      },
+      {
+        "heading": "Your first conversation",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "text": "Install EldenNet and GraceUI as "
+            },
+            {
+              "doc": "installing",
+              "text": "Installing, starting and updating"
+            },
+            {
+              "text": " says."
+            }
+          ],
+          [
+            {
+              "text": "Start the game with "
+            },
+            {
+              "code": true,
+              "text": "eldennet-launcher.exe"
+            },
+            {
+              "text": ". The first time, read the notices it shows before the game starts."
+            }
+          ],
+          [
+            {
+              "text": "Open the menu with "
+            },
+            {
+              "strong": true,
+              "text": "F5"
+            },
+            {
+              "text": ", at the title screen or in play. The first time, it opens on "
+            },
+            {
+              "strong": true,
+              "text": "Set up EldenNet"
+            },
+            {
+              "text": ", a few short steps. The menu is also in your browser while the game runs: GraceUI › Browser view gives its address."
+            }
+          ],
+          [
+            {
+              "text": "Under "
+            },
+            {
+              "strong": true,
+              "text": "Where models run"
+            },
+            {
+              "text": ", choose "
+            },
+            {
+              "strong": true,
+              "text": "A service in the cloud"
+            },
+            {
+              "text": ", "
+            },
+            {
+              "strong": true,
+              "text": "My own servers"
+            },
+            {
+              "text": " or "
+            },
+            {
+              "strong": true,
+              "text": "Both"
+            },
+            {
+              "text": ". For a service, paste your key on its row. For a server of your own, start it: EldenNet finds one on this PC by itself. For one on another PC of your home, give its address, as the server shows it: it takes no key."
+            }
+          ],
+          [
+            {
+              "text": "Under "
+            },
+            {
+              "strong": true,
+              "text": "Who does what"
+            },
+            {
+              "text": ", your provider does every job already: give a job to another one where you like. Then press "
+            },
+            {
+              "strong": true,
+              "text": "Try every job"
+            },
+            {
+              "text": ". It takes about ten seconds, and says for each job whether its answers come, and how quickly."
+            }
+          ],
+          [
+            {
+              "text": "Under "
+            },
+            {
+              "strong": true,
+              "text": "Combat lines"
+            },
+            {
+              "text": ", press "
+            },
+            {
+              "strong": true,
+              "text": "Write lines now"
+            },
+            {
+              "text": " to have what fighters say in a fight written ahead, or skip the step: EldenNet also has new ones written while you rest. "
+            },
+            {
+              "strong": true,
+              "text": "Finish"
+            },
+            {
+              "text": " ends the setup."
+            }
+          ],
+          [
+            {
+              "text": "Load your character. When the menu's lamp reads "
+            },
+            {
+              "strong": true,
+              "text": "Ready to talk"
+            },
+            {
+              "text": ", walk up to one of those on Characters › Named NPCs. When you are close, a hint shows the talk key: press "
+            },
+            {
+              "strong": true,
+              "text": "B"
+            },
+            {
+              "text": ", type your line and press "
+            },
+            {
+              "strong": true,
+              "text": "Enter"
+            },
+            {
+              "text": ". "
+            },
+            {
+              "strong": true,
+              "text": "Esc"
+            },
+            {
+              "text": " closes the box. On a pad, hold D-pad Up and press View: "
+            },
+            {
+              "doc": "keys",
+              "heading": "Typing on a pad",
+              "text": "Keys and pad"
+            },
+            {
+              "text": " says how to type."
+            }
+          ]
+        ],
+        "ordered": true
+      },
+      {
+        "paragraph": [
+          {
+            "text": "You can leave the setup at any step and come back: "
+          },
+          {
+            "strong": true,
+            "text": "Run setup again"
+          },
+          {
+            "text": ", on Settings › General, opens it. All its choices are also on one page: AI › Models and servers."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "strong": true,
+            "text": "Note."
+          },
+          {
+            "text": " Model calls wait until EldenNet has confirmed that you are offline and alone in your own world. While you play with others online, EldenNet pauses, and with a co-op mod loaded it stays off, even while you play alone."
+          }
+        ]
+      },
+      {
+        "heading": "If something goes wrong",
+        "level": 2
+      },
+      {
+        "paragraph": [
+          {
+            "text": "Home says what is wrong and what to do about it, and System › Status says it part by part. "
+          },
+          {
+            "doc": "troubleshooting",
+            "text": "Troubleshooting"
+          },
+          {
+            "text": " explains every message."
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "paragraph": [
+          {
+            "doc": "keys",
+            "text": "Keys and pad"
+          },
+          {
+            "text": " · "
+          },
+          {
+            "doc": "provider",
+            "text": "What is sent to your provider"
+          },
+          {
+            "text": " · "
+          },
+          {
+            "doc": "privacy",
+            "text": "Privacy"
+          },
+          {
+            "text": " · "
+          },
+          {
+            "doc": "writing-content",
+            "text": "Writing content"
+          }
+        ]
+      }
+    ],
+    "title": "Getting started"
+  },
+  "encyclopedia.record/1.1432201308": {
+    "blocks": [
+      {
+        "note": [
+          {
+            "text": "The whole book is open: it may tell of what your journey has not come to yet."
+          }
+        ]
+      },
+      {
+        "paragraph": [
+          {
+            "text": "A causeway of old stones crosses the marsh, and the lamps along it are lit every evening."
+          }
+        ]
+      },
+      {
+        "heading": "What people say",
+        "level": 2
+      },
+      {
+        "paragraph": [
+          {
+            "text": "Whoever strays from it after dark is not seen again."
+          }
+        ]
+      },
+      {
+        "heading": "Later in the story",
+        "level": 2
+      },
+      {
+        "paragraph": [
+          {
+            "text": "The road has gone under, and nobody walks it."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "Travel, Danger · The low marsh"
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "doc": "1.1924310383",
+              "text": "The lamplighter"
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "The marsh road"
+  },
+  "encyclopedia.record/1.1924310383": {
+    "blocks": [
+      {
+        "note": [
+          {
+            "text": "The whole book is open: it may tell of what your journey has not come to yet."
+          }
+        ]
+      },
+      {
+        "paragraph": [
+          {
+            "text": "One man tends every lamp on the marsh road, and he is never seen without his pole."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "Travel · The low marsh"
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "doc": "1.1432201308",
+              "text": "The marsh road"
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "The lamplighter"
+  },
+  "encyclopedia.record/1.4235989737": {
+    "blocks": [
+      {
+        "note": [
+          {
+            "text": "The whole book is open: it may tell of what your journey has not come to yet."
+          }
+        ]
+      },
+      {
+        "paragraph": [
+          {
+            "text": "A round tower stands over the marsh. Its door has been shut for longer than anyone remembers."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "Power, War · The low marsh, The far hills"
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "doc": "1.1432201308",
+              "text": "The marsh road"
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "The old tower"
+  },
+  "encyclopedia.record/2.1432201308": {
+    "blocks": [
+      {
+        "note": [
+          {
+            "text": "The whole book is open: it may tell of what your journey has not come to yet."
+          }
+        ]
+      },
+      {
+        "paragraph": [
+          {
+            "text": "A causeway of old stones crosses the marsh, and the lamps along it are lit every evening."
+          }
+        ]
+      },
+      {
+        "heading": "What people say",
+        "level": 2
+      },
+      {
+        "paragraph": [
+          {
+            "text": "Whoever strays from it after dark is not seen again."
+          }
+        ]
+      },
+      {
+        "heading": "Later in the story",
+        "level": 2
+      },
+      {
+        "paragraph": [
+          {
+            "text": "The road has gone under, and nobody walks it."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "Travel, Danger · The low marsh"
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "doc": "2.1924310383",
+              "text": "The lamplighter"
+            }
+          ],
+          [
+            {
+              "doc": "2.2450530537",
+              "text": "The brass tally"
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "The marsh road"
+  },
+  "encyclopedia.record/2.1711852182": {
+    "blocks": [
+      {
+        "note": [
+          {
+            "text": "The whole book is open: it may tell of what your journey has not come to yet."
+          }
+        ]
+      },
+      {
+        "heading": "Later in the story",
+        "level": 2
+      },
+      {
+        "paragraph": [
+          {
+            "text": "The one who kept the old tower is dead, and its door stands open."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "Power · The far hills"
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "doc": "2.4235989737",
+              "text": "The old tower"
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "The fall of the tower's keeper"
+  },
+  "encyclopedia.record/2.1924310383": {
+    "blocks": [
+      {
+        "note": [
+          {
+            "text": "The whole book is open: it may tell of what your journey has not come to yet."
+          }
+        ]
+      },
+      {
+        "paragraph": [
+          {
+            "text": "One man tends every lamp on the marsh road, and he is never seen without his pole."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "Travel · The low marsh"
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "doc": "2.1432201308",
+              "text": "The marsh road"
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "The lamplighter"
+  },
+  "encyclopedia.record/2.2450530537": {
+    "blocks": [
+      {
+        "note": [
+          {
+            "text": "The whole book is open: it may tell of what your journey has not come to yet."
+          }
+        ]
+      },
+      {
+        "paragraph": [
+          {
+            "text": "A stamped disc of brass, worth one crossing. A bent one is worth nothing."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "Trade · The low marsh"
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "doc": "2.254944743",
+              "text": "The ferry folk"
+            }
+          ],
+          [
+            {
+              "doc": "2.1432201308",
+              "text": "The marsh road"
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "The brass tally"
+  },
+  "encyclopedia.record/2.254944743": {
+    "blocks": [
+      {
+        "note": [
+          {
+            "text": "The whole book is open: it may tell of what your journey has not come to yet."
+          }
+        ]
+      },
+      {
+        "paragraph": [
+          {
+            "text": "They carry travellers over the marsh for a tally, and ask no names."
+          }
+        ]
+      },
+      {
+        "heading": "What people say",
+        "level": 2
+      },
+      {
+        "paragraph": [
+          {
+            "text": "They say that a boat of theirs has never been lost."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "Trade, Faith"
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "doc": "2.2450530537",
+              "text": "The brass tally"
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "The ferry folk"
+  },
+  "encyclopedia.record/2.4235989737": {
+    "blocks": [
+      {
+        "note": [
+          {
+            "text": "The whole book is open: it may tell of what your journey has not come to yet."
+          }
+        ]
+      },
+      {
+        "paragraph": [
+          {
+            "text": "A round tower stands over the marsh. Its door has been shut for longer than anyone remembers."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "Power, War · The low marsh, The far hills"
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "doc": "2.1711852182",
+              "text": "The fall of the tower's keeper"
+            }
+          ],
+          [
+            {
+              "doc": "2.1432201308",
+              "text": "The marsh road"
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "The old tower"
+  },
+  "encyclopedia.state": {
+    "whole": true
+  },
+  "encyclopedia/1": {
+    "columns": [
+      {
+        "id": "title",
+        "label": "Name"
+      },
+      {
+        "drawer": true,
+        "id": "about",
+        "label": "Themes and regions"
+      }
+    ],
+    "rows": [
+      {
+        "about": "Travel, Danger · The low marsh",
+        "id": "1.1432201308",
+        "kind": "Places",
+        "regions": [
+          "The low marsh"
+        ],
+        "themes": [
+          "Travel",
+          "Danger"
+        ],
+        "title": "The marsh road",
+        "words": "A causeway of old stones crosses the marsh, and the lamps along it are lit every evening. Whoever strays from it after dark is not seen again."
+      },
+      {
+        "about": "Power, War · The low marsh, The far hills",
+        "id": "1.4235989737",
+        "kind": "Places",
+        "regions": [
+          "The low marsh",
+          "The far hills"
+        ],
+        "themes": [
+          "Power",
+          "War"
+        ],
+        "title": "The old tower",
+        "words": "A round tower stands over the marsh. Its door has been shut for longer than anyone remembers."
+      },
+      {
+        "about": "Travel · The low marsh",
+        "id": "1.1924310383",
+        "kind": "People",
+        "regions": [
+          "The low marsh"
+        ],
+        "themes": [
+          "Travel"
+        ],
+        "title": "The lamplighter",
+        "words": "One man tends every lamp on the marsh road, and he is never seen without his pole."
+      }
+    ]
+  },
+  "encyclopedia/2": {
+    "columns": [
+      {
+        "id": "title",
+        "label": "Name",
+        "tag": "later"
+      },
+      {
+        "drawer": true,
+        "id": "about",
+        "label": "Themes and regions"
+      },
+      {
+        "drawer": true,
+        "id": "later",
+        "label": "Later in the story"
+      }
+    ],
+    "rows": [
+      {
+        "about": "Travel, Danger · The low marsh",
+        "id": "2.1432201308",
+        "kind": "Places",
+        "regions": [
+          "The low marsh"
+        ],
+        "themes": [
+          "Travel",
+          "Danger"
+        ],
+        "title": "The marsh road",
+        "words": "A causeway of old stones crosses the marsh, and the lamps along it are lit every evening. Whoever strays from it after dark is not seen again."
+      },
+      {
+        "about": "Power, War · The low marsh, The far hills",
+        "id": "2.4235989737",
+        "kind": "Places",
+        "regions": [
+          "The low marsh",
+          "The far hills"
+        ],
+        "themes": [
+          "Power",
+          "War"
+        ],
+        "title": "The old tower",
+        "words": "A round tower stands over the marsh. Its door has been shut for longer than anyone remembers."
+      },
+      {
+        "about": "Travel · The low marsh",
+        "id": "2.1924310383",
+        "kind": "People",
+        "regions": [
+          "The low marsh"
+        ],
+        "themes": [
+          "Travel"
+        ],
+        "title": "The lamplighter",
+        "words": "One man tends every lamp on the marsh road, and he is never seen without his pole."
+      },
+      {
+        "about": "Trade, Faith",
+        "id": "2.254944743",
+        "kind": "Peoples and orders",
+        "regions": [],
+        "themes": [
+          "Trade",
+          "Faith"
+        ],
+        "title": "The ferry folk",
+        "words": "They carry travellers over the marsh for a tally, and ask no names. They say that a boat of theirs has never been lost."
+      },
+      {
+        "about": "Trade · The low marsh",
+        "id": "2.2450530537",
+        "kind": "Things",
+        "regions": [
+          "The low marsh"
+        ],
+        "themes": [
+          "Trade"
+        ],
+        "title": "The brass tally",
+        "words": "A stamped disc of brass, worth one crossing. A bent one is worth nothing."
+      },
+      {
+        "about": "Power · The far hills",
+        "id": "2.1711852182",
+        "kind": "Events",
+        "later": "Later",
+        "regions": [
+          "The far hills"
+        ],
+        "themes": [
+          "Power"
+        ],
+        "title": "The fall of the tower's keeper",
+        "words": ""
+      }
+    ]
+  },
+  "errors": {
+    "checks": []
+  },
+  "events/1": {
+    "columns": [
+      {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "what",
+        "label": "What"
+      },
+      {
+        "id": "sort",
+        "label": "Kind",
+        "tag": "sure"
+      },
+      {
+        "id": "knew",
+        "label": "Who else knows"
+      }
+    ],
+    "rows": [
+      {
+        "id": "105",
+        "sort": "People",
+        "what": "Spoke with you",
+        "when": "2 h 28",
+        "who": "Oswin the Lamplighter"
+      },
+      {
+        "id": "103",
+        "knew": "Merrit of the Ferry",
+        "sort": "Fights and deaths",
+        "what": "Won a great fight",
+        "when": "1 h 08",
+        "who": "You"
+      },
+      {
+        "id": "102",
+        "sort": "Fights and deaths",
+        "sure": "Likely",
+        "what": "Fought beside you",
+        "when": "1 h 06",
+        "who": "Merrit of the Ferry"
+      },
+      {
+        "id": "101",
+        "knew": "Merrit of the Ferry",
+        "sort": "Fights and deaths",
+        "what": "Began a great fight",
+        "when": "1 h 05",
+        "who": "You"
+      },
+      {
+        "id": "100",
+        "knew": "Merrit of the Ferry, Oswin the Lamplighter",
+        "sort": "Fights and deaths",
+        "what": "Died",
+        "when": "58 min",
+        "who": "You"
+      },
+      {
+        "id": "99",
+        "sort": "Journey",
+        "what": "Found a new grace",
+        "when": "10 min",
+        "who": "You"
+      }
+    ]
+  },
+  "events/2": {
+    "columns": [
+      {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "what",
+        "label": "What"
+      },
+      {
+        "id": "sort",
+        "label": "Kind",
+        "tag": "sure"
+      },
+      {
+        "id": "knew",
+        "label": "Who else knows"
+      }
+    ],
+    "rows": [
+      {
+        "id": "204",
+        "knew": "Oswin the Lamplighter",
+        "sort": "Fights and deaths",
+        "what": "Left a great fight",
+        "when": "11 min",
+        "who": "You"
+      },
+      {
+        "id": "202",
+        "knew": "Oswin the Lamplighter",
+        "sort": "Fights and deaths",
+        "what": "Began a great fight",
+        "when": "11 min",
+        "who": "You"
+      },
+      {
+        "id": "201",
+        "sort": "Fights and deaths",
+        "sure": "Likely",
+        "what": "Fought beside you",
+        "when": "11 min",
+        "who": "Oswin the Lamplighter"
+      },
+      {
+        "id": "200",
+        "sort": "Journey",
+        "what": "Rested at a grace",
+        "when": "10 min",
+        "who": "You"
+      }
+    ]
+  },
+  "journal/1.ferry_warden": {
+    "card": {
+      "items": [
+        {
+          "label": "Met",
+          "value": "Once, after 50 min of play"
+        }
+      ]
+    },
+    "forget": {
+      "columns": [
+        {
+          "id": "what",
+          "label": "What goes"
+        }
+      ],
+      "rows": []
+    },
+    "keepsakes": {
+      "columns": [
+        {
+          "id": "when",
+          "label": "When"
+        },
+        {
+          "id": "keepsake",
+          "label": "Keepsake"
+        },
+        {
+          "id": "weight",
+          "label": "Weight"
+        },
+        {
+          "id": "basis",
+          "label": "Basis"
+        },
+        {
+          "id": "about",
+          "label": "About"
+        },
+        {
+          "id": "kept",
+          "label": "Protected"
+        }
+      ],
+      "rows": []
+    },
+    "sentence": "Nothing written yet."
+  },
+  "journal/1.lantern_keeper": {
+    "card": {
+      "items": [
+        {
+          "label": "How they feel",
+          "value": "Warm"
+        },
+        {
+          "label": "Journal written",
+          "value": "After 2 h 31 of play"
+        },
+        {
+          "label": "Met",
+          "value": "4 times, first after 10 min of play and last after 2 h 30"
+        },
+        {
+          "label": "Seen you pass by",
+          "value": "twice"
+        }
+      ]
+    },
+    "forget": {
+      "columns": [
+        {
+          "id": "what",
+          "label": "What goes"
+        }
+      ],
+      "rows": []
+    },
+    "keepsakes": {
+      "columns": [
+        {
+          "id": "when",
+          "label": "When"
+        },
+        {
+          "id": "keepsake",
+          "label": "Keepsake"
+        },
+        {
+          "id": "weight",
+          "label": "Weight"
+        },
+        {
+          "id": "basis",
+          "label": "Basis"
+        },
+        {
+          "id": "about",
+          "label": "About"
+        },
+        {
+          "id": "kept",
+          "label": "Protected"
+        }
+      ],
+      "rows": [
+        {
+          "about": "You",
+          "basis": "Seen",
+          "id": "1",
+          "keepsake": "They asked whose lamp it was.",
+          "kept": "Kept",
+          "weight": "0.8",
+          "when": "15 min"
+        }
+      ]
+    },
+    "sentence": "A traveller who asks after the lamp, and listens to the answer."
+  },
+  "journal/2.lantern_keeper": {
+    "card": {
+      "items": [
+        {
+          "label": "Met",
+          "value": "Once, after 12 min of play"
+        },
+        {
+          "label": "Memory work",
+          "value": "One more is being written."
+        }
+      ]
+    },
+    "forget": {
+      "columns": [
+        {
+          "id": "what",
+          "label": "What goes"
+        }
+      ],
+      "rows": [
+        {
+          "id": "2.lantern_keeper",
+          "what": "Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations."
+        }
+      ]
+    },
+    "keepsakes": {
+      "columns": [
+        {
+          "id": "when",
+          "label": "When"
+        },
+        {
+          "id": "keepsake",
+          "label": "Keepsake"
+        },
+        {
+          "id": "weight",
+          "label": "Weight"
+        },
+        {
+          "id": "basis",
+          "label": "Basis"
+        },
+        {
+          "id": "about",
+          "label": "About"
+        },
+        {
+          "id": "kept",
+          "label": "Protected"
+        }
+      ],
+      "rows": []
+    },
+    "sentence": "Nothing written yet."
+  },
+  "journey.graph/1": {
+    "chains": [
+      {
+        "detail": "1.p.lantern_keeper",
+        "id": "c/lantern_keeper",
+        "kind": "person",
+        "title": "Oswin the Lamplighter"
+      },
+      {
+        "detail": "1.p.ferry_warden",
+        "id": "c/ferry_warden",
+        "kind": "person",
+        "title": "Merrit of the Ferry"
+      },
+      {
+        "id": "c/foes",
+        "kind": "boss",
+        "title": "Great foes"
+      },
+      {
+        "id": "c/others",
+        "kind": "boss",
+        "title": "Other foes felled"
+      }
+    ],
+    "links": [
+      {
+        "from": "e/102",
+        "kind": "with",
+        "to": "f/tower_sentinel"
+      }
+    ],
+    "nodes": [
+      {
+        "chain": "c/ferry_warden",
+        "detail": "1.p.ferry_warden",
+        "id": "p/ferry_warden",
+        "kind": "person",
+        "label": "Merrit of the Ferry",
+        "t": 3000,
+        "tip": "Met once"
+      },
+      {
+        "chain": "c/lantern_keeper",
+        "detail": "1.p.lantern_keeper",
+        "id": "p/lantern_keeper",
+        "kind": "person",
+        "label": "Oswin the Lamplighter",
+        "t": 600,
+        "tip": "Met 4 times"
+      },
+      {
+        "chain": "c/ferry_warden",
+        "detail": "1.e.102",
+        "id": "e/102",
+        "kind": "beside",
+        "label": "Fought beside Merrit of the Ferry",
+        "t": 4000
+      },
+      {
+        "chain": "c/lantern_keeper",
+        "detail": "1.e.105",
+        "id": "e/105",
+        "image": "j1.s105",
+        "kind": "talk",
+        "label": "A talk with Oswin the Lamplighter",
+        "t": 8900,
+        "tip": "6 lines"
+      },
+      {
+        "chain": "c/foes",
+        "detail": "1.f.tower_sentinel",
+        "id": "f/tower_sentinel",
+        "image": "j1.s103",
+        "kind": "boss",
+        "label": "A sentinel at the old tower",
+        "t": 3900,
+        "tip": "Faced once before it fell"
+      },
+      {
+        "chain": "c/others",
+        "detail": "1.f.b7100",
+        "id": "f/b7100",
+        "kind": "boss",
+        "label": "A foe felled",
+        "t": 9500,
+        "tip": "Felled at the first try"
+      }
+    ]
+  },
+  "journey.graph/2": {
+    "chains": [
+      {
+        "id": "c/foes",
+        "kind": "boss",
+        "title": "Great foes"
+      },
+      {
+        "detail": "2.p.lantern_keeper",
+        "id": "c/lantern_keeper",
+        "kind": "person",
+        "title": "Oswin the Lamplighter"
+      }
+    ],
+    "links": [],
+    "nodes": [
+      {
+        "chain": "c/lantern_keeper",
+        "detail": "2.p.lantern_keeper",
+        "id": "p/lantern_keeper",
+        "kind": "person",
+        "label": "Oswin the Lamplighter",
+        "t": 720,
+        "tip": "Met once"
+      },
+      {
+        "chain": "c/lantern_keeper",
+        "detail": "2.e.201",
+        "id": "e/201",
+        "kind": "beside",
+        "label": "Fought beside Oswin the Lamplighter",
+        "t": 690
+      },
+      {
+        "chain": "c/foes",
+        "detail": "2.f.tower_sentinel",
+        "id": "f/tower_sentinel",
+        "kind": "foe",
+        "label": "A sentinel at the old tower",
+        "t": 695,
+        "tip": "Faced once"
+      }
+    ]
+  },
+  "journey.step/1.e.105": {
+    "card": {
+      "items": [
+        {
+          "label": "What",
+          "value": "A talk with Oswin the Lamplighter"
+        },
+        {
+          "label": "When",
+          "value": "After 2 h 28 of play"
+        },
+        {
+          "label": "Of note",
+          "value": "6 lines"
+        }
+      ]
+    },
+    "memories": {
+      "columns": [
+        {
+          "id": "when",
+          "label": "When"
+        },
+        {
+          "id": "keepsake",
+          "label": "Keepsake"
+        },
+        {
+          "id": "basis",
+          "label": "Basis"
+        },
+        {
+          "id": "about",
+          "label": "About"
+        }
+      ],
+      "rows": [
+        {
+          "about": "You",
+          "basis": "Seen",
+          "id": "1",
+          "keepsake": "They asked whose lamp it was.",
+          "when": "15 min"
+        }
+      ]
+    },
+    "talks": {
+      "columns": [
+        {
+          "id": "when",
+          "label": "Ended"
+        },
+        {
+          "id": "lines",
+          "label": "Lines"
+        }
+      ],
+      "rows": [
+        {
+          "id": "105",
+          "lines": "6",
+          "when": "2 h 28"
+        }
+      ]
+    }
+  },
+  "journey.step/1.p.ferry_warden": {
+    "card": {
+      "items": [
+        {
+          "label": "Status",
+          "value": "Alive when last met"
+        },
+        {
+          "label": "Met",
+          "value": "Once, after 50 min of play"
+        }
+      ]
+    }
+  },
+  "journeys": {
+    "choices": [
+      {
+        "id": "2",
+        "label": "Slot 1 · Journey 2"
+      },
+      {
+        "id": "1",
+        "label": "Slot 1 · Journey 1"
+      },
+      {
+        "id": "c1-1",
+        "label": "Slot 4 · Journey 1"
+      }
+    ],
+    "current": "2"
+  },
+  "logs": [
+    {
+      "level": "info",
+      "line": "safety off_game=1 anticheat=0 protected_parent=0 modules=31 logging=1",
+      "seq": 1,
+      "time": "0:00:00"
+    },
+    {
+      "level": "info",
+      "line": "off_game state=open ms=95",
+      "seq": 2,
+      "time": "0:00:00"
+    }
+  ],
+  "memories/1": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Character"
+      },
+      {
+        "id": "keepsakes",
+        "label": "Keepsakes"
+      },
+      {
+        "id": "written",
+        "label": "Journal written"
+      }
+    ],
+    "rows": [
+      {
+        "id": "1.ferry_warden",
+        "keepsakes": "No keepsakes",
+        "name": "Merrit of the Ferry",
+        "written": "Not yet"
+      },
+      {
+        "id": "1.lantern_keeper",
+        "keepsakes": "1 keepsake",
+        "name": "Oswin the Lamplighter",
+        "written": "2 h 31"
+      }
+    ]
+  },
+  "memories/2": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Character"
+      },
+      {
+        "id": "keepsakes",
+        "label": "Keepsakes"
+      },
+      {
+        "id": "written",
+        "label": "Journal written"
+      }
+    ],
+    "rows": [
+      {
+        "id": "2.lantern_keeper",
+        "keepsakes": "No keepsakes",
+        "name": "Oswin the Lamplighter",
+        "written": "Not yet"
+      }
+    ]
+  },
+  "memory.state": {
+    "can_forget": false,
+    "sentence": "3 backups, the newest of 27 November 2026, 14:05."
+  },
+  "met/1.met.ferry_warden": {
+    "heard": {
+      "items": []
+    },
+    "sentence": "Alive when last met. Met once, after 50 min of play."
+  },
+  "met/1.met.lantern_keeper": {},
+  "met/1.persona.ferryman": {},
+  "met/1.persona.weaver": {},
+  "met/2.met.lantern_keeper": {},
+  "met/2.persona.ferryman": {},
+  "met/2.persona.weaver": {},
+  "named.journey/1": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Name"
+      },
+      {
+        "id": "role",
+        "label": "What they do"
+      }
+    ],
+    "rows": [
+      {
+        "group": "People you have met",
+        "id": "met.ferry_warden",
+        "name": "Merrit of the Ferry"
+      },
+      {
+        "group": "People you have met",
+        "id": "met.lantern_keeper",
+        "name": "Oswin the Lamplighter"
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.ferryman",
+        "name": "Old Bram",
+        "role": "A ferryman on the grey river"
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.weaver",
+        "name": "Ysolde",
+        "role": "A weaver of fishing nets"
+      }
+    ]
+  },
+  "named.journey/2": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Name"
+      },
+      {
+        "id": "role",
+        "label": "What they do"
+      }
+    ],
+    "rows": [
+      {
+        "group": "People you have met",
+        "id": "met.lantern_keeper",
+        "name": "Oswin the Lamplighter"
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.ferryman",
+        "name": "Old Bram",
+        "role": "A ferryman on the grey river"
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.weaver",
+        "name": "Ysolde",
+        "role": "A weaver of fishing nets"
+      }
+    ]
+  },
+  "named.list": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Name"
+      },
+      {
+        "id": "role",
+        "label": "What they do"
+      }
+    ],
+    "rows": [
+      {
+        "group": "People you have met",
+        "id": "met.lantern_keeper",
+        "name": "Oswin the Lamplighter"
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.ferryman",
+        "name": "Old Bram",
+        "role": "A ferryman on the grey river"
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.weaver",
+        "name": "Ysolde",
+        "role": "A weaver of fishing nets"
+      }
+    ]
+  },
+  "named/persona.ferryman": {
+    "items": [
+      {
+        "label": "What anyone sees of them",
+        "value": "A stooped man in an oilskin coat who poles a flat boat across the river for a coin."
+      },
+      {
+        "label": "What they do",
+        "value": "A ferryman on the grey river"
+      },
+      {
+        "label": "What they like to talk about",
+        "value": "the river's moods; coins and what they buy; the weather over the water"
+      },
+      {
+        "label": "How they speak",
+        "value": "Everyday, with old idiom"
+      },
+      {
+        "label": "News",
+        "value": "Speaks of news that touches them or you"
+      }
+    ]
+  },
+  "named/persona.weaver": {
+    "items": [
+      {
+        "label": "What anyone sees of them",
+        "value": "A quick-handed woman mending nets on a jetty, who looks up only when a stranger stops."
+      },
+      {
+        "label": "What they do",
+        "value": "A weaver of fishing nets"
+      },
+      {
+        "label": "What they like to talk about",
+        "value": "knots and the hands that tie them; the catch this season"
+      },
+      {
+        "label": "How they speak",
+        "value": "Formal and measured"
+      }
+    ]
+  },
+  "pacing.words": {
+    "sentence": "Default, unchanged."
+  },
+  "payload/2": {
+    "blocks": [
+      {
+        "heading": "Sent",
+        "level": 2
+      },
+      {
+        "paragraph": "Provider: openrouter."
+      },
+      {
+        "code": "max_tokens: 60\nmodel: talker-small\nreasoning: {\"enabled\":false}\nstream: true\nstream_options: {\"include_usage\":true}\ntemperature: 0.2"
+      },
+      {
+        "heading": "1. System",
+        "level": 3
+      },
+      {
+        "code": "You are a voice check. Answer in one short sentence."
+      },
+      {
+        "heading": "2. User",
+        "level": 3
+      },
+      {
+        "code": "Say that the lamps are lit."
+      },
+      {
+        "column": true
+      },
+      {
+        "heading": "Received",
+        "level": 2
+      },
+      {
+        "heading": "Answer",
+        "level": 3
+      },
+      {
+        "code": "The lamps are lit."
+      },
+      {
+        "list": [
+          "Finish reason: stop",
+          "Tokens: 88 in, 18 out",
+          "Time: the answer began after 0.42 s; 0.59 s in all",
+          "Ended: Answered."
+        ]
+      }
+    ],
+    "title": "0:11:30 · self-test"
+  },
+  "payload/3": {
+    "blocks": [
+      {
+        "heading": "Sent",
+        "level": 2
+      },
+      {
+        "paragraph": "Provider: openrouter."
+      },
+      {
+        "code": "max_tokens: 120\nmodel: talker-small\nreasoning: {\"enabled\":false}\nresponse_format: {\"json_schema\":{\"name\":\"lamp\",\"schema\":{\"properties\":{\"bright\":{\"type\":\"integer\"},\"colour\":{\"type\":\"string\"}},\"type\":\"object\"}},\"type\":\"json_schema\"}\nstream: true\nstream_options: {\"include_usage\":true}\ntemperature: 0.2"
+      },
+      {
+        "heading": "1. System",
+        "level": 3
+      },
+      {
+        "code": "Answer with JSON alone, as the schema asks."
+      },
+      {
+        "heading": "2. User",
+        "level": 3
+      },
+      {
+        "code": "Give the colour of a lamp's flame and how bright it burns, from 1 to 5."
+      },
+      {
+        "column": true
+      },
+      {
+        "heading": "Received",
+        "level": 2
+      },
+      {
+        "heading": "Answer",
+        "level": 3
+      },
+      {
+        "code": "{\"colour\": \"amber\", \"bright\": 3}"
+      },
+      {
+        "list": [
+          "Finish reason: stop",
+          "Tokens: 96 in, 24 out",
+          "Time: the answer began after 0.38 s; 1.02 s in all",
+          "Ended: Answered."
+        ]
+      }
+    ],
+    "title": "0:11:30 · self-test"
+  },
+  "payloads": {
+    "columns": [
+      {
+        "dot": "ended_tone",
+        "id": "call",
+        "label": "Call",
+        "tag": "job",
+        "tag_tone": "job_tone"
+      },
+      {
+        "id": "who",
+        "label": "Speaker"
+      },
+      {
+        "id": "model",
+        "label": "Model"
+      },
+      {
+        "id": "first",
+        "label": "First words",
+        "numeric": true,
+        "tone": "first_tone"
+      },
+      {
+        "id": "total",
+        "label": "In all",
+        "numeric": true
+      },
+      {
+        "id": "tokens",
+        "label": "Tokens",
+        "numeric": true
+      },
+      {
+        "id": "ended",
+        "label": "Ended",
+        "tone": "ended_tone"
+      },
+      {
+        "id": "time",
+        "label": "Time",
+        "numeric": true
+      }
+    ],
+    "rows": [
+      {
+        "at_ms": 705000,
+        "call": "model list",
+        "ended": "answered",
+        "ended_tone": "moss",
+        "id": "5",
+        "model": "lantern-box",
+        "time": "0:11:45",
+        "total": "0.14 s",
+        "total_ms": 140
+      },
+      {
+        "at_ms": 705000,
+        "call": "model list",
+        "ended": "answered",
+        "ended_tone": "moss",
+        "id": "4",
+        "model": "openrouter",
+        "time": "0:11:45",
+        "total": "0.61 s",
+        "total_ms": 610
+      },
+      {
+        "at_ms": 690900,
+        "call": "self-test",
+        "ended": "answered",
+        "ended_tone": "moss",
+        "first": "0.38 s",
+        "first_ms": 380,
+        "id": "3",
+        "job": "Try-out",
+        "model": "talker-small",
+        "time": "0:11:30",
+        "tokens": "120",
+        "tokens_sum": 120,
+        "total": "1.02 s",
+        "total_ms": 1020
+      },
+      {
+        "at_ms": 690300,
+        "call": "self-test",
+        "ended": "answered",
+        "ended_tone": "moss",
+        "first": "0.42 s",
+        "first_ms": 420,
+        "id": "2",
+        "job": "Try-out",
+        "model": "talker-small",
+        "time": "0:11:30",
+        "tokens": "106",
+        "tokens_sum": 106,
+        "total": "0.59 s",
+        "total_ms": 590
+      },
+      {
+        "at_ms": 690000,
+        "call": "self-test",
+        "ended": "answered",
+        "ended_tone": "moss",
+        "id": "1",
+        "model": "openrouter",
+        "time": "0:11:30",
+        "total": "0.30 s",
+        "total_ms": 300
+      }
+    ]
+  },
+  "profiles/persona.ferryman": {
+    "draft_help": "Sends your rough notes, and your notes when you revise, to cloud-one, and nothing of the game.",
+    "fields": [
+      {
+        "help": "One paragraph in your own words: how they speak and carry themselves. It joins the end of their voice in every conversation.",
+        "id": "instructions",
+        "kind": "prose",
+        "label": "Your notes on how they speak",
+        "max_chars": 210,
+        "max_words": 35,
+        "nullable": true,
+        "value": null
+      },
+      {
+        "help": "Short phrases, not sentences or questions. Yours take the place of the shipped list.",
+        "id": "subjects",
+        "kind": "list",
+        "label": "What they like to talk about",
+        "max_chars": 50,
+        "max_items": 8,
+        "max_words": 10,
+        "nullable": true,
+        "reference": [
+          "the river's moods",
+          "coins and what they buy",
+          "the weather over the water"
+        ],
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "Old and stately",
+            "value": "archaic-regal"
+          },
+          {
+            "label": "Formal and measured",
+            "value": "formal"
+          },
+          {
+            "label": "Everyday, with old idiom",
+            "value": "colloquial"
+          },
+          {
+            "label": "Broken, in fragments",
+            "value": "broken"
+          },
+          {
+            "label": "Chanting, in refrains",
+            "value": "chant"
+          }
+        ],
+        "help": "The manner of their speech. Left unset, they keep their own.",
+        "id": "register",
+        "kind": "choice",
+        "label": "How they speak",
+        "nullable": true,
+        "reference": "Everyday, with old idiom",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "help": "The most words a reply of theirs may have.",
+        "id": "reply_words_max",
+        "kind": "number",
+        "label": "Longest reply, in words",
+        "max": 60,
+        "min": 10,
+        "nullable": true,
+        "reference": "30",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 0,
+    "saved": false,
+    "state": {
+      "line": "Your notes go in a file of your own; EldenNet's own profile is never changed.",
+      "tone": "glint",
+      "word": "Not written yet"
+    },
+    "target": "persona.ferryman"
+  },
+  "profiles/persona.weaver": {
+    "draft_help": "Sends your rough notes, and your notes when you revise, to cloud-one, and nothing of the game.",
+    "fields": [
+      {
+        "help": "One paragraph in your own words: how they speak and carry themselves. It joins the end of their voice in every conversation.",
+        "id": "instructions",
+        "kind": "prose",
+        "label": "Your notes on how they speak",
+        "max_chars": 210,
+        "max_words": 35,
+        "nullable": true,
+        "value": "Counts under her breath while she works, and loses count when someone interrupts."
+      },
+      {
+        "help": "Short phrases, not sentences or questions. Yours take the place of the shipped list.",
+        "id": "subjects",
+        "kind": "list",
+        "label": "What they like to talk about",
+        "max_chars": 50,
+        "max_items": 8,
+        "max_words": 10,
+        "nullable": true,
+        "reference": [
+          "knots and the hands that tie them",
+          "the catch this season"
+        ],
+        "reference_label": "As shipped",
+        "value": [
+          "knots and the hands that tie them",
+          "old songs of the jetty"
+        ]
+      },
+      {
+        "choices": [
+          {
+            "label": "Old and stately",
+            "value": "archaic-regal"
+          },
+          {
+            "label": "Formal and measured",
+            "value": "formal"
+          },
+          {
+            "label": "Everyday, with old idiom",
+            "value": "colloquial"
+          },
+          {
+            "label": "Broken, in fragments",
+            "value": "broken"
+          },
+          {
+            "label": "Chanting, in refrains",
+            "value": "chant"
+          }
+        ],
+        "help": "The manner of their speech. Left unset, they keep their own.",
+        "id": "register",
+        "kind": "choice",
+        "label": "How they speak",
+        "nullable": true,
+        "reference": "Formal and measured",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "help": "The most words a reply of theirs may have.",
+        "id": "reply_words_max",
+        "kind": "number",
+        "label": "Longest reply, in words",
+        "max": 60,
+        "min": 10,
+        "nullable": true,
+        "reference": "40",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 3,
+    "state": {
+      "line": "Your notes are used from their next line. Check shows the warnings.",
+      "tone": "ember",
+      "word": "Saved, with warnings"
+    },
+    "target": "persona.weaver"
+  },
+  "providers": {
+    "own": {
+      "columns": [
+        {
+          "id": "name",
+          "label": "Server"
+        },
+        {
+          "id": "address",
+          "label": "Address"
+        },
+        {
+          "id": "state",
+          "label": "How it stands",
+          "tone": "state_tone"
+        },
+        {
+          "id": "models",
+          "label": "Models"
+        },
+        {
+          "drawer": true,
+          "id": "jobs",
+          "label": "Jobs"
+        },
+        {
+          "drawer": true,
+          "id": "answered",
+          "label": "Last answered"
+        }
+      ],
+      "rows": [
+        {
+          "address": "http://127.0.0.1:1234/v1",
+          "answered": "0:11:45",
+          "id": "lantern-box",
+          "jobs": "Memory",
+          "key": "none",
+          "models": "lantern-keeper loaded, 1 more",
+          "name": "Lantern box",
+          "state": "Answers at once",
+          "state_tone": "moss"
+        }
+      ]
+    },
+    "services": {
+      "columns": [
+        {
+          "id": "name",
+          "label": "Service"
+        },
+        {
+          "id": "key",
+          "label": "Key"
+        },
+        {
+          "id": "state",
+          "label": "How it stands",
+          "tone": "state_tone"
+        },
+        {
+          "id": "models",
+          "label": "Models"
+        },
+        {
+          "drawer": true,
+          "id": "address",
+          "label": "Address"
+        },
+        {
+          "drawer": true,
+          "id": "jobs",
+          "label": "Jobs"
+        },
+        {
+          "drawer": true,
+          "id": "answered",
+          "label": "Last answered"
+        }
+      ],
+      "rows": [
+        {
+          "address": "https://router.example.invalid/api/v1",
+          "answered": "0:11:40",
+          "id": "openrouter",
+          "jobs": "Dialogue, Combat, Target selector, Actions",
+          "key": "set",
+          "models": "214 models",
+          "name": "OpenRouter",
+          "state": "Answers in 0.6 s",
+          "state_tone": "moss"
+        }
+      ]
+    }
+  },
+  "report": {
+    "parts": [
+      {
+        "fields": [
+          {
+            "label": "EldenNet",
+            "value": "0.1.0"
+          },
+          {
+            "label": "Build",
+            "value": "0.1.0"
+          },
+          {
+            "label": "GraceUI",
+            "value": "0.2.12"
+          },
+          {
+            "label": "GraceUI needed",
+            "value": "0.2.12 or later"
+          },
+          {
+            "label": "Game build, last played",
+            "value": "3.14.15.0"
+          }
+        ],
+        "id": "versions",
+        "included": true,
+        "label": "Versions",
+        "optional": false
+      },
+      {
+        "fields": [
+          {
+            "label": "State",
+            "value": "Game closed"
+          },
+          {
+            "label": "AI",
+            "value": "Dialogue is ready for when you play. Try every job checks every provider now."
+          },
+          {
+            "label": "The log",
+            "value": "Writing"
+          }
+        ],
+        "id": "state",
+        "included": true,
+        "label": "State",
+        "optional": false
+      },
+      {
+        "fields": [
+          {
+            "label": "Settings file",
+            "value": "Read"
+          },
+          {
+            "label": "All 84",
+            "value": "As shipped"
+          }
+        ],
+        "id": "settings",
+        "included": true,
+        "label": "Settings",
+        "optional": true
+      },
+      {
+        "fields": [
+          {
+            "label": "Personas",
+            "value": "2"
+          },
+          {
+            "label": "Cards",
+            "value": "3"
+          },
+          {
+            "label": "Knowledge",
+            "value": "Included"
+          },
+          {
+            "label": "Event rules",
+            "value": "Included"
+          },
+          {
+            "label": "Your overrides",
+            "value": "3 files: 2 loaded and 1 refused"
+          },
+          {
+            "label": "Turned off",
+            "value": "1 persona and 1 card"
+          },
+          {
+            "label": "Loads this session",
+            "value": "1; the last: Loaded, with 2 warnings"
+          },
+          {
+            "label": "Your notes on characters",
+            "value": "1 character"
+          }
+        ],
+        "id": "content",
+        "included": true,
+        "label": "Content",
+        "optional": true
+      },
+      {
+        "fields": [
+          {
+            "code": true,
+            "label": "Newest lines",
+            "value": "0:00:00  boot pid=4242 dll=eldennet.dll\n0:00:00  gate result=passed game=redacted ms=11\n0:01:01  change what=phase to=in_world\n0:20:00  tripped group=camera"
+          }
+        ],
+        "id": "log",
+        "included": true,
+        "label": "The last game's log",
+        "optional": true
+      }
+    ],
+    "share": {
+      "blocked": "Say what happened first: write it above, then press Add to the report."
+    }
+  },
+  "saved": {
+    "columns": [
+      {
+        "id": "slot",
+        "label": "Save slot"
+      },
+      {
+        "id": "journey",
+        "label": "Journey"
+      },
+      {
+        "id": "time",
+        "label": "Play time"
+      },
+      {
+        "id": "played",
+        "label": "Last played"
+      },
+      {
+        "id": "now",
+        "label": "Now"
+      }
+    ],
+    "rows": [
+      {
+        "id": "c0",
+        "journey": "Journey 2",
+        "now": "Shown now",
+        "played": "27 November 2026, 14:05",
+        "slot": "Slot 1",
+        "time": "2 h 40"
+      },
+      {
+        "id": "c1",
+        "journey": "Journey 1",
+        "played": "20 November 2026, 21:40",
+        "slot": "Slot 4",
+        "time": "21 min"
+      },
+      {
+        "id": "c2",
+        "now": "Opens after you next play it",
+        "played": "2 October 2026, 09:12",
+        "slot": "Slot 2"
+      },
+      {
+        "id": "c3",
+        "now": "Cannot be read",
+        "played": "14 September 2026, 18:00",
+        "slot": "Slot 3"
+      }
+    ]
+  },
+  "selftest": {
+    "checks": [
+      {
+        "detail": "First words after 0.7 s: quick enough for a conversation.",
+        "label": "Dialogue",
+        "state": "pass"
+      },
+      {
+        "detail": "Works. These lines are written ahead, so their speed does not matter.",
+        "label": "Combat",
+        "state": "pass"
+      },
+      {
+        "detail": "Answers in 0.6 s.",
+        "label": "Target selector",
+        "state": "pass"
+      },
+      {
+        "detail": "Works, but slowly: 21 s for a few words. Characters may remember a talk late.",
+        "label": "Memory",
+        "state": "warn"
+      }
+    ],
+    "sentence": "Every job gets an answer."
+  },
+  "space.state": {
+    "greyed": {}
+  },
+  "status": {
+    "page": "system.status",
+    "reason": "Elden Ring is closed: these pages show what EldenNet has saved.",
+    "sentence": "Elden Ring is closed: these pages show what EldenNet has saved. Shown now: Slot 1, last played 27 November 2026, 14:05. Until you play again, you can read through History, set up your models, and write your notes on characters.",
+    "tone": "glint",
+    "word": "Game closed"
+  },
+  "system.status": {
+    "checks": [
+      {
+        "label": "All 2 parts pass",
+        "state": "pass"
+      }
+    ],
+    "compatibility": {
+      "checks": [
+        {
+          "label": "EldenNet 0.1.0",
+          "state": "pass"
+        },
+        {
+          "detail": "EldenNet needs GraceUI 0.2.12 or later",
+          "label": "GraceUI 0.2.12",
+          "state": "pass"
+        }
+      ]
+    },
+    "items": [
+      {
+        "label": "State",
+        "value": "Game closed"
+      },
+      {
+        "label": "Why",
+        "value": "Elden Ring is closed: these pages show what EldenNet has saved."
+      },
+      {
+        "label": "Game build, last played",
+        "value": "3.14.15.0"
+      }
+    ],
+    "passed": {
+      "checks": [
+        {
+          "detail": "Writing",
+          "label": "The log",
+          "state": "pass"
+        },
+        {
+          "detail": "Connected, version 0.2.12",
+          "label": "GraceUI",
+          "state": "pass"
+        }
+      ]
+    }
+  },
+  "types.list": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Type"
+      },
+      {
+        "id": "speaks",
+        "label": "Speech"
+      },
+      {
+        "id": "yours",
+        "label": "Your changes"
+      },
+      {
+        "drawer": true,
+        "id": "kind",
+        "label": "Kind"
+      }
+    ],
+    "rows": [
+      {
+        "id": "kind.named",
+        "kind": "Named characters",
+        "name": "All of them",
+        "speaks": "Speaks",
+        "yours": ""
+      },
+      {
+        "id": "persona.ferryman",
+        "kind": "Named characters",
+        "name": "Old Bram",
+        "speaks": "Speaks",
+        "yours": ""
+      },
+      {
+        "id": "persona.weaver",
+        "kind": "Named characters",
+        "name": "Ysolde",
+        "speaks": "Speaks",
+        "yours": ""
+      },
+      {
+        "id": "kind.humanoid",
+        "kind": "Humanoids",
+        "name": "All of them",
+        "speaks": "Speaks",
+        "yours": ""
+      },
+      {
+        "id": "card.river_warden",
+        "kind": "Humanoids",
+        "name": "River warden",
+        "speaks": "Speaks",
+        "yours": ""
+      },
+      {
+        "id": "kind.summon",
+        "kind": "Summons",
+        "name": "All of them",
+        "speaks": "Differs by type",
+        "yours": ""
+      },
+      {
+        "id": "summon.spirit",
+        "kind": "Summons",
+        "name": "Summoned spirit",
+        "speaks": "Silent",
+        "yours": ""
+      },
+      {
+        "id": "unknown",
+        "kind": "Others",
+        "name": "Unknown",
+        "speaks": "Never",
+        "yours": ""
+      }
+    ]
+  },
+  "types.moments/card.river_warden": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.engaged",
+        "kind": "choice",
+        "label": "Enters a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.struck_hard",
+        "kind": "choice",
+        "label": "Takes a heavy blow",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.low_hp",
+        "kind": "choice",
+        "label": "Badly hurt",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.ally_fell",
+        "kind": "choice",
+        "label": "Sees one of their own fall",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.answer",
+        "kind": "choice",
+        "label": "Answers a line they heard",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "card.river_warden"
+  },
+  "types.moments/kind.humanoid": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.engaged",
+        "kind": "choice",
+        "label": "Enters a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.struck_hard",
+        "kind": "choice",
+        "label": "Takes a heavy blow",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.low_hp",
+        "kind": "choice",
+        "label": "Badly hurt",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.ally_fell",
+        "kind": "choice",
+        "label": "Sees one of their own fall",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.answer",
+        "kind": "choice",
+        "label": "Answers a line they heard",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "kind.humanoid"
+  },
+  "types.moments/kind.named": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.engaged",
+        "kind": "choice",
+        "label": "Enters a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.struck_hard",
+        "kind": "choice",
+        "label": "Takes a heavy blow",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.low_hp",
+        "kind": "choice",
+        "label": "Badly hurt",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.ally_fell",
+        "kind": "choice",
+        "label": "Sees one of their own fall",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.answer",
+        "kind": "choice",
+        "label": "Answers a line they heard",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "kind.named"
+  },
+  "types.moments/kind.summon": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.engaged",
+        "kind": "choice",
+        "label": "Enters a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.struck_hard",
+        "kind": "choice",
+        "label": "Takes a heavy blow",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.low_hp",
+        "kind": "choice",
+        "label": "Badly hurt",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.ally_fell",
+        "kind": "choice",
+        "label": "Sees one of their own fall",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.answer",
+        "kind": "choice",
+        "label": "Answers a line they heard",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "kind.summon"
+  },
+  "types.moments/persona.ferryman": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.engaged",
+        "kind": "choice",
+        "label": "Enters a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.struck_hard",
+        "kind": "choice",
+        "label": "Takes a heavy blow",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.low_hp",
+        "kind": "choice",
+        "label": "Badly hurt",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.ally_fell",
+        "kind": "choice",
+        "label": "Sees one of their own fall",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.answer",
+        "kind": "choice",
+        "label": "Answers a line they heard",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "persona.ferryman"
+  },
+  "types.moments/persona.weaver": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.engaged",
+        "kind": "choice",
+        "label": "Enters a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.struck_hard",
+        "kind": "choice",
+        "label": "Takes a heavy blow",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.low_hp",
+        "kind": "choice",
+        "label": "Badly hurt",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.ally_fell",
+        "kind": "choice",
+        "label": "Sees one of their own fall",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.answer",
+        "kind": "choice",
+        "label": "Answers a line they heard",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "persona.weaver"
+  },
+  "types.moments/summon.spirit": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.engaged",
+        "kind": "choice",
+        "label": "Enters a fight",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.struck_hard",
+        "kind": "choice",
+        "label": "Takes a heavy blow",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.low_hp",
+        "kind": "choice",
+        "label": "Badly hurt",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.ally_fell",
+        "kind": "choice",
+        "label": "Sees one of their own fall",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.answer",
+        "kind": "choice",
+        "label": "Answers a line they heard",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "summon.spirit"
+  },
+  "types.notes/card.river_warden": {
+    "draft_help": "Sends your rough notes, and your notes when you revise, to cloud-one, and nothing of the game.",
+    "fields": [
+      {
+        "help": "One paragraph in your own words: how they speak and carry themselves. A model reads it when it prepares lines for them; their shipped lines stay as they are.",
+        "id": "instructions",
+        "kind": "prose",
+        "label": "Your notes on how they speak",
+        "max_chars": 210,
+        "max_words": 35,
+        "nullable": true,
+        "value": null
+      },
+      {
+        "help": "Short phrases, not sentences or questions: what a quiet moment may turn them to. Yours take the place of the shipped list.",
+        "id": "subjects",
+        "kind": "list",
+        "label": "What they like to talk about",
+        "max_chars": 50,
+        "max_items": 8,
+        "max_words": 10,
+        "nullable": true,
+        "reference": [
+          "the cold off the water",
+          "boats that never came back"
+        ],
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "Old and stately",
+            "value": "archaic-regal"
+          },
+          {
+            "label": "Formal and measured",
+            "value": "formal"
+          },
+          {
+            "label": "Everyday, with old idiom",
+            "value": "colloquial"
+          },
+          {
+            "label": "Broken, in fragments",
+            "value": "broken"
+          },
+          {
+            "label": "Chanting, in refrains",
+            "value": "chant"
+          }
+        ],
+        "help": "The manner of their speech. Left unset, they keep their own.",
+        "id": "register",
+        "kind": "choice",
+        "label": "How they speak",
+        "nullable": true,
+        "reference": "Everyday, with old idiom",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "help": "The most words a prepared line of theirs may have.",
+        "id": "bark_words_max",
+        "kind": "number",
+        "label": "Longest line, in words",
+        "max": 12,
+        "min": 6,
+        "nullable": true,
+        "reference": "10",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 0,
+    "saved": false,
+    "state": {
+      "line": "Your notes go in a file of your own; EldenNet's own profile is never changed.",
+      "tone": "glint",
+      "word": "Not written yet"
+    },
+    "target": "card.river_warden"
+  },
+  "types.notes/kind.humanoid": {
+    "fields": [],
+    "rev": 1,
+    "state": {
+      "line": "Notes are written for one type at a time: choose one of the types below.",
+      "tone": "mute",
+      "word": "No notes here"
+    },
+    "target": "kind.humanoid"
+  },
+  "types.notes/kind.named": {
+    "fields": [],
+    "rev": 1,
+    "state": {
+      "line": "Notes are written for one type at a time: choose one of the types below.",
+      "tone": "mute",
+      "word": "No notes here"
+    },
+    "target": "kind.named"
+  },
+  "types.notes/kind.summon": {
+    "fields": [],
+    "rev": 1,
+    "state": {
+      "line": "Notes are written for one type at a time: choose one of the types below.",
+      "tone": "mute",
+      "word": "No notes here"
+    },
+    "target": "kind.summon"
+  },
+  "types.notes/persona.ferryman": {
+    "fields": [],
+    "rev": 1,
+    "state": {
+      "line": "Their notes are on Named NPCs.",
+      "tone": "mute",
+      "word": "No notes here"
+    },
+    "target": "persona.ferryman"
+  },
+  "types.notes/persona.weaver": {
+    "fields": [],
+    "rev": 1,
+    "state": {
+      "line": "Their notes are on Named NPCs.",
+      "tone": "mute",
+      "word": "No notes here"
+    },
+    "target": "persona.weaver"
+  },
+  "types.notes/summon.spirit": {
+    "fields": [],
+    "rev": 1,
+    "state": {
+      "line": "Nothing gives them lines in this version, so notes would change nothing.",
+      "tone": "mute",
+      "word": "No notes here"
+    },
+    "target": "summon.spirit"
+  },
+  "types.notes/unknown": {
+    "fields": [],
+    "rev": 1,
+    "state": {
+      "line": "EldenNet cannot tell who this is, so there is nothing to write.",
+      "tone": "mute",
+      "word": "No notes here"
+    },
+    "target": "unknown"
+  },
+  "types/card.river_warden": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "Off, they say nothing: no replies, no calls in a fight, no remarks.",
+        "id": "dialogue",
+        "kind": "choice",
+        "label": "Speaks at all",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet you as you come near, never while they are hostile.",
+        "id": "greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet others and answer a line they heard.",
+        "id": "npc_to_npc",
+        "kind": "choice",
+        "label": "Talks with others",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may say what is on their mind, with nobody asking.",
+        "id": "autonomy",
+        "kind": "choice",
+        "label": "Speaks their own thoughts",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out in a fight.",
+        "id": "combat",
+        "kind": "choice",
+        "label": "Speaks in a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out while a great foe is fought.",
+        "id": "boss_fight",
+        "kind": "choice",
+        "label": "Speaks in a great foe's fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may speak of poison, frost and the rest. Waits on a game check.",
+        "id": "status_reactions",
+        "kind": "choice",
+        "label": "Speaks of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know when they are wounded or in a fight.",
+        "id": "self_awareness",
+        "kind": "choice",
+        "label": "Knows how they are",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know of the statuses they and others suffer. Waits on a game check.",
+        "id": "status_awareness",
+        "kind": "choice",
+        "label": "Knows of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "tts",
+        "kind": "choice",
+        "label": "Spoken voice",
+        "locked": "for a later version: this one has no spoken voices.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "actions",
+        "kind": "choice",
+        "label": "Acts",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "gestures",
+        "kind": "choice",
+        "label": "Gestures",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "sentence": "What you set here holds for this type alone. They say short lines, prepared or written ahead.",
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "card.river_warden"
+  },
+  "types/kind.humanoid": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "Off, they say nothing: no replies, no calls in a fight, no remarks.",
+        "id": "dialogue",
+        "kind": "choice",
+        "label": "Speaks at all",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet you as you come near, never while they are hostile.",
+        "id": "greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet others and answer a line they heard.",
+        "id": "npc_to_npc",
+        "kind": "choice",
+        "label": "Talks with others",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may say what is on their mind, with nobody asking.",
+        "id": "autonomy",
+        "kind": "choice",
+        "label": "Speaks their own thoughts",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out in a fight.",
+        "id": "combat",
+        "kind": "choice",
+        "label": "Speaks in a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out while a great foe is fought.",
+        "id": "boss_fight",
+        "kind": "choice",
+        "label": "Speaks in a great foe's fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may speak of poison, frost and the rest. Waits on a game check.",
+        "id": "status_reactions",
+        "kind": "choice",
+        "label": "Speaks of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know when they are wounded or in a fight.",
+        "id": "self_awareness",
+        "kind": "choice",
+        "label": "Knows how they are",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know of the statuses they and others suffer. Waits on a game check.",
+        "id": "status_awareness",
+        "kind": "choice",
+        "label": "Knows of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "tts",
+        "kind": "choice",
+        "label": "Spoken voice",
+        "locked": "for a later version: this one has no spoken voices.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "actions",
+        "kind": "choice",
+        "label": "Acts",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "gestures",
+        "kind": "choice",
+        "label": "Gestures",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "sentence": "What you set here holds for every humanoid you have not set by itself.",
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "kind.humanoid"
+  },
+  "types/kind.named": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "Off, they say nothing: no replies, no calls in a fight, no remarks.",
+        "id": "dialogue",
+        "kind": "choice",
+        "label": "Speaks at all",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet you as you come near, never while they are hostile.",
+        "id": "greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet others and answer a line they heard.",
+        "id": "npc_to_npc",
+        "kind": "choice",
+        "label": "Talks with others",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may say what is on their mind, with nobody asking.",
+        "id": "autonomy",
+        "kind": "choice",
+        "label": "Speaks their own thoughts",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may raise what they have heard has happened.",
+        "id": "news",
+        "kind": "choice",
+        "label": "Brings up news",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may bring up business of their own with you.",
+        "id": "stage_talk",
+        "kind": "choice",
+        "label": "Has business with you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out in a fight.",
+        "id": "combat",
+        "kind": "choice",
+        "label": "Speaks in a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out while a great foe is fought.",
+        "id": "boss_fight",
+        "kind": "choice",
+        "label": "Speaks in a great foe's fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may speak of poison, frost and the rest. Waits on a game check.",
+        "id": "status_reactions",
+        "kind": "choice",
+        "label": "Speaks of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know when they are wounded or in a fight.",
+        "id": "self_awareness",
+        "kind": "choice",
+        "label": "Knows how they are",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know of the statuses they and others suffer. Waits on a game check.",
+        "id": "status_awareness",
+        "kind": "choice",
+        "label": "Knows of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "tts",
+        "kind": "choice",
+        "label": "Spoken voice",
+        "locked": "for a later version: this one has no spoken voices.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "actions",
+        "kind": "choice",
+        "label": "Acts",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "gestures",
+        "kind": "choice",
+        "label": "Gestures",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "sentence": "What you set here holds for every named character you have not set by itself.",
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "kind.named"
+  },
+  "types/kind.summon": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "Off, they say nothing: no replies, no calls in a fight, no remarks.",
+        "id": "dialogue",
+        "kind": "choice",
+        "label": "Speaks at all",
+        "nullable": true,
+        "reference": "Differs by type",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet you as you come near, never while they are hostile.",
+        "id": "greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet others and answer a line they heard.",
+        "id": "npc_to_npc",
+        "kind": "choice",
+        "label": "Talks with others",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may say what is on their mind, with nobody asking.",
+        "id": "autonomy",
+        "kind": "choice",
+        "label": "Speaks their own thoughts",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out in a fight.",
+        "id": "combat",
+        "kind": "choice",
+        "label": "Speaks in a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out while a great foe is fought.",
+        "id": "boss_fight",
+        "kind": "choice",
+        "label": "Speaks in a great foe's fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may speak of poison, frost and the rest. Waits on a game check.",
+        "id": "status_reactions",
+        "kind": "choice",
+        "label": "Speaks of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know when they are wounded or in a fight.",
+        "id": "self_awareness",
+        "kind": "choice",
+        "label": "Knows how they are",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know of the statuses they and others suffer. Waits on a game check.",
+        "id": "status_awareness",
+        "kind": "choice",
+        "label": "Knows of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "tts",
+        "kind": "choice",
+        "label": "Spoken voice",
+        "locked": "for a later version: this one has no spoken voices.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "actions",
+        "kind": "choice",
+        "label": "Acts",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "gestures",
+        "kind": "choice",
+        "label": "Gestures",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "sentence": "What you set here holds for every summon you have not set by itself. Nothing gives them a voice in this version.",
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "kind.summon"
+  },
+  "types/persona.ferryman": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "Off, they say nothing: no replies, no calls in a fight, no remarks.",
+        "id": "dialogue",
+        "kind": "choice",
+        "label": "Speaks at all",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet you as you come near, never while they are hostile.",
+        "id": "greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet others and answer a line they heard.",
+        "id": "npc_to_npc",
+        "kind": "choice",
+        "label": "Talks with others",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may say what is on their mind, with nobody asking.",
+        "id": "autonomy",
+        "kind": "choice",
+        "label": "Speaks their own thoughts",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may raise what they have heard has happened.",
+        "id": "news",
+        "kind": "choice",
+        "label": "Brings up news",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may bring up business of their own with you.",
+        "id": "stage_talk",
+        "kind": "choice",
+        "label": "Has business with you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out in a fight.",
+        "id": "combat",
+        "kind": "choice",
+        "label": "Speaks in a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out while a great foe is fought.",
+        "id": "boss_fight",
+        "kind": "choice",
+        "label": "Speaks in a great foe's fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may speak of poison, frost and the rest. Waits on a game check.",
+        "id": "status_reactions",
+        "kind": "choice",
+        "label": "Speaks of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know when they are wounded or in a fight.",
+        "id": "self_awareness",
+        "kind": "choice",
+        "label": "Knows how they are",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know of the statuses they and others suffer. Waits on a game check.",
+        "id": "status_awareness",
+        "kind": "choice",
+        "label": "Knows of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "tts",
+        "kind": "choice",
+        "label": "Spoken voice",
+        "locked": "for a later version: this one has no spoken voices.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "actions",
+        "kind": "choice",
+        "label": "Acts",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "gestures",
+        "kind": "choice",
+        "label": "Gestures",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "sentence": "What you set here holds for this character alone. Their profile is on Named NPCs.",
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "persona.ferryman"
+  },
+  "types/persona.weaver": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "Off, they say nothing: no replies, no calls in a fight, no remarks.",
+        "id": "dialogue",
+        "kind": "choice",
+        "label": "Speaks at all",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet you as you come near, never while they are hostile.",
+        "id": "greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet others and answer a line they heard.",
+        "id": "npc_to_npc",
+        "kind": "choice",
+        "label": "Talks with others",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may say what is on their mind, with nobody asking.",
+        "id": "autonomy",
+        "kind": "choice",
+        "label": "Speaks their own thoughts",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may raise what they have heard has happened.",
+        "id": "news",
+        "kind": "choice",
+        "label": "Brings up news",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may bring up business of their own with you.",
+        "id": "stage_talk",
+        "kind": "choice",
+        "label": "Has business with you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out in a fight.",
+        "id": "combat",
+        "kind": "choice",
+        "label": "Speaks in a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out while a great foe is fought.",
+        "id": "boss_fight",
+        "kind": "choice",
+        "label": "Speaks in a great foe's fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may speak of poison, frost and the rest. Waits on a game check.",
+        "id": "status_reactions",
+        "kind": "choice",
+        "label": "Speaks of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know when they are wounded or in a fight.",
+        "id": "self_awareness",
+        "kind": "choice",
+        "label": "Knows how they are",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know of the statuses they and others suffer. Waits on a game check.",
+        "id": "status_awareness",
+        "kind": "choice",
+        "label": "Knows of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "tts",
+        "kind": "choice",
+        "label": "Spoken voice",
+        "locked": "for a later version: this one has no spoken voices.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "actions",
+        "kind": "choice",
+        "label": "Acts",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "gestures",
+        "kind": "choice",
+        "label": "Gestures",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "sentence": "What you set here holds for this character alone. Their profile is on Named NPCs.",
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "persona.weaver"
+  },
+  "types/summon.spirit": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "Off, they say nothing: no replies, no calls in a fight, no remarks.",
+        "id": "dialogue",
+        "kind": "choice",
+        "label": "Speaks at all",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet you as you come near, never while they are hostile.",
+        "id": "greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet others and answer a line they heard.",
+        "id": "npc_to_npc",
+        "kind": "choice",
+        "label": "Talks with others",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may say what is on their mind, with nobody asking.",
+        "id": "autonomy",
+        "kind": "choice",
+        "label": "Speaks their own thoughts",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out in a fight.",
+        "id": "combat",
+        "kind": "choice",
+        "label": "Speaks in a fight",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out while a great foe is fought.",
+        "id": "boss_fight",
+        "kind": "choice",
+        "label": "Speaks in a great foe's fight",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may speak of poison, frost and the rest. Waits on a game check.",
+        "id": "status_reactions",
+        "kind": "choice",
+        "label": "Speaks of statuses",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know when they are wounded or in a fight.",
+        "id": "self_awareness",
+        "kind": "choice",
+        "label": "Knows how they are",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know of the statuses they and others suffer. Waits on a game check.",
+        "id": "status_awareness",
+        "kind": "choice",
+        "label": "Knows of statuses",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "tts",
+        "kind": "choice",
+        "label": "Spoken voice",
+        "locked": "for a later version: this one has no spoken voices.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "actions",
+        "kind": "choice",
+        "label": "Acts",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "gestures",
+        "kind": "choice",
+        "label": "Gestures",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "sentence": "What you set here holds for this type alone. Nothing gives them a voice in this version.",
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "summon.spirit"
+  },
+  "types/unknown": {
+    "fields": [],
+    "rev": 1,
+    "sentence": "EldenNet cannot tell who this is, so they never speak, and there is nothing to set.",
+    "target": "unknown"
+  },
+  "usage": {
+    "home": {
+      "sentence": "5 calls to a model this session, none failed."
+    },
+    "sentence": "In the last hour: no calls for unasked lines, and 6 of the 600 requests EldenNet may send in an hour.",
+    "tiles": [
+      {
+        "label": "Calls",
+        "value": "5"
+      },
+      {
+        "label": "Tokens in",
+        "value": "184"
+      },
+      {
+        "label": "Tokens out",
+        "value": "42"
+      },
+      {
+        "label": "Failures",
+        "value": "0"
+      }
+    ]
+  },
+  "wizard": {
+    "checks": [
+      {
+        "detail": "OpenRouter",
+        "label": "Where models run",
+        "state": "pass"
+      },
+      {
+        "detail": "Every job gets an answer.",
+        "label": "Who does what",
+        "state": "pass"
+      },
+      {
+        "detail": "They are written as you play.",
+        "label": "Combat lines",
+        "state": "pass"
+      }
+    ],
+    "done": [],
+    "game": {
+      "checks": [
+        {
+          "detail": "EldenNet wakes when you load a character.",
+          "label": "Everything is in place.",
+          "state": "pass"
+        }
+      ]
+    },
+    "sentence": "Start the game and walk up to somebody listed on Characters › Named NPCs. When the hint names them, press the key it shows, type a line and press Enter.",
+    "start": false,
+    "step": "notices"
+  }
+}

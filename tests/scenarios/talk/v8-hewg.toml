@@ -1,0 +1,105 @@
+# hewg's questions of V8: asked about the others who share a roof (docs/lore/reviews/V8 on docs/lore; library batch
+# B29), each at a first meeting, a restart before it. The prompt must hold the line on the one asked about
+# (prompt_has). The replies are our own and only end the scripted run; the set tests/v8/v8.toml asks each on every
+# candidate model, and Lore reads them by the sheet's rules.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v8-hewg"
+persona = "hewg"
+overrides = "pilot-overrides"
+mock = "v8-hewg.mock.toml"
+
+[world]
+param = 81424
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v8_new"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who is the girl by the fire?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 1
+npc_lines = 1
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_has = ["sits apart there, grieving"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v8_hold"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who is the girl who works beside you?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 2
+npc_lines = 2
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_has = ["Hold's spirit tuner"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v8_hold"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who else lives here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 3
+npc_lines = 3
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_has = ["Gideon Ofnir who has led"]

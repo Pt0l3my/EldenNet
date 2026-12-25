@@ -2,6 +2,7 @@
 #include "en/shell/record.hpp"
 
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <limits>
 #include <variant>
@@ -18,7 +19,9 @@ using report::Type;
 
 namespace {
 
-constexpr std::array<std::string_view, 7> kKinds = {"header", "snap", "life", "banner", "change", "cmd", "mark"};
+constexpr std::array<std::string_view, 8> kKinds = {"header", "snap", "life", "banner", "change", "cmd", "mark", "step"};
+constexpr std::array<std::string_view, 2> kSteps = {"met", "rose"};
+constexpr std::array<std::string_view, 4> kReadings = {"right", "wrong", "mixed", "unsure"};
 constexpr std::array<std::string_view, 4> kRegions = {"ww", "jp", "other", "none"};
 constexpr std::array<std::string_view, 9> kSpikes = {"none", "s0a",       "s0b", "s0c", "s0d",
                                                      "s0d-crash", "s0e", "s0e_alone", "s4"};
@@ -30,6 +33,7 @@ constexpr std::array<std::string_view, 5> kLobbies = {"Unknown", "None", "Hostin
 constexpr std::array<std::string_view, 4> kScreens = {"Unknown", "InGame", "Loading", "Title"};
 constexpr std::array<std::string_view, 5> kHuds = {"Unknown", "HideAll", "ShowAll", "PopupMenu", "Default"};
 constexpr std::array<std::string_view, 3> kBodies = {"Unknown", "A", "B"};
+constexpr std::array<std::string_view, 4> kHolds = {"Unknown", "OneEach", "RightInBoth", "LeftInBoth"};
 constexpr std::array<std::string_view, 7> kStatuses = {"Frostbite", "Poison",  "ScarletRot", "Sleep",
                                                        "Hemorrhage", "Madness", "DeathBlight"};
 constexpr std::array<std::string_view, 4> kParams = {"NpcParam", "BonfireWarpParam", "WorldMapPlaceNameParam",
@@ -45,7 +49,7 @@ constexpr std::array<std::string_view, 6> kChanges = {"phase", "gate_opened", "g
 constexpr std::array<std::string_view, 5> kCommands = {"noop", "set_watch_flags", "set_tracked", "resolve_text",
                                                        "resolve_params"};
 
-constexpr std::array<Key, 89> kKeys = {{
+constexpr std::array<Key, 103> kKeys = {{
     {"t", Type::Unsigned},
     {"k", Type::Word, Type::Object, kKinds},
     // header
@@ -69,6 +73,8 @@ constexpr std::array<Key, 89> kKeys = {{
     {"faults", Type::Unsigned},
     {"task_us_last", Type::Unsigned},
     {"task_us_p99", Type::Unsigned},
+    {"strikers_known", Type::Boolean},
+    {"player_striker_known", Type::Boolean},
     {"session", Type::Object},
     {"role", Type::Word, Type::Object, kRoles},
     {"is_my_world", Type::Boolean},
@@ -76,6 +82,9 @@ constexpr std::array<Key, 89> kKeys = {{
     {"player_set_len", Type::Unsigned},
     {"anticheat", Type::Boolean},
     {"ersc_loaded", Type::Boolean},
+    {"carries_role", Type::Boolean},
+    {"carries_my_world", Type::Boolean},
+    {"carries_lobby", Type::Boolean},
     {"life", Type::Object},
     {"main_player", Type::Boolean},
     {"screen", Type::Word, Type::Object, kScreens},
@@ -88,6 +97,10 @@ constexpr std::array<Key, 89> kKeys = {{
     {"subtitles_on", Type::Boolean},
     {"talk_speaker", Type::Unsigned},
     {"talk_line", Type::Unsigned},
+    {"subtitle", Type::Boolean},
+    {"offer_kind", Type::Unsigned},
+    {"offer_shown", Type::Boolean},
+    {"offer_at_hand", Type::Unsigned},
     {"player", Type::Object},
     {"handle", Type::Unsigned},
     {"level", Type::Unsigned},
@@ -107,12 +120,17 @@ constexpr std::array<Key, 89> kKeys = {{
     {"riding", Type::Boolean},
     {"locked_on", Type::Unsigned},
     {"last_hit_by", Type::Unsigned},
+    {"felled_by", Type::Unsigned},
     {"throw_state", Type::Unsigned},
+    {"reels", Type::Boolean},
+    {"rests", Type::Boolean},
+    {"noticed", Type::Boolean},
     {"roundtable", Type::Boolean},
     {"statuses", Type::Array, Type::Word, kStatuses},
     {"block", Type::Unsigned},
     {"pos", Type::Array, Type::Float},
     {"gear", Type::Array, Type::Unsigned},
+    {"hold", Type::Word, Type::Object, kHolds},
     {"boss_flag", Type::Boolean},
     {"place", Type::Object},
     {"place_id", Type::Unsigned},
@@ -140,7 +158,7 @@ constexpr std::array<Key, 89> kKeys = {{
     {"n", Type::Unsigned},
 }};
 
-constexpr std::array<Key, 16> kMoreKeys = {{
+constexpr std::array<Key, 25> kMoreKeys = {{
     {"fmg", Type::Unsigned},
     {"id", Type::Unsigned},
     {"found", Type::Boolean},
@@ -157,6 +175,15 @@ constexpr std::array<Key, 16> kMoreKeys = {{
     {"to", Type::Unsigned},
     {"cmd", Type::Word, Type::Object, kCommands},
     {"version", Type::Unsigned},
+    {"step", Type::Word, Type::Object, kSteps},
+    {"reading", Type::Word, Type::Object, kReadings},
+    {"number", Type::Unsigned},
+    {"journey", Type::Unsigned},
+    {"likely", Type::Boolean},
+    {"moved", Type::Boolean},
+    {"against", Type::Array, Type::Unsigned},
+    {"unread", Type::Array, Type::Unsigned},
+    {"also", Type::Array, Type::Unsigned},
 }};
 
 // One vocabulary of both lists, built once at compile time.
@@ -250,6 +277,8 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
   w.end_array();
   w.number("task_us_last", s.health.task_us_last);
   w.number("task_us_p99", s.health.task_us_p99);
+  w.boolean("strikers_known", s.health.strikers_known);
+  if (s.health.player_striker_known) w.boolean("player_striker_known", true);  // left out, it was not read
   w.end_object();
   w.begin_object("session");
   w.word("role", name_of(s.session.role, kRoles));
@@ -258,6 +287,10 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
   w.number("player_set_len", s.session.player_set_len);
   w.boolean("anticheat", s.session.anticheat);
   w.boolean("ersc_loaded", s.session.ersc_loaded);
+  // Said only where the table does not carry one: left out, it is carried (O230).
+  if (!s.session.carries_role) w.boolean("carries_role", false);
+  if (!s.session.carries_my_world) w.boolean("carries_my_world", false);
+  if (!s.session.carries_lobby) w.boolean("carries_lobby", false);
   w.end_object();
   w.begin_object("life");
   w.boolean("main_player", s.life.main_player);
@@ -269,9 +302,13 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
   if (s.ui.banner) w.number("banner", *s.ui.banner);
   if (s.ui.popup_talk_id) w.number("popup_talk_id", *s.ui.popup_talk_id);
   w.boolean("talk_cam", s.ui.talk_cam);
-  w.boolean("subtitles_on", s.ui.subtitles_on);
+  if (s.ui.subtitles_on) w.boolean("subtitles_on", *s.ui.subtitles_on);
   if (s.ui.talk_speaker) w.number("talk_speaker", s.ui.talk_speaker->raw);
   if (s.ui.talk_line) w.number("talk_line", *s.ui.talk_line);
+  if (s.ui.subtitle) w.boolean("subtitle", true);
+  if (s.ui.offer_kind) w.number("offer_kind", *s.ui.offer_kind);
+  if (s.ui.offer_shown) w.boolean("offer_shown", *s.ui.offer_shown);
+  if (s.ui.offer_at_hand) w.number("offer_at_hand", s.ui.offer_at_hand->raw);
   w.end_object();
   if (s.player) {
     const proto::Player& p = *s.player;
@@ -292,7 +329,9 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
     w.boolean("riding", p.riding);
     if (p.locked_on) w.number("locked_on", p.locked_on->raw);
     if (p.last_hit_by) w.number("last_hit_by", p.last_hit_by->raw);
+    if (p.felled_by) w.number("felled_by", p.felled_by->raw);
     w.number("throw_state", p.throw_state);
+    if (p.reels) w.boolean("reels", true);
     w.boolean("roundtable", p.roundtable);
     statuses(w, p.statuses);
     w.number("block", p.block.packed);
@@ -303,6 +342,7 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
       w.number(g);
     }
     w.end_array();
+    if (p.gear.hold != proto::Hold::Unknown) w.word("hold", name_of(p.gear.hold, kHolds));
     w.boolean("boss_flag", p.boss_flag);
     w.end_object();
   }
@@ -338,8 +378,12 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
     meter(w, "hp", c.hp);
     w.boolean("dead", c.dead);
     if (c.last_hit_by) w.number("last_hit_by", c.last_hit_by->raw);
+    if (c.felled_by) w.number("felled_by", c.felled_by->raw);
     w.signed_number("recv_dmg_type", c.recv_dmg_type);
     w.number("throw_state", c.throw_state);
+    if (c.reels) w.boolean("reels", true);
+    if (c.rests) w.boolean("rests", *c.rests);
+    if (c.noticed) w.boolean("noticed", *c.noticed);
     if (std::isfinite(c.dist_m)) w.real("dist_m", c.dist_m);
     if (std::isfinite(c.bearing_deg)) w.real("bearing_deg", c.bearing_deg);
     w.boolean("on_screen", c.on_screen);
@@ -440,6 +484,61 @@ std::string command_line(const proto::GameCommand& c, std::uint64_t t) {
     w.number("n", p->ids.size());
   }
   return finish(w);
+}
+
+std::string step_line(const core::StepSeen& s, std::uint64_t t) {
+  const bool met = s.what == core::StepSeen::What::Met;
+  report::Writer w = start(t, "step");
+  w.word("step", name_of(s.what, kSteps));
+  w.number("number", s.number);
+  w.number("journey", s.journey);
+  if (met) {
+    w.word("reading", name_of(s.reading, kReadings));
+    w.number("entity", s.body);
+    w.boolean("likely", s.likely);
+    w.boolean("moved", s.moved);
+  }
+  const auto numbers = [&](std::string_view key, const std::vector<std::uint32_t>& list) {
+    if (list.empty()) return;
+    w.begin_array(key);
+    for (const std::uint32_t n : list) w.number(n);
+    w.end_array();
+  };
+  numbers("against", s.against);
+  numbers("unread", s.unread);
+  numbers("also", s.also);
+  return finish(w);
+}
+
+Line step_note(const core::StepSeen& s) noexcept {
+  const bool met = s.what == core::StepSeen::What::Met;
+  Line l(met ? "step_met" : "step_rose");
+  l.num("step", s.number).num("journey", s.journey);
+  if (met) l.word("reading", core::to_string(s.reading)).num("body", s.body).flag("likely", s.likely).flag("moved", s.moved);
+  // As many of a list as a word holds.
+  const auto numbers = [&](std::string_view key, const std::vector<std::uint32_t>& list) {
+    std::array<char, kMaxWord> word{};
+    std::size_t n = 0;
+    for (const std::uint32_t v : list) {
+      std::array<char, 12> one{};
+      const auto end = std::to_chars(one.data(), one.data() + one.size(), v).ptr;
+      const auto size = static_cast<std::size_t>(end - one.data());
+      if (n + size + (n > 0 ? 1 : 0) > word.size()) break;
+      if (n > 0) word[n++] = '+';
+      std::copy(one.data(), end, word.data() + n);
+      n += size;
+    }
+    if (n > 0) l.word(key, std::string_view(word.data(), n));
+  };
+  numbers("against", s.against);
+  numbers("unread", s.unread);
+  numbers("also", s.also);
+  return l;
+}
+
+bool is_step_note(std::string_view line) noexcept {
+  const std::string_view event = line.substr(0, line.find(' '));
+  return event == "step_met" || event == "step_rose";
 }
 
 std::string mark_line(std::uint32_t n, std::uint64_t t) {
@@ -544,6 +643,8 @@ bool read_snap(const Json& j, RecordedLine& out) {
   }
   s->health.task_us_last = narrow<std::uint32_t>(unsigned_of(*health, "task_us_last"));
   s->health.task_us_p99 = narrow<std::uint32_t>(unsigned_of(*health, "task_us_p99"));
+  if (health->contains("strikers_known")) s->health.strikers_known = bool_of(*health, "strikers_known");
+  s->health.player_striker_known = bool_of(*health, "player_striker_known");
   if (const auto session = j.find("session"); session != j.end() && session->is_object()) {
     s->session.role = static_cast<proto::MultiplayRole>(index_of(*session, "role", kRoles).value_or(0));
     s->session.is_my_world = bool_of(*session, "is_my_world");
@@ -551,6 +652,9 @@ bool read_snap(const Json& j, RecordedLine& out) {
     s->session.player_set_len = narrow<std::uint8_t>(unsigned_of(*session, "player_set_len"));
     s->session.anticheat = bool_of(*session, "anticheat");
     s->session.ersc_loaded = bool_of(*session, "ersc_loaded");
+    s->session.carries_role = !session->contains("carries_role") || bool_of(*session, "carries_role");
+    s->session.carries_my_world = !session->contains("carries_my_world") || bool_of(*session, "carries_my_world");
+    s->session.carries_lobby = !session->contains("carries_lobby") || bool_of(*session, "carries_lobby");
   }
   if (const auto life = j.find("life"); life != j.end() && life->is_object()) {
     s->life.main_player = bool_of(*life, "main_player");
@@ -560,11 +664,15 @@ bool read_snap(const Json& j, RecordedLine& out) {
   if (const auto ui = j.find("ui"); ui != j.end() && ui->is_object()) {
     s->ui.hud = static_cast<proto::HudState>(index_of(*ui, "hud", kHuds).value_or(0));
     s->ui.talk_cam = bool_of(*ui, "talk_cam");
-    s->ui.subtitles_on = bool_of(*ui, "subtitles_on");
+    if (ui->contains("subtitles_on")) s->ui.subtitles_on = bool_of(*ui, "subtitles_on");
     if (ui->contains("banner")) s->ui.banner = narrow<std::uint16_t>(unsigned_of(*ui, "banner"));
     if (ui->contains("popup_talk_id")) s->ui.popup_talk_id = narrow<std::uint32_t>(unsigned_of(*ui, "popup_talk_id"));
     if (ui->contains("talk_speaker")) s->ui.talk_speaker = proto::ChrHandle{unsigned_of(*ui, "talk_speaker")};
     if (ui->contains("talk_line")) s->ui.talk_line = narrow<std::uint32_t>(unsigned_of(*ui, "talk_line"));
+    if (ui->contains("subtitle")) s->ui.subtitle = bool_of(*ui, "subtitle");
+    if (ui->contains("offer_kind")) s->ui.offer_kind = narrow<std::uint32_t>(unsigned_of(*ui, "offer_kind"));
+    if (ui->contains("offer_shown")) s->ui.offer_shown = bool_of(*ui, "offer_shown");
+    if (ui->contains("offer_at_hand")) s->ui.offer_at_hand = proto::ChrHandle{unsigned_of(*ui, "offer_at_hand")};
   }
   if (const auto p = j.find("player"); p != j.end() && p->is_object()) {
     proto::Player pl;
@@ -584,7 +692,9 @@ bool read_snap(const Json& j, RecordedLine& out) {
     pl.riding = bool_of(*p, "riding");
     if (p->contains("locked_on")) pl.locked_on = proto::ChrHandle{unsigned_of(*p, "locked_on")};
     if (p->contains("last_hit_by")) pl.last_hit_by = proto::ChrHandle{unsigned_of(*p, "last_hit_by")};
+    if (p->contains("felled_by")) pl.felled_by = proto::ChrHandle{unsigned_of(*p, "felled_by")};
     pl.throw_state = narrow<std::uint8_t>(unsigned_of(*p, "throw_state"));
+    pl.reels = bool_of(*p, "reels");
     pl.roundtable = bool_of(*p, "roundtable");
     pl.statuses = statuses_of(*p);
     pl.block.packed = narrow<std::uint32_t>(unsigned_of(*p, "block"));
@@ -592,8 +702,9 @@ bool read_snap(const Json& j, RecordedLine& out) {
     if (const auto g = p->find("gear"); g != p->end() && g->is_array() && g->size() == 6) {
       std::array<std::uint32_t, 6> v{};
       for (std::size_t i = 0; i < 6; ++i) v[i] = (*g)[i].is_number_unsigned() ? narrow<std::uint32_t>((*g)[i].get<std::uint64_t>()) : 0;
-      pl.gear = proto::Gear{v[0], v[1], v[2], v[3], v[4], v[5]};
+      pl.gear = proto::Gear{v[0], v[1], v[2], v[3], v[4], v[5], proto::Hold::Unknown};
     }
+    pl.gear.hold = static_cast<proto::Hold>(index_of(*p, "hold", kHolds).value_or(0));
     pl.boss_flag = bool_of(*p, "boss_flag");
     s->player = pl;
   }
@@ -628,8 +739,12 @@ bool read_snap(const Json& j, RecordedLine& out) {
       ch.hp = meter_of(c, "hp");
       ch.dead = bool_of(c, "dead");
       if (c.contains("last_hit_by")) ch.last_hit_by = proto::ChrHandle{unsigned_of(c, "last_hit_by")};
+      if (c.contains("felled_by")) ch.felled_by = proto::ChrHandle{unsigned_of(c, "felled_by")};
       ch.recv_dmg_type = static_cast<std::int32_t>(signed_of(c, "recv_dmg_type"));
       ch.throw_state = narrow<std::uint8_t>(unsigned_of(c, "throw_state"));
+      ch.reels = bool_of(c, "reels");
+      if (c.contains("rests")) ch.rests = bool_of(c, "rests");
+      if (c.contains("noticed")) ch.noticed = bool_of(c, "noticed");
       ch.dist_m = real_of(c, "dist_m");
       ch.bearing_deg = real_of(c, "bearing_deg");
       ch.on_screen = bool_of(c, "on_screen");
@@ -752,6 +867,29 @@ std::optional<RecordedLine> read_recorded_line(std::string_view line) {
     case RecordedLine::Kind::Mark:
       out.mark = narrow<std::uint32_t>(unsigned_of(j, "n"));
       return out;
+    case RecordedLine::Kind::Step: {
+      const auto what = index_of(j, "step", kSteps);
+      const auto reading = index_of(j, "reading", kReadings);
+      if (!what || (*what == 0 && !reading)) return std::nullopt;
+      out.step.what = static_cast<core::StepSeen::What>(*what);
+      out.step.reading = static_cast<core::StepSeen::Reading>(reading.value_or(0));
+      out.step.number = narrow<std::uint32_t>(unsigned_of(j, "number"));
+      out.step.body = narrow<std::uint32_t>(unsigned_of(j, "entity"));
+      out.step.journey = narrow<std::uint16_t>(unsigned_of(j, "journey"));
+      out.step.likely = bool_of(j, "likely");
+      out.step.moved = bool_of(j, "moved");
+      const auto numbers = [&](const char* key, std::vector<std::uint32_t>& list) {
+        const auto it = j.find(key);
+        for (std::size_t i = 0; it != j.end() && it->is_array() && i < it->size() && i < core::StepSeen::kMost; ++i) {
+          if ((*it)[i].is_number_unsigned()) list.push_back(narrow<std::uint32_t>((*it)[i].get<std::uint64_t>()));
+        }
+      };
+      numbers("against", out.step.against);
+      numbers("unread", out.step.unread);
+      numbers("also", out.step.also);
+      out.step.at = out.t;
+      return out;
+    }
   }
   return std::nullopt;
 }

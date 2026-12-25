@@ -96,7 +96,8 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   // GraceUI's log for a few lines of its own (D323).
   std::string caps = "notices world-state hotkeys hotkey-bindings log";
   if (options.view || options.surfaces) caps += " panels textures";
-  if (options.space_views != 0) caps += " pages";
+  if (options.space_views != 0) caps += " pages browser-view";
+  if (options.closed) caps += " wake tiles";
   if (options.surfaces) {
     caps += " faces input holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page";
   }
@@ -124,6 +125,7 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   }
   if (!usable(report.outcome)) return nullptr;
   auto* o = new Overlay(api, answer.consumer, report.outcome == Outcome::NoticesOnly, report.graceui_version);
+  o->caps_menu_key_ = api.has_cap(GRACEUI_CAP_NOTICE_KEYS);  // D393, ABI 1.21: a notice's, the notice-only mode's too
   if (o->notices_only_) {
     report.view = options.view ? "no_caps" : "off";
     return o;  // in the notice-only mode nothing but notices works (D88)
@@ -146,14 +148,24 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   // EldenNet's space, once, after connect (§23 item 1): its page data and settings description as the protocol's JSON,
   // at its release's increment (D173). A refusal leaves the rest of the connection as it is.
   if (options.space_views != 0 && api.has_cap(GRACEUI_CAP_PAGES)) {
-    report.pages = api.register_pages(o->me_, options.space_views, packed(options.version), space_pages(),
-                                      settings_description(), kIncrement);
+    report.pages = api.register_pages(o->me_, options.space_views, packed(options.version),
+                                      options.closed ? off_game_pages() : space_pages(), settings_description(),
+                                      kIncrement);
     o->pages_ = report.pages == GRACEUI_OK;
+  }
+  o->caps_served_ = api.has_cap(GRACEUI_CAP_BROWSER_VIEW) && GRACEUI_API1_COVERS(api.table(), browser_view) &&
+                    GRACEUI_API1_COVERS(api.table(), stop_serving);  // D408, ABI 1.22
+  // With the game closed there are no surfaces to hold GraceUI's wait handle (D212).
+  if (options.closed && api.has_cap(GRACEUI_CAP_WAKE) && GRACEUI_API1_COVERS(api.table(), wake_event)) {
+    void* event = nullptr;
+    if (api.table()->wake_event(o->me_, &event) == GRACEUI_OK) o->wake_ = event;
   }
   o->caps_log_ = api.has_cap(GRACEUI_CAP_LOG) && GRACEUI_API1_COVERS(api.table(), log);  // D323, ABI 1.14
   // The journey's pictures (D369, ABI 1.17): only where step polls, which alone takes a capture's end.
   o->caps_pictures_ = !o->notices_only_ && o->caps_hotkeys_ && api.has_cap(GRACEUI_CAP_PICTURES) &&
                       GRACEUI_API1_COVERS(api.table(), capture) && GRACEUI_API1_COVERS(api.table(), forget_pictures);
+  o->caps_portraits_ = o->caps_pictures_ && o->surfaces_ && api.has_cap(GRACEUI_CAP_PANEL_PICTURE) &&
+                       GRACEUI_API1_COVERS(api.table(), show_picture);  // the portrait beside the box (O243)
   o->log_connect(options, report);
   return o;
 }
@@ -407,14 +419,13 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
     return out;
   }
   log_refused(now_ms);  // the last step's and show's refusals, in GraceUI's log
-  if (notices_only_ || !caps_hotkeys_) return out;  // nothing to poll: no hotkey was registered
+  if (notices_only_ || (!caps_hotkeys_ && !pages_)) return out;  // nothing to poll: no hotkey and no space
   GraceUiEvent event{};
   GraceUiStatus polled = GRACEUI_OK;
   bool toggle = false;
   const bool serving = pages_ && space != nullptr && facts != nullptr;
   // With a buffer for a space's event's frame (§23 item 2): GRACEUI_FRAME_FROM_PAGE_MAX bytes always suffice.
-  while ((polled = api_.poll(me_, event, frame_.data(), frame_.size())) == GRACEUI_OK &&
-         event.kind != GRACEUI_EVENT_NONE) {
+  while ((polled = api_.poll(me_, event, frame_.data(), frame_.size())) == GRACEUI_OK && event.kind != GRACEUI_EVENT_NONE) {
     // The surfaces' first: their hotkeys (talk, skip), the box's holder events, the display, a hotkey changed.
     if (surfaces_ && surfaces_->take(event, now_ms, out.ui)) continue;
     const std::string_view frame(frame_.data(), event.frame_length <= frame_.size() ? event.frame_length : 0);
@@ -442,6 +453,14 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
       if (answered != GRACEUI_OK) out.page_refused = answered;
       continue;
     }
+    if (event.kind == GRACEUI_EVENT_TILE) {  // a map's (D298): answered now, or by answer_tile once the DLL has it
+      const Space::TileGiven given = serving ? space->tile(frame, *facts, event.reply) : Space::TileGiven::None;
+      if (given == Space::TileGiven::Later) continue;
+      const GraceUiStatus answered = api_.answer_tile(
+          me_, event.reply, given == Space::TileGiven::Stale ? GRACEUI_TILE_STALE : GRACEUI_TILE_NONE);
+      if (answered != GRACEUI_OK && answered != GRACEUI_TOO_LATE) out.page_refused = answered;
+      continue;
+    }
     if (event.kind == GRACEUI_EVENT_HOTKEY_CHANGED) {
       rebound(event.hotkey_id);  // the view's or the Mark's, bound or unbound on GraceUI's Hotkeys page (D210)
       continue;
@@ -449,6 +468,13 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
     if (event.kind == GRACEUI_EVENT_CAPTURED) {  // a capture's end (D369): the DLL's pictures.hpp takes it
       out.captured.push_back(Step::Captured{event.ticket, event.capture_status, event.picture_width,
                                             event.picture_height});
+      continue;
+    }
+    if (event.kind == GRACEUI_EVENT_PICTURE) {  // the portrait's (D434): drawn once ready, and not without it
+      if (surfaces_ && !portrait_key_.empty()) {
+        surfaces_->portrait(event.picture_status == GRACEUI_PICTURE_READY ? portrait_id_ : 0);
+      }
+      out.portrait = event.picture_status;
       continue;
     }
     // Every other kind but a hotkey's is passed over, whatever it is: the display's (GRACEUI_EVENT_DISPLAY, after
@@ -517,7 +543,28 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
 std::vector<proto::UiEvent> Overlay::show(const proto::UiModel& model, std::uint64_t now_ms,
                                           const barks::Camera& camera) {
   if (lost_ || notices_only_ || !surfaces_) return {};
-  return surfaces_->show(model, now_ms, camera);
+  std::vector<proto::UiEvent> out = surfaces_->show(model, now_ms, camera);
+  follow_portrait(model.chat);
+  return out;
+}
+
+void Overlay::follow_portrait(const proto::ChatBox& box) noexcept {
+  if (!portraits()) return;
+  const std::uint32_t side = box.portrait.empty() ? 0 : surfaces_->portrait_px();  // 0: no place for one now
+  const std::string key = side == 0 ? std::string() : Portraits::key(box.portrait_journey, box.portrait);
+  if (key == portrait_key_ && side == portrait_side_) return;
+  portrait_key_ = key;
+  portrait_side_ = side;
+  surfaces_->portrait(0);  // the one before goes at once (D434); the new one is drawn once its event says so
+  GraceUiPictureRequest request{};
+  request.size = sizeof request;
+  request.longest_side = side;
+  request.key = key.data();
+  request.key_length = key.size();
+  std::uint64_t id = 0;
+  // Refused, or as many mods as GraceUI serves at once show one: the talk goes on without it, and it is asked again
+  // with the next box.
+  if (api_.table()->show_picture(me_, &request, &id) == GRACEUI_OK && id != 0) portrait_id_ = id;
 }
 
 std::uint32_t Overlay::answer_later(Space& space) {
@@ -529,13 +576,20 @@ std::uint32_t Overlay::answer_later(Space& space) {
   return n;
 }
 
+bool Overlay::answer_tile(std::uint64_t reply, std::span<const std::uint8_t> pixels) noexcept {
+  if (lost_ || !pages_) return false;
+  if (pixels.size() != GRACEUI_TILE_IMAGE_LENGTH) return api_.answer_tile(me_, reply, GRACEUI_TILE_NONE) == GRACEUI_OK;
+  return api_.answer_tile(me_, reply, GRACEUI_TILE_BYTES, pixels.data(), pixels.size()) == GRACEUI_OK;
+}
+
 void Overlay::fault() noexcept {
   if (surfaces_) surfaces_->fault();
 }
 
 bool Overlay::pictures() const noexcept { return caps_pictures_ && !lost_; }
 
-GraceUiStatus Overlay::capture(std::string_view key, const std::optional<Crop>& crop, std::uint64_t& ticket) noexcept {
+GraceUiStatus Overlay::capture(std::string_view key, const std::optional<Crop>& crop, std::uint64_t& ticket,
+                               bool panel) noexcept {
   ticket = 0;
   if (!pictures()) return GRACEUI_NOT_YET;
   GraceUiCaptureRequest request{};
@@ -548,9 +602,26 @@ GraceUiStatus Overlay::capture(std::string_view key, const std::optional<Crop>& 
     request.crop_w = crop->w;
     request.crop_h = crop->h;
   }
+  if (panel && portraits()) request.flags |= GRACEUI_CAPTURE_PANEL;
   request.key = key.data();
   request.key_length = key.size();
   return api_.table()->capture(me_, &request, &ticket);
+}
+
+Overlay::Served Overlay::served() noexcept {
+  if (!caps_served_ || lost_) return {};
+  GraceUiBrowserView view{};
+  view.size = sizeof view;
+  if (api_.table()->browser_view(me_, &view) != GRACEUI_OK) return {};
+  return Served{view.port, view.tabs};
+}
+
+GraceUiStatus Overlay::stop_serving() noexcept {
+  if (!caps_served_) return GRACEUI_NOT_YET;
+  if (lost_) return GRACEUI_NOT_CONNECTED;
+  const GraceUiStatus status = api_.table()->stop_serving(me_);
+  if (status == GRACEUI_OK || status == GRACEUI_FAULT) lost_ = true;  // it has stopped, or may yet: asked nothing more
+  return status;
 }
 
 GraceUiStatus Overlay::forget_pictures(std::string_view prefix) noexcept {

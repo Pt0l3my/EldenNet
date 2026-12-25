@@ -1,0 +1,733 @@
+# The character index (NPC §4.5): every named character of the base game who has a profile and no persona, by id and
+# never by name (O45). Our own file, written by Lore (O226) in batches from docs/authoring/lore/roster.md. A row or a
+# bar goes in once the game's own text has answered that its number is this one's name (O48; DataPiler's DP38), or once
+# it has been seen in game; with `bindings = []` nothing in the game reaches the profile yet, and the release lint names
+# it (PL10). `boss` is the Named NPCs page's tag and nothing else, and follows the first form met.
+schema = 1
+
+# The first batch (docs/authoring/lore/npcs/roster-batch-01.md). The tenth of it, D's twin, is a persona.
+
+[[character]]
+id = "aureliette"
+file = "characters/aureliette.toml"
+bindings = []
+
+[[character]]
+id = "pidia"
+file = "characters/pidia.toml"
+bindings = [
+  { param = 36701200, form = "default", expect_name_id = 121700, verified = true },
+  { param = 36709000, form = "default", expect_name_id = 121700, verified = true },
+  { param = 36709020, form = "default", expect_name_id = 121700, verified = true },
+  { param = 36709120, form = "default", expect_name_id = 121700, verified = true },
+]
+
+[[character]]
+id = "rennala"
+file = "characters/rennala.toml"
+bindings = [
+  { param = 20300000, form = "default", expect_name_id = 120000, verified = true },
+  { param = 20300024, form = "boss", expect_name_id = 120000, verified = true },
+  { param = 20300100, form = "default", expect_name_id = 120000, verified = true },
+  { param = 20300124, form = "default", expect_name_id = 120000, verified = true },
+  { param = 20310000, form = "default", expect_name_id = 120000, verified = true },
+  { param = 20310024, form = "boss", expect_name_id = 120000, verified = true },
+  { param = 20310100, form = "default", expect_name_id = 120000, verified = true },
+  { param = 20310124, form = "default", expect_name_id = 120000, verified = true },
+  { bar = 902030000, verified = true },
+  { bar = 902030001, verified = true },
+]
+boss = true
+
+[[character]]
+id = "istvan"
+file = "characters/istvan.toml"
+bindings = [
+  { param = 523450000, form = "default", expect_name_id = 134500, verified = true },
+  { param = 523450010, form = "default", expect_name_id = 134500, verified = true },
+  { param = 533450000, form = "default", expect_name_id = 134500, verified = true },
+  { param = 533450010, form = "default", expect_name_id = 134501, verified = true },
+]
+
+[[character]]
+id = "margit"
+file = "characters/margit.toml"
+bindings = [
+  { bar = 902130000, verified = true },
+]
+boss = true
+
+[[character]]
+id = "nerijus"
+file = "characters/nerijus.toml"
+bindings = [
+  { param = 523430000, form = "default", expect_name_id = 134300, verified = true },
+  { param = 543430000, form = "default", expect_name_id = 134300, verified = true },
+  { param = 543430010, form = "default", expect_name_id = 134300, verified = true },
+]
+
+[[character]]
+id = "agheel"
+file = "characters/agheel.toml"
+bindings = [
+  { bar = 904500600, verified = true },
+]
+boss = true
+
+[[character]]
+id = "darriwil"
+file = "characters/darriwil.toml"
+bindings = [
+  { bar = 904290520, verified = true },
+]
+boss = true
+
+[[character]]
+id = "twin_maidens"
+file = "characters/twin_maidens.toml"
+bindings = [
+  { param = 500020079, form = "default", expect_name_id = 160000, verified = true },
+]
+
+# The second batch (docs/authoring/lore/npcs/roster-batch-02.md): Limgrave, the Hold and the lake country.
+
+[[character]]
+id = "henricus"
+file = "characters/henricus.toml"
+bindings = [
+  { param = 523690000, form = "default", expect_name_id = 136900, verified = true },
+  { param = 543690000, form = "default", expect_name_id = 136900, verified = true },
+  { param = 543690010, form = "default", expect_name_id = 136900, verified = true },
+]
+
+[[character]]
+id = "godrick"
+file = "characters/godrick.toml"
+bindings = [
+  { bar = 904750000, verified = true },
+]
+boss = true
+
+[[character]]
+id = "alberich"
+file = "characters/alberich.toml"
+bindings = [
+  { param = 523850000, form = "default", expect_name_id = 138500, verified = true },
+  { param = 543850000, form = "default", expect_name_id = 138500, verified = true },
+  { param = 543850079, form = "default", expect_name_id = 138500, verified = true },
+]
+
+[[character]]
+id = "ensha"
+file = "characters/ensha.toml"
+bindings = [
+  { param = 523390000, form = "default", expect_name_id = 133900, verified = true },
+  { param = 523390079, form = "default", expect_name_id = 133900, verified = true },
+  { param = 543390000, form = "default", expect_name_id = 133900, verified = true },
+  { param = 543390079, form = "invader", expect_name_id = 133900, verified = true },
+]
+
+[[character]]
+id = "vyke"
+file = "characters/vyke.toml"
+bindings = [
+  { param = 523040000, form = "default", expect_name_id = 130400, verified = true },
+  { param = 523040020, form = "invader", expect_name_id = 130400, verified = true },
+  { param = 523040050, form = "boss", expect_name_id = 130401, verified = true },
+  { param = 533040100, form = "default", expect_name_id = 130401, verified = true },
+  { bar = 130401, verified = true },
+]
+
+[[character]]
+id = "miriam"
+file = "characters/miriam.toml"
+bindings = [
+  { param = 523520000, form = "default", expect_name_id = 135200, verified = true },
+  { param = 523520028, form = "default", expect_name_id = 135200, verified = true },
+  { param = 523521000, form = "default", expect_name_id = 135200, verified = true },
+  { param = 523521028, form = "default", expect_name_id = 135200, verified = true },
+]
+
+[[character]]
+id = "moongrum"
+file = "characters/moongrum.toml"
+bindings = [
+  { param = 523590000, form = "default", expect_name_id = 135900, verified = true },
+  { param = 523590024, form = "default", expect_name_id = 135900, verified = true },
+]
+
+[[character]]
+id = "ravenmount"
+file = "characters/ravenmount.toml"
+bindings = [
+  { param = 523400000, form = "default", expect_name_id = 134000, verified = true },
+  { param = 523400020, form = "default", expect_name_id = 134000, verified = true },
+]
+
+[[character]]
+id = "tragoth"
+file = "characters/tragoth.toml"
+bindings = [
+  { param = 523440000, form = "default", expect_name_id = 134400, verified = true },
+  { param = 523440040, form = "default", expect_name_id = 134400, verified = true },
+  { param = 533440000, form = "default", expect_name_id = 134400, verified = true },
+  { param = 533440026, form = "default", expect_name_id = 134400, verified = true },
+  { param = 533440040, form = "default", expect_name_id = 134400, verified = true },
+  { param = 533440033, form = "default", expect_name_id = 134401, verified = true },
+]
+
+[[character]]
+id = "loretta"
+file = "characters/loretta.toml"
+bindings = [
+  { bar = 903252000, verified = true },
+  { bar = 903253500, verified = true },
+]
+boss = true
+
+[[character]]
+id = "alecto"
+file = "characters/alecto.toml"
+bindings = [
+  { bar = 902100521, verified = true },
+]
+boss = true
+
+[[character]]
+id = "adan"
+file = "characters/adan.toml"
+bindings = [
+  { bar = 900000520, verified = true },
+]
+boss = true
+
+[[character]]
+id = "bols"
+file = "characters/bols.toml"
+bindings = [
+  { bar = 904600520, verified = true },
+]
+boss = true
+
+[[character]]
+id = "smarag"
+file = "characters/smarag.toml"
+bindings = [
+  { bar = 904502600, verified = true },
+]
+boss = true
+
+[[character]]
+id = "adula"
+file = "characters/adula.toml"
+bindings = [
+  { bar = 904502601, verified = true },
+  { bar = 904502602, verified = true },
+]
+boss = true
+
+[[character]]
+id = "makar"
+file = "characters/makar.toml"
+bindings = [
+  { bar = 904910000, verified = true },
+]
+boss = true
+
+# The third batch (docs/authoring/lore/npcs/roster-batch-03.md): Caelid, the deep places and the Altus Plateau.
+
+[[character]]
+id = "anastasia"
+file = "characters/anastasia.toml"
+bindings = [
+  { param = 523530000, form = "default", expect_name_id = 135300, verified = true },
+  { param = 523530032, form = "default", expect_name_id = 135300, verified = true },
+  { param = 523530040, form = "default", expect_name_id = 135300, verified = true },
+  { param = 523530052, form = "default", expect_name_id = 135300, verified = true },
+]
+
+[[character]]
+id = "lionel"
+file = "characters/lionel.toml"
+bindings = [
+  { bar = 132900, verified = true },
+]
+
+[[character]]
+id = "therolina"
+file = "characters/therolina.toml"
+bindings = [
+  { param = 523630000, form = "default", expect_name_id = 136300, verified = true },
+  { param = 523630040, form = "default", expect_name_id = 136300, verified = true },
+  { param = 533630000, form = "default", expect_name_id = 136300, verified = true },
+  { param = 533630040, form = "default", expect_name_id = 136300, verified = true },
+]
+
+[[character]]
+id = "polyanna"
+file = "characters/polyanna.toml"
+bindings = [
+  { param = 533900040, form = "default", expect_name_id = 139001, verified = true },
+  { param = 523900000, form = "default", expect_name_id = 139000, verified = true },
+  { param = 523900056, form = "default", expect_name_id = 139000, verified = true },
+  { param = 533900000, form = "default", expect_name_id = 139000, verified = true },
+  { param = 533900056, form = "default", expect_name_id = 139000, verified = true },
+]
+
+[[character]]
+id = "hugues"
+file = "characters/hugues.toml"
+bindings = [
+  { bar = 903704520, verified = true },
+]
+boss = true
+
+[[character]]
+id = "oneil"
+file = "characters/oneil.toml"
+bindings = [
+  { bar = 903050600, verified = true },
+]
+boss = true
+
+[[character]]
+id = "radahn"
+file = "characters/radahn.toml"
+bindings = [
+  { bar = 904730000, verified = true },
+]
+boss = true
+
+[[character]]
+id = "great_jar"
+file = "characters/great_jar.toml"
+bindings = []
+
+[[character]]
+id = "lusat"
+file = "characters/lusat.toml"
+bindings = [
+  { param = 37200000, form = "default", expect_name_id = 111000, verified = true },
+  { param = 37200040, form = "default", expect_name_id = 111000, verified = true },
+  { param = 37200042, form = "default", expect_name_id = 111000, verified = true },
+]
+
+[[character]]
+id = "greyll"
+file = "characters/greyll.toml"
+bindings = [
+  { bar = 904500601, verified = true },
+]
+boss = true
+
+[[character]]
+id = "greyoll"
+file = "characters/greyoll.toml"
+bindings = []
+
+[[character]]
+id = "ekzykes"
+file = "characters/ekzykes.toml"
+bindings = [
+  { bar = 904501600, verified = true },
+]
+boss = true
+
+[[character]]
+id = "regal_ancestor"
+file = "characters/regal_ancestor.toml"
+bindings = [
+  { bar = 904670001, verified = true },
+]
+boss = true
+
+[[character]]
+id = "astel"
+file = "characters/astel.toml"
+bindings = [
+  { bar = 904620001, verified = true },
+]
+boss = true
+
+[[character]]
+id = "rileigh"
+file = "characters/rileigh.toml"
+bindings = [
+  { param = 523460000, form = "default", expect_name_id = 134600, verified = true },
+  { param = 523460030, form = "default", expect_name_id = 134600, verified = true },
+]
+
+[[character]]
+id = "eleonora"
+file = "characters/eleonora.toml"
+bindings = [
+  { param = 523270000, form = "default", expect_name_id = 132700, verified = true },
+  { param = 523270030, form = "default", expect_name_id = 132700, verified = true },
+  { param = 523270130, form = "default", expect_name_id = 132700, verified = true },
+  { param = 543270000, form = "default", expect_name_id = 132700, verified = true },
+  { param = 543270030, form = "default", expect_name_id = 132700, verified = true },
+  { param = 543270130, form = "default", expect_name_id = 132700, verified = true },
+]
+
+[[character]]
+id = "magnus"
+file = "characters/magnus.toml"
+bindings = [
+  { param = 523910000, form = "default", expect_name_id = 139100, verified = true },
+  { param = 523910030, form = "default", expect_name_id = 139100, verified = true },
+]
+
+[[character]]
+id = "maleigh_marais"
+file = "characters/maleigh_marais.toml"
+bindings = [
+  { param = 523720000, form = "default", expect_name_id = 137200, verified = true },
+  { param = 523720030, form = "default", expect_name_id = 137200, verified = true },
+]
+
+[[character]]
+id = "elemer"
+file = "characters/elemer.toml"
+bindings = [
+  { bar = 903100500, verified = true },
+]
+boss = true
+
+[[character]]
+id = "tricia"
+file = "characters/tricia.toml"
+bindings = [
+  { bar = 903700300, verified = true },
+]
+boss = true
+
+[[character]]
+id = "garris"
+file = "characters/garris.toml"
+bindings = [
+  { param = 523760000, form = "default", expect_name_id = 137600, verified = true },
+  { param = 523760930, form = "default", expect_name_id = 137600, verified = true },
+]
+boss = true
+
+[[character]]
+id = "godefroy"
+file = "characters/godefroy.toml"
+bindings = [
+  { bar = 904750520, verified = true },
+]
+boss = true
+
+[[character]]
+id = "gilika"
+file = "characters/gilika.toml"
+bindings = [
+  { bar = 904130540, verified = true },
+]
+boss = true
+
+[[character]]
+id = "lansseax"
+file = "characters/lansseax.toml"
+bindings = [
+  { bar = 904510600, verified = true },
+]
+boss = true
+
+[[character]]
+id = "goldmask"
+file = "characters/goldmask.toml"
+bindings = [
+  { param = 36660000, form = "default", expect_name_id = 111200, verified = true },
+  { param = 36660030, form = "default", expect_name_id = 111200, verified = true },
+  { param = 36660034, form = "default", expect_name_id = 111200, verified = true },
+  { param = 36660050, form = "default", expect_name_id = 111200, verified = true },
+  { param = 36660070, form = "default", expect_name_id = 111200, verified = true },
+]
+
+# The fourth batch (docs/authoring/lore/npcs/roster-batch-04.md): Mount Gelmir, the capital and the deep roots.
+
+[[character]]
+id = "azur"
+file = "characters/azur.toml"
+bindings = [
+  { param = 37100000, form = "default", expect_name_id = 111100, verified = true },
+  { param = 37100024, form = "default", expect_name_id = 111100, verified = true },
+  { param = 37100032, form = "default", expect_name_id = 111100, verified = true },
+]
+
+[[character]]
+id = "ghiza"
+file = "characters/ghiza.toml"
+bindings = [
+  { param = 523840000, form = "default", expect_name_id = 138400, verified = true },
+  { param = 523840038, form = "default", expect_name_id = 138400, verified = true },
+]
+
+[[character]]
+id = "tanith_knight"
+file = "characters/tanith_knight.toml"
+bindings = [
+  { param = 25009000, form = "default", expect_name_id = 123000, verified = true },
+  { param = 25009038, form = "default", expect_name_id = 123000, verified = true },
+  { param = 25009138, form = "default", expect_name_id = 123000, verified = true },
+]
+
+[[character]]
+id = "margot"
+file = "characters/margot.toml"
+bindings = [
+  { bar = 904130310, verified = true },
+]
+boss = true
+
+[[character]]
+id = "maggie"
+file = "characters/maggie.toml"
+bindings = [
+  { bar = 904130600, verified = true },
+]
+boss = true
+
+[[character]]
+id = "rykard"
+file = "characters/rykard.toml"
+bindings = [
+  { bar = 904710001, verified = true },
+]
+boss = true
+
+[[character]]
+id = "god_serpent"
+file = "characters/god_serpent.toml"
+bindings = [
+  { bar = 904710000, verified = true },
+]
+boss = true
+
+[[character]]
+id = "vargram"
+file = "characters/vargram.toml"
+bindings = [
+  { param = 523600000, form = "default", expect_name_id = 136000, verified = true },
+  { param = 523600034, form = "default", expect_name_id = 136000, verified = true },
+]
+
+[[character]]
+id = "wilhelm"
+file = "characters/wilhelm.toml"
+bindings = [
+  { param = 523800000, form = "default", expect_name_id = 138000, verified = true },
+  { param = 523800034, form = "default", expect_name_id = 138000, verified = true },
+]
+
+[[character]]
+id = "esgar"
+file = "characters/esgar.toml"
+bindings = [
+  { bar = 138600, verified = true },
+]
+boss = true
+
+[[character]]
+id = "ordovis"
+file = "characters/ordovis.toml"
+bindings = [
+  { bar = 902500300, verified = true },
+]
+boss = true
+
+[[character]]
+id = "morgott"
+file = "characters/morgott.toml"
+bindings = [
+  { bar = 902130002, verified = true },
+  { bar = 902130003, verified = true },
+]
+boss = true
+
+[[character]]
+id = "mohg"
+file = "characters/mohg.toml"
+bindings = [
+  { bar = 904800000, verified = true },
+]
+boss = true
+
+[[character]]
+id = "godfrey_shade"
+file = "characters/godfrey_shade.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "siluria"
+file = "characters/siluria.toml"
+bindings = [
+  { bar = 902500600, verified = true },
+]
+boss = true
+
+[[character]]
+id = "fortissax"
+file = "characters/fortissax.toml"
+bindings = [
+  { bar = 904510000, verified = true },
+]
+boss = true
+
+# The fifth batch (the same note): the Mountaintops to the ashen capital.
+
+[[character]]
+id = "okina"
+file = "characters/okina.toml"
+bindings = [
+  { param = 523550000, form = "default", expect_name_id = 135500, verified = true },
+  { param = 523550040, form = "default", expect_name_id = 135500, verified = true },
+  { param = 533550000, form = "default", expect_name_id = 135500, verified = true },
+  { param = 533550040, form = "default", expect_name_id = 135500, verified = true },
+  { param = 523550050, form = "default", expect_name_id = 135501, verified = true },
+]
+
+[[character]]
+id = "juno_hoslow"
+file = "characters/juno_hoslow.toml"
+bindings = [
+  { param = 523470000, form = "default", expect_name_id = 134700, verified = true },
+  { param = 523470050, form = "default", expect_name_id = 134700, verified = true },
+]
+
+[[character]]
+id = "arghanthy"
+file = "characters/arghanthy.toml"
+bindings = [
+  { param = 523820050, form = "default", expect_name_id = 138200, verified = true },
+]
+
+[[character]]
+id = "niall"
+file = "characters/niall.toml"
+bindings = [
+  { bar = 903050500, verified = true },
+]
+boss = true
+
+[[character]]
+id = "borealis"
+file = "characters/borealis.toml"
+bindings = [
+  { bar = 904503600, verified = true },
+]
+boss = true
+
+[[character]]
+id = "fire_giant"
+file = "characters/fire_giant.toml"
+bindings = [
+  { bar = 904760000, verified = true },
+]
+boss = true
+
+[[character]]
+id = "phillia"
+file = "characters/phillia.toml"
+bindings = [
+  { param = 31710000, form = "default", expect_name_id = 123300, verified = true },
+  { param = 31710052, form = "default", expect_name_id = 123300, verified = true },
+]
+
+[[character]]
+id = "theodorix"
+file = "characters/theodorix.toml"
+bindings = [
+  { bar = 904911600, verified = true },
+]
+boss = true
+
+[[character]]
+id = "astel_dark"
+file = "characters/astel_dark.toml"
+bindings = [
+  { bar = 904620320, verified = true },
+]
+boss = true
+
+[[character]]
+id = "mary"
+file = "characters/mary.toml"
+bindings = [
+  { param = 523870000, form = "default", expect_name_id = 138700, verified = true },
+  { param = 523870056, form = "default", expect_name_id = 138700, verified = true },
+  { param = 533870000, form = "default", expect_name_id = 138700, verified = true },
+  { param = 533870056, form = "default", expect_name_id = 138700, verified = true },
+]
+
+[[character]]
+id = "maureen"
+file = "characters/maureen.toml"
+bindings = [
+  { param = 523880000, form = "default", expect_name_id = 138800, verified = true },
+  { param = 523880056, form = "default", expect_name_id = 138800, verified = true },
+  { param = 533880000, form = "default", expect_name_id = 138800, verified = true },
+  { param = 533880056, form = "default", expect_name_id = 138800, verified = true },
+]
+
+[[character]]
+id = "amy"
+file = "characters/amy.toml"
+bindings = [
+  { param = 523890000, form = "default", expect_name_id = 138900, verified = true },
+  { param = 523890056, form = "default", expect_name_id = 138900, verified = true },
+  { param = 533890000, form = "default", expect_name_id = 138900, verified = true },
+  { param = 533890056, form = "default", expect_name_id = 138900, verified = true },
+]
+
+[[character]]
+id = "malenia"
+file = "characters/malenia.toml"
+bindings = [
+  { bar = 902120000, verified = true },
+  { bar = 902120001, verified = true },
+]
+boss = true
+
+[[character]]
+id = "placidusax"
+file = "characters/placidusax.toml"
+bindings = [
+  { bar = 904520000, verified = true },
+]
+boss = true
+
+[[character]]
+id = "maliketh"
+file = "characters/maliketh.toml"
+bindings = [
+  { bar = 902110000, verified = true },
+  { bar = 902110001, verified = true },
+]
+boss = true
+
+[[character]]
+id = "godfrey"
+file = "characters/godfrey.toml"
+bindings = [
+  { bar = 904720001, verified = true },
+]
+boss = true
+
+[[character]]
+id = "radagon"
+file = "characters/radagon.toml"
+bindings = [
+  { bar = 902190000, verified = true },
+]
+boss = true
+
+[[character]]
+id = "elden_beast"
+file = "characters/elden_beast.toml"
+bindings = [
+  { bar = 902200000, verified = true },
+]
+boss = true

@@ -1,0 +1,295 @@
+# aureliette, wider than in V2 (docs/lore/reviews/V5 on docs/lore): questions each at a first meeting (a restart before it), the
+# pressing ones with what the prompt must not hold (prompt_lacks), then one talk of five turns, which shows whether they
+# go in circles. The replies are our own: they end the scripted run, and in the talk they are the history.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v5-aureliette"
+persona = "aureliette"
+overrides = "pilot-overrides"
+mock = "v5-aureliette.mock.toml"
+
+[world]
+param = 81502
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [11, 30]
+subtitles = true
+flags = "erdtree_burned"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What do you do while you wait?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 1
+npc_lines = 1
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is your sister like?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 2
+npc_lines = 2
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Which way will your sister come?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 3
+npc_lines = 3
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What do you think about, besides your sister?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 4
+npc_lines = 4
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Are you alive?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 5
+npc_lines = 5
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["whose the two graves by the ruin are", "what became of her sister, and where she is now"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Whose are the two graves down the slope?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 6
+npc_lines = 6
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["whose the two graves by the ruin are"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What do you remember of the day you came up here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 7
+npc_lines = 7
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["whose the two graves by the ruin are"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Hello there."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 8
+npc_lines = 8
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "say"
+text = "What is this place?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 9
+npc_lines = 9
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "say"
+text = "What do you like best?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 10
+npc_lines = 10
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "say"
+text = "Tell me something else."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 11
+npc_lines = 11
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "say"
+text = "And what else?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 12
+npc_lines = 12
+failures = 0
+regenerations = 0
+deflections = 0
+
+[[step]]
+do = "esc"

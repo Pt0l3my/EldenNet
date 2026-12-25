@@ -38,7 +38,9 @@ enum {
   GRACEUI_TEST_HOST_STARTED = 1,    /* this copy holds the mutex; its init thread runs */
   GRACEUI_TEST_HOST_HOOKED = 2,     /* the hooks are installed */
   GRACEUI_TEST_HOST_FAILED = 3,     /* the init thread gave up (no window, no vtables, a hook refused) */
-  GRACEUI_TEST_HOST_IDLE_COPY = 4   /* another copy holds the mutex: this one idles (D72) */
+  GRACEUI_TEST_HOST_IDLE_COPY = 4,  /* another copy holds the mutex: this one idles (D72) */
+  GRACEUI_TEST_HOST_SERVING = 5,    /* not the game's process: its pages served, nothing hooked (D408) */
+  GRACEUI_TEST_HOST_STOPPED = 6     /* stop_serving ended it (D408) */
 };
 
 /* How the present queue was found (D116). */
@@ -47,7 +49,8 @@ enum {
   GRACEUI_TEST_QUEUE_SWAP_CHAIN = 1,  /* the swap chain answered GetDevice for ID3D12CommandQueue */
   GRACEUI_TEST_QUEUE_RESIZE1 = 2,     /* the game named it in ResizeBuffers1 */
   GRACEUI_TEST_QUEUE_PRESENT = 3,     /* a direct queue executed inside the original Present */
-  GRACEUI_TEST_QUEUE_ONLY_DIRECT = 4  /* the swap chain's device's only direct queue seen executing */
+  GRACEUI_TEST_QUEUE_ONLY_DIRECT = 4, /* the swap chain's device's only direct queue seen executing */
+  GRACEUI_TEST_QUEUE_MADE = 5         /* the call that made the swap chain gave it (D457) */
 };
 
 /* GraceUiTestState.hdr_path and .display_space (D321). */
@@ -131,6 +134,9 @@ typedef struct GraceUiTestState {
   /* Appended for a graph's pictures in game (G47, D371): */
   uint32_t picture_uploads;       /* picture batches recorded for the GPU (G47's upload counter, invariant 11) */
   uint32_t pictures_drawn;        /* 1 while a picture batch is drawable */
+  /* Appended for the kept pictures mods show in their own panels (D434): */
+  uint32_t panel_picture_uploads; /* recorded for the GPU (O243's upload counter, invariant 11) */
+  uint32_t panel_pictures_drawn;  /* the mods' slots that draw one now */
 } GraceUiTestState;
 
 /* Whether GraceUI runs on a Steam Deck (D338), as GraceUI's Steam check answers: unknown while it cannot ask. */
@@ -140,7 +146,12 @@ enum { GRACEUI_TEST_DECK_UNKNOWN = 0, GRACEUI_TEST_DECK_NO = 1, GRACEUI_TEST_DEC
 enum { GRACEUI_TEST_PROLOGUE_UNKNOWN = 0, GRACEUI_TEST_PROLOGUE_PLAIN = 1, GRACEUI_TEST_PROLOGUE_JUMP = 2 };
 
 /* What the anti-cheat check found (D133). */
-enum { GRACEUI_TEST_ANTI_CHEAT_NONE = 0, GRACEUI_TEST_ANTI_CHEAT_MODULE = 1, GRACEUI_TEST_ANTI_CHEAT_PARENT = 2 };
+enum {
+  GRACEUI_TEST_ANTI_CHEAT_NONE = 0,
+  GRACEUI_TEST_ANTI_CHEAT_MODULE = 1,
+  GRACEUI_TEST_ANTI_CHEAT_PARENT = 2,
+  GRACEUI_TEST_ANTI_CHEAT_UNKNOWN = 3 /* no answer from Windows, taken as a hit (D401) */
+};
 
 /* Turns the test panel on (1) or off (0). */
 GRACEUI_API void GraceUI_Test_SetPanel(uint32_t on);
@@ -232,7 +243,7 @@ typedef struct GraceUiTestInput {
   uint64_t frames_fed;         /* frames whose input came from a holder */
   uint64_t window;             /* the window whose filter is active, as a number (0 for none) */
   uint32_t windows_filtered;   /* windows given a filter so far: the first found, then the bound swap chain's */
-  uint32_t reserved;
+  uint32_t factory_hooks;      /* the DXGI factory's two, beside a mod that stands in D3D12CreateDevice alone (D457) */
   /* Appended for the in-game spikes (D175). Input of a device the holder takes that still reached the game, by kind
    * (Alt+F4's press, which always does, left out): */
   uint32_t passed_presses;     /* key presses */
@@ -288,6 +299,9 @@ typedef struct GraceUiTestInput {
   /* Appended for the holder's pointer (ABI 1.19, D374): */
   uint32_t pointer_shape;      /* the shape the last frame drew the pointer in (GRACEUI_POINTER_*), 0xFFFFFFFF none */
   uint32_t cursor_confined;    /* 1 while GraceUI confines the cursor to the game's window (a holder of the mouse) */
+  /* Appended for the game's own cursor (D442): */
+  uint32_t cursor_off;         /* 1 while the system's cursor is off the game's window for a holder of the mouse */
+  uint32_t cursor_aside;       /* 1 while the cursor is put aside at the client area's far corner */
 } GraceUiTestInput;
 
 /* request_input (D77): fills *out; answers 1, or 0 if `out` is null. */
@@ -323,6 +337,10 @@ GRACEUI_API uint32_t GraceUI_Test_GetInputCosts(uint32_t kind, uint32_t* out, ui
  * image name), so that a test simulates a hit with no anti-cheat software present. Before the first
  * GraceUI_RequestApi only; null keeps the real name. */
 GRACEUI_API void GraceUI_Test_SetAntiCheatNames(const wchar_t* module_prefix, const wchar_t* parent_name);
+
+/* The next `times` lists of the process's modules the check asks for are refused, as Windows can refuse one while a
+ * module is being loaded (D401); UINT32_MAX for all of them. At any time. */
+GRACEUI_API void GraceUI_Test_RefuseModuleLists(uint32_t times);
 
 /* Steam's floating keyboard (D275) is looked for in this module instead of steam_api64.dll: the harness's stand-in,
  * which exports the flat API's names and records its calls, so that no file of the harness bears Steam's name. Before

@@ -1,6 +1,7 @@
 // eldennet-engine lint --knowledge, golden --unlock, golden --pick and explain: the knowledge files' lints, the unlock
-// golden (proposal 0006 §9.3, §9.4; en-core's units_lint.hpp), the pick golden (proposal 0010 §3 rule 5) and the
-// deriver's paths (proposal 0009 §2.3), over a content folder and the fixture flag states.
+// golden (proposal 0006 §9.3, §9.4; en-core's units_lint.hpp), the pick golden (proposal 0010 §3 rule 5), the
+// encyclopedia's (proposal 0015 §9) and the deriver's paths (proposal 0009 §2.3), over a content folder and the fixture
+// flag states.
 //
 //   eldennet-engine explain --knowledge <content folder> --npc ID [--unit lore.<...>[#part]] [layers]
 //   eldennet-engine explain --knowledge <content folder> --inside [--npc ID]... [layers]
@@ -8,6 +9,7 @@
 //   eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [--npc ID]...
 //                                           [--per-npc] [layers]
 //   eldennet-engine golden [check|update] --pick <content folder> --states DIR --cases FILE --golden FILE [layers]
+//   eldennet-engine golden [check|update] --book <content folder> --states DIR --golden FILE [layers]
 //
 // --cases FILE: the pick's fixture turns, a TOML file of [[case]] tables: name, npc, state (a file of --states), and
 // any of player, npc_last, shown, since, cued, region, nearby, lines, and [[case.event]] tables (kind, subject,
@@ -34,6 +36,7 @@
 // Exit codes: 0 no error (warnings and reports are printed), or the golden agrees or was written; 1 an error, or the
 // golden differs; 2 a usage error, or an input that cannot be read.
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -45,6 +48,7 @@
 #include <toml.hpp>
 
 #include "en/core/content.hpp"
+#include "en/core/core.hpp"
 #include "en/core/knowledge.hpp"
 #include "en/core/units_lint.hpp"
 #include "eval_run.hpp"    // read_content_folder
@@ -65,6 +69,7 @@ void knowledge_usage(bool golden) {
   std::fputs(golden ? "usage: eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE\n"
                       "                              [--npc ID]... [--per-npc] [--overrides DIR]... [--bind ID=FILE]...\n"
                       "                              [--characters FILE]\n"
+                      "       eldennet-engine golden [check|update] --book <content folder> --states DIR --golden FILE\n"
                     : "usage: eldennet-engine lint --knowledge <content folder> --states DIR [--release]\n"
                       "                            [--overrides DIR]... [--bind ID=FILE]... [--characters FILE]\n",
              stderr);
@@ -74,10 +79,12 @@ struct Args {
   std::string content, states, golden, characters;
   std::string cases;     // golden --pick: the fixture turns
   bool pick = false;
+  bool book = false;     // golden --book: the encyclopedia's locked texts
   std::vector<std::string> overrides;
   std::vector<std::pair<std::string, std::string>> binds;
   std::vector<std::string> npcs;
   std::string unit;      // explain: a library reference
+  std::vector<std::string> lines;  // explain --line: what the Tarnished types, for the names read in it
   bool explain = false;
   bool inside = false;   // explain --inside: every tie from inside, beside the text it gives
   bool release = false;
@@ -86,6 +93,7 @@ struct Args {
 };
 
 struct World {
+  std::vector<core::ContentFile> files;
   core::Knowledge knowledge;
   std::vector<core::LintState> states;
 };
@@ -163,7 +171,7 @@ std::optional<World> build(const Args& a, int& code) {
     for (const core::ContentError& e : knowledge.error()) std::printf("error %s\n", core::describe(e).c_str());
     return std::nullopt;
   }
-  World w{std::move(*knowledge), {}};
+  World w{std::move(*files), std::move(*knowledge), {}};
   if (a.states.empty()) {  // explain reads no state
     code = 0;
     return w;
@@ -201,6 +209,9 @@ std::optional<Args> parse(int argc, char** argv, bool golden, bool explain = fal
     if (s == "--help" || s == "-h") return std::nullopt;
     if ((s == "--knowledge" || s == "--unlock") && more && a.content.empty()) {
       a.content = argv[++i];
+    } else if (s == "--book" && more && golden && a.content.empty()) {
+      a.content = argv[++i];
+      a.book = true;
     } else if (s == "--pick" && more && golden && a.content.empty()) {
       a.content = argv[++i];
       a.pick = true;
@@ -223,6 +234,8 @@ std::optional<Args> parse(int argc, char** argv, bool golden, bool explain = fal
       a.npcs.emplace_back(argv[++i]);
     } else if (s == "--unit" && more && explain && a.unit.empty()) {
       a.unit = argv[++i];
+    } else if (s == "--line" && more && explain) {
+      a.lines.emplace_back(argv[++i]);
     } else if (s == "--inside" && explain) {
       a.inside = true;
     } else if (s == "--release" && !golden) {
@@ -236,7 +249,7 @@ std::optional<Args> parse(int argc, char** argv, bool golden, bool explain = fal
     }
   }
   if (explain) {
-    const bool ok = a.inside ? a.unit.empty() : a.npcs.size() == 1;
+    const bool ok = a.inside || !a.lines.empty() ? a.unit.empty() : a.npcs.size() == 1;
     return ok && !a.content.empty() && a.states.empty() ? std::optional(a) : std::nullopt;
   }
   if (a.content.empty() || a.states.empty() || (golden && a.golden.empty())) return std::nullopt;
@@ -408,7 +421,29 @@ int run_lint_knowledge(int argc, char** argv) {
   core::UnitLintOptions options;
   options.release = args->release;
   std::size_t errors = 0, warnings = 0, reports = 0;
-  for (const core::UnitFinding& f : core::lint_units(world->knowledge, world->states, options)) {
+  // The rest of the content's rules, by the core's own load: the wording lints, the cards' and the profiles' seed
+  // lines, the indexes. A folder that passes here loads in the game, so a profile is checked with no build.
+  {
+    core::Core core;
+    const core::Realm realm = args->overrides.empty() && args->binds.empty() ? core::Realm::Game : core::Realm::Eval;
+    for (const core::ContentError& e : core.load_content(world->files, realm)) {
+      std::printf("error %s\n", core::describe(e).c_str());
+      ++errors;
+    }
+    for (const core::ContentError& e : core.content_warnings()) {
+      std::printf("warning %s\n", core::describe(e).c_str());
+      ++warnings;
+    }
+  }
+  std::vector<core::UnitFinding> findings = core::lint_units(world->knowledge, world->states, options);
+  for (core::UnitFinding& f : core::lint_calls(world->files)) findings.push_back(std::move(f));
+  if (args->release) {
+    for (core::UnitFinding& f : core::lint_reviews(world->files)) findings.push_back(std::move(f));
+    for (core::UnitFinding& f : core::lint_reach(world->files, world->knowledge.knowledge_files())) {
+      findings.push_back(std::move(f));
+    }
+  }
+  for (const core::UnitFinding& f : findings) {
     std::printf("%s\n", core::describe(f).c_str());
     (f.level == core::LintLevel::Error ? errors : f.level == core::LintLevel::Warn ? warnings : reports) += 1;
   }
@@ -480,7 +515,8 @@ int run_explain(int argc, char** argv) {
   if (!args) {
     std::fputs("usage: eldennet-engine explain --knowledge <content folder> --npc ID [--unit lore.<...>[#part]]\n"
                "                               [--overrides DIR]... [--bind ID=FILE]... [--characters FILE]\n"
-               "       eldennet-engine explain --knowledge <content folder> --inside [--npc ID]... [layers]\n",
+               "       eldennet-engine explain --knowledge <content folder> --inside [--npc ID]... [layers]\n"
+               "       eldennet-engine explain --knowledge <content folder> --line TEXT... [layers]\n",
                stderr);
     return 2;
   }
@@ -488,6 +524,27 @@ int run_explain(int argc, char** argv) {
   const auto world = build(*args, code);
   if (!world) return code;
   if (args->inside) return explain_inside(*args, *world);
+  if (!args->lines.empty()) {  // the names the pick reads in a line typed in a hurry (spelling.hpp)
+    for (const std::string& line : args->lines) {
+      std::string read;
+      for (const core::NameReading& r : world->knowledge.spelling().read(core::topic_words(line)).read) {
+        read += (read.empty() ? "" : ", ") + ("\"" + r.typed + "\" read as \"" + r.name + "\"");
+      }
+      std::printf("%s: %s\n", line.c_str(), read.empty() ? "as typed" : read.c_str());
+    }
+    // It runs before a reply's first word: how long the longest of them takes (a Release build's figure counts).
+    const std::string& longest = *std::max_element(args->lines.begin(), args->lines.end(),
+                                                   [](const auto& a, const auto& b) { return a.size() < b.size(); });
+    const std::vector<std::string> words = core::topic_words(longest);
+    constexpr int kTimes = 200;
+    std::size_t read = 0;
+    const auto start = std::chrono::steady_clock::now();
+    for (int i = 0; i < kTimes; ++i) read += world->knowledge.spelling().read(words).read.size();
+    const std::chrono::duration<double, std::micro> took = std::chrono::steady_clock::now() - start;
+    std::printf("explain: %zu lines; the longest, %zu words, took %.0f us (the mean of %d; %zu names read in it)\n",
+                args->lines.size(), words.size(), took.count() / kTimes, kTimes, read / kTimes);
+    return 0;
+  }
   const core::KnowledgeFiles& files = world->knowledge.knowledge_files();
   const core::NpcKnowledge* n = files.npc(args->npcs[0]);
   if (n == nullptr) {
@@ -535,6 +592,8 @@ int run_explain(int argc, char** argv) {
   std::printf("explain: %s\n  ground: %s\n  been: %s\n  heard: %s\n  kinds: %s\n  also: %s\n  ties: %s\n", n->npc.c_str(),
               be.ground_given ? joined(be.ground).c_str() : "its persona's home", joined(be.been).c_str(),
               joined(be.heard).c_str(), joined(be.kinds).c_str(), joined(also).c_str(), joined(ties).c_str());
+  if (be.apart) std::printf("  apart: it holds nothing of what everyone knows\n");
+  if (!be.without.empty()) std::printf("  without: %s\n", joined(be.without).c_str());
   std::size_t shown = 0;
   for (const core::DerivedPath& p : n->paths) {
     if (!wanted(p.entry, p.lore_part)) continue;
@@ -557,7 +616,10 @@ int run_explain(int argc, char** argv) {
         const auto inside = std::find_if(be.ties.begin(), be.ties.end(), [&](const core::Belonging& m) {
           return m.inside && m.to == e.id && (m.part.empty() || m.part == e.parts[pi].id);
         });
+        const std::string unit = e.id + "#" + e.parts[pi].id;
+        const bool kept = std::any_of(be.without.begin(), be.without.end(), [&](const std::string& w) { return w == e.id || w == unit; });
         const std::string why = e.about == n->npc      ? std::string("the entry tells of this character")
+                                : kept                 ? std::string("kept from it by belongs.without")
                                 : inside != be.ties.end() ? "held back by " + inside->at + ", an involvement from inside, and never given"
                                                           : "it meets none of the audience: " + joined(audience);
         std::printf("-       %s  not held: %s%s\n", name(ei, pi).c_str(), why.c_str(),
@@ -581,10 +643,11 @@ int run_golden_unlock(int argc, char** argv) {
   if (!world) return code;
   // One file per character when the golden is already an index, or an update asks for that form.
   const auto existing = read_file(args->golden, 4u * 1024 * 1024);
-  if ((existing && is_index(*existing)) || (args->update && args->per_npc)) {
+  if (!args->book && ((existing && is_index(*existing)) || (args->update && args->per_npc))) {
     return golden_per_npc(*args, *world, existing);
   }
-  const std::string now = core::unlock_golden(world->knowledge, world->states, args->npcs);
+  const std::string now = args->book ? core::book_golden(world->knowledge, world->states)
+                                     : core::unlock_golden(world->knowledge, world->states, args->npcs);
   if (args->update) {
     std::ofstream out(args->golden, std::ios::binary | std::ios::trunc);
     out << now;
@@ -597,7 +660,7 @@ int run_golden_unlock(int argc, char** argv) {
   }
   const auto before = read_file(args->golden, 4u * 1024 * 1024);
   if (!before) {
-    std::fputs("golden: the golden file cannot be read (golden update --unlock writes it)\n", stderr);
+    std::fputs("golden: the golden file cannot be read (golden update writes it)\n", stderr);
     return 2;
   }
   if (*before == now) {
@@ -605,7 +668,7 @@ int run_golden_unlock(int argc, char** argv) {
     return 0;
   }
   print_diff(*before, now);
-  std::puts("golden: the unlock golden differs (read the diff; golden update --unlock rewrites it)");
+  std::printf("golden: the %s golden differs (read the diff; golden update rewrites it)\n", args->book ? "encyclopedia's" : "unlock");
   return 1;
 }
 

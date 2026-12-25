@@ -27,7 +27,10 @@ void add_problem(pr::OverrideFile& f, pr::ContentProblem p) {
   if (f.problems.size() < pr::kContentProblemsMax) f.problems.push_back(std::move(p));
 }
 
-bool layer_file(std::string_view path) { return path.rfind(kLayerFolder, 0) == 0; }
+// A layer, or a character of the player's own: its findings are its own (profile.hpp).
+bool layer_file(std::string_view path) {
+  return path.rfind(kLayerFolder, 0) == 0 || layer_target(path).has_value();
+}
 
 // The rows by path, the row of the rest (its path empty) last.
 std::vector<pr::OverrideFile> rows_of(std::map<std::string, pr::OverrideFile>& by_path) {
@@ -42,15 +45,20 @@ std::vector<pr::OverrideFile> rows_of(std::map<std::string, pr::OverrideFile>& b
 }  // namespace
 
 void record_load(proto::ContentView& view, std::span<const ContentFile> files, std::span<const ContentError> errors,
-                 const Core& core, Realm realm, std::uint64_t at_ms, proto::ReloadLayer layer) {
+                 const Core& core, Realm realm, std::uint64_t at_ms, proto::ReloadLayer layer,
+                 std::span<const LayerFinding> held) {
   const bool ok = errors.empty();
   const bool earlier = view.loaded;
 
   // The shipped content: its cast in this realm, whatever the overrides hold; knowledge and rules as included.
   const std::vector<PersonaRow> shipped = shipped_index(files);
-  view.personas = static_cast<std::uint32_t>(std::count_if(shipped.begin(), shipped.end(), [&](const PersonaRow& r) {
-    return !r.test_only || realm == Realm::Eval;
-  }));
+  const auto voiced = [&](bool character) {
+    return static_cast<std::uint32_t>(std::count_if(shipped.begin(), shipped.end(), [&](const PersonaRow& r) {
+      return r.character == character && (!r.test_only || realm == Realm::Eval);
+    }));
+  };
+  view.personas = voiced(false);
+  view.characters = voiced(true);
   view.cards = 0;  // v0.2 ships no card
   view.knowledge = std::any_of(files.begin(), files.end(), [](const ContentFile& f) {
     return f.origin == ContentOrigin::Shipped && (f.path.rfind("flags/", 0) == 0 || f.path.rfind("world/", 0) == 0);
@@ -77,7 +85,17 @@ void record_load(proto::ContentView& view, std::span<const ContentFile> files, s
     for (const ContentError& w : core.content_warnings()) {
       if (!layer_file(w.file)) place(w, false);
     }
-    for (const LayerFinding& f : core.layer_findings()) place(to_content_error(f), f.error);
+    // One kept at the version before is told by what is wrong with it now, not by the findings of the text in use.
+    const auto kept = [&](const LayerFinding& f) {
+      return std::any_of(held.begin(), held.end(), [&](const LayerFinding& h) { return h.file == f.file; });
+    };
+    for (const LayerFinding& f : core.layer_findings()) {
+      if (!kept(f)) place(to_content_error(f), f.error);
+    }
+    for (const LayerFinding& f : held) place(to_content_error(f), f.error);
+    for (const LayerFinding& f : held) {
+      if (const auto it = by_path.find(f.file); it != by_path.end()) it->second.state = pr::OverrideState::Kept;
+    }
     view.loaded = true;
   } else {
     for (const ContentError& e : errors) place(e, true);
@@ -86,6 +104,7 @@ void record_load(proto::ContentView& view, std::span<const ContentFile> files, s
 
   // What disable.toml turns off in the content in use: the last load that passed (none before one).
   view.off_personas = core.directory().pack().disabled_personas;
+  view.off_characters = core.directory().pack().disabled_characters;
   view.off_cards.clear();  // v0.2's content layer turns off personas alone
   view.off_knowledge = 0;
   view.off_triggers = 0;
@@ -97,7 +116,7 @@ void record_load(proto::ContentView& view, std::span<const ContentFile> files, s
   r.ok = ok;
   r.earlier = !ok && earlier;
   r.errors = static_cast<std::uint32_t>(errors.size());
-  r.warnings = ok ? static_cast<std::uint32_t>(core.content_warnings().size()) : 0;
+  r.warnings = ok ? static_cast<std::uint32_t>(core.content_warnings().size() + held.size()) : 0;
   view.reloads.insert(view.reloads.begin(), r);
   if (view.reloads.size() > pr::kContentReloadsMax) view.reloads.resize(pr::kContentReloadsMax);
   ++view.revision;

@@ -135,7 +135,8 @@ const char* rollback_word(db::Rollback::Kind k) {
 void log_opened(const char* event, const db::Opened& o) {
   Line l(event);
   l.word("rollback", rollback_word(o.rollback.kind)).num("journey", o.journey).flag("created", o.created);
-  l.flag("restored_backup", o.restored_backup).flag("restored_archive", o.restored_archive);
+  l.flag("restored_backup", o.restored_backup).flag("started_anew", o.started_anew);
+  l.flag("restored_archive", o.restored_archive);
   l.flag("archived_other", o.archived_other).flag("migrated", o.migrated).flag("low_disk", o.low_disk);
   if (o.rollback.kind == db::Rollback::Kind::Trimmed) l.num("rows", o.rollback.rows);
   if (o.rollback.kind != db::Rollback::Kind::Clean) l.flag("lower_journey", o.rollback.lower_journey);
@@ -154,6 +155,8 @@ void log_result(StoreLink& link, const en::proto::DbResult& r) {
     log(Line("store_failed").word("fault", db::to_string(f->fault)).num("failed", link.failed), LogLevel::Warn);
   } else if (const auto* t = std::get_if<db::Tripped>(&r.result)) {
     log(Line("store_tripped").word("cause", db::to_string(t->cause)), LogLevel::Warn);
+  } else if (const auto* p = std::get_if<db::PoolsOff>(&r.result)) {
+    log(Line("pools_off").word("cause", db::to_string(p->cause)), LogLevel::Warn);
   }
 }
 
@@ -166,6 +169,7 @@ void store_start(Shell& s, std::vector<en::core::CoreInput>& to_core) noexcept {
     const std::filesystem::path saves = std::filesystem::path(s.paths.data) / L"saves";
     en::store::StoreCfg cfg;
     cfg.saves = saves;
+    cfg.pools = std::filesystem::path(s.paths.data) / L"pools.sqlite";  // MEM §8.1: global, beside the saves
     cfg.build = std::string("eldennet-") + std::string(kVersionLabel);
     cfg.wall = [] { return static_cast<std::int64_t>(std::time(nullptr)); };
     cfg.mono_ms = [] { return mono_ms(); };
@@ -189,8 +193,15 @@ void store_account(Shell&, std::vector<en::core::CoreInput>& to_core) noexcept {
     link->account = pick.steamid64;
     link->account_told = true;
     to_core.push_back(
-        en::core::CoreInput{en::core::CoreInput::Account{pick.steamid64, en::shell::to_string(pick.why)}});
+        en::core::CoreInput{en::core::CoreInput::Account{pick.steamid64, en::shell::to_string(pick.why), true}});
   });
+}
+
+std::uint64_t store_account_id() noexcept { return g_store != nullptr ? g_store->account.value_or(0) : 0; }
+
+bool store_idle() noexcept {
+  const StoreLink* link = g_store;
+  return link == nullptr || (link->handle->waiting() == 0 && !link->ring.behind());
 }
 
 void store_poll(Shell&, std::vector<en::proto::DbResult>& out) noexcept {

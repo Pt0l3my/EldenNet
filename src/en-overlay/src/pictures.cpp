@@ -34,6 +34,82 @@ std::optional<Crop> crop_of(const proto::CameraView& camera, const std::array<fl
   return c;
 }
 
+std::optional<Crop> portrait_of(const proto::CameraView& camera, const std::array<float, 3>& feet,
+                                const PortraitBand& band, const std::array<float, 3>& player, float width_px,
+                                float height_px) noexcept {
+  if (!(width_px > 0.0f) || !(height_px > 0.0f) || !(band.high_m > band.low_m)) return std::nullopt;
+  const float aspect = width_px / height_px;
+  const auto above = [&](const std::array<float, 3>& at, float m) {
+    return barks::project(camera.view, camera.fov_rad, {at[0], at[1] + m, at[2]}, aspect);
+  };
+  // Ndc to pixels: x from the left, y from the top.
+  const auto px = [&](const barks::Projection& p) { return (p.ndc_x + 1.0f) / 2.0f * width_px; };
+  const auto py = [&](const barks::Projection& p) { return (1.0f - p.ndc_y) / 2.0f * height_px; };
+  const barks::Projection low = above(feet, band.low_m);
+  const barks::Projection high = above(feet, band.high_m);
+  if (low.behind || high.behind) return std::nullopt;
+  const float side = std::fabs(py(low) - py(high));
+  if (!std::isfinite(side) || side < kPortraitMinPx || side < width_px * kPortraitLeast ||
+      side < height_px * kPortraitLeast) {
+    return std::nullopt;
+  }
+  const float left = (px(low) + px(high)) / 2.0f - side / 2.0f;
+  const float top = (py(low) + py(high)) / 2.0f - side / 2.0f;
+  if (!std::isfinite(left) || !std::isfinite(top) || left < 0.0f || top < 0.0f || left + side > width_px ||
+      top + side > height_px) {
+    return std::nullopt;
+  }
+  // The Tarnished before the character, as the game's camera has them in most talks: their box on the screen, by the
+  // breadth of their shoulders, over the square's middle half.
+  const barks::Projection toes = above(player, 0.0f);
+  const barks::Projection crown = above(player, kCropStandM);
+  if (!toes.behind && !crown.behind && crown.dist_m < high.dist_m) {
+    const float tall = std::fabs(py(toes) - py(crown));
+    const float half = tall / kCropStandM * kShouldersM / 2.0f;
+    const float mid = (px(toes) + px(crown)) / 2.0f;
+    const float head = std::min(py(toes), py(crown));
+    const float foot = std::max(py(toes), py(crown));
+    const bool across = mid + half > left + side * 0.25f && mid - half < left + side * 0.75f;
+    const bool along = foot > top && head < top + side;
+    if (across && along) return std::nullopt;
+  }
+  return Crop{left / width_px, top / height_px, side / width_px, side / height_px};
+}
+
+std::string Portraits::key(std::uint16_t journey, std::string_view persona) {
+  return Pictures::prefix(journey) + "p." + std::string(persona);
+}
+
+bool Portraits::ready(std::uint64_t now_ms) const noexcept {
+  return !waiting_ && (!tried_ms_ || now_ms - *tried_ms_ >= kPortraitAgainMs);
+}
+
+bool Portraits::still(const Crop& crop, std::uint64_t at) noexcept {
+  if (last_ && at == last_at_) return false;
+  const auto level = [](float a, float b) { return std::fabs(a - b) <= kPortraitStill; };
+  const bool same = last_ && at > last_at_ && at - last_at_ <= kPortraitNextMs && level(crop.x, last_->x) &&
+                    level(crop.y, last_->y) && level(crop.w, last_->w) && level(crop.h, last_->h);
+  last_ = crop;
+  last_at_ = at;
+  return same;
+}
+
+void Portraits::asked(std::uint64_t ticket, std::uint16_t journey, std::string persona) {
+  waiting_ = Waiting{ticket, Taken{journey, std::move(persona)}, false};
+}
+
+std::optional<Portraits::Taken> Portraits::ended(std::uint64_t ticket, std::uint32_t status) {
+  if (!waiting_ || waiting_->ticket != ticket) return std::nullopt;
+  const Waiting w = std::move(*waiting_);
+  waiting_.reset();
+  if (status != GRACEUI_CAPTURE_OK || w.forgotten) return std::nullopt;
+  return w.what;
+}
+
+void Portraits::forgotten(std::uint16_t journey) {
+  if (waiting_ && waiting_->what.journey == journey) waiting_->forgotten = true;
+}
+
 void Pictures::set_limit(std::uint32_t limit) noexcept { limit_ = std::clamp(limit, kMinLimit, kMaxLimit); }
 
 void Pictures::counted(std::uint16_t journey, std::uint32_t stored) {

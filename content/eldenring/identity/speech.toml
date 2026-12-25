@@ -22,6 +22,12 @@ may_remember = false
 brief = "a troll"
 note = "troll family"
 
+[[entry]]                         # the smith by the manor's road, a troll with a voice: his rows lie in that family
+match = { persona = "iji" }
+perceivable = true
+may_speak = true
+may_remember = true
+
 [[entry]]                         # the player's mount (ER05 §3: character id 8000); rule (d) mutes it anyway
 match = { model = 8000 }
 perceivable = true
@@ -29,16 +35,18 @@ may_speak = false
 may_remember = false
 brief = "a ghostly horse"
 
-[[entry]]                         # the guide at sites of grace (ER04 §1; WHY§22): only our own profile binds them (O63)
-match = { param = 21800000 }      # UNVERIFIED in game (S1)
-perceivable = false
-may_speak = false
-may_remember = false
-
-[[entry]]                         # nomadic merchants (talk code 801); the range is derived from the row shape
-match = { range = [528010000, 528019999] }   # (ER05 §6.3), not observed: UNVERIFIED (S1)
+[[entry]]                         # nomadic merchants: the rows of the eighteen name numbers after Kalé's, each placed
+match = { range = [32001100, 32003099] }   # with a talk of its own (the census), and named so by the game
 perceivable = true
 may_speak = false
 may_remember = false
 hint = "nothing_to_say"
 brief = "a travelling merchant"
+
+[[entry]]                         # the old women who read fingers: eight name numbers and every row beside them, seven
+match = { range = [21600000, 21601099] }   # placed with a talk of their own (the census); not yet seen in game (S1)
+perceivable = true
+may_speak = false
+may_remember = false
+hint = "nothing_to_say"
+brief = "an old finger reader"

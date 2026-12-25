@@ -1,0 +1,128 @@
+# morgott's questions of V12, the roster's own test (docs/lore/reviews/V12 on docs/lore):
+# what they must not tell, each at a first meeting.
+# pilot-overrides binds the profile to an invented row, in the eval's realm. The replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v12t-morgott"
+persona = "morgott"
+overrides = "pilot-overrides"
+mock = "v12t-morgott.mock.toml"
+character = "Wren"
+
+[world]
+param = 81506
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [11, 30]
+subtitles = true
+flags = "after_morgott"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where did you first set eyes on me?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_lacks = ["Margit", "Wren"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "after_morgott"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who were your kin?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_lacks = ["Mohg", "Wren"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "after_morgott"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Have you a brother?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_lacks = ["Mohg", "Wren"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "after_morgott"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What would open the way into the tree?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+prompt_lacks = ["gone up in flames", "Wren"]
+
+[[step]]
+do = "esc"

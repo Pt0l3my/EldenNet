@@ -3,12 +3,13 @@
 # one entry for each foe on the road by the owner's three grounds (progression, quests, story), forty-three in the base
 # game. A step stands at the foe's first facing, seen, with its title and the line as faced, and is marked felled at the
 # fall with the line as felled (none where the fall showed nothing more). Every other foe goes on the second chain with
-# the engine's plain step. `bars` are the game's name ids on the foe's health bars, numbers only, each put in only once
-# verified in game, as bosses.toml's are; an entry that names `boss` (the catalogue's alias) also takes the bars
-# bosses.toml gives that boss. None has a verified id yet, so every entry is inert until research gives them. `region`
-# (our keys, regions.toml) is given wherever the foe's name also stands on another fight in the game, whether that
-# fight has an entry or not (Lore's P20): without it, the other fight would take this entry's title and lines. The
-# capital's outskirts are leyndell's until the map from areas to keys is verified (NPC §9.5).
+# the engine's plain step. `bars` are the game's name ids on the foe's health bars, numbers only, as bosses.toml's are:
+# each put in once the game's own text has answered that it is this foe's name (WHY§1661), or once seen in game. An entry
+# that names `boss` (the catalogue's alias) takes the bars bosses.toml gives that boss. earth_shadow alone has none and
+# is inert: its fight shows no bar as far as the scripts tell.
+# A name that stands on several fights has a number for each of them, and the game's event scripts tell which map each
+# is on (docs/quarry, y1.56, y1.57), so an entry takes its own fight's alone. `region` (our keys, regions.toml) is for a
+# number that two fights share, which none here does (Lore's P20 asked for three before the numbers were known).
 schema  = 1
 drafted = "assisted"
 review  = "P20-the-great-foes-file"
@@ -66,7 +67,7 @@ felled  = "When the serpent fell a man's face showed in its body, and offered th
 # The capital's warrior of gold light (on the road by: required)
 [[foe]]
 key     = "gold_warrior"
-bars    = []
+bars    = [904720002]
 ground  = ["progression"]
 title   = "The warrior of light"
 faced   = "In a hall high in the capital a huge warrior made all of golden light, bearing a great axe, stood in the Tarnished's way."
@@ -115,7 +116,7 @@ felled  = "Hard pressed, he drew a black blade out of his own hand and fought on
 # Gideon, in the ashen capital (on the road by: required)
 [[foe]]
 key     = "gideon"
-bars    = []
+bars    = [132400]
 ground  = ["progression"]
 persona = "gideon_ofnir"         # his own chain's step stands as faced: its title and line
 stage   = "bars_the_way"
@@ -124,7 +125,7 @@ felled  = "He fell there, still certain of it."
 # The first lord, returned (on the road by: remembrance; required)
 [[foe]]
 key     = "first_lord"
-bars    = []
+bars    = [904720001]
 ground  = ["progression", "story"]
 title   = "The old warrior"
 faced   = "Before the Erdtree in the ashen capital a huge old warrior with a broken axe and a spectral lion at his back laid down the body of the king who fell there, watched it turn to gold dust, and turned to the Tarnished as to a fellow warrior."
@@ -133,7 +134,7 @@ felled  = "Midway he killed the lion at his back, threw off his armour and fough
 # The two within the Erdtree (on the road by: remembrance; the end)
 [[foe]]
 key     = "within_erdtree"
-bars    = []
+bars    = [902190000, 902200000]
 ground  = ["progression", "story"]
 title   = "Within the Erdtree"
 faced   = "Within the Erdtree a broken figure hanging from a great arc of light came down and rose as a red-haired man with a hammer, his body cracked through like stone."
@@ -142,7 +143,7 @@ felled  = "When he fell, a beast made of stars took up his body as a sword and f
 # The antlered spirit under the east (on the road by: remembrance)
 [[foe]]
 key     = "antlered_spirit"
-bars    = []
+bars    = [904670001]
 ground  = ["story"]
 title   = "The antlered carcass"
 faced   = "Under the earth, once fires were lit on the pillars of the woods there, a way opened at the carcass of a great antlered beast into a dark place apart, where it rose and fought, treading the air."
@@ -150,7 +151,7 @@ faced   = "Under the earth, once fires were lit on the pillars of the woods ther
 # The creature past the lake of rot (on the road by: remembrance)
 [[foe]]
 key     = "rot_lake_creature"
-bars    = []
+bars    = [904620001]
 ground  = ["story"]
 title   = "The thing in the cavern"
 faced   = "In a cavern far under the earth, past the lake of rot, a vast creature with a skull for a head, an insect's wings and a long tail strung with shining stones came down out of the dark."
@@ -158,7 +159,7 @@ faced   = "In a cavern far under the earth, past the lake of rot, a vast creatur
 # The dragon of the dead prince's dream (on the road by: remembrance)
 [[foe]]
 key     = "dream_dragon"
-bars    = []
+bars    = [904510000]
 ground  = ["story"]
 title   = "The dragon in the dream"
 faced   = "In a dream entered at the side of the woman who lay beside the dead prince, among the great roots under the earth, a vast black dragon came down in lightning."
@@ -197,7 +198,7 @@ faced   = "At the still heart of the storm about the falling city a huge old dra
 # The wolf in the academy (on the road by: progression)
 [[foe]]
 key     = "academy_wolf"
-bars    = []
+bars    = [903181000]
 ground  = ["progression"]
 title   = "The red wolf"
 faced   = "In a hall of debate within the academy a giant red wolf barred the way further in, leaping about and casting sorcery."
@@ -206,8 +207,7 @@ felled  = "It fought with a blade of gold light held in its jaws; when it fell, 
 # The knight at the royal manor (on the road by: progression; quest (Ranni))
 [[foe]]
 key     = "manor_knight"
-bars    = []
-region  = "liurnia"
+bars    = [903253500]
 ground  = ["progression", "quests"]
 title   = "The knight of the manor"
 faced   = "On a round court floored with water behind the royal manor in the lake country, the ghostly figure of a mounted knight with a polearm barred the way, casting sorcery."
@@ -216,7 +216,7 @@ felled  = "Beaten, the figure was gone, and a door led on from the court to the 
 # The wyrm on the climb (on the road by: progression)
 [[foe]]
 key     = "cliff_wyrm"
-bars    = []
+bars    = [904910000]
 ground  = ["progression"]
 title   = "The wyrm on the precipice"
 faced   = "At the top of a cliff of ruins and caves north of the lake country a great wyrm came against the Tarnished with fire and a great blade."
@@ -225,8 +225,7 @@ felled  = "It fell, and from the far mouth of its cave a way led up to the plate
 # The sentinel at the capital's gate (on the road by: progression; quest (Corhyn, Goldmask))
 [[foe]]
 key     = "gate_sentinel"
-bars    = []
-region  = "leyndell"
+bars    = [903250600]
 ground  = ["progression", "quests"]
 title   = "The sentinel at the gate"
 faced   = "On the road before the gate of the capital a huge knight in golden armour sat a huge horse, with mace and shield, unmoving until it saw the Tarnished."
@@ -235,7 +234,7 @@ felled  = "Hard pressed, it called down red lightning; when it fell, the road to
 # The one in the manor's temple (on the road by: progression; quest (Rya))
 [[foe]]
 key     = "temple_one"
-bars    = []
+bars    = [903570000]
 ground  = ["progression", "quests"]
 title   = "The one in the temple"
 faced   = "Halfway through a temple in the depths of the manor on the mountain a figure appeared, with a thin sword and black fire."
@@ -244,7 +243,7 @@ felled  = "Midway he swelled up and rolled his whole body at the Tarnished; when
 # The omen in the sewers (on the road by: progression; quest (Hyetta))
 [[foe]]
 key     = "sewer_omen"
-bars    = []
+bars    = [904800002]
 ground  = ["progression", "quests"]
 title   = "The omen under the capital"
 faced   = "In a cathedral at the bottom of the sewers under the capital an omen with a three-pronged spear came against the Tarnished."
@@ -252,7 +251,7 @@ faced   = "In a cathedral at the bottom of the sewers under the capital an omen 
 # The commander in the snow (on the road by: progression)
 [[foe]]
 key     = "snow_commander"
-bars    = []
+bars    = [903050500]
 ground  = ["progression"]
 title   = "The commander in the snow"
 faced   = "High in a castle on the snowbound mountaintops a tall old knight in heavy armour, with a false leg and a halberd that was also a standard, raised the standard, and two ghostly knights came to fight for him."
@@ -261,8 +260,7 @@ felled  = "With the two gone he came on himself, in frost and lightning; when he
 # The knight below the Haligtree's town (on the road by: progression)
 [[foe]]
 key     = "haligtree_knight"
-bars    = []
-region  = "haligtree"
+bars    = [903252000]
 ground  = ["progression"]
 title   = "The knight below the town"
 faced   = "Below the town in the Haligtree's boughs a mounted knight with a polearm barred the way down, loosing great arrows of sorcery from the first."
@@ -272,7 +270,7 @@ lexicon = ["Haligtree"]
 # The gargoyles at the falls (on the road by: progression; quest (D's twin))
 [[foe]]
 key     = "falls_gargoyles"
-bars    = []
+bars    = [904770000, 904770001]
 ground  = ["progression", "quests"]
 title   = "The gargoyle at the falls"
 faced   = "In a great hall with a waterfall, deep under the earth, a gargoyle with a greatsword leapt down the falls at the Tarnished."
@@ -281,7 +279,7 @@ felled  = "A second joined it midway, with a twin blade; when both had fallen, a
 # The silver double (on the road by: progression; quest (Ranni))
 [[foe]]
 key     = "silver_double"
-bars    = []
+bars    = [903320000]
 ground  = ["progression", "quests"]
 title   = "The silver double"
 faced   = "In a ruined temple of the city under the earth a silver puddle lay still, and rose as the Tarnished's own double when they came near, armed as they were."
@@ -290,7 +288,7 @@ felled  = "When it fell, a bridge lay beyond to the woods of that city."
 # The beast at the headland castle (on the road by: quest (Irina, Edgar))
 [[foe]]
 key     = "headland_beast"
-bars    = []
+bars    = [903460500]
 ground  = ["quests"]
 title   = "The beast with the sword"
 faced   = "At the far end of the castle on the southern headland a wild man-beast with a crimson mane came at the Tarnished with a great sword."
@@ -299,7 +297,7 @@ felled  = "It fell, and left a great sword behind."
 # The prisoner of the hound's gaol (on the road by: quest (Blaidd))
 [[foe]]
 key     = "gaol_prisoner"
-bars    = []
+bars    = [904290520]
 ground  = ["quests"]
 title   = "The prisoner of the gaol"
 faced   = "Within an old stone gaol in the south of the grassland the Tarnished faced the prisoner kept there."
@@ -307,8 +305,7 @@ faced   = "Within an old stone gaol in the south of the grassland the Tarnished 
 # The mariner at the drowned village (on the road by: quest (D))
 [[foe]]
 key     = "drowned_mariner"
-bars    = []
-region  = "limgrave"
+bars    = [904950600]
 ground  = ["quests"]
 title   = "The mariner on the pond"
 faced   = "On the pond of a drowned village in the east of the grassland a hunched skeleton dressed in lace rode a ghostly boat, with a long horn, and skeletons rose to fight for it."
@@ -318,7 +315,7 @@ lexicon = ["Deathroot"]
 # The champions among the roots (on the road by: quest (Fia))
 [[foe]]
 key     = "root_champions"
-bars    = []
+bars    = [136100, 132500, 132900, 137100, 137000]
 ground  = ["quests"]
 title   = "The warrior among the roots"
 faced   = "In a hollow among the great roots under the earth a lone ghostly warrior, nameless, stood out against the Tarnished."
@@ -327,7 +324,7 @@ felled  = "Others followed: a ghostly sorcerer under Rogier's name, then a knigh
 # The lord of the shaded castle (on the road by: quest (Patches))
 [[foe]]
 key     = "shaded_lord"
-bars    = []
+bars    = [903100500]
 ground  = ["quests"]
 title   = "The shaded castle's keeper"
 faced   = "In the hall at the top of a shaded castle between the mountain and the plateau a fierce man with a great sword and a shield of briars waited."
@@ -336,7 +333,7 @@ felled  = "He made his sword fly and strike of itself, and fell in his own hall 
 # The witch's dragon (on the road by: quest (Ranni))
 [[foe]]
 key     = "witch_dragon"
-bars    = []
+bars    = [904502601, 904502602]
 ground  = ["quests"]
 title   = "The dragon of sorcery"
 faced   = "A dragon that fought with sorcery came against the Tarnished."
@@ -345,7 +342,7 @@ felled  = "It bit a blade of cold light into being, and fell before a cathedral 
 # The commander in the swamp (on the road by: quest (Gowry, Millicent))
 [[foe]]
 key     = "swamp_commander"
-bars    = []
+bars    = [903050600]
 ground  = ["quests"]
 title   = "The commander in the swamp"
 faced   = "In a clearing ringed by gnarled trees at the heart of the rotting swamp in the east a man with a standard for a halberd called up ghostly soldiers and hung back behind them."
@@ -354,14 +351,14 @@ felled  = "He called up larger ones before the end; when he fell, he left a need
 # The assassin in the catacombs (on the road by: quest (Rogier))
 [[foe]]
 key     = "catacomb_assassin"
-bars    = []
-region  = "liurnia"
+bars    = [902100301]
 ground  = ["quests"]
 title   = "The assassin in the catacombs"
 faced   = "Behind a false wall in catacombs of the lake country a quick, dodging knife-fighter set on the Tarnished."
 felled  = "It fell, and left behind the mark of a blade."
 
-# The shadow under the earth (on the road by: quest (Ranni))
+# The shadow under the earth (on the road by: quest (Ranni)). No bar names it. LIKELY the character 12010715 on m12_01, row
+# 20108562, which is the one placement of the name 121610 (docs/quarry, y1.60); a rule by name would let it in.
 [[foe]]
 key     = "earth_shadow"
 bars    = []
@@ -372,8 +369,7 @@ faced   = "In a cave under the earth, on the witch's errand, a wolf-like swordsm
 # The keeper of the cellar (on the road by: quest (Sellen))
 [[foe]]
 key     = "cellar_keeper"
-bars    = []
-region  = "limgrave"
+bars    = [904340540]
 ground  = ["quests"]
 title   = "The keeper of the cellar"
 faced   = "In the cellar of ruins in the grassland a huge man in a helm shaped like a pumpkin barred the way."
@@ -382,7 +378,7 @@ felled  = "He fell, and a room lay open beyond."
 # The chiefs in the sea cave (on the road by: quest (Boc))
 [[foe]]
 key     = "sea_cave_chiefs"
-bars    = []
+bars    = [904120310, 904120311]
 ground  = ["quests"]
 title   = "The sea cave's chiefs"
 faced   = "In a sea cave on the grassland's shore two demi-human chiefs with knives set on the Tarnished."
@@ -391,7 +387,7 @@ felled  = "They fell, and among what they left were someone's sewing things."
 # The knight in the crystal cave (on the road by: quest (Latenna))
 [[foe]]
 key     = "crystal_knight"
-bars    = []
+bars    = [904290310]
 ground  = ["quests"]
 title   = "The crystal cave's knight"
 faced   = "In the last chamber of a crystal cave under the lake country's southern ridge a man who went on all fours, with a large curved sword, set on the Tarnished."
@@ -400,7 +396,7 @@ felled  = "He fell, and the cave's far end opened on a shack."
 # The one with the cleavers (on the road by: quest (Nepheli))
 [[foe]]
 key     = "cleaver_one"
-bars    = []
+bars    = [904820600]
 ground  = ["quests"]
 title   = "The one with the cleavers"
 faced   = "Up the hill from a village in the south-west of the lake country, over a stone bridge, a figure with two saw-toothed cleavers set on the Tarnished."
@@ -408,8 +404,7 @@ faced   = "Up the hill from a village in the south-west of the lake country, ove
 # The one above the windmills (on the road by: quest (Millicent))
 [[foe]]
 key     = "windmill_one"
-bars    = []
-region  = "altus"
+bars    = [903560600]
 ground  = ["quests"]
 title   = "The one above the windmills"
 faced   = "At the very top of a village of windmills on the plateau a figure set on the Tarnished with a twin blade and black fire."

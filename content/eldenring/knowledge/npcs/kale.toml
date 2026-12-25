@@ -26,7 +26,9 @@
 schema = 1
 npc    = "kale"
 drafted = "assisted"
-review  = "B14-arts-and-signs"
+# Then B73-the-first-hours, after B14-arts-and-signs, and B92-what-the-sellers-sell (his stock made whole) and
+# B93-what-they-have-not-got.
+review  = "B93-what-they-have-not-got"
 
 # His own line for the falling star; the certainty comes from the sky.
 [[segment]]
@@ -68,5 +70,35 @@ id        = "road_trade"
 when      = ["true"]
 certainty = "fact"
 priority  = 60
-topics    = ["trade", "wares", "stock", "rope", "oil", "boots"]
-text      = "A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows, boots."
+topics    = ["trade", "wares", "stock", "arrows", "torch", "crafting kit", "sell", "goods in stock", "buy", "buying", "your goods", "for sale"]
+text      = "At this fire are sold arrows and bolts, throwing knives, a torch, a few clay pots, a telescope, a coat of mail, a leather shield, a herb that shows others' signs, books of recipes and some old notes. That is the whole stock. A newcomer does best to buy the crafting kit first."
+
+# What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.
+[[segment]]
+# V34: always there, for a buyer's wants are worded in endless ways.
+id        = "stock_lacks"
+mode      = "always"
+when      = ["true"]
+certainty = "fact"
+priority  = 60
+topics    = ["not in the shop", "food", "what people eat", "hungry", "starving", "thirsty", "blanket", "bandage", "wound", "bleeding", "medicine", "heal"]
+text      = "There is no food or drink for sale at this fire, no blanket or bedding, and nothing that heals a wound."
+
+# The howl (level 0; B31): by topic alone, until the two have met. In the game he names no one here.
+[[segment]]
+id        = "howler"
+when      = ["!passed('blaidd.darriwil')"]
+certainty = "fact"
+topics    = ["howl", "howling"]
+lexicon   = ["Mistwood"]
+text      = "The howling in the Mistwood is no beast's. The one who howls there does no harm to a well-meaning traveller, and comes down to anyone who signals to him from right below."
+
+# Blaidd, once he and this Tarnished have met (level 1; B31): by topic alone.
+[[segment]]
+id        = "blaidd"
+when      = ["passed('blaidd.darriwil')"]
+spoiler   = 1
+certainty = "fact"
+topics    = ["blaidd", "half-wolf", "wolf-headed"]
+lexicon   = ["Blaidd", "Mistwood"]
+text      = "The one who howls in the Mistwood is Blaidd, a swordsman with a wolf's head: rough and none too clever, but good at heart."

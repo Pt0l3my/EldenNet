@@ -1,0 +1,5 @@
+2debug = { panel = false, deep = { on = true } }
+list = [ 1, 2,
+  3 ]
+a.b = "é"
+[ "q r".c ]

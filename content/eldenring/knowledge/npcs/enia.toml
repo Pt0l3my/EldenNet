@@ -5,7 +5,10 @@
 schema = 1
 npc    = "enia"
 drafted = "assisted"
-review  = "P25-batches-sixteen-and-seventeen"
+# Then B54-what-no-one-knows (who broke the Ring), after P25-batches-sixteen-and-seventeen.
+# Then B65-the-late-game, after B54-what-no-one-knows.
+# Then B73-the-first-hours, after B65-the-late-game.
+review  = "B73-the-first-hours"
 
 # ---- Block 3, her own road (tracks.md §16): each opened by a stage of her persona's track ----
 
@@ -18,6 +21,17 @@ spoiler = 2
 lexicon = ["Fingers", "Lord"]
 text    = "This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree and seek the queen."
 
+# Who broke the Ring (level 2; sheet B54): the Fingers' own telling, once she sends them to the queen. Everyone else has
+# only that nobody on the road can say. At `refused` her own lines fill what a prompt has room for (KN7).
+[[segment]]
+id      = "who_broke_it"
+block   = "self"
+when    = ["during('second_rune')"]
+spoiler = 2
+lexicon = ["Fingers", "Marika", "Elden", "Ring", "Erdtree"]
+text    = "The Fingers hold that Marika broke the Elden Ring herself, and that she was shut within the Erdtree for it."
+over    = ["lore.history.shattering.war#breaker", "lore.powers.erdtree.tree#within"]   # B68
+
 # The burning raised (level 3): said only if the Tarnished raises it; the stage is its floor (WHY§1219).
 [[segment]]
 id      = "burning_raised"
@@ -25,6 +39,7 @@ block   = "self"
 when    = ["during('refused')"]
 spoiler = 3
 text    = "If this Tarnished speaks of burning the Erdtree's thorns, you are appalled: to you nothing is more forbidden, though you grant that what is forbidden need not be so for ever."
+over    = ["lore.powers.erdtree.tree#within"]   # B68
 
 # The way asked (level 3): said only if the Tarnished asks it; the stage is its floor (WHY§1219).
 [[segment]]
@@ -42,3 +57,32 @@ when    = ["during('waiting')"]
 spoiler = 3
 lexicon = ["Fingers"]
 text    = "The Erdtree burns. You are a reader of the Fingers, and you will stay where you are until their silence ends."
+over    = ["lore.powers.erdtree.tree#within"]   # B68
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "tree_burned_own"
+block     = "news"
+by        = "own"
+when      = ["since('waiting')"]
+news      = "w:erdtree_burned"
+spoiler   = 2
+
+# What she says of the Rune of Death once the tree burns (B65).
+[[segment]]
+id      = "destined_death"
+block   = "self"
+when    = ["during('waiting')"]
+spoiler = 3
+lexicon = ["Rune", "Death", "Destined", "Golden", "Order", "Fingers"]
+text    = "The Rune of Death has a second name, Destined Death. The Golden Order was made by leaving it out, and the Fingers would never have it loosed. But they are silent now and the tree burns already, and you no longer stand in this Tarnished's way."
+
+# The first rune (level 1; sheet B73): her reading for a Tarnished who bears one.
+[[segment]]
+id      = "first_rune"
+block   = "self"
+when    = ["during('at_the_hold') && runes >= 1"]
+spoiler = 1
+lexicon = ["Great", "Rune", "Fingers", "Elden", "Lord", "Golden", "Order"]
+text    = "This Tarnished bears a Great Rune, so the Fingers receive them. As you read the Fingers, this Tarnished should win a second one, and so become Elden Lord and set the Golden Order right."

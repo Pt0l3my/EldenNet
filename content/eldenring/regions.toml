@@ -1,67 +1,118 @@
 # Our region keys (NPC §9.5) and the Sky column: whether a persona whose stage `at` is that region has the sky over it,
-# which gives it the Sky path of world news (MEM §12.5). Our own slugs. The map from PlaceName ids and map areas to keys,
-# and each region's short phrase for prompts, join once S2 and the place group verify them (NPC §9.5; ER04 §3.1).
+# which gives it the Sky path of world news (MEM §12.5). `name` is what the Encyclopedia calls it (proposal 0015 §5),
+# as its record there is titled. Our own slugs.
+# `maps` are the game's maps that lie wholly in the region, an area (m13) or one block of it (m11_10, which goes before
+# its area's): the core reads the region from the map the Tarnished is on. Each was checked against the owner's data: the
+# people whose stages name the region stand on it (WHY§1648).
+# `areas` are for where no map tells, the open world and the caves beneath it: the numbers the game gives its stretches of
+# land, which each site of grace carries, and the core takes the nearest one's (docs/quarry's leads, grace-areas.json).
+# The nearest may lie over a border, so there a stage in a region `beside` it is not refused as elsewhere (O219); in the
+# great dungeons and the Hold the map tells, and it is. The capital's outskirts count with the plateau: who stands
+# outside the wall has not been in the city.
+# What is in no list leaves the region unknown, which refuses nobody: the chapel and the graveyard, the lands east of the
+# capital (area 63003), the climb from the lake to the plateau (39200), and the expansion.
 schema = 1
 
 [[region]]
 key = "limgrave"
+name = "Limgrave"
 sky = true
+areas = [61000]
+beside = ["stormhill", "weeping_peninsula", "caelid"]
 
 [[region]]
 key = "stormhill"
+name = "Stormhill"
 sky = true
+areas = [61001]
+beside = ["limgrave"]
 
 [[region]]
 key = "weeping_peninsula"
+name = "The Weeping Peninsula"
 sky = true
+areas = [61002]
+beside = ["limgrave"]
 
 [[region]]
 key = "stormveil"
+name = "Stormveil Castle"
 sky = true
+maps = ["m10_00"]
 
 [[region]]
 key = "liurnia"
+name = "Liurnia of the Lakes"
 sky = true
+areas = [62000, 62001, 62002]
+beside = ["altus"]
 
 [[region]]
 key = "raya_lucaria"
+name = "The Academy of Raya Lucaria"
 sky = true
+maps = ["m14"]
 
 [[region]]
 key = "caelid"
+name = "Caelid"
 sky = true
+areas = [64000, 64002]
+beside = ["limgrave", "dragonbarrow"]
 
 [[region]]
 key = "dragonbarrow"
+name = "Dragonbarrow"
 sky = true
+areas = [64001]
+beside = ["caelid"]
 
 [[region]]
 key = "altus"
+name = "The Altus Plateau"
 sky = true
+areas = [63000, 63002]
+beside = ["liurnia", "gelmir", "leyndell"]
 
 [[region]]
 key = "gelmir"
+name = "Mount Gelmir"
 sky = true
+areas = [63001]
+beside = ["altus"]
 
 [[region]]
 key = "leyndell"
+name = "Leyndell, the royal capital"
 sky = true
+maps = ["m11_00", "m11_05"]
+beside = ["altus"]
 
 [[region]]
 key = "mountaintops"
+name = "The Mountaintops of the Giants"
 sky = true
+areas = [65000, 65001]
+beside = ["snowfield"]
 
 [[region]]
 key = "snowfield"
+name = "The Consecrated Snowfield"
 sky = true
+areas = [65002]
+beside = ["mountaintops"]
 
 [[region]]
 key = "haligtree"
+name = "The Haligtree"
 sky = true
+maps = ["m15"]
 
 [[region]]
 key = "farum_azula"
+name = "Crumbling Farum Azula"
 sky = true
+maps = ["m13"]
 
 [[region]]
 key = "shadow"
@@ -73,16 +124,24 @@ sky = true
 
 [[region]]
 key = "volcano_manor"
+name = "Volcano Manor"
 sky = false
+maps = ["m16"]
 
 [[region]]
 key = "roundtable"
+name = "The Roundtable Hold"
 sky = false
+maps = ["m11_10"]
 
 [[region]]
 key = "underground"
+name = "The rivers under the earth"
 sky = false
+maps = ["m12"]
 
 [[region]]                            # with the capital's sewers above the roots (the Lore session's e81: the gate's
 key = "depths"                        # row counts them as one region)
+name = "The Deeproot Depths"
 sky = false
+maps = ["m12_03", "m35"]

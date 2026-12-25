@@ -36,7 +36,11 @@ struct Key {
 inline constexpr std::size_t kMaxReportBytes = 256u << 10;       // a report, unless its kind says otherwise
 // The most any kind may say. The read round's report says it (the owner's word, 2026-11-24: "you can increase that
 // size limit a lot probably", after two runs whose report could not be written for the sheet scan's numbers).
-inline constexpr std::size_t kMaxLargeReportBytes = 1u << 20;
+// Four times as much since the thirty-sixth round, whose watch runs for as long as the tester plays (the owner's
+// word of 2026-12-06, O211: the limits five times higher, so that nothing has to be run again).
+// And four times that again with the lists' limit below, so that every list of a job's report fits at its own cap,
+// beside the foes watch at its fullest.
+inline constexpr std::size_t kMaxLargeReportBytes = 16u << 20;
 
 struct Vocabulary {
   std::string_view kind;  // the value of the report's "report" key
@@ -50,7 +54,10 @@ struct Vocabulary {
 inline constexpr std::size_t kMaxPatternBytes = 64;  // a pattern longer than this is a byte run, refused
 inline constexpr std::size_t kMaxPatterns = 64;      // patterns in one report
 inline constexpr std::size_t kMaxLabelBytes = 48;
-inline constexpr std::size_t kMaxArrayItems = 4096;
+// The items of one array. The lists that a round fills each have a cap of their own, and none may reach this one: a list
+// that does refuses the whole report, and the run's data with it (package 55's trial: a field that changed at every
+// look; 4096 stood here). lodestar.cpp holds each list's cap to it.
+inline constexpr std::size_t kMaxArrayItems = std::size_t{1} << 17;
 inline constexpr std::size_t kMaxDepth = 16;  // objects and arrays nested
 
 // A label: [a-z][a-z0-9_]* of at most 48 bytes.

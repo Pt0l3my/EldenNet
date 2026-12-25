@@ -119,7 +119,17 @@ struct Session {
   // `bounds`: GraceUI moves a panel in place (0.2.126's "panel-bounds", D350); false, a GraceUI before it.
   // `pointer`: GraceUI 0.2.139's pointer (D374: the holder's pointer start, set_input_wants and set_pointer_shape).
   // `open_page`: GraceUI 0.2.140's open_page (D375: a page of EldenNet's opened in GraceUI's menu), with the pointer.
-  explicit Session(std::uint32_t kept_talk = 0, bool bounds = true, bool pointer = false, bool open_page = false) {
+  explicit Session(std::uint32_t kept_talk = 0, bool bounds = true, bool pointer = false, bool open_page = false)
+      : Session(Extra{}, kept_talk, bounds, pointer, open_page) {}
+  // `caps`: more of GraceUI's, as a later one has them; `steam_keyboard`: whether Steam has a keyboard to show (D276).
+  struct Extra {
+    std::vector<std::string> caps;
+    bool steam_keyboard = true;
+  };
+  explicit Session(const Extra& extra, std::uint32_t kept_talk = 0, bool bounds = true, bool pointer = false,
+                   bool open_page = false) {
+    g.caps.insert(g.caps.end(), extra.caps.begin(), extra.caps.end());
+    g.steam_keyboard = extra.steam_keyboard;
     if (kept_talk != 0) g.kept_keys["talk"] = kept_talk;
     if (!bounds) g.caps.erase(std::remove(g.caps.begin(), g.caps.end(), std::string("panel-bounds")), g.caps.end());
     if (pointer || open_page) {
@@ -576,6 +586,150 @@ TEST_CASE("chat: the lower third moved 16 px above the box while the box is up, 
   CHECK(s.g.refused_lists == 0);
 }
 
+TEST_CASE("chat: the portrait beside the box comes with the first words, moves with it and goes with it (O243)") {
+  Session s;
+  const auto picture = [&]() -> const fake::Panel* {
+    const auto it = s.g.panels.find(s.o->surfaces()->portrait_panel());
+    return it == s.g.panels.end() ? nullptr : &it->second;
+  };
+  const auto left_of = [&](const GraceUiPanelDesc& p) { return std::floor((1920 - p.width) * 0.5f) + p.x; };
+  s.g.press("talk");
+  (void)s.poll();
+  s.now += 100;
+  proto::UiModel m = open_box();
+  (void)s.show(m);
+  REQUIRE(s.g.holder() != nullptr);
+  // A picture ready, and no word yet: none beside the box. Another's words bring none either.
+  s.o->surfaces()->portrait(s.g.picture());
+  s.now += 100;
+  (void)s.show(m);
+  CHECK(s.o->surfaces()->portrait_panel() == 0);
+  m.page = speech(0);
+  m.page->speaker = "Another";
+  s.now += 100;
+  (void)s.show(m);
+  CHECK(s.o->surfaces()->portrait_panel() == 0);
+  // Their first words: beside the box on its right, as high as it is, taking no input.
+  m.page->speaker = m.chat.partner;
+  s.now += 100;
+  (void)s.show(m);
+  REQUIRE(picture() != nullptr);
+  CHECK(picture()->shown);
+  const GraceUiPanelDesc box = s.g.holder()->desc;
+  CHECK(picture()->desc.height == box.height);
+  CHECK(left_of(picture()->desc) == doctest::Approx(left_of(box) + box.width + 8));
+  CHECK((picture()->desc.flags & GRACEUI_PANEL_TAKES_INPUT) == 0);
+  // Its strength rises over 240 ms, then no list more is sent while nothing changes.
+  for (int i = 0; i < 4; ++i) {
+    s.now += 100;
+    (void)s.show(m);
+  }
+  const std::uint64_t whole = picture()->lists;
+  s.now += 100;
+  (void)s.show(m);
+  CHECK(picture()->lists == whole);
+  // Their words gone: still there, weaker.
+  m.page.reset();
+  for (int i = 0; i < 4; ++i) {
+    s.now += 100;
+    (void)s.show(m);
+  }
+  CHECK(picture()->shown);
+  CHECK(picture()->lists > whole);
+  // The box moved to the screen's right edge: the portrait on its left, by its bounds.
+  surfaces::BoxStyle right;
+  right.attach_x = surfaces::AttachX::Right;
+  s.o->surfaces()->style(right);
+  s.now += 100;
+  (void)s.show(m);
+  CHECK(left_of(picture()->desc) + picture()->desc.width ==
+        doctest::Approx(1920 - s.g.holder()->desc.width - 8));
+  // Closed by the game's danger: gone with the box in the same show, and not back before new words.
+  s.now += 100;
+  (void)s.show(proto::UiModel{});
+  CHECK_FALSE(picture()->shown);
+  CHECK(s.g.refused_lists == 0);
+  CHECK(s.g.bounds_refused == 0);
+  // No picture: the talk has none.
+  Session n;
+  n.open();
+  proto::UiModel w = open_box();
+  w.page = speech(0);
+  w.page->speaker = w.chat.partner;
+  n.now += 100;
+  (void)n.show(w);
+  CHECK(n.o->surfaces()->portrait_panel() == 0);
+}
+
+TEST_CASE("chat: the portrait the model names is asked of GraceUI once for each box, at the box's size (O243; D434)") {
+  Session s(0, true, true);  // the pointer, for the drag
+  REQUIRE_FALSE(s.o->portraits());  // connected without the caps: as the case above, and nothing asked
+  proto::UiModel m = open_box();
+  m.chat.portrait = "lantern_keeper";
+  m.chat.portrait_journey = 2;
+  s.g.press("talk");
+  (void)s.poll();
+  s.now += 100;
+  (void)s.show(m);
+  CHECK(s.g.shown.empty());
+
+  fake::Grace g;
+  g.caps.emplace_back("pictures");
+  g.caps.emplace_back("panel-picture");
+  Report r;
+  auto o = connect(g, options(), r);
+  g.warm_up();
+  std::uint64_t now = 10'000;
+  const auto show = [&](const proto::UiModel& model) {
+    now += 100;
+    (void)o->step(status(), nullptr, nullptr, now);
+    (void)o->show(model, now);
+  };
+  const auto drawn = [&] {
+    const auto it = g.panels.find(o->surfaces()->portrait_panel());
+    return it != g.panels.end() && it->second.shown;
+  };
+  REQUIRE(o->portraits());
+  g.press("talk");
+  show(m);
+  REQUIRE(g.holder() != nullptr);
+  // Asked once with the box, at the side the box gives it, and never each frame.
+  REQUIRE(g.shown.size() == 1);
+  CHECK(g.shown[0].first == "j2.p.lantern_keeper");
+  CHECK(g.shown[0].second == static_cast<std::uint32_t>(g.holder()->desc.height) - 8);
+  show(m);
+  show(m);
+  CHECK(g.shown.size() == 1);
+  // Not ready yet: their words bring no empty frame. Ready: there with the next show, and the step says so.
+  m.page = speech(0);
+  show(m);
+  CHECK_FALSE(drawn());
+  g.picture_told(GRACEUI_PICTURE_READY, g.shown[0].second);
+  now += 100;
+  CHECK(o->step(status(), nullptr, nullptr, now).portrait == GRACEUI_PICTURE_READY);
+  show(m);
+  CHECK(drawn());
+  CHECK(g.shown.size() == 1);
+  // The player switched pictures off: gone at once, and not asked again while this box stands.
+  g.picture_told(GRACEUI_PICTURE_GONE);
+  show(m);
+  CHECK_FALSE(drawn());
+  CHECK(g.shown.size() == 1);
+  // The box closed: let go. The next box asks again.
+  show(proto::UiModel{});
+  REQUIRE(g.shown.size() == 2);
+  CHECK(g.shown[1].first.empty());
+  show(m);
+  REQUIRE(g.shown.size() == 3);
+  CHECK(g.shown[2].first == "j2.p.lantern_keeper");
+  // No picture of that key: the talk goes on without one.
+  g.picture_told(GRACEUI_PICTURE_NOT_THERE);
+  show(m);
+  CHECK_FALSE(drawn());
+  CHECK(g.shown.size() == 3);
+  CHECK(g.refused_lists == 0);
+}
+
 TEST_CASE("chat: the line keeps NPC §8.5's limit, and the kept draft is typed on, never replaced") {
   Session s;
   s.g.press("talk");
@@ -642,17 +796,7 @@ TEST_CASE("chat: danger ends the holder and keeps the draft; the model's Shut ke
   const std::uint32_t requests = s.g.requests;
   CHECK(s.show(open_box()).empty());
   CHECK(s.g.requests == requests);
-  // Focus lost.
   proto::UiModel closed_model;
-  CHECK(s.show(closed_model).empty());
-  s.g.press("talk");
-  (void)s.poll();
-  CHECK(s.show(open_box(1, "Wait for me")).empty());
-  s.g.end_input(GRACEUI_CLOSED_FOCUS_LOST);
-  closed = find<proto::UiEvent::Close>(s.poll());
-  REQUIRE(closed);
-  CHECK(closed->reason == proto::CloseReason::FocusLost);
-  CHECK(closed->draft == "Wait for me");
   // The model closes the box while it holds input (danger, an ending): Shut, with the draft, and input given back.
   CHECK(s.show(closed_model).empty());
   s.g.press("talk");
@@ -666,6 +810,69 @@ TEST_CASE("chat: danger ends the holder and keeps the draft; the model's Shut ke
   CHECK(closed->reason == proto::CloseReason::Shut);
   CHECK(closed->draft == "Wait here");
   CHECK_FALSE(s.g.holding);
+}
+
+TEST_CASE("chat: behind another window the box stays with its words, and has input again with the game (GraceUI's G49)") {
+  Session s;
+  s.open();
+  s.g.type("Wait for me");
+  (void)s.poll();
+  const auto shown = [&] {
+    return std::any_of(s.g.panels.begin(), s.g.panels.end(), [](const auto& p) { return p.second.shown; });
+  };
+  s.g.end_input(GRACEUI_CLOSED_FOCUS_LOST);
+  s.g.input_answer = GRACEUI_INPUT_NOT_NOW;
+  s.g.not_now_why = GRACEUI_NOT_NOW_NOT_READY;
+  CHECK(s.poll().empty());
+  CHECK(s.o->surfaces()->away());
+  const std::uint32_t requests = s.g.requests;
+  for (int i = 0; i < 100; ++i) {  // ten seconds behind it, at ten frames a second
+    s.now += 100;
+    CHECK(s.show(open_box()).empty());
+    CHECK(shown());
+  }
+  CHECK(s.g.requests >= requests + 30);  // four times a second at most, never each frame
+  CHECK(s.g.requests <= requests + 40);
+  CHECK_FALSE(s.o->surfaces()->holding());
+  SUBCASE("in front again: the same words, typed on") {
+    s.g.input_answer = GRACEUI_INPUT_GRANTED;
+    s.now += 300;
+    CHECK(s.show(open_box()).empty());
+    CHECK(s.g.holding);
+    CHECK_FALSE(s.o->surfaces()->away());
+    s.g.type(", then");
+    (void)s.poll();
+    s.g.key(0x0D, true);
+    const auto sent = find<proto::UiEvent::Submit>(s.poll());
+    REQUIRE(sent);
+    CHECK(sent->text == "Wait for me, then");
+  }
+  SUBCASE("someone else has the input on the way back: closed, as a lost focus closed it before") {
+    s.g.input_answer = GRACEUI_INPUT_REFUSED;
+    s.now += 300;
+    const auto closed = find<proto::UiEvent::Close>(s.show(open_box()));
+    REQUIRE(closed);
+    CHECK(closed->reason == proto::CloseReason::FocusLost);
+    CHECK(closed->draft == "Wait for me");
+    CHECK(s.show(open_box()).empty());  // said once
+  }
+  SUBCASE("danger while the game is behind: closed too") {
+    s.g.not_now_why = GRACEUI_NOT_NOW_DANGER;
+    s.now += 300;
+    const auto closed = find<proto::UiEvent::Close>(s.show(open_box()));
+    REQUIRE(closed);
+    CHECK(closed->reason == proto::CloseReason::FocusLost);
+  }
+  SUBCASE("the core closes the box meanwhile: the draft goes with it, and nothing is released twice") {
+    const std::uint32_t releases = s.g.releases;
+    const auto closed = find<proto::UiEvent::Close>(s.show(proto::UiModel{}));
+    REQUIRE(closed);
+    CHECK(closed->reason == proto::CloseReason::Shut);
+    CHECK(closed->draft == "Wait for me");
+    CHECK(s.g.releases == releases);
+    CHECK_FALSE(shown());
+    CHECK_FALSE(s.o->surfaces()->away());
+  }
 }
 
 TEST_CASE("chat: refused and not now answered as Close, the holder named; the box never shows") {
@@ -1518,6 +1725,37 @@ TEST_CASE("chat: opened by the pad chord, or with a GraceUI before the pointer, 
   }
 }
 
+TEST_CASE("chat: a call-out's box: the camera stays the player's, 80 characters, no `@` list and no sheet (NPC §9.7)") {
+  Session s(0, true, true, true);
+  s.g.press("talk");
+  REQUIRE(find<proto::UiEvent::OpenChat>(s.poll()));
+  proto::UiModel m = open_box();
+  m.chat.callout = true;
+  m.chat.partner = "Castle soldier";
+  m.chat.heard_by = {"Castle soldier"};
+  m.chat.max_chars = proto::kCalloutMaxChars;
+  m.chat.max_bytes = proto::kCalloutMaxBytes;
+  REQUIRE(s.show(m).empty());
+  REQUIRE(s.g.holding);
+  CHECK(s.g.holder_wants == kKeysPad);  // the talk key opened it, and the mouse stays the game's
+  CHECK_FALSE(s.g.pointer_at.has_value());
+  s.g.pad(0x8000, true);  // Y: no sheet
+  (void)s.poll();
+  (void)s.show(m);
+  CHECK_FALSE(s.o->surfaces()->sheet_open());
+  s.now += 1000;
+  s.g.type("@c");
+  (void)s.poll();
+  (void)s.show(m);
+  CHECK(s.o->surfaces()->addressing().offers.empty());
+  s.g.type(std::string(100, 'a'));
+  (void)s.poll();
+  s.g.key(0x0D, true);
+  const auto sent = find<proto::UiEvent::Submit>(s.poll());
+  REQUIRE(sent);
+  CHECK(sent->text == "@c" + std::string(78, 'a'));
+}
+
 TEST_CASE("chat: the beam over the input, the arrow elsewhere; the wheel, the track, the thumb and Latest (§3.4)") {
   Session s(0, true, true);
   s.open();
@@ -2094,6 +2332,131 @@ std::vector<proto::UiEvent> click_link(Session& s) {
 }
 
 }  // namespace
+
+TEST_CASE("chat: on a pad the box asks GraceUI for Steam's keyboard beside its line (NPC §5.6, D276)") {
+  using K = surfaces::BoxHands::Keyboard;
+  constexpr std::uint32_t kA = 0x1000, kB = 0x2000;
+  const auto by_chord = [](Session& s, const proto::UiModel& m) {
+    s.g.press("talk", 1, GRACEUI_HOTKEY_BY_CHORD);
+    REQUIRE(find<proto::UiEvent::OpenChat>(s.poll()).has_value());
+    REQUIRE(s.show(m).empty());
+    REQUIRE(s.g.holding);
+  };
+  const auto press = [](Session& s, std::uint32_t button) {
+    s.g.pad(button, true);
+    s.g.pad(button, false);
+    s.now += 20;
+    return s.poll();
+  };
+  const auto with_keyboard = [](bool shows) {
+    Session::Extra x;
+    x.caps = {"pad-keyboard"};
+    x.steam_keyboard = shows;
+    return x;
+  };
+  {  // Opened by the chord: asked for at once, beside the input row, for the box's own panel.
+    Session s(with_keyboard(true));
+    by_chord(s, open_box());
+    REQUIRE(s.g.keyboards.size() == 1);
+    const GraceUiPadKeyboard k = s.g.keyboards.front();
+    CHECK(k.mode == GRACEUI_PAD_KEYBOARD_LINE);
+    CHECK(k.panel == s.g.holder_panel);
+    const surfaces::Hit row = hit(s, surfaces::HitKind::Input);
+    CHECK(k.x == row.x0);
+    CHECK(k.y == row.y0);
+    CHECK(k.width == row.x1 - row.x0);
+    CHECK(k.height == row.y1 - row.y0);
+    CHECK(s.o->surfaces()->take_keyboard() == GRACEUI_OK);
+    CHECK_FALSE(s.o->surfaces()->take_keyboard().has_value());  // once
+    CHECK(s.o->surfaces()->hands().pad);
+    CHECK(s.o->surfaces()->hands().keyboard == K::Shown);
+    // It types as keys do: the line takes them, and the box still names the pad's buttons.
+    s.g.key('H', true);
+    s.g.type("hello");
+    (void)s.poll();
+    CHECK(s.o->surfaces()->hands().pad);
+    // A with words in the line sends them and asks for nothing; A with none asks again, and never sends.
+    const auto sent = find<proto::UiEvent::Submit>(press(s, kA));
+    REQUIRE(sent);
+    CHECK(sent->text == "hello");
+    CHECK(s.g.keyboards.size() == 1);
+    CHECK_FALSE(find<proto::UiEvent::Submit>(press(s, kA)).has_value());
+    CHECK(s.g.keyboards.size() == 2);
+    // Its Enter sends too, and an empty Enter does nothing.
+    s.g.type("more");
+    s.g.key(0x0D, true);
+    CHECK(find<proto::UiEvent::Submit>(s.poll()).has_value());
+    s.g.key(0x0D, true);
+    CHECK_FALSE(find<proto::UiEvent::Submit>(s.poll()).has_value());
+    CHECK(s.g.keyboards.size() == 2);
+    // B closes the box; GraceUI takes the keyboard down with its holder, and EldenNet asks for nothing more.
+    const std::uint32_t calls = s.g.keyboard_calls;
+    CHECK(find<proto::UiEvent::Close>(press(s, kB)).has_value());
+    CHECK(s.g.keyboard_calls == calls);
+    (void)s.show(proto::UiModel{});
+    CHECK_FALSE(s.g.keyboard_up);
+  }
+  {  // Behind another window the box stays and its keyboard goes with GraceUI's holder: in front again, A asks anew.
+    Session s(with_keyboard(true));
+    by_chord(s, open_box());
+    REQUIRE(s.o->surfaces()->hands().keyboard == K::Shown);
+    s.g.end_input(GRACEUI_CLOSED_FOCUS_LOST);
+    CHECK(s.poll().empty());
+    REQUIRE(s.o->surfaces()->away());
+    s.now += 300;
+    CHECK(s.show(open_box()).empty());
+    CHECK(s.g.holding);
+    CHECK(s.o->surfaces()->hands().keyboard == K::Unasked);
+    CHECK(s.g.keyboards.size() == 1);  // nothing comes up by itself
+    (void)press(s, kA);
+    CHECK(s.g.keyboards.size() == 2);
+    CHECK(s.o->surfaces()->hands().keyboard == K::Shown);
+  }
+  {  // A call-out's box likewise (NPC §9.7).
+    Session s(with_keyboard(true));
+    proto::UiModel m = open_box();
+    m.chat.callout = true;
+    by_chord(s, m);
+    CHECK(s.g.keyboards.size() == 1);
+  }
+  {  // Steam has none to show: the box says so and stays usable; A asks once more, for Big Picture may be on by then.
+    Session s(with_keyboard(false));
+    by_chord(s, open_box());
+    CHECK(s.g.keyboard_calls == 1);
+    CHECK(s.o->surfaces()->take_keyboard() == GRACEUI_UNAVAILABLE);
+    CHECK(s.o->surfaces()->hands().keyboard == K::None);
+    CHECK(s.g.holding);
+    s.g.steam_keyboard = true;
+    (void)press(s, kA);
+    CHECK(s.o->surfaces()->hands().keyboard == K::Shown);
+    CHECK(s.g.keyboards.size() == 1);
+  }
+  {  // ... and a key of a real keyboard brings the keys' names back.
+    Session s(with_keyboard(false));
+    by_chord(s, open_box());
+    CHECK(s.o->surfaces()->hands().pad);
+    s.g.key('H', true);
+    s.g.type("h");
+    (void)s.poll();
+    CHECK_FALSE(s.o->surfaces()->hands().pad);
+  }
+  {  // Opened by the talk key: nothing asked for, until the pad's A is pressed on an empty line.
+    Session s(with_keyboard(true));
+    s.open();
+    CHECK(s.g.keyboard_calls == 0);
+    CHECK_FALSE(s.o->surfaces()->hands().pad);
+    (void)press(s, kA);
+    CHECK(s.g.keyboards.size() == 1);
+    CHECK(s.o->surfaces()->hands().pad);
+  }
+  {  // A GraceUI without it: never called, and the box says how to type.
+    Session s;
+    by_chord(s, open_box());
+    CHECK(s.g.keyboard_calls == 0);
+    CHECK_FALSE(s.o->surfaces()->take_keyboard().has_value());
+    CHECK(s.o->surfaces()->hands().keyboard == K::None);
+  }
+}
 
 TEST_CASE("chat: the sheet's last line opens its settings' page in GraceUI's menu; the box closes, its draft kept (§3.6)") {
   Session s(0, true, true, true);  // GraceUI 0.2.140: open_page (D375)

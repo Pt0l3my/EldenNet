@@ -4,11 +4,13 @@
 #include <algorithm>
 #include <charconv>
 #include <cmath>
+#include <iterator>
 #include <nlohmann/json.hpp>
 
 #include "en/augur/audience.hpp"
 #include "en/augur/words.hpp"
 #include "en/core/facts.hpp"
+#include "en/core/memory_job.hpp"
 #include "en/core/situation.hpp"  // actor_key
 #include "en/proto/blake3.hpp"
 
@@ -200,8 +202,10 @@ proto::PlaythroughKey playthrough_key(std::uint64_t steamid64, std::uint8_t slot
   return k;
 }
 
-std::string memory_off_text(db::Fault cause) {
-  std::string out = "Memory is off for this session: ";
+std::string memory_off_text(db::Fault cause, bool for_session) {
+  // A file of a newer EldenNet is refused at every load, so no load of this session mends it.
+  std::string out = for_session || cause == db::Fault::TooNew ? "Memory is off for this session: "
+                                                              : "Memory is off until you load your character again: ";
   switch (cause) {
     case db::Fault::Busy:
       out += "its file is in use by another program.";
@@ -246,6 +250,18 @@ void StorePath::open(const proto::PlaythroughKey& key, proto::Pt pt_now, std::ui
   urgent_ = true;
 }
 
+void StorePath::browse(std::uint8_t slot, std::string fp8, Mono now) {
+  close();
+  now_ = now;
+  if (steamid_ == 0 || fp8.empty()) return;
+  browse_ = db::Browse{steamid_, slot, std::move(fp8)};
+  busy_tries_ = 0;
+  mode_ = Mode::Opening;
+  open_seq_ = ++seq_;
+  queued_.push_back(proto::DbRequest{open_seq_, *browse_});
+  urgent_ = true;
+}
+
 void StorePath::close() {
   if (mode_ == Mode::Open || mode_ == Mode::Opening || mode_ == Mode::Choice) {
     queued_.push_back(proto::DbRequest{++seq_, db::Close{}});
@@ -254,6 +270,8 @@ void StorePath::close() {
   mode_ = Mode::Off;
   waiting_open_ = false;
   key_.reset();
+  browse_.reset();
+  read_at_ = 0;
   choice_.reset();
   facts_.clear();
   ++facts_rev_;
@@ -263,6 +281,10 @@ void StorePath::close() {
   reached_.clear();
   reached_journey_ = 0;
   unsent_reached_.clear();
+  books_.clear();
+  unsent_book_.reset();
+  ++book_rev_;
+  sightings_of(0);
   convs_.clear();
   replies_.clear();
   bundles_.clear();
@@ -273,10 +295,14 @@ void StorePath::close() {
   lived_seq_ = 0;
   news_.clear();
   merge_after_.clear();
+  exchanges_.clear();
+  overheard_.clear();
+  side_job_pt_.clear();
   dropped_ += held_.size();
   held_.clear();
   open_seq_ = fold_seq_ = 0;
   retry_at_.reset();
+  down_for_session_ = restored_ = anew_ = low_disk_ = false;
 }
 
 void StorePath::resolve(db::Choice choice) {
@@ -312,19 +338,77 @@ bool StorePath::decision(const proto::DecisionPick& pick, proto::Pt pt) {
   return true;
 }
 
-bool StorePath::forget(std::uint16_t journey, const std::string& persona, proto::Pt at_pt) {
+bool StorePath::forget(std::uint16_t journey, const std::string& persona, proto::Pt at_pt, std::uint64_t ask) {
   if (mode_ != Mode::Open || journey != journey_) return false;
   send(db::Forget{journey, persona, at_pt}, true);  // at once: a forget's backup and its rows go before later writes
+  Forgetting& f = forgetting_[seq_];
+  f.ask = ask;
+  f.journey = journey;
+  f.persona = persona;
+  if (const auto it = forgotten_.find(persona); it != forgotten_.end()) f.before = it->second;
   proto::Pt& latest = forgotten_[persona];
   latest = std::max(latest, at_pt);
   const auto gone = [&](const std::string& p) { return persona.empty() || p == persona; };
-  std::erase_if(facts_, [&](const auto& kv) { return gone(kv.first); });
+  const auto take = [&](auto& from, auto& to) {
+    for (auto it = from.begin(); it != from.end();) {
+      if (gone(it->first)) to.insert(from.extract(it++));
+      else ++it;
+    }
+  };
+  take(facts_, f.facts);
   ++facts_rev_;
+  take(jobs_, f.jobs);
+  take(news_, f.news);
+  take(merge_after_, f.merge_after);
   std::erase_if(bundles_, [&](const auto& kv) { return gone(kv.first); });
-  std::erase_if(jobs_, [&](const auto& kv) { return gone(kv.first); });
-  std::erase_if(news_, [&](const auto& kv) { return gone(kv.first); });
-  std::erase_if(merge_after_, [&](const auto& kv) { return gone(kv.first); });
+  // Nor what was asked before it and is still on its way: a bundle, or the id of a job that is gone.
+  std::erase_if(bundle_seqs_, [&](const auto& kv) { return gone(kv.second); });
+  std::erase_if(job_seqs_, [&](const auto& kv) { return gone(kv.second); });
+  if (persona.empty()) {
+    f.sightings = std::exchange(sightings_, {});  // met again as they stand there again
+    std::erase_if(reached_, [&](const std::string& k) {
+      if (!k.starts_with(db::kPortraitNote)) return false;
+      f.portraits.push_back(k);
+      return true;
+    });
+    exchanges_.clear();
+    overheard_.clear();
+    side_job_pt_.clear();
+  } else {
+    std::erase_if(exchanges_, [&](const auto& kv) { return gone(kv.first.first) || gone(kv.first.second); });
+    for (auto& [conv, who] : overheard_) who.erase(persona);
+    side_job_pt_.erase(persona);
+  }
   return true;
+}
+
+// The store could not forget, and changed nothing: what this session held of them is as it was. A memory that was being
+// written is asked for again.
+void StorePath::put_back(Forgetting f) {
+  if (mode_ != Mode::Open || f.journey != journey_) return;
+  if (f.before) {
+    forgotten_[f.persona] = *f.before;
+  } else {
+    forgotten_.erase(f.persona);
+  }
+  for (auto& [who, facts] : f.facts) facts_.insert_or_assign(who, std::move(facts));
+  ++facts_rev_;
+  for (auto& [who, job] : f.jobs) {
+    if (job.id == 0) continue;  // its first save's answer was passed over: the next open finds it in the file
+    if (job.state == proto::JobState::Running) job.state = proto::JobState::Queued;
+    jobs_.insert_or_assign(who, std::move(job));
+  }
+  for (auto& [who, news] : f.news) news_.insert_or_assign(who, std::move(news));
+  for (auto& [who, upto] : f.merge_after) merge_after_.insert_or_assign(who, upto);
+  for (proto::SightingRow& s : f.sightings) {
+    const auto same = [&](const proto::SightingRow& o) { return o.same(s); };
+    if (std::none_of(sightings_.begin(), sightings_.end(), same)) sightings_.push_back(std::move(s));
+  }
+  for (std::string& k : f.portraits) {
+    if (const auto at = std::lower_bound(reached_.begin(), reached_.end(), k); at == reached_.end() || *at != k) {
+      reached_.insert(at, std::move(k));
+    }
+  }
 }
 
 void StorePath::note_first_frame(std::uint16_t journey, proto::FirstFrame frame, bool replace) {
@@ -365,6 +449,53 @@ void StorePath::take_reached() {
   unsent_reached_.clear();
 }
 
+void StorePath::note_book(std::uint16_t journey, std::vector<std::string> open, proto::Pt pt) {
+  if (mode_ != Mode::Open || journey != journey_) {
+    if (mode_ == Mode::Opening || mode_ == Mode::Choice) unsent_book_ = db::PutBook{journey, std::move(open), pt};
+    return;
+  }
+  const std::span<const std::string> kept = book_open(journey);
+  std::copy_if(kept.begin(), kept.end(), std::back_inserter(open), [](const std::string& id) { return proto::book_note(id); });
+  std::sort(open.begin(), open.end());
+  open.erase(std::unique(open.begin(), open.end()), open.end());
+  if (std::equal(kept.begin(), kept.end(), open.begin(), open.end())) return;
+  books_[journey] = open;
+  ++book_rev_;
+  send(db::PutBook{journey, std::move(open), pt}, false);
+}
+
+std::span<const std::string> StorePath::book_open(std::uint16_t journey) const noexcept {
+  const auto at = books_.find(journey);
+  return at == books_.end() ? std::span<const std::string>() : std::span<const std::string>(at->second);
+}
+
+void StorePath::sightings_of(std::uint16_t journey) {
+  if (journey != 0 && journey == sightings_journey_) return;
+  sightings_.clear();
+  unsent_sightings_.clear();
+  sightings_journey_ = journey;
+}
+
+void StorePath::note_sighting(std::uint16_t journey, const proto::SightingRow& seen) {
+  if (seen.param == 0 && seen.bar == 0) return;
+  sightings_of(journey);
+  const auto same = [&](const proto::SightingRow& r) { return r.same(seen); };
+  if (sightings_.size() >= proto::kMaxSightings || std::any_of(sightings_.begin(), sightings_.end(), same)) return;
+  sightings_.push_back(seen);
+  if (mode_ == Mode::Open && journey == journey_) {
+    send(db::PutSighting{journey, seen}, false);
+  } else if (mode_ == Mode::Opening || mode_ == Mode::Choice) {
+    unsent_sightings_.push_back(seen);
+  }
+}
+
+void StorePath::take_sightings() {
+  if (sightings_journey_ == journey_) {
+    for (const proto::SightingRow& s : unsent_sightings_) send(db::PutSighting{journey_, s}, false);
+  }
+  unsent_sightings_.clear();
+}
+
 std::optional<proto::Pt> StorePath::forgot_at(std::string_view persona) const {
   std::optional<proto::Pt> at;
   for (const std::string_view key : {persona, std::string_view{}}) {
@@ -373,21 +504,64 @@ std::optional<proto::Pt> StorePath::forgot_at(std::string_view persona) const {
   return at;
 }
 
-void StorePath::fail(db::Fault cause, Effect& e) {
+std::vector<MemoryTrouble> StorePath::troubles() const {
+  std::vector<MemoryTrouble> out;
+  if (browse_) return out;  // off game the list of saved characters says how each file stands
+  if (mode_ == Mode::Down) {
+    std::string fix = "Conversations still work, but nothing said is kept. ";
+    const std::string again = down_for_session_ ? "start the game again." : "load your character again.";
+    switch (down_) {
+      case db::Fault::Busy: fix += "Close the program that holds the file, then " + again; break;
+      case db::Fault::Full: fix += "Free some space on the disk, then " + again; break;
+      case db::Fault::Corrupt:
+      case db::Fault::NotADb: fix += "Then " + again; break;
+      case db::Fault::TooNew: fix += "Install the newer EldenNet again: this one leaves the file as it is."; break;
+      default: fix += "Then " + again; break;
+    }
+    out.push_back(MemoryTrouble{memory_off_text(down_, down_for_session_), std::move(fix), true});
+    return out;
+  }
+  if (mode_ == Mode::Off) return out;
+  if (restored_) {
+    out.push_back(MemoryTrouble{std::string(kBackupRestored),
+                                "What came after that backup is lost. The damaged file is kept beside the new one.",
+                                false});
+  }
+  if (anew_) {
+    out.push_back(MemoryTrouble{std::string(kMemoryAnew),
+                                "What characters remembered of you is lost. The damaged file is kept beside the new "
+                                "one.",
+                                false});
+  }
+  if (low_disk_) out.push_back(MemoryTrouble{std::string(kLowDisk), "Free some space on the disk.", false});
+  return out;
+}
+
+void StorePath::fail(db::Fault cause, bool for_session, Effect& e) {
   mode_ = Mode::Down;
+  down_ = cause;
+  down_for_session_ = for_session;
   dropped_ += held_.size();
   held_.clear();
   choice_.reset();
   e.ready = waiting_open_;
   waiting_open_ = false;
-  e.notices.push_back(StoreNotice{ToastClass::Degraded, proto::ToastLevel::Warning, memory_off_text(cause)});
+  e.notices.push_back(
+      StoreNotice{ToastClass::Degraded, proto::ToastLevel::Warning, memory_off_text(cause, for_session)});
 }
 
 StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
   Effect e;
+  // A Forget's end, whatever has become of the file since: whoever asked is waiting for it.
+  if (const auto it = forgetting_.find(r.seq); it != forgetting_.end()) {
+    Forgetting f = std::move(it->second);
+    forgetting_.erase(it);
+    e.forgot = Effect::Forgot{f.ask, f.journey, f.persona, std::holds_alternative<db::Done>(r.result)};
+    if (!e.forgot->done) put_back(std::move(f));
+  }
   if (mode_ == Mode::Off || mode_ == Mode::Down) return e;
   if (const auto* t = std::get_if<db::Tripped>(&r.result)) {
-    fail(t->cause, e);
+    fail(t->cause, true, e);
     return e;
   }
   if (r.seq == open_seq_) {
@@ -395,17 +569,21 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
     const db::Opened* o = std::get_if<db::Opened>(&r.result);
     if (const auto* res = std::get_if<db::Resolved>(&r.result)) o = &res->opened;
     if (const auto* f = std::get_if<db::Failed>(&r.result)) {
-      if (f->fault == db::Fault::Busy && busy_tries_ < kBusyRetries && key_) {
+      if (f->fault == db::Fault::Busy && busy_tries_ < kBusyRetries && (key_ || browse_)) {
         ++busy_tries_;
         retry_at_ = now_ + kBusyRetryMs;  // the lifecycle waits a little longer
         return e;
       }
-      fail(f->fault, e);
+      fail(f->fault, false, e);
       return e;
     }
     if (o == nullptr) return e;
+    restored_ = restored_ || o->restored_backup;  // a choice's answer is the same open, gone on
+    anew_ = anew_ || o->started_anew;
+    low_disk_ = low_disk_ || o->low_disk;
     next_event_ = o->next_event_id;
     next_conv_ = o->next_conv_id;
+    read_at_ = o->read_at;
     journey_ = o->journey;
     jobs_.clear();
     for (const proto::MemoryJob& j : o->open_jobs) {
@@ -428,8 +606,26 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
       if (at == reached_.end() || *at != r) reached_.insert(at, r);
       std::erase_if(unsent_reached_, [&](const auto& u) { return u.first == r; });  // the file's own stands
     }
+    books_.clear();
+    for (const proto::BookHeld& b : o->books) books_[b.journey] = b.open;
+    ++book_rev_;
+    // Whom the Tarnished met, likewise: the file's own first, then those met while it opened.
+    sightings_of(journey_);
+    std::vector<proto::SightingRow> met = o->sightings;
+    for (const proto::SightingRow& s : sightings_) {
+      const auto same = [&](const proto::SightingRow& r) { return r.same(s); };
+      if (std::none_of(o->sightings.begin(), o->sightings.end(), same)) {
+        if (met.size() < proto::kMaxSightings) met.push_back(s);
+      } else {
+        std::erase_if(unsent_sightings_, same);
+      }
+    }
+    sightings_ = std::move(met);
     if (o->restored_backup) {
       e.notices.push_back(StoreNotice{ToastClass::Degraded, proto::ToastLevel::Warning, std::string(kBackupRestored)});
+    }
+    if (o->started_anew) {
+      e.notices.push_back(StoreNotice{ToastClass::Degraded, proto::ToastLevel::Warning, std::string(kMemoryAnew)});
     }
     if (o->low_disk) {
       e.notices.push_back(StoreNotice{ToastClass::Degraded, proto::ToastLevel::Warning, std::string(kLowDisk)});
@@ -467,11 +663,25 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
     lift();
     take_frame();
     take_reached();
+    take_sightings();
+    if (auto noted = std::exchange(unsent_book_, std::nullopt)) note_book(noted->journey, std::move(noted->open), noted->pt);
     return e;
   }
   if (const auto j = job_seqs_.find(r.seq); j != job_seqs_.end()) {
     if (const auto* saved = std::get_if<db::JobSaved>(&r.result)) {
-      if (const auto it = jobs_.find(j->second); it != jobs_.end()) it->second.id = saved->id;
+      if (const auto it = jobs_.find(j->second); it != jobs_.end()) {
+        it->second.id = saved->id;
+        // What came while the first save was on its way: the job up to it.
+        if (const auto m = merge_after_.find(j->second);
+            m != merge_after_.end() && it->second.state == proto::JobState::Queued) {
+          proto::MemoryJob more = it->second;
+          more.upto_event_id = std::max(more.upto_event_id.value_or(0), m->second);
+          merge_after_.erase(m);
+          job_seqs_.erase(j);
+          save_job(more);
+          return e;
+        }
+      }
     }
     job_seqs_.erase(j);
     return e;
@@ -606,10 +816,14 @@ const MemoryBundle* StorePath::bundle(std::string_view persona) const {
 
 void StorePath::tick(Mono now) {
   now_ = now;
-  if (!retry_at_ || now < *retry_at_ || !key_ || mode_ != Mode::Opening) return;
+  if (!retry_at_ || now < *retry_at_ || (!key_ && !browse_) || mode_ != Mode::Opening) return;
   retry_at_.reset();
   open_seq_ = ++seq_;
-  queued_.push_back(proto::DbRequest{open_seq_, db::Open{*key_, open_pt_, open_journey_, account_why_}});
+  if (browse_) {
+    queued_.push_back(proto::DbRequest{open_seq_, *browse_});
+  } else {
+    queued_.push_back(proto::DbRequest{open_seq_, db::Open{*key_, open_pt_, open_journey_, account_why_}});
+  }
   urgent_ = true;
 }
 
@@ -674,7 +888,16 @@ void StorePath::emit(Op& op) {
       const auto row = conversation_row(op.conv);
       if (!row) return;
       op.row.id = *row;
+      const proto::Pt ended = op.row.ended_pt.value_or(op.pt);
       send(db::ConvClose{op.row}, true);
+      // Who overheard enough of it has a memory of it to write (MEM §3.1), up to its last event.
+      if (const auto it = overheard_.find(op.conv); it != overheard_.end()) {
+        const std::map<std::string, int> heard = std::move(it->second);
+        overheard_.erase(it);
+        for (const auto& [who, lines] : heard) {
+          if (lines >= kOverheardLines) side_job(who, proto::JobCause::Witness, next_event_ - 1, ended);
+        }
+      }
       return;
     }
     case Op::Kind::Page: {
@@ -687,8 +910,10 @@ void StorePath::emit(Op& op) {
       // MEM §3.1: up to this conversation's end, the last event this file has been given.
       const proto::EventId upto = next_event_ - 1;
       auto it = jobs_.find(op.persona);
-      if (it != jobs_.end() && it->second.state == proto::JobState::Running) {
-        merge_after_[op.persona] = upto;  // the run in flight takes it once it ends
+      // The run in flight takes it once it ends; so does a job whose first save is not answered yet, which has no id to
+      // be saved under again.
+      if (it != jobs_.end() && (it->second.state == proto::JobState::Running || it->second.id == 0)) {
+        merge_after_[op.persona] = upto;
         return;
       }
       proto::MemoryJob job;
@@ -725,11 +950,22 @@ void StorePath::emit(Op& op) {
     facts_.clear();
     ++facts_rev_;
     bundles_.clear();
+    bundle_seqs_.clear();  // nor one of the last journey's still on its way
+    // The last journey's waiting memories stay with it, in the file (MEM §9.4: the new one's jobs start empty).
+    jobs_.clear();
+    job_seqs_.clear();
+    news_.clear();
+    merge_after_.clear();
+    exchanges_.clear();
+    side_job_pt_.clear();
     first_frame_.reset();  // speaking up's inputs are the journey's own
+    overheard_.clear();
     forgotten_.clear();
     reached_.clear();  // and so is O207's latch
     unsent_reached_.clear();
     reached_journey_ = journey_;
+    sightings_of(0);  // whom the Tarnished met, likewise: noted again while they stand there
+    sightings_of(journey_);
   }
   db::Append a;
   // Each persona's facts the event moved, as rows; a key the fold cleared goes as a row with no value, which the store
@@ -748,8 +984,11 @@ void StorePath::emit(Op& op) {
     }
     a.facts.push_back(std::move(delta));
   };
+  std::vector<std::string> witnesses;  // who has a memory of its own to write of this sight (MEM §3.1)
   for (const auto& [persona, how] : augur::perceivers(ev, augur::VisCtx{ev.journey})) {
     if (ev.journey != journey_) continue;
+    if (starts_job(ev, how)) witnesses.push_back(persona);
+    if (op.conv != 0 && how == proto::How::Overheard && ev.kind == "PlayerSaid") ++overheard_[op.conv][persona];
     proto::PersonaFacts& f = facts_[persona];
     f.persona = persona;
     put(f, fold_fact(f, ev, how));
@@ -759,9 +998,56 @@ void StorePath::emit(Op& op) {
     f.persona = *named;
     put(f, fold_named(f, ev));
   }
+  // A line between two NPCs, no conversation of the Tarnished's: a talk they may remember.
+  const bool between = ev.kind == "NpcSaid" && op.conv == 0 && ev.journey == journey_;
+  const std::string from(between ? persona_of(ev.subject) : std::string_view());
+  const std::string to(between ? persona_of(ev.object) : std::string_view());
+  const proto::EventId id = ev.id;
+  const proto::Pt pt = ev.t_play_ms;
+  const bool death = ev.kind == "PersonaDied";
   a.event = std::move(ev);
   send(std::move(a), op.speech);
+  if (!from.empty() && !to.empty() && from != to) note_exchange(from, to, id, pt);
+  for (const std::string& who : witnesses) side_job(who, proto::JobCause::Witness, id, pt, death);
   if (next_journey) take_frame();  // the core noted the JourneyChanged's frame as it saw it
+}
+
+void StorePath::note_exchange(const std::string& from, const std::string& to, proto::EventId ev, proto::Pt pt) {
+  Exchange& x = exchanges_[std::minmax(from, to)];
+  if (x.first.empty() || pt < x.pt || pt - x.pt > kExchangeGapMs) x = Exchange{pt, from, false};
+  x.pt = pt;
+  x.answered = x.answered || from != x.first;
+  if (!x.answered) return;
+  for (const std::string& who : {from, to}) side_job(who, proto::JobCause::Exchange, ev, pt);
+}
+
+void StorePath::side_job(const std::string& who, proto::JobCause cause, proto::EventId ev, proto::Pt pt, bool death) {
+  if (const auto it = jobs_.find(who); it != jobs_.end()) {
+    // The job it has, up to this event, in the state it is in: one put off or parked is not tried again for this. One
+    // running is let end, and the event waits above its watermark; a death has the next job at once.
+    const bool running = it->second.state == proto::JobState::Running;
+    if (running && !death) return;
+    if (running || it->second.id == 0) {
+      merge_after_[who] = ev;
+      return;
+    }
+    proto::MemoryJob job = it->second;
+    job.upto_event_id = ev;
+    save_job(job);
+    return;
+  }
+  const auto last = side_job_pt_.find(who);
+  if (!death && last != side_job_pt_.end() && pt >= last->second && pt - last->second < kSideJobEveryMs) return;
+  side_job_pt_[who] = pt;
+  proto::MemoryJob job;
+  job.journey = journey_;
+  job.persona = who;
+  job.kind = proto::JobKind::Journal;
+  job.cause = cause;
+  job.created_pt = pt;
+  job.upto_event_id = ev;
+  job.state = proto::JobState::Queued;
+  save_job(job);
 }
 
 // The stored form of one P event: actors by profile id, its payload, its frozen audience.
@@ -941,6 +1227,12 @@ void StorePath::commit(const Commit& c, const augur::Event* ev, const Directory&
 
 void StorePath::pump(Mono now, std::vector<proto::DbRequest>& out) {
   now_ = now;
+  if (browse_) {  // the store refuses a write to a file it reads; none is sent it
+    std::erase_if(queued_, [](const proto::DbRequest& r) {
+      return !std::holds_alternative<db::Browse>(r.op) && !std::holds_alternative<db::Close>(r.op) &&
+             !std::holds_alternative<db::EventsForFold>(r.op) && !std::holds_alternative<db::Bundle>(r.op);
+    });
+  }
   if (queued_.empty()) return;
   if (!urgent_ && now < last_flush_ + kCoalesceMs) return;
   for (proto::DbRequest& r : queued_) out.push_back(std::move(r));

@@ -78,8 +78,12 @@ enum class PayloadId : std::uint8_t {
   CameNear,
   AutonomyTick,
   // The game's own lines, from its talk record (WHY§1306): a change of the line's id ends the line before and starts
-  // the new one. No shipped rule names it yet: the probe build loads its rule (Engine's K192).
-  NativeLine,
+  // the new one. Two builders of the one kind, so that a rule for each half takes a priority of its own and one
+  // step tells its closes innermost first and its opens outermost first (Engine's K211): a line's end before its
+  // talk's end, a talk's start before its first line's start. A rule names its half (`payload`). No shipped rule
+  // names either yet: the probe build loads its two rules (Engine's K192).
+  NativeLineEnded,
+  NativeLineStarted,
 };
 
 struct PayloadInfo {

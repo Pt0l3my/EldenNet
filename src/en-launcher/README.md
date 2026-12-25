@@ -16,6 +16,7 @@ It is built in two parts (the first in-game build, part 7):
   game's environment (`spikes`).
 - `eldennet-launcher` (`src/win/`), the Windows builds' program: processes, injection, the watch block's mapping,
   the watch loop with the dev console and the Mark, the dialogs and the flow.
+- `eldennet-dashboard` (`src/dash/`), a second program beside it: the dashboard with the game closed (below).
 
 It depends on en-gal's offline part (the PE reader, `builds.toml`'s gate and the read-only round's report vocabulary,
 `lodestar.hpp`'s; ARCH §2.3's dotted edge), and through it on en-proto, whose watch block (`watch.hpp`) it
@@ -68,13 +69,21 @@ loads a DLL that is not ours (a stand-in for another mod, such as the tests' `ve
    GraceUI's own `tools/release/manifest.py` writes it in every GraceUI build's folder (D165): `graceui`, `abi`, and
    `[files]` with each file's size and SHA-256 are read; `protocol`, `caps` and `released` are GraceUI's, accepted
    whatever they hold and never a failure. Every listed file must match (in the order of their names; a name outside the
-   folder refuses the file), its ABI major 1 and its version at least EldenNet's floor, 0.2.137 (en-proto's
+   folder refuses the file), its ABI major 1 and its version at least EldenNet's floor, 0.2.166 (en-proto's
    `graceui_pin.hpp`). The log says `preflight graceui=ok|no_folder|no_manifest|unreadable|
    file_missing|size_differs|hash_differs|abi_major|too_old version=… abi=… files=… checked=…`. What fails is told in
    **E12**, in E08's manner (what is missing or damaged, by its name inside GraceUI's folder, never a path, and what to
    do), and the game starts all the same: EldenNet runs with nothing shown in game (ARCH §10.3). `--read` and the
-   spikes, headless by design (O90), only log it. Installing the GraceUI release EldenNet carries waits until it carries
-   one (GraceUI D53).
+   spikes, headless by design (O90), only log it. Before the check, a player's start puts the GraceUI that EldenNet
+   carries (the `GraceUI` folder beside the launcher; `--carried` in its place) into the game's folder where there is none,
+   over an older one, and over a damaged one of the same version (GraceUI D53, D83): copied beside it as
+   `GraceUI.eldennet-new` and checked there, then three renames, GraceUI's own `user\` brought across last. It never
+   replaces a newer one, another ABI major, a folder without a readable `graceui.toml`, a link, or a sound one with
+   somebody's file in it, and it deletes only the files the replaced one's own `graceui.toml` lists: anything else in it
+   stays in `GraceUI.eldennet-old` beside it. An install cut short is finished or taken back at the next start. The log
+   says `graceui step=kept|not_carried|carried_bad|installed|updated|repaired|kept_newer|kept_major|kept_unknown|
+   kept_link|failed from=… to=… aside=… at=…`, and the player is told of a change in one sentence. Not in `--read`, a
+   spike or a run with `--expect-graceui`.
 7. **Save backups** (ARCH §4.4): each `%APPDATA%\EldenRing\<17 digits>\` folder's `ER0000.sl2` and `.bak`, to
    `%APPDATA%\EldenNet\save-backups\<id>\<YYYYMMDD-HHMMSS>\` (each copied to `.tmp`, its size and BLAKE3 hash checked
    against the source, then renamed), with a `manifest.toml` of sizes and hashes; no new backup when every file equals
@@ -113,6 +122,30 @@ the newest one.
 
 Under another loader, EldenNet starts the watcher itself: `eldennet-launcher --watch <pid>` opens or makes the block
 and watches the same way.
+
+## The dashboard with the game closed (O232; proposal 0014, S7.12.j)
+
+`eldennet-dashboard.exe` serves the menu's pages in the browser while the game is closed. It has no window and no tray
+icon: it loads `graceui.dll` by its full path, tells it to serve only, loads `eldennet.dll` with a host of its own
+(`offgame.hpp`), opens the browser at the address and waits. Its rules are in `dash.hpp`, tested on Linux; its Windows
+part is `src/dash/main.cpp` with the launcher's own `win/` files.
+
+- **One at a time.** A second start asks the first to open the browser, and ends. While the game runs with EldenNet
+  in it, a start opens the game's own dashboard; with the game but no EldenNet, it says so.
+- **Its end.** Ten minutes after the last tab closed, or at once when the game starts: the address and the files are
+  the game's then. EldenNet has 5 s to close its files. The launcher asks it to end before the pre-flight, and waits up
+  to 3 s, since it holds `graceui.dll`, which the pre-flight may replace.
+- **After a session** the launcher starts it with `--after-game` if a browser tab was open on the game's dashboard
+  (`dash_tabs` of the watch block), so that the tab goes on working; no browser is opened then.
+- **What it says.** One dialog for what stands in the way (no game folder, no GraceUI, another program at the address),
+  in `dash_text`'s words. Its log is `dashboard-program.log`; EldenNet's own there is `dashboard.log`.
+
+```text
+eldennet-dashboard [--game PATH] [--dll PATH] [--steam DIR] [--appdata DIR]
+tests: [--no-dialogs] [--no-browser] [--idle-ms N]    the launcher's: [--after-game]
+```
+
+Exit codes: 0 done, 2 a usage error, 3 it could not serve.
 
 ## The dev console and the Mark (O90)
 
@@ -231,8 +264,8 @@ a user name or an id.
 
 ## What waits
 
-GraceUI's install (ARCH §4.3: the release EldenNet carries, once it carries one), plugins (§4.12, from 1.1), the dashboard off
-game (§4.13), Proton (§4.9: E11's text is here, raised once S0-C settles the recipe), `--selftest` with the fake game
+Replacing a GraceUI of an older ABI major once the player confirms (ARCH §4.3; there is one major so far), plugins
+(§4.12, from 1.1), the dashboard off game (§4.13), Proton (§4.9: E11's text is here, raised once S0-C settles the recipe), `--selftest` with the fake game
 for the owner's smoke run (the spike package's, docs/design/spikes/README.md), EldenNet's last log lines in a record
 (with the DLL, part 6), and signing.
 
@@ -255,7 +288,8 @@ images (en-gal's FakeImage); SHA-256 against NIST's examples (whole, in pieces, 
 edges, a file); GraceUI's pre-flight on invented GraceUI folders (every file matching, a newer minor, and each way it
 fails), a `graceui.toml` that GraceUI's own `manifest.py` wrote for an invented folder of ours
 (`tests/graceui-manifest.toml`, compiled in byte for byte) and D165's keys with other values, and `graceui.toml`'s
-refusals; E12's text.
+refusals; E12's text; the carried GraceUI put in place on invented folders (what is replaced and what never is, the
+player's settings, somebody's files, and an install cut short at each step).
 
 End to end, the fake game's harness runs the launcher under Wine (`ctest -R fakegame.launcher`): in both builds, a
 vanilla start (the appid file made and removed at the window, the last crash explained), a crash with no DLL, the env

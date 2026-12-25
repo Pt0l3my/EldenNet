@@ -15,9 +15,15 @@ src     = ["lore-note:beasts.shore_and_marsh.shallows"]
 content = "base"
 drafted = "assisted"
 review  = "B7-tarnished-ground"
-text    = "Great crabs lie under the mud of lakes and shallows, and seize whoever wades past."
+text    = "Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close."
 
   [[entry.part]]
   id      = "octopus"
   topics  = ["octopus", "beach", "sea cave"]
   text    = "Fat land octopuses lie on the beaches and in sea caves, slow until something comes near."
+
+  # B85: the rooted things.
+  [[entry.part]]
+  id      = "tubes"
+  topics  = ["fleshy tube", "spits poison", "spit poison", "sprayed poison", "poison cloud", "rooted in the mud", "spat poison", "spat green", "spat at me"]
+  text    = "Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow."

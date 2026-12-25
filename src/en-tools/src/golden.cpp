@@ -200,6 +200,7 @@ int run_golden_pick(int argc, char** argv);    // knowledge.cpp: the pick golden
 int run_golden(int argc, char** argv) {
   for (int i = 1; i < argc; ++i) {
     if (std::string_view(argv[i]) == "--unlock") return run_golden_unlock(argc, argv);
+    if (std::string_view(argv[i]) == "--book") return run_golden_unlock(argc, argv);
     if (std::string_view(argv[i]) == "--pick") return run_golden_pick(argc, argv);
   }
   bool update = false;

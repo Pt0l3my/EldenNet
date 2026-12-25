@@ -150,6 +150,12 @@ TEST_CASE("0009: what a persona's [belongs] says of itself is checked in its per
   CHECK(has(load_errors(with_belongs("\n[belongs]\n[[belongs.tie]]\nto = \"lore.history.test_age.burning\"\nas = \"Witness\"\n")),
             "belongs.tie[0].as: must be a slug of at most 32 characters"));
   CHECK(has(load_errors(with_belongs("\n[belongs]\ncreed = [\"none\"]\n")), "belongs: has an unknown key"));
+  // Twenty ties at most: the people best known in the story stand beside many.
+  std::string ties = "\n[belongs]\n";
+  for (std::size_t i = 0; i < kTieMax; ++i) ties += "[[belongs.tie]]\nto = \"lore.history.test_age.burning\"\n";
+  CHECK(load_content(with_belongs(ties)).has_value());
+  ties += "[[belongs.tie]]\nto = \"lore.history.test_age.burning\"\n";
+  CHECK(has(load_errors(with_belongs(ties)), "must hold 1 to 20 entries"));
   // What it names is checked once the knowledge is built, and the error names the persona file.
   const auto build_has = [&](const std::string& belongs, const std::string& words) {
     return has(build_errors(with_belongs(belongs)), words);
@@ -191,6 +197,30 @@ TEST_CASE("0009: the deriver gives a persona the library by its profile's [belon
   const UnitsWorld after = built(with_belongs());
   CHECK(before.knowledge.knowledge_files().npc("test_tollwarden")->linked ==
         after.knowledge.knowledge_files().npc("test_tollwarden")->linked);
+}
+
+TEST_CASE("0009: one apart holds nothing of what everyone knows, and keeps what its kinds and involvements give") {
+  // The burning is everyone's here, and the bridge the warriors'.
+  const auto held = [&](const std::string& belongs) {
+    std::vector<ContentFile> files = with_belongs(belongs);
+    swap_text(files, "knowledge/lore/history/test_age.toml", "id      = \"lore.history.test_age.burning\"\n",
+              "id      = \"lore.history.test_age.burning\"\naudience = [\"all\"]\n");
+    const UnitsWorld w = built(files);
+    const NpcKnowledge* n = w.knowledge.knowledge_files().npc("test_stake");
+    REQUIRE(n != nullptr);
+    std::string out;
+    for (const DerivedPath& p : n->paths) out += p.by + " ";
+    return out;
+  };
+  const std::string kinds = "\n[belongs]\nkinds = [\"warrior\"]\n";
+  const std::string told = held(kinds);
+  CHECK(told.find("all") != std::string::npos);
+  CHECK(told.find("kind:warrior") != std::string::npos);
+  const std::string apart = held(kinds + "apart = true\n");
+  CHECK(apart.find("all") == std::string::npos);
+  CHECK(apart.find("kind:warrior") != std::string::npos);
+  const std::string tied = held(kinds + "apart = true\n\n[[belongs.tie]]\nto = \"lore.history.test_age.burning\"\n");
+  CHECK(tied.find("tie") != std::string::npos);  // its own involvement gives the thing all the same
 }
 
 TEST_CASE("0009: a persona's [belongs] is in its persona file alone, and its knowledge file links nothing by hand") {

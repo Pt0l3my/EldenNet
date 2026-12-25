@@ -33,6 +33,43 @@ TEST_CASE("the motive lines are ours and fixed; the task's addressee is code's, 
   CHECK(std::string(to_string(OwnMotive::StageTalk)) == "stage_talk");
   CHECK(std::string(to_string(OwnMotive::GreetPlayer)) == "greet_player");
   CHECK(std::string(to_string(OwnMotive::Autonomy)) == "autonomy");
+  // A greeting to another persona (NPC §7.8: "{{ other }} is near you."), addressed to it, with no seed.
+  CHECK(motive_line(OwnMotive::GreetNpc, "", "", "Warden") == "Warden is near you.");
+  CHECK(motive_line(OwnMotive::Answer, "", "", "a warden") == "A warden has just said something you heard.");
+  const UnaskedTask other = unasked_task(OwnMotive::GreetNpc, "", "", 30, "Warden", "Warden");
+  CHECK(other.motive_line == "Warden is near you.");
+  // What a prompt that words the motives itself reads: the motive by its name, and what its line names.
+  CHECK(other.motive == "greet_npc");
+  CHECK(other.about == "Warden");
+  CHECK(unasked_task(OwnMotive::Autonomy, "a beckon", "a subject", 60).about == "a subject");
+  CHECK(unasked_task(OwnMotive::StageTalk, "a beckon", "a subject", 60).about == "a beckon");
+  CHECK(unasked_task(OwnMotive::GreetPlayer, "", "", 60).about.empty());
+  CHECK(other.to_whom == " to Warden");
+  CHECK_FALSE(seed_key(OwnMotive::GreetNpc).has_value());
+  CHECK(std::string(to_string(OwnMotive::GreetNpc)) == "greet_npc");
+  // The two of a companion who travels with the Tarnished with no body (O242): to the Tarnished, and with no seed.
+  CHECK(motive_line(OwnMotive::NewLand, "", "", "Liurnia") ==
+        "You have come with the Tarnished into a land new to this journey: Liurnia. You may remark on it.");
+  CHECK(motive_line(OwnMotive::NewLand, "", "") ==
+        "You have come with the Tarnished into a land new to this journey, and you may remark on it.");
+  CHECK(motive_line(OwnMotive::TalkEnded, "", "", "Warden") ==
+        "The Tarnished's talk with Warden has just ended. You heard it, and you may remark on it.");
+  const UnaskedTask land = unasked_task(OwnMotive::NewLand, "", "", 30, "Liurnia", "the Tarnished");
+  CHECK(land.to_whom == " to the Tarnished");
+  CHECK(land.motive == "new_land");
+  CHECK(land.about == "Liurnia");
+  CHECK_FALSE(seed_key(OwnMotive::NewLand).has_value());
+  CHECK_FALSE(seed_key(OwnMotive::TalkEnded).has_value());
+  CHECK(std::string(to_string(OwnMotive::TalkEnded)) == "talk_ended");
+  // A visit (O245): its line is the profile's words for what brought it, whole, and nothing else is named.
+  const UnaskedTask visit = unasked_task(OwnMotive::Visit, "a beckon", "a subject", 30, "A star fell.", "the Tarnished");
+  CHECK(visit.motive_line == "A star fell.");
+  CHECK(visit.motive == "visit");
+  CHECK(visit.about.empty());
+  CHECK(visit.to_whom == " to the Tarnished");
+  CHECK_FALSE(seed_key(OwnMotive::Visit).has_value());
+  // A thought is said to no one, unless the caller names somebody: a companion's go to the Tarnished.
+  CHECK(unasked_task(OwnMotive::Autonomy, "", "roads", 40, "", "the Tarnished").to_whom == " to the Tarnished");
 }
 
 TEST_CASE("the subjects' rotation: one a period, the whole list in n periods, the same for the same inputs") {

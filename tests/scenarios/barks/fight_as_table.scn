@@ -1,0 +1,40 @@
+# A fight and a great foe's fall with only the fields EldenNet's own table of the game has (`table shipped`,
+# as_table.hpp), in the core mode: no one says who struck a foe (who struck the Tarnished is told), and there is no
+# banner. The soldier's fight lasts as long as its health drops, its comrade speaks of its fall, and the great foe is
+# told as felled, not as left. Our own positions and numbers.
+route fight-as-table
+mode core
+seeds 5
+step 250
+end 80000
+table shipped
+card godrick_soldier verified
+card godrick_soldier scripted=none
+off idle
+off greet_npc
+
+at 0     spawn player hp=1000/1000 pos=0,0,0
+at 0     place 61001
+at 0     spawn soldier card=godrick_soldier team=6 pos=0,0,14 hp=500/500
+at 0     spawn mate card=godrick_soldier team=6 pos=4,0,14 hp=500/500
+at 0     spawn lord param=900100 team=6 pos=60,0,60 hp=5000/5000
+at 6000  move soldier to=0,0,4 over=1000
+at 6000  move mate to=4,0,4 over=1000
+at 10000 hit player -> soldier dmg=50
+at 16000 hit mate -> player dmg=5
+at 18000 hit player -> soldier dmg=50
+at 26000 hit player -> soldier dmg=50
+at 26500 hit mate -> player dmg=5
+at 34000 kill soldier by=player
+at 50000 move lord to=5,0,0 over=1000
+at 50000 boss lord on
+at 58000 hit player -> lord dmg=500
+at 62000 kill lord by=player
+at 64000 boss lord off
+
+expect no Disengaged subject=soldier
+expect event AllyDied subject=soldier within 34000..34500
+expect count 1 BossFightEnded
+expect event BossFightEnded outcome=Victory within 64000..66000
+expect line trigger=engaged count 1..2
+expect line trigger=ally_fell speaker=mate

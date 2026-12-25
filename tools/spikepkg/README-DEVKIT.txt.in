@@ -1,0 +1,88 @@
+EldenNet, the devkit's second look at the map and the text (package @LABEL@)
+@UNDERLINE@
+
+The first look passed for the base game's map, its pictures and all the text. This one does the rest:
+
+  - The expansion's map. Its placement files have a newer version number, and the first look refused them.
+  - Six characters that no map file places. Do the game's event scripts bring them in?
+  - The lines that characters spoke while you played with Lodestar's packages. Does the game's own text have each of
+    them? EldenNet needs that to know what was said.
+
+Built from EldenNet's devkit branch at commit @COMMIT@ with clang-cl (Release). Never shared: a test build for you
+alone, labelled @LABEL@.
+
+
+The steps
+---------
+
+About three minutes. The game may be closed or open: this run doesn't need it. The unpacked folder isn't needed either.
+
+  1. Unzip this package into a folder of its own, not inside the game's folder.
+  2. Double-click check.cmd. A console window opens and shows the devkit's rules of safe use.
+  3. In the window that opens, go to the game's install folder, open its Game folder, choose eldenring.exe and press
+     Open.
+  4. Wait until the console says "The run has ended", then press a key to close it.
+  5. Send back, in Quarry's chat, the files in the folder send-back. There is nothing to copy out of the console: the
+     run keeps its own log there.
+
+Any result is worth sending, also when the run says that something went wrong.
+
+
+What comes back, and what does not
+----------------------------------
+
+The folder send-back holds three files. You can open each in Notepad.
+
+  devkit-map.json      The map: how many pieces, triangles, characters and pictures each file holds, how high the ground
+                       lies, and how far apart the edges of two pieces are. For the thirteen numbers that check.cmd
+                       asks about, how many event scripts hold each, and the numbers of those maps.
+  devkit-text.json     The text: how many numbers and texts each table holds, and how many of the spoken lines have a
+                       text there. Never a text, and not which lines they were.
+  devkit-map-log.txt   What the console said, with the time of each line. Where a file could not be read, it says at
+                       which place, and for the map's files also which number stood there.
+
+They hold whole numbers, true and false, and a few fixed words. They hold no path and no name of a file, no text,
+picture or shape of the game, no key, and no path, user name or machine name of your PC. The tool checks the two reports
+before it writes them, and it is built so that its log can take nothing but its own fixed words and whole numbers.
+
+What the tool does: it reads the game's executable and the archives, and changes none of them. It uses the game's own
+Oodle library, from your game's folder, to unpack. For the spoken lines it reads the reports of Lodestar's packages,
+where those left them: in %APPDATA%\EldenNet\probe it opens only files whose name begins with lodestar-found. If they
+are no longer there, that part is left out. It never opens the game's process or reads its memory, and it does not go
+online. It writes only into send-back, in this folder.
+
+
+What is in the package
+----------------------
+
+  check.cmd               The run.
+  eldennet-engine.exe     EldenNet's command-line tool, which does the reading (its devkit command) and checks the
+                          reports (its lint command).
+  README-DEVKIT.txt       This file.
+  SHA256SUMS              The SHA-256 of every other file in this package.
+  LICENSE.txt             EldenNet's licence (MIT).
+  THIRD_PARTY.md          What EldenNet is built with, and its credits.
+  THIRD-PARTY-NOTICES.txt The licences of the libraries inside the programs.
+
+
+If something goes wrong
+-----------------------
+
+If the window to choose the file does not open, drag eldenring.exe from the game's Game folder onto check.cmd.
+
+The console's last line gives the tool's exit code. The log has it too, so sending the files in send-back is enough in
+every case.
+
+  0   written: every file was read.
+  1   written, with something for us to look at.
+  2   the window was closed without choosing, or did not open: start again.
+  3   the file chosen is not the game's executable, or the game's files cannot be read.
+  4   no archives beside the file chosen: choose the eldenring.exe in the Game folder, where the large .bdt files are.
+  5   a report was refused by its own check: a defect of ours.
+  6   a report could not be written: is this folder writable? If send-back is empty, tell us so.
+
+
+Safe use
+--------
+
+@DISCLOSURE@

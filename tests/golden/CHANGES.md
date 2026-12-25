@@ -11,6 +11,75 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-24 `boss-attempts` fnv1a64:aaaed6dd09aec6b4: the header's `rules_hash` alone, for team 48 among the hostile
+  teams of `world.toml` (WHY§1771). No event moved.
+- 2026-12-24 `camp-skirmish` fnv1a64:c7e15542623da08e: the header's `rules_hash` alone, for the same rule. No event
+  moved.
+- 2026-12-24 `road-and-gate` fnv1a64:6ad7b275e1539bc5: the header's `rules_hash` alone, for the same rule. No event
+  moved.
+- 2026-12-24 pages `ai.models`, `behaviour.reactions`, `behaviour.speaking`, `characters.types`, `docs`,
+  `history.memories`, `settings.interface`, `setup`, `system.traces` and `tools.monitor`: GraceUI 0.2.168. A line of
+  small text no longer ends in one short word alone: its last two words stay together. No text changed.
+- 2026-12-24 pages `settings.general` (new), `settings.interface`, `settings.developer`, `setup`, `tools.report` and
+  `docs`, the browser's text of the pages, and every state's `topics.json`: Settings › General, first in Settings, with
+  "EldenNet on" (`enabled`) and Run setup again, which left Interface (PAGES §4.5; roadmap S15.2.b). The settings have
+  one key more, with its words; two guides say where the switch and the setup are; the top bar's Quick switches hold
+  the shortcuts PAGES gives them.
+- 2026-12-24 every page golden: the menu's rail has five entries more, the pages for later versions, each tagged "WIP":
+  AI › Director, Voice › Text-to-speech and Speech-to-text, Map, Behaviour › Acts (the owner's G7 and G24; roadmap
+  S15.2.b). Voice and Map were in the page data with no page, so the rail left them out. No page's own content moved.
+- 2026-12-24 every state's `topics.json` with a character of the player's own (multiplayer, world): the document has one
+  field more, What they learn later, each truth with the turn of the land it waits for (S13.2.e; NPC §4.7), here two
+  invented turns; and What they know says "any of them". Both guides on writing a character tell of the field.
+- 2026-12-24 page `ai.models` (title, banner, starting, world) and `setup`: GraceUI 0.2.166. The table of services shows
+  its Models column at this width, as the first column gives way (D446); a picker with nothing to choose says why inside
+  its own box and no longer in front of it (D447). In the browser a key that is set has Change beside it, not Save
+  (D449).
+- 2026-12-24 page `docs`, and every state's `topics.json`: a shorter title of one guide, "Installing, starting and
+  updating", which was cut short on a narrow screen at the menu's largest size; and the licences name GraceUI 0.2.166.
+- 2026-12-24 `boss-attempts` fnv1a64:044dd2603d0fc9d7: the header's `rules_hash` alone, for the comment on PlayerDied's
+  three rules (content/eldenring/augur/world.toml): one death is told once, until the Tarnished lives again. No event
+  changes: the route's one death was told once already.
+- 2026-12-24 `camp-skirmish` fnv1a64:e90cb2142c214117: the header's `rules_hash` alone, for the same rule file. No event
+  changes: no one but the soldiers falls.
+- 2026-12-24 `road-and-gate` fnv1a64:9424520dd51b4316: the header's `rules_hash` alone, for the same rule file. No event
+  changes: the Tarnished does not fall.
+- 2026-12-24 `road-and-gate` fnv1a64:468b3144d13043c1: line 15 alone, NativeTalkStarted's payload gains `subtitle` (false
+  there: the route shows none). The observer's record names the game's own subtitle as a second witness of a talk
+  (S13.2.q).
+- 2026-12-24 page `ai.models` (title, banner, starting, world), and `ai.providers`, `ai.selftest`: one page now sets up
+  the providers, the player's own servers first, with a row for each job, and the other two are gone. A job needs its
+  provider alone: a model's name is a title. `setup` follows, `home` names what stands in the way, and every page of AI
+  has a rail two lines shorter.
+- 2026-12-24 pages `ai.payloads`, `system.logs`, `system.status`, `system.traces` and `tools.report`: the calls by their
+  job's title, and where the logs lie, with a button for their folder. `settings.developer` and `settings.interface`
+  hold their help's new words, and `behaviour.conversation` and `content` theirs.
+- 2026-12-24 page `docs`: the guides on providers, on what is private, on spoilers, and on the keys of a pad.
+- 2026-12-24 `road-and-gate` fnv1a64:774e7e14283207b6: the game's own talk ends a second later, at 28 s. A talk is held for a second
+  after its last sign, since the game's record names no speaker for 0.07 to 0.15 s between two parts of one talk
+  (S13.2.q).
+- 2026-12-23 page `characters.playthrough` (title, world): gone, its page now three tabs of `characters.named` (O239).
+  The world's fixture gains the lamplighter's row, whom its two journeys have met, and `named.journey` and `met` members.
+  Every page of Characters has a rail one line shorter. Somebody met whom nobody has written has no profile items any
+  more (world, multiplayer).
+- 2026-12-23 pages `home`, `behaviour.reactions` and `history.conversations`: GraceUI 0.2.158's columns, a setting drawn
+  on its switch's row, and a conversation as a transcript. No fixture state changes.
+- 2026-12-23 pages `ai.requests` (title, world) and `behaviour.combat` (world): gone with their pages (O239, the owner's
+  "Change all three"). `ai.payloads` opens with the session's figures and lists every call, `behaviour.speaking` loses its
+  six waits, and every page of AI and of Behaviour has a rail one line shorter. The fixture states lose `calls`.
+- 2026-12-23 `boss-attempts` fnv1a64:1184ca5824287608: the header's `rules_hash` alone, for the KilledNear rule's
+  comment (content/eldenring/augur/persona.toml). No event changes.
+- 2026-12-23 `camp-skirmish` fnv1a64:79b3fdbf777cbed2: the header's `rules_hash` alone, for the same comment. No event
+  changes.
+- 2026-12-23 `road-and-gate` fnv1a64:cb1eb68cf78ce02a: the header's `rules_hash` alone, for the same comment. No event
+  changes.
+- 2026-12-22 `boss-attempts` fnv1a64:03c50ebe86d12fde: the header's `rules_hash` alone, since a common fighter's
+  AutonomyTick goes out too (content/eldenring/augur/persona.toml). No event changes: the route loads no content, so no
+  one in it has a card or a persona.
+- 2026-12-22 `camp-skirmish` fnv1a64:86683c3bc28ab060: the header's `rules_hash` alone, for the same rule file. No event
+  changes.
+- 2026-12-22 `road-and-gate` fnv1a64:5b6b3315fb4cc580: the header's `rules_hash` alone, for the same rule file. No event
+  changes.
 - 2026-12-18 `road-and-gate` fnv1a64:c6d4c61104c3b29c: line 15 alone, NativeTalkStarted's payload gains `record`
   (false there: the route has no talk record). TalkSignals names the game's talk record as a talk signal beside the
   popup and the talk camera since the thirty-third read round confirmed it (WHY§1309; Engine's K192). The other two

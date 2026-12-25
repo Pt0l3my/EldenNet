@@ -492,6 +492,8 @@ TEST_CASE("service: the input epoch cancels own-initiative work made before it, 
   REQUIRE(rig.chat(3, kDialogue, Purpose::OwnInitiative, Epoch{5}) == SubmitResult::Accepted);  // one dialogue at a time
   REQUIRE(rig.chat(4, kBarkLive, Purpose::OwnInitiative) == SubmitResult::Accepted);  // no epoch; the provider is full
   REQUIRE(rig.chat(5, kMemory, Purpose::Background, Epoch{2}) == SubmitResult::Accepted);  // whatever carries one
+  // Both have been refused and wait: a 5 caught as it starts could take 1's place and one of the scripts below.
+  REQUIRE(eventually([&] { return rig.log_count("waits for another request to end") == 2; }));
   rig.server->script("model-a", quick());  // for 3 and 4, which start once 1 and 2 have ended
   rig.server->script("model-a", quick());
   CHECK(rig.service->cancel_before_epoch(4) == 3);
@@ -534,9 +536,9 @@ TEST_CASE("service: a reply cancels own-initiative dialogue and its decision cal
   rig.server->set_auto_advance(true);
   CHECK(rig.ended(4).chat->ok());
   const LlmEvent bark = rig.ended(3);
-  // This check failed twice in about twenty runs of the suite under heavy load (2026-11-16) and never since: should
-  // it fail again, it says how the call-out ended and in what order the events came.
-  INFO("3 ended: " << to_string(bark.error()) << " / "
+  // Until 2026-12-22 this failed now and then under heavy load: the call-out, refused by the busy provider for its own
+  // model, found it free a moment later for the fallback (test_client.cpp has that moment for sure).
+  INFO("3 ended: " << std::string(to_string(bark.error())) << " / "
                     << (bark.chat ? bark.chat->message : std::string("no chat")));
   INFO("events: " << event_order(rig.seen));
   CHECK(bark.chat->ok());
@@ -642,20 +644,17 @@ TEST_CASE("service: closing the gate ends what waits at once and stops what runs
   rig.service->set_gate_open(false);
   CHECK_FALSE(rig.service->gate_open());
   CHECK_FALSE(rig.service->client().gate_open());
-  std::optional<LlmEvent> e = rig.poll();
-  REQUIRE(e.has_value());
-  CHECK(e->id == 2);
-  CHECK(e->error() == ErrorClass::GateClosed);
-  e = rig.poll();
-  REQUIRE(e.has_value());
-  CHECK(e->id == 3);
-  REQUIRE(e->pick.has_value());
-  CHECK(e->pick->error == ErrorClass::GateClosed);
-  CHECK(e->pick->key == "A");
+  // The client's gate closes first, so the worker may end 1 before the service stops 2 and 3, and may take 2 and end
+  // it itself: the order is not fixed, only that each ends GateClosed and nothing more is sent.
   CHECK(rig.ended(1).error() == ErrorClass::GateClosed);
+  CHECK(rig.ended(2).error() == ErrorClass::GateClosed);
+  const LlmEvent decided = rig.ended(3);
+  REQUIRE(decided.pick.has_value());
+  CHECK(decided.pick->error == ErrorClass::GateClosed);
+  CHECK(decided.pick->key == "A");
   CHECK(rig.server->requests()[0].cancelled);
   REQUIRE(rig.chat(4, kDialogue, Purpose::Reply) == SubmitResult::Accepted);
-  e = rig.poll();
+  std::optional<LlmEvent> e = rig.poll();
   REQUIRE(e.has_value());
   CHECK(e->id == 4);
   CHECK(e->error() == ErrorClass::GateClosed);

@@ -68,11 +68,11 @@ struct Standing {
 // Persona::resolved() gives (content.hpp), and nothing else. The stage's fields are the active stage's, inheritance
 // applied. A field joins the list when a block renders it. What the NPC knows is no field of the record: block 7's
 // knowledge lines and block 3's later truths come from its knowledge file (proposal 0006; `knowledge`, `self_lines`).
-inline constexpr std::array<std::string_view, 26> kRecordFields = {
+inline constexpr std::array<std::string_view, 28> kRecordFields = {
     "register",          "pronouns",          "reply_words_max",     "instructions",   "address_forms",
     "title",             "public.role",       "public.summary",      "public.appearance", "public.what_they_are",
     "private.personality", "private.honesty", "private.claims",      "private.seeks",  "private.ties",
-    "private.allegiance",
+    "private.allegiance",  "private.ground",  "young",
     "voice.cadence",     "voice.diction",     "voice.deflection",    "voice.openers",  "voice.tics",
     "stage.identity",    "stage.road",        "stage.where",         "stage.mood",     "stage.gist",
 };
@@ -102,6 +102,12 @@ struct DialogueContext {
   std::optional<HardList> reminder;        // block 11's note after a hard lint hit (§8.4), never the word that hit
   // Part A's additions, each defaulting to what changes nothing:
   LintTally tally;  // the last reply's: block 11's note for each tic at its max_per_conversation (§3.3)
+  // Met where its stage does not stand, a later one not being readable yet (Persona::may_have_left): block 5b gives the
+  // stage's road as what it was until lately, and block 7 leaves out where the persona is.
+  bool left_its_place = false;
+  // One who visits the Tarnished with no body (O245; visits.hpp): this whole sentence in block 7 in the place of the
+  // stage's `where`. Empty: none.
+  std::string_view visiting;
   Standing tied;    // block 5b: tied to the persona's own road
   Standing land;    // block 5b: the land's
   // Block 8 from the store (memory.hpp; MEM §4.3), composed by the core; null leaves it empty. Block 6 (a)'s header
@@ -120,6 +126,9 @@ struct DialogueContext {
   // lines chosen by topic, the best first. They render grouped by certainty. The trim takes the topic lines, the last
   // first, and never an `always` line.
   std::span<const KnowledgeText> knowledge;
+  // What the newest line names that the speaker holds nothing of (knowledge.hpp's TurnAsked; proposal 0015 §6): the
+  // templates' `asked.unknown`.
+  std::span<const std::string> asked_unknown;
   // Block 3's later truths (0006 §5): the open `self` units' texts, after the first-meeting self. Part of cache B.
   std::span<const std::string> self_lines;
   // An own-initiative line (unasked.hpp; NPC §7.8, v0.4): its task block renders in place of blocks 10 and 11, from

@@ -24,7 +24,7 @@ namespace en::shell {
 
 class TalkEvents {
  public:
-  // Loads the rules. `with_line_rule` false leaves the probe's rule out (the tests' comparison).
+  // Loads the rules. `with_line_rule` false leaves the probe's two rules for a line out (the tests' comparison).
   explicit TalkEvents(bool with_line_rule = true);
   ~TalkEvents();
   TalkEvents(const TalkEvents&) = delete;
@@ -40,6 +40,10 @@ class TalkEvents {
   // and what the frame read of the leads, to `out`.
   void frame(const gal::ErBackend::WorldAlone& a, std::uint64_t now_ms, std::uint32_t span, std::uint64_t mark_ms,
              gal::lodestar::WorldEvents& out);
+
+  // The thirty-fifth round's: beside Augur's events, tell the first frame after each talk's end in which the offer
+  // to talk is on screen again (WorldEvent::kTalkFree). Off unless asked, so that plan 17's rows stay as they were.
+  void tell_free(bool on) noexcept;
 
   // The snapshot Augur was last stepped on (the tests').
   [[nodiscard]] const proto::WorldSnapshot& snapshot() const noexcept;

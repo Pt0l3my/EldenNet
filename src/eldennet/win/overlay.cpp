@@ -18,19 +18,24 @@
 #include <cmath>
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "dll.hpp"
 #include "en/augur/words.hpp"
 #include "en/gal/guarded.hpp"
 #include "en/gal/sys_boot.hpp"
+#include "en/overlay/encyclopedia.hpp"
 #include "en/overlay/overlay.hpp"
 #include "en/overlay/space.hpp"
 #include "en/overlay/world.hpp"
 #include "en/proto/ffi_guard.hpp"
 #include "en/proto/graceui_pin.hpp"
+#include "en/shell/record.hpp"
+#include "en/shell/types_facts.hpp"
 
 namespace eldennet {
 
@@ -50,6 +55,7 @@ struct OverlayLink {
   bool marks_ours = false;
   bool mark_kept_told = false;  // "the launcher keeps Pause" logged, for an unbound Mark
   bool lost = false;
+  bool invite = false;  // First light has asked to be shown: its invitation waits for the title or the world
   GraceUiStatus refused = GRACEUI_OK;
   GraceUiStatus page_refused = GRACEUI_OK;
   std::uint32_t plain_changes = 0;  // the surfaces' changes of Plain text logged (D268)
@@ -58,6 +64,10 @@ struct OverlayLink {
   // The journey's pictures: each answer of capture's but ok and busy, and each end but ok, logged once a session.
   std::uint32_t capture_told = 0;  // a bit by GraceUiStatus
   std::uint32_t ended_told = 0;    // a bit by GRACEUI_CAPTURE_*
+  std::uint32_t portrait_told = 0;  // the portrait beside the box: each GRACEUI_PICTURE_* once a session, a bit by it
+  // The browser view as last looked at (overlay_served): once a second, a change logged.
+  std::uint64_t served_ms = 0;
+  en::overlay::Overlay::Served served;
 };
 
 // journey.pictures' bounds in settings.toml are the rules' own (pictures.hpp).
@@ -177,12 +187,6 @@ std::string version_word(std::uint32_t v) {
          std::to_string(GRACEUI_VERSION_PATCH(v));
 }
 
-std::string build_word(const Shell& s) {
-  if (!s.game_version_known) return "unknown";
-  const auto& v = s.game_version;
-  return std::to_string(v[0]) + "." + std::to_string(v[1]) + "." + std::to_string(v[2]) + "." + std::to_string(v[3]);
-}
-
 en::overlay::WorldInputs::Where where_of(en::core::Phase p) noexcept {
   using Where = en::overlay::WorldInputs::Where;
   switch (p) {
@@ -263,26 +267,34 @@ struct SpaceState {
   std::map<std::string, en::shell::SettingsEdit> edits;  // every edit of the session, by key
   std::uint64_t changed_ms = 0;                           // the last change, for D14's 300 ms of quiet
   bool unwritten = false;
+  std::uint64_t posted_ms = 0;  // when T11 was last given them
   en::shell::ChatBoxSettings chat;  // the chat box's settings: settings.toml's at the start, the pages' since
+  en::shell::Settings file;  // settings.toml as last read (the defaults if it was refused), for what changes by hand
+  bool file_read = false;    // whether it was ever read without a problem: a refused edit then keeps what it held
 };
 constinit SpaceState* g_space = nullptr;
+
+// A setting's value as the space keeps it.
+nlohmann::json page_value(const en::shell::SettingsEdit& e) {
+  if (e.is_text) return e.text;
+  if (!e.is_number) return e.flag;
+  if (e.number == std::floor(e.number)) return static_cast<std::int64_t>(e.number);
+  return e.number;
+}
 
 SpaceState& space_state(const Shell& s) {
   if (g_space == nullptr) {
     g_space = new SpaceState();
     // The values settings.toml gave at Settings (the defaults if it was refused).
     en::overlay::Space& sp = g_space->space;
-    sp.set_value("debug.panel", s.settings.debug_panel);
-    sp.set_value("debug.record_sessions", s.settings.record_sessions);
-    sp.set_value("debug.log_level", en::shell::to_string(s.settings.log_level));
-    sp.set_value("journey.pictures", s.settings.journey_pictures);
-    const en::shell::ChatBoxSettings& c = s.settings.chat;
-    g_space->chat = c;
-    sp.set_value("chat.width", c.width);
-    sp.set_value("chat.rows", c.rows);
-    sp.set_value("chat.text_size", std::string(en::shell::kChatTextSizes[c.text_size % 3]));
-    sp.set_value("chat.opacity", c.opacity);
-    sp.set_value("chat.times", c.times);
+    for (const en::shell::SettingsEdit& v : en::shell::page_values(s.settings)) {  // the space keeps its own keys alone
+      if (!v.allow) sp.set_value(v.key, page_value(v));
+    }
+    g_space->file = s.settings;
+    g_space->file_read = !s.settings_refused;
+    sp.set_setup_done(s.settings.setup_done);
+    sp.set_book_whole(s.settings.book_whole);
+    g_space->chat = s.settings.chat;
   }
   return *g_space;
 }
@@ -336,9 +348,11 @@ en::overlay::Unclean unclean_of(en::core::Unclean u) noexcept {
     case en::core::Unclean::Gap: return U::Gap;
     case en::core::Unclean::SessionFailed: return U::SessionFailed;
     case en::core::Unclean::AntiCheat: return U::AntiCheat;
+    case en::core::Unclean::CoopMod: return U::CoopMod;
     case en::core::Unclean::NotSolo: return U::NotSolo;
     case en::core::Unclean::Lobby: return U::Lobby;
     case en::core::Unclean::Loading: return U::Loading;
+    case en::core::Unclean::Unread: return U::Unread;
   }
   return U::Loading;
 }
@@ -380,9 +394,10 @@ void fill_space(const Shell& s, const en::core::Core& core, const en::proto::Wor
   banner = cs.banner ? en::core::banner_text(*cs.banner, build_word(s), core.banner_detail()) : std::string();
   f.stop_text = banner;
   f.where = place_of(cs.phase);
-  f.gate_open = cs.gate_open;
+  f.gate_open = may_call(s, core);
   f.gate_why = unclean_of(cs.gate_why);
   f.dormant = cs.dormant;
+  f.waits_long = cs.waits_long;
   f.badge = cs.badge;
   f.build_known = s.game_version_known;
   f.build = s.game_version;
@@ -408,6 +423,13 @@ void fill_space(const Shell& s, const en::core::Core& core, const en::proto::Wor
   f.recorded = s.recorded.load(std::memory_order_relaxed);
   f.launcher = block::attached();
   f.settings_refused = s.settings_refused;
+  const Unsaved left = unsaved();
+  f.unsaved_settings = left.settings;
+  f.unsaved_providers = left.providers;
+  f.unsaved_keys = left.secrets;
+  for (en::core::MemoryTrouble& t : core.memory_troubles()) {
+    f.memory_troubles.push_back({std::move(t.words), std::move(t.fix), t.off});
+  }
   f.session_ms = since_ms();
 }
 
@@ -434,6 +456,40 @@ const char* capture_word(std::uint32_t status) noexcept {
     case GRACEUI_CAPTURE_OFF: return "off";
     default: return "other";
   }
+}
+
+// How the portrait beside the chat box went, likewise (GraceUI D434).
+const char* portrait_word(std::uint32_t status) noexcept {
+  switch (status) {
+    case GRACEUI_PICTURE_READY: return "ready";
+    case GRACEUI_PICTURE_NOT_THERE: return "not_there";
+    case GRACEUI_PICTURE_OFF: return "off";
+    case GRACEUI_PICTURE_GONE: return "gone";
+    default: return "other";
+  }
+}
+
+// O243: the portrait of one whom the Tarnished may later speak with where they have no body, taken once a journey from
+// the player's own screen while the character stands in it: the core says whose is due (Core::portrait_due), the square
+// is head and shoulders whole and near enough, nobody before them (portrait_of), and it lay in the same place in the
+// snapshot before (Portraits::still). A capture asked is tried again two seconds later at the soonest, whatever became
+// of it. Nothing where GraceUI cannot draw it.
+void portrait(Shell& s, const en::core::Core& core, en::overlay::Overlay& o, const en::proto::WorldSnapshot* latest,
+              std::uint64_t now) {
+  const en::overlay::Surfaces* sf = o.surfaces();
+  if (latest == nullptr || !o.portraits() || sf == nullptr || !sf->display().known() || !s.portraits.ready(now)) return;
+  const std::optional<en::core::Core::PortraitDue> due = core.portrait_due();
+  if (!due) return;
+  const std::optional<en::overlay::Crop> crop =
+      en::overlay::portrait_of(due->at.camera, due->at.feet, {due->low_m, due->high_m}, due->player,
+                               sf->display().width, sf->display().height);
+  if (!crop || !s.portraits.still(*crop, latest->mono_ms)) return;
+  s.portraits.tried(now);
+  std::uint64_t ticket = 0;
+  const GraceUiStatus st = o.capture(en::overlay::Portraits::key(due->journey, due->persona), crop, ticket, true);
+  if (st != GRACEUI_OK) return;
+  s.portraits.asked(ticket, due->journey, due->persona);
+  log(Line("portrait").word("capture", "asked"));
 }
 
 const char* note_word(en::overlay::SpaceNote::What w) noexcept {
@@ -547,18 +603,78 @@ void flush_settings(SpaceState& st, std::uint64_t now) {
     for (const auto& [key, e] : st.edits) all.push_back(e);
     post_settings_write(std::move(all));
     st.unwritten = false;
+    st.posted_ms = now;
   }
+}
+
+// One changed setting put into effect, from the pages or from the player's own edit of settings.toml; false, logged by
+// its key alone, for one outside its bounds.
+bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool by_hand) {
+  const auto said = [&](const char* effect, LogLevel level = LogLevel::Info) {
+    Line l("setting");
+    l.word("key", e.key).word("effect", effect);
+    if (by_hand) l.word("by", "hand");
+    log(l, level);
+  };
+  // A behaviour key (features.*, range.*, pacing.*; ARCH §11.5, WHY§476) goes to the core at the next step (ARCH
+  // §11.6); one the core would refuse (out of its bounds, or of the wrong type) is neither applied nor written.
+  if (en::shell::is_behaviour_key(e.key)) {
+    en::core::Behaviour b;
+    if (!en::shell::edit_behaviour(b, e) || en::core::check_behaviour(b)) {
+      said("refused", LogLevel::Warn);
+      return false;
+    }
+    s.behaviour_edits.push_back(e);
+    said("next_step");
+    return true;
+  }
+  if (e.key == "debug.log_level") {
+    constexpr std::array<std::string_view, 4> kLevels = {"error", "warn", "info", "debug"};
+    for (std::size_t i = 0; i < kLevels.size(); ++i) {
+      if (e.text == kLevels[i]) set_log_level(static_cast<LogLevel>(i));
+    }
+  }
+  // The chat box's settings (proposal 0012 §3.6): the surfaces take them at the next tick, the box open or not. The
+  // space checked each against its description; anything else is neither applied nor written.
+  if (e.key.rfind("chat.", 0) == 0) {
+    if (!chat_edit(st.chat, e)) {
+      said("refused", LogLevel::Warn);
+      return false;
+    }
+    said("now");
+    return true;
+  }
+  // The journey's pictures (S14.3.e): the next moment's capture reads the limit. The space checked it is a whole
+  // number within its bounds; anything else is neither applied nor written.
+  if (e.key == "journey.pictures") {
+    if (!e.is_number || e.number < en::shell::kJourneyPictures.lo || e.number > en::shell::kJourneyPictures.hi) {
+      said("refused", LogLevel::Warn);
+      return false;
+    }
+    s.pictures.set_limit(static_cast<std::uint32_t>(e.number));
+  }
+  // EldenNet itself (PAGES §4.5): off, no model is called from now on, and the next start stops at the settings; on again,
+  // that pause ends. With the game closed nothing speaks, and the dashboard's own checks of a server stay as they are.
+  if (e.key == "enabled" && s.host == nullptr) ai_pause(s, !e.flag);
+  const bool now_key = e.key == "debug.log_level" || e.key == "journey.pictures" ||
+                       e.key == en::overlay::kSetupDone || e.key == en::overlay::kBookWhole;
+  said(now_key ? "now" : "next_launch");
+  return true;
 }
 
 void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
   for (en::overlay::Space::Change& c : st.space.take_changes()) {
-    if (c.key == "ai.preset" || c.key.rfind("slots.", 0) == 0) {
+    if (c.key == "ai.where" || c.key.rfind("slots.", 0) == 0) {
       ai_change(s, st.space, c);
       continue;
     }
     en::shell::SettingsEdit e;
     e.key = c.key;
-    if (c.value.is_boolean()) {
+    if (c.value.is_object()) {  // Characters › NPC types: a row's whole set of allowances
+      std::optional<en::shell::SettingsEdit> set = en::shell::allow_edit(c.key, c.value);
+      if (!set) continue;
+      e = std::move(*set);
+    } else if (c.value.is_boolean()) {
       e.flag = c.value.get<bool>();
     } else if (c.value.is_string()) {
       e.is_text = true;
@@ -568,28 +684,6 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
       e.number = c.value.get<double>();
     } else {
       continue;
-    }
-    // A behaviour key (features.*, range.*; ARCH §11.5, WHY§476) goes to the core at the next step (ARCH §11.6); one
-    // the core would refuse (out of its bounds, or of the wrong type) is neither applied nor written, and the log names
-    // its key alone.
-    if (en::shell::is_behaviour_key(c.key)) {
-      en::core::Behaviour b;
-      if (!en::shell::edit_behaviour(b, e) || en::core::check_behaviour(b)) {
-        log(Line("setting").word("key", c.key).word("effect", "refused"), LogLevel::Warn);
-        continue;
-      }
-      s.behaviour_edits.push_back(e);
-      log(Line("setting").word("key", c.key).word("effect", "next_step"));
-      st.edits[c.key] = std::move(e);
-      st.changed_ms = now;
-      st.unwritten = true;
-      continue;
-    }
-    if (c.key == "debug.log_level") {
-      constexpr std::array<std::string_view, 4> kLevels = {"error", "warn", "info", "debug"};
-      for (std::size_t i = 0; i < kLevels.size(); ++i) {
-        if (e.text == kLevels[i]) set_log_level(static_cast<LogLevel>(i));
-      }
     }
     // Reset place and size (§3.9): the box's place back to its first, beside its width and rows.
     if (c.key == en::overlay::kChatPlace) {
@@ -602,35 +696,56 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
       log(Line("setting").word("key", c.key).word("effect", "now"));
       continue;
     }
-    // The chat box's settings (proposal 0012 §3.6): the surfaces take them at the next tick, the box open or not. The
-    // space checked each against its description; anything else is neither applied nor written.
-    if (c.key.rfind("chat.", 0) == 0) {
-      if (!chat_edit(st.chat, e)) {
-        log(Line("setting").word("key", c.key).word("effect", "refused"), LogLevel::Warn);
-        continue;
-      }
-      log(Line("setting").word("key", c.key).word("effect", "now"));
-      st.edits[c.key] = std::move(e);
-      st.changed_ms = now;
-      st.unwritten = true;
-      continue;
-    }
-    // The journey's pictures (S14.3.e): the next moment's capture reads the limit. The space checked it is a whole
-    // number within its bounds; anything else is neither applied nor written.
-    const bool now_key = c.key == "debug.log_level" || c.key == "journey.pictures";
-    if (c.key == "journey.pictures") {
-      if (!e.is_number || e.number < en::shell::kJourneyPictures.lo || e.number > en::shell::kJourneyPictures.hi) {
-        log(Line("setting").word("key", c.key).word("effect", "refused"), LogLevel::Warn);
-        continue;
-      }
-      s.pictures.set_limit(static_cast<std::uint32_t>(e.number));
-    }
-    log(Line("setting").word("key", c.key).word("effect", now_key ? "now" : "next_launch"));
+    if (!apply_edit(s, st, e, false)) continue;
     st.edits[c.key] = std::move(e);
     st.changed_ms = now;
     st.unwritten = true;
   }
   flush_settings(st, now);
+}
+
+// The config folder's files as T10 read them again (watcher.cpp; ARCH §11.6): what the player changed in settings.toml
+// by hand takes effect as the pages' own change does, and is shown on them; it is in the file already, so it isn't
+// written again. A file that is refused changes nothing: the pages say so, and change none of its settings until it is
+// mended.
+void take_config(Shell& s, SpaceState& st) {
+  const std::unique_ptr<ConfigAgain> again(s.config_next.exchange(nullptr, std::memory_order_acq_rel));
+  if (!again) return;
+  ai_files_again(*again, s);
+  // Read before the pages' last change was written: that write brings another reading.
+  if (!again->settings || st.unwritten || (st.posted_ms != 0 && again->at_ms <= st.posted_ms)) return;
+  if (const Unsaved left = unsaved(); left.settings || (left.saved_ms != 0 && again->at_ms <= left.saved_ms)) return;
+  const en::shell::LoadedSettings now = en::shell::parse_settings(*again->settings, kProbeBuild);
+  const bool was_refused = std::exchange(s.settings_refused, now.refused);
+  std::size_t taken = 0;
+  if (now.refused) {
+    for (const en::shell::SettingsProblem& p : now.problems) {
+      log(Line("settings_problem").word("where", p.where.empty() ? "file" : p.where), LogLevel::Warn);
+    }
+  } else {
+    for (const en::shell::SettingsEdit& e : en::shell::changed_by_hand(st.file, now.settings)) {
+      const auto written = st.edits.find(e.key);
+      if (written != st.edits.end() && written->second == e) continue;  // the pages' own
+      if (st.space.has_setting(e.key)) {
+        const nlohmann::json value = page_value(e);
+        if (const auto held = st.space.values().find(e.key); held != st.space.values().end() && *held == value) continue;
+        if (!st.space.set_by_hand(e.key, value)) {
+          log(Line("setting").word("key", e.key).word("effect", "refused").word("by", "hand"), LogLevel::Warn);
+          continue;
+        }
+      }
+      if (!apply_edit(s, st, e, true)) continue;
+      if (written != st.edits.end()) st.edits.erase(written);  // never written over with the pages' older value
+      ++taken;
+    }
+    st.file = now.settings;
+    st.file_read = true;
+    if (!st.edits.count(std::string(en::overlay::kBookWhole))) st.space.set_book_whole(now.settings.book_whole);
+  }
+  if (taken != 0 || now.refused || was_refused) {
+    log(Line("settings_again").flag("refused", now.refused).num("taken", taken),
+        now.refused ? LogLevel::Warn : LogLevel::Info);
+  }
 }
 
 // GraceUI's own font files, from the folder of the graceui.dll that answers EldenNet (Game\GraceUI\fonts\): the
@@ -685,22 +800,26 @@ void log_ui(const en::proto::UiEvent& e) {
 
 void connect_overlay(Shell& s, bool banner_path) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
-    if (!s.settings.overlay_connect) {
+    const bool off_game = s.host != nullptr;  // the dashboard alone (proposal 0014 §4): the browser's view, no Mark, no F11
+    if (!s.settings.overlay_connect && !off_game) {
       log(Line("connect").flag("skipped", true).word("why", "off"));
       return;
     }
     const en::overlay::Found found = en::overlay::find();
     en::overlay::Options options;
     options.version = kVersion;
-    options.view = s.settings.debug_panel;
+    options.view = s.settings.debug_panel && !off_game;
     // The Mark's hotkey: in a development session (debug.panel), or when the launcher's console holds Pause, which
     // then hands the Marks over to it (later launchers' consoles are taken up on T6).
-    options.mark = s.settings.debug_panel || block::mark_source() == w::MarkSource::Launcher;
+    options.mark = (s.settings.debug_panel || block::mark_source() == w::MarkSource::Launcher) && !off_game;
     // EldenNet's space for both views; on the banner path (ConnectB, a refused gate or anti-cheat) for the game's view
     // alone, so that the browser never gets it there (PAGES §4.4, GraceUI §7.2 item 1).
-    options.space_views = banner_path ? GRACEUI_VIEW_GAME : GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
+    options.space_views = off_game      ? GRACEUI_VIEW_BROWSER
+                          : banner_path ? GRACEUI_VIEW_GAME
+                                        : GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
+    options.closed = off_game;
     // The conversation's surfaces (WHY§364, part C), on the main path alone: at L1 nothing speaks.
-    if (!banner_path && found.api) {
+    if (!banner_path && !off_game && found.api) {
       options.surfaces = true;
       options.fonts = grace_fonts(found.api.table());
     }
@@ -708,7 +827,8 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     en::overlay::Overlay* o = en::overlay::Overlay::connect(found.api, options, r);
     Line l("connect");
     l.flag("ok", o != nullptr).word("outcome", en::overlay::to_string(r.outcome));
-    l.word("path", banner_path ? "banner" : "main").word("how", how_word(found.how)).num("looks", found.attempts);
+    l.word("path", off_game ? "off_game" : banner_path ? "banner" : "main");
+    l.word("how", how_word(found.how)).num("looks", found.attempts);
     l.num("look_ms", found.ms).flag("installed", found.installed).word("graceui", version_word(r.graceui_version));
     l.num("status", r.status).num("reason", r.reason).word("view", r.view).flag("mark", r.mark);
     l.flag("mark_bound", r.mark_bound).flag("world", r.world).num("pages", r.pages);
@@ -753,8 +873,10 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     space = &space_state(s);
     en::shell::LogEntry e;
     while (take_log_tail(e)) {
-      space->space.log_line(std::string_view(e.text.data(), e.len), e.at_ms, log_level_of(e.level));
+      const std::string_view line(e.text.data(), e.len);
+      if (!en::shell::is_step_note(line)) space->space.log_line(line, e.at_ms, log_level_of(e.level));
     }
+    take_config(s, *space);
   });
   OverlayLink* link = s.overlay.load(std::memory_order_acquire);
   if (link == nullptr || link->lost) return;
@@ -798,11 +920,24 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     }
     if (o.notices_only()) return true;  // the anti-cheat's notice-only mode: nothing else works (D88)
 
+    // First light's invitation (en-overlay's setup.hpp): once, at the title or in the world, for 20 s, when the setup
+    // asked to be shown. GraceUI's menu then opens on it.
+    using In = en::overlay::WorldInputs::Where;
+    if (link->invite && (where_of(cs.phase) == In::Title || where_of(cs.phase) == In::World)) {
+      const GraceUiStatus st =
+          o.note(en::overlay::kSetupKey, en::overlay::setup_invite(o.names_menu_key()), 20000);
+      if (st != GRACEUI_FULL) {
+        log(Line("notice").word("what", "setup").num("status", st));
+        link->invite = false;
+      }
+    }
+
     // EldenNet's claims as a world-state provider.
     en::overlay::WorldInputs in;
     in.where = where_of(cs.phase);
     in.multiplayer = cs.badge || cs.gate_why == en::core::Unclean::NotSolo || cs.gate_why == en::core::Unclean::Lobby;
     in.anticheat = s.anticheat.load(std::memory_order_relaxed) || (latest != nullptr && latest->session.anticheat);
+    in.danger = core.conversation().danger();
     in.latest = latest;
     const std::uint32_t flags = en::overlay::world_flags(in);
     if (flags != link->world) {
@@ -812,8 +947,8 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     }
 
     // The Mark: GraceUI's hotkey on Pause, once a console holds Pause (or debug.panel asked for it at connect), and,
-    // bound, the ring asked for until it is EldenNet's. Unbound (D164), the launcher is never asked: its Pause stays the
-    // Mark, and the session's Marks are its own.
+    // bound, the ring asked for until it is EldenNet's. Unbound (D164), the launcher is never asked: its Pause stays
+    // the Mark, and the session's Marks are its own.
     if (!o.mark_registered() && !link->mark_tried && block::mark_source() == w::MarkSource::Launcher) {
       link->mark_tried = true;
       const GraceUiStatus st = o.register_mark();
@@ -838,16 +973,25 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     if (o.view_ready()) fill_view(s, core, latest, tripped, o, view);
     en::overlay::SpaceFacts facts;
     en::proto::PerfView perf;
+    en::proto::PoolsView pools;
     std::string banner_words;
     const bool pages = o.pages() && space != nullptr;
     if (pages) {
       fill_space(s, core, latest, tripped, o.graceui_version(), banner_words, facts);
-      facts.ai = ai_tick(s, cs.gate_open, space->space);
-      facts.characters = profiles_facts(s, core, cs.gate_open);  // Characters › Named NPCs (profiles.cpp)
+      facts.settings_kept = space->file_read;
+      if (const en::overlay::Surfaces* sf = o.surfaces()) {
+        facts.talk_key = sf->key_words();
+        facts.talk_pad = sf->pad_words();
+      }
+      facts.ai = ai_tick(s, facts.gate_open, space->space);
+      facts.characters = profiles_facts(s, core, facts.gate_open);  // Characters › Named NPCs (profiles.cpp)
+      facts.types = types_facts(core);  // Characters › NPC types, from the same content and the player's [allow]
       facts.memory = memory_facts();  // the memory pages (memory.cpp), from the store and the core
+      facts.saved = saved_facts(s);   // and, with the game closed, whose they may be
       // Content packs (PAGES §4.6.9): the loads recorded so far (conversation.cpp, profiles.cpp); none before one.
       facts.content = s.content_view.revision != 0 ? &s.content_view : nullptr;
-      // AI › Requests and Home's Model calls (the record, ai.cpp), and Pause AI's state as the core holds it (D15).
+      // AI › Payloads and Home's line on the calls (the record, ai.cpp), and Pause AI's state as the core holds it
+      // (D15).
       facts.calls = &ai_calls(s);
       facts.ai_paused = ai_paused(s);
       // AI › Payloads (O183): the kept rows' payloads, joined to the record as it stands now.
@@ -856,8 +1000,16 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       facts.traces = &ai_traces(s);
       fill_perf(s, core, perf);
       facts.perf = &perf;
+      // AI › Models and servers' Combat lines card (PAGES §4.6.2): the pools' state and counts, as the core holds
+      // them now.
+      pools = core.pools_view();
+      facts.pools = &pools;
       // Tools › Workshop (workshop.cpp): null while Developer views are off.
       facts.workshop = workshop_tick(s, core, latest, space->space, now);
+      // Tools › Bug report (report.cpp): the day, and what a report must not hold.
+      report_facts(s, core, facts);
+      // Tools › Devkit (devkit.cpp): null in the game.
+      facts.devkit = devkit_tick(s, space->space, now);
     }
     // The chat box's settings (proposal 0012 §3.6): settings.toml's at the start, the pages' changes since.
     if (en::overlay::Surfaces* sf = o.surfaces()) sf->style(box_style(space != nullptr ? space->chat : s.settings.chat));
@@ -885,11 +1037,18 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
                 .num("why", op->answer.why).num("holder_kind", op->answer.holder_kind), LogLevel::Debug);
       }
     }
+    // NPC §5.6: Steam's floating keyboard asked of GraceUI on a pad (pad_keyboard, D276): its answer alone.
+    if (en::overlay::Surfaces* sf = o.surfaces()) {
+      if (const auto k = sf->take_keyboard()) {
+        log(Line("chat").word("what", "keyboard").num("status", *k), LogLevel::Debug);
+      }
+    }
 #if EN_PROBE
     if (const en::overlay::Surfaces* sf = o.surfaces()) write_hits(*sf);
 #endif
     if (space != nullptr) flush_settings(*space, now);
     if (pages) {
+      if (space->space.take_setup_invite()) link->invite = true;
       for (const en::overlay::SpaceNote& n : space->space.take_notes()) {
         Line l("page");
         l.word("what", note_word(n.what)).word(n.what == en::overlay::SpaceNote::What::Command ? "name" : "topic",
@@ -899,15 +1058,17 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
         log(l);
       }
       apply_changes(s, *space, now);
-      for (en::overlay::AiRequest& r : space->space.take_requests()) ai_request(s, space->space, r);
+      for (en::overlay::AiRequest& r : space->space.take_requests()) ai_request(s, r);
       // Workshop's Record this session: for core_main, after this tick (shell.cpp), the newest press winning.
       for (const en::overlay::RecordingRequest& r : space->space.take_recording_requests()) s.record_asked = r.on;
       // The profile editor's commands (profiles.cpp): a check answered now, a write or a draft once made.
       for (en::overlay::ProfileRequest& r : space->space.take_profile_requests()) {
         profiles_request(s, core, space->space, std::move(r));
       }
+      report_tick(s, space->space);  // the bug report the player saves, for T11, and its answer (report.cpp)
       memory_requests(s, space->space);  // the memory pages' forgets, for the core, and their transcripts (memory.cpp)
       (void)o.answer_later(space->space);
+      devkit_tiles(space->space, o, now);
       if (step.page_refused != GRACEUI_OK && step.page_refused != link->page_refused) {
         log(Line("page").word("refused", "publish_or_answer").num("status", step.page_refused), LogLevel::Warn);
       }
@@ -926,13 +1087,21 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     // The journey's pictures (S14.3.e): each capture's end; a picture taken goes to the core, which records it. An end
     // other than ok is logged once a session by its status (off: the player's switch on GraceUI's page).
     for (const en::overlay::Overlay::Step::Captured& c : step.captured) {
-      if (const auto t = s.pictures.ended(c.ticket, c.status, c.width, c.height)) {
+      if (auto p = s.portraits.ended(c.ticket, c.status)) {
+        s.portraits_taken.push_back(en::core::CoreInput::PortraitTaken{p->journey, std::move(p->persona)});
+        log(Line("portrait").word("capture", "taken"));
+      } else if (const auto t = s.pictures.ended(c.ticket, c.status, c.width, c.height)) {
         s.pictures_taken.push_back(en::core::CoreInput::Picture{t->journey, t->event, t->width, t->height});
       } else if (c.status < 32 && (link->ended_told & (1u << c.status)) == 0) {
         link->ended_told |= 1u << c.status;
         log(Line("pictures").word("ended", capture_word(c.status)));
       }
     }
+    if (step.portrait && *step.portrait < 32 && (link->portrait_told & (1u << *step.portrait)) == 0) {
+      link->portrait_told |= 1u << *step.portrait;
+      log(Line("portrait").word("shown", portrait_word(*step.portrait)));
+    }
+    portrait(s, core, o, latest, now);
     // GraceUI's Plain text changed in the session (D268): the faces stay the type chosen at connect until the next
     // launch (O134), so nothing is registered or uploaded for it (GraceUI's invariant 11).
     const en::overlay::Surfaces* sf = o.surfaces();
@@ -945,6 +1114,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     }
     if (step.lost) {
       s.pictures.reset();
+      s.portraits.reset();
       link->lost = true;
       log(Line("overlay").flag("lost", true), LogLevel::Warn);
     }
@@ -958,23 +1128,26 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
 }
 
 void overlay_pictures(Shell& s, const en::core::Core& core, const std::vector<en::proto::DbRequest>& db,
+                      const std::vector<en::core::Outputs::Forgot>& forgot,
                       std::optional<std::uint64_t> play_ms) noexcept {
   OverlayLink* link = s.overlay.load(std::memory_order_acquire);
   const bool done = en::proto::ffi_guard(en::proto::Component::Overlay, false, [&] {
     en::overlay::Overlay* o = link != nullptr && !link->lost ? link->overlay : nullptr;
     const bool on = o != nullptr && o->pictures();
-    for (const en::proto::DbRequest& r : db) {
-      // A journey's forget: its pictures go by its prefix, which no other journey's keys share; an NPC's forget
-      // leaves its pictures to the journey's (one key may be another's prefix, WHY§1129).
-      if (const auto* f = std::get_if<en::proto::db::Forget>(&r.op); f != nullptr && f->persona.empty()) {
-        s.pictures.forgotten(f->journey);
-        if (on) {
-          const GraceUiStatus st = o->forget_pictures(en::overlay::Pictures::prefix(f->journey));
-          log(Line("pictures").word("forgot", "journey").num("status", st),
-              st == GRACEUI_OK ? LogLevel::Info : LogLevel::Warn);
-        }
-        continue;
+    // A journey's forget, once the store has done it (one it could not do keeps them): its pictures go by its prefix,
+    // which no other journey's keys share; an NPC's forget leaves its pictures to the journey's (one key may be
+    // another's prefix, WHY§1129).
+    for (const en::core::Outputs::Forgot& f : forgot) {
+      if (f.end != en::core::Outputs::Forgot::End::Done || !f.persona.empty()) continue;
+      s.pictures.forgotten(f.journey);
+      s.portraits.forgotten(f.journey);
+      if (on) {
+        const GraceUiStatus st = o->forget_pictures(en::overlay::Pictures::prefix(f.journey));
+        log(Line("pictures").word("forgot", "journey").num("status", st),
+            st == GRACEUI_OK ? LogLevel::Info : LogLevel::Warn);
       }
+    }
+    for (const en::proto::DbRequest& r : db) {
       const auto* a = std::get_if<en::proto::db::Append>(&r.op);
       if (!on || a == nullptr || !play_ms) continue;
       const std::optional<en::overlay::Pictures::Ask> ask =
@@ -1066,6 +1239,35 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
 }
 
 en::overlay::Space* overlay_space() noexcept { return g_space != nullptr ? &g_space->space : nullptr; }
+
+void overlay_served(Shell& s, std::uint64_t now) noexcept {
+  OverlayLink* link = s.overlay.load(std::memory_order_acquire);
+  if (link == nullptr || (link->served_ms != 0 && now - link->served_ms < 1000)) return;
+  link->served_ms = now;
+  const en::overlay::Overlay::Served v = link->lost ? en::overlay::Overlay::Served{} : link->overlay->served();
+  if (v.port != link->served.port) log(Line("served").num("port", v.port).num("tabs", v.tabs));
+  link->served = v;
+  if (s.host != nullptr) {
+    s.host->tabs.store(v.tabs, std::memory_order_release);
+    s.host->port.store(v.port, std::memory_order_release);
+  } else {
+    block::dashboard(v.port, v.tabs);
+  }
+}
+
+void overlay_stop(Shell& s, std::uint64_t now) noexcept {
+  devkit_stop(now);
+  if (g_space != nullptr && g_space->unwritten) {
+    g_space->changed_ms = 0;  // written now, without the quiet wait
+    flush_settings(*g_space, now);
+  }
+  OverlayLink* link = s.overlay.load(std::memory_order_acquire);
+  if (link == nullptr || link->lost) return;
+  const GraceUiStatus st = link->overlay->stop_serving();
+  link->lost = true;
+  link->served_ms = 0;  // and the next look says that nothing is served
+  log(Line("served").word("what", "stopped").num("status", st), st == GRACEUI_OK ? LogLevel::Info : LogLevel::Warn);
+}
 
 HANDLE overlay_wake(Shell& s) noexcept {
   OverlayLink* link = s.overlay.load(std::memory_order_acquire);

@@ -69,6 +69,7 @@ constexpr std::uint32_t kConnectRequest10 = 64;
 constexpr std::uint32_t kConnectAnswer10 = 32;
 constexpr std::uint32_t kNotice10 = 32;
 constexpr std::uint32_t kTexture10 = 32;
+constexpr std::uint32_t kTile12 = 24;
 constexpr std::uint32_t kFace10 = 40;
 constexpr std::uint32_t kGlyphTable10 = 48;
 constexpr std::uint32_t kPanel10 = 32;
@@ -163,6 +164,7 @@ void end_holder(Grace& g, std::uint32_t why) {
   g.holding = false;
   g.holder_panel = 0;
   g.holder_kind = 0;
+  g.keyboard_up = false;  // GraceUI takes it down with the holder it was opened for (D276)
   if (!g.holder_events) return;
   Grace::Mail m;
   m.event = event_of(GRACEUI_EVENT_INPUT_ENDED);
@@ -183,6 +185,12 @@ std::string text_of(const char* p, std::uint64_t n) { return p == nullptr ? std:
 
 uint32_t has_cap(const char* name, uint64_t length) {
   const std::string cap = text_of(name, length);
+  if (g_fake->serve_only) {  // grace-host's list (session.cpp)
+    return cap == "pages" || cap == "tiles" || cap == "world-state" || cap == "wake" || cap == "log" ||
+                   cap == "browser-view"
+               ? 1
+               : 0;
+  }
   for (const std::string& c : g_fake->caps) {
     if (c == cap) return 1;
   }
@@ -233,6 +241,7 @@ bool notice_only() { return g_fake->connect_status == GRACEUI_INACTIVE; }
 // Why GraceUI is inactive now (GRACEUI_INACTIVE_*), or 0: as connect said, or off mid-session (render dead).
 std::uint32_t inactive() {
   if (g_fake->render_dead) return GRACEUI_INACTIVE_RENDER_DEAD;
+  if (g_fake->stopped) return GRACEUI_INACTIVE_STOPPED;
   return notice_only() ? (g_fake->connect_reason != 0 ? g_fake->connect_reason : GRACEUI_INACTIVE_ANTI_CHEAT) : 0;
 }
 
@@ -241,6 +250,14 @@ GraceUiStatus admitted(GraceUiConsumer me) {
   if (me != kMe) return GRACEUI_NOT_CONNECTED;
   if (inactive() != 0) return GRACEUI_INACTIVE;
   return GRACEUI_OK;
+}
+
+// Drawing, input, hotkeys and notices, where there is no game to have them in (D408).
+GraceUiStatus in_game(GraceUiConsumer me) {
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (!g_fake->serve_only) return GRACEUI_OK;
+  ++g_fake->off_calls;
+  return GRACEUI_INACTIVE;
 }
 
 // The event written back as far as the mod's size reaches, with the mod's own buffers and, from a GraceUI before
@@ -259,7 +276,8 @@ GraceUiStatus give(GraceUiEvent* to, std::uint32_t size, GraceUiEvent out, Grace
 }
 
 bool space_kind(std::uint32_t kind) {
-  return kind == GRACEUI_EVENT_WATCHED || kind == GRACEUI_EVENT_UNWATCHED || kind == GRACEUI_EVENT_COMMAND;
+  return kind == GRACEUI_EVENT_WATCHED || kind == GRACEUI_EVENT_UNWATCHED || kind == GRACEUI_EVENT_COMMAND ||
+         kind == GRACEUI_EVENT_TILE;
 }
 
 // grace-host's poll (surfaces.cpp): a holder's events first, then the display's newest, then a hotkey, then a hotkey
@@ -306,6 +324,7 @@ GraceUiStatus poll(GraceUiConsumer me, GraceUiEvent* event) {
           out = *it;
           if (g.captures_waiting > 0) --g.captures_waiting;
         }
+        if (it->kind == GRACEUI_EVENT_PICTURE) out = *it;
         g.events.erase(it);
         return give(event, size, out);
       }
@@ -334,7 +353,7 @@ GraceUiStatus poll(GraceUiConsumer me, GraceUiEvent* event) {
 
 GraceUiStatus register_texture(GraceUiConsumer me, const GraceUiTextureDesc* desc, uint64_t* id) {
   Grace& g = *g_fake;
-  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (const GraceUiStatus a = in_game(me); a != GRACEUI_OK) return a;
   if (g.window_closed) {
     ++g.texture_too_late;
     return GRACEUI_TOO_LATE;
@@ -355,7 +374,7 @@ GraceUiStatus register_texture(GraceUiConsumer me, const GraceUiTextureDesc* des
 // may register two (GRACEUI_FACES_PER_MOD), and EldenNet (the id `eldennet`) eight (GRACEUI_FACES_ELDENNET).
 GraceUiStatus register_face(GraceUiConsumer me, const GraceUiFaceDesc* desc, uint32_t* id) {
   Grace& g = *g_fake;
-  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (const GraceUiStatus a = in_game(me); a != GRACEUI_OK) return a;
   if (g.warmed) {
     ++g.faces_too_late;
     return GRACEUI_TOO_LATE;
@@ -410,7 +429,7 @@ bool valid_panel(const GraceUiPanelDesc& d) {
 
 GraceUiStatus create_panel(GraceUiConsumer me, const GraceUiPanelDesc* desc, uint64_t* id) {
   Grace& g = *g_fake;
-  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (const GraceUiStatus a = in_game(me); a != GRACEUI_OK) return a;
   GraceUiPanelDesc in{};
   if (!read_in(desc, kPanel10, in) || !valid_panel(in)) return GRACEUI_REFUSED;
   if (g.panels.size() >= GRACEUI_PANELS_PER_MOD) return GRACEUI_FULL;  // never freed while the mod is connected
@@ -522,7 +541,7 @@ GraceUiStatus hide_panel(GraceUiConsumer me, uint64_t panel) {
 // `holder_name`, or not now for `not_now_why`) or a grant. The holder's events only with GRACEUI_INPUT_EVENTS (D176).
 GraceUiStatus request_input(GraceUiConsumer me, const GraceUiInputRequest* request, GraceUiInputAnswer* answer) {
   Grace& g = *g_fake;
-  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (const GraceUiStatus a = in_game(me); a != GRACEUI_OK) return a;
   ++g.requests;
   GraceUiInputRequest req{};
   std::uint32_t answer_size = 0;
@@ -632,6 +651,29 @@ GraceUiStatus open_page(GraceUiConsumer me, const char* page, uint64_t page_leng
   return GRACEUI_OK;
 }
 
+// ABI 1.10 (D276): Steam's floating keyboard beside a field of the mod's that holds input with the keyboard, as
+// GraceUI's host answers it; a null one closes it.
+GraceUiStatus pad_keyboard(GraceUiConsumer me, const GraceUiPadKeyboard* k) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (std::find(g.caps.begin(), g.caps.end(), "pad-keyboard") == g.caps.end()) return GRACEUI_NOT_YET;
+  ++g.keyboard_calls;
+  if (k == nullptr) {
+    g.keyboard_up = false;
+    return GRACEUI_OK;
+  }
+  const auto finite = [](float v) { return v > -1e6f && v < 1e6f; };
+  if (k->size < sizeof(GraceUiPadKeyboard) || !g.holding || k->panel != g.holder_panel ||
+      k->mode > GRACEUI_PAD_KEYBOARD_NUMERIC || !finite(k->x) || !finite(k->y) || !finite(k->width) ||
+      !finite(k->height) || !(k->width > 0) || !(k->height > 0)) {
+    return GRACEUI_REFUSED;
+  }
+  if (!g.steam_keyboard) return GRACEUI_UNAVAILABLE;
+  g.keyboard_up = true;
+  g.keyboards.push_back(*k);
+  return GRACEUI_OK;
+}
+
 GraceUiStatus release_input(GraceUiConsumer me) {
   Grace& g = *g_fake;
   if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
@@ -642,7 +684,7 @@ GraceUiStatus release_input(GraceUiConsumer me) {
 
 GraceUiStatus register_hotkey(GraceUiConsumer me, const GraceUiHotkeyDesc* hotkey, uint32_t* id) {
   Grace& g = *g_fake;
-  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (const GraceUiStatus a = in_game(me); a != GRACEUI_OK) return a;
   GraceUiHotkeyDesc in{};
   const GraceUiHotkeyDesc* desc = read_in(hotkey, kHotkey10, in) ? &in : nullptr;
   if (desc == nullptr || desc->modifiers != 0 || desc->key == 0x1B) return GRACEUI_REFUSED;
@@ -829,6 +871,29 @@ GraceUiStatus answer(GraceUiConsumer me, uint64_t reply, const char* frame, uint
   g.answers[reply] = text_of(frame, length);
   return GRACEUI_OK;
 }
+// A tile's answer (D298): of a request of the mod's still waiting, once, its bytes an image tile's with BYTES and none
+// otherwise; past its ten seconds too late.
+GraceUiStatus answer_tile(GraceUiConsumer me, uint64_t reply, const GraceUiTile* tile_in) {
+  Grace& g = *g_fake;
+  if (has_cap(GRACEUI_CAP_TILES, std::strlen(GRACEUI_CAP_TILES)) == 0) return GRACEUI_NOT_YET;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  GraceUiTile in{};
+  const auto waiting = g.tiles_waiting.find(reply);
+  const bool bytes = read_in(tile_in, kTile12, in) && in.status == GRACEUI_TILE_BYTES;
+  if (in.status < GRACEUI_TILE_BYTES || in.status > GRACEUI_TILE_STALE || waiting == g.tiles_waiting.end() ||
+      (bytes ? in.bytes == nullptr || in.length != GRACEUI_TILE_IMAGE_LENGTH : in.bytes != nullptr || in.length != 0)) {
+    ++g.tiles_refused;
+    return GRACEUI_REFUSED;
+  }
+  const bool late = waiting->second < g.now_ms;
+  g.tiles_waiting.erase(waiting);
+  if (late) {
+    ++g.tiles_late;
+    return GRACEUI_TOO_LATE;
+  }
+  g.tiles[reply] = {in.status, bytes ? std::string(reinterpret_cast<const char*>(in.bytes), in.length) : std::string()};
+  return GRACEUI_OK;
+}
 // The caret, while its mod holds input and for the holding panel; one set otherwise is ignored (D176).
 GraceUiStatus set_caret(GraceUiConsumer me, const GraceUiCaret* caret_in) {
   Grace& g = *g_fake;
@@ -889,7 +954,8 @@ GraceUiStatus capture(GraceUiConsumer me, const GraceUiCaptureRequest* request, 
   if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
   if (std::find(g.caps.begin(), g.caps.end(), "pictures") == g.caps.end()) return GRACEUI_NOT_YET;
   if (request == nullptr || ticket == nullptr || request->size < sizeof(GraceUiCaptureRequest) ||
-      (request->flags & ~GRACEUI_CAPTURE_CROP) != 0 || !picture_key(request->key, request->key_length)) {
+      (request->flags & ~(GRACEUI_CAPTURE_CROP | GRACEUI_CAPTURE_PANEL)) != 0 ||
+      !picture_key(request->key, request->key_length)) {
     return GRACEUI_REFUSED;
   }
   std::optional<std::array<float, 4>> crop;
@@ -910,6 +976,26 @@ GraceUiStatus capture(GraceUiConsumer me, const GraceUiCaptureRequest* request, 
   *ticket = g.next_ticket++;
   g.captures.emplace_back(std::string(request->key, request->key_length), *ticket);
   g.crops.push_back(crop);
+  if ((request->flags & GRACEUI_CAPTURE_PANEL) != 0) g.for_panels.push_back(g.captures.back().first);
+  return GRACEUI_OK;
+}
+
+// ABI 1.23's (D434): one of the mod's kept pictures for its own panels, the same texture whichever it shows; how it went
+// is told by Grace::picture_told. A key of no length shows none.
+GraceUiStatus show_picture(GraceUiConsumer me, const GraceUiPictureRequest* request, uint64_t* texture_id) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (std::find(g.caps.begin(), g.caps.end(), "panel-picture") == g.caps.end()) return GRACEUI_NOT_YET;
+  if (request == nullptr || texture_id == nullptr || request->size < sizeof(GraceUiPictureRequest)) return GRACEUI_REFUSED;
+  if (request->key_length > 0 && (!picture_key(request->key, request->key_length) ||
+                                  (request->longest_side != 0 && (request->longest_side < 16 || request->longest_side > 512)))) {
+    return GRACEUI_REFUSED;
+  }
+  std::erase_if(g.events, [](const GraceUiEvent& e) { return e.kind == GRACEUI_EVENT_PICTURE; });  // the newest ask's alone
+  g.shown.emplace_back(request->key_length > 0 ? std::string(request->key, request->key_length) : std::string(),
+                       request->longest_side);
+  if (g.picture_texture == 0) g.picture_texture = g.picture();
+  *texture_id = g.picture_texture;
   return GRACEUI_OK;
 }
 
@@ -920,6 +1006,26 @@ GraceUiStatus forget_pictures(GraceUiConsumer me, const char* prefix, uint64_t l
   if (length > 64 || (length > 0 && !picture_key(prefix, length))) return GRACEUI_REFUSED;
   g.forgotten.emplace_back(prefix, length);
   return GRACEUI_OK;
+}
+
+// ABI 1.22's (D408).
+GraceUiStatus browser_view(GraceUiConsumer me, GraceUiBrowserView* view) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (view == nullptr || view->size < sizeof(GraceUiBrowserView)) return GRACEUI_REFUSED;
+  *view = GraceUiBrowserView{sizeof(GraceUiBrowserView), g.port, g.tabs, g.serve_only ? 1u : 0u,
+                             g.tabs != 0 ? 0 : GRACEUI_NO_TAB_YET};
+  return GRACEUI_OK;
+}
+
+GraceUiStatus stop_serving(GraceUiConsumer me) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  ++g.stops;
+  if (!g.serve_only) return GRACEUI_REFUSED;
+  g.stopped = g.stop_answer == GRACEUI_OK;
+  g.port = g.stopped ? 0 : g.port;
+  return g.stop_answer;
 }
 
 // ABI 1.8's (D259): EldenNet does not opt in to drawing a panel each frame, so any call is counted, and refused.
@@ -957,14 +1063,19 @@ Grace::Grace() {
   table.set_world_state = &set_world_state;
   table.log = &log_line;
   table.set_caret = &set_caret;
+  table.answer_tile = &answer_tile;
   table.describe_hotkey = &describe_hotkey;
   table.wake_event = &wake_event;
   table.set_on_present = &set_on_present;
   table.capture = &capture;
   table.forget_pictures = &forget_pictures;
+  table.show_picture = &show_picture;
   table.set_input_wants = &set_input_wants;
   table.set_pointer_shape = &set_pointer_shape;
   table.open_page = &open_page;
+  table.pad_keyboard = &pad_keyboard;
+  table.browser_view = &browser_view;
+  table.stop_serving = &stop_serving;
   tables().clear();
 }
 
@@ -1107,6 +1218,19 @@ std::uint64_t Grace::command(const std::string& name, const std::string& args_js
   return e.reply;
 }
 
+std::uint64_t Grace::tile(const std::string& map, std::uint64_t rev, std::uint32_t level, std::uint32_t x,
+                          std::uint32_t y, const std::string& kind) {
+  GraceUiEvent e{};
+  e.size = sizeof e;
+  e.kind = GRACEUI_EVENT_TILE;
+  e.reply = next_reply++;
+  queue(*this, e);
+  frames.push_back(nlohmann::json{{"v", 1}, {"t", "tile"}, {"space", "eldennet"}, {"map", map}, {"kind", kind},
+                                  {"rev", rev}, {"level", level}, {"x", x}, {"y", y}}.dump());
+  tiles_waiting[e.reply] = now_ms + GRACEUI_TILE_DEADLINE_MS;
+  return e.reply;
+}
+
 std::vector<std::string> Grace::published_of(const std::string& topic) const {
   std::vector<std::string> out;
   for (const std::string& f : published) {
@@ -1152,6 +1276,13 @@ void Grace::captured(std::uint64_t ticket, std::uint32_t status, std::uint32_t w
   e.capture_status = status;
   e.picture_width = status == GRACEUI_CAPTURE_OK ? width : 0u;
   e.picture_height = status == GRACEUI_CAPTURE_OK ? height : 0u;
+  queue(*this, e);
+}
+
+void Grace::picture_told(std::uint32_t status, std::uint32_t side) {
+  GraceUiEvent e = event_of(GRACEUI_EVENT_PICTURE);
+  e.picture_status = status;
+  e.picture_width = e.picture_height = status == GRACEUI_PICTURE_READY ? side : 0u;
   queue(*this, e);
 }
 

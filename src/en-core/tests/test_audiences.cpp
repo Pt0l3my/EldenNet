@@ -19,14 +19,6 @@ using namespace en::core::test;
 
 namespace {
 
-std::vector<ContentFile> pilot_content() {
-  std::vector<ContentFile> files = builtin_content();
-  for (ContentFile& f : files_under("tests/scenarios/talk/pilot-overrides/", ContentOrigin::Override)) {
-    files.push_back(std::move(f));
-  }
-  return files;
-}
-
 proto::Chr npc(std::uint64_t handle, std::uint32_t param, std::array<float, 3> pos) {
   proto::Chr c;
   c.handle = proto::ChrHandle{handle};
@@ -203,9 +195,10 @@ TEST_CASE("audiences: a card beside the talk is classified as its card and never
   for (const ContentFile& f : builtin_content()) {
     if (f.path == path) card = f.text;
   }
-  const std::size_t at = card.find("verified = false, evidence = []");
-  REQUIRE(at != std::string::npos);
-  card.replace(at, 31, "verified = true, evidence = [\"ci: a fixture\"]");
+  const std::size_t at = card.find("\nmatch = ") + 1;
+  REQUIRE(at != 0);
+  card.replace(at, card.find('\n', at) - at,
+               "match = { ranges = [[43110000, 43119999]], verified = true, evidence = [\"ci: a fixture\"] }");
   s.content.push_back(ContentFile{path, card, ContentOrigin::Override});
   s.extra.push_back(npc(0x700, 43110100, {3, 0, 0}));
   s.talk();

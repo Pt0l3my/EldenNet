@@ -506,14 +506,20 @@ DWORD WINAPI t1(void*) noexcept {
       return DWORD{5};
     }
     galtest::watch::state(IS::WaitEngine);
-    // Readiness: the task hub's instance non-null (polled every 100 ms for at most 30 s).
-    const std::uint64_t hub_rva = d->address(roles::Item::TaskHub).value_or(d->module_base()) - d->module_base();
-    for (int i = 0; i < 300 && hub_rva != 0; ++i) {
+    // Readiness: the task hub's instance non-null (polled every 100 ms for at most 30 s), then those of the three
+    // statics the probe looks for: its searches take their candidates once, when they are made, and the game sets the
+    // hub first.
+    const auto set = [&](roles::Item item) {
+      const std::uint64_t rva = d->address(item).value_or(d->module_base()) - d->module_base();
+      if (rva == 0) return true;
       std::array<std::byte, 8> v{};
       std::uint64_t inst = 0;
-      if (sys->image().read(hub_rva, v)) std::memcpy(&inst, v.data(), 8);
-      if (inst != 0) break;
-      Sleep(100);
+      if (sys->image().read(rva, v)) std::memcpy(&inst, v.data(), 8);
+      return inst != 0;
+    };
+    int polls = 0;
+    for (const roles::Item item : {roles::Item::TaskHub, roles::Item::SaveData, roles::Item::GameState, roles::Item::FieldArea}) {
+      for (; polls < 300 && !set(item); ++polls) Sleep(100);
     }
     static Summary summary;  // constant-initialised atomics; lives for the process
     auto* io = new Io(summary);

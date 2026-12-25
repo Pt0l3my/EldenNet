@@ -24,6 +24,8 @@ enum : std::size_t {
   kMotion,
   kReaction,
   kGrip,
+  kGripNode,
+  kAnimation,
   kPopup,
   kView,
   kNode,
@@ -42,6 +44,8 @@ enum : std::size_t {
   kSpeechA,
   kSpeechB,
   kSpeech,
+  kHudLeads,
+  kElement,  // one element of an array (layout_look)
   kCount
 };
 
@@ -64,7 +68,8 @@ class ErBackend::Scratch {
         list_(std::max<std::uint32_t>(list_bytes, 64)),
         players_(4096),
         block_(kFlagBlockBytes),
-        text_(512) {}
+        text_(512),
+        refs_(4096) {}
   std::span<std::byte> slot(std::size_t i, std::uint32_t size) noexcept {
     return std::span<std::byte>(objects_).subspan(i * object_, std::min(size, object_));
   }
@@ -72,6 +77,7 @@ class ErBackend::Scratch {
   std::span<std::byte> players() noexcept { return players_; }
   std::span<std::byte> block() noexcept { return block_; }
   std::span<std::byte> text() noexcept { return text_; }
+  std::span<std::byte> refs() noexcept { return refs_; }  // a stretch of a param table's row references
 
  private:
   std::uint32_t object_;
@@ -80,6 +86,7 @@ class ErBackend::Scratch {
   std::vector<std::byte> players_;
   std::vector<std::byte> block_;
   std::vector<std::byte> text_;
+  std::vector<std::byte> refs_;
 };
 
 }  // namespace en::gal

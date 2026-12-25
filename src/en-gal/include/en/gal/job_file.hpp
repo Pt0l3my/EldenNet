@@ -1,0 +1,154 @@
+#pragma once
+// A focused job as a data file (handover-2026-11-21, JOB-FILES.md; Engine's K315 and K326): what a short run of the
+// read-only round asks of the tester, and which parts of the objects EldenNet already knows the tape reads beside its
+// usual ones. One reader for the launcher, which shows the steps, and for the DLL, which reads: neither can understand
+// a file differently from the other.
+//
+// A file names things by labels of the closed lists below and by numbers inside a labelled object, and has no key for
+// anything else: no address, no pattern, no path, no write, no call, no rule of safety. A file with any problem is
+// refused whole, before the game is started; each problem says its line and its rule, and quotes no value. It asks for
+// less than the program's limits, never for more. Pure and portable; it allocates, so never on the frame's path.
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "en/gal/layout_look.hpp"
+#include "en/gal/schema.hpp"
+#include "en/proto/expected.hpp"
+
+namespace en::gal::job {
+
+inline constexpr std::size_t kMaxFileBytes = 32u << 10;
+inline constexpr std::size_t kMaxId = 24, kMaxWhat = 60, kMaxTitle = 56, kMaxDetail = 400, kMaxButton = 32;
+inline constexpr std::size_t kMaxSteps = 40, kMaxWatches = 16;
+inline constexpr std::uint32_t kMaxMarks = 15;         // the word of the round's verdicts has room for so many
+inline constexpr std::uint32_t kMaxWaitS = 600;
+inline constexpr std::uint32_t kLeastSpan = 0x40;      // the tape's least and its step
+inline constexpr std::uint32_t kSpanStep = 8;
+inline constexpr std::uint32_t kMaxLookBytes = 0xC0000;  // of a job's own watches, a look; the parts count each
+
+// What a file may name. Each is an object the round names or the layout places today; one that this build does not
+// place is a line in the log and "not gathered", never a refusal.
+enum class Object : std::uint8_t {
+  Menus,
+  Hud,
+  Loading,
+  GameState,
+  WorldClock,
+  TalkRecord,  // what the talk's object leads to
+  SaveData,    // the save data's object, and what it leads to, two steps deep
+  Sheet,       // the main player's sheet
+  Player,      // the main player's object
+  Parts,       // each part of the main player's object
+  NearParts,   // the parts, or one by its place, of each of the characters nearest to the main player
+  Near,        // the object of each of them
+};
+inline constexpr std::size_t kObjects = 12;
+
+// What code says of a label, whatever a file asks: its own greatest extent (K315, a), how many objects one watch of it
+// copies at a look, whether the small numbers' watch may take it and how much of it, whether the owner's word is
+// needed for the package (`sheet`, `save_data`), and whether a name lies in it or behind it. A name's place comes from
+// the build's layout, so it is the reader in game that cuts it out of every copy, whichever way led there, and counts
+// the cuts (K315, b): `holds_name` says which labels' watches must meet that cut in the dry run.
+struct ObjectRule {
+  Object object;
+  std::string_view label;
+  std::uint32_t extent;
+  std::uint32_t copies;
+  std::uint32_t small_span;  // 0: not for `small`
+  bool needs_word;
+  bool holds_name;
+  bool from_start;  // a watch of it begins at its beginning: the tape reaches it by a pointer and has no way further in
+  std::uint32_t behind;  // of each object such a watch copies, how many of the objects one pointer behind it the tape
+                         // may follow where the file asks (`behind = true`), in turn; 0: not for `behind`
+};
+[[nodiscard]] std::span<const ObjectRule> object_rules() noexcept;
+[[nodiscard]] const ObjectRule& rule_of(Object object) noexcept;
+inline constexpr std::uint32_t kNearFollowed = 4;  // the characters nearest that the tape follows (Tape::kNearSlots)
+
+struct Watch {
+  Object object = Object::Menus;
+  std::uint32_t from = 0, span = 0;
+  bool behind = false;  // and what its pointers lead to, one step: in turn, or at every look where one part is named
+  std::optional<std::uint32_t> part = std::nullopt;  // of `parts` and `near_parts`: this one alone, by its place
+  friend bool operator==(const Watch&, const Watch&) = default;
+};
+// How many copies one look makes for it: a part named alone is one, or one of each character followed.
+[[nodiscard]] std::uint32_t copies_of(const Watch& watch) noexcept;
+
+// What the round can answer of a step while the tester still plays. A "no" never stops the job and never takes the
+// step's mark away: the panel offers the step again.
+enum class Expect : std::uint8_t {
+  Looks,    // the tape read this step's span
+  Changed,  // a watch of the job read differently at its end than at its beginning
+  Line,     // a line's number was met
+  Bar,      // a foe's bar came up
+  Field,    // a field of [seek] fields changed during the step, or a little after its press
+  Struck,   // someone near lost health and lived on
+  Fewer,    // the job's list of goods holds fewer of an item than a look before
+};
+struct Ask {
+  Expect what = Expect::Looks;
+  std::uint32_t watch = 0;  // Changed: which [[watch]], 0 the first (the file counts from 1: "changed:1"); Field: which
+                            // of the fields, likewise ("field:1")
+  friend bool operator==(const Ask&, const Ask&) = default;
+};
+
+struct Step {
+  bool wait = false;          // a timed step; otherwise the tester's, confirmed by a press
+  std::uint32_t seconds = 0;  // of a wait
+  bool mark = false;          // its end is a mark: always the tester's steps', a wait's where the file says so
+  std::string title, detail, button;
+  std::vector<Ask> expect;    // of a step with a mark only
+  friend bool operator==(const Step&, const Step&) = default;
+};
+
+inline constexpr std::uint32_t kPartBehind = 64;  // objects behind the one part a watch names, read at every look
+inline constexpr std::size_t kMaxNames = 8;       // entries of the text's store in [seek] names, and in [seek] ranges; param tables in [seek] sheets
+inline constexpr std::int64_t kMaxNameEntry = 4095;
+inline constexpr std::size_t kMaxFlags = 46;      // event flags of a job's own, all its [seek] flags ranges together
+inline constexpr std::size_t kMaxFields = lodestar::LayoutWatch::kMaxFields;  // [seek] fields
+
+struct JobFile {
+  std::string id, what;
+  bool tables = false;           // [seek] tables
+  std::vector<std::uint32_t> names;  // [seek] names: entries of the text's store searched for names, in their order
+  std::vector<std::uint32_t> ranges;  // [seek] ranges: entries of it whose groups' first and last ids are told
+  std::vector<std::uint32_t> sheets;  // [seek] sheets: param tables, by number in the game's list, searched for texts' numbers
+  // [seek.items]: the text's entries that hold the items' names, by proto::ItemKind, for the walker; what is worn and,
+  // where the file gives its place, the sheet's list of goods are looked up in them and by EldenNet's reader. It needs
+  // the owner's word: both come from the character's sheet.
+  struct Items {
+    std::array<std::vector<std::uint32_t>, proto::kItemKinds> tables;
+    GoodsList list;  // len 0: none
+  };
+  std::optional<Items> items;
+  // [seek] flags: event flags watched beside the round's own, once a second, from ranges [first, last] in their order.
+  std::vector<std::uint32_t> flags;
+  std::vector<Object> small_numbers;  // [seek] small, in the file's order (`small` is a word of the Windows headers)
+  // [seek] fields: fields of the contract that EldenNet's own reader reads through the build's table, by their labels
+  // ("save_data.boss_fight", "boss_bar.name_id[0]"; layout_look.hpp). One the table does not place is "not gathered".
+  std::vector<LayoutAsk> fields;
+  std::vector<Watch> watches;
+  std::vector<Step> steps;
+  std::string end_title, end_detail;  // [end]: the closing step's words where the program's own do not fit; or empty
+  [[nodiscard]] std::uint32_t marks() const noexcept;
+  [[nodiscard]] bool needs_word() const noexcept;  // a label the owner's word is needed for
+};
+
+struct ReadOptions {
+  bool allow_sheet = false;  // the start file carries --allow-sheet: the owner's word for this package
+};
+
+[[nodiscard]] proto::Expected<JobFile, SchemaErrors> read_job(std::string_view text, const ReadOptions& options = {});
+
+// "job-<id>": the job's folder inside the probe's, the only path a file has a say in.
+[[nodiscard]] std::string folder_of(std::string_view id);
+[[nodiscard]] bool is_job_id(std::string_view id) noexcept;
+
+}  // namespace en::gal::job

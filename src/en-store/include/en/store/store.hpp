@@ -2,6 +2,8 @@
 // The store (ARCH §2.2; MEM §8.6, §9): `StoreCore` answers each `DbRequest` with one `DbResult`, synchronously, on the
 // thread that calls it: the tests and the eval use it so, and T9 runs it behind C8 (loop.hpp). One playthrough file is
 // open at a time, through its key (files.hpp); every write is one transaction; a query reads the persona's own rows.
+// The bark pools' file (pools.hpp) is the other: global, opened at its first request, with a breaker of its own, so a
+// fault in it never turns memory off and a fault in a playthrough never turns the pools off.
 //
 // Opening a file (MEM §8.3, §9.1, §3.8; O144): the key's file is found or made, its start backup taken, migrated, and
 // its timeline checked against the save's play time: Clean, a silent trim, or the choice, which is asked only when what
@@ -17,11 +19,14 @@
 
 #include "en/proto/store.hpp"
 #include "en/store/playthrough.hpp"
+#include "en/store/pools.hpp"
 
 namespace en::store {
 
 struct StoreCfg {
   std::filesystem::path saves;     // %APPDATA%\EldenNet\saves: under it, <SteamID64>\ per account (MEM §8.1)
+  // %APPDATA%\EldenNet\pools.sqlite (MEM §8.1); empty: no pools file, and the pools' requests answer NotOpen.
+  std::filesystem::path pools;
   std::string build = "eldennet";  // meta's created_by and last_opened_by: the build's version, never a path
   // The clocks and the disk, the tests' own when they give them: wall time in seconds since the epoch (file names and
   // rows' written times), monotonic time in ms (the breaker's window), and the free bytes under a folder.
@@ -72,8 +77,15 @@ class StoreCore {
   // Whether the store tripped (MEM §8.6) for the file of a key, and why: memory is off for that file this session.
   [[nodiscard]] std::optional<Fault> tripped_for(const proto::PlaythroughKey& key) const;
   [[nodiscard]] bool awaiting_choice() const noexcept { return choice_.has_value(); }
+  // The open file is a saved character's, opened by Browse: it is read and never written.
+  [[nodiscard]] bool reading() const noexcept { return pt_.has_value() && reading_; }
   // The open file, for the tests' own reads.
   [[nodiscard]] const Playthrough* playthrough() const noexcept { return pt_ ? &*pt_ : nullptr; }
+  // The pools file: open, off for the session and why (its breaker, or a file newer than this build reads), and the
+  // tests' own reads.
+  [[nodiscard]] bool pools_open() const noexcept { return pools_.has_value(); }
+  [[nodiscard]] std::optional<Fault> pools_off() const noexcept { return pools_off_; }
+  [[nodiscard]] const Pools* pools() const noexcept { return pools_ ? &*pools_ : nullptr; }
 
  private:
   struct Choice {
@@ -87,11 +99,20 @@ class StoreCore {
   proto::db::Opened do_open(const proto::db::Open& o, std::optional<proto::db::Fault>& fault);
   proto::db::Opened do_resolve(const proto::db::Resolve& r, std::optional<proto::db::Fault>& fault);
   Result<proto::db::Opened> finish_open(proto::db::Opened opened);
+  // What an open file holds for the core, read alone: Open's last step, and Browse's whole answer.
+  Result<proto::db::Opened> gather(proto::db::Opened opened);
+  // The dashboard off game (browse.cpp; proposal 0014 §6).
+  proto::db::CharacterList characters(const proto::db::Characters& c);
+  Result<proto::db::Opened> browse(const proto::db::Browse& b);
   Result<void> init_file(const proto::PlaythroughKey& key, proto::Pt pt_now, std::uint16_t journey,
                          const std::string& account_pick);
   Result<std::uint64_t> forget(const proto::db::Forget& f);
   proto::DbResult run(const proto::DbRequest& request);
   void trip(Fault cause);
+  proto::DbResult handle_pool(const proto::DbRequest& request);
+  proto::DbResult run_pool(const proto::DbRequest& request);
+  Result<void> open_pools();
+  void note_pool_fault(Fault f);
   void close() noexcept;
   std::int64_t wall() const;
   std::uint64_t mono() const;
@@ -99,8 +120,12 @@ class StoreCore {
   StoreCfg cfg_;
   std::optional<Playthrough> pt_;
   std::optional<Choice> choice_;
+  bool reading_ = false;  // pt_ was opened by Browse
   Breaker breaker_;
   std::vector<std::pair<std::string, Fault>> tripped_;  // the files tripped this session: steamid/slot/fp8, and why
+  std::optional<Pools> pools_;
+  Breaker pools_breaker_;
+  std::optional<Fault> pools_off_;
 };
 
 }  // namespace en::store

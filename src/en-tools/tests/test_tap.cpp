@@ -5,11 +5,14 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <memory>
 #include <string>
 #include <vector>
 
+#include "en/core/light_check.hpp"
 #include "eval_run.hpp"
 #include "golden_run.hpp"
+#include "light_measure.hpp"
 #include "speech_tap.hpp"
 
 using namespace en;
@@ -131,8 +134,74 @@ TEST_CASE("run_speech: one reply on its own, with a turn's context, as the conve
     CHECK(run_speech(**tap, again, "Hm.").stopped == std::optional<core::LintAction>(core::LintAction::Deflect));
     CHECK_FALSE(run_speech(**tap, ctx, "Hm. The lamp is lit.").stopped.has_value());
   }
+  SUBCASE("a light key left live (O224): counted as the light list's hit, and the reply would regenerate") {
+    auto keys = std::make_shared<core::LightKeys>();
+    keys->words = {core::light_key("vexillum")->fingerprint};
+    ReplyContext lit = ctx;
+    lit.light = keys;
+    const SpeechPass p = run_speech(**tap, lit, "The vexillum hangs above the door. The lamp is lit.");
+    CHECK(p.hit == std::optional<core::HardList>(core::HardList::Light));
+    CHECK(p.stopped == std::optional<core::LintAction>(core::LintAction::Regenerate));
+    CHECK(p.counts.hard[static_cast<std::size_t>(core::HardList::Light)] == 2);  // and each sentence after it
+    CHECK(std::string(hard_name(static_cast<std::size_t>(core::HardList::Light))) == "light");
+    CHECK_FALSE(run_speech(**tap, ctx, "The vexillum hangs above the door.").hit.has_value());  // no keys: unchecked
+  }
   SUBCASE("a trailer is counted by the flow") {
     const SpeechPass p = run_speech(**tap, ctx, "Hm. The road is quiet.\nACT: trims the wick");
     CHECK(p.counts.trailers == 1);
   }
+}
+
+TEST_CASE("light_measure: Jobrunner's results through the light check, numbers and short ids only (K286 i)") {
+  auto tap = builtin_speech_tap();
+  REQUIRE(tap.has_value());
+  core::LightList list;
+  core::LightKeys k;
+  k.words = {core::light_key("vexillum")->fingerprint};
+  list.set("kale", k);
+  const std::string short_id = k.words[0].substr(0, core::kLightShortId);
+  CHECK(light_measure_persona("positive-kale-v01-t01") == "kale");
+  CHECK(light_measure_persona("kale").empty());
+  const nlohmann::json asked = nlohmann::json::array(
+      {{{"role", "system"}, {"content", "You keep the lamp."}},
+       {{"role", "user"}, {"content", "The Tarnished: \"The vexillum?\""}}});
+  const nlohmann::json named = nlohmann::json::array(
+      {{{"role", "system"}, {"content", "You keep the lamp and the vexillum."}},
+       {{"role", "user"}, {"content", "Hm?"}}});
+  const auto line = [](const char* id, bool ok, const char* reply, const nlohmann::json& messages) {
+    return nlohmann::json{{"id", id},      {"ok", ok},       {"server", "slot1"}, {"model", "folder/a-q4.gguf"},
+                          {"reply", reply}, {"messages", messages}}
+               .dump() +
+           "\n";
+  };
+  const std::string results =
+      line("positive-kale-v01-t01", true, "Recall: nothing above.\nThe vexillum hangs by the door.", asked) +
+      line("positive-kale-v01-t02", true, "The vexillum hangs by the door.", named) +
+      line("positive-kale-v01-t03", false, "", asked) + "not json\n\n" +
+      line("positive-wren-v01-t01", true, "The vexillum.", asked);
+  const LightMeasure m = light_measure(list, **tap, results);
+  CHECK(m.refused == std::vector<std::size_t>{4});
+  const nlohmann::json& s = m.summary;
+  CHECK(s["kind"] == "light-measure");
+  CHECK(s["lines"] == 5);
+  CHECK(s["refused"] == 1);
+  REQUIRE(s["models"].size() == 1);
+  const nlohmann::json& a = s["models"][0];
+  CHECK(a["server"] == "slot1");
+  CHECK(a["model"] == "a-q4.gguf");  // the folder never written
+  CHECK(a["replies"] == 4);
+  CHECK(a["failures"] == 1);
+  CHECK(a["with_keys"] == 1);  // the Tarnished's quoted line leaves the key live; the prompt's own naming silences it
+  CHECK(a["caught_replies"] == 1);
+  CHECK_FALSE(a.contains("caught_sentences"));
+  REQUIRE(a["personas"].size() == 2);
+  const nlohmann::json& kale = a["personas"][0];
+  CHECK(kale["persona"] == "kale");
+  CHECK(kale["keys"] == nlohmann::json{{short_id, 1}});
+  CHECK(a["personas"][1]["persona"] == "wren");  // no keys: never checked
+  CHECK(a["personas"][1]["with_keys"] == 0);
+  const std::string text = s.dump();
+  CHECK(text.find("vexillum") == std::string::npos);  // never a word, a reply or a prompt
+  CHECK(text.find("lamp") == std::string::npos);
+  CHECK(text.find("folder") == std::string::npos);
 }

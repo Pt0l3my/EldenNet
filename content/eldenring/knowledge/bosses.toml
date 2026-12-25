@@ -1,9 +1,77 @@
 # Proposal 0010 §2.3: the name a boss bar shows, by the game's own id, and the boss of the flag catalogue it names
 # (the alias without `boss.`). With a row, a fight with that boss is a subject key (`boss:<alias>`) for the pick and
-# for a memory's keys. A row goes in only once its id has been verified in game (S6; O48): until then the table is
-# empty, and a fight's bosses are no key.
+# for a memory's keys. A row goes in only once the game's own text has answered that the id is this boss's name (O48,
+# O59; WHY§1661), or once it has been seen in game. A fight with several names, in turn or at once, has a row for each.
 #
 #   [[bar]]
 #   name_id = <the id the bar shows>
 #   boss    = "<alias>"
 schema = 1
+
+[[bar]]
+name_id = 902130000
+boss    = "margit"
+
+[[bar]]
+name_id = 904750000
+boss    = "godrick"
+
+[[bar]]
+name_id = 902030000
+boss    = "rennala"
+
+[[bar]]
+name_id = 902030001
+boss    = "rennala"
+
+[[bar]]
+name_id = 904730000
+boss    = "radahn"
+
+[[bar]]
+name_id = 904710000
+boss    = "rykard"
+
+[[bar]]
+name_id = 904710001
+boss    = "rykard"
+
+[[bar]]
+name_id = 902130002
+boss    = "morgott"
+
+[[bar]]
+name_id = 902130003
+boss    = "morgott"
+
+[[bar]]
+name_id = 904760000
+boss    = "fire_giant"
+
+[[bar]]
+name_id = 903575000
+boss    = "godskin_duo"
+
+[[bar]]
+name_id = 902110000
+boss    = "maliketh"
+
+[[bar]]
+name_id = 902110001
+boss    = "maliketh"
+
+[[bar]]
+name_id = 904800000
+boss    = "mohg_lord"
+
+[[bar]]
+name_id = 902120000
+boss    = "malenia"
+
+[[bar]]
+name_id = 902120001
+boss    = "malenia"
+
+[[bar]]
+name_id = 904520000
+boss    = "placidusax"

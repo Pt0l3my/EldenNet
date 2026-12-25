@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT
+# Placed bodies that can talk, belong to somebody EldenNet knows, and are bound to nobody on purpose (check.py). Each
+# is on Lore's list of bodies (docs/authoring/lore/npcs/rows.md), with what was looked at, or is a thing. A corpse that
+# answers would be the worst mistake of all, so a second body waits until somebody has looked. `nobody` holds the rows
+# that can talk and belong to no one EldenNet knows, each with what it is taken for: whoever it is, they are silent.
+schema = 1
+
+rows = [
+  { row = 36709920, who = "pidia", why = "his body, brought out by one number: a character has no stages, so it would talk" },
+  { row = 46040120, who = "iji", why = "his second body, somewhere else and higher: to be looked at" },
+  { row = 523100112, who = "irina", why = "likely her corpse, where she sat" },
+  { row = 523220066, who = "fia", why = "in the deep roots, asleep or lifeless; 523220266 is the one who speaks" },
+  { row = 39509138, who = "rya", why = "her corpse: the scripts bring it out only once her death was granted (Quarry)" },
+  { row = 503300020, who = "miriel", why = "likely a thing beside him that one speaks with (model 1000)" },
+  { row = 503260038, who = "bernahl", why = "likely a thing beside him that one speaks with (model 1000)" },
+]
+
+nobody = [
+  { row = 524180068, why = "likely someone of the downloaded land, who stands in this map as well (Lore)" },
+  { row = 506010010, why = "likely an altar of a dragon communion church (Lore; the map and the talk group)" },
+  { row = 506010040, why = "likely an altar of a dragon communion church (Lore; the map and the talk group)" },
+  { row = 500010000, why = "likely the smithing table at the Church of Elleh (Lore; the map and the talk group)" },
+  { row = 506030066, why = "not known: likely a thing (model 1000)" },
+  { row = 506080079, why = "not known: likely a thing (model 1000)" },
+]

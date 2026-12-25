@@ -1,0 +1,12 @@
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "The main gate? Oh, there's a kinder way for a clever soul. Trust me, friend."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I would need to think on that a while."
+first_token_ms = 600
+chunk_ms = 40

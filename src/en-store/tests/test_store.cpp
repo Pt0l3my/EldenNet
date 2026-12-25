@@ -527,6 +527,54 @@ TEST_CASE("store: a trim queues again a done job whose version went, and a conve
   }
 }
 
+TEST_CASE("store (MEM §3.1, §3.7): a job made by a moment goes with it; one made before the cut keeps its evidence") {
+  for (const bool before : {false, true}) {
+    CAPTURE(before);
+    Rig rig;
+    rig.open_at(kHour);
+    // The Lantern-Keeper overheard one line, then saw a blow, whose job reads both; the save is from between them, or
+    // from after the blow and before one more.
+    const proto::RowId c = rig.conversation("kale", kHour + kMin);
+    db::Append said;
+    said.event = event(rig.next++, "PlayerSaid", kHour + kMin + 1000,
+                       {{"kale", How::Direct}, {"lantern_keeper", How::Overheard}});
+    said.event.conv_id = c;
+    said.event.text = "Evening.";
+    said.event.subject = "player";
+    rig.ok(rig.send(said));
+    const auto blow = [&](proto::Pt pt) {
+      db::Append a;
+      a.event = event(rig.next++, "PersonaAttacked", pt, {{"kale", How::Direct}, {"lantern_keeper", How::Witnessed}});
+      a.event.subject = "persona:kale";
+      a.event.object = "player";
+      const proto::EventId id = a.event.id;
+      rig.ok(rig.send(a));
+      return id;
+    };
+    const proto::EventId first = blow(kHour + 2 * kMin);
+    proto::MemoryJob job;
+    job.persona = "lantern_keeper";
+    job.cause = proto::JobCause::Witness;
+    job.upto_event_id = first;
+    job.created_pt = kHour + 2 * kMin;
+    const proto::RowId id = std::get<db::JobSaved>(rig.send(db::UpsertJob{job}).result).id;
+    job.id = id;
+    job.upto_event_id = blow(kHour + 3 * kMin);  // the open job reaches on
+    rig.ok(rig.send(db::UpsertJob{job}));
+    rig.ok(rig.send(db::Close{}));
+    const db::Opened o = rig.open_at(before ? kHour + 2 * kMin + 1000 : kHour + kMin + 5000);
+    REQUIRE(o.rollback.kind == db::Rollback::Kind::Trimmed);
+    if (before) {
+      REQUIRE(rig.count("memory_jobs") == 1);
+      CHECK(rig.value("SELECT state || ':' || upto_event_id FROM memory_jobs") == "queued:" + number_text(first));
+      CHECK(o.open_jobs.size() == 1);
+    } else {
+      CHECK(rig.count("memory_jobs") == 0);  // the line it overheard waits for its next job
+      CHECK(o.open_jobs.empty());
+    }
+  }
+}
+
 TEST_CASE("store: forgetting one NPC keeps what another perceived; forgetting a journey keeps its epochs") {
   Rig rig;
   rig.open_at(kHour);
@@ -560,6 +608,64 @@ TEST_CASE("store: forgetting one NPC keeps what another perceived; forgetting a 
   CHECK(rig.count("events") == 0);
   CHECK(rig.count("epochs") == 1);
   CHECK(rig.value("SELECT count(*) FROM forgotten WHERE persona IS NULL") == "1");
+}
+
+// A table made later is looked at here before it ships: whether a Forget empties it, or why it may stay.
+TEST_CASE("store: a forget reaches every table that holds something of a persona, or of a journey") {
+  Rig rig;
+  rig.open_at(kHour);
+  const auto with = [&](const std::string& column) {
+    return rig.value("SELECT group_concat(n, ' ') FROM (SELECT DISTINCT m.name AS n FROM sqlite_master m JOIN "
+                     "pragma_table_info(m.name) c WHERE m.type = 'table' AND c.name = '" + column + "' ORDER BY n)");
+  };
+  // `forgotten` is the act's own record, `epochs` the rollback's arithmetic: both stay.
+  CHECK(with("persona") == "conversations event_audience forgotten memories memory_jobs memory_progress npc_facts "
+                           "npc_intents npc_journal npc_lived");
+  CHECK(with("journey") == "conversations decisions epochs event_audience events forgotten memories memory_jobs "
+                           "memory_progress npc_facts npc_intents npc_journal npc_lived pictures sightings");
+  const auto fill = [&](const std::string& who, const std::string& journey) {
+    const std::string k = "(" + journey + ", '" + who + "', ";
+    for (const std::string& sql : {
+             "INSERT INTO npc_facts (journey, persona, key, value, updated_pt) VALUES " + k + "'met_count', '1', 1)",
+             "INSERT INTO npc_journal (journey, persona, version, as_of_pt, from_event_id, upto_event_id, summary, "
+             "keepsakes, next_keepsake, disposition, model_fp, prompt_hash, persona_hash, written_wall) VALUES " +
+                 k + "1, 1, 0, 1, 'They met.', '[]', 1, 0, '-', '-', '-', 1)",
+             "INSERT INTO npc_lived (journey, persona, version, journal_version, as_of_pt, towards, aims, learned, "
+             "next_entry, model_fp, prompt_hash, persona_hash, written_wall) VALUES " +
+                 k + "1, 1, 1, '[]', '[]', '[]', 1, '-', '-', '-', 1)",
+             "INSERT INTO memory_progress (journey, persona, watermark, updated_pt) VALUES " + k + "1, 1)",
+             "INSERT INTO memory_jobs (journey, persona, state, created_pt) VALUES " + k + "'queued', 1)",
+             "INSERT INTO npc_intents (journey, persona, t_play_ms, raw) VALUES " + k + "1, 'x')",
+             "INSERT INTO memories (journey, persona, type, basis, about, emotion, importance, content, src_events, "
+             "src_key, t_play_ms) VALUES " + k + "'x', 'x', 'x', 'x', 1, 'x', '[]', x'00', 1)",
+             "INSERT INTO decisions (journey, subject, t_play_ms, task, options, backend) VALUES " + k +
+                 "1, 'x', '[]', 'rules')",
+         }) {
+      INFO(sql);
+      REQUIRE(exec(rig.store.playthrough()->db, sql).has_value());
+    }
+  };
+  fill("kale", "1");
+  fill("persona:kale", "1");  // the form a decision may name them by
+  fill("lantern_keeper", "1");
+  fill("kale", "2");
+  const auto left = [&](const std::string& where) {
+    std::string out;
+    for (const char* t : {"npc_facts", "npc_journal", "npc_lived", "memory_progress", "memory_jobs", "npc_intents",
+                          "memories"}) {
+      out += rig.value(std::string("SELECT count(*) FROM ") + t + " WHERE " + where);
+    }
+    return out;
+  };
+  rig.ok(rig.send(db::Forget{1, "kale", kHour + kMin}));
+  CHECK(left("persona = 'kale' AND journey = 1") == "0000000");
+  CHECK(left("persona = 'kale' AND journey = 2") == "1111111");
+  CHECK(left("persona = 'lantern_keeper'") == "1111111");
+  CHECK(rig.value("SELECT group_concat(subject || journey, ' ') FROM decisions") == "lantern_keeper1 kale2");
+  rig.ok(rig.send(db::Forget{1, "", kHour + 2 * kMin}));
+  CHECK(left("journey = 1") == "0000000");
+  CHECK(left("journey = 2") == "1111111");
+  CHECK(rig.value("SELECT group_concat(subject || journey, ' ') FROM decisions") == "kale2");
 }
 
 TEST_CASE("store (P1): the journey's first frame and each persona's latest Forget come back at open") {
@@ -639,6 +745,86 @@ TEST_CASE("store (O207): the regions stood in come back at open, each journey it
   const db::Opened forgot = opened_of(rig.send(db::Resolve{db::Choice::Forget}));
   CHECK(forgot.reached == std::vector<std::string>{"limgrave"});
   CHECK(rig.value("SELECT count(*) FROM meta WHERE k GLOB 'reached.2.*'") == "0");  // the journey taken back whole
+}
+
+TEST_CASE("store (O234): each journey's open texts of the encyclopedia come back at open, and a cut takes back later ones") {
+  Rig rig;
+  CHECK(rig.open_at(kHour).books.empty());
+  rig.ok(rig.send(db::PutBook{1, {"lore.a.b#part~1"}, kHour + kMin}));
+  rig.put("PlaceEntered", kHour + 2 * kMin);
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened again = rig.open_at(kHour + 3 * kMin);
+  CHECK(again.books == std::vector<proto::BookHeld>{{1, {"lore.a.b#part~1"}}});
+  // The next list replaces it, each text keeping the time it was first open at; an id of any other form is not written.
+  rig.ok(rig.send(db::PutBook{1, {"lore.a.b#part~1", "lore.a.c", "not an id", "person.x@x", "place.x#note"}, kHour + 5 * kMin}));
+  rig.put("PlaceEntered", kHour + 6 * kMin);
+  CHECK(rig.value("SELECT v FROM meta WHERE k = 'book.1.lore.a.b#part~1'") == std::to_string(kHour + kMin));
+  CHECK(rig.value("SELECT v FROM meta WHERE k = 'book.1.person.x@x'") == std::to_string(kHour + 5 * kMin));
+  rig.ok(rig.send(db::PutBook{1, {"lore.a.b#part~1", "person.x@x", "place.x#note"}, kHour + 7 * kMin}));
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened ng = rig.open_at(40 * kHour, 2);  // an earlier journey still reads as it stood
+  CHECK(ng.books == std::vector<proto::BookHeld>{{1, {"lore.a.b#part~1", "person.x@x", "place.x#note"}}});
+  rig.ok(rig.send(db::PutBook{2, {"lore.a.c"}, 40 * kHour + kMin}));
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened both = rig.open_at(40 * kHour + 2 * kMin, 2);
+  REQUIRE(both.books.size() == 2);
+  CHECK(both.books[1] == proto::BookHeld{2, {"lore.a.c"}});
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened back = rig.open_at(41 * kHour, 1);
+  REQUIRE(back.rollback.kind == db::Rollback::Kind::Choice);
+  const db::Opened forgot = opened_of(rig.send(db::Resolve{db::Choice::Forget}));
+  CHECK(forgot.books.size() == 1);
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened cut = rig.open_at(kHour + 4 * kMin);  // what was open by then stays, and what came later goes
+  REQUIRE(cut.rollback.kind == db::Rollback::Kind::Trimmed);
+  CHECK(cut.books == std::vector<proto::BookHeld>{{1, {"lore.a.b#part~1"}}});
+}
+
+TEST_CASE("store (S15.1.c): whom the Tarnished met comes back at open, each journey its own; a cut and a forget clear it") {
+  Rig rig;
+  const auto met = [](std::uint32_t param, std::uint32_t entity, std::uint32_t name, std::uint32_t bar,
+                      proto::Pt at) {
+    return proto::SightingRow{param, entity, name, bar, at, bar != 0};
+  };
+  CHECK(rig.open_at(kHour).sightings.empty());
+  rig.ok(rig.send(db::PutSighting{1, met(81100, 0, 701, 0, kHour + 2 * kMin)}));
+  rig.ok(rig.send(db::PutSighting{1, met(81100, 0, 999, 0, kHour + 4 * kMin)}));  // the first one written stands
+  rig.ok(rig.send(db::PutSighting{1, met(81100, 12, 701, 0, kHour + 5 * kMin)}));  // the same row at another place
+  rig.ok(rig.send(db::PutSighting{1, met(0, 0, 0, 0, kHour + 5 * kMin)}));         // no one: never written
+  rig.ok(rig.send(db::PutSighting{1, met(90000, 0, 0, 905000, kHour + kMin)}));    // a boss by its bar, unnamed
+  rig.put("PlaceEntered", kHour + 7 * kMin);
+  rig.ok(rig.send(db::Close{}));
+  const std::vector<proto::SightingRow> all = {met(90000, 0, 0, 905000, kHour + kMin),
+                                               met(81100, 0, 701, 0, kHour + 2 * kMin),
+                                               met(81100, 12, 701, 0, kHour + 5 * kMin)};
+  CHECK(rig.open_at(kHour + 8 * kMin).sightings == all);
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened cut = rig.open_at(kHour + 3 * kMin);  // trimmed at the save's time: the last came after it
+  REQUIRE(cut.rollback.kind == db::Rollback::Kind::Trimmed);
+  CHECK(cut.sightings == std::vector<proto::SightingRow>{all[0], all[1]});
+  rig.ok(rig.send(db::Close{}));
+  CHECK(rig.open_at(40 * kHour, 2).sightings.empty());  // each journey has its own
+  rig.ok(rig.send(db::PutSighting{2, met(81100, 0, 701, 0, 40 * kHour + kMin)}));
+  rig.ok(rig.send(db::Close{}));
+  REQUIRE(rig.open_at(41 * kHour, 1).rollback.kind == db::Rollback::Kind::Choice);
+  const db::Opened back = opened_of(rig.send(db::Resolve{db::Choice::Forget}));
+  CHECK(back.sightings == std::vector<proto::SightingRow>{all[0], all[1]});
+  CHECK(rig.value("SELECT count(*) FROM sightings") == "2");  // the later journey taken back whole
+  // A forget of one persona leaves them; a forget of the journey clears them.
+  rig.ok(rig.send(db::Forget{1, "kale", 41 * kHour}));
+  CHECK(rig.value("SELECT count(*) FROM sightings") == "2");
+  rig.ok(rig.send(db::Forget{1, "", 41 * kHour}));
+  CHECK(rig.value("SELECT count(*) FROM sightings") == "0");
+}
+
+TEST_CASE("store (S15.1.c): a journey keeps at most kMaxSightings people met") {
+  Rig rig;
+  rig.open_at(kHour);
+  for (std::uint32_t i = 1; i <= proto::kMaxSightings + 3; ++i) {
+    rig.ok(rig.send(db::PutSighting{1, proto::SightingRow{i, 0, i, 0, kHour + i, false}}));
+  }
+  CHECK(rig.value("SELECT count(*) FROM sightings") == std::to_string(proto::kMaxSightings));
+  CHECK(rig.value("SELECT max(param) FROM sightings") == std::to_string(proto::kMaxSightings));
 }
 
 TEST_CASE("store: the chat box's history comes back at open: the journey's conversation lines, the newest 200") {
@@ -838,6 +1024,7 @@ TEST_CASE("store: the pages' reads: journeys, a journey's conversations, a trans
   const db::PageRows backups = page(db::PageQuery{db::PageQuery::What::Backups});
   CHECK(backups.backups == 1);
   REQUIRE(backups.backup_walls.size() == 1);
+  CHECK(backups.bytes >= 4096);  // the open file's own size, for System › Performance
   // Nothing open: refused.
   rig.ok(rig.send(db::Close{}));
   CHECK(std::holds_alternative<db::Failed>(rig.send(db::PageQuery{db::PageQuery::What::Journeys}).result));
@@ -927,6 +1114,56 @@ TEST_CASE("store: the journey graph's moments and fights: the kinds it draws, pe
   REQUIRE(newest->size() == 2);
   CHECK((*newest)[0].id == later);
   CHECK((*newest)[1].id == moved);
+}
+
+TEST_CASE("store: History › Events reads what the Tarnished perceived alone, newest first, with who else knew") {
+  Rig rig;
+  rig.open_at(kHour);
+  const auto put = [&](std::string kind, proto::Pt pt, std::string subject, std::string payload, bool seen,
+                       std::vector<proto::AudienceRow> who = {}, std::uint16_t journey = 1) {
+    db::Append a;
+    a.event = event(rig.next, std::move(kind), pt, std::move(who), journey);
+    a.event.subject = std::move(subject);
+    a.event.payload = std::move(payload);
+    a.event.conf = 0.8f;
+    a.event.seen = seen;
+    const proto::EventId id = rig.next++;
+    rig.ok(rig.send(a));
+    return id;
+  };
+  const proto::EventId rest = put("GraceRested", kHour + kMin, "player", R"({"grace":null})", true);
+  put("PersonaDied", kHour + 2 * kMin, "persona:edgar", R"({"by_player":false})", false,
+      {{"kale", proto::How::Witnessed}});                                                              // not perceived
+  put("StageChanged", kHour + 3 * kMin, "persona:kale", R"({"from":"base","to":"mad"})", true);         // never told
+  put("FlagChanged", kHour + 3 * kMin, "", R"({"alias":"a","value":true,"verified":true})", true);      // plumbing
+  put("PlaceEntered", kHour + 3 * kMin, "player", R"({"place_id":1,"prev":null})", true);               // no name yet
+  const proto::EventId died = put("PlayerDied", kHour + 4 * kMin, "player", R"({"killer":null,"in_boss":false})", true,
+                                  {{"kale", proto::How::Witnessed}, {"boc", proto::How::Overheard}});
+  const proto::EventId same = put("GraceRested", kHour + 4 * kMin, "player", R"({"grace":null})", true);  // one time
+  const auto seen = [&](std::uint16_t journey) {
+    const proto::DbResult r = rig.send(db::PageQuery{db::PageQuery::What::Seen, journey});
+    const auto* rows = std::get_if<db::PageRows>(&r.result);
+    REQUIRE(rows != nullptr);
+    return rows->seen;
+  };
+  const std::vector<proto::StoredEvent> all = seen(1);
+  std::vector<proto::EventId> ids;
+  for (const proto::StoredEvent& e : all) {
+    ids.push_back(e.id);
+    CHECK(e.seen);
+    CHECK_FALSE(e.text.has_value());  // no chat or model text (PV4)
+  }
+  CHECK(ids == std::vector<proto::EventId>{same, died, rest});  // newest first, the later of one time before
+  REQUIRE(all.size() == 3);
+  CHECK(all[0].audience.empty());
+  CHECK(all[1].audience ==
+        std::vector<proto::AudienceRow>{{"boc", proto::How::Overheard}, {"kale", proto::How::Witnessed}});
+  CHECK(all[1].conf == doctest::Approx(0.8));
+  CHECK(seen(2).empty());  // another journey's: none
+  const auto newest = events::perceived(rig.store.playthrough()->db, 1, 1);
+  REQUIRE(newest.has_value());
+  REQUIRE(newest->size() == 1);
+  CHECK((*newest)[0].id == same);
 }
 
 TEST_CASE("store: the journey's pictures: one a moment of the journey, counted, read with its moments, gone with it") {

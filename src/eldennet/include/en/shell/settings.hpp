@@ -4,10 +4,10 @@
 // type or out of its range refuses the whole file, and the defaults are used, with the problems for the log (never a
 // value of the file). `features` and `range` (ARCH §11.5's keys and bounds, en-core's behaviour.hpp) are read since the
 // first conversation's polish and handed to the core (WHY§476), and since v0.4 `pacing`, `reactions`, `autonomy`,
-// `pools` and `allow."<kind|type|slot>"` too, each within the core's bounds; the tables ARCH §11.5 defines for later
-// increments (ui, budget, safety, hotkeys, augur) are accepted as tables and not read yet. Two tables are this build's
-// own: `gal` (the copy primitive, S0-D) and, in a probe build only (EN_PROBE), `probe` (the read-only round and S0-D's
-// fault injection).
+// `pools`, `knowledge`, `safety` and `allow."<kind|type|slot>"` too, each within the core's bounds; the tables ARCH
+// §11.5 defines for later increments (ui, budget, hotkeys, augur) are accepted as tables and not read yet. Two tables
+// are this build's own: `gal` (the copy primitive, S0-D) and, in a probe build only (EN_PROBE), `probe` (the read-only
+// round and S0-D's fault injection).
 #include <array>
 #include <cstdint>
 #include <string>
@@ -76,6 +76,8 @@ struct Settings {
   CopyMode copy = CopyMode::Seh;  // gal.copy
   std::uint32_t journey_pictures = 300;  // journey.pictures: kept per journey (en-overlay's pictures.hpp, WHY§1129)
   ChatBoxSettings chat;           // chat.*: the chat box's width, rows, text size, ground and times
+  bool book_whole = false;        // encyclopedia.whole: the whole book shows (encyclopedia.hpp), by its page's switch
+  bool setup_done = false;        // setup.done: First light was finished (setup.hpp); a mark, on no page
   core::Behaviour behaviour;      // features, range, pacing, reactions, autonomy, pools and allow, for set_behaviour
   ProbeSettings probe;
 };
@@ -109,21 +111,37 @@ struct SettingsEdit {
   std::string text;
   bool is_number = false;  // `number` is the value (range.talk_m)
   double number = 0;
+  std::optional<core::AllowSet> allow = std::nullopt;  // `allow.<slot>`: its whole set, in place of the file's; empty: none
 
   friend bool operator==(const SettingsEdit&, const SettingsEdit&) = default;
 };
 
-// Whether `key` is one of the behaviour keys the core takes (ARCH §11.5's `features.*` and `range.*`).
+// The Combat lines card's setting (PAGES §4.5, §4.6.2): the bark pools' batches per session, a behaviour key.
+inline constexpr std::string_view kPoolJobsKey = "pools.max_jobs_per_session";
+
+// Whether `key` is one of the behaviour keys the core takes (ARCH §11.5's `features.*`, `range.*`, `pacing.*`,
+// `autonomy.*` and `reactions.<id>.*`, `knowledge.lines`, `safety.level` and kPoolJobsKey).
 [[nodiscard]] bool is_behaviour_key(std::string_view key) noexcept;
+// The behaviour as the pages show it: each of those keys with its value, as the change that gives it.
+[[nodiscard]] std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b);
 // `b` with one behaviour key changed, or false (and `b` as it was) for a key that is none of them or a value of the
-// wrong type: a switch takes a boolean, a range a number. Bounds are the core's (core::check_behaviour), not checked here.
+// wrong type: a switch takes a boolean, a range or a gap a number, a count a whole number. Bounds are the core's
+// (core::check_behaviour), not checked here.
 [[nodiscard]] bool edit_behaviour(core::Behaviour& b, const SettingsEdit& e);
+
+// Every setting that can change while the game runs or waits for its next start, with its value, as the change that gives
+// it: behaviour_values, enabled, debug.panel, debug.record_sessions, debug.log_level, journey.pictures, the chat box's five and
+// each `allow.<slot>` the file has.
+[[nodiscard]] std::vector<SettingsEdit> page_values(const Settings& s);
+// What the player changed in settings.toml by hand between two readings of it (ARCH §11.6): page_values' keys whose
+// value differs, one no longer there with its default, and an `allow.<slot>` no longer there with an empty set.
+[[nodiscard]] std::vector<SettingsEdit> changed_by_hand(const Settings& before, const Settings& now);
 
 // settings.toml's text with `edits` made (D14: the pages' changes, written after 300 ms of quiet), or why not, worded
 // without a value: an empty text makes a file of its own (`schema = 2` and the edits); a text the parse refuses is
 // never written over (the player's file stays as they wrote it); every other key and table, the later increments'
-// among them, is kept with its value, and the result must be one parse_settings accepts. Comments and the file's
-// layout are not kept: toml++ writes the tables again (the slice's notes ask whether that is enough).
+// among them, is kept with its value, and the result must be one parse_settings accepts. The player's comments and the
+// file's layout are kept too, but where a change has no place in it (en-proto's toml_keep.hpp).
 struct EditedSettings {
   bool ok = false;
   std::string text;

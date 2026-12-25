@@ -1,0 +1,19 @@
+# A flag state of V13's questions alone (tests/v13/v13.toml; docs/lore/reviews/V13 on
+# docs/lore). Invented test data, our own: catalogue aliases and their values; an alias not listed reads false. No flag
+# id and no text of the game.
+schema = 1
+state = "v13_sellen_late1"
+journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "liurnia", "caelid",
+           "altus", "gelmir", "volcano_manor", "leyndell", "mountaintops", "roundtable"]
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"boss.rennala" = true
+"boss.radahn" = true
+"story.festival_on" = true
+"story.star_fell" = true
+"runes.ge1" = true
+"runes.ge2" = true

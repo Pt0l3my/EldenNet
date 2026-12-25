@@ -48,6 +48,9 @@ struct Playthrough {
 // when the journey has none, or over it with `replace` (a JourneyChanged's frame).
 [[nodiscard]] Result<void> put_first_frame(Playthrough& pt, const proto::db::PutFirstFrame& f);
 [[nodiscard]] Result<void> put_reached(Playthrough& pt, const proto::db::PutReached& r);
+[[nodiscard]] Result<void> put_book(Playthrough& pt, const proto::db::PutBook& b);
+// Someone met for the first time in a journey (S15.1.c): db::PutSighting's rules.
+[[nodiscard]] Result<void> put_sighting(Playthrough& pt, const proto::db::PutSighting& s);
 // A picture taken for a moment (S14.3.e): written only for an event of that journey and a size within 1 to 512.
 [[nodiscard]] Result<void> put_picture(Playthrough& pt, const proto::db::PutPicture& p);
 // A decision call's row (ARCH §11.8): written only when it is whole (db::PutDecision's rules).
@@ -69,8 +72,12 @@ struct Playthrough {
 // which the fold takes as none: the motive fails closed); and the latest Forget of each persona in `forgotten` (an
 // empty persona: the whole journey), in persona order.
 [[nodiscard]] Result<std::optional<proto::FirstFrame>> first_frame(const Db& db, std::uint16_t journey);
+// Every journey's open texts of the encyclopedia (PutBook), in order.
+[[nodiscard]] Result<std::vector<proto::BookHeld>> books(const Db& db);
 // The regions a journey's Tarnished stood in (PutReached), sorted.
 [[nodiscard]] Result<std::vector<std::string>> reached(const Db& db, std::uint16_t journey);
+// Whom the Tarnished met on a journey (PutSighting), the first met first.
+[[nodiscard]] Result<std::vector<proto::SightingRow>> sightings(const Db& db, std::uint16_t journey);
 [[nodiscard]] Result<std::vector<proto::ForgotRow>> forgotten_latest(const Db& db, std::uint16_t journey);
 
 // The block 6a tail's length: the last committed direct lines of the most recent ended conversation (MEM §4.2).
@@ -141,6 +148,11 @@ namespace events {
 // BossFightStarted and BossFightEnded, perceived or not. Which foe each names, and whether it fell, is en-overlay's
 // (memory.hpp's fight_of and foes_of).
 [[nodiscard]] Result<std::vector<proto::StoredEvent>> fights_of(const Db& db, std::uint16_t journey, std::size_t n);
+// What the Tarnished perceived on the journey (`seen`, SP7; History › Events), the newest `n`, newest first, without
+// their text, each with its audience: the graces, the great fights, the persons seen, attacked, dead, fought beside or
+// spoken with in the game's own dialogue, and the Tarnished's own deaths. Flags, stages, places and talk are left out:
+// never told, or on pages of their own.
+[[nodiscard]] Result<std::vector<proto::StoredEvent>> perceived(const Db& db, std::uint16_t journey, std::size_t n);
 // The events a cut removes, summarised (O144): turns, lines addressed to the Tarnished, witnessed events, stage
 // changes, with their newest items.
 [[nodiscard]] Result<void> summarise_cut(const Db& db, const CutPlan& plan, proto::db::RollbackSummary& out);

@@ -1,0 +1,14 @@
+# A flag state of d_in_two_places.toml's own: after_godrick's flags, the Tarnished standing in one of the two regions
+# his first stage may be met in. Invented test data, our own: catalogue aliases and their values; an alias not listed
+# reads false. No flag id and no text of the game.
+schema = 1
+state = "d_in_the_hold"
+journey = 1
+region = "roundtable"
+reached = ["limgrave", "stormhill", "stormveil", "roundtable"]    # the regions stood in so far (O207)
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"runes.ge1" = true

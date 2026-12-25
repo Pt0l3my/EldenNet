@@ -18,7 +18,9 @@ set(EN_GAL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/patterns.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/builds.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/ids.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/job_file.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/layout.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/roles.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/resolve.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/toml_reader.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/x86.cpp
@@ -33,6 +35,8 @@ set(EN_GAL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/derive.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/derive_leads.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/derive_report.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/roles.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/layout_look.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/lodestar.cpp)
 if(MSVC)
   list(APPEND EN_GAL_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/reader.cpp)
@@ -49,9 +53,10 @@ target_link_libraries(en_gal PUBLIC en_proto PRIVATE en_third_party)
 
 set(EN_GAL_GAME_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/guarded.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/roles.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/discovery.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/backend.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/backend_foes.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/backend_layout.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/readers.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/task.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/lodestar_trial.cpp
@@ -59,6 +64,11 @@ set(EN_GAL_GAME_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/lodestar_parts.cpp src/lodestar_survey.cpp
   src/lodestar_follow.cpp
   src/lodestar_tape.cpp
+  src/lodestar_tables.cpp
+  src/sheet_columns.cpp
+  src/place_rows.cpp
+  src/lodestar_layout.cpp
+  src/lodestar_small.cpp
   src/lodestar_phase.cpp
   src/lodestar_fields.cpp
   src/lodestar_seek.cpp
@@ -95,6 +105,8 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_scan.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_builds.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ids.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_place_rows.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_job_file.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_layout.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_table.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_x86.cpp
@@ -115,9 +127,13 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_discovery_table.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_lodestar_game.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_lodestar_tape.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_lodestar_tables.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_lodestar_small.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_layout_look.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_backend.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_task.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_frame.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_start_read.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_probe.cpp)
   if(MSVC)
     list(APPEND EN_GAL_TESTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_reader.cpp
@@ -130,6 +146,32 @@ if(EN_BUILD_TESTS)
   configure_file(${CMAKE_CURRENT_SOURCE_DIR}/tests/gal_ids_text.hpp.in
     ${CMAKE_CURRENT_BINARY_DIR}/gen/gal_ids_text.hpp @ONLY)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/gal/ids.toml)
+  # Package 50's four jobs as job files (tools/spikepkg/jobs/), compiled in the same way; en-launcher's tests hold them to the
+  # compiled lists. And package 51's three.
+  foreach(job TABLES PLACE GREAT SETTINGS)
+    string(TOLOWER ${job} _en_job)
+    file(READ ${PROJECT_SOURCE_DIR}/tools/spikepkg/jobs/p50-${_en_job}.toml EN_JOB_${job})
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+      ${PROJECT_SOURCE_DIR}/tools/spikepkg/jobs/p50-${_en_job}.toml)
+  endforeach()
+  foreach(job NAMES CHARACTER GREAT)
+    string(TOLOWER ${job} _en_job)
+    file(READ ${PROJECT_SOURCE_DIR}/tools/spikepkg/jobs/p51-${_en_job}.toml EN_JOB51_${job})
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+      ${PROJECT_SOURCE_DIR}/tools/spikepkg/jobs/p51-${_en_job}.toml)
+  endforeach()
+  # Every job file there is, by its name: each is one the program's own reader takes (package 57's first named a field
+  # that it refuses, and only the fake game's case told it).
+  file(GLOB _en_jobs CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/tools/spikepkg/jobs/*.toml)
+  set(EN_ALL_JOBS "")
+  foreach(_en_file IN LISTS _en_jobs)
+    get_filename_component(_en_name ${_en_file} NAME_WE)
+    file(READ ${_en_file} _en_text)
+    string(APPEND EN_ALL_JOBS "    {\"${_en_name}\", R\"en_job(${_en_text})en_job\"},\n")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${_en_file})
+  endforeach()
+  configure_file(${CMAKE_CURRENT_SOURCE_DIR}/tests/job_files_text.hpp.in
+    ${CMAKE_CURRENT_BINARY_DIR}/gen/job_files_text.hpp @ONLY)
   target_include_directories(en_gal_tests PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/gen)
   target_link_libraries(en_gal_tests PRIVATE en_gal_game_probe en_gal en_doctest)
   target_include_directories(en_gal_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)  # the derivation's internals

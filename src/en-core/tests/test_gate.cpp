@@ -16,12 +16,46 @@ TEST_CASE("judge: a solo world of one's own and a quiet title are clean; each cl
   s.gap = true;
   CHECK(judge(s, false).why == Unclean::Gap);
   CHECK(judge(world(0), true).why == Unclean::SessionFailed);
+  // A set of players that does not hold the player (the reader counts it as none, O230): not clean, and nothing that
+  // says that others are here.
+  s = world(0);
+  s.session.player_set_len = 0;
+  CHECK(judge(s, false) == Verdict{false, Unclean::Unread});
   s = world(0);
   s.health.of(proto::Group::Session).state = proto::GroupState::Untested;
-  CHECK(judge(s, false).why == Unclean::SessionFailed);
+  CHECK(judge(s, false) == Verdict{false, Unclean::Unread});
+  s.health.of(proto::Group::Session).state = proto::GroupState::Tripped;
+  CHECK(judge(s, false) == Verdict{false, Unclean::SessionFailed});
+  // The title, untested (the owner's first start, 2026-12-24): what tests the group is made when a save is loaded, so a
+  // table without the lobby's state lets the title pass by its screen, and nothing else; one with it does not.
+  proto::WorldSnapshot t = title(0);
+  t.health.of(proto::Group::Session).state = proto::GroupState::Untested;
+  t.session.carries_lobby = false;
+  t.session.lobby = proto::LobbyState::Unknown;
+  CHECK(judge(t, false) == Verdict{true, Unclean::None});
+  CHECK(judge(t, true).why == Unclean::SessionFailed);
+  t.life.screen = proto::Screen::Loading;
+  CHECK(judge(t, false).why == Unclean::Loading);
+  t.life.screen = proto::Screen::Title;
+  t.session.ersc_loaded = true;
+  CHECK(judge(t, false).why == Unclean::CoopMod);
+  t.session.ersc_loaded = false;
+  t.health.of(proto::Group::Session).state = proto::GroupState::Tripped;
+  CHECK(judge(t, false).why == Unclean::SessionFailed);
+  t.health.of(proto::Group::Session).state = proto::GroupState::Untested;
+  t.session.carries_lobby = true;
+  t.session.lobby = proto::LobbyState::None;
+  CHECK(judge(t, false).why == Unclean::Unread);
   s = world(0);
   s.session.anticheat = true;
   CHECK(judge(s, false).why == Unclean::AntiCheat);
+
+  s = world(0);
+  s.session.ersc_loaded = true;  // a co-op mod, though the player is alone (O230)
+  CHECK(judge(s, false).why == Unclean::CoopMod);
+  s = title(0);
+  s.session.ersc_loaded = true;
+  CHECK(judge(s, false).why == Unclean::CoopMod);
 
   // Each part of solo_world, alone.
   s = world(0);
@@ -38,7 +72,7 @@ TEST_CASE("judge: a solo world of one's own and a quiet title are clean; each cl
   CHECK(judge(s, false).why == Unclean::NotSolo);
   s = world(0);
   s.session.player_set_len = 0;
-  CHECK(judge(s, false).why == Unclean::NotSolo);
+  CHECK(judge(s, false) == Verdict{false, Unclean::Unread});
 
   // Values not read are never clean.
   s = world(0);
@@ -68,6 +102,47 @@ TEST_CASE("judge: a solo world of one's own and a quiet title are clean; each cl
   s.life.screen = proto::Screen::Title;
   s.session.player_set_len = 2;
   CHECK(judge(s, false).why == Unclean::NotSolo);
+}
+
+TEST_CASE("judge: what the game's table does not carry is not asked for, and what it carries must read as solo (O230)") {
+  // None of the three carried, as the first table has it: the module checks and the player set decide.
+  auto s = world(0);
+  s.session.role = proto::MultiplayRole::Unknown;
+  s.session.is_my_world = false;
+  s.session.lobby = proto::LobbyState::Unknown;
+  CHECK(judge(s, false).why == Unclean::NotSolo);  // carried and not read: never clean
+  s.session.carries_role = s.session.carries_my_world = s.session.carries_lobby = false;
+  CHECK(judge(s, false).clean);
+  for (const std::uint8_t n : {std::uint8_t{0}, std::uint8_t{2}, std::uint8_t{4}}) {
+    auto t = s;
+    t.session.player_set_len = n;
+    CHECK(judge(t, false) == Verdict{false, n == 0 ? Unclean::Unread : Unclean::NotSolo});
+  }
+  auto t = s;
+  t.session.anticheat = true;
+  CHECK(judge(t, false).why == Unclean::AntiCheat);
+  t = s;
+  t.session.ersc_loaded = true;
+  CHECK(judge(t, false).why == Unclean::CoopMod);
+  CHECK(judge(s, true).why == Unclean::SessionFailed);
+
+  // Each one carried again, alone: asked for again.
+  t = s;
+  t.session.carries_role = true;
+  CHECK(judge(t, false).why == Unclean::NotSolo);
+  t = s;
+  t.session.carries_my_world = true;
+  CHECK(judge(t, false).why == Unclean::NotSolo);
+  t = s;
+  t.session.carries_lobby = true;
+  CHECK(judge(t, false).why == Unclean::NotSolo);
+
+  // At the title only the lobby could be asked for.
+  s = title(0);
+  s.session.lobby = proto::LobbyState::Unknown;
+  CHECK(judge(s, false).why == Unclean::Lobby);
+  s.session.carries_lobby = false;
+  CHECK(judge(s, false).clean);
 }
 
 TEST_CASE("the gate opens after 5,000 ms of clean snapshots, not before, and closes on the first unclean one") {
@@ -130,6 +205,68 @@ TEST_CASE("a gap snapshot closes the gate and restarts the hold") {
   CHECK(g.clean_since() == Mono{5500});
 }
 
+TEST_CASE("a closure caused by a gap alone is remembered until the gate opens or another clause fails (S14.1.q)") {
+  const auto opened = [] {
+    Gate g;
+    for (Mono t = 0; t <= 5000; t += 250) g.step(world(t));
+    REQUIRE(g.open());
+    return g;
+  };
+  const auto gap = [](Mono t) {
+    auto s = world(t);
+    s.gap = true;
+    return s;
+  };
+  SUBCASE("a gap closes it; the clean snapshots of the hold keep the memory; the opening clears it") {
+    Gate g = opened();
+    CHECK_FALSE(g.gap_alone());
+    g.step(gap(5250));
+    CHECK(g.gap_alone());
+    for (Mono t = 5500; t < 10500; t += 250) g.step(world(t));
+    CHECK_FALSE(g.open());
+    CHECK(g.gap_alone());
+    g.step(world(10500));
+    CHECK(g.open());
+    CHECK_FALSE(g.gap_alone());
+  }
+  SUBCASE("a second gap during the hold keeps it") {
+    Gate g = opened();
+    g.step(gap(5250));
+    g.step(world(5500));
+    g.step(gap(5750));
+    CHECK(g.gap_alone());
+  }
+  SUBCASE("another clause failing during the hold ends it, and a later gap does not bring it back") {
+    Gate g = opened();
+    g.step(gap(5250));
+    auto s = world(5500);
+    s.session.player_set_len = 2;
+    g.step(s);
+    CHECK(g.why() == Unclean::NotSolo);
+    CHECK_FALSE(g.gap_alone());
+    g.step(gap(5750));
+    CHECK_FALSE(g.gap_alone());
+  }
+  SUBCASE("a gap on a snapshot that fails another clause too is not a gap alone") {
+    Gate g = opened();
+    auto s = gap(5250);
+    s.session.anticheat = true;
+    g.step(s);
+    CHECK(g.why() == Unclean::Gap);  // the first clause that fails names the closing
+    CHECK_FALSE(g.gap_alone());
+  }
+  SUBCASE("a gap while it was closed for another reason, and a failed session") {
+    Gate g;
+    g.step(world(0));
+    g.step(gap(250));  // closed from the start: the hold, not the gap, keeps it shut
+    CHECK_FALSE(g.gap_alone());
+    Gate h = opened();
+    h.step(gap(5250));
+    h.session_failed_now();
+    CHECK_FALSE(h.gap_alone());
+  }
+}
+
 TEST_CASE("a failed session is failed for the session, even if a later snapshot reads it Ok") {
   Gate g;
   for (Mono t = 0; t <= 5000; t += 250) g.step(world(t));
@@ -165,5 +302,6 @@ TEST_CASE("the title clause: clean at a quiet title, closed through a loading sc
 TEST_CASE("the reasons' names") {
   CHECK(std::string(to_string(Unclean::None)) == "none");
   CHECK(std::string(to_string(Unclean::NotSolo)) == "not_solo");
+  CHECK(std::string(to_string(Unclean::CoopMod)) == "coop_mod");
   CHECK(std::string(to_string(Unclean::SessionFailed)) == "session_failed");
 }

@@ -6,6 +6,7 @@
 
 #include <algorithm>
 
+#include "en/gal/sys_boot.hpp"
 #include "en/proto/ffi_guard.hpp"
 #include "en/shell/logline.hpp"
 #include "en/shell/names.hpp"
@@ -72,6 +73,17 @@ std::uint64_t since_ms() noexcept {
 }
 void set_start() noexcept { g_start_ms.store(qpc_ms(), std::memory_order_relaxed); }
 
+std::string utf8_of(std::wstring_view w) {
+  if (w.empty()) return {};
+  const int n = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, w.data(), static_cast<int>(w.size()), nullptr, 0,
+                                    nullptr, nullptr);
+  if (n <= 0) return {};
+  std::string out(static_cast<std::size_t>(n), '\0');
+  WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, w.data(), static_cast<int>(w.size()), out.data(), n, nullptr,
+                      nullptr);
+  return out;
+}
+
 Paths find_paths(HMODULE module) {
   Paths p;
   std::wstring path(MAX_PATH, L'\0');
@@ -95,6 +107,12 @@ Paths find_paths(HMODULE module) {
   return p;
 }
 
+std::string build_word(const Shell& s) {
+  if (!s.game_version_known) return "unknown";
+  const auto& v = s.game_version;
+  return std::to_string(v[0]) + "." + std::to_string(v[1]) + "." + std::to_string(v[2]) + "." + std::to_string(v[3]);
+}
+
 std::optional<std::string> read_text(const std::wstring& path, std::size_t max_bytes) {
   HANDLE f = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING,
                          FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -112,6 +130,17 @@ std::optional<std::string> read_text(const std::wstring& path, std::size_t max_b
     out->resize(max_bytes + 1);
   }
   CloseHandle(f);
+  return out;
+}
+
+ConfigText read_config(const std::wstring& path, std::size_t max_bytes) {
+  ConfigText out;
+  for (int tries = 0; tries < 10; ++tries) {
+    if (tries != 0) Sleep(33);
+    out.text = read_text(path, max_bytes);
+    out.held = !out.text && GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES;
+    if (!out.held) break;
+  }
   return out;
 }
 
@@ -187,15 +216,20 @@ DWORD main_window_thread() noexcept {
   return t_window_found ? t_window_thread : 0;
 }
 
-std::vector<std::wstring> module_names() {
-  std::vector<std::wstring> out;
-  HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, GetCurrentProcessId());
-  if (snap == INVALID_HANDLE_VALUE) return out;
-  MODULEENTRY32W m{};
-  m.dwSize = sizeof m;
-  for (BOOL ok = Module32FirstW(snap, &m); ok != FALSE; ok = Module32NextW(snap, &m)) out.emplace_back(m.szModule);
-  CloseHandle(snap);
-  return out;
+std::optional<std::vector<std::wstring>> module_names() {
+  constexpr int kTries = 40;  // 200 ms at most: Windows refuses while a module is being loaded, and says to ask again
+  for (int i = 0; i < kTries; ++i) {
+    if (i > 0) Sleep(5);
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, GetCurrentProcessId());
+    if (snap == INVALID_HANDLE_VALUE) continue;
+    std::vector<std::wstring> out;
+    MODULEENTRY32W m{};
+    m.dwSize = sizeof m;
+    for (BOOL ok = Module32FirstW(snap, &m); ok != FALSE; ok = Module32NextW(snap, &m)) out.emplace_back(m.szModule);
+    CloseHandle(snap);
+    if (!out.empty()) return out;  // the program itself is always in it
+  }
+  return std::nullopt;
 }
 
 std::size_t other_copies(HMODULE ours) {
@@ -209,6 +243,10 @@ std::size_t other_copies(HMODULE ours) {
   }
   CloseHandle(snap);
   return n;
+}
+
+en::proto::offgame::Host* off_game_host() noexcept {
+  return static_cast<en::proto::offgame::Host*>(en::gal::sys::boot::program_export(en::proto::offgame::kExport));
 }
 
 std::wstring parent_name() {
@@ -241,6 +279,15 @@ bool start_process(const std::wstring& exe, std::wstring command_line) {
   CloseHandle(pi.hThread);
   CloseHandle(pi.hProcess);
   return true;
+}
+
+bool open_folder(const std::wstring& folder) {
+  std::array<wchar_t, MAX_PATH> room{};
+  const UINT n = GetSystemDirectoryW(room.data(), static_cast<UINT>(room.size()));
+  if (n == 0 || n >= room.size() || folder.find(L'"') != std::wstring::npos) return false;
+  const std::wstring system(room.data(), n);
+  const std::wstring exe = system.substr(0, system.find_last_of(L'\\')) + L"\\explorer.exe";
+  return start_process(exe, L"\"" + exe + L"\" \"" + folder + L"\"");
 }
 
 std::string word_of(std::wstring_view name) {

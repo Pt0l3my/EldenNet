@@ -130,19 +130,20 @@ class Refuses(unittest.TestCase):
 class Bundled(unittest.TestCase):
     def test_the_drafts(self):
         docs = build.build()
-        ids = [d for d, _, _, _ in docs]
-        self.assertEqual(len(ids), 10)
+        ids = [d for d, *_ in docs]
+        self.assertEqual(len(ids), 11)
         self.assertEqual(ids[0], "getting-started")
         self.assertEqual(ids[-1], "about")
         headings = {}
-        for doc_id, title, joined, body in docs:
+        for doc_id, title, about, joined, body in docs:
             parsed = json.loads(body)
             self.assertEqual(parsed["title"], title)
             self.assertLess(len(body.encode("utf-8")), 64 * 1024)
             self.assertLessEqual(len(parsed["blocks"]), 400)
             headings[doc_id] = [b["heading"] for b in parsed["blocks"] if "heading" in b]
             self.assertEqual(joined, " · ".join(headings[doc_id]))
-        for doc_id, _, _, body in docs:
+            self.assertTrue(about == about.strip() and (about or doc_id == "about"), doc_id)  # what the list says it is for
+        for doc_id, *_, body in docs:
             for block in json.loads(body)["blocks"]:
                 for spans in [block.get("paragraph"), block.get("note")] + list(block.get("list", [])):
                     for span in spans or []:
@@ -150,6 +151,19 @@ class Bundled(unittest.TestCase):
                             self.assertIn(span["doc"], headings, doc_id)
                             if "heading" in span:
                                 self.assertIn(span["heading"], headings[span["doc"]], doc_id)
+
+    def test_the_licences_page_names_what_ships(self):
+        """Each part inside eldennet.dll has its row, at the version THIRD_PARTY.md gives it."""
+        page = (build.DOCS / "licences.md").read_text(encoding="utf-8")
+        ours = (build.ROOT / "THIRD_PARTY.md").read_text(encoding="utf-8")
+        rows = [[c.strip() for c in line.strip("|").split("|")] for line in page.splitlines() if line.startswith("| ")]
+        found = {row[0]: row[1] for row in rows}
+        for part, theirs in (("inja", "[inja]"), ("nlohmann/json", "[nlohmann/json]"), ("toml++", "[toml++]"),
+                             ("SQLite", "**SQLite "), ("Dear ImGui (its core alone)", "[Dear ImGui]"),
+                             ("GraceUI's connection files", "| GraceUI's `graceui-sys`")):
+            self.assertIn(part, found)
+            line = next((n for n in ours.splitlines() if theirs in n), "")
+            self.assertIn(found[part], line, part)
 
     def test_the_generated_file(self):
         self.assertEqual(build.OUTPUT.read_text(encoding="utf-8"), build.cpp(build.build()))

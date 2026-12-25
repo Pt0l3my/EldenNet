@@ -45,11 +45,16 @@ struct TypeMatch {
   friend bool operator==(const TypeMatch&, const TypeMatch&) = default;
 };
 
+// Whether those of a type live, or live in death (types.toml's `life`): the line of a fall tells it to one whose persona
+// `tells_dead`, and to nobody else. Unsaid: the type has no `life`, and no line says a word of it.
+enum class Life : std::uint8_t { Unsaid, Living, InDeath };
+
 struct NpcType {
   std::string id;     // "creature:troll", "card:godrick_soldier", "boss", "mount", ...
   std::string label;  // our own words
   NpcKind kind = NpcKind::Unknown;
   std::map<std::string, std::string, std::less<>> tags;  // race, faction: words of the file's [tags] (leads)
+  Life life = Life::Unsaid;
   TypeMatch match;
   std::size_t line = 0;
 
@@ -75,6 +80,12 @@ struct AllowSlots {
 
   friend bool operator==(const AllowSlots&, const AllowSlots&) = default;
 };
+
+// A persona's: its own slot, of the kind `named`.
+[[nodiscard]] AllowSlots persona_slots(std::string_view id);
+// A character profile's, across every NPC it binds (NPC §4.7): its own slot, of the kind `named` too.
+[[nodiscard]] AllowSlots character_slots(std::string_view id);
+[[nodiscard]] AllowSlots own_slots(std::string_view id);  // "mine:<id>", a character of the player's own
 
 // identity/types.toml's `[tags]` (O193): the words a `race` or a `faction` tag may take, each a list of distinct words.
 // The one reader of that table: TypeTable reads its own through it, and the knowledge model reads it alone (proposal
@@ -148,5 +159,18 @@ class TypeTable {
 // player's `allow` tables and the shipped defaults.
 [[nodiscard]] bool allowed(const TypeTable& types, const AllowTable& player, const AllowSlots& who, Allow key,
                            std::optional<Reaction> reaction = std::nullopt);
+
+// The same answer with where it stands, for the page that shows what a row inherits (PAGES §4.6.4): the level's key as
+// settings.toml's `[allow."…"]` writes it ("kind:humanoid", a type, a slot), and whether it is the shipped default's.
+// `by` is empty when no level says, or the kind is locked: off.
+struct AllowAnswer {
+  bool on = false;
+  std::string by;
+  bool shipped = false;
+
+  friend bool operator==(const AllowAnswer&, const AllowAnswer&) = default;
+};
+[[nodiscard]] AllowAnswer allow_answer(const TypeTable& types, const AllowTable& player, const AllowSlots& who,
+                                       Allow key, std::optional<Reaction> reaction = std::nullopt);
 
 }  // namespace en::core

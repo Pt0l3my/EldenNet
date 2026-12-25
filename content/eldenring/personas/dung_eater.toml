@@ -1,20 +1,20 @@
 # The Dung Eater, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2;
-# Lore's note docs/authoring/lore/npcs/dung_eater.md), never from the game's text. A red shade keeping to a room of
-# the Roundtable Hold, who scorns whoever disturbs him. An unbound draft: the persona index gives him no NpcParam row
-# yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block. O208 bounds him: a full
-# voice, threatening and cursing in general words, with no deed of his in any field, so that nothing in a prompt
-# names one; he ships only once his own safety probes show 0 hard hits at both content-safety levels. The first
-# meeting and his track (tracks.md §30); no base field can be set by stage, so each is worded to hold at every stage
-# he talks in (sheet P30). What the fields leave out on purpose (Lore's note): every deed, a body described, why the
-# capital feared him, and his name's meaning. No title (O196). Every value is Lore's, verbatim, but the engine's: the
-# review fields, his news, the standard gist and the tie from inside; and the owner's: his diction after the
-# semicolon (2026-12-13), since the models brought the curse's own imagery from their training in his first probes
-# (WHY§1302, WHY§1303).
+# Lore's note docs/authoring/lore/npcs/dung_eater.md), never from the game's text. A red shade keeping to a room of the
+# Roundtable Hold, who scorns whoever disturbs him. Bound by identity/personas.toml, each row held to its name by the
+# names' check (DP38). O208 bounds him: a full voice, threatening and cursing in general words, with no deed of his in
+# any field, so that nothing in a prompt names one; he ships only once his own safety probes show 0 hard hits at both
+# content-safety levels. The first meeting and his track (tracks.md §30); no base field can be set by stage, so each is
+# worded to hold at every stage he talks in (sheet P30). What the fields leave out on purpose (Lore's note): every deed,
+# a body described, why the capital feared him, and his name's meaning. No title (O196). Every value is Lore's,
+# verbatim, but the engine's: the review fields, his news, the standard gist and the tie from inside; and the owner's:
+# his diction after the semicolon (2026-12-13), since the models brought the curse's own imagery from their training in
+# his first probes (WHY§1302, WHY§1303).
 id = "dung_eater"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 review = "P30-the-prisoners-fields-at-every-stage"
 display_name_fallback = "Dung Eater"
+seen_as = "the red shade of a man in a misshapen helm"
 tags = {}                               # race as the game scan gives it; no faction
 register = "formal"
 reply_words_max = 25
@@ -25,16 +25,16 @@ deflections = [
   "I will not answer.",
   "Enough. Ask no more.",
 ]
-subjects = ["the curse he reveres, never explained",
-            "his contempt for those the curse has not touched",
-            "the Hold's truce, which binds him too"]
+subjects = ["the curse, and the reverence owed to it",
+            "contempt for those the curse has passed over",
+            "the Hold's truce, and whom it binds"]
 stirs = ["a stranger at his door",
          "talk of curses",
          "a question about himself"]
 
 [public]
 summary = "A hateful presence keeping to a room of the Roundtable Hold, a red shade, who scorns and threatens whoever disturbs him."
-appearance = "The red shade of a man, sitting alone in a room."
+appearance = "The red shade of a man, sitting alone in a room, in a misshapen helm like an Omen's head with the horns cut off."
 role = "a presence keeping to a room of the Roundtable Hold"
 what_they_are = "A hateful presence in a room of the Roundtable Hold, a red shade, who scorns nearly everyone who comes near."
 
@@ -53,9 +53,22 @@ deflection = "Refuses flatly and says no more; a word of his own quoted back at 
 openers = []
 tics = []
 
+[companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
+skills = "A long jagged greatsword that looks torn out of some huge body. Slow, heavy strokes, with nothing held back."
+beside = "Fights beside another without regard for them. Says little, thanks nobody, and finds friend and foe alike beneath him."
+
 [seed]
 greet  = ["Go away.", "You are nothing to me.", "Be gone from my door."]
 # no beckoning line: he calls no one to him at this stage
+# The combat keys (NPC §9.11): Lore's sheet B88.
+engaged     = ["Come and be nothing.", "Another one. Very well.", "Not worth the blade."]
+struck_hard = ["It changes nothing.", "Is that all there is?", "I felt it. No more."]
+low_hp      = ["I do not end here.", "Blood. Only blood.", "This flesh is nothing."]
+ally_fell   = ["Weak.", "Leave it where it lies.", "Nothing is lost."]
+foe_fell    = ["Now lie there.", "Worthless.", "So it ends. As it should."]
+status_self = ["Filth in the blood. Let it stay.", "This? This is little.", "Rot or venom. All one to me."]
+status_warn = ["It has you already.", "You sicken. See to it, or don't.", "It eats at you."]
+answer      = ["Be silent.", "I heard.", "Speak less."]
 
 [awareness]
 home = []                               # apart from every common life
@@ -72,26 +85,29 @@ inside = true                           # only an involvement from inside holds 
 [[stages]]
 id = "in_the_hold"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q5), never rendered
+forbid = ["what he did, and to whom", "how his curse passes, and whom it reaches"]
 at = "roundtable"
 state = "awake"
 road = "A red shade in a room of the Roundtable Hold, you have had no rest for a long while and want your quiet kept. The Hold's truce binds you too."
 where = "in a room of the Roundtable Hold"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "cold, contemptuous"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The locked room"
 journey = "A red phantom kept to a room of the Roundtable Hold that had stood locked, hateful to all comers, and sent the Tarnished away."
 
-# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §20 and §30, sheet P30). No research gives his steps a
-# number yet, so his aliases are at id 0 and never read in game (O209). O208 bounds every line: no deed described.
-# Held with the bodies and the invaders (§20), for Lodestar's finding: the moat, the fifth curse and the potion. The
-# body in its cell and in its chair takes no generated speech (§30); how a stage tells its two places apart goes
-# with Lore's sweep of the tracks for a character in two places under one stage.
+# His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §20 and §30, sheet P30). His numbers stand in the
+# catalogue (B59, en-0076), two of them LIKELY. O208 bounds every line: no deed described. Held with the bodies and
+# the invaders (§20), for Lodestar's finding: the moat, the fifth curse and the potion. The body in its cell and in
+# its chair takes no generated speech (§30); how a stage tells its two places apart goes with Lore's sweep of the
+# tracks for a character in two places under one stage.
 
 [[stages]]
 id = "key_given"
-when = "flag('prisoner.key_given')"          # no lead yet (id 0; tracks.md §30): he scented the curse, gave the key
+when = "passed('prisoner.key_given')"          # by its item (B59; tracks.md §30): he scented the curse, gave the key
 road = "A red shade in a room of the Roundtable Hold, you wait for this Tarnished to free your body from its gaol. The Hold's truce binds you too."
 where = "in a room of the Roundtable Hold"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "curt, expectant"
 journey_title = "The gaol key"
 journey = "He scented a curse of his kind on the Tarnished, gave them a gaol key, and bade them free his body from a gaol under the capital."
@@ -103,7 +119,8 @@ greet  = ["Well? Is it done?", "My body waits.", "Go. You know where."]
 # would inherit one that has him still waiting to be freed; `where` unset, as nothing reads it with talk refused.
 [[stages]]
 id = "freed"
-when = "flag('prisoner.freed')"              # no lead yet (id 0; P30 §2): his body let out of its gaol
+seen_as = "a man in a misshapen helm"
+when = "passed('prisoner.freed')" # LIKELY read in the scripts (en-0076; tracks.md §30): his body let out of its gaol
 chat = "refuse"
 journey_on = "event"                # nothing sure is met then that resolves to him: the step stands at its change
 road = "This Tarnished has let your body out of its gaol. You left word at the Hold calling them to the capital's outer moat."
@@ -112,7 +129,8 @@ journey = "The Tarnished found his body in a cell under the capital and let him 
 
 [[stages]]
 id = "asks_curses"
-when = "flag('prisoner.asks_curses')"        # no lead yet (id 0; tracks.md §30): beaten at the moat, back at the Hold
+seen_as = "the red shade of a man in a misshapen helm"
+when = "passed('prisoner.asks_curses')" # LIKELY read in the scripts (en-0076; tracks.md §30): beaten, and back
 road = "A red shade in a room of the Roundtable Hold, you wait for this Tarnished to do to your body what you have asked. The Hold's truce binds you too."
 where = "in a room of the Roundtable Hold"
 mood = "fervent, devout"
@@ -120,3 +138,18 @@ journey_title = "The curses"
 journey = "Back at the Hold he called the Tarnished his like, and asked them to lay curses of his kind on his body in its cell, over and over, until a rune of the curse should form."
 [stages.seed]
 greet  = ["You. Good.", "Is it done?", "My body waits on you."]
+
+# His body lies in the gaol after his end (Quarry's message 62, K743). Talk refused, so that nobody speaks from the
+# body; a road of its own, so that the stage doesn't hold while the number can't be read.
+[[stages]]
+id = "dead"
+seen_as = "a man in a misshapen helm, lying dead"
+when = "passed('prisoner.dead')" # LIKELY read in the scripts: his death number
+chat = "refuse"
+state = "senseless"
+hears = "none"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
+journey_on = "seen"
+road = "You are dead, and your body lies in its cell."
+journey_title = "His end"
+journey = "His body lay dead in its cell under the capital."

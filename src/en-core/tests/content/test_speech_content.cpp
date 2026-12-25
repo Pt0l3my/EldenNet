@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "en/core/core.hpp"
+#include "en/core/content_parts.hpp"
 #include "en/core/speech_content.hpp"
 #include "../test_files.hpp"
 
@@ -129,6 +130,19 @@ TEST_CASE("a pack whose prompts or lexicon fail is refused, and the core keeps i
   e = refused(files);
   REQUIRE(e.size() == 1);
   CHECK(e[0].file == "lexicon/banned.toml");
+  // The light check's keys missing or malformed (O224).
+  files = content_with_overrides();
+  files.erase(std::remove_if(files.begin(), files.end(), [](const ContentFile& f) { return f.path == kLightPath; }),
+              files.end());
+  e = refused(files);
+  REQUIRE(e.size() == 1);
+  CHECK(e[0].file == "lexicon/lightcheck.toml");
+  CHECK(e[0].problem == "is missing");
+  files = content_with_overrides();
+  files.push_back(ContentFile{std::string(kLightPath), "format = 2\n", ContentOrigin::Override});
+  e = refused(files);
+  REQUIRE(e.size() == 1);
+  CHECK(e[0].problem == "format must be 1");
   // And a good pack loads again.
   CHECK(core.load_content(content_with_overrides(), Realm::Eval).empty());
 }
@@ -154,8 +168,9 @@ TEST_CASE("block 2's content lint: an error for shipped content and a test perso
   // The player's own record: a warning, and the pack loads; the persona still renders, under the hard cap.
   Core core;
   CHECK(core.load_content(with_heron(ContentOrigin::Override, false), Realm::Game).empty());
-  REQUIRE(core.content_warnings().size() == 1);
-  CHECK(core.content_warnings()[0].file == "personas/heron.toml");
+  // One warning of the record; speech.toml's own are of the characters whom the one-row index above leaves out.
+  CHECK(std::count_if(core.content_warnings().begin(), core.content_warnings().end(),
+                      [](const ContentError& e) { return e.file != "identity/speech.toml"; }) == 1);
   CHECK(mentions(core.content_warnings(), "personas/heron.toml", "past its cap of 120"));
   REQUIRE(core.directory().find("heron").has_value());
   pack = load_content(with_heron(ContentOrigin::Override, false));
@@ -225,5 +240,64 @@ TEST_CASE("O193: block 2 says what it is, in the summary's place; block 3 whom i
   text = text_of(record);
   CHECK(text.find("What you are:") == std::string::npos);
   CHECK(text.find("Whom you serve:") == std::string::npos);
+  // A child's profile keeps courting out of its talk, by a line of block 3; no one else's says a word of it.
+  CHECK(text.find("You are a child.") == std::string::npos);
+  record["young"] = true;
+  CHECK(text_of(record).find("You are a child. Courting, kissing and the like are not for you: you never take up such "
+                             "talk, whoever starts it") != std::string::npos);
   CHECK(text.find("A patient fisher of the river bend.") != std::string::npos);
+}
+
+TEST_CASE("one load names every error: a prompt's cap and a seed's rule together, not the first kind alone") {
+  std::vector<ContentFile> files = builtin_content();
+  const auto change = [&files](std::string_view path, std::string_view from, const std::string& to) {
+    const auto f = std::find_if(files.begin(), files.end(), [&](const ContentFile& x) { return x.path == path; });
+    REQUIRE(f != files.end());
+    const std::size_t at = f->text.find(from);
+    REQUIRE(at != std::string::npos);
+    f->text.replace(at, from.size(), to);
+  };
+  std::string words;  // few words and many tokens: within the field's own limit, past block 2's
+  for (int i = 0; i < 13; ++i) words += "immeasurably-immeasurably-immeasurably ";
+  change("personas/bernahl.toml", "appearance = \"", "appearance = \"" + words);
+  change("archetypes/demi_human.toml", "\"Shiny one! Get it!\"", "\"One. Two. Three. Four. Five.\"");
+  const auto parts = make_content(files, Realm::Game);
+  REQUIRE_FALSE(parts.has_value());
+  const auto names = [&](std::string_view file, std::string_view problem) {
+    return std::any_of(parts.error().begin(), parts.error().end(), [&](const ContentError& e) {
+      const std::string s = describe(e);
+      return s.find(file) != std::string::npos && s.find(problem) != std::string::npos;
+    });
+  };
+  CHECK(names("personas/bernahl.toml", "block 2"));
+  CHECK(names("archetypes/demi_human.toml", "seed rule 6"));
+}
+
+TEST_CASE("the shipped child says so in its own prompt, and of the others only the young one on her ruin does") {
+  auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  const Persona* bairn = pack->persona("jar_bairn");
+  REQUIRE(bairn != nullptr);
+  CHECK(bairn->resolved(0).value("young", false));
+  for (const Persona& p : pack->personas) {
+    CAPTURE(p.id);
+    CHECK(p.resolved(0).value("young", false) == (p.id == "jar_bairn" || p.id == "aureliette"));
+  }
+}
+
+TEST_CASE("the shipped light check's keys: every persona a row of the shipped index, each with a key (O224)") {
+  const std::vector<ContentFile> files = builtin_content();
+  const auto light = std::find_if(files.begin(), files.end(), [](const ContentFile& f) { return f.path == kLightPath; });
+  REQUIRE(light != files.end());
+  const auto list = parse_light(light->text);
+  REQUIRE(list.has_value());
+  CHECK(list->personas.size() >= 40);
+  const auto index = std::find_if(files.begin(), files.end(),
+                                  [](const ContentFile& f) { return f.path == "identity/personas.toml"; });
+  REQUIRE(index != files.end());
+  for (const auto& [id, keys] : list->personas) {
+    CAPTURE(id);
+    CHECK(index->text.find("id = \"" + id + "\"") != std::string::npos);
+    CHECK_FALSE(keys.empty());
+  }
 }

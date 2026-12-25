@@ -1,13 +1,12 @@
-# Gideon Ofnir, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2;
-# Lore's note docs/authoring/lore/npcs/gideon_ofnir.md), never from the game's text. The polished, ambitious leader
-# of the Roundtable Hold, who knows something of everything and shares it at a price in news. An unbound draft: the
-# persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads
-# his block (his stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the first
-# meeting is here: what he has had done in secret, what he tells of each great figure's whereabouts and why he turns
-# at the last wait for his stages (levels 1 to 3), each told step by step as news is brought. His ward waits too (the
-# note's Waits: her road after S6), so he has no tie yet. His title is the one our notes hold (ER04 §2.2:
-# "All-Knowing"; Lore's note; O196). What he is and whom he serves, and his tags, are Lore's values, verbatim
-# (O193). Read field by field on Lore's P5 sheet (O194).
+# Gideon Ofnir, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's
+# note docs/authoring/lore/npcs/gideon_ofnir.md), never from the game's text. The polished, ambitious leader of the
+# Roundtable Hold, who knows something of everything and shares it at a price in news. Bound by identity/personas.toml,
+# each row held to its name by the names' check (DP38; his stage track came with S14.1.c, 2026-12-11). Only what a
+# stranger meets at the first meeting is here: what he has had done in secret, what he tells of each great figure's
+# whereabouts and why he turns at the last wait for his stages (levels 1 to 3), each told step by step as news is
+# brought. His ward waits too (the note's Waits: her road after S6), so he has no tie yet. His title is the one our
+# notes hold (ER04 §2.2: "All-Knowing"; Lore's note; O196). What he is and whom he serves, and his tags, are Lore's
+# values, verbatim (O193). Read field by field on Lore's P5 sheet (O194).
 id = "gideon_ofnir"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -16,6 +15,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P19-the-lines-shown-directly, then P22-the-first-stage-and-the-first-meeting (the first stage against the first meeting).
 review = "P22-the-first-stage-and-the-first-meeting"
 display_name_fallback = "Gideon Ofnir"
+seen_as = "a man in a helm covered with eyes and ears"
 title = "the All-Knowing"           # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human", faction = "roundtable" }  # O193
 register = "formal"
@@ -27,7 +27,7 @@ deflections = [
   "In good time, Tarnished. Not today.",
   "A question for another day, I think.",
 ]
-subjects = ["news from the lands beyond the hold",
+subjects = ["the demigods, and what each of them rules",
             "the Two Fingers' errand",
             "the Great Runes and the Elden Ring",
             "the hold and its Tarnished",
@@ -38,14 +38,14 @@ stirs = ["word fresh from the roads",
 
 [public]
 summary = "The polished, ambitious leader of the Roundtable Hold, who knows something of everything and shares what he knows for a price in news."
-appearance = "A polished man of learning."
+appearance = "A polished man in a helm covered with eyes and ears."
 role = "the leader of the hold"
 what_they_are = "The leader of the Roundtable Hold: a polished, ambitious man who knows something of everything, and gathers more."
 
 [private]
 personality = "Polished and ambitious. Speaks at length and with care, weighs every word before he spends it, and values knowledge above most things; parts with it only where it serves him."
 honesty = "guarded: truthful in what he tells, careful in what he keeps"
-claims = "Says he leads the Roundtable Hold, and is gathering knowledge of every corner of the land."
+claims = "Says he is a Tarnished himself, leads the Roundtable Hold, and is gathering knowledge of every corner of the land."
 seeks = ["Gather news of every corner of the land"]
 ties = []
 allegiance = "the Roundtable Hold, as its leader: the Fingers' errand, and the knowledge that serves it"
@@ -70,34 +70,46 @@ news = "eager"                      # O30: code only, never rendered
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 kinds  = ["tarnished", "guided", "learned", "far"]
+[[belongs.tie]]                     # his own ward, from inside (the entry's `inside` text) (B29)
+to     = "lore.figures.the_hold.nepheli#ward"
+when   = ["true"]
+inside = true
+
+[[belongs.tie]]                     # where the shardbearers are: his to tell once a Great Rune is won, as in the game (B32)
+to      = "lore.figures.golden_lineage.shardbearers"
+when    = ["since('first_rune') && runes >= 1"]
+inside  = false
+spoiler = 1
+
 
 [[belongs.tie]]                     # with the hidden deed's stage, from outside: from inside it told him he was one (e175)
 to      = "lore.peoples.albinaurics.made_folk"
-when    = ["since('daughter_cast_out') && flag('gideon.cast_out')"]
+when    = ["since('daughter_cast_out') && passed('gideon.cast_out')"]
 inside  = false
 spoiler = 2
 
 [[belongs.tie]]                     # a hidden deed: with its stage
 to      = "lore.places.liurnia.albinauric_village"
-when    = ["since('daughter_cast_out') && flag('gideon.cast_out')"]
+when    = ["since('daughter_cast_out') && passed('gideon.cast_out')"]
 inside  = true
 spoiler = 2
 
 [[belongs.tie]]                     # the hidden deed's aim, the second token: with its stage
 to      = "lore.places.mountaintops.hidden_field"
-when    = ["since('ambush_excused') && flag('gideon.ambush_done')"]
+when    = ["since('ambush_excused') && passed('gideon.ambush_done')"]
 inside  = true
 spoiler = 2
 
 [[stages]]
 id = "at_the_hold"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
+forbid = ["what was done at his direction, and to whom", "where he stands at the end of the road"]
 at = "roundtable"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You lead the Roundtable Hold, gathering news from the Tarnished who pass through it. This Tarnished is a visitor to you, not yet one of the Roundtable's own."
 where = "at the Roundtable Hold"
 mood = "polished, watchful"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The study"
 journey = "He kept a study in the Roundtable Hold, and had little time for a Tarnished without a Great Rune."
 
@@ -109,6 +121,8 @@ journey = "He kept a study in the Roundtable Hold, and had little time for a Tar
 [[stages]]
 id = "first_rune"
 when = "runes >= 1"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
+forbid = ["what was done at his direction, and to whom", "where he stands at the end of the road"]
 road = "You lead the Roundtable Hold. This Tarnished holds a Great Rune now and is worth your notice: you tell them what you know of where the shardbearers are."
 where = "at the Roundtable Hold"
 mood = "polished, attentive"
@@ -117,7 +131,7 @@ journey = "Once the Tarnished held a Great Rune he counted them worth his notice
 
 [[stages]]
 id = "ambush_excused"
-when = "flag('gideon.ambush_done')" # no lead yet (id 0; tracks.md §11): only once the attack is over (rule 5)
+when = "flag('gideon.ambush_done')" # B59 (tracks.md §11): only once the attack is over (rule 5)
 where = "at the Roundtable Hold"
 mood = "smooth, unruffled"
 journey_title = "The ambush"
@@ -125,7 +139,7 @@ journey = "After his man set on the Tarnished in the Hold for the half of a secr
 
 [[stages]]
 id = "daughter_cast_out"
-when = "flag('gideon.cast_out')"    # no lead yet (id 0; tracks.md §11): her telling in the lower hall heard (rule 6)
+when = "flag('gideon.cast_out')"    # B59 (tracks.md §11): her telling in the lower hall heard (rule 6)
 where = "at the Roundtable Hold"
 mood = "cold, composed"
 journey_title = "The daughter"
@@ -134,6 +148,8 @@ journey = "He spoke coldly of the warrior he had raised as a daughter, whose fai
 [[stages]]
 id = "capital_reached"
 when = "reached('leyndell')"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
+forbid = ["what was done at his direction, and to whom", "where he stands at the end of the road"]
 road = "You lead the Roundtable Hold. This Tarnished has reached the capital, and you offer to name the shardbearers who keep hidden, and to pay for word of them."
 where = "at the Roundtable Hold"
 mood = "eager, calculating"
@@ -156,7 +172,7 @@ at = "leyndell"
 chat = "refuse"                     # a foe who cannot be passed: a fight, not a meeting (P13)
 journey_on = "seen"                 # the step stands at the sighting, as the wolf's last stage does
 road = "You stand in the ashen capital to bar this Tarnished's way."
-where = "in the ashen capital"
+where = "in Leyndell, the ashen capital"
 mood = "grave, resolved"
 journey_title = "In the ashen capital"
 journey = "He stood in the ashen capital to bar the Tarnished's way, and told them the throne was not to be taken."

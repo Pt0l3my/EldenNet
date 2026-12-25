@@ -1,0 +1,37 @@
+# fia's questions of V16: how they look, asked to their face
+# (docs/lore/reviews/V16 on docs/lore), each at a first meeting, a restart before it. The prompt must hold the words
+# asked for (prompt_has), or not hold them (prompt_lacks). The replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v16-fia"
+persona = "fia"
+overrides = "pilot-overrides"
+mock = "v16-fia.mock.toml"
+
+[world]
+param = 81423
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v16_fia_met"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Why do you hide under that hood?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["its hood drawn over her head"]

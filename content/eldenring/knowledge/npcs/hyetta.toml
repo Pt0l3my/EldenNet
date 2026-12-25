@@ -4,9 +4,19 @@
 schema = 1
 npc    = "hyetta"
 drafted = "assisted"
-review  = "P15-the-castle-and-the-headland"
+# Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P15-the-castle-and-the-headland.
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after R2-a-line-for-each-hole.
+review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, her own road (tracks.md §12): each opened by a stage of her persona's track ----
+
+# The fruit (level 0; sheet R2, line 8): by touch and taste, "berry" so as not to carry its own noun.
+[[segment]]
+id      = "fruit"
+block   = "self"
+when    = ["during('by_the_cliffs')"]
+spoiler = 0
+text    = "The fruit you know only by touch and taste, small and soft like a berry; when you eat one, the light you follow seems nearer."
 
 # The far light (level 1).
 [[segment]]
@@ -20,7 +30,7 @@ text    = "This Tarnished gave you the fruit you asked for. It lets you see a fa
 [[segment]]
 id      = "told"
 block   = "self"
-when    = ["since('told') && flag('hyetta.told')"]
+when    = ["since('told') && passed('hyetta.told')"]
 spoiler = 1
 lexicon = ["Fingers"]
 text    = "This Tarnished has told you what the fruit is: human eyes. It sickened you. Then you took it as the reason you can follow the light, and as the price of becoming a maiden of the Fingers."
@@ -50,4 +60,4 @@ block   = "self"
 when    = ["since('maiden')"]
 spoiler = 3
 lexicon = ["Three", "Fingers"]
-text    = "This Tarnished has taken the flame from the Three Fingers, and you are maiden to its bearer. You have one last thing to say to this Tarnished, and then your part is done."
+text    = "You are maiden to the flame's bearer, this Tarnished. One last thing is left to say, the word of the Three Fingers: all was one; its breaking into lives was a mistake, the root of all pain; their lord must melt it back."

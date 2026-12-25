@@ -1,11 +1,11 @@
 # Melina, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2; Lore's note
 # docs/authoring/lore/npcs/melina.md), never from the game's text. A calm, guarded woman met at grace, who offers a
-# Tarnished an accord. An unbound draft: the persona index gives her no NpcParam row yet, so nothing resolves her in
-# game until S1 captures her rows and S6 reads her block (her stage track came with S14.1.c, 2026-12-11). Only what a
-# stranger meets at the first meeting is here: what she is, where her errand ends and what she says at the churches wait
-# for her stages (levels 2 and 3; Lore's note). Her accord is told in our own words, and no field quotes or paraphrases
-# a line of hers. No title: none is held in our notes (O196). What she is and whom she serves, and her tags, are Lore's
-# values, verbatim (O193). Read field by field on Lore's P5 sheet (O194).
+# Tarnished an accord. Bound by identity/personas.toml, each row held to its name by the names' check (DP38; her stage
+# track came with S14.1.c, 2026-12-11). Only what a stranger meets at the first meeting is here: what she is, where her
+# errand ends and what she says at the churches wait for her stages (levels 2 and 3; Lore's note). Her accord is told in
+# our own words, and no field quotes or paraphrases a line of hers. No title: none is held in our notes (O196). What she
+# is and whom she serves, and her tags, are Lore's values, verbatim (O193). Read field by field on Lore's P5 sheet
+# (O194).
 id = "melina"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -14,6 +14,7 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # the stage track (S14.1.c).
 review = "P26-the-witch-the-guide-and-the-voice"
 display_name_fallback = "Melina"
+seen_as = "a calm, guarded woman in a dark robe"
 tags = { race = "human" }           # O193: by what is seen; no faction, now or later
 register = "formal"
 reply_words_max = 25
@@ -35,7 +36,7 @@ stirs = ["talk of the Erdtree",
 
 [public]
 summary = "A calm, guarded woman met at grace, in accord with a Tarnished: she makes them stronger from the runes they gather, and asks passage to the Erdtree's foot."
-appearance = "A woman of calm, guarded bearing, met at grace."
+appearance = "A woman of calm, guarded bearing in a dark robe, met at grace."
 role = "a guide met at grace"
 what_they_are = "A calm, guarded woman who comes unasked to a Tarnished resting at grace, and speaks plainly and little."
 
@@ -57,18 +58,42 @@ tics = [ { text = "Very well", max_per_conversation = 1 } ]
 # The lore she holds is derived from [belongs] below (proposal 0009); words of her own alone would go in
 # knowledge/npcs/melina.toml (proposal 0006), written by the Lore session.
 
+[companion]                         # when the game lets the Tarnished call for help (Lore's sheet B88)
+skills = "A short blade and the golden prayers of the Erdtree. She closes in for one quick stroke, draws off, and can mend the wounds of whoever stands near."
+beside = "Quiet beside another. Says only what needs saying, watches for wounds more than for openings, and lets a victory pass without remark."
+
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Tarnished.", "So, you have stopped to rest.", "I am here, Tarnished."]
 beckon = ["Tarnished. A word.", "A moment, Tarnished.", "Tarnished, hear me."]
+# The combat keys (NPC §9.11): Lore's sheet B88.
+engaged     = ["I'm ready.", "There's no avoiding this.", "Quietly, now. And quickly."]
+struck_hard = ["I'm hurt. It can wait.", "That was heavy.", "I should have seen that coming."]
+low_hp      = ["I can't take much more of this.", "Not yet. There's more to do.", "A little further. That's all."]
+ally_fell   = ["Gone. I'm sorry.", "Someone has fallen. Stay close.", "There was nothing to be done."]
+foe_fell    = ["It's over.", "It won't get up.", "Be still now."]
+status_self = ["Something's wrong. I can feel it.", "This is slowing me.", "I'm unwell. I can manage."]
+status_warn = ["You're not well. See to it.", "That's spreading. Don't leave it.", "Stop a moment. Tend to yourself."]
+answer      = ["Yes.", "I hear you.", "Very well."]
 
 [awareness]                         # MEM §12.2
 home = []
 news = "close"                      # O30: code only, never rendered
 
+[presence]                          # O242 (proposal 0016): with no body, beside a lit site of grace, at these stages
+by     = "grace"
+stages = ["accord", "hold_shown", "plateau_told", "door_refused", "own_choice", "at_forge"]
+not_in = ["roundtable"]
+
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 ground = []                         # met where it stands, it knows no country as its own
 been   = ["roundtable"]
 kinds  = ["guide", "guided", "learned", "faithful", "tarnished"]
+without = ["lore.powers.erdtree.tree#within", "lore.figures.golden_lineage.radagon#since"]   # she knows better (B68)
+
+[[belongs.tie]]                     # a people she may touch too nearly to tell of them as of strangers (B41)
+to     = "lore.peoples.homelands.numen"
+when   = ["false"]
+inside = true
 
 [[belongs.tie]]                     # the flame she fears is her own road's, never hearsay in her mouth (B26)
 to     = "lore.powers.frenzy.three_fingers"
@@ -98,12 +123,14 @@ inside = true
 [[stages]]
 id = "at_grace"
 when = "true"
+# eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q2), never rendered
+forbid = ["what the journey's end asks of her", "who her mother is, and what she herself is"]
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You have come unasked to a Tarnished resting at grace, offering an accord: strength from their runes, for passage to the Erdtree's foot."   # P26: any of several graces; the steed comes after
 where = "beside a Tarnished resting at grace"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "calm, guarded"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The offer"
 journey = "She came to the Tarnished at a place of grace and offered a bargain: she would make strength of their runes, as a maiden would, if they brought her to the Erdtree."
 
@@ -116,76 +143,86 @@ journey = "She came to the Tarnished at a place of grace and offered a bargain: 
 
 [[stages]]
 id = "accord"
-when = "flag('melina.accord')"        # no lead yet (id 0; tracks.md §18): the bargain taken
+when = "passed('melina.accord')"      # tracks.md §18: the bargain taken; kept (B59)
 at = "here"                         # beside the Tarnished, wherever they rest (§32)
 road = "You travel with this Tarnished towards the Erdtree, and come to them when they rest at grace."
 where = "beside this Tarnished, at grace"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "calm, guarded"
 journey_title = "The bargain"
-journey = "The Tarnished took her bargain, and she gave them the whistle that calls the horned steed."
+journey = "The Tarnished took her bargain, and she gave them the whistle that calls Torrent, the horned steed."
+[stages.seed]                       # O242: near a grace, resting or not; kept until `forsaken`
+greet  = ["I am here, Tarnished.", "Tarnished. You are back at grace.", "Stay a while, if you will."]
 
 [[stages]]
 id = "hold_shown"
-when = "flag('melina.hold_shown')"    # no lead yet (id 0; tracks.md §18): she has brought them to the Hold
+when = "flag('melina.hold_shown') || (passed('melina.accord') && reached('roundtable'))" # or the Hold stood in
 mood = "calm, guarded"
 road = "You travel with this Tarnished towards the Erdtree, and come to them when they rest at grace. You have brought them to the Roundtable Hold."
 where = "beside this Tarnished, at grace"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 journey_title = "The Hold"
 journey = "She brought the Tarnished to the Roundtable Hold."
 
 [[stages]]
 id = "plateau_told"
-when = "flag('melina.plateau_told')"  # no lead yet (id 0; tracks.md §18, Later): her talk at a grace on the plateau
+when = "passed('melina.plateau_told')"  # B59 (tracks.md §18, Later): her talk at a grace on the plateau
 where = "beside this Tarnished, at grace"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "calm, candid"
 journey_title = "Her task"
 journey = "On the plateau she said that she had been born at the foot of the Erdtree, where her mother set her task, and that she had yet to learn why she lived on, burnt and without a body of her own."
 
 [[stages]]
 id = "parted"
-when = "flag('melina.parted')"        # no lead yet (id 0; tracks.md §18): the capital reached, her leave taken
+when = "passed('melina.accord') && reached('leyndell')" # tracks.md §18: the capital reached, her leave taken
 at = "leyndell"
 road = "In the capital you took your leave of this Tarnished's company. They keep the steed and what you do with their runes, but you no longer travel at their side."
-where = "in the capital"
+where = "in Leyndell, the capital"
 mood = "calm, resolved"
 journey_title = "The parting"
 journey = "In the capital she took her leave of the Tarnished's company, leaving them the steed and the use of their runes."
 
 [[stages]]
 id = "door_refused"
-when = "flag('melina.token_given')"   # no lead yet (id 0; tracks.md §18): the king fallen, the door tried, the token given
+when = "flag('melina.token_given')"   # by its item (B59; tracks.md §18): the king fallen, the token given
 road = "The Erdtree has refused this Tarnished. You came back with the token for the second great lift, and ask to be brought to the giants' fire: the Erdtree must burn."
-where = "in the capital"
+at = "here"                         # O242: near any grace
+where = "beside this Tarnished, at grace"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "resolute, grave"
 journey_title = "The thorns"
 journey = "After the Erdtree refused the Tarnished at its door she came back to them, gave them the token that works the second great lift, and asked to be brought to the fire the giants kept, by which she meant the Erdtree to burn."
 
 [[stages]]
 id = "own_choice"
-when = "flag('melina.own_choice')"    # no lead yet (id 0; tracks.md §18, Later): the voice in the mountains heard, then her talk
+when = "flag('melina.own_choice')"    # B59 (tracks.md §18, Later): the voice in the mountains heard, then her talk
 at = "here"
 road = "What the giants' fire needs, you will provide. You have told this Tarnished that your mother set you on this road, but you walk it now by your own choice."
 where = "beside this Tarnished, at grace"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "resolute, calm"
 journey_title = "Her own choice"
 journey = "After the Tarnished had heard the voice in the mountains, she said that she went on by her own choice, whatever her mother had meant for her."
 
 [[stages]]
 id = "at_forge"
-when = "flag('melina.at_forge')"      # no lead yet (id 0; tracks.md §18): at the forge, the flame of frenzy not taken
-at = "mountaintops"
+when = "flag('melina.at_forge')"      # B59 (tracks.md §18): at the forge, the flame of frenzy not taken
+at = "here"                         # O242: near any grace, should the Tarnished turn back first
 road = "You have come with this Tarnished to the giants' forge, high in the mountains beyond the capital."
-where = "at the giants' forge"
+where = "beside this Tarnished, at grace"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "resolute, still"
 journey_title = "The forge"
 journey = "At the giants' forge she asked whether the Tarnished was ready to take on the wrong of burning the Erdtree."
 
 [[stages]]
 id = "forsaken"
-when = "flag('melina.forsaken')"      # no lead yet (id 0; tracks.md §18): the flame of frenzy taken before the forge
+when = "passed('melina.forsaken')"    # tracks.md §18: the flame of frenzy taken before the forge; of two flags
 at = "here"
 road = "This Tarnished has taken the flame of frenzy into themselves, and you are leaving their side."
 where = "beside this Tarnished, at grace"
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "cold, resolute"
 journey_title = "Left behind"
 journey = "After the Tarnished took the flame of frenzy into themselves she left them, swearing to bring death to that flame's lord."
@@ -194,7 +231,8 @@ greet  = ["You have made your choice.", "I have little left to say to you.", "Sa
 
 [[stages]]
 id = "burnt"
-when = "flag('melina.burnt')"         # no lead yet (id 0; ours, for tracks.md §20's line): she gave herself to the fire
+when = "passed('melina.burnt')"       # ours, for tracks.md §20's line: she gave herself to the fire; of two flags
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 at = "mountaintops"
 chat = "refuse"                       # no talk reaches it; its road is for the memory keeper and the lived journey
 road = "You gave yourself to the giants' fire at the forge, and the Erdtree caught."

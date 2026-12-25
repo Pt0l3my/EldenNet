@@ -1,8 +1,10 @@
 // The tester's task list (tasks.hpp): the order, the timers, the key, the Marks.
 #include <doctest.h>
 
+#include "en/gal/job_file.hpp"
 #include "en/launcher/tasks.hpp"
 #include "en/proto/watch.hpp"
+#include "job_files_text.hpp"
 
 using namespace en::launcher;
 
@@ -159,6 +161,93 @@ TEST_CASE("tasks: with a pace every wait is that long and the tester's tasks con
   CHECK_FALSE(list.tick(900'000).changed);  // the last task waits for the watch's end, paced or not
   CHECK(list.end(30'000).changed);
   CHECK(list.finished());
+}
+
+TEST_CASE("tasks: a pace keeps to its own schedule however late each turn of the loop comes") {
+  std::vector<Task> tasks;
+  for (int i = 0; i < 6; ++i) tasks.push_back({TaskKind::Wait, "wait", "", 30, true, ""});
+  tasks.push_back({TaskKind::End, "quit", "", 0, false, ""});
+  TaskList list(tasks);
+  list.set_pace(8);
+  list.start(1'000);
+  // Every turn comes 130 ms after the task was due: the n-th task still ends at n paces from the start, not at
+  // n paces and n lates.
+  for (std::uint64_t n = 1; n <= 6; ++n) {
+    const std::uint64_t due = 1'000 + n * 8'000;
+    CHECK_FALSE(list.tick(due - 1).changed);
+    const auto c = list.tick(due + 130);
+    CHECK(c.changed);
+    CHECK(c.mark);
+    CHECK(c.task == n - 1);
+  }
+  CHECK_FALSE(list.tick(900'000).changed);  // the last task waits for the watch's end
+}
+
+TEST_CASE("tasks: a pace's milliseconds more lengthen every paced task, on the same schedule") {
+  std::vector<Task> tasks;
+  for (int i = 0; i < 6; ++i) tasks.push_back({i % 2 == 0 ? TaskKind::Wait : TaskKind::Do, "t", "", 30, true, ""});
+  tasks.push_back({TaskKind::End, "quit", "", 0, false, ""});
+  TaskList list(tasks);
+  list.set_pace(8, 100);
+  list.start(1'000);
+  // The n-th task ends 8.1 s times n after the start, waits and the tester's tasks alike, however late the turn.
+  for (std::uint64_t n = 1; n <= 6; ++n) {
+    const std::uint64_t due = 1'000 + n * 8'100;
+    CHECK_FALSE(list.tick(due - 1).changed);
+    CHECK(list.tick(due + (n % 2 == 0 ? 0 : 190)).changed);
+  }
+  CHECK(list.rows(60'000).front().seconds == 8);  // the panel's figure stays the pace's whole seconds
+  // No pace, no more: the milliseconds count for nothing without one.
+  TaskList plain({{TaskKind::Wait, "one", "", 10, false, ""}, {TaskKind::End, "quit", "", 0, false, ""}});
+  plain.set_pace(0, 100);
+  plain.start(0);
+  CHECK_FALSE(plain.tick(9'999).changed);
+  CHECK(plain.tick(10'000).changed);
+}
+
+TEST_CASE("tasks: a paced task tells when it is due, and nothing is due without a pace or for the round's own") {
+  TaskList list({{TaskKind::Round, "round", "", 0, false, ""},
+                 {TaskKind::Do, "do", "", 0, true, ""},
+                 {TaskKind::Wait, "wait", "", 30, true, ""},
+                 {TaskKind::End, "quit", "", 0, false, ""}});
+  CHECK(list.paced_due_ms() == 0);  // not started
+  list.set_pace(8, 100);
+  list.start(1'000);
+  CHECK(list.paced_due_ms() == 0);  // the round's own task: the pace does not end it
+  CHECK(list.round_step(5'000).changed);
+  CHECK(list.paced_due_ms() == 13'100);
+  CHECK_FALSE(list.tick(13'099).changed);
+  CHECK(list.tick(13'100).changed);  // woken at its time: no lateness
+  CHECK(list.paced_due_ms() == 21'200);
+  CHECK(list.tick(21'205).changed);
+  CHECK(list.paced_due_ms() == 0);  // the last task waits for the watch's end
+  TaskList plain({{TaskKind::Wait, "one", "", 10, false, ""}, {TaskKind::End, "quit", "", 0, false, ""}});
+  plain.start(0);
+  CHECK(plain.paced_due_ms() == 0);  // no pace: the loop keeps its own turns
+}
+
+TEST_CASE("tasks: a pace whose turn comes more than half a pace late lets the schedule slip, with no burst") {
+  std::vector<Task> tasks;
+  for (int i = 0; i < 3; ++i) tasks.push_back({TaskKind::Wait, "wait", "", 30, true, ""});
+  tasks.push_back({TaskKind::End, "quit", "", 0, false, ""});
+  TaskList list(tasks);
+  list.set_pace(8);
+  list.start(0);
+  CHECK(list.tick(8'000 + 4'000).changed);        // half a pace late, to the millisecond: still on schedule
+  CHECK_FALSE(list.tick(15'999).changed);
+  CHECK(list.tick(16'000 + 20'000).changed);      // twenty seconds late: the third counts from now
+  CHECK_FALSE(list.tick(36'000 + 7'999).changed);
+  CHECK(list.tick(36'000 + 8'000).changed);
+}
+
+TEST_CASE("tasks: without a pace a wait's next task counts from when the wait was seen to end") {
+  TaskList list({{TaskKind::Wait, "one", "", 10, false, ""},
+                 {TaskKind::Wait, "two", "", 10, false, ""},
+                 {TaskKind::End, "quit", "", 0, false, ""}});
+  list.start(0);
+  CHECK(list.tick(10'400).changed);
+  CHECK_FALSE(list.tick(20'399).changed);
+  CHECK(list.tick(20'400).changed);
 }
 
 TEST_CASE("tasks: the survey's list (plan 1): one character, a stand, a look around, a kill; five marks") {
@@ -889,6 +978,86 @@ TEST_CASE("tasks: the events (plan 17): the reader's eight marks, three talks, t
   }
   CHECK(marks == 8);
   CHECK(tasks[9].title == "Talk to the smith again");
+}
+
+TEST_CASE("tasks: the families (plan 18): one talk, then each family of menu held ten seconds between two marks") {
+  const std::vector<Task> tasks = read_tasks(18);
+  REQUIRE(tasks.size() == 19);
+  CHECK(tasks.front().kind == TaskKind::Round);
+  CHECK(tasks.back().kind == TaskKind::End);
+  int marks = 0, holds = 0;
+  for (std::size_t i = 0; i < tasks.size(); ++i) {
+    if (tasks[i].mark) ++marks;
+    if (tasks[i].kind == TaskKind::Wait && tasks[i].seconds == 10) {
+      // A hold is ten seconds, ends with a mark, and follows a task the tester confirms with one.
+      ++holds;
+      CHECK(tasks[i].mark);
+      REQUIRE(i > 0);
+      CHECK(tasks[i - 1].kind == TaskKind::Do);
+      CHECK(tasks[i - 1].mark);
+    }
+    // Keyboard and mouse only, and nothing of the subtitles.
+    CHECK(tasks[i].detail.find("ontroller") == std::string::npos);
+    CHECK(tasks[i].detail.find("ubtitle") == std::string::npos);
+  }
+  CHECK(marks == 15);  // the round's spans: before the first mark and after each of fifteen
+  CHECK(holds == 5);   // the NPC's menu, a page of it, the shop, the main menu, the map
+  CHECK(tasks[3].title == "Talk to the smith");
+  CHECK(tasks[4].button == "His menu is open");
+}
+
+TEST_CASE("tasks: the foes watch (plan 19): no task but the wait at the title and the end, and no mark") {
+  const std::vector<Task> tasks = read_tasks(19);
+  REQUIRE(tasks.size() == 2);
+  CHECK(tasks.front().kind == TaskKind::Round);
+  CHECK(tasks.back().kind == TaskKind::End);
+  for (const Task& t : tasks) {
+    CHECK_FALSE(t.mark);
+    CHECK(t.seconds == 0);
+  }
+  CHECK(tasks.back().detail.find("no time limit") != std::string::npos);
+}
+
+TEST_CASE("tasks: a job file's steps between the wait at the title and the end, word for word, with the marks it has") {
+  namespace job = en::gal::job;
+  for (const std::string_view text : {std::string_view(kP50Tables), std::string_view(kP50Place),
+                                      std::string_view(kP50Great), std::string_view(kP50Settings),
+                                      std::string_view(kP51Names), std::string_view(kP51Character),
+                                      std::string_view(kP51Great)}) {
+    const auto file = job::read_job(text, job::ReadOptions{true});
+    REQUIRE(file.has_value());
+    CAPTURE(file->id);
+    const std::vector<Task> tasks = job_tasks(*file);
+    REQUIRE(tasks.size() == file->steps.size() + 2);
+    CHECK(tasks.front().kind == TaskKind::Round);
+    CHECK(tasks.back().kind == TaskKind::End);
+    std::uint32_t marks = 0;
+    for (std::size_t i = 0; i < file->steps.size(); ++i) {
+      CAPTURE(i);
+      const job::Step& step = file->steps[i];
+      const Task& task = tasks[i + 1];
+      CHECK(task.title == step.title);
+      CHECK(task.mark == step.mark);
+      marks += task.mark ? 1 : 0;
+      if (step.wait) {
+        CHECK(task.kind == TaskKind::Wait);
+        CHECK(task.seconds == step.seconds);
+        CHECK_FALSE(task.detail.empty());  // the program's own words where the file has none
+        CHECK((step.detail.empty() || task.detail == step.detail));
+      } else {
+        CHECK(task.kind == TaskKind::Do);
+        CHECK(task.mark);
+        CHECK(task.detail == step.detail);
+        CHECK(task.button == step.button);
+        CHECK_FALSE(task.button.empty());
+      }
+      CHECK(task.detail.find("ontroller") == std::string::npos);
+    }
+    CHECK(marks == file->marks());
+    CHECK((file->end_detail.empty() || tasks.back().detail == file->end_detail));
+  }
+  // A plan with no list of its own (one retired, or not known) is the first rounds'; no option lets one through.
+  CHECK(read_tasks(20).size() == read_tasks(0).size());
 }
 
 TEST_CASE("tasks: the reader (plan 16): three talks, the third with subtitles off, eight marks, nothing after") {

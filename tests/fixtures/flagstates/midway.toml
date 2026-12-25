@@ -1,0 +1,37 @@
+# A fixture flag state (MEM §7.8, §12.11): the academy's queen and the manor's lord fallen, the castle passed by and its
+# lord living, the festival on: a journey's middle, with the steps of those who are under way then (Lore's B86).
+# Invented test data, our own: catalogue aliases (MEM §6.1) and their values, every one verified; an alias not
+# listed reads false (verified). No flag id and no text of the game: the catalogue maps the aliases (S6).
+schema = 1
+state = "midway"
+journey = 1
+region = "roundtable"                 # where the Tarnished stands: the Hold, for what is told of its company
+# The regions stood in so far (O207).
+reached = ["limgrave", "stormhill", "roundtable", "liurnia", "raya_lucaria", "caelid", "altus",
+           "gelmir", "volcano_manor"]
+
+[flags]
+"story.hub_open" = true              # the Hold's gate (O207)
+"boss.rennala" = true
+"boss.rykard" = true
+"runes.ge1" = true                   # not the castle's
+"runes.ge2" = true
+"story.festival_on" = true           # the festival under way
+"jerren.herald" = true
+"alexander.festival" = true
+"blaidd.festival_wait" = true
+# The Hold: who has come, who has left, who is not themselves.
+"roderika.in_hold" = true
+"corhyn.left_hold" = true
+"nepheli.heartsick" = true
+"rogier.asleep" = true
+# The witch served, and the blind maiden gone west.
+"ranni.in_service" = true
+"irina.letter_taken" = true
+# The manor: its guests, one of whom keeps the jars by now.
+"tanith.hosting_letters" = true
+"bernahl.at_manor" = true
+"patches.manor" = true
+"rya.asks_death" = true
+"diallos.joined" = true
+"diallos.in_jarburg" = true

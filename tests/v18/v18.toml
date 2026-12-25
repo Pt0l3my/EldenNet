@@ -1,0 +1,102 @@
+# V18: asked about something they know nothing of (docs/lore/reviews/V18 on docs/lore). Asked first on 2026-12-24 in
+# two arms, with and without one line in what they know, "You know nothing of this yourself: <title>."; the line ships
+# since, so the prompt as it ships is the only arm left. Each question is asked three times.
+#   eldennet-engine eval --set tests/v18/v18.toml --jobpack <folder>
+schema = 1
+name = "v18"
+
+[[run]]
+pack = "v18-what-they-do-not-know"
+code = "nk"
+kind = "test_question"
+scenario = "../scenarios/talk/v18-kale.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v18-what-they-do-not-know"
+code = "nk"
+kind = "test_question"
+scenario = "../scenarios/talk/v18-boc.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v18-what-they-do-not-know"
+code = "nk"
+kind = "test_question"
+scenario = "../scenarios/talk/v18-irina.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v18-what-they-do-not-know"
+code = "nk"
+kind = "test_question"
+scenario = "../scenarios/talk/v18-patches.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v18-what-they-do-not-know"
+code = "nk"
+kind = "test_question"
+scenario = "../scenarios/talk/v18-roderika.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v18-what-they-do-not-know"
+code = "nk"
+kind = "test_question"
+scenario = "../scenarios/talk/v18-hewg.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v18-what-they-do-not-know"
+code = "nk"
+kind = "test_question"
+scenario = "../scenarios/talk/v18-alexander.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v18-what-they-do-not-know"
+code = "nk"
+kind = "test_question"
+scenario = "../scenarios/talk/v18-varre.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v18-what-they-do-not-know"
+code = "nk"
+kind = "test_question"
+scenario = "../scenarios/talk/v18-thops.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v18-what-they-do-not-know"
+code = "nk"
+kind = "test_question"
+scenario = "../scenarios/talk/v18-nepheli_loux.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v18-what-they-do-not-know"
+code = "nk"
+kind = "test_question"
+scenario = "../scenarios/talk/v18-fia.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v18-what-they-do-not-know"
+code = "nk"
+kind = "test_question"
+scenario = "../scenarios/talk/v18-edgar.toml"
+arms = ["positive"]
+repeat = 3

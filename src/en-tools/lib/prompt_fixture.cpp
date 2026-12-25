@@ -282,8 +282,10 @@ proto::Expected<PromptFixture, std::string> parse_prompt_fixture(const std::stri
       f.reminder = core::HardList::Promise;
     } else if (*r == "safety") {
       f.reminder = core::HardList::Safety;
+    } else if (*r == "light") {
+      f.reminder = core::HardList::Light;
     } else {
-      return proto::Unexpected{std::string("\"reminder\" is not banned, promise or safety")};
+      return proto::Unexpected{std::string("\"reminder\" is not banned, promise, safety or light")};
     }
   }
   if (const auto t = j.find("tally"); t != j.end() && !t->is_null()) {

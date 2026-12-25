@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -37,6 +38,7 @@ inline constexpr std::string_view kName = "EldenNet";
 inline constexpr std::uint32_t kBannerKey = 1;    // the banner's notice (D134)
 inline constexpr std::uint32_t kBadgeKey = 2;     // the pause badge's
 inline constexpr std::uint32_t kContentKey = 5;   // the content's problems (3 and 4 are the toasts', surfaces.hpp)
+inline constexpr std::uint32_t kSetupKey = 6;     // First light's invitation, once on a first run (setup.hpp)
 inline constexpr std::uint32_t kKeyF11 = 0x7A;    // VK_F11: the debug view's default (D155)
 inline constexpr std::uint32_t kKeyPause = 0x13;  // VK_PAUSE: the Mark's, the launcher's own key (O90)
 inline constexpr std::string_view kActionView = "debug-view";
@@ -86,6 +88,7 @@ struct Options {
   // banner path registers it for the game's view alone: the browser never gets it when the gate or the safety step
   // fails (PAGES §4.4, GraceUI §7.2 item 1).
   std::uint32_t space_views = 0;
+  bool closed = false;  // the game is closed (O76): the space's pages are off_game_pages()
   // The conversation's surfaces (chat.hpp; WHY§364, part C): the talk and skip hotkeys, the lower third, the chat box,
   // the hint and the toasts. `fonts` reads GraceUI's own font files from GraceUI's folder, those of the type connect
   // chooses (chat.hpp); empty, the surfaces draw GraceUI's notices' face.
@@ -133,7 +136,18 @@ class Overlay {
   // The conversation's surfaces, or null (not asked for, or a cap missing).
   [[nodiscard]] Surfaces* surfaces() noexcept { return surfaces_.get(); }
   // GraceUI's wait handle for EldenNet's events (a Win32 HANDLE, ABI 1.5's wake_event, D212), or null: T6 waits on it.
-  [[nodiscard]] void* wake() const noexcept { return surfaces_ ? surfaces_->wake() : nullptr; }
+  // The surfaces', and with the game closed, where there are none, the connection's own.
+  [[nodiscard]] void* wake() const noexcept { return surfaces_ ? surfaces_->wake() : wake_; }
+  // The browser view as GraceUI serves it (D408, ABI 1.22; cap "browser-view"): the port, 0 while it is not served, and
+  // this PC's browser tabs on it, at most a second old. Zeros from a GraceUI without it, and once GraceUI has gone.
+  struct Served {
+    std::uint32_t port = 0;
+    std::uint32_t tabs = 0;
+  };
+  [[nodiscard]] Served served() noexcept;
+  // The end with the game closed (D408): GraceUI's settings written, its server closed and the port free as it answers
+  // GRACEUI_OK; nothing of this connection works after it. In the game GraceUI refuses. T6 alone calls it.
+  GraceUiStatus stop_serving() noexcept;
 
   // The banner: one notice under EldenNet's key, shown until replaced (duration 0); a new text replaces it in place and
   // an empty one withdraws it. The same text again calls nothing. Works in the notice-only mode too.
@@ -152,6 +166,8 @@ class Overlay {
   // A notice of its own under `key` (not the banner's, the badge's or the toasts'), shown for `duration_ms`: the
   // content's problems (NPC §4.7). Works in the notice-only mode too.
   GraceUiStatus note(std::uint32_t key, std::string_view text, std::uint32_t duration_ms) noexcept;
+  // GraceUI writes the menu's own key for {menu_key} in a notice (D393; ABI 1.21, cap "notice-keys").
+  [[nodiscard]] bool names_menu_key() const noexcept { return caps_menu_key_; }
   // The Mark's hotkey, Pause, registered now (connected, with the hotkeys cap): GRACEUI_OK once registered and bound;
   // GRACEUI_UNBOUND once registered but unbound (D164: another mod's hotkey took Pause first), a success that carries
   // its id: the launcher's Pause then stays the Mark, and only a bound Mark asks for it. Asked again, it answers the
@@ -178,6 +194,8 @@ class Overlay {
       std::uint32_t height = 0;
     };
     std::vector<Captured> captured;
+    // How the portrait asked for beside the box went (GRACEUI_PICTURE_*, D434), the newest, where one was told.
+    std::optional<std::uint32_t> portrait;
   };
   // Polls every event waiting, passing over any kind it does not use: hotkeys (an odd count of F11 presses toggles the
   // view; the Mark's are counted; a change of either on GraceUI's Hotkeys page, D210, read again, bound or not) and,
@@ -196,6 +214,9 @@ class Overlay {
   // GraceUI with its reply handle, once: step does it every wake, and the DLL once it has made a request, so that an
   // answer is not held until the next wake. Its count; nothing once GraceUI has gone.
   std::uint32_t answer_later(Space& space);
+  // The answer to a map's tile the space put off (Space::tile), once: its pixels as GraceUI takes them (D297, an image
+  // tile's), or none. Whether GraceUI took it: past its ten seconds it does not, and the view asks again.
+  bool answer_tile(std::uint64_t reply, std::span<const std::uint8_t> pixels) noexcept;
   // The overlay's own code faulted (ffi_guard tripped): the box's input given back at once.
   void fault() noexcept;
   // The journey's pictures (S14.3.e; WHY§1129; GraceUI D369, ABI 1.17): whether GraceUI offers them (its "pictures"
@@ -205,7 +226,13 @@ class Overlay {
   // crop_of), taken at a later frame: GRACEUI_OK with `ticket`, whose end a later step gives in Step::captured;
   // GRACEUI_BUSY (three wait: this moment's picture is dropped, never asked again, GR31a), _REFUSED, _INACTIVE;
   // GRACEUI_NOT_YET where GraceUI offers no pictures. Never from a present callback (T6 alone calls it).
-  GraceUiStatus capture(std::string_view key, const std::optional<Crop>& crop, std::uint64_t& ticket) noexcept;
+  // With `panel` (where portraits()), it is kept so that it can be drawn beside the box too (GRACEUI_CAPTURE_PANEL).
+  GraceUiStatus capture(std::string_view key, const std::optional<Crop>& crop, std::uint64_t& ticket,
+                        bool panel = false) noexcept;
+  // Whether GraceUI can draw a kept picture in EldenNet's own panels (D434, ABI 1.23, its cap "panel-picture"): the
+  // portrait beside the box (O243). `show` asks for the one the model names, at the size the box gives it, once each
+  // time either changes, and lets it go with the box; a step takes how it went.
+  [[nodiscard]] bool portraits() const noexcept { return caps_portraits_ && pictures(); }
   // The mod's pictures whose keys start with `prefix` (a journey's, `j<journey>.`) deleted at once, its captures
   // waiting under it ended `failed`; GRACEUI_NOT_YET where GraceUI offers no pictures.
   GraceUiStatus forget_pictures(std::string_view prefix) noexcept;
@@ -234,6 +261,14 @@ class Overlay {
   bool caps_world_ = false;
   bool caps_hotkeys_ = false;
   bool caps_log_ = false;  // has_cap("log") and the table covers it (D323)
+  bool caps_menu_key_ = false;  // has_cap("notice-keys") (D393)
+  bool caps_served_ = false;  // has_cap("browser-view") and the table covers browser_view and stop_serving (D408)
+  void* wake_ = nullptr;      // GraceUI's wait handle without the surfaces (the game closed)
+  void follow_portrait(const proto::ChatBox& box) noexcept;
+  std::string portrait_key_;         // the portrait asked for, none when empty, at this side in pixels
+  std::uint32_t portrait_side_ = 0;
+  std::uint64_t portrait_id_ = 0;    // GraceUI's texture for it, the same at every ask
+  bool caps_portraits_ = false;      // has_cap("panel-picture") and the table covers show_picture (D434)
   bool caps_pictures_ = false;  // has_cap("pictures") and the table covers capture and forget_pictures (D369)
   bool lost_ = false;
   // GraceUI's refusals, as last written to its log.

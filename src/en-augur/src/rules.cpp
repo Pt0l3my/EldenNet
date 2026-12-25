@@ -15,7 +15,7 @@ namespace en::augur {
 
 namespace {
 
-constexpr std::array<PayloadInfo, 34> kPayloads = {{
+constexpr std::array<PayloadInfo, 35> kPayloads = {{
     {PayloadId::Place, "place", "PlaceEntered", {"place_id", ""}},
     {PayloadId::BossStart, "boss_start", "BossFightStarted", {"fight_id", ""}},
     {PayloadId::BossOutcome, "boss_outcome", "BossFightEnded", {"fight_id", ""}},
@@ -49,7 +49,8 @@ constexpr std::array<PayloadInfo, 34> kPayloads = {{
     {PayloadId::IdleNear, "idle_near", "IdleNear", {"", ""}},
     {PayloadId::CameNear, "came_near", "CameNear", {"", ""}},
     {PayloadId::AutonomyTick, "autonomy_tick", "AutonomyTick", {"", ""}},
-    {PayloadId::NativeLine, "native_line", "NativeLineHeard", {"", ""}},
+    {PayloadId::NativeLineEnded, "native_line_ended", "NativeLineHeard", {"", ""}},
+    {PayloadId::NativeLineStarted, "native_line_started", "NativeLineHeard", {"", ""}},
 }};
 
 constexpr std::string_view kPriorityKey = "priority";
@@ -562,7 +563,10 @@ void read_rule(const toml::table& t, std::size_t n, const RuleFile& file, const 
   } else if (kind) {
     builder = payload_for_kind(kind_name(*kind));
     if (!builder) {
-      const std::string_view why = waits_for(*kind);
+      // A kind with more than one builder needs its payload named, whatever else it waits for.
+      const bool built = std::any_of(kPayloads.begin(), kPayloads.end(),
+                                     [&](const PayloadInfo& p) { return p.kind == kind_name(*kind); });
+      const std::string_view why = built ? std::string_view() : waits_for(*kind);
       r.error(t.get("emits"), "emits", why.empty() ? std::string("needs its payload named")
                                                    : *emits + " is not emitted by this build: it waits for " + std::string(why));
       ok = false;

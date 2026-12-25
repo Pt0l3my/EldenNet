@@ -3,7 +3,9 @@
 // breakers on real faults, the inert task, the commands and the render feed. Everything in the world is invented.
 #include <doctest.h>
 
+#include <array>
 #include <cmath>
+#include <limits>
 #include <memory>
 
 #include "rig_gal.hpp"
@@ -80,7 +82,7 @@ TEST_CASE("backend: in the world, every group's fields come from the world as th
   CHECK(p.save_slot == 2);
   CHECK(p.deaths == 3);
   CHECK(p.play_time_ms > 1500);
-  CHECK(p.gear.left_weapon == 1001000);
+  CHECK(p.gear == en::proto::Gear{1000000, 1001000, 1002000, 1003000, 1004000, 1005000});
   CHECK(p.pos == std::array<float, 3>{100.0f, 5.0f, 200.0f});
   CHECK_FALSE(p.riding);
   CHECK(s.session.role == en::proto::MultiplayRole::Host);
@@ -88,7 +90,7 @@ TEST_CASE("backend: in the world, every group's fields come from the world as th
   CHECK(s.session.player_set_len == 1);
   CHECK(s.life.screen == en::proto::Screen::InGame);
   CHECK(s.ui.hud == en::proto::HudState::Default);
-  CHECK(s.ui.subtitles_on);
+  CHECK(s.ui.subtitles_on == std::optional<bool>(true));
   CHECK_FALSE(s.ui.talk_cam);
   CHECK_FALSE(s.ui.popup_talk_id.has_value());
   REQUIRE(s.boss.bars.size() == 1);
@@ -168,6 +170,315 @@ TEST_CASE("backend: the main player's lock is a handle; nothing and all ones are
   CHECK(r.io.last().player->locked_on->raw == 0xFFF0'0000'DEAD'BEEFull);
 }
 
+TEST_CASE("backend: who felled a character is read beside its death, apart from who last struck it") {
+  Running r;
+  r.start();
+  r.w.world();
+  r.run(1.0, 60);
+  const std::uint64_t me = r.w.mem.get<std::uint64_t>(r.w.player + 0x8);
+  const std::uint64_t foe = r.w.mem.get<std::uint64_t>(r.w.npcs.front() + 0x8);
+  const auto front = [&]() -> const en::proto::Chr& {
+    const auto& chars = r.io.last().chars;
+    const auto it = std::find_if(chars.begin(), chars.end(), [&](const en::proto::Chr& c) { return c.handle.raw == foe; });
+    REQUIRE(it != chars.end());
+    return *it;
+  };
+  REQUIRE(r.io.last().player.has_value());
+  CHECK_FALSE(r.io.last().player->felled_by.has_value());
+  CHECK_FALSE(front().felled_by.has_value());
+  // A blow alone fills the one, a death the other, and all ones is no one.
+  r.w.mem.put<std::uint64_t>(r.w.npcs.front() + 0x28, me);
+  r.w.mem.put<std::uint64_t>(r.w.player + 0x60, ~std::uint64_t{0});
+  r.run(0.5, 60);
+  CHECK(front().last_hit_by.has_value());
+  CHECK_FALSE(front().felled_by.has_value());
+  CHECK_FALSE(r.io.last().player->felled_by.has_value());
+  r.w.mem.put<std::uint64_t>(r.w.npcs.front() + 0x60, me);
+  r.w.mem.put<std::uint64_t>(r.w.player + 0x60, foe);
+  r.run(0.5, 60);
+  REQUIRE(front().felled_by.has_value());
+  CHECK(front().felled_by->raw == me);
+  REQUIRE(r.io.last().player->felled_by.has_value());
+  CHECK(r.io.last().player->felled_by->raw == foe);
+}
+
+TEST_CASE("backend: a build with no place for who last struck reads the fight, and says that it is not known") {
+  const auto told = [](bool strikers) {
+    WorldOptions o;
+    o.strikers = strikers;
+    Running r(o);
+    r.start();
+    r.w.world();
+    const std::uint64_t me = r.w.mem.get<std::uint64_t>(r.w.player + 0x8);
+    r.w.mem.put<std::uint64_t>(r.w.npcs.front() + 0x28, me);
+    r.w.mem.put<std::uint64_t>(r.w.player + 0x28, me);
+    r.run(1.0, 60);
+    CHECK(state_of(r, Group::Combat) == GroupState::Ok);  // the group reads either way
+    const auto& s = r.io.last();
+    CHECK(s.health.strikers_known == strikers);
+    REQUIRE(s.player.has_value());
+    CHECK(s.player->last_hit_by.has_value() == strikers);
+    CHECK(std::any_of(s.chars.begin(), s.chars.end(), [](const auto& c) { return c.last_hit_by.has_value(); }) == strikers);
+  };
+  told(true);
+  told(false);
+}
+
+TEST_CASE("backend: solo play is judged by what the layout carries of the three, and always by the player set (O230)") {
+  // The three as the layout carries them, one bit each: the role, the own world, the lobby.
+  for (int carried = 0; carried < 8; ++carried) {
+    CAPTURE(carried);
+    WorldOptions o;
+    o.role = (carried & 1) != 0;
+    o.my_world = (carried & 2) != 0;
+    o.lobby = (carried & 4) != 0;
+    Running r(o);
+    r.start();
+    r.w.world();
+    r.run(0.5, 60);
+    const auto& s = r.io.last();
+    CHECK(state_of(r, Group::Session) == GroupState::Ok);
+    CHECK(s.session.carries_role == o.role);
+    CHECK(s.session.carries_my_world == o.my_world);
+    CHECK(s.session.carries_lobby == o.lobby);
+    // What it doesn't carry stays as nothing read.
+    CHECK(s.session.role == (o.role ? en::proto::MultiplayRole::Host : en::proto::MultiplayRole::Unknown));
+    CHECK(s.session.is_my_world == o.my_world);
+    CHECK(s.session.lobby == (o.lobby ? en::proto::LobbyState::None : en::proto::LobbyState::Unknown));
+    CHECK(s.session.player_set_len == 1);
+    CHECK(s.player.has_value());
+    CHECK(r.task.backend().last_mode() == ReadMode::Full);
+    // Another in the set: no solo play, whatever the layout carries; and solo again once they have gone.
+    const std::uint64_t roster = r.w.instance("characters");
+    const std::uint64_t set = r.w.mem.get<std::uint64_t>(roster + 0x38);
+    r.w.mem.put<std::uint64_t>(set + 0x8, r.w.npcs.front());
+    r.run(0.3, 60);
+    CHECK(r.io.last().session.player_set_len == 2);
+    CHECK_FALSE(r.io.last().player.has_value());
+    CHECK(r.task.backend().last_mode() == ReadMode::Dormant);
+    CHECK(state_of(r, Group::Session) == GroupState::Ok);
+    r.w.mem.put<std::uint64_t>(set + 0x8, 0);
+    r.run(0.3, 60);
+    CHECK(r.io.last().player.has_value());
+    // One it carries that reads otherwise: no solo play. One it doesn't carry isn't looked at.
+    const std::uint64_t save = r.w.instance("save_data");
+    const std::uint64_t sheet = r.w.mem.get<std::uint64_t>(save + 0x20);
+    const auto other = [&](bool asked, std::uint64_t at, std::uint8_t to) {
+      const auto was = r.w.mem.get<std::uint8_t>(at);
+      r.w.mem.put<std::uint8_t>(at, to);
+      r.run(0.3, 60);
+      CHECK(r.io.last().player.has_value() == !asked);
+      r.w.mem.put<std::uint8_t>(at, was);
+      r.run(0.3, 60);
+      CHECK(r.io.last().player.has_value());
+    };
+    other(o.role, sheet + 0x13, 2);
+    other(o.my_world, sheet + 0x14, 0);
+    other(o.my_world, sheet + 0x14, 7);  // no value the layout allows
+    other(o.lobby, r.w.instance("session") + 0x8, 1);
+    // A value it carries and names no meaning of, or cannot read: a fault of the group, and never solo.
+    r.w.mem.put<std::uint8_t>(sheet + 0x13, 99);
+    r.w.mem.put<std::uint8_t>(r.w.instance("session") + 0x8, 99);
+    r.run(0.1, 60);
+    CHECK(r.io.last().player.has_value() == (!o.role && !o.lobby));
+  }
+}
+
+TEST_CASE("backend: a sign of solo play the layout carries but the reader cannot use turns the session off (O230)") {
+  // Another kind than the reader's: no absence, so the group has a gap and nothing passes for solo.
+  FakeWorld w;
+  const std::string mine = "is_my_world = { off = 0x14, ty = \"u8\"";
+  const std::size_t at = w.layout.find(mine);
+  REQUIRE(at != std::string::npos);
+  w.layout.replace(at, w.layout.find('\n', at) - at, "is_my_world = { off = 0x14, ty = \"f32\", group = \"session\" }");
+  const Discovery d = discovered(w);
+  CHECK_FALSE(d.has(Group::Session));
+  CHECK_FALSE(d.ready());
+  CHECK(d.bound().carries(roles::Fld::MyWorld));
+  CHECK(d.bound().field(roles::Fld::MyWorld) == nullptr);
+}
+
+TEST_CASE("backend: who struck the player last comes from the talk record, where the layout places it (K401)") {
+  // As the game's table has it: no place for last_hit_by in a character, and one in the talk record for the player's.
+  WorldOptions o;
+  o.strikers = false;
+  FakeWorld w(o);
+  w.layout +=
+      "\n[class.talk_world]\ncopy_size = 0x48\nstatus = \"confirmed\"\n[class.talk_world.fields]\n"
+      "record = { off = 0x40, ty = \"ptr\", group = \"ui\" }\n"
+      "\n[class.talk_record]\ncopy_size = 0\nstatus = \"confirmed\"\n[class.talk_record.fields]\n"
+      "player_struck_by = { off = 0x508, ty = \"handle\", far = true, group = \"combat\" }\n";
+  DiscoveryOptions options;
+  options.static_slots.emplace_back("talk_world", static_cast<std::uint32_t>(w.at("st_talk_world") - w.base));
+  const auto gated = gate_image(*w.sys, w.builds);
+  REQUIRE(gated.has_value());
+  const auto d = discover(*w.sys, *gated, w.patterns, w.layout, options);
+  REQUIRE(d.has_value());
+  REQUIRE(d->ready());
+  FakeIo io;
+  GalTask task(*w.sys, *d, io);
+  REQUIRE(install_task(*w.sys, *d, task).has_value());
+  const auto run = [&](int ticks) {
+    for (int i = 0; i < ticks; ++i) {
+      w.advance_play(16);
+      w.sys->tick(16'667);
+    }
+  };
+  w.world();
+  run(60);
+  // No record yet: the player's striker is not known, which is not "no one".
+  REQUIRE(io.last().player.has_value());
+  CHECK_FALSE(io.last().health.strikers_known);
+  CHECK_FALSE(io.last().health.player_striker_known);
+  CHECK_FALSE(io.last().player->last_hit_by.has_value());
+  const std::uint64_t owner = w.mem.alloc(0x100), record = w.mem.alloc(0x600);
+  w.mem.put<std::uint64_t>(w.at("st_talk_world"), owner);
+  w.mem.put<std::uint64_t>(owner + 0x40, record);
+  w.mem.put<std::uint64_t>(record + 0x508, ~std::uint64_t{0});  // no one has
+  run(30);
+  CHECK(io.last().health.player_striker_known);
+  CHECK_FALSE(io.last().player->last_hit_by.has_value());
+  const std::uint64_t foe = w.mem.get<std::uint64_t>(w.npcs.front() + 0x8);
+  w.mem.put<std::uint64_t>(record + 0x508, foe);
+  run(30);
+  CHECK(io.last().health.player_striker_known);
+  CHECK_FALSE(io.last().health.strikers_known);  // the others' still have no place
+  REQUIRE(io.last().player->last_hit_by.has_value());
+  CHECK(io.last().player->last_hit_by->raw == foe);
+  // At a load nothing is read, and what was read before isn't kept.
+  w.loading();
+  run(30);
+  CHECK_FALSE(io.last().health.player_striker_known);
+}
+
+TEST_CASE("backend: without the area's own number the place group reads the time of day, and names no place") {
+  for (const bool numbered : {true, false}) {
+    CAPTURE(numbered);
+    WorldOptions o;
+    o.place_id = numbered;
+    Running r(o);
+    r.start();
+    r.w.world();
+    r.run(1.0, 60);
+    CHECK(state_of(r, Group::Place) == GroupState::Ok);
+    REQUIRE(r.io.last().clock.has_value());
+    CHECK(r.io.last().clock->h == 9);
+    REQUIRE(r.io.last().place.has_value());
+    CHECK(r.io.last().place->place_id.has_value() == numbered);
+  }
+}
+
+TEST_CASE("backend: a character that reels says so, the player and those near") {
+  Running r;
+  r.start();
+  r.w.world();
+  r.run(0.5, 60);
+  REQUIRE(r.io.last().player.has_value());
+  CHECK_FALSE(r.io.last().player->reels);
+  for (const auto& c : r.io.last().chars) CHECK_FALSE(c.reels);
+  const auto reaction = [&](std::uint64_t chr) {
+    const auto parts = r.w.mem.get<std::uint64_t>(chr + r.d.bound().field(roles::Fld::ChrParts)->off);
+    return r.w.mem.get<std::uint64_t>(parts + 0x10);
+  };
+  r.w.mem.put<std::int32_t>(reaction(r.w.player) + 0x4, 1);
+  r.w.mem.put<std::int32_t>(reaction(r.w.npcs.front()) + 0x4, 3);
+  r.run(0.3, 60);
+  REQUIRE(r.io.last().player.has_value());
+  CHECK(r.io.last().player->reels);
+  const std::uint64_t handle = r.w.mem.get<std::uint64_t>(r.w.npcs.front() + 0x8);
+  std::size_t reeling = 0;
+  for (const auto& c : r.io.last().chars) {
+    reeling += c.reels ? 1 : 0;
+    CHECK(c.reels == (c.handle.raw == handle));
+  }
+  CHECK(reeling == 1);
+  r.w.mem.put<std::int32_t>(reaction(r.w.player) + 0x4, 0);
+  r.run(0.3, 60);
+  CHECK_FALSE(r.io.last().player->reels);
+}
+
+TEST_CASE("backend: an all-ones handle is no one: not who last struck, and not a boss bar") {
+  // As with the lock (the twenty-third round): all ones is no handle. Who last struck reads as nothing rather than
+  // as an attacker unseen, and an empty bar slot reading all ones is no phantom bar holding the boss fight open.
+  Running r;
+  r.start();
+  r.w.world();
+  r.w.mem.put<std::uint64_t>(r.w.player + 0x28, ~std::uint64_t{0});
+  r.run(1.0, 60);
+  REQUIRE(r.io.last().player.has_value());
+  CHECK_FALSE(r.io.last().player->last_hit_by.has_value());
+  const std::uint64_t near = r.w.mem.get<std::uint64_t>(r.w.npcs.front() + 0x8);
+  r.w.mem.put<std::uint64_t>(r.w.player + 0x28, near);
+  r.run(0.5, 60);
+  REQUIRE(r.io.last().player.has_value());
+  REQUIRE(r.io.last().player->last_hit_by.has_value());
+  CHECK(r.io.last().player->last_hit_by->raw == near);
+  const std::uint64_t hud = r.w.instance("hud");
+  r.w.mem.put<std::uint64_t>(hud + 0x20, ~std::uint64_t{0});  // the second slot, empty, reads all ones
+  r.run(0.5, 60);
+  REQUIRE(r.io.last().boss.bars.size() == 1);
+  CHECK(r.io.last().boss.bars[0].name_id == 9100);
+  r.w.mem.put<std::uint64_t>(hud + 0x10, ~std::uint64_t{0});
+  r.run(0.5, 60);
+  CHECK(r.io.last().boss.bars.empty());
+  CHECK_FALSE(r.io.last().boss.active);
+}
+
+TEST_CASE("backend: a layout without the journey's number or the banner's reads the first journey and no banner") {
+  // The same world, on its third journey with a banner up, through the whole layout and through one that lacks both.
+  for (const bool whole : {true, false}) {
+    CAPTURE(whole);
+    FakeWorld w;
+    if (!whole) {
+      for (const std::string_view field : {"\nng_level = ", "\nbanner_id = "}) {
+        const std::size_t from = w.layout.find(field);
+        REQUIRE(from != std::string::npos);
+        w.layout.erase(from, w.layout.find('\n', from + 1) - from);
+      }
+    }
+    const Discovery d = discovered(w);
+    REQUIRE(d.ready());
+    FakeIo io;
+    GalTask task(*w.sys, d, io);
+    REQUIRE(install_task(*w.sys, d, task).has_value());
+    w.world();
+    w.mem.put<std::uint32_t>(w.instance("save_data") + 0x18, 2);
+    w.mem.put<std::int32_t>(w.instance("hud") + 0xC, 5);
+    for (int i = 0; i < 120; ++i) w.sys->tick(kFrame);
+    CHECK(task.backend().book().state(Group::Player) == GroupState::Ok);
+    CHECK(task.backend().book().state(Group::Ui) == GroupState::Ok);
+    REQUIRE(io.last().player.has_value());
+    CHECK(io.last().player->ng_lvl == (whole ? 2 : 0));
+    CHECK(io.last().ui.banner == (whole ? std::optional<std::uint16_t>(5) : std::nullopt));
+  }
+}
+
+TEST_CASE("backend: a layout with no place for the subtitles' setting says that it was not read, never that it is off") {
+  for (const int kept : {0, 1, 2}) {  // the setting on, off, and no place for it, as in a layout that is not whole yet
+    CAPTURE(kept);
+    FakeWorld w;
+    if (kept == 2) {
+      const std::size_t link = w.layout.find("\nsettings = ");
+      REQUIRE(link != std::string::npos);
+      w.layout.erase(link, w.layout.find('\n', link + 1) - link);
+      const std::size_t from = w.layout.find("\n[class.settings]");
+      REQUIRE(from != std::string::npos);
+      w.layout.erase(from, w.layout.find("\n[", from + 1) - from);
+    }
+    const Discovery d = discovered(w);
+    REQUIRE(d.ready());
+    FakeIo io;
+    GalTask task(*w.sys, d, io);
+    REQUIRE(install_task(*w.sys, d, task).has_value());
+    w.world();
+    if (kept == 1) w.mem.put<std::uint8_t>(w.mem.get<std::uint64_t>(w.instance("save_data") + 0x28) + 0x3, 0);
+    for (int i = 0; i < 120; ++i) w.sys->tick(kFrame);
+    CHECK(task.backend().book().state(Group::Ui) == GroupState::Ok);
+    REQUIRE(io.last().player.has_value());
+    CHECK(io.last().ui.subtitles_on == (kept == 2 ? std::nullopt : std::optional<bool>(kept == 0)));
+  }
+}
+
 TEST_CASE("backend: the main player's death is its health at nothing; the dead bit is the world's characters' alone") {
   // The twentieth round in the game (WHY§655, §657): the main player's health read nothing for eleven seconds with
   // the bit that marks a dead character of the world clear in every frame. So the player's death is read from its
@@ -199,7 +510,7 @@ TEST_CASE("backend: the main player's death is its health at nothing; the dead b
   r.w.mem.put<std::int32_t>(vitals + 0x0, before);
   r.run(0.5, 60);
   CHECK_FALSE(r.io.last().player->dead);
-  // A character of the world: dead by the bit, whatever its health reads; and not dead without it at no health.
+  // A character of the world: dead by the bit and its health at nothing, and by neither alone.
   const std::uint64_t npc = r.w.npcs[0];
   const std::uint64_t npc_parts = r.w.mem.get<std::uint64_t>(npc + 0x30);
   const std::uint64_t npc_vitals = r.w.mem.get<std::uint64_t>(npc_parts + 0x0);
@@ -213,9 +524,13 @@ TEST_CASE("backend: the main player's death is its health at nothing; the dead b
   r.w.mem.put<std::uint8_t>(npc + 0x21, static_cast<std::uint8_t>(r.w.mem.get<std::uint8_t>(npc + 0x21) | 0x20));
   r.run(0.5, 60);
   REQUIRE(of() != nullptr);
+  CHECK(of()->hp.cur != 0);
+  CHECK_FALSE(of()->dead);
+  r.w.mem.put<std::int32_t>(npc_vitals + 0x0, 0);
+  r.run(0.5, 60);
+  REQUIRE(of() != nullptr);
   CHECK(of()->dead);
   r.w.mem.put<std::uint8_t>(npc + 0x21, static_cast<std::uint8_t>(r.w.mem.get<std::uint8_t>(npc + 0x21) & ~0x20));
-  r.w.mem.put<std::int32_t>(npc_vitals + 0x0, 0);
   r.run(0.5, 60);
   REQUIRE(of() != nullptr);
   CHECK_FALSE(of()->dead);
@@ -249,16 +564,332 @@ TEST_CASE("backend: the core's text and param look-ups are answered in the snaps
       CHECK_FALSE(t[1].text.has_value());  // the id's group holds no string for it
       CHECK_FALSE(t[2].text.has_value());  // no group holds the id
     }
-    if (rows == 1) {
+    if (r.io.last().new_params.size() == 2) {
       const auto& p = r.io.last().new_params[0];
       CHECK(p.id == 4100);
       REQUIRE(p.fields.size() == 2);
       CHECK(p.fields[0].value == 9001);
       CHECK(p.fields[1].value == 11);
+      // The table has no such row: answered, with no fields.
+      CHECK(r.io.last().new_params[1].id == 4999);
+      CHECK(r.io.last().new_params[1].fields.empty());
     }
   }
   CHECK(texts == 3);
-  CHECK(rows == 1);
+  CHECK(rows == 2);
+}
+
+namespace {
+// The param rows of `ids`, asked for and waited for, at most `ticks` of the task.
+std::vector<en::proto::ParamRowInfo> rows_of(Running& r, std::initializer_list<std::uint32_t> ids, int ticks = 60) {
+  GameCommand::ResolveParams ask;
+  for (const std::uint32_t id : ids) REQUIRE(ask.ids.try_push_back(id));
+  r.io.push_command(GameCommand{ask});
+  std::vector<en::proto::ParamRowInfo> out;
+  const std::uint64_t before = r.io.published;
+  std::uint64_t seen = before;
+  for (int i = 0; i < ticks && out.size() < ids.size(); ++i) {
+    r.run(1.0 / 60, 60);
+    if (r.io.published == seen) continue;
+    seen = r.io.published;
+    for (const auto& row : r.io.last().new_params) out.push_back(row);
+  }
+  return out;
+}
+// The text of one id, asked for and waited for: nothing where the answer has none, "?" where none came.
+std::string text_of(Running& r, std::uint32_t table, std::uint32_t id) {
+  GameCommand::ResolveText ask;
+  ask.fmg = table;
+  REQUIRE(ask.ids.try_push_back(id));
+  r.io.push_command(GameCommand{ask});
+  for (int i = 0; i < 60; ++i) {
+    r.run(1.0 / 60, 60);
+    for (const auto& t : r.io.last().new_text) {
+      if (t.id == id) return t.text ? std::string(t.text->view()) : std::string();
+    }
+  }
+  return "?";
+}
+}  // namespace
+
+TEST_CASE("backend: the text tables are proved to be the layout's before the first look-up, or the text is off with a reason") {
+  // Table 5's block: its groups' count, the entries' address, the first two groups (from 0x28, sixteen bytes each).
+  constexpr std::uint64_t kLength = 0x4, kCount = 0xC, kEntries = 0x18, kGroups = 0x28, kStep = 0x10;
+  constexpr std::uint32_t kMany = 300;  // several stretches of groups
+  WorldOptions o;
+  o.text_groups = kMany;
+  const auto started = [&](const auto& change) {
+    auto r = std::make_unique<Running>(o);
+    change(r->w, r->w.text_block);
+    r->start();
+    CHECK(r->task.status().state.load() == TaskState::Running);
+    return r;
+  };
+  const auto off = [&](TextMiss miss, const auto& change, std::uint32_t table = 5) {
+    CAPTURE(to_string(miss));
+    const auto r = started(change);
+    CHECK(state_of(*r, Group::Text) == GroupState::Tripped);  // the text is off alone
+    CHECK(state_of(*r, Group::Params) != GroupState::Tripped);
+    CHECK(r->task.backend().book().why(Group::Text) == GroupWhy::Proof);
+    CHECK(r->task.backend().text_miss() == miss);
+    CHECK(r->task.backend().text_missed() == table);
+  };
+  const auto put32 = [](std::uint64_t at, std::uint32_t v) {
+    return [=](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint32_t>(t + at, v); };
+  };
+  const std::uint64_t entries = kGroups + kStep * kMany;
+  {
+    const auto r = started([](FakeWorld&, std::uint64_t) {});
+    CHECK(state_of(*r, Group::Text) != GroupState::Tripped);
+    CHECK(r->task.backend().text_miss() == TextMiss::None);
+    CHECK(r->task.status().abandoned.load() == 0);
+  }
+  off(TextMiss::Head, put32(kCount, 0x7FFF'FFFF));
+  off(TextMiss::Head, put32(kLength, 0));
+  off(TextMiss::Head, put32(kLength, static_cast<std::uint32_t>(entries - 8)));  // the entries begin past its end
+  off(TextMiss::Head, put32(kLength, static_cast<std::uint32_t>(entries + 16 * kMany - 8)));  // or end there
+  off(TextMiss::Strings, put32(kLength, static_cast<std::uint32_t>(entries + 16 * kMany)));   // the strings do
+  off(TextMiss::Head, put32(kCount, kMany + 1));  // the entries would begin among the groups
+  off(TextMiss::Head, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + kEntries, entries); });  // a place
+  off(TextMiss::Head, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + kEntries, t + entries + 4); });
+  off(TextMiss::Head, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + kEntries, t + 0x8000'0000ull); });
+  off(TextMiss::Order, put32(kGroups + 299 * kStep + 4, 7001 + 2980));  // the last group's first id, among the ones before
+  off(TextMiss::Order, put32(kGroups + 299 * kStep, 599));              // its first entry is not the next one
+  off(TextMiss::Order, put32(kGroups + 8, 7000));                       // a last id below the first
+  const auto entry = [&](std::uint64_t place) {
+    return [=](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + entries, place); };
+  };
+  off(TextMiss::Strings, entry(entries + 0x20));                // among the entries
+  off(TextMiss::Strings, entry(entries + 16 * kMany + 1));      // an odd place
+  off(TextMiss::Strings, entry(entries + 16 * kMany + 0x1000));  // past the table's end
+  // Its own string's address, which is no place in the table (package 53's reader took it for the game's form).
+  off(TextMiss::Strings, [&](FakeWorld& w, std::uint64_t t) {
+    w.mem.put<std::uint64_t>(t + entries, t + entries + 16 * kMany);
+  });
+  off(TextMiss::Count, [](FakeWorld& w, std::uint64_t) { w.mem.put<std::int32_t>(w.mem.get<std::uint64_t>(w.at("st_messages")) + 0x10, 5000); }, 0);
+  {  // Fewer tables than any game has: the store is still being filled, and the text waits for it.
+    const auto r = started([](FakeWorld& w, std::uint64_t) { w.mem.put<std::int32_t>(w.mem.get<std::uint64_t>(w.at("st_messages")) + 0x10, 3); });
+    CHECK(state_of(*r, Group::Text) == GroupState::Untested);
+    CHECK(r->task.backend().text_miss() == TextMiss::None);
+  }
+  // A table that is not there is passed over: the names' other tables hold. None there at all is not another form.
+  {
+    const auto r = started([](FakeWorld& w, std::uint64_t) {
+      const auto list = w.mem.get<std::uint64_t>(w.text_list + 0x8);
+      w.mem.put<std::uint64_t>(list + 8 * 1, 0);
+    });
+    CHECK(state_of(*r, Group::Text) != GroupState::Tripped);
+  }
+  // An expansion's table that is not in the form (the layout names them before the game's own) is left out alone and
+  // told, whatever refuses it: the game's own goes on, and no look-up reads the other.
+  const auto without = [&](TextMiss miss, const auto& change) {
+    CAPTURE(to_string(miss));
+    const auto r = started([&](FakeWorld& w, std::uint64_t) {
+      change(w, w.mem.get<std::uint64_t>(w.mem.get<std::uint64_t>(w.text_list + 0x8) + 8 * 1));
+    });
+    CHECK(state_of(*r, Group::Text) != GroupState::Tripped);
+    CHECK(r->task.backend().text_miss() == miss);
+    CHECK(r->task.backend().text_missed() == 1);
+    r->w.world();
+    r->run(0.3, 60);
+    CHECK(text_of(*r, 5, 7001) == "Odd Lantern");
+    CHECK(text_of(*r, 1, 7101) == "");
+    CHECK(state_of(*r, Group::Text) != GroupState::Tripped);
+  };
+  // A string which lies in memory of its own, named by its address.
+  without(TextMiss::Strings, [](FakeWorld& w, std::uint64_t t) {
+    const std::uint64_t away = w.mem.alloc(0x40);
+    w.mem.put_utf16(away, u"Elsewhere");
+    w.mem.put<std::uint64_t>(t + 0x38, away);
+  });
+  without(TextMiss::Head, put32(kCount, 0x7FFF'FFFF));
+  without(TextMiss::Order, put32(kGroups + 8, 7000));
+  {
+    const auto r = started([](FakeWorld& w, std::uint64_t) { w.mem.put<std::uint64_t>(w.text_list + 0x8, 0); });
+    CHECK(state_of(*r, Group::Text) == GroupState::Untested);  // it waits: a game loads its text when it will
+    CHECK(r->task.backend().text_miss() == TextMiss::None);
+  }
+}
+
+TEST_CASE("backend: a param table is proved the layout's before its first look-up, or the params are off with a reason") {
+  // Where the one block's numbers lie: its count, where the data begin and end, and the second row's reference.
+  constexpr std::uint64_t kCount = 0x6, kName = 0x8, kData = 0x14, kEnd = 0x18, kSecond = 0x28 + 0x18;
+  constexpr std::uint64_t kNameAt = 0x28 + 3 * 0x18 + 3 * 0x10;
+  const auto off = [](ParamMiss miss, const auto& change) {
+    Running r;
+    change(r.w);
+    r.start();
+    CAPTURE(to_string(miss));
+    CHECK(r.task.status().state.load() == TaskState::Running);  // the params are off alone
+    CHECK(state_of(r, Group::Params) == GroupState::Tripped);
+    CHECK(r.task.backend().book().why(Group::Params) == GroupWhy::Proof);
+    CHECK(r.task.backend().param_miss() == miss);
+    CHECK(r.task.backend().param_missed() == 0);
+  };
+  const auto put32 = [](std::uint64_t at, std::uint32_t v) {
+    return [=](FakeWorld& w) { w.mem.put<std::uint32_t>(w.param_block + at, v); };
+  };
+  const auto put64 = [](std::uint64_t at, std::uint64_t v) {
+    return [=](FakeWorld& w) { w.mem.put<std::uint64_t>(w.param_block + at, v); };
+  };
+  off(ParamMiss::Count, [](FakeWorld& w) { w.mem.put<std::uint16_t>(w.param_block + kCount, 4); });
+  off(ParamMiss::Bounds, put32(kData, 0x28 + 3 * 0x18 - 8));        // the data begin among the references
+  off(ParamMiss::Bounds, put64(kEnd, 0x28 + 3 * 0x18 + 3 * 0x10 - 1));  // the last row runs past the end
+  off(ParamMiss::Bounds, put64(kEnd, 0xFFFF'FFFF'FFFF'FFF0ull));
+  off(ParamMiss::Size, put64(kSecond + 8, 0x28 + 3 * 0x18 + 0x18));  // another step between two neighbours
+  off(ParamMiss::Order, put32(kSecond, 4000));                       // an id twice
+  off(ParamMiss::Order, put32(kSecond, 3999));
+  off(ParamMiss::Type, put64(kName, 0));                              // its own name among the rows
+  off(ParamMiss::Type, put64(kName, kNameAt + 1));                    // or another name
+  off(ParamMiss::Type, put32(kNameAt + 4, 0x5359'4F42));
+  off(ParamMiss::Type, [](FakeWorld& w) {  // or none that ends
+    for (std::uint64_t i = 0; i < 64; ++i) w.mem.put<std::uint8_t>(w.param_block + kNameAt + i, 'A');
+  });
+  off(ParamMiss::Known, put32(kSecond, 4101));  // every row in order, and not the one the self-test knows
+  // Nothing there at all is not another table: the params wait for it, as any group for its objects.
+  Running none(WorldOptions{true, 6, false});
+  none.start();
+  CHECK(state_of(none, Group::Params) == GroupState::Untested);
+  CHECK(none.task.backend().param_miss() == ParamMiss::None);
+}
+
+TEST_CASE("backend: a long param table is proved over several ticks, and its rows found") {
+  WorldOptions o;
+  o.param_rows = 7000;
+  Running r(o);
+  r.start();
+  CHECK(state_of(r, Group::Params) != GroupState::Tripped);
+  CHECK(r.task.backend().param_miss() == ParamMiss::None);
+  r.w.world();
+  r.run(0.3, 60);
+  const auto rows = rows_of(r, {4000, 4100, 4000 + 100 * 6999, 4000 + 100 * 3500, 4001, 4000 + 100 * 7000});
+  REQUIRE(rows.size() == 6);
+  CHECK(rows[0].fields[0].value == 9000);
+  CHECK(rows[1].fields[0].value == 9001);
+  CHECK(rows[2].fields[0].value == 9000 + 6999);
+  CHECK(rows[3].fields[0].value == 9000 + 3500);
+  CHECK(rows[4].fields.empty());
+  CHECK(rows[5].fields.empty());
+  CHECK(r.task.status().abandoned.load() == 0);  // the proof keeps to what a tick's budget leaves
+}
+
+TEST_CASE("backend: a param table that moves is proved again; another in its place turns the params off") {
+  Running r;
+  r.start();
+  r.w.world();
+  r.run(0.3, 60);
+  REQUIRE(rows_of(r, {4100}).size() == 1);
+  // The same table elsewhere, with another number in the row asked for: read there.
+  const std::uint64_t moved = r.w.make_params(3);
+  r.w.mem.put<std::int32_t>(moved + 0x28 + 3 * 0x18 + 0x10, 9777);
+  r.w.mem.put<std::uint64_t>(r.w.param_holder + 0x8, moved);
+  const auto again = rows_of(r, {4100});
+  REQUIRE(again.size() == 1);
+  CHECK(again[0].fields[0].value == 9777);
+  CHECK(state_of(r, Group::Params) == GroupState::Ok);
+  // Another table: no row of it is told, and the params are off with the reason.
+  r.w.mem.put<std::uint64_t>(r.w.param_holder + 0x8, r.w.make_params(4));
+  CHECK(rows_of(r, {4100}).empty());
+  CHECK(state_of(r, Group::Params) == GroupState::Tripped);
+  CHECK(r.task.backend().book().why(Group::Params) == GroupWhy::Proof);
+  CHECK(r.task.backend().param_miss() == ParamMiss::Count);
+}
+
+namespace {
+// The two tables of places (WorldOptions::place_rows): a square of the open country, and the flags of group 1234.
+constexpr std::uint32_t kSquareHere = 0x3C2A2400, kSquareEast = 0x3C2B2400;
+void put_places(FakeWorld& w) {
+  const std::array<FakeWorld::Spot, 3> points{{{1234010, kSquareHere, {30, 0, 0}, 501},
+                                               {1234011, kSquareEast, {-126, 0, 0}, 502},
+                                               {1234012, kSquareHere, {0, 0, 200}, 503}}};
+  const std::array<FakeWorld::Spot, 2> graces{{{1234020, kSquareHere, {5, 0, 0}, 601, 701},
+                                               {5000020, kSquareHere, {8, 0, 0}, 602, 702}}};
+  w.put_table(5, w.make_spots(points, "SPOT_ROWS_ST"));
+  w.put_table(6, w.make_spots(graces, "REST_ROWS_ST"));
+}
+}  // namespace
+
+TEST_CASE("backend: the place is the nearest found point's, else the nearest lit grace's, by the two tables (K439)") {
+  WorldOptions o;
+  o.place_rows = true;
+  Running r(o);
+  put_places(r.w);
+  r.start();
+  r.w.world();
+  r.w.stand(kSquareHere, {0, 0, 0});
+  const auto place = [&]() -> std::optional<std::uint32_t> {
+    r.run(1.5, 60);
+    REQUIRE(r.io.last().place.has_value());
+    CHECK(state_of(r, Group::Params) == GroupState::Ok);
+    CHECK(state_of(r, Group::Flags) == GroupState::Ok);
+    CHECK(state_of(r, Group::Place) == GroupState::Ok);
+    return r.io.last().place->place_id;
+  };
+  // Nothing found: nothing told, though five rows lie near, and though the area's own number is there to read.
+  // (The area's number is told all the same, by the nearest grace, lit or not: a key, and no place found.)
+  CHECK_FALSE(place().has_value());
+  CHECK(r.io.last().place->area_id == std::optional(701u));
+  CHECK(r.io.last().place->area_m == std::optional(5.0f));
+  CHECK_FALSE(r.io.last().place->place_kind);
+  CHECK_FALSE(r.io.last().place->place_m);
+  CHECK_FALSE(r.io.last().place->grace);
+  // A lit grace; then a found point, which comes first though it lies farther off.
+  r.w.set_flag(5000020, true);
+  CHECK(place() == std::optional(602u));
+  REQUIRE(r.io.last().place->grace.has_value());
+  CHECK(r.io.last().place->grace->m == 8.0f);
+  CHECK(r.task.backend().near_place()->kind == PlaceKind::Grace);
+  CHECK(r.task.backend().near_place()->metres == 8.0f);
+  CHECK(r.io.last().place->place_kind == std::optional(PlaceKind::Grace));
+  CHECK(r.io.last().place->place_m == std::optional(8.0f));
+  r.w.set_flag(1234010, true);
+  CHECK(place() == std::optional(501u));
+  CHECK(r.task.backend().near_place()->kind == PlaceKind::Point);
+  // The lit grace is told beside it, and in the snapshot's own metres: from where the player reads as standing.
+  REQUIRE(r.io.last().place->grace.has_value());
+  REQUIRE(r.io.last().player.has_value());
+  CHECK(r.io.last().place->grace->m == 8.0f);
+  CHECK(r.io.last().place->grace->pos[0] == doctest::Approx(r.io.last().player->pos[0] + 8.0f));
+  CHECK(r.io.last().place->grace->pos[2] == doctest::Approx(r.io.last().player->pos[2]));
+  // Over the border's other side: the point of the next square is the nearest there, once found.
+  r.w.stand(kSquareHere, {120, 0, 0});
+  CHECK(place() == std::optional(501u));
+  r.w.set_flag(1234011, true);
+  CHECK(place() == std::optional(502u));
+  CHECK(r.task.backend().near_place()->metres == 10.0f);
+  CHECK_FALSE(r.io.last().place->grace);  // 112 m off: past a companion's reach
+  // Out of reach of all, and on a map of its own.
+  r.w.stand(kSquareHere, {0, 0, -110});
+  CHECK_FALSE(place().has_value());
+  CHECK(r.io.last().place->area_id == std::optional(701u));  // however far
+  r.w.stand(0x1F050000, {0, 0, 0});
+  CHECK_FALSE(place().has_value());
+  CHECK_FALSE(r.io.last().place->area_id);
+}
+
+TEST_CASE("backend: a table of places that fails its proof is let be, and the other, the names and the clock go on") {
+  for (const bool points : {true, false}) {
+    CAPTURE(points);
+    WorldOptions o;
+    o.place_rows = true;
+    Running r(o);
+    put_places(r.w);
+    const std::array<FakeWorld::Spot, 3> odd{{{1, 0, {}, 1}, {2, 0, {}, 2}, {3, 0, {}, 3}}};
+    // Another table in its place, by its name's mark; or by its count of rows.
+    r.w.put_table(points ? 5 : 6, r.w.make_spots(odd, points ? "REST_ROWS_ST" : "SPOT_ROWS_ST"));
+    r.w.set_flag(1234010, true);
+    r.w.set_flag(1234020, true);
+    r.start();
+    r.w.world();
+    r.w.stand(kSquareHere, {0, 0, 0});
+    r.run(1.5, 60);
+    REQUIRE(r.io.last().place.has_value());
+    CHECK(r.io.last().place->place_id == std::optional(points ? 601u : 501u));
+    CHECK(r.io.last().clock.has_value());
+    CHECK(rows_of(r, {4100}).size() == 1);
+    CHECK(state_of(r, Group::Params) == GroupState::Ok);
+    CHECK(state_of(r, Group::Place) == GroupState::Ok);
+  }
 }
 
 TEST_CASE("backend: while loading only the lifecycle subset is read (R11)") {
@@ -462,6 +1093,11 @@ TEST_CASE("backend: per-tick plausibility: a camera that is no rotation, an hour
   REQUIRE(r.io.last().camera.has_value());
   for (std::size_t i = 0; i < 16; ++i) CHECK(r.io.last().camera->view[i] == r.w.mem.get<float>(view + i * 4));
   CHECK(r.io.last().camera->fov_rad == r.w.mem.get<float>(view + 0x40));
+  r.w.mem.put<float>(view + 0x40, 0.05f);  // a filmed scene's long lens is a camera as any
+  r.run(0.3, 60);
+  REQUIRE(r.io.last().camera.has_value());
+  CHECK(r.io.last().camera->fov_rad == 0.05f);
+  CHECK(r.task.backend().book().breaker_total(Group::Camera) == 0);
   r.w.mem.put<float>(view + 0x40, 5.0f);  // a field of view past 2.5 rad
   r.w.set_hour(25);
   r.run(0.3, 60);
@@ -512,12 +1148,12 @@ TEST_CASE("backend: the first tick checks the group by name, and phase A's struc
     CHECK(io.count_life<Lifecycle::DataReady>() == 0);
   }
   {
-    // No text tables: the text group fails phase A alone, and the task runs on without it (L3).
+    // No text tables: the text group waits alone, and the task runs on without it (L3).
     Running r(WorldOptions{true, 6, true, false});
     r.start();
     CHECK(r.task.status().state.load() == TaskState::Running);
-    CHECK(state_of(r, Group::Text) == GroupState::Tripped);
-    CHECK(r.task.backend().book().why(Group::Text) == GroupWhy::PhaseA);
+    CHECK(state_of(r, Group::Text) == GroupState::Untested);
+    CHECK(state_of(r, Group::Session) == GroupState::Ok);
   }
 }
 
@@ -532,6 +1168,162 @@ TEST_CASE("backend: a spent budget abandons the snapshot, and the next one carri
   CHECK(r.io.dropped >= 1);
   // Never a hard fault for it: a spent budget is the snapshot's, not a group's.
   CHECK(r.task.backend().book().breaker_total(Group::World) == 0);
+}
+
+TEST_CASE("backend: a flag frame with too little left of the budget is given up, and its reading stands") {
+  // What a reading without its flags takes, at the most.
+  std::uint32_t most = 0;
+  {
+    TaskOptions none;
+    none.flag_frame_every = 0;
+    Running r(WorldOptions{}, none);
+    r.start();
+    r.w.world();
+    for (int i = 0; i < 120; ++i) {
+      r.run(1.0 / 60, 60);
+      most = std::max(most, r.task.backend().reader().copies());
+    }
+  }
+  REQUIRE(most > 32);
+  // As much again and a few more: enough for the reading, too little for a walk as deep as any.
+  BackendOptions tight;
+  tight.budget = ReadBudget{most + 32, 256u << 10};
+  Running r(WorldOptions{}, TaskOptions{}, tight);
+  r.start();
+  r.w.world();
+  r.io.push_command(GameCommand{GameCommand::SetWatchFlags{1, watch({100, 1234001, 5000005})}});
+  r.run(3.0, 60);
+  const TaskStatus& st = r.task.status();
+  CHECK(st.flags_short.load() >= 2);  // every fourth of some twelve readings
+  CHECK(st.flag_frames.load() == 0);
+  CHECK(st.abandoned.load() == 0);
+  CHECK(st.snapshots.load() >= 10);
+  CHECK_FALSE(r.io.last().gap);
+  CHECK(r.task.backend().book().state(Group::Flags) == GroupState::Ok);
+  // With room for it every flag frame is told and none is given up.
+  Running roomy;
+  roomy.start();
+  roomy.w.world();
+  roomy.io.push_command(GameCommand{GameCommand::SetWatchFlags{1, watch({100, 1234001, 5000005})}});
+  roomy.run(3.0, 60);
+  CHECK(roomy.task.status().flags_short.load() == 0);
+  CHECK(roomy.task.status().flag_frames.load() >= 2);
+}
+
+namespace {
+// The flags' tree in the fake world, of three groups: the root is 1234's node, 0's lies left of it and 5000's right.
+struct FlagNodes {
+  explicit FlagNodes(FakeWorld& world)
+      : w(world), marks(w.instance("event_flags")), head(at(marks + 0x10)), root(at(head + 0x8)), left(at(root)),
+        right(at(root + 0x10)) {}
+  std::uint64_t at(std::uint64_t address) const { return w.mem.get<std::uint64_t>(address); }
+  // A record like the one at `from`, in memory of its own.
+  std::uint64_t copy(std::uint64_t from) {
+    const std::uint64_t to = w.mem.alloc(0x30);
+    for (std::uint32_t k = 0; k < 0x30; k += 8) w.mem.put<std::uint64_t>(to + k, at(from + k));
+    return to;
+  }
+  // A node made anew elsewhere, with flags in a block of their own, one of them set. The old one stands as it did, and
+  // is in no tree any more.
+  void move(std::uint64_t& node, std::uint64_t link, std::initializer_list<std::uint32_t> set) {
+    const std::uint64_t block = w.mem.alloc(125);
+    for (const std::uint32_t k : set) {
+      const auto byte = w.mem.get<std::uint8_t>(block + k / 8);
+      w.mem.put<std::uint8_t>(block + k / 8, static_cast<std::uint8_t>(byte | (1u << (7 - k % 8))));
+    }
+    node = copy(node);
+    w.mem.put<std::uint32_t>(node + 0x1C, 2);  // the value is the block's address
+    w.mem.put<std::uint64_t>(node + 0x20, block);
+    w.mem.put<std::uint64_t>(link, node);
+  }
+
+  FakeWorld& w;
+  std::uint64_t marks, head, root, left, right;
+};
+}  // namespace
+
+TEST_CASE("backend: a flag's node is remembered, and believed only for as long as the game's tree still has it") {
+  // How the game may leave the nodes of 0 and 5000 behind.
+  enum class Left { Overwritten, Unreadable, AnewWithHead, AnewWithRoot, AnewWithCount, AnewWorld, Standing };
+  for (const Left how : {Left::Overwritten, Left::Unreadable, Left::AnewWithHead, Left::AnewWithRoot,
+                         Left::AnewWithCount, Left::AnewWorld, Left::Standing}) {
+    // Three groups are watched, and one a frame, in its turn, is looked for from the root: at each of the three turns.
+    for (int turn = 0; turn < 3; ++turn) {
+      CAPTURE(static_cast<int>(how));
+      CAPTURE(turn);
+      Running r;
+      r.start();
+      r.w.world();
+      r.io.push_command(GameCommand{GameCommand::SetWatchFlags{1, watch({100, 101, 1234001, 5000005})}});
+      // Each flag frame of so many seconds (there is one a second): how many tell the old flags, how many the new.
+      int old_told = 0, new_told = 0, last_old = 0;
+      const auto frames = [&](double seconds) {
+        old_told = new_told = last_old = 0;
+        for (int i = 0; i < static_cast<int>(seconds * 60); ++i) {
+          const std::uint64_t before = r.io.published;
+          r.run(1.0 / 60, 60);
+          if (r.io.published == before) continue;
+          CHECK(r.io.last().health.of(Group::Flags).faults == 0);
+          if (!r.io.last().flags) continue;
+          const auto& f = *r.io.last().flags;
+          CHECK(f.bits.test(0));
+          CHECK(f.bits.test(1) == f.bits.test(3));  // never some of the old and some of the new
+          (f.bits.test(3) ? new_told : old_told) += 1;
+          if (!f.bits.test(3)) last_old = old_told + new_told;
+        }
+      };
+      frames(4.0 + turn);
+      REQUIRE(old_told >= 3);
+      REQUIRE(new_told == 0);
+      FlagNodes n(r.w);
+      const std::uint64_t old_left = n.left, old_right = n.right;
+      n.move(n.left, n.root, {100, 101});
+      n.move(n.right, n.root + 0x10, {5});
+      for (const std::uint64_t old : {old_left, old_right}) {
+        if (how == Left::Overwritten) r.w.mem.put<std::uint32_t>(old + 0x18, 77);
+        if (how == Left::Unreadable) r.w.mem.release(old);
+      }
+      if (how == Left::AnewWithHead) {
+        const std::uint64_t head = n.copy(n.head);
+        for (const std::uint64_t node : {n.left, n.right}) {
+          r.w.mem.put<std::uint64_t>(node, head);
+          r.w.mem.put<std::uint64_t>(node + 0x10, head);
+        }
+        r.w.mem.put<std::uint64_t>(n.marks + 0x10, head);
+      }
+      if (how == Left::AnewWithRoot) r.w.mem.put<std::uint64_t>(n.head + 0x8, n.copy(n.root));
+      if (how == Left::AnewWithCount) r.w.mem.put<std::uint64_t>(n.marks + 0x18, 4);
+      if (how == Left::AnewWorld) {
+        r.w.title();
+        r.run(1.0, 60);
+        r.w.world();
+      }
+      frames(6.0);
+      CHECK(new_told >= 2);
+      // Told by the memory or the tree itself, at the next frame; where neither says anything, by the turns.
+      CHECK(last_old <= (how == Left::Standing ? 2 : 0));
+      CHECK(r.task.backend().book().state(Group::Flags) == GroupState::Ok);
+      CHECK(r.task.status().abandoned.load() == 0);
+    }
+  }
+}
+
+TEST_CASE("backend: a flag set in the game is told at the next flag frame, its node remembered") {
+  Running r;
+  r.start();
+  r.w.world();
+  r.io.push_command(GameCommand{GameCommand::SetWatchFlags{1, watch({100, 1234001, 5000005})}});
+  r.run(3.0, 60);
+  for (int i = 0; i < 6; ++i) {
+    CAPTURE(i);
+    const bool on = i % 2 == 0;
+    r.w.set_flag(1234001, on);
+    r.w.set_flag(5000005, !on);
+    r.run(1.25, 60);
+    REQUIRE(r.io.last_flags.has_value());
+    CHECK(r.io.last_flags->bits.test(1) == on);
+    CHECK(r.io.last_flags->bits.test(2) == !on);
+  }
 }
 
 TEST_CASE("backend: the render feed follows the tracked characters every frame") {
@@ -597,9 +1389,9 @@ TEST_CASE("backend: the world's leads alone read through a layout that places th
       const std::size_t end = std::min(w.layout.find('\n', at), w.layout.size() - 1) + 1;
       const std::string_view line(w.layout.data() + at, end - at);
       if (line.starts_with("[")) {
-        keep = !line.starts_with("[class.");
+        keep = !line.starts_with("[class.") && !line.starts_with("[gear]");  // the gear's places go with the sheet
         for (const std::string_view c : classes) {
-          keep = keep || line.starts_with("[class." + std::string(c) + "]") ||
+          keep = keep || (c == "player_data" && line.starts_with("[gear]")) || line.starts_with("[class." + std::string(c) + "]") ||
                  line.starts_with("[class." + std::string(c) + ".");
         }
       }
@@ -934,9 +1726,9 @@ TEST_CASE("backend: the world's leads alone read nothing of a part the layout do
       const std::size_t end = std::min(w.layout.find('\n', at), w.layout.size() - 1) + 1;
       const std::string_view line(w.layout.data() + at, end - at);
       if (line.starts_with("[")) {
-        keep = !line.starts_with("[class.");
+        keep = !line.starts_with("[class.") && !line.starts_with("[gear]");  // the gear's places go with the sheet
         for (const std::string_view c : classes) {
-          keep = keep || line.starts_with("[class." + std::string(c) + "]") ||
+          keep = keep || (c == "player_data" && line.starts_with("[gear]")) || line.starts_with("[class." + std::string(c) + "]") ||
                  line.starts_with("[class." + std::string(c) + ".");
         }
       }
@@ -1027,7 +1819,7 @@ TEST_CASE("backend: the flags group alone reads through a layout that places the
     const std::size_t end = std::min(w.layout.find('\n', at), w.layout.size() - 1) + 1;
     const std::string_view line(w.layout.data() + at, end - at);
     if (line.starts_with("[")) {
-      keep = !line.starts_with("[class.") || line.starts_with("[class.event_flags") ||
+      keep = (!line.starts_with("[class.") && !line.starts_with("[gear]")) || line.starts_with("[class.event_flags") ||
              line.starts_with("[class.flag_node");
     }
     if (keep) layout.append(line);
@@ -1068,6 +1860,13 @@ TEST_CASE("backend: the flags group alone reads through a layout that places the
   CHECK(out.flags->bits[2]);        // 5000005, a block by address
   CHECK_FALSE(out.flags->valid[3]); // 777000: no such group
   CHECK(backend.book().live(Group::Flags));  // untested by phase A, and not tripped
+  // A thousand of them at a time, for a job's search: as they are, and a group the game does not keep.
+  std::array<std::byte, 125> states{};
+  CHECK(backend.flag_group(gt, 5000, states) == 1);
+  CHECK((std::to_integer<unsigned>(states[0]) & (1u << (7 - 5))) != 0);
+  CHECK(backend.flag_group(gt, 1234, states) == 1);
+  CHECK(std::all_of(states.begin(), states.end(), [](std::byte b) { return b == std::byte{0}; }));
+  CHECK(backend.flag_group(gt, 777, states) == 0);
   // A flag set in the game shows at the next call.
   w.set_flag(1234001, true);
   (void)backend.flags_alone(gt, out);
@@ -1148,6 +1947,18 @@ TEST_CASE("backend: the summoned are read through the layout only where asked, a
   CHECK(*plain.subtitle_talk == 3);
   REQUIRE(plain.subtitle_event.has_value());
   CHECK(*plain.subtitle_event == 1);
+  // The snapshot's own word of it: a line stands while either place holds the value that says so (WHY§1748).
+  const auto stands = [&](std::uint8_t talk, std::uint8_t event) {
+    w.mem.put<std::uint8_t>(menus + 0x1C, talk);
+    w.mem.put<std::uint8_t>(menus + 0x1D, event);
+    auto s = std::make_unique<en::proto::WorldSnapshot>();
+    REQUIRE(backend.snapshot(gt, *s).has_value());
+    return s->ui.subtitle;
+  };
+  CHECK(stands(3, 1));
+  CHECK(stands(1, 3));
+  CHECK_FALSE(stands(1, 1));
+  CHECK_FALSE(stands(0, 0));
   // Asked: the list with the one at its start, and the two counts.
   backend.set_summons(true);
   const std::uint64_t asked_before = backend.reader().total_copies();
@@ -1183,6 +1994,55 @@ TEST_CASE("backend: the summoned are read through the layout only where asked, a
   CHECK(two.summons->ones[1].handle == w.mem.get<std::uint64_t>(w.npcs[1] + 0x8));
   CHECK(two.summons->ones[2].handle == w.mem.get<std::uint64_t>(w.npcs[2] + 0x8));
   CHECK(two.summons->ones[2].pos.has_value());
+  // Among the near ones where the caller asked for that too: first, once each, with what the near list's own have.
+  {
+    const WA apart = backend.world_alone(gt, true);
+    for (std::uint32_t i = 0; i < apart.near_one_n; ++i) CHECK_FALSE(apart.near_ones[i].summoned);
+    backend.set_summons(true, true);
+    const WA joined = backend.world_alone(gt, true);
+    CHECK(joined.near_object == apart.near_object);
+    REQUIRE(joined.near_one_n == apart.near_one_n);  // (this world's near list holds the two all the same)
+    for (std::uint32_t i = 0; i < joined.near_one_n; ++i) {
+      const WA::NearOne& one = joined.near_ones[i];
+      CHECK(one.summoned == (i < 2));
+      const auto* const same = std::find_if(apart.near_ones.data(), apart.near_ones.data() + apart.near_one_n,
+                                            [&](const WA::NearOne& other) { return other.handle == one.handle; });
+      REQUIRE(same != apart.near_ones.data() + apart.near_one_n);
+      CHECK(one.at == same->at);
+      CHECK(one.param == same->param);
+      CHECK(one.entity == same->entity);
+      CHECK(one.type == same->type);
+      CHECK(one.dead == same->dead);
+      CHECK(one.on_screen == same->on_screen);
+      const std::uint8_t felled = i < 2 ? std::uint8_t{WA::NearOne::kNotRead} : same->felled;
+      CHECK(one.felled == felled);
+      if (i < 2) CHECK(one.distance >= 0.0f);
+    }
+    CHECK(joined.near_ones[0].at == w.npcs[1]);
+    CHECK(joined.near_ones[1].at == w.npcs[2]);
+    CHECK(backend.world_alone(gt, false).near_one_n == 0);
+    backend.set_summons(true);
+  }
+  // One who leaves the list while the look reads its characters is not told by what they became.
+  const std::uint32_t kind = w.mem.get<std::uint32_t>(w.npcs[2] + 0x68);
+  bool left = false;
+  w.sys->fake_copier().before_copy = [&](std::uint64_t address) {
+    if (!left && address == w.npcs[2]) {
+      left = true;
+      w.mem.put<std::uint64_t>(list + 0x40, 0);
+      w.mem.put<std::uint32_t>(w.npcs[2] + 0x68, kind + 1);
+    }
+  };
+  const WA leaving = backend.world_alone(gt);
+  w.sys->fake_copier().before_copy = nullptr;
+  w.mem.put<std::uint64_t>(list + 0x40, w.npcs[2]);
+  w.mem.put<std::uint32_t>(w.npcs[2] + 0x68, kind);
+  CHECK(left);
+  REQUIRE(leaving.summons.has_value());
+  CHECK_FALSE(leaving.summons->failed);
+  REQUIRE(leaving.summons->n == 2);  // the one at the start and the first summoned
+  CHECK(leaving.summons->ones[0].head);
+  CHECK(leaving.summons->ones[1].handle == w.mem.get<std::uint64_t>(w.npcs[1] + 0x8));
   // Something listed that is no character is counted, and the look goes on.
   const std::uint64_t other = w.mem.alloc(0x100);
   w.mem.put<std::uint64_t>(other, 0x1234);
@@ -1219,7 +2079,8 @@ TEST_CASE("backend: the summoned are read through the layout only where asked, a
 }
 
 TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom a character speaks to) are read "
-          "through the layout, the offer only where the caller gives its statics") {
+          "through the layout, the offer only where the build places its two statics, and the snapshot carries "
+          "the offer") {
   FakeWorld w;
   w.world();
   std::string layout = w.layout;
@@ -1252,6 +2113,11 @@ TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom 
   options.frame = FrameProvider::OwnThread;
   options.partial = true;
   options.static_slots.emplace_back("talk_world", static_cast<std::uint32_t>(w.at("st_talk_world") - w.base));
+  // The offer's two statics are items of the catalogue with no pattern: a build's table places them, or, as here,
+  // a slot each.
+  DiscoveryOptions unplaced = options;
+  options.static_slots.emplace_back("speech_a", static_cast<std::uint32_t>(w.at("st_speech_a") - w.base));
+  options.static_slots.emplace_back("speech_b", static_cast<std::uint32_t>(w.at("st_speech_b") - w.base));
   const auto d = discover(*w.sys, *gated, w.patterns, layout, options);
   if (!d.has_value()) {
     for (const auto& e : d.error()) MESSAGE(e.where << ": " << e.problem);
@@ -1270,14 +2136,19 @@ TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom 
   w.mem.put<std::uint64_t>(record + 0x4C0, speaker);
   w.mem.put<std::uint32_t>(record + 0x4D0, 7001);
   w.mem.put<float>(record + 0x4E0, 1.0f);
+  // (Every character's parts block is as long as the layout now says, the player's too: the snapshot copies each.)
   std::array<std::uint64_t, 2> speech{};
-  for (std::size_t i = 0; i < 2; ++i) {
-    const std::uint64_t old_parts = w.mem.get<std::uint64_t>(w.npcs[i] + 0x30), parts = w.mem.alloc(0x40);
+  std::vector<std::uint64_t> everyone = w.npcs;
+  everyone.push_back(w.player);
+  for (std::size_t i = 0; i < everyone.size(); ++i) {
+    const std::uint64_t old_parts = w.mem.get<std::uint64_t>(everyone[i] + 0x30), parts = w.mem.alloc(0x40);
     for (std::uint64_t at = 0; at < 0x28; at += 8) w.mem.put<std::uint64_t>(parts + at, w.mem.get<std::uint64_t>(old_parts + at));
-    speech[i] = w.mem.alloc(0x40);
-    w.mem.put<std::uint64_t>(speech[i] + 0x28, ~0ull);
-    w.mem.put<std::uint64_t>(parts + 0x28, speech[i]);
-    w.mem.put<std::uint64_t>(w.npcs[i] + 0x30, parts);
+    if (i < speech.size()) {
+      speech[i] = w.mem.alloc(0x40);
+      w.mem.put<std::uint64_t>(speech[i] + 0x28, ~0ull);
+      w.mem.put<std::uint64_t>(parts + 0x28, speech[i]);
+    }
+    w.mem.put<std::uint64_t>(everyone[i] + 0x30, parts);
   }
   w.mem.put<std::uint64_t>(speech[0] + 0x28, w.player_handle);
   // The fade in every call; whom the speaker speaks to only in a call that copies the near characters.
@@ -1286,7 +2157,11 @@ TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom 
   REQUIRE(plain.talk.fade.has_value());
   CHECK(*plain.talk.fade == 1.0f);
   CHECK_FALSE(plain.talk.spoken_read);
-  CHECK_FALSE(plain.offer.asked);
+  // The offer's statics hold nothing yet: asked, nothing read, no fault.
+  CHECK(plain.offer.asked);
+  CHECK_FALSE(plain.offer.failed);
+  CHECK_FALSE(plain.offer.kind.has_value());
+  CHECK_FALSE(plain.offer.at_hand);
   const WA with = backend.world_alone(gt, true);
   REQUIRE(with.talk.spoken_read);
   REQUIRE(with.talk.spoken_to.has_value());
@@ -1304,45 +2179,186 @@ TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom 
   const WA silent = backend.world_alone(gt, true);
   CHECK_FALSE(silent.talk.spoken_read);
   CHECK(silent.talk.fade.value_or(0.0f) == 0.25f);
-  // The offer: two statics of the caller's, each holding an object.
-  const std::uint64_t slot_a = w.mem.alloc(0x10), slot_b = w.mem.alloc(0x10);
+  // The offer: the two statics, each holding an object.
+  REQUIRE(d->address(roles::Item::SpeechA).has_value());
+  REQUIRE(d->address(roles::Item::SpeechB).has_value());
+  const std::uint64_t slot_a = w.at("st_speech_a"), slot_b = w.at("st_speech_b");
   const std::uint64_t a = w.mem.alloc(0x80), b = w.mem.alloc(0x180);
   w.mem.put<std::uint64_t>(slot_a, a);
   w.mem.put<std::uint64_t>(slot_b, b);
   w.mem.put<std::uint32_t>(a + 0x2C, 0xFFFF'FFFFu);
   w.mem.put<float>(a + 0x5C, 0.0f);
-  backend.set_offer_statics(slot_a, slot_b);
   const WA no_offer = backend.world_alone(gt);
   CHECK(no_offer.offer.asked);
   CHECK_FALSE(no_offer.offer.failed);
   CHECK(no_offer.offer.kind.value_or(0) == 0xFFFF'FFFFu);
   CHECK(no_offer.offer.shown.value_or(-1.0f) == 0.0f);
   CHECK_FALSE(no_offer.offer.at_hand);
+  // The snapshot says the same in its own words: no kind, not on screen, no one at hand.
+  auto whole = std::make_unique<en::proto::WorldSnapshot>();
+  REQUIRE(backend.snapshot(gt, *whole).has_value());
+  CHECK_FALSE(whole->ui.offer_kind.has_value());
+  CHECK(whole->ui.offer_shown == std::optional<bool>(false));
+  CHECK_FALSE(whole->ui.offer_at_hand.has_value());
   // Offered with the second NPC, who speaks to no one yet.
   w.mem.put<std::uint32_t>(a + 0x2C, 3);
   w.mem.put<float>(a + 0x5C, 1.0f);
   w.mem.put<std::uint64_t>(b + 0x148, w.npcs[1]);
+  const std::uint64_t second = w.mem.get<std::uint64_t>(w.npcs[1] + 0x8);
   const WA offered = backend.world_alone(gt);
   CHECK(offered.offer.kind.value_or(0) == 3);
   CHECK(offered.offer.shown.value_or(0.0f) == 1.0f);
   REQUIRE(offered.offer.at_hand);
-  CHECK(offered.offer.at_hand_handle.value_or(0) == w.mem.get<std::uint64_t>(w.npcs[1] + 0x8));
+  CHECK(offered.offer.at_hand_handle.value_or(0) == second);
   CHECK(offered.offer.at_hand_spoken.value_or(0) == ~0ull);
+  REQUIRE(backend.snapshot(gt, *whole).has_value());
+  CHECK(whole->ui.offer_kind == std::optional<std::uint32_t>(3));
+  CHECK(whole->ui.offer_shown == std::optional<bool>(true));
+  REQUIRE(whole->ui.offer_at_hand.has_value());
+  CHECK(whole->ui.offer_at_hand->raw == second);
+  // The snapshot's reading does not ask whom the character at hand speaks to: two copies fewer than the frame's.
+  {
+    const std::uint64_t before = backend.reader().total_copies();
+    const WA::OfferRead with_spoken = backend.offer_to_talk(gt, true);
+    const std::uint64_t asked = backend.reader().total_copies() - before;
+    const WA::OfferRead without_spoken = backend.offer_to_talk(gt);
+    const std::uint64_t plain_cost = backend.reader().total_copies() - before - asked;
+    CHECK(with_spoken.at_hand_spoken.has_value());
+    CHECK_FALSE(without_spoken.at_hand_spoken.has_value());
+    CHECK(plain_cost <= 6);
+    CHECK(asked == plain_cost + 2);
+  }
+  // A fraction that is no number says nothing of the screen.
+  w.mem.put<float>(a + 0x5C, std::numeric_limits<float>::quiet_NaN());
+  REQUIRE(backend.snapshot(gt, *whole).has_value());
+  CHECK_FALSE(whole->ui.offer_shown.has_value());
+  CHECK(whole->ui.offer_kind == std::optional<std::uint32_t>(3));
+  w.mem.put<float>(a + 0x5C, 1.0f);
   // A pointer to what is no character is not copied as one; an unaligned one is nothing.
   w.mem.put<std::uint64_t>(b + 0x148, owner);
   CHECK_FALSE(backend.world_alone(gt).offer.at_hand);
+  REQUIRE(backend.snapshot(gt, *whole).has_value());
+  CHECK_FALSE(whole->ui.offer_at_hand.has_value());
   w.mem.put<std::uint64_t>(b + 0x148, w.npcs[1] + 4);
   CHECK_FALSE(backend.world_alone(gt).offer.at_hand);
-  // A static that cannot be read: told as failed, and the other part still read.
-  backend.set_offer_statics(0x10, slot_b);
+  // An object that cannot be read: told as failed, and the other part still read.
+  w.mem.put<std::uint64_t>(slot_a, 0x0000'7000'0000'1000ull);
   w.mem.put<std::uint64_t>(b + 0x148, w.npcs[1]);
   const WA half = backend.world_alone(gt);
   CHECK(half.offer.failed);
   CHECK_FALSE(half.offer.kind.has_value());
   CHECK(half.offer.at_hand);
-  // No statics given: nothing is asked.
-  backend.set_offer_statics(0, 0);
-  CHECK_FALSE(backend.world_alone(gt).offer.asked);
+  REQUIRE(backend.snapshot(gt, *whole).has_value());
+  CHECK_FALSE(whole->ui.offer_kind.has_value());
+  CHECK_FALSE(whole->ui.offer_shown.has_value());
+  CHECK(whole->ui.offer_at_hand.has_value());
+  // Not placed: nothing is asked, and the snapshot holds none of the three.
+  {
+    const auto bare = discover(*w.sys, *gated, w.patterns, layout, unplaced);
+    REQUIRE(bare.has_value());
+    CHECK_FALSE(bare->address(roles::Item::SpeechA).has_value());
+    CHECK_FALSE(bare->address(roles::Item::SpeechB).has_value());
+    ErBackend without(*w.sys, *bare);
+    (void)without.first_tick(gt, false);
+    CHECK_FALSE(without.world_alone(gt).offer.asked);
+    REQUIRE(without.snapshot(gt, *whole).has_value());
+    CHECK_FALSE(whole->ui.offer_kind.has_value());
+    CHECK_FALSE(whole->ui.offer_shown.has_value());
+    CHECK_FALSE(whole->ui.offer_at_hand.has_value());
+  }
+}
+
+TEST_CASE("backend: the three kept leads for the menus are read through the layout only where asked, the far one "
+          "by a copy of its own and the HUD's through a class of its own") {
+  FakeWorld w;
+  w.world();
+  std::string layout = w.layout;
+  // The menus' class is copied further and gains two leads, one of them past the copy. The HUD's lead stands in
+  // a class of its own.
+  const auto change = [&](const std::string& from, const std::string& to) {
+    const std::size_t at = layout.find(from);
+    REQUIRE(at != std::string::npos);
+    layout.replace(at, from.size(), to);
+  };
+  change("singleton = \"Menus\"\ncopy_size = 0x20", "singleton = \"Menus\"\ncopy_size = 0x60");
+  change("open_kinds = { off = 0x18, ty = \"u32\", group = \"ui\" } }",
+         "open_kinds = { off = 0x18, ty = \"u32\", group = \"ui\" }, "
+         "menu_up = { off = 0x34, ty = \"u32\", group = \"ui\" }, "
+         "npc_menu = { off = 0x200, ty = \"u32\", far = true, group = \"ui\" } }");
+  layout += "\n[class.hud_leads]\ncopy_size = 0x80\nstatus = \"confirmed\"\n[class.hud_leads.fields]\n"
+            "hud_state = { off = 0x78, ty = \"u32\", group = \"ui\" }\n";
+  auto gated = gate_image(*w.sys, w.builds);
+  REQUIRE(gated.has_value());
+  DiscoveryOptions options;
+  options.frame = FrameProvider::OwnThread;
+  options.partial = true;
+  const auto d = discover(*w.sys, *gated, w.patterns, layout, options);
+  if (!d.has_value()) {
+    for (const auto& e : d.error()) MESSAGE(e.where << ": " << e.problem);
+  }
+  REQUIRE(d.has_value());
+  // The menus' and the HUD's objects, each a longer one of the same class in the old one's place.
+  const auto longer = [&](const char* item, std::uint64_t old_size, std::uint64_t size) {
+    const std::uint64_t old = w.instance(item), now = w.mem.alloc(size);
+    for (std::uint64_t at = 0; at < old_size; at += 8) w.mem.put<std::uint64_t>(now + at, w.mem.get<std::uint64_t>(old + at));
+    w.mem.put<std::uint64_t>(w.at(std::string("st_") + item), now);
+    return now;
+  };
+  const std::uint64_t menus = longer("menus", 0x20, 0x400), hud = longer("hud", 0x50, 0x100);
+  w.mem.put<std::uint32_t>(menus + 0x34, 0x0100'0000u);
+  w.mem.put<std::uint32_t>(menus + 0x200, 0xFFFF'FFFFu);
+  w.mem.put<std::uint32_t>(hud + 0x78, 3);
+  ErBackend backend(*w.sys, *d);
+  const auto gt = en::proto::GameThread::issue();
+  (void)backend.first_tick(gt, false);
+  using WA = ErBackend::WorldAlone;
+  using F = roles::Fld;
+  static_assert(roles::kMenuLeadCount == 3);
+  const auto at = [](F f) { return roles::index(f) - roles::index(F::MenuUp); };
+  // Not asked: nothing of the leads is read, and no copy is spent on the far one or on the HUD's second reading.
+  const WA plain = backend.world_alone(gt);
+  CHECK_FALSE(plain.menu_leads.asked);
+  for (const auto& v : plain.menu_leads.values) CHECK_FALSE(v.has_value());
+  const std::uint64_t plain_copies = backend.reader().copies();
+  // Asked: each lead by its row, as read.
+  backend.set_menu_leads(true);
+  const WA asked = backend.world_alone(gt);
+  CHECK(asked.menu_leads.asked);
+  CHECK_FALSE(asked.menu_leads.failed);
+  const auto& v = asked.menu_leads.values;
+  CHECK(v[at(F::MenuUp)] == std::optional<std::uint64_t>(0x0100'0000u));
+  CHECK(v[at(F::NpcMenu)] == std::optional<std::uint64_t>(0xFFFF'FFFFu));
+  CHECK(v[at(F::HudLeadState)] == std::optional<std::uint64_t>(3));
+  // The far lead, the HUD's static and its object.
+  CHECK(backend.reader().copies() == plain_copies + 3);
+  // They change.
+  w.mem.put<std::uint32_t>(menus + 0x34, 0x0200'0000u);
+  w.mem.put<std::uint32_t>(menus + 0x200, 1);
+  w.mem.put<std::uint32_t>(hud + 0x78, 0);
+  const WA later = backend.world_alone(gt);
+  CHECK(later.menu_leads.values[at(F::MenuUp)] == std::optional<std::uint64_t>(0x0200'0000u));
+  CHECK(later.menu_leads.values[at(F::NpcMenu)] == std::optional<std::uint64_t>(1));
+  CHECK(later.menu_leads.values[at(F::HudLeadState)] == std::optional<std::uint64_t>(0));
+  // A HUD that is not there (the title, a load) is no fault: its lead has no value, the menus' are read as before.
+  const std::uint64_t hud_static = w.at("st_hud");
+  w.mem.put<std::uint64_t>(hud_static, 0);
+  const WA none = backend.world_alone(gt);
+  CHECK(none.menu_leads.asked);
+  CHECK_FALSE(none.menu_leads.failed);
+  CHECK_FALSE(none.menu_leads.values[at(F::HudLeadState)].has_value());
+  CHECK(none.menu_leads.values[at(F::MenuUp)] == std::optional<std::uint64_t>(0x0200'0000u));
+  // A HUD whose memory cannot be read: its lead has no value, the look says that it failed, and the others are
+  // read as before.
+  w.mem.put<std::uint64_t>(hud_static, 0x7000'0000'0000ull);
+  const WA gone = backend.world_alone(gt);
+  CHECK(gone.menu_leads.failed);
+  CHECK_FALSE(gone.menu_leads.values[at(F::HudLeadState)].has_value());
+  CHECK(gone.menu_leads.values[at(F::NpcMenu)] == std::optional<std::uint64_t>(1));
+  // The snapshot is none the worse with the HUD back: the HUD's own class and the ui group read as before.
+  w.mem.put<std::uint64_t>(hud_static, hud);
+  en::proto::WorldSnapshot snap;
+  REQUIRE(backend.snapshot(gt, snap).has_value());
+  CHECK(backend.book().state(Group::Ui) != GroupState::Tripped);
 }
 
 TEST_CASE("backend: the game's talk record is read through the layout only where the build places the talks' "
@@ -1468,3 +2484,184 @@ TEST_CASE("backend: the game's talk record is read through the layout only where
   CHECK_FALSE(title.talk.failed);
 }
 
+
+TEST_CASE("backend: the foes watch's look finds where the HUD's object, or an object one word behind it, names a "
+          "character near by, by its handle, its address or its entity number") {
+  FakeWorld w;
+  w.world();
+  auto gated = gate_image(*w.sys, w.builds);
+  REQUIRE(gated.has_value());
+  DiscoveryOptions options;
+  options.frame = FrameProvider::OwnThread;
+  options.partial = true;
+  const auto d = discover(*w.sys, *gated, w.patterns, w.layout, options);
+  REQUIRE(d.has_value());
+  ErBackend backend(*w.sys, *d);
+  const auto gt = en::proto::GameThread::issue();
+  (void)backend.first_tick(gt, false);
+  REQUIRE(w.npcs.size() >= 3);
+  using en::gal::FoesLook;
+  // The HUD's object, a longer one in the old one's place, with unmapped room after it: one whole copy of the
+  // head and one sixteenth of the next are read. Its old bar names the farthest character by its handle.
+  const std::uint64_t old = w.instance("hud"), hud = w.mem.alloc(0x1100);
+  for (std::uint64_t at = 0; at < 0x50; at += 8) w.mem.put<std::uint64_t>(hud + at, w.mem.get<std::uint64_t>(old + at));
+  w.mem.put<std::uint64_t>(w.at("st_hud"), hud);
+  const std::uint64_t far_handle = w.mem.get<std::uint64_t>(w.npcs.back() + 0x8);
+  REQUIRE(w.mem.get<std::uint64_t>(hud + 0x10) == far_handle);
+  // One character has an entity number large enough to look for.
+  w.mem.put<std::uint32_t>(w.npcs[1] + 0x18, 14000800);
+  // Behind the head: an object that names one character by its entity number and another by its address (named
+  // by two of the head's words, and read once); a short one that names the main player; one that cannot be read.
+  const std::uint64_t child = w.mem.alloc(0x400), small = w.mem.alloc(0x100), gone = w.mem.alloc(0x40);
+  w.mem.release(gone);
+  w.mem.put<std::uint64_t>(hud + 0x200, child);
+  w.mem.put<std::uint64_t>(hud + 0x208, child);
+  w.mem.put<std::uint64_t>(hud + 0x300, small);
+  w.mem.put<std::uint64_t>(hud + 0x500, gone);
+  w.mem.put<std::uint32_t>(child + 0x44, 14000800);
+  w.mem.put<std::uint64_t>(child + 0x80, w.npcs[0]);
+  w.mem.put<std::uint64_t>(small + 0x10, w.mem.get<std::uint64_t>(w.player + 0x8));
+  // In the head itself: a word that is a character's address (the character's own object is not searched for
+  // itself), and, in the last sixteenth, the main player's.
+  w.mem.put<std::uint64_t>(hud + 0x400, w.npcs[2]);
+  w.mem.put<std::uint64_t>(hud + 0x1008, w.player);
+  // Text beside two of the hits (invented, as all of this world is): a label before the entity number behind the
+  // head, and the main player's own name before the address in the head. The text rule takes both out.
+  w.mem.put_utf16(child + 0x20, u"Loud Ox");
+  w.mem.put_utf16(hud + 0x3D0, u"Tess Wayfarer");
+
+  // Whom three of them name as who felled them: the main player, one near by its kind, and one who isn't here.
+  using One = ErBackend::WorldAlone::NearOne;
+  w.mem.put<std::uint64_t>(w.npcs[0] + 0x60, w.mem.get<std::uint64_t>(w.player + 0x8));
+  w.mem.put<std::uint64_t>(w.npcs[1] + 0x60, w.mem.get<std::uint64_t>(w.npcs[2] + 0x8));
+  w.mem.put<std::uint64_t>(w.npcs[2] + 0x60, 0x1234'5678'9ABC'DEF0ull);
+  const ErBackend::WorldAlone world = backend.world_alone(gt, true);
+  REQUIRE(world.near_one_n >= 3);
+  std::array<std::uint32_t, 5> felled{};
+  for (std::uint32_t i = 0; i < world.near_one_n; ++i) {
+    const One& one = world.near_ones[i];
+    ++felled[one.felled];
+    CHECK(one.felled_kind == (one.felled == One::kByNear ? w.mem.get<std::uint32_t>(w.npcs[2] + 0x10) : 0));
+  }
+  CHECK(felled == std::array<std::uint32_t, 5>{0, world.near_one_n - 3, 1, 1, 1});
+  const std::uint64_t dead_handle = w.mem.get<std::uint64_t>(w.npcs[2] + 0x8);
+  const std::array<std::uint64_t, 2> watched = {dead_handle, 0x1234};
+  auto look = std::make_unique<FoesLook>();
+  backend.foes_look(gt, world, watched, *look);
+  CHECK(look->asked);
+  REQUIRE(look->read);
+  CHECK(look->head_bytes == 0x1100);
+  CHECK(look->children == 2);
+  CHECK(look->children_more == 0);
+  CHECK(look->self_hits == 2);
+  CHECK(look->more == 0);
+  REQUIRE(look->hit_n == 4);
+  // The text rule ran over the hits' words: one run of text and one name went, and nothing of an account.
+  CHECK(look->words_guarded);
+  CHECK(look->words_text == 1);
+  CHECK(look->words_name == 1);
+  CHECK(look->words_account == 0);
+  const std::size_t last = w.npcs.size() - 1;
+  // The head's bar: by handle, with the words around it (the name's number two words on), and its health.
+  const FoesLook::Hit& bar = look->hits[0];
+  CHECK(bar.behind == -1);
+  CHECK(bar.at == 0x10);
+  CHECK(bar.kind == FoesLook::kHandle);
+  CHECK(bar.handle == far_handle);
+  CHECK(bar.entity == 30000 + static_cast<std::uint32_t>(last) + 1);
+  CHECK(bar.hp_read);
+  CHECK(bar.hp == 380 + 150 * static_cast<std::uint32_t>(last));
+  CHECK(bar.hp_max == 400 + 150 * static_cast<std::uint32_t>(last));
+  CHECK(bar.words_have == 0xFFFF'F000u);  // the object starts 0x10 before the hit
+  CHECK(bar.words[16] == static_cast<std::uint32_t>(far_handle));
+  CHECK(bar.words[18] == 9100);
+  CHECK(bar.words_out == 0);
+  // The head's word that is a character's address.
+  const FoesLook::Hit& by_address = look->hits[1];
+  CHECK(by_address.behind == -1);
+  CHECK(by_address.at == 0x400);
+  CHECK(by_address.kind == FoesLook::kAddress);
+  CHECK(by_address.handle == dead_handle);
+  CHECK(by_address.dead);
+  CHECK(by_address.hp_read);
+  CHECK(by_address.hp == 0);
+  CHECK(by_address.words_have == 0xFFFF'FFFFu);
+  // The name stood from 0x3D0 (the words' fifth) for thirteen letters: seven words read nothing now, and say so;
+  // the address itself, the hit's own word, stays.
+  CHECK(by_address.words_out == 0x0000'07F0u);
+  for (std::size_t i = 4; i <= 10; ++i) CHECK(by_address.words[i] == 0);
+  CHECK(by_address.words[16] == static_cast<std::uint32_t>(w.npcs[2]));
+  CHECK(by_address.words[17] == static_cast<std::uint32_t>(w.npcs[2] >> 32));
+  // Behind the head's word at 0x200: one by its entity number, one by its address.
+  const FoesLook::Hit& by_entity = look->hits[2];
+  CHECK(by_entity.behind == 0x200);
+  CHECK(by_entity.at == 0x44);
+  CHECK(by_entity.kind == FoesLook::kEntity);
+  CHECK(by_entity.handle == w.mem.get<std::uint64_t>(w.npcs[1] + 0x8));
+  CHECK(by_entity.entity == 14000800);
+  CHECK(by_entity.words[16] == 14000800);
+  // The label stood from 0x20 of the object, the words' eighth: seven letters, four words.
+  CHECK(by_entity.words_out == 0x0000'0780u);
+  for (std::size_t i = 7; i <= 10; ++i) CHECK(by_entity.words[i] == 0);
+  const FoesLook::Hit& behind = look->hits[3];
+  CHECK(behind.behind == 0x200);
+  CHECK(behind.at == 0x80);
+  CHECK(behind.kind == FoesLook::kAddress);
+  CHECK(behind.handle == w.mem.get<std::uint64_t>(w.npcs[0] + 0x8));
+  // The characters asked about: one near, dead, with no health; one that is not near.
+  REQUIRE(look->watched_n == 2);
+  CHECK(look->watched[0].nearby);
+  CHECK(look->watched[0].dead);
+  CHECK(look->watched[0].hp_read);
+  CHECK(look->watched[0].hp == 0);
+  CHECK_FALSE(look->watched[1].nearby);
+  // Every one near, by its dead bit and its health: one is dead, and the two agree of all.
+  CHECK(look->dead_health == std::array<std::uint32_t, 4>{0, static_cast<std::uint32_t>(w.npcs.size()) - 1, 1, 0});
+  CHECK(look->odd_n == 0);
+  // The bit on one with health left is told apart, with where it stood.
+  const std::uint8_t bits = w.mem.get<std::uint8_t>(w.npcs[0] + 0x21);
+  w.mem.put<std::uint8_t>(w.npcs[0] + 0x21, static_cast<std::uint8_t>(bits | 0x20));
+  auto odd = std::make_unique<FoesLook>();
+  backend.foes_look(gt, backend.world_alone(gt, true), {}, *odd);
+  CHECK(odd->dead_health == std::array<std::uint32_t, 4>{0, static_cast<std::uint32_t>(w.npcs.size()) - 2, 1, 1});
+  REQUIRE(odd->odd_n == 1);
+  CHECK(odd->odd[0].handle == w.mem.get<std::uint64_t>(w.npcs[0] + 0x8));
+  CHECK(odd->odd[0].dead);
+  CHECK(odd->odd[0].hp > 0);
+  CHECK(odd->odd[0].hp <= odd->odd[0].hp_max);
+  CHECK(odd->odd[0].dist_dm != FoesLook::kNoDistance);
+  w.mem.put<std::uint8_t>(w.npcs[0] + 0x21, bits);
+
+  // Nothing of it charged a group, and nothing is read where the walk read no fields (no character to name).
+  CHECK_FALSE(backend.inert());
+  const ErBackend::WorldAlone bare = backend.world_alone(gt, false);
+  backend.foes_look(gt, bare, {}, *look);
+  CHECK(look->read);
+  CHECK(look->hit_n == 0);
+  CHECK(look->self_hits == 0);
+  CHECK(look->children == 2);
+  // Where the sheet gives no name, the text rule cannot run: the hits are told, and none keeps a word.
+  const std::uint64_t save_at = w.instance("save_data"), sheet_at = w.mem.get<std::uint64_t>(save_at + 0x20);
+  w.mem.put<std::uint64_t>(save_at + 0x20, 0);
+  const ErBackend::WorldAlone unnamed = backend.world_alone(gt, true);
+  backend.foes_look(gt, unnamed, watched, *look);
+  CHECK(look->read);
+  REQUIRE(look->hit_n == 4);
+  CHECK_FALSE(look->words_guarded);
+  for (std::uint32_t i = 0; i < look->hit_n; ++i) {
+    CHECK(look->hits[i].words_have == 0);
+    CHECK(look->hits[i].words_out == 0);
+    CHECK(look->hits[i].words[16] == 0);
+  }
+  CHECK(look->hits[0].handle == far_handle);
+  w.mem.put<std::uint64_t>(save_at + 0x20, sheet_at);
+  // No HUD (the title, a load): asked, and nothing read.
+  w.mem.put<std::uint64_t>(w.at("st_hud"), 0);
+  const ErBackend::WorldAlone again = backend.world_alone(gt, true);
+  backend.foes_look(gt, again, watched, *look);
+  CHECK(look->asked);
+  CHECK_FALSE(look->read);
+  CHECK(look->hit_n == 0);
+  REQUIRE(look->watched_n == 2);
+  CHECK(look->watched[0].nearby);  // the characters asked about are still told
+}

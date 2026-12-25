@@ -1,0 +1,24 @@
+# A small set of prepared lines for the tests (eval_pool.hpp): two fighters of the roster, a persona's one moment and a
+# common soldier. A set to run is written beside its reading, under a folder of its own.
+schema = 1
+name = "small"
+kind = "pool"
+pack = "small-lines"
+seed = 7
+seeds = 2
+
+[[ask]]
+who = ["istvan", "okina"]
+moments = ["engaged", "foe_fell"]
+against = ["tarnished", "other"]
+note = "Two fighters whose voices must stay apart."
+
+[[ask]]
+who = ["vyke"]
+moments = ["low_hp"]
+recent = ["Not yet. Not here."]
+
+[[ask]]
+card = "godrick_soldier"
+variant = "veteran"
+moments = ["ally_fell"]

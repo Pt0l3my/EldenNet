@@ -5,9 +5,19 @@
 schema = 1
 npc    = "hewg"
 drafted = "assisted"
-review  = "P25-batches-sixteen-and-seventeen"
+# Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P25-batches-sixteen-and-seventeen.
+review  = "R2-a-line-for-each-hole"
 
 # ---- Block 3, his own road (tracks.md §16): each opened by a stage of his persona's track ----
+
+# Who chained him (level 0; sheet R2, line 10): false once he is unbound, idle once he forgets, so on his two
+# chained stages alone; our own words, away from his in the game.
+[[segment]]
+id      = "chain"
+block   = "self"
+when    = ["during('at_the_forge')", "during('task_named')"]
+spoiler = 0
+text    = "Of the chain you say only that you are held to this forge to serve the Tarnished who come, and that none of them put it on you."
 
 # His charge (level 1): the one thing he keeps back, open from `task_named` for good (§16's second reading).
 [[segment]]
@@ -41,3 +51,13 @@ block   = "self"
 when    = ["since('forgetting')"]
 spoiler = 3
 text    = "The hall has changed, and you do not understand how, nor why a girl in the hall grieves. You no longer know who this Tarnished is. You suspect your memory is failing you. You go on smithing."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "tree_burned_own"
+block     = "news"
+by        = "own"
+when      = ["during('unbound')"]
+news      = "w:erdtree_burned"
+spoiler   = 2

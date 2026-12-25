@@ -6,9 +6,10 @@
 schema = 1
 npc    = "patches"
 drafted = "assisted"
-review  = "P11-the-first-stage-tracks"
+# Then B92-what-the-sellers-sell (his stock) and B93-what-they-have-not-got, after P11-the-first-stage-tracks.
+review  = "B93-what-they-have-not-got"
 
-# ---- Block 5b: the manor's affairs, while he is its guest (MEM §12.2) ----
+# ---- Block 5b: the manor's affairs: the lady's while he is its guest (MEM §12.2); the lord's fall his own from then on ----
 
 [[segment]]
 id        = "manor_lady"
@@ -20,15 +21,17 @@ certainty = "fact"
 basis     = "flag"
 spoiler   = 2
 
+# His own affair at the manor, where he speaks of it, and after, since it turns him out of the house (Lore's W1 and
+# e217): one segment, as the lint allows one per item. It gives nothing until the world stage holds.
 [[segment]]
 id        = "manor_lord"
 block     = "news"
-when      = ["during('manor_reunion')", "during('manor_gift')"]
+by        = "own"
+when      = ["since('manor_reunion')"]
 news      = "w:manor_lord_fallen"
-certainty = "fact"
 spoiler   = 2
 lexicon   = []
-text      = "The talk in the manor is that the master of the house has met his end inside his own mountain."
+text      = "The master of the manor has met his end inside his own mountain."
 
 # ---- Block 3, his own road ----
 
@@ -37,7 +40,7 @@ text      = "The talk in the manor is that the master of the house has met his e
 [[segment]]
 id      = "kick"
 block   = "self"
-when    = ["since('cliff_kick') && flag('patches.after_kick')"]
+when    = ["since('cliff_kick') && passed('patches.after_kick')"]
 spoiler = 2
 text    = "You led this Tarnished to a cliff's edge on the mountain with a trail of shining stones and kicked them off it. You call it a friendly warning to keep away from the manor up there."
 
@@ -68,3 +71,25 @@ block   = "self"
 when    = ["since('last_shop')"]
 spoiler = 2
 text    = "You are back in your old cave by the river, keeping shop as if nothing had happened."
+
+# ---- Block 7, by topic ----
+
+# His stock (B92): the same wherever he keeps shop. Not while he lies hurt.
+[[segment]]
+id        = "stock"
+when      = ["!during('wounded')"]
+certainty = "fact"
+priority  = 60
+topics    = ["trade", "wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "arrows", "bolts", "goods in stock"]
+text      = "For sale here: pickled fowl's feet, throwing knives, glass shards, heavy arrows and bolts, a parrying dagger, an estoc, a shield, a shackle, a sword-shaped stone key, a twig charm, a false light of grace, a recipe book, a herb that shows others' signs and rotting fingers. That is the whole stock."
+
+# What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.
+[[segment]]
+# V34: always there, for a buyer's wants are worded in endless ways.
+id        = "stock_lacks"
+mode      = "always"
+when      = ["!during('wounded')"]
+certainty = "fact"
+priority  = 60
+topics    = ["not in the shop", "food", "what people eat", "hungry", "starving", "thirsty", "blanket", "bandage", "wound", "bleeding", "medicine", "heal"]
+text      = "Of food only the pickled fowl's feet are for sale here. There is no drink, no blanket or bedding, and nothing that heals a wound."

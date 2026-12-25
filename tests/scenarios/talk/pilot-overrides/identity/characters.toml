@@ -1,0 +1,481 @@
+# The shipped index of characters (an overrides file replaces the shipped one whole, DESIGN §11.4), with the seven who
+# can be met calm bound to invented rows for V2 (tests/v2), in the eval's realm alone. A character added to the shipped
+# index is added here too.
+schema = 1
+
+# The first batch (docs/authoring/lore/npcs/roster-batch-01.md). The tenth of it, D's twin, is a persona.
+
+[[character]]
+id = "aureliette"
+file = "characters/aureliette.toml"
+bindings = [ { param = 81502, form = "default", expect_name_id = 81502, verified = true } ]
+
+[[character]]
+id = "pidia"
+file = "characters/pidia.toml"
+bindings = [ { param = 81500, form = "default", expect_name_id = 81500, verified = true } ]
+
+[[character]]
+id = "rennala"
+file = "characters/rennala.toml"
+bindings = [ { param = 81501, form = "default", expect_name_id = 81501, verified = true } ]
+boss = true
+
+[[character]]
+id = "istvan"
+file = "characters/istvan.toml"
+bindings = []
+
+[[character]]
+id = "margit"
+file = "characters/margit.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "nerijus"
+file = "characters/nerijus.toml"
+bindings = []
+
+[[character]]
+id = "agheel"
+file = "characters/agheel.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "darriwil"
+file = "characters/darriwil.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "twin_maidens"
+file = "characters/twin_maidens.toml"
+bindings = []
+
+# The second batch (docs/authoring/lore/npcs/roster-batch-02.md): Limgrave, the Hold and the lake country.
+
+[[character]]
+id = "henricus"
+file = "characters/henricus.toml"
+bindings = []
+
+[[character]]
+id = "godrick"
+file = "characters/godrick.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "alberich"
+file = "characters/alberich.toml"
+bindings = []
+
+[[character]]
+id = "ensha"
+file = "characters/ensha.toml"
+bindings = []
+
+[[character]]
+id = "vyke"
+file = "characters/vyke.toml"
+bindings = []
+
+[[character]]
+id = "miriam"
+file = "characters/miriam.toml"
+bindings = []
+
+[[character]]
+id = "moongrum"
+file = "characters/moongrum.toml"
+bindings = []
+
+[[character]]
+id = "ravenmount"
+file = "characters/ravenmount.toml"
+bindings = []
+
+[[character]]
+id = "tragoth"
+file = "characters/tragoth.toml"
+bindings = [ { param = 81503, form = "default", expect_name_id = 81503, verified = true } ]
+
+[[character]]
+id = "loretta"
+file = "characters/loretta.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "alecto"
+file = "characters/alecto.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "adan"
+file = "characters/adan.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "bols"
+file = "characters/bols.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "smarag"
+file = "characters/smarag.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "adula"
+file = "characters/adula.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "makar"
+file = "characters/makar.toml"
+bindings = []
+boss = true
+
+# The third batch (docs/authoring/lore/npcs/roster-batch-03.md): Caelid, the deep places and the Altus Plateau.
+
+[[character]]
+id = "anastasia"
+file = "characters/anastasia.toml"
+bindings = []
+
+[[character]]
+id = "lionel"
+file = "characters/lionel.toml"
+bindings = [ { param = 81504, form = "default", expect_name_id = 81504, verified = true } ]
+
+[[character]]
+id = "therolina"
+file = "characters/therolina.toml"
+bindings = []
+
+[[character]]
+id = "polyanna"
+file = "characters/polyanna.toml"
+bindings = []
+
+[[character]]
+id = "hugues"
+file = "characters/hugues.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "oneil"
+file = "characters/oneil.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "radahn"
+file = "characters/radahn.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "great_jar"
+file = "characters/great_jar.toml"
+bindings = []
+
+[[character]]
+id = "lusat"
+file = "characters/lusat.toml"
+bindings = []
+
+[[character]]
+id = "greyll"
+file = "characters/greyll.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "greyoll"
+file = "characters/greyoll.toml"
+bindings = []
+
+[[character]]
+id = "ekzykes"
+file = "characters/ekzykes.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "regal_ancestor"
+file = "characters/regal_ancestor.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "astel"
+file = "characters/astel.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "rileigh"
+file = "characters/rileigh.toml"
+bindings = []
+
+[[character]]
+id = "eleonora"
+file = "characters/eleonora.toml"
+bindings = []
+
+[[character]]
+id = "magnus"
+file = "characters/magnus.toml"
+bindings = []
+
+[[character]]
+id = "maleigh_marais"
+file = "characters/maleigh_marais.toml"
+bindings = []
+
+[[character]]
+id = "elemer"
+file = "characters/elemer.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "tricia"
+file = "characters/tricia.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "garris"
+file = "characters/garris.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "godefroy"
+file = "characters/godefroy.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "gilika"
+file = "characters/gilika.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "lansseax"
+file = "characters/lansseax.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "goldmask"
+file = "characters/goldmask.toml"
+bindings = []
+
+# The fourth batch (docs/authoring/lore/npcs/roster-batch-04.md): Mount Gelmir, the capital and the deep roots.
+
+[[character]]
+id = "azur"
+file = "characters/azur.toml"
+bindings = []
+
+[[character]]
+id = "ghiza"
+file = "characters/ghiza.toml"
+bindings = []
+
+[[character]]
+id = "tanith_knight"
+file = "characters/tanith_knight.toml"
+bindings = []
+
+[[character]]
+id = "margot"
+file = "characters/margot.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "maggie"
+file = "characters/maggie.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "rykard"
+file = "characters/rykard.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "god_serpent"
+file = "characters/god_serpent.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "vargram"
+file = "characters/vargram.toml"
+bindings = []
+
+[[character]]
+id = "wilhelm"
+file = "characters/wilhelm.toml"
+bindings = []
+
+[[character]]
+id = "esgar"
+file = "characters/esgar.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "ordovis"
+file = "characters/ordovis.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "morgott"
+file = "characters/morgott.toml"
+bindings = [ { param = 81506, form = "default", expect_name_id = 81506, verified = true } ]
+boss = true
+
+[[character]]
+id = "mohg"
+file = "characters/mohg.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "godfrey_shade"
+file = "characters/godfrey_shade.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "siluria"
+file = "characters/siluria.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "fortissax"
+file = "characters/fortissax.toml"
+bindings = []
+boss = true
+
+# The fifth batch (the same note): the Mountaintops to the ashen capital.
+
+[[character]]
+id = "okina"
+file = "characters/okina.toml"
+bindings = [ { param = 81505, form = "default", expect_name_id = 81505, verified = true } ]
+
+[[character]]
+id = "juno_hoslow"
+file = "characters/juno_hoslow.toml"
+bindings = []
+
+[[character]]
+id = "arghanthy"
+file = "characters/arghanthy.toml"
+bindings = []
+
+[[character]]
+id = "niall"
+file = "characters/niall.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "borealis"
+file = "characters/borealis.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "fire_giant"
+file = "characters/fire_giant.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "phillia"
+file = "characters/phillia.toml"
+bindings = []
+
+[[character]]
+id = "theodorix"
+file = "characters/theodorix.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "astel_dark"
+file = "characters/astel_dark.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "mary"
+file = "characters/mary.toml"
+bindings = []
+
+[[character]]
+id = "maureen"
+file = "characters/maureen.toml"
+bindings = []
+
+[[character]]
+id = "amy"
+file = "characters/amy.toml"
+bindings = []
+
+[[character]]
+id = "malenia"
+file = "characters/malenia.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "placidusax"
+file = "characters/placidusax.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "maliketh"
+file = "characters/maliketh.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "godfrey"
+file = "characters/godfrey.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "radagon"
+file = "characters/radagon.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "elden_beast"
+file = "characters/elden_beast.toml"
+bindings = []
+boss = true

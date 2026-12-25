@@ -64,6 +64,17 @@ class Reader {
     return v->get<std::int64_t>();
   }
 
+  // True or false: false when absent or null.
+  bool flag(std::string_view path) {
+    const json* v = at(path);
+    if (v == nullptr || v->is_null()) return false;
+    if (!v->is_boolean()) {
+      fail(path, "is not true or false");
+      return false;
+    }
+    return v->get<bool>();
+  }
+
   // voice.tics: [{text, max_per_conversation}] (or a bare text, its cap 1).
   void tics(json& texts, std::vector<std::uint8_t>& caps) {
     texts = json::array();
@@ -171,6 +182,8 @@ std::string_view reminder_name(const std::optional<HardList>& r) {
       return "promise";
     case HardList::Safety:
       return "safety";
+    case HardList::Light:
+      return "light";
   }
   return "";
 }
@@ -252,11 +265,13 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   p["appearance"] = r.text("public.appearance");
   p["what_they_are"] = r.text("public.what_they_are", true);  // O193: block 2, as a stranger sees it
   p["personality"] = r.text("private.personality");
+  p["young"] = r.flag("young");  // a child: block 3 says so (NPC §3.1)
   p["honesty"] = r.text("private.honesty", true);
   p["claims"] = r.text("private.claims");
   p["seeks"] = r.texts("private.seeks");
   p["ties"] = r.texts("private.ties");
   p["allegiance"] = r.text("private.allegiance", true);  // O193: block 3, as it would say it to a stranger
+  p["ground"] = r.text("private.ground", true);  // a character's `home` (NPC §4.5); a persona's place is its stage's
   p["cadence"] = r.text("voice.cadence");
   p["diction"] = r.text("voice.diction");
   p["deflection"] = r.text("voice.deflection");
@@ -274,6 +289,9 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   json stage;
   stage["road"] = r.text("stage.road");
   stage["where"] = r.text("stage.where", true);
+  stage["left"] = context.left_its_place;
+  if (context.left_its_place || !context.visiting.empty()) stage["where"] = nullptr;
+  stage["visiting"] = context.visiting.empty() ? json(nullptr) : json(std::string(context.visiting));
   stage["mood"] = r.text("stage.mood", true);
   stage["gist"] = r.text("stage.gist");
   const json register_name = r.text("register");
@@ -310,11 +328,15 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   d["earlier_moved_on"] = context.earlier_moved_on;
   d["history"] = turns(context.history);
   // Block 8's parts (memory.hpp), each keepsake with its weight and protection for the trim (MEM §4.4).
-  json tarnished = {{"shown", context.tarnished != nullptr}, {"facts", json::array()}, {"disposition", ""},
+  json tarnished = {{"shown", context.tarnished != nullptr}, {"looks", ""}, {"facts", json::array()},
+                    {"disposition", ""},
                     {"lived", json::array()},
                     {"summary", ""},  {"seen", json::array()},    {"proved", json::array()},
-                    {"said", json::array()}};
+                    {"said", json::array()}, {"heard", json::array()}, {"others", json::array()},
+                    {"spoken", false}};
   if (const TarnishedBlock* t = context.tarnished) {
+    tarnished["looks"] = t->looks;
+    tarnished["spoken"] = t->spoken;
     tarnished["facts"] = t->facts;
     tarnished["disposition"] = t->disposition;
     tarnished["lived"] = t->lived;
@@ -329,6 +351,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
     tarnished["seen"] = lines(t->seen);
     tarnished["proved"] = lines(t->proved);
     tarnished["said"] = lines(t->said);
+    tarnished["heard"] = lines(t->heard);
+    tarnished["others"] = lines(t->others);
   }
   d["tarnished"] = std::move(tarnished);
   // Block 7's knowledge lines: `kb.lines` keeps the selection's order for the trim; the three groups are what the
@@ -340,6 +364,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   }
   d["kb"] = {{"lines", std::move(kb_lines)}};
   regroup_knowledge(d);
+  d["asked"] = {{"unknown", json::array()}};
+  for (const std::string& title : context.asked_unknown) d["asked"]["unknown"].push_back(title);
   json self = json::array();
   for (const std::string& l : context.self_lines) {
     if (!l.empty()) self.push_back(l);
@@ -387,7 +413,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   // The own-initiative task (unasked.hpp; NPC §7.8): its names always present, empty for a reply.
   const UnaskedTask none;
   const UnaskedTask& u = context.unasked != nullptr ? *context.unasked : none;
-  d["unasked"] = {{"motive_line", u.motive_line}, {"to_whom", u.to_whom}, {"words", context.unasked ? u.words : 0}};
+  d["unasked"] = {{"motive", u.motive},           {"about", u.about}, {"motive_line", u.motive_line},
+                  {"to_whom", u.to_whom}, {"words", context.unasked ? u.words : 0}};
   return d;
 }
 
@@ -551,12 +578,17 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
       ++report.exchanges_trimmed;
       return true;
     };
-    // One step of block 8's trim (MEM §4.4): the lightest keepsake that is not the protected one.
+    // One step of block 8's trim (MEM §4.4): what is remembered of others first, the lightest last in it, then the
+    // lightest keepsake that is not the protected one.
     constexpr std::size_t kTarnished = static_cast<std::size_t>(Block::Tarnished);
     const auto trim_tarnished = [&]() -> bool {
+      if (json& others = data["tarnished"]["others"]; !others.empty()) {
+        others.erase(others.size() - 1);
+        return true;
+      }
       json* group = nullptr;
       std::size_t at = 0;
-      for (const char* g : {"seen", "proved", "said"}) {
+      for (const char* g : {"seen", "proved", "said", "heard"}) {
         json& lines = data["tarnished"][g];
         for (std::size_t i = lines.size(); i-- > 0;) {
           if (lines[i]["protect"].get<bool>()) continue;
@@ -596,7 +628,9 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
     while (tokens[kScene] > kBlocks[kScene].cap && trim_nearby()) render_block(kScene);
     while (tokens[kKnowledge] > kBlocks[kKnowledge].cap && trim_topic()) render_block(kKnowledge);
     std::vector<prompt::Message> all = assembled();
-    while (tokens_of(all) > kPromptTarget) {
+    const json& note = data["persona"]["instructions"];
+    const std::uint32_t note_room = note.is_string() && !note.get_ref<const std::string&>().empty() ? kNoteRoom : 0;
+    while (tokens_of(all) > kPromptTarget + note_room) {
       if (trim_history()) {
         render_block(kHistory);
       } else if (trim_tarnished()) {
@@ -611,13 +645,14 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
       all = assembled();
     }
     const std::uint32_t total = tokens_of(all);
-    if (total > kPromptHardCap) {
+    if (total > kPromptHardCap + note_room) {
       return proto::Unexpected{refusal(PromptRefusal::OverCap, "persona " + persona + ": about " +
                                                                    std::to_string(total) + " tokens after every trim")};
     }
     for (std::size_t i = 0; i < kBlockCount; ++i) {
       // An own line's task block has its own cap (NPC §7.8).
-      const std::uint32_t cap = own && kBlocks[i].block == Block::Task ? kUnaskedCap : kBlocks[i].cap;
+      const std::uint32_t cap = own && kBlocks[i].block == Block::Task ? kUnaskedCap
+                                : kBlocks[i].cap + (kBlocks[i].block == Block::Voice ? note_room : 0);
       report.blocks[i] = BlockReport{kBlocks[i].block, tokens[i], tokens[i] > cap};
     }
     for (const prompt::Message& m : all) report.prompt.messages.push_back(to_proto(m));

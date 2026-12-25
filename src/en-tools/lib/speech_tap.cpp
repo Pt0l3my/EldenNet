@@ -8,6 +8,7 @@
 
 #include "en/core/core.hpp"  // builtin_content
 #include "en/core/speech_content.hpp"
+#include "content_once.hpp"
 
 namespace en::tools {
 
@@ -19,7 +20,7 @@ constexpr std::array<const char*, core::kRemovedKinds> kRemovedNames = {
 constexpr std::array<const char*, kSoftKinds> kSoftNames = {
     "opener", "repeated_opener", "duplicate", "tic_over_cap", "name_twice",
     "wider_promise", "unknown_noun", "archaic", "third_person"};
-constexpr std::array<const char*, kHardKinds> kHardNames = {"banned", "promise", "safety"};
+constexpr std::array<const char*, kHardKinds> kHardNames = {"banned", "promise", "safety", "light"};
 
 std::string lower_ascii(std::string_view s) {
   std::string out(s);
@@ -156,6 +157,7 @@ core::LintContext ReplyContext::lint_view() const {
   c.tally = tally;
   c.self_names = self_names;
   c.tic_max = tic_max;
+  c.light = light;
   return c;
 }
 
@@ -256,6 +258,7 @@ struct SpeechTap::Impl {
       r.tic_max.assign(c.tic_max.begin(), c.tic_max.end());
       r.told_name = std::string(c.told_name);
       r.tally = c.tally;
+      r.light = c.light;  // opened again once the attempt's prompt is rendered, with its keys (open_lint)
       return std::make_unique<ReplyLint>(*tap_.lint, c, a);
     }
 
@@ -405,12 +408,10 @@ SpeechPass run_speech(const SpeechTap& tap, const ReplyContext& context, std::st
 }
 
 proto::Expected<std::unique_ptr<SpeechTap>, std::string> builtin_speech_tap() {
-  const std::vector<core::ContentFile> files = core::builtin_content();
-  auto pack = core::load_content(files);
-  if (!pack) return proto::Unexpected{"the built-in content does not load: " + core::describe(pack.error().front())};
-  auto speech = core::load_speech(*pack);
-  if (!speech) return proto::Unexpected{"the built-in speech does not load: " + core::describe(speech.error().front())};
-  return std::make_unique<SpeechTap>(speech->lint, speech->prompt);
+  std::vector<core::ContentError> errors;
+  const auto content = content_once(core::builtin_content(), core::Realm::Eval, errors);
+  if (!content) return proto::Unexpected{"the built-in content does not load: " + core::describe(errors.front())};
+  return std::make_unique<SpeechTap>(content->speech.lint, content->speech.prompt);
 }
 
 }  // namespace en::tools

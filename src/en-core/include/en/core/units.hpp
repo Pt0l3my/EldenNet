@@ -15,7 +15,7 @@
 // - **Criteria** (0006 §4.4). Every level's `when` is a list, any one of which opens it; a part's only narrow its
 //   parent's, a version's its part's, and a linked unit needs the library's and the segment's both. Knowledge compiles
 //   them; this file keeps their source and where the compiled programs are.
-// - **Never rendered:** ids, criteria, `see`, `src`, `ids`, `about`, `note` and the provenance (MEM §7.6).
+// - **Never rendered:** ids, criteria, `see`, `src`, `ids`, `about`, `called`, `note` and the provenance (MEM §7.6).
 //
 // A file error names the file, the line and the key in fixed words, never a value of the file (content.hpp).
 #include <cstddef>
@@ -38,12 +38,17 @@ inline constexpr std::string_view kAudienceFile = "knowledge/audience.toml";  //
 inline constexpr std::string_view kBossBarsFile = "knowledge/bosses.toml";  // proposal 0010 §2.3: a bar to its boss
 inline constexpr std::string_view kFloorsFile = "knowledge/floors.toml";  // O207: what spoiler 2 and 3 each ask
 inline constexpr std::string_view kFoesFile = "knowledge/foes.toml";  // O216: the great foes on the journey's road
+// Proposal 0015: the encyclopedia's records, `encyclopedia/<kind>.toml`, and the themes they may name.
+inline constexpr std::string_view kBookDir = "encyclopedia/";
+inline constexpr std::string_view kBookThemesFile = "encyclopedia/themes.toml";
 inline constexpr std::size_t kNpcKnowledgeMaxBytes = 16 * 1024;  // 0006 §4.1
 inline constexpr std::size_t kSegmentsMax = 48;
 inline constexpr std::size_t kPartsMax = 8;      // 0006 §3.2: to an entry or a segment, its own text among them
 inline constexpr std::size_t kVersionsMax = 4;
 inline constexpr std::size_t kLinkedUnitsMax = 128;  // 0006 §5, O192: what one NPC's file links by hand
-inline constexpr std::size_t kDerivedUnitsMax = 512;  // proposal 0009: what the deriver gives one character
+// Proposal 0009: what the deriver gives one character. A guard against a slip in an audience, not a budget: by O201 the
+// count is not the question, since the pick alone decides what a turn shows. 512 until B85.
+inline constexpr std::size_t kDerivedUnitsMax = 768;
 // The deriver groups what it gives by certainty and by the membership that opens it, one segment a group: so a file
 // gains at most this many, beside the kSegmentsMax of its own that the reader allows.
 inline constexpr std::size_t kDerivedSegmentsMax = 3 * (1 + kAlsoMax + kTieMax);
@@ -53,6 +58,16 @@ inline constexpr std::size_t kSelfWordsMax = 80;    // 0006 §5: the open `self`
 // O174: closed; a category is added by decision only.
 inline constexpr std::string_view kLoreCategories[] = {"places", "peoples", "figures", "history",
                                                        "powers", "beasts",  "things",  "customs"};
+// Proposal 0015 §3: closed, in the order the page lists them.
+inline constexpr std::string_view kBookKinds[] = {"place",  "person", "people",   "beast", "power",
+                                                  "custom", "thing",  "material", "event"};
+inline constexpr std::size_t kBookIdChars = 38;     // GraceUI's topic of a record: its family, the journey and this
+inline constexpr std::size_t kBookTitleChars = 40;
+inline constexpr std::size_t kBookNoteChars = 700;  // a record's own account: about 120 words, read on the page alone
+
+// The segments a character's bio gives its own file (NPC §4.5): `knows`, one part a line, and "knows_when_<n>" each.
+inline constexpr std::string_view kBioKnows = "bio_knows";
+inline constexpr std::string_view kBioKnowsWhen = "bio_knows_when_";
 
 enum class Certainty : std::uint8_t;  // knowledge.hpp
 
@@ -84,6 +99,9 @@ struct KnVersion {
   std::string text;
   std::string inside;        // a library text only: the same told to one who is in it (proposal 0009 §2.3), in the
                              // second person; given in the text's place where an involvement from inside opens it
+  // A library text only (O246): what some say of it, for a thing no one knows. Each who holds the text holds one of
+  // them, always the same one, so that two who are asked may differ (told_to).
+  std::vector<std::string> tales;
   std::vector<std::string> lexicon;
   std::size_t line = 0;
   std::string at;  // its key in its file ("entry[0].part[1].version[2]"), for errors
@@ -103,6 +121,9 @@ struct KnPart {
   std::vector<std::string> link;  // a segment's part only: library references
   std::vector<Audience> known_to;  // an entry's part only: its `audience`, narrower than its entry's
   std::vector<std::string> subjects;  // an entry's part only: what it is about beyond its entry's subjects
+  // An entry's part only: the name its text gives the one the entry is about. Whoever holds the text knows it
+  // (Knowledge::names_known); empty where the text describes and doesn't name.
+  std::string called;
   std::size_t line = 0;
   std::string at;  // its key in its file; its parent's for `base`
 };
@@ -129,6 +150,7 @@ struct LoreEntry {
   std::vector<KnPart> parts;      // never empty
   std::size_t line = 0;
   std::string at;                 // "entry[i]", its key in its file
+  bool shipped = true;            // from the shipped content, not from the player's own overrides
 
   [[nodiscard]] const KnPart* part(std::string_view id) const noexcept;
 };
@@ -152,17 +174,21 @@ struct Segment {
   std::vector<std::string> topics;
   std::vector<std::string> lexicon;
   std::uint8_t priority = 50;
-  bool ephemeral = false;
+  bool ephemeral = false;  // it holds only while a state of the game lasts, so its criteria may ask one (MEM §5.3)
   std::vector<KnPart> parts;       // its own text as `base`, then its parts; may be empty (a link, a tie to a track)
   std::vector<std::string> link;   // known only: library references, each taking this segment's criteria
   std::optional<NewsRef> news;     // news only
-  std::string over;                // known only: the library unit it stands in for while it is open (O180)
+  std::vector<std::string> over;   // known and self: the library units it stands in for while it is open (O180)
   bool derived = false;            // made by the deriver (proposal 0009), not read from the file
+  bool bio = false;                // a character's `knows` or `knows_when` (NPC §4.5), read from its profile
   bool inside = false;             // derived by an involvement from inside: its lines give their `inside` texts
   std::vector<std::pair<std::size_t, std::size_t>> hides;  // `over`, resolved by Knowledge: (entry, part) pairs
   std::size_t line = 0;
   std::string at;                  // "segment[i]", its key in its file
 };
+
+// A library text as `npc` tells it: with the one of its tales that is theirs, by the character's id and the unit's.
+[[nodiscard]] std::string told_to(const KnVersion& v, std::string_view npc, std::string_view unit);
 
 inline constexpr std::size_t kNoPart = static_cast<std::size_t>(-1);
 
@@ -199,6 +225,12 @@ struct NpcKnowledge {
   std::vector<LinkedUnit> linked;  // by segment, in the links' order; built by Knowledge
   Belongs belongs;  // the profile's: the persona file's, or a character's own here (belongs.hpp)
   std::vector<DerivedPath> paths;  // why each derived unit is held, in the library's order; built by Knowledge
+  std::string bio_file;            // a character's profile, when a segment of it is here (Segment::bio)
+
+  // The file a segment was written in: this one, the one that gives the [belongs], or the character's profile.
+  [[nodiscard]] const std::string& file_of(const Segment& s) const noexcept {
+    return s.derived ? belongs.file : s.bio ? bio_file : file;
+  }
 };
 
 // A library reference, split: `lore.<category>.<subcategory>.<slug>` and, after `#`, a part.
@@ -249,6 +281,44 @@ struct KnowledgeFiles {
   };
   std::vector<Foe> foes;
   std::string foes_drafted, foes_review;  // provenance (PL12), for the whole file
+  // encyclopedia/<kind>.toml (proposal 0015; O234): one record a subject, laid over the library, whose texts it shows
+  // and never copies. `opens` is what the file says of itself, held by KN15; a record's own notes are for the reader
+  // alone, and no character is given one.
+  struct BookNote {
+    std::string id, text;
+    std::uint8_t spoiler = 0;
+    Criteria when;
+    std::string item_list;   // the thing it tells of, by its list and its number in the player's own game, proved: its
+    std::uint32_t item = 0;  // name there is shown once a reader of names is built. 0: none
+    std::size_t line = 0;
+    std::string at;
+  };
+  // Somebody's profile, whose public summary stands first in the record: a persona's or a character's file.
+  struct BookProfile {
+    std::string id;
+    std::string text;  // that summary; empty where the pack has no such profile (one a player has turned off)
+    std::uint8_t spoiler = 0;
+    Criteria when;
+    std::size_t line = 0;
+    std::string at;
+  };
+  struct BookRecord {
+    std::string id;                    // "<kind>.<slug>"
+    std::string kind;                  // one of kBookKinds
+    std::string title;
+    std::vector<std::string> themes;   // of `book_themes`
+    std::vector<std::string> regions;  // regions.toml's keys
+    std::vector<std::size_t> entries;  // in `entries`
+    std::vector<std::size_t> see;      // in `records`
+    std::string opens;                 // start | part | shut
+    std::vector<BookProfile> profiles;
+    std::vector<BookNote> notes;
+    std::string file;
+    std::size_t line = 0;
+    std::string at;
+  };
+  std::vector<std::string> book_themes;
+  std::vector<BookRecord> records;
   bool has_foes = false;                  // the file is in the pack
 
   [[nodiscard]] const LoreEntry* entry(std::string_view id) const noexcept;

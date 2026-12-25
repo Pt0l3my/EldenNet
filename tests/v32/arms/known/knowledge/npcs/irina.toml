@@ -1,0 +1,37 @@
+# Irina's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §12), in our own words. The lore she holds is
+# derived from her persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P15.
+schema = 1
+npc    = "irina"
+drafted = "assisted"
+review  = "P15-the-castle-and-the-headland"
+
+# ---- Block 3, her own road (tracks.md §12): each opened by a stage of her persona's track ----
+
+# Her letter on its way (level 0).
+[[segment]]
+id      = "letter_taken"
+block   = "self"
+when    = ["during('letter_taken')"]
+spoiler = 0
+text    = "This Tarnished is carrying your letter to your father at the castle, and you wait by the road for word of him."
+
+# V32, the arm `known`: what anyone on the roads knows of living here.
+[[segment]]
+id        = "v32_life_1"
+when      = ["true"]
+mode      = "always"
+certainty = "fact"
+priority  = 50
+topics    = ["life on the roads", "living here"]
+text      = "Few folk are left on the roads since the war, hardly a child among them, and most have lost their wits. There is no inn and no market: travellers sleep by a fire, or under what roof they find."
+
+# V32, the arm `known`: what anyone on the roads knows of living here.
+[[segment]]
+id        = "v32_life_2"
+when      = ["true"]
+mode      = "always"
+certainty = "fact"
+priority  = 50
+topics    = ["life on the roads", "living here"]
+text      = "A healer is hard to find: the hurt make do with moss from the caves, herbs and prayer. Some of the standing water is poison. What work goes on is old work that no one called off."

@@ -16,6 +16,7 @@ namespace {
 using namespace schema;
 
 constexpr std::array<std::string_view, 2> kScriptedNames = {"none", "unknown"};
+constexpr std::array<std::string_view, 2> kLifeNames = {"living", "in_death"};
 
 std::string at_index(std::string_view key, std::size_t i) { return std::string(key) + "[" + std::to_string(i) + "]"; }
 
@@ -28,7 +29,7 @@ std::optional<NpcKind> kind_of_id(std::string_view id) {
   const std::size_t colon = id.find(':');
   if (colon == std::string_view::npos || !is_slug(id.substr(colon + 1), 32)) return std::nullopt;
   const std::string_view head = id.substr(0, colon);
-  if (head == "card") return NpcKind::Humanoid;
+  if (head == "card" || head == "folk") return NpcKind::Humanoid;  // `folk`: people of no card, who have nothing to say
   if (head == "creature") return NpcKind::Creature;
   if (head == "merchant") return NpcKind::Merchant;
   if (head == "summon") return NpcKind::Summon;
@@ -81,13 +82,15 @@ AllowSet read_allow(const toml::node& n, const std::string& at, Checker& check) 
   return out;
 }
 
-std::optional<ScriptedRecord> read_scripted(const toml::node& n, const std::string& at, Checker& check) {
+// One record of `[[boss]]` or `[[named]]`: a row, a range, or a list of rows (`params`), each then a record of its own.
+std::vector<ScriptedRecord> read_scripted(const toml::node& n, const std::string& at, Checker& check) {
   const auto* t = n.as_table();
   if (t == nullptr) {
     check.error(n, at, "must be a table");
-    return std::nullopt;
+    return {};
   }
   ScriptedRecord r;
+  std::vector<std::uint32_t> rows;
   bool ok = true;
   bool has_match = false;
   bool has_scripted = false;
@@ -95,9 +98,27 @@ std::optional<ScriptedRecord> read_scripted(const toml::node& n, const std::stri
     const std::string key(k.str());
     if (key == "match") {
       has_match = true;
+      const auto* list = v.is_table() && v.as_table()->size() == 1 ? v.as_table()->get_as<toml::array>("params") : nullptr;
+      if (list != nullptr) {
+        for (const toml::node& row : *list) {
+          const auto* i = row.as_integer();
+          if (i == nullptr || i->get() <= 0 || i->get() > std::numeric_limits<std::uint32_t>::max() ||
+              std::find(rows.begin(), rows.end(), static_cast<std::uint32_t>(i->get())) != rows.end()) {
+            check.error(row, at + ".match.params", "must be rows, each once");
+            ok = false;
+            continue;
+          }
+          rows.push_back(static_cast<std::uint32_t>(i->get()));
+        }
+        if (list->empty()) {
+          check.error(v, at + ".match.params", "must hold a row");
+          ok = false;
+        }
+        continue;
+      }
       const auto m = read_id_match(v, at + ".match", check, IdMatchKeys::Types);
       if (!m || (m->kind != IdMatch::Kind::Param && m->kind != IdMatch::Kind::Range)) {
-        if (m) check.error(v, at + ".match", "must be a param or a range");
+        if (m) check.error(v, at + ".match", "must be a param, a list of params or a range");
         ok = false;
         continue;
       }
@@ -121,8 +142,12 @@ std::optional<ScriptedRecord> read_scripted(const toml::node& n, const std::stri
   }
   if (!has_match) check.error(n, at + ".match", "is missing");
   if (!has_scripted) check.error(n, at + ".scripted", "is missing");
-  if (!ok || !has_match || !has_scripted) return std::nullopt;
-  return r;
+  if (!ok || !has_match || !has_scripted) return {};
+  if (rows.empty()) return {r};
+  std::vector<ScriptedRecord> out;
+  out.reserve(rows.size());
+  for (const std::uint32_t row : rows) out.push_back(ScriptedRecord{row, row, r.scripted});
+  return out;
 }
 
 Scripted scripted_in(const std::vector<ScriptedRecord>& records, std::uint32_t param) {
@@ -244,8 +269,8 @@ proto::Expected<TypeTable, std::vector<ContentError>> TypeTable::parse(const Con
             const auto* s = tv.as_string();
             if (s == nullptr || !kind_of_id(s->get())) {
               check.error(tv, path,
-                          "must be a type's id: card:, creature:, merchant: or summon: and an id, or boss, "
-                          "invader, mount or unknown");
+                          "must be a type's id: card:, folk:, creature:, merchant: or summon: and an id, or "
+                          "boss, invader, mount or unknown");
               ok = false;
             } else {
               ty.id = s->get();
@@ -285,6 +310,15 @@ proto::Expected<TypeTable, std::vector<ContentError>> TypeTable::parse(const Con
               }
               ty.tags.emplace(std::string(gk.str()), s->get());
             }
+          } else if (tkey == "life") {
+            const auto* s = tv.as_string();
+            const auto word = s == nullptr ? kLifeNames.end() : std::find(kLifeNames.begin(), kLifeNames.end(), s->get());
+            if (word == kLifeNames.end()) {
+              check.error(tv, path, "must be one of living, in_death");
+              ok = false;
+              continue;
+            }
+            ty.life = word == kLifeNames.begin() ? Life::Living : Life::InDeath;
           } else if (tkey == "match") {
             const auto m = read_id_match(tv, path, check, IdMatchKeys::Types);
             if (!m) {
@@ -323,7 +357,7 @@ proto::Expected<TypeTable, std::vector<ContentError>> TypeTable::parse(const Con
           errors.add(file.path, ty.line, at + ".kind: is not the kind its id names");
           continue;
         }
-        if ((ty.match.kind == TypeMatch::Kind::Card) != (ty.kind == NpcKind::Humanoid)) {
+        if ((ty.match.kind == TypeMatch::Kind::Card) != (ty.id.rfind("card:", 0) == 0)) {  // `folk` have no card
           errors.add(file.path, ty.line, at + ".match: a card's type matches its card, and only a card's does");
           continue;
         }
@@ -350,8 +384,8 @@ proto::Expected<TypeTable, std::vector<ContentError>> TypeTable::parse(const Con
         continue;
       }
       for (std::size_t i = 0; i < a->size(); ++i) {
-        if (auto r = read_scripted(*a->get(i), at_index(key, i), check))
-          (key == "boss" ? out.bosses_ : out.named_).push_back(*r);
+        auto& to = key == "boss" ? out.bosses_ : out.named_;
+        for (const ScriptedRecord& r : read_scripted(*a->get(i), at_index(key, i), check)) to.push_back(r);
       }
     } else {
       check.error(v, "(top)", "has an unknown key " + shown(key));
@@ -455,16 +489,32 @@ std::uint32_t TypeTable::named_family(std::uint32_t param) const noexcept {
   return param;
 }
 
-bool allowed(const TypeTable& types, const AllowTable& player, const AllowSlots& who, Allow key,
-             std::optional<Reaction> reaction) {
-  if (key == Allow::Actions || key == Allow::Gestures) return false;                              // seams (O41)
-  if (who.kind == NpcKind::Unknown && (who.type.empty() || who.type == "unknown")) return false;  // locked
+namespace {
+
+AllowSlots profile_slots(std::string_view head, std::string_view id) {
+  AllowSlots s;
+  s.profile = std::string(head) + std::string(id);
+  s.type = s.profile;
+  s.kind = NpcKind::Named;
+  return s;
+}
+
+}  // namespace
+
+AllowSlots persona_slots(std::string_view id) { return profile_slots("persona:", id); }
+AllowSlots character_slots(std::string_view id) { return profile_slots("character:", id); }
+AllowSlots own_slots(std::string_view id) { return profile_slots("mine:", id); }
+
+AllowAnswer allow_answer(const TypeTable& types, const AllowTable& player, const AllowSlots& who, Allow key,
+                         std::optional<Reaction> reaction) {
+  if (key == Allow::Actions || key == Allow::Gestures) return {};                              // seams (O41)
+  if (who.kind == NpcKind::Unknown && (who.type.empty() || who.type == "unknown")) return {};  // locked
   const std::string live = who.live ? "kind:" + std::string(to_string(*who.live)) : std::string();
   const std::string base = "kind:" + std::string(to_string(who.kind));
   for (const std::string* name : {&who.profile, &who.named, &who.type, &live, &base}) {
     if (name->empty()) continue;
     if (const auto it = player.find(*name); it != player.end()) {
-      if (const auto v = level(it->second, key, reaction)) return *v;
+      if (const auto v = level(it->second, key, reaction)) return {*v, *name, false};
     }
   }
   const std::string live_kind = who.live ? std::string(to_string(*who.live)) : std::string();
@@ -472,10 +522,15 @@ bool allowed(const TypeTable& types, const AllowTable& player, const AllowSlots&
   for (const std::string* name : {&who.type, &live_kind, &base_kind}) {
     if (name->empty()) continue;
     if (const AllowSet* s = types.shipped(*name)) {
-      if (const auto v = level(*s, key, reaction)) return *v;
+      if (const auto v = level(*s, key, reaction)) return {*v, *name, true};
     }
   }
-  return false;  // nothing says: off
+  return {};  // nothing says: off
+}
+
+bool allowed(const TypeTable& types, const AllowTable& player, const AllowSlots& who, Allow key,
+             std::optional<Reaction> reaction) {
+  return allow_answer(types, player, who, key, reaction).on;
 }
 
 }  // namespace en::core

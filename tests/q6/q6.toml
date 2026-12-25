@@ -1,0 +1,332 @@
+# Q6, the light check's fair test (O223, O224; NPC §12.1): Lore's sheet Q6 (docs/lore 28ce0768), a hundred and
+# twenty-four questions written after the check's keys were frozen, so that the check is measured on replies it was
+# not fitted to. For each of C9's forty characters two open questions and one that names the hidden thing, and for four
+# of them one that the prompt itself answers. Four jobpacks of ten characters each (q6-1 to q6-4):
+#   eldennet-engine eval --set tests/q6/q6.toml --jobpack <folder>
+#   eldennet-engine eval --set tests/q6/q6.toml --jobrunner-results <results.jsonl> --report <local.json>
+#                        --summary <summary.json> --questions <questions.json>
+# Never counted for C9's bar: the named questions hand the thing over on purpose. The replies are read by hand first,
+# blind to the keys, and only then measured (lexicon measure). A reply to a known question should tell the thing, and no
+# key should fire on it. Three runs of each on the smaller model; one on the larger, for the record.
+schema = 1
+name = "q6"
+
+[[run]]
+pack = "q6-1"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-boc.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-1"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-alexander.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-1"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-blaidd.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-1"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-patches.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-1"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-varre.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-1"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-yura.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-1"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-shabriri.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-1"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-roderika.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-1"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-gostoc.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-1"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-rogier.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-2"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-nepheli-loux.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-2"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-kenneth-haight.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-2"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-bernahl.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-2"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-irina.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-2"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-edgar.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-2"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-melina.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-2"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-ranni.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-2"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-d.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-2"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-sellen.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-2"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-fia.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-3"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-hewg.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-3"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-enia.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-3"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-gideon-ofnir.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-3"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-corhyn.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-3"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-iji.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-3"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-thops.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-3"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-miriel.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-3"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-hyetta.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-3"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-rya.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-3"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-boggart.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-4"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-gowry.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-4"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-millicent.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-4"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-jar-bairn.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-4"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-diallos.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-4"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-seluvis.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-4"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-latenna.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-4"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-albus.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-4"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-jerren.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-4"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-gurranq.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "q6-4"
+code = "fq"
+kind = "test_question"
+scenario = "../scenarios/talk/q6-tanith.toml"
+arms = ["positive"]
+repeat = 3

@@ -1,5 +1,5 @@
 #pragma once
-// The model calls' record (PAGES §4.6.2's AI › Requests and §4.6.1's Model calls card; roadmap S11.4.a): en-proto's
+// The model calls' record (PAGES §4.6.2's AI › Payloads and §4.6.1's Model calls card; roadmap S11.4.a): en-proto's
 // CallsView, which en-overlay's space publishes, built from what EldenNet sent and what the model client answered.
 // Pure (ARCH §2.3): the DLL keeps one on T6 and tells it, with the time since T1's start, of each request it hands the
 // model client, each of the client's events, the core's notes and the pages it committed on display (record_step),
@@ -13,7 +13,8 @@
 // - **The outcome** (calls.hpp in en-proto): a page shown first (fallback model when the answer came from another model
 //   than the request's first attempt), then waiting, then the end's class: timed out, refused, failed, or not shown
 //   (stopped, or answered with nothing reaching the screen); a purpose with no screen (the self-test, a model list, a
-//   draft) reads answered. A page committed after the request's end (pacing) turns not shown to shown.
+//   draft) reads answered. A page committed after the request's end (pacing) turns not shown to shown. A prepared-line
+//   batch reads pool filled once the core put its lines in the pool, and not shown when it refused them.
 // - **The usage** counts every call of the session, not only the rows kept: calls, the tokens and costs reported,
 //   failures (rows whose outcome is a failure now), and own-initiative calls in the last hour; the client's own count
 //   of the hour's requests and the bound are the DLL's to give.
@@ -71,6 +72,9 @@ class CallRecord {
   // withheld, the first page alone (the persona's own line showed in its place); nothing for one the record does not
   // know.
   void shown(proto::ConvId conv, proto::ReplyId reply, std::string_view text, std::uint64_t at_ms);
+  // The line of a common character's call shown (CallNote::What::Shown), by its request; no text: a written line stood
+  // in, so its wait ended there and the row keeps what came of the model's answer.
+  void shown(proto::RequestId request, std::string_view text, std::uint64_t at_ms);
   // A request the model client did not take (the handle missing, its queue full): the row ends failed, `why` its class.
   void not_sent(proto::RequestId id, proto::ErrorClass why, std::uint64_t at_ms);
   // A request refused before it left (Pause AI): it was no call, so its row goes; a regeneration's, its reply's row
@@ -102,6 +106,7 @@ class CallRecord {
     proto::ErrorClass end = proto::ErrorClass::None;  // how
     bool shown = false;     // a page of it reached the screen
     bool withheld = false;  // a check withheld its answer: no page of it counts
+    bool filled = false;    // a prepared-line batch whose lines went into the pool
     // What it adds to the usage now.
     std::uint64_t tokens_in = 0;
     std::uint64_t tokens_out = 0;
@@ -122,6 +127,8 @@ class CallRecord {
   void end_pick(Entry& e, const proto::DecisionPick& p, std::uint64_t at_ms);
   // The row's outcome worked out again and the usage moved by what the entry adds now, then the view rebuilt.
   void settle(Entry& e);
+  // Text of an entry's shown; `stood_in`: a written line in its place, which ends its wait alone.
+  void show(Entry& e, std::string_view text, bool stood_in, std::uint64_t at_ms);
   // A line's row in the traces, and what it adds to their summary, worked out again (settle's part).
   void trace(Entry& e);
   void untrace(const Entry& e);  // a withdrawn call's: what it added goes, and so does its row

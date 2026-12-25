@@ -1,0 +1,126 @@
+# The library: figures / manor (proposal 0006 §3; B29, the people beside them). Our own words, written from the
+# research note docs/authoring/lore/figures/manor.md and never from the game's text. What Volcano Manor's people can
+# say of one another. When its lord falls its guests go. Since B46 what is past, or simply so, waits on nothing: its
+# audience says who knows it.
+schema = 1
+
+[[entry]]
+id      = "lore.figures.manor.tanith"
+about   = "tanith"
+called  = "Tanith"
+audience = ["faction:volcano_manor"]
+when    = ["runes >= 1 && reached('volcano_manor')"]
+spoiler = 1
+topics  = ["tanith", "lady of the manor", "lady of the house", "who leads", "in charge", "who else", "people here", "others here", "anyone else here", "these people", "the others"]
+see     = ["lore.places.volcano_manor.house"]
+src     = ["lore-note:figures.manor.tanith"]
+lexicon = ["Tanith", "Volcano", "Manor"]
+content = "base"
+drafted = "assisted"
+review  = "B29-the-people-beside-them"
+text    = "Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her guard."
+
+  [[entry.part]]
+  id      = "gone"
+  called  = "Tanith"
+  when    = ["runes >= 2 && reached('volcano_manor') && flag('boss.morgott') && passed('tanith.devouring')"]
+  spoiler = 3
+  topics  = ["tanith gone", "where tanith went"]
+  text    = "Tanith is gone from the hall where she received Volcano Manor's guests."
+
+[[entry]]
+id      = "lore.figures.manor.rya"
+about   = "rya"
+called  = "Rya"
+audience = ["faction:volcano_manor"]
+when    = ["runes >= 1 && reached('volcano_manor')"]
+spoiler = 1
+topics  = ["rya", "that girl", "shy girl", "who else", "people here", "others here", "anyone else here", "these people", "the others"]
+see     = ["lore.places.volcano_manor.house"]
+src     = ["lore-note:figures.manor.rya"]
+lexicon = ["Rya", "Volcano", "Manor"]
+content = "base"
+drafted = "assisted"
+review  = "B29-the-people-beside-them"
+text    = "Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone."
+
+  [[entry.part]]
+  id      = "away"
+  called  = "Rya"
+  when    = ["reached('volcano_manor') && passed('rya.asks_death') && !passed('rya.woken')"]
+  spoiler = 2
+  topics  = ["rya gone", "where rya is", "where rya went"]
+  text    = "Rya has not been in her room at Volcano Manor of late."
+
+[[entry]]
+id      = "lore.figures.manor.bernahl"
+about   = "bernahl"
+called  = "Bernahl"
+audience = ["faction:volcano_manor"]
+when    = ["reached('volcano_manor') && passed('bernahl.at_manor')"]
+spoiler = 2
+topics  = ["bernahl", "veteran knight", "who else", "people here", "others here", "anyone else here", "these people", "the others"]
+see     = ["lore.places.volcano_manor.house"]
+src     = ["lore-note:figures.manor.bernahl"]
+lexicon = ["Bernahl", "Volcano", "Manor"]
+content = "base"
+drafted = "assisted"
+review  = "B29-the-people-beside-them"
+text    = "Bernahl is a veteran knight who joined Volcano Manor. He teaches the arts of battle and says plainly what he thinks."
+
+  [[entry.part]]
+  id      = "left"
+  called  = "Bernahl"
+  when    = ["reached('volcano_manor') && passed('bernahl.at_manor') && world('manor_lord_fallen')"]
+  spoiler = 2
+  topics  = ["bernahl gone", "where bernahl went"]
+  text    = "Bernahl has left Volcano Manor since its lord fell."
+
+[[entry]]
+id      = "lore.figures.manor.patches"
+about   = "patches"
+called  = "Patches"
+audience = ["faction:volcano_manor"]
+when    = ["reached('volcano_manor') && passed('patches.manor')"]
+spoiler = 2
+topics  = ["patches", "bald man", "who else", "people here", "others here", "anyone else here", "these people", "the others"]
+see     = ["lore.places.volcano_manor.house"]
+src     = ["lore-note:figures.manor.patches"]
+lexicon = ["Patches", "Volcano", "Manor"]
+content = "base"
+drafted = "assisted"
+review  = "B29-the-people-beside-them"
+text    = "Patches is a bald, smooth-talking trader who came to Volcano Manor with things to sell."
+
+  [[entry.part]]
+  id      = "left"
+  called  = "Patches"
+  when    = ["reached('volcano_manor') && passed('patches.manor') && world('manor_lord_fallen')"]
+  spoiler = 2
+  topics  = ["patches gone", "where patches went"]
+  text    = "Patches has gone from Volcano Manor since its lord fell."
+
+[[entry]]
+id      = "lore.figures.manor.diallos"
+about   = "diallos"
+called  = "Diallos"
+audience = ["faction:volcano_manor"]
+when    = ["reached('volcano_manor') && passed('diallos.joined') && !passed('diallos.in_jarburg')"]
+spoiler = 2
+topics  = ["diallos", "young knight"]
+see     = ["lore.places.volcano_manor.house", "lore.peoples.nobles.hoslow"]
+src     = ["lore-note:figures.manor.diallos"]
+lexicon = ["Diallos", "House", "Hoslow", "Volcano", "Manor"]
+content = "base"
+drafted = "assisted"
+review  = "B29-the-people-beside-them"
+# B86: said so that it also holds beside #left, once he is gone.
+text    = "Diallos, a young knight of House Hoslow, came to join Volcano Manor, and has seemed unsure that he should have."
+
+  [[entry.part]]
+  id      = "left"
+  called  = "Diallos"
+  when    = ["reached('volcano_manor') && passed('diallos.joined') && !passed('diallos.in_jarburg') && world('manor_lord_fallen')"]
+  spoiler = 2
+  topics  = ["diallos gone", "where diallos went"]
+  text    = "Diallos has gone from Volcano Manor since its lord fell."

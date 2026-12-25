@@ -5,7 +5,7 @@
 #   its pages, generated from pages/space.toml into src/space_data.cpp by tools/pages/build.py, its topics and its one
 #   command path; characters.hpp, the Characters pages and the profile editor; docs.hpp, Docs' documents, converted from
 #   docs/ into src/docs_data.cpp by tools/docs/build.py; workshop.hpp, Tools › Workshop; payloads.hpp, AI ›
-#   Payloads; pictures.hpp, the journey's pictures' rules), on en-proto, nlohmann/json
+#   Payloads; pictures.hpp, the journey's pictures' rules; devkit.hpp, Tools › Devkit), on en-proto, nlohmann/json
 #   and graceui.h, plain C;
 # - in the Windows builds: the connection (overlay.hpp), through graceui-sys alone, and the view drawn on Dear ImGui
 #   1.93.0's core with no backend, as GraceUI's gu_imgui_core compiles it. No hook library, no renderer backend, no
@@ -13,8 +13,12 @@
 set(EN_OVERLAY_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/view.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/world.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/space.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/space_data.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/surfaces.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/choice.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/barks.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/characters.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/memory.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/barks.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/setup.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/characters.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/types_page.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/encyclopedia.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/memory.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/saved.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/devkit.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/monitor.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/docs_data.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/workshop.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/payloads.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/pictures.cpp)
 if(WIN32)
@@ -65,9 +69,12 @@ if(EN_BUILD_TESTS)
   set(EN_OVERLAY_TESTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_view.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_world.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_space.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_surfaces.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_characters.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_memory.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_encyclopedia.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_types_page.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_memory.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_monitor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_workshop.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_barks.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_payloads.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pictures.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_saved.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_devkit.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/alloc_count.cpp)
   if(WIN32)
     list(APPEND EN_OVERLAY_TESTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/fake_grace.cpp
@@ -94,14 +101,16 @@ if(EN_BUILD_TESTS)
   find_package(Python3 3.11 COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
     add_test(NAME en_pages_build COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/pages/build.py --check)
+    # The pages with the game closed (pages/off_game.toml), the same tool's, on invented pages.
+    add_test(NAME en_pages_tests COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/pages/test_build.py)
     # Docs' documents (PAGES §4.6.9; GraceUI D251): tools/docs/build.py --check fails when a draft of docs/ is outside
     # its format or GraceUI's limits, links to a document or a heading that does not exist, or src/docs_data.cpp is not
     # what the drafts build; its tests feed it invented drafts, each outside the format in its own way.
     add_test(NAME en_docs_build COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/docs/build.py --check)
     add_test(NAME en_docs_tests COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/docs/test_build.py)
     set(EN_GRACEUI_SOURCE "" CACHE PATH
-      "A GraceUI checkout at the pinned commit (a74e672), for its page lint and space check")
-    set(EN_GRACE_DEV "" CACHE FILEPATH "grace-dev from a Linux build of GraceUI at the pinned commit (a74e672)")
+      "A GraceUI checkout at the pinned commit (1fc5a8d), for its page lint and space check")
+    set(EN_GRACE_DEV "" CACHE FILEPATH "grace-dev from a Linux build of GraceUI at the pinned commit (1fc5a8d)")
     if(EN_GRACEUI_SOURCE)
       add_test(NAME en_pages_lint COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tests/pages/lint.py
         --graceui ${EN_GRACEUI_SOURCE} ${CMAKE_CURRENT_SOURCE_DIR}/pages/space.toml)

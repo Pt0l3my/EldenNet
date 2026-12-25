@@ -40,7 +40,33 @@ struct MemoryLink {
   bool talking = false;
   std::map<std::uint16_t, ov::JourneyFacts> journeys;  // being gathered
   std::set<std::uint16_t> graphs;                      // the journeys whose graph a view has watched since it opened
+  std::set<std::uint16_t> past;                        // and those whose events (History › Events)
+  std::set<std::uint16_t> books;                       // and those whose encyclopedia, made by `whole`
+  bool whole = false;                                  // the player's switch, as the space holds it
+  std::pair<std::uint64_t, bool> book_of{};            // the core's revision and the switch the books were made at
   std::uint64_t read = 0;                          // answers taken, for the log
+  std::uint64_t world_rev = 0;                     // the core's reading of the flags the land's news was taken at
+  std::vector<std::string> news_of;                // and the people it was asked for
+  // Off game (proposal 0014 §6): the account whose saved characters were asked for, and the question's number while it
+  // is out.
+  std::uint64_t saved_of = 0;
+  std::uint64_t saved_seq = 0;
+  std::vector<db::SavedCharacter> characters;  // the store's list, whose rows `saved` shows in the same order
+  ov::SavedFacts saved;
+
+  // Nothing of the file that was open is kept: not its journeys, and not an answer still on its way.
+  void let_go() {
+    facts = ov::MemoryFacts{};
+    facts.revision = ++read;
+    journeys.clear();
+    pending.clear();
+    graphs.clear();
+    past.clear();
+    books.clear();
+    world_rev = 0;
+    news_of.clear();
+    open = false;
+  }
 };
 
 namespace {
@@ -75,10 +101,11 @@ void refresh(Shell& s, MemoryLink& m, std::uint64_t now) {
   ask(s, m, db::PageQuery{db::PageQuery::What::Journeys});
   ask(s, m, db::PageQuery{db::PageQuery::What::Backups});
   for (const std::uint16_t j : m.graphs) ask(s, m, db::PageQuery{db::PageQuery::What::Graph, j});
+  for (const std::uint16_t j : m.past) ask(s, m, db::PageQuery{db::PageQuery::What::Seen, j});
 }
 
 std::string name_of(const en::core::Core& core, const std::string& persona) {
-  if (const auto i = core.directory().find(persona)) return core.directory().persona(*i).display_name_fallback;
+  if (const auto i = core.directory().find(persona)) return core.shown_name(*i);
   return "Someone you know";
 }
 
@@ -149,17 +176,21 @@ ov::MemberFacts member_of(const en::core::Core& core, const db::MemoryCard& c) {
       m.disposition = j->disposition;
       m.written_pt = c.journal->as_of_pt;
       if (c.journal->told_name) m.told_name = *c.journal->told_name;
+      m.told_name_heard = c.journal->told_name_heard;
       const std::optional<std::size_t> kept = en::core::protected_keepsake(*j);
       for (std::size_t i = 0; i < j->keepsakes.size(); ++i) {
         const en::core::Keepsake& k = j->keepsakes[i];
         ov::KeepsakeFacts out;
         out.text = k.text;
         out.weight = k.weight;
-        out.told = k.basis == en::core::Keepsake::Basis::Said;
+        out.how = k.basis == en::core::Keepsake::Basis::Said    ? ov::Learned::Told
+                  : k.basis == en::core::Keepsake::Basis::Heard ? ov::Learned::Heard
+                                                                : ov::Learned::Seen;
         out.about = k.about == "tarnished" ? "You"
                     : k.about == "self"    ? "Themselves"
                     : k.about == "world"   ? "The world"
-                                           : name_of(core, k.about);
+                                           : name_of(core, std::string(en::core::about_npc(k)));
+        out.about_persona = std::string(en::core::about_npc(k));
         out.kept = kept && *kept == i;
         out.pt = static_cast<std::uint64_t>(std::max<std::int64_t>(0, k.since_pt));
         out.convs = cited_conversations(k.refs, c.cites);
@@ -195,7 +226,7 @@ std::optional<ov::StageLine> stage_line(const en::core::Core& core, std::string_
   return std::nullopt;
 }
 
-void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexcept {
+void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     if (g_memory == nullptr) g_memory = new MemoryLink();  // lives for the process (R14)
     MemoryLink& m = *g_memory;
@@ -203,19 +234,14 @@ void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexce
     const bool open = store.mode() == en::core::StorePath::Mode::Open;
     const bool talking = core.conversation().state() != en::proto::ConvState::Closed;
     if (!open) {
-      if (m.open || m.facts.loaded) {
-        m.facts = ov::MemoryFacts{};
-        m.facts.revision = m.read + 1;
-        m.journeys.clear();
-        m.pending.clear();
-        m.graphs.clear();
-      }
+      if (m.open || m.facts.loaded) m.let_go();
       m.open = false;
       m.talking = talking;
       return;
     }
     const bool ended = m.talking && !talking;
-    if (!m.open || core.forgets() != m.forgets || ended || now - m.refreshed >= kRefreshMs) {
+    const bool again = now - m.refreshed >= kRefreshMs && !store.reading();  // a file only looked at never changes
+    if (!m.open || core.forgets() != m.forgets || ended || again) {
       m.forgets = core.forgets();
       refresh(s, m, now);
     }
@@ -243,16 +269,143 @@ void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexce
         mm.here = here;
         mm.speaking = speaking;
       }
+      // Any foe felled that has no entry, by the name the game's bar showed the player at the fight (NPC §2.7).
+      for (ov::FoeFacts& foe : j.foes) {
+        if (foe.great || !foe.felled_id || foe.bars.empty() || foe.bars.front() <= 0) continue;
+        const auto bar = static_cast<std::uint32_t>(foe.bars.front());
+        core.want_name(bar);
+        if (const std::string_view name = core.names().of_id(bar); name != foe.name) {
+          foe.name = std::string(name);
+          changed = true;
+        }
+      }
     }
+    // What the Tarnished perceived lately (Home's two event cards; SP7).
+    en::proto::SeenEvents seen = core.seen(now);
+    if (!(seen == f.seen)) {
+      f.seen = std::move(seen);
+      changed = true;
+    }
+    // What became of each line lately (Tools › Event monitor).
+    std::vector<en::proto::LineFate> fates = core.fates();
+    if (!(fates == f.fates)) {
+      f.fates = std::move(fates);
+      changed = true;
+    }
+    // The land's news (History › World): asked again when the flags' reading moved or the people met changed.
+    if (std::vector<std::string> people = f.heard_of(); core.world_rev() != m.world_rev || people != m.news_of) {
+      m.world_rev = core.world_rev();
+      m.news_of = std::move(people);
+      if (en::proto::WorldNews news = core.world_news(m.news_of); !(news == f.world)) {
+        f.world = std::move(news);
+        changed = true;
+      }
+    }
+    // The encyclopedia of each journey a view watched: made again when a line opened, new content came or the player's
+    // switch moved.
+    const std::pair book_now{core.book_rev(), m.whole};
+    for (ov::JourneyFacts& j : f.journeys) {
+      if (m.books.count(j.journey) == 0 || (j.book && book_now == m.book_of)) continue;
+      j.book = core.book(j.journey, m.whole);
+      changed = true;
+    }
+    m.book_of = book_now;
     if (changed) ++f.revision;
   });
 }
+
+namespace {
+
+// The saved character of that row is asked of the core, and the pages let the one before it go.
+void open_saved(Shell& s, MemoryLink& m, std::size_t row) {
+  m.let_go();
+  m.saved.shown = row;
+  ++m.saved.opened;
+  s.browse_asked = en::core::CoreInput::Browse{m.characters[row].slot, m.characters[row].fp8};
+}
+
+// The first row that opens, the one played last; none: nothing is shown.
+void open_first(Shell& s, MemoryLink& m) {
+  const auto at = std::find_if(m.characters.begin(), m.characters.end(), [](const db::SavedCharacter& c) {
+    return c.state == db::SavedCharacter::State::Ready;
+  });
+  if (at != m.characters.end()) open_saved(s, m, static_cast<std::size_t>(at - m.characters.begin()));
+}
+
+// What the log says of the last time the game ran (en-overlay's saved.hpp), its older file first when there is one.
+ov::LastGame read_last_game(const Shell& s) {
+  constexpr std::size_t kMost = 4u << 20;  // each is moved aside past 1 MiB (logger.cpp)
+  const std::wstring log = s.paths.data + L"\\logs\\eldennet";
+  std::string text = read_text(log + L".1.log", kMost).value_or(std::string());
+  text += read_text(log + L".log", kMost).value_or(std::string());
+  return ov::last_game(text, ov::kReportLogLines);
+}
+
+}  // namespace
+
+void saved_tick(Shell& s, const en::core::Core& core) noexcept {
+  en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    if (g_memory == nullptr) {
+      g_memory = new MemoryLink();  // lives for the process (R14)
+      g_memory->saved.last = read_last_game(s);
+    }
+    MemoryLink& m = *g_memory;
+    // The one asked for did not open after all: its row says so, and the next is tried.
+    if (m.saved.shown && !s.browse_asked && core.store().mode() == en::core::StorePath::Mode::Down) {
+      const std::size_t row = *m.saved.shown;
+      m.saved.shown.reset();
+      m.characters[row].state = m.saved.rows[row].state = db::SavedCharacter::State::Damaged;
+      open_first(s, m);
+    }
+    const std::uint64_t account = store_account_id();
+    if (account == 0 || account == m.saved_of) return;
+    m.saved_of = account;
+    m.saved_seq = m.next_seq++;
+    std::vector<en::proto::DbRequest> one;
+    one.push_back(en::proto::DbRequest{m.saved_seq, db::Characters{account}});
+    store_send(s, one);
+  });
+}
+
+namespace {
+
+// The list of saved characters: the one played last that opens is asked of the core. Logged as counts alone.
+void take_saved(Shell& s, MemoryLink& m, const en::proto::DbResult& r) {
+  const auto* list = std::get_if<db::CharacterList>(&r.result);
+  if (list == nullptr) {
+    const auto* f = std::get_if<db::Failed>(&r.result);
+    log(Line("saved").word("failed", f != nullptr ? db::to_string(f->fault) : std::string_view("answer")), LogLevel::Warn);
+    return;
+  }
+  using St = db::SavedCharacter::State;
+  const auto of = [&](St st) {
+    return std::count_if(list->rows.begin(), list->rows.end(), [&](const auto& c) { return c.state == st; });
+  };
+  log(Line("saved").num("characters", list->rows.size()).num("ready", static_cast<std::uint64_t>(of(St::Ready)))
+          .num("older", static_cast<std::uint64_t>(of(St::Older))).num("newer", static_cast<std::uint64_t>(of(St::Newer)))
+          .num("damaged", static_cast<std::uint64_t>(of(St::Damaged))));
+  m.characters = list->rows;
+  m.saved.rows.clear();
+  for (const db::SavedCharacter& c : m.characters) {
+    m.saved.rows.push_back(ov::SavedRow{c.slot, c.journey, c.play_ms > 0 ? static_cast<std::uint64_t>(c.play_ms) : 0,
+                                        local_of(c.last_played), c.state});
+  }
+  m.saved.shown.reset();
+  open_first(s, m);
+}
+
+}  // namespace
 
 bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r) noexcept {
   if (r.seq < db::kPageSeq) return false;
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     MemoryLink* m = g_memory;
     if (m == nullptr) return;
+    if (r.seq == m->saved_seq) {
+      m->saved_seq = 0;
+      take_saved(s, *m, r);
+      return;
+    }
     const auto it = m->pending.find(r.seq);
     if (it == m->pending.end()) return;  // asked before the file closed
     const db::PageQuery q = it->second;
@@ -319,6 +472,17 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
         }
         break;
       }
+      case W::Seen: {
+        // Only a journey the file still holds, as for the graph.
+        const auto it = m->journeys.find(q.journey);
+        if (it == m->journeys.end()) break;
+        it->second.past.clear();
+        for (const en::proto::StoredEvent& e : rows->seen) {
+          if (auto p = ov::past_of(e)) it->second.past.push_back(std::move(*p));
+        }
+        it->second.past_read = true;
+        break;
+      }
       case W::Graph: {
         // Only a journey the file still holds: an answer for one forgotten since is dropped.
         const auto it = m->journeys.find(q.journey);
@@ -369,6 +533,7 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
         break;
       }
       case W::Backups:
+        f.bytes = rows->bytes;
         f.backups = rows->backups;
         f.backup_times.clear();
         for (const std::int64_t w : rows->backup_walls) f.backup_times.push_back(local_of(w));
@@ -388,9 +553,14 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
           }
         }
       }
+      for (ov::JourneyFacts& old : f.journeys) {  // its book is the core's, and stays until that moves
+        if (old.journey == n) j.book = std::move(old.book);
+      }
       js.push_back(j);
     }
     f.journeys = std::move(js);
+    // A transcript read before its conversation was forgotten goes with it (MEM §9.5).
+    if (q.what == W::Conversations) std::erase_if(f.transcripts, [&](const auto& kv) { return !f.holds(kv.first); });
     ++f.revision;
   });
   return true;
@@ -398,19 +568,43 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
 
 void memory_requests(Shell& s, en::overlay::Space& space) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    if (const auto row = space.take_pick(); row && g_memory != nullptr && *row < g_memory->characters.size()) {
+      open_saved(s, *g_memory, *row);  // the space's other requests below were for the one let go: none is taken
+      (void)space.take_memory_requests();
+      return;
+    }
+    using End = en::core::Outputs::Forgot::End;
+    for (const en::core::Outputs::Forgot& f : std::exchange(s.forgets_ended, {})) {
+      log(Line("memory_forget").word("what", f.persona.empty() ? "journey" : "npc")
+              .word("end", f.end == End::Done ? "done" : f.end == End::Refused ? "refused" : "failed"),
+          f.end == End::Failed ? LogLevel::Warn : LogLevel::Info);
+      space.forgotten(f.ask, f.end == End::Done      ? ov::Space::Forgot::Done
+                             : f.end == End::Refused ? ov::Space::Forgot::Refused
+                                                     : ov::Space::Forgot::Failed);
+    }
+    if (g_memory != nullptr) g_memory->whole = space.book_whole();
     for (const ov::MemoryRequest& r : space.take_memory_requests()) {
       switch (r.kind) {
         case ov::MemoryRequest::Kind::ForgetNpc:
         case ov::MemoryRequest::Kind::ForgetJourney:
           log(Line("memory_forget").word("what", r.kind == ov::MemoryRequest::Kind::ForgetNpc ? "npc" : "journey")
                   .num("journey", r.journey));
-          s.forgets_asked.push_back(en::core::CoreInput::Forget{r.journey, r.persona});
+          s.forgets_asked.push_back(en::core::CoreInput::Forget{r.journey, r.persona, r.ask});
           break;
         case ov::MemoryRequest::Kind::Transcript:
           if (g_memory != nullptr && g_memory->open) {
             ask(s, *g_memory,
                 db::PageQuery{db::PageQuery::What::Transcript, r.journey, static_cast<en::proto::RowId>(r.conv)});
           }
+          break;
+        case ov::MemoryRequest::Kind::Seen:
+          if (g_memory != nullptr && g_memory->open) {
+            g_memory->past.insert(r.journey);
+            ask(s, *g_memory, db::PageQuery{db::PageQuery::What::Seen, r.journey});
+          }
+          break;
+        case ov::MemoryRequest::Kind::Book:
+          if (g_memory != nullptr && g_memory->open) g_memory->books.insert(r.journey);
           break;
         case ov::MemoryRequest::Kind::Graph:
           if (g_memory != nullptr && g_memory->open) {
@@ -424,5 +618,8 @@ void memory_requests(Shell& s, en::overlay::Space& space) noexcept {
 }
 
 const en::overlay::MemoryFacts* memory_facts() noexcept { return g_memory != nullptr ? &g_memory->facts : nullptr; }
+const en::overlay::SavedFacts* saved_facts(const Shell& s) noexcept {
+  return s.host != nullptr && g_memory != nullptr ? &g_memory->saved : nullptr;
+}
 
 }  // namespace eldennet

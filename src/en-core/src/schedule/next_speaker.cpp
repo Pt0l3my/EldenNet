@@ -29,6 +29,10 @@ std::vector<proto::Message> render(const NextSpeakerInput& in, std::span<const C
                         {"stirs", s.stirs},
                         {"has_stirs", !s.stirs.empty()}});
   }
+  json others = json::array();
+  for (const NextSpeaker& o : in.others) {
+    others.push_back({{"label", o.label}, {"summary", o.summary.empty() ? std::string("(no summary)") : o.summary}});
+  }
   json options = json::array();
   json keys = json::array();
   for (const NextSpeakerPair& p : in.pairs) {
@@ -37,7 +41,8 @@ std::vector<proto::Message> render(const NextSpeakerInput& in, std::span<const C
   }
   options.push_back({{"key", kSilenceKey}, {"text", "no one speaks up"}});
   keys.push_back(kSilenceKey);
-  const json context = {{"moment", in.moment}, {"speakers", speakers}, {"options", options}, {"keys", keys}};
+  const json context = {{"moment", in.moment}, {"speakers", speakers}, {"others", others},
+                        {"has_others", !in.others.empty()}, {"options", options}, {"keys", keys}};
   try {
     const prompt::Environment env(std::make_shared<const prompt::MemorySource>(std::move(mine)));
     std::vector<proto::Message> out;
@@ -74,6 +79,9 @@ proto::DecisionCall next_speaker_call(const NextSpeakerInput& in, std::span<cons
       text += ".";
     }
     call.state.push_back(proto::DecisionRecord{s.label, std::move(text)});
+  }
+  for (const NextSpeaker& o : in.others) {
+    call.state.push_back(proto::DecisionRecord{o.label, o.summary.empty() ? std::string("(no summary)") : o.summary});
   }
   for (const NextSpeakerPair& p : in.pairs) call.options.push_back(proto::DecisionOption{p.key, pair_text(p)});
   call.options.push_back(proto::DecisionOption{std::string(kSilenceKey), "no one speaks up"});

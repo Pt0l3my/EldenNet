@@ -8,7 +8,7 @@ id      = "lore.beasts.grazers.herds"
 audience = ["kind:folk", "kind:wild"]
 when    = ["true"]
 spoiler = 0
-topics  = ["sheep", "deer", "boar", "herd"]
+topics  = ["sheep", "deer", "boar", "herd", "keep animals", "livestock"]
 see     = ["lore.things.crafts.smithing"]
 src     = ["lore-note:beasts.grazers.herds"]
 content = "base"
@@ -20,3 +20,9 @@ text    = "Sheep, deer and boar run wild over the open country, and no one herds
   id      = "wary"
   topics  = ["hunting", "hunt", "charging boar"]
   text    = "The herds scatter at the sound of a rider, but a boar will turn and charge."
+
+  # B91.
+  [[entry.part]]
+  id      = "horses"
+  topics  = ["buy a horse", "sell horses", "get a horse", "find a horse", "need a horse"]
+  text    = "The horses left in the land are under soldiers and riders. A road trader keeps a pack beast at most, and has no mount to sell."

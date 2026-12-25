@@ -1,6 +1,6 @@
 #pragma once
 // System › Traces (PAGES §4.6.7; DESIGN §1.3's C5, §1.4; roadmap S11.4.a): how long each line took, from its request
-// to the screen, as en-core's calls' record builds it (calls.hpp there) from the same events as AI › Requests' rows,
+// to the screen, as en-core's calls' record builds it (calls.hpp there) from the same events as AI › Payloads' rows,
 // in plain data that en-overlay's space publishes (the topic `traces`); the verdict's rule and C5's targets; and the
 // words the page shows for a line's kind and its verdict. Every word a player reads here is a draft for the owner's
 // review.
@@ -34,7 +34,7 @@ inline constexpr std::int64_t kAcceptablePageMs = 3000;
 inline constexpr std::int64_t kQuickCallOutMs = 1500;
 inline constexpr std::int64_t kAcceptableCallOutMs = 2500;
 
-// C5's targets for the session's first pages, by where the Conversation job's model runs: on a cloud provider, the
+// C5's targets for the session's first pages, by where Dialogue's model runs: on a cloud provider, the
 // median within 1.6 s and the 90th percentile within 3.0 s; on a local one (C5's 12 GB local preset), 2.5 s and DESIGN
 // §1.4's 4.5 s. The tile is the 90th, as C5 and §1.4 give it (the owner's O128 (a)).
 struct PageTargets {
@@ -96,7 +96,7 @@ struct TracesView {
 
 // ---- The words the page shows (drafts for the owner's review) ----
 
-[[nodiscard]] const char* words(LineKind k) noexcept;     // PAGES': "reply", "own-initiative", "call-out"
+[[nodiscard]] const char* words(LineKind k) noexcept;     // PAGES': "reply", "unasked", "call-out"
 [[nodiscard]] const char* words(LineVerdict v) noexcept;  // PAGES': "quick", "acceptable", "slow"; "" for None
 // Names for logs and tests: "reply", "own_initiative", "call_out"; "none", "quick", "acceptable", "slow".
 [[nodiscard]] const char* to_string(LineKind k) noexcept;

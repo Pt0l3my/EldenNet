@@ -26,6 +26,11 @@ def run(engine, *argv):
     return out.returncode, out.stdout, out.stderr
 
 
+def character_ids(content):
+    with open(os.path.join(content, "identity", "characters.toml"), encoding="utf-8") as f:
+        return [line for line in f if line.startswith("id = ")]
+
+
 def edit(path, old, new):
     with open(path, encoding="utf-8") as f:
         text = f.read()
@@ -53,20 +58,36 @@ def main():
     shutil.rmtree(a.work, ignore_errors=True)
     os.makedirs(a.work)
 
-    # The fixtures: no error, no warning; the golden agrees.
+    # The fixtures: no error; the golden agrees. One warning, since the folder's lint runs PL5 as the game's load does: a
+    # word in one of X1's invented personas, which stays as the runs that used it had it. 128 NPC files: the pastor's, derived from his persona's
+    # `[belongs]`, since C9's set listed him in the pilot's index.
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures))
     need(code == 0, "lint --knowledge, the fixtures: exit %d (%s)" % (code, err.strip()))
-    need("123 entries, 44 NPC files, 11 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
+    # Beside it, what the shipped content has waiting for a step's number (KN16): such a line stays shut in the game
+    # until the number is found, so it is shown each time and refuses nothing.
+    shut = [line for line in out.splitlines() if line.startswith("KN16 warn ")]
+    # And of the invented library, what no character is given (KN18): of the shipped one there is none.
+    unheard = [line for line in out.splitlines() if line.startswith("KN18 warn ")]
+    ours = [line for line in unheard if "tollfolk" in line or "snowfield" in line or "test_bridge" in line]
+    need(len(unheard) == 3 and ours == unheard, "lint --knowledge, the fixtures: KN18 on %s" % unheard)
+    need("254 entries, 130 NPC files, 14 states: 0 errors, %d warnings" % (1 + len(shut) + len(unheard)) in out,
+         "lint --knowledge, the fixtures: the summary")
+    need("warning personas/x1_broken.toml:0: private.personality" in out, "lint --knowledge, the fixtures: the one warning")
     need("KN9 report knowledge/npcs/x1_regal.toml:0: a profile has no knowledge file" in out,
          "lint --knowledge: KN9's report")
     only = ["--npc", "test_stake", "--npc", "test_tollwarden"]
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, *layers(fixtures), *only, "--golden", golden)
     need(code == 0 and "agrees" in out, "golden check --unlock, the fixtures: exit %d (%s)" % (code, err.strip()))
 
-    # The shipped content: no error; both its profiles have their files.
+    # The shipped content: no error, and no warning but KN16's; both its profiles have their files.
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states)
-    need(code == 0 and "117 entries, 43 NPC files, 11 states: 0 errors, 0 warnings" in out,
+    shut = [line for line in out.splitlines() if line.startswith("KN16 warn ")]
+    need(code == 0 and "248 entries, 128 NPC files, 14 states: 0 errors, %d warnings" % len(shut) in out,
          "lint --knowledge, the shipped content: exit %d (%s)" % (code, err.strip()))
+
+    # The pilot's overrides replace the shipped index of characters whole, so it lists the same ones.
+    pilot = os.path.join(a.root, "tests", "scenarios", "talk", "pilot-overrides")
+    need(character_ids(content) == character_ids(pilot), "the pilot's index of characters: not the shipped one's ids")
     shipped_golden = os.path.join(a.root, "tests", "knowledge", "golden", "unlock.txt")
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", shipped_golden)
     need(code == 0 and "agrees" in out, "golden check --unlock, the shipped content: exit %d (%s)" % (code, err.strip()))
@@ -77,10 +98,13 @@ def main():
     # on P20, the sixth batch (tracks.md §15) on P23, the seventh and eighth (§16, §17) on P25, and the ninth and
     # tenth (§26, §28) on P26, the six mid-game profiles drafted from Lore's notes (S14.1.b) on P27, and their stage
     # tracks (tracks.md §29) on P28, the prisoner's first meeting (Lore's e167) on P29, and the lady of the manor's
-    # daughter thread (tracks.md §31) on P31, so nothing is still to come; test_units_lint.cpp holds the refusal itself.
+    # daughter thread (tracks.md §31) on P31, so nothing of theirs is still to come; test_units_lint.cpp holds the
+    # refusal itself. The cards alone wait, for the owner's one sheet before the first testers (O166).
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
-    need(code == 0 and not waits and "0 errors" in out,
-         "lint --knowledge --release, the shipped content: exit %d, %d still to come" % (code, len(waits)))
+    cards = [line for line in waits if line.startswith("KN10 error archetypes/")]
+    need(waits == cards and ("%d errors" % len(cards)) in out and code == (1 if cards else 0),
+         "lint --knowledge --release, the shipped content: exit %d, %d still to come beside the cards"
+         % (code, len(waits) - len(cards)))
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures), "--release")
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
     need(not any("test_" in line or "tollfolk" in line or "strangers" in line for line in waits),
@@ -106,7 +130,7 @@ def main():
     # update keeps the form; a changed file, a file no character has and a character with no file all show as a diff.
     with open(shipped_golden, encoding="utf-8") as f:
         index = [line.rstrip("\n") for line in f if line.startswith("@ ")]
-    need("@ unlock/kale.txt" in index and len(index) == 43, "the shipped golden: an index of forty-three files")
+    need("@ unlock/kale.txt" in index and len(index) == 128, "the shipped golden: an index of one hundred and twenty-eight files")
     need(all(os.path.isfile(os.path.join(os.path.dirname(shipped_golden), line[2:])) for line in index),
          "the shipped golden: a file the index names is missing")
     per = os.path.join(a.work, "per", "unlock.txt")
@@ -280,6 +304,27 @@ def main():
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--cases", cases,
                          "--golden", pick_golden)
     need(code == 2 and "usage:" in err, "golden --unlock with cases: exit %d" % code)
+
+    # The book golden (proposal 0015, 9): what is open of the encyclopedia at each state agrees; a record whose `opens`
+    # says something else than its lines is KN15's error, and one that opens sooner shows in the golden.
+    book_golden = os.path.join(a.root, "tests", "knowledge", "golden", "book.txt")
+    code, out, err = run(a.engine, "golden", "check", "--book", content, "--states", states, "--golden", book_golden)
+    need(code == 0 and "agrees" in out, "golden check --book, the shipped content: exit %d (%s)" % (code, err.strip()))
+    with open(book_golden, encoding="utf-8") as f:
+        need(all(len(line.rstrip("\n")) <= 120 for line in f), "the book golden: a line passes 120 columns")
+    book = os.path.join(a.work, "book")
+    shutil.copytree(content, book)
+    events = os.path.join(book, "encyclopedia", "event.toml")
+    with open(events, encoding="utf-8") as f:
+        events_text = f.read()
+    need('opens = "start"' in events_text, "the events' records: none that is open from the start")
+    with open(events, "w", encoding="utf-8", newline="\n") as f:
+        f.write(events_text.replace('opens = "start"', 'opens = "shut"', 1))
+    code, out, err = run(a.engine, "lint", "--knowledge", book, "--states", states)
+    need(code == 1 and "KN15" in out and "encyclopedia/event.toml" in out,
+         "lint --knowledge, a record's opens: exit %d (%s)" % (code, err.strip()))
+    code, out, err = run(a.engine, "golden", "check", "--book", content, "--states", states)
+    need(code == 2 and "usage:" in err, "golden --book with no golden: exit %d" % code)
 
     # Usage.
     code, out, err = run(a.engine, "lint", "--knowledge", content)

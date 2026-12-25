@@ -1187,7 +1187,9 @@ class TapeSeek {
   // number itself reads as text (it is the address's third UTF-16 unit; Engine's K82), a word is spared only where
   // the tape's records hold a target on the page it points into. kHotAlways: a root read
   // whole, with all behind it, at every look of every span. A look pays for the readings in turn kLeastRing at least.
+  // kHotSelf: a root read at every look, and what stands behind it in turn (a bit beyond the last span).
   static constexpr std::uint32_t kPageLooks = 128, kSpareProbes = 32, kSpareTries = 4, kHotAlways = 0xFFFF,
+                                 kHotSelf = 1u << kSpans,
                                  kLeastRing = 8, kGuardEvery = 256;
   static constexpr std::uint64_t kGuard = 0x9D5A'C3E1'7B24'F086ull;
   // A field's heat: up by kHeatUp at a change, down by one at a look without; at kHot it is noise (24 changes on
@@ -1248,7 +1250,7 @@ class TapeSeek {
     std::uint64_t handle = 0, at = 0;
     std::uint32_t entity = 0, param = 0;
     float distance = -1.0f;      // the near list's (negative: none)
-    std::uint8_t flags = 0;      // 1: on screen; 2: dead
+    std::uint8_t flags = 0;      // 1: on screen; 2: dead; 4: summoned, and seated before the others (package 57)
     friend bool operator==(const Near&, const Near&) = default;
   };
   struct Keep {
@@ -1286,6 +1288,12 @@ class TapeSeek {
     // slot kHandSlot is that character, kept while the pointer reads zero, until it leads to another or the
     // character's own memory is refused. 0: no such slot.
     std::uint32_t hand_rva = 0, hand_offset = 0;
+    // Roots to compare over each span (a job file's `changed`; TapeFound::moved, in this order): whether what the
+    // root read at the span's last look differs from what it read at its first, its noise fields apart. For
+    // `late_ms` (by the mark that ends the span) after that mark the span's question stays open: a step whose press
+    // came a little early is then still answered by what follows it.
+    std::vector<std::uint32_t> compare;
+    std::array<std::uint32_t, kSpans> late_ms{};
     // The caller's clock, for what the copies and the text rule cost (null: not measured).
     std::uint64_t (*clock)(void*) = nullptr;
     void* clock_self = nullptr;
@@ -1375,6 +1383,107 @@ class HandleSeek {
   [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;    // the stepping thread's
   void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
   [[nodiscard]] HandleFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+// The watch of small numbers (lodestar.hpp's SmallFound; plan 21). Every kEveryUs one copy of each object's first
+// bytes; of each 32-bit word only what reads below kSmall or all ones is kept. Everything is allocated when it is
+// made; every read is the guarded reader's.
+class SmallWatch {
+ public:
+  static constexpr std::size_t kMaxObjects = 4, kMaxEvents = 4096;
+  static constexpr std::uint32_t kSpan = 0x1000, kSmall = 32, kSpans = 16, kWordEvents = 64;
+  static constexpr std::uint64_t kEveryUs = 100'000;
+  struct Object {
+    std::uint32_t rva = 0;       // the static
+    std::uint32_t span = kSpan;  // bytes of its object, a multiple of 8 up to kSpan
+  };
+  struct Options {
+    const ByteSource* image = nullptr;
+    std::vector<Object> objects;  // kMaxObjects at most
+  };
+  explicit SmallWatch(Options options);
+  ~SmallWatch();
+  SmallWatch(const SmallWatch&) = delete;
+  SmallWatch& operator=(const SmallWatch&) = delete;
+
+  void mark() noexcept;  // the next span begins; any thread
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
+  void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  [[nodiscard]] SmallFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+// The survey of the game's two stores of tables (lodestar.hpp's TablesFound; plan 20, the first focused job;
+// Engine's K303). A walker of the probe's own, which shares no code with EldenNet's reader of text and params: it
+// assumes no shape and finds one by strict checks of the numbers themselves, so that what it finds is a second
+// reading of what the reader reads (WHY§614). Read-only, through the guarded reader; of a string only its length
+// is taken, and of a param row's bytes nothing, unless the job asks for the names' search (TablesNames).
+class TablesSeek {
+ public:
+  static constexpr std::size_t kChunk = 0x4000, kTextHead = 0x480, kTextStore = 0x400, kParamStore = 0x4000,
+                               kRegionSpan = 0x4000, kMaxLists = 16, kMaxEntries = 4096, kMaxRegions = 16,
+                               kSpread = 64, kMaxTableRows = 8192, kRowColumns = 10, kMaxSamples = 8,
+                               kMaxSampleRows = 96, kMaxTextKept = 4096, kMaxWanted = 256, kWayPointers = 16;
+  static constexpr std::uint32_t kMaxGroups = 1u << 20, kMaxRows = 0x20000, kMaxRowSize = 0x4000, kMaxUnits = 1024,
+                                 kLearned = 3, kSearches = 64, kShapeSearches = 4096, kStepCopies = 1024,
+                                 kWayBytes = 0x100, kNoPlace = 0xFFFF'FFFFu;
+  static constexpr std::uint64_t kPassCopies = 2'000'000, kMaxIdsKept = 4'000'000;
+  // The names' search: the job's tables; the sheets read whole, and those looked for at a time; the bytes of a row
+  // whose fields are counted; the fields told; the least rows a field must name to be told, and the least different
+  // numbers it must have, all but a quarter of its numbers names, to be taken.
+  static constexpr std::size_t kMaxRangeRows = 16'384;  // of all the tables asked for by `ranges`
+  static constexpr std::size_t kMaxNameTables = 8, kMaxSheets = 8, kSheetsAtOnce = 3, kNameChunks = 2,
+                               kMaxFieldsTold = 24, kMaxNameAnswers = 1024, kSheetSteps = 4,
+                               kMaxItems = 640;
+  static constexpr std::uint32_t kRowBytes = 0x1000, kLeastNamed = 4, kLeastDifferent = 8, kMaxNameIds = 1u << 20;
+  static constexpr std::uint32_t kFlagGroups = 32;  // groups of event flags asked for, a step
+  static constexpr std::uint32_t kFlagPatience = 1000;  // askings in a row without an answer
+  static constexpr std::uint32_t kNoField = 0, kOneField = 1, kTooClose = 2;
+  static constexpr std::uint32_t kAKind = 1, kABar = 2, kMarkup = 1, kLineEnd = 2, kLowUnit = 4;
+  // A row's state; what a header stores; what a sample is.
+  static constexpr std::uint32_t kNull = 0, kTable = 1, kFailed = 2, kUnreadable = 3, kListRow = 4;
+  static constexpr std::uint32_t kStoredGroupCount = 1, kStoredStrings = 2, kStoredGroups = 3, kStoredOffsets = 4,
+                                 kStoredRows = 5, kStoredData = 6, kStoredListAt = 7, kStoredEntries = 8,
+                                 kStoredLength = 9, kStoredType = 10;
+  static constexpr std::uint32_t kSampleStore = 1, kSampleHeader = 2, kSampleRows = 3, kSampleWay = 4,
+                                 kSampleClasses = 6, kSampleValues = 7;
+  struct Options {
+    const ByteSource* image = nullptr;
+    std::uint64_t image_base = 0, image_size = 0;
+    std::uint32_t text_rva = 0, params_rva = 0;  // the two stores' statics (0: none)
+    std::vector<std::uint32_t> names;            // the text's entries searched for names (none: no search)
+    std::vector<std::uint32_t> ranges;           // the text's entries whose groups' ids are told (none: no table's)
+    std::vector<std::uint32_t> sheets;           // the param tables searched, by number in the list (none: no search)
+    std::array<std::vector<std::uint32_t>, proto::kItemKinds> items;  // the text's entries of the items' names, by kind
+    // The states of the thousand event flags from group * 1000 on, for the sheets' search: 1 read, 0 the game keeps no
+    // such group, -1 not now. The stepping thread's.
+    std::function<int(const proto::GameThread&, std::uint32_t group, std::span<std::byte, 125> states)> flags;
+  };
+  explicit TablesSeek(Options options);
+  ~TablesSeek();
+  TablesSeek(const TablesSeek&) = delete;
+  TablesSeek& operator=(const TablesSeek&) = delete;
+
+  void again() noexcept;              // one more pass over both stores; any thread
+  void want_text(std::uint32_t id);   // an id to look up in the tables found; the stepping thread's
+  void want_param(std::uint32_t id);  // likewise
+  // A foe's bar: its own number of a name, looked up among the job's tables and among all, and the kind it stands for.
+  void want_bar(std::uint32_t id, std::uint32_t kind);
+  // An item to look up in the job's tables of its kind, by its name's number.
+  void want_item(proto::ItemKind kind, std::uint32_t name_id);
+  // For the sheets' search: a line spoken; and the map and the place in it where the player stood at a press.
+  void want_line(std::uint32_t id);
+  void want_place(std::uint32_t press, std::uint32_t map, std::array<float, 3> pos);
+  [[nodiscard]] bool busy() const noexcept;  // a pass is under way or asked for; the stepping thread's
+  void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  [[nodiscard]] TablesFound found() const;
 
  private:
   struct Impl;

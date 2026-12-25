@@ -2,8 +2,8 @@
 // The GraceUI release EldenNet is built against (part 12; GraceUI D74, D83, D88): the ABI major it speaks and the
 // oldest GraceUI it works with, which eldennet.dll names in `connect` and the launcher checks before it starts the game
 // (ARCH §4.3). graceui-sys's headers are vendored from GraceUI (third_party/graceui-sys) at the same commit, or at the
-// one before where it changed them only for what EldenNet does not take (0.2.140's, ABI 1.20, at the pin; graceui_test.h,
-// the fake game's alone, at the pin, unchanged since 0.2.139).
+// one before where it changed them only for what EldenNet does not take (0.2.141's, ABI 1.20, the same at the pin;
+// graceui_test.h, the fake game's alone, unchanged since 0.2.139).
 #include <array>
 #include <cstdint>
 #include <string_view>
@@ -11,9 +11,19 @@
 namespace en::proto::graceui_pin {
 
 inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR, which `connect` asks
-// GraceUI 0.2.137 (D370, protocol 1.31), since the journey's pictures (S14.3.e): a graph's node names its picture's
-// key as its `image`, which an older registration refuses; its register_pages refuses page data of a newer minor
-// (EldenNet's is its floor's, 31). It holds what the floor held before: 0.2.135's chains (D368, protocol 1.30), a
+// GraceUI 0.2.166 (D448, protocol 1.38), for AI › Models and servers' five model names: a text setting's `example`, faint
+// while its field is empty. register_pages refuses page data of a newer minor (EldenNet's is its floor's, 38). It holds
+// what the floor held before: 0.2.165's section there only while a topic has something for it (`shown_with`), a
+// picker on another's row (`with`) and an example in a form's empty field, for the same page and First light (D443 to
+// D445, protocol 1.37); 0.2.159's page of a journey and of a person at once (D429 to D432, protocol 1.36), Named NPCs': a
+// family's `of`, a list while no journey is in view (`master.unscoped`) and a tab there only for whom it has something;
+// 0.2.158's wait drawn in its reaction's row (`with`), two columns (`column`) and conversation drawn
+// as one (`transcript`; D425 to D427, protocol 1.35); 0.2.154's settings file that two programs share
+// (D413), since the program that shows the pages with the game closed (O232) runs beside the game for a moment, and an
+// older GraceUI there could write its own hotkeys over a key changed in the game; 0.2.153's list under headings and
+// switch that asks first (D409, D410, protocol 1.34), the Encyclopedia's; 0.2.149's rows that open a call (D400, protocol 1.33), with AI › Payloads as a list; 0.2.141's
+// 128 topics a space (D379, protocol 1.32), with History › Events (S13.3.a); 0.2.137's pictures (D370, protocol 1.31), a graph's node
+// naming its picture's key as its `image` (S14.3.e); 0.2.135's chains (D368, protocol 1.30), a
 // graph's chains and their rows and the steps' details in a private detail family; 0.2.133's journey graph
 // (D361 to D365, protocol 1.29), its parts, its icons and a family topic drawn on a scoped page; 0.2.70's
 // rail icons (D277, protocol 1.22; the owner's O149), which an older registration refuses; 0.2.67's memory pages
@@ -83,13 +93,53 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // floor does not move for them and EldenNet connects at ABI 1.19 (no protocol change); and at 0.2.140 (main a74e672)
 // for 1.20's open_page (D375, cap "open-page"), with which the chat box's sheet opens Settings › Interface, its holder
 // ending on GRACEUI_CLOSED_OPEN_PAGE; behind its has_cap, the line plain words before it, so the floor does not move
-// and EldenNet connects at ABI 1.20 (no protocol change); GraceUI's desktop
-// of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
+// and EldenNet connects at ABI 1.20 (no protocol change); and at 0.2.141 (main 3d474fb) for 128 topics a space (D379,
+// protocol 1.32), the floor moving to it, with input, a page and a window answered not now while the game's window is
+// not in front (D376 to D378), which the chat box takes as any not now: one ask an opening, a notice, the talk ended;
+// and at 0.2.142 (main edaf53d) for the menu's words shown whole (D380) and a page that starts with a graph or a map
+// opening on it (D381), at 0.2.143 (main 438be15) for long lists and tables (D382 to D384), at 0.2.144 (main
+// f57f8b7) for an editor with no fields, its word and its line alone (D385), and at 0.2.145 (main 02222be) for one rail
+// row where a category has one page of its name (D387) and pages in the menu's search (D388): neither the ABI nor the
+// protocol changed in any of them, so the floor and the headers stay; and at 0.2.147 (main 5bf2f87; never 0.2.146,
+// whose browser page could freeze as its window narrowed, D395) for 1.21's {menu_key} in a notice (D393, cap
+// "notice-keys"), which the setup's invitation names the menu's key by, behind its has_cap, so the floor stays; and at 0.2.148 (main
+// 9b0a605) for the browser's pages on a phone and a tablet (D396 to D398), with nothing else changed; and at 0.2.149 (main
+// f7db9bd) for protocol 1.33's row that opens a document, its cells' tones and a document in two columns (D400), AI ›
+// Payloads as a list: the floor moves with the page data's minor, and the ABI and the headers stay; and at 0.2.152 (main
+// 3e6fe0f) for ABI 1.22's browser view with no game (D408, cap "browser-view"), which the dashboard's program and
+// eldennet.dll need with the game closed (O76, O232) and which the launcher reads the open tabs by. It is asked behind its
+// has_cap, and the program says that GraceUI is too old where the export is missing, so the floor stays; with it 0.2.150's
+// held port and 0.2.151's open row and pad's rail (D402 to D407); and at 0.2.153 (main e63d945) for protocol 1.34's
+// list under headings, its filters over lists of words, a document's link to a row of another page and a switch that
+// asks before it is turned on (D409, D410), the Encyclopedia's page: the floor moves with the page data's minor, and the
+// ABI and the headers stay; and at 0.2.154 (main db0459f) for the settings file that the game and the dashboard's program
+// take turns at (D413) and the wrapper's poll where there are pages and no hotkeys (D411): the floor moves, the protocol
+// and the ABI stay; and at 0.2.158 (main 842c4b2) for protocol 1.35's setting beside its switch, sections in two columns and
+// transcript (D425 to D427), on 0.2.157's lower pages (D419 to D424): the floor moves with the page data's minor, and
+// the ABI and the headers stay; and at 0.2.159 (main 6b20a33) for protocol 1.36's families of a row and a scope (D429 to
+// D432): the floor moves with the page data's minor again, and the ABI and the headers stay; and at 0.2.160 (main
+// e555af2) for the tiles on a phone (D433's note), styles alone: the floor, the protocol, the ABI and the headers stay; and at 0.2.161 (main
+// 041773e) for a list's row with nothing under its name, one line high in the game (D435), and for ABI 1.23's kept picture
+// in a mod's own panel (D434, cap "panel-picture"), the portrait beside the chat box (O243), behind its has_cap: the headers move, the
+// floor and the protocol stay; and at 0.2.162 (main 2087add) for an editor whose document says that no file of the
+// player's is there ("saved": false: no Restore, and no Reset before something is typed, D436), a page's own form and
+// refusal (D438) and an opening without a flicker (D437): the floor, the protocol, the ABI and the headers stay; and at
+// 0.2.163 (main 083afa8) for a change that stays as the player chose it, in game too, until EldenNet has answered
+// (D440): all of these stay; and at 0.2.164 (main cb112a4) for the menu that stays on the screen while another program is in front
+// (G49, D441) and the game's own cursor that goes while the menu has the mouse (D442), the player's first two points on the first
+// package: of the headers only the test build's moves; and at 0.2.165 (main 42719ae) for protocol 1.37's three parts of the
+// provider pages (D443 to D445): the floor moves with the page data's minor, and the ABI and the headers stay; and at
+// 0.2.166 (main f8baf6f) for protocol 1.38's example in a text setting's empty field (D448), with the table's first
+// column that gives way on a narrow screen (D446), an empty picker's word in its box (D447) and a Change button for a key that
+// is there (D449): the same again; and at 0.2.168 (main 72c5e70) for a start beside an upscaler, or any mod that stands
+// in the making of the game's device (G50, D457), where 0.2.165 could end the game: the floor, the protocol and the ABI
+// stay, and of the headers only the test build's moves;
+// GraceUI's desktop of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
-inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 137};
-inline constexpr std::string_view kCommit = "a74e672";  // GraceUI's main (D169 to D375), GraceUI 0.2.140
+inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 166};
+inline constexpr std::string_view kCommit = "72c5e70";  // GraceUI's main (D169 to D457), GraceUI 0.2.168
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

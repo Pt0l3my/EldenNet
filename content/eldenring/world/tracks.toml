@@ -1,6 +1,6 @@
 # The tracks owned by no persona (MEM §12.2, §12.4): the manor's alone in v1. Original text, in our own words. A track
-# has no base step: with no step holding it has no active step and renders nothing. Both steps stay silent until S6
-# settles which of her block's two label sets the game reads (MEM §12.12 item 7); in v1 only Patches ties to the track.
+# has no base step: with no step holding it has no active step and renders nothing. In v1 only Patches ties to the track.
+# The numbers are read in the scripts (Quarry, 59); play has not confirmed them.
 # Its id is the manor's, not the lady's: ids are unique among world stages, tracks and personas, and her persona has
 # hers (Lore's e162, 2026-12-11); her flag block keeps its name.
 schema = 1
@@ -8,11 +8,12 @@ schema = 1
 [[track]]
 id    = "manor"
 block = "tanith"
-note  = "The lady of the volcano manor. Offsets, and which label set the game reads, owed to S6."
+note  = "The lady of the volcano manor."
 
 [[track.step]]
 id      = "hosting"
-when    = "flag('tanith.hosting')"
+# She keeps her seat in the hall at +8 as well, from her talk after her lord's fall, but takes in nobody any more.
+when    = "flag('tanith.hosting') || flag('tanith.hosting_letters') || flag('tanith.hosting_later')"
 spoiler = 1
 short   = "the manor's lady taking in guests"
 heard   = "The lady of the manor on the volcano takes in wanderers who will do her house's bloody work."
@@ -20,7 +21,7 @@ lexicon = ["Tanith"]
 
 [[track.step]]
 id      = "vigil"
-when    = "flag('tanith.devouring')"
+when    = "passed('tanith.devouring')"
 spoiler = 3
 short   = "the lady's vigil beside the one she served"
 heard   = "The lady of the manor has shut herself away with the body of the one she served."

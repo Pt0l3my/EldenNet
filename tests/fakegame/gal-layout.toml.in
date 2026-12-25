@@ -64,13 +64,14 @@ team = { off = 0x24, ty = "u8", group = "world" }
 on_screen = { off = 0x25, ty = "bit", bit = 2, group = "world" }
 dead = { off = 0x25, ty = "bit", bit = 6, group = "world" }
 last_hit_by = { off = 0x28, ty = "handle", group = "combat" }
+felled_by = { off = 0x38, ty = "handle", group = "world" }
 parts = { off = 0x30, ty = "ptr", group = "world" }
 
 [class.player_character]
 rtti = "FG::PlayerActor"
-copy_size = 0x70
+copy_size = 0x80
 status = "confirmed"
-fields = { locked_on = { off = 0x60, ty = "handle", group = "combat" }, ride_state = { off = 0x68, ty = "u8", group = "player", enum = "ride" } }
+fields = { locked_on = { off = 0x60, ty = "handle", group = "combat" }, ride_state = { off = 0x68, ty = "u8", group = "player", enum = "ride" }, map_pos = { off = 0x70, ty = "vec3f", group = "player" }, map_id = { off = 0x7C, ty = "u32", group = "player" } }
 
 [class.character_parts]
 copy_size = 0x28
@@ -80,9 +81,15 @@ vitals = { off = 0x0, ty = "ptr", group = "world" }
 motion = { off = 0x10, ty = "ptr", group = "world" }
 reaction = { off = 0x18, ty = "ptr", group = "combat" }
 grip = { off = 0x20, ty = "ptr", group = "combat" }
+animation = { off = 0x8, ty = "ptr", group = "world" }
+
+[class.animation]
+copy_size = 0x18
+status = "confirmed"
+fields = { number = { off = 0x10, ty = "i32", group = "world" } }
 
 [class.vitals]
-copy_size = 0x18
+copy_size = 0x20
 status = "confirmed"
 [class.vitals.fields]
 max_hp = { off = 0x0, ty = "i32", group = "world" }
@@ -91,6 +98,7 @@ max_fp = { off = 0x8, ty = "i32", group = "world" }
 fp = { off = 0xC, ty = "i32", group = "world" }
 max_stamina = { off = 0x10, ty = "i32", group = "world" }
 stamina = { off = 0x14, ty = "i32", group = "world" }
+noticed = { off = 0x18, ty = "i32", group = "world" }
 
 [class.motion]
 copy_size = 0x30
@@ -100,9 +108,14 @@ fields = { pos = { off = 0x20, ty = "vec3f", group = "world" } }
 [class.reaction]
 copy_size = 0x8
 status = "confirmed"
-fields = { recv_dmg_type = { off = 0x4, ty = "i32", group = "combat" } }
+fields = { recv_dmg_type = { off = 0x4, ty = "i32", group = "combat" }, reels = { off = 0x4, ty = "i32", group = "combat" } }
 
 [class.grip]
+copy_size = 0x10
+status = "confirmed"
+fields = { node = { off = 0x8, ty = "ptr", group = "combat" } }
+
+[class.grip_node]
 copy_size = 0x4
 status = "confirmed"
 fields = { throw_state = { off = 0x3, ty = "u8", group = "combat" } }
@@ -125,7 +138,7 @@ status = "confirmed"
 fields = { show_subtitles = { off = 0x5, ty = "u8", group = "ui" } }
 
 [class.player_data]
-copy_size = 0x58
+copy_size = 0x68
 status = "confirmed"
 [class.player_data.fields]
 level = { off = 0x8, ty = "u32", group = "player", range = [1, 713] }
@@ -137,6 +150,9 @@ multiplay_role = { off = 0x13, ty = "u8", group = "session", enum = "multiplay_r
 is_my_world = { off = 0x14, ty = "u8", group = "session", range = [0, 1] }
 name = { off = 0x18, ty = "utf16[17]", group = "player" }
 gear = { off = 0x40, ty = "array", elem = "item_id", len = 6, stride = 4, group = "player" }
+left_slot = { off = 0x58, ty = "u32", group = "player" }
+right_slot = { off = 0x5C, ty = "u32", group = "player" }
+hold = { off = 0x60, ty = "u32", group = "player", enum = "hold" }
 
 [class.item_id]
 stride = 0x4
@@ -238,15 +254,15 @@ rtti = "FG::PhraseBookImp"
 singleton = "PhraseBook"
 copy_size = 0x20
 status = "confirmed"
-fields = { tables = { off = 0x10, ty = "ptr", group = "text" }, count = { off = 0x18, ty = "i32", group = "text" } }
+fields = { tables = { off = 0x8, ty = "ptr", group = "text" }, count = { off = 0x14, ty = "i32", group = "text" } }
 
 [class.fmg]
-copy_size = 0x20
+copy_size = 0x28
 status = "confirmed"
-fields = { group_count = { off = 0x4, ty = "u32", group = "text" }, groups_off = { off = 0x8, ty = "u64", group = "text" }, offsets_off = { off = 0x10, ty = "u64", group = "text" } }
+fields = { size = { off = 0x4, ty = "u32", group = "text" }, group_count = { off = 0xC, ty = "u32", group = "text" }, offsets_off = { off = 0x18, ty = "u64", group = "text" } }
 
 [class.fmg_group]
-stride = 0xC
+stride = 0x10
 status = "confirmed"
 fields = { offset_index = { off = 0x0, ty = "i32", group = "text" }, first_id = { off = 0x4, ty = "i32", group = "text" }, last_id = { off = 0x8, ty = "i32", group = "text" } }
 
@@ -255,17 +271,25 @@ rtti = "FG::TableVaultImp"
 singleton = "TableVault"
 copy_size = 0x18
 status = "confirmed"
-fields = { count = { off = 0x8, ty = "u32", group = "params" }, tables = { off = 0x10, ty = "ptr", group = "params" } }
+fields = {}
 
 [class.param_table]
-copy_size = 0x18
+copy_size = 0x30
 status = "confirmed"
-fields = { rows = { off = 0x0, ty = "ptr", group = "params" }, row_count = { off = 0x8, ty = "u16", group = "params" }, row_size = { off = 0xA, ty = "u16", group = "params" } }
+fields = { row_count = { off = 0x6, ty = "u16", group = "params" }, data_off = { off = 0x18, ty = "u32", group = "params" }, data_end = { off = 0x0, ty = "u32", group = "params" }, type = { off = 0x10, ty = "u64", group = "params" } }
 
 [class.param_row]
-stride = 0x10
+stride = 0x18
 status = "confirmed"
-fields = { id = { off = 0x0, ty = "u32", group = "params" }, data = { off = 0x8, ty = "ptr", group = "params" } }
+fields = { id = { off = 0x0, ty = "u32", group = "params" }, data = { off = 0x8, ty = "u64", group = "params" } }
+
+[param_list]
+off = 0x20
+step = 0x30
+len = 8
+hops = [0x28, 0x28]
+refs_off = 0x30
+status = "confirmed"
 
 [enum.lobby]
 values = { 10 = "None", 11 = "Hosting", 12 = "Joined" }
@@ -277,21 +301,37 @@ values = { 1 = "Title", 2 = "Loading", 4 = "InGame" }
 values = { 0 = "HideAll", 1 = "ShowAll", 2 = "PopupMenu", 3 = "Default" }
 [enum.body]
 values = { 0 = "A", 1 = "B" }
+[enum.hold]
+values = { 1 = "OneEach", 2 = "LeftInBoth", 3 = "RightInBoth" }
 [enum.ride]
 values = { 0 = "OnFoot", 3 = "Riding" }
 
 [param.NpcParam]
 slot = 6
+rows = 24
 row_size = 0x10
+type_mark = 0x0006A373
 status = "confirmed"
 fields = { name_id = { off = 0x0, ty = "i32" }, team = { off = 0x4, ty = "u8" } }
 
 [fmg]
-indexing = "flat"
-group_stride = 12
+indexing = "loaded"
+hops = [0x0]
+groups_at = 0x28
+group_stride = 16
 npc_names = [7]
 place_names = [9]
+goods_names = [14, 15]
+weapon_names = [16]
+armour_names = [17]
+talisman_names = [18]
+ash_names = [19]
 status = "confirmed"
+
+[gear]
+right = [0]
+left = [1]
+armour = [2, 3, 4, 5]
 
 [dlrf]
 name_ptr_off = @NAME_OFF@

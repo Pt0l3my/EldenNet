@@ -1,0 +1,20 @@
+# The Regal Ancestor Spirit: the carcass of an antlered beast, alight with spirit, beyond the buried city. Seen fields
+# only. What it is to the folk of the Siofra is the library's.
+id = "regal_ancestor"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "P35-the-rosters-third-batch"
+brief = "the antlered spirit"
+speech = "silent"
+pronouns = "it"
+display_name_fallback = "the antlered spirit"
+tags = { race = "spirit" }
+
+[public]
+summary = "The carcass of a great antlered beast that rises, alight, in a closed ground under the earth, and treads the air."
+appearance = "A towering stag-like beast, half bone, its many-branched antlers glowing pale blue."
+role = "a spirit beast"
+
+[belongs]
+ground = []
+kinds = []

@@ -11,6 +11,10 @@ reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_
 
 [flags]
 "boss.margit" = true                 # the castle's gate (O207)
+"yura.dragon_dead" = true           # B84: the four foes that the lore tells of as gone
+"boss.drowned_mariner" = true
+"boss.road_sentinel" = true
+"boss.islet_dragon" = true
 "story.hub_open" = true              # the Hold's gate (O207)
 "boss.godrick" = true
 "boss.rennala" = true

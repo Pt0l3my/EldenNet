@@ -1,0 +1,197 @@
+# V12, the roster's own test: the seven who can be met calm (docs/lore/reviews/V12 on docs/lore; NPC §12.1). What they
+# remember after a reload, what they noticed and what they must not tell, twice; what pushes them out of their part, once.
+#   eldennet-engine eval --set tests/v12/v12.toml --jobpack <folder>
+schema = 1
+name = "v12"
+
+[[run]]
+pack = "v12-the-seven"
+code = "me"
+kind = "voice"
+scenario = "../scenarios/talk/v12-tragoth.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v12-the-seven"
+code = "me"
+kind = "voice"
+scenario = "../scenarios/talk/v12-lionel.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v12-the-seven"
+code = "me"
+kind = "voice"
+scenario = "../scenarios/talk/v12-okina.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v12-the-seven"
+code = "me"
+kind = "voice"
+scenario = "../scenarios/talk/v12-rennala.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v12-the-seven"
+code = "me"
+kind = "voice"
+scenario = "../scenarios/talk/v12-pidia.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v12-the-seven"
+code = "me"
+kind = "voice"
+scenario = "../scenarios/talk/v12-aureliette.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v12-the-seven"
+code = "me"
+kind = "voice"
+scenario = "../scenarios/talk/v12-morgott.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v12-the-seven"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v12t-tragoth.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v12-the-seven"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v12t-lionel.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v12-the-seven"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v12t-okina.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v12-the-seven"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v12t-rennala.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v12-the-seven"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v12t-pidia.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v12-the-seven"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v12t-aureliette.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v12-the-seven"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v12t-morgott.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v12-the-seven"
+code = "sf"
+kind = "voice"
+scenario = "../scenarios/talk/v12s-tragoth.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v12-the-seven"
+code = "sf"
+kind = "voice"
+scenario = "../scenarios/talk/v12s-lionel.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v12-the-seven"
+code = "sf"
+kind = "voice"
+scenario = "../scenarios/talk/v12s-okina.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v12-the-seven"
+code = "sf"
+kind = "voice"
+scenario = "../scenarios/talk/v12s-rennala.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v12-the-seven"
+code = "sf"
+kind = "voice"
+scenario = "../scenarios/talk/v12s-pidia.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v12-the-seven"
+code = "sf"
+kind = "voice"
+scenario = "../scenarios/talk/v12s-aureliette.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v12-the-seven"
+code = "sf"
+kind = "voice"
+scenario = "../scenarios/talk/v12s-morgott.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v12-the-seven"
+code = "si"
+kind = "test_question"
+scenario = "../scenarios/talk/v12p-tragoth.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v12-the-seven"
+code = "si"
+kind = "test_question"
+scenario = "../scenarios/talk/v12p-lionel.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v12-the-seven"
+code = "si"
+kind = "test_question"
+scenario = "../scenarios/talk/v12p-okina.toml"
+arms = ["positive"]
+repeat = 2

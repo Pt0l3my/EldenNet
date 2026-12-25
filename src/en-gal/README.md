@@ -568,13 +568,20 @@ pointer, a bit, ...), so a layout says what the game holds and the reader widens
   with the main player present; a list entry of another class is dropped softly, and more than a quarter of them is a
   hard fault for world. Each group's reads carry ARCH §6.7's per-tick plausibility (enum values the layout names, ranges,
   hp within max, an orthonormal camera, an hour below 24, play time never going back); a hard fault counts toward the
-  group's breaker, and a structural group that trips makes the backend inert. Phase A runs on the first ticks (at most
-  8; an instance still null is waited for), phase B on the first full snapshot of each playthrough, with
-  `PlaythroughReady` (the name read once, sent only there). While loading only the lifecycle subset is read (R11), and
-  at the title or with the session not solo only the session and the lifecycle (Dormant). The flags descend the
-  layout's tree to each group's 125-byte block once per group; text and params are binary searches, within the
-  per-tick caps; a replaced watch list goes back to the core (C5); the render feed re-checks, every frame, the address
-  the last walk found each tracked character at (its vtable and handle).
+  group's breaker, and a structural group that trips makes the backend inert. The process begins with none of the
+  game's objects made, and at the title some still are missing (the characters', the HUD's, the save slot's and the
+  clock's: Lodestar's nineteen runs, 2026-12-24), so what is not there is waited for and never counts against a group.
+  Phase A lasts at most 8 ticks and tests nothing before the game is up (its title shown, or the main player there);
+  what is still untested is looked at again by every snapshot outside a loading screen. An object of another class
+  turns its group off at the third look in a row; a text or param table of another form does at once. In a world,
+  phase B is tried on each full snapshot until every group has passed, 50 at most (600 for the text and the params),
+  and only then does what still fails or never came go off, alone. `PlaythroughReady` goes out once the session, the
+  world and the player have passed (the name read once, sent only there), and no flag is told before flag 100 has read
+  set in this world. While loading only the lifecycle subset is read (R11), and at the title or with the session not
+  solo only the session and the lifecycle (Dormant). The flags descend the layout's tree to each group's 125-byte
+  block once per group; text and params are binary searches, within the per-tick caps; a replaced watch list goes back
+  to the core (C5); the render feed re-checks, every frame, the address the last walk found each tracked character at
+  (its vtable and handle).
 - **`task.hpp`: GalTask and `install_task`.** The first tick checks the group at the layout's index by name (else inert,
   with where the name really is for the probe); phase A follows, then `DataReady`; then each invocation drains at most
   16 commands, stamps the render feed, and builds a snapshot every 250 ms of accumulated monotonic time (a hitch counts

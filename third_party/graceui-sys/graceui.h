@@ -49,7 +49,7 @@ extern "C" {
 
 /* The ABI major this header describes, and its minor: the number of the newest appends (0: the first table). */
 #define GRACEUI_ABI_MAJOR 1u
-#define GRACEUI_ABI1_MINOR 20u /* 1: a holder's events and set_caret (GraceUI 0.2.1, D176); 2: the display and scaled
+#define GRACEUI_ABI1_MINOR 23u /* 1: a holder's events and set_caret (GraceUI 0.2.1, D176); 2: the display and scaled
                                  faces (GraceUI 0.2.2, D180); 3: pad chords (GraceUI 0.2.14, D204); 4: a hotkey's
                                  binding as the player set it (GraceUI 0.2.16, D210); 5: a wait handle for the mod's
                                  events (GraceUI 0.2.17, D212); 6: an uploaded file with its command (GraceUI 0.2.26,
@@ -65,7 +65,10 @@ extern "C" {
                                  kept in GraceUI's store (GraceUI 0.2.136, D369); 18: a capture's bytes, handed to
                                  the mod that asked it (GraceUI 0.2.138, D373); 19: the holder's pointer: where it
                                  starts, the mouse dropped and taken back, and its shape (GraceUI 0.2.139, D374); 20:
-                                 a mod's own page opened in GraceUI's menu by the mod (GraceUI 0.2.140, D375) */
+                                 a mod's own page opened in GraceUI's menu by the mod (GraceUI 0.2.140, D375); 21: the
+                                 menu key's name in a notice (GraceUI 0.2.147, D393); 22: the browser view served with
+                                 no game, its state and its stop (GraceUI 0.2.152, D408); 23: one of the mod's kept
+                                 pictures in its own panels (GraceUI 0.2.161, D434) */
 
 /*
  * GraceUI's own version (GRACEUI_VERSION_PACK). Needs no start: callable from any thread, at any time after the DLL is
@@ -82,9 +85,23 @@ GRACEUI_API uint32_t GraceUI_Version(void);
  */
 GRACEUI_API const void* GraceUI_RequestApi(uint32_t major);
 
-/* The two exports' types, for GetProcAddress. */
+/*
+ * For a program that is not the game (a mod's dashboard while the game is closed): this process's GraceUI serves the
+ * browser view and nothing else. Called before the process's first GraceUI_RequestApi: GRACEUI_OK, again too;
+ * GRACEUI_TOO_LATE after it; GRACEUI_REFUSED in the game's own process, whichever way it was started. It starts
+ * nothing: the first GraceUI_RequestApi does, with the anti-cheat check as ever, and then no window is waited for,
+ * nothing is hooked or drawn, and no input is taken. connect answers GRACEUI_OK; has_cap names GRACEUI_CAP_PAGES,
+ * _TILES, _WORLD_STATE, _WAKE, _LOG and _BROWSER_VIEW alone; every slot of another cap answers GRACEUI_INACTIVE, notice
+ * among them. The browser view is served for a space that asks for it on this PC alone, whether or not the player
+ * switched it off or let other devices in for the game. End it with stop_serving. Since GraceUI 0.2.152 (ABI 1.22,
+ * D408); find it with GetProcAddress, for an older GraceUI has no such export.
+ */
+GRACEUI_API uint32_t GraceUI_ServeOnly(void);
+
+/* The exports' types, for GetProcAddress. */
 typedef uint32_t (*GraceUiVersionFn)(void);
 typedef const void* (*GraceUiRequestApiFn)(uint32_t major);
+typedef uint32_t (*GraceUiServeOnlyFn)(void);
 
 /* ---- Statuses: what every slot answers. */
 
@@ -118,6 +135,7 @@ typedef uint32_t GraceUiStatus;
 #define GRACEUI_INACTIVE_ANTI_CHEAT 1u  /* an anti-cheat was found before GraceUI hooked: notices only (D88) */
 #define GRACEUI_INACTIVE_HOST_FAILED 2u /* the overlay could not start (no game window, a hook refused) */
 #define GRACEUI_INACTIVE_RENDER_DEAD 3u /* the overlay turned itself off after a fault: nothing more is drawn */
+#define GRACEUI_INACTIVE_STOPPED 4u     /* stop_serving ended it, in a process that is not the game (1.22, D408) */
 
 /* Why connect answered GRACEUI_REFUSED. */
 #define GRACEUI_REFUSED_ARGUMENT 1u /* a null pointer, or a struct smaller than its first size */
@@ -193,6 +211,10 @@ typedef uint32_t GraceUiStatus;
 #define GRACEUI_CAP_POINTER "pointer" /* GRACEUI_INPUT_POINTER_AT, set_input_wants and set_pointer_shape: since
                                          0.2.139, ABI 1.19 (D374) */
 #define GRACEUI_CAP_OPEN_PAGE "open-page" /* open_page and GRACEUI_CLOSED_OPEN_PAGE: since 0.2.140, ABI 1.20 (D375) */
+#define GRACEUI_CAP_NOTICE_KEYS "notice-keys" /* {menu_key} in a notice's text: since 0.2.147, ABI 1.21 (D393) */
+#define GRACEUI_CAP_BROWSER_VIEW "browser-view" /* browser_view and stop_serving: since 0.2.152, ABI 1.22 (D408) */
+#define GRACEUI_CAP_PANEL_PICTURE "panel-picture" /* GRACEUI_CAPTURE_PANEL, show_picture and GRACEUI_EVENT_PICTURE: since
+                                                     0.2.161, ABI 1.23 (D434) */
 
 /* A connected mod's handle, which every slot after connect takes; 0 is none. */
 typedef uint64_t GraceUiConsumer;
@@ -233,7 +255,11 @@ typedef struct GraceUiConnectAnswer {
   uint32_t reserved19;       /* 0 */
 } GraceUiConnectAnswer;
 
-/* ---- notice: a short text GraceUI shows above everything else (the notice layer, D76), in game. */
+/* ---- notice: a short text GraceUI shows above everything else (the notice layer, D76), in game.
+ *
+ * Since ABI 1.21 (D393, GRACEUI_CAP_NOTICE_KEYS) each {menu_key} in the text is drawn as the name of the key that opens
+ * GraceUI's menu, F5 unless the player chose another, as it is while the notice shows: "Press {menu_key} to begin."
+ * An older GraceUI draws the text as it is written, so check has_cap first. */
 
 #define GRACEUI_TONE_NORMAL 0u  /* a gold accent */
 #define GRACEUI_TONE_WARNING 1u /* ember */
@@ -459,7 +485,8 @@ typedef struct GraceUiPresentHook {
 #define GRACEUI_INPUT_REFUSED 1u  /* another holds input: the answer names it */
 #define GRACEUI_INPUT_NOT_NOW 2u  /* the answer says why */
 
-#define GRACEUI_NOT_NOW_NOT_READY 1u /* the overlay cannot show the holder's view yet */
+#define GRACEUI_NOT_NOW_NOT_READY 1u /* the overlay cannot show the holder's view yet, or (since 0.2.141) the game's
+                                         window is not in front (an Alt+Tab): ask again once it is */
 #define GRACEUI_NOT_NOW_DANGER 2u
 #define GRACEUI_NOT_NOW_LOADING 3u
 #define GRACEUI_NOT_NOW_GAME_MENU 4u
@@ -659,6 +686,9 @@ typedef struct GraceUiHotkeyDesc {
 #define GRACEUI_EVENT_WINDOW 13u /* something happened to one of the mod's windows (panel_id): window_event says what */
 /* From ABI 1.17 (D369), to a mod that polls with an event of 1.17's size: */
 #define GRACEUI_EVENT_CAPTURED 14u /* one of the mod's captures has ended (ticket): capture_status says how */
+/* From ABI 1.23 (D434), to a mod that polls with an event of 1.23's size: */
+#define GRACEUI_EVENT_PICTURE 15u /* how the mod's newest show_picture went, or that its picture has gone since:
+                                     picture_status says which */
 #define GRACEUI_EVENT_TILE 12u /* a view wants one of the space's map tiles: `frame` holds {"v":1,"t":"tile","space",
                                   "map","kind":"image" or "height","rev","level","x","y"}, `reply` the handle
                                   answer_tile takes (below) */
@@ -754,13 +784,17 @@ typedef struct GraceUiEvent {
    * bytes, held for take_capture; 0 for any other end. An event smaller than this never gets a bytes capture's end, and
    * its mod can ask for none. */
   uint64_t picture_bytes;
+  /* From ABI 1.23 (D434): with GRACEUI_EVENT_PICTURE, how it went; ready, the texture's size is in picture_width and
+   * picture_height. An event smaller than this never gets it, and its mod can show no picture. */
+  uint32_t picture_status;  /* GRACEUI_PICTURE_* */
+  uint32_t reserved123;     /* 0 */
 } GraceUiEvent;
 
 /* What happened to a window (GraceUiEvent.window_event, ABI 1.16). */
 #define GRACEUI_WINDOW_OPENED 1u
 #define GRACEUI_WINDOW_CLOSED 2u
 #define GRACEUI_WINDOW_FOCUSED 3u   /* its keys and pad come to it from now */
-#define GRACEUI_WINDOW_UNFOCUSED 4u
+#define GRACEUI_WINDOW_UNFOCUSED 4u /* a key or a pad button held then: its release still comes (since 0.2.141) */
 #define GRACEUI_WINDOW_RESIZED 5u   /* submit lists for its new size */
 /* Why it closed (window_why). */
 #define GRACEUI_WINDOW_BY_CLOSE_BUTTON 1u
@@ -778,6 +812,16 @@ typedef struct GraceUiEvent {
                                        could not be made, its key was forgotten meanwhile, or the files not written */
 #define GRACEUI_CAPTURE_OFF 4u      /* not taken: the player turned the mod's pictures off on GraceUI's Mods page */
 
+/* How show_picture went (GraceUiEvent.picture_status, ABI 1.23, D434). A newer ask's word alone is told, and nothing is
+ * told of a picture the mod let go. */
+#define GRACEUI_PICTURE_READY 1u     /* drawn from now wherever the mod's lists name its texture */
+#define GRACEUI_PICTURE_NOT_THERE 2u /* no picture of that key, one kept without GRACEUI_CAPTURE_PANEL, its file not
+                                        whole, or its texture refused by the graphics device */
+#define GRACEUI_PICTURE_OFF 3u       /* the player turned the mod's pictures off on GraceUI's Mods page */
+#define GRACEUI_PICTURE_GONE 4u      /* it was ready, and is drawn no more: forgotten (forget_pictures), or the player
+                                        turned the mod's pictures off. (GraceUI's drawing off for the session answers
+                                        GRACEUI_INACTIVE to every call, as ever) */
+
 /* ---- Pictures (ABI 1.17, D369; proposal 0021 §3): a capture of the game's frame, or a crop of it, as it was before
  * GraceUI's own overlay drew (no menu, panel, notice or chat box in it), kept in GraceUI's store,
  * Game\GraceUI\user\pictures\<mod id>\<key>.jpg (512 pixels on its longer side at most, mapped to SDR in HDR) with
@@ -792,6 +836,10 @@ typedef struct GraceUiEvent {
  * 10 s of the end, after which, or at a disconnect, it is let go. The player's Pictures switch turns these off too
  * (GRACEUI_CAPTURE_OFF), and GraceUI's Mods page counts the pictures each mod has taken as bytes this session. */
 #define GRACEUI_CAPTURE_BYTES 2u
+/* From ABI 1.23 (D434): the picture is kept so that show_picture can draw it in the mod's own panels too: its pixels as
+ * they are, in <key>.panel beside its JPEG (up to 768 KiB, counted in the mod's 256 MiB). Not with
+ * GRACEUI_CAPTURE_BYTES. A key captured again without it is no longer there for show_picture. */
+#define GRACEUI_CAPTURE_PANEL 4u
 
 typedef struct GraceUiCaptureRequest {
   uint32_t size;          /* sizeof(GraceUiCaptureRequest) */
@@ -800,15 +848,24 @@ typedef struct GraceUiCaptureRequest {
   float crop_y;
   float crop_w;           /* its size, 1/16 to 1 of the frame's; the crop inside the frame */
   float crop_h;
-  const char* key;        /* the picture's name: 1 to 64 of a-z, 0-9, '.', '_' and '-' (not a device's name, such as
-                             "nul", before its first '.'); a key captured again replaces its picture. Not read with
-                             GRACEUI_CAPTURE_BYTES */
+  const char* key;        /* the picture's name: 1 to 64 of a-z, 0-9, '.', '_' and '-' (not "." or "..", nor a device's
+                             name, such as "nul", before its first '.'); a key captured again replaces its picture.
+                             Not read with GRACEUI_CAPTURE_BYTES */
   uint64_t key_length;
   /* From ABI 1.18 (D373): with GRACEUI_CAPTURE_BYTES, the picture's longer side at most, 64 to 2,048 pixels; 0, or a
    * request too small to hold it, asks 1,280. */
   uint32_t longest_side;
   uint32_t reserved118;   /* 0 */
 } GraceUiCaptureRequest;
+
+/* One of the mod's kept pictures, for its own panels (show_picture, ABI 1.23, D434). */
+typedef struct GraceUiPictureRequest {
+  uint32_t size;          /* sizeof(GraceUiPictureRequest) */
+  uint32_t longest_side;  /* the texture's longer side at most, 16 to 512 pixels, so that it is drawn as large as it is and
+                             stays sharp; 0: as the picture is kept. Never enlarged */
+  const char* key;        /* the picture's name, as captured (GRACEUI_CAPTURE_PANEL) */
+  uint64_t key_length;    /* 0: the mod shows none from now */
+} GraceUiPictureRequest;
 
 /* ---- A space (D75, D81, D169): the mod's pages, topics and commands, as the bridge protocol's frames (§6). The same
  * JSON frames as the browser's WebSocket cross the ABI, so a space has one code path for both views. GraceUI routes and
@@ -899,6 +956,18 @@ typedef struct GraceUiWorldState {
 #define GRACEUI_LOG_INFO 0u
 #define GRACEUI_LOG_WARNING 1u
 #define GRACEUI_LOG_ERROR 2u
+
+/* ---- The browser view's state (cap "browser-view", ABI 1.22, D408), in the game and out of it. */
+
+#define GRACEUI_NO_TAB_YET 0xFFFFFFFFFFFFFFFFull /* idle_ms: no tab has connected since GraceUI started */
+
+typedef struct GraceUiBrowserView {
+  uint32_t size;        /* set by the caller to sizeof(GraceUiBrowserView) */
+  uint32_t port;        /* the port it is served on, at 127.0.0.1; 0 while it is not served */
+  uint32_t tabs;        /* this PC's browser tabs connected now; a paired device's is not counted */
+  uint32_t serve_only;  /* 1 after GraceUI_ServeOnly, 0 in the game */
+  uint64_t idle_ms;     /* since the last of them left: 0 while one is connected, GRACEUI_NO_TAB_YET if none has come */
+} GraceUiBrowserView;
 
 /* A slot whose place is kept for a later increment, which gives it its type: until then it answers GRACEUI_NOT_YET, and
  * a mod never calls it. */
@@ -997,8 +1066,9 @@ typedef struct GraceUiApi1 {
   /* Where the text caret of the mod's field is, so that GraceUI places the IME's composition and candidate windows at
    * it while the mod holds input (§5.6): GRACEUI_OK; _REFUSED (a panel not the mod's, or a caret not finite). Height 0
    * clears it. Only the holder's caret counts: one set while the mod does not hold input is answered OK and ignored,
-   * and the caret ends with its holder, so a mod sets it while it holds (each frame its field has the caret). Since
-   * GraceUI 0.2.1 (GRACEUI_CAP_HOLDER_EVENTS). */
+   * and the caret ends with its holder, so a mod sets it while it holds (each frame its field has the caret). A desktop
+   * window's counts while the window has the focus (since 0.2.141; set it again when it is told the focus is back).
+   * Since GraceUI 0.2.1 (GRACEUI_CAP_HOLDER_EVENTS). */
   GraceUiStatus (*set_caret)(GraceUiConsumer consumer, const GraceUiCaret* caret);
 
   /* ---- ABI 1.4 (GraceUI 0.2.16, D210). */
@@ -1134,12 +1204,41 @@ typedef struct GraceUiApi1 {
    * to the menu in one step, ending with GRACEUI_CLOSED_OPEN_PAGE (in its events, after its others), and a key or button
    * held then reaches neither the game nor the menu until released (invariant 8). Granted: the menu is open on the page
    * (a menu open already moves to it). Refused naming the holder: another mod holds input. Not now with why (danger,
-   * loading, the game's menu, GraceUI not ready): nothing is done, and the mod's holder is kept. GRACEUI_OK with the
-   * answer; _REFUSED (a page that is not one of the mod's pages in game, a space with no game view, a mod built before
-   * ABI 1.20, a null answer, or called from inside a callback); _INACTIVE. From any of the mod's threads; it never
+   * loading, the game's menu, GraceUI not ready): nothing is done, and the mod's holder is kept, unless danger or
+   * loading came in the very step: then the mod's holder has ended by it, as it would have, and its events say so
+   * (GRACEUI_CLOSED_DANGER or _LOADING, not _OPEN_PAGE). GRACEUI_OK with the answer; _REFUSED (a page that is not one
+   * of the mod's pages in game, a space with no game view, a mod built before ABI 1.20, a null answer, or called from
+   * inside a callback); _INACTIVE. From any of the mod's threads; it never
    * waits on the game. Since GraceUI 0.2.140 (GRACEUI_CAP_OPEN_PAGE). */
   GraceUiStatus (*open_page)(GraceUiConsumer consumer, const char* page, uint64_t page_length,
                              GraceUiInputAnswer* answer);
+
+  /* ---- Since GraceUI 0.2.152 (ABI 1.22, D408, GRACEUI_CAP_BROWSER_VIEW). */
+
+  /* The browser view's state, at most a second old: GRACEUI_OK; _REFUSED for a null struct or one below its first size;
+   * _INACTIVE. It never waits: a mod may ask as often as it likes, from any thread but the present thread's callbacks. */
+  GraceUiStatus (*browser_view)(GraceUiConsumer consumer, GraceUiBrowserView* view);
+
+  /* The end of a process that called GraceUI_ServeOnly, asked once its mod has nothing more to publish: GraceUI's
+   * settings are written if a change waits, the views are told, and the server is closed. With GRACEUI_OK the port is
+   * free, and from then on GraceUI writes no file, calls no callback and answers every slot GRACEUI_INACTIVE;
+   * GRACEUI_FAULT if it did not end within 5 s, though it may yet. GRACEUI_REFUSED in the game, where other mods' pages
+   * are served too, and from GraceUI's own thread. It stops for every mod of the process. */
+  GraceUiStatus (*stop_serving)(GraceUiConsumer consumer);
+
+  /* ---- ABI 1.23 (GraceUI 0.2.161, D434; proposal 0022). */
+
+  /* Shows one of the mod's kept pictures in its own panels and windows, one at a time: answered at once, GRACEUI_OK with
+   * the texture's id, which stays the mod's for as long as it is connected, whichever picture it shows. The mod's lists
+   * may name it from then on (not an on_present callback's); its commands draw nothing until GraceUI has read the
+   * picture and copied it to the GPU, which GRACEUI_EVENT_PICTURE tells with its size, or else why not. Ask once each
+   * time a picture is wanted, never each frame: every ask copies one. An ask lets the picture before it go at once, one
+   * with a key_length of 0 shows none, and a disconnect lets it go. A picture captured again under the key is shown from
+   * the next ask. _REFUSED (a request or an id that is null, a key or a side that is not valid, a mod whose poll would
+   * not hold the event, built before ABI 1.23, or called from inside a callback); _FULL (as many mods as GraceUI serves
+   * at once, four, show one already); _INACTIVE. From any of the mod's threads; it never waits on the game or the disk.
+   * Since GraceUI 0.2.161 (GRACEUI_CAP_PANEL_PICTURE). */
+  GraceUiStatus (*show_picture)(GraceUiConsumer consumer, const GraceUiPictureRequest* request, uint64_t* texture_id);
 } GraceUiApi1;
 
 /* Whether `api`'s size covers `slot` (a member of GraceUiApi1): call a slot only then. */

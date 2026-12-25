@@ -38,14 +38,26 @@ TaskList::Change TaskList::round_step(std::uint64_t now_ms) noexcept {
   return next(now_ms, false);
 }
 
+std::uint64_t TaskList::paced_due_ms() const noexcept {
+  if (!started_ || finished() || pace_s_ == 0) return 0;
+  const std::uint32_t wait = length(tasks_[current_]);
+  return wait == 0 ? 0 : began_ms_ + std::uint64_t{wait} * 1000 + pace_more_ms_;
+}
+
 TaskList::Change TaskList::tick(std::uint64_t now_ms) noexcept {
   if (!started_ || finished()) return {};
   const Task& t = tasks_[current_];
   const std::uint32_t wait = length(t);
   if (t.kind == TaskKind::Round || t.kind == TaskKind::End || wait == 0) return {};
   if (t.kind == TaskKind::Do && pace_s_ == 0) return {};  // a Do task waits for the tester's key
-  if (now_ms - began_ms_ < std::uint64_t{wait} * 1000) return {};
-  return next(now_ms, t.mark);  // a marked wait stamps its Mark when its time is up: the round's next phase begins
+  const std::uint64_t due = began_ms_ + std::uint64_t{wait} * 1000 + pace_more_ms_;
+  if (now_ms < due) return {};
+  const Change c = next(now_ms, t.mark);  // a marked wait stamps its Mark when its time is up: the next phase begins
+  // The tests' pace keeps to its own schedule: the next task counts from when this one was due, not from the turn
+  // of the caller's loop that noticed it, so the n-th paced task ends n paces after the first began however long a
+  // turn takes. A caller that is more than half a pace late lets the schedule slip instead: no burst of tasks.
+  if (pace_s_ != 0 && now_ms - due <= std::uint64_t{wait} * 500) began_ms_ = due;
+  return c;
 }
 
 TaskList::Change TaskList::confirm(std::uint64_t now_ms) noexcept {
@@ -1071,6 +1083,118 @@ std::vector<Task> events_tasks() {
   };
 }
 
+// The thirty-fifth read-only round (plan 18, "the menus by family"; Engine's K211): one talk with the smith, whose
+// own menu is then held open, then a page of that menu, the Hold's shop, the main menu and the map, each held ten
+// seconds between two marks, so that EldenNet's reader and the tape each read the game's menus by family. Fifteen
+// marks: by the smith; he speaks; his menu is open; that hold's end; a page of it is open; that hold's end; closed;
+// the shop is open; that hold's end; closed; the main menu is open; that hold's end; the map is open; that hold's
+// end; closed. Keyboard and mouse only.
+std::vector<Task> families_tasks() {
+  using K = TaskKind;
+  const char* const hold = "Leave it as it is: choose nothing, close nothing, hands off, until the time is up.";
+  return {
+      {K::Round, "Wait at the title screen",
+       "EldenNet is reading the game. Do not load a save yet: this row turns grey when it is time.", 0, false, ""},
+      {K::Do, "Go to the smith in the Roundtable Hold",
+       "Load your usual character and walk up to the smith, close enough to talk, but do not talk yet. Once about "
+       "a minute has passed since the load, press Pause.",
+       0, true, "I stand by the smith"},
+      {K::Wait, "Stand still", "Hands off the keyboard and the mouse until the time is up.", 8, false, ""},
+      {K::Do, "Talk to the smith", "Start talking to him. The moment he starts speaking, press Pause.", 0, true,
+       "He is speaking"},
+      {K::Do, "Let him finish, and leave his menu open",
+       "Let every line play to its end: skip nothing. When his own menu opens, choose nothing and do not close it: "
+       "press Pause.",
+       0, true, "His menu is open"},
+      {K::Wait, "Leave his menu open", hold, 10, true, ""},
+      {K::Do, "Open a page of his menu",
+       "Choose the first entry of his menu, so that its page opens. Change nothing and confirm nothing in it. When "
+       "the page shows, press Pause.",
+       0, true, "The page is open"},
+      {K::Wait, "Leave the page open", hold, 10, true, ""},
+      {K::Do, "Close the page and his menu",
+       "Close them without changing anything, until you can move again. Then press Pause.", 0, true,
+       "Closed, I can move"},
+      {K::Wait, "Stand still", "Hands off the keyboard and the mouse until the time is up.", 8, false, ""},
+      {K::Do, "Open the shop in the Roundtable Hold",
+       "Walk to the Hold's merchant and open the shop, so that the list of goods shows. Buy and sell nothing. When "
+       "the list shows, press Pause.",
+       0, true, "The shop is open"},
+      {K::Wait, "Leave the shop open", hold, 10, true, ""},
+      {K::Do, "Close the shop", "Close it without buying anything, until you can move again. Then press Pause.", 0,
+       true, "Closed, I can move"},
+      {K::Do, "Open the main menu",
+       "Open the game's main menu with the keyboard (Esc), and open nothing inside it. When it shows, press Pause.",
+       0, true, "The main menu is open"},
+      {K::Wait, "Leave the main menu open", hold, 10, true, ""},
+      {K::Do, "Close the main menu and open the map",
+       "Close the main menu, then open the map with the keyboard. When the map shows, press Pause.", 0, true,
+       "The map is open"},
+      {K::Wait, "Leave the map open", hold, 10, true, ""},
+      {K::Do, "Close the map", "Close the map. When you can move again, press Pause.", 0, true,
+       "Closed, I can move"},
+      {K::End, "Stand a few seconds, then quit the game",
+       "Stand still for about five seconds, then quit as you usually do. Whatever happened on the way, send the "
+       "files: the round's own line below says what it gathered.",
+       0, false, ""},
+  };
+}
+
+// The thirty-sixth read-only round (plan 19, "the foes watch"; Engine's K229 and K237, the owner's word of
+// 2026-12-19): no tasks and no time limit. The tester plays their own game for as long as they like, and the round
+// notes where the HUD names a character near by, and how the flags of the great foes' sheet move. No mark at all.
+std::vector<Task> foes_tasks() {
+  using K = TaskKind;
+  return {
+      {K::Round, "Wait at the title screen",
+       "EldenNet is reading the game. Do not load a save yet: this row turns grey when it is time.", 0, false, ""},
+      {K::End, "Play as you like, then quit the game",
+       "Load your character and play your own game, for as long as you like: there is nothing to press and no "
+       "time limit. Fight any great foe you meet. When you have had enough, quit as you usually do, then send the "
+       "files.",
+       0, false, ""},
+  };
+}
+
+// ---- A package's focused jobs (plan 24; the owner, 2026-12-20; Engine's K301, K303 and K315) ----
+//
+// Each is a short run of its own, with its own folder, and each runs the foes watch too: a picture of the game's
+// window goes with every press of Pause (while a save is loaded), so a press says what was on the screen. The
+// steps come from the job's file (tools/spikepkg/jobs; en-gal's job_file.hpp). Keyboard and mouse only.
+
+constexpr const char* kStill = "Hands off the keyboard and the mouse until the time is up.";
+constexpr const char* kJobEndTitle = "Stand a few seconds, then quit the game";
+constexpr const char* kJobEnd =
+    "Stand still for about five seconds, then quit the game as you usually do. Whatever happened on the way, this "
+    "job's files are kept in its own folder: go on with the next job.";
+
+Task title_wait() {
+  return {TaskKind::Round, "Wait at the title screen",
+          "EldenNet is reading the game. Do not load a save yet: this row turns grey when it is time.", 0, false, ""};
+}
+
+}  // namespace
+
+// A job file's steps (job_file.hpp), between the wait at the title and the closing step, which are the program's own
+// words unless the file has an [end]. A wait with no words of its own is a stand.
+std::vector<Task> job_tasks(const en::gal::job::JobFile& job) {
+  std::vector<Task> tasks;
+  tasks.reserve(job.steps.size() + 2);
+  tasks.push_back(title_wait());
+  for (const en::gal::job::Step& s : job.steps) {
+    if (s.wait) {
+      tasks.push_back({TaskKind::Wait, s.title, s.detail.empty() ? std::string(kStill) : s.detail, s.seconds, s.mark, ""});
+    } else {
+      tasks.push_back({TaskKind::Do, s.title, s.detail, 0, true, s.button});
+    }
+  }
+  tasks.push_back({TaskKind::End, job.end_title.empty() ? std::string(kJobEndTitle) : job.end_title,
+                   job.end_detail.empty() ? std::string(kJobEnd) : job.end_detail, 0, false, ""});
+  return tasks;
+}
+
+namespace {
+
 // The body's run (plan 15), a run of its own beside the thirty-second round, on another character: fifteen seconds
 // by a body the game left where a quest's character died, then fifteen beside a living NPC. Plan 14's reading.
 // Four marks: by the body, that stand's end, by the living NPC, that stand's end.
@@ -1116,6 +1240,8 @@ std::vector<Task> read_tasks(std::uint32_t plan) {
   if (plan == 15) return body_tasks();
   if (plan == 16) return reader_tasks();
   if (plan == 17) return events_tasks();
+  if (plan == 18) return families_tasks();
+  if (plan == 19) return foes_tasks();
   // The fourteenth read-only round. First the save's slot, by the two numbers it must read: the last character of
   // the tester's list is loaded, then the usual one (the owner agreed, 2026-11-23, and the owner's save file gave
   // their slots). Then, with the usual character, the parts watch's phases: standing, walking, standing, one hit,
