@@ -3,16 +3,16 @@
 // test's own. Every number is invented.
 #include <doctest.h>
 
-#include <algorithm>
-#include <array>
 #include <string>
 #include <utility>
 #include <variant>
 #include <vector>
 
 #include "en/shell/talk_scripts.hpp"
+#include "scripted_reader.hpp"
 
 using namespace en::shell;
+using en::shell::test::Scripted;
 namespace msg = en::dk::messages;
 using What = TalkScripts::Note::What;
 using Of = msg::LinesFound::Of;
@@ -21,45 +21,6 @@ using Why = msg::LinesFound::Why;
 namespace {
 
 constexpr const char* kGame = "C:\\Games\\Somewhere\\eldenring.exe";
-
-class Scripted final : public ReaderProcess {
- public:
-  Started started = Started::Yes;
-  bool takes = true, open = true;
-  std::optional<std::uint32_t> code;
-  int starts = 0, ends = 0;
-  std::vector<msg::Question> asked;
-  std::string to_come;
-
-  Started start() override {
-    ++starts;
-    open = true;
-    to_come.clear();
-    return started;
-  }
-  bool give(std::string_view bytes) override {
-    if (!takes) return false;
-    std::array<char, msg::kLengthsBytes> begin{};
-    REQUIRE(bytes.size() >= begin.size());
-    std::copy_n(bytes.begin(), begin.size(), begin.begin());
-    const auto lengths = msg::question_lengths(begin);
-    REQUIRE(lengths.has_value());
-    auto question = msg::read_question(bytes.substr(begin.size(), lengths->head),
-                                       bytes.substr(begin.size() + lengths->head, lengths->body));
-    REQUIRE(question.has_value());  // the reader would take it
-    asked.push_back(std::move(*question));
-    return true;
-  }
-  bool take(std::string& into) override {
-    into += std::exchange(to_come, {});
-    return open;
-  }
-  std::optional<std::uint32_t> end() override {
-    ++ends;
-    return code;
-  }
-  void say(const msg::Answer& a) { to_come += msg::bytes_of(a); }
-};
 
 struct Rig {
   Scripted process;
@@ -71,10 +32,7 @@ struct Rig {
     scripts.step(wanted, now);
   }
   void ready(const char* label = "9.9.9") {
-    msg::Ready r;
-    r.label = label;
-    r.oodle = msg::Outcome::Ok;
-    process.say(r);
+    process.ready(label);
   }
   void opened() {
     step();

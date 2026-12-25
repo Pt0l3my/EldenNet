@@ -17,7 +17,7 @@
 #include <utility>
 #include <vector>
 
-#include "en/shell/devkit.hpp"
+#include "en/shell/reader_talk.hpp"
 #include "en/shell/talk_read.hpp"
 
 namespace en::shell {
@@ -56,30 +56,25 @@ class TalkScripts {
   };
   [[nodiscard]] std::vector<Note> take_notes() { return std::exchange(notes_, {}); }
 
-  [[nodiscard]] bool open() const noexcept { return state_ == State::Open; }
-  [[nodiscard]] bool runs() const noexcept { return state_ == State::Opening || state_ == State::Open; }
+  [[nodiscard]] bool open() const noexcept { return reader_.open(); }
+  [[nodiscard]] bool runs() const noexcept { return reader_.runs(); }
 
  private:
-  enum class State : std::uint8_t { Closed, Opening, Open, Stopped, Off };
   void start(std::uint64_t now_ms);
   void read(std::uint64_t now_ms);
-  // False when it isn't what was due, or the reader was stopped for it.
-  bool take(dk::messages::Answer& answer, std::uint64_t now_ms);
-  void stop(std::string_view why, std::uint64_t now_ms, bool for_good = false);
+  // False when it was no answer to a question of a talk, and the reader was stopped for it.
+  bool take(ReaderTalk::Said& said, std::uint64_t now_ms);
+  void stopped(const ReaderTalk::Said& said, std::uint64_t now_ms);
   void forget();
 
-  ReaderProcess& process_;
-  std::string label_, game_;
-  State state_ = State::Closed;
+  ReaderTalk reader_;
+  bool stopped_ = false;  // and not yet started again
+  bool off_ = false;      // for good
   std::uint32_t starts_ = 0;
-  std::uint64_t started_ms_ = 0;
   std::uint64_t stopped_ms_ = 0;
-  std::string in_;                                  // what has come and is not yet a whole message
-  std::optional<TalkQuestion> next_;                // not asked yet
-  std::optional<std::uint32_t> asked_;              // the ref of the one that waits for its answer
-  std::uint32_t id_ = 0;                            // its message's
-  std::uint64_t asked_ms_ = 0;                      // and since when; of `open` too
-  std::uint64_t told_ms_ = 0;                       // the last answer
+  std::optional<TalkQuestion> next_;    // not asked yet
+  std::optional<std::uint32_t> asked_;  // the ref of the one that waits for its answer
+  std::uint64_t told_ms_ = 0;           // the last answer
   std::vector<Heard> heard_;
   std::vector<Note> notes_;
 };
