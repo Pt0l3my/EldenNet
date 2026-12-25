@@ -2483,6 +2483,14 @@ Each check runs and gates from the first increment in which the thing it checks 
 
 The memory DB tests of MEM §9.6 run and gate at v0.3, as before.
 
+*Since 2026-12-25 (WHY§1912): the schedule held against the tests that exist.* Every row of the lints, the test types and
+the world-awareness tests has its test, but for the scenarios that wait for a spike: `npc_vs_npc`'s verified half (S7),
+`status_edges` (S8) and `no_camera`. Of the eval report's sets, the injections, the safety lines, the Tarnished's own
+name and the invented lore had none: they are one set now, `tests/guard/guard.toml`, for the owner's own models, with
+NPC §12.1's bars. Perception is asked by V14, V14b and V23. `kb-draft --check` is `devkit words` (MEM §5.6), and §12.1's
+`greps` stage is a test of every build for all modules (ARCH §12.1). What a player who speaks of harming themselves in
+earnest should be answered is said nowhere in the design; three lines of the set ask it.
+
 **Self-tests and runtime checks**
 
 | Check | Ships | Was | Runs and gates from |

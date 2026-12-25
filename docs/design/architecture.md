@@ -2568,11 +2568,11 @@ running out of memory. The caps keep each of these out of reach.
 | SSE | Line ≤ 64 KB; total response ≤ 1 MB; a stream that passes 16 KB of display text is cancelled and ends as `Truncated` with the text that fitted (built) |
 | Sanitizer and splitter | Input per reply ≤ 16 KB; iterative, never recursive; output 600 bytes per reply and 180 per page (DESIGN §8.4) |
 | Predicate DSL | Expression ≤ 1 KB; parse depth ≤ 32 |
-| Regex | RE2 (linear time), where a pattern comes from content, with `max_mem` at 2 MB for its compiled program and its DFA together; patterns ≤ 1,024 bytes; `std::regex` never on content or player text |
-| Content files | 64 KB per file, 256 KB for `flags/catalog.toml` alone (WHY§1685), 24 KB per persona (WHY§1713), 16 KB per card or character profile (DESIGN §11.4); the override tree and the player's `profiles\` together ≤ 8 MB and ≤ 2,000 files; `profiles\` ≤ 256 files of ≤ 8 KB |
+| Regex | RE2 (linear time), where a pattern comes from content, with `max_mem` at 2 MB for its compiled program and its DFA together; patterns ≤ 1,024 bytes; `std::regex` never on content or player text. No content holds a pattern so far, so no RE2 is linked (2026-12-25) |
+| Content files | 64 KB per file, 256 KB for `flags/catalog.toml` alone (WHY§1685), 24 KB per persona (WHY§1713), 16 KB per card or character profile (DESIGN §11.4); the override tree and the player's `profiles\` together ≤ 8 MB and ≤ 2,000 files; `profiles\` ≤ 256 files of ≤ 8 KB. *As built (2026-12-25, WHY§1913):* one folder, `overrides\`, holds the player's own characters too: 256 files, four folders deep, 8 MB in all; what is left out is named on Content packs |
 | Core memory | Event FIFO 256; RAM ring 4,096; trackers 256; K store 512; text cache 4,096; param cache 2,048; target ≤ 64 MB resident for all of EldenNet |
 | Threads | Core stack 8 MB (reserved so since 2026-12-25); the net's workers 2 MB each (built: en-llm's `StackThread` for the handle's workers and dispatcher and WinHTTP's drivers); no recursion on T2–T5 |
-| SQLite | `PRAGMA max_page_count` sized to a 512 MB file cap; `diag.sqlite` rotated at 50 MB (DESIGN §10.5) |
+| SQLite | `PRAGMA max_page_count` sized to a 512 MB file cap (built 2026-12-25, for the playthrough's file and the pools'; a write past it answers as on a full disk, and what is there stays whole); `diag.sqlite` was never needed (WHY§1913) |
 | In-process ML | None (DESIGN §1.2) |
 
 ### 10.3 Failure contract (DESIGN §2.7, completed)
@@ -3271,6 +3271,21 @@ test run. The `--preset cloud` run with a CI key, and the judged sets, wait for 
 The DLL's reviewed imports gained `SetEndOfFile` (the template library's unused file includes) and
 `WaitForMultipleObjects` (T6's wait on GraceUI's handle).
 
+**The `greps` stage for every module** (2026-12-25, WHY§1912): CTest's `en_source_rules`
+(`tests/source_rules/source_rules.py`) reads the sources of `src` and `devkit` in every build, Linux's too, and first
+tries each of its rules on a line that breaks it. It holds what §2.4 and §10.1 give a grep: no clock, sleep, file,
+environment variable or chance number of the system's in the pure modules; a game thread's token made in `task.cpp`
+alone (R1); a `SAFETY:` note at every `reinterpret_cast`, and none at all in the modules that hold none (R9); no lock in
+`en-overlay`, and in `en-gal` only in Lodestar's files and the layout look's, whose answers another thread reads (R6);
+no throw and no abort in `en-gal`, `en-overlay` and `eldennet` (R3, R15); every function that Windows calls `noexcept`
+and begun with `ffi_guard` (R3); no hook library, no online switch, nothing that writes into code or another process but
+the launcher's injection. As built, a hash map may stand in a pure module, looked up and never walked, unless a comment
+says that the order can't matter: that is what the ban on `std::unordered_map` was for. Raw pointer arithmetic is left to
+review. Since the same day it holds R2 and R4 as well: in `en-gal` an address becomes a pointer in `reader.cpp` and the
+system layer alone, a function to call in `sys/register.cpp` alone, and nothing is stored through `volatile` or an
+`Interlocked` call; what a `std::memcpy` writes is then always a buffer of ours, for no other pointer into the game
+exists.
+
 ### 12.2 Test types
 
 | Type | Modules | Examples |
@@ -3318,7 +3333,7 @@ far are marked; the others are added to it as they are built.
 | `selftest` | Wizard steps 4a–4e outside the game (§11.7) | `--providers` |
 | `fmg-import <export dir>` | Turn the **player's own** WitchyBND or Smithbox FMG export into `%APPDATA%\EldenNet\gamedata\fmg-<lang>.db` (git-ignored; never shipped) | `--lang` |
 | `identity-fill` | Fill each persona row's `expect_name_id` from the author's own params (numbers only, never text; NPC §2.1) | `--persona` |
-| `kb-draft` | Offline KB skeletons from the author's own export, every `text` left empty; `--check` flags ≥ 6-word overlaps with the export (MEM §5.6) | `--persona`, `--export`, `--check` |
+| `kb-draft` | Offline KB skeletons from the author's own export, every `text` left empty; `--check` flags ≥ 6-word overlaps with the export (MEM §5.6); the check is built since 2026-12-25 as `devkit words`, which reads the install itself (WHY§1912), and the skeletons are not | `--persona`, `--export`, `--check` |
 | `roster-scan` | The roster's census from the author's own exports and install data: numbers into the index as leads, names only in the git-ignored `roster.local/` (DESIGN §7.8) | `--batch`, `--export` |
 | `roster-draft` | Offline: one call per NPC turns our own research note into a draft bio in the git-ignored `drafts.local/roster/`; reads no game text, export or vanilla line (DESIGN §7.8) | `--id`, `--batch`, `--providers` |
 | `roster-verify <recording>` | Match the roster's binding leads to a capture's sightings and write evidence records to `tests/roster/` (S1, S2; DESIGN §7.8) | `--batch` |

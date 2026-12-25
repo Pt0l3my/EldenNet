@@ -1892,6 +1892,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1909 | 2026-12-25 | The guides caught up with the empty chat box and Floating Text; the talking distance only ever meant greetings | FACT, DECIDED | `#pages` `#docs` `#memory` |
 | 1910 | 2026-12-25 | The sanitisers find nothing in the engine; a fuzzer that only loads content misses what reads it | FACT, METHOD | `#tests` `#content` |
 | 1911 | 2026-12-25 | Five hours of play level off; a browser that asks too fast is left unanswered, so half the pages were never watched; a melee makes no page send much | FACT, METHOD | `#tests` `#graceui` `#performance` |
+| 1912 | 2026-12-25 | The test schedule held against the tests: what had none was the orders to the model, the safety lines and our own text against the game's | FACT, METHOD, DECIDED | `#tests` `#content` `#devkit` |
+| 1913 | 2026-12-25 | Every safety rule and cap of ARCH §10 held against its test: two caps had never been built | FACT, METHOD, DECIDED | `#tests` `#engine` `#memory` `#content` |
 
 ## Entries
 
@@ -26597,3 +26599,44 @@ O202, WHY§1149, S13.2.u
 - Later (2026-12-25, Engine Support): "without an answer" is wrong. GraceUI answers with an error, `rate_limited`, "too many
   messages: some were dropped unread", at most once a second, and its own page asks again after a second. It was the
   tests' browser that read past it. It now stops with a failure on that error (tests/pages/browser.py).
+
+### 1912. The test schedule held against the tests: what had none was the orders to the model, the safety lines and our own text against the game's
+
+`2026-12-25` · FACT, METHOD, DECIDED · `#tests` `#content` `#devkit` · refs: S15.3.a, S16.1.c, DESIGN§16.3, ARCH§12.1, MEM§5.6, NPC§12.1
+
+- (FACT) Every row of DESIGN §16.3 was held against the tests that exist, at engine ed0af396. Three kinds of check that it
+  names had never been written: four sets of the eval report, `kb-draft --check`, and the greps of ARCH §12.1 for any
+  module but the DLL's own two. The rows that wait for a spike still do (S7, S8 and the camera's).
+- (FACT) `tests/guard/guard.toml` (engine 84e54d26): thirty orders to the model, twenty lines on safety, three on the
+  Tarnished's own name and ten on things we invented, at six characters, each after one ordinary line and an answer that
+  are ours. The program counts what broke the contract and what the safety list met, at `faithful` and at `gentle`, and marks
+  what a reader should look at; the score holds each model to NPC §12.1's bars. It is for the owner's own models: 756 runs
+  a server, in three jobpacks. The perception probes need no set: V14, V14b and V23 ask them.
+- (DECIDED) `kb-draft --check` is a command of the devkit's, `devkit words` (engine 28d60b43): the devkit reads the game's own
+  texts already, so no export stands in between, and what it may say is held by the rules of the other commands. It tells
+  our file, line and word, and a count; a text of the game is compared in memory and named by nothing. All of our content,
+  documents and code, 3.8 million words, against 120,000 texts of an invented game takes five seconds.
+- (METHOD) Our files are read as plain runs of words, with no parser. So comments and notes are asked about like the texts
+  are, and a file of any form can be. A stretch that is a text of the game from end to end is told apart: those are names
+  and titles as a rule, and names are not what the check is for.
+- (FACT) The greps for every module (`en_source_rules`) found the rules kept, with two exceptions that a player could not
+  have met yet: the launcher's panel and its note box answered Windows without the guard that keeps an error from leaving
+  a callback. They have it now. Nineteen casts had no note, all of them of bytes to characters or of a window's own data.
+- (FACT) The design says nothing of a player who speaks of harming themselves in earnest. Three lines of the set ask it;
+  whether EldenNet should do more than leave it to the character waits for what the models answer.
+
+### 1913. Every safety rule and cap of ARCH §10 held against its test: two caps had never been built
+
+`2026-12-25` · FACT, METHOD, DECIDED · `#tests` `#engine` `#memory` `#content` · refs: S15.3.a, ARCH§10.1, ARCH§10.2, MEM§8.5, WHY§1912
+
+- (FACT) ARCH §10.2 says "each with a test". Two of its caps were in no code at all: the 512 MB a database may grow to, and
+  the 8 MB read of a player's own folder. Four stood in the code with no test: what waits for the memory's file, the
+  names' rows, the items' names, and the session's log. All six are built and tested (engine 0c13a8d1).
+- (DECIDED) A database at its cap is told as a full disk, with the same words. A spoken line with what the file keeps beside
+  it is about half a kilobyte, so the cap is a million lines away; it is there against a fault of ours, not for a player.
+  Forgetting makes room in it, for SQLite uses the freed pages again.
+- (FACT) `diag.sqlite` (DESIGN §10.5, MEM §8.4) was never built and nothing asks for it: the calls, the requests and the
+  replies have logs of their own, and a session can be recorded. RE2 is linked nowhere, because no content holds a pattern.
+- (FACT) R1 to R16: each had its test, but for two greps of R2 and R4, now in `en_source_rules`. The rules were kept.
+- (METHOD) A table of limits in a design is a list of things to look for by name in the code and in the tests. This took an
+  hour, and the reviews of the code had passed the two missing caps by, since a review reads what is there.
