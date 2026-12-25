@@ -19,9 +19,8 @@ still have to read from your game who is asleep. The characters only talk; they 
 
 ## Before you start
 
-- **Leave ERSS off (upscaling and frame generation) while you test.** Beside it, the menu's program could crash the game
-  at its start. The mend is in this build, but so far it has met only a stand-in of ours. To try it, turn ERSS on once,
-  after the rest: the game should start as it does without it. If it closes, send `GraceUI\user\graceui.log`.
+- **Leave ERSS off (upscaling and frame generation) while you test.** The menu's program no longer crashes the game
+  beside it, as you found, but its menu doesn't show there yet. The mend for that is being built.
 - Play on your own saves. EldenNet writes nothing into the game or a save, and its launcher keeps copies of the last ten.
 - A new character shows the most: people greet a stranger there. A character far into the game shows whether they know
   how the land stands. One evening with each is better than two with one.
