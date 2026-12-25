@@ -2570,3 +2570,15 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **The branch taken needs no new reading:** the first line that starts after the choice tells it.
 - In play the next line was the very next row of the talk sheet in 102 of 102 cases (Lodestar). So the script is needed for a passage's first row and for where it stops.
 - Which calls and questions these are in the game's scripts is a lead until the count of 0013 §20.9.
+
+### y1.142 Three counts over the player's own files are built, and wait for one run
+
+`2026-12-25` · METHOD, on invented files; nothing of the game counted yet · `#devkit` `#datapiler` `#dialogue` `#audio` `#models` · refs: DP57 to DP59 (the owner: "Allow all three"), 0013 §19.4, §20.9, §21.4; `test/next-lines` 243cb483, DataPiler S131, jobs `en-0110` to `en-0112`
+
+- **What counts:** the reader itself (`talk_count`, `voice_count`, `model_count`), handed over as one kind of record for all three (library interface 17, package devkit.23). No line's, script's, recording's or character's number
+  leaves the reader's process, so nothing after it has to be trusted to leave one out.
+- **How the counts are read:** a row's `what`, `of` and `n` are explained in `eldennet_devkit.h`; from 60 on they are DataPiler's own (its `counts.py`).
+- **The people in `en-0110` and `en-0111`** stand in the alphabetical order of their ids: those of `leads/appearances.toml` that have a talk, and melina with the talk of the sites of grace (1000), 52 in all with 137 talks. The share
+  file tells a person by the place in that list.
+- **A lead that can fail:** where the voices and the models lie. A wrong one is told as an answer of its own, and the job is done all the same.
+- **A pitfall:** two methods of one name in a Python class are no error, and the later one wins. The new step had the name of an old one, and a test of the new step alone found it.
