@@ -52,6 +52,7 @@ struct TaskOptions {
   std::uint64_t calm_to_unthrottle_us = 60'000'000;
   std::uint32_t max_commands = 16;              // per invocation (ARCH §7.2, impl)
   std::uint32_t flag_frame_every = 4;           // snapshots
+  std::uint32_t torn_steps = 0;                 // a reading torn each time is read again at so many steps more
 };
 
 // The task's and the backend's options for a reader on a thread of our own (proposal 0005 §10; O101 (b)): a snapshot
@@ -99,6 +100,7 @@ struct TaskStatus {
   // read, or while a change of the lifecycle waited for its second sighting; and group faults not seen twice running.
   std::atomic<std::uint64_t> torn{0};
   std::atomic<std::uint64_t> held{0};
+  std::atomic<std::uint64_t> put_off{0};  // torn each time it was read, and read again at the next step
   std::atomic<std::uint64_t> unconfirmed_faults{0};
   std::atomic<std::uint64_t> flags_short{0};  // flag frames given up for want of budget, their readings standing
   Histogram task_us;   // every invocation, µs
@@ -134,6 +136,7 @@ class GalTask final : public TaskBody {
   std::uint64_t acc_us_ = 0;
   std::uint64_t seq_ = 0;
   bool gap_ = false;
+  std::uint32_t later_ = 0;  // the steps running at which a torn reading was put off to the next
   std::uint32_t slow_in_row_ = 0;
   bool throttled_ = false;
   std::uint64_t calm_since_us_ = 0;

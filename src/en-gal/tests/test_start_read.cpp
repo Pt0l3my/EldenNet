@@ -476,6 +476,51 @@ TEST_CASE("start: a structure that changes while it is read is read again at onc
   CHECK(r.all_well());
 }
 
+TEST_CASE("start: what the game takes longer to change than three readings is read at the next step, and not lost") {
+  // The owner's evening (K807): beside 21,519 good readings some 34 were lost, each torn three times running, and that is
+  // a third to a half of all that were torn once: a look again at once is no look at another moment.
+  Start r;
+  r.good_world();
+  const std::uint64_t slot = r.w.at("st_characters");
+  const std::uint64_t manager = r.w.instance("characters");
+  int torn_now = 0, left = 0;
+  r.w.sys->fake_copier().before_copy = [&](std::uint64_t address) {
+    if (torn_now == 2) r.w.mem.put<std::uint64_t>(slot, manager);
+    if (torn_now == 2) torn_now = 0;
+    if (torn_now == 1 && address == slot) torn_now = 2;
+    if (torn_now == 0 && address == r.w.near && left > 0) {
+      --left;
+      torn_now = 1;
+      r.w.mem.put<std::uint64_t>(slot, 0);
+    }
+  };
+  int gaps = 0;
+  std::uint64_t last_ms = r.io.last().mono_ms, longest = 0;
+  r.on_published = [&] {
+    gaps += r.io.last().gap ? 1 : 0;
+    longest = std::max(longest, r.io.last().mono_ms - last_ms);
+    last_ms = r.io.last().mono_ms;
+  };
+  const std::uint64_t lost = r.task.status().abandoned.load();
+  for (const int readings : {3, 6}) {  // one step's, two steps'
+    longest = 0;
+    left = readings;
+    r.seconds(2);
+    CHECK(left == 0);
+    CHECK(gaps == 0);
+    CHECK(longest <= 200);  // the period, and what is left of the next one
+  }
+  CHECK(r.task.status().put_off.load() == 3);
+  CHECK(r.task.status().abandoned.load() == lost);
+  // Three steps of it are a period unseen, and that is said.
+  left = 9;
+  r.seconds(2);
+  CHECK(left == 0);
+  CHECK(gaps == 1);
+  CHECK(r.task.status().abandoned.load() == lost + 1);
+  CHECK(r.all_well());
+}
+
 TEST_CASE("start: a name asked for while a structure changes is answered by the first reading that stands") {
   Start r;
   r.good_world();

@@ -2249,7 +2249,8 @@ struct Conversation::Impl {
   void after_reply() {
     if (conv->ending && !conv->tail && !conv->reply) return finish(conv->end_reason);
     if (conv->esc_closed && !conv->tail && !conv->reply) return end(EndReason::Closed, true);
-    if (conv->queued && !conv->reply) {
+    // Not while a pick runs (§9.2): its line was sent first, and a new pick would take its place.
+    if (conv->queued && !conv->reply && !conv->picking) {
       send_queued();
     }
   }

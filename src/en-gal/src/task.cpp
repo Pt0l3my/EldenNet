@@ -26,6 +26,7 @@ TaskOptions own_thread_options() noexcept {
   o.provider = FrameProvider::OwnThread;
   o.period_us = 100'000;            // about ten snapshots a second
   o.throttled_period_us = 200'000;  // five while throttled
+  o.torn_steps = 2;                 // some 33 and 67 ms after the first, still within the period
   return o;
 }
 
@@ -227,14 +228,24 @@ void GalTask::build(const GameThread& gt, const FrameCtx& frame) {
   snap->health.task_us_p99 =
       static_cast<std::uint32_t>(std::min<std::uint64_t>(status_.task_us.percentile_us(990), 0xFFFF'FFFF));
   if (built) {
+    later_ = 0;
     gap_ = false;
     status_.snapshots.fetch_add(1, std::memory_order_relaxed);
     if (snap->flags) status_.flag_frames.fetch_add(1, std::memory_order_relaxed);
     if (backend_.last_mode() == ReadMode::Loading) status_.loading_only.fetch_add(1, std::memory_order_relaxed);
     if (backend_.last_mode() == ReadMode::Dormant) status_.dormant.fetch_add(1, std::memory_order_relaxed);
     io_.end_snapshot(true);
+  } else if (backend_.steady().torn != torn && later_ < opts_.torn_steps) {
+    // Torn each time it was read: what the game is changing takes longer than three readings, so the next step reads
+    // again, not the next period, and nothing is said to be lost while it does.
+    ++later_;
+    --seq_;  // the same reading, its turn for the flags with it
+    acc_us_ = throttled_ ? opts_.throttled_period_us : opts_.period_us;
+    status_.put_off.fetch_add(1, std::memory_order_relaxed);
+    io_.end_snapshot(false);
   } else {
     // Abandoned (the budget, or a structural fault): the next one carries gap (ARCH §6.5).
+    later_ = 0;
     gap_ = true;
     status_.abandoned.fetch_add(1, std::memory_order_relaxed);
     io_.end_snapshot(false);
