@@ -132,6 +132,15 @@ TEST_CASE("block 6 (a): the last talk's lines go once the journal holds them and
   CHECK(fresh_tail(b, old).size() == 2);
 }
 
+TEST_CASE("block 9: what the Tarnished had on them is read from the last talk's record, and from no other form") {
+  CHECK(gear_seen(R"([{"gear":[510100,9000100]},{"unit":"bridge","certainty":"fact"}])") == GearSeen{510100, 9000100});
+  CHECK(gear_seen(R"([{"line":"a bell rang"},{"gear":[0,9000100]}])") == GearSeen{0, 9000100});
+  for (const char* other : {"", "[]", "{}", "[1]", R"([{"gear":510100}])", R"([{"gear":[1]}])", R"([{"gear":[-1,"x"]}])"}) {
+    CAPTURE(other);
+    CHECK_FALSE(gear_seen(other).any());
+  }
+}
+
 TEST_CASE("block 8: a journal round-trips through the store's form; the protected keepsake is MEM §2.3's") {
   Journal j = example();
   proto::JournalVersion v;

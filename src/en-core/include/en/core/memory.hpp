@@ -103,12 +103,24 @@ inline constexpr std::array<WeightWord, 3> kWeightWords = {
 [[nodiscard]] std::string_view weight_word(double weight) noexcept;
 [[nodiscard]] std::optional<double> weight_of(std::string_view word) noexcept;  // null for any other word
 
+// What the Tarnished wore and carried at a talk, by the game's numbers (0: none, or none seen). It stands in the talk's
+// `shown_context`, for block 9 to say at the next one that it was other gear (here.hpp).
+struct GearSeen {
+  std::uint32_t worn = 0;
+  std::uint32_t held = 0;
+
+  [[nodiscard]] bool any() const noexcept { return worn != 0 || held != 0; }
+  friend bool operator==(const GearSeen&, const GearSeen&) = default;
+};
+[[nodiscard]] GearSeen gear_seen(std::string_view shown_context);
+
 // What the store keeps of one persona for its prompts (MEM §4.1), as the core caches it.
 struct MemoryBundle {
   std::optional<Journal> journal;
   std::vector<proto::StoredEvent> prev_tail;  // the last direct lines of the most recent ended conversation
   std::uint32_t pending = 0;                  // events above the watermark it perceived
   std::optional<proto::LivedVersion> lived;
+  GearSeen gear;  // the Tarnished's, at that conversation
 };
 // The last talk's lines as a prompt shows them (MEM §4.3): none once the journal has taken them in and that talk is
 // kTailFreshMs of play ago or more. The summary and the keepsakes tell of it then, and the same things came three times.

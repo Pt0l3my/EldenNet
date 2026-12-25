@@ -48,6 +48,7 @@ struct Scene {
   std::string weather_word;           // verified weather only
   std::vector<std::string> nearby;    // at most four others, a brief line each
   std::string tarnished;              // the Tarnished as observed: body pronoun, worn gear, condition band
+  std::string before;                 // how they looked at the last meeting, where that was otherwise
   std::vector<std::string> just_now;  // at most three lines this persona saw or heard
   std::string you_now;                // the "you, now" line, when the persona is hurt, fighting or afflicted (O35)
 

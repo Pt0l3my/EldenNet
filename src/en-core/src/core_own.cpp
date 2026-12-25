@@ -508,6 +508,10 @@ Scene Core::here(std::size_t persona) const {
     look.hp = pl.hp;
     look.seen = p.sees();
     s.tarnished = tarnished_look(look);
+    if (const MemoryBundle* b = store_.bundle(p.id); b != nullptr && b->gear.any()) {
+      s.before = look_before(look, named(proto::ItemKind::Armour, b->gear.worn),
+                             named(proto::ItemKind::Weapon, b->gear.held));
+    }
   }
   if (!p.sees()) return s;
   const augur::Tracker* self = nullptr;

@@ -447,8 +447,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
     if (!n.empty() && just_now.size() < 3) just_now.push_back(n);
   }
   d["scene"] = {{"place", s.place},    {"time_word", s.time_word}, {"weather_word", s.weather_word},
-                {"nearby", nearby},    {"tarnished", s.tarnished}, {"just_now", just_now},
-                {"you_now", s.you_now}};
+                {"nearby", nearby},    {"tarnished", s.tarnished}, {"before", s.before},
+                {"just_now", just_now}, {"you_now", s.you_now}};
   json recap = json::array();
   const std::size_t from = context.recap.size() > 3 ? context.recap.size() - 3 : 0;
   for (std::size_t i = from; i < context.recap.size(); ++i) {

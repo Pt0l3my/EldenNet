@@ -205,6 +205,18 @@ std::string keepsakes_json(const std::vector<Keepsake>& keepsakes) {
   return a.dump();
 }
 
+GearSeen gear_seen(std::string_view shown_context) {
+  const json a = json::parse(shown_context, nullptr, false);
+  if (!a.is_array()) return {};
+  for (const json& e : a) {
+    if (!e.is_object() || !e.contains("gear")) continue;
+    const json& g = e["gear"];
+    if (!g.is_array() || g.size() != 2 || !g[0].is_number_unsigned() || !g[1].is_number_unsigned()) return {};
+    return {g[0].get<std::uint32_t>(), g[1].get<std::uint32_t>()};
+  }
+  return {};
+}
+
 std::span<const proto::StoredEvent> fresh_tail(const MemoryBundle& b, proto::Pt now) noexcept {
   if (b.prev_tail.empty()) return {};
   const proto::StoredEvent& last = b.prev_tail.back();

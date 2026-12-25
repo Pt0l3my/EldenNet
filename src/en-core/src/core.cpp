@@ -1066,6 +1066,11 @@ void Core::run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
     items_.want(proto::ItemKind::Armour, s.player->gear.chest);
     items_.want(proto::ItemKind::Weapon, weapon_shown(s.player->gear));
   }
+  // ...and of what they had on them when they last spoke with those whose memory is loaded.
+  for (const auto& [persona, b] : store_.bundles()) {
+    if (b.gear.worn != 0) items_.want(proto::ItemKind::Armour, b.gear.worn);
+    if (b.gear.held != 0) items_.want(proto::ItemKind::Weapon, b.gear.held);
+  }
   items_.step(s, now, out.game);
   if (!pack_done_) check_identity(now);
 }

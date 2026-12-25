@@ -575,7 +575,8 @@ Result<proto::db::BundleResult> bundle(const Playthrough& pt, const proto::db::B
   out.facts = std::move(*f);
   // The most recent ended conversation with the persona in this journey, and its tail (block 6a).
   auto c = Stmt::prepare(pt.db,
-                         "SELECT id FROM conversations WHERE journey = ?1 AND persona = ?2 AND ended_pt IS NOT NULL "
+                         "SELECT id, shown_context FROM conversations "
+                         "WHERE journey = ?1 AND persona = ?2 AND ended_pt IS NOT NULL "
                          "ORDER BY started_pt DESC, id DESC LIMIT 1");
   if (!c) return Unexpected{c.error()};
   c->bind(1, std::int64_t{q.journey}).bind(2, std::string_view(q.persona));
@@ -583,6 +584,7 @@ Result<proto::db::BundleResult> bundle(const Playthrough& pt, const proto::db::B
   if (!has) return Unexpected{has.error()};
   if (*has) {
     out.prev_conv = c->i64(0);
+    out.prev_shown = c->text(1);
     auto tail = events::tail(pt.db, q.journey, q.persona, *out.prev_conv, kTailLines);
     if (!tail) return Unexpected{tail.error()};
     out.prev_tail = std::move(*tail);
