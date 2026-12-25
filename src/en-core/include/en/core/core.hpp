@@ -816,11 +816,12 @@ class Core {
   };
   std::map<std::string, SpeakSeen, std::less<>> speak_seen_;
   Heard heard_;      // every NpcSaid of the last heard_ttl_s (heard.hpp)
-  Mono clock_ = 0;     // the newest time a step went by
+  Mono clock_ = 0;     // the newest time a step went by, its own or its snapshot's
   Mono heard_at_ = 0;  // the time the ring was last brought up to date
   Deeds deeds_;        // the kills and the great foes' falls personas saw lately (witnessed.hpp)
   std::optional<JourneyFrame> journey_frame_;
   std::map<std::string, proto::Pt, std::less<>> forgot_;
+  std::optional<PlaythroughId> record_of_;  // whose this session's record is: the last character's, past the title too
 };
 
 }  // namespace en::core
