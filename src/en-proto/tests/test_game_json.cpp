@@ -125,6 +125,7 @@ Chr sample_chr(std::uint32_t n) {
   if (n % 4 == 0) c.off = n % 8 == 0;
   if (n % 3 == 1) c.rests = n % 2 == 0;
   if (n % 5 == 1) c.noticed = n % 2 == 1;
+  c.followed = n % 4 == 2;
   c.block = BlockId::of(96, static_cast<std::uint8_t>(n), 0, 0);
   c.pos = {static_cast<float>(n), -static_cast<float>(n), 1.5f};
   return c;
@@ -148,7 +149,7 @@ WorldSnapshot sample_snapshot() {
   s.session = {MultiplayRole::Host, true, LobbyState::None, 1, true, true};
   s.life = {true, Screen::InGame, 4'000'000'000u};
   s.ui = {HudState::PopupMenu, std::uint16_t{65535}, 4'200'000'000u, true, true, ChrHandle{0xFFFF'FFFF'1040'0007ull},
-          4'100'000'001u, true, 3u, true, ChrHandle{0xFFFF'FFFF'1040'0008ull}};
+          4'100'000'001u, true, 3u, true, ChrHandle{0xFFFF'FFFF'1040'0008ull}, std::nullopt};
   s.player = sample_player();
   s.place = Place{123'456u, fs<32>("invented_vale"), true, true};
   s.clock = Clock{23, 59};

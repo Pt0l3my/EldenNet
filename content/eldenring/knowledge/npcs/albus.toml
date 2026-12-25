@@ -32,3 +32,14 @@ block   = "self"
 when    = ["during('token_given')"]
 spoiler = 2
 text    = "You have given this Tarnished your half of the secret token, the key to the haven your people seek. You asked that it be kept from those who destroyed your village, and given to Latenna, a young woman of your people, if they meet her. Your legs are giving out, as with all your kind, and you will die of it soon."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_origin"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+lexicon   = ["Albinauric"]
+text      = "You are an Albinauric, made by hand and not born. The village was your home, and its folk were all the family you had."

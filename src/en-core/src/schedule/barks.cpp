@@ -5,6 +5,8 @@
 #include <cstdio>
 #include <iterator>
 
+#include "en/core/fight_lines.hpp"
+#include "en/core/light_check.hpp"
 #include "en/core/pool_path.hpp"
 #include "en/augur/golden.hpp"
 
@@ -85,14 +87,12 @@ void Barks::set_content(const Triggers* triggers, const Directory* personas) noe
 
 void Barks::clear() {
   own_.clear(pacer_);
-  live_.clear(pacer_);
+  clear_generic();
   approach_.clear();
   pairs_.clear();
   arrivals_.clear();
   answered_.clear();
-  pacer_.clear_generic();
   pacer_.clear_persona();
-  pending_.clear();
   displays_.clear();
   state_.clear();
   engaged_at_.clear();
@@ -101,8 +101,16 @@ void Barks::clear() {
   native_ended_.reset();
 }
 
+void Barks::start_playthrough() {
+  clear();
+  pacer_.restart();
+}
+
 void Barks::clear_generic() {
   live_.clear(pacer_);
+  if (asked_) cancel_.push_back(asked_->request);
+  asked_.reset();
+  said_.clear();
   pacer_.clear_generic();
   pending_.clear();
 }
@@ -287,7 +295,8 @@ bool Barks::request(const Trigger& t, const augur::Event& ev, std::uint32_t orde
         return held_back(a, Held::None, g);
       }
     }
-    return lines_of(t, a, vs_other, w, between != nullptr ? std::string_view(between->line) : std::string_view()).any();
+    return (between == nullptr && fighter(t, a) != nullptr) ||
+           lines_of(t, a, vs_other, w, between != nullptr ? std::string_view(between->line) : std::string_view()).any();
   };
   const auto speaker = pick_speaker(t, ev, w, eligible);
   if (!speaker) {
@@ -394,33 +403,200 @@ void Barks::admit(const PaceRequest& r, const BarkWorld& w, const BarkContext& c
   pending_.erase(it);
   const BarkActor* sp = w.find(p.speaker);
   if (sp == nullptr) return;
-  const Lines lines = lines_of(*p.trigger, *sp, p.vs_other, w, p.line);
-  LineRng rng = line_rng(p.event, sp->handle.raw, w.journey, root_);
-  const auto line =
-      pick_line(lines.key, sp->handle.raw, state_.squad_last(sp->squad), state_, lines.generated, lines.seeds, rng);
-  if (!line) return;
-  state_.served(lines.key, sp->handle.raw, sp->squad, line->id, w.now.mono);
+  if (ask(p, r, *sp, w, out)) return;
+  (void)display(p, r, *sp, {}, nullptr, w, ctx, out);
+}
+
+bool Barks::display(const Pending& p, const PaceRequest& r, const BarkActor& sp, std::string text, const Asked* from,
+                    const BarkWorld& w, const BarkContext& ctx, BarksOut& out) {
   Display d;
-  d.view.id = next_view_++;
-  d.view.speaker = sp->handle;
-  d.view.name = sp->name;
-  d.view.text = line->text;
+  d.live = !text.empty();
+  d.seed = false;
+  if (text.empty()) {
+    const Lines lines = lines_of(*p.trigger, sp, p.vs_other, w, p.line);
+    LineRng rng = line_rng(p.event, sp.handle.raw, w.journey, root_);
+    const auto line =
+        pick_line(lines.key, sp.handle.raw, state_.squad_last(sp.squad), state_, lines.generated, lines.seeds, rng);
+    if (!line) return false;
+    state_.served(lines.key, sp.handle.raw, sp.squad, line->id, w.now.mono);
+    text = line->text;
+    d.seed = !line->generated;
+  }
+  d.view.id = from != nullptr ? from->view : next_view_++;
+  d.view.speaker = sp.handle;
+  d.view.name = sp.name;
+  d.view.hold_ms = label_hold_ms(text);
+  d.view.text = std::move(text);
   // A label over the speaker with its feed line, where the overlay has the camera; the feed alone when the player has
   // floating labels off (NPC §10.4; features.labels).
   d.view.surface = ctx.behaviour == nullptr || ctx.behaviour->features.labels ? proto::BarkSurface::Label
                                                                               : proto::BarkSurface::Feed;
-  d.view.deadline_ms = r.deadline;
+  d.view.deadline_ms = from != nullptr ? std::max<Mono>(r.deadline, w.now.mono + kOwnDrawMs) : r.deadline;
   d.view.epoch = r.epoch;
-  d.view.hold_ms = label_hold_ms(line->text);
   d.info = p;
   d.cls = r.cls;
   d.group = r.group;
-  d.seed = !line->generated;
-  d.kind_key = sp->kind_key;
-  out.notes.push_back(note_of(d, BarkNote::What::Admitted, w.now.mono));
-  out.notes.back().who = sp->ref;
-  out.notes.back().on_screen = sp->on_screen;
+  d.kind_key = sp.kind_key;
+  if (from != nullptr) {
+    d.request = from->request;  // its admission was told as its call went
+  } else {
+    out.notes.push_back(note_of(d, BarkNote::What::Admitted, w.now.mono));
+    out.notes.back().who = sp.ref;
+    out.notes.back().on_screen = sp.on_screen;
+  }
   displays_.push_back(std::move(d));
+  return true;
+}
+
+// ---- A fighter's line as the fight goes (fight_lines.hpp; O262) ----
+
+const PersonaStage* Barks::stage_of(const BarkActor& sp) const {
+  if (!sp.is_persona() || personas_ == nullptr || sp.persona >= personas_->size()) return nullptr;
+  const Persona& p = personas_->persona(sp.persona);
+  const std::size_t at = host_ != nullptr && host_->stage ? host_->stage(sp.persona) : 0;
+  return p.stages.empty() ? nullptr : &p.stages[std::min(at, p.stages.size() - 1)];
+}
+
+const Card* Barks::fighter(const Trigger& t, const BarkActor& sp) const {
+  if (fight_ == nullptr || !fight_->fight || fight_->words == nullptr || fight_->lexicon == nullptr ||
+      fight_->sanitizer == nullptr || t.cls != LineClass::Combat || !t.reaction ||
+      (t.lines != LineSource::Pool && t.lines != LineSource::PoolThenSeed)) {
+    return nullptr;
+  }
+  if (sp.card != nullptr) return sp.card->may_speak() ? sp.card : nullptr;
+  const PersonaStage* st = stage_of(sp);
+  if (st == nullptr || !st->fights || !fight_->persona_card) return nullptr;  // K278: a stage at which it cannot fight
+  const Card* c = fight_->persona_card(sp.persona);
+  return c != nullptr && persona_trigger(*c, t) && variant_index(*c, st->id) ? c : nullptr;
+}
+
+bool Barks::ask(const Pending& p, const PaceRequest& r, const BarkActor& sp, const BarkWorld& w, BarksOut& out) {
+  const Card* card = p.line.empty() && !asked_ ? fighter(*p.trigger, sp) : nullptr;
+  if (card == nullptr) return false;
+  FightAsk a;
+  a.card = card;
+  if (sp.card != nullptr) {
+    a.variant = sp.ref.variant;
+  } else {
+    a.persona = &personas_->persona(sp.persona);
+    a.variant = variant_index(*card, stage_of(sp)->id).value_or(0);
+  }
+  a.key = PoolKey{card->id, card->hash, a.variant < card->variants.size() ? card->variants[a.variant].id : std::string("-"),
+                  p.trigger->id, p.vs_other ? "vs:other" : "vs:tarnished"};
+  a.moment = live_moment(sp, w, fight_->heard);
+  a.moment.ring = live_.ring(sp.handle, w.now.mono);
+  // The program's choices for this moment, which its event fixes: the same in a replay.
+  LineRng rng = line_rng(p.event, ~sp.handle.raw, w.journey, root_);
+  a.shape = fight_shape(*p.trigger->reaction, a.moment.mates, rng);
+  a.may_name = !p.vs_other && a.shape != FightShape::Call && rng.below(4) == 0;
+  std::erase_if(said_, [&](const auto& s) { return w.now.mono - s.second > kFightSaidMs; });
+  std::vector<std::string> said;
+  for (const auto& [text, at] : said_) {
+    const auto& ring = a.moment.ring;  // the speaker's own stand apart
+    if (std::find(ring.begin(), ring.end(), text) == ring.end() && text != a.moment.just_now) said.push_back(text);
+  }
+  a.said = said;
+  auto messages = fight_messages(fight_->prompts, a);
+  if (!messages) return false;  // a defect of the pack's prompts: a written line
+  Asked run;
+  run.info = p;
+  run.slot = r;
+  run.key = std::move(a.key);
+  run.view = next_view_++;
+  run.request = kFightRequests + next_ask_++;
+  run.sent_at = w.now.mono;
+  if (a.persona != nullptr && fight_->light != nullptr) run.light = light_for(*fight_->light, a.persona->id, *messages);
+  BarkNote n;
+  n.what = BarkNote::What::Admitted;
+  n.id = run.view;
+  n.trigger = p.trigger->id;
+  n.speaker = sp.handle;
+  n.kind_key = sp.kind_key;
+  n.cls = r.cls;
+  n.group = r.group;
+  n.event_mono = p.event_mono;
+  n.deadline = w.now.mono + kFightWaitMs;
+  n.at = w.now.mono;
+  n.seed = false;
+  n.live = true;
+  n.who = sp.ref;
+  n.on_screen = sp.on_screen;
+  out.notes.push_back(std::move(n));
+  proto::ChatRequest chat;
+  chat.slot = std::string(proto::kBarkFight);
+  chat.purpose = proto::Purpose::OwnInitiative;
+  chat.messages = std::move(*messages);
+  out.calls.push_back(CallNote{CallNote::What::Sent, run.request, 0, 0, chat.slot, sp.name, {}});
+  out.requests.push_back(proto::LlmRequest::chat(run.request, std::move(chat), w.epoch));
+  asked_ = std::move(run);
+  return true;
+}
+
+void Barks::settle(const BarkWorld& w, const BarkContext& ctx, bool new_epoch, BarksOut& out) {
+  out.cancels.insert(out.cancels.end(), cancel_.begin(), cancel_.end());
+  cancel_.clear();
+  if (!asked_) return;
+  const proto::LlmEvent* e = fight_ != nullptr ? fight_->llm : nullptr;
+  const bool ended = e != nullptr && e->id == asked_->request && e->kind == proto::EventKind::Ended;
+  const bool late = !ended && w.now.mono - asked_->sent_at >= kFightWaitMs;
+  const BarkActor* sp = w.find(asked_->info.speaker);
+  std::string why;
+  if (new_epoch || asked_->slot.epoch != w.epoch) {
+    why = "epoch";
+  } else if (sp == nullptr || !sp->present) {
+    why = "gone";
+  } else if (const Held h = gate(LineAsk{asked_->info.trigger, asked_->info.confidence, asked_->slot.epoch, false}, *sp,
+                                 w, ctx, GateAt::Display);
+             h != Held::None) {
+    why = std::string("gate:") + to_string(h);
+  }
+  if (why.empty() && !ended && !late) return;
+  if (!ended) out.cancels.push_back(asked_->request);
+  const Asked run = std::move(*asked_);
+  asked_.reset();
+  const auto let_go = [&](std::string word) {
+    BarkNote n;
+    n.what = BarkNote::What::Dropped;
+    n.id = run.view;
+    n.trigger = run.info.trigger->id;
+    n.speaker = run.info.speaker;
+    n.kind_key = sp != nullptr ? sp->kind_key : std::string();
+    n.cls = run.slot.cls;
+    n.group = run.slot.group;
+    n.event_mono = run.info.event_mono;
+    n.deadline = run.sent_at + kFightWaitMs;
+    n.at = w.now.mono;
+    n.seed = false;
+    n.live = true;
+    n.why = std::move(word);
+    out.notes.push_back(std::move(n));
+  };
+  if (!why.empty()) return let_go(std::move(why));
+  std::string text;
+  const Card* card = fighter(*run.info.trigger, *sp);
+  if (ended && e->chat && e->chat->error == proto::ErrorClass::None && card != nullptr && card->id == run.key.card &&
+      card->hash == run.key.card_hash) {
+    const std::vector<std::string> reply = {e->chat->text};
+    std::vector<std::string> before;
+    for (const auto& s : said_) before.push_back(s.first);
+    PoolChecks checks;
+    checks.card = card;
+    checks.words = fight_->words;
+    checks.lexicon = fight_->lexicon;
+    checks.sanitizer = fight_->sanitizer;
+    checks.safety = fight_->safety;
+    checks.player_names = fight_->player_names;
+    checks.key_lines = before;
+    checks.light = run.light.get();
+    checks.alone = true;
+    PoolBatch line = validate_pool_batch(run.key, reply, checks);
+    if (line.accepted.empty()) {
+      out.calls.push_back(CallNote{CallNote::What::Withheld, run.request, 0, 0, {}, {}, {}});
+    } else {
+      text = std::move(line.accepted.front());
+    }
+  }
+  if (!display(run.info, run.slot, *sp, std::move(text), &run, w, ctx, out)) let_go(late ? "late" : "failed");
 }
 
 // NPC §9.9: a card's own live line, after everything else of the step. Ready, it is displayed as any card's line; its
@@ -537,6 +713,10 @@ void Barks::answer(const proto::UiEvent& ui, const BarkWorld& w, BarksOut& out) 
             CallNote{CallNote::What::Shown, d.request, 0, 0, {}, {}, d.seed ? std::string() : d.view.text});
       }
       const BarkActor* sp = w.find(d.view.speaker);
+      if (d.cls == LineClass::Combat) {
+        said_.emplace_back(d.view.text, static_cast<Mono>(s->t_ms));
+        while (said_.size() > kFightSaid) said_.pop_front();
+      }
       const augur::Motive motive = d.called ? augur::Motive::Reply
                                    : d.info.trigger != nullptr && d.info.trigger->reaction
                                        ? motive_of(*d.info.trigger->reaction)
@@ -673,10 +853,12 @@ BarksOut Barks::step(BarksIn in, const BarkContext& ctx) {
   }
   // The own lines first (their own answers, cancellations and edges; one request at most), on the shared pacer.
   host_ = &in.own.host;
+  fight_ = &in.live;
   if (in.own.ui == nullptr) in.own.ui = in.ui;
   out.own = own_.step(in.own, w, ctx, in.events, triggers_, personas_, pacer_);
   if (in.ui != nullptr) answer(*in.ui, w, out);
   sweep(w, ctx, new_epoch, out);
+  settle(w, ctx, new_epoch, out);
   if (in.events != nullptr && triggers_ != nullptr) {
     std::uint32_t order = 0;
     for (const augur::Event& ev : *in.events) {
@@ -724,6 +906,7 @@ BarksOut Barks::step(BarksIn in, const BarkContext& ctx) {
   remarks(in.live, in.events, w, ctx, out);
   for (const Display& d : displays_) out.views.push_back(d.view);
   host_ = nullptr;
+  fight_ = nullptr;
   return out;
 }
 

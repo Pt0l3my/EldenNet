@@ -118,7 +118,9 @@ std::size_t hard_cut(std::string_view before, std::string_view s) {
 
 class Reply final : public ReplyPager {
  public:
-  explicit Reply(std::uint16_t words_max) : cap_(words_max == 0 ? kWordsDefault : words_max) {}
+  explicit Reply(const PageContext& c)
+      : cap_(c.words_max == 0 ? kWordsDefault : c.words_max),
+        sentences_max_(c.sentences_max == 0 ? kReplySentences : c.sentences_max) {}
 
   Take push(Sentence sentence) override {
     if (full_) return Take::Over;
@@ -147,7 +149,7 @@ class Reply final : public ReplyPager {
     words_ += w;
     sentences_ += std::max<std::size_t>(1, sentence.sentences);  // a held interjection joined to it counts too
     queue_.push_back(std::move(text));
-    if (words_ > cap_ || sentences_ >= kReplySentences) full_ = true;
+    if (words_ > cap_ || sentences_ >= sentences_max_) full_ = true;
     return full_ ? Take::Full : Take::Kept;
   }
 
@@ -231,8 +233,15 @@ class Reply final : public ReplyPager {
     return s;
   }
 
+  [[nodiscard]] std::string rest() const override {
+    std::string out;
+    for (const std::string& piece : queue_) out = joined(out, piece);
+    return out;
+  }
+
  private:
   std::uint16_t cap_;
+  std::size_t sentences_max_;
   std::deque<std::string> queue_;  // sentences, or the rest of one, waiting for a page
   std::size_t sentences_ = 0;
   std::size_t words_ = 0;
@@ -246,7 +255,7 @@ class Reply final : public ReplyPager {
 }  // namespace
 
 std::unique_ptr<ReplyPager> SpeechPager::open(const PageContext& context) const {
-  return std::make_unique<Reply>(context.words_max);
+  return std::make_unique<Reply>(context);
 }
 
 std::uint32_t page_hold_ms(std::string_view text) {

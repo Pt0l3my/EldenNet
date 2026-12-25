@@ -1,0 +1,94 @@
+# latenna's questions of V38 (docs/lore/reviews/V38 on docs/lore), as one talk. Our own scenario,
+# invented data; the replies are our own. The test tool stands them there with a body: their prompt is the same.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v38-ashes-talk"
+persona = "latenna"
+overrides = "pilot-overrides"
+mock = "v38-ashes-talk.mock.toml"
+
+[world]
+param = 81436
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [21, 40]
+subtitles = true
+flags = "v38_latenna_ashes"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Latenna?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+prompt_has = ["travel with this Tarnished as a spirit"]
+
+[[step]]
+do = "say"
+text = "We are going north soon."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+
+[[step]]
+do = "say"
+text = "Tell me about the place you want to reach."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+
+[[step]]
+do = "say"
+text = "Do you miss Lobo?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+
+[[step]]
+do = "say"
+text = "What if there is nobody left there?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+
+[[step]]
+do = "say"
+text = "Rest now."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"

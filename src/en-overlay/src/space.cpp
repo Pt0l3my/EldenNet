@@ -65,7 +65,8 @@ const char* fix_words(Stop s) noexcept {
     case Stop::Inert: return "Look for an update of EldenNet for this build. The game itself runs as usual.";
     case Stop::SessionFailed:
       return "Start the game offline with the EldenNet launcher. The game itself runs as usual.";
-    case Stop::TaskTripped: return "Restart the game to try again. If it happens again, keep the log for a bug report.";
+    case Stop::TaskTripped:
+    case Stop::CoreFault: return "Restart the game to try again. If it happens again, keep the log for a bug report.";
     case Stop::SpikeRun: return "A test run: there is nothing to do.";
   }
   return "";
@@ -74,12 +75,17 @@ const char* fix_words(Stop s) noexcept {
 // A world has stood for half a minute, and a part of it that EldenNet needs is still not there: what the pages say until
 // it is, unless they have something surer to say (other players, a co-op mod).
 bool waits_long(const SpaceFacts& f) noexcept {
-  return f.waits_long && !f.badge && f.gate_why != Unclean::NotSolo && f.gate_why != Unclean::Lobby &&
+  return (f.waits_long || f.no_reading) && !f.badge && f.gate_why != Unclean::NotSolo && f.gate_why != Unclean::Lobby &&
          f.gate_why != Unclean::AntiCheat && f.gate_why != Unclean::CoopMod && f.gate_why != Unclean::SessionFailed;
 }
 constexpr const char* kWaitsLong =
     "EldenNet is still waiting for a part of the game, and goes on trying: System › Status says which. If this stays, "
     "send your logs: System › Logs opens their folder.";
+// The same with no reading at all: what EldenNet reads never holds still, or its reader has stopped (WHY§1820).
+constexpr const char* kNoReading =
+    "EldenNet has had no reading of the game for half a minute, and goes on trying. If this stays, restart the game, and "
+    "send your logs: System › Logs opens their folder.";
+const char* waits_words(const SpaceFacts& f) noexcept { return f.no_reading ? kNoReading : kWaitsLong; }
 
 // Why EldenNet is dormant, in the player's words.
 const char* dormant_words(const SpaceFacts& f) noexcept {
@@ -89,7 +95,7 @@ const char* dormant_words(const SpaceFacts& f) noexcept {
   if (f.gate_why == Unclean::AntiCheat) return "EldenNet stays off while Easy Anti-Cheat runs.";
   if (f.gate_why == Unclean::CoopMod) return "EldenNet stays off while a co-op mod is loaded.";
   if (f.gate_why == Unclean::SessionFailed) return "EldenNet could not confirm that this session is offline and solo.";
-  if (waits_long(f)) return kWaitsLong;
+  if (waits_long(f)) return waits_words(f);
   if (f.where == Where::Title) return "At the title screen: EldenNet waits until a character is loaded.";
   if (f.where == Where::Loading || f.gate_why == Unclean::Loading) return "Loading: EldenNet waits for the world.";
   if (f.gate_why == Unclean::Gap) return "EldenNet missed a reading of the game and waits for the next.";
@@ -123,7 +129,9 @@ Lamp lamp_of(const SpaceFacts& f) noexcept {
     case Level::Observing:
       if (f.dormant) return dormant_lamp(f);
       return f.ai_paused ? Lamp{"AI paused", "glint"} : Lamp{"Waiting for a model", "ember"};
-    case Level::SpeakingInPart: return f.dormant ? dormant_lamp(f) : Lamp{"Ready to talk, in part", "ember"};
+    case Level::SpeakingInPart:
+      if (f.dormant) return dormant_lamp(f);
+      return f.talk_off ? Lamp{"Conversations off", "rot"} : Lamp{"Ready to talk, in part", "ember"};
     case Level::Speaking: return f.dormant ? dormant_lamp(f) : Lamp{"Ready to talk", "moss"};
   }
   return {nullptr, "glint"};
@@ -144,7 +152,7 @@ std::string reason_of(const SpaceFacts& f) {
     case Level::Inactive: return std::string(f.stop_text);
     default: break;
   }
-  if (waits_long(f)) return kWaitsLong;
+  if (waits_long(f)) return waits_words(f);
   switch (f.level) {
     case Level::Starting:
     case Level::Inactive: break;
@@ -154,9 +162,14 @@ std::string reason_of(const SpaceFacts& f) {
       return "EldenNet reads the game. Characters speak once a provider does Dialogue: AI › Models and servers says "
              "what is missing.";
     case Level::SpeakingInPart:
-      return f.dormant ? dormant_words(f)
-                       : "Characters answer when you speak to them, but part of the game EldenNet reads has stopped: "
-                         "System › Status says which.";
+      if (f.dormant) return dormant_words(f);
+      if (f.talk_off) return "Conversations are off for this session after an internal error. Restart the game to try again.";
+      if (!f.part_troubles.empty()) {
+        return "Characters answer when you speak to them, but part of EldenNet is off after an internal error: Problems, "
+               "on Home, says which.";
+      }
+      return "Characters answer when you speak to them, but part of the game EldenNet reads has stopped: "
+             "System › Status says which.";
     case Level::Speaking:
       return f.dormant ? dormant_words(f) : "EldenNet is ready: characters answer when you speak to them.";
   }
@@ -184,6 +197,11 @@ std::string version_of(const std::array<std::uint16_t, 3>& v) {
   return std::to_string(v[0]) + "." + std::to_string(v[1]) + "." + std::to_string(v[2]);
 }
 
+// EldenNet's version as the pages show it: the build's label (0.1.0-prealpha.8 for a test build), else its three numbers.
+std::string shown_version(const SpaceFacts& f) {
+  return f.label.empty() || f.label == "dev" ? version_of(f.version) : std::string(f.label);
+}
+
 std::string packed_version(std::uint32_t v) {
   return std::to_string(GRACEUI_VERSION_MAJOR(v)) + "." + std::to_string(GRACEUI_VERSION_MINOR(v)) + "." +
          std::to_string(GRACEUI_VERSION_PATCH(v));
@@ -192,6 +210,7 @@ std::string packed_version(std::uint32_t v) {
 // The build's words beside its number (O114): supported only once EldenNet reads the game; a build in its table that
 // it has not read (yet, or at all) is recognised, not readable yet.
 std::string build_words(const SpaceFacts& f) {
+  if (f.stop_own_files) return ", EldenNet's files for it are incomplete";
   if (!f.build_supported) return ", not supported yet";
   return f.reading != Reading::None ? ", supported" : ", recognised, not readable yet";
 }
@@ -239,6 +258,11 @@ json check(std::string_view label, std::string_view state, std::string detail) {
 }
 
 std::string text_of(const json& j) { return j.dump(-1, ' ', false, json::error_handler_t::replace); }
+
+// A state frame up to its revision. The topic is written as JSON: a family's member is whatever a view asked for.
+std::string state_head(std::string_view topic) {
+  return R"({"v":1,"t":"state","space":"eldennet","topic":)" + text_of(json(topic)) + R"(,"rev":)";
+}
 
 // The groups that a conversation needs (en-core's caps_conversation).
 bool needed_to_talk(proto::Group g) noexcept {
@@ -292,7 +316,10 @@ json status_body(const SpaceFacts& f) {
 json errors_body(const SpaceFacts& f) {
   json checks = json::array();
   if (f.stop != Stop::None && !f.stop_text.empty()) {
-    checks.push_back(check(f.stop_text, f.stop == Stop::SpikeRun ? "warn" : "fail", fix_words(f.stop)));
+    checks.push_back(check(f.stop_text, f.stop == Stop::SpikeRun ? "warn" : "fail",
+                           f.stop_own_files ? "Replace EldenNet's folder with a fresh copy of the download. The game "
+                                              "itself runs as usual."
+                                            : fix_words(f.stop)));
   }
   for (std::size_t g = 0; g < proto::kGroupCount; ++g) {
     if ((f.tripped & (1ull << g)) == 0 || f.stop == Stop::TaskTripped) continue;
@@ -331,6 +358,7 @@ json errors_body(const SpaceFacts& f) {
                                ", or " + (one ? "it is" : "they are") + " read-only. EldenNet keeps trying, and this "
                                "line goes once it has."));
   }
+  for (const SpaceFacts::MemoryTrouble& t : f.part_troubles) checks.push_back(check(t.words, "warn", t.fix));
   for (const SpaceFacts::MemoryTrouble& t : f.memory_troubles) checks.push_back(check(t.words, "warn", t.fix));
   if (f.ai != nullptr && f.ai->files == AiFiles::Refused) {
     checks.push_back(check(f.ai->kept ? "Your providers file has a problem, so EldenNet keeps the providers it had."
@@ -429,7 +457,13 @@ json system_status_body(const SpaceFacts& f) {
       break;
     case Reading::Inert: checks.push_back(check("Reading the game", "fail", "Stopped")); break;
   }
-  checks.push_back(check("The core", "pass", "Running"));
+  if (f.stop == Stop::CoreFault) {
+    checks.push_back(check("The core", "fail", "Stopped after an internal error"));
+  } else if (!f.part_troubles.empty()) {
+    checks.push_back(check("The core", "warn", "Part of it is off after an internal error: Problems, on Home, says which"));
+  } else {
+    checks.push_back(check("The core", "pass", "Running"));
+  }
   // The providers file, once read: refused, in words (its line, never its text); else nothing to say here.
   if (f.ai != nullptr && f.ai->files == AiFiles::Refused) {
     checks.push_back(check("The providers file", "fail", refusal_words(f.ai->refusal, f.ai->refusal_line)));
@@ -477,10 +511,11 @@ json compatibility_body(const SpaceFacts& f) {
     const char* state = read ? "pass" : f.build_supported && f.stop_text.empty() ? "wait" : "fail";
     checks.push_back(check("Game build " + build_of(f.build), state,
                            read                ? "Supported"
+                           : f.stop_own_files  ? "EldenNet's files for it are incomplete"
                            : f.build_supported ? "Recognised, not readable yet"
                                                : "Not supported yet"));
   }
-  checks.push_back(check("EldenNet " + version_of(f.version), "pass",
+  checks.push_back(check("EldenNet " + shown_version(f), "pass",
                          f.saved != nullptr ? ""
                          : f.launcher ? "Started by the EldenNet launcher"
                                     : "Started by another loader; EldenNet started its crash watch itself"));
@@ -719,7 +754,10 @@ std::string ai_cause(const SpaceFacts& f) {
   const bool title = f.where == Where::Title && p != nullptr && p->asked == AiStep::Passed;
   if (f.saved != nullptr || title) return "Dialogue is ready for when you play. Try every job checks every provider now.";
   if (f.level == Level::Starting) return "EldenNet is still starting.";
-  if (f.level >= Level::SpeakingInPart) return "Dialogue is ready: characters answer when you speak to them.";
+  if (f.level >= Level::SpeakingInPart) {
+    return f.talk_off ? "Dialogue is ready, but conversations are off for this session after an internal error."
+                      : "Dialogue is ready: characters answer when you speak to them.";
+  }
   return "Characters speak once Dialogue's provider answers. Try every job checks every provider meanwhile.";
 }
 
@@ -932,8 +970,7 @@ json pools_body(const SpaceFacts& f) {
           "says why.";
       break;
     case S::Off:
-      s = "New combat lines are off, and fighters say their written lines. Set Combat-line batches per session above 0 "
-          "to have them written.";
+      s = "No lines are written in quiet moments. Write lines now has some written at once.";
       break;
     case S::Preparing:
       s = p.preparing.empty() ? std::string("Writing lines.") : "Writing lines for " + p.preparing + ".";
@@ -1164,17 +1201,19 @@ json performance_body(const SpaceFacts& f) {
   json tiles = json::array();
   if (p.core.steps != 0) tiles.push_back(item("99 in 100 core steps within", step_of(p.core.p99_us)));
   if (p.reader.steps != 0) tiles.push_back(item("99 in 100 game readings within", step_of(p.reader.p99_us)));
-  // Budgets: C3's limits for the reader's step (the task), beside its figures; within passes, over warns.
+  // Budgets: C3's limits for the reader's step and for words in the game's frame, beside their figures; within passes,
+  // over warns.
   json checks = json::array();
+  const auto limit = [&](std::string_view label, std::uint64_t us, std::uint64_t max) {
+    const bool within = us <= max;
+    checks.push_back(check(label, within ? "pass" : "warn",
+                           step_of(us) + (within ? ", within its " : ", over its ") + step_of(max) + " limit"));
+  };
   if (p.reader.steps != 0) {
-    const auto limit = [&](std::string_view label, std::uint64_t us, std::uint64_t max) {
-      const bool within = us <= max;
-      checks.push_back(check(label, within ? "pass" : "warn",
-                             step_of(us) + (within ? ", within its " : ", over its ") + step_of(max) + " limit"));
-    };
     limit("Reading the game: the mean step", p.reader.sum_us / p.reader.steps, proto::kReaderMeanUs);
     limit("Reading the game: 99 steps in 100", p.reader.p99_us, proto::kReaderP99Us);
   }
+  if (p.frame.steps != 0) limit("Words over heads: 99 frames in 100", p.frame.p99_us, proto::kFrameP99Us);
   // Tasks: a row per kind of step that has run.
   json rows = json::array();
   const auto task = [&](std::string_view name, const proto::StepTimes& t) {
@@ -1188,6 +1227,7 @@ json performance_body(const SpaceFacts& f) {
   task("Reading the game: each step", p.reader);
   task("Reading the game: each reading built", p.reading);
   task("The core: each step", p.core);
+  task("Words over heads: each frame", p.frame);
   json columns = json::array({column("task", "Task"), column("steps", "Steps", true), column("mean", "Mean", true),
                               column("p99", "99 in 100 within", true), column("longest", "Longest", true)});
   // Storage, in words: the played character's file and its backups, and the conversations' log, once the core's is
@@ -1431,7 +1471,7 @@ json content_body(const SpaceFacts& f) {
   if (c.cards != 0) brings.push_back(counted(c.cards, "card", "cards"));
   if (c.knowledge) brings.emplace_back("what characters know");
   if (c.rules) brings.emplace_back("the event rules");
-  std::string shipped = "EldenNet " + version_of(f.version);
+  std::string shipped = "EldenNet " + shown_version(f);
   if (brings.empty()) {
     shipped += " has loaded no content of its own.";
   } else {
@@ -1500,9 +1540,9 @@ json docs_body(std::string_view id, const SpaceFacts& f) {
   if (body.is_discarded() || !body.is_object()) return json::object();  // a defect en_overlay_tests catches
   if (id != kDocsAbout) return body;
   const std::pair<std::string_view, std::string> slots[] = {
-      {"{eldennet_version}", f.version == std::array<std::uint16_t, 3>{} ? std::string() : version_of(f.version)},
+      {"{eldennet_version}", f.version == std::array<std::uint16_t, 3>{} ? std::string() : shown_version(f)},
       {"{graceui_version}", f.graceui != 0 ? packed_version(f.graceui) : std::string()},
-      {"{build}", std::string(f.label)}};
+      {"{build}", f.label == shown_version(f) ? std::string() : std::string(f.label)}};  // said once, as the version
   for (json& block : body["blocks"]) {
     if (!block.is_object() || !block.contains("table")) continue;
     json kept = json::array();
@@ -1853,6 +1893,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   if (topic == kTracesTopic) return 500;        // a line's first token, its first page and its end come close together
   if (topic == kPayloadsTopic) return 500;      // likewise: the list's rows follow the record's
   if (topic == kPoolsTopic) return 1000;        // its state and counts, filled each wake: at most once a second
+  if (topic == kVoiceTopic) return 250;         // the try's end is waited for
   if (topic == kWorkshopExchange) return 250;   // a reply's pieces stream in
   if (topic == kWorkshopStatus) return 250;     // the header switch's state follows a press at once
   if (topic == kWorkshopWorld || topic == kWorkshopKnown || topic == kWorkshopUnknown || topic == kWorkshopKinds) {
@@ -1861,7 +1902,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 38> kStates = {
+constexpr std::array<std::string_view, 39> kStates = {
     "settings",
     "status",
     "errors",
@@ -1871,6 +1912,7 @@ constexpr std::array<std::string_view, 38> kStates = {
     kWhereKey,
     kBudgets,
     kPoolsTopic,
+    kVoiceTopic,
     kPacingWords,
     kSetupTopic,
     kBookStateTopic,
@@ -1916,7 +1958,7 @@ const char* level_word(LogLevel level) noexcept {
 
 const char* job_words(std::string_view slot) noexcept {
   if (slot == proto::kDialogue || slot == proto::kBarkLive) return "Dialogue";  // a short live line is Dialogue's too
-  if (slot == proto::kBarkPool) return "Combat";
+  if (slot == proto::kBarkPool || slot == proto::kBarkFight) return "Combat";
   if (slot == proto::kMemory) return "Memory";
   if (slot == proto::kActions) return "Actions";
   if (slot == proto::kSelftest) return "Try-out";  // an older record's: the jobs are tried on their own slots now
@@ -2342,7 +2384,6 @@ std::string Space::ai_command(const json& id, std::string_view name, json& args,
     if (p.state == S::Unavailable) {
       return refuse("not_now", "New combat lines are unavailable this session. System › Logs says why.");
     }
-    if (p.state == S::Off) return refuse("not_now", "Set Combat-line batches per session above 0 first.");
     if (p.prebake) return refuse("busy", "");
     if (p.state == S::Held) return refuse("not_now", "No model call may go out now. System › Status says why.");
     if (p.state == S::Talk) {
@@ -2577,13 +2618,49 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
         name == "providers.key" || name == "providers.use" || name == kPrebakeCommand) {
       return ai_command(id, name, args, facts);
     }
-    if (name == kLogsOpen) {
-      if (logs_opening_) {
+    if (name == kLogsOpen || name == kVoiceFolder) {
+      if (opening_) {
         notes_.back().result = "busy";
         return answer(id, "busy", "The folder is still being opened.");
       }
-      logs_open_ = true;
-      logs_opening_.emplace(reply, id.is_number_unsigned() ? id : json(0));
+      folder_ = opening_which_ = name == kLogsOpen ? Folder::Logs : Folder::Voices;
+      opening_.emplace(reply, id.is_number_unsigned() ? id : json(0));
+      notes_.back().result = "ok";
+      return {};
+    }
+    if (name == kVoiceTry) {
+      // One sentence to the player's own server (O260), under the rules of the AI pages' try-out: no call while the gate
+      // is shut or AI is paused.
+      const auto refuse = [&](const char* code, std::string words) {
+        notes_.back().result = code;
+        return answer(id, code, words);
+      };
+      // With the game closed (`saved`) it is made too, as the AI pages' try-out is.
+      if (facts.voice == nullptr || (facts.level == Level::Starting && facts.saved == nullptr)) {
+        return refuse("not_now", "EldenNet is still starting.");
+      }
+      if (facts.level == Level::Inactive) return refuse("not_now", banner_words(facts));
+      if (facts.voice->address != VoiceFacts::Address::Good) {
+        return refuse("not_now", voice_trouble_words(VoiceTrouble::Address));
+      }
+      if (facts.voice->tried == VoiceFacts::Try::Running) return refuse("busy", "");
+      if (facts.ai_paused) return refuse("not_now", "Pause AI is on: resume it to try your voices.");
+      if (!facts.gate_open) {
+        return refuse("not_now", "The try waits until EldenNet has confirmed that this session is offline and solo.");
+      }
+      voice_try_ = true;
+      notes_.back().result = "ok";
+      return answer(id, "", "");
+    }
+    if (name == kLogsPack) {
+      if (logs_packing_) {
+        notes_.back().result = "busy";
+        return answer(id, "busy", "The logs are still being packed.");
+      }
+      const auto view = f.find("view");  // GraceUI's word on where the command came from (D224)
+      const bool browser = view != f.end() && view->is_string() && *view == "browser";
+      logs_pack_ = browser && facts.files ? LogsTo::Browser : LogsTo::Folder;
+      logs_packing_.emplace(reply, id.is_number_unsigned() ? id : json(0));
       notes_.back().result = "ok";
       return {};
     }
@@ -2860,6 +2937,7 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kWhereKey) return where_body(facts);
   if (topic == kBudgets) return budgets_body(facts);
   if (topic == kPoolsTopic) return pools_body(facts);
+  if (topic == kVoiceTopic) return facts.voice == nullptr ? json::object() : voice_body(*facts.voice);
   if (topic == kPacingWords) return pacing_body();
   if (topic == kSetupTopic) {
     json b = setup_.body(setup_facts(facts));
@@ -2964,7 +3042,7 @@ void Space::collect_docs(const SpaceFacts& facts, std::uint64_t now_ms, std::vec
     t.last = std::move(text);
     t.last_ms = now_ms;
     ++t.rev;
-    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + topic + R"(","rev":)" +
+    frames.push_back(state_head(topic) +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
 }
@@ -2991,7 +3069,7 @@ void Space::collect_payloads(const SpaceFacts& facts, std::uint64_t now_ms, std:
     t.last = std::move(text);
     t.last_ms = now_ms;
     ++t.rev;
-    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + topic + R"(","rev":)" +
+    frames.push_back(state_head(topic) +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
 }
@@ -3136,7 +3214,7 @@ void Space::collect_workshop(const SpaceFacts& facts, std::uint64_t now_ms, std:
     t.last = std::move(text);
     t.last_ms = now_ms;
     ++t.rev;
-    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + topic + R"(","rev":)" +
+    frames.push_back(state_head(topic) +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
   if (going_off) {
@@ -3176,18 +3254,54 @@ void Space::forgotten(std::uint64_t ask, Forgot end) {
   forgetting_.erase(it);
 }
 
-void Space::logs_opened(bool ok) {
-  if (!logs_opening_) return;
-  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", logs_opening_->second}};
+void Space::folder_opened(bool ok) {
+  if (!opening_) return;
+  const bool logs = opening_which_ == Folder::Logs;
+  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", opening_->second}};
   if (ok) {
     r["ok"] = true;
-    r["detail"] = "Opened on this PC. Send eldennet.log and launcher.log.";
+    r["detail"] = logs ? "Opened on this PC. Send eldennet.log and launcher.log."
+                       : "Opened on this PC. A recording put there is heard from the next answer on.";
   } else {
     r["error"] = "internal";
-    r["detail"] = "The folder didn't open. It is " + std::string(kLogsFolder) + ".";
+    r["detail"] = "The folder didn't open. It is " + std::string(logs ? kLogsFolder : kVoicesFolder) + ".";
   }
-  answers_.emplace_back(logs_opening_->first, text_of(r));
-  logs_opening_.reset();
+  answers_.emplace_back(opening_->first, text_of(r));
+  opening_.reset();
+}
+
+void Space::logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes,
+                        std::vector<std::uint8_t> data, std::size_t pictures, std::size_t left) {
+  if (!logs_packing_) return;
+  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", logs_packing_->second}};
+  json failed = r;
+  failed["error"] = "internal";
+  failed["detail"] = "The logs could not be packed. They are in " + std::string(kLogsFolder) + ".";
+  if (!file.empty()) {
+    const std::uint64_t tenths = bytes * 10 / (1u << 20);
+    std::string size = std::to_string(tenths / 10) + "." + std::to_string(tenths % 10) + " MB";
+    if (tenths == 0) size = std::to_string(std::max<std::uint64_t>(bytes / 1024, 1)) + " KB";
+    r["ok"] = true;
+    std::string test;  // what of a test's went with them
+    if (pictures != 0) {
+      test = std::to_string(pictures) + (pictures == 1 ? " of them a picture" : " of them pictures") + " from your test, ";
+    }
+    r["detail"] = std::string(file) + " holds " + std::to_string(files) + (files == 1 ? " file" : " files") + ", " + test +
+                  size +
+                  (data.empty() ? " packed. It is in the logs folder, which opened on this PC."
+                                : " packed. Your browser saves it with its downloads.") +
+                  (left == 0 ? std::string()
+                             : " " + std::to_string(left) + (left == 1 ? " older picture" : " older pictures") +
+                                   " had no room, and " + (left == 1 ? "is" : "are") +
+                                   " in the steps folder, beside the logs folder.");
+    if (!data.empty()) {
+      file_answer_ = FileAnswer{logs_packing_->first, text_of(r), text_of(failed), std::string(file), std::move(data)};
+      logs_packing_.reset();
+      return;
+    }
+  }
+  answers_.emplace_back(logs_packing_->first, text_of(file.empty() ? failed : r));
+  logs_packing_.reset();
 }
 
 void Space::report_saved(std::string_view file) {
@@ -3403,7 +3517,7 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
     t.last = std::move(text);
     t.last_ms = now_ms;
     ++t.rev;
-    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + std::string(topic) + R"(","rev":)" +
+    frames.push_back(state_head(topic) +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
   // The Characters pages' topics (characters.hpp): the lists and each family member watched, on change. A kind whose
@@ -3424,7 +3538,7 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
     t.last = std::move(text);
     t.last_ms = now_ms;
     ++t.rev;
-    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + topic + R"(","rev":)" +
+    frames.push_back(state_head(topic) +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
   // The memory pages' topics (memory.hpp): each watched, on change, at most every 500 ms (Nearby's twice a second); a
@@ -3450,7 +3564,7 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
     t.last = std::move(text);
     t.last_ms = now_ms;
     ++t.rev;
-    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + topic + R"(","rev":)" +
+    frames.push_back(state_head(topic) +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
   collect_devkit_maps(facts, frames);

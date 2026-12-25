@@ -80,7 +80,7 @@ struct Shipped {
     prompt = speech->prompt;
   }
   std::vector<proto::Message> render(const TarnishedBlock* block, std::span<const Turn> earlier = {},
-                                     bool moved_on = false) {
+                                     bool moved_on = false, std::span<const Turn> history = {}) {
     const auto idx =
         std::find_if(pack.personas.begin(), pack.personas.end(), [](const Persona& p) { return p.id == "kale"; });
     REQUIRE(idx != pack.personas.end());
@@ -93,6 +93,7 @@ struct Shipped {
     c.recap = recap;
     c.earlier = earlier;
     c.earlier_moved_on = moved_on;
+    c.history = history;
     c.tarnished = block;
     auto r = prompt->render(c);
     REQUIRE(r.has_value());
@@ -107,6 +108,39 @@ std::string all_text(const std::vector<proto::Message>& m) {
 }
 
 }  // namespace
+
+TEST_CASE("block 6 (a): the last talk's lines go once the journal holds them and half an hour of play has passed") {
+  MemoryBundle b;
+  CHECK(fresh_tail(b, 0).empty());
+  for (int i = 0; i < 2; ++i) {
+    proto::StoredEvent e;
+    e.id = 40 + static_cast<proto::EventId>(i);
+    e.t_play_ms = 100 * kMin + i * kMin;
+    e.kind = i == 0 ? "PlayerSaid" : "NpcSaid";
+    e.text = i == 0 ? "Is the road safe?" : "Safe enough by day.";
+    b.prev_tail.push_back(std::move(e));
+  }
+  const proto::Pt old = 101 * kMin + kTailFreshMs;
+  CHECK(fresh_tail(b, old).size() == 2);  // no journal yet: nothing else tells of that talk
+  b.journal = example();
+  b.journal->upto_event = 40;
+  CHECK(fresh_tail(b, old).size() == 2);  // written before the talk's end
+  b.journal->upto_event = 41;
+  CHECK(fresh_tail(b, old - 1).size() == 2);
+  CHECK(fresh_tail(b, old).empty());
+  CHECK(fresh_tail(b, 50 * kMin).size() == 2);  // a save gone back to before it
+  b.journal->summary.clear();
+  CHECK(fresh_tail(b, old).size() == 2);
+}
+
+TEST_CASE("block 9: what the Tarnished had on them is read from the last talk's record, and from no other form") {
+  CHECK(gear_seen(R"([{"gear":[510100,9000100]},{"unit":"bridge","certainty":"fact"}])") == GearSeen{510100, 9000100});
+  CHECK(gear_seen(R"([{"line":"a bell rang"},{"gear":[0,9000100]}])") == GearSeen{0, 9000100});
+  for (const char* other : {"", "[]", "{}", "[1]", R"([{"gear":510100}])", R"([{"gear":[1]}])", R"([{"gear":[-1,"x"]}])"}) {
+    CAPTURE(other);
+    CHECK_FALSE(gear_seen(other).any());
+  }
+}
 
 TEST_CASE("block 8: a journal round-trips through the store's form; the protected keepsake is MEM §2.3's") {
   Journal j = example();
@@ -228,6 +262,86 @@ TEST_CASE("block 8: the facts' words, the first meeting's line and the sightings
   CHECK(tarnished_block(&long_ago, &j, now).disposition == "You have not made up your mind about the Tarnished.");
   j.disposition = 2;
   CHECK(tarnished_block(&long_ago, &j, now).disposition == "You trust the Tarnished, as far as you trust anyone.");
+}
+
+TEST_CASE("block 8: what the last talk left it feeling stands in the first exchange, for six hours of play") {
+  Shipped s;
+  Journal j;
+  j.summary = "The newcomer asked after the castle.";
+  j.feeling = "I am uneasy, for they spoke of the old bell.";
+  j.as_of_pt = 10 * kMin;
+  const proto::PersonaFacts once = facts({{"met_count", "1"}});
+  BlockNow now;
+  now.pt = 20 * kMin;
+  const TarnishedBlock b = tarnished_block(&once, &j, now);
+  CHECK(b.feeling == j.feeling);
+  CHECK(all_text(s.render(&b)).find("You have not made up your mind about the Tarnished.\n"
+                                    "What your last talk left you with, in your own words: \"I am uneasy, for they "
+                                    "spoke of the old bell.\"\n"
+                                    "Let it show as strongly as it truly takes you, even where it breaks your "
+                                    "manner.\n"
+                                    "In your own words: \"The newcomer asked after the castle.\"") !=
+        std::string::npos);
+  // After the lived lines, whose "since then" is since the two first met.
+  TarnishedBlock lived = b;
+  lived.lived = {"I have grown used to them."};
+  CHECK(all_text(s.render(&lived)).find("Since then, in your own words:\nI have grown used to them.\n"
+                                        "What your last talk left you with") != std::string::npos);
+  Journal none = j;
+  none.feeling.clear();
+  CHECK(block_tokens(b) > block_tokens(tarnished_block(&once, &none, now)) + 40);
+  // From the second exchange on, what was said since moves it.
+  const std::vector<Turn> said = {Turn{Turn::Who::Tarnished, "Evening."}, Turn{Turn::Who::Persona, "Evening."}};
+  CHECK(all_text(s.render(&b, {}, false, said)).find("left you with") == std::string::npos);
+  now.pt = j.as_of_pt + kFeelingMs + 1;
+  CHECK(tarnished_block(&once, &j, now).feeling.empty());
+}
+
+TEST_CASE("the marks of the game's own lines told, as a talk's context carries them on (proposal 0017)") {
+  CHECK(told_mark_text(0x00ab12cdu) == "00ab12cd");
+  CHECK(told_marks(R"([{"talked":["a.one"]},{"told":["00ab12cd","ffffffff"]}])") ==
+        std::vector<std::uint32_t>{0x00ab12cdu, 0xffffffffu});
+  for (const char* none : {"", "null", "[]", R"([{"told":"00ab12cd"}])", R"([{"told":[7,"","ab12cd","00ab12cdee","-0ab12cd"]}])"}) {
+    CHECK(told_marks(none).empty());
+  }
+  std::string many = R"([{"told":[)";
+  for (std::uint32_t i = 0; i < 200; ++i) many += (i > 0 ? ",\"" : "\"") + told_mark_text(i) + "\"";
+  const std::vector<std::uint32_t> kept = told_marks(many + "]}]");
+  REQUIRE(kept.size() == kToldKept);
+  CHECK(kept.back() == 199);  // the newest are kept
+}
+
+TEST_CASE("block 8: what the two have talked through before is named, the newest first, and yields its room") {
+  // Each once, the newest last, and no more than are kept.
+  std::vector<std::string> list = settled_of(R"([{"gear":[1,2]},{"talked":["a.one","a.two"]},{"unit":"moths"}])");
+  CHECK(list == std::vector<std::string>{"a.one", "a.two"});
+  settle(list, std::array<std::string, 2>{"a.three", "a.one"});
+  CHECK(list == std::vector<std::string>{"a.two", "a.three", "a.one"});
+  for (int i = 0; i < 20; ++i) settle(list, std::array<std::string, 1>{"b." + std::to_string(i)});
+  CHECK(list.size() == kSettledKept);
+  CHECK(list.back() == "b.19");
+  for (const char* none : {"", "null", "{}", "[]", R"([{"talked":"a"}])", R"([{"talked":[1,""]}])"}) {
+    CHECK(settled_of(none).empty());
+  }
+
+  Shipped s;
+  Journal j;
+  j.summary = "The newcomer asked after the castle.";
+  const proto::PersonaFacts once = facts({{"met_count", "1"}});
+  TarnishedBlock b = tarnished_block(&once, &j, BlockNow{});
+  const std::uint32_t before = block_tokens(b);
+  add_settled(b, std::array<std::string, 6>{"the old bell", "", "eel weirs", "the ferry", "rope", "tar"});
+  CHECK(b.settled == std::vector<std::string>{"the old bell", "eel weirs", "the ferry", "rope"});
+  CHECK(block_tokens(b) > before + 20);
+  CHECK(all_text(s.render(&b)).find("In your own words: \"The newcomer asked after the castle.\"\n"
+                                    "You two have already talked of these: the old bell, eel weirs, the ferry, rope. "
+                                    "Don't bring them up again yourself unless something new has come of them.") != std::string::npos);
+  add_settled(b, {});
+  CHECK(all_text(s.render(&b)).find("already talked of") == std::string::npos);
+  // A block that is full has no room for them.
+  b.summary = std::string(kBlock8Cap * 4, 'x');
+  add_settled(b, std::array<std::string, 1>{"the old bell"});
+  CHECK(b.settled.empty());
 }
 
 TEST_CASE("block 8: one who only overheard the Tarnished was told nothing: the name and the words say so") {

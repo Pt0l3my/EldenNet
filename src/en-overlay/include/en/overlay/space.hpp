@@ -33,6 +33,7 @@
 #include "en/overlay/setup.hpp"
 #include "en/overlay/types_page.hpp"
 #include "en/overlay/workshop.hpp"
+#include "en/overlay/voice.hpp"
 #include "en/proto/calls.hpp"
 #include "en/proto/content_view.hpp"
 #include "en/proto/llm.hpp"
@@ -62,7 +63,7 @@ enum class Level : std::uint8_t {
   Starting,
   Inactive,        // L1: a banner says why
   Observing,       // L2: no model is ready for Conversation
-  SpeakingInPart,  // L3: NPCs speak, and an optional read group has stopped
+  SpeakingInPart,  // L3: NPCs speak, and an optional read group, or a part of EldenNet's own, has stopped
   Speaking,        // L4: NPCs speak, every read group up
 };
 enum class Stop : std::uint8_t {  // en-core's BannerReason, or none
@@ -76,6 +77,7 @@ enum class Stop : std::uint8_t {  // en-core's BannerReason, or none
   SessionFailed,
   TaskTripped,
   SpikeRun,
+  CoreFault,
 };
 enum class Where : std::uint8_t { Starting, Title, Loading, World, Stopped };  // en-core's phase, as the player meets it
 // The gate's why.
@@ -224,11 +226,13 @@ struct SpaceFacts {
   std::array<std::uint16_t, 3> version{};  // EldenNet's
   std::string_view label;                  // the build's label (EN_VERSION_LABEL): Docs' About and the bug report
   std::uint32_t graceui = 0;               // the GraceUI connected (GRACEUI_VERSION_PACK)
+  bool files = false;                      // it hands the browser a file with an answer (cap "files", ABI 1.24, D464)
   std::array<std::uint16_t, 3> floor{};    // the oldest GraceUI EldenNet works with
   proto::watch::InitState init = proto::watch::InitState::None;  // T1's start
   Level level = Level::Starting;
   Stop stop = Stop::None;
   std::string_view stop_text;  // en-core's banner text for `stop`: EldenNet's own words for the player
+  bool stop_own_files = false;  // DiscoveryFailed for EldenNet's own files, missing or damaged (own_files_reason)
   Where where = Where::Starting;
   bool gate_open = false;
   std::string_view talk_key = "B";  // its words as GraceUI binds it (Surfaces::key_words); empty: it has none
@@ -236,6 +240,7 @@ struct SpaceFacts {
   Unclean gate_why = Unclean::Loading;
   bool dormant = true;
   bool waits_long = false;  // a world has stood half a minute with a part of it still not read (en-core's State)
+  bool no_reading = false;  // it reads the game, and no reading has come for as long (the game stands still)
   bool badge = false;  // "paused (multiplayer)"
   bool build_known = false;
   std::array<std::uint16_t, 4> build{};  // the game's file version
@@ -264,6 +269,10 @@ struct SpaceFacts {
     bool off = false;  // nothing is kept or read: the memory pages say so
   };
   std::vector<MemoryTrouble> memory_troubles;
+  // The parts of EldenNet's own that are off after internal errors (en-core's part_troubles; ARCH R8), for Problems; and
+  // whether conversations are one of them.
+  std::vector<MemoryTrouble> part_troubles;
+  bool talk_off = false;
   std::uint64_t session_ms = 0;   // since T1's start
   const AiFacts* ai = nullptr;    // the AI pages' facts; null: none yet (their topics publish nothing)
   // The Characters pages' facts (characters.hpp): the profiles of the loaded content and the player's layers; null
@@ -288,6 +297,8 @@ struct SpaceFacts {
   // System › Traces' (en-proto's traces.hpp): the lines among the calls' record's rows and the session's lines summed
   // up, kept by the same record; null before the DLL keeps one (the topic publishes nothing).
   const proto::TracesView* traces = nullptr;
+  // Voice › Text-to-speech (voice.hpp): how the voices stand; null before the DLL has any (the topic publishes nothing).
+  const VoiceFacts* voice = nullptr;
   // System › Performance's (en-proto's perf.hpp): EldenNet's own steps' times and what it keeps, filled by the DLL each
   // wake; null before it does (the topic publishes nothing).
   const proto::PerfView* perf = nullptr;
@@ -392,10 +403,27 @@ inline constexpr std::string_view kChatPlace = "chat.place";
 // which goes to the DLL (take_report_save) and is answered once the file is written (report_saved).
 inline constexpr std::string_view kReportTopic = "report";
 inline constexpr std::string_view kReportSave = "report.save";
-// System › Logs' button: the folder the log files are in, opened in the PC's Explorer (from this PC alone). The DLL does
-// it (take_logs_open) and says how it went (logs_opened).
+// The two buttons that open a folder in the PC's Explorer (from this PC alone): System › Logs' for the log files, and
+// Voice › Text-to-speech's for the player's recordings (voice.hpp's kVoiceFolder), made if it isn't there. The DLL does
+// it (take_folder) and says how it went (folder_opened).
 inline constexpr std::string_view kLogsOpen = "logs.open";
+enum class Folder : std::uint8_t { Logs, Voices };
+// And its button before that one (O258): every log in one .7z, which the DLL packs on a thread of its own
+// (take_logs_pack). For a page in the browser of this PC it is handed over with the answer, and the browser saves it as
+// any download: nothing of it is written here. For the menu in the game, which can save nothing, it stands in the logs'
+// folder, which opens; and so it does with a GraceUI that hands over no file, or an archive past its bound.
+inline constexpr std::string_view kLogsPack = "logs.pack";
+enum class LogsTo : std::uint8_t { Folder, Browser };
+// An answer with a file (GraceUI's answer_file): the Overlay hands it over.
+struct FileAnswer {
+  std::uint64_t reply = 0;
+  std::string frame;    // the result, ok
+  std::string refused;  // the answer in its place, where GraceUI takes no such file
+  std::string name;
+  std::vector<std::uint8_t> bytes;
+};
 inline constexpr std::string_view kLogsFolder = "%APPDATA%\\EldenNet\\logs";
+inline constexpr std::string_view kVoicesFolder = "%APPDATA%\\EldenNet\\voices";
 inline constexpr std::size_t kReportWhatMax = 2000;  // characters: the form's prose field's max (D251)
 inline constexpr std::size_t kReportLogLines = 30;   // the log's newest lines in the preview
 inline constexpr std::string_view kReportFolder = "%APPDATA%\\EldenNet\\reports";  // as the answer names it (PV5)
@@ -519,9 +547,17 @@ class Space {
   // (another of the day may stand there), or "" when it could not be written. One at a time.
   [[nodiscard]] std::optional<ReportSave> take_report_save() { return std::exchange(report_save_, std::nullopt); }
   void report_saved(std::string_view file);
-  // The logs folder the player asks to see, for the DLL to open; and its answer. One at a time.
-  [[nodiscard]] bool take_logs_open() { return std::exchange(logs_open_, false); }
-  void logs_opened(bool ok);
+  // The folder the player asks to see, for the DLL to open; and its answer. One at a time, whichever it is.
+  [[nodiscard]] std::optional<Folder> take_folder() { return std::exchange(folder_, std::nullopt); }
+  void folder_opened(bool ok);
+  // T6: the same for all logs in one file, by its name, how many files it holds and its size; no name: it failed. With
+  // the archive itself (`data`) it goes to the browser; without, it stands in the folder.
+  [[nodiscard]] bool take_voice_try() { return std::exchange(voice_try_, false); }  // T6: voice.try, for the DLL to make
+  [[nodiscard]] std::optional<LogsTo> take_logs_pack() { return std::exchange(logs_pack_, std::nullopt); }
+  // `pictures` of them are a test's (O265), and `left` more had no room.
+  void logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes, std::vector<std::uint8_t> data = {},
+                   std::size_t pictures = 0, std::size_t left = 0);
+  [[nodiscard]] std::optional<FileAnswer> take_file_answer() { return std::exchange(file_answer_, std::nullopt); }
   // The memory pages' forgets and transcripts the space took (memory.hpp), for the DLL to make.
   [[nodiscard]] std::vector<MemoryRequest> take_memory_requests() { return memory_.take_requests(); }
   // How a forget ended, by its request's `ask` (MEM §9.5): its answer waits for the store, so that "ok" means done.
@@ -663,8 +699,13 @@ class Space {
   std::set<std::string, std::less<>> report_off_;  // the optional parts of the bug report left out
   std::optional<ReportSave> report_save_;          // the report to save, until the DLL takes it
   std::optional<std::pair<std::uint64_t, nlohmann::json>> report_saving_;  // the save on its way: its reply, its id
-  bool logs_open_ = false;                                                 // the logs folder to open, until taken
-  std::optional<std::pair<std::uint64_t, nlohmann::json>> logs_opening_;   // on its way: its reply, its id
+  std::optional<Folder> folder_;                                           // the folder to open, until taken
+  Folder opening_which_ = Folder::Logs;                                    // the one on its way
+  std::optional<std::pair<std::uint64_t, nlohmann::json>> opening_;        // its reply, its id
+  bool voice_try_ = false;                                                 // one sentence to try, until taken
+  std::optional<LogsTo> logs_pack_;                                        // the logs to pack, until taken
+  std::optional<FileAnswer> file_answer_;                                  // until the Overlay has it
+  std::optional<std::pair<std::uint64_t, nlohmann::json>> logs_packing_;   // as opening_
   std::vector<std::pair<std::uint64_t, std::string>> answers_;             // the space's own late answers
   std::map<std::uint64_t, std::pair<std::uint64_t, nlohmann::json>> forgetting_;  // the forgets on their way, by ask
   std::uint64_t forget_seq_ = 0;

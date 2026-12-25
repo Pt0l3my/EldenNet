@@ -11,6 +11,7 @@
 
 #include "en/launcher/notes.hpp"
 #include "en/launcher/sha256.hpp"
+#include "en/proto/log_stamp.hpp"
 #include "en/proto/watch.hpp"
 
 namespace en::launcher {
@@ -68,13 +69,13 @@ bool empty_folder(const fs::path& p) {
   return none && !ec;
 }
 
-// The last line of a run's log that begins with `head`, without its end; empty: none.
+// The last line of a run's log that begins with `head`, without its date and time and its end; empty: none.
 std::string last_line(const fs::path& file, std::string_view head) {
   std::ifstream in(file, std::ios::binary);
   std::string line, last;
   while (std::getline(in, line)) {
     while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
-    if (line.rfind(head, 0) == 0) last = line;
+    if (const std::string_view row = proto::without_stamp(line); row.starts_with(head)) last = std::string(row);
   }
   return last;
 }
@@ -231,7 +232,7 @@ std::string job_line(const CheckedJob& checked) {
          " names=" + std::to_string(checked.job.names.size()) +
          " ranges=" + std::to_string(checked.job.ranges.size()) +
          " sheets=" + std::to_string(checked.job.sheets.size()) + " items=" + (checked.job.items ? "1" : "0") +
-         " fields=" + std::to_string(checked.job.fields.size()) +
+         " fields=" + std::to_string(checked.job.fields.size()) + (checked.job.bodies ? " bodies=1" : "") +
          " expects=" + std::to_string(asks) + " sheet=" + (checked.job.needs_word() ? "1" : "0") +
          " sha256=" + checked.sha256;
 }

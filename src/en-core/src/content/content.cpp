@@ -8,6 +8,7 @@
 #include <map>
 #include <set>
 #include <string_view>
+#include <type_traits>
 
 #include <toml.hpp>
 
@@ -64,7 +65,46 @@ constexpr std::array<Field, 10> kPersonaSeed = {
 constexpr Spec kPersonaSeedSpec{kPersonaSeed};
 constexpr std::array<Field, 2> kWhereIn = {required(region("region")), required(text("where", 20))};
 constexpr Spec kWhereInSpec{kWhereIn};
-constexpr std::array<Field, 33> kStage = {
+// `[stages.self]` (content.hpp's StageSelf): the persona's own fields that a stage may set anew, each held to its cap.
+constexpr std::array<Field, 18> kSelf = {
+    choice("register", kRegisters),
+    text("what_they_are", 30),
+    text("role", 20),
+    text("appearance", 40),
+    text("personality", 80),
+    text("claims", 80),
+    text("allegiance", 20),      // whom it serves from this stage on, as it would say it to a stranger
+    list("seeks", 0, 2, 15),     // what it wants from this stage on, a next step in it, in the standing ones' stead
+    text("style", 26),           // with `register` alone, the standing two go and the register's own sentence stands
+    list("examples", 0, 4, 14),
+    text("cadence", 60),
+    text("diction", 40),
+    text("deflection", 30),
+    words1(list("openers", 0, 4)),
+    tables("tics", 0, 3, &kTicSpec),
+    list("deflections", 3, 5, 20),
+    list("subjects", 3, 8, 10, 50),  // what it likes to talk of from here on (Persona::subjects_at)
+    integer("reply_words_max", 10, 60),
+};
+constexpr Spec kSelfSpec{kSelf};
+// Where each of them stands in the record. The deflections and the subjects are never in a prompt's.
+constexpr std::array<std::pair<std::string_view, std::string_view>, 16> kSelfAt = {{{"public", "what_they_are"},
+                                                                                    {"public", "role"},
+                                                                                    {"public", "appearance"},
+                                                                                    {"private", "personality"},
+                                                                                    {"private", "claims"},
+                                                                                    {"private", "allegiance"},
+                                                                                    {"private", "seeks"},
+                                                                                    {"voice", "style"},
+                                                                                    {"voice", "examples"},
+                                                                                    {"voice", "cadence"},
+                                                                                    {"voice", "diction"},
+                                                                                    {"voice", "deflection"},
+                                                                                    {"voice", "openers"},
+                                                                                    {"voice", "tics"},
+                                                                                    {"", "register"},
+                                                                                    {"", "reply_words_max"}}};
+constexpr std::array<Field, 34> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 200)),
     text("identity", 40),
@@ -114,6 +154,8 @@ constexpr std::array<Field, 33> kStage = {
     text("summary", 40),
     // What someone who doesn't know its name sees from this stage on, in the persona's own `seen_as`' stead.
     text("seen_as", 10),
+    // What it is, how it looks and how it speaks from this stage on, in the persona's own fields' stead.
+    table("self", &kSelfSpec),
 };
 constexpr Spec kStageSpec{kStage};
 constexpr Spec kAwarenessSpec{kAwareness};
@@ -122,6 +164,7 @@ constexpr std::array<Field, 3> kPortrait = {required(list("stages", 1, 16, 0, 32
 constexpr Spec kPortraitSpec{kPortrait};
 // `[presence]` (O242; companions.hpp): a persona who is there with no body, beside a lit grace or with the Tarnished.
 constexpr std::array<std::string_view, 2> kPresenceBy = {"grace", "tarnished"};
+constexpr std::array<std::string_view, 4> kPresenceSwitch = {"at_graces", "in_doll", "in_ashes", "in_stone"};
 // `[presence.visits]` (O245; visits.hpp): one who comes to the Tarnished now and then, before it travels with them.
 constexpr std::array<std::string_view, 4> kVisitOn = {"world", "land", "foe", "quiet"};
 constexpr std::array<Field, 3> kVisitMoment = {
@@ -137,8 +180,11 @@ constexpr std::array<Field, 4> kVisits = {
     required(tables("moment", 1, 8, &kVisitMomentSpec)),
 };
 constexpr Spec kVisitsSpec{kVisits};
-constexpr std::array<Field, 4> kPresence = {
+constexpr std::array<Field, 7> kPresence = {
     required(choice("by", kPresenceBy)),
+    choice("switch", kPresenceSwitch),
+    boolean("witnesses"),
+    text("where", 40),
     required(list("stages", 1, 16, 0, 32)),
     regions("not_in", 8),
     table("visits", &kVisitsSpec),
@@ -431,6 +477,15 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       s.chat = enum_of<ChatMode>(*v, kChat, ChatMode::Mute);
       s.own_chat = true;
     }
+    // `state` is inherited and `chat` is not: without this, a stage after a sleep would let them talk and leave them
+    // silent, with nothing to show for it (K799.3).
+    if (i != 0 && !s.state && s.chat == ChatMode::Allowed) {
+      if (const Conscious was = p.state_at(i - 1); was == Conscious::Asleep || was == Conscious::Senseless) {
+        errors.add(file.path, s.line,
+                   at + ".state: must be set, since talk is allowed here and the stage before leaves them " +
+                       std::string(to_string(was)));
+      }
+    }
     if (const auto v = st["at"].value<std::string>()) {
       s.at = *v;
     } else if (!p.stages.empty()) {
@@ -444,10 +499,10 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     // A stage also shows when the NPC's knowledge file names it (stages_named, below; proposal 0006 §4.4).
     // `journey` and `journey_fell` too (S14.3.d): a stage whose line the Journey would show is never active on an
     // Unknown `when`.
-    constexpr std::array<std::string_view, 16> kShows = {"identity", "beckon", "gist",  "where",   "mood",
+    constexpr std::array<std::string_view, 17> kShows = {"identity", "beckon", "gist",  "where",   "mood",
                                                          "road",     "at",     "hears", "heard",   "short",
                                                          "journey",  "journey_fell", "seed", "summary", "seen_as",
-                                                         "name"};
+                                                         "name",     "self"};
     s.shows = std::any_of(kShows.begin(), kShows.end(), [&](std::string_view k) { return st.contains(k); }) ||
               (s.own_chat && s.chat == ChatMode::Allowed);
     if (i == 0) {
@@ -456,9 +511,20 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       if (st.contains("summary")) errors.add(file.path, s.line, at + ".summary: the base stage's is public.summary");
       if (st.contains("seen_as")) errors.add(file.path, s.line, at + ".seen_as: the base stage's is the persona's own");
       if (st.contains("name")) errors.add(file.path, s.line, at + ".name: the base stage's is display_name_fallback");
+      if (st.contains("self")) errors.add(file.path, s.line, at + ".self: the base stage's is the persona's own");
       for (const std::string_view k : {std::string_view("road"), std::string_view("at"), std::string_view("state")}) {
         if (!st.contains(k)) errors.add(file.path, s.line, at + "." + std::string(k) + ": the base stage must set it");
       }
+    }
+    if (const auto* me = st["self"].as_table()) {
+      if (me->empty()) errors.add(file.path, s.line, at + ".self: must set one of its fields");
+      s.self.emplace();
+      if (const auto v = (*me)["register"].value<std::string>()) s.self->reg = enum_of<Register>(*v, kRegisters, p.reg);
+      if (const auto v = (*me)["reply_words_max"].value<std::int64_t>()) s.self->reply_words_max = static_cast<std::uint8_t>(*v);
+      if (me->contains("deflections")) s.self->deflections = strings_at(*me, "deflections");
+      if (me->contains("subjects")) s.self->subjects = strings_at(*me, "subjects");
+      if (me->contains("openers")) s.self->openers = strings_at(*me, "openers");
+      if (const auto* tics = (*me)["tics"].as_array()) s.self->tics = bio::read_tics(*tics);
     }
     if (st.contains("beckon") != st.contains("beckon_src")) {
       errors.add(file.path, s.line, at + ".beckon: needs beckon_src, and beckon_src needs beckon");
@@ -552,6 +618,13 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     Presence q;
     q.line = line_of(*pr);
     q.by = (*pr)["by"].value_or(std::string()) == "tarnished" ? Presence::By::Tarnished : Presence::By::Grace;
+    q.off_by = q.by == Presence::By::Grace ? Presence::Switch::AtGraces : Presence::Switch::InDoll;
+    if (const auto word = (*pr)["switch"].value<std::string>()) {
+      const auto at = std::find(kPresenceSwitch.begin(), kPresenceSwitch.end(), *word);
+      if (at != kPresenceSwitch.end()) q.off_by = static_cast<Presence::Switch>(at - kPresenceSwitch.begin());
+    }
+    q.witnesses = (*pr)["witnesses"].value_or(true);
+    q.where = (*pr)["where"].value_or(std::string());
     const auto words = [](const toml::table& from, const char* key, std::vector<std::string>& to) {
       if (const auto* a = from[key].as_array()) {
         for (const toml::node& n : *a) to.push_back(n.value_or(std::string()));
@@ -582,6 +655,7 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       if (q.by != Presence::By::Tarnished) {
         errors.add(file.path, v.line, "presence.visits: only one who later travels with the Tarnished visits them");
       }
+      if (!q.witnesses) errors.add(file.path, v.line, "presence.visits: one who takes nothing in has no moment to come at");
       if (std::any_of(v.stages.begin(), v.stages.end(), [&](const std::string& s) {
             return std::find(q.stages.begin(), q.stages.end(), s) != q.stages.end();
           })) {
@@ -673,6 +747,24 @@ nlohmann::json Persona::resolved(std::size_t active, bool with_layer, std::strin
       }
     }
     full["stage"] = std::move(stage);
+    // What a stage made of the persona itself (`[stages.self]`), each field from the latest stage that set it.
+    for (const auto& [table, key] : kSelfAt) {
+      for (std::size_t i = last; i > 0; --i) {
+        const auto me = (*rs)[i].find("self");
+        if (me == (*rs)[i].end()) continue;
+        const bool has = me->contains(std::string(key));
+        // A stage that names a register and no sentence or lines of its own speaks as that register does: the ones it
+        // had belong to the voice it has left.
+        const bool dropped = !has && (key == "style" || key == "examples") && me->contains("register");
+        if (!has && !dropped) continue;
+        if (has) {
+          (table.empty() ? full : full[std::string(table)])[std::string(key)] = me->at(std::string(key));
+        } else if (const auto in = full.find(std::string(table)); in != full.end()) {  // it may have no voice to leave
+          in->erase(std::string(key));
+        }
+        break;
+      }
+    }
   }
   // ...then only the fields the dialogue prompt reads (kRecordFields), so nothing that is never rendered reaches the
   // renderer: the stages' `forbid` (eval-only, O36, O86), `when` and gate fields, the seed, the deflections, awareness.
@@ -714,10 +806,52 @@ const std::string& latest_text(const nlohmann::json& record, std::size_t active,
   }
   return own;
 }
+
+// The latest stage up to `active` whose `[stages.self]` sets `field`; `own` when none does.
+template <typename T>
+const T& latest_self(const std::vector<PersonaStage>& stages, std::size_t active, std::optional<T> StageSelf::*field,
+                     const T& own) noexcept {
+  for (std::size_t i = stages.empty() ? 0 : std::min(active, stages.size() - 1); i > 0; --i) {
+    if (stages[i].self && ((*stages[i].self).*field)) return *((*stages[i].self).*field);
+  }
+  return own;
+}
 }  // namespace
 
 const std::string& Persona::seen_as_at(std::size_t active) const {
   return latest_text(record, active, "seen_as", seen_as);
+}
+
+Register Persona::reg_at(std::size_t active) const noexcept { return latest_self(stages, active, &StageSelf::reg, reg); }
+
+std::uint8_t Persona::words_at(std::size_t active) const noexcept {
+  return latest_self(stages, active, &StageSelf::reply_words_max, reply_words_max);
+}
+
+const std::vector<std::string>& Persona::deflections_at(std::size_t active) const noexcept {
+  return latest_self(stages, active, &StageSelf::deflections, deflections);
+}
+
+const std::vector<std::string>& Persona::openers_at(std::size_t active) const noexcept {
+  return latest_self(stages, active, &StageSelf::openers, openers);
+}
+
+const std::vector<Tic>& Persona::tics_at(std::size_t active) const noexcept {
+  return latest_self(stages, active, &StageSelf::tics, tics);
+}
+
+std::vector<std::string> Persona::subjects_at(std::size_t active) const {
+  const auto listed = [](const nlohmann::json& of) {
+    std::vector<std::string> out;
+    if (const auto s = of.find("subjects"); s != of.end() && s->is_array()) {
+      for (const auto& x : *s) {
+        if (x.is_string()) out.push_back(x.get<std::string>());
+      }
+    }
+    return out;
+  };
+  if (layer && layer->fields.contains("subjects")) return listed(layer->fields);
+  return latest_self(stages, active, &StageSelf::subjects, listed(record));
 }
 
 std::vector<std::string> Persona::names() const {
@@ -755,16 +889,28 @@ std::vector<std::string> Persona::seed_at(std::size_t active, std::string_view k
 }
 
 namespace {
+// The entry of a record's table that is of the kind asked for, null where there is none: never a throw.
+template <typename T>
+const T* entry(const nlohmann::json* table, const char* key) noexcept {
+  const auto* of = table == nullptr ? nullptr : table->get_ptr<const nlohmann::json::object_t*>();
+  if (of == nullptr) return nullptr;
+  const auto it = of->find(key);
+  if (it == of->end()) return nullptr;
+  if constexpr (std::is_same_v<T, nlohmann::json>) return &it->second;
+  else return it->second.template get_ptr<const T*>();
+}
 // A yes or no of `[awareness]`; `unset` where the record has none.
 bool awareness_flag(const nlohmann::json& record, const char* key, bool unset) noexcept {
-  const auto aw = record.find("awareness");
-  if (aw == record.end() || !aw->is_object()) return unset;
-  const auto it = aw->find(key);
-  return it == aw->end() || !it->is_boolean() ? unset : it->get<bool>();
+  const bool* is = entry<bool>(entry<nlohmann::json>(&record, "awareness"), key);
+  return is == nullptr ? unset : *is;
 }
 }  // namespace
 
 bool Persona::sees() const noexcept { return awareness_flag(record, "sight", true); }
+
+bool Persona::shut_in(std::size_t stage) const noexcept {
+  return presence && !presence->witnesses && presence->at(*this, stage);
+}
 
 bool Persona::tells_dead() const noexcept { return awareness_flag(record, "tells_dead", false); }
 

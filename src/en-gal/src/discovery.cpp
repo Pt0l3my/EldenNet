@@ -414,22 +414,23 @@ Expected<Discovery, SchemaErrors> discover(SysLayer& sys, const Gated& gated, st
   r.ready = true;
   for (const Item i : kAllItems) {
     if (roles::info(i).required && needed(i) && !item_ok(i)) {
+      r.items[roles::index(i)].lacking = true;
       r.ready = false;
-      r.failure = "a required item is missing";
+      r.failure = "item_missing";
     }
   }
   if (r.ready && !own_thread && (!d.layout().task() || d.layout().task()->partial || d.bound().boot_gap())) {
     r.ready = false;
-    r.failure = "the layout's task, or the task hub's group table, is incomplete";
+    r.failure = "task_incomplete";
   }
   if (r.ready && !own_thread && rtti_missing[static_cast<std::size_t>(Cls::TaskHub)]) {
     r.ready = false;
-    r.failure = "the task hub's RTTI is not in the image";
+    r.failure = "hub_rtti";
   }
   for (const Group g : {Group::Session, Group::World, Group::Player}) {
     if (r.ready && !d.has(g)) {
       r.ready = false;
-      r.failure = "a structural group cannot run on this image and layout";
+      r.failure = "group_missing";
     }
   }
   r.pass_us = sys.now_us() - t0;

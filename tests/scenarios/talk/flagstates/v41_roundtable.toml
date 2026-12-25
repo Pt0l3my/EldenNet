@@ -1,0 +1,11 @@
+# A flag state of V41's talks (docs/lore/reviews/V41 on docs/lore): the first hours.
+# Invented test data, our own; an alias not listed reads false.
+schema = 1
+state = "v41_roundtable"
+journey = 1
+region = "roundtable"
+reached = ["limgrave", "stormhill", "stormveil", "roundtable"]
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true

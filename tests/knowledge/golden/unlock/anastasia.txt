@@ -13,17 +13,25 @@ known topic rumour s0 text lore.beasts.horrors.iron_women
 known topic rumour s0 text lore.beasts.horrors.tree_serpents
     Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
     sores.
+known topic rumour s0 text lore.beasts.vermin.pests
+    Pale creatures like prawns as tall as a man crawl about the lands touched by the scarlet rot, with spears in their
+    many arms. They make those spears themselves, so they are no mere beasts.
 known topic rumour s0 text lore.figures.as_found.tanith
-    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
-    silent knight beside her.
+    The lady of Volcano Manor, masked and dressed in white silk, has long received the Tarnished who came to her house
+    as guests, gracious to each, with a silent knight beside her.
 known topic rumour s0 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
+known topic rumour s0 text lore.figures.carian.loretta
+    Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
+    find a home for the albinaurics.
 known topic rumour s0 text lore.figures.golden_lineage.radagon
     Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
     Godfrey was sent away.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say. Some say that he is dead.
+known topic rumour s0 text lore.figures.golden_lineage.radagon#lord
+    Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#why
     Why Radagon left Rennala, no one has ever learnt. Some say that he loved the queen in the capital more.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#statue
@@ -31,6 +39,11 @@ known topic rumour s0 text lore.figures.golden_lineage.radagon#statue
     it was, no one tells.
 known topic rumour s0 text lore.figures.golden_lineage.radagon_champion
     Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
+known topic rumour s0 text lore.figures.redmane.radahn#strongest
+    Of the demigods who went to war over the shards, most who tell of it call Radahn the strongest.
+known topic rumour s0 text lore.figures.the_hold.vyke
+    Vyke sat at the Roundtable once, and is still counted the Tarnished who came nearest to the throne. He left one day
+    and told nobody why.
 known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars
     Godfrey's host never lost a battle. His last war ended in the west of Caelid, and it was there that his grace began
     to fade.
@@ -44,6 +57,9 @@ known topic rumour s0 text lore.peoples.albinaurics.made_folk#scorned
 known topic rumour s0 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
     the use of their legs.
+known topic rumour s0 text lore.peoples.ancients.stone_lords
+    There are a few very tall people with skin of stone, pale or dark, of an ancient race. They are said to have come to
+    life when a star fell, long ago. Their sorcery pulls at the weight of things.
 known topic rumour s0 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 known topic rumour s0 text lore.peoples.invaders.bloody_fingers
@@ -57,9 +73,15 @@ known topic rumour s0 text lore.peoples.invaders.bloody_fingers#nobles
     Hooded nobles serve the lord of blood as well. They spring up out of a stain of blood on the ground.
 known topic rumour s0 text lore.peoples.jars.living_jars#potentate
     Living jars like to have a potentate to look after them, and they are choosy: the hands must be smooth.
+known topic rumour s0 text lore.peoples.merchants.bell_hunter
+    Someone hunts merchants for their bells. He comes by night to huts that stand alone: a huge man in armour, whose
+    sword strikes from farther off than any sword should.
+known topic rumour s0 text lore.peoples.soldiery.militia
+    The vulgar militia are small people, scorned for it, who took up arms to earn a living. They watch over old
+    battlefields and forbidden ground, lie in wait, and cut with jagged blades.
 known topic rumour s0 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
+    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
+    leaf the whole year, with windmill villages and old battlefields.
 known topic rumour s0 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
     cliffs north of Liurnia's lake.
@@ -68,6 +90,14 @@ known topic rumour s0 text lore.places.altus.plateau#dominula
     warned away.
 known topic rumour s0 text lore.places.altus.plateau#second_church
     The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
+known topic rumour s0 text lore.places.altus.plateau#lux
+    The Lux Ruins lie by the western cliffs of the Altus Plateau, in country that swarms with demi-humans.
+known topic rumour s0 text lore.places.altus.plateau#wyndham
+    The Wyndham Ruins lie at the foot of Mount Gelmir, half sunk in water, and the dead rise there.
+known topic rumour s0 text lore.places.altus.plateau#stormcaller
+    The Stormcaller Church stands on the Altus Plateau, in country where lightning strikes again and again.
+known topic rumour s0 text lore.places.altus.plateau#woodfolk
+    The Woodfolk Ruins stand near the lesser Erdtree of the Altus Plateau, and things with worms for a face roam them.
 known topic rumour s0 text lore.places.liurnia.church_of_vows#dew
     Who wants a wrong forgiven brings celestial dew to the Church of Vows and bathes in the water there. The champion
     who wed the queen did so once, and those who were wronged let their grudge go.
@@ -96,15 +126,30 @@ known topic rumour s0 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
+known topic rumour s0 text lore.powers.grace.tarnished#eyes
+    Grace once showed as a touch of gold in the eyes of the land's people. When it was taken from the Tarnished's
+    forebears, their eyes went dull.
 known topic rumour s0 text lore.things.arms.storied
     A few arms have a tale of their own: the sword of Castle Morne, made of a whole clan's blades; the headsman's sword
     of House Marais; one hewn from a ruin that fell out of the sky.
+known topic rumour s0 text lore.things.crafts.thrown#holy_water
+    The Golden Order's faithful bless pots of water for use against those who live in death. One felled by such a pot
+    does not rise again.
 known topic rumour s0 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
+known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
+    Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind. Several
+    lie at the top of the lone towers that people call rises.
 known topic fact s0 text lore.beasts.horrors.creeping_hands
     About Caria Manor, and in other lonely places, great severed hands go about on their own fingers. The small ones
     come in numbers, and the largest could hold a man.
+known topic fact s0 text lore.beasts.horrors.tree_wardens
+    By many of the minor Erdtrees stands a huge, headless thing like a walking tree stump, with a great staff. It
+    strikes down whoever comes to the tree. Fire hurts it most.
+known topic fact s0 text lore.beasts.horrors.poison_flowers
+    Great flowers that feed on flesh grow in ruins and wet woods, with small ones creeping about them. They scatter a
+    poison dust, and fire is the best thing against them.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows
     Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
@@ -113,6 +158,8 @@ known topic fact s0 text lore.beasts.shore_and_marsh.shallows#tubes
     Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow.
 known topic fact s0 text lore.beasts.vermin.scarabs
     Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when caught.
+known topic fact s0 text lore.beasts.wolves_and_hounds.lions
+    Old lions are kept to guard castles and forts, with a blade bound to one paw. They are quicker than they look.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs
@@ -143,6 +190,12 @@ known topic fact s0 text lore.customs.faith.churches#priests
     Most churches have no priest now, and stand open to whoever passes.
 known topic fact s0 text lore.customs.oaths.signs
     A sign of gold left on the ground calls the one who left it to fight at the finder's side, for that one fight.
+known topic fact s0 text lore.customs.oaths.signs#messages
+    Tarnished leave words on the ground for one another, written with a withered finger. Some are a help to whoever
+    comes after, and some are a cruel joke.
+known topic fact s0 text lore.customs.oaths.signs#stains
+    Where a Tarnished has died, a stain of blood may stay on the ground. Whoever touches it sees a shade act out how
+    they fell.
 known topic fact s0 text lore.customs.roads.night_roads
     Few travel the roads by night: worse things are abroad then than by day.
 known topic fact s0 text lore.customs.roads.night_roads#riders
@@ -156,8 +209,8 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#carried
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
 known topic fact s0 text lore.figures.as_found.iji
-    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
-    courteously told strangers to keep away from the manor.
+    A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor. He has worked many
+    a traveller's arms, and courteously told strangers to keep away from the manor.
 known topic fact s0 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 known topic fact s0 text lore.figures.as_found.thops
@@ -220,6 +273,12 @@ known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
     at anything.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#cuckoos
     The academy's soldiers are called Cuckoos. In the war they answered to nobody for what they did in Liurnia.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#battlemages
+    When the academy shut its gates in the war, only its battlemages went out. Their sorceries are made for fighting:
+    one goes off like a cannon, another falls like a great hammer.
+known topic fact s0 text lore.peoples.sorcerers.joined
+    Great balls of stone faces drift about some ruins and lonely towers. They are slow, and cast sorceries from afar. A
+    hammer breaks them best.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy
@@ -292,9 +351,24 @@ known topic fact s0 text lore.places.liurnia.frenzy_tower#village
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 known topic fact s0 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
+known topic fact s0 text lore.places.liurnia.ruins
+    Old ruins stand in the shallows and along the shores of Liurnia's lake.
+known topic fact s0 text lore.places.liurnia.ruins#laskyar
+    The Laskyar Ruins stand in the southern shallows of Liurnia's lake: pillars and broken halls with water about them.
+known topic fact s0 text lore.places.liurnia.ruins#purified
+    The Purified Ruins stand near the east shore of Liurnia's lake, and soldiers hold them.
+known topic fact s0 text lore.places.liurnia.ruins#kingsrealm
+    The Kingsrealm Ruins lie in the north-west of Liurnia, near the road to Caria Manor.
+known topic fact s0 text lore.places.liurnia.ruins#converted
+    The Converted Tower stands past the marsh in the south-west of Liurnia, with its back wall broken down.
+known topic fact s0 text lore.places.liurnia.ruins#fringe
+    The Converted Fringe Tower stands at the edge of the cliffs in the far north-east of Liurnia.
+known topic fact s0 text lore.places.liurnia.ruins#lookout
+    A lookout tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and strikes
+    at whoever comes near.
 known topic fact s0 text lore.places.raya_lucaria.academy
-    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
-    academy's key.
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
+    to one who carries the academy's key.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -303,6 +377,9 @@ known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.erdtree.tree#within
     What lies within the Erdtree, no one on the road can say. Some say the souls of the dead.
+known topic fact s0 text lore.powers.erdtree.tree#keepers
+    Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let
+    nobody near.
 known topic fact s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic fact s0 text lore.powers.fingers.two_fingers#readers
@@ -348,6 +425,9 @@ known topic fact s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic fact s0 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.powers.spirits.ashes#glovewort
+    What strengthens ashes is glovewort, a pale flower found growing among tombs. Common ashes take the grave kind. The
+    ashes of the renowned need ghost glovewort, and that is rarer.
 known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
 known topic fact s0 text lore.things.crafts.smithing#stones
@@ -358,11 +438,31 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.things.crafts.battle_arts#whetblades
+    An art of battle is set into a weapon with a whetstone knife. Finer ones, called whetblades, lie in old strongholds,
+    and give an edge another temper.
 known topic fact s0 text lore.things.crafts.poison_cure
     Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
 known topic fact s0 text lore.things.crafts.rot_cure
     The first touch of the scarlet rot can still be driven out, with a small remedy one swallows or with a prayer of
     flame.
+known topic fact s0 text lore.things.crafts.wounds
+    Some weapons do more than cut. A cold one chills a body until it weakens, another opens wounds that all at once run
+    with blood, and a few put a foe to sleep.
+known topic fact s0 text lore.things.crafts.wounds#cures
+    There is a remedy to swallow for most such ills, small balls of moss and herb: one sort for poison, others for
+    bleeding, for the cold and for sleep.
+known topic fact s0 text lore.things.crafts.grease
+    Fighters rub grease into a blade before a fight. One kind burns, others hold lightning, poison or holy light, and
+    none of them lasts long.
+known topic fact s0 text lore.things.crafts.thrown
+    Fighters who carry no bow throw small knives, curved kukris, or clay pots packed with fire. The pots for it are of a
+    strange clay that mends by itself after every break.
+known topic fact s0 text lore.things.crafts.tailoring
+    Armour and clothes can be altered with a tailor's tools, so that a cloak comes off or a helmet sits differently.
+    Tarnished see to it while they rest at grace.
+known topic fact s0 text lore.things.crafts.tailoring#soap
+    Mushrooms give a soap that takes off mud, blood and a little poison.
 known topic fact s0 text lore.things.flasks.tears
     A Tarnished carries flasks of red and blue tears, to close wounds and to restore spent strength, and resting at
     grace refills them.
@@ -374,6 +474,9 @@ known topic fact s0 text lore.things.from_the_land.fireflies
 known topic fact s0 text lore.things.keys_and_tokens.imp_seals
     Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is spent in the
     opening.
+known topic fact s0 text lore.things.keys_and_tokens.imp_seals#imbued
+    The gates on the hill of the Four Belfries want a stone key of another sort, one with a power set in it. Few of
+    those are left.
 known topic fact s0 text lore.things.wayside.map_pillars
     Tall slabs of stone stand by the roads, and at the foot of each a map of the country round about can be had.
 known topic fact s0 text lore.things.wayside.pointing_statues
@@ -393,12 +496,18 @@ known topic fact s0 text lore.things.wayside.golems
     stranger comes close.
 known topic fact s0 text lore.things.wayside.talismans
     Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead.
+known topic fact s0 text lore.things.wayside.talismans#twig
+    One talisman is a dry twig, held to come from the Erdtree. It breaks when its bearer dies, and their runes stay with
+    them.
 known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.
 known topic fact s0 text lore.things.wayside.sword_mounds
     Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and words on it
     say who fought there.
+known topic fact s0 text lore.things.wayside.marker_stones
+    Travellers leave glowing stones, called rainbow stones, along a path they mean to find again. One dropped over an
+    edge tells by its sound how deep the fall is.
 
 == anastasia @ after_mohg
 = as @ after_godrick
@@ -406,6 +515,9 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s2 v3 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 
@@ -415,6 +527,9 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s2 v3 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 
@@ -431,6 +546,9 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -445,6 +563,9 @@ known topic fact s0 text lore.things.wayside.sword_mounds
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon used to sleep.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -458,6 +579,9 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -469,6 +593,9 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -482,6 +609,9 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -505,6 +635,9 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -521,6 +654,9 @@ known topic fact s0 text lore.things.wayside.sword_mounds
     to guide her to a far light.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -531,6 +667,9 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

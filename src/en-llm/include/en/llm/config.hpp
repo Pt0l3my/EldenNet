@@ -90,6 +90,7 @@ struct SlotConfig {
 
 // The slots' names are en-proto's (llm.hpp): the core names the slot a request goes on.
 using en::proto::kActions;
+using en::proto::kBarkFight;
 using en::proto::kBarkLive;
 using en::proto::kBarkPool;
 using en::proto::kDecisions;
@@ -100,8 +101,8 @@ using en::proto::kSelftest;
 using en::proto::kVision;
 
 // Every slot, in ARCH §11.4's order: a constant, so no static object is made or destroyed for it (ARCH §3.1, §1.7).
-inline constexpr std::array<std::string_view, 7> kKnownSlots = {kDialogue, kBarkLive, kBarkPool, kMemory,
-                                                                kSelftest, kDraft,    kDecisions};
+inline constexpr std::array<std::string_view, 8> kKnownSlots = {
+    kDialogue, kBarkLive, kBarkPool, kBarkFight, kMemory, kSelftest, kDraft, kDecisions};
 constexpr std::span<const std::string_view> known_slots() { return kKnownSlots; }
 SlotBudget default_budget(std::string_view slot);
 
@@ -135,7 +136,8 @@ struct Config {
   // Each reserved slot's models as the files name them (none where they name none): checked, and used by nothing yet.
   std::map<std::string, std::vector<ModelRef>, std::less<>> reserved;
   // The slots with no model of their own, from the preset or [slots.*], and the slot each borrows its models from
-  // (ARCH §11.4: decisions bark_live's, every other dialogue's): what the AI pages call "Same as Conversation".
+  // (ARCH §11.4: decisions bark_live's, bark_fight bark_pool's, every other dialogue's): what the AI pages call "Same as
+  // Conversation".
   std::map<std::string, std::string, std::less<>> borrowed;
   // The slots whose table of their own under [slots.*] (a job's pick from the pages, or the player's own entry) gives a
   // `provider` or a `model`: what AI › Models and servers counts as the job's own provider and model, changed from the preset's

@@ -17,7 +17,8 @@ first conversation.
 - Each of them has a profile EldenNet wrote in its own words, and knows what anyone would know on first meeting them.
   [Spoilers: how EldenNet keeps them](doc:spoilers) says more.
 - You can add notes of your own on how a character speaks, on the same page under **Your notes**.
-- Conversation is in text, in a box on screen. Characters only talk: they take no other action.
+- Conversation is in text. You write in a box on screen, and what characters say stands over their heads. Characters
+  only talk: they take no other action.
 - EldenNet reads the game and never changes it. It writes nothing into the game, and it never edits your saves.
 
 ## What it does not do yet
@@ -51,8 +52,8 @@ first conversation.
    PC of your home, give its address, as the server shows it: it takes no key.
 5. Under **Who does what**, your provider does every job already: give a job to another one where you like. Then press
    **Try every job**. It takes about ten seconds, and says for each job whether its answers come, and how quickly.
-6. Under **Combat lines**, press **Write lines now** to have what fighters say in a fight written ahead, or skip the
-   step: EldenNet also has new ones written while you rest. **Finish** ends the setup.
+6. **Combat lines** needs nothing from you: in a fight near you, one fighter at a time says a new line. **Write lines
+   now** has more written ones made for when an answer comes too late. **Finish** ends the setup.
 7. Load your character. When the menu's lamp reads **Ready to talk**, walk up to one of those on Characters › Named
    NPCs. When you are close, a hint shows the talk key: press **B**, type your line and press **Enter**. **Esc**
    closes the box. On a pad, hold D-pad Up and press View: [Keys and pad](doc:keys#Typing on a pad) says how to type.

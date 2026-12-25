@@ -10,6 +10,11 @@
 known topic fact s0 text lore.beasts.horrors.star_beasts
     Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
     them without a touch.
+known topic fact s0 text lore.beasts.vermin.pests
+    Pale creatures like prawns as tall as a man crawl about the lands touched by the scarlet rot, with spears in their
+    many arms. They make those spears themselves, so they are no mere beasts.
+known topic fact s0 text lore.beasts.wolves_and_hounds.lions
+    Old lions are kept to guard castles and forts, with a blade bound to one paw. They are quicker than they look.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs
@@ -34,7 +39,8 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#carried
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
 known topic fact s0 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, in a ragged pointed hood, loud and blunt, has long spoken for Redmane Castle to
+    whoever reaches it.
 known topic fact s0 text lore.figures.as_found.miriel
     The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
 known topic fact s0 text lore.figures.as_found.gowry
@@ -50,13 +56,20 @@ known topic fact s0 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 known topic fact s0 text lore.figures.golden_lineage.malenia#why
     Why Malenia came against Radahn was never made known. Some say she wanted his Great Rune.
+known topic fact s0 text lore.figures.golden_lineage.malenia#unbeaten
+    As the tale has it, nobody ever beat Malenia with the sword. Even Radahn only fought her to a draw.
 known topic fact s0 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 known topic fact s0 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
+known topic fact s0 text lore.figures.redmane.radahn#strongest
+    Of the demigods who went to war over the shards, most who tell of it call Radahn the strongest.
 known topic fact s0 text lore.figures.redmane.radahn#stars
     The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
+known topic fact s0 text lore.figures.redmane.oneil
+    O'Neil commanded men who had been sent away in punishment, in the war in Caelid. His lord fled and he did not. He
+    was last seen with his standard, in the swamp of Aeonia.
 known topic fact s0 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -76,6 +89,9 @@ known topic fact s0 text lore.history.shattering.war#since_the_war
     The war of the Shattering is long past, and yet many of its soldiers still stand where it left them.
 known topic fact s0 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
+known topic fact s0 text lore.peoples.ancients.stone_lords
+    There are a few very tall people with skin of stone, pale or dark, of an ancient race. They are said to have come to
+    life when a star fell, long ago. Their sorcery pulls at the weight of things.
 known topic fact s0 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 known topic fact s0 text lore.peoples.homelands.this_land
@@ -94,9 +110,18 @@ known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
     at anything.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#cuckoos
     The academy's soldiers are called Cuckoos. In the war they answered to nobody for what they did in Liurnia.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#battlemages
+    When the academy shut its gates in the war, only its battlemages went out. Their sorceries are made for fighting:
+    one goes off like a cannon, another falls like a great hammer.
 known topic fact s0 text lore.peoples.sorcerers.crystal_folk
     Crystalians are people of living crystal, few and silent, met in caves and mines. A blade slides off them, and a
     hammer cracks them.
+known topic fact s0 text lore.peoples.sorcerers.joined
+    Great balls of stone faces drift about some ruins and lonely towers. They are slow, and cast sorceries from afar. A
+    hammer breaks them best.
+known topic fact s0 text lore.peoples.sorcerers.joined#seed
+    The primeval current is a forbidden branch of sorcery. Some who follow it join many sorcerers into one body, to make
+    the seed of a star.
 known topic fact s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text lore.places.caelid.rot_country#beasts
@@ -142,8 +167,8 @@ known topic fact s0 text lore.places.liurnia.lake_country
 known topic fact s0 text lore.places.liurnia.lake_country#academy
     An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
 known topic fact s0 text lore.places.raya_lucaria.academy
-    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
-    academy's key.
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
+    to one who carries the academy's key.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -152,6 +177,9 @@ known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.erdtree.tree#within
     What lies within the Erdtree, no one on the road can say. Some say nothing but light.
+known topic fact s0 text lore.powers.erdtree.tree#keepers
+    Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let
+    nobody near.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
@@ -199,6 +227,9 @@ known topic fact s0 text lore.powers.sorcery.teachers
     Sorceries and incantations are learned from those who teach them, for a price in runes.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
     Some teachers can read an old scroll or a prayer book that is brought to them, and then teach what is written in it.
+known topic fact s0 text lore.things.keys_and_tokens.memory_stones
+    Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind. Several
+    lie at the top of the lone towers that people call rises.
 known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.
@@ -206,8 +237,8 @@ known topic rumour s0 text lore.beasts.horrors.creeping_hands
     About Caria Manor, and in other lonely places, great severed hands go about on their own fingers. The small ones
     come in numbers, and the largest could hold a man.
 known topic rumour s0 text lore.figures.as_found.seluvis
-    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
-    to him.
+    A preceptor in sorcery, a haughty man in a wide hat, has long kept one of the three towers behind Caria Manor, and
+    has looked down on whoever came to him.
 known topic rumour s0 text lore.figures.as_found.thops
     A poor scholar has long sat in the ruined Church of Irith, near the lake's south shore, asking travellers for a
     spare key to his academy.
@@ -228,6 +259,9 @@ known topic rumour s0 text lore.peoples.ancients.night_folk
 known topic rumour s0 text lore.peoples.ancients.night_folk#lord
     The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver
     that takes shapes.
+known topic rumour s0 text lore.peoples.ancients.night_folk#larval
+    At the heart of such living silver sits a thing called a larval tear, half matter and half creature. The academy's
+    queen is said to need one to make a person anew.
 known topic rumour s0 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
@@ -263,6 +297,8 @@ known topic rumour s0 text lore.places.limgrave.east_woods#beasts
     Bears live in the Mistwood, and worse.
 known topic rumour s0 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
+known topic rumour s0 text lore.places.limgrave.east_woods#ruins
+    The Mistwood Ruins lie deep in the Mistwood, half swallowed by the trees.
 known topic rumour s0 text lore.places.limgrave.church
     The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
 known topic rumour s0 text lore.places.limgrave.church#anvil
@@ -320,6 +356,8 @@ known topic rumour s0 text lore.powers.sorcery.first_masters
     and the academy put them out.
 known topic rumour s0 text lore.powers.sorcery.cast_out
     The academy has put out some of its own masters for what they went looking for in their studies.
+known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
+    Memory stones are told to be splinters of a black moon that hung over the city of the night people.
 
 == therolina @ after_mohg
 = as @ after_godrick
@@ -335,6 +373,9 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s2 v3 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
@@ -358,6 +399,9 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s2 v3 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
@@ -392,6 +436,9 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
 = as @ after_godrick
 - known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -415,6 +462,9 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 v3 lore.powers.grace.road#on
@@ -435,6 +485,9 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
 = as @ after_godrick
 - known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -456,6 +509,9 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 v3 lore.powers.grace.road#on
@@ -474,6 +530,9 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic fact s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -507,6 +566,9 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
     ended him.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 v3 lore.powers.grace.road#on
@@ -525,6 +587,9 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic fact s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
@@ -535,6 +600,9 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
 = as @ after_godrick
 - known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
++ known topic fact s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

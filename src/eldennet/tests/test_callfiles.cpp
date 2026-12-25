@@ -20,6 +20,7 @@ namespace {
 
 constexpr std::string_view kKey = "lantern-key-of-the-tests";  // invented, and shaped like no real key
 constexpr std::string_view kWhen = "2026-12-24 21:04:05.123";
+constexpr std::string_view kBuild = "0.1.0-prealpha.3";
 
 std::string scrub(std::string_view text) {
   std::string out(text);
@@ -85,9 +86,10 @@ proto::LlmEvent ended(proto::RequestId id, std::string raw) {
 
 TEST_CASE("call files: a request as it went out and its answer as it came, paired by the request's id") {
   const core::CallRecord calls = with_reply(7);
-  const json sent = object_of(request_entry(calls, scrub, kWhen, 1200, 7, 0, info("invented-cloud", "invented-model"),
+  const json sent = object_of(request_entry(calls, scrub, kBuild, kWhen, 1200, 7, 0, info("invented-cloud", "invented-model"),
                                             body("invented-model", "Where does the road go?")));
   CHECK(sent["request"] == 7);
+  CHECK(sent["eldennet"] == "0.1.0-prealpha.3");  // each entry says which build it is from
   CHECK(sent["attempt"] == 1);
   CHECK(sent["t"] == 1200);
   CHECK(sent["purpose"] == proto::to_string(proto::CallPurpose::Reply));
@@ -96,8 +98,9 @@ TEST_CASE("call files: a request as it went out and its answer as it came, paire
   CHECK_FALSE(sent.contains("backup"));
   CHECK(sent["body"] == json::parse(body("invented-model", "Where does the road go?")));  // nothing to mask: as sent
 
-  const json came = object_of(reply_entry(calls, scrub, kWhen, 2100, ended(7, "Recall: none\nDown to the shore.")));
+  const json came = object_of(reply_entry(calls, scrub, kBuild, kWhen, 2100, ended(7, "Recall: none\nDown to the shore.")));
   CHECK(came["request"] == 7);
+  CHECK(came["eldennet"] == "0.1.0-prealpha.3");
   CHECK(came["speaker"] == "Old Lamplighter");
   CHECK(came["content"] == "Recall: none\nDown to the shore.");
   CHECK(came["reasoning"] == "An invented plan.");
@@ -108,10 +111,42 @@ TEST_CASE("call files: a request as it went out and its answer as it came, paire
   CHECK_FALSE(came.contains("attempts"));       // one attempt that went well says nothing more
 }
 
+TEST_CASE("call files: the game's own lines that a prompt carries stand in neither the entry nor the calls' view") {
+  const std::string lines = "The miller's ford is lost. He said \"never again\", and went.";
+  core::CallRecord calls;
+  calls.note(core::CallNote{core::CallNote::What::Sent, 7, 1, 1, "dialogue", "Old Lamplighter", lines}, 1000);
+  calls.note(core::CallNote{core::CallNote::What::Sent, 8, 1, 1, "dialogue", "Old Lamplighter", {}}, 1000);
+  CHECK(calls.game_words(7) == lines);
+  CHECK(calls.game_words(8).empty());  // the same reply's next request, without them
+  CHECK(calls.view().rows.at(0).text.empty());
+  const auto entry_of = [&calls](proto::RequestId id, std::string_view line) {
+    return request_entry(calls, scrub, kBuild, kWhen, 1200, id, 0, info("invented-cloud", "invented-model"),
+                         body("invented-model", line));
+  };
+  const std::string task =
+      "You have this to tell the Tarnished: \"The miller's ford is lost. He said 'never again', and went.\" Answer.";
+  json sent = object_of(entry_of(7, task));
+  CHECK(sent["body"]["messages"][1]["content"][0]["text"] ==
+        "You have this to tell the Tarnished: \"[a line of the game's own, left out]\" Answer.");
+  CHECK(sent["body"]["messages"][0]["content"] == "You are an invented lamp-keeper.\nSpeak plainly.");
+  CHECK(object_of(entry_of(8, task))["body"] == json::parse(body("invented-model", task)));  // it was told of none
+  // Not as they were given (a template that turns them round): the message goes whole.
+  const std::string turned = entry_of(7, "Tell this: THE MILLER'S FORD IS LOST.");
+  CHECK(turned.find("FORD") == std::string::npos);
+  CHECK(object_of(turned)["body"]["messages"][1] ==
+        json{{"role", "user"}, {"content", "[a line of the game's own, left out]"}});
+  // A body that is no object, or has no messages: nothing of it.
+  for (const std::string_view odd : {"The miller's ford is lost.", R"({"prompt": "The miller's ford is lost."})"}) {
+    const std::string text = request_entry(calls, scrub, kBuild, kWhen, 1200, 7, 0, info("p", "m"), odd);
+    CHECK(text.find("miller") == std::string::npos);
+    CHECK(object_of(text)["body"] == "[a line of the game's own, left out]");
+  }
+}
+
 TEST_CASE("call files: the names read for what was typed stand with the request, masked as it is (Lore's B87)") {
   core::CallRecord calls = with_reply(7);
   const auto entry_now = [&calls] {
-    return object_of(request_entry(calls, scrub, kWhen, 1200, 7, 0, info("invented-cloud", "invented-model"),
+    return object_of(request_entry(calls, scrub, kBuild, kWhen, 1200, 7, 0, info("invented-cloud", "invented-model"),
                                    body("invented-model", "Who is malania?")));
   };
   CHECK_FALSE(entry_now().contains("names_read"));
@@ -120,13 +155,13 @@ TEST_CASE("call files: the names read for what was typed stand with the request,
   }
   CHECK(entry_now()["names_read"] == json::array({json{{"typed", "malania"}, {"read_as", "malenia"}},
                                                   json{{"typed", "[path]"}, {"read_as", "radahn"}}}));
-  const json came = object_of(reply_entry(calls, scrub, kWhen, 2100, ended(7, "Down to the shore.")));
+  const json came = object_of(reply_entry(calls, scrub, kBuild, kWhen, 2100, ended(7, "Down to the shore.")));
   CHECK_FALSE(came.contains("names_read"));  // said once, beside what was sent
 }
 
 TEST_CASE("call files: the request's fields stay in their order, the pairing first") {
   const core::CallRecord calls = with_reply(7);
-  const std::string text = request_entry(calls, scrub, kWhen, 1200, 7, 1, info("invented-cloud", "invented-model"),
+  const std::string text = request_entry(calls, scrub, kBuild, kWhen, 1200, 7, 1, info("invented-cloud", "invented-model"),
                                          body("invented-model", "Where?"));
   CHECK(text.find("\"request\": 7") < text.find("\"attempt\": 2"));
   CHECK(text.find("\"attempt\": 2") < text.find("\"purpose\""));
@@ -137,9 +172,9 @@ TEST_CASE("call files: whole, however long, where the page would cut") {
   const core::CallRecord calls = with_reply(7);
   std::string line;
   while (line.size() < 2 * proto::kPayloadMessagesMax) line += "A long road, and a lamp at each bend of it. ";
-  const json sent = object_of(request_entry(calls, scrub, kWhen, 0, 7, 0, info("p", "m"), body("m", line)));
+  const json sent = object_of(request_entry(calls, scrub, kBuild, kWhen, 0, 7, 0, info("p", "m"), body("m", line)));
   CHECK(sent["body"]["messages"][1]["content"][0]["text"] == line);
-  const json came = object_of(reply_entry(calls, scrub, kWhen, 0, ended(7, line)));
+  const json came = object_of(reply_entry(calls, scrub, kBuild, kWhen, 0, ended(7, line)));
   CHECK(came["content"] == line);
 }
 
@@ -148,13 +183,13 @@ TEST_CASE("call files: keys, paths, addresses and SteamIDs are masked, the name 
   // The SteamID is made of its own prefix and a run of ones.
   const std::string steam = std::string("7656119") + std::string(10, '1');
   const std::string line = "Wren of the Fen says " + std::string(kKey) + " at \\\\nas\\models\\wren.gguf by http://127.0.0.1:8080/v1 as " + steam;
-  const std::string text = request_entry(calls, scrub, kWhen, 0, 7, 0, info("p", "\\\\nas\\models\\wren.gguf"),
+  const std::string text = request_entry(calls, scrub, kBuild, kWhen, 0, 7, 0, info("p", "\\\\nas\\models\\wren.gguf"),
                                          body("\\\\nas\\models\\wren.gguf", line));
   const json sent = object_of(text);
   CHECK(sent["body"]["model"] == std::string(proto::kPathMask));
   CHECK(sent["body"]["messages"][1]["content"][0]["text"] ==
         "Wren of the Fen says [key] at [path] by [address] as [SteamID]");
-  const std::string back = reply_entry(calls, scrub, kWhen, 0, ended(7, line));
+  const std::string back = reply_entry(calls, scrub, kBuild, kWhen, 0, ended(7, line));
   CHECK(object_of(back)["content"] == "Wren of the Fen says [key] at [path] by [address] as [SteamID]");
   for (const std::string& t : {text, back}) {
     CHECK(t.find(kKey) == std::string::npos);
@@ -175,7 +210,7 @@ TEST_CASE("call files: a failed answer says each attempt's error, never the serv
   second.error = proto::ErrorClass::Server;
   second.http_status = 503;
   e.chat->attempts.push_back(second);
-  const std::string text = reply_entry(calls, scrub, kWhen, 0, e);
+  const std::string text = reply_entry(calls, scrub, kBuild, kWhen, 0, e);
   const json came = object_of(text);
   CHECK(came["error"] == proto::to_string(proto::ErrorClass::FirstTokenTimeout));
   REQUIRE(came["attempts"].size() == 2);
@@ -196,7 +231,7 @@ TEST_CASE("call files: a decision's pick, and nothing for what is no request's e
   pick.provider = "invented-home";
   pick.model = "invented-small";
   e.pick = pick;
-  const json came = object_of(reply_entry(calls, scrub, kWhen, 0, e));
+  const json came = object_of(reply_entry(calls, scrub, kBuild, kWhen, 0, e));
   CHECK(came["pick"] == "B");
   CHECK(came["task"] == "addressee");
   CHECK(came["picked_by_rules"] == false);
@@ -206,7 +241,7 @@ TEST_CASE("call files: a decision's pick, and nothing for what is no request's e
     other.kind = k;
     other.id = 9;
     other.text = "streamed";
-    CHECK(reply_entry(calls, scrub, kWhen, 0, other).empty());
+    CHECK(reply_entry(calls, scrub, kBuild, kWhen, 0, other).empty());
   }
-  CHECK(reply_entry(calls, scrub, kWhen, 0, proto::LlmEvent{}).empty());
+  CHECK(reply_entry(calls, scrub, kBuild, kWhen, 0, proto::LlmEvent{}).empty());
 }

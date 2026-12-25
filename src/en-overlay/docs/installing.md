@@ -35,13 +35,17 @@ asks its questions and reports problems in small dialogs. In order, it:
 7. starts the game offline without Easy Anti-Cheat, and loads EldenNet into it;
 8. stays in the background as the crash watcher until the game ends.
 
+> **Note.** Windows may stop the first start with "Windows protected your PC". It says so of any program that carries
+> no bought certificate, and EldenNet has none. Go on only with a download from EldenNet's own page on GitHub: choose
+> **More info**, then **Run anyway**.
+
 To start offline without Easy Anti-Cheat, the launcher writes a small file, `steam_appid.txt`, beside the game, and
 removes it once the game's window shows. If you play with others online again, start the game from Steam as usual.
 
 > **Note.** The game started this way cannot reach FromSoftware's servers. Never take a save you played with mods
 > into online play. EldenNet's backups are copies of your saves, not a separate save.
 
-Each problem the launcher reports has its own code, E01 to E12:
+Each problem the launcher reports has its own code, such as E05:
 [Troubleshooting](doc:troubleshooting#The launcher's messages) lists them. The launcher's options are under
 [Command-line tools](doc:troubleshooting#Command-line tools).
 
@@ -84,7 +88,9 @@ Close the game, then replace the files in `<EldenNet folder>` with the new downl
 overrides and backups are in `%APPDATA%\EldenNet`, so they stay as they are.
 
 When the game is patched, EldenNet may not know the new build yet. The launcher asks before it starts the game, and
-EldenNet then stays inactive until an update adds that build. The game itself runs as usual.
+EldenNet then stays inactive until an update adds that build. The game itself runs as usual. Such an update may be new
+tables alone, for the version of EldenNet you have: a download that holds one folder, `gal`. Close the game, delete the
+folder `gal` in `<EldenNet folder>` and put the new one in its place.
 
 ## Updating GraceUI
 

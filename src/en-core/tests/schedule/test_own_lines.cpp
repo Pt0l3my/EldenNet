@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "../identity/who_rig.hpp"
+#include "../conversation/fake_voice.hpp"
 #include "en/core/barks.hpp"
 #include "en/core/core.hpp"  // builtin_content
 #include "en/core/next_speaker.hpp"
@@ -45,6 +46,7 @@ struct Road {
   std::uint64_t epoch = 0;
   float dist = 40.0f;  // the persona from the Tarnished, along x
   bool second = false;  // the warden present too
+  bool absent = false;  // the keeper out of the snapshot
   bool twice = false;   // the second one is another body of the keeper's
   float dist2 = 40.0f;  // the warden from the Tarnished, along y
   bool decisions = false;  // the `decisions` slot usable
@@ -53,6 +55,8 @@ struct Road {
   bool ambient = true;  // false: the keeper's file gives it no idle remark of its own
   augur::Subject::Body body = augur::Subject::Body::Own;  // whether the keeper is there with one (O242)
   bool visiting = false;  // or visits the Tarnished with none (O245)
+  bool shut_in = false;   // or takes nothing in (O252)
+  bool both_with = false;     // the warden too travels along with none
   bool engaged = false;
   bool live = false;  // a call may go (L3 or above)
   bool conversation_open = false;
@@ -80,6 +84,8 @@ struct Road {
   std::vector<UnaskedTask> tasks;  // each live line's task, as its prompt got it
   const LightList* light = nullptr;  // the light check's keys (O224); null: off
   std::uint64_t next_event = 1;
+  std::optional<Voice> voice;  // both have one, where a case gives it (O260)
+  proto::SpeechNow aloud;
 
   Road() {
     ContentPack pack;
@@ -91,6 +97,12 @@ struct Road {
     p.stages.push_back(PersonaStage{});
     p.stages.back().id = "base";
     p.stages.back().when = "true";
+    for (const char* id : {"bereft", "after"}) {
+      p.stages.push_back(PersonaStage{});
+      p.stages.back().id = id;
+      p.stages.back().when = "true";
+    }
+    p.stages.back().self.emplace().subjects = {"the new wick", "a wick well cut", "wicks"};
     p.record = nlohmann::json{
         {"seed",
          {{"greet", {"Well met, traveller.", "The lamp is lit.", "Mind the road."}},
@@ -145,6 +157,7 @@ struct Road {
     a.on_screen = body == augur::Subject::Body::Own;
     a.body = body;
     a.visiting = visiting;
+    a.shut_in = shut_in;
     a.hostile = hostile;
     a.ambient = ambient;
     a.voice = true;
@@ -157,7 +170,7 @@ struct Road {
     a.stage = stage;
     a.approach = approach;
     a.engaged_last = engaged_last;
-    w.actors.push_back(a);
+    if (!absent) w.actors.push_back(a);
     if (second) {
       BarkActor b = a;
       b.handle = proto::ChrHandle{kWarden};
@@ -165,7 +178,9 @@ struct Road {
       b.pos = {0, dist2, 0};
       b.dist_m = dist2;
       b.on_screen = true;
-      b.body = augur::Subject::Body::Own;
+      b.body = both_with ? augur::Subject::Body::WithTarnished : augur::Subject::Body::Own;
+      b.shut_in = false;
+      if (both_with) b.on_screen = false;
       b.slots.profile = b.slots.type = "persona:warden_test";
       b.kind_key = "persona:warden_test";
       b.persona = 1;
@@ -235,7 +250,17 @@ struct Road {
     deeds.expire(now);
     in.own.deeds = &deeds;
     in.own.light = light;
+    if (voice) {
+      aloud.lines = voice->states(now);
+      in.own.voice = &aloud;
+      in.own.voiced = [](std::size_t persona) { return std::string(persona == 0 ? "keeper_test" : "warden_test"); };
+    }
     BarksOut out = barks.step(std::move(in), ctx);
+    if (voice) {
+      voice->take(out.own.voice, now);
+    } else {
+      CHECK(out.own.voice.empty());
+    }
     for (proto::DecisionPick& d : out.own.decided) decided.push_back(std::move(d));
     for (proto::LlmRequest& r : out.own.requests) requests.push_back(std::move(r));
     for (const proto::RequestId c : out.own.cancels) cancels.push_back(c);
@@ -523,6 +548,57 @@ TEST_CASE("own lines: a stage's own greeting is the fallback from that stage on;
   CHECK(b.page->text == "A word, traveller.");
 }
 
+TEST_CASE("own lines: a reply is read by the stage's own length and sayings (StageSelf), kept by the later stages") {
+  Persona p;
+  p.id = "keeper_test";
+  p.display_name_fallback = "Keeper";
+  p.reply_words_max = 18;
+  p.tics = {Tic{"By the wick.", 2}};
+  p.stages.resize(3);
+  p.stages[1].self.emplace();
+  p.stages[1].self->reply_words_max = 10;
+  p.stages[1].self->tics.emplace();
+  const OwnReading own = own_reading(p, 0, "Keeper");
+  CHECK(own.words == 18);
+  CHECK(own.tics == std::vector<std::string>{"By the wick."});
+  for (std::size_t i : {1, 2}) {
+    const OwnReading r = own_reading(p, i, "Keeper");
+    CHECK(r.words == 10);
+    CHECK(r.tics.empty());
+    CHECK(r.tic_max.empty());
+  }
+}
+
+TEST_CASE("own lines: a speaker out of sight for a moment keeps their line; one gone for longer loses it") {
+  Road r;
+  r.dist = 15.0f;
+  r.at(1000);
+  REQUIRE(r.count(BarkNote::What::Admitted) == 1);
+  r.absent = true;
+  r.at(1200);
+  r.at(1200 + kOwnAwayMs - 100);
+  CHECK(r.count(BarkNote::What::Dropped) == 0);
+  // Back again: the same line, asked for once, shows as they come near; the next absence is counted from its own start.
+  r.absent = false;
+  r.at(5400);
+  r.absent = true;
+  r.at(5600);
+  r.absent = false;
+  r.dist = 7.0f;
+  r.at(6000, {r.came_near()});
+  REQUIRE(r.page);
+  r.ack_page();
+  CHECK(r.count(BarkNote::What::Admitted) == 1);
+
+  Road gone;
+  gone.dist = 15.0f;
+  gone.at(1000);
+  gone.absent = true;
+  gone.at(1200);
+  gone.at(1200 + kOwnAwayMs);
+  CHECK(gone.count(BarkNote::What::Dropped, "gone") == 1);
+}
+
 TEST_CASE("own lines: a prepared line lives 30 s; unshown, ring entry asks nothing more until a line shows") {
   Road r;
   r.dist = 15.0f;
@@ -572,6 +648,16 @@ TEST_CASE("own lines: an autonomy remark on the tick within talk_m, a label and 
   CHECK(r.said[0].motive == augur::Motive::Autonomy);
   CHECK_FALSE(r.said[0].to_tarnished);
   CHECK_FALSE(r.barks.own().answer());  // a remark, not addressed: nothing to answer
+  // From a stage that has moved its thoughts on, they turn to that (Persona::subjects_at).
+  Road later;
+  later.live = true;
+  later.stage = 2;
+  later.dist = 6.0f;
+  later.spoke["greet_player"] = 900;
+  later.at(1000, {later.tick()});
+  REQUIRE(later.requests.size() == 1);
+  CHECK(std::get<proto::ChatRequest>(later.requests[0].body).messages.back().joined().find("wick") != std::string::npos);
+  CHECK(task.find("wick") == std::string::npos);
   // Below L3 autonomy has no seed: silence, its slot spent.
   Road q;
   q.dist = 6.0f;
@@ -1527,7 +1613,7 @@ TEST_CASE("own lines: one with no body is silent in a fight and while another ta
   CHECK(r.requests.size() == 1);
 }
 
-TEST_CASE("own lines: one who travels with the Tarnished remarks on a new land and on a talk just over, and no other") {
+TEST_CASE("own lines: one who travels with the Tarnished remarks on a new land and on a talk just over") {
   const auto land = [](Road& r) {
     r.moment(augur::PlaceEntered{7, {}}, "you just came with the Tarnished into Liurnia", "Liurnia");
   };
@@ -1577,22 +1663,78 @@ TEST_CASE("own lines: one who travels with the Tarnished remarks on a new land a
     r.at(1100);
     CHECK(r.requests.empty());
   }
-  SUBCASE("a person, or one at a grace: neither") {
+  SUBCASE("a person: neither; one at a grace: a land she is told of there, and never a talk") {
     for (const auto body : {augur::Subject::Body::Own, augur::Subject::Body::AtGrace}) {
       Road r;
       r.live = true;
       r.body = body;
       r.dist = 3.0f;
       r.at(900);
+      REQUIRE(r.requests.size() == 1);  // a greeting comes first, for the Tarnished has just come to them
+      CHECK(r.notes.back().trigger == "greet_player");
+      r.answer("There you are.");
+      r.at(1100, {r.came_near()});
+      REQUIRE(r.page);
+      r.ack_page();
+      r.now = 30000;
       land(r);
       talk(r);
-      r.at(1100);
+      r.at(30100);
+      bool told = false;
       for (const BarkNote& n : r.notes) {
-        CHECK(n.trigger != "new_land");
+        told = told || n.trigger == "new_land";
         CHECK(n.trigger != "talk_ended");
       }
+      CHECK(told == (body == augur::Subject::Body::AtGrace));
     }
   }
+}
+
+TEST_CASE("own lines: one who takes nothing in begins with a thought of her own, and with nothing that happens (O252)") {
+  Road r;
+  r.live = true;
+  r.body = augur::Subject::Body::WithTarnished;
+  r.shut_in = true;
+  r.dist = 0.0f;
+  r.beckon = Beckon{"base", "a word about the lamp"};
+  r.moment(augur::PlaceEntered{7, {}}, "you just came with the Tarnished into Liurnia", "Liurnia");
+  r.at(1100, {r.came_near()});
+  r.deed(true, {0});
+  r.at(2000);
+  r.at(3000);
+  CHECK(r.requests.empty());
+  CHECK(r.page == std::nullopt);
+  r.at(4000, {r.tick()});
+  REQUIRE(r.requests.size() == 1);
+  CHECK(r.notes.back().trigger == "autonomy");
+}
+
+TEST_CASE("own lines: two who travel along don't think aloud one upon the other (O252)") {
+  Road r;
+  r.live = true;
+  r.body = augur::Subject::Body::WithTarnished;
+  r.dist = r.dist2 = 0.0f;
+  r.second = r.both_with = true;
+  const auto theirs = [&] {
+    augur::Event e = r.tick();
+    std::get<augur::AutonomyTick>(e.kind).subject =
+        augur::ActorRef{augur::ActorRef::Kind::Persona, proto::ChrHandle{kWarden}, 1, 0};
+    return e;
+  };
+  r.at(1000);
+  r.at(2000, {r.tick()});
+  REQUIRE(r.requests.size() == 1);
+  r.answer("The roads are long, are they not?");
+  REQUIRE(r.page);
+  r.ack_page();
+  REQUIRE(r.said.size() == 1);
+  const Mono said = r.now;
+  r.at(said + 60'000, {theirs()});
+  CHECK(r.requests.size() == 1);
+  r.at(said + 119'000, {theirs()});
+  CHECK(r.requests.size() == 1);
+  r.at(said + 121'000, {theirs()});
+  CHECK(r.requests.size() == 2);
 }
 
 TEST_CASE("own lines: one who visits says what brought it, to the Tarnished, and nothing else unasked") {
@@ -1775,5 +1917,117 @@ TEST_CASE("own lines: a remark with two legal pairs is the next-speaker decision
     CHECK(r.count(BarkNote::What::Dropped, "decided:silence") == 1);
     r.at(3000);
     CHECK(r.requests.size() == 1);
+  }
+}
+
+TEST_CASE("own lines: said aloud: the voice is made as the line is ready, and its page stays as long as it speaks") {
+  Road r;
+  r.voice.emplace();
+  r.voice->ms_a_letter = 300;
+  r.at(1000);
+  r.dist = 15.0f;
+  r.at(1100);  // prepared, and its voice with it, well before the Tarnished is near
+  REQUIRE(r.voice->made == std::vector<std::string>{"Well met, traveller."});
+  CHECK(r.voice->who == std::vector<std::string>{"keeper_test"});
+  CHECK(r.voice->played.empty());
+  r.dist = 7.0f;
+  r.at(1200, {r.came_near()});
+  CHECK_FALSE(r.page);  // a moment for its sound
+  r.at(1300);
+  REQUIRE(r.page);
+  r.ack_page();
+  CHECK(r.voice->played.size() == 1);
+  const Mono end = r.now + 300 * solid("Well met, traveller.");
+  REQUIRE(end > r.now + r.page->hold_ms);  // longer than it takes to read
+  Mono t = r.now;
+  for (; r.page && t < 20000; t += 50) r.at(t + 50);
+  CHECK(r.now >= end + Voiced::kAfterMs - 50);  // a step's length: the last one that heard it
+  CHECK(r.now <= end + Voiced::kAfterMs + 50);
+  CHECK(r.voice->forgotten == 1);
+  CHECK_FALSE(r.voice->cut_short);
+}
+
+TEST_CASE("own lines: said aloud: a sound that comes late or never keeps no line back") {
+  for (const bool fails : {false, true}) {
+    CAPTURE(fails);
+    Road r;
+    r.voice.emplace();
+    r.voice->make_ms = 60000;
+    r.voice->fails = fails;
+    r.at(1000);
+    r.dist = 7.0f;
+    for (Mono t = 1100; !r.page && t < 9000; t += 100) r.at(t, {r.came_near()});
+    CHECK(r.now == (fails ? 1200 : 1200 + Voiced::kWaitMs));  // shown in the step after it was prepared, or a second later
+    r.ack_page();
+    const Mono shown = r.now;
+    const std::uint32_t hold = r.page->hold_ms;
+    for (Mono t = shown; r.page && t < 20000; t += 50) r.at(t + 50);
+    CHECK(r.now >= shown + hold);  // read in place of heard
+    CHECK(r.now <= shown + std::max<Mono>(hold, 1000 + Voiced::kWaitMs) + 100);
+    CHECK(r.voice->played.empty());
+  }
+}
+
+TEST_CASE("own lines: said aloud to another: its label stays with the voice, and the answer waits until it is said") {
+  Road r = pair_road();
+  r.voice.emplace();
+  r.voice->ms_a_letter = 300;
+  r.hear(kWarden, 1, std::nullopt, "The road is quiet tonight.", {0}, "Warden");
+  r.at(1100);
+  r.answer("Quiet roads make me uneasy.");
+  const auto shows = [&] {
+    for (Mono t = r.now; r.views.size() < 1 && t < 9000; t += 100) r.at(t + 100);
+    REQUIRE_FALSE(r.views.empty());
+  };
+  shows();
+  const Mono length = 300 * solid("Quiet roads make me uneasy.");
+  CHECK(r.views.back().hold_ms >= length + Voiced::kAfterMs);
+  r.ack_view();
+  const Mono shown = r.now;
+  CHECK(r.voice->played.size() == 1);
+  r.hear(kKeeper, 0, warden_ref(), "Quiet roads make me uneasy.", {1}, "Keeper", "Warden");
+  r.at(shown + 2500);
+  REQUIRE(r.requests.size() == 2);
+  r.answer("Then keep your lamp lit.");
+  const auto mine = [&](const proto::BarkView& v) { return v.text == "Then keep your lamp lit."; };
+  Mono t = r.now;
+  for (; std::none_of(r.views.begin(), r.views.end(), mine) && t < 20000; t += 100) r.at(t + 100);
+  CHECK(r.now >= shown + length);
+  CHECK(r.now <= shown + length + Voiced::kAfterMs + 300);
+  CHECK_FALSE(r.voice->cut_short);
+}
+
+TEST_CASE("own lines: said aloud: a conversation lets the sentence end; the game's own talk, a scene or a load stop it") {
+  for (int what = 0; what < 4; ++what) {
+    CAPTURE(what);
+    Road r;
+    r.voice.emplace();
+    r.voice->ms_a_letter = 300;
+    r.at(1000);
+    r.dist = 7.0f;
+    r.at(1100, {r.came_near()});
+    r.at(1400);
+    REQUIRE(r.page);
+    r.ack_page();
+    const Mono end = r.now + 300 * solid("Well met, traveller.");
+    r.at(2400);
+    if (what == 0) r.conversation_open = true;
+    if (what == 1) r.native_talk = true;
+    if (what == 2) ++r.epoch;
+    r.at(2500);
+    if (what == 3) {  // the core let everything go
+      r.barks.clear();
+      r.at(2600);
+    }
+    if (what == 0) {
+      CHECK_FALSE(r.page);
+      CHECK(r.voice->forgotten == 0);
+      for (Mono t = 2600; r.voice->forgotten == 0 && t < 20000; t += 100) r.at(t);
+      CHECK(r.now >= end);
+      CHECK_FALSE(r.voice->cut_short);
+    } else {
+      CHECK(r.voice->forgotten == 1);
+      CHECK(r.voice->cut_short);
+    }
   }
 }

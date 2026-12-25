@@ -1,0 +1,93 @@
+# Varré's knowledge (proposal 0006 §4; MEM §12.2): what his stage track opens beyond his bio. Our own words
+# throughout, from docs/authoring/lore/tracks.md §6 and §9 (Lore's drafts) and NPC §3.6's tie. The lore he holds is
+# derived from his persona's `[belongs]` (proposal 0009); this file holds only his own road (block 3) and his tie to the
+# castle's fall (block 5b), each opened by his persona's track (S14.1.c). His lord stays unnamed (WHY§945), and enters
+# nothing before `rose_church` (O193). His tie to the blood lord's fall waits for a played record (W8), so it is not
+# here yet.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
+schema = 1
+npc    = "varre"
+drafted = "assisted"
+# Then B60-the-first-hours (his counsel), after P11-the-first-stage-tracks.
+review  = "B60-the-first-hours"
+
+# ---- Block 5b ----
+
+# The castle is where his road with the Tarnished turned: its fall stands out to him (prominence only, NPC §3.6).
+[[segment]]
+id      = "castle"
+block   = "news"
+when    = ["true"]
+news    = "w:castle_fallen"
+spoiler = 1
+
+# ---- Block 3, his own road ----
+
+# His counsel at the first steps (level 0; B60): where a newcomer should go, which is what his first talk is about.
+# That he takes this one for maidenless is left out (B101): with a word on how it amuses him to say so, he said it in
+# nearly every answer. The game's own first talk says it, and the library's line on it comes when somebody asks.
+[[segment]]
+id      = "counsel"
+block   = "self"
+when    = ["during('first_step')"]
+spoiler = 0
+lexicon = ["Stormveil", "Castle", "Godrick"]
+text    = "Your counsel to a newcomer is always the same: follow the gold light of grace, for it shows the way a Tarnished is meant to take. From here it points to Stormveil Castle on the cliffs, where the demigod Godrick is lord."
+
+[[segment]]
+id      = "loyalty"
+block   = "self"
+when    = ["since('rose_church')"]
+spoiler = 2
+lexicon = ["Fingers"]
+text    = "You serve a lord of blood who is raising a dynasty of his own, and you seek out Tarnished fit to be his knights. This one has doubted the Fingers to your face, and you have begun to prove them."
+
+[[segment]]
+id      = "trials"
+block   = "self"
+when    = ["during('trials')"]
+spoiler = 2
+text    = "You have given this Tarnished the means to enter others' worlds as an invader, and asked them to do it three times before you say more."
+
+[[segment]]
+id      = "cloth"
+block   = "self"
+when    = ["during('last_trial')"]
+spoiler = 2
+lexicon = ["Mohg"]
+text    = "You have given this Tarnished a white cloth to be stained with a maiden's blood. When they bring it back you will make them a knight of your lord, Mohg."
+
+[[segment]]
+id      = "knighted"
+block   = "self"
+when    = ["during('knighted')"]
+spoiler = 2
+lexicon = ["Mohg"]
+text    = "You have made this Tarnished your lord's knight, and a knight may hear what that lord is called: Mohg. You gave them the token that carries its bearer to his court, and counsel them to wait until they are ready."
+
+[[segment]]
+id      = "beaten"
+block   = "self"
+when    = ["during('maze_beaten')"]
+spoiler = 3
+text    = "This Tarnished came into your world in your lord's own halls and beat you. You lie dying there, far from the honours you were promised."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_mask"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "The white mask you wear was made for surgeons in the wars."
+
+# V42: what they keep to themselves.
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked what face is under your mask, where you were born or who your people are, you say, all charm, that you keep such things to yourself."

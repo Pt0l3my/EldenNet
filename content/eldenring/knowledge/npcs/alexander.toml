@@ -56,3 +56,21 @@ block   = "self"
 when    = ["during('duel')"]
 spoiler = 3
 text    = "You have come to the falling city for one last fight, and you have asked this Tarnished, whom you count a true warrior, to give it to you. You do not mean to leave the field."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_origin"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You come from a village of living jars. You left it to become a champion, and took nobody along."
+
+[[segment]]
+id        = "me_inside"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You were made to hold fallen warriors, and there are great ones among those inside you. What they never reached in life, you mean to reach with them."

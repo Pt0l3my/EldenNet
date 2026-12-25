@@ -6,6 +6,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -13,6 +14,7 @@
 #include "en/core/conversation.hpp"
 #include "en/core/stubs.hpp"
 #include "../test_files.hpp"
+#include "fake_voice.hpp"
 
 namespace en::core::test {
 
@@ -131,12 +133,14 @@ class Rig {
     w.log = &log;
     w.answer = answer;
     w.observer = observer;
+    if (voice) w.voice = &voice_now;
+    w.allows = allows;
     if (flags) w.flags = &*flags;
     if (knowledge) w.knowledge = &*knowledge;
     w.decisions = decisions;
     w.decisions_bound_ms = decisions_bound_ms;
     if (hears) {
-      w.hearing = [this](std::size_t) {
+      w.hearing = [this](std::optional<std::size_t>) {
         std::vector<std::size_t> out;
         for (const std::string& id : *hears) {
           if (const auto i = cast_.find(id)) out.push_back(*i);
@@ -153,10 +157,27 @@ class Rig {
     snap.mono_ms = now;
     ConversationInput in;
     in.now = now;
+    if (voice) voice_now = proto::SpeechNow{voiced, voice->states(now)};
     in.world = world(fresh);
     in.ui = ui;
     in.llm = llm;
-    last = conv.step(in);
+    return took(conv.step(in));
+  }
+  // An error inside at this moment, or as an event is taken (ARCH R8): the core's own answer to it (core.cpp's run of
+  // the conversation).
+  const ConversationOutput& fault(const proto::UiEvent* ui = nullptr) {
+    snap.mono_ms = now;
+    ConversationInput in;
+    in.now = now;
+    in.world = world(false);
+    in.ui = ui;
+    ConversationOutput o;
+    conv.let_go(in, o);
+    return took(std::move(o));
+  }
+  const ConversationOutput& took(ConversationOutput o) {
+    last = std::move(o);
+    if (voice) voice->take(last.voice, now);
     for (const Commit& c : last.commits) {
       log.apply(c);
       commits.push_back(c);
@@ -192,6 +213,14 @@ class Rig {
   const ConversationOutput& ui(const proto::UiEvent& e) { return step(&e); }
   const ConversationOutput& open() { return ui(proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}); }
   const ConversationOutput& say(const std::string& text) { return ui(proto::UiEvent{proto::UiEvent::Submit{text}}); }
+  // A line from a box that goes with it (chat.stay off), and the overlay's answer once the model has shut it.
+  const ConversationOutput& send(const std::string& text, const std::string& to = "") {
+    proto::UiEvent::Submit e{text, to};
+    e.leaves = true;
+    const bool was = conv.box_open();
+    ui(proto::UiEvent{e});
+    return was && !conv.box_open() ? close(proto::CloseReason::Shut) : last;
+  }
   const ConversationOutput& close(proto::CloseReason why, const std::string& draft = "") {
     return ui(proto::UiEvent{proto::UiEvent::Close{why, draft, ""}});
   }
@@ -267,6 +296,10 @@ class Rig {
   std::optional<std::vector<std::string>> hears;     // who hears the Tarnished (Augur's in_hearing), by persona id
   bool decisions = false;           // the `decisions` slot usable (NPC §9.2's addressee)
   Mono decisions_bound_ms = 1500;   // its first-token bound, cloud's
+  std::optional<Voice> voice;                        // a voice made up here (fake_voice.hpp); none: text alone
+  std::vector<std::string> voiced = {"lantern_keeper"};  // whose it is
+  proto::SpeechNow voice_now;
+  std::function<bool(std::size_t, Allow)> allows;  // none: everything is allowed
   bool auto_ack = true;  // the fake surface acknowledges each speech page on the step it appears
   std::optional<proto::PageId> acked;
 

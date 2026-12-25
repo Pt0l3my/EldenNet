@@ -209,6 +209,8 @@ struct Options {
   // 0x1000 on, point each to a block of 1 KiB of its own; the sixth of those names the first bar's character too,
   // 0x48 in (a second place, one word behind the board).
   std::vector<std::uint32_t> bar_span;
+  // own_menu: pairs (from, to): the game's own menu is up from frame `from` to frame `to`: the gauge board's state 1.
+  std::vector<std::uint32_t> own_menu;
   // strip_spans: triples (from, to, slot): the sheet's gear reads all ones in that slot (0 to 5) from the world's
   // second `from` to its second `to`, and what it held before outside.
   std::vector<std::uint32_t> strip_spans;
@@ -225,9 +227,17 @@ struct Options {
   // near_life: fours (second, who, animation, noticed): from then on the who-th character near (from 1) is in the
   // animation of that number and has noticed the player so far (1: not at all).
   std::vector<std::uint32_t> near_life;
+  // near_off: triples (second, who, on): from then on the game has the who-th character near (from 1) switched off (0)
+  // or on again (1): it stays loaded and on the list. Everybody is switched on at first.
+  std::vector<std::uint32_t> near_off;
   // summons_apart (with voice and summon_span): the near list leaves out whoever is summoned, as the game's own does
   // (rounds 30 to 32).
   bool summons_apart = false;
+  // sets: the roster keeps its characters in sets, as the game's own does (round 49), and a handle says where its body
+  // stands: 1, all in the slots of one place's set; 2, all in the open field, by the pairs. The seventh character near
+  // stands on the set of the summoned instead. The near list leaves that one out, and the first character near once it
+  // has died (with bar_span: a great foe that has fallen). Not together with the moves of the world.
+  std::uint32_t sets = 0;
   // throw_spans: pairs (from, to): the player holds the first character near, from the world's second `from` to its
   // second `to`: its state 1 for the first half second, 5 for the last, and 3 between; the other's is 4 throughout.
   std::vector<std::uint32_t> throw_spans;
@@ -347,6 +357,9 @@ struct Options {
   // 3 m apart), so that five of the six (the fourth is dead) stand within the speech's 16 m, none on its edge: the
   // chat box's foot case, with "+N more".
   bool near_ring = false;
+  // --ring-from M: the characters near circle the player at M, M + 3, M + 6 m and on: from 9, three of them hear the
+  // player and none is within the talk key's 8 m (the chat box opened with nobody in it).
+  std::uint32_t ring_from = 4;
   // --block-at-frame F: at frame F the player crosses into another block, as --block-at-s does by the world's seconds;
   // by frames, for a case whose other steps are by frames (the world's seconds follow the wall clock).
   std::uint64_t block_at_frame = 0;
@@ -404,6 +417,13 @@ struct Options {
     std::uint32_t button = 0;
   };
   std::vector<PadPress> pad_at;
+  // A play of any length (the soak's cases): --repeat-every P plays the script by frames again every P frames (the keys,
+  // the texts typed, F11, --lock-on-at, --hit-foe-at, --fell-foe-at and --reload-at, all at frames below P: script_frame),
+  // --reload-at F,F... is a loading screen at each frame listed, and --usage-every N is one `usage` line every N frames
+  // of what the process holds and what its frames cost (usage.cpp).
+  std::uint64_t repeat_every = 0;
+  std::vector<std::uint64_t> reload_at;
+  std::uint64_t usage_every = 0;
   std::wstring status_file;
   std::uint32_t exit_code = 0;
   bool describe = false;
@@ -419,6 +439,11 @@ bool present_start(HWND window);
 void present_frame();
 // --shot-at: the frame just presented, read back once GraceUI has drawn on it, written to --shot-dir as a BMP.
 void shot(std::uint64_t frame);
+// The frame of the script this frame plays: the frame itself, or with --repeat-every its place in the round.
+std::uint64_t script_frame(std::uint64_t frame) noexcept;
+// --usage-every: called every frame with the last one's time (`by_hand`: that of a press or a text of the script, which
+// waits in it, so the line leaves it out); one `usage` line at each frame asked for.
+void usage_frame(std::uint64_t frame, double frame_ms, bool by_hand);
 // F11 pressed and released into the window (SendInput, the virtual key and its scan code), the window in front.
 void press_key_into(HWND window, unsigned vk, unsigned scan, std::uint8_t hold = 0);
 // The keys (WM_KEYDOWN, WM_SYSKEYDOWN) and characters (WM_CHAR) that reached the game's own window procedure.

@@ -79,6 +79,8 @@ struct Journal {
   std::optional<std::string> told_name;
   bool told_name_verified = false;
   bool told_name_heard = false;  // heard, not told to the persona itself (overheard: DESIGN §8.8)
+  // What the last talk left it feeling, and why, in its own words (MEM §2.4); empty when nothing.
+  std::string feeling;
   proto::Pt as_of_pt = 0;
   proto::EventId upto_event = 0;
   friend bool operator==(const Journal&, const Journal&) = default;
@@ -91,13 +93,58 @@ struct Journal {
 // never one that is another's word of them.
 [[nodiscard]] std::optional<std::size_t> protected_keepsake(const Journal& j) noexcept;
 
+// The three words a keepsake's weight has in the memory jobs (MEM §2.3): a model judges a word better than a decimal.
+// "never forgotten" is a weight the protected keepsake can have.
+struct WeightWord {
+  std::string_view word;
+  double from;     // the least weight it says
+  double written;  // the weight it writes
+};
+inline constexpr std::array<WeightWord, 3> kWeightWords = {
+    {{"passing", 0.0, 0.3}, {"kept", 0.45, 0.6}, {"never forgotten", 0.7, 0.9}}};
+[[nodiscard]] std::string_view weight_word(double weight) noexcept;
+[[nodiscard]] std::optional<double> weight_of(std::string_view word) noexcept;  // null for any other word
+
+// What the Tarnished wore and carried at a talk, by the game's numbers (0: none, or none seen). It stands in the talk's
+// `shown_context`, for block 9 to say at the next one that it was other gear (here.hpp).
+struct GearSeen {
+  std::uint32_t worn = 0;
+  std::uint32_t held = 0;
+
+  [[nodiscard]] bool any() const noexcept { return worn != 0 || held != 0; }
+  friend bool operator==(const GearSeen&, const GearSeen&) = default;
+};
+[[nodiscard]] GearSeen gear_seen(std::string_view shown_context);
+
 // What the store keeps of one persona for its prompts (MEM §4.1), as the core caches it.
 struct MemoryBundle {
   std::optional<Journal> journal;
   std::vector<proto::StoredEvent> prev_tail;  // the last direct lines of the most recent ended conversation
   std::uint32_t pending = 0;                  // events above the watermark it perceived
   std::optional<proto::LivedVersion> lived;
+  GearSeen gear;  // the Tarnished's, at that conversation
+  std::vector<std::string> settled;  // what the two have talked through so far, that conversation included (`settle`)
+  std::vector<std::uint32_t> told;   // the marks of the game's own lines they have told the Tarnished (`told_marks`)
 };
+// The last talk's lines as a prompt shows them (MEM §4.3): none once the journal has taken them in and that talk is
+// kTailFreshMs of play ago or more. The summary and the keepsakes tell of it then, and the same things came three times.
+inline constexpr proto::Pt kTailFreshMs = 1800000;
+[[nodiscard]] std::span<const proto::StoredEvent> fresh_tail(const MemoryBundle& b, proto::Pt now) noexcept;
+
+// What the two have talked through (MEM §4.3, §12.7; the owner's prompt reading, 2026-12-25): the encyclopedia's
+// records the Tarnished asked of by name and was answered on by one who holds something on them, the newest last. Each
+// conversation writes the whole list to its `shown_context`, so the last one's tells of all before it in the journey.
+inline constexpr std::size_t kSettledKept = 12;  // of the list
+inline constexpr std::size_t kSettledShown = 4;  // of the newest, in block 8
+[[nodiscard]] std::vector<std::string> settled_of(std::string_view shown_context);
+void settle(std::vector<std::string>& list, std::span<const std::string> more);  // each once, the newest last
+
+// The game's own lines that the persona has told the Tarnished in their own words (proposal 0017 §5), each by a mark
+// that names no line to anyone without the playthrough's key (StorePath::line_mark). They go from talk to talk as the
+// list above does, so what was told is told once a journey, and is forgotten with the rest.
+inline constexpr std::size_t kToldKept = 120;  // the newest; the game's own talk has moved past older ones
+[[nodiscard]] std::vector<std::uint32_t> told_marks(std::string_view shown_context);
+[[nodiscard]] std::string told_mark_text(std::uint32_t mark);  // as it stands there: eight hexadecimal digits
 
 // Block 8's parts, rendered (MEM §4.3): the told name and the facts in words on one paragraph, the disposition, the
 // summary in the persona's own words, then the three keepsake groups, each in weight order. A keepsake keeps its
@@ -114,8 +161,10 @@ struct TarnishedBlock {
   std::string looks;               // how anyone sees them: the player's own bio (ContentPack::tarnished_seen)
   std::vector<std::string> facts;  // the name first, then each fact's sentence
   std::string disposition;
+  std::string feeling;  // the journal's, while the last talk is no long while ago (kFeelingMs)
   std::vector<std::string> lived;  // the lived layer's lines (lived.hpp; MEM §13.6), under their fixed lead
   std::string summary;
+  std::vector<std::string> settled;  // titles of what they have talked through before (add_settled)
   bool spoken = false;  // the two have talked: if not, what it holds of the Tarnished's words was only overheard
   std::vector<Line> seen, proved, said;
   std::vector<Line> heard;   // what other NPCs said of the Tarnished: their word only
@@ -136,6 +185,8 @@ struct BlockNow {
 };
 
 inline constexpr std::uint32_t kBlock8Cap = 450;
+// What a talk left is told at the next one within this much play: the "long while" of the facts in words.
+inline constexpr proto::Pt kFeelingMs = 6 * 3600000;
 // The prompt's estimate (NPC §7.1): ceil(bytes / 3.6 × 1.15).
 [[nodiscard]] std::uint32_t estimate_tokens(std::size_t bytes) noexcept;
 
@@ -153,6 +204,9 @@ inline constexpr std::uint32_t kBlock8Cap = 450;
 inline constexpr std::size_t kOthersShown = 4;
 void add_others(TarnishedBlock& b, const Journal& journal, std::span<const std::string> people,
                 std::span<const std::string> towards = {});
+// The titles of what the two have talked through before, the newest first given: at most kSettledShown, in the room the
+// block has left within its cap.
+void add_settled(TarnishedBlock& b, std::span<const std::string> titles);
 // The block's estimate, as the template sets it out.
 [[nodiscard]] std::uint32_t block_tokens(const TarnishedBlock& b) noexcept;
 

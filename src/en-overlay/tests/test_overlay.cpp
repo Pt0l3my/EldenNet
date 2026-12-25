@@ -53,7 +53,7 @@ TEST_CASE("overlay: connect as eldennet, with EldenNet's floor and the caps it u
   CHECK(r.outcome == Outcome::Connected);
   CHECK(g.id == "eldennet");
   CHECK(g.name == "EldenNet");
-  CHECK(g.floor == GRACEUI_VERSION_PACK(0, 2, 166));  // GraceUI 0.2.166: protocol 1.38's pages (D448)
+  CHECK(g.floor == GRACEUI_VERSION_PACK(0, 2, 171));  // GraceUI 0.2.171: protocol 1.39's pages (D464)
   CHECK(g.mod_version == GRACEUI_VERSION_PACK(0, 1, 0));
   CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log");
   CHECK(std::string(r.view) == "off");
@@ -168,6 +168,18 @@ TEST_CASE("overlay: EldenNet's own lines in GraceUI's log at connect, behind the
     REQUIRE(g.log_lines.size() == 1);
     CHECK(g.log_lines[0].first == GRACEUI_LOG_INFO);
     CHECK(g.log_lines[0].second == "connected: debug view ready");
+  }
+  SUBCASE("the version in full goes first (O263)") {
+    fake::Grace g;
+    Report r;
+    Options with = options(true);
+    with.label = "0.1.0-prealpha.8";
+    auto o = connect(g, with, r);
+    REQUIRE(o != nullptr);
+    REQUIRE(g.log_lines.size() == 2);
+    CHECK(g.log_lines[0].first == GRACEUI_LOG_INFO);
+    CHECK(g.log_lines[0].second == "EldenNet 0.1.0-prealpha.8");
+    CHECK(g.log_lines[1].second == "connected: debug view ready");
   }
   SUBCASE("F11 taken first: the view is made, and a warning says what its unbound hotkey means") {
     fake::Grace g;
@@ -559,11 +571,11 @@ TEST_CASE("overlay: the space registered once at connect, for both views, at its
   CHECK(n->notices_only());
   CHECK(ac.register_calls == 0);
 
-  // The floor's version, GraceUI 0.2.166, with the table of the floor before it, 0.2.70's (ABI 1.10, before 1.11's
+  // The floor's version, GraceUI 0.2.171, with the table of the floor before it, 0.2.70's (ABI 1.10, before 1.11's
   // set_hotkey_enabled, D280): the space and the view as with the vendored header's, since EldenNet calls no slot
   // after 1.9's but behind its has_cap.
   fake::Grace floor;
-  floor.version = GRACEUI_VERSION_PACK(0, 2, 166);
+  floor.version = GRACEUI_VERSION_PACK(0, 2, 171);
   floor.table_size = static_cast<std::uint32_t>(offsetof(GraceUiApi1, set_hotkey_enabled));
   auto f = connect(floor, with_space(), r);
   REQUIRE(f != nullptr);
@@ -739,6 +751,57 @@ TEST_CASE("overlay: the profile editor's commands answered later, once each, wit
   CHECK(parsed(g.answers[draft])["body"]["draft"]["instructions"] == "Invented words.");
   CHECK(g.answer_refused == 0);
   CHECK(o->answer_later(space) == 0);  // each once
+}
+
+TEST_CASE("overlay: the packed logs go to the browser with their answer, once, or are answered without them (D464)") {
+  fake::Grace g;
+  g.caps.push_back("files");
+  Report r;
+  auto o = connect(g, with_space(), r);
+  REQUIRE(o != nullptr);
+  CHECK(o->files());
+  Space space;
+  SpaceFacts facts;
+  facts.files = o->files();
+  const auto press = [&](std::uint64_t now) {
+    const std::uint64_t reply = g.command("logs.pack", "{}", "browser");
+    (void)o->step(status(), &space, &facts, now);
+    REQUIRE(space.take_logs_pack() == LogsTo::Browser);
+    return reply;
+  };
+  const std::uint64_t first = press(1000);
+  CHECK(g.answers.empty());
+  space.logs_packed("EldenNet-logs-0.1.0-2026-12-25-013000.7z", 9, 4, {'7', 'z', 0xbc, 0xaf});
+  Overlay::Step s = o->step(status(), &space, &facts, 1100);
+  CHECK(s.page_refused == GRACEUI_OK);
+  CHECK(parsed(g.answers[first])["ok"] == true);
+  CHECK(g.files.at(first).name == "EldenNet-logs-0.1.0-2026-12-25-013000.7z");
+  CHECK(g.files.at(first).bytes == "7z\xbc\xaf");
+  // One GraceUI takes no file of: the command still waits, and is told that it failed.
+  g.file_refused = true;
+  const std::uint64_t second = press(1200);
+  space.logs_packed("EldenNet-logs-0.1.0-2026-12-25-013100.7z", 9, 4, {'7', 'z', 0xbc, 0xaf});
+  CHECK(o->answer_later(space) == 1);
+  CHECK(parsed(g.answers[second])["error"] == "internal");
+  CHECK_FALSE(g.files.contains(second));
+  CHECK(g.answer_refused == 0);
+}
+
+TEST_CASE("overlay: whether files go to the browser is GraceUI's word, in game and with the game closed (D464)") {
+  for (const bool closed : {false, true}) {
+    CAPTURE(closed);
+    fake::Grace g;
+    g.serve_only = closed;
+    Options options = with_space();
+    if (closed) options.space_views = GRACEUI_VIEW_BROWSER;
+    options.closed = closed;
+    Report r;
+    auto o = connect(g, options, r);
+    REQUIRE(o != nullptr);
+    CHECK_FALSE(o->files());  // an older GraceUI, without the cap
+    g.caps.push_back("files");
+    CHECK(connect(g, options, r)->files());
+  }
 }
 
 TEST_CASE("overlay: a space's event too large for the buffer is kept, never answered twice nor lost") {

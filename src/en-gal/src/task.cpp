@@ -26,6 +26,7 @@ TaskOptions own_thread_options() noexcept {
   o.provider = FrameProvider::OwnThread;
   o.period_us = 100'000;            // about ten snapshots a second
   o.throttled_period_us = 200'000;  // five while throttled
+  o.torn_steps = 2;                 // some 33 and 67 ms after the first, still within the period
   return o;
 }
 
@@ -185,15 +186,22 @@ void GalTask::build(const GameThread& gt, const FrameCtx& frame) {
   // once, a blip would be its own second sighting.
   std::uint64_t torn = backend_.steady().torn;
   auto built = backend_.snapshot(gt, *snap);
+  std::uint64_t last_t0 = t0;
   for (int more = 2; !built && more > 0 && backend_.steady().torn != torn; --more) {
     torn = backend_.steady().torn;
+    last_t0 = sys_.now_us();
     built = backend_.snapshot(gt, *snap);
   }
-  const std::uint64_t us = sys_.now_us() - t0;
+  const bool torn_out = !built && backend_.steady().torn != torn;
+  const std::uint64_t done = sys_.now_us();
+  const std::uint64_t us = done - t0;
   status_.build_us.record(us);
   // The throttle (R10): three slow builds in a row halve the rate and the cap; 60 s of builds all within the bound end
-  // it.
-  if (us > opts_.slow_build_us) {
+  // it. It asks how long one reading takes on this PC, so a step's last one alone counts, and none of a step torn to the
+  // end: read again and again, a busy moment of the game's would pass for a slow PC, and slow the reader for a minute.
+  if (torn_out) {
+    // Neither slow nor calm.
+  } else if (done - last_t0 > opts_.slow_build_us) {
     calm_since_us_ = frame.qpc_now_us;
     if (++slow_in_row_ >= opts_.slow_builds_to_throttle && !throttled_) {
       throttled_ = true;
@@ -218,6 +226,7 @@ void GalTask::build(const GameThread& gt, const FrameCtx& frame) {
   status_.torn.store(backend_.steady().torn, std::memory_order_relaxed);
   status_.held.store(backend_.steady().held, std::memory_order_relaxed);
   status_.flags_short.store(backend_.flags_short(), std::memory_order_relaxed);
+  status_.odd_slots.store(backend_.odd_slots(), std::memory_order_relaxed);
   status_.unconfirmed_faults.store(backend_.steady().unconfirmed, std::memory_order_relaxed);
   snap->seq = seq_;
   snap->mono_ms = frame.qpc_now_us / 1000;
@@ -227,14 +236,24 @@ void GalTask::build(const GameThread& gt, const FrameCtx& frame) {
   snap->health.task_us_p99 =
       static_cast<std::uint32_t>(std::min<std::uint64_t>(status_.task_us.percentile_us(990), 0xFFFF'FFFF));
   if (built) {
+    later_ = 0;
     gap_ = false;
     status_.snapshots.fetch_add(1, std::memory_order_relaxed);
     if (snap->flags) status_.flag_frames.fetch_add(1, std::memory_order_relaxed);
     if (backend_.last_mode() == ReadMode::Loading) status_.loading_only.fetch_add(1, std::memory_order_relaxed);
     if (backend_.last_mode() == ReadMode::Dormant) status_.dormant.fetch_add(1, std::memory_order_relaxed);
     io_.end_snapshot(true);
+  } else if (torn_out && later_ < opts_.torn_steps) {
+    // Torn each time it was read: what the game is changing takes longer than three readings, so the next step reads
+    // again, not the next period, and nothing is said to be lost while it does.
+    ++later_;
+    --seq_;  // the same reading, its turn for the flags with it
+    acc_us_ = throttled_ ? opts_.throttled_period_us : opts_.period_us;
+    status_.put_off.fetch_add(1, std::memory_order_relaxed);
+    io_.end_snapshot(false);
   } else {
     // Abandoned (the budget, or a structural fault): the next one carries gap (ARCH §6.5).
+    later_ = 0;
     gap_ = true;
     status_.abandoned.fetch_add(1, std::memory_order_relaxed);
     io_.end_snapshot(false);

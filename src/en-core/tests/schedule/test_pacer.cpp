@@ -133,6 +133,21 @@ TEST_CASE("pacer: a cooldown key holds its type for its scope, and the generic k
   CHECK(p.cooling("stage_talk|p:kale/stage:howl", at(21.0).play));  // a persona key is kept
 }
 
+TEST_CASE("pacer: another playthrough starts afresh, though its play time is the less by hours") {
+  Pacer p;
+  for (int i = 0; i < 6; ++i) {
+    const auto n = static_cast<std::uint64_t>(i) + 1;
+    p.add(combat(36000.0 + i * 3.0, "k" + std::to_string(i), n, n));
+    REQUIRE(p.step(at(36000.0 + i * 3.0), kAll));
+  }
+  p.add(combat(10.0, "k1", 2, 9));
+  CHECK(run(p, 10.0, 12.0).empty());  // the gap, the group's, the key and the window: all hours ahead
+  p.restart();
+  p.add(combat(13.0, "k1", 2, 9));
+  CHECK(run(p, 13.0, 13.0).size() == 1);
+  CHECK(p.in_window(LineClass::Combat, at(13.0).play) == 1);
+}
+
 TEST_CASE("pacer: player_fell skips both gaps and the cap, and is still recorded") {
   Pacer p;
   for (int i = 0; i < 6; ++i) {

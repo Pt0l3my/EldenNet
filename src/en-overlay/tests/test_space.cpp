@@ -18,6 +18,7 @@
 #include "calls_fixture.hpp"
 #include "characters_fixture.hpp"
 #include "types_fixture.hpp"
+#include "voice_fixture.hpp"
 #include "memory_fixture.hpp"
 #include "saved_fixture.hpp"
 #include "content_fixture.hpp"
@@ -407,6 +408,7 @@ SpaceFacts facts_of(std::string_view state) {
     f.content = en::overlay::test::content_fixture("title");
     f.calls = en::overlay::test::calls_fixture("title");
     f.payloads = en::overlay::test::payloads_fixture("title");
+    f.voice = en::overlay::test::voice_fixture("title");
     f.memory = en::overlay::test::saved_memory_fixture();
     f.saved = &en::overlay::test::saved_fixture();
     static const en::overlay::DevkitFacts devkit = en::overlay::test::devkit_fixture();
@@ -429,6 +431,7 @@ SpaceFacts facts_of(std::string_view state) {
   f.workshop = en::overlay::test::workshop_fixture(state);      // Tools › Workshop (workshop_fixture.hpp)
   f.memory = en::overlay::test::memory_fixture(state);          // the memory pages (memory_fixture.hpp)
   f.pools = pools_fixture(state);                               // AI › Models and servers' Combat lines card
+  f.voice = en::overlay::test::voice_fixture(state);            // Voice › Text-to-speech (voice_fixture.hpp)
   return f;
 }
 
@@ -514,7 +517,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
       for (const json& b : sec["blocks"]) CHECK(b.value("component", std::string()) == "statement");
     }
   }
-  CHECK(later == std::vector<std::string>{"ai.director", "voice.tts", "voice.stt", "map", "behaviour.acts"});
+  CHECK(later == std::vector<std::string>{"ai.director", "voice.stt", "map", "behaviour.acts"});
   // The rail holds PAGES §4.2.1's categories in their order, the slice's pages in theirs.
   std::vector<std::string> rail;
   for (const json& c : pages["categories"]) rail.push_back(c["id"].get<std::string>());
@@ -551,8 +554,10 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "memory.forget_npc", "memory.forget_journey", "chat.reset",
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
-                                          "encyclopedia.whole", "logs.open"}));
-  // The floor's minor, GraceUI 0.2.166's (D264: register_pages refuses a newer one): 1.38's example in a
+                                          "encyclopedia.whole", "logs.open", "logs.pack", "voice.try",
+                                          "voice.folder"}));
+  // The floor's minor, GraceUI 0.2.171's (D264: register_pages refuses a newer one): 1.39's file for the browser
+  // (D464), on 1.38's example in a
   // text setting's empty field (D448), 1.37's section shown with a topic,
   // picker on a picker's row and form field's example (D443 to D445), on 1.36's families of a row and a scope (D429 to
   // D432), 1.35's setting beside its switch (D425 to D427), 1.34's list under headings and switch that asks (D409, D410), 1.33's row that opens a document (D400), 1.32's 128 topics a space (D379), 1.31's
@@ -562,7 +567,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   // header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and preview
   // (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the journey graph
   // (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
-  CHECK(pages["minor"] == 38);
+  CHECK(pages["minor"] == 39);
   // Pause AI for this session, the one quick switch of its own (GraceUI §78's form), and not sensitive: a paired device
   // may pause. The others are shortcuts to settings (PAGES §4.5), by their keys alone.
   json quick = json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
@@ -684,6 +689,29 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(body["description"] == settings["settings"]);
 }
 
+TEST_CASE("space: a start stopped by EldenNet's own files asks for a fresh copy, and never blames the game's build") {
+  Space s;
+  REQUIRE(s.valid());
+  SpaceFacts f = banner();
+  f.stop = Stop::DiscoveryFailed;
+  f.stop_text = "EldenNet inactive: its files for game build 3.14.15.0 are incomplete. Reinstall EldenNet, or look for "
+                "an update.";
+  f.settings_refused = false;
+  f.stop_own_files = true;
+  const json told = s.body("errors", f);
+  REQUIRE(told["checks"].size() == 1);
+  CHECK(told["checks"][0]["label"].get<std::string>() == f.stop_text);
+  CHECK(told["checks"][0]["detail"].get<std::string>() ==
+        "Replace EldenNet's folder with a fresh copy of the download. The game itself runs as usual.");
+  const json status = s.body("system.status", f);
+  CHECK(status.dump().find("not supported yet") == std::string::npos);
+  CHECK(status["compatibility"]["checks"][0]["detail"].get<std::string>() == "EldenNet's files for it are incomplete");
+  f.stop_own_files = false;  // it knows the build and cannot read it yet: an update mends that
+  const json waits = s.body("errors", f);
+  CHECK(waits["checks"][0]["detail"].get<std::string>() ==
+        "Look for an update of EldenNet for this build. The game itself runs as usual.");
+}
+
 TEST_CASE("space: what is wrong with the memory is told on Home, and the memory pages say why they are empty") {
   Space s;
   REQUIRE(s.valid());
@@ -750,14 +778,18 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   json defaults{{"enabled", true}, {"debug.panel", false}, {"debug.record_sessions", false}, {"debug.log_level", "info"},
                 {"journey.pictures", 300}, {"chat.width", 46}, {"chat.rows", 6},
                 {"chat.text_size", "medium"}, {"chat.opacity", 80}, {"chat.times", true},
-                {"pools.max_jobs_per_session", 60}, {"pacing.gap_s", 2.5}, {"pacing.group_gap_s", 8},
+                {"chat.stay", false},
+                {"pools.max_jobs_per_session", 0}, {"pacing.gap_s", 2.5}, {"pacing.group_gap_s", 8},
                 {"pacing.fight_max", 6}, {"pacing.idle_max", 2}, {"pacing.talk_max", 4},
                 {"range.talk_m", 8}, {"range.hear_m", 20}, {"range.fight_m", 40}, {"features.speak_up", true},
                 {"features.barks", true}, {"features.npc_to_npc", true}, {"autonomy.enabled", true},
-                {"autonomy.period_s", 120}, {"features.chat", true}, {"features.callout", true},
-                {"features.at_graces", true}, {"features.in_doll", true},
+                {"autonomy.period_s", 120}, {"autonomy.with_you_s", 600}, {"features.chat", true}, {"features.callout", true},
+                {"features.at_graces", true}, {"features.in_doll", true}, {"features.in_ashes", true}, {"features.in_stone", true},
+                {"features.fight_lines", true},
                 {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
-                {"features.memory", true}, {"features.labels", true}};
+                {"features.memory", true}, {"features.labels", true}, {"floating.size", 100},
+                {"floating.height", 0}, {"floating.name", false}, {"voice.on", false}, {"voice.volume", 80},
+                {"voice.server", ""}, {"voice.everyone", ""}, {"voice.model", ""}};
   // Reactions' forty as described: en_shell_tests holds each to the core's own default and bounds.
   const json described = json::parse(settings_description());
   int forty = 0;
@@ -777,11 +809,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 84);
+  CHECK(s.values().size() == 97);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 84);
+  CHECK(body["description"].size() == 97);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -807,7 +839,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(error_of({{"key", "debug.log_level"}, {"value", "trace"}}) == "invalid_value");  // not one of its choices
   CHECK(error_of({{"key", "debug.panel"}, {"value", 1}}) == "invalid_value");           // not true or false
   CHECK(error_of({{"key", "debug.panel"}}) == "invalid_value");
-  CHECK(error_of({{"key", "voice.volume"}, {"value", 80}}) == "unknown_key");  // a later increment's
+  CHECK(error_of({{"key", "voice.lips"}, {"value", 80}}) == "unknown_key");  // no setting of ours
   CHECK(error_of({{"key", "debug.panel"}, {"value", true}}, "voice.sample") == "unknown_command");
   CHECK(frame(s.command("not json", f))["error"] == "bad_message");
   CHECK(s.take_changes().empty());
@@ -1032,6 +1064,11 @@ TEST_CASE("space: the words: no lamp while starting, the banner's own words, abs
   CHECK(s.body("status", waits)["sentence"].get<std::string>().find("System › Status says which") != std::string::npos);
   waits.dormant = false;  // the gate is open, and the clock (say) is still missing: no character can answer yet
   CHECK(s.body("status", waits)["word"] == "Still waiting");
+  waits.waits_long = false;  // everything was read, and then no reading came at all
+  CHECK(s.body("status", waits)["word"] != "Still waiting");
+  waits.no_reading = true;
+  CHECK(s.body("status", waits)["word"] == "Still waiting");
+  CHECK(s.body("status", waits)["sentence"].get<std::string>().starts_with("EldenNet has had no reading of the game"));
   waits.gate_why = Unclean::NotSolo;
   waits.dormant = true;
   CHECK(s.body("status", waits)["word"] == "Paused online");
@@ -1133,6 +1170,42 @@ TEST_CASE("space: L3 and L4 show as ready to talk, in their own words, not as L2
   CHECK(b["reason"] == "Characters answer when you speak to them, but part of the game EldenNet reads has stopped: System "
                        "› Status says which.");
   CHECK(s.body("ai.status", f)["sentence"] == "Dialogue is ready: characters answer when you speak to them.");
+
+  // A part of EldenNet's own off after internal errors (ARCH R8): said on Home, and its words among the problems; with
+  // conversations off nobody answers, whatever the lamp would say of the rest.
+  {
+    SpaceFacts p = f;
+    p.part_troubles = {{"Characters form no new memories this session, after an internal error.", "Restart the game.", true}};
+    CHECK(s.body("status", p)["word"] == "Ready to talk, in part");
+    CHECK(s.body("status", p)["reason"] == "Characters answer when you speak to them, but part of EldenNet is off after an "
+                                           "internal error: Problems, on Home, says which.");
+    const auto holds = [&](const char* topic, std::string_view name, std::string_view state) {
+      const json b = s.body(topic, p);  // held, for the range is over its member
+      for (const json& c : b["checks"]) {
+        if (c["label"] == std::string(name) && c["state"] == std::string(state)) return true;
+      }
+      return false;
+    };
+    CHECK(holds("errors", p.part_troubles[0].words, "warn"));
+    CHECK(holds("system.status", "The core", "warn"));
+    p.talk_off = true;
+    p.part_troubles = {{"Conversations are off for this session after an internal error.", "Restart the game.", true}};
+    CHECK(s.body("status", p)["word"] == "Conversations off");
+    CHECK(s.body("status", p)["tone"] == "rot");
+    CHECK(s.body("status", p)["reason"] ==
+          "Conversations are off for this session after an internal error. Restart the game to try again.");
+    CHECK(s.body("ai.status", p)["sentence"] ==
+          "Dialogue is ready, but conversations are off for this session after an internal error.");
+    // The core stopped whole: its banner, what to do, and the part's lamp.
+    p = f;
+    p.level = Level::Inactive;
+    p.stop = Stop::CoreFault;
+    p.stop_text = "EldenNet stopped after an internal error. Your game is not affected.";
+    CHECK(s.body("status", p)["word"] == "Inactive");
+    CHECK(s.body("status", p)["reason"] == std::string(p.stop_text));
+    CHECK(holds("errors", p.stop_text, "fail"));
+    CHECK(holds("system.status", "The core", "fail"));
+  }
 
   // Dormant over either speaking level, as over L2; the AI pages lead with the gate's cause, not with speech.
   for (const Level l : {Level::SpeakingInPart, Level::Speaking}) {
@@ -2029,7 +2102,7 @@ TEST_CASE("space: AI › Models and servers sets everything up on one page, and 
   // Combat lines: its batches per session, the pools' state and kinds, and "Write lines now" (PAGES §4.6.2), its
   // confirmation saying what it costs.
   const json pools = section(models["sections"], "pools");
-  CHECK(pools["blocks"][0] == json{{"kind", "settings"}, {"keys", json::array({"pools.max_jobs_per_session"})}});
+  CHECK(pools["blocks"][0] == json{{"kind", "settings"}, {"keys", json::array({"features.fight_lines", "pools.max_jobs_per_session"})}});
   CHECK(pools["blocks"][1]["topic"] == "ai.pools");
   CHECK(pools["blocks"][2]["component"] == "table");
   REQUIRE(pools["actions"].size() == 1);
@@ -2391,8 +2464,7 @@ TEST_CASE("space: Docs: About's slots from what EldenNet knows, a row left out w
   SpaceFacts f = facts_of("title");
   f.label = "0.1.0-test.1";
   CHECK(about_rows(s.body("docs/about", f)) == std::map<std::string, std::string>{
-                                                   {"EldenNet", "0.1.0"}, {"GraceUI", "0.2.12"},
-                                                   {"Build", "0.1.0-test.1"}});
+                                                   {"EldenNet", "0.1.0-test.1"}, {"GraceUI", "0.2.12"}});
   SpaceFacts unknown = f;
   unknown.graceui = 0;
   unknown.label = {};
@@ -2728,31 +2800,123 @@ TEST_CASE("space: Bug report: Save in game goes to the DLL, one at a time, and i
         "It could not be saved: EldenNet cannot write to its folder. Copy the report instead.");
 }
 
+TEST_CASE("space: Logs: every log in one file through the DLL, one at a time, and what became of it") {
+  Space s;
+  const SpaceFacts f = facts_of("title");
+  const auto said = [&s] {
+    const auto answers = s.take_answers();
+    REQUIRE(answers.size() == 1);
+    CHECK(answers[0].first == 7);
+    return frame(answers[0].second);
+  };
+  CHECK_FALSE(s.take_logs_pack());
+  CHECK(s.command(cmd(json::object(), "logs.pack"), f, 7).empty());  // answered later
+  CHECK(frame(s.command(cmd(json::object(), "logs.pack"), f, 8))["error"] == "busy");
+  CHECK(s.take_logs_pack());
+  CHECK_FALSE(s.take_logs_pack());
+  CHECK_FALSE(s.take_folder());  // the two buttons are two
+  CHECK(s.take_answers().empty());
+  s.logs_packed("EldenNet-logs-0.1.0-2026-12-25-013000.7z", 9, 4'760'000);
+  json r = said();
+  CHECK(r["ok"] == true);
+  CHECK(r["detail"] == "EldenNet-logs-0.1.0-2026-12-25-013000.7z holds 9 files, 4.5 MB packed. It is in the logs folder, "
+                       "which opened on this PC.");
+  s.logs_packed("EldenNet-logs-0.1.0-2026-12-25-013000.7z", 9, 1);  // nothing waits: nothing said
+  CHECK(s.take_answers().empty());
+  // A small one is told in KB, one file as one, and one that failed says where the logs are.
+  CHECK(s.command(cmd(json::object(), "logs.pack"), f, 7).empty());
+  CHECK(s.take_logs_pack());
+  s.logs_packed("a.7z", 1, 900);
+  CHECK(said()["detail"] == "a.7z holds 1 file, 1 KB packed. It is in the logs folder, which opened on this PC.");
+  // With a test's pictures (O265): how many, and how many had no room.
+  const auto of = [&](std::size_t pictures, std::size_t left) {
+    CHECK(s.command(cmd(json::object(), "logs.pack"), f, 7).empty());
+    CHECK(s.take_logs_pack());
+    s.logs_packed("a.7z", 20, 3 << 20, {}, pictures, left);
+    return said()["detail"].get<std::string>();
+  };
+  CHECK(of(12, 0) == "a.7z holds 20 files, 12 of them pictures from your test, 3.0 MB packed. It is in the logs folder, "
+                     "which opened on this PC.");
+  CHECK(of(1, 1) == "a.7z holds 20 files, 1 of them a picture from your test, 3.0 MB packed. It is in the logs folder, "
+                    "which opened on this PC. 1 older picture had no room, and is in the steps folder, beside the logs "
+                    "folder.");
+  CHECK(s.command(cmd(json::object(), "logs.pack"), f, 7).empty());
+  CHECK(s.take_logs_pack());
+  s.logs_packed({}, 0, 0);
+  r = said();
+  CHECK(r["error"] == "internal");
+  CHECK(r["detail"] == "The logs could not be packed. They are in %APPDATA%\\EldenNet\\logs.");
+}
+
+TEST_CASE("space: Logs: a page in the browser gets the archive itself, where GraceUI hands over files (D464)") {
+  Space s;
+  SpaceFacts f = facts_of("title");
+  const auto press = [&](const char* view) {
+    json c = json::parse(cmd(json::object(), "logs.pack"));
+    if (view != nullptr) c["view"] = view;
+    CHECK(s.command(c.dump(), f, 7).empty());
+    const auto to = s.take_logs_pack();
+    REQUIRE(to);
+    return *to;
+  };
+  // The browser's alone, and with a GraceUI that has answer_file alone: else the folder, as before.
+  CHECK(press("browser") == LogsTo::Folder);
+  s.logs_packed({}, 0, 0);
+  f.files = true;
+  CHECK(press("game") == LogsTo::Folder);
+  s.logs_packed({}, 0, 0);
+  CHECK(press(nullptr) == LogsTo::Folder);
+  s.logs_packed({}, 0, 0);
+  CHECK(s.take_answers().size() == 3);
+  CHECK_FALSE(s.take_file_answer());
+  CHECK(press("browser") == LogsTo::Browser);
+  s.logs_packed("EldenNet-logs-0.1.0-2026-12-25-013000.7z", 9, 5, {1, 2, 3, 4, 5});
+  CHECK(s.take_answers().empty());  // the file carries the answer
+  const auto a = s.take_file_answer();
+  REQUIRE(a);
+  CHECK_FALSE(s.take_file_answer());
+  CHECK(a->reply == 7);
+  CHECK(a->name == "EldenNet-logs-0.1.0-2026-12-25-013000.7z");
+  CHECK(a->bytes == std::vector<std::uint8_t>{1, 2, 3, 4, 5});
+  CHECK(frame(a->frame)["ok"] == true);
+  CHECK(frame(a->frame)["detail"] ==
+        "EldenNet-logs-0.1.0-2026-12-25-013000.7z holds 9 files, 1 KB packed. Your browser saves it with its downloads.");
+  CHECK(frame(a->refused)["error"] == "internal");  // in its place, should GraceUI take no such file
+  // One past GraceUI's bound stands in the folder, and says so; one that failed is answered as ever.
+  CHECK(press("browser") == LogsTo::Browser);
+  s.logs_packed("a.7z", 9, 70'000'000);
+  CHECK_FALSE(s.take_file_answer());
+  const auto later = s.take_answers();
+  REQUIRE(later.size() == 1);
+  CHECK(frame(later[0].second)["detail"] ==
+        "a.7z holds 9 files, 66.7 MB packed. It is in the logs folder, which opened on this PC.");
+}
+
 TEST_CASE("space: Logs: the button opens the folder through the DLL, one at a time, and says what to send") {
   Space s;
   const SpaceFacts f = facts_of("title");
-  CHECK_FALSE(s.take_logs_open());
+  CHECK_FALSE(s.take_folder());
   CHECK(s.command(cmd(json::object(), "logs.open"), f, 7).empty());  // answered later
   const auto notes = s.take_notes();
   REQUIRE(notes.size() == 1);
   CHECK(notes[0].topic == "logs.open");
   CHECK(notes[0].result == "ok");
   CHECK(frame(s.command(cmd(json::object(), "logs.open"), f, 8))["error"] == "busy");
-  CHECK(s.take_logs_open());
-  CHECK_FALSE(s.take_logs_open());
+  CHECK(s.take_folder() == Folder::Logs);
+  CHECK_FALSE(s.take_folder());
   CHECK(s.take_answers().empty());
-  s.logs_opened(true);
+  s.folder_opened(true);
   auto answers = s.take_answers();
   REQUIRE(answers.size() == 1);
   CHECK(answers[0].first == 7);
   CHECK(frame(answers[0].second)["ok"] == true);
   CHECK(frame(answers[0].second)["detail"] == "Opened on this PC. Send eldennet.log and launcher.log.");
-  s.logs_opened(true);  // nothing waits: nothing said
+  s.folder_opened(true);  // nothing waits: nothing said
   CHECK(s.take_answers().empty());
   // One that did not open says where the folder is.
   CHECK(s.command(cmd(json::object(), "logs.open"), f, 9).empty());
-  CHECK(s.take_logs_open());
-  s.logs_opened(false);
+  CHECK(s.take_folder() == Folder::Logs);
+  s.folder_opened(false);
   answers = s.take_answers();
   REQUIRE(answers.size() == 1);
   CHECK(frame(answers[0].second)["error"] == "internal");
@@ -3134,6 +3298,13 @@ TEST_CASE("space: System › Performance: its tiles, C3's limits beside the figu
   CHECK(b["budgets"]["checks"][0]["detail"] == "0.12 ms, within its 0.15 ms limit");
   CHECK(b["budgets"]["checks"][1]["state"] == "warn");
   CHECK(b["budgets"]["checks"][1]["detail"] == "0.64 ms, over its 0.50 ms limit");
+  // The words over people's heads, in the game's own frame (Floating Text): a limit and a row of their own.
+  REQUIRE(b["budgets"]["checks"].size() == 3);
+  CHECK(b["budgets"]["checks"][2] == json{{"label", "Words over heads: 99 frames in 100"}, {"state", "pass"},
+                                          {"detail", "0.03 ms, within its 0.50 ms limit"}});
+  REQUIRE(b["tasks"]["rows"].size() == 4);
+  CHECK(b["tasks"]["rows"][3] == json{{"task", "Words over heads: each frame"}, {"steps", "5,240"}, {"mean", "0.01 ms"},
+                                      {"p99", "0.03 ms"}, {"longest", "0.18 ms"}});
   // The played character's file by its size, its backups by count and newest time; never a path.
   REQUIRE(b["storage"]["items"].size() == 3);
   CHECK(b["storage"]["items"][0] ==
@@ -3151,13 +3322,16 @@ TEST_CASE("space: System › Performance: its tiles, C3's limits beside the figu
   CHECK(b["budgets"]["checks"].empty());
   REQUIRE(b["tasks"]["rows"].size() == 1);
   CHECK(b["tasks"]["rows"][0]["task"] == "The core: each step");
-  // Before the DLL fills any, nothing; and no figure of a frame's or of memory, which EldenNet has no source for.
+  // Before the DLL fills any, nothing; and no figure of memory or of the frame rate, which EldenNet has no source for,
+  // nor of a frame before words have stood over a head in one.
   SpaceFacts none = facts_of("title");
   none.perf = nullptr;
   CHECK(s.body("system.performance", none) == json::object());
   for (const char* state : kStates) {
-    const std::string text = s.body("system.performance", facts_of(state)).dump();
-    for (const char* never : {"frame", "Frame", "memory use", "FPS"}) {
+    const SpaceFacts f = facts_of(state);
+    const std::string text = s.body("system.performance", f).dump();
+    CHECK((text.find("frame") != std::string::npos) == (f.perf != nullptr && f.perf->frame.steps != 0));
+    for (const char* never : {"frame rate", "Frame rate", "memory use", "FPS"}) {
       CHECK_MESSAGE(text.find(never) == std::string::npos, never);
     }
   }
@@ -3304,6 +3478,7 @@ json fixture_topics(const char* state) {
   for (const std::string& topic : en::overlay::test::characters_topics(f.characters)) topics[topic] = s.body(topic, f);
   for (const std::string& topic : en::overlay::test::types_topics(f.types)) topics[topic] = s.body(topic, f);
   topics["content"] = s.body("content", f);
+  topics["voice"] = s.body("voice", f);
   // AI › Payloads (calls_fixture.hpp): the master list, and each call's member.
   topics["payloads"] = s.body("payloads", f);
   for (const en::proto::PayloadCall& c : f.payloads->calls) {
@@ -3452,6 +3627,22 @@ TEST_CASE("space: the fixture states' topics.json, which grace-dev previews (tes
 // shows anywhere else, reach a view in AI › Payloads' members alone, payload/<row>; not even its master list holds
 // them. Each needle is a line of the payloads fixture's own (calls_fixture.hpp). A reply's text that reached the screen
 // is no needle: History shows it by right.
+TEST_CASE("space: whatever name a view asks a family's member by, the answer is a frame of JSON with that name in it") {
+  for (const std::string& member : {std::string("a\":\"b"), std::string("\\"), std::string("a\nb"), std::string("\xff")}) {
+    Space s;
+    const SpaceFacts f = world();
+    s.sync(f);
+    std::vector<std::string> frames;
+    for (const char* family : {"payload/", "character/", "memory/"}) {
+      const json sub{{"v", 1}, {"t", "sub"}, {"space", "eldennet"}, {"id", 0}, {"topic", std::string(family).append(member)}};
+      s.watched(sub.dump(-1, ' ', false, json::error_handler_t::replace));
+    }
+    for (std::uint64_t at = 1000; at < 6000; at += 500) s.collect(f, at, frames);
+    REQUIRE_FALSE(frames.empty());
+    for (const std::string& frame : frames) CHECK(json::accept(frame));
+  }
+}
+
 TEST_CASE("space: a prompt and an unshown answer reach payload/<row> and no other topic (invariant 1, O183)") {
   for (const char* state : kStates) {
     INFO(state);
@@ -3532,7 +3723,8 @@ TEST_CASE("space: a bug report shares no chat, prompt, model text, profile text 
   }
 }
 
-TEST_CASE("space: Settings › Interface, the chat box's five settings and Reset place and size (proposal 0012 §3.6)") {
+TEST_CASE("space: Settings › Interface, the chat box's settings with Reset place and size (proposal 0012 §3.6), and "
+          "Floating Text's (O257)") {
   Space s;
   REQUIRE(s.valid());
   const SpaceFacts f = title();
@@ -3543,12 +3735,14 @@ TEST_CASE("space: Settings › Interface, the chat box's five settings and Reset
   REQUIRE(page != pages["pages"].end());
   CHECK((*page)["actions"][0]["command"] == "chat.reset");
   CHECK((*page)["sections"][0]["blocks"][0]["keys"] ==
-        json::array({"chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"}));
-  CHECK((*page)["sections"][1]["blocks"][0]["keys"] == json::array({"features.labels"}));  // the box's focus unmoved
+        json::array({"chat.stay", "chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"}));
+  CHECK((*page)["sections"][1]["blocks"][0]["keys"] ==
+        json::array({"features.labels", "floating.size", "floating.height", "floating.name"}));  // the box's focus unmoved
   // The body is held first: a loop over an element of the returned temporary would read it after it is gone.
   const json body = s.settings_body();
   for (const json& d : body.at("description")) {
-    if (d["key"].get<std::string>().rfind("chat.", 0) != 0) continue;
+    const auto key = d["key"].get<std::string>();
+    if (key.rfind("chat.", 0) != 0 && key.rfind("floating.", 0) != 0) continue;
     CHECK(d["home"] == "settings.interface");
     CHECK(d["effect"] == "now");
     CHECK_FALSE(d.value("sensitive", false));
@@ -3564,7 +3758,16 @@ TEST_CASE("space: Settings › Interface, the chat box's five settings and Reset
   CHECK(error_of({{"key", "chat.opacity"}, {"value", 96}}) == "invalid_value");
   CHECK(error_of({{"key", "chat.text_size"}, {"value", "huge"}}) == "invalid_value");
   CHECK(error_of({{"key", "chat.times"}, {"value", "off"}}) == "invalid_value");
+  CHECK(error_of({{"key", "floating.size"}, {"value", 205}}) == "invalid_value");
+  CHECK(error_of({{"key", "floating.size"}, {"value", 70}}) == "invalid_value");
+  CHECK(error_of({{"key", "floating.height"}, {"value", -1.1}}) == "invalid_value");
+  CHECK(error_of({{"key", "floating.height"}, {"value", 2.1}}) == "invalid_value");
+  CHECK(error_of({{"key", "floating.name"}, {"value", 1}}) == "invalid_value");
   CHECK(s.take_changes().empty());
+  CHECK(error_of({{"key", "floating.size"}, {"value", 150}}) == "none");
+  CHECK(error_of({{"key", "floating.height"}, {"value", -0.5}}) == "none");
+  CHECK(error_of({{"key", "floating.name"}, {"value", true}}) == "none");
+  CHECK(s.take_changes().size() == 3);
   CHECK(error_of({{"key", "chat.width"}, {"value", 60}}) == "none");
   CHECK(error_of({{"key", "chat.rows"}, {"value", 12}}) == "none");
   CHECK(error_of({{"key", "chat.text_size"}, {"value", "large"}}) == "none");
@@ -3911,7 +4114,7 @@ TEST_CASE("space: the Combat lines card's state in words and every kind counted,
   const std::pair<PoolState, std::string_view> words[] = {
       {PoolState::Closed, "Combat lines start once EldenNet has found your saves."},
       {PoolState::Unavailable, "New combat lines are unavailable this session, and fighters say their written lines"},
-      {PoolState::Off, "New combat lines are off, and fighters say their written lines."},
+      {PoolState::Off, "No lines are written in quiet moments."},
       {PoolState::Paused, "Paused with the AI: nothing is written until you resume it. 4 of 60"},
       {PoolState::Held, "Held: no model call may go out now."},
       {PoolState::Talk, "Waiting while you talk: your local model serves the conversation alone."},
@@ -3959,20 +4162,19 @@ TEST_CASE("space: Write lines now, at the title or at rest, handed to the DLL (P
   p.prebake = true;
   CHECK(answer_of()["error"] == "busy");
   p.prebake = false;
-  for (const PoolState taken : {PoolState::Calming, PoolState::Spent, PoolState::Ready, PoolState::Preparing}) {
+  for (const PoolState taken : {PoolState::Calming, PoolState::Spent, PoolState::Ready, PoolState::Preparing,
+                                PoolState::Off}) {
     p.state = taken;
     CHECK(answer_of()["ok"] == true);
   }
-  CHECK(s.take_requests().size() == 4);
-  // Refused, each in its own words: not at rest, the pools shut or off, the AI paused, no provider, the gate shut.
+  CHECK(s.take_requests().size() == 5);  // Off, no batches in quiet moments, is no bar: the player asks
+  // Refused, each in its own words: not at rest, the pools shut, the AI paused, no provider, the gate shut.
   p.state = PoolState::Fight;
   CHECK(detail() == "Not in a fight: try again at rest, or at the title.");
   p.state = PoolState::Talk;
   CHECK(detail().rfind("Not while you talk on a local model", 0) == 0);
   p.state = PoolState::Held;
   CHECK(detail().rfind("No model call may go out now.", 0) == 0);
-  p.state = PoolState::Off;
-  CHECK(detail() == "Set Combat-line batches per session above 0 first.");
   p.state = PoolState::Unavailable;
   CHECK(detail().rfind("New combat lines are unavailable this session.", 0) == 0);
   p.state = PoolState::Closed;

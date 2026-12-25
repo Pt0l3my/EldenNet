@@ -9,15 +9,16 @@ moved it to GraceUI 0.2.5's ABI 1.2 (§19, §23, §24, §26 to §29, §33, §34 
 C; WHY§364) adds EldenNet's own surfaces on GraceUI 0.2.20's ABI 1.5 (§31, §33, §47 to §50): the lower third, the chat
 box, the hint and the toasts. Later increments add the call-out box (v0.6) and the rest of its pages.
 
-It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 72c5e70, GraceUI
-0.2.168, ABI 1.23, protocol 1.38, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
-page keys, D306, desktop of windows, G46, capture bytes, D373, and kept picture in a panel, D434, it does not use; its log, D323, its set_panel_bounds,
+It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 4fafbf7, GraceUI
+0.2.172, ABI 1.24, protocol 1.39, whose uploads, flows, map tiles, D298, page keys, D306, desktop of windows, G46, capture bytes, D373, and kept picture in a panel, D434, it does not use; its log, D323, its set_panel_bounds,
 D350 (one set of panels for the session, moved in place at each display), its pictures, D369, its pointer, D374
-(the box's mouse, proposal 0012 §3.7), its open_page, D375 (the box's sheet opening its settings' page, §3.6), its
+(the box's mouse, proposal 0012 §3.7), its callback for each frame, D259 (Floating Text, O257), its Steam keyboard,
+D276 (the box on a pad), its open_page, D375 (the box's sheet opening its settings' page, §3.6), its
 menu key in a notice, D393 (the setup's invitation), and its browser view's state and end, D408 (the dashboard with the
 game closed, O76), it calls behind their has_cap;
-built and tested against GraceUI 0.2.168, 72c5e70; its floor,
-0.2.166, for the example in an empty model name of AI › Models and servers (D448, protocol 1.38), which an older
+built and tested against GraceUI 0.2.172, 4fafbf7; its floor,
+0.2.171, for the logs packed in one file, which the browser saves (D464, protocol 1.39, its answer_file behind the cap
+"files"), with 0.2.166's example in an empty model name of AI › Models and servers (D448, protocol 1.38), which an older
 registration refuses, with 0.2.165's section that is there only while a topic has something for it, a model's picker
 beside its server's and an example in a form's field, for the same page (D443 to D445, protocol 1.37), with 0.2.159's page of a journey and a person at once: a family's `of`, a list while no journey is in view and a tab
 that is there only for whom it has something (D429 to D432, protocol 1.36), with
@@ -71,7 +72,8 @@ On T1, after WaitWindow (ARCH §3.2's Connect, and ConnectB on the banner path):
    view's and the Mark's hotkeys are read again with `describe_hotkey` when the player rebinds them on GraceUI's
    Hotkeys page, D210), with the view `panels textures`, with the space `pages browser-view` (and `wake` with
    the game closed), and with the surfaces `faces input
-   holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page`. A notice's text past 512 bytes is
+   holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page
+   hotkey-pause`. A notice's text past 512 bytes is
    cut on a character's start. The answers: `connected`; `notices_only` (inactive for the anti-cheat, with a handle: the banner
    through `notice` alone, D88); or a failed connect, `absent`, `too_old`, `duplicate_id`, `inactive` (the overlay
    could not start or turned itself off), `refused` or `not_yet`, which leave EldenNet headless (ARCH §10.3's "Overlay
@@ -162,6 +164,9 @@ The view takes no input (D142): F11 shows it and hides it.
   (no face registered after warm-up, GraceUI's invariant 11); the F11 view keeps its own face. The hotkeys `talk`
   (B, with the pad chord D-pad Up then View behind `has_cap("pad-chords")`) and `skip-page` (Tab), named "Talk" and
   "Skip the page";
+  both paused (`set_hotkey_enabled` behind `has_cap("hotkey-pause")`, ABI 1.11's D280) from connect on and wherever
+  nobody can be talked with (`keys_live`, world.hpp: anywhere but in a world with the HUD up), so that there the game
+  gets them, a character's name among it;
   `wake_event`'s handle behind `has_cap("wake")`. Then, from poll: the talk hotkey opens (OpenChat, by the pad chord
   where GraceUI's `hotkey_by` says the chord alone pressed it, behind `has_cap("hotkey-by")`, 0.2.38's D243; by the key
   otherwise, and the key's own character swallowed only then), Tab skips, the display's event sizes the three panels
@@ -178,7 +183,8 @@ The view takes no input (D142): F11 shows it and hides it.
   input, the wheel scrolls three rows a notch, and a click (a left press and its release on the same thing) does §3.8's
   deed; granted, the holder's events go to the box's own headless Dear ImGui (the line's text, caret and
   selection; NPC §8.5's 240 characters), the caret set for the IME; refused and not now answered as Close with the
-  holder's id or the reason; the model closing the box answered as Close{Shut} with the draft; a fault releases input
+  holder's id or the reason; the model closing the box answered as Close{Shut} with the draft; a line being written told
+  as `Typing`, at most every 10 s, so that no box closes as an idle one under the player's hands; a fault releases input
   first. Opened by the pad, the box asks GraceUI for Steam's floating keyboard beside its line (`pad_keyboard`, one
   line, behind `has_cap("pad-keyboard")`; D276), and A on an empty line asks again, for Steam takes it away at its
   Enter; its words come as keys, and GraceUI takes it away when the hold ends. Where Steam shows none
@@ -194,9 +200,7 @@ The view takes no input (D142): F11 shows it and hides it.
   up to 250 ms for the head, and for a first render feed while the camera group reads, since the task stamps one only
   while the core tracks someone): at most two at once, none while a page is up, its anchor the head plus 2.0 m up,
   projected by the camera (the reading of the matrix the header states, until S1 confirms it), on screen within |ndc.x|
-  <= 0.97 and |ndc.y| <= 0.95 with a switch held 150 ms first, scaled and faded by NPC §10.3's distance steps with 0.75
-  m of hysteresis, laid out once at 32 characters and two lines, smoothed with τ = 60 ms in whole pixels, nearest first
-  with an overlapping one moved up by 6 px, held its `hold_ms` and faded over 350 ms, and never naming its speaker. Off
+  <= 0.97 and |ndc.y| <= 0.95 with a switch held 150 ms first, drawn as Floating Text (below), nearest first, held its `hold_ms` and faded over 350 ms, and never naming its speaker. Off
   screen within 12 m it is an edge chevron with the name, 3% in; beyond 12 m at the line's first frame the line is
   dropped (`BarkDropped{Offscreen}`), and later only its label is hidden. A first frame past the deadline is never drawn
   (`BarkDropped{Late}`); a line let go of while shown fades over 300 ms, and one let go of unshown goes at once and is
@@ -207,8 +211,32 @@ The view takes no input (D142): F11 shows it and hides it.
   100 ms as the other panels are, and hidden when no line is left. A line's first submitted frame raises its
   `BarkShown{id, t_ms}` (T6's mono clock, which the core and the render feed's stamp share), and the stage's drops
   their `BarkDropped`; `take_bark_notes()` says what each line had at its first frame (a label, a chevron or the feed's
-  line alone), for the DLL's log. Nothing but panels: no hook, no `on_present` callback, so the labels follow the camera
-  at T6's pace.
+  line alone), for the DLL's log. The feed and the chevrons are drawn at T6's pace; the labels are Floating Text's.
+
+## Floating Text (`floating.hpp`; O257, NPC §10.3)
+
+What people say stands over their heads: the pages of a reply, the "…" while they think, and the lines they say of their
+own accord. `features.labels` switches it, and Settings › Interface sets its size (75 to 200 %), its height (-1 to 2 m)
+and whether the name stands over it (`Style`).
+
+- **Two threads.** T6 lays the words out ten times a second into a `Sheet` (at most four blocks: their glyphs, whose head
+  each is over, how strong it is now and 100 ms later). GraceUI's present thread asks `Follower` for each frame shown
+  (`set_on_present`, D259, on a panel of its own), and `Follower` puts each block over its head there. Both the sheets and
+  the render feeds reach it through `en::proto::Latest`, a triple buffer: no lock, no wait, no allocation.
+- **When.** The words stand where the head was one game frame ago (`kBehindFrames`), between the two camera readings on
+  either side of that moment. The frame on the screen shows the game a little behind its newest step, and a frame an
+  upscaler makes shows a moment between two of them; with the newest reading alone the words would tremble. A head that
+  jumps half the screen from one reading to the next is a cut, and the words go there at once.
+- **Where.** 2.0 m and the height setting over the speaker's place, centred; whole inside the screen, 3 % in; a block over
+  another slides clear of it. The size is 26 px at 1080 lines, times the size setting, the display's content scale and
+  `barks::size_at` for the distance (from 1 at 5 m to 0.6 at 40 m), never in steps. Nothing fades with distance within
+  20 m.
+- **A page's place** (`PagePlace`): over the head while its speaker is on screen within 25 m, else in the lower third,
+  with 150 ms held first and a cross-fade of 200 ms. A companion with no body, a GraceUI without the callback and Floating
+  Text off all leave it in the lower third.
+- **If the present thread stops drawing** (a sheet no frame took within 300 ms), pages go to the lower third, until its
+  frames come again. The DLL's log says it all: `floating page= state= body=` at each change, and
+  `floating_run frames= moved= spent_us= mean_us= gap_us=` once the words have gone.
 
 ## The F11 view (`view.hpp`)
 

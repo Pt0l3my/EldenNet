@@ -39,17 +39,18 @@ constexpr std::array<std::string_view, 7> kStatuses = {"Frostbite", "Poison",  "
 constexpr std::array<std::string_view, 4> kParams = {"NpcParam", "BonfireWarpParam", "WorldMapPlaceNameParam",
                                                      "SpEffectParam"};
 constexpr std::array<std::string_view, 3> kLife = {"data_ready", "playthrough_ready", "group_tripped"};
-constexpr std::array<std::string_view, 9> kBanners = {"unknown_build",     "anticheat",        "not_started",
+constexpr std::array<std::string_view, 10> kBanners = {"unknown_build",     "anticheat",        "not_started",
                                                       "discovery_failed",  "register_faulted", "inert",
-                                                      "session_failed",    "task_tripped",     "spike_run"};
+                                                      "session_failed",    "task_tripped",     "spike_run",
+                                                      "core_fault"};
 // In en-proto's and en-core's order: the header's spike is the watch block's word, a banner's reason the core's.
 static_assert(kSpikes.size() == proto::watch::kSpikeCount);
-static_assert(kBanners.size() == static_cast<std::size_t>(core::BannerReason::SpikeRun) + 1);
+static_assert(kBanners.size() == static_cast<std::size_t>(core::BannerReason::CoreFault) + 1);
 constexpr std::array<std::string_view, 6> kChanges = {"phase", "gate_opened", "gate_closed", "level", "banner", "badge"};
 constexpr std::array<std::string_view, 5> kCommands = {"noop", "set_watch_flags", "set_tracked", "resolve_text",
                                                        "resolve_params"};
 
-constexpr std::array<Key, 103> kKeys = {{
+constexpr std::array<Key, 104> kKeys = {{
     {"t", Type::Unsigned},
     {"k", Type::Word, Type::Object, kKinds},
     // header
@@ -125,6 +126,7 @@ constexpr std::array<Key, 103> kKeys = {{
     {"reels", Type::Boolean},
     {"rests", Type::Boolean},
     {"noticed", Type::Boolean},
+    {"followed", Type::Boolean},
     {"roundtable", Type::Boolean},
     {"statuses", Type::Array, Type::Word, kStatuses},
     {"block", Type::Unsigned},
@@ -384,6 +386,7 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
     if (c.reels) w.boolean("reels", true);
     if (c.rests) w.boolean("rests", *c.rests);
     if (c.noticed) w.boolean("noticed", *c.noticed);
+    if (c.followed) w.boolean("followed", true);
     if (std::isfinite(c.dist_m)) w.real("dist_m", c.dist_m);
     if (std::isfinite(c.bearing_deg)) w.real("bearing_deg", c.bearing_deg);
     w.boolean("on_screen", c.on_screen);
@@ -745,6 +748,7 @@ bool read_snap(const Json& j, RecordedLine& out) {
       ch.reels = bool_of(c, "reels");
       if (c.contains("rests")) ch.rests = bool_of(c, "rests");
       if (c.contains("noticed")) ch.noticed = bool_of(c, "noticed");
+      ch.followed = bool_of(c, "followed");
       ch.dist_m = real_of(c, "dist_m");
       ch.bearing_deg = real_of(c, "bearing_deg");
       ch.on_screen = bool_of(c, "on_screen");

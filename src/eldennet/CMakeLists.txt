@@ -6,7 +6,7 @@
 # - en_shell, portable and tested on Linux and under Wine in every build: settings.toml, the log lines, the channels,
 #   the recorder's lines, the safety checks' file names, the S0 runs' report (spikerun.hpp), Tools › Workshop's
 #   keeping (workshop.hpp), AI › Payloads' (payloads.hpp), the entries of the calls' two files (callfiles.hpp), what a
-#   bug report must not hold (report.hpp), the read round's talk as events (talkevents.hpp), its foes watch's
+#   bug report must not hold (report.hpp), the archive of all logs (archive.hpp), the read round's talk as events (talkevents.hpp), its foes watch's
 #   tally (foeswatch.hpp) and Tools › Devkit's side of the devkit's reader (devkit.hpp, picture.hpp). en-tools links it for the
 #   lint's recording and spike_run vocabularies; the read-only round's report is en-gal's offline part's
 #   (lodestar.hpp), so that the launcher lints it without en-core.
@@ -27,6 +27,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/payloads.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/callfiles.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/report.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/archive.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/steamid.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/spill.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/c4.cpp
@@ -55,6 +56,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_payloads.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_callfiles.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_report.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_archive.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_steamid.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spill.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_c4.cpp
@@ -97,12 +99,14 @@ set(EN_DLL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/win/shell.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/overlay.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/conversation.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/voice.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/store.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/memory.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/ai.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/profiles.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/workshop.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/report.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/logpack.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/devkit.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/reader_process.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/probe_read.cpp
@@ -120,11 +124,13 @@ function(en_dll target gal special)
   configure_file(${CMAKE_CURRENT_SOURCE_DIR}/win/eldennet.rc.in ${CMAKE_CURRENT_BINARY_DIR}/${target}.rc @ONLY)
   add_library(${target} SHARED ${EN_DLL_SOURCES} ${CMAKE_CURRENT_BINARY_DIR}/${target}.rc)
   en_dll_module(${target})
+  en_dll_entry(${target})
   set_target_properties(${target} PROPERTIES OUTPUT_NAME eldennet)
-  target_compile_definitions(${target} PRIVATE EN_DLL_VERSION_LABEL="${EN_VERSION_LABEL}")
+  target_compile_definitions(${target} PRIVATE EN_DLL_VERSION_LABEL="${EN_VERSION_LABEL}"
+    "EN_DLL_VERSION_NUMBERS=${PROJECT_VERSION_MAJOR}, ${PROJECT_VERSION_MINOR}, ${PROJECT_VERSION_PATCH}")
   # en_llm: the AI pages' model client (its WinHTTP loaded by its full path, never imported); en_store: T9 and the
   # playthrough files (SQLite); advapi32 for secrets.toml's access list (write_private).
-  target_link_libraries(${target} PRIVATE en_shell ${gal} en_core en_store en_gal en_overlay en_llm en_proto
+  target_link_libraries(${target} PRIVATE en_shell ${gal} en_core en_store en_gal en_overlay en_voice en_llm en_proto
     en_third_party advapi32)
 endfunction()
 en_dll(eldennet en_gal_game OFF)

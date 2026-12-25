@@ -1,0 +1,51 @@
+# V40: can five people be told apart by how they speak? With the register's sentence and no example lines (before), with
+# a sentence of their own (style), and with that and four example lines, as shipped (docs/lore/reviews/V40 on docs/lore).
+#   eldennet-engine eval --set tests/v40/v40.toml --jobpack <folder>
+schema = 1
+name = "v40"
+
+[arm.before]
+overrides = "arms/before"
+
+[arm.style]
+overrides = "arms/style"
+
+[[run]]
+pack = "v40-how-they-sound"
+code = "snd"
+kind = "test_question"
+scenario = "../scenarios/talk/v40-varre.toml"
+arms = ["before", "style", "positive"]
+repeat = 3
+
+[[run]]
+pack = "v40-how-they-sound"
+code = "snd"
+kind = "test_question"
+scenario = "../scenarios/talk/v40-roderika.toml"
+arms = ["before", "style", "positive"]
+repeat = 3
+
+[[run]]
+pack = "v40-how-they-sound"
+code = "snd"
+kind = "test_question"
+scenario = "../scenarios/talk/v40-rogier.toml"
+arms = ["before", "style", "positive"]
+repeat = 3
+
+[[run]]
+pack = "v40-how-they-sound"
+code = "snd"
+kind = "test_question"
+scenario = "../scenarios/talk/v40-nepheli-loux.toml"
+arms = ["before", "style", "positive"]
+repeat = 3
+
+[[run]]
+pack = "v40-how-they-sound"
+code = "snd"
+kind = "test_question"
+scenario = "../scenarios/talk/v40-melina.toml"
+arms = ["before", "style", "positive"]
+repeat = 3

@@ -36,15 +36,18 @@ commands = ["settings.set", "settings.reset", "selftest.run", "models.list", "pr
             "providers.key", "providers.use", "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
             "report.build", "report.part", "report.save", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey",
             "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset",
-            "wizard.step", "wizard.restart", "encyclopedia.whole", "logs.open"]
+            "wizard.step", "wizard.restart", "encyclopedia.whole", "logs.open", "logs.pack", "voice.try", "voice.folder"]
 # A model's draft of the player's notes: answered within 90 s (D216; NPC §4.7's 20 s to the first token, 60 s in all).
-slow_commands = ["profile.draft"]
+# And the archive of all logs, which a slow disk and long logs hold up (O258).
+slow_commands = ["profile.draft", "logs.pack"]
 # From this PC alone, never a paired device (G9, D221; S11.4.e): a provider of one's own with its address, a provider's
 # removal, and a key (a row secret, which GraceUI refuses from a device whether marked or not); and, by the owner's O112
 # (b), the profile editor's writing commands: the player's notes are saved, reset and restored on this PC alone.
 sensitive_commands = ["providers.add", "providers.remove", "providers.key", "profile.save", "profile.reset",
                       "profile.restore", "recording.set", "memory.forget_npc", "memory.forget_journey",
-                      "report.save", "logs.open"]
+                      "report.save", "logs.open", "logs.pack", "voice.try", "voice.folder"]
+# Answered with a file, which the browser saves (GraceUI D464; O258).
+download_commands = ["logs.pack"]
 # And report.save (PAGES §4.6.8, GraceUI D263): the report's file is written on this PC, on its player's own press.
 # (allow.save and allow.reset are not here: an allowance is a behaviour setting like any other, open as those are.)
 # The memory pages' forgets (PAGES §4.6.5) likewise: they change this PC's files, from this PC alone.
@@ -158,6 +161,11 @@ shape = "state"
 
 [[topic]]
 id = "selftest"
+shape = "state"
+
+# Voice › Text-to-speech (O260): how the voices stand in a sentence, how the player's own try went, and the recordings.
+[[topic]]
+id = "voice"
 shape = "state"
 
 # First light, the first-run setup (PAGES §4.6.10; GraceUI D278's flow): the step shown, those checked, what Next waits
@@ -624,16 +632,121 @@ effect = "now"
 availability = "live"
 sensitive = true
 
-# Where an unasked line shows (NPC §10.4): above the speaker, or in the feed at the side.
+# Floating Text (O257; NPC §10.3): whether what people say stands over their heads (the core's `features.labels`), and
+# its size, height and names, settings.toml's `[floating]`, their bounds floating.hpp's.
 [[setting]]
 key = "features.labels"
 type = "bool"
 default = true
-label = "Lines above heads"
-help = "What people say unasked shows above the one who says it. Off, it shows at the lower left of the screen, with the speaker's name. Takes effect from the next line."
-synonyms = ["labels", "floating", "feed", "subtitles", "barks", "names", "features"]
+label = "Floating Text"
+help = "What people say stands over their heads, and stays there as you and they move. Off, answers to you show at the foot of the screen, and what is said unasked at the lower left. Takes effect from the next line."
+synonyms = ["labels", "floating", "subtitles", "heads", "above", "overhead", "feed", "barks", "features"]
 home = "settings.interface"
 effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "floating.size"
+type = "integer"
+default = 100
+min = 75
+max = 200
+step = 5
+unit = "%"
+label = "Floating Text size"
+help = "How large the words over people's heads are. They are smaller the farther away somebody is. Takes effect at once."
+synonyms = ["floating", "subtitles", "size", "text", "font", "larger", "smaller", "heads"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
+[[setting]]
+key = "floating.height"
+type = "number"
+default = 0
+min = -1
+max = 2
+step = 0.1
+unit = "m"
+label = "Floating Text height"
+help = "How far above or below their usual place, just over the head, the words stand. Takes effect at once."
+synonyms = ["floating", "subtitles", "height", "position", "vertical", "higher", "lower", "heads"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
+[[setting]]
+key = "floating.name"
+type = "bool"
+default = false
+label = "Floating Text names"
+help = "Shows who is speaking, above their words, once you know the name. Takes effect at once."
+synonyms = ["floating", "subtitles", "name", "speaker", "who", "heads"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
+# The spoken voices (O260; Voice › Text-to-speech), settings.toml's `[voice]`: a speech server of the player's own, on
+# this PC or in the home network and nowhere else, for a recording may go with a sentence (O62).
+[[setting]]
+key = "voice.on"
+type = "bool"
+default = false
+label = "Spoken voices"
+help = "Characters with a voice say their answers aloud, from where they stand, through your own speech server. Their words show as before, and stay until they are said. Takes effect from the next answer."
+synonyms = ["voice", "voices", "tts", "speech", "spoken", "aloud", "sound", "audio", "hear"]
+home = "voice.tts"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "voice.volume"
+type = "integer"
+default = 80
+min = 0
+max = 100
+step = 5
+unit = "%"
+label = "Volume"
+help = "How loud the voices are beside the game's own sound. Takes effect at once."
+synonyms = ["voice", "voices", "volume", "loud", "loudness", "quiet", "sound"]
+home = "voice.tts"
+effect = "now"
+availability = "live"
+
+[[setting]]
+key = "voice.server"
+type = "text"
+default = ""
+example = "127.0.0.1:7860"
+label = "Address"
+help = "Where your speech server answers, as its own window shows it: on this PC, or on another PC of your home by its number. EldenNet sends sentences and recordings there and nowhere else. Takes effect at once."
+synonyms = ["voice", "server", "address", "tts", "speech", "port", "url", "higgs", "xtts"]
+home = "voice.tts"
+effect = "now"
+availability = "live"
+sensitive = true
+
+[[setting]]
+key = "voice.everyone"
+type = "text"
+default = ""
+label = "A voice for everyone else"
+help = "One of your server's own voices, by its name there, for characters without a recording. Left empty, they are read, not heard, unless the folder holds everyone.wav. Takes effect at once."
+synonyms = ["voice", "everyone", "default", "fallback", "speaker", "name"]
+home = "voice.tts"
+effect = "now"
+availability = "live"
+
+[[setting]]
+key = "voice.model"
+type = "text"
+default = ""
+label = "Model"
+help = "The speech model's name, for a server that holds several. Left empty, it is the first one the server names. Takes effect at once."
+synonyms = ["voice", "model", "tts", "speech", "name"]
+home = "voice.tts"
+effect = "now"
 availability = "live"
 
 # The chat box (proposal 0012 §3.6; PAGES §4.5; O218): its width, history rows, text size, ground and times,
@@ -708,6 +821,17 @@ home = "settings.interface"
 effect = "now"
 availability = "live"
 
+[[setting]]
+key = "chat.stay"
+type = "bool"
+default = false
+label = "Keep the box open after sending"
+help = "Off, the chat box goes once you send a line, the answer comes as subtitles, and the talk key brings the box back. On, it stays until you close it. Takes effect at once."
+synonyms = ["chat", "box", "close", "stay", "open", "subtitles", "send"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
 # AI › Models and servers' settings, in providers.toml (PAGES §4.6.2): where models run, and each job's provider and model
 # name, its `[slots.<slot>]`. A provider is a picker (GraceUI D193) over those of the side chosen; a job with none of its
 # own shows Default, and its help says whose that is. A model's name is the player's own words, never needed: left empty
@@ -745,7 +869,7 @@ type = "text"
 choices_from = "ai.choices.providers"
 default = ""
 label = "Combat"
-help = "The lines fighters say in a fight, soldiers and named characters alike. They are written ahead in quiet moments, since a model answers too slowly in the middle of a fight. Choose the provider that does it. Default: Dialogue's provider, or EldenNet's own choice for OpenRouter."
+help = "The lines fighters say in a fight, soldiers and named characters alike: one short call for one line, as something happens near you. A quick model suits it best. Choose the provider that does it. Default: Dialogue's provider, or EldenNet's own choice for OpenRouter."
 synonyms = ["provider", "server", "model", "combat", "fight", "barks", "battle", "lines"]
 home = "ai.models"
 effect = "next_request"
@@ -847,17 +971,30 @@ home = "ai.models"
 effect = "next_request"
 availability = "live"
 
-# The Combat lines card's own (PAGES §4.5, §4.6.2; NPC §9.5): settings.toml's `[pools] max_jobs_per_session`, a
+# The Combat lines card's two (PAGES §4.5, §4.6.2; NPC §9.5; O262): a fighter's line as the fight goes, one call for one
+# line, and the batches written ahead, off unless the player asks for them.
+[[setting]]
+key = "features.fight_lines"
+type = "bool"
+default = true
+label = "New lines in a fight"
+help = "When something happens in a fight near you, one fighter says a new line, one call for one line. With no answer in a second and a half, they say one of their written lines instead. Off, they say written lines only. Takes effect at once."
+synonyms = ["combat lines", "fight", "live", "barks", "battle", "shouts", "features"]
+home = "ai.models"
+effect = "next_moment"
+availability = "live"
+
+# The batches written ahead: settings.toml's `[pools] max_jobs_per_session`, a
 # behaviour key the core takes at its next step. "Write lines now" is outside it.
 [[setting]]
 key = "pools.max_jobs_per_session"
 type = "integer"
-default = 60
+default = 0
 min = 0
 max = 600
 step = 10
 label = "Combat-line batches per session"
-help = "How many batches of combat lines EldenNet may ask for in one session, one model call each, while nothing else waits for the model. At 0 none are asked for, and fighters say their written lines. Write lines now is not counted. A change takes effect from the next batch."
+help = "How many batches of sixteen lines may be written in quiet moments of a session, one model call each, for fighters to fall back on when no new line comes in time. At 0, the default, none are. Write lines now is not counted. A change takes effect from the next batch."
 synonyms = ["combat lines", "prepared lines", "pool", "pools", "batches", "barks", "limit", "calls"]
 home = "ai.models"
 effect = "next_request"
@@ -887,8 +1024,8 @@ home = "behaviour.conversation"
 effect = "next_moment"
 availability = "live"
 
-# The two companions with no body (O242; companions.hpp), whose switches stand together. Lore's words (proposal 0016),
-# drafts for the owner's review: the help says no more of either's story than its label does.
+# The companions with no body (O242, O252; companions.hpp), whose switches stand together. Lore's words (proposal 0016),
+# drafts for the owner's review: the help says no more of anyone's story than its label does.
 [[setting]]
 key = "features.at_graces"
 type = "bool"
@@ -907,6 +1044,28 @@ default = true
 label = "Ranni speaks through the doll"
 help = "Where your story allows it, she may show herself and speak first, and later she can be spoken to wherever you are, with nobody else near. Off, she does neither; what she remembers is kept. Takes effect at once."
 synonyms = ["ranni", "doll", "companion", "features"]
+home = "behaviour.conversation"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "features.in_ashes"
+type = "bool"
+default = true
+label = "Latenna speaks from the ashes you carry"
+help = "Where your story allows it, she can be spoken to wherever you are, with nobody else near, and may speak first now and then. Off, she talks only where she stands herself; what she remembers is kept. Takes effect at once."
+synonyms = ["latenna", "ashes", "spirit", "companion", "features"]
+home = "behaviour.conversation"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "features.in_stone"
+type = "bool"
+default = true
+label = "Sellen speaks from the glintstone you carry"
+help = "Where your story allows it, she can be spoken to wherever you are, with nobody else near, and may speak first now and then. She sees nothing there and hears only you. Off, she is silent there; what she remembers is kept. Takes effect at once."
+synonyms = ["sellen", "stone", "glintstone", "companion", "features"]
 home = "behaviour.conversation"
 effect = "next_moment"
 availability = "live"
@@ -1018,6 +1177,21 @@ unit = "s"
 label = "Time between thoughts"
 help = "The shortest time between two such lines from the same character, in time played. Takes effect from the next line."
 synonyms = ["autonomy", "how often", "period", "wait"]
+home = "behaviour.speaking"
+effect = "next_moment"
+availability = "requires:autonomy.enabled"
+
+[[setting]]
+key = "autonomy.with_you_s"
+type = "integer"
+default = 600
+min = 60
+max = 3600
+step = 60
+unit = "s"
+label = "Time between a companion's thoughts"
+help = "For one who is always with you, as Ranni is in the doll: the shortest time before they speak of something of their own again, in time played, from when you two last spoke. Takes effect from the next line."
+synonyms = ["autonomy", "companion", "doll", "ranni", "how often", "period"]
 home = "behaviour.speaking"
 effect = "next_moment"
 availability = "requires:autonomy.enabled"
@@ -1192,7 +1366,7 @@ key = "reactions.foe_fled.on"
 type = "bool"
 default = true
 label = "A foe breaks away"
-help = "Someone speaks when the one they fought runs. These are written ahead only. Takes effect from the next line."
+help = "Someone speaks when the one they fought runs. These lines come from the model alone. Takes effect from the next line."
 synonyms = ["reaction", "foe fled", "react"]
 home = "behaviour.reactions"
 effect = "next_moment"
@@ -1219,7 +1393,7 @@ key = "reactions.foe_healed.on"
 type = "bool"
 default = true
 label = "A foe heals"
-help = "Someone speaks when the one they fight heals. These are written ahead only. Takes effect from the next line."
+help = "Someone speaks when the one they fight heals. These lines come from the model alone. Takes effect from the next line."
 synonyms = ["reaction", "foe healed", "react"]
 home = "behaviour.reactions"
 effect = "next_moment"
@@ -1647,9 +1821,9 @@ min = 3
 max = 16
 step = 0.5
 unit = "m"
-label = "Talking distance"
-help = "How close you must be to talk with someone, and for them to greet you. Takes effect from the next line."
-synonyms = ["range", "distance", "talk", "near", "reach"]
+label = "Greeting distance"
+help = "How close you must be before somebody greets you, or starts talking to you. When you speak, people hear you up to 16 metres away, whatever this says. Takes effect from the next line."
+synonyms = ["range", "distance", "talk", "talking distance", "near", "reach", "greet"]
 home = "behaviour.pacing"
 effect = "next_moment"
 availability = "live"
@@ -1791,8 +1965,8 @@ name = "Compatibility"
 sections = [{ id = "versions", title = "Versions and start", blocks = [{ kind = "component", component = "check_list", topic = "system.status", props = { field = "compatibility" } }] }]
 
 # ---- System › Performance and System › Traces (PAGES §4.6.7). Performance: EldenNet's own steps this session (the
-# reader's on T2, each reading it builds, the core's on T6) and C3's limits for the reader's; no frame cost (EldenNet
-# has no callback on GraceUI's frame in this version) and no memory (it counts none), so those tiles wait for a source;
+# reader's on T2, each reading it builds, the core's on T6), the frames it puts words over heads in (O257, by GraceUI's
+# measure) and C3's limits for the reader's and those; no memory (it counts none), so that tile waits for a source;
 # and Storage in words: the played character's file, its backups and what is held in memory. Traces: each line's call, from its request to its first page
 # shown, against C5's targets, with no text. Both live (GraceUI D252).
 
@@ -1807,7 +1981,7 @@ related = ["system.status", "system.traces"]
 help.purpose = "See how long EldenNet's own steps take while you play, and whether they stay within its limits."
 help.steps = [
   "Read the tiles: the time within which 99 in 100 of the core's steps and of the reader's finish.",
-  "EldenNet reads the game on a thread of its own, and GraceUI draws its panels: none of it runs in the game's frame.",
+  "EldenNet reads the game on a thread of its own. Only words over people's heads are placed in the game's own frame.",
   "Look down Budgets: each of EldenNet's limits beside what it measured, passed or a warning.",
   "Read Tasks for each kind of step: how many ran, their mean, the time 99 in 100 finish within, and the longest.",
   "Storage says what this version keeps, and until when.",
@@ -1816,13 +1990,13 @@ help.steps = [
 [[page.sections]]
 id = "now"
 title = "This session"
-description = "Measured on EldenNet's own threads: none of its code runs in the game's frame in this version."
+description = "Measured on EldenNet's own threads, and in the game's frame for words over people's heads."
 blocks = [{ kind = "component", component = "stat_tiles", topic = "system.performance" }]
 
 [[page.sections]]
 id = "budgets"
 title = "Budgets"
-description = "EldenNet's limits for its reader's steps, beside what it measured this session."
+description = "EldenNet's limits for reading the game and for its part of a frame, beside what it measured."
 
 [[page.sections.blocks]]
 kind = "component"
@@ -1896,30 +2070,42 @@ props = { empty = "No line yet this session." }
 id = "system.logs"
 category = "system"
 name = "Logs"
-description = "EldenNet's own log of this session, with nothing personal in it, and the folder to send it from."
+description = "EldenNet's own log of this session, with nothing personal in it, and every log in one file to send."
 increment = "0.1"
 related = ["system.status", "settings.developer"]
-help.purpose = "Read what EldenNet has written to its log this session, or open the folder it is in to send it. It holds EldenNet's own words and numbers only."
+help.purpose = "Read what EldenNet has written to its log this session, or put every log into one file to send. The log on this page holds EldenNet's own words and numbers only."
 help.steps = [
-  "Press Open the logs folder to send the log to somebody: eldennet.log and launcher.log are the files to send.",
-  "Read the newest lines at the top of the log.",
-  "Narrow it to one level, or find a word in it.",
+  "Press Pack all logs to send them to somebody. Your browser saves them as one .7z file; in game, the folder it is in opens.",
+  "Send it only to somebody you trust with your conversations: it holds what was said.",
+  "Read the newest lines at the top of the log. Narrow it to one level, or find a word in it.",
   "Change how much it writes with Log detail; the change applies at once.",
   "Keep the page open while you play: new lines join the log as they are written.",
 ]
 
-# Where the files are, and the button that opens the folder (the owner's first test, 2026-12-24: "where are the logs???
-# how do I share logs?"). Not from a paired device: the folder opens on this PC.
+# Every log in one file (the owner, 2026-12-25, O258), and the button that opens the folder they are in (the first test,
+# 2026-12-24: "where are the logs??? how do I share logs?"). Not from a paired device: both are done on this PC.
+[[page.actions]]
+id = "pack"
+label = "Pack all logs"
+command = "logs.pack"
+tone = "primary"
+
 [[page.actions]]
 id = "open"
 label = "Open the logs folder"
 command = "logs.open"
-tone = "primary"
+tone = "secondary"
 
 [[page.sections]]
 id = "share"
 title = "To send your logs"
-description = "Send eldennet.log and launcher.log from the folder logs: they hold no key and nothing that was said. Without this button, press the Windows key and R, type %APPDATA%\\EldenNet and press Enter: logs is in there. The files of the run before end in .1.log."
+description = "Pack all logs puts every log of EldenNet, its launcher and GraceUI into one .7z file, with the crash records. In the browser it is saved with your downloads. In game, its folder opens."
+blocks = []
+
+[[page.sections]]
+id = "holds"
+title = "What the logs hold"
+description = "No key is in them. But everything that was said is: requests.log and replies.log hold each call to a model whole. To send none of that, send eldennet.log and launcher.log alone. The files of the run before end in .1.log."
 blocks = []
 
 # The scrubbed tail, newest first, with its filter bar (GraceUI D257; PAGES §4.6.7's level tiles and search): a filter
@@ -1989,11 +2175,11 @@ actions = [{ id = "again", label = "Run setup again", command = "wizard.restart"
 id = "settings.interface"
 category = "settings"
 name = "Interface"
-description = "How EldenNet looks in game: its chat box, and where people's lines show."
+description = "How EldenNet looks in game: its chat box, and the words over people's heads."
 increment = "0.2"
 related = ["graceui/graceui.menu", "characters.journey"]
-help.purpose = "Set how the chat box looks in game: how wide it is, how many lines of the conversation it keeps in view, the size of its text, how dark its background is, and whether each line shows its time. Choose too where the lines people say unasked show."
-help.steps = ["Choose how wide the chat box is, as a share of the screen, and how many lines of the conversation it keeps in view.", "Choose the size of its text and how dark its background is; turn Show the time of each line off to leave the time out.", "Each change takes effect at once, also while the box is open.", "Press Reset place and size to put the box back at the bottom centre, 46% of the screen wide with six lines."]
+help.purpose = "Set how the chat box looks in game: how wide it is, how many lines of the conversation it keeps in view, the size of its text, how dark its background is, and whether each line shows its time. Set too the words that stand over people's heads as they speak."
+help.steps = ["Choose how wide the chat box is, as a share of the screen, and how many lines of the conversation it keeps in view.", "Choose the size of its text and how dark its background is; turn Show the time of each line off to leave the time out.", "Under Floating Text, choose how large the words over people's heads are and how high they stand, or turn them off.", "Each change takes effect at once, also while the box is open.", "Press Reset place and size to put the box back at the bottom centre, 46% of the screen wide with six lines."]
 
 [[page.actions]]
 id = "reset"
@@ -2004,12 +2190,13 @@ tone = "secondary"
 [[page.sections]]
 id = "chat"
 title = "Chat box"
-blocks = [{ kind = "settings", keys = ["chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"] }]
+blocks = [{ kind = "settings", keys = ["chat.stay", "chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"] }]
 
 [[page.sections]]
 id = "lines"
-title = "What people say unasked"
-blocks = [{ kind = "settings", keys = ["features.labels"] }]
+title = "Floating Text"
+description = "What people say, over their heads."
+blocks = [{ kind = "settings", keys = ["features.labels", "floating.size", "floating.height", "floating.name"] }]
 
 # The journey's pictures (S14.3.e; WHY§1129; GraceUI D369): EldenNet's setting is the count alone; GraceUI's Pictures
 # switch for each mod, on its Installed mods page, is the one way to turn them off, so this section names it.
@@ -2063,7 +2250,7 @@ sections = [{ id = "jobs", title = "Who does what", description = "Your first pr
 [[page.tabs]]
 id = "lines"
 name = "Combat lines"
-sections = [{ id = "lines", title = "Lines for a fight", description = "What fighters say in a fight is written ahead, since a model answers too slowly in the middle of one. EldenNet has new lines written while you rest; you can also have them all written now.", blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.pools" }], actions = [{ id = "prebake", label = "Write lines now", command = "pools.prebake", tone = "secondary", confirm = "This has lines written for every kind of character, about 200 model calls to Combat's provider, one at a time, at the title or while you rest. If it is a service, you pay for them as for any call. Go on?" }] }]
+sections = [{ id = "lines", title = "Lines for a fight", description = "Fighters say a new line when something happens near you: one short call, one line. When no answer comes in time they say a written one. You can have more of those written now, or skip this step.", blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.pools" }], actions = [{ id = "prebake", label = "Write lines now", command = "pools.prebake", tone = "secondary", confirm = "This has lines written for every kind of character, about 200 model calls to Combat's provider, one at a time, at the title or while you rest. If it is a service, you pay for them as for any call. Go on?" }] }]
 
 [[page.tabs]]
 id = "ready"
@@ -2145,9 +2332,9 @@ actions = [{ id = "run", label = "Try every job", command = "selftest.run", tone
 [[page.sections]]
 id = "pools"
 title = "Combat lines"
-description = "Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow."
+description = "In a fight near you, one fighter at a time says a new line from Combat's provider. When none comes in time they say a written one, and Write lines now has more of those written. A moment is one thing a fighter reacts to, such as a heavy blow."
 collapsed = true
-blocks = [{ kind = "settings", keys = ["pools.max_jobs_per_session"] }, { kind = "component", component = "computed_sentence", topic = "ai.pools" }, { kind = "component", component = "table", topic = "ai.pools", props = { empty = "Each kind of character appears here once the content has loaded." } }]
+blocks = [{ kind = "settings", keys = ["features.fight_lines", "pools.max_jobs_per_session"] }, { kind = "component", component = "computed_sentence", topic = "ai.pools" }, { kind = "component", component = "table", topic = "ai.pools", props = { empty = "Each kind of character appears here once the content has loaded." } }]
 actions = [{ id = "prebake", label = "Write lines now", command = "pools.prebake", tone = "secondary", confirm = "This has lines written for every kind of character, about 200 model calls to Combat's provider, one at a time, at the title or while you rest. If it is a service, you pay for them as for any call. Go on?" }]
 
 [[page.sections]]
@@ -2645,7 +2832,7 @@ increment = "0.4"
 related = ["behaviour.speaking", "characters.named", "ai.models"]
 help.purpose = "Set how conversations with named characters work."
 help.steps = [
-  "Turn conversations on or off, and set how close you must be.",
+  "Turn conversations on or off.",
   "Choose whether the talk key calls out to a soldier or passer-by when nobody else is there.",
   "Set how much of what a character knows goes into each reply.",
 ]
@@ -2653,7 +2840,7 @@ help.steps = [
 [[page.sections]]
 id = "talking"
 title = "Talking"
-blocks = [{ kind = "settings", keys = ["features.chat"] }, { kind = "shortcuts", keys = ["range.talk_m"] }]
+blocks = [{ kind = "settings", keys = ["features.chat"] }]
 
 [[page.sections]]
 id = "callout"
@@ -2663,7 +2850,7 @@ blocks = [{ kind = "settings", keys = ["features.callout"] }]
 [[page.sections]]
 id = "companions"
 title = "Companions"
-blocks = [{ kind = "settings", keys = ["features.at_graces", "features.in_doll"] }]
+blocks = [{ kind = "settings", keys = ["features.at_graces", "features.in_doll", "features.in_ashes", "features.in_stone"] }]
 
 [[page.sections]]
 id = "replies"
@@ -2695,7 +2882,7 @@ blocks = [{ kind = "settings", keys = ["features.speak_up", "features.barks"] },
 [[page.sections]]
 id = "you"
 title = "To you"
-blocks = [{ kind = "shortcuts", keys = ["reactions.greet_player.on", "reactions.stage_talk.on", "reactions.news.on"] }]
+blocks = [{ kind = "shortcuts", keys = ["reactions.greet_player.on", "reactions.stage_talk.on", "reactions.news.on", "range.talk_m"] }]
 
 [[page.sections]]
 id = "among"
@@ -2705,7 +2892,7 @@ blocks = [{ kind = "settings", keys = ["features.npc_to_npc"] }, { kind = "short
 [[page.sections]]
 id = "thoughts"
 title = "Their own thoughts"
-blocks = [{ kind = "settings", keys = ["autonomy.enabled", "autonomy.period_s"] }]
+blocks = [{ kind = "settings", keys = ["autonomy.enabled", "autonomy.period_s", "autonomy.with_you_s"] }]
 
 [[page.sections]]
 id = "rest"
@@ -3175,25 +3362,36 @@ blocks = [{ kind = "component", component = "statement", props = { text = "Peopl
 id = "voice.tts"
 category = "voice"
 name = "Text-to-speech"
-description = "Characters who speak their lines aloud, in version 1.5."
-tag = "wip"
-related = ["behaviour.conversation", "settings.interface"]
-help.purpose = "Read what spoken voices will add."
+description = "Characters heard as well as read, through a speech server of your own."
+increment = "0.4"
+related = ["behaviour.conversation", "settings.interface", "ai.models"]
+help.purpose = "Let characters say their answers aloud. A speech server of yours makes the sound, on this PC or on another one of your home."
 help.steps = [
-  "Read what version 1.5 adds, and what holds until then.",
-  "Until then, Settings › Interface holds how a line is shown.",
-  "A line you missed is on History › Conversations.",
+  "Start your speech server, give its address, and press Try it: you hear one sentence, or read what is in the way.",
+  "Give characters their voices: put a recording for each into the folder, under Recordings.",
+  "Turn Spoken voices on. The next answer is heard from where its speaker stands.",
+  "When the server fails or is too slow, the words show as they do without it.",
 ]
 
 [[page.sections]]
-id = "later"
-title = "In version 1.5"
-blocks = [{ kind = "component", component = "statement", props = { text = "Characters will say their lines aloud, each in the voice the game gives them where it has one. The voices will be made on your PC from your own copy of the game, and stay there." } }]
+id = "voices"
+title = "Voices"
+blocks = [{ kind = "settings", keys = ["voice.on", "voice.volume"] }, { kind = "component", component = "computed_sentence", topic = "voice" }]
 
 [[page.sections]]
-id = "now"
-title = "Until then"
-blocks = [{ kind = "component", component = "statement", props = { text = "Every line is text: in the chat box when you talk with somebody, and over the speaker's head or at the side of the screen when they speak up." } }]
+id = "server"
+title = "Your speech server"
+description = "Any server with the OpenAI speech call (/v1/audio/speech), or one that SkyrimNet speaks through: its Higgs servers, or PandorumLLM's Proxy TTS. The first sentence takes longest, while the server loads."
+blocks = [{ kind = "settings", keys = ["voice.server"] }, { kind = "component", component = "computed_sentence", topic = "voice", props = { field = "tried", empty = "Not tried yet." } }]
+advanced = [{ kind = "settings", keys = ["voice.everyone", "voice.model"] }]
+actions = [{ id = "try", label = "Try it", command = "voice.try", tone = "primary" }]
+
+[[page.sections]]
+id = "recordings"
+title = "Recordings"
+description = "In %APPDATA%\\EldenNet\\voices: one WAV file for each character, 3 to 30 seconds of that voice alone, named as the character is. What it says goes into a .txt file of the same name. everyone.wav is for all without one."
+blocks = [{ kind = "component", component = "table", topic = "voice", props = { field = "files", empty = "No recording yet." } }]
+actions = [{ id = "folder", label = "Open the folder", command = "voice.folder", tone = "secondary" }]
 
 [[page]]
 id = "voice.stt"

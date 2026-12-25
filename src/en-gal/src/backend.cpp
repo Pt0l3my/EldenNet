@@ -81,6 +81,16 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     const GroupWhy why = discovery.report().groups[g];
     if (why != GroupWhy::None) book_.trip(static_cast<Group>(g), why);
   }
+  if (const FieldLayout* kinds = b_.field(Fld::OpenKinds)) {
+    if (const BitsTable* names = discovery.layout().find_bits(kinds->bits_table)) {
+      std::uint32_t status = 0, system = 0;
+      for (const auto& [bit, name] : names->values) {
+        if (name == "status") status = bit;
+        if (name == "system") system = bit;
+      }
+      if (status != 0 && system != 0) name_pages_ = status | system;  // one alone can't say that no name is up
+    }
+  }
   params_.reserve(discovery.layout().params().size());
   for (const ParamLayout& p : discovery.layout().params()) {
     params_.push_back(ParamProof{&p, 0, 0, std::vector<std::uint32_t>(p.rows), 0});
@@ -174,16 +184,16 @@ void ErBackend::count_fault(Group g) noexcept {
 
 void ErBackend::soft(Group g) noexcept { ++soft_[static_cast<std::size_t>(g)]; }
 
-void ErBackend::remember(std::uint64_t address, std::uint64_t value) noexcept {
+void ErBackend::remember(Group g, std::uint64_t address, std::uint64_t value) noexcept {
   if (!opts_.steady || !building_ || word_count_ >= words_.size()) return;
-  words_[word_count_++] = Word{address, value};
+  words_[word_count_++] = Word{g, address, value};
 }
 
 // Reads every remembered word again: each static's instance, each object's table of methods, the near list's ends.
 // One that cannot be read now, or reads otherwise, means the structure changed while the snapshot was being read.
 bool ErBackend::structure_held(const GameThread& gt) {
   for (std::size_t i = 0; i < word_count_ && i < words_.size(); ++i) {
-    const auto again = reader_.copy<std::uint64_t>(gt, Group::Session, words_[i].address);
+    const auto again = reader_.copy<std::uint64_t>(gt, words_[i].group, words_[i].address);
     if (!again || *again != words_[i].value) return false;
   }
   return true;
@@ -250,7 +260,7 @@ std::optional<ObjView> ErBackend::object(const GameThread& gt, Group g, Cls c, s
       if (mismatch != nullptr) *mismatch = true;
       return std::nullopt;
     }
-    remember(address, vt);  // steady reading: the object is still of this class when the snapshot is done
+    remember(g, address, vt);  // steady reading: the object is still of this class when the snapshot is done
   }
   return view;
 }
@@ -279,7 +289,7 @@ std::optional<ObjView> ErBackend::item_object(const GameThread& gt, Group g, Ite
     }
     inst_[i] = *inst;
     state = kStaticRead;
-    remember(*slot_addr, *inst);  // steady reading: the static still holds this instance when the snapshot is done
+    remember(g, *slot_addr, *inst);  // steady reading: the static still holds this instance at the snapshot's end
   }
   if (inst_[i] == 0) {
     state = kNull;  // null: not a fault (the title, a load), simply nothing to read
@@ -315,6 +325,7 @@ proto::Capabilities ErBackend::probe(const GameThread&) {
 
 Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto::WorldSnapshot& out) {
   if (inert_) return Unexpected{proto::ReadError::Inert};
+  reading_since_us_ = sys_.now_us();
   reader_.begin_tick();
   book_.begin_tick();
   tick_.fill(kUnread);
@@ -387,6 +398,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
   if (!out.life.main_player || mode_ == ReadMode::Loading) {
     in_world_ = false;
     seen_count_ = 0;
+    called_ = Called{};
   }
   if (mode_ == ReadMode::Full) {
     if (!in_world_ || again_) {
@@ -411,6 +423,8 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
     if (flag_frame_due_ && ok(Group::Flags) && book_.phase_b(Group::Flags)) read_flags(gt, out);
   }
   if (up) (void)test_groups(gt, true);
+  // Last of the frame's parts, so that a tight budget drops it first and nothing else (Engine's K771).
+  if (mode_ == ReadMode::Full && ok(Group::World)) read_followed(gt, out);
   // Steady reading: the structure this snapshot rests on must still be what it was, before anything is concluded
   // from it (a playthrough's start, phase B) or counted against a group.
   if (opts_.steady && !reader_.spent() && !structure_held(gt)) return unsteady(steady_.torn);
@@ -592,17 +606,17 @@ std::optional<std::int64_t> ErBackend::animation_of(const GameThread& gt, const 
 
 ErBackend::Parts ErBackend::read_parts(const GameThread& gt, const ObjView& chr_obj, proto::Meter& hp,
                                        std::array<float, 3>& pos, std::int32_t* recv_dmg, std::uint8_t* throw_state,
-                                       bool* reels, proto::Meter* fp, proto::Meter* stamina, BodyLeads* leads) {
+                                       bool* reels, proto::Meter* fp, proto::Meter* stamina, BodyLeads* leads, bool hard) {
   const auto parts_addr = chr_obj.ptr(b_.field(Fld::ChrParts));
   if (!parts_addr) return Parts::Wrong;
   if (*parts_addr == 0) return Parts::Gone;
-  const auto parts = object(gt, Group::World, Cls::Parts, *parts_addr, kParts);
+  const auto parts = object(gt, Group::World, Cls::Parts, *parts_addr, kParts, nullptr, hard);
   if (!parts) return Parts::Wrong;
   const auto vit_addr = parts->ptr(b_.field(Fld::PartsVitals));
   const auto mot_addr = parts->ptr(b_.field(Fld::PartsMotion));
   if (!vit_addr || !mot_addr) return Parts::Wrong;
   if (*vit_addr == 0 || *mot_addr == 0) return Parts::Gone;
-  const auto vit = object(gt, Group::World, Cls::Vitals, *vit_addr, kVitals);
+  const auto vit = object(gt, Group::World, Cls::Vitals, *vit_addr, kVitals, nullptr, hard);
   if (!vit) return Parts::Wrong;
   const auto meter = [&](Fld cur, Fld max) -> std::optional<proto::Meter> {
     const auto c = vit->integer(b_.field(cur));
@@ -617,7 +631,7 @@ ErBackend::Parts ErBackend::read_parts(const GameThread& gt, const ObjView& chr_
   if (stamina != nullptr) *stamina = meter(Fld::Stamina, Fld::MaxStamina).value_or(proto::Meter{});
   // Round 48's leads: a snapshot says them only once the table calls their places confirmed (Engine's K707).
   if (leads != nullptr && confirmed(Fld::Noticed)) leads->noticed = vit->integer(b_.field(Fld::Noticed));
-  const auto mot = object(gt, Group::World, Cls::Motion, *mot_addr, kMotion);
+  const auto mot = object(gt, Group::World, Cls::Motion, *mot_addr, kMotion, nullptr, hard);
   if (!mot) return Parts::Wrong;
   for (std::size_t i = 0; i < 3; ++i) pos[i] = mot->f32(b_.field(Fld::Pos), i).value_or(NAN);
   if (!finite3(pos)) return Parts::Wrong;
@@ -628,7 +642,7 @@ ErBackend::Parts ErBackend::read_parts(const GameThread& gt, const ObjView& chr_
     if (recv_dmg != nullptr || reels != nullptr) {
       const auto a = parts->ptr(b_.field(Fld::PartsReaction));
       if (a && *a != 0) {
-        if (const auto r = object(gt, Group::Combat, Cls::Reaction, *a, kReaction)) {
+        if (const auto r = object(gt, Group::Combat, Cls::Reaction, *a, kReaction, nullptr, hard)) {
           if (const FieldLayout* f = b_.field(Fld::RecvDmg); f != nullptr && recv_dmg != nullptr) {
             *recv_dmg = static_cast<std::int32_t>(r->integer(f).value_or(0));
           }
@@ -641,13 +655,13 @@ ErBackend::Parts ErBackend::read_parts(const GameThread& gt, const ObjView& chr_
     if (throw_state != nullptr) {
       const auto a = parts->ptr(b_.field(Fld::PartsGrip));
       if (a && *a != 0) {
-        const auto part = object(gt, Group::Combat, Cls::Grip, *a, kGrip);
+        const auto part = object(gt, Group::Combat, Cls::Grip, *a, kGrip, nullptr, hard);
         const std::uint64_t node = part ? part->ptr(b_.field(Fld::GripNodeAt)).value_or(0) : 0;
-        const auto r = node != 0 ? object(gt, Group::Combat, Cls::GripNode, node, kGripNode) : std::nullopt;
+        const auto r = node != 0 ? object(gt, Group::Combat, Cls::GripNode, node, kGripNode, nullptr, hard) : std::nullopt;
         if (r) {
           const auto t = r->integer(b_.field(Fld::Throw)).value_or(0);
           if (t < 0 || t > 6) {
-            fault(Group::Combat);  // ARCH §6.7: the throw state lies in 0 to 6
+            if (hard) fault(Group::Combat);  // ARCH §6.7: the throw state lies in 0 to 6
           } else {
             *throw_state = static_cast<std::uint8_t>(t);
           }
@@ -783,6 +797,30 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
   return true;
 }
 
+namespace {
+
+// A copied view's transform, field of view and aspect. ARCH §6.7: an orthonormal rotation (rows of length 1 ± 0.01,
+// orthogonal within 0.01), and a field of view of 0.02 to 2.5 rad: the game films its own scenes through a long lens
+// (WHY§1746), and three faults trip the group for good.
+template <class Layout>
+bool view_of(const Layout& b, const ObjView& view, std::array<float, 16>& m, float& fov, float& aspect) {
+  for (std::size_t i = 0; i < 16; ++i) m[i] = view.f32(b.field(Fld::ViewMatrix), i).value_or(NAN);
+  fov = view.f32(b.field(Fld::ViewFov)).value_or(NAN);
+  aspect = view.f32(b.field(Fld::ViewAspect)).value_or(0.0f);
+  if (!std::isfinite(fov) || fov < 0.02f || fov > 2.5f) return false;
+  for (std::size_t r = 0; r < 3; ++r) {
+    const float len = std::sqrt(m[4 * r] * m[4 * r] + m[4 * r + 1] * m[4 * r + 1] + m[4 * r + 2] * m[4 * r + 2]);
+    if (!std::isfinite(len) || std::fabs(len - 1.0f) > 0.01f) return false;
+    for (std::size_t s = r + 1; s < 3; ++s) {
+      const float dot = m[4 * r] * m[4 * s] + m[4 * r + 1] * m[4 * s + 1] + m[4 * r + 2] * m[4 * s + 2];
+      if (std::fabs(dot) > 0.01f) return false;
+    }
+  }
+  return true;
+}
+
+}  // namespace
+
 void ErBackend::read_camera(const GameThread& gt, proto::WorldSnapshot& out) {
   cam_ok_ = false;
   const auto cam = item_object(gt, Group::Camera, Item::Camera);
@@ -791,28 +829,65 @@ void ErBackend::read_camera(const GameThread& gt, proto::WorldSnapshot& out) {
   if (!view_addr || *view_addr == 0) return;
   const auto view = object(gt, Group::Camera, Cls::View, *view_addr, kView);
   if (!view) return;
-  for (std::size_t i = 0; i < 16; ++i) cam_[i] = view->f32(b_.field(Fld::ViewMatrix), i).value_or(NAN);
-  cam_fov_ = view->f32(b_.field(Fld::ViewFov)).value_or(NAN);
-  cam_aspect_ = view->f32(b_.field(Fld::ViewAspect)).value_or(0.0f);
-  // ARCH §6.7: an orthonormal rotation (rows of length 1 ± 0.01, orthogonal within 0.01), and a field of view of 0.02
-  // to 2.5 rad: the game films its own scenes through a long lens (WHY§1746), and three faults trip the group for good.
-  bool ok = std::isfinite(cam_fov_) && cam_fov_ >= 0.02f && cam_fov_ <= 2.5f;
-  for (std::size_t r = 0; r < 3 && ok; ++r) {
-    const float len = std::sqrt(cam_[4 * r] * cam_[4 * r] + cam_[4 * r + 1] * cam_[4 * r + 1] +
-                                cam_[4 * r + 2] * cam_[4 * r + 2]);
-    ok = std::isfinite(len) && std::fabs(len - 1.0f) <= 0.01f;
-    for (std::size_t s = r + 1; s < 3 && ok; ++s) {
-      const float dot = cam_[4 * r] * cam_[4 * s] + cam_[4 * r + 1] * cam_[4 * s + 1] + cam_[4 * r + 2] * cam_[4 * s + 2];
-      ok = std::fabs(dot) <= 0.01f;
-    }
-  }
-  if (!ok) {
+  if (!view_of(b_, *view, cam_, cam_fov_, cam_aspect_)) {
     fault(Group::Camera);
     return;
   }
   cam_ok_ = true;
   out.camera = proto::CameraView{cam_, cam_fov_, cam_aspect_};  // the journey's pictures' crop (S14.3.e)
   if (book_.state(Group::Camera) == proto::GroupState::Untested) book_.set_ok(Group::Camera);
+}
+
+// One character of a snapshot from its object's copy: the near list's, or one followed there by its handle, whose reads
+// charge no group (`hard` off).
+ErBackend::Body ErBackend::read_chr(const GameThread& gt, const ObjView& c, const proto::WorldSnapshot& out, float dist,
+                                    proto::Chr& ch, bool hard) {
+  const bool combat = book_.live(Group::Combat);
+  // The camera's forward, for the bearing: the view's third row, flattened (S1 confirms the convention).
+  const float fx = cam_ok_ ? cam_[8] : 0.0f, fz = cam_ok_ ? cam_[10] : 0.0f;
+  ch.handle = proto::ChrHandle{c.u64(b_.field(Fld::ChrHandle)).value_or(0)};
+  ch.param = static_cast<std::uint32_t>(c.integer(b_.field(Fld::ChrParam)).value_or(0));
+  ch.model = static_cast<std::uint32_t>(c.integer(b_.field(Fld::ChrModel)).value_or(0));
+  ch.entity = static_cast<std::uint32_t>(c.integer(b_.field(Fld::ChrEntity)).value_or(0));
+  ch.kind = static_cast<std::uint8_t>(c.integer(b_.field(Fld::ChrType)).value_or(0));
+  ch.team = static_cast<std::uint8_t>(c.integer(b_.field(Fld::ChrTeam)).value_or(0));
+  ch.block = proto::BlockId{static_cast<std::uint32_t>(c.integer(b_.field(Fld::ChrBlock)).value_or(0))};
+  ch.on_screen = c.bit(b_.field(Fld::ChrOnScreen)).value_or(false);
+  if (const auto h = c.u64(b_.field(Fld::ChrFelledBy)); h && is_handle(*h)) ch.felled_by = proto::ChrHandle{*h};
+  if (combat) {
+    if (const auto h = c.u64(b_.field(Fld::ChrLastHit)); h && is_handle(*h)) ch.last_hit_by = proto::ChrHandle{*h};
+  }
+  std::int32_t recv = 0;
+  std::uint8_t thr = 0;
+  BodyLeads leads;
+  if (read_parts(gt, c, ch.hp, ch.pos, &recv, &thr, &ch.reels, nullptr, nullptr, &leads, hard) != Parts::Read) {
+    return reader_.spent() || book_.state(Group::World) == proto::GroupState::Tripped ? Body::Stop : Body::Skip;
+  }
+  // ARCH §6.7: 0 < max_hp <= 100000 and hp <= max_hp, per entry.
+  if (ch.hp.max == 0 || ch.hp.max > 100000 || ch.hp.cur > ch.hp.max) {
+    return Body::Skip;
+  }
+  // Dead by both: the bit alone stood on a foe that fought on (round 41), and every foe that fell had both at once.
+  ch.dead = ch.hp.cur == 0 && c.bit(b_.field(Fld::ChrDead)).value_or(false);
+  if (!ch.dead) {
+    if (leads.animation) ch.rests = rests_in_a_pose(*leads.animation);
+    if (leads.noticed && *leads.noticed >= 1) ch.noticed = *leads.noticed > 1;
+    // Loaded, near and not there: the reader's own answer, which the core's There then leaves alone.
+    if (confirmed(Fld::ChrSwitchedOn)) {
+      if (const auto on = c.bit(b_.field(Fld::ChrSwitchedOn))) ch.off = !*on;
+    }
+  }
+  ch.recv_dmg_type = recv;
+  ch.throw_state = thr;
+  ch.dist_m = out.player ? distance(ch.pos, out.player->pos) : dist;
+  if (cam_ok_ && out.player) {
+    const float dx = ch.pos[0] - out.player->pos[0], dz = ch.pos[2] - out.player->pos[2];
+    const float a = std::atan2(dx * fz - dz * fx, dx * fx + dz * fz);
+    ch.bearing_deg = a * 57.29578f;
+  } else {
+    ch.bearing_deg = NAN;
+  }
+  return Body::Read;
 }
 
 void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
@@ -837,8 +912,8 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
   const std::uint32_t count = std::min(near_all_, kWalkEntries);
   // Steady reading: the list's two ends are still these when the snapshot is done.
   if (vec != nullptr && instance(Item::Characters) != 0) {
-    remember(instance(Item::Characters) + vec->off, *begin);
-    remember(instance(Item::Characters) + vec->off + 8, *end);
+    remember(Group::World, instance(Item::Characters) + vec->off, *begin);
+    remember(Group::World, instance(Item::Characters) + vec->off + 8, *end);
   }
   if (count == 0) return;
   const std::span<std::byte> list = scratch_->list().first(std::min<std::size_t>(std::size_t{count} * stride, scratch_->list().size()));
@@ -849,8 +924,6 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
   const std::uint32_t keep = throttled_ ? opts_.throttled_keep : opts_.keep;
   const float within = throttled_ ? opts_.throttled_within_m : opts_.keep_within_m;
   const bool combat = book_.live(Group::Combat);
-  // The camera's forward, for the bearing: the view's third row, flattened (S1 confirms the convention).
-  const float fx = cam_ok_ ? cam_[8] : 0.0f, fz = cam_ok_ ? cam_[10] : 0.0f;
   std::uint32_t examined = 0, mismatched = 0;
   float last = -1.0f;
   for (std::uint32_t k = 0; k < count && out.chars.size() < keep; ++k) {
@@ -874,46 +947,11 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
       continue;
     }
     proto::Chr ch;
-    ch.handle = proto::ChrHandle{c->u64(b_.field(Fld::ChrHandle)).value_or(0)};
-    ch.param = static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrParam)).value_or(0));
-    ch.model = static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrModel)).value_or(0));
-    ch.entity = static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrEntity)).value_or(0));
-    ch.kind = static_cast<std::uint8_t>(c->integer(b_.field(Fld::ChrType)).value_or(0));
-    ch.team = static_cast<std::uint8_t>(c->integer(b_.field(Fld::ChrTeam)).value_or(0));
-    ch.block = proto::BlockId{static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrBlock)).value_or(0))};
-    ch.on_screen = c->bit(b_.field(Fld::ChrOnScreen)).value_or(false);
-    if (const auto h = c->u64(b_.field(Fld::ChrFelledBy)); h && is_handle(*h)) ch.felled_by = proto::ChrHandle{*h};
-    if (combat) {
-      if (const auto h = c->u64(b_.field(Fld::ChrLastHit)); h && is_handle(*h)) ch.last_hit_by = proto::ChrHandle{*h};
-    }
-    std::int32_t recv = 0;
-    std::uint8_t thr = 0;
-    BodyLeads leads;
-    if (read_parts(gt, *c, ch.hp, ch.pos, &recv, &thr, &ch.reels, nullptr, nullptr, &leads) != Parts::Read) {
-      if (reader_.spent() || book_.state(Group::World) == proto::GroupState::Tripped) return;
+    const Body got = read_chr(gt, *c, out, *dist, ch, true);
+    if (got == Body::Stop) return;
+    if (got == Body::Skip) {
       soft(Group::World);
       continue;
-    }
-    // ARCH §6.7: 0 < max_hp <= 100000 and hp <= max_hp, per entry.
-    if (ch.hp.max == 0 || ch.hp.max > 100000 || ch.hp.cur > ch.hp.max) {
-      soft(Group::World);
-      continue;
-    }
-    // Dead by both: the bit alone stood on a foe that fought on (round 41), and every foe that fell had both at once.
-    ch.dead = ch.hp.cur == 0 && c->bit(b_.field(Fld::ChrDead)).value_or(false);
-    if (!ch.dead) {
-      if (leads.animation) ch.rests = rests_in_a_pose(*leads.animation);
-      if (leads.noticed && *leads.noticed >= 1) ch.noticed = *leads.noticed > 1;
-    }
-    ch.recv_dmg_type = recv;
-    ch.throw_state = thr;
-    ch.dist_m = out.player ? distance(ch.pos, out.player->pos) : *dist;
-    if (cam_ok_ && out.player) {
-      const float dx = ch.pos[0] - out.player->pos[0], dz = ch.pos[2] - out.player->pos[2];
-      const float a = std::atan2(dx * fz - dz * fx, dx * fx + dz * fz);
-      ch.bearing_deg = a * 57.29578f;
-    } else {
-      ch.bearing_deg = NAN;
     }
     if (out.chars.try_push_back(ch) && seen_count_ < seen_.size()) seen_[seen_count_++] = Seen{ch.handle.raw, *chr};
   }
@@ -962,6 +1000,11 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
       if (const auto p = object(gt, Group::Ui, Cls::Popup, *popup, kPopup)) {
         const auto talk = p->integer(b_.field(Fld::PopupTalk));
         if (talk && *talk >= 0) out.ui.popup_talk_id = static_cast<std::uint32_t>(*talk);
+      }
+    }
+    if (name_pages_ != 0) {
+      if (const auto n = menus->integer(b_.field(Fld::OpenKinds)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
+        out.ui.name_page = (static_cast<std::uint32_t>(*n) & name_pages_) != 0;
       }
     }
     // A subtitle of the game's own on the screen, a talk's or an event's: its place holds this value while one stands,
@@ -1188,10 +1231,11 @@ bool ErBackend::test_groups(const GameThread& gt, bool proofs) {
       const auto menus = item_object(gt, Group::Ui, Item::Menus);
       const auto h = hud ? hud->integer(b_.field(Fld::HudState)) : std::nullopt;
       const auto s = menus ? menus->integer(b_.field(Fld::Screen)) : std::nullopt;
+      const std::int64_t hud_is = h.value_or(0);
       const bool named = h && s && b_.table(Enum::Hud) != nullptr && b_.table(Enum::Screen) != nullptr &&
-                         b_.table(Enum::Hud)->name_of(*h) && b_.table(Enum::Screen)->name_of(*s);
-      if (h && !named && b_.table(Enum::Hud) != nullptr && !b_.table(Enum::Hud)->name_of(*h)) {
-        odd_hud_ = static_cast<std::uint32_t>(*h);
+                         b_.table(Enum::Hud)->name_of(hud_is) && b_.table(Enum::Screen)->name_of(*s);
+      if (h && !named && b_.table(Enum::Hud) != nullptr && !b_.table(Enum::Hud)->name_of(hud_is)) {
+        odd_hud_ = static_cast<std::uint32_t>(hud_is);
       }
       if (!named) ok = std::nullopt;
     }
@@ -1841,6 +1885,7 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
               }
               if (near_leads_ && one.distance >= 0 && one.distance <= opts_.keep_within_m) {
                 // What a job asks of each: as the table has it, lead or not.
+                one.switched_on = c->bit(b_.field(Fld::ChrSwitchedOn));
                 const std::uint64_t parts_at = c->ptr(b_.field(Fld::ChrParts)).value_or(0);
                 const auto parts = parts_at != 0 ? object(gt, Group::World, Cls::Parts, parts_at, kParts, nullptr, false)
                                                  : std::nullopt;
@@ -2074,17 +2119,28 @@ Expected<void, proto::ApplyError> ErBackend::apply(const GameThread&, const prot
   return {};  // Noop
 }
 
+bool ErBackend::camera_now(const GameThread& gt, proto::RenderFeed& out) {
+  if (book_.state(Group::Camera) != proto::GroupState::Ok) return false;
+  const auto slot_addr = d_.address(Item::Camera);
+  if (!slot_addr) return false;
+  const auto inst = reader_.copy<std::uint64_t>(gt, Group::Camera, *slot_addr);
+  if (!inst || *inst == 0) return false;
+  const auto cam = object(gt, Group::Camera, Cls::Camera, *inst, kRenderCamera, nullptr, false);
+  const auto view_addr = cam ? cam->ptr(b_.field(Fld::View)) : std::nullopt;
+  if (!view_addr || *view_addr == 0) return false;
+  const auto view = object(gt, Group::Camera, Cls::View, *view_addr, kRenderView, nullptr, false);
+  return view && view_of(b_, *view, out.view, out.fov_rad, out.aspect);
+}
+
 Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, std::span<const proto::ChrHandle> want,
                                                         proto::RenderFeed& out) {
   if (inert_) return Unexpected{proto::ReadError::Inert};
   if (mode_ != ReadMode::Full) return Unexpected{proto::ReadError::Loading};
-  // The camera from the last snapshot, and each wanted handle's position, through the address the last walk found it
+  // The camera as it stands this frame (the snapshot's is up to a quarter of a second old, and text over a head must
+  // stay over it while the player turns), and each wanted handle's position, through the address the last walk found it
   // at, checked again now: its vtable a character's and its handle the same (ARCH §7.4; WHY§159).
   reader_.begin_tick();
-  out.camera_ok = cam_ok_;
-  out.view = cam_;
-  out.fov_rad = cam_fov_;
-  out.aspect = cam_aspect_;
+  out.camera_ok = camera_now(gt, out);
   out.heads.clear();
   for (const proto::ChrHandle h : want) {
     proto::Head head{h, {}, false};

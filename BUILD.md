@@ -4,7 +4,8 @@ The engine is C++20 with CMake and Ninja (O60, ARCH §2.6). It builds four ways:
 tests that need no Windows; for Windows with MinGW-w64, whose test programs run under Wine; for Windows with clang-cl
 and lld-link against Microsoft's CRT and SDK, the release build; and on Linux with Clang's sanitizers and libFuzzer.
 Every build has 0 warnings, and every module the DLL links keeps `en_dll_module`'s rules (no static object with a
-dynamic initialiser or an exit-time destructor; ARCH §3.1, §1.7).
+dynamic initialiser or an exit-time destructor; ARCH §3.1, §1.7; with Clang, no number that loses its upper part without
+a cast, ARCH §2.4).
 
 ## Linux: GCC or Clang
 
@@ -73,15 +74,17 @@ the group table, so the harness checks each of them end to end.
 
 Both Windows builds build en-overlay's connection to GraceUI (part 12) and Dear ImGui 1.93.0's core for its F11 view,
 which the top-level `CMakeLists.txt` downloads at configure time at GraceUI's own pin (tag v1.93.0's commit, each file
-by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 72c5e70 (GraceUI 0.2.168, protocol 1.38, ABI 1.23). Its
-`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, 72c5e70 (GraceUI 0.2.168, protocol 1.38, ABI 1.23),
+by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 4fafbf7 (GraceUI 0.2.172, protocol 1.39, ABI 1.24). Its
+`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, 4fafbf7 (GraceUI 0.2.172, protocol 1.39, ABI 1.24),
 each checked against its SHA-256 when the build is configured: graceui.h for ABI 1.17's pictures (D369), asked behind
 their has_cap, ABI 1.15's set_panel_bounds (D350), 1.19's pointer (D374, the chat box's mouse), 1.20's open_page
 (D375, the chat box's sheet opening its settings' page), 1.21's menu key in a notice (D393, the setup's
-invitation) and 1.22's browser view with no game (D408, the dashboard with the game closed), likewise, so EldenNet connects at ABI 1.23 and still works with
-its floor, and a space with no maps registers as before. It uses none of their uploads, on_present, pad_keyboard,
-set_hotkey_enabled, flows, map tiles, page keys, 0.2.129's desktop of windows (ABI 1.16), 1.18's capture bytes
-(D373) or, so far, 1.23's kept picture in a panel (D434). graceui_sys.h is unchanged
+invitation), 1.22's browser view with no game (D408, the dashboard with the game closed), 1.23's kept picture in a panel
+(D434, the portrait beside the box), 1.8's callback for each frame (D259, Floating Text) and 1.24's file for the browser
+(D464, the logs in one file), likewise, so EldenNet connects at ABI 1.24 and still works with
+its floor, and a space with no maps registers as before. It uses none of their uploads,
+set_hotkey_enabled, page keys, 0.2.129's desktop of windows (ABI 1.16) or 1.18's capture bytes
+(D373). graceui_sys.h is unchanged
 since beca859. The fake game's `graceui_test.h` is taken at each pin that changes it for EldenNet, 0.2.164's now (since 0.2.91, D315, the test
 build's sized exports fill as far as an older header's size reaches). `en_overlay_tests.exe` runs the connection's tests
 against a fake GraceUI table of our own under Wine; on Linux, `en_overlay_tests` runs the view's lines (Augur's events
@@ -161,6 +164,27 @@ cmake --build build-cl
   `-store-rollback` (an older save: EldenNet's panel driven with keys, closed by the player's exit, asked again and
   answered Forget) and `-store-troubles` (the file damaged with a backup, made by a newer EldenNet, and damaged with
   none: what each start's pages say). The fake game's `--play-time-s N` sets the save's play time at load.
+- **The forced starts** (DESIGN C1, C2; WHY§1821; a probe build, each case with several starts, so some four minutes).
+  `launcher-eldennet-graceui-stops-files`: ten starts with `gal/` missing or damaged, each part of it in turn, or a build
+  it does not know. `-stops-game`: six starts with sound files, in which an item is not found, no window comes, the game
+  is slower than the limit, or the reads of the session, the world or the player fault (`probe.fault_*`); the limit on
+  waiting for the game, 120 s, is shortened by `ELDENNET_TEST_START_LIMIT_MS`, which a probe build alone takes. Each
+  must stop with its own reason in the log, its words on the pages where pages are served, and the game going on to its
+  own end. `-quiet`: the reader stops with the gate open (`probe.quiet_*`), for long, in a conversation and over a
+  loading screen, and the gate shuts after 5 s (WHY§1820).
+- **The soak** (DESIGN C1, C3; WHY§1824; a probe build): `launcher-eldennet-graceui-soak` plays the same two minutes
+  round after round in the real DLL: a loading screen, a fight, a talk of two lines and the memory made of it, the menu
+  paged through, F11's view, and a browser that comes, asks for every topic of every page and goes (one that never comes
+  fails the case). After each round it reads what the process holds (the heap in use, handles, threads, and the
+  launcher's own from outside) and says so. In a full run it has four rounds, some nine minutes, and is held to coarse
+  limits, for lists that keep their last few hundred rows still fill in the first hours. `EN_SOAK_ROUNDS=60` and
+  more, by hand (`harness.py run launcher-eldennet-graceui-soak`), hold the second half to 64 KB a round; `EN_SOAK_PARTS` (`menu`, or `storm,fight,talk`: everything the reader reads
+  moved each five seconds, stutters, and a loading screen in mid-talk) and `EN_SOAK_KEYS` say which part a growth is of.
+- **A crowd at blows** (S13.4.c; a probe build): `launcher-eldennet-graceui-crowd` has twelve characters and the player
+  strike one another four times a second for half a minute while a browser watches every topic of every page, the
+  developer's too, and prints what each sent. No topic may come more than four times a second. The tests' browser sends
+  at a page's own pace, 16 messages a second. GraceUI takes 20, leaves out what is over and says so in an error frame,
+  on which the browser stops with a failure.
 - **GraceUI's cases** (`ctest -R fakegame.launcher-eldennet-graceui`, clang-cl) need a test build of GraceUI, built from
   GraceUI's own repository as its BUILD.md says, in a build tree of its own:
 
@@ -178,12 +202,13 @@ cmake --build build-cl
   launcher's pre-flight checks GraceUI's own version file. Without `EN_GRACEUI_DIR` (or with a folder that holds no
   `graceui.dll` and `graceui.toml`) they are left out, with a line saying so. They need Mesa's lavapipe
   (`mesa-vulkan-drivers`) for Wine's Direct3D 12, as GraceUI's harness does. Build GraceUI at the pinned commit
-  (72c5e70, GraceUI 0.2.168; third_party/graceui-sys holds its ABI 1.23 headers), so the space and the
+  (4fafbf7, GraceUI 0.2.172; third_party/graceui-sys holds its ABI 1.24 headers), so the space and the
   surfaces meet the checks they will meet. The page lint and the preview are pinned to the same commit
-  (`tests/pages/lint.py`): the page data is protocol 1.38's since a job's model name shows its default title, faint, while
-  it is empty (GraceUI D448), after 1.37's, by which AI › Models and servers shows
+  (`tests/pages/lint.py`): the page data is protocol 1.39's since System › Logs hands the browser every log in one file
+  (GraceUI D464), after 1.38's, by which a job's model name shows its default title, faint, while it is empty (GraceUI
+  D448), and 1.37's, by which AI › Models and servers shows
   the cards of the side that runs the models and puts each job's model beside its server (GraceUI D443 to D445), which an
-  older registration refuses, so the GraceUI floor is 0.2.166 and the page data's minor its floor's (before it, 1.36's
+  older registration refuses, so the GraceUI floor is 0.2.171 and the page data's minor its floor's (before it, 1.36's
   page of the journey and of the person at once, D429 to D432, with Named NPCs; 1.35's wait on its reaction's row, two columns and transcript, D425 to
   D427, with Reactions, Home and Conversations; 1.34's list
   under headings, D409, with the Encyclopedia; 1.33's rows that open a call, D400, with AI › Payloads; 1.32's 128 topics a space, D379, with History › Events; 1.31's step's picture, D370; 1.30's Journey chains, D368; 1.29's journey graph in
@@ -257,13 +282,14 @@ cmake --build build-cl
 - **EldenNet's pages** (`src/en-overlay/pages/space.toml`, its JSON beside it and `src/space_data.cpp`, all written by
   `python3 -I tools/pages/build.py`) have four CTest checks of their own: `en_pages_build` (`--check`: the outputs are
   what the source builds), in every build with Python; `en_pages_lint`, GraceUI's own page lint, with
-  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 72c5e70>` (`tests/pages/lint.py` checks the lint's files against their
+  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 4fafbf7>` (`tests/pages/lint.py` checks the lint's files against their
   SHA-256 first); and, in a Linux build, `en_pages_preview` with `-DEN_GRACE_DEV=<grace-dev of a Linux build of GraceUI
-  at 72c5e70>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
+  at 4fafbf7>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
   commands, and each page's in-game structure (`grace-dev --dump`) matches `tests/pages/golden/`. The fixture states'
   `topics.json` are what en_overlay_tests builds (`EN_UPDATE_FIXTURES=1` writes them anew; `EN_UPDATE_GOLDENS=1` the
-  dumps), and no text of any page is cut short in the menu, at its own size and at its largest (`--cut-words`, GraceUI
-  0.2.143, D380). Every dump passes grace-dev's check of a mod's draw list: since GraceUI 0.2.49 (D256) what is out of view
+  dumps), no text of any page is cut short in the menu, at its own size and at its largest, on a full HD screen and on
+  the Steam Deck's (`--cut-words`, GraceUI 0.2.143, D380), and every stop of every page is within reach of a pad's
+  directions (`--reach`, GraceUI 0.2.172, D469). Every dump passes grace-dev's check of a mod's draw list: since GraceUI 0.2.49 (D256) what is out of view
   costs nothing, so Docs' document, drawn whole in game since 0.2.46 (D253), no longer exits 1 there, and the preview
   takes no exit for it. And `en_pages_browser`, in a Linux build with `EN_GRACEUI_SOURCE`, GraceUI's space check (D265,
   GraceUI 0.2.58): the checkout's own browser view, built first in its `web/` (`npm ci --ignore-scripts`, then
@@ -547,6 +573,31 @@ whole; it is never shipped to players. The script's own notes list what else it 
 holds each reason. Before a package leaves: `sha256sum -c SHA256SUMS`, the launcher's `--help` under Wine, a fake-game
 case started from the unzipped folder, and the privacy sweep on the zip; a release's `SHA256SUMS` is then signed by hand.
 
+`build.py debug --build build-cl-rel --out EldenNet-0.1.0-debug.zip` packs the programs' debug files, each held to its
+program. They stay beside the release and out of the player's package: with them the places that a player's crash report
+names, which are numbers alone, are read as source lines.
+
+On a patch day, when the new build of the game needs new tables and no change of the programs, `build.py tables` packs
+gal/ alone for a release that is out. `--engine` is that release's own `eldennet-engine`, so its own reader says whether
+it can hold a conversation on them. The steps of that day are the patch drill, with the design documents
+(`docs/ops/patch-drill.md` on `design/v1-proposal`).
+
+```sh
+python3 -I tools/release/build.py tables --release v0.1.0 --engine <the release's>/eldennet-engine \
+  --out EldenNet-tables-0.1.0.zip
+```
+
+A release's five programs are built by `tools/release/reproduce.py`, so that anyone can get the same bytes from the same
+commit: it clones the commit into `/tmp/eldennet-release`, builds it there and prints each program's SHA-256. The place
+is always the same one because a program holds a trace of where its sources lay. `twice` builds two times and holds the
+two against each other; `compare` tells where two builds differ. The tree it leaves, `src/build-release`, goes to
+`build.py player --build`.
+
+```sh
+python3 -I tools/release/reproduce.py build --label 0.1.0-rc.1
+python3 -I tools/release/reproduce.py twice --label 0.1.0-rc.1
+```
+
 ### The speed test's package
 
 `tools/speedpkg/build.py` packs `eldennet-engine speed` for the owner's PC (O88, O229; src/en-tools/README.md): the
@@ -576,10 +627,21 @@ which must build, and once for each forbidden use of the game thread's token (a 
 assignment, a token made without `issue()`, plainly and braced), each of which must fail (`WILL_FAIL`). They take the
 build tree's lock one at a time (`RESOURCE_LOCK`), and run with `ctest -R compile_fail` in the cross builds too.
 
-R1's CI grep (ARCH §10.1, §12.1) is to allow `GameThread::issue` only in `src/en-gal/src/task.cpp` and
-`src/en-tools/src/replay.cpp`, but en-proto's own tests call it too (`src/en-proto/tests/test_thread_backend.cpp` and
-the compile-fail file). When the grep is written, its allowlist needs the token's tests (and later the GAL's `FakeSys`
-tests), or the grep should leave the `tests/` folders out, as R3's leaves `fuzz/` out.
+What a compiler can't hold of ARCH §2.4's and §10.1's rules, `en_source_rules` greps for in every module's sources, the
+tests left out (`tests/source_rules/source_rules.py`, whose first lines name the rules; in every build with Python).
+
+clang-tidy runs by hand, with the checked-in `.clang-tidy`, before a merge that touches much (ARCH §2.4, R9 and R15). Its
+tree is only configured. The clang-cl one holds every source we ship; a Linux one with clang++ adds the Linux sides:
+
+```sh
+cmake -S . -B build-tidy -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/clang-cl-xwin.cmake -DEN_WITH_CURL=OFF \
+  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+python3 -I tools/tidy/tidy.py --build build-tidy                      # every source: about half an hour on four cores
+python3 -I tools/tidy/tidy.py --build build-tidy --since origin/main  # what a change touched, by its headers too
+python3 -I tools/tidy/tidy.py --build build-tidy --deep PLACE         # the costly checks, whose findings are to be read
+```
+
+No finding of the first two stands. `.clang-tidy` says which checks are left out and why.
 
 Three checks are scripts of their own, each with its test in CTest (`ctest -R 'tools_(bindings|encyclopedia|views)$'`),
 and are run on the shipped content or on a build before a merge:
@@ -633,6 +695,10 @@ CTest replays each corpus once (`en_fuzz_<target>_corpus`), and `--target en_fuz
 | `en_fuzz_report` | A byte for the mode, then a text for the lint, or a run of writer calls (keys and values from the input) | A text the lint accepts that is not one JSON object of words, labels, patterns and whole numbers; a report the writer gives that the lint refuses, or that holds a string offered that is not a word or a label |
 | `en_fuzz_derive` | Two bytes for a static's slot, then an executable, derived with invented leads as probe-exe does | A report the derivation writes that the lint refuses; a pattern outside 1 to 64 bytes with 4 fixed, or a capture outside its pattern; a complete run without its idiom, registration or group |
 | `en_fuzz_config` | Up to four texts split at NUL bytes: providers.toml, models.toml, settings.toml and secrets.toml, through en-llm's `parse_config` | Anything but a `ConfigError` leaving it; an abort (toml++'s assertions, which en-proto's pre-check must keep it from) |
+| `en_fuzz_content` | A byte for the file (from 224 on the cast's and the player's own), a byte for how its text is made, then the text: a file of the player's overrides folder (a persona, a layer, a character of their own, the Tarnished's bio, `disable.toml`, or any shipped file outside the cast and the lore), the text whole or put in place of a stretch of the shipped file's, through en-core's `make_content` with a cast of one | A refusal with no error, or one that says nothing; the shipped files themselves refused |
+| `en_fuzz_memory` | A byte for how the answer ended and which job it is of, then a model's answer to a memory job, through en-core's `validate_reply`, or to a lived one, through `validate_lived`, over invented evidence | A journal outside its bounds: no summary, a weight or a disposition out of range, a keepsake with no text, two of one id, or one that cites what the evidence does not hold; a lived entry with no words, with a banned one, or citing no keepsake; a record the store would not give back as written |
+| `en_fuzz_command` | A byte for the state, then up to eight texts split at NUL bytes: a view's command to EldenNet's space as `name arguments` or a whole frame, or a topic watched (`+topic`) or left (`-topic`), over the fixture states' facts, the space's frames made after each | An answer that is no result frame of the command's own id; a published frame that is no JSON; an address taken that is none |
+| `en_fuzz_archive` | A byte for the size of the pieces, then a text in which 0xFF stands for a run copied from what came before it: a `.7z`'s LZMA stream packed by our own writer and read back by the tests' strict decoder | A text that does not come back to the byte; a size that is not the stream's own |
 
 ```sh
 cmake -S . -B build-fuzz -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS=-O1 -DEN_FUZZ=ON

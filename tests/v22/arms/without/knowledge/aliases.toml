@@ -40,10 +40,10 @@ names = [
   "hugues", "hyetta", "incantation", "irina", "irith", "istvan", "jarburg", "jerren", "kaiden", "kalé", "kenneth",
   "laiedd", "lansseax", "latenna", "leyndell", "limgrave", "lionel", "liurnia", "loretta", "lucaria", "lusat",
   "magnus", "makar", "maleigh", "malenia", "maliketh", "marais", "margit", "marika", "mausoleum", "medallion",
-  "melina", "millicent", "miquella", "miriam", "miriel", "misbegotten", "mistwood", "mohgwyn", "moongrum", "morgott",
-  "morne", "mountaintops", "murkwater", "nepheli", "nerijus", "niall", "nokron", "nokstella", "numen", "ofnir",
-  "okina", "ordina", "ordovis", "perfumer", "phillia", "pidia", "placidusax", "plateau", "radagon", "radahn", "ranni",
-  "raya", "recusant", "redmane", "remembrance", "renna", "rennala", "rileigh", "roderika", "rogier", "rold",
+  "melina", "millicent", "miquella", "miranda", "miriam", "miriel", "misbegotten", "mistwood", "mohgwyn", "moongrum",
+  "morgott", "morne", "mountaintops", "murkwater", "nepheli", "nerijus", "niall", "nokron", "nokstella", "numen",
+  "ofnir", "okina", "ordina", "ordovis", "perfumer", "phillia", "pidia", "placidusax", "plateau", "radagon", "radahn",
+  "ranni", "raya", "recusant", "redmane", "remembrance", "renna", "rennala", "rileigh", "roderika", "rogier", "rold",
   "roundtable", "rya", "rykard", "sanctum", "scarab", "scarlet", "sellen", "sellia", "seluvis", "sentinel",
   "shabriri", "shardbearer", "shattering", "siluria", "siofra", "smarag", "snowfield", "sorcerer", "sorcery",
   "stormgate", "stormhill", "stormveil", "summonwater", "talisman", "tanith", "tarnished", "theodorix", "therolina",
@@ -103,6 +103,112 @@ ordinary = [
   "ya yeah yep yes yo youre youve",
 ]
 
+# "The tree" is the great golden one, which stands in sight of nearly every road; a wood is trees (B112).
+[[alias]]
+says  = ["the tree", "that tree", "gold tree"]
+topic = "erdtree"
+
+[[alias]]
+says  = ["won the war", "win the war", "won the shattering", "who won"]
+topic = "shattering"
+
+[[alias]]
+says  = ["still fighting", "war still", "fighting still", "still a war"]
+topic = "the war over"
+
+[[alias]]
+says  = ["on the throne", "take the throne", "claim the throne", "the elden throne", "become king", "being lord", "made lord"]
+topic = "elden lord"
+
+# Someone known by their looks alone: whoever asks "Who is the girl in the red hood?" has no name for her yet (B111).
+[[alias]]
+says  = ["red hood", "girl in red", "woman in red", "crying girl", "girl crying", "sad girl", "girl in the shack"]
+topic = "roderika"
+
+[[alias]]
+says  = ["wolf man", "wolfman", "man with a wolf head", "man with the wolf head", "man who looks like a wolf", "wolf warrior"]
+topic = "blaidd"
+
+[[alias]]
+says  = ["merchant by the church", "merchant at the church", "trader by the church", "trader at the church", "red cap"]
+topic = "kalé"
+
+[[alias]]
+says  = ["robbed me", "bald robber", "bald thief", "bald merchant", "bald fellow", "bald one"]
+topic = "patches"
+
+[[alias]]
+says  = ["noble on a ruin", "from a wall", "from the wall", "man on the wall", "man on a wall", "wants help with his castle", "wants his castle back", "lost his castle"]
+topic = "kenneth"
+
+[[alias]]
+says  = ["hunched man", "stands at the castle gate", "man at the castle gate", "old man at the gate", "man by the castle gate", "servant at the gate"]
+topic = "gostoc"
+
+[[alias]]
+says  = ["animals on his helm", "animals on his helmet", "beasts on his helm", "beasts on his helmet", "knight in the shack", "sells battle arts"]
+topic = "bernahl"
+
+[[alias]]
+says  = ["straw hat", "man under the ruined road", "warned me about the dragon", "warned me about a dragon"]
+topic = "yura"
+
+[[alias]]
+says  = ["hugs people", "hugged me", "hold me", "held me", "holds you", "woman in the black robe", "woman in black robes", "woman in the black hood"]
+topic = "fia"
+
+[[alias]]
+says  = ["ears on his helm", "ears on his helmet", "eyes and ears", "ears and eyes", "covered in ears", "covered in eyes", "man at the desk", "full of eyes"]
+topic = "gideon"
+
+[[alias]]
+says  = ["old hag", "hag", "old crone", "old lady", "woman beside the fingers", "woman by the fingers"]
+topic = "enia"
+
+[[alias]]
+says  = ["hand at the hold", "hand in the hold", "two big fingers", "big fingers", "giant fingers", "huge fingers"]
+topic = "two fingers"
+
+[[alias]]
+says  = ["sorcerer with the pointed hat", "sorcerer with a pointed hat", "man in the pointed hat", "man with the pointed hat", "wizard at the hold", "sorcerer at the hold"]
+topic = "rogier"
+
+[[alias]]
+says  = ["priest at the hold", "priest who left", "priest from the hold", "cleric at the hold", "teaches prayers at the hold"]
+topic = "corhyn"
+
+[[alias]]
+says  = ["flowers on his helm", "flowers on his helmet", "knight with the flowers", "knight with flowers"]
+topic = "diallos"
+
+[[alias]]
+says  = ["armour of bones", "skeleton armour", "made of bones", "wearing bones", "stands and never speaks"]
+topic = "ensha"
+
+[[alias]]
+says  = ["blind maiden", "blind lady", "girl who cannot see"]
+topic = "blind girl"
+
+[[alias]]
+says  = ["eats grapes", "wants grapes", "asked me for grapes", "asks for grapes", "gave her a grape"]
+topic = "hyetta"
+
+[[alias]]
+says  = ["girl in the gazebo", "pale girl", "lost her necklace", "stole her necklace", "her necklace", "girl in the lake"]
+topic = "rya"
+
+[[alias]]
+says  = ["sells prawns", "selling prawns", "boiling prawns", "boils prawns", "crab seller", "sells crab", "prawn man", "prawn seller"]
+topic = "boggart"
+
+[[alias]]
+says  = ["giant smith", "giant blacksmith", "troll blacksmith", "smith by the manor"]
+topic = "iji"
+
+[[alias]]
+says  = ["wide hat", "rude sorcerer", "rude man in the tower", "haughty man", "haughty sorcerer"]
+topic = "seluvis"
+
 # What a name is often typed as, and lies nearer to another one, or to none.
 [[alias]]
 says  = ["melania", "milania", "mallenia"]
@@ -149,7 +255,8 @@ says  = ["caria", "carians"]
 topic = "carian"
 
 [[alias]]
-says  = ["forest", "trees"]
+says  = ["forest", "these trees", "among trees", "all trees", "many trees", "trees around",
+  "among the trees", "trees gold"]
 topic = "woods"
 
 [[alias]]
@@ -511,6 +618,10 @@ says  = ["black plant", "plant with eyes"]
 topic = "deathroot"
 
 [[alias]]
+says  = ["sword is blunt", "sword is broken", "blade is blunt", "blade is broken", "axe is blunt", "axe is broken"]
+topic = "mend my sword"
+
+[[alias]]
 says  = ["riders in black", "black armour", "riders at night"]
 topic = "black rider"
 
@@ -759,3 +870,54 @@ topic = "not in the shop"
 [[alias]]
 says  = ["against the cold", "anything warm", "something warm", "to sleep on", "a drink", "some bread", "some wine", "some ale"]
 topic = "not in the shop"
+
+# B95: the many ways to ask a teacher. "lessons" and "spells" stand in the teachers' own
+# files alone, "lesson cost" in the library's line on teachers too, and "goods in stock" in the sellers' files too.
+[[alias]]
+says  = ["looking for a teacher", "need a teacher", "be my teacher", "as a student", "your student", "take students", "a pupil", "your pupil"]
+topic = "lessons"
+
+[[alias]]
+says  = ["learn", "train", "training", "trainer", "apprentice", "tutor", "instruct", "instruction"]
+topic = "lessons"
+
+[[alias]]
+says  = ["teach", "teaching", "share what you know", "share your knowledge", "trick or two", "pass some of it on", "skill", "technique"]
+topic = "lessons"
+
+[[alias]]
+says  = ["show me how", "show me something", "could show me", "stronger", "better fighter", "fight better", "which arts", "what arts"]
+topic = "lessons"
+
+[[alias]]
+says  = ["improve", "study under", "better warrior", "tricks do you have", "pick up from you", "where do I start", "something new", "new powers"]
+topic = "lessons"
+
+[[alias]]
+says  = ["charge for", "do you charge", "for free", "free of charge", "pay you for", "asking for one", "for your knowledge", "price of a lesson"]
+topic = "lesson cost"
+
+[[alias]]
+says  = ["do you sell", "can I get for", "can I buy", "to buy something", "anything for sale", "what is for sale", "are you offering"]
+topic = "goods in stock"
+
+[[alias]]
+says  = ["useful magic", "any magic", "some magic", "new magic", "learn magic", "magic do you know", "know magic", "kind of magic"]
+topic = "spells"
+
+# B96: and to ask a seller for his goods.
+[[alias]]
+says  = ["what have you got", "what do you have", "got anything", "have you anything", "anything useful", "anything good", "in your bag", "in that bag"]
+topic = "goods in stock"
+
+[[alias]]
+says  = ["shop", "shopping", "supplies", "merchandise", "what do you offer", "you recommend", "spare any", "part with"]
+topic = "goods in stock"
+
+[[alias]]
+says  = ["what goods", "selling", "equipment", "gear", "purchase", "do business", "get rid of", "your pack"]
+topic = "goods in stock"
+
+[[alias]]
+says  = ["the best thing you have", "that could help me", "what you brought", "runes for something", "you still selling", "browse", "inventory", "shopkeeper"]
+topic = "goods in stock"

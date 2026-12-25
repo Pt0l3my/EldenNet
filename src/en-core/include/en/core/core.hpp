@@ -89,7 +89,7 @@ enum class Level : std::uint8_t {
   Starting,  // neither yet: T1 has neither reached Ready nor stopped
   L1,        // AI off: a banner says why
   L2,        // observing: the task ticks and the structural groups passed phase A
-  L3,        // L2, a healthy dialogue model (NetHealth), and an optional group tripped
+  L3,        // L2, a healthy dialogue model (NetHealth), and an optional group tripped or a part of the core off
   L4,        // L2, a healthy dialogue model, and every group up
 };
 
@@ -104,7 +104,22 @@ enum class BannerReason : std::uint8_t {
   SessionFailed,    // the `session` group failed its self-test or tripped
   TaskTripped,      // the task or a structural group tripped
   SpikeRun,         // a spike run of GraceUI's observer (S0-E, S4): T1 stops at Register and calls nothing
+  CoreFault,        // an exception left Core::step (R8): the shell put a new core in its place, for this banner alone
 };
+
+// The parts of a step whose exception stays their own (ARCH R8, §1.2): the first lets go of what the part was doing,
+// the second turns the part off for the session. One anywhere else leaves step(), and the core with it (CoreFault).
+enum class Part : std::uint8_t {
+  Conversation,  // the talk with one character; off, the key opens none, and a third time its step is no longer run
+  Remarks,       // whatever is said unasked, and the call-out
+  Memories,      // the memory and lived jobs; what is said is still recorded
+  Lines,         // the bark pools' job
+};
+inline constexpr std::size_t kPartCount = 4;
+[[nodiscard]] const char* to_string(Part p) noexcept;  // "conversation", "remarks", "memories", "lines"
+// What an exception was, in one word for the log: its class, with nlohmann's number ("json.302"). Never its message,
+// which may quote what was read. Called inside a handler.
+[[nodiscard]] std::string fault_word();
 
 [[nodiscard]] const char* to_string(Phase p) noexcept;         // "gate", "banner", "ready", "title", ...
 [[nodiscard]] const char* to_string(Level l) noexcept;         // "starting", "L1", "L2", "L3", "L4"
@@ -113,6 +128,11 @@ enum class BannerReason : std::uint8_t {
 // What the player reads (ARCH §5.4, §10.3). `build` is the game build as players know it ("2.x.y.z"); `reason` the
 // fixed words T1 gives with DiscoveryFailed, RegisterFaulted and Inert. The texts are ours.
 [[nodiscard]] std::string banner_text(BannerReason r, std::string_view build, std::string_view reason);
+// DiscoveryFailed's reasons that are EldenNet's own files for the game's builds (gal/), missing or damaged: a fresh copy
+// of EldenNet mends them, and no update has to come.
+[[nodiscard]] constexpr bool own_files_reason(std::string_view reason) noexcept {
+  return reason == "files" || reason == "gal_files" || reason == "builds_file" || reason == "no_builds_file";
+}
 inline constexpr std::string_view kBadgeMultiplayer = "EldenNet paused (multiplayer)";
 
 // A banner from T1, before or instead of DataReady (ARCH §1.4: "Banner(reason) → L1").
@@ -192,6 +212,16 @@ struct CoreInput {
   // is the account, the saved character to look at, the store's answers, the model client's health, Pause AI and the
   // tick; any other input is let go. Refused once the core has heard of a game.
   struct OffGame {};
+  // The game's own lines ahead of somebody's talk (proposal 0017), as the reader follows its script: whose body, the
+  // lines in order up to where the script waits; none, when it has nothing to say or isn't known. The newest counts.
+  struct GameLines {
+    proto::ChrHandle body;
+    std::vector<GameLine> ahead;
+  };
+  // For the tests alone, and a probe build's own switch: the part's next run throws, or the step itself without one.
+  struct Break {
+    std::optional<Part> part;
+  };
   // Off game alone: the saved character whose file the pages show (StorePath::browse); an empty `fp8` closes it.
   struct Browse {
     std::uint8_t slot = 0;
@@ -200,10 +230,11 @@ struct CoreInput {
   // C1's snapshot, C2's lifecycle message, T1's banner, the tick; then the surfaces' event (C7), the model client's
   // event (C10) and the model client's health, which the shell passes when it changes; and the player's Pause AI.
   // Then the store's answers (C8, in order), the account, the answer to the choice and the spill ring's state; a
-  // forget the pages asked, a picture GraceUI took, and "Write lines now". Last, the two of the dashboard off game.
+  // forget the pages asked, a picture GraceUI took, and "Write lines now". Then the two of the dashboard off game, the
+  // game's own lines and how the voice stands, whenever that changes.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
-               Forget, Picture, PortraitTaken, Prebake, OffGame, Browse>
+               Forget, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, proto::SpeechNow, Break>
       payload;
 };
 
@@ -269,6 +300,10 @@ struct Outputs {
     End end = End::Done;
   };
   std::vector<Forgot> forgot;
+  // The game's own lines a reply told on this step (proposal 0017), by the game's numbers: never for a log.
+  std::vector<std::uint32_t> told_lines;
+  // What the voice is to do, in order (SN09 V3; O260). A character's words: never logged, recorded or counted.
+  std::vector<proto::SpeechOrder> voice;
   // The step's commits, already applied to the core's event log (log()): chat text, so never for a log file, a
   // recording or a numbers-only report (PV rules).
   std::vector<Commit> commits;
@@ -281,6 +316,13 @@ struct Outputs {
   // The bark scheduler's notes of the step (barks.hpp; v0.4): each line admitted, shown or dropped, with its text, so
   // never for a log file, a recording or a numbers-only report (PV rules). The scenarios and the eval read them.
   std::vector<BarkNote> barks;
+  // The parts of this step that threw (ARCH R8): for the log.
+  struct Fault {
+    Part part = Part::Conversation;
+    bool off = false;  // for the session, from now on
+    std::string word;  // fault_word()
+  };
+  std::vector<Fault> faults;
 };
 
 // What en-core supplies Augur (ARCH §8.1). The Tarnished classifies as Player; every other character by who.hpp's
@@ -315,7 +357,7 @@ class AugurView final : public augur::AugurCtx {
   IdCache* cache = nullptr;              // its cache, the core's
   std::string build;                     // the game build's key, for the checks record ("" before it is known)
   std::span<const augur::AwayPoint> away;  // the core's away_, set before each step
-  std::span<const augur::PersonaId> with;  // the core's with_, set at each snapshot
+  std::span<const augur::PersonaId> with;  // the core's taking_in_, set at each snapshot
 
  private:
   [[nodiscard]] std::size_t active_stage(std::size_t persona) const noexcept;
@@ -391,6 +433,10 @@ class Core {
   // What is wrong with the playthrough's memory now, for the pages: the file's troubles, no account to keep one under
   // (MEM §8.2), and the shell's spill ring behind (§8.6). None at the title or with They remember you off.
   [[nodiscard]] std::vector<MemoryTrouble> memory_troubles() const;
+  // A part turned off for the session after an exception (ARCH R8), and what to do, for the pages; none for the pools',
+  // whose card says it.
+  [[nodiscard]] bool off(Part p) const noexcept { return faults_[static_cast<std::size_t>(p)] >= 2; }
+  [[nodiscard]] std::vector<MemoryTrouble> part_troubles() const;
   [[nodiscard]] const PoolPath& pools() const noexcept { return pools_; }
   // AI › Models and servers' Combat lines card (PAGES §4.6.2): the pools' state as the last step left it, and counts
   // per card that may speak; never a line.
@@ -494,6 +540,7 @@ class Core {
   void set_line_seed(std::uint64_t root) noexcept { barks_.set_line_seed(root); }
   // What the scheduler asks the core for a persona's own line (own_lines.hpp): its stage, its beckon, its prompt.
   // Public for the eval's sets of unasked lines, which ask for the same prompt the scheduler would.
+  [[nodiscard]] bool lets(std::size_t persona, Allow key) const;
   [[nodiscard]] OwnHost own_host() const;
   // A line said by someone here, heard as a bark or an own line is (hear()): the line as kept, or none when no one is
   // at that handle, no name is held for the speaker or no one hears it. For the eval's sets of answers alone: the
@@ -511,6 +558,10 @@ class Core {
   void silence_in(const proto::WorldSnapshot& s, Outputs& out);
   void on_flags(const proto::WorldSnapshot& s);
   void forget_flags();
+  // The gate after a snapshot or a silence: its change told, and the state's two words of it.
+  void on_gate(bool changed, Mono at, Outputs& out);
+  // A tick, or the time before a snapshot: readings that have stopped shut the gate (gate.hpp).
+  void on_silence(Mono now, Outputs& out);
   void on_snapshot(const proto::WorldSnapshot& s, Outputs& out);
   void on_lifecycle(const proto::Lifecycle& l, Mono now, Outputs& out);
   void step_off_game(CoreInput& input, Mono now, Outputs& out);
@@ -536,15 +587,18 @@ class Core {
   [[nodiscard]] StageHold stage_hold(std::size_t persona) const;
   [[nodiscard]] std::optional<Beckon> beckon_of(std::size_t persona) const;
   [[nodiscard]] std::optional<PlayMs> spoke_of(std::size_t persona, std::string_view key) const;
+  [[nodiscard]] std::optional<PlayMs> talked_of(std::size_t persona) const;  // their last talk with the Tarnished
+  [[nodiscard]] std::optional<PlayMs> stage_since(std::size_t persona) const;  // since when it is at its active stage
   // Whether the Tarnished has attacked it, and the two haven't spoken since nor a later stage of its begun (O245).
   [[nodiscard]] bool wronged(std::size_t persona) const;
-  [[nodiscard]] std::optional<RenderedPrompt> own_prompt(std::size_t persona, const UnaskedTask& task) const;
+  [[nodiscard]] std::optional<RenderedPrompt> own_prompt(std::size_t persona, proto::ChrHandle as, const UnaskedTask& task) const;
   void speak_record(const std::vector<augur::Event>& events);
   void own_said(const OwnSaid& s, Outputs& out);
   // Heard lines (heard.hpp; NPC §9.8) and deeds seen (witnessed.hpp): the step's NpcSaid events, kills and victories
   // kept for the next steps' readers, the old ones gone.
   void hear(Mono at, const Outputs& out);
   void note_moments(Mono at, const Outputs& out);
+  void follow_kept(const proto::WorldSnapshot& s);  // what a companion at the graces has kept, told once she is there
   [[nodiscard]] Scene here(std::size_t persona) const;  // block 9's place, hour, others near and the Tarnished
   // Block 9's "just now" lines for a persona (MEM §1.4): what it heard and saw lately, `moment`'s line first.
   [[nodiscard]] std::vector<std::string> just_now(std::size_t persona, Mono at,
@@ -576,6 +630,7 @@ class Core {
   // The box while she stays and no talk is open: the strip with her line, holding no input, and her portrait beside it.
   void show_visit(Outputs& out) const;
   void show_portrait(std::size_t persona, Outputs& out) const;  // beside the box, when this journey holds it (O243)
+  void show_own_portrait(Outputs& out) const;  // the same beside a line one with no body says unasked, no box being up
   [[nodiscard]] bool portrait_kept(const std::string& persona) const;  // this journey holds their portrait (O243)
   void run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out);
   void run_met(const proto::WorldSnapshot& s, Mono now);
@@ -589,6 +644,7 @@ class Core {
   void send_memory(Mono at, Outputs& out);
   [[nodiscard]] std::shared_ptr<const LightKeys> memory_light(std::string_view persona,
                                                               std::span<const proto::Message> messages) const;
+  void memory_hygiene(std::function<bool(std::string_view)>& banned, std::vector<std::string>& aliases) const;
   void on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out);
   void on_lived_input(const proto::db::LivedInputResult& r, const std::string& persona, Mono at, Outputs& out);
   void on_lived_reply(const proto::ChatResult& result, proto::RequestId request, Mono at, Outputs& out);
@@ -599,6 +655,13 @@ class Core {
   // Its record's name for it, at its stage now; it lives as long as the persona.
   [[nodiscard]] const std::string& record_name(std::size_t persona) const;
   void init();
+  // Runs a part inside a handler: false when it threw, or is no longer run. The caller lets go of what it was doing.
+  template <class F>
+  bool contain(Part p, Mono at, Outputs& out, F&& f);
+  void note_fault(Part p, Mono at, Outputs& out);
+  void let_go_memories(Mono at, Outputs& out);
+  std::array<std::uint8_t, kPartCount> faults_{};  // this session's exceptions, by part
+  std::array<bool, kPartCount> breaks_{};          // asked for (CoreInput::Break)
 
   State state_;
   Gate gate_;
@@ -636,9 +699,21 @@ class Core {
   std::vector<ShownBy> shown_by_;  // by persona; empty before it was seen in this playthrough
   std::vector<bool> turned_;       // by persona: its bar shows the name of its fight's second part (kTurnStage)
   std::vector<augur::PersonaId> with_;  // the companions with no body at a stage of their presence (companions.hpp)
+  std::vector<augur::PersonaId> taking_in_;  // those of them who take in what happens on the way (Presence::witnesses)
   VisitRun visits_;                // and one who visits them now, who is then among those (O245)
   std::vector<Tri> world_was_;     // by world stage: as last read on this journey, unknown where never
   std::string new_land_;           // a region first stood in this journey, not the journey's first: its key, one step
+  // What a companion who comes at a lit grace alone (Presence::By::Grace) has to say of the way there: the last great foe
+  // the Tarnished brought down, and the last land new to the journey, since she was last near. For kKeptMs of play.
+  struct Kept {
+    std::size_t persona = 0;
+    bool here = false;  // at the last snapshot
+    std::optional<Deed> fall;
+    std::string land;   // its key
+    PlayMs fall_pt = 0, land_pt = 0;
+  };
+  static constexpr PlayMs kKeptMs = 20 * 60 * 1000;
+  std::vector<Kept> kept_;
   MeetWatch meet_;
   StepWatch steps_;
   std::vector<StepSeen> rose_;  // the steps whose number rose since the last step (on_flags)
@@ -662,6 +737,8 @@ class Core {
   std::vector<ContentError> content_warnings_;
   MemoryLog log_;
   StorePath store_;
+  proto::SpeechNow voice_;  // the voice as the shell last told it
+  GameTalk game_talk_;  // CoreInput::GameLines, the newest, and what of them was told in this journey
   // PersonaAway's points for Augur (DESIGN §6.5; MEM §2.2), worked out again when the facts, the file's mode or the
   // content change (refresh_away), never per step.
   std::vector<augur::AwayPoint> away_;
@@ -754,10 +831,12 @@ class Core {
   };
   std::map<std::string, SpeakSeen, std::less<>> speak_seen_;
   Heard heard_;      // every NpcSaid of the last heard_ttl_s (heard.hpp)
+  Mono clock_ = 0;     // the newest time a step went by, its own or its snapshot's
   Mono heard_at_ = 0;  // the time the ring was last brought up to date
   Deeds deeds_;        // the kills and the great foes' falls personas saw lately (witnessed.hpp)
   std::optional<JourneyFrame> journey_frame_;
   std::map<std::string, proto::Pt, std::less<>> forgot_;
+  std::optional<PlaythroughId> record_of_;  // whose this session's record is: the last character's, past the title too
 };
 
 }  // namespace en::core

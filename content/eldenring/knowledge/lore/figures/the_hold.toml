@@ -41,7 +41,7 @@ lexicon = ["Enia", "Two", "Fingers", "Great", "Rune", "Tarnished", "Roundtable",
 content = "base"
 drafted = "assisted"
 review  = "B29-the-people-beside-them"
-text    = "Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came without a Great Rune."
+text    = "Enia, the very old woman who sits beside the Two Fingers, is the Roundtable Hold's finger reader and speaks for them. She has received no Tarnished who came without a Great Rune."
 
 [[entry]]
 id      = "lore.figures.the_hold.corhyn"
@@ -57,7 +57,7 @@ lexicon = ["Corhyn", "Golden", "Order", "Erdtree", "Tarnished", "Roundtable", "H
 content = "base"
 drafted = "assisted"
 review  = "B29-the-people-beside-them"
-text    = "Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers."
+text    = "Corhyn, the gentle man in the cleric's robe, is of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers."
 
   [[entry.part]]
   id      = "left"
@@ -82,7 +82,7 @@ content = "base"
 drafted = "assisted"
 review  = "B29-the-people-beside-them"
 # B86: said so that it also holds beside #left, once he is gone.
-text    = "It is Gideon Ofnir who has led the Roundtable Hold. He has gathered word of every corner of the land, and shared it with those who bring him some."
+text    = "It is Gideon Ofnir, the man in the helm covered with eyes and ears, who has led the Roundtable Hold. He has gathered word of every corner of the land, and shared it with those who bring him some."
 
   [[entry.part]]
   id      = "left"
@@ -107,7 +107,7 @@ lexicon = ["Fia", "Tarnished", "Roundtable", "Hold"]
 content = "base"
 drafted = "assisted"
 review  = "B29-the-people-beside-them"
-text    = "Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and something taken."
+text    = "Fia, the sorrowful woman in the black hood, is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and something taken."
 
   [[entry.part]]
   id      = "left"
@@ -136,7 +136,7 @@ text    = "D is the name of the man in gold and silver armour: a strict and earn
   [[entry.part]]
   id      = "killed"
   called  = "D"
-  when    = ["reached('roundtable') && passed('fia.left_hold')"]
+  when    = ["reached('roundtable') && passed('d.dead')"]
   spoiler = 2
   topics  = ["murder", "killed here", "died here", "found dead"]
   text    = "D has been found dead in the Roundtable Hold, where no blood may be shed."
@@ -155,7 +155,7 @@ lexicon = ["Rogier", "Tarnished", "Stormveil", "Castle", "Roundtable", "Hold"]
 content = "base"
 drafted = "assisted"
 review  = "B29-the-people-beside-them"
-text    = "Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on a search of his own."
+text    = "Rogier, in his pointed hat, is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on a search of his own."
 
   [[entry.part]]
   id      = "balcony"
@@ -188,7 +188,7 @@ called  = "Nepheli Loux"
 audience = ["faction:roundtable"]
 when    = ["true"]
 spoiler = 0
-topics  = ["nepheli", "loux", "with the axes", "with two axes"]
+topics  = ["nepheli", "loux", "with the axes", "two axes", "pair of axes"]
 see     = ["lore.places.roundtable.hold"]
 src     = ["lore-note:figures.the_hold.nepheli"]
 lexicon = ["Nepheli", "Loux", "Tarnished", "Gideon", "Ofnir", "Roundtable", "Hold"]
@@ -234,7 +234,7 @@ lexicon = ["Diallos", "House", "Hoslow", "Roundtable", "Hold"]
 content = "base"
 drafted = "assisted"
 review  = "B29-the-people-beside-them"
-text    = "Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house."
+text    = "Diallos, with the flowers on his helm, is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house."
 
   [[entry.part]]
   id      = "left"
@@ -263,7 +263,7 @@ review  = "B29-the-people-beside-them"
   called  = "Roderika"
   when    = ["passed('roderika.in_hold') && !passed('roderika.tuner')"]
   topics  = ["roderika", "girl by the fire", "that girl", "girl here", "who else", "people here"]
-  text    = "Roderika is a noblewoman from far away, who has come to the Roundtable Hold and sits apart there, grieving."
+  text    = "Roderika, the girl in the red hood, is a noblewoman from far away, who has come to the Roundtable Hold and sits apart there, grieving."
 
   [[entry.part]]
   id      = "tuner"
@@ -308,3 +308,19 @@ text    = "Ensha is Gideon Ofnir's man, in armour of bone and gold, and has neve
   spoiler = 2
   topics  = ["ensha gone", "where ensha went"]
   text    = "Ensha is gone from the Roundtable Hold."
+
+# B103: a knight of the past. Where he went is told nowhere here.
+[[entry]]
+id      = "lore.figures.the_hold.vyke"
+about   = "vyke"
+audience = ["faction:roundtable", "kind:tarnished~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["vyke", "nearest to the throne", "close to the throne", "close to being lord", "closest to being lord", "came nearest"]
+see     = ["lore.places.roundtable.hold"]
+src     = ["lore-note:figures.the_hold.vyke"]
+lexicon = ["Vyke", "Roundtable"]
+content = "base"
+drafted = "assisted"
+review  = "B103-things-nobody-could-name"
+text    = "Vyke sat at the Roundtable once, and is still counted the Tarnished who came nearest to the throne. He left one day and told nobody why."

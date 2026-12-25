@@ -79,7 +79,7 @@ struct AiState {
   std::uint32_t refusal_line = 0;
   std::unique_ptr<llm::Service> service;
   bool gate = false;      // as the handle was last told
-  bool gate_now = false;  // the core's, at the last wake
+  bool gate_now = false;  // the core's, as last told (ai_gate)
   bool settled = false;   // the files as read at the start have been looked at for a job with nobody on it
   std::optional<llm::SelfTest> selftest;
   std::uint64_t selftest_at = 0;
@@ -297,7 +297,8 @@ void fill_offered(AiState& st) {
   if (!st.config) return;
   for (const llm::ProviderConfig& p : st.config->providers) {
     std::string name = !p.name.empty() ? p.name : llm::service_name(models, p.base_url);
-    st.names[p.id] = name.empty() ? p.id : std::move(name);
+    if (name.empty()) name = p.id;
+    st.names[p.id] = std::move(name);
   }
 }
 
@@ -489,7 +490,7 @@ bool ensure_service(Shell& s, AiState& st) {
   }
   HANDLE wake = s.wake;
   st.service->set_notify([wake] { SetEvent(wake); });
-  st.gate = st.gate_now;  // the core's gate, as at the last wake (C15)
+  st.gate = st.gate_now;  // the core's gate, as last told (C15)
   st.service->set_gate_open(st.gate);
   log(Line("ai_service").flag("ok", true).num("workers", st.service->stats().workers));
   return true;
@@ -1045,11 +1046,22 @@ const en::overlay::AiFacts* ai_tick(Shell& s, bool gate_open, en::overlay::Space
   return out;
 }
 
-void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversation) noexcept {
+void ai_gate(Shell& s, bool allowed) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     AiState* st = state(s);
     if (st == nullptr) return;
     st->gate_now = allowed;
+    if (!st->service || allowed == st->gate) return;
+    st->gate = allowed;
+    st->service->set_gate_open(allowed);
+  });
+}
+
+void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversation) noexcept {
+  ai_gate(s, allowed);
+  en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    AiState* st = state(s);
+    if (st == nullptr) return;
     const std::uint64_t at = since_ms();
     // The calls' record: the client's count of the hour's requests, and the bound they count against.
     const auto bound = static_cast<std::uint32_t>(st->config ? st->config->requests_per_hour : 0);
@@ -1057,10 +1069,6 @@ void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversat
     s.calls.hour(static_cast<std::uint32_t>(std::max(hour, 0)), bound, at);
     if (!st->service) start_waiting(s, *st);  // the first list or search makes the handle
     if (!st->service) return;
-    if (allowed != st->gate) {
-      st->gate = allowed;
-      st->service->set_gate_open(allowed);
-    }
     std::vector<llm::LlmEvent> events;
     st->service->drain(events);
     std::vector<llm::LlmEvent> ends;
@@ -1109,7 +1117,7 @@ void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversat
     for (const llm::SentBody& b : bodies) {
       s.payloads.body(b.id, b.attempt, b.info, b.body);
       post_call_entry(en::shell::CallFile::Requests,
-                      en::shell::request_entry(s.calls, scrub, when, at, b.id, b.attempt, b.info, b.body));
+                      en::shell::request_entry(s.calls, scrub, kVersionLabel, when, at, b.id, b.attempt, b.info, b.body));
     }
     for (const llm::LlmEvent& e : ends) {
       // One that failed, by its class (not one let go on purpose): replies.log has the whole, but may not be to hand.
@@ -1117,7 +1125,8 @@ void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversat
       if (error != llm::ErrorClass::None && error != llm::ErrorClass::Cancelled) {
         log(Line("llm").word("what", "failed").word("error", llm::to_string(error)).num("id", e.id), LogLevel::Warn);
       }
-      post_call_entry(en::shell::CallFile::Replies, en::shell::reply_entry(s.calls, scrub, when, at, e));
+      post_call_entry(en::shell::CallFile::Replies,
+                      en::shell::reply_entry(s.calls, scrub, kVersionLabel, when, at, e));
     }
     s.payloads.sync(s.calls);
     if (st->selftest && !st->selftest->done()) st->selftest->step(*st->service);

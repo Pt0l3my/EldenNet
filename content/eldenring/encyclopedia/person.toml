@@ -1043,7 +1043,8 @@ kind = "person"
 title = "Loretta"
 themes = ["war"]
 regions = ["liurnia"]
-see = ["place.caria_manor"]
+entries = ["lore.figures.carian.loretta"]
+see = ["place.caria_manor", "people.albinaurics"]
 opens = "start"
 
   [[record.profile]]
@@ -1158,6 +1159,7 @@ kind = "person"
 title = "Niall"
 themes = ["war", "rule"]
 regions = ["mountaintops"]
+entries = ["lore.figures.road.niall"]
 see = ["place.mountaintops_of_the_giants", "power.spirit_ashes"]
 opens = "start"
 
@@ -1182,7 +1184,8 @@ kind = "person"
 title = "O'Neil"
 themes = ["war", "rot"]
 regions = ["caelid"]
-see = ["place.swamp_of_aeonia"]
+entries = ["lore.figures.redmane.oneil"]
+see = ["place.swamp_of_aeonia", "event.battle_of_caelid"]
 opens = "start"
 
   [[record.profile]]
@@ -1326,7 +1329,8 @@ kind = "person"
 title = "Vyke"
 themes = ["frenzy", "war"]
 regions = ["liurnia"]
-see = ["power.flame_of_frenzy", "place.liurnia_of_the_lakes"]
+entries = ["lore.figures.the_hold.vyke"]
+see = ["power.flame_of_frenzy", "place.liurnia_of_the_lakes", "place.roundtable_hold"]
 opens = "start"
 
   [[record.profile]]

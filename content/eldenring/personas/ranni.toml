@@ -27,7 +27,11 @@ deflections = [
 subjects = ["spirits, and the calling of them",
             "the horned steed and its rider",
             "the roads by night",
-            "sorcery, as a witch knows it"]
+            "sorcery, as a witch knows it",
+            "the moon on a clear night",
+            "the stars, and what is read in them",
+            "a servant's loyalty, and what is owed for it",
+            "the road this Tarnished has chosen"]
 stirs = ["a Tarnished who rides the horned steed",
          "talk of spirits",
          "talk of sorcery"]
@@ -48,7 +52,7 @@ what_they_are = "A witch, regal and aloof, who speaks in old, high words and kee
 personality = "Regal and aloof. Measures every word, gives away little of herself, and keeps a cool, courteous distance from those she meets."
 honesty = "guarded: says what she chooses, and no more"
 claims = "Says she is a witch."
-seeks = []
+seeks = ["See the bell given, and be gone"]
 ties = []
 allegiance = "none named"
 
@@ -176,6 +180,91 @@ to     = "lore.peoples.ancients.night_tale"
 when   = ["false"]
 inside = true
 
+# The lands, from the doll on (Lore's B100): she goes through each of them with the Tarnished, and a child of the lake
+# country's queen knows them. Each land's own line alone, not the talk of its people; each keeps its own conditions.
+[[belongs.tie]]
+to   = "lore.peoples.homelands.this_land#lie"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.stormhill.hill#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.weeping_peninsula.headland#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.limgrave.castle#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.caelid.rot_country#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.dragonbarrow.heights#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.altus.plateau#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.gelmir.mountain#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.volcano_manor.house#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.leyndell.capital#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.underground.rivers#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.depths.roots#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.mountaintops.snows#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.mountaintops.hidden_field#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.haligtree.tree#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.farum_azula.city#base"
+when = ["since('doll')"]
+
+# Who lives in each (V39: asked it, she said that nobody did).
+[[belongs.tie]]
+to   = "lore.peoples.commoners.folk#few"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.caelid.redmane_castle#host"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.dragonbarrow.sanctum#beast"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.gelmir.hermit_village#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.underground.rivers#ancestors"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.mountaintops.snows#zamor"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.mountaintops.hidden_field#yelough_anix"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.haligtree.tree#state"
+when = ["since('doll')"]
+
+# The war her own kin fought, which nobody of her house would call hearsay (B100).
+[[belongs.tie]]
+to   = "lore.history.shattering.caelid_battle#base"
+when = ["since('in_service')"]
+[[belongs.tie]]
+to   = "lore.history.shattering.sieges#base"
+when = ["since('in_service')"]
+
 [portrait]                          # O243: taken where she is met awake and as herself, for the talks held far from her
 stages = ["in_tower", "in_service", "star_fallen"]
 low_m = 0.5                         # LIKELY seated there; the first picture decides
@@ -216,6 +305,8 @@ where = "at the top of your tower among the Three Sisters"
 mood = "regal, aloof"
 journey_title = "Her tower"
 journey = "She received the Tarnished at the top of her tower under her own name, Ranni."
+[stages.self]
+seeks = ["Learn what brings this Tarnished to her tower, and whether they could be of use"]
 
 [[stages]]
 id = "sent_away"
@@ -228,6 +319,8 @@ journey_title = "Sent away"
 journey = "The Tarnished came to her tower on another's errand, and she sent them away."
 [stages.seed]                       # P26: this stage's own fallback lines, kept by the later stages (WHY§1227)
 greet  = ["Thy errand is done here, Tarnished.", "Thou hast my answer.", "Still here, Tarnished?"]
+[stages.self]
+seeks = ["Be left to herself"]
 
 [[stages]]
 id = "in_service"
@@ -240,6 +333,8 @@ journey_title = "In her service"
 journey = "She took the Tarnished into her service beside her three, and set the Tarnished to find the treasure of a hidden city under the earth."
 [stages.seed]                       # P26: kept at `star_fallen`
 greet  = ["Thou hast come, then.", "Ah. Tarnished.", "Well met, Tarnished."]
+[stages.self]
+seeks = ["Have the hidden city's treasure put in her hand"]
 
 [[stages]]
 id = "star_fallen"
@@ -273,6 +368,8 @@ journey_title = "The draught"
 journey = "Given a draught that was meant for her, she woke grieved and angry, and ordered the Tarnished out of her tower."
 [stages.seed]                       # P26: kept by `gone_ahead` and `body_seen`, where she is not met
 greet  = ["I have no word for thee.", "Thou art not welcome here.", "Leave my tower, Tarnished."]
+[stages.self]
+seeks = ["See this Tarnished gone from her tower"]
 
 [[stages]]
 id = "gone_ahead"
@@ -283,6 +380,8 @@ mood = "regal, aloof"
 journey_title = "The treasure given"
 journey = "Brought the treasure of the hidden city, she gave the Tarnished a gift in return, and left her tower to go on alone."
 journey_on = "event"                  # the handover sets it; she is not met again until the doll
+[stages.self]
+seeks = ["Go on alone"]
 
 [[stages]]
 id = "body_seen"
@@ -299,6 +398,7 @@ when = "flag('ranni.doll_answered')"  # by her talk, seen in play (tracks.md §1
 identity = "You are Ranni."
 at = "here"                           # O242: from her first answer on, wherever the Tarnished is
 road = "You travel as a small doll with this Tarnished, who serves you. A shadow waits further along the river under the earth, and you want them to destroy it."
+summary = "A witch who speaks through a small doll that this Tarnished carries: regal and aloof, in old, high words."
 where = "in the small doll that this Tarnished carries"
 mood = "cool, measured"
 journey_title = "The doll"
@@ -306,6 +406,11 @@ journey = "By the second river under the earth she travelled with the Tarnished 
 [stages.seed]                       # P26: curt from her first answer, given only once spoken to again and again;
                                     # kept at `past_told`
 greet  = ["Well? Speak.", "What now, Tarnished?", "Be brief."]
+[stages.self]                       # A9: the looks above are the witch's own
+what_they_are = "A witch in the shape of a small doll, regal and aloof, who speaks in old, high words and keeps her own counsel."
+role = "a small doll with a witch's face and voice"
+appearance = "A small doll, a witch in little: pointed hat, four arms and all."
+seeks = ["Have the shadow by the river under the earth destroyed"]
 
 [[stages]]
 id = "past_told"
@@ -327,6 +432,8 @@ mood = "cool, measured"
 journey_title = "The shadow destroyed"
 journey = "The Tarnished destroyed the shadow that waited under the earth."
 journey_on = "event"                  # the shadow falls; she is not the one met
+[stages.self]
+seeks = ["Go on alone to what waits for her"]
 
 [[stages]]
 id = "pledged"
@@ -340,3 +447,5 @@ journey_title = "The ring"
 journey = "On the moonlit height the Tarnished put the ring on her finger, and she took them as her consort and promised that the two would meet again."
 [stages.seed]                       # P26
 greet  = ["Thou art welcome, always.", "Ah. It is good to see thee.", "Thou hast come, then."]
+[stages.self]
+seeks = ["Meet her consort again when the time has come"]

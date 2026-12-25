@@ -265,7 +265,7 @@
       },
       {
         "about": "What each message means, and what to do",
-        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
+        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Stopped after an internal error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When words do not stand over somebody's head · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · E14: EldenNet's own files are incomplete · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
         "id": "troubleshooting",
         "title": "Troubleshooting"
       },
@@ -324,10 +324,6 @@
             {
               "part": "GraceUI",
               "version": "0.2.12"
-            },
-            {
-              "part": "Build",
-              "version": "0.1.0"
             }
           ]
         }
@@ -501,7 +497,7 @@
           ],
           [
             {
-              "text": "Conversation is in text, in a box on screen. Characters only talk: they take no other action."
+              "text": "Conversation is in text. You write in a box on screen, and what characters say stands over their heads. Characters only talk: they take no other action."
             }
           ],
           [
@@ -685,21 +681,18 @@
           ],
           [
             {
-              "text": "Under "
-            },
-            {
               "strong": true,
               "text": "Combat lines"
             },
             {
-              "text": ", press "
+              "text": " needs nothing from you: in a fight near you, one fighter at a time says a new line. "
             },
             {
               "strong": true,
               "text": "Write lines now"
             },
             {
-              "text": " to have what fighters say in a fight written ahead, or skip the step: EldenNet also has new ones written while you rest. "
+              "text": " has more written ones made for when an answer comes too late. "
             },
             {
               "strong": true,
@@ -1041,7 +1034,7 @@
       },
       {
         "label": "How they speak",
-        "value": "Everyday, with old idiom"
+        "value": "Everyday, old idiom"
       },
       {
         "label": "News",
@@ -1672,7 +1665,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -1872,7 +1865,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -1984,7 +1977,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -2001,7 +1994,7 @@
         "kind": "choice",
         "label": "How they speak",
         "nullable": true,
-        "reference": "Everyday, with old idiom",
+        "reference": "Everyday, old idiom",
         "reference_label": "As shipped",
         "value": null
       },
@@ -2066,7 +2059,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -2152,7 +2145,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -2409,7 +2402,7 @@
             "value": "Read"
           },
           {
-            "label": "All 84",
+            "label": "All 92",
             "value": "As shipped"
           }
         ],
@@ -2551,6 +2544,11 @@
           "detail": "0.64 ms, over its 0.50 ms limit",
           "label": "Reading the game: 99 steps in 100",
           "state": "warn"
+        },
+        {
+          "detail": "0.03 ms, within its 0.50 ms limit",
+          "label": "Words over heads: 99 frames in 100",
+          "state": "pass"
         }
       ]
     },
@@ -2614,6 +2612,13 @@
           "p99": "0.10 ms",
           "steps": "80,100",
           "task": "The core: each step"
+        },
+        {
+          "longest": "0.18 ms",
+          "mean": "0.01 ms",
+          "p99": "0.03 ms",
+          "steps": "5,240",
+          "task": "Words over heads: each frame"
         }
       ]
     },
@@ -3892,7 +3897,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -3909,7 +3914,7 @@
         "kind": "choice",
         "label": "How they speak",
         "nullable": true,
-        "reference": "Everyday, with old idiom",
+        "reference": "Everyday, old idiom",
         "reference_label": "As shipped",
         "value": null
       },
@@ -4248,7 +4253,7 @@
       }
     ],
     "rev": 1315743361,
-    "sentence": "What you set here holds for this type alone. They say short lines, prepared or written ahead.",
+    "sentence": "What you set here holds for this type alone. They say short lines.",
     "state": {
       "line": "Nothing of yours is set here.",
       "tone": "mute",

@@ -56,6 +56,7 @@ set(EN_GAL_GAME_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/discovery.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/backend.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/backend_foes.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/backend_bodies.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/backend_layout.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/readers.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/task.cpp
@@ -81,6 +82,7 @@ if(MSVC)
     ${CMAKE_CURRENT_SOURCE_DIR}/src/sys/native_sys.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/sys/register.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/sys/trampoline.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/sys/entry.cpp  # where the loader enters our DLLs (en_dll_entry)
     ${CMAKE_CURRENT_SOURCE_DIR}/src/sys/boot.cpp)  # eldennet.dll's load and its crash filter's look-up (part 6)
 endif()
 function(en_gal_game target probe)
@@ -103,6 +105,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pe.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_patterns.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_scan.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_bodies.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_builds.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ids.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_place_rows.cpp

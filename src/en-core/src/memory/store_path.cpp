@@ -708,11 +708,31 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
       m.prev_tail = res->prev_tail;
       m.pending = res->pending_count;
       m.lived = res->lived;
+      m.gear = gear_seen(res->prev_shown);
+      m.settled = settled_of(res->prev_shown);
+      m.told = told_marks(res->prev_shown);
       bundles_[persona] = std::move(m);
     }
     return e;
   }
   return e;  // a write's Done, or its fault: the store counts it (MEM §8.6)
+}
+
+std::optional<std::uint32_t> StorePath::line_mark(std::uint32_t line) const {
+  if (!key_ || mode_ != Mode::Open) return std::nullopt;
+  std::array<std::uint8_t, 9> who{};
+  for (std::size_t i = 0; i < 8; ++i) who[i] = static_cast<std::uint8_t>(key_->steamid64 >> (8 * i));
+  who[8] = key_->slot;
+  proto::Blake3 k = proto::Blake3::derive_key("eldennet told line v1");
+  k.update(std::as_bytes(std::span<const std::uint8_t>(who)));
+  k.update(key_->fp8);
+  k.update(key_->name_hash);
+  proto::Blake3 h = proto::Blake3::keyed(k.finish());
+  std::array<std::uint8_t, 4> number{};
+  for (std::size_t i = 0; i < 4; ++i) number[i] = static_cast<std::uint8_t>(line >> (8 * i));
+  h.update(std::as_bytes(std::span<const std::uint8_t>(number)));
+  const proto::Blake3::Digest d = h.finish();
+  return std::uint32_t{d[0]} | std::uint32_t{d[1]} << 8 | std::uint32_t{d[2]} << 16 | std::uint32_t{d[3]} << 24;
 }
 
 void StorePath::want_bundle(const std::string& persona) {

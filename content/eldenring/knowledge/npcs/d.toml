@@ -6,7 +6,7 @@ schema = 1
 npc    = "d"
 drafted = "assisted"
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P32-the-sweep-of-places.
-review  = "B33-what-they-offer-to-tell"
+review  = "B95-what-the-teachers-teach"
 
 # ---- Block 3, his own road (tracks.md §10): opened by a stage of his persona's track ----
 
@@ -28,3 +28,25 @@ when    = ["passed('d.way_marked')"]
 spoiler = 1
 lexicon = ["Deathroot", "Gurranq"]
 text    = "You have sent this Tarnished to Gurranq, who takes the Deathroot and lends some of his own might for it. They have brought you some, and you have shown them the hidden gate that leads to him, at the far sanctum. He is more beast than man."
+
+# ---- B95: what is taught or sold here, by topic: the whole list, each for its price (V35 to V37) ----
+
+[[segment]]
+id        = "taught"
+when      = ["during('comrade')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock", "prayers"]
+text      = "Prayers taught to a fellow hunter of the dead, each for its price in runes: litany of proper death and order's blade. That is all, and no scroll or prayer book is read here."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_rogier"
+when      = ["passed('rogier.at_hold')"]
+mode      = "asked"
+spoiler   = 1
+certainty = "fact"
+lexicon   = ["Rogier"]
+text      = "You knew Rogier well once: hard to match with sword and spell, brave, and nobody's fool. What became of him pains you. You hold him up as a warning of what comes of dealings with the dead."

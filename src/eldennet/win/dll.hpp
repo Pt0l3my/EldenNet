@@ -30,6 +30,7 @@
 #include "en/llm/secret.hpp"
 #include "en/overlay/pictures.hpp"
 #include "en/overlay/space.hpp"
+#include "en/overlay/voice.hpp"
 #include "en/gal/discovery.hpp"
 #include "en/gal/native_sys.hpp"
 #include "en/gal/task.hpp"
@@ -55,7 +56,7 @@ class Overlay;  // overlay.hpp: en-overlay's connection, for devkit_tiles
 
 namespace eldennet {
 
-inline constexpr std::array<std::uint16_t, 3> kVersion = {0, 1, 0};
+inline constexpr std::array<std::uint16_t, 3> kVersion = {EN_DLL_VERSION_NUMBERS};  // CMake's project version
 #ifdef EN_DLL_VERSION_LABEL
 inline constexpr std::string_view kVersionLabel = EN_DLL_VERSION_LABEL;  // EN_VERSION_LABEL: "0.1.0-spike.1"
 #else
@@ -156,10 +157,29 @@ struct ReportWritten {
 bool post_report_write(ReportWrite write) noexcept;
 // T6: the one T11 made; false when none waits.
 bool take_report_written(ReportWritten& out) noexcept;
-// T6: the logs folder, for T11 to open in the PC's Explorer, a process of its own (none of the shell's own code comes
+// T6: a folder of EldenNet's, for T11 to open in the PC's Explorer, a process of its own (none of the shell's own code comes
 // into the game); false while one waits. And how it went, once: nothing while it is on its way.
-bool post_logs_open() noexcept;
-std::optional<bool> take_logs_opened() noexcept;
+bool post_folder(en::overlay::Folder which) noexcept;
+std::optional<bool> take_folder_opened() noexcept;
+// T6: every log in one .7z (logpack.cpp; O258), packed on a thread of its own: into memory for the browser (`browser`),
+// which gets it with the answer, or beside the logs, whose folder it then opens. `grace` is the folder of GraceUI's own
+// logs, or empty. False while one is under way.
+struct Shell;
+struct LogsPacked {
+  bool ok = false;
+  std::string file;          // the archive's name
+  std::size_t files = 0;     // in it
+  std::size_t unread = 0;    // there, and not to be opened
+  std::size_t pictures = 0;  // of the files, a test's pictures (O265)
+  std::size_t left = 0;      // and those there was no room for
+  std::uint64_t bytes = 0;   // the archive's
+  std::uint64_t unpacked = 0;
+  std::vector<std::uint8_t> data;  // the archive itself, for the browser; empty when it stands in the folder
+};
+bool start_logs_pack(const Shell& s, std::wstring grace, bool browser) noexcept;
+bool take_logs_packed(LogsPacked& out) noexcept;
+// T11, with the calls' files at a forget: the archive that stands in `logs`, and one being made comes to nothing.
+void forget_logs_pack(const std::wstring& logs) noexcept;
 
 // ---- Paths and the process (platform.cpp) ----
 struct Paths {
@@ -274,6 +294,7 @@ struct OverlayLink;  // overlay.cpp: en-overlay's connection and what T6 last sh
 struct ConfigAgain;  // below: settings.toml, providers.toml and secrets.toml as T10 read them again
 struct AiFilesRead;  // ai.cpp: providers.toml, models.toml and secrets.toml as T1 read them, and the transport
 struct ContentRead;  // conversation.cpp: the overrides folder and the realm, as T1 read them
+struct VoicesRead;   // voice.cpp: the player's recordings as T10 read them
 struct ContentNext;  // watcher.cpp: the overrides folder read again on T10, made into the content's parts
 struct SpikeState;   // spike.cpp: an S0 run's report, made by T1 at Safety in such a run
 struct Shell {
@@ -288,6 +309,7 @@ struct Shell {
   en::gal::GalTask* task = nullptr;  // set once registered
   std::atomic<bool> task_set{false};
   Io* io = nullptr;
+  en::proto::Latest<en::proto::RenderFeed> heads;  // the render feed again, for the present thread (Floating Text, O257)
   HANDLE wake = nullptr;              // the core's one wake signal
   std::atomic<bool> anticheat{false};  // C14
   std::atomic<bool> ersc{false};
@@ -307,6 +329,7 @@ struct Shell {
 #endif
   std::atomic<bool> recording{false};          // T6's recorder writes (debug.record_sessions)
   std::atomic<std::uint64_t> recorded{0};      // its lines
+  bool no_reading = false;  // T6's: the task runs, and no reading of the game has stood for kWaitsLongMs
   // T6's: the recorder's state for Tools › Workshop (why it is on or off, its file, lines and bytes), kept by core_main
   // each wake; and Workshop's Record this session (recording.set), asked by the space for core_main's next look.
   en::proto::WorkshopRecording record;
@@ -321,6 +344,7 @@ struct Shell {
   std::atomic<bool> watch_ask{false};
   std::atomic<ContentNext*> content_next{nullptr};
   std::unique_ptr<ContentNext> content_waiting;  // T6's
+  std::atomic<VoicesRead*> voices_next{nullptr};  // the voices folder's recordings, the newest alone, T10 to T6
   // The config folder's files read again by T10 once a change in it has settled, the newest alone (ARCH §11.6): T6
   // takes what the player changed in them by hand.
   std::atomic<ConfigAgain*> config_next{nullptr};
@@ -373,6 +397,21 @@ bool start_core(Shell& s) noexcept;     // T6
 bool start_watcher_thread(Shell& s) noexcept;  // T10
 void push_banner(Shell& s, en::core::BannerReason reason, std::string_view detail) noexcept;
 
+// ---- The spoken voices (voice.cpp; en-voice; O260) ----
+[[nodiscard]] std::wstring voices_folder(const Shell& s);
+void read_voices(Shell& s) noexcept;  // T10: the player's recordings, read whole
+// T6: one of the `voice.*` settings changed; false when it is refused.
+bool voice_change(Shell& s, const en::shell::SettingsEdit& e) noexcept;
+// T6: the core's orders, in the step that gave them; and a core that is gone, with every voice of its own.
+void voice_orders(Shell& s, const std::vector<en::proto::SpeechOrder>& orders) noexcept;
+void voice_core_gone(Shell& s) noexcept;
+// T6, each wake: what the server and the mixer have done since, for the core when it changed, or null.
+[[nodiscard]] const en::proto::SpeechNow* voice_tick(Shell& s, const en::core::Core& core,
+                                                     const en::proto::WorldSnapshot* latest, std::uint64_t now) noexcept;
+void voice_try(Shell& s) noexcept;  // T6: Voice › Text-to-speech's Try it
+[[nodiscard]] const en::overlay::VoiceFacts* voice_facts(Shell& s) noexcept;  // T6: that page's
+[[nodiscard]] std::string voice_own_host(Shell& s) noexcept;  // T6: the speech server's, never in a report
+
 // ---- GraceUI (overlay.cpp; en-overlay): the connect on T1, then each wake of T6 ----
 // Connect or ConnectB (ARCH §3.2): find GraceUI, connect, and, connected, publish the link for T6. One log line; a
 // failed connect leaves EldenNet headless (ARCH §10.3). `banner_path`: ConnectB, after a refused gate or anti-cheat.
@@ -389,6 +428,8 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
 // The browser view's port and tabs, for the launcher's block, or, with the game closed, for the program (O76): T6, at
 // most once a second.
 void overlay_served(Shell& s, std::uint64_t now) noexcept;
+// T6: what EldenNet's own work costs this session (System › Performance, and the log's `cost`).
+[[nodiscard]] en::proto::PerfView perf_view(const Shell& s, const en::core::Core& core) noexcept;
 // The dashboard's end with the game closed: what the pages changed handed to T11, then GraceUI's server stopped, its
 // port free. No command comes after it. T6, once.
 void overlay_stop(Shell& s, std::uint64_t now) noexcept;
@@ -434,7 +475,8 @@ const en::proto::WorkshopView* workshop_tick(Shell& s, const en::core::Core& cor
 // T6, each wake before the space's step: today's date and what the DLL keeps out of a report.
 void report_facts(Shell& s, const en::core::Core& core, en::overlay::SpaceFacts& facts) noexcept;
 // T6, each wake after it: a report the player saved handed to T11, and T11's answer to the space.
-void report_tick(const Shell& s, en::overlay::Space& space) noexcept;
+// `grace_logs`: the folder of GraceUI's logs, for the archive of all of them.
+void report_tick(const Shell& s, en::overlay::Space& space, const std::wstring& grace_logs) noexcept;
 
 // ---- Tools › Devkit (devkit.cpp; proposal 0013 §13): the devkit's reader, for the dashboard with the game closed ----
 // T6, each wake before the space's step: the reader started, asked or ended as the page and the player's agreement say
@@ -465,7 +507,10 @@ void read_ai_files(Shell& s, const std::optional<std::string>& settings_text) no
 // T6, each wake before the space's step: the handle's events taken, the runs advanced, the AI pages' facts (null
 // until T1 has read the files, and on the banner path).
 const en::overlay::AiFacts* ai_tick(Shell& s, bool gate_open, en::overlay::Space& space) noexcept;
-// T6, each wake: the handle's gate (C15), its events taken, the self-test's and the model list's runs advanced, and
+// T6, each wake and each step of the core's: whether the handle may send (C15; may_call). A step that opens the gate
+// may ask the model in the same step, so the handle hears of it before the request does (WHY§1823).
+void ai_gate(Shell& s, bool allowed) noexcept;
+// T6, each wake: the handle's gate, its events taken, the self-test's and the model list's runs advanced, and
 // the conversation's events (its ids from en-core's kConversationRequests) appended to `conversation` for the core.
 void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversation) noexcept;
 // T6: a request of the core's to the handle (made at the first that needs it); false if it was not accepted (the

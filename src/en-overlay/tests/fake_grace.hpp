@@ -1,12 +1,12 @@
 #pragma once
 // A fake GraceUI of our own for en-overlay's tests (the Windows builds): ABI 1.23's table, as graceui.h declares it at
-// GraceUI 72c5e70 (0.2.161's 1.23, a kept picture in a panel, D434, behind its cap "panel-picture"; 0.2.152's 1.22, the browser view's state and its end, D408, behind its cap "browser-view"; 0.2.129's 1.16, a desktop's windows, G46, left empty: EldenNet makes none; 0.2.138's 1.18, a
+// GraceUI 4fafbf7 (0.2.161's 1.23, a kept picture in a panel, D434, behind its cap "panel-picture"; 0.2.152's 1.22, the browser view's state and its end, D408, behind its cap "browser-view"; 0.2.129's 1.16, a desktop's windows, G46, left empty: EldenNet makes none; 0.2.138's 1.18, a
 // capture's bytes, D373, left empty: EldenNet calls none yet; 0.2.139's 1.19, a holder's pointer, D374, behind its cap
 // "pointer"; 0.2.140's 1.20, open_page, D375, behind its cap "open-page"), with the calls en-overlay makes answered as GraceUI 0.2.126 answers them (eldennet-changes §14 to
 // §50, §94; §108's publish before register_pages, GRACEUI_NOT_YET; not 1.6's uploaded files, D226, since EldenNet's
-// space has no file command, nor 1.8's on_present, D259, which EldenNet does not opt in to: set_on_present is counted
-// and refused; 0.2.69's 1.10, pad_keyboard, D276, is answered behind its cap "pad-keyboard"; 1.11's
-// set_hotkey_enabled, D280, is left empty, as EldenNet calls it not yet, nor 0.2.87's 1.13, page keys, D306, since EldenNet registers no map key; 0.2.83's 1.12, a map's tiles, D298,
+// space has no file command, 1.8's on_present, D259, is
+// answered behind its cap "on-present", and frame() then draws a frame of the game; 0.2.69's 1.10, pad_keyboard, D276, is answered behind its cap "pad-keyboard"; 1.11's
+// set_hotkey_enabled, D280, is answered behind its cap "hotkey-pause"; left empty: 0.2.87's 1.13, page keys, D306, since EldenNet registers no map key; 0.2.83's 1.12, a map's tiles, D298,
 // is answered behind its cap "tiles"; 0.2.100's 1.14, a mod's lines in GraceUI's log, D323, is answered behind its cap "log", every line kept, as
 // GraceUI's mock keeps them; 0.2.126's 1.15, set_panel_bounds, D350, behind its cap "panel-bounds") and checked as
 // GraceUI checks them:
@@ -49,6 +49,8 @@ struct Panel {
   std::uint64_t lists = 0;          // lists that passed the checks
   std::uint32_t last_vertices = 0;  // the last one's
   std::uint32_t last_commands = 0;
+  GraceUiPresentHook hook{};  // set_on_present's (ABI 1.8, D259): `callback` null for none
+  std::vector<GraceUiDrawVert> drawn;  // what its callback drew in the last frame; empty where it kept its own list
 };
 
 struct Hotkey {
@@ -57,6 +59,7 @@ struct Hotkey {
   std::uint32_t key = 0;
   std::uint32_t chord = 0;
   bool bound = true;
+  bool enabled = true;  // false while its mod has it paused (ABI 1.11, D280): it fires nothing
 };
 
 struct Face {
@@ -120,6 +123,7 @@ struct Grace {
   std::uint32_t bounds_calls = 0;  // set_panel_bounds (ABI 1.15, D350)
   std::uint32_t bounds_refused = 0;
   std::vector<Hotkey> hotkeys;
+  std::uint32_t pauses_asked = 0;  // set_hotkey_enabled's calls taken
   std::vector<Face> faces;
   std::uint32_t faces_too_late = 0;
   bool warmed = false;              // the atlas baked: faces too late, glyph tables ready
@@ -165,7 +169,8 @@ struct Grace {
   std::uint32_t carets_ignored = 0;
   void* wake = nullptr;              // the wait handle's event, once asked for
   std::uint32_t wakes_asked = 0;
-  std::uint32_t present_sets = 0;    // set_on_present calls (ABI 1.8, D259): EldenNet makes none
+  std::uint32_t present_sets = 0;    // set_on_present calls (ABI 1.8, D259)
+  std::uint64_t present_frames = 0;  // frame()'s, those with a shown panel
   std::deque<GraceUiEvent> events;
   std::uint64_t submits = 0;
   std::uint64_t refused_lists = 0;
@@ -186,6 +191,12 @@ struct Grace {
   std::vector<std::string> published;
   std::uint32_t publish_refused = 0;
   std::map<std::uint64_t, std::string> answers;  // by reply handle
+  struct File {
+    std::string name;
+    std::string bytes;
+  };
+  std::map<std::uint64_t, File> files;  // answer_file's (ABI 1.24, D464), with the answer beside it
+  bool file_refused = false;            // answer_file refuses, as for a name it does not take
   std::uint32_t answer_refused = 0;
   std::uint32_t answers_late = 0;                    // refused for a reply past its deadline
   std::map<std::uint64_t, std::uint64_t> deadlines;  // by reply: a command polled and not answered yet, until when
@@ -227,11 +238,14 @@ struct Grace {
   const GraceUiApi1* api();  // the table, its size as `table_size` says
   void advance(std::uint64_t ms) { now_ms += ms; }
   // A press of a hotkey (by its action), as poll gives it: bound or not, as if the player had bound it since. Silent
-  // while a holder has input, as GraceUI's are (D77). `by`: what pressed it (GRACEUI_HOTKEY_BY_*, D243), written only
+  // while a holder has input, as GraceUI's are (D77), and while it is paused (D280). `by`: what pressed it (GRACEUI_HOTKEY_BY_*, D243), written only
   // with the "hotkey-by" cap, as GraceUI 0.2.38 writes it (an older one leaves 0).
   void press(const std::string& action, std::uint32_t count = 1, std::uint32_t by = GRACEUI_HOTKEY_BY_KEY);
   // The overlay's warm-up: the atlas baked (faces too late after it, glyph tables ready), then the display's event.
   void warm_up();
+  // A frame of the game at `time_us` (GraceUI's present thread): each shown panel's callback is asked for its list,
+  // which is checked as submit's is (a refusal counted in refused_lists).
+  void frame(std::uint64_t time_us);
   // A holder's events, while it holds (D176): a key, the characters of `utf8`, a pad button, and its end.
   void key(std::uint32_t vk, bool down, bool repeat = false);
   void type(const std::string& utf8);
@@ -263,7 +277,7 @@ struct Grace {
   // A view's sub, unsub and cmd, as poll gives them to the space; command answers the reply handle it gave.
   void watch(const std::string& topic);
   void unwatch(const std::string& topic);
-  std::uint64_t command(const std::string& name, const std::string& args_json);
+  std::uint64_t command(const std::string& name, const std::string& args_json, const std::string& view = {});
   // A view's request for a tile of the space's map `map` at its revision `rev`; its reply handle.
   std::uint64_t tile(const std::string& map, std::uint64_t rev, std::uint32_t level, std::uint32_t x, std::uint32_t y,
                      const std::string& kind = "image");

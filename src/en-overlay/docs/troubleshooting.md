@@ -11,7 +11,10 @@ value that changes, such as the game's build, it is written ‹build› here.
 2. **System › Status**: Health, EldenNet's parts, with what has stopped or still waits first and What passes folded
    below, and on its Compatibility tab the versions and how the game was started.
 3. **System › Logs**: EldenNet's log of this session. Set **Log detail** to Detailed before you try something again
-   for a bug report. **Open the logs folder** at its top opens the folder to send the files from.
+   for a bug report. **Pack all logs** at its top puts every log of EldenNet, its launcher and GraceUI into one `.7z`
+   file: your browser saves it with your downloads, and in game the folder it is in opens. No key is in it, but
+   everything that was said is, so give it only to somebody you trust with that. **Open the logs folder** opens the
+   folder alone.
 4. Without the menu, press the Windows key and R, type `%APPDATA%\EldenNet\logs` and press Enter. Send
    `eldennet.log` and `launcher.log`: they hold no key and nothing that was said. Beside them, `requests.log` and
    `replies.log` hold what was asked of a model and what it answered
@@ -47,7 +50,7 @@ usual, or start the game from Steam.
 ### Files for this game build incomplete
 
 **"EldenNet inactive: its files for game build ‹build› are incomplete. Reinstall EldenNet, or look for an update."**
-EldenNet knows the build, but its own files for reading it, in the `gal` folder, are missing or damaged. Replace
+EldenNet's own files for reading the game, in its `gal` folder, are missing or damaged. Replace
 `<EldenNet folder>` with a fresh copy of the download, and if that does not help, look for an update.
 
 ### Cannot read this game build yet
@@ -78,6 +81,12 @@ EldenNet launcher.
 its checks, so it stopped reading for the rest of the session. Restart the game to try again. If it happens again, keep
 the log for a bug report.
 
+### Stopped after an internal error
+
+**"EldenNet stopped after an internal error. Your game is not affected."** Something went wrong inside EldenNet itself,
+so it stopped for the rest of the session. What was said until then is kept. Restart the game to try again. If it
+happens again, keep the log for a bug report.
+
 ### Test run
 
 **"EldenNet test run: it makes no call into the game"**. A test run for the developers, started on purpose. There is
@@ -100,6 +109,9 @@ The lamp at the top of the menu reads one of these words, and How it stands, on 
 - **Ready to talk**: "EldenNet is ready: characters answer when you speak to them." All is well.
 - **Ready to talk, in part**: "Characters answer when you speak to them, but part of the game EldenNet reads has
   stopped: System › Status says which." Restarting the game tries the stopped part again.
+  When the part is EldenNet's own, Problems, on Home, says which.
+- **Conversations off**: "Conversations are off for this session after an internal error. Restart the game to try
+  again." If it happens again, keep the log for a bug report.
 - **Waiting for a character**: "At the title screen: EldenNet waits until a character is loaded."
 - **Loading**: "Loading: EldenNet waits for the world." It passes by itself.
 - **Checking**: "EldenNet checks that this session is offline and solo." or "EldenNet missed a reading of the game and
@@ -130,6 +142,10 @@ Besides the banner's words, Problems may list these.
 - **"‹part›: EldenNet stopped reading it after faults."** One part of what EldenNet reads failed its checks. "Everything
   else goes on. Restarting the game tries it again." The parts are The session, The world, Combat, Your character,
   Progress, The game's text, The game's screens, Place, The camera, The game's tables and Statuses.
+- **"Conversations are off for this session after an internal error."**, **"Characters speak only when spoken to for
+  this session, after an internal error."** or **"Characters form no new memories this session, after an internal
+  error."** Something went wrong twice inside that part of EldenNet, so it stays off until you restart the game. What
+  you say to a character is still recorded. If it happens again, keep the log for a bug report.
 - **"Your settings file has a problem, so EldenNet uses its defaults."** System › Logs names the setting. Correct it
   in `settings.toml`: EldenNet reads it again by itself. When a change made during play is at fault, it "keeps the
   settings it had". See [Your settings file](doc:troubleshooting#Your settings file).
@@ -227,6 +243,10 @@ Home's Problems keep these for as long as they hold, with what to do.
 
 - **"They have nothing to say to you."** This is not a character who can talk with you yet. If you have met them,
   you can write who they are, on **Characters › Named NPCs**.
+- **"No one is near enough to hear you."** Your line stays in the box. Go closer, within 16 metres of somebody who can
+  talk with you, and press Enter again.
+- **"Not sent: your line waits in the chat box."** The talk ended before your line could go. Open the box again within a
+  minute, and your words are there.
 - **"(‹name› will not speak with you)"**, **"(‹name› is asleep.)"** or **"(‹name› does not stir.)"** The character
   cannot talk to you just now.
 - **"Not now: danger is near."** or **"The moment has passed."** Wait until it is safe.
@@ -249,6 +269,9 @@ Home's Problems keep these for as long as they hold, with what to do.
 - **"No answer: the conversation's prompt could not be made"**. EldenNet could not build the request from its content.
   Look at Content packs for a refused file, and keep the log for a bug report.
 - **"Conversation paused: part of the game EldenNet reads stopped working."** See System › Status.
+- **"The talk ends here: EldenNet can't read the game just now. Anything you typed is kept for a minute."** Wait until
+  the lamp at the top of the menu reads Ready to talk again, then speak to them once more: your words are back in the
+  box, not yet sent. If it happens often, keep the log for a bug report.
 - **"Conversation closed after a fault in EldenNet."** Keep the log for a bug report.
 
 When there is no reply to show, "…" stands in its place.
@@ -256,11 +279,19 @@ When there is no reply to show, "…" stands in its place.
 ## When a character does not answer
 
 - The character must be one of those on Characters › Named NPCs.
-- You must be close: within 8 metres, unless you changed **Talking distance** on Behaviour › Pacing.
+- They must hear you: they do up to 16 metres away. Within 8 metres a hint shows with their name.
 - Nothing dangerous may be near, and no game menu may be open.
 - The lamp at the top of the menu must read Ready to talk, or Ready to talk, in part.
 - **Talk with named characters** must be on, on Behaviour › Conversation.
 - Content packs must show your files as loaded: a refused file of yours can stop all of EldenNet's content loading.
+
+## When words do not stand over somebody's head
+
+- **Floating Text** must be on, on Settings › Interface.
+- Out of your view, or more than 25 metres away, a character's words stand at the foot of the screen instead, and come
+  back over their head by themselves.
+- Too high, too low or too small? Floating Text height and Floating Text size are on the same page.
+- The game's own subtitles stay where the game puts them.
 
 ## When somebody stays quiet
 
@@ -368,6 +399,11 @@ without EldenNet instead?" **Start without EldenNet** starts the game with nothi
 "GraceUI, which shows EldenNet in the game, is missing or damaged: ‹what›. The game starts, and EldenNet runs with
 nothing shown in the game. Copy the GraceUI folder from EldenNet's download into the game's folder again (see the
 install guide)." See [Updating GraceUI](doc:installing#Updating GraceUI).
+
+### E14: EldenNet's own files are incomplete
+
+"EldenNet's own files are incomplete: ‹what›. Replace EldenNet's folder with a fresh copy of the download. Launch
+anyway? EldenNet will stay inactive." Your settings and memories are kept elsewhere, so a fresh copy loses nothing.
 
 ## Command-line tools
 

@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 38,
+  "minor": 39,
   "categories": [
     {
       "id": "home",
@@ -284,13 +284,13 @@
       "id": "system.logs",
       "category": "system",
       "name": "Logs",
-      "description": "The dashboard's own log, with nothing personal in it, and the folder the last game's log is in.",
+      "description": "The dashboard's own log, with nothing personal in it, and every log, the last game's too, in one file to send.",
       "help": {
-        "purpose": "Read what EldenNet has written to its log since the dashboard opened, or open the folder that holds the last game's log to send it. It holds EldenNet's own words and numbers only.",
+        "purpose": "Read what EldenNet has written to its log since the dashboard opened, or put every log, the last game's too, into one file to send. The log on this page holds EldenNet's own words and numbers only.",
         "steps": [
-          "Press Open the logs folder to send the log to somebody: eldennet.log and launcher.log are the files to send.",
-          "Read the newest lines at the top of the log.",
-          "Narrow it to one level, or find a word in it.",
+          "Press Pack all logs to send them to somebody. Your browser saves them as one .7z file; in game, the folder it is in opens.",
+          "Send it only to somebody you trust with your conversations: it holds what was said.",
+          "Read the newest lines at the top of the log. Narrow it to one level, or find a word in it.",
           "Change how much it writes with Log detail; the change applies at once."
         ]
       },
@@ -301,17 +301,29 @@
       "increment": "0.1",
       "actions": [
         {
+          "id": "pack",
+          "label": "Pack all logs",
+          "command": "logs.pack",
+          "tone": "primary"
+        },
+        {
           "id": "open",
           "label": "Open the logs folder",
           "command": "logs.open",
-          "tone": "primary"
+          "tone": "secondary"
         }
       ],
       "sections": [
         {
           "id": "share",
           "title": "To send your logs",
-          "description": "Send eldennet.log and launcher.log from the folder logs: they hold no key and nothing that was said. Without this button, press the Windows key and R, type %APPDATA%\\EldenNet and press Enter: logs is in there. The files of the run before end in .1.log.",
+          "description": "Pack all logs puts every log of EldenNet, its launcher and GraceUI into one .7z file, with the crash records. In the browser it is saved with your downloads. In game, its folder opens.",
+          "blocks": []
+        },
+        {
+          "id": "holds",
+          "title": "What the logs hold",
+          "description": "No key is in them. But everything that was said is: requests.log and replies.log hold each call to a model whole. To send none of that, send eldennet.log and launcher.log alone. The files of the run before end in .1.log.",
           "blocks": []
         },
         {
@@ -447,12 +459,13 @@
       "id": "settings.interface",
       "category": "settings",
       "name": "Interface",
-      "description": "How EldenNet looks in game: its chat box, and where people's lines show. Changes apply the next time you play.",
+      "description": "How EldenNet looks in game: its chat box, and the words over people's heads. Changes apply the next time you play.",
       "help": {
-        "purpose": "Set how the chat box looks in game: how wide it is, how many lines of the conversation it keeps in view, the size of its text, how dark its background is, and whether each line shows its time. Choose too where the lines people say unasked show.",
+        "purpose": "Set how the chat box looks in game: how wide it is, how many lines of the conversation it keeps in view, the size of its text, how dark its background is, and whether each line shows its time. Set too the words that stand over people's heads as they speak.",
         "steps": [
           "Choose how wide the chat box is, as a share of the screen, and how many lines of the conversation it keeps in view.",
           "Choose the size of its text and how dark its background is; turn Show the time of each line off to leave the time out.",
+          "Under Floating Text, choose how large the words over people's heads are and how high they stand, or turn them off.",
           "Press Reset place and size to put the box back at the bottom centre, 46% of the screen wide with six lines."
         ]
       },
@@ -477,6 +490,7 @@
             {
               "kind": "settings",
               "keys": [
+                "chat.stay",
                 "chat.width",
                 "chat.rows",
                 "chat.text_size",
@@ -488,12 +502,16 @@
         },
         {
           "id": "lines",
-          "title": "What people say unasked",
+          "title": "Floating Text",
+          "description": "What people say, over their heads.",
           "blocks": [
             {
               "kind": "settings",
               "keys": [
-                "features.labels"
+                "features.labels",
+                "floating.size",
+                "floating.height",
+                "floating.name"
               ]
             }
           ]
@@ -1138,12 +1156,13 @@
         {
           "id": "pools",
           "title": "Combat lines",
-          "description": "Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.",
+          "description": "In a fight near you, one fighter at a time says a new line from Combat's provider. When none comes in time they say a written one, and Write lines now has more of those written. A moment is one thing a fighter reacts to, such as a heavy blow.",
           "collapsed": true,
           "blocks": [
             {
               "kind": "settings",
               "keys": [
+                "features.fight_lines",
                 "pools.max_jobs_per_session"
               ]
             }
@@ -1950,7 +1969,7 @@
       "help": {
         "purpose": "Set how conversations with named characters work.",
         "steps": [
-          "Turn conversations on or off, and set how close you must be.",
+          "Turn conversations on or off.",
           "Choose whether the talk key calls out to a soldier or passer-by when nobody else is there.",
           "Set how much of what a character knows goes into each reply."
         ]
@@ -1970,12 +1989,6 @@
               "kind": "settings",
               "keys": [
                 "features.chat"
-              ]
-            },
-            {
-              "kind": "shortcuts",
-              "keys": [
-                "range.talk_m"
               ]
             }
           ]
@@ -2000,7 +2013,9 @@
               "kind": "settings",
               "keys": [
                 "features.at_graces",
-                "features.in_doll"
+                "features.in_doll",
+                "features.in_ashes",
+                "features.in_stone"
               ]
             }
           ]
@@ -2069,7 +2084,8 @@
               "keys": [
                 "reactions.greet_player.on",
                 "reactions.stage_talk.on",
-                "reactions.news.on"
+                "reactions.news.on",
+                "range.talk_m"
               ]
             }
           ]
@@ -2102,7 +2118,8 @@
               "kind": "settings",
               "keys": [
                 "autonomy.enabled",
-                "autonomy.period_s"
+                "autonomy.period_s",
+                "autonomy.with_you_s"
               ]
             }
           ]
@@ -3432,44 +3449,101 @@
       "id": "voice.tts",
       "category": "voice",
       "name": "Text-to-speech",
-      "description": "Characters who speak their lines aloud, in version 1.5.",
+      "description": "Characters heard as well as read, through a speech server of your own.",
       "help": {
-        "purpose": "Read what spoken voices will add.",
+        "purpose": "Let characters say their answers aloud. A speech server of yours makes the sound, on this PC or on another one of your home.",
         "steps": [
-          "Read what version 1.5 adds, and what holds until then.",
-          "Until then, Settings › Interface holds how a line is shown.",
-          "A line you missed is on History › Conversations."
+          "Start your speech server, give its address, and press Try it: you hear one sentence, or read what is in the way.",
+          "Give characters their voices: put a recording for each into the folder, under Recordings.",
+          "Turn Spoken voices on. The next answer is heard from where its speaker stands.",
+          "When the server fails or is too slow, the words show as they do without it."
         ]
       },
       "related": [
         "behaviour.conversation",
-        "settings.interface"
+        "settings.interface",
+        "ai.models"
       ],
-      "tag": "wip",
+      "increment": "0.4",
       "sections": [
         {
-          "id": "later",
-          "title": "In version 1.5",
+          "id": "voices",
+          "title": "Voices",
           "blocks": [
             {
+              "kind": "settings",
+              "keys": [
+                "voice.on",
+                "voice.volume"
+              ]
+            },
+            {
               "kind": "component",
-              "component": "statement",
-              "props": {
-                "text": "Characters will say their lines aloud, each in the voice the game gives them where it has one. The voices will be made on your PC from your own copy of the game, and stay there."
-              }
+              "component": "computed_sentence",
+              "topic": "voice"
             }
           ]
         },
         {
-          "id": "now",
-          "title": "Until then",
+          "id": "server",
+          "title": "Your speech server",
+          "description": "Any server with the OpenAI speech call (/v1/audio/speech), or one that SkyrimNet speaks through: its Higgs servers, or PandorumLLM's Proxy TTS. The first sentence takes longest, while the server loads.",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "voice.server"
+              ]
+            },
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "voice",
+              "props": {
+                "field": "tried",
+                "empty": "Not tried yet."
+              }
+            }
+          ],
+          "advanced": [
+            {
+              "kind": "settings",
+              "keys": [
+                "voice.everyone",
+                "voice.model"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "id": "try",
+              "label": "Try it",
+              "command": "voice.try",
+              "tone": "primary"
+            }
+          ]
+        },
+        {
+          "id": "recordings",
+          "title": "Recordings",
+          "description": "In %APPDATA%\\EldenNet\\voices: one WAV file for each character, 3 to 30 seconds of that voice alone, named as the character is. What it says goes into a .txt file of the same name. everyone.wav is for all without one.",
           "blocks": [
             {
               "kind": "component",
-              "component": "statement",
+              "component": "table",
+              "topic": "voice",
               "props": {
-                "text": "Every line is text: in the chat box when you talk with somebody, and over the speaker's head or at the side of the screen when they speak up."
+                "field": "files",
+                "empty": "No recording yet."
               }
+            }
+          ],
+          "actions": [
+            {
+              "id": "folder",
+              "label": "Open the folder",
+              "command": "voice.folder",
+              "tone": "secondary"
             }
           ]
         }
@@ -3656,6 +3730,10 @@
     },
     {
       "id": "selftest",
+      "shape": "state"
+    },
+    {
+      "id": "voice",
       "shape": "state"
     },
     {
@@ -3889,6 +3967,9 @@
     "wizard.restart",
     "encyclopedia.whole",
     "logs.open",
+    "logs.pack",
+    "voice.try",
+    "voice.folder",
     "devkit.agree",
     "devkit.check",
     "devkit.text",
@@ -3899,7 +3980,8 @@
     "devkit.picture.after"
   ],
   "slow_commands": [
-    "profile.draft"
+    "profile.draft",
+    "logs.pack"
   ],
   "sensitive_commands": [
     "providers.add",
@@ -3910,6 +3992,9 @@
     "profile.restore",
     "report.save",
     "logs.open",
+    "logs.pack",
+    "voice.try",
+    "voice.folder",
     "devkit.agree",
     "devkit.check",
     "devkit.text",
@@ -3918,6 +4003,9 @@
     "devkit.picture",
     "devkit.picture.before",
     "devkit.picture.after"
+  ],
+  "download_commands": [
+    "logs.pack"
   ],
   "quick": [
     {

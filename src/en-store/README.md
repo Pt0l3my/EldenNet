@@ -71,7 +71,8 @@ a session (WHY§689).
     `put_facts` replaces the journey's facts the events give with the core's refold, keeping a claim's proof, and clears
     `facts_stale` (WHY§689);
   - the queries: `bundle` (the newest journal and lived versions, the facts, the last six direct lines of the most
-    recent ended conversation, block 6a, and how many events above the watermark the persona perceived);
+    recent ended conversation, block 6a, with its `shown_context`, and how many events above the watermark the persona
+    perceived);
     `job_input` (the persona's own evidence in (watermark, upto], with the conversations its lines belong to, for their
     `shown_context`); `lived_input`; `fold_events` (every event of the journey with every audience row, for a refold);
     `open_jobs`.

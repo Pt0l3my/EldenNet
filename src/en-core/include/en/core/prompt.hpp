@@ -1,9 +1,9 @@
 #pragma once
 // The dialogue prompt, part A's (NPC §7.1 to §7.3; DESIGN §8.3): one exchange's messages, rendered by en-prompt from
 // the content pack's templates (prompts/dialogue/, the registers, the world frame) and what the conversation hands
-// over, with the cache marks on their parts (cache A after block 1, one after block 5, B after block 5b). A render
-// resolves every name or fails, and a failed render sends nothing: the conversation takes the path of a failed request
-// (NPC §7.1, the "…" page, §6.2). Records enter as quoted data, never as template source.
+// over, with the cache marks on their parts (one after block 5, B after block 5b). A render resolves every name or
+// fails, and a failed render sends nothing: the conversation takes the path of a failed request (NPC
+// §7.1, the "…" page, §6.2). Records enter as quoted data, never as template source.
 //
 // Part A implements PromptRenderer in src/prompt/, on en-prompt's MemorySource over the templates the content loader
 // read (en-core does no I/O; ARCH §2.3); stubs.hpp has a trivial stub. A context field may be added with a default that
@@ -19,6 +19,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "en/core/game_lines.hpp"
 #include "en/core/memory.hpp"
 #include "en/core/speech.hpp"  // HardList, for the reminder
 #include "en/core/unasked.hpp"
@@ -48,6 +49,7 @@ struct Scene {
   std::string weather_word;           // verified weather only
   std::vector<std::string> nearby;    // at most four others, a brief line each
   std::string tarnished;              // the Tarnished as observed: body pronoun, worn gear, condition band
+  std::string before;                 // how they looked at the last meeting, where that was otherwise
   std::vector<std::string> just_now;  // at most three lines this persona saw or heard
   std::string you_now;                // the "you, now" line, when the persona is hurt, fighting or afflicted (O35)
 
@@ -68,11 +70,12 @@ struct Standing {
 // Persona::resolved() gives (content.hpp), and nothing else. The stage's fields are the active stage's, inheritance
 // applied. A field joins the list when a block renders it. What the NPC knows is no field of the record: block 7's
 // knowledge lines and block 3's later truths come from its knowledge file (proposal 0006; `knowledge`, `self_lines`).
-inline constexpr std::array<std::string_view, 28> kRecordFields = {
+inline constexpr std::array<std::string_view, 30> kRecordFields = {
     "register",          "pronouns",          "reply_words_max",     "instructions",   "address_forms",
     "title",             "public.role",       "public.summary",      "public.appearance", "public.what_they_are",
     "private.personality", "private.honesty", "private.claims",      "private.seeks",  "private.ties",
     "private.allegiance",  "private.ground",  "young",
+    "voice.style",       "voice.examples",
     "voice.cadence",     "voice.diction",     "voice.deflection",    "voice.openers",  "voice.tics",
     "stage.identity",    "stage.road",        "stage.where",         "stage.mood",     "stage.gist",
 };
@@ -99,14 +102,19 @@ struct DialogueContext {
   Scene scene;                             // block 9
   std::span<const std::string> recap;      // block 10: the newest three player lines at most since the persona last
                                            // spoke, oldest first; the last is the line just sent
+  // Block 11's matter to be told on this turn, the game's own next lines (game_lines.hpp; proposal 0017); null: none.
+  const Passage* passage = nullptr;
   std::optional<HardList> reminder;        // block 11's note after a hard lint hit (§8.4), never the word that hit
   // Part A's additions, each defaulting to what changes nothing:
   LintTally tally;  // the last reply's: block 11's note for each tic at its max_per_conversation (§3.3)
+  // The talk's number: with the replies so far it settles on which turns block 11 lends the persona one of its openers
+  // or sayings (the standing blocks show neither, since a model says what stands there in nearly every reply).
+  std::uint32_t talk = 0;
   // Met where its stage does not stand, a later one not being readable yet (Persona::may_have_left): block 5b gives the
   // stage's road as what it was until lately, and block 7 leaves out where the persona is.
   bool left_its_place = false;
-  // One who visits the Tarnished with no body (O245; visits.hpp): this whole sentence in block 7 in the place of the
-  // stage's `where`. Empty: none.
+  // One who visits the Tarnished with no body (O245; visits.hpp), or is with them with none where its stage says another
+  // place (Presence::where): this whole sentence in block 7 in the place of the stage's `where`. Empty: none.
   std::string_view visiting;
   Standing tied;    // block 5b: tied to the persona's own road
   Standing land;    // block 5b: the land's

@@ -6,6 +6,7 @@
   ffi_guard (R3), no cast of an address (ARCH §2.4: the `eldennet` module holds none), no hook library or ImGui renderer
   backend (R12), no IsEnableOnlineMode (ARCH §5.5); and every module the DLL links keeps en_dll_module's rules (no
   dynamic initialiser, no exit-time destructor: ARCH §3.1, §1.7), which the compiler enforces once CMake asks for them;
+  and the DLL is entered through en-gal's entry.cpp, which leaves the C++ runtime alone as the process ends (§1.7);
 - the built DLLs' exports (eldennet_instance_marker alone) and imports (the DLLs and functions of imports.allow, a
   reviewed list: no network, no process injection, no hook API), read with llvm-objdump.
 
@@ -102,6 +103,8 @@ def check_sources(src):
     for target in ("en_shell", "${target}"):
         if "en_dll_module(%s)" % target not in cmake:
             failures.append("CMakeLists.txt: %s does not keep en_dll_module's rules" % target)
+    if "en_dll_entry(${target})" not in cmake:
+        failures.append("CMakeLists.txt: the DLL is not entered through en_dll_entry (ARCH §1.7)")
     return failures
 
 

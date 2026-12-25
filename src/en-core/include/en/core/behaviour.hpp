@@ -49,9 +49,15 @@ struct Features {
   // The light check (O224; light_check.hpp): on, a persona's reply is checked against its keys. On until the owner
   // settles the default after the fair test (O224's note; L1 §6): it costs a few hashes where it does not fire.
   bool light_check = true;
-  // The companions with no body (O242; companions.hpp), by where they are: at a lit grace, and with the Tarnished.
+  // The companions with no body (companions.hpp), each by where it is: at a lit grace, and, travelling with the
+  // Tarnished, in a doll (O242), in her ashes and in her stone (O252).
   bool at_graces = true;
   bool in_doll = true;
+  bool in_ashes = true;
+  bool in_stone = true;
+  // A fighter's line as the fight goes, one call for one line (O262; fight_lines.hpp). Off: its written lines, and those
+  // written ahead.
+  bool fight_lines = true;
 
   friend constexpr bool operator==(const Features&, const Features&) = default;
 };
@@ -160,20 +166,25 @@ struct Reactions {
   friend constexpr bool operator==(const Reactions&, const Reactions&) = default;
 };
 
-// `autonomy`: whether the autonomy motive speaks (the tick itself still runs, DESIGN §9.8), and its period.
+// `autonomy`: whether the autonomy motive speaks (the tick itself still runs, DESIGN §9.8), and its period; and the time
+// between the thoughts of a companion who is always with the Tarnished (O242), who would else have one at every period of
+// a whole journey: counted from when the two last spoke, whatever about.
 struct Autonomy {
   bool enabled = true;
   std::uint32_t period_s = 120;
+  std::uint32_t with_you_s = 600;
 
   static constexpr WholeBounds kPeriod{30, 1800};
+  static constexpr WholeBounds kWithYou{60, 3600};
 
   friend constexpr bool operator==(const Autonomy&, const Autonomy&) = default;
 };
 
-// `pools`: generated pool batches per session; 0 turns generated pools off (NPC §9.5, O23). The design gives no upper
-// bound; 600 is ours (impl), ten times the default.
+// `pools`: generated pool batches per session; 0, the default since the owner's word of 2026-12-25 (O262), has none
+// written in quiet moments, and "Write lines now" stands apart from it (NPC §9.5, O23). The design gives no upper bound;
+// 600 is ours (impl).
 struct Pools {
-  std::uint32_t max_jobs_per_session = 60;
+  std::uint32_t max_jobs_per_session = 0;
 
   static constexpr WholeBounds kMaxJobs{0, 600};
 

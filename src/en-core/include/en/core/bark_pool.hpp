@@ -88,6 +88,8 @@ enum class PoolReject : std::uint8_t {
   Meta,           // step 9
   Duplicate,      // step 10
   NearDuplicate,  // step 10
+  SameStart,      // step 10: it begins with the same two words as a line of its batch
+  QuestionShare,  // past a quarter of the accepted lines
   ThirdPerson,    // said to the Tarnished, and of them as of someone else (of_the_tarnished)
 };
 // Whether a line speaks of the Tarnished as of someone not there: "the Tarnished", "this Tarnished", "that Tarnished", or
@@ -151,6 +153,9 @@ struct PoolPromptInput {
   PoolKey key;
   std::span<const std::string> recent;  // the key's latest lines, oldest first: the last kPoolRecentLines are shown
   std::string_view reminder;            // a retry's line on what the first batch missed; empty on the first try
+  // One line, for a fight as it goes, in place of a batch (fight_lines.hpp's fight_messages): what the task reads beside
+  // the moment (`shape`, `may_name`, `state`, `near`, `just_now`, `ring`), and `recent` is what was said in the fight.
+  const nlohmann::json* one = nullptr;
 };
 
 // The card's part of a prompt's context, as prompts/pool/01_frame.j2 reads it: "card", "variant" and "register", and

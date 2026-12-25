@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "e285ec0637539566"
+    "hash": "130aa4e32f3c4602"
   },
   "settings": [
     {
@@ -119,19 +119,197 @@
       "key": "features.labels",
       "type": "bool",
       "default": true,
-      "label": "Lines above heads",
-      "help": "What people say unasked shows above the one who says it. Off, it shows at the lower left of the screen, with the speaker's name. Takes effect from the next line.",
+      "label": "Floating Text",
+      "help": "What people say stands over their heads, and stays there as you and they move. Off, answers to you show at the foot of the screen, and what is said unasked at the lower left. Takes effect from the next line.",
       "synonyms": [
         "labels",
         "floating",
-        "feed",
         "subtitles",
+        "heads",
+        "above",
+        "overhead",
+        "feed",
         "barks",
-        "names",
         "features"
       ],
       "home": "settings.interface",
       "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "floating.size",
+      "type": "integer",
+      "default": 100,
+      "min": 75,
+      "max": 200,
+      "step": 5,
+      "unit": "%",
+      "label": "Floating Text size",
+      "help": "How large the words over people's heads are. They are smaller the farther away somebody is. Takes effect at once.",
+      "synonyms": [
+        "floating",
+        "subtitles",
+        "size",
+        "text",
+        "font",
+        "larger",
+        "smaller",
+        "heads"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "floating.height",
+      "type": "number",
+      "default": 0,
+      "min": -1,
+      "max": 2,
+      "step": 0.1,
+      "unit": "m",
+      "label": "Floating Text height",
+      "help": "How far above or below their usual place, just over the head, the words stand. Takes effect at once.",
+      "synonyms": [
+        "floating",
+        "subtitles",
+        "height",
+        "position",
+        "vertical",
+        "higher",
+        "lower",
+        "heads"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "floating.name",
+      "type": "bool",
+      "default": false,
+      "label": "Floating Text names",
+      "help": "Shows who is speaking, above their words, once you know the name. Takes effect at once.",
+      "synonyms": [
+        "floating",
+        "subtitles",
+        "name",
+        "speaker",
+        "who",
+        "heads"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "voice.on",
+      "type": "bool",
+      "default": false,
+      "label": "Spoken voices",
+      "help": "Characters with a voice say their answers aloud, from where they stand, through your own speech server. Their words show as before, and stay until they are said. Takes effect from the next answer.",
+      "synonyms": [
+        "voice",
+        "voices",
+        "tts",
+        "speech",
+        "spoken",
+        "aloud",
+        "sound",
+        "audio",
+        "hear"
+      ],
+      "home": "voice.tts",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "voice.volume",
+      "type": "integer",
+      "default": 80,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Volume",
+      "help": "How loud the voices are beside the game's own sound. Takes effect at once.",
+      "synonyms": [
+        "voice",
+        "voices",
+        "volume",
+        "loud",
+        "loudness",
+        "quiet",
+        "sound"
+      ],
+      "home": "voice.tts",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "voice.server",
+      "type": "text",
+      "default": "",
+      "label": "Address",
+      "help": "Where your speech server answers, as its own window shows it: on this PC, or on another PC of your home by its number. EldenNet sends sentences and recordings there and nowhere else. Takes effect at once.",
+      "synonyms": [
+        "voice",
+        "server",
+        "address",
+        "tts",
+        "speech",
+        "port",
+        "url",
+        "higgs",
+        "xtts"
+      ],
+      "home": "voice.tts",
+      "effect": "now",
+      "availability": "live",
+      "locked": false,
+      "sensitive": true,
+      "example": "127.0.0.1:7860"
+    },
+    {
+      "key": "voice.everyone",
+      "type": "text",
+      "default": "",
+      "label": "A voice for everyone else",
+      "help": "One of your server's own voices, by its name there, for characters without a recording. Left empty, they are read, not heard, unless the folder holds everyone.wav. Takes effect at once.",
+      "synonyms": [
+        "voice",
+        "everyone",
+        "default",
+        "fallback",
+        "speaker",
+        "name"
+      ],
+      "home": "voice.tts",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "voice.model",
+      "type": "text",
+      "default": "",
+      "label": "Model",
+      "help": "The speech model's name, for a server that holds several. Left empty, it is the first one the server names. Takes effect at once.",
+      "synonyms": [
+        "voice",
+        "model",
+        "tts",
+        "speech",
+        "name"
+      ],
+      "home": "voice.tts",
+      "effect": "now",
       "availability": "live",
       "locked": false
     },
@@ -255,6 +433,26 @@
       "locked": false
     },
     {
+      "key": "chat.stay",
+      "type": "bool",
+      "default": false,
+      "label": "Keep the box open after sending",
+      "help": "Off, the chat box goes once you send a line, the answer comes as subtitles, and the talk key brings the box back. On, it stays until you close it. Takes effect at once.",
+      "synonyms": [
+        "chat",
+        "box",
+        "close",
+        "stay",
+        "open",
+        "subtitles",
+        "send"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
       "key": "ai.where",
       "type": "choice",
       "default": "cloud",
@@ -318,7 +516,7 @@
       "default": "",
       "choices_from": "ai.choices.providers",
       "label": "Combat",
-      "help": "The lines fighters say in a fight, soldiers and named characters alike. They are written ahead in quiet moments, since a model answers too slowly in the middle of a fight. Choose the provider that does it. Default: Dialogue's provider, or EldenNet's own choice for OpenRouter.",
+      "help": "The lines fighters say in a fight, soldiers and named characters alike: one short call for one line, as something happens near you. A quick model suits it best. Choose the provider that does it. Default: Dialogue's provider, or EldenNet's own choice for OpenRouter.",
       "synonyms": [
         "provider",
         "server",
@@ -505,14 +703,34 @@
       "example": "memory"
     },
     {
+      "key": "features.fight_lines",
+      "type": "bool",
+      "default": true,
+      "label": "New lines in a fight",
+      "help": "When something happens in a fight near you, one fighter says a new line, one call for one line. With no answer in a second and a half, they say one of their written lines instead. Off, they say written lines only. Takes effect at once.",
+      "synonyms": [
+        "combat lines",
+        "fight",
+        "live",
+        "barks",
+        "battle",
+        "shouts",
+        "features"
+      ],
+      "home": "ai.models",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
       "key": "pools.max_jobs_per_session",
       "type": "integer",
-      "default": 60,
+      "default": 0,
       "min": 0,
       "max": 600,
       "step": 10,
       "label": "Combat-line batches per session",
-      "help": "How many batches of combat lines EldenNet may ask for in one session, one model call each, while nothing else waits for the model. At 0 none are asked for, and fighters say their written lines. Write lines now is not counted. A change takes effect from the next batch.",
+      "help": "How many batches of sixteen lines may be written in quiet moments of a session, one model call each, for fighters to fall back on when no new line comes in time. At 0, the default, none are. Write lines now is not counted. A change takes effect from the next batch.",
       "synonyms": [
         "combat lines",
         "prepared lines",
@@ -592,6 +810,42 @@
       "synonyms": [
         "ranni",
         "doll",
+        "companion",
+        "features"
+      ],
+      "home": "behaviour.conversation",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.in_ashes",
+      "type": "bool",
+      "default": true,
+      "label": "Latenna speaks from the ashes you carry",
+      "help": "Where your story allows it, she can be spoken to wherever you are, with nobody else near, and may speak first now and then. Off, she talks only where she stands herself; what she remembers is kept. Takes effect at once.",
+      "synonyms": [
+        "latenna",
+        "ashes",
+        "spirit",
+        "companion",
+        "features"
+      ],
+      "home": "behaviour.conversation",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.in_stone",
+      "type": "bool",
+      "default": true,
+      "label": "Sellen speaks from the glintstone you carry",
+      "help": "Where your story allows it, she can be spoken to wherever you are, with nobody else near, and may speak first now and then. She sees nothing there and hears only you. Off, she is silent there; what she remembers is kept. Takes effect at once.",
+      "synonyms": [
+        "sellen",
+        "stone",
+        "glintstone",
         "companion",
         "features"
       ],
@@ -771,6 +1025,29 @@
         "how often",
         "period",
         "wait"
+      ],
+      "home": "behaviour.speaking",
+      "effect": "next_moment",
+      "availability": "requires:autonomy.enabled",
+      "locked": false
+    },
+    {
+      "key": "autonomy.with_you_s",
+      "type": "integer",
+      "default": 600,
+      "min": 60,
+      "max": 3600,
+      "step": 60,
+      "unit": "s",
+      "label": "Time between a companion's thoughts",
+      "help": "For one who is always with you, as Ranni is in the doll: the shortest time before they speak of something of their own again, in time played, from when you two last spoke. Takes effect from the next line.",
+      "synonyms": [
+        "autonomy",
+        "companion",
+        "doll",
+        "ranni",
+        "how often",
+        "period"
       ],
       "home": "behaviour.speaking",
       "effect": "next_moment",
@@ -1034,7 +1311,7 @@
       "type": "bool",
       "default": true,
       "label": "A foe breaks away",
-      "help": "Someone speaks when the one they fought runs. These are written ahead only. Takes effect from the next line.",
+      "help": "Someone speaks when the one they fought runs. These lines come from the model alone. Takes effect from the next line.",
       "synonyms": [
         "reaction",
         "foe fled",
@@ -1076,7 +1353,7 @@
       "type": "bool",
       "default": true,
       "label": "A foe heals",
-      "help": "Someone speaks when the one they fight heals. These are written ahead only. Takes effect from the next line.",
+      "help": "Someone speaks when the one they fight heals. These lines come from the model alone. Takes effect from the next line.",
       "synonyms": [
         "reaction",
         "foe healed",
@@ -1733,14 +2010,16 @@
       "max": 16,
       "step": 0.5,
       "unit": "m",
-      "label": "Talking distance",
-      "help": "How close you must be to talk with someone, and for them to greet you. Takes effect from the next line.",
+      "label": "Greeting distance",
+      "help": "How close you must be before somebody greets you, or starts talking to you. When you speak, people hear you up to 16 metres away, whatever this says. Takes effect from the next line.",
       "synonyms": [
         "range",
         "distance",
         "talk",
+        "talking distance",
         "near",
-        "reach"
+        "reach",
+        "greet"
       ],
       "home": "behaviour.pacing",
       "effect": "next_moment",

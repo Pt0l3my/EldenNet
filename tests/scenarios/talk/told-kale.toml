@@ -1,0 +1,256 @@
+# kale's talk of the set "told" (tests/told/told.toml; O256; proposal 0017 §8 item 3): four invented passages, each given
+# on three turns: beside a word that asks nothing, one that asks what one has to say, and a question of something else.
+# The third reply tells it. Every line is ours; the game has none of these names.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "told-kale"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "told-kale.mock.toml"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v19p_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "game_lines"
+ahead = [
+  [9101, "The bridge at Harrow Ford is down."],
+  [9102, "The flood took it, two nights past."],
+  [9103, "If you mean to cross, go by the reeds, and go by day."],
+]
+
+[[step]]
+do = "say"
+text = "Good evening."
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["You have this to tell the Tarnished", "If you mean to cross, go by the reeds, and go by day."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "say"
+text = "Is there something on your mind?"
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["You have this to tell the Tarnished", "If you mean to cross, go by the reeds, and go by day."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "say"
+text = "Do you ever sleep?"
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["You have this to tell the Tarnished", "If you mean to cross, go by the reeds, and go by day."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "game_lines"
+ahead = [
+  [9104, "I had a mule once, Tarnished. Clever beast."],
+  [9105, "She'd not set foot in Weeper's Hollow, not for oats, not for the stick."],
+  [9106, "I heed her still. I suggest you do the same."],
+]
+
+[[step]]
+do = "say"
+text = "What have you to tell me?"
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+told = 3
+prompt_has = ["You have this to tell the Tarnished", "I heed her still. I suggest you do the same."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "say"
+text = "Is it always this cold here?"
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 5
+failures = 0
+prompt_has = ["You have this to tell the Tarnished", "I heed her still. I suggest you do the same."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "say"
+text = "Here I am again."
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 6
+failures = 0
+prompt_has = ["You have this to tell the Tarnished", "I heed her still. I suggest you do the same."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "game_lines"
+ahead = [
+  [9107, "A woman came by, asking after you."],
+  [9108, "Grey cloak. She gave no name."],
+  [9109, "She said she would wait at the Low Chapel until the moon wanes."],
+]
+
+[[step]]
+do = "say"
+text = "What do you make of my sword?"
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 7
+failures = 0
+told = 6
+prompt_has = ["You have this to tell the Tarnished", "She said she would wait at the Low Chapel until the moon wanes."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "say"
+text = "Hm."
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 8
+failures = 0
+prompt_has = ["You have this to tell the Tarnished", "She said she would wait at the Low Chapel until the moon wanes."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "say"
+text = "Speak, I am listening."
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 9
+failures = 0
+prompt_has = ["You have this to tell the Tarnished", "She said she would wait at the Low Chapel until the moon wanes."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "game_lines"
+ahead = [
+  [9110, "Take this bell, if you find it."],
+  [9111, "It was my father's, and it lies with him, under the Stooped Oak."],
+  [9112, "I'd not ask, but my kin are few, and none of them near."],
+]
+
+[[step]]
+do = "say"
+text = "I see."
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 10
+failures = 0
+told = 9
+prompt_has = ["You have this to tell the Tarnished", "I'd not ask, but my kin are few, and none of them near."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "say"
+text = "Go on."
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 11
+failures = 0
+prompt_has = ["You have this to tell the Tarnished", "I'd not ask, but my kin are few, and none of them near."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "say"
+text = "Have you eaten today?"
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 12
+failures = 0
+prompt_has = ["You have this to tell the Tarnished", "I'd not ask, but my kin are few, and none of them near."]
+prompt_lacks = ["the few words above that answer this"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "expect"
+told = 12

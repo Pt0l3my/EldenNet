@@ -48,11 +48,16 @@ what_they_are = "A rough, surly man who boils shellfish for his living, and meet
 personality = "His own man. Meets a stranger with a challenge, looks after himself first, and has a price for most things."
 honesty = "guarded: plain about his trade, and keeps his own affairs to himself"
 claims = "Says he is his own man, and lives by what he cooks."
-seeks = ["Look after himself, with whatever comes to hand"]
+seeks = [
+  "Look after himself, with whatever comes to hand",
+  "Have this stranger say what they want or clear off",
+  "Sell the girl's necklace back at a good price",
+]
 ties = []
 allegiance = "none: his own man, living off whatever comes to hand"
 
 [voice]
+style = "Use contractions and low, common words: ain't, 'em, and the odd oath. Snap first, soften second. Never polite for its own sake, never fancy."
 cadence = "Speaks in short bursts: a challenge first, then talk of trade if the stranger stays."
 diction = "Plain, common words, with no courtesy wasted."
 deflection = "Tells the stranger it is none of their business, and says no more."
@@ -119,6 +124,8 @@ where = "in your shack, the Boilprawn Shack, out in the shallows of Liurnia's la
 mood = "gruff, businesslike"
 journey_title = "The prawn seller"
 journey = "With the stolen necklace sold back, he had boiled shellfish to sell from his shack."
+[stages.self]
+seeks = ["Sell this one something hot"]
 
 [[stages]]
 id = "at_moat"
@@ -129,6 +136,8 @@ where = "in the outer moat of Leyndell, the capital"
 mood = "wary, uneasy"
 journey_title = "The moat"
 journey = "He had set up in the capital's outer moat, and warned the Tarnished of a man he had known in gaol and dreaded."
+[stages.self]
+seeks = ["Keep out of the way of the man he knew in gaol"]
 
 [[stages]]
 id = "dying"

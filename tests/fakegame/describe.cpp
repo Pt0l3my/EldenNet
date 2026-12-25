@@ -556,6 +556,7 @@ int describe(HINSTANCE instance) {
         {"block_id", field(off(player, &player->a.block_id), "u32")},
         {"team", field(off(player, &player->a.team), "u8")},
         {"flags", {{"off", off(player, &player->a.flags)}, {"ty", "u8"}, {"on_screen_bit", FG::kActorOnScreenBit},
+                   {"on_bit", FG::kActorOnBit},
                    {"dead_bit", FG::kActorDeadBit}}},
         {"last_hit_by", field(off(player, &player->a.last_hit_by), "u64")},
         {"felled_by", field(off(player, &player->a.felled_by), "u64")},
@@ -695,7 +696,7 @@ int describe(HINSTANCE instance) {
   json enums{{"screen_state", {{"1", "Title"}, {"2", "Loading"}, {"4", "InGame"}}},
              {"lobby_state", {{"10", "Solo"}, {"11", "Hosting"}, {"12", "Visiting"}}},
              {"multiplay_role", {{"2", "Host"}, {"3", "Guest"}}},
-             {"hud_state", {{"0", "HideAll"}, {"3", "Default"}}}};
+             {"hud_state", {{"0", "HideAll"}, {"1", "ShowAll"}, {"3", "Default"}}}};
 
   json out{{"fakegame", {{"schema", 1},
 #if defined(_MSC_VER)

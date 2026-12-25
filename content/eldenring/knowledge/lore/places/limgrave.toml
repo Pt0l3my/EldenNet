@@ -71,7 +71,7 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
   id      = "crater"
   when    = ["world('star_fallen')"]
   spoiler = 1
-  topics  = ["crater", "fallen star", "where the star fell", "great pit"]
+  topics  = ["crater", "fallen star", "where the star fell", "great pit", "hole in the ground", "big hole", "huge hole", "great hole"]
   text    = "A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it."
 
   [[entry.part]]
@@ -81,6 +81,13 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
   spoiler = 2
   topics  = ["under the pit", "city under the earth", "bottom of the pit"]
   text    = "The pit the fallen star left goes down to a city under the earth that no road reached before."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "ruins"
+  topics  = ["mistwood ruins"]
+  lexicon = ["Mistwood", "Ruins"]
+  text    = "The Mistwood Ruins lie deep in the Mistwood, half swallowed by the trees."
 
 [[entry]]
 id      = "lore.places.limgrave.castle"

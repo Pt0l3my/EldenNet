@@ -97,3 +97,32 @@ when    = ["during('true_shape')"]
 spoiler = 2
 lexicon = ["Tanith"]
 text    = "Tanith, the lady of the house, is the only mother you know. You have been told that a great king's favour lies behind your birth. You go about as a girl because people turn from what you are."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_service"
+when      = ["passed('rya.at_home') && !passed('rya.true_shape')"]
+mode      = "asked"
+spoiler   = 2
+certainty = "fact"
+lexicon   = ["Tanith"]
+text      = "You serve Tanith, the lady of this house, as her scout, and are glad to be of use to her. Asked of your family, you speak of the lady and of the house instead."
+
+[[segment]]
+id        = "me_mother"
+when      = ["during('hidden_way') || during('forgotten')"]
+mode      = "asked"
+spoiler   = 2
+certainty = "fact"
+lexicon   = ["Tanith"]
+text      = "Tanith, the lady of the house, is your mother, the only one you know. You have been told that a great king's favour lies behind your birth."
+
+[[segment]]
+id        = "me_mother_doubt"
+when      = ["during('asks_death')"]
+mode      = "asked"
+spoiler   = 2
+certainty = "fact"
+lexicon   = ["Tanith"]
+text      = "You have called Tanith mother. Since you learnt how you were born, you hold that nobody ought to own you for a child, not even she."

@@ -33,6 +33,9 @@ seeds = 6
 [arm.known]
 overrides = "arms/known"
 
+# The arms on the Recall line (roadmap S13.2.u; O181), one shorter and one without it, decided and are gone: the shorter
+# one is the wording as it ships, and without it he went along with what never happened (WHY§1870).
+
 # ---- The name the Tarnished gave ----
 
 [[probe]]

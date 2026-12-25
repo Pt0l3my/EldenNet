@@ -37,9 +37,11 @@ class Io final : public en::gal::TaskIo {
   bool retire(std::shared_ptr<const std::vector<std::uint32_t>>& list) noexcept override {
     return retired.try_push(list);
   }
-  // C3: the newest render feed, for the labels (T6 takes it each wake, never waited for).
+  // C3: the newest render feed, for the labels (T6 takes it each wake, never waited for) and, each frame, for the text
+  // over people's heads (GraceUI's present thread, floating.hpp).
   void push_render(const en::proto::RenderFeed& feed) noexcept override {
     render.publish(feed);
+    s_.heads.publish(feed);
     renders.fetch_add(1, std::memory_order_relaxed);
   }
 
@@ -219,7 +221,7 @@ void tell_reader(const en::gal::TaskStatus& st, ReaderTold& told) {
 // a first session is short.
 constexpr std::uint64_t kReadingsFirstMs = 60'000;
 constexpr std::uint64_t kReadingsEveryMs = 600'000;
-void tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uint64_t now, en::core::Phase phase,
+bool tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uint64_t now, en::core::Phase phase,
                    ReaderTold& told) {
   const bool left = told.played && phase == en::core::Phase::Title;
   if (left) told.played = false;
@@ -228,12 +230,39 @@ void tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uin
     if (told.readings_next == 0) told.readings_next = now + kReadingsFirstMs;
   }
   const bool due = told.readings_next != 0 && now >= told.readings_next;
-  if (!left && !due) return;
+  if (!left && !due) return false;
   if (due) told.readings_next = now + kReadingsEveryMs;
   const auto of = [](const std::atomic<std::uint64_t>& n) { return n.load(std::memory_order_relaxed); };
   log(Line("readings").num("good", of(st.snapshots)).num("torn", of(st.torn)).num("held", of(st.held))
           .num("lost", of(st.abandoned)).num("no_slot", of(st.no_slot)).num("unread", unread)
-          .num("flags", of(st.flag_frames)).num("flags_short", of(st.flags_short)));
+          .num("flags", of(st.flag_frames)).num("flags_short", of(st.flags_short))
+          .num("odd_slots", of(st.odd_slots)));
+  return true;
+}
+
+// At the same moments, what EldenNet's own steps took and how fast the session's lines came, since the start: the
+// figures of System › Performance and System › Traces, which nobody writes down as they play (DESIGN §1.3's C3 and C5).
+// A real game's are known only from a player's log.
+void tell_measures(const Shell& s, const en::core::Core& core, bool local) {
+  const auto mean = [](const en::proto::StepTimes& t) { return t.steps == 0 ? 0 : t.sum_us / t.steps; };
+  const en::proto::PerfView p = perf_view(s, core);
+  log(Line("cost").num("steps", p.reader.steps).num("mean_us", mean(p.reader)).num("p99_us", p.reader.p99_us)
+          .num("max_us", p.reader.max_us).num("readings", p.reading.steps).num("reading_mean_us", mean(p.reading))
+          .num("reading_p99_us", p.reading.p99_us).num("core_steps", p.core.steps).num("core_mean_us", mean(p.core))
+          .num("core_p99_us", p.core.p99_us).num("core_max_us", p.core.max_us).num("frames", p.frame.steps)
+          .num("frame_mean_us", mean(p.frame)).num("frame_p99_us", p.frame.p99_us)
+          .num("frame_max_us", p.frame.max_us));
+  const en::proto::TraceSummary& t = ai_traces(s).summary;
+  if (t.calls == 0) return;
+  Line answers("answers");
+  answers.num("calls", t.calls).num("shown", t.lines).num("unshown", t.unshown);
+  const auto known = [&answers](std::string_view key, std::int64_t ms) {
+    if (ms >= 0) answers.num(key, static_cast<std::uint64_t>(ms));
+  };
+  known("token_median_ms", t.first_token_median_ms);
+  known("page_median_ms", t.first_page_median_ms);
+  known("page_p90_ms", t.first_page_p90_ms);
+  log(answers.flag("local", local));
 }
 
 // A world has stood for half a minute with a part of it still not read (en-core's State::waits_long): which, once as it
@@ -253,11 +282,31 @@ void tell_waits(const en::gal::TaskStatus& st, bool waits, en::core::Unclean gat
   }
 }
 
-DWORD WINAPI core_main(void* param) noexcept {
+// Where the probe's internal errors come up (settings.toml's `[probe]`): a part of the core's, or its whole step.
+std::optional<en::core::Part> throw_part(en::shell::ProbeThrow in) noexcept {
+  switch (in) {
+    case en::shell::ProbeThrow::Conversation: return en::core::Part::Conversation;
+    case en::shell::ProbeThrow::Remarks: return en::core::Part::Remarks;
+    case en::shell::ProbeThrow::Memories: return en::core::Part::Memories;
+    case en::shell::ProbeThrow::Lines: return en::core::Part::Lines;
+    case en::shell::ProbeThrow::None:
+    case en::shell::ProbeThrow::Core: break;
+  }
+  return std::nullopt;
+}
+
+DWORD core_loop(void* param) noexcept {
   return en::proto::ffi_guard(en::proto::Component::DllMain, DWORD{1}, [&]() -> DWORD {
     Shell& s = *static_cast<Shell*>(param);
     Io& io = *s.io;
     auto core = std::make_unique<en::core::Core>();
+    // An exception that left the core's step, or this loop's own work (ARCH R8, §10.3): the core ends for the session.
+    // A new one takes its place for the banner alone, so the game has its input back and the pages say why; no step
+    // reaches it again. The old one is freed at the next wake, for this one may still hold what it read of it.
+    std::unique_ptr<en::core::Core> ended;
+    bool stopped = false;
+    std::uint32_t guards_told = 0;
+    static_assert(en::proto::kComponentSlots <= 32);
     // The behaviour settings (features, range; ARCH §11.5, WHY§476) as settings.toml gave them, the defaults when it
     // was refused; one the core refuses keeps the old (its defaults), and the log names its key, never its value.
     const auto behaviour = [&](const en::core::Behaviour& b, std::string_view why) {
@@ -312,6 +361,9 @@ DWORD WINAPI core_main(void* param) noexcept {
     std::uint64_t last_status = 0;
     std::uint64_t last_flush = 0;
     std::uint32_t marks_seen = 0;
+#if EN_PROBE
+    std::uint32_t looks_told = 0;
+#endif
     std::uint64_t stall_snapshots = 0;
     std::uint64_t stall_since = 0;
     bool stalled = false;
@@ -336,11 +388,42 @@ DWORD WINAPI core_main(void* param) noexcept {
     // AI › Payloads keeps what the record keeps, each text with the configured keys' values masked (ai.cpp).
     s.payloads.set_scrub([&s](std::string_view text) { return ai_mask_keys(s, text); });
     ai_test_pause(s);
+    std::uint32_t throws = 0;       // the probe's internal errors so far,
+    std::uint64_t throw_next = 0;   // and when the next is due, once a conversation has opened
+    const auto stop_core = [&](std::string_view where, std::string_view word, std::uint64_t now) {
+      stopped = true;
+      log(Line("core_fault").word("where", where).word("kind", word), LogLevel::Error);
+      ended = std::exchange(core, std::make_unique<en::core::Core>());
+      if (rec.on()) rec.put(en::shell::banner_line(en::core::BannerReason::CoreFault, now));
+      en::core::Outputs out = core->step(en::core::CoreInput{en::core::BootBanner{en::core::BannerReason::CoreFault, {}}},
+                                         now);
+      for (const en::core::Change& c : out.changes) {
+        log(Line("change").word("what", en::core::to_string(c.what)).word("to", change_word(c)));
+      }
+      s.gate_open = false;
+      s.dormant = true;
+      ai_gate(s, false);  // and every call with it
+      voice_core_gone(s);
+      outbox.clear();
+      outbox.push_back(en::proto::GameCommand{en::proto::GameCommand::SetTracked{}});
+      ui_model = std::move(out.ui);
+    };
     const auto step = [&](en::core::CoreInput in, std::uint64_t now) {
+      if (stopped) return;
       // The core's step alone is timed (System › Performance): what the shell then does with its outputs is not.
       const std::uint64_t began = mono_us();
-      en::core::Outputs out = core->step(std::move(in), now);
+      en::core::Outputs out;
+      try {
+        out = core->step(std::move(in), now);
+      } catch (...) {
+        stop_core("step", en::core::fault_word(), now);
+        return;
+      }
       s.core_us.record(mono_us() - began);
+      for (const en::core::Outputs::Fault& f : out.faults) {  // a part of the core threw, and was let go or turned off
+        log(Line("part_fault").word("part", en::core::to_string(f.part)).flag("off", f.off).word("kind", f.word),
+            LogLevel::Error);
+      }
       s.gate_open = out.state.gate_open;  // for the DLL's own C4 refusals (ai_submit)
       s.dormant = out.state.dormant;
       for (const en::core::BarkNote& n : out.barks) log_note(n);
@@ -360,7 +443,12 @@ DWORD WINAPI core_main(void* param) noexcept {
       }
       for (const en::augur::Event& e : out.events) overlay_event(e);  // Augur's events, for the F11 view's list
       workshop_events(s, out.events);  // and every one of them, unfiltered, for Tools › Workshop while it is on
-      conversation_out(s, out);  // its requests to the model client, its cancels, its commits logged as numbers
+      // Its requests to the model client, its cancels, its commits logged as numbers. The client hears of the gate in
+      // the same step: opened before what this step asks, shut once its cancels are in.
+      const bool allowed = may_call(s, *core);
+      if (allowed) ai_gate(s, true);
+      conversation_out(s, out);
+      if (!allowed) ai_gate(s, false);
       // The journey's pictures (S14.3.e): a capture for each moment the Journey draws, a journey's forget's deleted.
       overlay_pictures(s, *core, out.db, out.forgot,
                        latest->player ? std::optional<std::uint64_t>(latest->player->play_time_ms) : std::nullopt);
@@ -415,6 +503,26 @@ DWORD WINAPI core_main(void* param) noexcept {
         WaitForSingleObject(s.wake, 100);
       }
       const std::uint64_t now = mono_ms();
+      ended.reset();
+      // The probe's internal errors (settings.hpp's throw_in; only a probe build's settings hold any).
+      if (const en::shell::ProbeSettings& p = s.settings.probe;
+          p.throw_in != en::shell::ProbeThrow::None && throws < p.throw_times) {
+        if (throw_next == 0 && core->conversation().state() != en::proto::ConvState::Closed) {
+          throw_next = now + std::uint64_t{p.throw_after_s} * 1000;
+        }
+        if (throw_next != 0 && now >= throw_next) {
+          ++throws;
+          throw_next = now + 1000;
+          step(en::core::CoreInput{en::core::CoreInput::Break{throw_part(p.throw_in)}}, now);
+        }
+      }
+      // A guard of this DLL's that caught an exception: what it guards goes on as it can, and the log says it once.
+      for (std::size_t c = 0; c < en::proto::kComponentSlots; ++c) {
+        const auto component = static_cast<en::proto::Component>(c);
+        if ((guards_told >> c & 1u) != 0 || !en::proto::tripped(component)) continue;
+        guards_told |= 1u << c;
+        log(Line("guard").word("caught", en::proto::to_string(component)), LogLevel::Error);
+      }
       take_pause(now);
       // Where the game keeps its NPCs' names, once discovery knows the layout (names.hpp).
       if (std::unique_ptr<en::core::NameTables> n{s.names.exchange(nullptr, std::memory_order_acq_rel)}) {
@@ -451,6 +559,18 @@ DWORD WINAPI core_main(void* param) noexcept {
         latest->session.anticheat = latest->session.anticheat || s.anticheat.load(std::memory_order_relaxed);
         latest->session.ersc_loaded = latest->session.ersc_loaded || s.ersc.load(std::memory_order_relaxed);
         if (rec.on()) rec.put(en::shell::snapshot_line(*latest, latest->mono_ms));
+#if EN_PROBE
+        // For the pictures of a test's panel (O265), which the launcher takes: whether a page that shows the Tarnished's
+        // name is up. Out of the world, where the saves are listed by name, and where it wasn't read, it counts as up. A
+        // round of the reader's has a look of its own.
+        if (block::probe_request() == w::ProbeRequest::None) {
+          const std::optional<bool>& page = latest->ui.name_page;
+          const bool in_world = latest->life.screen == en::proto::Screen::InGame;
+          block::probe_look(++looks_told, !in_world || page.value_or(true)
+                                              ? w::kLookSystem | (in_world && !page ? w::kLookBlind : 0u)
+                                              : 0u);
+        }
+#endif
         step(en::core::CoreInput{std::make_unique<en::proto::WorldSnapshot>(*latest)}, now);
       }
       // The model client: its health when it changes (L3 and L4, ARCH §6.8), then its events (C10).
@@ -465,6 +585,10 @@ DWORD WINAPI core_main(void* param) noexcept {
       llm_in.clear();
       ai_pump(s, may_call(s, *core), llm_in);
       for (en::proto::LlmEvent& e : llm_in) step(en::core::CoreInput{std::move(e)}, now);
+      // The voices (O260): how what was ordered stands.
+      if (const en::proto::SpeechNow* v = voice_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
+        step(en::core::CoreInput{*v}, now);
+      }
       // The store's answers (C8), in order, then the spill ring drained and its state, when it changed.
       db_in.clear();
       store_poll(s, db_in);
@@ -512,23 +636,27 @@ DWORD WINAPI core_main(void* param) noexcept {
         snapshots = st.snapshots.load(std::memory_order_relaxed);
         tell_reader(st, reader_told);
         tell_waits(st, cs.waits_long, cs.gate_why, reader_told);
-        tell_readings(st, io.snaps.overwritten(), now, cs.phase, reader_told);
+        if (tell_readings(st, io.snaps.overwritten(), now, cs.phase, reader_told)) {
+          tell_measures(s, *core, net.dialogue_local);
+        }
         block::counts(snapshots,
                       reader.faults(en::gal::FaultKind::Copy) + reader.faults(en::gal::FaultKind::Injected),
                       tripped, static_cast<std::uint32_t>(st.task_us.percentile_us(990)));
-        // The stall detector: a running task that has built no snapshot for 5 s (WHY§175: the gate does not act on
-        // a silence; the log says it).
+        // The stall detector: a running task that has built no snapshot for 5 s. The gate shuts at the same time, by
+        // the core's own tick (gate.hpp), so this only says it.
         if (stall_since == 0) stall_since = now;
+        s.no_reading = false;
         if (st.state.load(std::memory_order_relaxed) == en::gal::TaskState::Running) {
           if (snapshots != stall_snapshots) {
             if (stalled) log(Line("stall").flag("over", true).num("ms", now - stall_since));
             stalled = false;
             stall_snapshots = snapshots;
             stall_since = now;
-          } else if (!stalled && now - stall_since >= 5000) {
+          } else if (!stalled && now - stall_since >= en::core::kGateSilenceMs) {
             stalled = true;
             log(Line("stall").flag("over", false).num("snapshots", snapshots), LogLevel::Warn);
           }
+          s.no_reading = now - stall_since >= en::core::kWaitsLongMs;  // and the pages say it
         }
       }
       // GraceUI (overlay.cpp): the banner and the badge as notices, the world-state claims, the Mark, the F11 view and
@@ -653,6 +781,16 @@ DWORD WINAPI core_main(void* param) noexcept {
   });
 }
 
+// T6. Its loop has no end of its own: a return is an exception that nothing below held (core_loop's stop_core holds a
+// step's), and the thread's end is told in the log, never silent.
+DWORD WINAPI core_main(void* param) noexcept {
+  return en::proto::ffi_guard(en::proto::Component::DllMain, DWORD{1}, [&]() -> DWORD {
+    const DWORD code = core_loop(param);
+    log(Line("core_ended").num("code", code), LogLevel::Error);
+    return code;
+  });
+}
+
 }  // namespace
 
 Shell* shell() noexcept { return g_shell.load(std::memory_order_acquire); }
@@ -672,7 +810,8 @@ Io* make_io(Shell& s) { return new Io(s); }  // lives for the process (R14)
 en::gal::TaskIo& task_io(Io& io) noexcept { return io; }
 
 bool start_core(Shell& s) noexcept {
-  HANDLE t = CreateThread(nullptr, 0, &core_main, &s, 0, nullptr);
+  // ARCH §10.2: 8 MB of stack, reserved and not committed.
+  HANDLE t = CreateThread(nullptr, SIZE_T{8} << 20, &core_main, &s, STACK_SIZE_PARAM_IS_A_RESERVATION, nullptr);
   if (t == nullptr) return false;
   CloseHandle(t);
   return true;

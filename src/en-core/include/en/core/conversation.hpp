@@ -55,6 +55,7 @@
 #include "en/proto/calls.hpp"
 #include "en/proto/llm.hpp"
 #include "en/proto/snapshot.hpp"
+#include "en/proto/speech.hpp"
 #include "en/proto/ui.hpp"
 
 namespace en::core {
@@ -100,6 +101,8 @@ struct ConversationTimes {
   static constexpr float kNearestM = 5.0f;         // rule 5 (8 m sheltered)
   static constexpr float kConeDeg = 25.0f;
   static constexpr float kWalkAwayM = 12.0f;
+  static constexpr float kLeaveMoreM = 4.0f;       // one spoken to from farther off parts this much beyond that
+  static constexpr float kSpeechM = 16.0f;         // as far as a voice carries (augur's Radius::Speech)
   static constexpr float kNativeKeyM = 8.0f;       // native talk within this of the Tarnished keeps the key
   static constexpr std::size_t kListWhole = 16;    // fewer than the reader's least: the snapshot lists all who are near
   static constexpr float kNativePartnerM = 3.0f;   // native talk of nobody named, this near the partner, is the partner's
@@ -156,6 +159,12 @@ struct Surroundings {
 inline constexpr std::string_view kDangerNear = "Not now: danger is near.";
 inline constexpr std::string_view kMomentPassed = "The moment has passed.";
 inline constexpr std::string_view kBoxFault = "Conversation closed after a fault in EldenNet.";
+// A part of the core turned off after its second exception (ARCH R8; core.hpp's Part).
+inline constexpr std::string_view kTalkOff = "Conversations are off for this session after an internal error.";
+inline constexpr std::string_view kRemarksOff =
+    "Characters speak only when spoken to for this session, after an internal error.";
+inline constexpr std::string_view kMemoriesOff =
+    "Characters form no new memories this session, after an internal error.";
 
 // The Tarnished's line as typed, made safe to commit and send: control characters out (C0, DEL, C1), runs of
 // whitespace as one space, none at either end, at most `max_chars` characters and `max_bytes` bytes (NPC §8.5).
@@ -180,6 +189,14 @@ struct PartnerFacts {
 };
 
 [[nodiscard]] std::optional<NotConversable> conversable(const PartnerFacts& p, const Surroundings& w, Mono now) noexcept;
+
+// The game's own talk of one who has one (proposal 0017): whose body, the lines ahead in the script's order up to where
+// it waits, and those told in this journey before. Kept in memory alone.
+struct GameTalk {
+  proto::ChrHandle body;
+  std::vector<GameLine> ahead;
+  std::vector<std::uint32_t> told;
+};
 
 // What the core knows of the world on a step, besides its event.
 struct ConversationWorld {
@@ -218,6 +235,8 @@ struct ConversationWorld {
   std::int64_t news_cooldown_ms = 60000;
   // Named chat held (MEM §9.1: the rollback choice waits): the talk key opens nothing and toasts these words.
   std::string_view chat_held;
+  // `chat` is off not by the player's choice but after faults (ARCH R8): the talk key says so in these words.
+  std::string_view chat_gone;
   // Somebody mute with nothing to say stands in the talk key's reach (who.hpp's Hint; NPC §5.1): with no one to open on,
   // the key says so rather than nothing.
   bool mute_near = false;
@@ -237,6 +256,8 @@ struct ConversationWorld {
   bool memory_off = false;
   // The world model and the flag state the view came from: the since-line and the cue read them (MEM §12.6, §12.13).
   const Knowledge* world_model = nullptr;
+  const GameTalk* game_talk = nullptr;  // null: nobody's lines are known, and a talk goes on without
+  const proto::SpeechNow* voice = nullptr;  // the voice as it stands (SN09 V3); null, or nobody in it: text alone
   std::string player_name;  // the Tarnished's own, as the game shows it: never read as another's (spelling.hpp)
   const FlagState* flags = nullptr;
   // One who visits the Tarnished with no body (O245; visits.hpp), by its index, and what its prompt says of where it is.
@@ -246,6 +267,13 @@ struct ConversationWorld {
     std::string_view where;
   };
   std::optional<Visitor> visitor;
+  // When the Tarnished last had a talk with a persona, and since when it is at its stage, in play time: with several
+  // who travel along with no body, the talk key comes to the one last spoken with, then to the latest come (O252).
+  struct Since {
+    std::optional<std::int64_t> talked;
+    std::optional<std::int64_t> began;
+  };
+  std::function<Since(std::size_t persona)> since;
   // Target rule 0 (NPC §5.2, §5.9; v0.4 slice 4): a persona's line addressed to the Tarnished that showed within the
   // last 10 s. While it may be answered the hint reads "Answer", and the talk key opens a conversation with its speaker
   // (`opened_by = Npc(line)`), the line its first NPC turn in block 6.
@@ -266,8 +294,9 @@ struct ConversationWorld {
                                          std::span<const Seen>, const Recall&)>
       turn_keys;
   // Proposal 0012 §3.2: who hears the Tarnished speak to `partner` now (Augur's in_hearing), as personas of `cast`,
-  // the partner first when it hears. Unset, the box's foot names the partner alone.
-  std::function<std::vector<std::size_t>(std::size_t partner)> hearing;
+  // the partner first when it hears; none: who would hear a line sent to nobody (O255). Unset, the box's foot names
+  // the partner alone.
+  std::function<std::vector<std::size_t>(std::optional<std::size_t> partner)> hearing;
   // Block 9's "just now" lines for `persona` (MEM §1.4; heard.hpp): the lines it heard said lately, at most three.
   // Unset, block 9 has none.
   std::function<std::vector<std::string>(std::size_t persona)> just_now;
@@ -308,7 +337,8 @@ struct CallNote {
   // (light_catch), never a word; one note a catch. CallOut: a call-out sent (callout.hpp), a row of its own. Shown: the
   // line of a common character's call (its own live line, a call-out's reply) came on screen, by its request, `text`
   // its words, or empty where a written line stood in for an answer that did not come or pass. NameRead (Lore's B87): a
-  // word of the line the reply answers, `text` as typed, was read as `name`; one note a word.
+  // word of the line the reply answers, `text` as typed, was read as `name`; one note a word. Sent: `text` holds the
+  // lines of the game's own that the prompt carries (proposal 0017), so that no file of ours takes them.
   enum class What : std::uint8_t {
     Sent,
     Withheld,
@@ -327,7 +357,8 @@ struct CallNote {
   proto::ReplyId reply = 0;
   std::string slot;              // Sent and Batch: the request's slot; Light: what came of the catch
   std::string speaker;           // Sent: as shown; Batch: the card's label
-  std::string text;              // RecallLine: its text (never shown, stored or committed); Light: the short ids
+  std::string text;              // RecallLine: its text (never shown, stored or committed); Light: the short ids;
+                                 // Sent: the game's own lines in the prompt
   std::string name{};            // NameRead: the name
 
   friend bool operator==(const CallNote&, const CallNote&) = default;
@@ -361,6 +392,8 @@ struct ConversationOutput {
   bool nobody = false;
   bool call = false;
   std::optional<KeyNote> key;  // the talk key went down on this step
+  std::vector<std::uint32_t> told;  // the game's own lines a reply told, by their numbers (proposal 0017)
+  std::vector<proto::SpeechOrder> voice;  // for the shell's voice, in order (SN09 V3): a character's words, never logged
 };
 
 // A line of an earlier session for the chat box's history, and whom it was with (its persona's id), for a Forget.
@@ -380,6 +413,9 @@ class Conversation {
   ConversationOutput step(const ConversationInput& in);
   // A toast of the core's own (the store's, store_path.hpp), under the same policy; shown from the next step.
   void notice(ToastClass cls, proto::ToastLevel level, std::string text, Mono now);
+  // step() threw (ARCH R8): the talk ends at once, as after a fault of the box's, its calls cancelled; what the step
+  // had made is lost, and `out` shows nothing until the next.
+  void let_go(const ConversationInput& in, ConversationOutput& out) noexcept;
   // A playthrough starts (the title left, or another character): the box's history, the playthrough's, empties
   // (proposal 0012 §3.3).
   void start_playthrough();
@@ -396,6 +432,8 @@ class Conversation {
   [[nodiscard]] std::optional<std::string> partner() const;     // the partner's persona id
   // The partner's index in the cast, when they are a companion with no body (O242; companions.hpp).
   [[nodiscard]] std::optional<std::size_t> bodiless() const noexcept;
+  // The partner's own character, whose head their pages may stand over (Floating Text, O257); 0 for none.
+  [[nodiscard]] proto::ChrHandle body() const noexcept;
   [[nodiscard]] std::optional<std::string> queued() const;      // the line waiting in the queued slot
   [[nodiscard]] std::optional<Mono> barks_quiet_until() const noexcept;
   [[nodiscard]] std::uint64_t epoch() const noexcept;           // the input epoch: a box opening, an end

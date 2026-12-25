@@ -58,7 +58,7 @@ TEST_CASE("settings: v0.4's pacing, reactions, autonomy, pools and allow are rea
   using en::core::Reaction;
   // ARCH §11.5's own example, and some values of the player's.
   const LoadedSettings s = parse_settings(R"(schema = 2
-autonomy = { enabled = false, period_s = 300 }
+autonomy = { enabled = false, period_s = 300, with_you_s = 1200 }
 pacing   = { gap_s = 4, group_gap_s = 12.5, window_s = 90, fight_max = 4, idle_max = 0, talk_max = 2 }
 pools = { max_jobs_per_session = 0 }
 knowledge = { lines = 6 }
@@ -81,6 +81,7 @@ reactions = false
   const en::core::Behaviour& b = s.settings.behaviour;
   CHECK_FALSE(b.autonomy.enabled);
   CHECK(b.autonomy.period_s == 300);
+  CHECK(b.autonomy.with_you_s == 1200);
   CHECK(b.pacing.gap_s == 4.0f);
   CHECK(b.pacing.group_gap_s == 12.5f);
   CHECK(b.pacing.fight_max == 4);
@@ -106,6 +107,7 @@ reactions = false
       {"pacing = { idle_max = 9 }\n", "pacing.idle_max"},
       {"pacing = { ambient = 2 }\n", "pacing.ambient"},
       {"autonomy = { period_s = 10 }\n", "autonomy.period_s"},
+      {"autonomy = { with_you_s = 30 }\n", "autonomy.with_you_s"},
       {"pools = { max_jobs_per_session = -1 }\n", "pools.max_jobs_per_session"},
       {"knowledge = { lines = 17 }\n", "knowledge.lines"},
       {"knowledge = { lines = 3 }\n", "knowledge.lines"},
@@ -164,7 +166,7 @@ TEST_CASE("settings: features and range are read for the core, within its bounds
   using en::core::Behaviour;
   CHECK(parse_settings("", false).settings.behaviour == Behaviour{});
   LoadedSettings s = parse_settings(R"(schema = 2
-features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false, at_graces = false, in_doll = false }
+features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false, at_graces = false, in_doll = false, in_ashes = false, in_stone = false, fight_lines = false }
 range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
 )", false);
   REQUIRE_FALSE(s.refused);
@@ -178,6 +180,9 @@ range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
   CHECK_FALSE(b.features.light_check);
   CHECK_FALSE(b.features.at_graces);
   CHECK_FALSE(b.features.in_doll);
+  CHECK_FALSE(b.features.in_ashes);
+  CHECK_FALSE(b.features.in_stone);
+  CHECK_FALSE(b.features.fight_lines);
   CHECK(b.range.talk_m == 3.0f);  // a whole number is a number too; the bounds are included
   CHECK(b.range.hear_m == 30.0f);
   CHECK(b.range.fight_m == 12.5f);
@@ -215,6 +220,8 @@ TEST_CASE("settings: a pages' change of a behaviour key, on the behaviour held; 
   CHECK(is_behaviour_key("features.light_check"));
   CHECK(is_behaviour_key("features.at_graces"));
   CHECK(is_behaviour_key("features.in_doll"));
+  CHECK(is_behaviour_key("features.in_ashes"));
+  CHECK(is_behaviour_key("features.in_stone"));
   CHECK(is_behaviour_key("range.fight_m"));
   for (const char* k : {"features", "features.", "features.ambient", "range.reach_m", "debug.panel", "chat", ""}) {
     CHECK_FALSE(is_behaviour_key(k));
@@ -312,6 +319,8 @@ TEST_CASE("settings: Speaking up's and Reactions' keys from a page, two tables d
   CHECK(b.reactions.at(Reaction::LowHp).cooldown_s == 90);
   CHECK(edit_behaviour(b, flag("autonomy.enabled", false)));
   CHECK(edit_behaviour(b, number("autonomy.period_s", 300.0)));
+  CHECK(edit_behaviour(b, number("autonomy.with_you_s", 900.0)));
+  CHECK(b.autonomy.with_you_s == 900);
   CHECK_FALSE(b.autonomy.enabled);
   CHECK(b.autonomy.period_s == 300);
   const Behaviour before = b;
@@ -323,7 +332,7 @@ TEST_CASE("settings: Speaking up's and Reactions' keys from a page, two tables d
   // The file: tables made as needed, what it held kept, and the whole read back.
   const std::vector<SettingsEdit> edits = {
       flag("reactions.greet_npc.on", false), number("reactions.low_hp.cooldown_s", 90.0),
-      flag("autonomy.enabled", false), number("autonomy.period_s", 300.0)};
+      flag("autonomy.enabled", false), number("autonomy.period_s", 300.0), number("autonomy.with_you_s", 900.0)};
   const auto written = edit_settings("schema = 2\nreactions = { low_hp = { on = false } }\n", edits, false);
   REQUIRE(written.ok);
   const auto read = parse_settings(written.text, false);
@@ -400,9 +409,10 @@ TEST_CASE("settings: each behaviour setting's default and bounds on its page are
     CHECK_FALSE(taken(held->first, lo - step));
     CHECK_FALSE(taken(held->first, hi + step));
   }
-  // Pacing's eight, the pools' limit, Speaking up's five, Reactions' forty, Conversation's five, Awareness's three
-  // and Interface's switch for the labels; the light check's switch has no row yet.
-  CHECK(seen == 63);
+  // Pacing's eight, the pools' limit, Speaking up's six, the two switches for people without a body, Reactions' forty,
+  // Conversation's five, Awareness's three, Interface's switch for the labels and the fight lines' switch; the light
+  // check's switch has no row yet.
+  CHECK(seen == 67);
 }
 
 TEST_CASE("settings: an empty model name shows the title the job then has (GraceUI D448)") {
@@ -490,6 +500,17 @@ TEST_CASE("settings: the probe table only in a probe build") {
   CHECK(probe.settings.probe.fault_group == en::proto::Group::World);
   CHECK(probe.settings.probe.fault_every == 5);
   CHECK(parse_settings("probe = { settle_s = 121 }\n", true).refused);
+  const LoadedSettings quiet = parse_settings("probe = { quiet_from_s = 8, quiet_s = 40 }\n", true);
+  REQUIRE_FALSE(quiet.refused);
+  CHECK(quiet.settings.probe.quiet_from_s == 8);
+  CHECK(quiet.settings.probe.quiet_s == 40);
+  const LoadedSettings thrown =
+      parse_settings("probe = { throw_in = \"core\", throw_after_s = 9, throw_times = 2 }\n", true);
+  REQUIRE_FALSE(thrown.refused);
+  CHECK(thrown.settings.probe.throw_in == ProbeThrow::Core);
+  CHECK(thrown.settings.probe.throw_after_s == 9);
+  CHECK(thrown.settings.probe.throw_times == 2);
+  CHECK(parse_settings("probe = { throw_in = \"store\" }\n", true).refused);
   // The read-only round (Lodestar's L5): a probe build's too, and a word of its own.
   const LoadedSettings read = parse_settings("probe = { round = \"read\", settle_s = 1 }\n", true);
   REQUIRE_FALSE(read.refused);
@@ -589,10 +610,12 @@ TEST_CASE("settings: chat, the chat box's width, rows, text size, ground and tim
   CHECK(s.settings.chat == ChatBoxSettings{60, 12, 2, 90, false});
   CHECK(parse_settings("chat = { width = 20, rows = 2, opacity = 60, text_size = \"small\" }\n", false).settings.chat ==
         ChatBoxSettings{20, 2, 0, 60, true});
+  CHECK_FALSE(parse_settings("", false).settings.chat.stay);  // gone with the line sent, unless the player says so
+  CHECK(parse_settings("chat = { stay = true }\n", false).settings.chat.stay);
   for (const char* text : {"chat = { width = 19 }\n", "chat = { width = 71 }\n", "chat = { rows = 1 }\n",
                            "chat = { rows = 17 }\n", "chat = { rows = 6.5 }\n", "chat = { opacity = 59 }\n",
                            "chat = { opacity = 96 }\n", "chat = { text_size = \"huge\" }\n",
-                           "chat = { times = \"on\" }\n", "chat = { place = 1 }\n", "chat = 3\n"}) {
+                           "chat = { times = \"on\" }\n", "chat = { stay = 1 }\n", "chat = { place = 1 }\n", "chat = 3\n"}) {
     CAPTURE(text);
     CHECK(parse_settings(text, false).refused);
   }
@@ -644,6 +667,71 @@ TEST_CASE("settings: where the player left the chat box, settings.toml's alone (
   CHECK(back.settings.chat.y == 1.0f);
   CHECK(kChatAttachX[back.settings.chat.attach_x] == "left");
   CHECK(kChatAttachY[back.settings.chat.attach_y] == "free");
+}
+
+TEST_CASE("settings: Floating Text's size, height and names, within their bounds, and back from the pages' edits "
+          "(O257)") {
+  CHECK(parse_settings("", false).settings.floating == FloatingSettings{});
+  const LoadedSettings s = parse_settings("[floating]\nsize = 150\nheight = -0.5\nname = true\n", false);
+  REQUIRE(s.problems.empty());
+  CHECK(s.settings.floating == FloatingSettings{150, -0.5f, true});
+  CHECK(parse_settings("floating = { height = 1 }\n", false).settings.floating.height == 1.0f);  // a whole number too
+  for (const char* wrong : {"size = 74", "size = 201", "size = 99.5", "size = true", "height = 2.1", "height = -1.01",
+                            "height = \"high\"", "height = nan", "name = 1", "colour = \"red\""}) {
+    CAPTURE(wrong);
+    const LoadedSettings r = parse_settings(std::string("[floating]\n") + wrong + "\n", false);
+    CHECK(r.refused);
+    REQUIRE(r.problems.size() == 1);
+    CHECK(r.problems[0].where.rfind("floating.", 0) == 0);
+    CHECK(r.settings.floating == FloatingSettings{});
+  }
+  const auto edited = edit_settings("[chat]\nwidth = 30\n",
+                                    {SettingsEdit{"floating.size", false, false, {}, true, 125.0},
+                                     SettingsEdit{"floating.height", false, false, {}, true, 0.3},
+                                     SettingsEdit{"floating.name", false, true, {}, false, 0}},
+                                    false);
+  REQUIRE(edited.ok);
+  const LoadedSettings back = parse_settings(edited.text, false);
+  REQUIRE(back.problems.empty());
+  CHECK(back.settings.floating == FloatingSettings{125, 0.3f, true});
+  CHECK(back.settings.chat.width == 30);
+  // The pages show them as the file has them: a height's tenth is a tenth.
+  for (const SettingsEdit& e : page_values(back.settings)) {
+    if (e.key == "floating.height") CHECK(e.number == 0.3);
+  }
+}
+
+TEST_CASE("settings: the spoken voices, off until the player turns them on, and back from the pages' edits (O260)") {
+  CHECK_FALSE(parse_settings("", false).settings.voice.on);
+  const LoadedSettings s = parse_settings(
+      "[voice]\non = true\nserver = \"localhost:7860\"\nvolume = 55\neveryone = \"harbour\"\nmodel = \"m\"\n", false);
+  REQUIRE(s.problems.empty());
+  CHECK(s.settings.voice == VoiceSettings{true, "localhost:7860", 55, "harbour", "m"});
+  for (const std::string& wrong : {std::string("on = 1"), std::string("volume = 101"), std::string("server = 7860"),
+                                   "server = \"" + std::string(201, 'x') + "\"", std::string("everyone = \"a\\nb\""),
+                                   std::string("colour = \"red\"")}) {
+    CAPTURE(wrong);
+    const LoadedSettings r = parse_settings("[voice]\n" + wrong + "\n", false);
+    CHECK(r.refused);
+    REQUIRE(r.problems.size() == 1);
+    CHECK(r.problems[0].where.rfind("voice.", 0) == 0);
+    CHECK(r.settings.voice == VoiceSettings{});
+  }
+  std::vector<SettingsEdit> edits;
+  for (const SettingsEdit& e : page_values(s.settings)) {
+    if (e.key.rfind("voice.", 0) == 0) edits.push_back(e);
+  }
+  CHECK(edits.size() == 5);
+  const auto edited = edit_settings("[chat]\nwidth = 30\n", edits, false);
+  REQUIRE(edited.ok);
+  CHECK(parse_settings(edited.text, false).settings.voice == s.settings.voice);
+  VoiceSettings by_edits;
+  for (const SettingsEdit& e : edits) CHECK(voice_edit(by_edits, e));
+  CHECK(by_edits == s.settings.voice);
+  CHECK_FALSE(voice_edit(by_edits, SettingsEdit{"voice.volume", false, false, {}, true, 101}));
+  CHECK_FALSE(voice_edit(by_edits, SettingsEdit{"voice.server", true, false, std::string(201, 'x'), false, 0}));
+  CHECK_FALSE(voice_edit(by_edits, SettingsEdit{"voice.colour", true, false, "red", false, 0}));
+  CHECK(by_edits == s.settings.voice);
 }
 
 TEST_CASE("settings: encyclopedia.whole, the whole book's switch: read, refused when it is no boolean, and written") {

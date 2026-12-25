@@ -60,7 +60,8 @@ loads a DLL that is not ours (a stand-in for another mod, such as the tests' `ve
 4. **The first-screen notices** (ARCH §4.8), on the first run and when their version changes; "Don't show again" is
    kept as `notices_seen`. The dashboard's address joins them with GraceUI's pre-flight.
 5. **The gate**: the executable's fingerprint against `gal/builds.toml` beside the launcher (`--gal` in its place).
-   An unknown build, or no `builds.toml`, is E05: launch anyway, and EldenNet stays inactive (its own gate).
+   An unknown build is E05, and no `builds.toml`, or one that is refused, E14: launch anyway, and EldenNet stays
+   inactive (its own gate).
 6. **Pre-flight** (ARCH §4.3), in this order: Steam running (`steam.exe`, or the registry's live `ActiveProcess`), no
    `start_protected_game.exe`, the game not running, and the DLL ours (`--dll`, else `eldennet.dll` beside the
    launcher: its version resource's ProductName reads `EldenNet`): E02, E04, E03, E08. Other proxy DLLs beside the
@@ -69,7 +70,7 @@ loads a DLL that is not ours (a stand-in for another mod, such as the tests' `ve
    GraceUI's own `tools/release/manifest.py` writes it in every GraceUI build's folder (D165): `graceui`, `abi`, and
    `[files]` with each file's size and SHA-256 are read; `protocol`, `caps` and `released` are GraceUI's, accepted
    whatever they hold and never a failure. Every listed file must match (in the order of their names; a name outside the
-   folder refuses the file), its ABI major 1 and its version at least EldenNet's floor, 0.2.166 (en-proto's
+   folder refuses the file), its ABI major 1 and its version at least EldenNet's floor, 0.2.171 (en-proto's
    `graceui_pin.hpp`). The log says `preflight graceui=ok|no_folder|no_manifest|unreadable|
    file_missing|size_differs|hash_differs|abi_major|too_old version=… abi=… files=… checked=…`. What fails is told in
    **E12**, in E08's manner (what is missing or damaged, by its name inside GraceUI's folder, never a path, and what to
@@ -259,8 +260,8 @@ with the appid for the env method and the spike folder as above).
 `%APPDATA%\EldenNet\` (`--appdata` in place of `%APPDATA%`): `config\launcher.toml` (the game's path, `appid_method`,
 `remove_after`, `notices_seen`), `config\launcher-state.toml` (the appid file it made), `logs\launcher.log` (its
 lines; one older log is kept past 1 MiB), `crashes\`, `spikes\`, `save-backups\`. Its lines (`LAUNCHER <event>
-key=value … t=<ms>`, on standard output when there is one, and in the log) hold numbers and fixed words, never a path,
-a user name or an id.
+key=value … t=<ms>`, on standard output when there is one, and in the log, where each opens with its date and time)
+hold numbers and fixed words, never a path, a user name or an id.
 
 ## What waits
 

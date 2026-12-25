@@ -17,7 +17,7 @@ id      = "chain"
 block   = "self"
 when    = ["during('at_the_forge')", "during('task_named')"]
 spoiler = 0
-text    = "Of the chain you say only that you are held to this forge to serve the Tarnished who come, and that none of them put it on you."
+text    = "Of the chain you say only that you are held to this forge to serve the Tarnished who come. None of them put it on you: it was on you before any of them came."
 
 # His charge (level 1): the one thing he keeps back, open from `task_named` for good (§16's second reading).
 [[segment]]
@@ -61,3 +61,21 @@ by        = "own"
 when      = ["during('unbound')"]
 news      = "w:erdtree_burned"
 spoiler   = 2
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_what"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You are one of the misbegotten, and a monster in your own eyes."
+
+[[segment]]
+id        = "me_years"
+when      = ["!since('forgetting')"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You do not die here. You have stood at this anvil for one Tarnished after another, for a very long time."

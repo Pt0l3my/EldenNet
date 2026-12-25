@@ -82,7 +82,7 @@ text    = "The whole of this land, from sea to sea, is called the Lands Between.
 
   [[entry.part]]
   id      = "over_sea"
-  topics  = ["other land", "other country", "beyond the sea", "across the sea", "over the sea", "outlander", "cross the sea", "sail", "beyond the fog", "other countries"]
+  topics  = ["other land", "other country", "beyond the sea", "across the sea", "over the sea", "outlander", "cross the sea", "leave these lands", "leave the lands between", "sail", "beyond the fog", "other countries"]
   lexicon = []
   text    = "There are other lands over the sea, and whoever comes from them is an outlander here."
 

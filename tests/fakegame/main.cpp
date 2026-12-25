@@ -457,6 +457,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--far-lists") o.far_lists = true;
     else if (n == L"--voice") o.voice = true;
     else if (n == L"--summons-apart") o.summons_apart = true;
+    else if (n == L"--sets") ok = p.number(o.sets) && o.sets >= 1 && o.sets <= 2;
     else if (n == L"--tape") o.tape = true;
     else if (n == L"--tape-page") o.tape_page = true;
     else if (n == L"--prompt") o.prompt = true;
@@ -482,9 +483,11 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--slot-spans") ok = p.numbers(o.slot_spans) && o.slot_spans.size() % 3 == 0;
     else if (n == L"--struck-at") ok = p.numbers(o.struck_at) && o.struck_at.size() % 2 == 0;
     else if (n == L"--near-blows") ok = p.numbers(o.near_blows) && o.near_blows.size() % 3 == 0;
+    else if (n == L"--near-off") ok = p.numbers(o.near_off) && o.near_off.size() % 3 == 0;
     else if (n == L"--near-life") ok = p.numbers(o.near_life) && o.near_life.size() % 4 == 0;
     else if (n == L"--throw-spans") ok = p.numbers(o.throw_spans) && o.throw_spans.size() % 2 == 0;
     else if (n == L"--bar-span") ok = p.numbers(o.bar_span) && o.bar_span.size() % 3 == 0;
+    else if (n == L"--own-menu") ok = p.numbers(o.own_menu) && o.own_menu.size() % 2 == 0;
     else if (n == L"--wide-hud") ok = p.number(o.wide_hud) && o.wide_hud >= 6 && o.wide_hud <= 7680;
     else if (n == L"--foe-flag") ok = p.numbers(o.foe_flag) && (o.foe_flag.size() == 2 || o.foe_flag.size() == 3) &&
                                       std::ranges::none_of(std::array{0u, 7u, 4321u}, [&](std::uint32_t g) { return g == o.foe_flag[0] / 1000; });
@@ -493,6 +496,9 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--stay-title") o.stay_title = true;
     else if (n == L"--late-statics") ok = p.number(o.late_statics);
     else if (n == L"--reload-every") ok = p.number(o.reload_every);
+    else if (n == L"--reload-at") ok = p.numbers(o.reload_at);
+    else if (n == L"--repeat-every") ok = p.number(o.repeat_every);
+    else if (n == L"--usage-every") ok = p.number(o.usage_every);
     else if (n == L"--actors") ok = p.number(o.actors);
     else if (n == L"--online") o.online = true;
     else if (n == L"--online-at") ok = p.number(o.online_at);
@@ -652,6 +658,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--cursor-once") o.cursor_once = true;
     else if (n == L"--one-block") o.one_block = true;
     else if (n == L"--near-ring") o.near_ring = true;
+    else if (n == L"--ring-from") ok = p.number(o.ring_from);
     else if (n == L"--block-at-frame") ok = p.number(o.block_at_frame);
     else if (n == L"--pointer") {
       std::wstring list;
@@ -701,6 +708,11 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
 }
 
 const Options& options() { return g_options; }
+
+std::uint64_t script_frame(std::uint64_t frame) noexcept {
+  const std::uint64_t every = g_options.repeat_every;
+  return every == 0 ? frame : frame % every;
+}
 void set_options(const Options& opts) { g_options = opts; }
 DWORD game_thread_id() { return g_game_thread; }
 
@@ -751,8 +763,9 @@ void print_usage() {
       "usage: fakegame [options]   (README.md describes each)",
       "  --frames N  --forever  --fps N  --no-window  --boot-delay-ms N  --statics-delay-ms N  --field-mirror  --pass-time  --flag-set  --clock-rate N  --day-book  --slot-by-state  --slot-copy  --screen-from-s N  --screen-to-s N  --kill-at-s N  --live-at-s N  --strip-spans A,B,S,..  --block-at-s N  --die-at-s N  --wide-sheet  --items  --big-tree N  --full-tree  --tour-noise  --menu-from-s N  --menu-to-s N  --exert-from-s N  --exert-to-s N  --mount-from-s N  --mount-to-s N  --lock-from-s N  --lock-to-s N  --travel-at-s N  --travel-back-at-s N  --menu-spans A,B,..  --mount-spans A,B,..  --lock-spans A,B,..  --exert-spans A,B,..  --travels A,B,..  --level-at-s N  --first-slot N  --play-time-s N  --retitle-at-s N  --retitle-for-s N",
       "  --walk-from-s N  --walk-to-s N  --hit-at-s N  --hit-at-frame F  --heal-at-s N  --slot-spans F,T,H[,...]  --struck-at S,N[,...]",
-      "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --near-life S,WHO,ANIM,NOTICED[,...]  --summons-apart  --bag T1,T2  --hands S,V[,...]",
-      "  --title-frames N  --load-frames N  --stay-title  --late-statics N  --reload-every N  --actors N  --online  --online-at F",
+      "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --near-life S,WHO,ANIM,NOTICED[,...]  --near-off S,WHO,ON[,...]  --summons-apart  --bag T1,T2  --hands S,V[,...]",
+      "  --title-frames N  --load-frames N  --stay-title  --late-statics N  --reload-every N  --reload-at F,F...  --actors N  --online  --online-at F",
+      "  --repeat-every P  --usage-every N",
       "  --hitch-every N  --hitch-ms M  --stall-at F  --stall-ms M  --move-every N  --move-mode poison|free|keep",
       "  --shift-groups N  --register normal|fault|ignore",
       "  --crash av-read|av-write|av-exec|div-zero|illegal|stack-overflow|breakpoint|fastfail|terminate",
@@ -765,8 +778,8 @@ void print_usage() {
       "  --grace-take-pause  --grace-lan  --press-keys F:f5|next|prior|up|down|left|right|return|escape|t|tab|f11,...",
       "  --calm  --type-at F:TEXT,...  --grace-copy-at F,...  --pad-chord-at F,...  --lock-on-at F[,G]",
       "  --foe-actor I  --hit-foe-at F  --fell-foe-at F  --foe-ahead M  --no-camera",
-      "  --one-block  --near-ring  --block-at-frame F",
-      "  --bar-span FROM,TO,I[,FROM,TO,I...]  --foe-flag ID,SET_AT_S[,CLEAR_AT_S]  --wide-hud N",
+      "  --one-block  --near-ring  --ring-from M  --block-at-frame F",
+      "  --bar-span FROM,TO,I[,FROM,TO,I...]  --foe-flag ID,SET_AT_S[,CLEAR_AT_S]  --wide-hud N  --own-menu F,F[,F,F...]",
       "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --behind F,F  --cursor-once",
       "  --describe  --verbose"};
   for (const char* line : kUsage) status("usage %s", line);
@@ -824,6 +837,7 @@ int run(HINSTANCE instance) {
   std::uint64_t frame = 0;
   bool saw_title = false;
   bool saw_world = false;
+  bool by_hand = false;  // the frame before pressed or typed something: its time is the presses' own waits
   while (!g_quit && (o.forever || frame < o.frames)) {
     ++frame;
     const double start = now_s();
@@ -832,7 +846,9 @@ int run(HINSTANCE instance) {
     if (frame > 1) {
       max_ms = dt_s * 1000.0 > max_ms ? dt_s * 1000.0 : max_ms;
       sum_ms += dt_s * 1000.0;
+      usage_frame(frame, dt_s * 1000.0, by_hand);
     }
+    by_hand = false;
     if (window != nullptr) pump();
     if (o.close_window_at != 0 && frame == o.close_window_at && window != nullptr) {
       DestroyWindow(window);
@@ -860,16 +876,21 @@ int run(HINSTANCE instance) {
         press_pause();
       }
     }
+    const std::uint64_t scripted = script_frame(frame);
     for (const std::uint64_t at : o.press_f11_at) {
-      if (at == frame && window != nullptr) press_key_into(window, VK_F11, 0x57);
+      if (at == scripted && window != nullptr) press_key_into(window, VK_F11, 0x57);
     }
     for (const Options::KeyPress& k : o.press_keys) {
-      if (k.frame == frame && window != nullptr) press_key_into(window, k.vk, k.scan, k.hold);
+      if (k.frame != scripted || window == nullptr) continue;
+      press_key_into(window, k.vk, k.scan, k.hold);
+      by_hand = true;
     }
     if (!o.pointer.empty() && window != nullptr) pointer_frame(frame, window);
     if (!o.pad_at.empty()) pad_frame(frame);
     for (const Options::Typed& t : o.type_at) {
-      if (t.frame == frame && window != nullptr) type_into(window, t.text);
+      if (t.frame != scripted || window == nullptr) continue;
+      type_into(window, t.text);
+      by_hand = true;
     }
     for (const std::uint64_t at : o.grace_copy_at) {
       if (at == frame) grace_copy(frame);

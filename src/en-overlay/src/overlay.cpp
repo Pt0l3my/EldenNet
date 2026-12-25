@@ -92,14 +92,16 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   // the Mark with their bindings read again when the player changes them (D210), for the view panels and textures (its
   // atlas), pages for its space (D169), and for the conversation's surfaces their faces, the input with its holder's
   // events, the display, the pad chord, the wait handle, what pressed a hotkey, Plain text, panels moved in place, the
-  // box's pointer and its sheet's link to its settings' page (D176, D180, D204, D212, D243, D268, D350, D374, D375);
+  // box's pointer, its sheet's link to its settings' page, the two keys paused where nobody can be talked with and the
+  // text over people's heads drawn in every frame (D176, D180, D204, D212, D243, D268, D350, D374, D375, D280, D259);
   // GraceUI's log for a few lines of its own (D323).
   std::string caps = "notices world-state hotkeys hotkey-bindings log";
   if (options.view || options.surfaces) caps += " panels textures";
   if (options.space_views != 0) caps += " pages browser-view";
   if (options.closed) caps += " wake tiles";
   if (options.surfaces) {
-    caps += " faces input holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page";
+    caps += " faces input holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page "
+            "hotkey-pause on-present";
   }
   graceui::Mod mod;
   mod.id = kId;
@@ -160,6 +162,7 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
     void* event = nullptr;
     if (api.table()->wake_event(o->me_, &event) == GRACEUI_OK) o->wake_ = event;
   }
+  o->caps_files_ = api.has_cap(GRACEUI_CAP_FILES) && GRACEUI_API1_COVERS(api.table(), answer_file);  // D464, ABI 1.24
   o->caps_log_ = api.has_cap(GRACEUI_CAP_LOG) && GRACEUI_API1_COVERS(api.table(), log);  // D323, ABI 1.14
   // The journey's pictures (D369, ABI 1.17): only where step polls, which alone takes a capture's end.
   o->caps_pictures_ = !o->notices_only_ && o->caps_hotkeys_ && api.has_cap(GRACEUI_CAP_PICTURES) &&
@@ -171,9 +174,11 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
 }
 
 // The lines that belong beside GraceUI's own about EldenNet (S13.2.l), in fixed words: what connect made of each part
-// asked for, a hotkey another mod took first, and the faces. Four lines at most, well within GraceUI's 32 at once.
+// asked for, a hotkey another mod took first, and the faces, after EldenNet's own version, which GraceUI's line about
+// the connection can only give as three numbers (O263). Five lines at most, well within GraceUI's 32 at once.
 void Overlay::log_connect(const Options& options, const Report& report) {
   if (!caps_log_) return;
+  if (!options.label.empty()) (void)grace_log(GRACEUI_LOG_INFO, "EldenNet " + std::string(options.label));
   std::string line = "connected";
   const char* sep = ": ";
   bool warn = false;
@@ -498,6 +503,9 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
   // What the space has for its watched topics (§23 item 3): nothing for a topic no view watches. The answers made since
   // the last step go first, so that a save's answer comes before its member's new state.
   if (serving) {
+    if (const std::optional<FileAnswer> file = space->take_file_answer()) {
+      if (const GraceUiStatus answered = answer_file(*file); answered != GRACEUI_OK) out.page_refused = answered;
+    }
     for (auto& [reply, frame] : space->take_answers()) {
       const GraceUiStatus answered = api_.answer(me_, reply, frame);
       if (answered != GRACEUI_OK) out.page_refused = answered;
@@ -548,7 +556,7 @@ std::vector<proto::UiEvent> Overlay::show(const proto::UiModel& model, std::uint
   return out;
 }
 
-void Overlay::follow_portrait(const proto::ChatBox& box) noexcept {
+void Overlay::follow_portrait(const proto::ChatBox& box) {
   if (!portraits()) return;
   const std::uint32_t side = box.portrait.empty() ? 0 : surfaces_->portrait_px();  // 0: no place for one now
   const std::string key = side == 0 ? std::string() : Portraits::key(box.portrait_journey, box.portrait);
@@ -567,8 +575,27 @@ void Overlay::follow_portrait(const proto::ChatBox& box) noexcept {
   if (api_.table()->show_picture(me_, &request, &id) == GRACEUI_OK && id != 0) portrait_id_ = id;
 }
 
+GraceUiStatus Overlay::answer_file(const FileAnswer& a) noexcept {
+  if (caps_files_) {
+    GraceUiFile file{};
+    file.size = sizeof file;
+    file.name = a.name.data();
+    file.name_length = a.name.size();
+    file.bytes = a.bytes.data();
+    file.length = a.bytes.size();
+    const GraceUiStatus given =
+        api_.table()->answer_file(me_, a.reply, a.frame.data(), a.frame.size(), &file);  // it copies the bytes
+    // Refused, the command still waits for a word (D464); any other end means that nobody waits any more.
+    if (given != GRACEUI_REFUSED) return given;
+  }
+  return api_.answer(me_, a.reply, a.refused);
+}
+
 std::uint32_t Overlay::answer_later(Space& space) {
   std::uint32_t n = 0;
+  if (const std::optional<FileAnswer> file = space.take_file_answer(); file && !lost_ && pages_) {
+    if (answer_file(*file) == GRACEUI_OK) ++n;
+  }
   for (auto& [reply, frame] : space.take_answers()) {
     if (lost_ || !pages_) continue;  // GraceUI has gone, or the space was never registered: nobody waits for these
     if (api_.answer(me_, reply, frame) == GRACEUI_OK) ++n;

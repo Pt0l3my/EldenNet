@@ -145,6 +145,11 @@ class StubPager final : public Pager {
       s.page.last = ended_ && waiting_.empty();
       return s;
     }
+    [[nodiscard]] std::string rest() const override {
+      std::string out;
+      for (const std::string& s : waiting_) out += (out.empty() ? "" : " ") + s;
+      return out;
+    }
 
    private:
     std::vector<std::string> waiting_;
@@ -161,11 +166,13 @@ class StubPrompt final : public PromptRenderer {
   mutable std::vector<Turn> history;     // the last context's `history` (block 6's turns)
   mutable bool left_its_place = false;   // whether it was met away from its stage's place
   mutable Scene scene;                   // its block 9
+  mutable std::vector<std::string> settled;  // its block 8's `settled`
 
   [[nodiscard]] proto::Expected<RenderedPrompt, PromptError> render(const DialogueContext& context) const override {
     history.assign(context.history.begin(), context.history.end());
     left_its_place = context.left_its_place;
     scene = context.scene;
+    settled = context.tarnished != nullptr ? context.tarnished->settled : std::vector<std::string>();
     if (refuse) return proto::Unexpected{PromptError{*refuse, "the stub was told to refuse"}};
     std::string recap;
     for (const std::string& line : context.recap) {

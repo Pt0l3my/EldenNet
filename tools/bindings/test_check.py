@@ -59,6 +59,39 @@ class Check(unittest.TestCase):
                       c.unexplained({5}, nobody)[0])
         self.assertEqual(c.unexplained({5, 6, 7}, nobody), ["row 7 is said to be nobody's, and is not left over"])
 
+    def test_a_row_with_a_voice_is_on_the_list_of_those_whom_no_card_silences(self):
+        unnamed = {"rows": [{"npcParamId": 8, "talkId": 700026000, "model": 0},
+                            {"npcParamId": 9, "talkId": 700026000, "model": 1000}]}
+        voices = c.human_voices(self.CENSUS, unnamed)
+        self.assertEqual(voices, {1, 4, 5, 6, 8})  # the second row has no talk, the third no place, 9 no human body
+        self.assertEqual(c.unheld({1: "ann", 4: "ann"}, {5, 6, 8}, voices), [])
+        faults = c.unheld({1: "ann", 4: "ann"}, {2, 4, 5, 6}, voices)
+        self.assertEqual(len(faults), 3)
+        self.assertIn("row 8 has a talk of the game's own and is bound to nobody", faults[0])
+        self.assertIn("row 2 is in types.toml's list of those with a voice, and has none or is bound", faults[1])
+        self.assertIn("row 4 is in types.toml's list", faults[2])
+
+    def test_a_row_is_its_persons_at_the_stage_whose_step_brings_the_body_out(self):
+        stages = [("first", "true"), ("hut", "passed('ann.at_hut')"), ("mill", "flag('ann.at_mill') || flag('ann.late')")]
+        ann = lambda **rows: {"ann": (stages, {int(k[1:]): v for k, v in rows.items()})}
+        says = lambda *bodies: [{"id": "ann", "bodies": list(bodies)}]
+        mill = {"row": 1, "by": ["ann.at_mill", "ann.late"]}
+        self.assertEqual(c.out_of_reach(ann(r1=(None, None)), says(mill)), [])
+        self.assertEqual(c.out_of_reach(ann(r1=("mill", None)), says(mill)), [])
+        self.assertEqual(c.out_of_reach(ann(r1=(None, "mill")), says(mill)),
+                         ["row 1 is brought out by %s, and is not ann's at the stage mill" % s for s in mill["by"]])
+        # A stage put in later: the row ended where the road once did.
+        self.assertEqual(len(c.out_of_reach(ann(r1=("hut", "mill")), says(mill))), 2)
+        excuse = [{"row": 1, "not_at": s, "why": "she stands elsewhere"} for s in mill["by"]]
+        self.assertEqual(c.out_of_reach(ann(r1=("hut", "mill")), says(mill, *excuse)), [])
+        self.assertIn("is said not to be ann's", c.out_of_reach(ann(r1=(None, None)), says(mill, excuse[0]))[0])
+        self.assertIn("no stage reads the step ann.gone",
+                      c.out_of_reach(ann(r1=(None, None)), says({"row": 1, "by": ["ann.gone"]}))[0])
+        self.assertIn("doesn't say what brings it out", c.out_of_reach(ann(r1=("hut", None)), [])[0])
+        self.assertEqual(c.out_of_reach(ann(r1=("hut", None)), says({"row": 1, "why": "a fight"})), [])
+        self.assertIn("not bound to them", c.out_of_reach(ann(r1=(None, None)), says({"row": 2, "why": "a fight"}))[0])
+        self.assertIn("no bound persona", c.out_of_reach({}, says(mill))[0])
+
     def test_the_shipped_files(self):
         self.assertEqual(c.main([]), 0)
 

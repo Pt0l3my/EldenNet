@@ -243,7 +243,7 @@ typedef struct GraceUiTestInput {
   uint64_t frames_fed;         /* frames whose input came from a holder */
   uint64_t window;             /* the window whose filter is active, as a number (0 for none) */
   uint32_t windows_filtered;   /* windows given a filter so far: the first found, then the bound swap chain's */
-  uint32_t factory_hooks;      /* the DXGI factory's two, beside a mod that stands in D3D12CreateDevice alone (D457) */
+  uint32_t factory_hooks;      /* the DXGI factory's: DXGI's own two, and another mod's before them (D457, D468) */
   /* Appended for the in-game spikes (D175). Input of a device the holder takes that still reached the game, by kind
    * (Alt+F4's press, which always does, left out): */
   uint32_t passed_presses;     /* key presses */
@@ -341,6 +341,10 @@ GRACEUI_API void GraceUI_Test_SetAntiCheatNames(const wchar_t* module_prefix, co
 /* The next `times` lists of the process's modules the check asks for are refused, as Windows can refuse one while a
  * module is being loaded (D401); UINT32_MAX for all of them. At any time. */
 GRACEUI_API void GraceUI_Test_RefuseModuleLists(uint32_t times);
+
+/* A thread of GraceUI's opens and closes this file through the C++ runtime, as GraceUI reads its own files, without a
+ * pause until the process ends, so that the end finds it in the middle of one (D470): 1 once it runs, else 0. */
+GRACEUI_API uint32_t GraceUI_Test_OpenFiles(const wchar_t* path);
 
 /* Steam's floating keyboard (D275) is looked for in this module instead of steam_api64.dll: the harness's stand-in,
  * which exports the flat API's names and records its calls, so that no file of the harness bears Steam's name. Before

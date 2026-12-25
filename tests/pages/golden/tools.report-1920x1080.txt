@@ -296,7 +296,7 @@ fill    gold         1805,1365   50x28   r14 clip1
 circle  on.gold      1831,1369   20x20   clip1
 text    ink.mute      365,1414  110x25   clip1 glyphs 12 "Settings file"
 text    ink.body      812,1414   34x25   clip1 glyphs 4 "Read"
-text    ink.mute      365,1452   51x25   clip1 glyphs 5 "All 84"
+text    ink.mute      365,1452   51x25   clip1 glyphs 5 "All 92"
 text    ink.body      812,1452   84x25   clip1 glyphs 9 "As shipped"
 line    rule          365,1493 1490x1    clip1
 text    ink.hi        365,1509   66x28   clip1 glyphs 7 "Content"
@@ -350,8 +350,8 @@ stroke  rule          340,2359 1540x163  r5 w1 clip1
 text    gold          365,2379   67x20   clip1 glyphs 7 "Related"
 line    rule          365,2409  730x1    clip1
 text    ink.hi        380,2419   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute      380,2447  700x25   clip1 glyphs 68 "EldenNet's own log of this session, with nothing personal in it, and the folder to "
-text    ink.mute      380,2472  110x25   clip1 glyphs 11 "send it from."
+text    ink.mute      380,2447  692x25   clip1 glyphs 67 "EldenNet's own log of this session, with nothing personal in it, and every log in "
+text    ink.mute      380,2472  143x25   clip1 glyphs 14 "one file to send."
 segment gold         1063,2433   14x0    w2 clip1 v
 segment gold         1072,2428    5x5    w2 clip1 v
 segment gold         1072,2433    5x5    r1 w2 clip1 ^

@@ -95,3 +95,13 @@ by        = "own"
 when      = ["since('lord_fallen')"]
 news      = "w:manor_lord_fallen"
 spoiler   = 2
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_before"
+when      = ["passed('tanith.joined')"]
+mode      = "asked"
+spoiler   = 2
+certainty = "fact"
+text      = "You were a dancer in another land when the lord of this house first saw you. He took you for his consort, and you have stayed at his side."

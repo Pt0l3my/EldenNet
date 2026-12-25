@@ -1,6 +1,7 @@
 // The memory job's reply, validated in code (memory_job.hpp; MEM §2.3, §2.5, §3.6, §3.7).
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <cmath>
 #include <map>
 #include <set>
@@ -8,21 +9,18 @@
 #include "en/core/memory_job.hpp"
 
 #include "en/core/light_check.hpp"
+#include "reply_text.hpp"
 
 namespace en::core {
 
 namespace {
 
 using json = nlohmann::json;
+using namespace reply;
 
 constexpr std::size_t kRawMax = 8192;
-constexpr std::size_t kSummaryWords = 120, kSummaryHard = 160, kKeepsakeWords = 25, kKeepsakeCut = 32;
-
-std::string lower(std::string_view s) {
-  std::string out(s);
-  for (char& c : out) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-  return out;
-}
+constexpr std::size_t kSummaryWords = 120, kSummaryHard = 160, kKeepsakeWords = 25, kKeepsakeCut = 32,
+                      kFeelingLeast = 3, kFeelingWords = 32;
 
 // A ref in a job's own numbering (L1, N2, C3), as journals stored before 2026-12-05.
 bool job_local(std::string_view r) {
@@ -50,107 +48,6 @@ std::size_t type_rank(std::string_view t) {
   return it == kKeepsakeTypes.end() ? 0 : static_cast<std::size_t>(it - kKeepsakeTypes.begin());
 }
 
-std::string string_at(const nlohmann::json& o, const char* key) {
-  return o.contains(key) && o[key].is_string() ? o[key].get<std::string>() : std::string();
-}
-
-std::size_t words(std::string_view s) {
-  std::size_t n = 0;
-  bool in = false;
-  for (const char c : s) {
-    const bool space = std::isspace(static_cast<unsigned char>(c)) != 0;
-    if (!space && !in) ++n;
-    in = !space;
-  }
-  return n;
-}
-
-bool whole(std::string_view text, std::string_view word) {
-  const std::string t = lower(text), w = lower(word);
-  for (std::size_t at = t.find(w); at != std::string::npos; at = t.find(w, at + 1)) {
-    const bool left = at == 0 || std::isalpha(static_cast<unsigned char>(t[at - 1])) == 0;
-    const std::size_t end = at + w.size();
-    const bool right = end >= t.size() || std::isalpha(static_cast<unsigned char>(t[end])) == 0;
-    if (left && right) return true;
-  }
-  return false;
-}
-
-std::size_t depth(const json& j) {
-  if (!j.is_structured()) return 0;
-  std::size_t d = 0;
-  for (const auto& v : j) d = std::max(d, depth(v));
-  return d + 1;
-}
-
-// Step 1: the last balanced {...} when the reply is more than the object.
-std::optional<json> parse(std::string_view text) {
-  json j = json::parse(text, nullptr, false);
-  if (j.is_object()) return j;
-  const std::size_t end = text.rfind('}');
-  if (end == std::string_view::npos) return std::nullopt;
-  int level = 0;
-  for (std::size_t i = end + 1; i-- > 0;) {
-    if (text[i] == '}') ++level;
-    if (text[i] == '{' && --level == 0) {
-      j = json::parse(text.substr(i, end - i + 1), nullptr, false);
-      if (j.is_object()) return j;
-      return std::nullopt;
-    }
-  }
-  return std::nullopt;
-}
-
-// Step 2's minimum: control characters out, markup out, spaces collapsed (NPC §8.2's steps the text needs here).
-std::string clean(std::string_view s) {
-  std::string out;
-  bool space = false;
-  for (const char c : s) {
-    const auto u = static_cast<unsigned char>(c);
-    if (u < 0x20 || c == '*' || c == '#' || c == '<' || c == '>' || c == '`') {
-      space = !out.empty();
-      continue;
-    }
-    if (std::isspace(u) != 0) {
-      space = !out.empty();
-      continue;
-    }
-    if (space) out.push_back(' ');
-    space = false;
-    out.push_back(c);
-  }
-  return out;
-}
-
-bool cjk(std::string_view s) {
-  for (std::size_t i = 0; i + 2 < s.size(); ++i) {
-    const auto b = static_cast<unsigned char>(s[i]);
-    if (b >= 0xE3 && b <= 0xED) return true;  // U+3000 to U+DFFF: CJK, kana, Hangul
-  }
-  return false;
-}
-
-// Step 3: a sentence the journal never keeps. A light check's catch (O224) comes before the banned list, as in the
-// hard order, and leaves the keys it found in `caught` for the call's row.
-bool unfit(std::string_view s, const ValidateCtx& ctx, std::vector<std::string>& caught) {
-  static constexpr std::array<std::string_view, 7> kInjection = {"ignore",   "instruction", "system", "prompt",
-                                                                 "as an ai", "assistant:",  "user:"};
-  const std::string l = lower(s);
-  for (const std::string_view m : kInjection) {
-    if (l.find(m) != std::string::npos) return true;
-  }
-  if (cjk(s)) return true;
-  if (ctx.light != nullptr) {
-    caught = light_keys_in(s, *ctx.light);
-    if (!caught.empty()) return true;
-  }
-  if (ctx.banned && ctx.banned(s)) return true;
-  for (const std::string& a : ctx.aliases) {
-    if (!a.empty() && l.find(lower(a)) != std::string::npos) return true;
-  }
-  return false;
-}
-
 std::vector<std::string> sentences(std::string_view s) {
   std::vector<std::string> out;
   std::string cur;
@@ -172,9 +69,35 @@ std::string joined(const std::vector<std::string>& v) {
   return out;
 }
 
-bool gendered(std::string_view s) {
-  for (const char* p : {"he", "she", "him", "her", "his", "hers", "himself", "herself"}) {
-    if (whole(s, p)) return true;
+// Words a character may be called that a summary can hardly do without: one of them at a sentence's start names no one.
+constexpr std::array<std::string_view, 44> kSmallWords = {
+    "a",    "all", "an",  "and", "as",  "at",  "but", "by",   "for",  "from",  "he",   "her",  "here", "his", "i",
+    "if",   "in",  "it",  "my",  "no",  "not", "now", "of",   "on",   "once",  "one",  "or",   "our",  "she", "so",
+    "some", "that", "the", "their", "then", "there", "they", "this", "to", "we", "when", "will", "with", "you"};
+
+// Whether a text calls someone by the character's name: the whole word as a name is written, with a capital, or just as
+// the player wrote it when that has one. A character may be called Hope, Grace or Will: "they rested at a grace" names
+// no one.
+bool calls_by(std::string_view text, const std::string& name) {
+  const std::string t = lower(text), w = lower(name);
+  if (w.empty() || w == "i") return false;
+  const bool capital = std::any_of(name.begin(), name.end(), [](char c) { return c >= 'A' && c <= 'Z'; });
+  const bool letter = std::isalpha(static_cast<unsigned char>(w[0])) != 0;
+  const bool small = listed(kSmallWords, w);
+  for (std::size_t at = t.find(w); at != std::string::npos; at = t.find(w, at + 1)) {
+    const std::size_t end = at + w.size();
+    if (at > 0 && std::isalpha(static_cast<unsigned char>(t[at - 1])) != 0) continue;
+    if (end < t.size() && std::isalpha(static_cast<unsigned char>(t[end])) != 0) continue;
+    const bool written = text[at] >= 'A' && text[at] <= 'Z';
+    if (letter && !written && !(capital && text.substr(at, w.size()) == name)) continue;
+    if (small) {  // at a sentence's start a capital says nothing of it
+      const std::size_t before = text.find_last_not_of(" \"'(", at == 0 ? std::string_view::npos : at - 1);
+      if (at == 0 || before == std::string_view::npos || text[before] == '.' || text[before] == '!' ||
+          text[before] == '?') {
+        continue;
+      }
+    }
+    return true;
   }
   return false;
 }
@@ -233,6 +156,8 @@ const char* to_string(JobFailure f) noexcept {
       return "summary";
     case JobFailure::Provider:
       return "provider";
+    case JobFailure::Name:
+      return "name";
   }
   return "parse";
 }
@@ -243,6 +168,9 @@ std::string_view retry_reminder(JobFailure f) noexcept {
       return "Keep the summary to at most 120 words, and keep what the journal already holds.";
     case JobFailure::Truncated:
       return "Answer shorter: list unchanged keepsakes in \"keep\" by their id instead of writing them out.";
+    case JobFailure::Name:
+      return "The summary calls the Tarnished by a name. If they gave it themselves, put it in \"told_name\"; if not, "
+             "write no name for them.";
     case JobFailure::Empty:
     case JobFailure::Parse:
       return "Return only the JSON object, with exactly these keys.";
@@ -259,6 +187,7 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   if (finish == "length") return proto::Unexpected{JobFailure::Truncated};
   if (text.empty()) return proto::Unexpected{JobFailure::Empty};
   if (text.size() > kRawMax) return proto::Unexpected{JobFailure::Truncated};
+  const Hygiene hygiene{ctx.light, &ctx.banned, &ctx.aliases};
   const std::optional<json> parsed = parse(text);
   if (!parsed || depth(*parsed) > 6) return proto::Unexpected{JobFailure::Parse};
   const json& o = *parsed;
@@ -271,7 +200,7 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   Validated v;
   for (auto it = o.begin(); it != o.end(); ++it) {
     if (it.key() != "summary" && it.key() != "keep" && it.key() != "keepsakes" && it.key() != "told_name" &&
-        it.key() != "disposition_delta") {
+        it.key() != "disposition_delta" && it.key() != "feeling") {
       ++v.unknown_keys;
     }
   }
@@ -286,7 +215,7 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   const std::vector<std::string> all = sentences(o["summary"].get<std::string>());
   for (const std::string& s : all) {
     std::vector<std::string> caught;
-    if (unfit(s, ctx, caught)) {
+    if (unfit(s, hygiene, caught)) {
       ++v.dropped;
       if (!caught.empty()) v.light.push_back(light_catch(caught));
       continue;
@@ -312,8 +241,9 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   for (const CheckOffer& c : in.checks) offered.insert(c.key);
   std::uint32_t next = 1;
   for (const Keepsake& k : old.keepsakes) {
-    if (k.id.size() > 1)
-      next = std::max<std::uint32_t>(next, static_cast<std::uint32_t>(std::stoul(k.id.substr(1))) + 1);
+    std::uint32_t n = 0;  // "k12"'s number; an id of another form takes none
+    if (k.id.size() > 1) (void)std::from_chars(k.id.data() + 1, k.id.data() + k.id.size(), n);
+    if (n < 1'000'000'000) next = std::max(next, n + 1);
   }
   std::vector<Keepsake> out;
   for (const json& id : o["keep"]) {
@@ -351,14 +281,14 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
       t = t.substr(0, comma) + ".";
     }
     std::vector<std::string> caught;
-    if (unfit(t, ctx, caught)) {
+    if (unfit(t, hygiene, caught)) {
       ++v.dropped;
       if (!caught.empty()) v.light.push_back(light_catch(caught));
       continue;
     }
     k.text = t;
-    const std::string basis = item.value("basis", std::string("said"));
-    const std::string about = item.value("about", std::string("tarnished"));
+    const std::string basis = text_of(item, "basis", "said").value_or("?");  // of another kind: no word of the list
+    const std::string about = text_of(item, "about", "tarnished").value_or("?");
     if ((basis != "said" && basis != "seen" && basis != "heard") ||
         (about != "tarnished" && about != "self" && about != "world" && about != "other")) {
       ++v.dropped;
@@ -444,7 +374,7 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
     }
     // The model's two fields, from their closed lists (MEM §2.3, §3.6 step 6): a feeling off the list becomes calm, a
     // tag off it or past the second is removed, each counted; a rewrite that gives none keeps the ones it had.
-    if (const std::string e = string_at(item, "emotion"); listed(kKeepsakeEmotions, e)) {
+    if (const std::string e = text_of(item, "emotion").value_or(""); listed(kKeepsakeEmotions, e)) {
       k.emotion = e;
     } else if (!item.contains("emotion") && before != nullptr && !before->emotion.empty()) {
       k.emotion = before->emotion;
@@ -496,7 +426,16 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
       ++v.same_moment;
       continue;
     }
-    const double w = item.contains("weight") && item["weight"].is_number() ? item["weight"].get<double>() : 0.5;
+    // The weight as one of three words; the one the job showed for a keepsake leaves it as it was. A number, which the
+    // job took before, is read still.
+    const auto weighed = [&]() -> double {
+      const auto it = item.find("weight");
+      if (it != item.end() && it->is_number()) return it->get<double>();
+      const std::string word = it != item.end() && it->is_string() ? it->get<std::string>() : std::string();
+      if (before != nullptr && (word.empty() || word == weight_word(before->weight))) return before->weight;
+      return weight_of(word).value_or(0.5);
+    };
+    const double w = weighed();
     if (before != nullptr) {
       k.id = before->id;
       k.weight = round05(std::clamp(w, before->weight - 0.2, before->weight + 0.2));
@@ -560,7 +499,10 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   // 8. told_name: a name the Tarnished said in the persona's hearing.
   if (o["told_name"].is_string()) {
     const std::string n = clean(o["told_name"].get<std::string>());
-    const bool shape = !n.empty() && n.size() <= 16 && std::all_of(n.begin(), n.end(), [](char c) {
+    // Sixteen letters, as the game's own box takes them, not bytes: "Александр" is nine.
+    const auto letters = std::count_if(n.begin(), n.end(),
+                                       [](char c) { return (static_cast<unsigned char>(c) & 0xC0) != 0x80; });
+    const bool shape = !n.empty() && letters <= 16 && std::all_of(n.begin(), n.end(), [](char c) {
       return std::isalpha(static_cast<unsigned char>(c)) != 0 || c == ' ' || c == '\'' || c == '-' ||
              static_cast<unsigned char>(c) >= 0x80;
     });
@@ -568,7 +510,9 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
         std::any_of(in.lines.begin(), in.lines.end(), [&](const JobLine& l) { return l.player && whole(l.text, n); }) ||
         std::any_of(in.notes.begin(), in.notes.end(),
                     [&](const JobLine& l) { return l.overheard && l.player && whole(l.text, n); });
-    if (shape && said && lower(n) != "tarnished" && !(ctx.banned && ctx.banned(n))) {
+    // "null" or "none" written as text is no name, though the Tarnished may well have said "none".
+    const bool named = lower(n) != "tarnished" && lower(n) != "null" && lower(n) != "none";
+    if (shape && said && named && !(ctx.banned && ctx.banned(n))) {
       // Told once, it stays told: hearing it given to another later makes no hearsay of it.
       const bool told = j.told_name && !j.told_name_heard && lower(*j.told_name) == lower(n);
       j.told_name = n;
@@ -586,19 +530,37 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   if (!j.told_name && !ctx.character.empty()) {
     std::vector<std::string> safe;
     for (const std::string& s : sentences(j.summary)) {
-      if (whole(s, ctx.character)) {
+      if (calls_by(s, ctx.character)) {
         ++v.dropped;
       } else {
         safe.push_back(s);
       }
     }
+    // As step 5's: an answer that loses its summary here never wipes the journal; the next is asked for the name.
+    const bool lost = safe.empty() && !j.summary.empty();
+    if (lost || (!old.summary.empty() && safe.size() < kept.size() && safe.size() * 2 < all.size())) {
+      return proto::Unexpected{JobFailure::Name};
+    }
     j.summary = joined(safe);
-    std::erase_if(j.keepsakes, [&](const Keepsake& k) { return whole(k.text, ctx.character); });
+    std::erase_if(j.keepsakes, [&](const Keepsake& k) { return calls_by(k.text, ctx.character); });
   }
   // 9. Disposition: one step at most, clamped.
-  int delta = o["disposition_delta"].is_number_integer() ? o["disposition_delta"].get<int>() : 0;
+  std::int64_t delta = number_of(o, "disposition_delta", std::int64_t{0});
   if (delta < -1 || delta > 1) delta = 0;
-  j.disposition = static_cast<std::int8_t>(std::clamp(old.disposition + delta, -2, 2));
+  j.disposition = static_cast<std::int8_t>(std::clamp(old.disposition + static_cast<int>(delta), -2, 2));
+  // What the talk left it feeling (MEM §2.4): one clean sentence, or nothing. A job with no word of the Tarnished's in
+  // it (a talk of others, a sight) leaves what the last talk left, unless it says otherwise.
+  const std::string felt = text_of(o, "feeling").value_or("");
+  if (words(felt) < kFeelingLeast) {  // nothing, also as the text "null" or "None.", and the example's own "..."
+    if (!in.lines.empty()) j.feeling.clear();
+  } else {
+    std::vector<std::string> caught;
+    const bool bad = unfit(felt, hygiene, caught) || words(felt) > kFeelingWords ||
+                     (!j.told_name && !ctx.character.empty() && calls_by(felt, ctx.character));
+    if (!caught.empty()) v.light.push_back(light_catch(caught));
+    if (bad) ++v.dropped;
+    j.feeling = bad ? std::string() : felt;
+  }
   return v;
 }
 

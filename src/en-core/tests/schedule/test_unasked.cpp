@@ -1,11 +1,13 @@
 // What the game says for a character with no key pressed, and what EldenNet does about it (DESIGN §8.9, NPC §5.8), with
 // the shipped content in the game's own realm: a talk with one who calls out meanwhile goes on after the call; nothing
 // is asked of a model for one who calls again and again; and with no step of the journey read, nobody whose stage hangs
-// on one speaks first. Our own positions and times.
+// on one speaks first. A remark on a great foe's fall, by readings a little older than their steps, as in game. And
+// another character loaded in the same session. Our own positions and times.
 #include <doctest.h>
 
 #include <algorithm>
 #include <cstdint>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -32,14 +34,25 @@ struct Meeting {
   float dist = 3.0f;
   bool calls = false;      // the game speaks for them, unasked: its talk record names them, and its subtitle stands
   bool flags_read = true;  // every step read, and clear; else no frame comes
+  // The character loaded: its save's slot, its play time when the clock stood at 0, and the game's count of loads.
+  std::uint8_t slot = 3;
+  std::uint64_t played = 600000;
+  std::uint32_t loads = 7;
   std::size_t asked = 0;   // the model calls sent
+  std::string words;       // the newest one's
   std::vector<proto::RequestId> open;
   proto::PageId shown{};
 
   void feed(CoreInput in) {
     Outputs o = core.step(std::move(in), t);
     asked += o.requests.size();
-    for (const proto::LlmRequest& r : o.requests) open.push_back(r.id);
+    for (const proto::LlmRequest& r : o.requests) {
+      open.push_back(r.id);
+      const auto* chat = std::get_if<proto::ChatRequest>(&r.body);
+      if (chat == nullptr) continue;
+      words.clear();
+      for (const auto& m : chat->messages) words += std::string(m.joined()) + "\n";
+    }
     if (!o.ui.page || o.ui.page->id == shown) return;
     shown = o.ui.page->id;  // drawn at once
     feed(CoreInput{proto::UiEvent{proto::UiEvent::PageShown{shown, t}}});
@@ -49,14 +62,31 @@ struct Meeting {
     core.set_game_build("2.7.2.0-ww");
     feed(in(data_ready()));
     feed(CoreInput{proto::NetHealth{true}});
-    feed(in(playthrough_ready()));
+    enter();
+  }
+  void enter() {
+    feed(in(playthrough_ready(slot)));
     run(6000);  // past the gate's hold
     REQUIRE_FALSE(core.state().dormant);
+  }
+  // Back to the title, and in again.
+  void load(std::uint8_t of_slot, std::uint64_t with_played) {
+    row = 0;
+    run(1000);
+    for (const Mono end = t + 3000; t < end;) {
+      t += 250;
+      feed(in(title(t)));
+    }
+    slot = of_slot;
+    played = with_played;
+    ++loads;
+    enter();
   }
   void run(Mono ms) {
     for (const Mono end = t + ms; t < end;) {
       t += 250;
-      proto::WorldSnapshot s = world(t);
+      proto::WorldSnapshot s = world(t, played + t, loads);
+      s.player->save_slot = slot;
       s.player->handle = proto::ChrHandle{1};
       s.player->hp = proto::Meter{400, 400};
       s.ui.hud = proto::HudState::Default;
@@ -99,6 +129,20 @@ struct Meeting {
       e.chat = proto::ChatResult{};
       feed(CoreInput{e});
     }
+  }
+  // The Tarnished says one thing to them, hears the answer, and goes.
+  void talk() {
+    row = kSorcerer;
+    run(1000);
+    feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+    REQUIRE(talking());
+    words.clear();
+    feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"What brings you to this road?"}}});
+    run(2000);
+    REQUIRE(words.find("What brings you to this road?") != std::string::npos);
+    feed(CoreInput{proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, "", {}}}});
+    run(5000);
+    REQUIRE_FALSE(talking());
   }
   [[nodiscard]] bool talking() const { return core.conversation().state() != proto::ConvState::Closed; }
 };
@@ -176,4 +220,133 @@ TEST_CASE("unasked: a talk with one who calls on and on lasts, and every line se
     s.run(7000);
     CHECK(s.talking());
   }
+}
+
+TEST_CASE("unasked: another character is greeted, though they have played for hours less than the last one") {
+  constexpr std::uint64_t kHour = 3600000;
+  Meeting s;
+  s.played = 100 * kHour;
+  s.start();
+  s.row = kSorcerer;
+  s.run(12000);
+  REQUIRE(s.asked == 1);  // a greeting
+  SUBCASE("another") {
+    s.load(4, kHour);
+    s.row = kSorcerer;
+    s.run(12000);
+    CHECK(s.asked == 2);
+  }
+  SUBCASE("the same one again: greeted a moment ago") {
+    s.load(3, 100 * kHour);
+    s.row = kSorcerer;
+    s.run(12000);
+    CHECK(s.asked == 1);
+  }
+}
+
+TEST_CASE("unasked: what one character said to them is not remembered of another, loaded in the same session") {
+  constexpr const char* kNever = "You have never spoken with this Tarnished.";
+  constexpr const char* kLast = "Earlier, when you last spoke with the Tarnished";
+  Meeting s;
+  s.start();
+  s.talk();
+  CHECK(s.words.find(kNever) != std::string::npos);
+  CHECK(s.words.find(kLast) == std::string::npos);
+  SUBCASE("another") {
+    s.load(4, 3600000);
+    s.talk();
+    CHECK(s.words.find(kNever) != std::string::npos);
+    CHECK(s.words.find(kLast) == std::string::npos);
+  }
+  SUBCASE("the same one again") {
+    s.load(3, 900000);
+    s.talk();
+    CHECK(s.words.find(kNever) == std::string::npos);
+    CHECK(s.words.find(kLast) != std::string::npos);
+  }
+}
+
+namespace {
+
+// The sorcerer's remark on the fall of a great foe the Tarnished has fought for three minutes before them: the words of
+// its call. `late`: how much older than its step each snapshot is; `bar`: the name the foe's bar shows.
+std::string remark_on_a_fall(Mono late, std::int32_t bar) {
+  constexpr proto::ChrHandle kFoe{0x900};
+  Core core;
+  Mono t = 0;
+  std::vector<proto::LlmRequest> asked;
+  const auto feed = [&](CoreInput in) {
+    Outputs o = core.step(std::move(in), t);
+    asked.insert(asked.end(), o.requests.begin(), o.requests.end());
+  };
+  REQUIRE(core.load_content(builtin_content(), Realm::Game).empty());
+  core.set_game_build("2.7.2.0-ww");
+  feed(in(data_ready()));
+  feed(CoreInput{proto::NetHealth{true}});
+  feed(in(playthrough_ready()));
+  bool fight = false, fallen = false;
+  const auto run = [&](Mono ms) {
+    for (const Mono end = t + ms; t < end && !(fallen && !asked.empty());) {
+      t += 250;
+      proto::WorldSnapshot s = world(t);
+      s.mono_ms = t - late;
+      s.player->handle = proto::ChrHandle{1};
+      s.player->hp = proto::Meter{400, 400};
+      s.ui.hud = proto::HudState::Default;
+      s.ui.subtitles_on = true;
+      proto::FlagFrame frame;
+      frame.watch_version = core.watch_list().version;
+      frame.valid.set();
+      s.flags = frame;
+      proto::Chr c;
+      c.handle = proto::ChrHandle{kThem};
+      c.param = kSorcerer;
+      c.team = kFriend;
+      c.pos = {3, 0, 0};
+      c.dist_m = 3;
+      c.hp = proto::Meter{100, 100};
+      c.on_screen = true;
+      c.kind = 5;
+      if (t > 8000) (void)s.chars.try_push_back(c);
+      if (fight) {
+        c.handle = kFoe;
+        c.param = 1;
+        c.team = 6;
+        c.pos = {8, 0, 0};
+        c.dist_m = 8;
+        c.hp = proto::Meter{fallen ? 0u : 500u, 500};
+        c.dead = fallen;
+        (void)s.chars.try_push_back(c);
+        if (!fallen) {
+          proto::BossBar b;
+          b.handle = kFoe;
+          b.name_id = bar;
+          (void)s.boss.bars.try_push_back(b);
+          s.boss.active = true;
+        }
+      }
+      feed(in(s));
+      feed(CoreInput{CoreInput::Tick{}});  // as the core's thread does, in the same turn
+    }
+  };
+  run(35000);
+  fight = true;
+  run(180000);
+  asked.clear();
+  fallen = true;
+  run(20000);
+  REQUIRE(asked.size() == 1);
+  std::string all;
+  for (const auto& m : std::get<proto::ChatRequest>(asked[0].body).messages) all += m.joined() + "\n";
+  return all;
+}
+
+}  // namespace
+
+TEST_CASE("unasked: a remark on a great foe's fall has what they know of it, by readings older than their steps") {
+  constexpr std::int32_t kLord = 904750000;  // the bar of the lord of the castle near which they stand
+  const std::string told = remark_on_a_fall(0, kLord);
+  CHECK(told.find("the Tarnished just brought down a great foe") != std::string::npos);
+  CHECK(told != remark_on_a_fall(0, 7));  // a foe nobody has a word on
+  CHECK(told == remark_on_a_fall(5, kLord));
 }

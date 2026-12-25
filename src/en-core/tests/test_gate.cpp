@@ -193,16 +193,46 @@ TEST_CASE("a gap between snapshots longer than 1,000 ms starts the hold again") 
   CHECK(k.clean_since() == Mono{9000});
 }
 
-TEST_CASE("a gap snapshot closes the gate and restarts the hold") {
+TEST_CASE("a lost reading closes the gate only once more than 1,000 ms went unseen (WHY§1840)") {
+  const auto lost_before = [](Mono t) {
+    auto s = world(t);
+    s.gap = true;
+    return s;
+  };
   Gate g;
   for (Mono t = 0; t <= 5000; t += 250) g.step(world(t));
   REQUIRE(g.open());
-  auto s = world(5250);
-  s.gap = true;
-  CHECK(g.step(s));
-  CHECK(g.why() == Unclean::Gap);
-  g.step(world(5500));
-  CHECK(g.clean_since() == Mono{5500});
+  SUBCASE("within it the next reading is judged on what it says") {
+    CHECK_FALSE(g.step(lost_before(5500)));
+    CHECK_FALSE(g.step(lost_before(6500)));  // 1,000 ms exactly
+    CHECK(g.open());
+    CHECK(g.why() == Unclean::None);
+    CHECK(g.clean_since() == Mono{0});
+    auto s = lost_before(7000);  // company came in the moment that was not seen: closed at once, for that
+    s.session.player_set_len = 2;
+    CHECK(g.step(s));
+    CHECK(g.why() == Unclean::NotSolo);
+    CHECK_FALSE(g.gap_alone());
+  }
+  SUBCASE("past it the gate closes, and the hold starts again") {
+    CHECK(g.step(lost_before(6001)));
+    CHECK(g.why() == Unclean::Gap);
+    g.step(world(6250));
+    CHECK(g.clean_since() == Mono{6250});
+  }
+  SUBCASE("the hold before an opening takes it the same way") {
+    Gate h;
+    for (Mono t = 0; t <= 2000; t += 250) h.step(world(t));
+    h.step(lost_before(2500));
+    CHECK(h.clean_since() == Mono{0});
+    for (Mono t = 2750; t <= 5000; t += 250) h.step(world(t));
+    CHECK(h.open());
+  }
+  SUBCASE("the first reading of all has none before it") {
+    Gate h;
+    h.step(lost_before(0));
+    CHECK(h.why() == Unclean::Gap);
+  }
 }
 
 TEST_CASE("a closure caused by a gap alone is remembered until the gate opens or another clause fails (S14.1.q)") {
@@ -220,36 +250,37 @@ TEST_CASE("a closure caused by a gap alone is remembered until the gate opens or
   SUBCASE("a gap closes it; the clean snapshots of the hold keep the memory; the opening clears it") {
     Gate g = opened();
     CHECK_FALSE(g.gap_alone());
-    g.step(gap(5250));
+    g.step(gap(6250));
     CHECK(g.gap_alone());
-    for (Mono t = 5500; t < 10500; t += 250) g.step(world(t));
+    for (Mono t = 6500; t < 11500; t += 250) g.step(world(t));
     CHECK_FALSE(g.open());
     CHECK(g.gap_alone());
-    g.step(world(10500));
+    g.step(world(11500));
     CHECK(g.open());
     CHECK_FALSE(g.gap_alone());
   }
   SUBCASE("a second gap during the hold keeps it") {
     Gate g = opened();
-    g.step(gap(5250));
-    g.step(world(5500));
-    g.step(gap(5750));
+    g.step(gap(6250));
+    g.step(world(6500));
+    g.step(gap(7750));
+    CHECK(g.why() == Unclean::Gap);
     CHECK(g.gap_alone());
   }
   SUBCASE("another clause failing during the hold ends it, and a later gap does not bring it back") {
     Gate g = opened();
-    g.step(gap(5250));
-    auto s = world(5500);
+    g.step(gap(6250));
+    auto s = world(6500);
     s.session.player_set_len = 2;
     g.step(s);
     CHECK(g.why() == Unclean::NotSolo);
     CHECK_FALSE(g.gap_alone());
-    g.step(gap(5750));
+    g.step(gap(7750));
     CHECK_FALSE(g.gap_alone());
   }
   SUBCASE("a gap on a snapshot that fails another clause too is not a gap alone") {
     Gate g = opened();
-    auto s = gap(5250);
+    auto s = gap(6250);
     s.session.anticheat = true;
     g.step(s);
     CHECK(g.why() == Unclean::Gap);  // the first clause that fails names the closing
@@ -258,12 +289,77 @@ TEST_CASE("a closure caused by a gap alone is remembered until the gate opens or
   SUBCASE("a gap while it was closed for another reason, and a failed session") {
     Gate g;
     g.step(world(0));
-    g.step(gap(250));  // closed from the start: the hold, not the gap, keeps it shut
+    g.step(gap(1250));  // closed from the start: the hold, not the gap, keeps it shut
     CHECK_FALSE(g.gap_alone());
     Gate h = opened();
-    h.step(gap(5250));
+    h.step(gap(6250));
+    REQUIRE(h.gap_alone());
     h.session_failed_now();
     CHECK_FALSE(h.gap_alone());
+  }
+}
+
+TEST_CASE("readings that stop shut the gate after 5,000 ms, as a gap does; one shut for another reason keeps it") {
+  const auto opened = [] {
+    Gate g;
+    for (Mono t = 0; t <= 5000; t += 250) g.step(world(t));
+    REQUIRE(g.open());
+    return g;
+  };
+  SUBCASE("open: shut at 5,000 ms and not before, once, and open again after the whole hold") {
+    Gate g = opened();
+    CHECK_FALSE(g.silence(4000));  // a tick's time before the last snapshot's
+    CHECK_FALSE(g.silence(5000 + kGateSilenceMs - 1));
+    CHECK(g.open());
+    CHECK(g.silence(5000 + kGateSilenceMs));
+    CHECK_FALSE(g.open());
+    CHECK(g.why() == Unclean::Gap);
+    CHECK(g.gap_alone());  // a conversation holds through it (S14.1.q)
+    CHECK_FALSE(g.silence(60000));
+    g.step(world(60000));
+    CHECK(g.why() == Unclean::None);
+    CHECK(g.gap_alone());
+    for (Mono t = 60250; t < 65000; t += 250) g.step(world(t));
+    CHECK_FALSE(g.open());
+    CHECK(g.step(world(65000)));
+    CHECK(g.open());
+    CHECK_FALSE(g.gap_alone());
+  }
+  SUBCASE("what the first reading after it shows counts at once: others came meanwhile") {
+    Gate g = opened();
+    g.silence(10000);
+    auto s = world(10100);
+    s.session.player_set_len = 2;
+    g.step(s);
+    CHECK(g.why() == Unclean::NotSolo);
+    CHECK_FALSE(g.gap_alone());
+  }
+  SUBCASE("in its hold: the hold starts again, and nothing is a gap alone, for it was never open") {
+    Gate g;
+    g.step(world(0));
+    CHECK_FALSE(g.silence(5000));
+    CHECK(g.why() == Unclean::Gap);
+    CHECK_FALSE(g.clean_since());
+    CHECK_FALSE(g.gap_alone());
+  }
+  SUBCASE("a loading screen in which no reading comes stays a loading screen, and a start before the first is none") {
+    Gate g = opened();
+    auto s = world(5250);
+    s.life.main_player = false;
+    s.life.screen = proto::Screen::Loading;
+    CHECK(g.step(s));
+    CHECK_FALSE(g.silence(60000));
+    CHECK(g.why() == Unclean::Loading);
+    CHECK_FALSE(g.gap_alone());
+    Gate none;
+    CHECK_FALSE(none.silence(60000));
+    CHECK(none.why() == Unclean::Loading);
+  }
+  SUBCASE("a failed session stays that") {
+    Gate g = opened();
+    g.session_failed_now();
+    CHECK_FALSE(g.silence(60000));
+    CHECK(g.why() == Unclean::SessionFailed);
   }
 }
 

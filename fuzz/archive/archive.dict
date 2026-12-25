@@ -1,0 +1,8 @@
+# Runs copied from before: 0xFF, the length, how far back (fuzz_archive.cpp).
+one_back="\xff\x02\x00\x00\x00"
+long_one_back="\xff\x11\x01\x00\x00"
+past_the_longest="\xff\x12\x01\x01\x00"
+far="\xff\x08\x00\x00\x80"
+short="\xff\x02\x00\x7f\x00"
+line="ELDENNET "
+number=" t=1000"

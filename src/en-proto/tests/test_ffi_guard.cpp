@@ -13,7 +13,7 @@ namespace {
 
 constexpr std::array kAll = {Component::DllMain,      Component::Task,      Component::Present, Component::Overlay,
                              Component::LlmTransport, Component::LlmWorker, Component::Tools,
-                             Component::Launcher};
+                             Component::Launcher,     Component::Voice};
 
 void clear_all() {
   for (const Component c : kAll) clear_trip(c);

@@ -71,22 +71,30 @@ std::vector<std::string> texts_at(const nlohmann::json& record, std::string_view
 void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::vector<ContentError>& errors,
                           std::vector<ContentError>& warnings) {
   // PL5's prompt-facing fields, and the stages' texts that render (NPC §3.1, §7.3).
-  constexpr std::array<std::string_view, 20> kFacing = {
+  constexpr std::array<std::string_view, 22> kFacing = {
       "public.summary",   "public.appearance", "public.role",      "private.personality", "private.honesty",
       "private.claims",   "private.seeks",     "private.ties",     "voice.cadence",       "voice.diction",
       "voice.deflection", "voice.tics",        "subjects",         "stirs",               "instructions",
       "address_forms",    "title",  // the title renders in block 2 (O196)
       "public.what_they_are", "private.allegiance",  // blocks 2 and 3 (O193)
-      "private.ground"};                              // block 3, a character's `home` (NPC §4.5)
+      "private.ground",                               // block 3, a character's `home` (NPC §4.5)
+      "voice.style",          "voice.examples"};      // block 4; the examples alone are lines to be said
   // A stage's Journey line and title are the player's to read (S14.3.d), held to the same words as the rest; its
   // summary is read by the decisions of NPC §9.2.
   constexpr std::array<std::string_view, 9> kStageFacing = {"identity", "where",   "mood",          "gist",
                                                             "road",     "journey", "journey_title", "journey_fell",
                                                             "summary"};
-  constexpr std::array<std::string_view, 5> kNoQuotes = {"voice.cadence", "voice.diction", "voice.deflection",
-                                                         "private.claims", "instructions"};
-  constexpr std::array<std::string_view, 7> kEffectFields = {"voice.cadence",      "voice.diction",  "voice.deflection",
-                                                             "public.summary",     "public.appearance",
+  // And what a stage makes of the persona itself (`[stages.self]`): in the prompt in the persona's own fields' stead.
+  constexpr std::array<std::string_view, 14> kSelfFacing = {
+      "self.what_they_are", "self.role",    "self.appearance", "self.personality", "self.claims", "self.seeks",
+      "self.cadence",       "self.diction", "self.deflection", "self.tics",        "self.style",  "self.examples",
+      "self.allegiance",    "self.subjects"};
+  constexpr std::array<std::string_view, 5> kSelfNoQuotes = {"self.cadence", "self.diction", "self.deflection", "self.claims",
+                                                             "self.style"};
+  constexpr std::array<std::string_view, 6> kNoQuotes = {"voice.cadence", "voice.diction",  "voice.deflection",
+                                                         "voice.style",   "private.claims", "instructions"};
+  constexpr std::array<std::string_view, 8> kEffectFields = {"voice.cadence",       "voice.diction",  "voice.deflection",
+                                                             "voice.style",         "public.summary", "public.appearance",
                                                              "private.personality", "instructions"};
   // PL6's known words beside a profile's own: the public ones, and those of every persona's name (O196), as KN8 has it.
   std::vector<std::string> known = public_words(pack);
@@ -156,18 +164,33 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
         for (const std::string_view field : kStageFacing) {
           for (const std::string& t : texts_at((*rs)[i], field)) check(t, field);
         }
+        for (const std::string_view field : kSelfFacing) {
+          for (const std::string& t : texts_at((*rs)[i], field)) check(t, field);
+        }
+        for (const std::string_view field : kSelfNoQuotes) {
+          for (const std::string& t : texts_at((*rs)[i], field)) {
+            if (!has_quote(t)) continue;
+            hard.push_back(ContentError{p.file, i < p.stages.size() ? p.stages[i].line : 0,
+                                        "stages[" + std::to_string(i) + "]." + std::string(field) +
+                                            ": a quoted sample line (PL5; NPC §3.3)"});
+          }
+        }
         if (const auto in = (*rs)[i].find("where_in"); in != (*rs)[i].end()) {
           for (const nlohmann::json& w : *in) check(w.value("where", std::string()), "where_in");
         }
       }
     }
+    const auto there = [&](const std::string& t, const std::string& at, std::size_t line) {
+      if (banned(t)) hard.push_back(ContentError{p.file, line, "presence." + at + ": holds a banned word (PL5)"});
+      if (has_quote(t)) {
+        hard.push_back(ContentError{p.file, line, "presence." + at + ": a quoted sample line (PL5; NPC §3.3)"});
+      }
+    };
+    if (p.presence && !p.presence->where.empty()) there(p.presence->where, "where", p.presence->line);
     if (p.presence && p.presence->visits) {  // what a visit puts in block 7 and its task
       const Visits& v = *p.presence->visits;
       const auto check = [&](const std::string& t, const std::string& at, std::size_t line) {
-        if (banned(t)) hard.push_back(ContentError{p.file, line, "presence.visits." + at + ": holds a banned word (PL5)"});
-        if (has_quote(t)) {
-          hard.push_back(ContentError{p.file, line, "presence.visits." + at + ": a quoted sample line (PL5; NPC §3.3)"});
-        }
+        there(t, "visits." + at, line);
       };
       check(v.where, "where", v.line);
       for (std::size_t i = 0; i < v.moments.size(); ++i) {
@@ -189,27 +212,32 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
         }
       }
     }
-    // PL4: no two subjects of one profile share four words in a row.
-    const std::vector<std::string> subjects = texts_at(p.record, "subjects");
-    for (std::size_t j = 1; j < subjects.size(); ++j) {
-      if (std::any_of(subjects.begin(), subjects.begin() + static_cast<std::ptrdiff_t>(j),
-                      [&](const std::string& s) { return wording::share_four(s, subjects[j]); })) {
-        hard.push_back(ContentError{p.file, 0, "subjects[" + std::to_string(j) +
-                                                  "]: shares four words in a row with an earlier one (PL4)"});
+    // PL4: no two subjects of one profile share four words in a row, nor two of one stage's own; and subjects and stirs
+    // are noun phrases: no sentence's end, no question, no quotation, no imperative.
+    const auto phrases = [&](const nlohmann::json& of, std::string_view field, const std::string& at) {
+      const std::vector<std::string> list = texts_at(of, field);
+      for (std::size_t j = 1; field.ends_with("subjects") && j < list.size(); ++j) {
+        if (std::any_of(list.begin(), list.begin() + static_cast<std::ptrdiff_t>(j),
+                        [&](const std::string& t) { return wording::share_four(t, list[j]); })) {
+          hard.push_back(ContentError{p.file, 0, at + std::string(field) + "[" + std::to_string(j) +
+                                                    "]: shares four words in a row with an earlier one (PL4)"});
+        }
       }
-    }
-    // PL4: subjects and stirs are noun phrases: no sentence's end, no question, no quotation, no imperative.
-    for (const std::string_view field : {std::string_view("subjects"), std::string_view("stirs")}) {
-      for (const std::string& t : texts_at(p.record, field)) {
+      for (const std::string& t : list) {
         const char last = t.empty() ? ' ' : t.back();
         const std::vector<std::string> words = lint_words(t);
         const bool imperative = std::any_of(words.begin(), words.end(), [](const std::string& w) {
           return std::find(kImperatives.begin(), kImperatives.end(), w) != kImperatives.end();
         });
         if (last == '.' || last == '!' || t.find('?') != std::string::npos || has_quote(t) || imperative) {
-          hard.push_back(ContentError{p.file, 0, std::string(field) + ": must be a noun phrase (PL4)"});
+          hard.push_back(ContentError{p.file, 0, at + std::string(field) + ": must be a noun phrase (PL4)"});
         }
       }
+    };
+    phrases(p.record, "subjects", "");
+    phrases(p.record, "stirs", "");
+    if (const auto rs = p.record.find("stages"); rs != p.record.end() && rs->is_array()) {
+      for (std::size_t i = 1; i < rs->size(); ++i) phrases((*rs)[i], "self.subjects", "stages[" + std::to_string(i) + "].");
     }
   }
 }
@@ -241,12 +269,13 @@ void lint_identity_blocks(const ContentPack& pack, const DialoguePrompt& prompt,
                            "comes to about " + std::to_string(*tokens) + " tokens, past its cap of " + std::to_string(cap)};
         (strict ? errors : warnings).push_back(std::move(e));
       }
-      // Block 4, the voice, is never trimmed either (NPC §7.3): held to its cap as block 2 is, once (it has no stage).
-      if (i != 0) continue;
+      // Block 4, the voice, is never trimmed either (NPC §7.3): held to its cap as block 2 is, once, and again at each
+      // stage that sets a self of its own.
+      if (i != 0 && !p.stages[i].self) continue;
       const auto voice = prompt.block_tokens(c, Block::Voice);
       if (voice && *voice > kBlocks[kVoice].cap) {
-        ContentError e{p.file, 0,
-                       "voice: block 4 (the register, the voice fields and the instructions) comes to about " +
+        ContentError e{p.file, i == 0 ? 0 : p.stages[i].line,
+                       (i == 0 ? std::string() : at + ".self: ") + "voice: block 4 (the register, the voice fields and the instructions) comes to about " +
                            std::to_string(*voice) + " tokens, past its cap of " + std::to_string(kBlocks[kVoice].cap)};
         (strict ? errors : warnings).push_back(std::move(e));
       }
@@ -260,11 +289,9 @@ void lint_unasked_tasks(const ContentPack& pack, const DialoguePrompt& prompt, s
   for (const Persona& p : pack.personas) {
     const PersonaRow* row = pack.row(p.id);
     const bool strict = p.origin == ContentOrigin::Shipped || (row != nullptr && row->test_only);
-    std::vector<std::string> subjects;
-    if (const auto s = p.record.find("subjects"); s != p.record.end() && s->is_array()) {
-      for (const auto& x : *s) {
-        if (x.is_string()) subjects.push_back(x.get<std::string>());
-      }
+    std::vector<std::string> subjects = texts_at(p.record, "subjects");
+    for (const PersonaStage& st : p.stages) {
+      if (st.self && st.self->subjects) subjects.insert(subjects.end(), st.self->subjects->begin(), st.self->subjects->end());
     }
     if (subjects.empty()) subjects.emplace_back();  // "A moment passes."
     const nlohmann::json* stages = nullptr;
@@ -305,6 +332,10 @@ void lint_unasked_tasks(const ContentPack& pack, const DialoguePrompt& prompt, s
     measure(OwnMotive::Answer, "", "", "answer", "a speaker with a long, long name");
     measure(OwnMotive::GreetNpc, "", "", "greet_npc", "a speaker with a long, long name");
     measure(OwnMotive::SawKill, "", "", "saw_kill", "a speaker with a long, long name");
+    if (p.presence && p.presence->by == Presence::By::Grace) {  // what she is told of where she comes (core_own.cpp)
+      measure(OwnMotive::Visit, "", "", "a land kept for her", late_land_line("a land with a long, long name"));
+      measure(OwnMotive::Visit, "", "", "a fall kept for her", late_fall_line("a foe with a long, long name"));
+    }
     if (p.presence && p.presence->by == Presence::By::Tarnished) {
       measure(OwnMotive::NewLand, "", "", "new_land", "a land with a long, long name");
       measure(OwnMotive::TalkEnded, "", "", "talk_ended", "a speaker with a long, long name");

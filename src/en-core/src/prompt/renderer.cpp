@@ -1,7 +1,9 @@
 // The dialogue prompt's renderer (NPC §7.1 to §7.3): dialogue_prompt.hpp has the rules, README.md here the data's
 // names. Every en-prompt error is caught here and answered as a PromptError: a failed render sends nothing.
 #include <algorithm>
+#include <array>
 #include <exception>
+#include <limits>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -9,6 +11,7 @@
 #include <vector>
 
 #include "en/core/dialogue_prompt.hpp"
+#include "en/core/own_harm.hpp"
 #include "en/prompt/environment.hpp"
 #include "en/prompt/messages.hpp"
 #include "en/prompt/source.hpp"
@@ -157,16 +160,36 @@ json strings(const std::vector<std::string>& v) {
   return out;
 }
 
-// Block 7's knowledge lines by certainty (MEM §5.5), each group in the selection's order: the `always` lines first.
+// Block 7's knowledge lines by certainty (MEM §5.5), the one that best meets the talk last, next to the Tarnished's
+// line: in each group the `always` lines, then the talk's from the least to the best (the selection gives the best
+// first); and the group that holds the best of all goes last (`kb.groups`, as the template prints them).
 void regroup_knowledge(json& d) {
-  json know = json::array(), heard = json::array(), believe = json::array();
-  for (const json& l : d["kb"]["lines"]) {
+  struct Group {
+    const char* name;
+    json lines = json::array();
+    std::size_t always = 0;                                      // how many of them stand whatever is said
+    std::size_t best = std::numeric_limits<std::size_t>::max();  // the place of the talk's best line of them
+  };
+  std::array<Group, 3> groups = {{{.name = "know"}, {.name = "heard"}, {.name = "believe"}}};
+  const json& lines = d["kb"]["lines"];
+  for (std::size_t i = 0; i < lines.size(); ++i) {
+    const json& l = lines[i];
     const std::string c = l["certainty"].get<std::string>();
-    (c == "fact" ? know : c == "belief" ? believe : heard).push_back(l["text"]);
+    Group& g = groups[c == "fact" ? 0 : c == "belief" ? 2 : 1];
+    g.lines.insert(g.lines.begin() + static_cast<std::ptrdiff_t>(g.always), l["text"]);
+    if (l["topic"].get<bool>()) {
+      g.best = std::min(g.best, i);
+    } else {
+      ++g.always;
+    }
   }
-  d["kb"]["know"] = std::move(know);
-  d["kb"]["heard"] = std::move(heard);
-  d["kb"]["believe"] = std::move(believe);
+  for (const Group& g : groups) d["kb"][g.name] = g.lines;
+  std::stable_sort(groups.begin(), groups.end(), [](const Group& a, const Group& b) { return a.best > b.best; });
+  json order = json::array();
+  for (Group& g : groups) {
+    if (!g.lines.empty()) order.push_back({{"held", g.name}, {"lines", std::move(g.lines)}});
+  }
+  d["kb"]["groups"] = std::move(order);
 }
 
 json standing(const Standing& s) {
@@ -226,6 +249,43 @@ std::uint32_t tokens_of(const std::vector<prompt::Message>& messages) {
 // Seamster"), which block 2's clause names apart, so it is dropped when the name ends with it (compared without regard
 // to ASCII case, spaces trimmed) after a space or a comma. A name that is only the title, or one the strip would leave
 // empty, stays whole; so does every name of a persona with no title.
+// Whether a line is a greeting, thanks or a leave-taking and nothing more: at most eight words, no question, each word
+// one of these or of the persona's own name.
+bool only_courtesy(std::string_view line, std::string_view name) {
+  static constexpr std::array<std::string_view, 48> kWords = {
+      "hello", "hi", "hey", "greetings", "greeting", "hail", "salutations", "good", "morning", "day", "afternoon",
+      "evening", "night", "well", "met", "again", "farewell", "goodbye", "bye", "until", "next", "time", "then", "now",
+      "for", "later", "see", "you", "soon", "take", "care", "be", "safe", "thanks", "thank", "thee", "kindly", "very",
+      "much", "so", "my", "friend", "sir", "lady", "old", "there", "to", "and"};
+  static constexpr std::array<std::string_view, 15> kSays = {  // one of these must be there: "so be it then" is none
+      "hello", "hi", "hey", "greetings", "hail", "salutations", "morning", "evening", "afternoon", "night", "farewell",
+      "goodbye", "bye", "thanks", "thank"};
+  const auto words_of = [](std::string_view s) {
+    std::vector<std::string> out(1);
+    for (const char c : s) {
+      if ((c >= 'a' && c <= 'z') || static_cast<unsigned char>(c) >= 0x80) {
+        out.back() += c;
+      } else if (c >= 'A' && c <= 'Z') {
+        out.back() += static_cast<char>(c - 'A' + 'a');
+      } else if (!out.back().empty() && c != '\'') {
+        out.emplace_back();
+      }
+    }
+    if (out.back().empty()) out.pop_back();
+    return out;
+  };
+  if (line.find_first_of("?0123456789") != std::string_view::npos) return false;
+  const std::vector<std::string> words = words_of(line), own = words_of(name);
+  const auto among = [](const auto& list, const std::string& w) {
+    return std::find(list.begin(), list.end(), w) != list.end();
+  };
+  return !words.empty() && words.size() <= 8 &&
+         std::all_of(words.begin(), words.end(),
+                     [&](const std::string& w) { return among(kWords, w) || among(own, w); }) &&
+         (std::any_of(words.begin(), words.end(), [&](const std::string& w) { return among(kSays, w); }) ||
+          line.find("ell met") != std::string_view::npos || line.find("ee you") != std::string_view::npos);
+}
+
 std::string name_alone(std::string_view name, const json& title) {
   const auto trimmed = [](std::string_view s) {
     while (!s.empty() && s.front() == ' ') s.remove_prefix(1);
@@ -259,6 +319,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   Reader r(*context.record, persona);
   json p;
   p["identity"] = r.text("stage.identity");
+  // Whether that field gives a name itself ("You are …"); one that only describes gets the name before it (O254).
+  p["identity_names"] = p["identity"].is_string() && p["identity"].get_ref<const std::string&>().starts_with("You are ");
   p["title"] = r.text("title", true);  // O196: block 2 tells the model it is a title, not part of the name
   p["role"] = r.text("public.role", true);
   p["summary"] = r.text("public.summary");
@@ -272,6 +334,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   p["ties"] = r.texts("private.ties");
   p["allegiance"] = r.text("private.allegiance", true);  // O193: block 3, as it would say it to a stranger
   p["ground"] = r.text("private.ground", true);  // a character's `home` (NPC §4.5); a persona's place is its stage's
+  p["style"] = r.text("voice.style");
+  p["examples"] = r.texts("voice.examples");
   p["cadence"] = r.text("voice.cadence");
   p["diction"] = r.text("voice.diction");
   p["deflection"] = r.text("voice.deflection");
@@ -322,16 +386,20 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   }
   d["pronoun"] = pr;
   d["possessive"] = possessive;
-  d["words_max"] = std::clamp<std::int64_t>(words.value_or(40), 10, 60);
+  const Passage* passage = context.unasked == nullptr ? context.passage : nullptr;
+  const std::int64_t words_max = std::clamp<std::int64_t>(words.value_or(40), 10, 60);
+  d["words_max"] = passage != nullptr ? words_for(*passage, static_cast<std::uint16_t>(words_max)) : words_max;
+  d["passage"] = passage != nullptr ? passage->text() : std::string();
   d["standing"] = {{"tied", standing(context.tied)}, {"land", standing(context.land)}};
   d["earlier"] = turns(context.earlier);
   d["earlier_moved_on"] = context.earlier_moved_on;
   d["history"] = turns(context.history);
   // Block 8's parts (memory.hpp), each keepsake with its weight and protection for the trim (MEM §4.4).
   json tarnished = {{"shown", context.tarnished != nullptr}, {"looks", ""}, {"facts", json::array()},
-                    {"disposition", ""},
+                    {"disposition", ""},     {"feeling", ""},
                     {"lived", json::array()},
-                    {"summary", ""},  {"seen", json::array()},    {"proved", json::array()},
+                    {"summary", ""},  {"settled", json::array()},
+                    {"seen", json::array()}, {"proved", json::array()},
                     {"said", json::array()}, {"heard", json::array()}, {"others", json::array()},
                     {"spoken", false}};
   if (const TarnishedBlock* t = context.tarnished) {
@@ -339,8 +407,10 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
     tarnished["spoken"] = t->spoken;
     tarnished["facts"] = t->facts;
     tarnished["disposition"] = t->disposition;
+    tarnished["feeling"] = t->feeling;
     tarnished["lived"] = t->lived;
     tarnished["summary"] = t->summary;
+    tarnished["settled"] = t->settled;
     const auto lines = [](const std::vector<TarnishedBlock::Line>& g) {
       json a = json::array();
       for (const auto& l : g) {
@@ -384,14 +454,21 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
     if (!n.empty() && just_now.size() < 3) just_now.push_back(n);
   }
   d["scene"] = {{"place", s.place},    {"time_word", s.time_word}, {"weather_word", s.weather_word},
-                {"nearby", nearby},    {"tarnished", s.tarnished}, {"just_now", just_now},
-                {"you_now", s.you_now}};
+                {"nearby", nearby},    {"tarnished", s.tarnished}, {"before", s.before},
+                {"just_now", just_now}, {"you_now", s.you_now}};
   json recap = json::array();
   const std::size_t from = context.recap.size() > 3 ? context.recap.size() - 3 : 0;
   for (std::size_t i = from; i < context.recap.size(); ++i) {
     if (!context.recap[i].empty()) recap.push_back(context.recap[i]);
   }
   d["recap"] = recap;
+  // Lines that only greet, thank or take leave take nothing for granted, so block 11 leaves the Recall ask out
+  // (the owner's reading of the prompts, 2026-12-25; O181).
+  d["pleasantry"] = !context.recap.empty() &&
+                    std::all_of(context.recap.begin(), context.recap.end(),
+                                [&](const std::string& l) { return only_courtesy(l, context.name); });
+  // One that speaks of ending or hurting themselves comes before everything else of the turn (own_harm.hpp).
+  d["earnest"] = std::any_of(context.recap.begin(), context.recap.end(), speaks_of_own_harm);
   // Block 11 carries one tic note at most, the newest (WHY§388): the tally's `spent`, else the last tic at its cap.
   const auto at_cap = [&](std::size_t i) {
     return i < tics.size() && i < context.tally.tics.size() && context.tally.tics[i] >= tic_caps[i];
@@ -407,6 +484,29 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   json spent = json::array();
   if (newest) spent.push_back(tics[*newest]);
   d["spent_tics"] = spent;
+  // The persona's ready-made words are lent on a turn, never shown in a standing block (the owner's test, 2026-12-25:
+  // offered there as "may", an opener came in nearly every reply): an opener on one turn in five, a saying on one in
+  // eight and once a talk, never both, and none for a line of the persona's own or one that has a passage to tell.
+  const auto spoken = static_cast<std::uint32_t>(
+      std::count_if(context.history.begin(), context.history.end(),
+                    [](const Turn& t) { return t.who == Turn::Who::Persona; }));
+  const auto on = [&](std::uint32_t every, std::uint32_t step) {
+    return (context.talk * step + spoken) % every == every - 1;
+  };
+  const json& openers = d["persona"]["openers"];  // the record moved there above
+  const LintTally& tally = context.tally;
+  d["lent_opener"] = nullptr;
+  d["lent_saying"] = nullptr;
+  if (context.unasked == nullptr && passage == nullptr) {
+    if (!openers.empty() && (!tally.opener || tally.since_opener >= 2) && on(5, 3)) {
+      std::size_t i = (context.talk + spoken / 5) % openers.size();
+      if (tally.opener && *tally.opener == i) i = (i + 1) % openers.size();
+      d["lent_opener"] = openers[i];
+    } else if (!tics.empty() && on(8, 5) &&
+               std::all_of(tally.tics.begin(), tally.tics.end(), [](std::uint8_t n) { return n == 0; })) {
+      d["lent_saying"] = tics[context.talk % tics.size()];
+    }
+  }
   d["reminder"] = std::string(reminder_name(context.reminder));
   d["actions_block"] = "";  // the seams for actions (DESIGN §13): empty in v1
   d["actions_tail"] = "";
@@ -557,7 +657,10 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
     for (std::size_t i = 0; i < kBlockCount; ++i) render_block(i);
     const auto assembled = [&] {
       std::vector<prompt::Message> all;
-      for (const auto& b : blocks) all.insert(all.end(), b.begin(), b.end());
+      for (const Block at : kPromptOrder) {
+        const std::vector<prompt::Message>& b = blocks[static_cast<std::size_t>(at)];
+        all.insert(all.end(), b.begin(), b.end());
+      }
       return prompt::merge_same_role(std::move(all));
     };
     PromptReport report;
@@ -652,7 +755,8 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
     for (std::size_t i = 0; i < kBlockCount; ++i) {
       // An own line's task block has its own cap (NPC §7.8).
       const std::uint32_t cap = own && kBlocks[i].block == Block::Task ? kUnaskedCap
-                                : kBlocks[i].cap + (kBlocks[i].block == Block::Voice ? note_room : 0);
+                                : kBlocks[i].cap + (kBlocks[i].block == Block::Voice ? note_room : 0) +
+                                      (kBlocks[i].block == Block::Task && context.passage != nullptr ? kPassageRoom : 0);
       report.blocks[i] = BlockReport{kBlocks[i].block, tokens[i], tokens[i] > cap};
     }
     for (const prompt::Message& m : all) report.prompt.messages.push_back(to_proto(m));

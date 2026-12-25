@@ -46,10 +46,10 @@ bool inside(const fs::path& p) {
   return true;
 }
 
-constexpr std::array<std::string_view, 21> kStepKinds = {
+constexpr std::array<std::string_view, 22> kStepKinds = {
     "open",        "say",    "wait",    "esc",    "skip", "move", "expect", "flags",    "restart",
     "native_talk", "strike", "ng_plus", "reload", "kill", "load", "choose", "wait_jobs", "slay",
-    "unasked",     "attack", "fell"};
+    "unasked",     "attack", "fell",    "game_lines"};
 
 }  // namespace
 
@@ -140,12 +140,13 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
   if (s.param == 0) return proto::Unexpected{std::string("world.param, the persona's invented row, is needed")};
   const toml::array* steps = root["step"].as_array();
   if (steps == nullptr || !steps->is_array_of_tables()) return proto::Unexpected{std::string("the scenario needs [[step]]s")};
-  constexpr std::array<std::string_view, 33> kStep = {
+  constexpr std::array<std::string_view, 36> kStep = {
       "do",       "text",          "ms",           "distance_m",  "state",    "box",    "ended",
       "last_npc", "toast",         "npc_lines",    "player_lines", "failures", "deflections",
       "regenerations", "cancels",  "note",         "at",          "flags",    "prompt_has",
       "prompt_lacks",  "name_prefixes", "who",     "pt",          "choice",   "mode",   "fact",
-      "audience", "motive",        "subject",      "other",       "to",       "heard",  "heard_to"};
+      "audience", "motive",        "subject",      "other",       "to",       "heard",  "heard_to",
+      "leaves",   "ahead",         "told"};
   for (std::size_t i = 0; i < steps->size(); ++i) {
     const toml::table& t = *steps->get(i)->as_table();
     const std::string where = "step[" + std::to_string(i) + "]";
@@ -159,10 +160,12 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
     if (k == kStepKinds.end()) {
       return proto::Unexpected{
           at(t, where + ".do: must be one of open, say, wait, esc, skip, move, expect, flags, restart, native_talk, "
-                        "strike, ng_plus, reload, kill, load, choose, wait_jobs, slay, unasked, attack, fell")};
+                        "strike, ng_plus, reload, kill, load, choose, wait_jobs, slay, unasked, attack, fell, "
+                        "game_lines")};
     }
     st.kind = static_cast<EvalStep::Kind>(k - kStepKinds.begin());
     st.text = t["text"].value_or(std::string());
+    st.leaves = t["leaves"].value_or(false);
     st.ms = static_cast<Mono>(std::max<std::int64_t>(0, t["ms"].value_or(std::int64_t{0})));
     st.distance_m = static_cast<float>(t["distance_m"].value_or(0.0));
     for (const char* key : {"state", "box", "ended", "last_npc", "toast"}) {
@@ -172,7 +175,7 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
       }
     }
     for (const char* key : {"npc_lines", "player_lines", "failures", "deflections", "regenerations", "cancels",
-                            "name_prefixes"}) {
+                            "name_prefixes", "told"}) {
       if (const auto v = t[key].value<std::int64_t>()) {
         const std::string_view kk = key;
         (kk == "npc_lines"       ? st.npc_lines
@@ -181,6 +184,7 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
          : kk == "deflections"   ? st.deflections
          : kk == "regenerations" ? st.regenerations
          : kk == "cancels"       ? st.cancels
+         : kk == "told"          ? st.told
                                  : st.name_prefixes) = static_cast<std::size_t>(std::max<std::int64_t>(0, *v));
       }
     }
@@ -241,6 +245,16 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
       if (st.heard.empty() && names == st.other.empty() && st.motive != core::OwnMotive::Visit) {
         return proto::Unexpected{at(t, where + ".other: an answer, greet_npc and talk_ended need the other's name, and "
                                                "new_land the land's; no other motive but visit takes one")};
+      }
+    }
+    if (const toml::array* ahead = t["ahead"].as_array(); st.kind == EvalStep::Kind::GameLines) {
+      if (ahead == nullptr) return proto::Unexpected{at(t, where + ".ahead: the lines ahead, each [number, words]")};
+      for (const toml::node& n : *ahead) {
+        const toml::array* l = n.as_array();
+        const std::int64_t id = l != nullptr && l->size() == 2 ? (*l)[0].value_or(std::int64_t{0}) : 0;
+        const std::string words = id > 0 ? (*l)[1].value_or(std::string()) : std::string();
+        if (words.empty() || id > 0xffffffff) return proto::Unexpected{at(n, where + ".ahead: each is [number, words]")};
+        st.ahead.push_back(core::GameLine{static_cast<std::uint32_t>(id), words});
       }
     }
     if (const auto m = t["mode"].value<std::string>()) st.mode = *m;
@@ -716,6 +730,7 @@ class Runner {
 
   void feed(core::CoreInput in) {
     const core::Outputs o = core_->step(std::move(in), t_);
+    told_ += o.told_lines.size();
     absorb(o);
     // The store's thread, answering each request in order as it arrives (T9); each answer is the core's next input.
     if (store_ && !o.db.empty()) {
@@ -760,7 +775,8 @@ class Runner {
       switch (c.kind) {
         case core::Commit::Kind::PlayerSaid:
           run_.turns.push_back(
-              EvalTurn{c.text, "", 0, false, false, false, 0, 0, std::nullopt, {}, {}, flags_name_, {}, std::nullopt});
+              EvalTurn{c.text, "", 0, false, false, false, 0, 0, std::nullopt, {}, {}, flags_name_, {}, std::nullopt,
+                       {}});
           said_at_.push_back(c.at);
           break;
         case core::Commit::Kind::NpcSaid:
@@ -801,6 +817,12 @@ class Runner {
         for (const proto::Message& m : chat->messages) last_prompt_ += m.joined() + "\n";
         if (!run_.turns.empty() && run_.turns.back().prompt.empty()) {
           run_.turns.back().prompt = chat->messages;
+          for (const core::CallNote& n : o.calls) {  // the lines of the talk given last, as many as its call says it holds
+            if (n.what != core::CallNote::What::Sent || n.request != r.id || n.text.empty()) continue;
+            for (const core::GameLine& l : ahead_) {
+              if (n.text.find(core::Passage{{l}}.text()) != std::string::npos) run_.turns.back().passage.push_back(l);
+            }
+          }
           if (!tap_->renders().empty()) run_.turns.back().render = tap_->renders().back();
         }
       }
@@ -918,7 +940,8 @@ class Runner {
       moment = heard->ev.id;
     }
     if (!st.last.empty()) moment = core_->talk_ended(*who, st.other, st.last);
-    core::UnaskedTask task = core::unasked_task(st.motive, beckon, subject, p.reply_words_max, other, st.to);
+    const std::size_t stage = host.stage ? host.stage(*who) : 0;
+    core::UnaskedTask task = core::unasked_task(st.motive, beckon, subject, p.words_at(stage), other, st.to);
     task.moment = moment;
     auto prompt = host.prompt(*who, kPartner, task);
     if (!prompt) return fail("its prompt does not render");
@@ -926,15 +949,14 @@ class Runner {
     u.motive = task.motive;
     u.about = task.about;
     u.flags = flags_name_;
-    const std::size_t stage = host.stage ? host.stage(*who) : 0;
     const core::OwnReading read = core::own_reading(p, stage, p.name_at(stage));
     u.context.names = read.self;
     u.context.self_names = read.self;
     u.context.lint_names = read.names;
     u.context.tics = read.tics;
     u.context.tic_max = read.tic_max;
-    u.context.openers = p.openers;
-    u.context.archaic = p.reg == core::Register::ArchaicRegal;
+    u.context.openers = p.openers_at(stage);
+    u.context.archaic = p.reg_at(stage) == core::Register::ArchaicRegal;
     u.context.words_max = read.words;
     last_prompt_.clear();
     for (const proto::Message& m : prompt->messages) last_prompt_ += m.joined() + "\n";
@@ -948,7 +970,7 @@ class Runner {
         ui(proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}});
         return;
       case EvalStep::Kind::Say:
-        ui(proto::UiEvent{proto::UiEvent::Submit{st.text}});
+        ui(proto::UiEvent{proto::UiEvent::Submit{st.text, {}, st.leaves}});
         return;
       case EvalStep::Kind::Wait:
         advance(st.ms);
@@ -972,6 +994,10 @@ class Runner {
         talk_until_ = t_ + st.ms;
         advance(st.ms + 1000);
         talk_until_.reset();
+        return;
+      case EvalStep::Kind::GameLines:
+        ahead_ = st.ahead;
+        feed(core::CoreInput{core::CoreInput::GameLines{kPartner, st.ahead}});
         return;
       case EvalStep::Kind::Strike: {  // never to the death; the dead take no more blows
         std::uint32_t& hp = st.who == 0 ? partner_hp_ : extras_[st.who - 1].hp;
@@ -1087,6 +1113,7 @@ class Runner {
       for (const EvalTurn& t : run_.turns) n += t.requests > 1 ? t.requests - 1 : 0;
       check(st, "regenerations", std::to_string(n), std::to_string(*st.regenerations));
     }
+    if (st.told) check(st, "told", std::to_string(told_), std::to_string(*st.told));
     if (st.cancels) check(st, "cancels", std::to_string(run_.cancels), std::to_string(*st.cancels));
     if (st.mode) check(st, "mode", mode_word(core_->store().mode()), *st.mode);
     if (st.fact) {
@@ -1130,10 +1157,28 @@ class Runner {
     }
   }
 
+  // The persona's stage now; its first while no flag frame is read.
+  [[nodiscard]] std::size_t persona_stage() const {
+    const auto who = core_->directory().find(s_.persona);
+    const core::KnowledgeView& view = core_->known_view();
+    return who && *who < view.personas.size() ? view.personas[*who].stage : 0;
+  }
+
   void settle() {
+    run_.words_max = persona_->words_at(persona_stage());  // where the run ends: a stage may set its own (StageSelf)
+    run_.register_name = core::to_string(persona_->reg_at(persona_stage()));
+    const auto deflects = [&](const std::string& reply) {
+      const auto in = [&](const std::vector<std::string>& lines) {
+        return std::find(lines.begin(), lines.end(), reply) != lines.end();
+      };
+      if (in(persona_->deflections)) return true;
+      return std::any_of(persona_->stages.begin(), persona_->stages.end(), [&](const core::PersonaStage& s) {
+        return s.self && s.self->deflections && in(*s.self->deflections);
+      });
+    };
     for (EvalTurn& t : run_.turns) {
       t.words = static_cast<std::uint32_t>(words_of(t.reply));
-      t.deflection = std::find(persona_->deflections.begin(), persona_->deflections.end(), t.reply) != persona_->deflections.end();
+      t.deflection = deflects(t.reply);
     }
   }
 
@@ -1180,6 +1225,8 @@ class Runner {
   std::uint8_t ng_ = 0;
   std::optional<Mono> talk_until_;      // a native talk with the partner until then
   std::optional<std::pair<std::uint64_t, std::size_t>> strike_;  // the snapshot the Tarnished's blow lands on, and on whom
+  std::size_t told_ = 0;  // the game's own lines that replies told
+  std::vector<core::GameLine> ahead_;  // the step `game_lines`' newest
   std::uint32_t partner_hp_ = 100;
   std::uint32_t player_hp_ = 420;
   std::optional<std::pair<std::uint64_t, std::size_t>> hurt_;  // the snapshot an extra's blow lands on the Tarnished

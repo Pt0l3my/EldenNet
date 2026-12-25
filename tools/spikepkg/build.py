@@ -451,14 +451,25 @@ def find(a):
 # package by package): only then does its start file carry --allow-sheet. No job reads another's output, and a job
 # that fails or is left out stops none after it.
 READ_JOBS = [
+    ("1-blaidd.cmd", "p63-blaidd", False),
+    ("2-castle.cmd", "p63-castle", False),
+    ("3-radahn.cmd", "p63-radahn", False),
+]
+# The jobs of packages 62 to 50, in no package now: the harness still runs them, package 50's four as the proof that a job
+# file does what the compiled job did (JOB-FILES.md, section 7).
+PROOF_JOBS = [
+    ("1-turn.cmd", "p62-turn", False),
+    ("2-hold.cmd", "p62-hold", False),
+    ("1-people.cmd", "p61-people", False),
+    ("2-melina.cmd", "p61-melina", False),
+    ("3-rogier.cmd", "p61-rogier", False),
+    # (Never sent: the owner wants no more jobs on foes without a voice. They prove the two ways to a body.)
+    ("1-cave.cmd", "p61-cave", False),
+    ("3-field.cmd", "p61-field", False),
     ("1-rest.cmd", "p60-rest", False),
     ("2-limgrave.cmd", "p60-near", False),
     ("3-liurnia.cmd", "p60-liurnia", False),
     ("4-gelmir.cmd", "p60-gelmir", False),
-]
-# The jobs of packages 59 to 50, in no package now: the harness still runs them, package 50's four as the proof that a job
-# file does what the compiled job did (JOB-FILES.md, section 7).
-PROOF_JOBS = [
     ("1-margit.cmd", "p59-margit", True),
     ("2-shack.cmd", "p59-shack", False),
     ("3-hold.cmd", "p59-hold", False),
@@ -493,6 +504,9 @@ WORD_OBJECTS = {"sheet", "save_data"}  # the objects whose reading needs the own
 WORD_CLASSES = {"player_data", "save_data", "item_id"}  # and the classes, for a job's fields (layout_look.cpp)
 
 
+LONGEST_WAIT_S = 120
+
+
 def read_job(job):
     """A job file's bytes as they are, its SHA-256 and its text parsed. The launcher and the DLL hold it to every rule;
     what is checked here is what the package adds: its name is its id, and the word is asked for where it is needed."""
@@ -503,6 +517,11 @@ def read_job(job):
     if parsed.get("id") != job:
         fail("jobs/%s.toml has another id" % job)
     return data, hashlib.sha256(data).hexdigest(), parsed
+
+
+def too_long(parsed):
+    """The waits of a job that last longer than the owner allows (2026-12-24: no step of any job over two minutes)."""
+    return [s["wait"] for s in parsed.get("step", []) if s.get("wait", 0) > LONGEST_WAIT_S]
 
 
 def needs_word(parsed):
@@ -579,6 +598,8 @@ def read_job_files(label):
     for name, job, word in READ_JOBS:
         data = read_cmd(label, name, job, word)
         text, sha, parsed = read_job(job)
+        if too_long(parsed):
+            fail("%s has a wait of more than %d s: %s" % (job, LONGEST_WAIT_S, too_long(parsed)))
         for layout in layouts:
             if unplaced_fields(parsed, layout):
                 fail("%s names fields that gal/ has no place for: %s" % (job, unplaced_fields(parsed, layout)))

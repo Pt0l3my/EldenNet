@@ -29,6 +29,7 @@ class Guard final : public en::overlay::ReportGuard {
   explicit Guard(Shell& s) : s_(s) { never_.names = pc_names(); }
   void fresh(const en::core::Core& core) {
     never_.hosts = ai_own_hosts(s_);
+    if (std::string host = voice_own_host(s_); !host.empty()) never_.hosts.push_back(std::move(host));
     never_.tarnished = core.playthrough() ? std::string(core.playthrough()->name.view()) : std::string();
   }
   [[nodiscard]] std::string masked(std::string_view text, bool typed) const override {
@@ -58,7 +59,7 @@ void report_facts(Shell& s, const en::core::Core& core, en::overlay::SpaceFacts&
   });
 }
 
-void report_tick(const Shell& s, en::overlay::Space& space) noexcept {
+void report_tick(const Shell& s, en::overlay::Space& space, const std::wstring& grace_logs) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     if (std::optional<en::overlay::ReportSave> save = space.take_report_save()) {
       ReportWrite w{s.paths.data + L"\\reports", std::move(save->file), std::move(save->text)};
@@ -66,8 +67,18 @@ void report_tick(const Shell& s, en::overlay::Space& space) noexcept {
     }
     ReportWritten done;
     if (take_report_written(done)) space.report_saved(done.file);
-    if (space.take_logs_open() && !post_logs_open()) space.logs_opened(false);
-    if (const std::optional<bool> opened = take_logs_opened()) space.logs_opened(*opened);
+    if (const std::optional<en::overlay::Folder> which = space.take_folder(); which && !post_folder(*which)) {
+      space.folder_opened(false);
+    }
+    if (const std::optional<bool> opened = take_folder_opened()) space.folder_opened(*opened);
+    if (const std::optional<en::overlay::LogsTo> to = space.take_logs_pack();
+        to && !start_logs_pack(s, grace_logs, *to == en::overlay::LogsTo::Browser)) {
+      space.logs_packed({}, 0, 0);
+    }
+    if (LogsPacked packed; take_logs_packed(packed)) {
+      space.logs_packed(packed.ok ? std::string_view(packed.file) : std::string_view(), packed.files, packed.bytes,
+                        std::move(packed.data), packed.pictures, packed.left);
+    }
   });
 }
 

@@ -22,6 +22,7 @@ enum class ToastClass : std::uint8_t {
   Status,     // a refusal at the talk key: the persona will not speak, is asleep, has nothing to say (not limited)
   Danger,     // "Not now: danger is near.", "The moment has passed." (not limited)
   Input,      // GraceUI refused the box its input (not limited)
+  Off,        // a part of the core turned off for the session, said once (not limited)
   Timeout,    // no answer in time
   Auth,       // the key was rejected
   RateLimit,  // the provider's rate limit
@@ -29,7 +30,7 @@ enum class ToastClass : std::uint8_t {
   Degraded,   // a group EldenNet reads stopped working
   Fault,      // a fault of the core or the overlay
 };
-inline constexpr std::size_t kToastClasses = 9;
+inline constexpr std::size_t kToastClasses = 10;
 
 class Toasts {
  public:

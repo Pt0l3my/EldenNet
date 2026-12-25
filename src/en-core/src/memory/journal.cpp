@@ -1,10 +1,12 @@
 // The journal's form and block 8 (memory.hpp; MEM §2.2, §2.3, §2.4, §4.3, §4.4).
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <nlohmann/json.hpp>
 
 #include "en/core/facts.hpp"
 #include "en/core/memory.hpp"
+#include "reply_text.hpp"
 
 namespace en::core {
 
@@ -113,6 +115,8 @@ std::uint32_t estimate_tokens(std::size_t bytes) noexcept {
 }
 
 std::optional<Journal> journal_of(const proto::JournalVersion& v) {
+  using reply::number_of;
+  using reply::text_of;
   Journal j;
   j.version = v.version;
   j.summary = v.summary;
@@ -120,6 +124,7 @@ std::optional<Journal> journal_of(const proto::JournalVersion& v) {
   j.told_name = v.told_name;
   j.told_name_verified = v.told_name_verified;
   j.told_name_heard = v.told_name_heard;
+  j.feeling = v.feeling.value_or(std::string());
   j.as_of_pt = v.as_of_pt;
   j.upto_event = v.upto_event_id;
   const json a = json::parse(v.keepsakes, nullptr, false);
@@ -127,14 +132,14 @@ std::optional<Journal> journal_of(const proto::JournalVersion& v) {
   for (const json& k : a) {
     if (!k.is_object() || !k.contains("id") || !k.contains("text")) return std::nullopt;
     Keepsake s;
-    s.id = k.value("id", std::string());
-    s.text = k.value("text", std::string());
-    const std::string basis = k.value("basis", std::string("said"));
+    s.id = text_of(k, "id").value_or("");
+    s.text = text_of(k, "text").value_or("");
+    const std::string basis = text_of(k, "basis").value_or("");
     s.basis = basis == "seen"    ? Keepsake::Basis::Seen
               : basis == "heard" ? Keepsake::Basis::Heard
                                  : Keepsake::Basis::Said;
-    s.weight = rounded(k.value("weight", 0.5));
-    s.about = k.value("about", std::string("tarnished"));
+    s.weight = rounded(number_of(k, "weight", 0.5));
+    s.about = text_of(k, "about", "tarnished").value_or("tarnished");
     if (k.contains("check_key") && k["check_key"].is_string()) s.check_key = k["check_key"].get<std::string>();
     const auto strings = [&](const char* key, std::vector<std::string>& out) {
       if (!k.contains(key) || !k[key].is_array()) return;
@@ -143,14 +148,14 @@ std::optional<Journal> journal_of(const proto::JournalVersion& v) {
       }
     };
     strings("refs", s.refs);
-    s.emotion = k.value("emotion", std::string());
+    s.emotion = text_of(k, "emotion").value_or("");
     strings("tags", s.tags);
-    s.type = k.value("type", std::string("talk"));
+    s.type = text_of(k, "type", "talk").value_or("talk");
     strings("actors", s.actors);
     if (k.contains("place") && k["place"].is_number_integer()) s.place = k["place"].get<std::int64_t>();
     strings("keys", s.keys);
-    s.since_pt = k.value("since_pt", std::int64_t{0});
-    s.updated_pt = k.value("updated_pt", std::int64_t{0});
+    s.since_pt = number_of(k, "since_pt", std::int64_t{0});
+    s.updated_pt = number_of(k, "updated_pt", std::int64_t{0});
     j.keepsakes.push_back(std::move(s));
   }
   return j;
@@ -202,6 +207,88 @@ std::string keepsakes_json(const std::vector<Keepsake>& keepsakes) {
   return a.dump();
 }
 
+GearSeen gear_seen(std::string_view shown_context) {
+  const json a = json::parse(shown_context, nullptr, false);
+  if (!a.is_array()) return {};
+  for (const json& e : a) {
+    if (!e.is_object() || !e.contains("gear")) continue;
+    const json& g = e["gear"];
+    if (!g.is_array() || g.size() != 2 || !g[0].is_number_unsigned() || !g[1].is_number_unsigned()) return {};
+    return {g[0].get<std::uint32_t>(), g[1].get<std::uint32_t>()};
+  }
+  return {};
+}
+
+std::vector<std::string> settled_of(std::string_view shown_context) {
+  const json a = json::parse(shown_context, nullptr, false);
+  std::vector<std::string> out;
+  if (!a.is_array()) return out;
+  for (const json& e : a) {
+    if (!e.is_object() || !e.contains("talked") || !e["talked"].is_array()) continue;
+    for (const json& id : e["talked"]) {
+      if (id.is_string()) settle(out, std::array{id.get<std::string>()});
+    }
+  }
+  return out;
+}
+
+std::vector<std::uint32_t> told_marks(std::string_view shown_context) {
+  const json a = json::parse(shown_context, nullptr, false);
+  std::vector<std::uint32_t> out;
+  if (!a.is_array()) return out;
+  for (const json& e : a) {
+    if (!e.is_object() || !e.contains("told") || !e["told"].is_array()) continue;
+    for (const json& mark : e["told"]) {
+      if (!mark.is_string()) continue;
+      const std::string& text = mark.get_ref<const std::string&>();
+      std::uint32_t n = 0;
+      const auto r = std::from_chars(text.data(), text.data() + text.size(), n, 16);
+      if (text.size() == 8 && r.ec == std::errc() && r.ptr == text.data() + text.size()) out.push_back(n);
+    }
+  }
+  if (out.size() > kToldKept) out.erase(out.begin(), out.end() - static_cast<std::ptrdiff_t>(kToldKept));
+  return out;
+}
+
+std::string told_mark_text(std::uint32_t mark) {
+  std::string out(8, '0');
+  for (std::size_t i = 0; i < 8; ++i) out[7 - i] = "0123456789abcdef"[(mark >> (4 * i)) & 0xF];
+  return out;
+}
+
+void settle(std::vector<std::string>& list, std::span<const std::string> more) {
+  for (const std::string& id : more) {
+    if (id.empty()) continue;
+    std::erase(list, id);
+    list.push_back(id);
+    if (list.size() > kSettledKept) list.erase(list.begin());
+  }
+}
+
+std::span<const proto::StoredEvent> fresh_tail(const MemoryBundle& b, proto::Pt now) noexcept {
+  if (b.prev_tail.empty()) return {};
+  const proto::StoredEvent& last = b.prev_tail.back();
+  const bool taken_in = b.journal && !b.journal->summary.empty() && b.journal->upto_event >= last.id;
+  // A play time behind the talk's own is a save gone back: nothing of it is old.
+  if (taken_in && now >= last.t_play_ms + kTailFreshMs) return {};
+  return b.prev_tail;
+}
+
+std::string_view weight_word(double weight) noexcept {
+  std::string_view word = kWeightWords.front().word;
+  for (const WeightWord& w : kWeightWords) {
+    if (weight >= w.from - 1e-9) word = w.word;
+  }
+  return word;
+}
+
+std::optional<double> weight_of(std::string_view word) noexcept {
+  for (const WeightWord& w : kWeightWords) {
+    if (w.word == word) return w.written;
+  }
+  return std::nullopt;
+}
+
 std::optional<std::size_t> protected_keepsake(const Journal& j) noexcept {
   std::optional<std::size_t> best;
   for (std::size_t i = 0; i < j.keepsakes.size(); ++i) {
@@ -236,14 +323,25 @@ std::vector<std::size_t> heaviest_first(const Journal& j) {
 
 }  // namespace
 
+// The template's words around the feeling, for the estimate.
+static constexpr std::string_view kSettledHead = "You two have already talked of these: ";
+static constexpr std::string_view kSettledTail =
+    ". Don't bring them up again yourself unless something new has come of them.";
+static constexpr std::string_view kFeelingHead = "What your last talk left you with, in your own words:";
+static constexpr std::string_view kFeelingTail =
+    "Let it show as strongly as it truly takes you, even where it breaks your manner.";
+
 std::uint32_t block_tokens(const TarnishedBlock& b) noexcept {
   std::size_t bytes = std::string_view("[The Tarnished, as you know them]\n").size();
   if (!b.looks.empty()) bytes += b.looks.size() + std::string_view("As anyone sees them: \n").size();
   for (const std::string& f : b.facts) bytes += f.size() + 1;
   if (!b.disposition.empty()) bytes += b.disposition.size() + 1;
+  if (!b.feeling.empty()) bytes += b.feeling.size() + kFeelingHead.size() + kFeelingTail.size() + 3;
   if (!b.lived.empty()) bytes += std::string_view("Since then, in your own words:\n").size();
   for (const std::string& l : b.lived) bytes += l.size() + 1;
   if (!b.summary.empty()) bytes += b.summary.size() + std::string_view("In your own words: \"\"\n").size();
+  if (!b.settled.empty()) bytes += kSettledHead.size() + kSettledTail.size() + 1;
+  for (const std::string& t : b.settled) bytes += t.size() + 2;
   const auto group = [&](const std::vector<TarnishedBlock::Line>& g, std::string_view header) {
     if (g.empty()) return;
     bytes += header.size() + 1;
@@ -271,6 +369,7 @@ TarnishedBlock tarnished_block(const proto::PersonaFacts* facts, const Journal* 
   if (journal != nullptr) {
     b.disposition = disposition_words(journal->disposition, met);
     b.summary = journal->summary;
+    if (now.pt - journal->as_of_pt <= kFeelingMs) b.feeling = journal->feeling;
     const auto prot = protected_keepsake(*journal);
     for (const std::size_t i : heaviest_first(*journal)) {
       const Keepsake& k = journal->keepsakes[i];
@@ -318,6 +417,16 @@ TarnishedBlock tarnished_block(const proto::PersonaFacts* facts, const Journal* 
     break;
   }
   return b;
+}
+
+void add_settled(TarnishedBlock& b, std::span<const std::string> titles) {
+  b.settled.clear();
+  for (const std::string& t : titles) {
+    if (b.settled.size() >= kSettledShown) break;
+    if (t.empty()) continue;
+    b.settled.push_back(t);
+    if (block_tokens(b) > kBlock8Cap) b.settled.pop_back();
+  }
 }
 
 void add_others(TarnishedBlock& b, const Journal& journal, std::span<const std::string> people,

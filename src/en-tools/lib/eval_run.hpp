@@ -66,6 +66,9 @@
 //   do = "load"                              # an older save of the same character, at `pt` ms of play, its world
 //                                            # in the flag state `flags` when given (else as it was)
 //   do = "choose"                            # the answer to the rollback choice: forget | keep | new
+//   do = "game_lines"                        # the game's own talk with the partner: its lines ahead (proposal 0017),
+//                                            # `ahead` = [[number, "words"], ...], invented; empty: nothing to say.
+//                                            # `told` (expect): how many of them the replies told so far
 //   do = "wait_jobs"                         # until no memory job is queued or in flight (two minutes at most)
 //   do = "move"                              # `who` = 0 the partner (default), n the n-th extra
 //   do = "unasked"                           # the prompt of a line the partner would say unasked now, as the
@@ -135,16 +138,20 @@ struct EvalStep {
     Unasked,
     Attack,
     Fell,
+    GameLines,
   };
   Kind kind = Kind::Wait;
   std::size_t line = 0;
   std::string text;                 // Say
+  bool leaves = false;              // Say: the box goes with the line, as it does in the game (chat.stay off)
   core::Mono ms = 0;                // Wait
   float distance_m = 0;             // Move
   // Expect: each set field is checked.
   std::optional<std::string> state, box, ended, last_npc, toast;
   std::optional<std::size_t> npc_lines, player_lines, failures, deflections;
   std::optional<std::size_t> regenerations, cancels;  // the run's so far: lines sent twice, requests cancelled
+  std::optional<std::size_t> told;                    // the run's so far: the game's own lines that replies told
+  std::vector<core::GameLine> ahead;                  // GameLines
   std::optional<std::size_t> name_prefixes;           // the run's so far: attempts whose "Name:" step 5 took
   std::vector<std::string> prompt_has, prompt_lacks;  // Expect: in the last dialogue request's messages, or not
   std::string flags;                                  // Flags: a fixture flag state's name
@@ -226,6 +233,7 @@ struct EvalTurn {
   std::string flags;                        // the fixture flag state the world was in, or "" for none
   std::string cue;                          // the item its reply's request was cued with (MEM §12.13), or ""
   std::optional<TapRender> render;          // its first request's prompt as the tap saw it rendered (block 7)
+  std::vector<core::GameLine> passage;      // the game's own lines that its first request's prompt had it tell
   // Its reply's first try (the last attempt opened before any regeneration, after a Reset), and its regeneration.
   [[nodiscard]] std::optional<std::size_t> first_try(const std::vector<TapAttempt>& all) const;
   [[nodiscard]] std::optional<std::size_t> regeneration(const std::vector<TapAttempt>& all) const;

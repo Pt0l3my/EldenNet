@@ -428,7 +428,7 @@ PresetResult apply_preset(Config& cfg, const std::string& models_text, const std
   const toml::table& preset = *node->as_table();
   const Ctx pctx = ctx.sub("preset." + preset_id);
   check_keys(preset,
-             {"provider", "providers", "all", "warn_free_tier_for", kDialogue, kBarkLive, kBarkPool, kMemory,
+             {"provider", "providers", "all", "warn_free_tier_for", kDialogue, kBarkLive, kBarkPool, kBarkFight, kMemory,
               kSelftest, kDraft, kDecisions, kActions, kVision},
              pctx);
   if (const toml::node* warn = preset.get("warn_free_tier_for"); warn != nullptr && !warn->is_array()) {
@@ -636,7 +636,8 @@ void apply_slot_overrides(Config& cfg, const toml::table& slots, const PresetRes
   }
 }
 
-// A slot with no model of its own borrows one (ARCH §11.4): draft and the rest use dialogue's, decisions bark_live's.
+// A slot with no model of its own borrows one (ARCH §11.4): draft and the rest use dialogue's, decisions bark_live's,
+// bark_fight bark_pool's.
 void fill_empty_slots(Config& cfg) {
   // The jobs the pages show no row for (the short live lines, a draft, the old try-out) are Dialogue's: once the player
   // has chosen who does that, they go there too, whatever the preset gave them, unless the file names one of them.
@@ -644,6 +645,13 @@ void fill_empty_slots(Config& cfg) {
     for (const std::string_view slot : {kBarkLive, kDraft, kSelftest}) {
       if (cfg.picked.count(slot) == 0 && cfg.picked_fallback.count(slot) == 0) cfg.slots[std::string(slot)].models.clear();
     }
+  }
+  // A line as the fight goes is Combat's job (O262): who writes the ones ahead writes these too, unless the file names
+  // someone for them.
+  if (cfg.picked.count(kBarkFight) == 0 && cfg.picked_fallback.count(kBarkFight) == 0) {
+    auto& fight = cfg.slots[std::string(kBarkFight)].models;
+    fight = cfg.slots[std::string(kBarkPool)].models;
+    if (!fight.empty()) cfg.borrowed[std::string(kBarkFight)] = std::string(kBarkPool);
   }
   const auto& dialogue = cfg.slots[std::string(kDialogue)].models;
   auto& bark_live = cfg.slots[std::string(kBarkLive)].models;
@@ -698,7 +706,7 @@ const char* to_string(ProviderKind k) { return k == ProviderKind::Cloud ? "cloud
 const char* to_string(ApiStyle s) { return s == ApiStyle::SystemOne ? "system_one" : "chat"; }
 
 std::string_view job_title(std::string_view slot) noexcept {
-  if (slot == kBarkPool) return "combat";
+  if (slot == kBarkPool || slot == kBarkFight) return "combat";
   if (slot == kDecisions) return "target-selector";
   if (slot == kMemory) return kMemory;
   if (slot == kActions) return kActions;
@@ -712,6 +720,7 @@ SlotBudget default_budget(std::string_view slot) {
   // ARCH §11.4's table; concurrency is ours (impl): one reply in flight (ARCH §1.3, C9), two call-outs or decisions.
   if (slot == kBarkLive) return {32, 0.9, milliseconds(1500), milliseconds(1500), milliseconds(3000), 0, 2};
   if (slot == kBarkPool) return {600, 1.0, milliseconds(15000), milliseconds(15000), milliseconds(60000), 1, 1};
+  if (slot == kBarkFight) return {40, 1.0, milliseconds(1500), milliseconds(1500), milliseconds(3000), 0, 1};
   if (slot == kMemory) return {500, 0.3, milliseconds(20000), milliseconds(20000), milliseconds(60000), 2, 1};
   if (slot == kSelftest) return {32, 0.0, milliseconds(10000), milliseconds(10000), milliseconds(20000), 0, 1};
   if (slot == kDraft) return {500, 0.7, milliseconds(20000), milliseconds(20000), milliseconds(60000), 0, 1};

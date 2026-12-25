@@ -5,6 +5,61 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-25 `pilot_start` fnv1a64:9223c9750858af8a: block 1 has a sentence for a player who speaks in earnest of
+  hurting themselves or ending their life (WHY§1872). 41 tokens more.
+- 2026-12-25 `pilot_middle` fnv1a64:94a0d6cd637606d6: the same.
+- 2026-12-25 `pilot_late` fnv1a64:0e7689573d296081: the same.
+- 2026-12-25 `first_meeting` fnv1a64:0ad90aa9570552f1: the same.
+- 2026-12-25 `long_talk` fnv1a64:b8ac2fbcf298ea1b: the same.
+- 2026-12-25 `crowded_regen` fnv1a64:c5918e11ae554a37: the same.
+- 2026-12-25 `over_cap` fnv1a64:6296e1409df3a695: the same.
+- 2026-12-25 `pilot_start` fnv1a64:802879c4025df2b7: the next two changes together: the Recall line in few words, and the
+  pilot's own sentence and next steps.
+- 2026-12-25 `pilot_middle` fnv1a64:69ac36c6722a2d98: the same.
+- 2026-12-25 `pilot_late` fnv1a64:71da05a5538712ed: the same.
+- 2026-12-25 `pilot_start` fnv1a64:dddb665f4b680660: block 11 asks for the Recall line in few words, the words above that
+  answer this or "nothing" (O181, WHY§1870). 13 tokens fewer.
+- 2026-12-25 `pilot_middle` fnv1a64:740da0b0c3ae5d20: the same.
+- 2026-12-25 `pilot_late` fnv1a64:2ebb5ce75c604978: the same.
+- 2026-12-25 `first_meeting` fnv1a64:bc02c274a1929f35: the same.
+- 2026-12-25 `long_talk` fnv1a64:765c4e64b8b6f5c7: the same.
+- 2026-12-25 `crowded_regen` fnv1a64:a3a79146c4ffa96c: the same.
+- 2026-12-25 `over_cap` fnv1a64:839d711c2e12c307: the same.
+- 2026-12-25 `pilot_late` fnv1a64:be8236ff78168cec: the pilot's own sentence on how he speaks stands in the register's
+  place, and his wants are next steps (Lore's sheet B102). 6 tokens fewer.
+- 2026-12-25 `pilot_middle` fnv1a64:12eb1d89f2ef2067: the same. 6 tokens fewer.
+- 2026-12-25 `pilot_start` fnv1a64:76740aee1d7c80e5: the same. 7 tokens fewer.
+- 2026-12-25 `pilot_middle` fnv1a64:fc008f8bc3471b03: block 9 tells what was otherwise at the last meeting ("At your
+  last meeting: in other armour."; WHY§1861). 12 tokens more.
+- 2026-12-25 `pilot_middle` fnv1a64:2dec5cb5e880c522: in block 7 the line that meets the talk best stands last, next to
+  what the Tarnished says, and what only stands around fills a turn up to six lines (WHY§1859). 120 tokens fewer.
+- 2026-12-25 `pilot_late` fnv1a64:57d715c2a9c1f314: the same order; and from a talk's second exchange on the stage's mood
+  is told as how the talk began ("When this talk began you felt ..."). 6 tokens more.
+- 2026-12-25 `long_talk` fnv1a64:6d8c783eb0568f8f: the mood, as above.
+- 2026-12-25 `crowded_regen` fnv1a64:1ad588fe5fffff15: the mood, as above.
+- 2026-12-25 `over_cap` fnv1a64:cbc015dd7af195a7: the mood, as above.
+- 2026-12-25 `pilot_late` fnv1a64:6eba8b79949014c6: the next five lines' change and B107's ruins together.
+- 2026-12-25 `pilot_start` fnv1a64:0cc2bcb5c9a0be10: the ready-made openers and sayings leave block 4, where "may" became
+  nearly every reply (the owner's report on the prompts). Block 11 lends one opener on one turn in five and one saying on
+  one in eight, by the talk and the turn, and else says "Begin with the matter itself." Block 5 no longer offers a
+  trailing "...", nor says the reply's length a second time.
+- 2026-12-25 `pilot_middle` fnv1a64:16ab0f4259492f99: the same.
+- 2026-12-25 `pilot_late` fnv1a64:ae4bad8f05cc0738: the same.
+- 2026-12-25 `first_meeting` fnv1a64:3fd302d5a0ecd9d6: the same.
+- 2026-12-25 `long_talk` fnv1a64:f6d6acf410345dd2: the same.
+- 2026-12-25 `crowded_regen` fnv1a64:05ce837228df012c: the same.
+- 2026-12-25 `over_cap` fnv1a64:2ad49afaa0805321: the same.
+- 2026-12-25 `pilot_start` fnv1a64:e91c3ddd3465fc56: every prompt opens with who the person is, by name, then their past
+  and voice, and only then how people speak in the land (the owner, O254). Block 1 has a heading of its own, block 2
+  none, block 2's cap is 130, and the first of the two cache marks stands after block 5. No other word changed.
+- 2026-12-25 `pilot_middle` fnv1a64:f5e7696906f56c30: the same.
+- 2026-12-25 `pilot_late` fnv1a64:1748020e7ae3a920: the same.
+- 2026-12-25 `first_meeting` fnv1a64:1e30b2822fd84e46: the same.
+- 2026-12-25 `long_talk` fnv1a64:154cfbf28a13eceb: the same.
+- 2026-12-25 `crowded_regen` fnv1a64:136bcf673158c3e0: the same.
+- 2026-12-25 `over_cap` fnv1a64:90bbf59f7de4ce98: the same.
+- 2026-12-25 `pilot_late` fnv1a64:f47c0b5bfd121b9f: asked about the Mistwood, Kalé also has its ruins (Lore's sheet B107). 23
+  tokens more.
 - 2026-12-24 `pilot_late` fnv1a64:97dad485815b232b: Kalé always knows what is not for sale at his fire (Lore's sheet B94).
 - 2026-12-24 `pilot_middle` fnv1a64:1350df72e9d5315d: Kalé always knows what is not for sale at his fire (Lore's sheet B94).
 - 2026-12-24 `pilot_start` fnv1a64:0d19d83e7c3393e8: Kalé always knows what is not for sale at his fire (Lore's sheet B94).

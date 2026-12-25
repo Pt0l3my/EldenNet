@@ -3,6 +3,7 @@
 
   python3 -I tools/calls/play.py eldennet.log            each run: its answer in words, then its story
   python3 -I tools/calls/play.py LOGS_FOLDER --last      the newest run alone, from EldenNet's `logs` folder
+  python3 -I tools/calls/play.py EldenNet-logs-....7z    the same from what System › Logs' Pack all logs makes
 
 A run begins at a `boot` line. The story keeps the lines that bear on a talk (the start, the reader, the gate, the
 talk key and what came of it, faults), with the seconds since the game started; what repeats is counted, not repeated.
@@ -13,12 +14,17 @@ import pathlib
 import re
 import sys
 
-LINE = re.compile(r"^ELDENNET ([a-z_0-9]+)((?: [a-z_0-9]+=\S*)*)\s*$")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import packed  # noqa: E402  (beside this file: -I leaves its folder out)
+
+# Each row opens with the date and time since play.7; an older log has none.
+LINE = re.compile(r"^(?:\[[0-9-]{10} [0-9:.]{12}\] )?ELDENNET ([a-z_0-9]+)((?: [a-z_0-9]+=\S*)*)\s*$")
 # The seven parts of the game a conversation needs (en-core's conversation.cpp).
 NEEDED = ("session", "world", "player", "flags", "ui", "place", "params")
 # What a press of the talk key came to, in words (en-core's KeyNote; the rest say themselves).
 KEYS = {
-    "opened": "the box opened", "again": "the box opened again", "retarget": "the talk moved to them",
+    "opened": "the box opened", "free": "the box opened with nobody at hand",
+    "again": "the box opened again", "retarget": "the talk moved to them",
     "call": "a call-out's box", "nobody": "nobody we know was near", "mute": "one with nothing to say",
     "chat_off": "talking is switched off", "held": "the content held it", "not_active": "EldenNet was not ready",
     "talk_rest": "less than 3 s after the game's own talk", "just_met": "less than 3 s after coming near",
@@ -30,8 +36,24 @@ TOLD = {
     "key", "gate", "first_reading", "group", "waits_long", "waits_for", "unknown", "readings", "chat", "commit",
     "conversation", "llm", "bark", "ai_config", "content_load", "store_open", "store_failed", "store_tripped",
     "banner", "second_copy", "overlay", "stall", "anticheat", "ersc", "crash", "object", "change", "reader",
-    "discovery", "settings_problem", "connect",
+    "discovery", "settings_problem", "connect", "part_fault", "core_fault", "core_ended", "bark_note", "floating",
+    "floating_run", "pools_off", "logs_pack", "cost", "answers",
 }
+# A part of the core that an error of its own can stop (core.hpp's Part), in words.
+PARTS = {"conversation": "talks", "remarks": "what is said unasked", "memories": "the memories",
+         "lines": "the lines written ahead"}
+# DESIGN §1.3's targets that a log can speak of: C3's for the reader's step in microseconds, and C5's for the first page
+# of an answer in milliseconds, by where the talk's model runs (en-proto's perf.hpp and traces.hpp).
+STEP_US = (150, 500)
+FRAME_US = 500
+PAGE_MS = {"0": (1600, 3000), "1": (2500, 4500)}
+# Why a line said unasked was let go before it showed (en-core's BarkNote, UiEvent::BarkDropped).
+DROPS = {"late": "too late", "offscreen": "its speaker far off and out of sight", "gone": "its speaker gone",
+         "epoch": "the moment over", "another": "another line came first"}
+
+
+def times(n):
+    return f"{n} time{'s' if n != 1 else ''}"
 
 
 def runs(text):
@@ -43,6 +65,8 @@ def runs(text):
             continue
         f = dict(p.split("=", 1) for p in m.group(2).split())
         t = int(f.pop("t", "0")) if f.get("t", "0").isdigit() else 0
+        if m.group(1) == "log":  # the line each file begins with (since prealpha.8): the build, which `boot` has too
+            continue
         if m.group(1) == "boot" or not out:
             out.append([])
         out[-1].append((m.group(1), f, t))
@@ -53,9 +77,56 @@ def seconds(ms):
     return f"{ms / 1000:.1f} s"
 
 
+def held(ok):
+    return "within the target" if ok else "over the target"
+
+
+def measures(run):
+    """What the run says of the release's own criteria (DESIGN §1.3): time played, cost and speed. The figures are a
+    whole session's, so the last lines hold all of them."""
+    said, since, played, end = [], None, 0, 0
+    last = {}
+    for kind, f, t in run:
+        end = max(end, t)
+        if kind == "change" and f.get("what") == "phase":
+            if since is not None:
+                played, since = played + t - since, None
+            if f.get("to") == "in_world":
+                since = t
+        elif kind in ("cost", "answers"):
+            last[kind] = {k: int(v) for k, v in f.items() if v.isdigit()}
+    if since is not None:
+        played += end - since
+    if played:
+        said.append(f"In the world for {played / 60000:.0f} minutes (C1).")
+    c = last.get("cost")
+    if c and c.get("steps"):
+        mean, p99 = c.get("mean_us", 0), c.get("p99_us", 0)
+        said.append(f"The reader's step: {mean / 1000:.2f} ms on average, 99 in 100 within {p99 / 1000:.2f} ms, "
+                    f"{held(mean <= STEP_US[0] and p99 <= STEP_US[1])} (C3); the core's: "
+                    f"{c.get('core_mean_us', 0) / 1000:.2f} ms, 99 in 100 within "
+                    f"{c.get('core_p99_us', 0) / 1000:.2f} ms, the longest {c.get('core_max_us', 0) / 1000:.1f} ms.")
+    if c and c.get("frames"):
+        p99 = c.get("frame_p99_us", 0)
+        said.append(f"Words over heads: {c['frames']} frames of the game's, {c.get('frame_mean_us', 0) / 1000:.2f} ms of "
+                    f"each on average, 99 in 100 within {p99 / 1000:.2f} ms, {held(p99 <= FRAME_US)} (C3).")
+    a = last.get("answers")
+    if a and "page_median_ms" in a:
+        median, p90 = PAGE_MS[str(a.get("local", 0))]
+        slow = a.get("page_p90_ms")
+        ok = a["page_median_ms"] <= median and (slow is None or slow <= p90)
+        where = "on a server of the player's own" if a.get("local") else "in the cloud"
+        said.append(f"The first page of {a.get('shown', 0)} answers: half within "
+                    f"{a['page_median_ms'] / 1000:.1f} s" +
+                    (f", nine in ten within {slow / 1000:.1f} s" if slow is not None else "") +
+                    f", {held(ok)} for a model {where} (C5).")
+    return said
+
+
 def answer(run):
     """What a player would ask first, in words, worked out from the run's lines."""
     said, world, opened, shut, last_why = [], None, None, 0, None
+    faults, unasked, dropped, heads, feet, off_why, drawn = [], {}, {}, 0, 0, None, []
     asked = came = 0
     groups, waits, failed, keys = {}, [], {}, {}
     waiting = False
@@ -88,6 +159,22 @@ def answer(run):
                 near = f"row {f['row']}, model {f.get('model', '?')}, {int(f['dm']) / 10:.1f} m" if "row" in f else ""
                 who = ", ".join(x for x in ("one the player wrote" if who == "own" else "", near) if x)
             keys.setdefault((f.get("what", "?"), who), []).append(t)
+        elif kind == "part_fault":
+            part = PARTS.get(f.get("part"), f.get("part", "?"))
+            faults.append(f"An error inside EldenNet at {seconds(t)}, in {part} ({f.get('kind', '?')})" +
+                          (": switched off for the rest of the run." if f.get("off") == "1" else "."))
+        elif kind == "core_fault" or kind == "crash":
+            faults.append(f"{'A crash' if kind == 'crash' else 'EldenNet stopped itself'} at {seconds(t)}.")
+        elif kind == "bark_note":
+            unasked[f.get("what")] = unasked.get(f.get("what"), 0) + 1
+            if f.get("what") == "dropped":
+                dropped[f.get("why", "none")] = dropped.get(f.get("why", "none"), 0) + 1
+        elif kind == "floating":
+            heads += f.get("page") == "head"
+            feet += f.get("page") == "foot"
+            off_why = f.get("state") if f.get("state") != "on" else off_why
+        elif kind == "floating_run":
+            drawn.append({k: int(v) for k, v in f.items() if v.isdigit()})
         elif kind == "first_reading" and f.get("state") not in ("running", None):
             said.append(f"The reader never began: {f['state']}" + (f" ({f['why']})." if "why" in f else "."))
     if world is None:
@@ -105,8 +192,8 @@ def answer(run):
                     ", ".join(f"{g} ({groups[g]})" for g in off) + ".")
     if waiting:
         said.append("It ended still waiting for " + (", ".join(waits) or "something the log does not name") + ".")
-    for (what, who), times in sorted(keys.items(), key=lambda k: k[1][0]):
-        said.append(f"The talk key, {len(times)} time{'s' if len(times) != 1 else ''} from {seconds(times[0])}: "
+    for (what, who), at in sorted(keys.items(), key=lambda k: k[1][0]):
+        said.append(f"The talk key, {times(len(at))} from {seconds(at[0])}: "
                     f"{KEYS.get(what, what.replace('_', ' '))}" + (f" ({who})" if who else "") + ".")
     spoke = [f.get("row", "?") for k, f, _ in run if k == "not_silent"]
     if spoke:
@@ -116,6 +203,20 @@ def answer(run):
                     f"and {came} answer{'s' if came != 1 else ''} came.")
     elif opened is not None:
         said.append("No line was sent to anyone.")
+    if unasked:
+        a, shown = unasked.get("admitted", 0), unasked.get("shown", 0)
+        words = {k: DROPS.get(k, k.replace(".", " ").replace("_", " ")) for k in dropped}
+        why = ", ".join(f"{n} {words[k]}" for k, n in sorted(dropped.items()))
+        said.append(f"Said unasked: {shown} shown of {a} let through" + (f"; not shown: {why}" if why else "") + ".")
+    if heads or feet or drawn:
+        s = f"Floating Text: pages went over a head {times(heads)} and to the foot of the screen {times(feet)}"
+        if drawn:
+            frames, moved, gap = (sum(r.get("frames", 0) for r in drawn), sum(r.get("moved", 0) for r in drawn),
+                                  max(r.get("gap_us", 0) for r in drawn))
+            s += (f"; {frames} frames drawn, {moved} of them moved, the camera's readings {gap / 1000:.1f} ms apart "
+                  "at most")
+        said.append(s + (f"; it was {off_why}" if off_why else "") + ".")
+    said += faults
     if failed:
         said.append("Calls that failed: " + ", ".join(f"{n} {k}" for k, n in sorted(failed.items())) + ".")
     reads = [f for k, f, _ in run if k == "readings"]
@@ -125,7 +226,7 @@ def answer(run):
         if whole:
             said.append(f"Readings: {r.get('good', 0)} good of {whole} ({100 * r.get('good', 0) / whole:.1f} %), "
                         f"{r.get('torn', 0)} torn, {r.get('lost', 0)} lost, {r.get('held', 0)} held.")
-    return said
+    return said + measures(run)
 
 
 def story(run):
@@ -148,8 +249,19 @@ def main(argv=None):
     ap.add_argument("--last", action="store_true", help="the newest run alone")
     ap.add_argument("--short", action="store_true", help="the answers without the stories")
     a = ap.parse_args(argv)
-    path = a.log / "eldennet.log" if a.log.is_dir() else a.log
-    found = runs(path.read_text(encoding="utf-8", errors="replace"))
+    try:
+        logs = packed.Logs(a.log)
+        text = logs.read("eldennet.log")
+    except (OSError, ValueError) as e:
+        print(f"can't be read: {e}")
+        return 1
+    if text is None:
+        print("no eldennet.log here, but: " + (", ".join(logs.names()) or "nothing"))
+        return 1
+    crashes = [n for n in logs.names() if n.startswith("crashes/")]
+    if crashes:
+        print("Crash records: " + ", ".join(crashes))
+    found = runs(text)
     if not found:
         print("no line of EldenNet's in this file")
         return 1

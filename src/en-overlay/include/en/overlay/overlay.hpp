@@ -82,6 +82,7 @@ enum class Outcome : std::uint8_t {
 
 struct Options {
   std::array<std::uint16_t, 3> version{};  // EldenNet's own
+  std::string_view label;                  // the same in full, a test build's number with it, for GraceUI's log (O263)
   bool view = false;                       // debug.panel: the F11 view, its panel, atlas and hotkey (PAGES SP8)
   bool mark = false;                       // the Mark's hotkey at once (else `register_mark` later)
   // EldenNet's space (D169): the views to register it for (GRACEUI_VIEW_GAME, GRACEUI_VIEW_BROWSER), or 0 for none. The
@@ -229,6 +230,8 @@ class Overlay {
   // With `panel` (where portraits()), it is kept so that it can be drawn beside the box too (GRACEUI_CAPTURE_PANEL).
   GraceUiStatus capture(std::string_view key, const std::optional<Crop>& crop, std::uint64_t& ticket,
                         bool panel = false) noexcept;
+  // Whether GraceUI hands a page in the browser a file with a command's answer (D464, ABI 1.24, its cap "files").
+  [[nodiscard]] bool files() const noexcept { return caps_files_; }
   // Whether GraceUI can draw a kept picture in EldenNet's own panels (D434, ABI 1.23, its cap "panel-picture"): the
   // portrait beside the box (O243). `show` asks for the one the model names, at the size the box gives it, once each
   // time either changes, and lets it go with the box; a step takes how it went.
@@ -260,11 +263,13 @@ class Overlay {
   std::uint32_t graceui_version_ = 0;
   bool caps_world_ = false;
   bool caps_hotkeys_ = false;
+  GraceUiStatus answer_file(const FileAnswer& a) noexcept;
+  bool caps_files_ = false;  // has_cap("files") and the table covers answer_file (D464)
   bool caps_log_ = false;  // has_cap("log") and the table covers it (D323)
   bool caps_menu_key_ = false;  // has_cap("notice-keys") (D393)
   bool caps_served_ = false;  // has_cap("browser-view") and the table covers browser_view and stop_serving (D408)
   void* wake_ = nullptr;      // GraceUI's wait handle without the surfaces (the game closed)
-  void follow_portrait(const proto::ChatBox& box) noexcept;
+  void follow_portrait(const proto::ChatBox& box);
   std::string portrait_key_;         // the portrait asked for, none when empty, at this side in pixels
   std::uint32_t portrait_side_ = 0;
   std::uint64_t portrait_id_ = 0;    // GraceUI's texture for it, the same at every ask

@@ -66,6 +66,26 @@ inline constexpr std::size_t kCatalogueMaxBytes = 256 * 1024;
 [[nodiscard]] constexpr std::size_t content_file_cap(std::string_view path) noexcept {
   return path == kCataloguePath ? kCatalogueMaxBytes : kContentFileMaxBytes;
 }
+// What is read of a player's own folder in all (ARCH §10.2): whoever reads it asks before each file, counts what it
+// kept, and leaves out the rest by name.
+inline constexpr std::size_t kFolderMaxFiles = 256;
+inline constexpr std::size_t kFolderMaxBytes = std::size_t{8} << 20;
+class FolderBudget {
+ public:
+  enum class Room : std::uint8_t { Yes, Files, Bytes };
+  [[nodiscard]] Room room(std::size_t bytes) const noexcept {
+    if (files_ >= kFolderMaxFiles) return Room::Files;
+    return bytes > kFolderMaxBytes - bytes_ ? Room::Bytes : Room::Yes;
+  }
+  void kept(std::size_t bytes) noexcept {
+    ++files_;
+    bytes_ += bytes < kFolderMaxBytes - bytes_ ? bytes : kFolderMaxBytes - bytes_;
+  }
+
+ private:
+  std::size_t files_ = 0;
+  std::size_t bytes_ = 0;
+};
 inline constexpr std::string_view kPersonaIndexPath = "identity/personas.toml";
 // The character profiles (NPC §4.5): one bio a file, bound by an index of their own.
 inline constexpr std::string_view kCharacterIndexPath = "identity/characters.toml";
@@ -227,6 +247,20 @@ struct Tic {
   friend bool operator==(const Tic&, const Tic&) = default;
 };
 
+// What `[stages.self]` changes of the persona from its stage on (Lore's B97 §8): one who has become something else looks
+// and speaks as that, not as at the first meeting. Unset: as before it; an empty list: none. Its texts (what it is, its
+// role, looks, personality and claims, how it speaks) are read by resolved() alone; these by the `_at` readers too.
+struct StageSelf {
+  std::optional<Register> reg;
+  std::optional<std::uint8_t> reply_words_max;
+  std::optional<std::vector<std::string>> deflections;
+  std::optional<std::vector<std::string>> openers;
+  std::optional<std::vector<Tic>> tics;
+  std::optional<std::vector<std::string>> subjects;
+
+  friend bool operator==(const StageSelf&, const StageSelf&) = default;
+};
+
 struct PersonaStage {
   std::string id;
   std::string when;  // the predicate's source (§3.2); compiled by the directory (identity.hpp)
@@ -241,8 +275,8 @@ struct PersonaStage {
   std::string name;
   bool own_chat = false;              // the stage sets `chat` itself
   // The stage shows something of its own (§3.2: `identity`, `beckon`, `gist`, `where`, `mood`, `road`, `at`, `name`, `hears`,
-  // `heard`, `short`, `journey`, `journey_fell`, `seed`, `summary` or `chat = allowed`; or the NPC's knowledge file names it in a during()
-  // or since(),
+  // `heard`, `short`, `journey`, `journey_fell`, `seed`, `summary`, `self` or `chat = allowed`; or the NPC's knowledge file names it in
+  // a during() or since(),
   // proposal 0006 §4.4): with an Unknown `when` it is inactive. Otherwise it only restricts, and an Unknown `when` leaves it
   // active.
   bool shows = false;
@@ -260,6 +294,7 @@ struct PersonaStage {
   // False where the stage bars a persona's combat keys (`fights = false`, K278): no bark line there, and no pool
   // line prepared for it.
   bool fights = true;
+  std::optional<StageSelf> self;  // `[stages.self]`, as this stage sets it; read through Persona's `_at` readers
   std::size_t line = 0;
 
   friend bool operator==(const PersonaStage&, const PersonaStage&) = default;
@@ -352,7 +387,17 @@ struct Visits {
 
 struct Presence {
   enum class By : std::uint8_t { Grace, Tarnished };
+  // The player's switch for it (`features.<id>`; behaviour.hpp). The file names none: `at_graces` for one at a grace,
+  // `in_doll` for one who travels along.
+  enum class Switch : std::uint8_t { AtGraces, InDoll, InAshes, InStone };
   By by = By::Grace;
+  Switch off_by = Switch::AtGraces;
+  // False (O252): it takes in nothing but what the Tarnished says to it: no deed, no land, not where the two are, the
+  // hour, who is near or how the Tarnished looks. It may still speak first, of a thought of its own and nothing else.
+  bool witnesses = true;
+  // A whole sentence said in place of the stage's `where` while it is there with no body, for one who has a body at the
+  // same stages too (a spirit called up, whose stage says so). Empty: the stage's holds for both.
+  std::string where;
   std::vector<std::string> stages;
   std::vector<std::string> not_in;
   std::optional<Visits> visits;
@@ -392,6 +437,8 @@ struct Persona {
   std::vector<Call> calls;  // code only, as seen_as is: Core::namer names one character to another by them
   std::string seen_as;      // what someone who doesn't know its name sees, from its first stage; empty: its name is said
   std::optional<Presence> presence;  // `[presence]`: where it is there with no body (companions.hpp); none for the most
+  // Whether it is shut in at `stage`: there with no body, and witness to nothing (Presence::witnesses).
+  [[nodiscard]] bool shut_in(std::size_t stage) const noexcept;
 
   // The record for a dialogue prompt at stage `active` (prompt.hpp's DialogueContext::record), exactly what the
   // renderer reads (prompt.hpp's kRecordFields) as the file holds it: `stage` is the active stage with §3.2's
@@ -400,7 +447,8 @@ struct Persona {
   // fields, `beckon` and the rest; the record's id, `seed` and `deflections` (shown directly, never prompted); its
   // knowledge and awareness. An index past the last stage is the last stage.
   // With `with_layer` (the default) the player's layer's instructions, register and reply length are its own; without, the
-  // record is the shipped one alone (the shipped content's lints). `region`, where the Tarnished stands, gives the
+  // record is the shipped one alone (the shipped content's lints). Over both stands what the stage, or the latest one
+  // before it, sets of the persona itself (`[stages.self]`). `region`, where the Tarnished stands, gives the
   // stage's `where` as its `where_in` has it there.
   [[nodiscard]] nlohmann::json resolved(std::size_t active, bool with_layer = true, std::string_view region = {}) const;
   // `[awareness] sight`: false for one who cannot see. What happens near them reaches them by ear alone (witnessed.hpp's
@@ -443,6 +491,16 @@ struct Persona {
   // the persona's own; empty when neither does. It lives as long as the persona, as name_at's does: the prompts' inputs
   // hold views of both.
   [[nodiscard]] const std::string& seen_as_at(std::size_t active) const;
+  // How it speaks at stage `active`: the latest stage up to it that sets the value in its `[stages.self]`, else the
+  // persona's own (the register and the reply length with the player's layer in them). They live as long as the persona.
+  [[nodiscard]] Register reg_at(std::size_t active) const noexcept;
+  [[nodiscard]] std::uint8_t words_at(std::size_t active) const noexcept;
+  [[nodiscard]] const std::vector<std::string>& deflections_at(std::size_t active) const noexcept;
+  [[nodiscard]] const std::vector<std::string>& openers_at(std::size_t active) const noexcept;
+  [[nodiscard]] const std::vector<Tic>& tics_at(std::size_t active) const noexcept;
+  // What it likes to talk of at stage `active` (NPC §4.6's rotation): the player's own list where they wrote one,
+  // which holds at every stage, else the latest stage's that sets one, else the persona's.
+  [[nodiscard]] std::vector<std::string> subjects_at(std::size_t active) const;
   // Every name it goes by on its road: `display_name_fallback` first, then each stage's own.
   [[nodiscard]] std::vector<std::string> names() const;
   // The stage's index whose `forbid` topics the eval asks about (NPC §12.1): its own list, never rendered.

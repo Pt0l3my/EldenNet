@@ -11,16 +11,30 @@ bound row's of theirs. Such a row is bound, or stands in left_out.toml with a re
 whom EldenNet would not know when the player stands before them. A kind that has nothing to say, a range of rows in
 identity/speech.toml with that hint, must hold at least one such row: a range that holds none was guessed wrong. What is
 left over in the base game stands in left_out.toml's `nobody` with what it is taken for: a new one is a fault. --list
-names them. Prints one line for each fault and a line of counts; exits 1 on any fault.
+names them.
+
+A foe whom nothing else names falls to a card of ours, and a card may say that its people have no line of the game's own.
+A row that the game gives a talk has one, whoever it is. So every such row of the shared human model that is bound to
+nobody stands in identity/types.toml's list of those with a voice (`[[named]]`, `scripted = "unknown"`), which no card's
+word covers; the rows without a name come from unnamed-speakers.json, beside the census. A row missing there, or one there
+too many, is a fault.
+
+A row may also be a person's only between two of their stages. tests/knowledge/bodies.toml says which step of their road
+brings each body out, and the row has to be theirs at the first stage that reads that step: otherwise the person stands
+there and is nobody. A row with such a bound that is not in that file is a fault too. Prints one line for each fault and a line of counts; exits 1 on any fault.
 """
 import argparse
 import json
 import pathlib
+import re
 import sys
 import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CENSUS = ROOT / "docs/research/eldenring/leads/named-census.json"
+UNNAMED = CENSUS.with_name("unnamed-speakers.json")
+BODIES = ROOT / "tests/knowledge/bodies.toml"
+HUMAN = 0  # the model every person of the game's shares (identity/humanoid_models.toml), the only one a card falls to
 EXPANSION = ("20", "21", "22", "25", "28", "61")  # a map's first two digits: its people have no profile before 1.x
 
 
@@ -72,6 +86,74 @@ def talking(census):
     return out
 
 
+def voiced(content):
+    """The rows that types.toml says may have a line of the game's own, whatever card they fall to."""
+    doc = tomllib.loads((content / "identity" / "types.toml").read_text(encoding="utf-8"))
+    return {row for e in doc.get("named", []) if e.get("scripted") == "unknown" for row in e["match"].get("params", [])}
+
+
+def human_voices(census, unnamed):
+    """Every row of the human model that is placed with a talk id, with a name or without."""
+    named = {row for name in census["names"] for row, _team, _kind, places in name["rows"]
+             if any(p[2] > 0 and p[3] == HUMAN for p in places)}
+    return named | {r["npcParamId"] for r in unnamed["rows"] if r["model"] == HUMAN and r["talkId"] > 0}
+
+
+def unheld(bound, held, voices):
+    """The faults between the list of those with a voice and the rows that have one and are bound to nobody."""
+    want = voices - set(bound)
+    return (["row %d has a talk of the game's own and is bound to nobody: types.toml's list of those with a voice "
+             "lacks it" % r for r in sorted(want - held)] +
+            ["row %d is in types.toml's list of those with a voice, and has none or is bound" % r
+             for r in sorted(held - want)])
+
+
+def stages_of(content):
+    """{person: ([(stage's id, its `when`)], {row: (from_stage, until_stage)})} of the personas."""
+    out = {}
+    for p in tomllib.loads((content / "identity/personas.toml").read_text(encoding="utf-8")).get("persona", []):
+        if p.get("test_only") or not p.get("npc_params"):
+            continue
+        record = tomllib.loads((content / p["file"]).read_text(encoding="utf-8"))
+        out[p["id"]] = ([(s["id"], s["when"]) for s in record["stages"]],
+                        {r["param"]: (r.get("from_stage"), r.get("until_stage")) for r in p["npc_params"]})
+    return out
+
+
+def out_of_reach(people, bodies):
+    """Faults of rows that are not their person's at a stage at which the game brings the body out."""
+    faults, seen = [], set()
+    for person in bodies:
+        who = person["id"]
+        if who not in people:
+            faults.append("bodies.toml names %s, who is no bound persona" % who)
+            continue
+        stages, rows = people[who]
+        order = [s for s, _ in stages]
+        excused = {(b["row"], b["not_at"]) for b in person["bodies"] if "not_at" in b}
+        for b in person["bodies"]:
+            row = b["row"]
+            seen.add(row)
+            if row not in rows:
+                faults.append("bodies.toml gives %s the row %d, which is not bound to them" % (who, row))
+                continue
+            first, last = rows[row]
+            begin, end = order.index(first) if first else 0, order.index(last) if last else len(order)
+            for step in b.get("by", []):
+                at = next((i for i, (_, when) in enumerate(stages) if re.search(r"'%s'" % re.escape(step), when)), None)
+                if at is None:
+                    faults.append("row %d of %s: no stage reads the step %s" % (row, who, step))
+                elif begin <= at < end:
+                    if (row, step) in excused:
+                        faults.append("row %d is said not to be %s's at %s, and is" % (row, who, step))
+                elif (row, step) not in excused:
+                    faults.append("row %d is brought out by %s, and is not %s's at the stage %s" % (row, step, who, order[at]))
+    for who, (_, rows) in sorted(people.items()):
+        faults += ["row %d is %s's between two stages alone, and bodies.toml doesn't say what brings it out" % (r, who)
+                   for r, b in sorted(rows.items()) if any(b) and r not in seen]
+    return faults
+
+
 def check(bound, left_out, rows):
     """(faults, rows of nobody we know, bound talking rows)"""
     names, groups = {}, {}
@@ -104,16 +186,23 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--content", type=pathlib.Path, default=ROOT / "content/eldenring")
     ap.add_argument("--census", type=pathlib.Path, default=CENSUS)
+    ap.add_argument("--unnamed", type=pathlib.Path, default=UNNAMED)
+    ap.add_argument("--bodies", type=pathlib.Path, default=BODIES)
     ap.add_argument("--left-out", type=pathlib.Path, default=pathlib.Path(__file__).with_name("left_out.toml"))
     ap.add_argument("--list", action="store_true", help="name the talking rows that belong to nobody we know")
     a = ap.parse_args(argv)
     doc = tomllib.loads(a.left_out.read_text(encoding="utf-8"))
-    rows = talking(json.loads(a.census.read_text(encoding="utf-8")))
+    census = json.loads(a.census.read_text(encoding="utf-8"))
+    rows = talking(census)
     left = {r["row"]: r["who"] for r in doc.get("rows", [])}
-    faults, nobody, known = check(bound_rows(a.content), left, rows)
+    bound = bound_rows(a.content)
+    faults, nobody, known = check(bound, left, rows)
     more, nobody, kinds = of_kinds(silent_kinds(a.content), nobody)
     here = [n for n in nobody if not all(str(m).startswith(EXPANSION) for m in n[2])]
     faults += more + unexplained({r["row"] for r in doc.get("nobody", [])}, here)
+    voices = human_voices(census, json.loads(a.unnamed.read_text(encoding="utf-8")))
+    faults += unheld(bound, voiced(a.content), voices)
+    faults += out_of_reach(stages_of(a.content), tomllib.loads(a.bodies.read_text(encoding="utf-8")).get("person", []))
     for f in faults:
         print("bindings: " + f)
     if a.list:

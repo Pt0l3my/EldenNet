@@ -1,0 +1,69 @@
+# Package 63's first job: Blaidd by the river under the earth (the owner's direction of 2026-12-24: people with a voice).
+# By Quarry's table he stands there while 3610 does, which package 61 found set for one character. The talk is opened
+# from behind, as in package 62. If the player can already tell him of the festival, 3611 or 3612 should follow, and he
+# is then to be met at the castle (the second job).
+# Places: the players' wiki, read 2026-12-25, a lead until the round shows them.
+schema = 1
+id = "p63-blaidd"
+what = "Blaidd by the Siofra River"
+
+[seek]
+bodies = true
+flags = [[3600, 3619], [3740, 3749], [9130, 9130], [9410, 9413], [12029150, 12029159], [1034499220, 1034499229],
+         [1034509330, 1034509339], [1044369220, 1044369229], [1051369350, 1051369359]]
+fields = ["talk_record.speaker", "speech_a.offer_kind", "talk_record.last_speaker", "talk_record.line",
+          "menus.subtitle_talk", "menus.subtitle_event", "menus.screen_state", "menus.open_kinds", "vitals.noticed",
+          "animation.number", "character.switched_on"]
+
+[[watch]]
+object = "near"
+span = 0x1000
+
+[[watch]]
+object = "near_parts"
+span = 0x400
+behind = true
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+do = "Load a character at Siofra River Bank"
+detail = "ABOUT 5 MINUTES, no fight. WHO: a character who has met Ranni in her tower and for whom Blaidd waits by the river. WHERE: the grace Siofra River Bank, in the Siofra River: the lift of the Siofra River Well, in the Mistwood in east Limgrave, goes down to it. When you can move there, press Pause."
+button = "I am at Siofra River Bank"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Go to Blaidd, and stand right behind him"
+detail = "WHO: Blaidd, a tall swordsman with the head of a wolf. WHERE: from the grace Siofra River Bank go EAST; he stands at the edge of a cliff, east of the Hallowhorn Grounds, near a spirit spring. Go to his BACK, one step away, NO TALK KEY, his head in view, and press Pause. NOT THERE? Press for each of his steps and tell me in a note."
+button = "I am behind Blaidd"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stay behind Blaidd, still"
+
+[[step]]
+do = "Talk to Blaidd from behind, and stand still"
+detail = "Press the talk key where you are, behind him, and keep your feet still while he speaks. If a box offers to tell him what Sellen or Iji said, choose that: so he learns of the festival. When he has finished, press Pause."
+button = "Blaidd has finished"
+expect = ["looks"]
+
+[[step]]
+do = "Talk to Blaidd until he repeats himself"
+detail = "Press the talk key again as often as he has something new to say. When you hear a line for the second time, press Pause. DID NO BOX offer to tell him what Sellen or Iji said? Then write \"no box\" in a note, and read the package's note under 1-blaidd.cmd before you go on to the next job."
+button = "He repeats himself"
+expect = ["looks"]
+
+[[step]]
+wait = 10
+title = "Stand still beside Blaidd"
+
+[end]
+title = "Quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. Did he hear of the festival from you? Then the next job is 2-castle.cmd, with the same character. If not, read the package's note under 1-blaidd.cmd first."

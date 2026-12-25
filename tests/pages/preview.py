@@ -12,9 +12,10 @@ space at the slice's increment, every topic watched comes back as the fixture ho
 answered by the settings description's rules (one accepted, one refused). Then each page's in-game structure
 (`grace-dev --dump eldennet <page> --size 1920x1080`) is compared with tests/pages/golden/<page>-1920x1080.txt
 (EN_UPDATE_GOLDENS=1 writes them anew). Last, every page's words over every state are shown whole in game, at the menu's
-own size and at the largest (`--cut-words`, GraceUI D380). The state off_game is the dashboard with the game closed: its
-pages are pages/off_game/pages.json, which the browser alone shows, so it is served as the others are and has no golden
-in game. Exit 0 when everything matches.
+own size and at the largest, on a full HD screen and on the Steam Deck's (`--cut-words`, GraceUI D380), and every stop of
+every page can be come to with the directions and Enter alone, as on a pad (`--reach`, GraceUI 0.2.172). The state
+off_game is the dashboard with the game closed: its pages are pages/off_game/pages.json, which the browser alone shows,
+so it is served as the others are and has no golden in game. Exit 0 when everything matches.
 """
 import argparse
 import json
@@ -86,6 +87,7 @@ PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title")
 OFF_GAME = "off_game"  # the state over pages of its own (space.hpp's off_game_pages), in the browser alone
 SIZE = "1920x1080"
 SCALES = ("1.25", "1.5")  # the menu's own size (GraceUI's ui.scale) and its largest, where words have the least room
+WORD_SIZES = (SIZE, "1280x800")  # and the Steam Deck's screen, whose rows are the narrowest
 INCREMENT = "0.4"  # en-overlay's kIncrement: the event monitor's
 
 
@@ -214,20 +216,22 @@ def main(argv):
         if done.returncode == 0 or "it has no page tools.workshop" not in done.stderr:
             failures.append("--dump tools.workshop over %s: exit %d, %r: it is in game" %
                             (state, done.returncode, done.stderr.strip()[:200]))
-    # Every text of every page shown whole, in GraceUI's own faces (their folder is beside grace-dev).
+    # Every text of every page shown whole, in GraceUI's own faces (their folder is beside grace-dev), and every stop of
+    # every page within reach of a pad.
     fonts = pathlib.Path(args.grace_dev).resolve().parent / "fonts"
     for state in (s for s in states if s != OFF_GAME):
-        for scale in SCALES:
-            done = subprocess.run([args.grace_dev, "--cut-words", "eldennet", "--space-dir", str(args.work / state),
-                                   "--increment", INCREMENT, "--fonts", str(fonts), "--size", SIZE, "--scale", scale],
-                                  capture_output=True, text=True, encoding="utf-8")
-            if done.returncode != 0:
-                failures.append("--cut-words over %s at %s: exit %d:\n%s%s" %
-                                (state, scale, done.returncode, done.stdout, done.stderr))
+        for size, scale in ((z, s) for z in WORD_SIZES for s in SCALES):
+            for look in ("--cut-words", "--reach"):
+                done = subprocess.run([args.grace_dev, look, "eldennet", "--space-dir", str(args.work / state),
+                                       "--increment", INCREMENT, "--fonts", str(fonts), "--size", size, "--scale", scale],
+                                      capture_output=True, text=True, encoding="utf-8")
+                if done.returncode != 0:
+                    failures.append("%s over %s at %s, %s: exit %d:\n%s%s" %
+                                    (look, state, size, scale, done.returncode, done.stdout, done.stderr))
     for f in failures:
         print("preview: " + f, file=sys.stderr)
     if not failures:
-        print("preview: %d states served, %d pages match their goldens, no words cut short" % (len(states), len(PAGES)))
+        print("preview: %d states served, %d pages match their goldens, no words cut short, every stop in reach" % (len(states), len(PAGES)))
     return 1 if failures else 0
 
 

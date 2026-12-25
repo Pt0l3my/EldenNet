@@ -43,7 +43,7 @@ title = "The battle of Caelid"
 themes = ["war", "rot"]
 regions = ["caelid"]
 entries = ["lore.history.shattering.caelid_battle", "lore.history.shattering.malenias_march"]
-see = ["person.malenia", "person.radahn", "event.shattering", "place.caelid", "power.scarlet_rot"]
+see = ["person.malenia", "person.radahn", "event.shattering", "place.caelid", "power.scarlet_rot", "person.oneil"]
 opens = "start"
 
   [[record.note]]

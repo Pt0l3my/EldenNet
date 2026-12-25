@@ -138,6 +138,9 @@ class TypeTable {
   // S3's scripted result for a boss's or another named NPC's row; Unknown when no record covers it.
   [[nodiscard]] Scripted boss_scripted(std::uint32_t param) const noexcept;
   [[nodiscard]] Scripted named_scripted(std::uint32_t param) const noexcept;
+  // What a card's own word is for this row: the row's record where it has one, so that a row the game gives a voice is
+  // never taken for silent with the rest of its card.
+  [[nodiscard]] Scripted card_scripted(std::uint32_t param, Scripted card) const noexcept;
   // The row a boss's or another named NPC's checks are keyed by ("boss:<row>", "named:<row>"): its record's first
   // row, or its own when no record covers it.
   [[nodiscard]] std::uint32_t boss_family(std::uint32_t param) const noexcept;

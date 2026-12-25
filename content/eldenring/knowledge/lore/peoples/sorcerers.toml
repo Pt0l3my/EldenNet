@@ -33,7 +33,7 @@ text    = "The academy trains sorcerers, and its gates are shut to strangers."
   [[entry.part]]
   id      = "jointed_guards"
   audience = ["kind:sorcery", "kind:learned", "home:liurnia", "home:raya_lucaria"]
-  topics  = ["marionette", "puppet soldier", "jointed puppet", "jointed soldier", "academy's puppet"]
+  topics  = ["marionette", "puppet soldier", "jointed puppet", "jointed soldier", "academy's puppet", "puppet"]
   text    = "The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes at anything."
 
   # B49: the academy's soldiers by the name the land gives them.
@@ -42,6 +42,13 @@ text    = "The academy trains sorcerers, and its gates are shut to strangers."
   topics  = ["cuckoo", "academy's soldier", "academy's knights"]
   lexicon = ["Cuckoos", "Liurnia"]
   text    = "The academy's soldiers are called Cuckoos. In the war they answered to nobody for what they did in Liurnia."
+
+  # B99: the scholars who went to war.
+  [[entry.part]]
+  id      = "battlemages"
+  audience = ["kind:sorcery", "kind:learned", "home:liurnia", "home:raya_lucaria", "kind:warrior~rumour"]
+  topics  = ["battlemage", "battle mage", "sorcerer at war"]
+  text    = "When the academy shut its gates in the war, only its battlemages went out. Their sorceries are made for fighting: one goes off like a cannon, another falls like a great hammer."
 
 # B49: what they serve is left out.
 [[entry]]
@@ -56,3 +63,23 @@ content = "base"
 drafted = "assisted"
 review  = "B49-the-later-regions"
 text    = "Crystalians are people of living crystal, few and silent, met in caves and mines. A blade slides off them, and a hammer cracks them."
+
+# B98: the drifting masses of stone faces. What one of them once was to somebody is told at her own stage alone.
+[[entry]]
+id      = "lore.peoples.sorcerers.joined"
+audience = ["kind:sorcery", "kind:learned", "kind:traveller", "home:liurnia", "home:caelid", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["stone faces", "ball of faces", "ball of heads", "mass of faces", "mass of heads", "floating heads", "heads grown together"]
+see     = ["lore.peoples.sorcerers.academy_folk"]
+src     = ["lore-note:peoples.sorcerers.joined"]
+content = "base"
+drafted = "assisted"
+review  = "B98-the-joined-sorcerers"
+text    = "Great balls of stone faces drift about some ruins and lonely towers. They are slow, and cast sorceries from afar. A hammer breaks them best."
+
+  [[entry.part]]
+  id      = "seed"
+  audience = ["kind:sorcery", "home:raya_lucaria", "kind:learned~rumour"]
+  topics  = ["seed of a star", "seeds of stars", "stone faces", "ball of faces", "ball of heads", "sorcerers joined together", "sorcerers joined into one"]
+  text    = "The primeval current is a forbidden branch of sorcery. Some who follow it join many sorcerers into one body, to make the seed of a star."

@@ -1,8 +1,10 @@
 // The scrubbed logger (dll.hpp; ARCH §1.2's T11): any thread pushes a line onto a ring of fixed lines and never waits;
-// T11 writes them to logs\eldennet.log as `ELDENNET <event> key=value ... t=<ms>`, rotating it past 1 MiB (one older
-// file kept), and the model calls' entries to requests.log and replies.log beside it (callfiles.hpp, O240). Lines made
-// before the logger starts (T1's Pin and Gate) wait in the ring, so a second copy, which never
-// starts it, never writes to the shared log (ARCH §3.2's Safety). When the ring is full a line is dropped and counted.
+// T11 writes them to logs\eldennet.log as `[date time] ELDENNET <event> key=value ... t=<ms>` (log_stamp.hpp: when the
+// line was made, by the PC's clock), rotating it past 1 MiB (one older file kept), and the model calls' entries to
+// requests.log and replies.log beside it (callfiles.hpp, O240). Each file, and each start of the game in one, begins with
+// a line that names the build (`log version=...`; the owner, 2026-12-25). Lines made before the logger starts (T1's Pin and Gate)
+// wait in the ring, so a second copy, which never starts it, never writes to the shared log (ARCH §3.2's Safety). When
+// the ring is full a line is dropped and counted.
 #include <algorithm>
 #include <cinttypes>
 #include <cstdio>
@@ -11,6 +13,7 @@
 #include "dll.hpp"
 #include "en/core/profile.hpp"
 #include "en/proto/ffi_guard.hpp"
+#include "en/proto/log_stamp.hpp"
 #include "en/shell/report.hpp"
 
 namespace eldennet {
@@ -45,9 +48,9 @@ constinit std::atomic<ProfileDoneRing*> g_profile_done{nullptr};
 // The bug report to save (report.cpp), one at a time, and what T11 made of it.
 constinit std::atomic<ReportWrite*> g_report_write{nullptr};
 constinit std::atomic<ReportWritten*> g_report_done{nullptr};
-// The logs folder to open (System › Logs), and how that went.
-enum class LogsOpen : std::uint8_t { None, Asked, Opened, Failed };
-constinit std::atomic<LogsOpen> g_logs_open{LogsOpen::None};
+// The folder to open (System › Logs, Voice › Text-to-speech), and how that went.
+enum class FolderOpen : std::uint8_t { None, Logs, Voices, Opened, Failed };
+constinit std::atomic<FolderOpen> g_folder{FolderOpen::None};
 // The calls' entries for requests.log and replies.log (callfiles.hpp), posted by T6 like the AI pages' changes and
 // written here in the order posted; a node with no text is a forget: both files go. Bytes waiting are counted.
 struct CallEntryNode {
@@ -296,6 +299,7 @@ void forget_call_files() {
       }
     }
   }
+  if (g_call_folder[0] != L'\0') forget_logs_pack(g_call_folder);  // the archive of them all holds the same (O258)
   log(en::shell::Line("call_files").word("op", "forget").flag("ok", ok),
       ok ? en::shell::LogLevel::Info : en::shell::LogLevel::Warn);
 }
@@ -328,10 +332,41 @@ ReportWritten write_report(const ReportWrite& w) {
   return out;
 }
 
+// The PC's date and time at `at_ms` of the log's clock, a moment gone by: a line may have waited in the ring.
+en::proto::LogTime time_at(std::uint64_t at_ms) noexcept {
+  FILETIME file{};
+  GetSystemTimeAsFileTime(&file);
+  const std::uint64_t now_ms = since_ms();
+  ULARGE_INTEGER at{};
+  at.LowPart = file.dwLowDateTime;
+  at.HighPart = file.dwHighDateTime;
+  at.QuadPart -= (now_ms > at_ms ? now_ms - at_ms : 0) * 10'000;  // in steps of 100 ns
+  file.dwLowDateTime = at.LowPart;
+  file.dwHighDateTime = at.HighPart;
+  SYSTEMTIME utc{}, t{};
+  if (FileTimeToSystemTime(&file, &utc) == 0 || SystemTimeToTzSpecificLocalTime(nullptr, &utc, &t) == 0) {
+    GetLocalTime(&t);
+  }
+  return {t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, t.wMilliseconds};
+}
+
 HANDLE open_log() noexcept {
   HANDLE f = CreateFileW(g_file, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr, OPEN_ALWAYS,
                          FILE_ATTRIBUTE_NORMAL, nullptr);
   return f;
+}
+
+// The line each file and each start begins with: which build wrote what follows. Its bytes.
+DWORD head_line(HANDLE f, bool goes_on) {
+  if (f == INVALID_HANDLE_VALUE) return 0;
+  char out[160];
+  const std::uint64_t now = since_ms();
+  const int n = std::snprintf(out, sizeof out, "%sELDENNET log version=%.*s part=%s t=%" PRIu64 "\r\n",
+                              en::proto::stamp_text(time_at(now)).c_str(), static_cast<int>(kVersionLabel.size()),
+                              kVersionLabel.data(), goes_on ? "goes_on" : "start", now);
+  DWORD put = 0;
+  if (n > 0) WriteFile(f, out, static_cast<DWORD>(n), &put, nullptr);
+  return put;
 }
 
 DWORD WINAPI writer_main(void*) noexcept {
@@ -339,8 +374,9 @@ DWORD WINAPI writer_main(void*) noexcept {
     HANDLE f = open_log();
     LARGE_INTEGER size{};
     std::uint64_t written = f != INVALID_HANDLE_VALUE && GetFileSizeEx(f, &size) ? static_cast<std::uint64_t>(size.QuadPart) : 0;
+    written += head_line(f, false);
     en::shell::LogEntry e;
-    char out[en::shell::kLineBytes + 64];
+    char out[en::shell::kLineBytes + 96];
     Waiting waiting;
     for (;;) {
       g_working.store(true);  // before anything is taken, so that logger_busy never sees neither
@@ -348,7 +384,8 @@ DWORD WINAPI writer_main(void*) noexcept {
       while (en::shell::LogRing* r = ring()) {
         if (!r->try_pop(e)) break;
         any = true;
-        const int n = std::snprintf(out, sizeof out, "ELDENNET %.*s t=%" PRIu64 "\r\n", static_cast<int>(e.len),
+        const int n = std::snprintf(out, sizeof out, "%sELDENNET %.*s t=%" PRIu64 "\r\n",
+                                    en::proto::stamp_text(time_at(e.at_ms)).c_str(), static_cast<int>(e.len),
                                     e.text.data(), e.at_ms);
         if (n <= 0) continue;
         if (TailRing* t = tail()) (void)t->try_push(e);  // the pages' copy, written or not
@@ -360,7 +397,7 @@ DWORD WINAPI writer_main(void*) noexcept {
           CloseHandle(f);
           MoveFileExW(g_file, g_older, MOVEFILE_REPLACE_EXISTING);
           f = open_log();
-          written = 0;
+          written = head_line(f, true);
         }
       }
       if (any && f != INVALID_HANDLE_VALUE) FlushFileBuffers(f);
@@ -440,11 +477,16 @@ DWORD WINAPI writer_main(void*) noexcept {
         delete g_report_done.exchange(new ReportWritten(write_report(*w)), std::memory_order_acq_rel);
         if (Shell* sh = shell(); sh != nullptr && sh->wake != nullptr) SetEvent(sh->wake);  // T6 answers at once
       }
-      if (g_logs_open.load(std::memory_order_acquire) == LogsOpen::Asked) {
+      if (const FolderOpen which = g_folder.load(std::memory_order_acquire);
+          which == FolderOpen::Logs || which == FolderOpen::Voices) {
         const Shell* sh = shell();
-        const bool ok = sh != nullptr && open_folder(sh->paths.data + L"\\logs");
-        log(en::shell::Line("logs_folder").flag("opened", ok), en::shell::LogLevel::Info);
-        g_logs_open.store(ok ? LogsOpen::Opened : LogsOpen::Failed, std::memory_order_release);
+        const bool logs = which == FolderOpen::Logs;
+        const std::wstring folder = sh == nullptr ? std::wstring() : logs ? sh->paths.data + L"\\logs" : voices_folder(*sh);
+        // The recordings' folder is the player's to fill, so nothing has made it before; T10 sees it come.
+        if (!logs && !folder.empty()) CreateDirectoryW(folder.c_str(), nullptr);
+        const bool ok = !folder.empty() && open_folder(folder);
+        log(en::shell::Line("folder").word("which", logs ? "logs" : "voices").flag("opened", ok), en::shell::LogLevel::Info);
+        g_folder.store(ok ? FolderOpen::Opened : FolderOpen::Failed, std::memory_order_release);
         if (sh != nullptr && sh->wake != nullptr) SetEvent(sh->wake);  // T6 answers at once
       }
       g_working.store(false);
@@ -541,15 +583,7 @@ void post_call_files_forget() noexcept {
   });
 }
 
-std::string local_time_text() {
-  SYSTEMTIME t{};
-  GetLocalTime(&t);
-  char out[32];
-  std::snprintf(out, sizeof out, "%04u-%02u-%02u %02u:%02u:%02u.%03u", static_cast<unsigned>(t.wYear),
-                static_cast<unsigned>(t.wMonth), static_cast<unsigned>(t.wDay), static_cast<unsigned>(t.wHour),
-                static_cast<unsigned>(t.wMinute), static_cast<unsigned>(t.wSecond), static_cast<unsigned>(t.wMilliseconds));
-  return out;
-}
+std::string local_time_text() { return en::proto::time_text(time_at(since_ms())); }
 
 bool post_profile_write(ProfileWrite& write) noexcept {
   return en::proto::ffi_guard(en::proto::Component::DllMain, false, [&] {
@@ -579,16 +613,17 @@ bool take_report_written(ReportWritten& out) noexcept {
   return done != nullptr;
 }
 
-bool post_logs_open() noexcept {
-  LogsOpen none = LogsOpen::None;
-  return g_logs_open.compare_exchange_strong(none, LogsOpen::Asked, std::memory_order_acq_rel);
+bool post_folder(en::overlay::Folder which) noexcept {
+  FolderOpen none = FolderOpen::None;
+  return g_folder.compare_exchange_strong(
+      none, which == en::overlay::Folder::Logs ? FolderOpen::Logs : FolderOpen::Voices, std::memory_order_acq_rel);
 }
 
-std::optional<bool> take_logs_opened() noexcept {
-  for (const LogsOpen end : {LogsOpen::Opened, LogsOpen::Failed}) {
-    LogsOpen seen = end;
-    if (g_logs_open.compare_exchange_strong(seen, LogsOpen::None, std::memory_order_acq_rel)) {
-      return end == LogsOpen::Opened;
+std::optional<bool> take_folder_opened() noexcept {
+  for (const FolderOpen end : {FolderOpen::Opened, FolderOpen::Failed}) {
+    FolderOpen seen = end;
+    if (g_folder.compare_exchange_strong(seen, FolderOpen::None, std::memory_order_acq_rel)) {
+      return end == FolderOpen::Opened;
     }
   }
   return std::nullopt;

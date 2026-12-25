@@ -11,6 +11,13 @@ on readings of the game that are not all proved yet. If something is off, or
 EldenNet stays quiet and says why, that is the answer this build is there to
 give: Tools, then Bug report, in the menu writes the file to send back.
 
+What to test stands in a small panel over the game, one step at a time. Its
+keys: Pause, it went as expected; F10, something was wrong, with room to say
+what; F8, skip; F9, take a picture; Scroll Lock, a note at any time. Pictures
+show what is on your screen. They and your notes stay on this PC until you
+send the packed logs: F5, System, Logs, Pack all logs. If the game covers the
+panel, set it to borderless window.
+
 {{/play}}
 INSTALL
 
@@ -22,6 +29,10 @@ INSTALL
    folder, copies your saves to a safe place, and starts the game offline.
 4. In the game, press F5. "Set up EldenNet" takes you through the rest: whom
    your lines go to, a short test, and how much the characters speak.
+
+If Windows says that it protected your PC: it says so of any program without a
+bought certificate, and EldenNet has none. Go on only if this download is from
+EldenNet's own page on GitHub: choose "More info", then "Run anyway".
 
 You need an AI provider: a cloud service with a key of your own (which may
 charge for its use), or a model server on this PC or on your home network.
@@ -41,13 +52,16 @@ To read or change things while the game is closed, run eldennet-dashboard.exe:
 it opens the same menu in your browser.
 
 The menu's Docs hold the full guides: installing, privacy, spoilers, keys and
-troubleshooting. Every message of the launcher has a code, E01 to E12, which
+troubleshooting. Every message of the launcher has a code, such as E05, which
 the troubleshooting guide explains.
 
 THE FILES
 
 - eldennet-launcher.exe, eldennet.dll: EldenNet.
 - eldennet-dashboard.exe: its menu in the browser while the game is closed.
+{{#play}}
+- steps.toml: what to test in this build, for the panel.
+{{/play}}
 - eldennet-devkit.exe: reads your own game's files for that menu's Devkit page.
   It never changes one, and runs only once you have agreed to it there.
 - gal: the game builds it knows, and how it reads each.

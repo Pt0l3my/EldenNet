@@ -6,7 +6,7 @@
 schema = 1
 npc    = "rogier"
 drafted = "assisted"
-review  = "P12-the-road-of-the-dead"
+review  = "B95-what-the-teachers-teach"
 
 # ---- Block 3, his own road (tracks.md §10 and §21): each opened by a stage of his persona's track ----
 
@@ -76,3 +76,33 @@ by        = "own"
 when      = ["since('hold')"]
 news      = "w:castle_fallen"
 spoiler   = 2
+
+# ---- B95: what is taught or sold here, by topic: the whole list, each for its price (V35 to V37) ----
+
+[[segment]]
+id        = "arts"
+when      = ["since('hold') && !since('sleeping')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+topics    = ["battle arts", "ashes of war", "arts of battle", "lessons", "teach me", "lesson cost", "arts cost", "your price", "goods in stock", "sorceries"]
+lexicon   = ["Carian"]
+text      = "Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no scroll is read."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_friend"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You had a companion on the road for a while, both of you students of death. You still call him a friend, though the two of you have gone separate ways for good."
+
+[[segment]]
+id        = "me_fight"
+when      = ["during('in_the_chapel')"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You fight with a slender sword and with sorcery together."

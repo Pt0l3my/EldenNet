@@ -120,9 +120,10 @@ void Augur::step(const AugurInput& input, Mono now, const AugurCtx& ctx, EventBa
   next_index_ = 0;
   const std::size_t first = out.size();
   // 1. The world model takes the input. A loading screen first clears what §9 clears: engagements, squads, the K
-  // store (barks and the conversation are the subscribers').
-  const bool loading = std::any_of(input.life.begin(), input.life.end(),
-                                   [](const LifeFact& f) { return f.kind == FactKind::LoadingStarted; });
+  // store (barks and the conversation are the subscribers'). So does the title, where no loading screen was seen before.
+  const bool loading = std::any_of(input.life.begin(), input.life.end(), [](const LifeFact& f) {
+    return f.kind == FactKind::LoadingStarted || f.kind == FactKind::TitleReached;
+  });
   if (loading) {
     world_.loading(rules_ ? rules_->rules() : std::span<const Rule>{});
     kstore_.clear();
@@ -708,7 +709,7 @@ void Augur::resolve_deferred(Mono now, bool timer, const AugurCtx& ctx, EventBat
   }
 }
 
-std::vector<PersonaId> Augur::in_hearing(const ActorRef& partner, const AugurCtx& ctx) const {
+std::vector<PersonaId> Augur::in_hearing(const std::optional<ActorRef>& partner, const AugurCtx& ctx) const {
   Event ev;
   ev.event_class = Class::P;
   ev.subject = ActorRef::player();
@@ -799,6 +800,7 @@ void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
     if (!t.present || t.chr.dead || t.subject.kind != Subject::Kind::Persona) continue;  // alive (MEM §1.2)
     if (!ctx.persona_may_perceive(t.subject.persona)) continue;
     if (t.subject.bodiless() && ev.radius != Radius::Speech) continue;  // a deed is travelled with, below
+    if (t.subject.shut_in) continue;  // what is said to it, it was given above
     const float d = dist3(t.chr.pos, *origin);
     if (d > radius || !world_.same_area(t.chr.block, *origin_block)) continue;
     const ActorRef me = ActorRef::of(t.subject, t.handle);

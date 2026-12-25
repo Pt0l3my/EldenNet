@@ -185,6 +185,9 @@ TEST_CASE("the pilot loads with every strict check and lint clean: no error, no 
     f.text.replace(f.text.find("selling plain goods"), 19, "selling quest goods");
     f.text.replace(f.text.find("then a dry aside."), 17, "then \xE2\x80\x9C" "a dry aside\xE2\x80\x9D.");  // typographic quotes
     f.text.replace(f.text.find("what the castle's soldiers do to trade"), 38, "how are the roads further on?");
+    f.text += "\n[[stages]]\nid = \"a_ruin\"\nwhen = \"passed('boss.godrick')\"\n[stages.self]\n"  // what a stage makes of him
+              "role = \"a quest giver\"\ncadence = \"Says \xE2\x80\x9C" "no\xE2\x80\x9D.\"\n"
+              "subjects = [\"nails\", \"rope\", \"what is it worth?\"]\n";
   }
   auto pack = load_content(files);
   REQUIRE(pack.has_value());
@@ -195,7 +198,12 @@ TEST_CASE("the pilot loads with every strict check and lint clean: no error, no 
   CHECK(has_part(seen, "public.summary: holds a banned word (PL5)"));
   CHECK(has_part(seen, "voice.cadence: a quoted sample line (PL5; NPC §3.3)"));
   CHECK(has_part(seen, "subjects: must be a noun phrase (PL4)"));
+  CHECK(std::any_of(seen.begin(), seen.end(), [](const std::string& s) {
+    return s.find("stages[") != std::string::npos && s.find("].self.subjects: must be a noun phrase (PL4)") != std::string::npos;
+  }));
   CHECK_FALSE(has_part(seen, "quest goods"));
+  CHECK(has_part(seen, "self.role: holds a banned word (PL5)"));
+  CHECK(has_part(seen, "self.cadence: a quoted sample line (PL5; NPC §3.3)"));
 }
 
 TEST_CASE("before a frame nothing holds: the pilot at his base stage, and block 5b his road alone") {
@@ -418,7 +426,7 @@ TEST_CASE("the howl stage: not reached where nothing is read and at every fixtur
   const auto boc = std::find_if(people.begin(), people.end(), [](const auto& p) { return p.id == "boc"; });
   REQUIRE(boc != people.end());
   CHECK(w.knowledge.view(state(w, "fresh")).personas[static_cast<std::size_t>(boc - people.begin())].unread ==
-        std::vector<std::size_t>{3});
+        std::vector<std::size_t>{4});
   CHECK(unread(*not_yet).empty());
   CHECK(unread(*told).empty());
   const nlohmann::json r = w.pack.personas[w.kale].resolved(1);
@@ -624,7 +632,8 @@ TEST_CASE("behaviour: v0.4's pacing, reactions, autonomy, pools and allow, their
   CHECK(d.pacing.talk_max == 4);
   CHECK(d.autonomy.enabled);
   CHECK(d.autonomy.period_s == 120);
-  CHECK(d.pools.max_jobs_per_session == 60);
+  CHECK(d.autonomy.with_you_s == 600);
+  CHECK(d.pools.max_jobs_per_session == 0);  // none written in quiet moments (O262)
   CHECK(d.knowledge.lines == 10);  // proposal 0010 §2.2 point 3
   CHECK(d.allow.empty());
   // NPC §9.1's catalogue: every id but autonomy, on, with its cooldown.
@@ -657,6 +666,8 @@ TEST_CASE("behaviour: v0.4's pacing, reactions, autonomy, pools and allow, their
   for (std::size_t i = 0; i < kReactionCount; ++i) most.reactions.by_id[i].cooldown_s = i < 12 ? 300 : 1800;
   CHECK_FALSE(check_behaviour(most));
   CHECK(out([](Behaviour& b) { b.autonomy.period_s = 29; }) == "autonomy.period_s");
+  CHECK(out([](Behaviour& b) { b.autonomy.with_you_s = 59; }) == "autonomy.with_you_s");
+  CHECK(out([](Behaviour& b) { b.autonomy.with_you_s = 3601; }) == "autonomy.with_you_s");
   CHECK(out([](Behaviour& b) { b.pools.max_jobs_per_session = 601; }) == "pools.max_jobs_per_session");
   CHECK(out([](Behaviour& b) { b.knowledge.lines = 3; }) == "knowledge.lines");
   CHECK(out([](Behaviour& b) { b.knowledge.lines = 17; }) == "knowledge.lines");

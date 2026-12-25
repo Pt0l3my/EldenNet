@@ -457,6 +457,45 @@ TEST_CASE("What the newest line names: titles the speaker holds nothing of") {
   CHECK(asked("test_stake", "Are you the waiting stranger?", "fresh") == said({}));
 }
 
+TEST_CASE("Nobody is said to know nothing of themselves: a record of the speaker's own is left out by its id") {
+  const auto unknown = [](const UnitsWorld& w, std::string_view npc) {
+    const FlagState fs = units_state(w, "fresh");
+    return w.knowledge.turn_asked(units_subject(w, npc), fs, w.knowledge.derive(fs), "Are you the far fire?").unknown;
+  };
+  const std::vector<std::string> title = {"the far fire"};
+  CHECK(unknown(book_world(), "test_tollwarden") == title);
+  // The far fire's record again, as a person's and as a beast's, under the toll warden's own id and with no entry about
+  // them, as most people's are.
+  for (const std::string kind : {"person", "beast"}) {
+    std::string text = kBook;
+    const auto all = [&](std::string_view from, const std::string& to) {
+      for (auto at = text.find(from); at != std::string::npos; at = text.find(from, at + to.size())) text.replace(at, from.size(), to);
+    };
+    all("event.far_fire", kind + ".test_tollwarden");
+    all("kind = \"event\"", "kind = \"" + kind + "\"");
+    const UnitsWorld w = book_world(text);
+    CHECK_MESSAGE(unknown(w, "test_tollwarden").empty(), kind);
+    CHECK_MESSAGE(unknown(w, "test_stake") == title, kind);  // somebody else is told so still
+  }
+}
+
+TEST_CASE("What a question asks of and the speaker holds something on is told apart: the two have talked of it then") {
+  const UnitsWorld w = book_world();
+  const FlagState fs = units_state(w, "fresh");
+  const auto told = [&](std::string_view line) {
+    return w.knowledge.turn_asked(units_subject(w, "test_tollwarden"), fs, w.knowledge.derive(fs), line).told;
+  };
+  using Ids = std::vector<std::string>;
+  CHECK(told("What is the toll bridge?") == Ids{"place.toll_bridge"});
+  CHECK(told("Tell me of the toll bridge.") == Ids{"place.toll_bridge"});
+  CHECK(told("I came over the toll bridge.").empty());  // named, and nothing asked
+  CHECK(told("Have you seen the far fire?").empty());   // it holds nothing on it
+  CHECK(told("Good day to you.").empty());
+  CHECK(w.knowledge.record_title("place.toll_bridge") == "the toll bridge");
+  CHECK(w.knowledge.record_title("people.bridge_wardens") == "Wardens of the bridge");
+  CHECK(w.knowledge.record_title("place.nowhere").empty());
+}
+
 TEST_CASE("A thing that one of the speaker's own lines names is not among those it knows nothing of") {
   // V18 (2026-12-24): a line on something else said a word of it, and the prompt said beside it that it knew nothing.
   const UnitsWorld w = units_world_with([](std::vector<ContentFile>& files) {

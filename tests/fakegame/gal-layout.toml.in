@@ -62,6 +62,7 @@ chr_type = { off = 0x1C, ty = "i32", group = "world" }
 block_id = { off = 0x20, ty = "u32", group = "world" }
 team = { off = 0x24, ty = "u8", group = "world" }
 on_screen = { off = 0x25, ty = "bit", bit = 2, group = "world" }
+switched_on = { off = 0x25, ty = "bit", bit = 3, group = "world" }
 dead = { off = 0x25, ty = "bit", bit = 6, group = "world" }
 last_hit_by = { off = 0x28, ty = "handle", group = "combat" }
 felled_by = { off = 0x38, ty = "handle", group = "world" }

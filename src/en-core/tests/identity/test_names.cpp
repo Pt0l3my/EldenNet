@@ -171,6 +171,41 @@ TEST_CASE("names: a whole roster's rows are read in seconds, those of the people
   CHECK(r.game.asked_rows == 600);
 }
 
+TEST_CASE("names: at most 2,048 rows and 512 items are known at once; past them no new one is asked (ARCH §10.2)") {
+  Rig r;
+  for (std::uint32_t i = 0; i < NpcNames::kMaxRows + 50; ++i) {
+    r.game.rows.emplace_back(1000 + i, 1);
+    r.names.want(1000 + i);
+  }
+  r.game.texts = {{7, 1, "Brine Keeper"}};
+  r.step(400);
+  CHECK(r.game.asked_rows == NpcNames::kMaxRows);
+  CHECK(r.names.of_row(1000) == "Brine Keeper");
+  CHECK(r.names.of_row(1000 + NpcNames::kMaxRows).empty());
+
+  NameTables t;
+  t.items[static_cast<std::size_t>(proto::ItemKind::Goods)] = {10};
+  ItemNames items;
+  items.set_tables(t);
+  REQUIRE(items.readable(proto::ItemKind::Goods));
+  Game game;
+  for (std::uint32_t i = 1; i <= ItemNames::kMaxItems + 50; ++i) {
+    game.texts.emplace_back(10, i, "Reed Salve");
+    items.want(proto::ItemKind::Goods, i);
+  }
+  Mono now = 1000;
+  for (int i = 0; i < 400; ++i, now += 100) {
+    const proto::WorldSnapshot s = game.next;
+    game.next = proto::WorldSnapshot{};
+    std::vector<proto::GameCommand> out;
+    items.step(s, now, out);
+    game.take(out);
+  }
+  CHECK(game.asked_texts == ItemNames::kMaxItems);
+  CHECK(items.of(proto::ItemKind::Goods, 1) == "Reed Salve");
+  CHECK(items.of(proto::ItemKind::Goods, ItemNames::kMaxItems + 1).empty());
+}
+
 TEST_CASE("names: with no tables nothing is asked, and new tables forget the old ones' names") {
   Rig none{NameTables{}};
   none.game.rows = {{81100, 1101}};

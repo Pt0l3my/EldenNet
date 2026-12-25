@@ -23,7 +23,9 @@ memory and the store come later.
   hysteresis: closed at first; closed on the first snapshot that is not clean (C4: within one snapshot period); open
   once every processed snapshot has been clean for 5,000 ms of mono time with no gap between two of them longer than
   1,000 ms (a clock that goes back starts the hold again too). A `session` group that failed or tripped, seen in a
-  snapshot's health or by its GroupTripped message, keeps the gate closed for the rest of the session.
+  snapshot's health or by its GroupTripped message, keeps the gate closed for the rest of the session. Snapshots that
+  stop coming close it after 5,000 ms, by the tick, as a gap does: what happens in the game meanwhile is not known
+  (WHY§1820).
 - **The lifecycle** (`core.hpp`, ARCH §9). Phases `gate`, `banner`, `ready`, `title`, `playthrough`, `in_world` and
   `loading`, Dormant being the gate's orthogonal region:
   - DataReady → Ready and L2; T1's banner (`BootBanner`: unknown build, anti-cheat, not started, discovery failed,
@@ -46,8 +48,17 @@ memory and the store come later.
   a structural group tripped (`task_tripped`, or `session_failed` for `session`) or anti-cheat seen later (the banner
   stays and the gate stays closed). L1 is for the session. From L2, the model client's health (`proto::NetHealth`,
   which the shell passes when it changes) takes it to L4 with a healthy dialogue model, or L3 once an optional group
-  has tripped (in a snapshot's health or by its GroupTripped), and back to L2 when the model is not healthy. "AI
+  has tripped (in a snapshot's health or by its GroupTripped) or a part of the core is off after faults (below), and
+  back to L2 when the model is not healthy. "AI
   paused" waits for its setting. `ai_allowed` (C15) is the gate open at L2 or above; speech needs L3 or above.
+- **An exception stays in its part** (ARCH R8; `core.hpp`'s `Part`, `Core::contain`): the conversation, what is said
+  unasked, the memory jobs and the bark pools' job each run inside a handler. A part's first exception lets go of what
+  it was doing (the conversation ends as after a fault of the box's, its calls cancelled and its lines kept; a memory
+  being written is put off, its job's `last_error` `internal`), and the second turns the part off for the session, with
+  a toast and a line of `part_troubles()` for the pages; the pools', which nobody sees, says it on its card alone. The
+  step's `faults` name each by its class (`fault_word()`, such as `json.302`), never by its message, which can quote what
+  was read. An exception anywhere else leaves `step()`: the core is then over, and whoever runs it puts a new one in its
+  place for the `core_fault` banner alone.
 - **What the player sees** (ARCH §5.4, §10.3): `banner_text(reason, build, detail)` gives the banner's words, and the
   badge "EldenNet paused (multiplayer)" is up while in a world with the gate closed for a reason of the session, until
   the gate has held its 5 s again. A loading screen closes the gate too (it is neither a world nor the title), but
@@ -231,9 +242,9 @@ Content, identity, the conversation and the core's wiring; the eval is en-tools'
     after the talk, or 5 s after it if it does not, WHY§1340); the refusals' toasts (§5.1);
   - NPC §6.1's states (Closed, Open, Awaiting, Streaming, Paging, Held, Ending) and §6.2's timers: the card at 350 ms,
     20 s from the line to the "…" page, the cut-off's 2 s, the native hold's 1.5 s and 10 s and the hidden's 30 s, 12 m
-    for 2 s, danger's 10 s, 120 s idle, 2 s unresolvable, the draft's 60 s, 3 s of quiet barks; queue-don't-cancel
-    (§6.3); one request in flight, ids from `kConversationRequests` (1 << 48) up; the lint's regeneration once, then
-    the persona's deflection (§8.4); a failed request or render: the "…" page, never committed, with its class's toast;
+    for 2 s, danger's 10 s, 120 s idle (from the last line, or the last typing), 2 s unresolvable, the draft's 60 s,
+    3 s of quiet barks; queue-don't-cancel (§6.3); one request in flight, ids from `kConversationRequests` (1 << 48)
+    up; the lint's regeneration once, then the persona's deflection (§8.4); a failed request or render: the "…" page, never committed, with its class's toast;
   - commit on display (§8.7): the first PageShown of a reply's page creates its NpcSaid and each later one grows it;
     a page never acknowledged is never committed; acks of the last reply are taken 500 ms after an end; a duplicate is
     ignored; Tab ends a hold no sooner than 300 ms after its first frame, and a skip names its page, so a late one
@@ -248,6 +259,8 @@ Content, identity, the conversation and the core's wiring; the eval is en-tools'
     the conversation; a menu or a hidden overlay closes the box and holds the pages instead (impl). `danger()` is the
     narrower word EldenNet claims to GraceUI, which closes every view: down, a boss, locked on, in a fight, or health
     lost in the last 3 s;
+  - a line sent that still waits when the talk ends (behind a reply, a pick or a gap in the readings) comes back as the
+    next box's draft, before what was typed since; nothing sends it but the player (WHY§1822);
 - **The event log** (`event_log.hpp`): the conversation answers its commits, and the core applies them in the same
   step to `MemoryLog`, v0.2's log in memory behind the store's interface (`EventStore`; the newest 4,096 events).
 - **Toasts** (`toasts.hpp`): NPC §10.5's policy, in the core. The words (DESIGN §2.7's and ours, drafts until the owner
@@ -280,7 +293,7 @@ the conversation part B's (above); the core holds both.
   index and the records and keeps every other file as `others`, the overrides applied; `load_speech`
   (`speech_content.hpp`) then loads `prompts/` into a `DialoguePrompt` (every block's part, the five registers, a clean
   lint) and `lexicon/banned.toml` and `safety.toml` into a `SpeechLint`, and runs block 2's content lint: each enabled
-  persona's block 2, rendered alone at each of its stages, past its 120 tokens is an error for shipped content and a
+  persona's block 2, rendered alone at each of its stages, past its 130 tokens is an error for shipped content and a
   `test_only` persona, and a warning for the player's own record (`content_warnings()`), which still renders. Any error
   refuses the whole pack and the old content stays, whichever speech parts the core was given. On success the
   built-in lint and prompt forward to the new pair; a reply already open keeps the lexicon it opened with.
@@ -478,8 +491,10 @@ the conversation part B's (above); the core holds both.
   conversation, its pending count) is asked for at PersonaApproached, at a conversation's start and again after its
   end; a turn whose bundle is not back goes without it. `tarnished_block` composes block 8 in MEM §4.3's order and
   words: the told name and the facts in words on one paragraph (MEM §2.2's table; a first meeting's place and a boss
-  without a shown name are left out until their names are known), the disposition (MEM §2.4), the summary, then the
-  keepsakes seen, said and proved, said, each heaviest first, at most 7. It is held to 450 tokens by MEM §4.4's order
+  without a shown name are left out until their names are known), the disposition (MEM §2.4), the lived lines, what
+  the last talk left it feeling (told in a talk's first exchange, within six hours of play), the summary, the titles of
+  what the two have talked through before (`add_settled`; from the last talk's `shown_context`), then the keepsakes seen,
+  said and proved, said, each heaviest first, at most 7. It is held to 450 tokens by MEM §4.4's order
   (the lightest keepsakes down to the protected one, then the facts other than the name, the meetings and the
   attacks), and the prompt's own trim takes block 8's lightest keepsakes after block 6 (a)'s lines. Block 6 (a) comes
   from the file while it is open, across sessions, under "(things have moved on since)" when `stage_seen` differs from
@@ -496,7 +511,8 @@ the conversation part B's (above); the core holds both.
     word), followed by the item's own line under its certainty label when block 5b does not show it;
   - the reply rendered with a cue carries it on its NpcSaid when its first line shows, and `world_cued` folds it;
   - each conversation records `shown_context` (block 5b's, the since-line's and the cued items by id with their
-    certainty, the cue marked, and block 9's "just now" lines, within 4,096 bytes) and, when it had a frame, its end's
+    certainty, the cue marked, block 9's "just now" lines, and the numbers of the armour and weapon the persona last
+    saw on the Tarnished, for the next talk's block 9, within 4,096 bytes) and, when it had a frame, its end's
     `known` (at most 24 items with their certainties), from which `world_seen` folds.
   World topic offers in block 7 wait for the knowledge base (v0.5), and greetings carrying a cue for own-initiative
   lines (v0.4, O147). A short holding a term locked now is not yet left out: the lexicon's locked set comes with v0.5.
@@ -653,8 +669,9 @@ behind its in-game check, as the shipped checks record holds nothing.
 - **For the surfaces** (v0.4 slice 3): a line's surface is Label (a label with its feed line, where the overlay has
   the camera) unless `features.labels` is off, then Feed; its name is a persona's, or a card's `label_fallback` until
   the runtime NpcName reaches the core (the feed and the chevron show it; an on-screen label never does). After each
-  step the core asks the render feed for the heads of the model's Label lines' speakers (`SetTracked`, each once, at
-  most eight, whenever they change, and `SetTracked{}` once none is left). The overlay's side is en-overlay's
+  step the core asks the render feed for the heads of a talk's partner, of the page's speaker (`PageView::body`, empty
+  for a companion with no body) and of the model's Label lines' speakers (`SetTracked`, each once, at most eight,
+  whenever they change, and `SetTracked{}` once none is left; none at all with `features.labels` off). The overlay's side is en-overlay's
   `barks.hpp`.
 - **Bark pools' lines** (S13.2.a slice 9 part b; NPC §9.5; `pool_path.hpp`). `PoolCache` holds a card variant's
   generated lines by pool key (`{card}@{hash}/{variant}/{trigger}/{ctx}`), at most 16 a key, oldest first, each

@@ -9,14 +9,14 @@ id      = "lore.places.altus.plateau"
 audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["altus", "plateau", "windmill"]
+topics  = ["altus", "plateau", "windmill", "golden leaves", "leaves golden", "leaves gold", "yellow leaves", "golden wood", "autumn"]
 see     = ["lore.places.liurnia.lift", "lore.places.leyndell.capital"]
 src     = ["lore-note:places.altus.plateau"]
 lexicon = ["Altus", "Plateau"]
 content = "base"
 drafted = "assisted"
 review  = "B11-the-lands-further-on"
-text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill villages and old battlefields."
+text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden leaf the whole year, with windmill villages and old battlefields."
 
   [[entry.part]]
   id      = "ways"
@@ -39,6 +39,36 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
   text    = "The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north."
 
 # B27: the castle in the marsh, and whose seat it long was; its last lord is his own profile's.
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "lux"
+  topics  = ["lux ruins"]
+  lexicon = ["Lux", "Ruins"]
+  text    = "The Lux Ruins lie by the western cliffs of the Altus Plateau, in country that swarms with demi-humans."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "wyndham"
+  topics  = ["wyndham ruins", "wyndham"]
+  lexicon = ["Wyndham", "Ruins", "Mount", "Gelmir"]
+  text    = "The Wyndham Ruins lie at the foot of Mount Gelmir, half sunk in water, and the dead rise there."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "stormcaller"
+  topics  = ["stormcaller church", "stormcaller", "lightning strikes"]
+  lexicon = ["Stormcaller", "Church"]
+  text    = "The Stormcaller Church stands on the Altus Plateau, in country where lightning strikes again and again."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "woodfolk"
+  topics  = ["woodfolk ruins", "woodfolk"]
+  lexicon = ["Woodfolk", "Ruins"]
+  text    = "The Woodfolk Ruins stand near the lesser Erdtree of the Altus Plateau, and things with worms for a face roam them."
+
+
 [[entry]]
 id      = "lore.places.altus.shaded_castle"
 audience = ["home:altus", "home:gelmir~rumour", "home:leyndell~rumour", "kind:learned~rumour"]

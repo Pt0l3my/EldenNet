@@ -81,16 +81,23 @@
 #include "en/core/speak.hpp"
 #include "en/core/triggers.hpp"
 #include "en/core/unasked.hpp"
+#include "en/core/voiced.hpp"
 #include "en/core/witnessed.hpp"
 #include "en/proto/llm.hpp"
+#include "en/proto/speech.hpp"
 #include "en/proto/ui.hpp"
 
 namespace en::core {
 
 inline constexpr proto::RequestId kOwnLineRequests = proto::RequestId{1} << 49;  // the conversation's below, memory's above
 inline constexpr std::uint32_t kOwnViewIds = 0x4000'0000u;  // own lines' view ids, apart from the barks'
+inline constexpr proto::SpeechId kOwnSpeechIds = proto::SpeechId{1} << 40;  // their voices', apart from the replies'
+inline constexpr Mono kAfterVoiceMs = 2000;  // an answer that waited for a voice may still come so long after it
 inline constexpr float kPrepareAddM = 12.0f;                // the prepare ring: range.talk_m + 12 m
 inline constexpr Mono kOwnReadyMs = 30000;                  // a prepared line's validity once ready
+// A speaker out of the snapshot this long is gone; for less, their line is kept: one was asked for twice in 4 s (the
+// owner's session of 2026-12-25).
+inline constexpr Mono kOwnAwayMs = 4000;
 inline constexpr Mono kOwnCallMs = 20000;                   // a call not ended by then: a timeout (impl)
 inline constexpr Mono kAnswerMs = 10000;                    // the arm window (NPC §5.9)
 inline constexpr Mono kOwnDrawMs = 4000;                    // from publishing to the first draw (NPC §9.4)
@@ -116,6 +123,8 @@ struct OwnHost {
   std::function<std::size_t(std::size_t persona)> stage;
   // The play time P last said a line under a spoken key (spoke_pt), if the record holds one.
   std::function<std::optional<PlayMs>(std::size_t persona, std::string_view key)> spoke;
+  // The play time of P's last talk with the Tarnished, if the record holds one.
+  std::function<std::optional<PlayMs>(std::size_t persona)> talked;
   // P's dialogue prompt with the task; none when it does not render (then nothing is sent).
   std::function<std::optional<RenderedPrompt>(std::size_t persona, proto::ChrHandle who, const UnaskedTask& task)>
       prompt;
@@ -141,6 +150,10 @@ struct OwnIn {
   // prompt holds no form of is a hard hit: in its first sentence the seed, later the line ends before it.
   const LightList* light = nullptr;
   Safety safety = Safety::Faithful;  // Behaviour::safety, for the lint of a live line
+  // The voices (O260): how the sentences ordered stand, and the id a persona speaks under, empty for one who has no
+  // voice or may not be heard.
+  const proto::SpeechNow* voice = nullptr;
+  std::function<std::string(std::size_t persona)> voiced;
 };
 
 // A line the Tarnished may answer for 10 s (NPC §5.9), or for as long as a visitor stays (O245): the talk key opens a
@@ -182,6 +195,7 @@ struct OwnOut {
   std::vector<BarkNote> notes;  // trigger: the motive's id; why: "silence", "failed", "expired", "ring", ...
   std::vector<Refused> refused;  // the own lines a rule refused on this step
   std::vector<proto::DecisionPick> decided;  // ARCH §11.8: each next-speaker call's end, for its row
+  std::vector<proto::SpeechOrder> voice;     // what the voices are to do (O260)
 };
 
 class OwnLines {
@@ -223,6 +237,7 @@ class OwnLines {
     proto::RequestId request = 0;  // 0: no call live
     std::uint64_t epoch = 0;
     Mono sent_at = 0, ready_at = 0, published_at = 0, shown_at = 0;
+    std::optional<Mono> away_at;  // since when its speaker is out of the snapshot
     std::string raw;
     std::string text;
     bool seed = false;
@@ -234,6 +249,16 @@ class OwnLines {
     // An answer's: 8 s after the line it answers; a greeting's or a remark's: its row's expiry_s after the arrival or
     // the deed (0: the 30 s alone).
     Mono expires = 0;
+    std::unique_ptr<Voiced> voiced;  // its speaker's voice (O260), made as the line is ready; null: read alone
+    bool voice_asked = false;
+  };
+  // A line let go of the screen's order while its speaker still says it: the next one waits until it is said.
+  struct Aloud {
+    std::unique_ptr<Voiced> voiced;
+    Voiced::Share all;
+    proto::ChrHandle speaker;
+    std::uint64_t epoch = 0;
+    Mono shown_at = 0;
   };
   // An answer's aim (NPC §9.2, §9.8): the line it answers and the pair's addressee, the Tarnished or an NPC; a greeting's
   // (greet_npc): the persona greeted and the time the two came near; a remark's: the deed and whom it is said to, no one
@@ -334,6 +359,14 @@ class OwnLines {
   void publish(const BarkWorld& w, const BarkContext& ctx);
   void shown(Mono at, OwnOut& out);
   [[nodiscard]] BarkNote note(BarkNote::What what, Mono at, std::string why = {}) const;
+
+  // The voices (O260). A voice of its own once the line is ready; what a step tells of them, and what it asks.
+  void give_voice(const OwnIn& in);
+  void hear(const OwnIn& in, const BarkWorld& w);
+  [[nodiscard]] static bool hushed(const BarkWorld& w, proto::ChrHandle speaker, std::uint64_t epoch);
+  [[nodiscard]] static Voiced::Share whole(const std::string& text) { return {0, solid(text)}; }
+  VoiceBook voices_{kOwnSpeechIds};
+  std::vector<Aloud> aloud_;
 
   std::optional<Line> line_;
   std::optional<Deciding> deciding_;

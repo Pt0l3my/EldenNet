@@ -63,7 +63,7 @@ review  = "B10-the-queens-house"
   [[entry.part]]
   id      = "blood"
   audience = ["kind:learned", "kind:noble", "kind:guided~rumour"]
-  topics  = ["godrick's blood", "golden lineage", "least of the demigods"]
+  topics  = ["godrick's blood", "golden lineage", "least of the demigods", "weakest demigod", "weakest of", "is the weakest"]
   lexicon = ["Marika"]
   text    = "Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods."
 
@@ -81,7 +81,7 @@ about   = "godfrey"
 audience = ["kind:learned", "kind:far~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["godfrey", "first elden lord", "first lord", "first king"]
+topics  = ["godfrey", "first elden lord", "first lord", "first king", "first tarnished"]
 see     = ["lore.powers.grace.tarnished"]
 src     = ["lore-note:figures.golden_lineage.godfrey"]
 lexicon = ["Godfrey", "Lord"]
@@ -103,7 +103,7 @@ id      = "lore.figures.golden_lineage.godwyn"
 audience = ["kind:death_wise", "kind:learned"]
 when    = ["true"]
 spoiler = 0
-topics  = ["godwyn", "black knives", "black knife", "first to die"]
+topics  = ["godwyn", "black knives", "black knife", "first to die", "demigod died first", "first demigod"]
 see     = ["lore.history.shattering.war"]
 src     = ["lore-note:figures.golden_lineage.godwyn"]
 lexicon = ["Godwyn", "Night", "Black", "Knives"]
@@ -160,7 +160,7 @@ about   = "malenia"
 audience = ["home:caelid", "kind:warrior~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["malenia", "swordswoman", "blade of her brother"]
+topics  = ["malenia", "swordswoman", "blade of her brother", "woman with red hair", "woman with the red hair", "red haired woman", "winged helm", "winged helmet"]
 see     = ["lore.history.shattering.caelid_battle", "lore.powers.rot.scarlet_rot"]
 src     = ["lore-note:figures.golden_lineage.malenia"]
 lexicon = ["Malenia", "Radahn"]
@@ -197,6 +197,14 @@ text    = "Malenia, a demigod and a swordswoman sworn as her twin brother's blad
   lexicon = ["Malenia", "Radahn"]
   text    = "Why Malenia came against Radahn was never made known."
   tales   = ["Some say she wanted his Great Rune.", "Some say she wanted a match for her blade."]   # B68
+
+  # B113: asked who never lost. Told as a tale, so that it holds after her end.
+  [[entry.part]]
+  id      = "unbeaten"
+  audience = ["home:caelid", "kind:warrior~rumour", "kind:soldier~rumour", "kind:learned~rumour"]
+  topics  = ["who never lost", "never lost a", "was never beaten", "nobody has beaten", "best swordsman", "best with a sword", "greatest swordsman"]
+  lexicon = ["Malenia", "Radahn"]
+  text    = "As the tale has it, nobody ever beat Malenia with the sword. Even Radahn only fought her to a draw."
 
 # B32: where those who hold a Great Rune are to be found, as the head of the Hold tells it in the game to a Tarnished who
 # has won one. It is his alone, by a tie that opens at that stage: the other entries still hold the names back until
@@ -333,6 +341,14 @@ text    = "Radagon, a red-haired champion of the Golden Order, wed Rennala, then
   lexicon = ["Radagon"]
   text    = "Where Radagon has been since the Elden Ring was broken, no one can say."
   tales   = ["Some say that he is dead.", "Some say that he has left the land."]   # B68
+
+  # B113: asked who was Elden Lord last. The pastor tells of both lords to any visitor.
+  [[entry.part]]
+  id      = "lord"
+  audience = ["kind:learned", "kind:noble", "home:liurnia~rumour", "kind:tarnished~rumour", "kind:guided~rumour"]
+  topics  = ["last elden lord", "who is elden lord", "who is the elden lord", "elden lord now", "elden lord since", "elden lord before"]
+  lexicon = ["Radagon", "Godfrey", "Lord"]
+  text    = "Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since."
 
   # B54: the pastor calls it a mystery to any visitor.
   [[entry.part]]

@@ -3,7 +3,9 @@
 `eval --set <c11.toml|c14.toml> --jobpack` writes each set's one jobpack, checked here against LLM Jobrunner 1.4's own
 rules for a jobpack/1 file as x1_cli_test.py mirrors them (its check_jobpack, loaded from that file by its path:
 Jobrunner is never imported or run), and a second export gives the same bytes; with --no-arms, the shipped items
-alone, the same as the full pack's (O181: the owner measures the arms later). Then results made here (never from a
+alone, the same as the full pack's (O181: the owner measures the arms later). A set whole, with the two arms on the
+Recall line too, is past what a jobpack takes: that is refused in words, and --arms with --seeds make packs that pass
+(roadmap S13.2.u). Then results made here (never from a
 real run: our own placeholder replies) are imported to a judging sheet, the sheet is labelled here, and `--score`
 prints each metric: one model meeting every gated metric and one missing them, the exit codes, an unlabelled sheet
 refused, and no reply in anything the command prints.
@@ -92,9 +94,9 @@ def main():
     packs = {}
     # C14: 40 probes as they ship and its 6 cue slots again in arm last's wording (WHY§802); C11: its 20 probes
     # as they ship and again in arm known's wording (block 8 and Kale's voice).
-    for name, path, items, runs in (("c11", a.c11, 40, 240), ("c14", a.c14, 46, 276)):
+    for name, path, arm, items, runs in (("c11", a.c11, "known", 40, 240), ("c14", a.c14, "last", 46, 276)):
         out = os.path.join(a.work, name + "-packs")
-        r = run([a.engine, "eval", "--set", path, "--jobpack", out])
+        r = run([a.engine, "eval", "--set", path, "--jobpack", out, "--arms", arm])
         check(r.returncode == 0, name + ": the export exits 0: " + r.stderr.strip())
         names = sorted(os.listdir(out)) if os.path.isdir(out) else []
         check(names == [name + "-kale.jobpack.json"], name + ": its one jobpack: %s" % names)
@@ -109,10 +111,28 @@ def main():
         check(len(pack["items"]) == items and per_server == runs, name + ": %d items, %d runs" % (items, runs))
         check(all(i["seed"] == 1 and i["repeat"] == 6 for i in pack["items"]), name + ": six seeds from 1")
         again = os.path.join(a.work, name + "-again")
-        run([a.engine, "eval", "--set", path, "--jobpack", again])
+        run([a.engine, "eval", "--set", path, "--jobpack", again, "--arms", arm])
         with open(os.path.join(again, names[0]), "rb") as f:
             check(f.read() == raw, name + ": the same bytes on a second export")
         packs[name] = pack
+
+    # --seeds: fewer runs of each item, and nothing else of the jobpack changed but what it says of itself.
+    for name, path, arm, items, runs in (("c11", a.c11, "known", 40, 80), ("c14", a.c14, "last", 46, 92)):
+        out = os.path.join(a.work, name + "-seeds")
+        r = run([a.engine, "eval", "--set", path, "--jobpack", out, "--arms", arm, "--seeds", "2"])
+        check(r.returncode == 0, name + " --seeds: the export exits 0: " + r.stderr.strip())
+        target = os.path.join(out, name + "-kale.jobpack.json")
+        if os.path.isfile(target):
+            with open(target, "rb") as f:
+                raw = f.read()
+            problems = []
+            per_server = m.check_jobpack(raw, problems) // m.SERVERS_UP
+            check(not problems, name + " --seeds passes Jobrunner's checks: %s" % problems[:3])
+            got = json.loads(raw)["items"]
+            check(len(got) == items and per_server == runs, name + " --seeds: %d items, %d runs" % (len(got), per_server))
+            check([dict(i, repeat=6) for i in got] == packs.get(name, {}).get("items"), name + " --seeds: the same items")
+        else:
+            check(False, name + " --seeds: its one jobpack")
 
     # --no-arms: the wording as it ships alone, item for item the full pack's shipped items (O181).
     for name, path, items, runs, arm in (("c11", a.c11, 20, 120, "-known"), ("c14", a.c14, 40, 240, "-last")):

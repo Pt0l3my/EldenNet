@@ -39,8 +39,15 @@ review  = "B10-the-queens-house"
   # B19: a tale his own country tells of him; told as past, so that it holds after his fall.
   [[entry.part]]
   id      = "horse"
-  topics  = ["radahn's horse", "too huge for a horse", "gravity"]
+  topics  = ["radahn's horse", "too huge for a horse", "gravity", "small horse", "horse so small", "tiny horse", "little horse"]
   text    = "It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the horse he rode."
+
+  # B113: asked who the strongest is. Told as what people call him, so that it holds after his fall.
+  [[entry.part]]
+  id      = "strongest"
+  audience = ["home:caelid", "kind:warrior~rumour", "kind:soldier~rumour", "kind:tarnished~rumour", "kind:far~rumour", "kind:learned~rumour"]
+  topics  = ["strongest warrior", "strongest demigod", "strongest of", "is the strongest", "strongest fighter", "mightiest"]
+  text    = "Of the demigods who went to war over the shards, most who tell of it call Radahn the strongest."
 
   # B18: what became of him between his battle and his death, told once his fall is news. Level 2.
   [[entry.part]]
@@ -57,3 +64,20 @@ review  = "B10-the-queens-house"
   topics  = ["radahn and the stars", "fought the stars", "stood against the stars", "stop the stars", "sellia's defender", "protected sellia", "kept sellia safe"]
   lexicon = ["Radahn", "Sellia"]
   text    = "The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them."
+
+# B103
+[[entry]]
+id      = "lore.figures.redmane.oneil"
+about   = "oneil"
+audience = ["home:caelid", "kind:soldier~rumour"]
+subjects = ["region:caelid"]
+when    = ["true"]
+spoiler = 0
+topics  = ["o'neil", "oneil", "commander o'neil", "commander in the swamp"]
+see     = ["lore.history.shattering.caelid_battle"]
+src     = ["lore-note:figures.redmane.oneil"]
+lexicon = ["O'Neil", "Caelid", "Aeonia"]
+content = "base"
+drafted = "assisted"
+review  = "B103-things-nobody-could-name"
+text    = "O'Neil commanded men who had been sent away in punishment, in the war in Caelid. His lord fled and he did not. He was last seen with his standard, in the swamp of Aeonia."

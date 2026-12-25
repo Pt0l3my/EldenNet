@@ -56,14 +56,16 @@ id      = "contract"
 block   = "self"
 when    = ["during('manor_gift')"]
 spoiler = 2
-text    = "You have passed this Tarnished a contract of your own: a mark you would sooner someone else dealt with."
+lexicon = ["Tragoth"]
+text    = "You have passed this Tarnished a contract of your own: Tragoth, a great man in horned armour, whom you would sooner someone else dealt with."
 
 [[segment]]
 id      = "wounded"
 block   = "self"
 when    = ["during('wounded')"]
 spoiler = 2
-text    = "You lie hurt in a castle on the plateau, and have asked this Tarnished to carry a keepsake to the lady of the manor for you."
+lexicon = ["Tanith"]
+text    = "You lie hurt before the hall of a castle's lord, on the plateau. You have asked this Tarnished to take a pair of dancer's castanets to Tanith, the lady of the manor: she has lost heart, and you want her proud again."
 
 [[segment]]
 id      = "home"
@@ -80,7 +82,7 @@ id        = "stock"
 when      = ["!during('wounded')"]
 certainty = "fact"
 priority  = 60
-topics    = ["trade", "wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "arrows", "bolts", "goods in stock"]
+topics    = ["trade", "your wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "arrows", "bolts", "goods in stock"]
 text      = "For sale here: pickled fowl's feet, throwing knives, glass shards, heavy arrows and bolts, a parrying dagger, an estoc, a shield, a shackle, a sword-shaped stone key, a twig charm, a false light of grace, a recipe book, a herb that shows others' signs and rotting fingers. That is the whole stock."
 
 # What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.
@@ -93,3 +95,13 @@ certainty = "fact"
 priority  = 60
 topics    = ["not in the shop", "food", "what people eat", "hungry", "starving", "thirsty", "blanket", "bandage", "wound", "bleeding", "medicine", "heal"]
 text      = "Of food only the pickled fowl's feet are for sale here. There is no drink, no blanket or bedding, and nothing that heals a wound."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_before"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You have lived by robbing travellers, and showed a few others how it is done for a share of their food. It frightens you more than it pays, and you would sooner keep a shop."

@@ -18,7 +18,7 @@ using namespace en::core::test;
 
 namespace {
 
-// An invented persona whose block 2 is far past its 120 tokens: its identity, role, summary and appearance near their
+// An invented persona whose block 2 is far past its 130 tokens: its identity, role, summary and appearance near their
 // schema caps (40, 20, 60 and 40 words).
 constexpr const char* kWordy = R"toml(id = "heron"
 schema = 1
@@ -91,6 +91,44 @@ TEST_CASE("the shipped pack's prompts and lexicon load with it, with no warning"
   }
 }
 
+TEST_CASE("every shipped persona's prompt opens with its name, at every stage (O254)") {
+  auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  auto speech = load_speech(*pack);
+  REQUIRE(speech.has_value());
+  std::size_t described = 0;
+  for (const Persona& p : pack->personas) {
+    for (std::size_t i = 0; i < p.stages.size(); ++i) {
+      CAPTURE(p.id);
+      CAPTURE(p.stages[i].id);
+      const nlohmann::json record = p.resolved(i);
+      DialogueContext c;
+      c.persona = p.id;
+      c.record = &record;
+      c.name = p.name_at(i);
+      auto r = speech->prompt->render(c);
+      REQUIRE(r.has_value());
+      REQUIRE_FALSE(r->messages.empty());
+      const std::string text = r->messages[0].joined();
+      // "You are ", then the name shown with it, whole or less the title that a clause of its own names.
+      const std::string name(p.name_at(i));
+      REQUIRE(text.rfind("You are ", 0) == 0);
+      const std::string head = text.substr(8, text.find('.') - 8);
+      CAPTURE(head);
+      CHECK(name.rfind(head, 0) == 0);
+      const auto stage = record.find("stage");
+      if (stage != record.end() && stage->contains("identity") && stage->at("identity").is_string()) {
+        described += stage->at("identity").get_ref<const std::string&>().starts_with("You are ") ? 0 : 1;
+      }
+      // The name put before it leaves the block within its cap.
+      const auto t = speech->prompt->block_tokens(c, Block::Identity);
+      REQUIRE(t);
+      CHECK(*t <= kBlocks[static_cast<std::size_t>(Block::Identity)].cap);
+    }
+  }
+  CHECK(described > 0);
+}
+
 TEST_CASE("a pack whose prompts or lexicon fail is refused, and the core keeps its old content") {
   Core core;
   REQUIRE(core.load_content(content_with_overrides(), Realm::Eval).empty());
@@ -157,7 +195,7 @@ TEST_CASE("block 2's content lint: an error for shipped content and a test perso
   CHECK(speech.error()[0].file == "personas/heron.toml");
   CHECK(speech.error()[0].line > 0);
   CHECK(mentions(speech.error(), "personas/heron.toml", "stages[0]: block 2"));
-  CHECK(mentions(speech.error(), "personas/heron.toml", "past its cap of 120"));
+  CHECK(mentions(speech.error(), "personas/heron.toml", "past its cap of 130"));
   CHECK(speech.error()[0].problem.find("fisher") == std::string::npos);  // never a value of the file
 
   // A test persona in the player's overrides folder: refused too.
@@ -171,7 +209,7 @@ TEST_CASE("block 2's content lint: an error for shipped content and a test perso
   // One warning of the record; speech.toml's own are of the characters whom the one-row index above leaves out.
   CHECK(std::count_if(core.content_warnings().begin(), core.content_warnings().end(),
                       [](const ContentError& e) { return e.file != "identity/speech.toml"; }) == 1);
-  CHECK(mentions(core.content_warnings(), "personas/heron.toml", "past its cap of 120"));
+  CHECK(mentions(core.content_warnings(), "personas/heron.toml", "past its cap of 130"));
   REQUIRE(core.directory().find("heron").has_value());
   pack = load_content(with_heron(ContentOrigin::Override, false));
   REQUIRE(pack.has_value());

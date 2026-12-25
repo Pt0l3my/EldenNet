@@ -207,6 +207,8 @@ class Lint {
 
 struct PageContext {
   std::uint16_t words_max = 0;  // the persona's reply_words_max (block 5, §8.1)
+  // The most sentences; 0: three. More on a turn that has lines of the game's own to tell (proposal 0017).
+  std::uint8_t sentences_max = 0;
 };
 
 struct Page {
@@ -248,6 +250,8 @@ class ReplyPager {
   virtual void end() = 0;
   // The next page, which the conversation needs now.
   virtual Sealing next(Mono now) = 0;
+  // The text that waits for a page, which an open chat box shows before its page comes (NPC §6.3).
+  [[nodiscard]] virtual std::string rest() const = 0;
 };
 
 class Pager {

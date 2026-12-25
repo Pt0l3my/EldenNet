@@ -42,6 +42,7 @@
 #include <vector>
 
 #include "en/overlay/barks.hpp"
+#include "en/overlay/floating.hpp"
 #include "en/overlay/surfaces.hpp"
 #include "en/proto/ui.hpp"
 #include "graceui_sys.hpp"
@@ -99,7 +100,7 @@ class Editor {
 // What the surfaces registered at connect, for the log.
 struct SurfacesReport {
   const char* state = "off";  // "ready", "no_caps", "texture", "hotkey"
-  std::uint32_t faces = 0;    // EldenNet's faces registered (0 to 3)
+  std::uint32_t faces = 0;    // EldenNet's faces registered (0 to 5)
   bool italic = false;        // the italic among them (GraceUI's folder has it from 0.2.36)
   GraceUiStatus face_status = GRACEUI_NOT_YET;  // the last register_face's answer (too_late after GraceUI's warm-up)
   std::uint32_t files = 0;    // font files read, of those the type names (one file serves two roles in Plain text)
@@ -157,6 +158,9 @@ class Surfaces {
   [[nodiscard]] std::size_t choice_focus() const noexcept { return choice_focus_; }
   [[nodiscard]] std::uint32_t talk_hotkey() const noexcept { return talk_; }
   [[nodiscard]] std::uint32_t skip_hotkey() const noexcept { return skip_; }
+  // The talk and skip hotkeys paused (false) or live again (keys_live, world.hpp): paused, they neither fire nor keep
+  // their keys or the chord from the game, and the player's bindings stay. Paused from `make` on. True when that changed.
+  bool keys(bool live) noexcept;
   [[nodiscard]] const std::string& key_words() const noexcept { return key_words_; }
   [[nodiscard]] const std::string& pad_words() const noexcept { return pad_words_; }
   // The last open: when its talk key was polled, and when the box's first frame was submitted (T6's mono ms).
@@ -226,6 +230,18 @@ class Surfaces {
   // The own-initiative lines' counts, and what each line came to at its first frame since the last take (no text).
   [[nodiscard]] const barks::Stage::Counts& bark_counts() const noexcept { return stage_.counts(); }
   [[nodiscard]] std::vector<barks::ShownNote> take_bark_notes();
+  // Floating Text (O257; floating.hpp): the player's settings, taken at the next show; the heads for GraceUI's present
+  // thread, that thread's alone to read (the game thread writes them), set before the first show; and whether text is
+  // put over heads in every frame now ("off": GraceUI has no on-present or no panel-bounds; "stopped": its frames
+  // stopped coming, and pages are at the foot of the screen until they do again; "on").
+  void floating(const floating::Style& s) noexcept;
+  void heads(proto::Latest<proto::RenderFeed>* feed) noexcept { heads_ = feed; }
+  [[nodiscard]] const char* floating_state() const noexcept;
+  // What the present thread drew while something stood over a head, once it all has gone; none between.
+  [[nodiscard]] std::optional<floating::Drawn> take_floating_run() noexcept;
+  [[nodiscard]] bool page_over_head() const noexcept { return place_.over(); }  // the page up, or its last place
+  [[nodiscard]] std::uint64_t floating_panel() const noexcept { return over_.id; }  // for the tests: 0 before its first
+  [[nodiscard]] const floating::Follower* follower() const noexcept { return follower_.get(); }  // ... and its blocks
 
  private:
   Surfaces(const graceui::Api& api, GraceUiConsumer me);
@@ -244,6 +260,11 @@ class Surfaces {
   bool bark_panel();
   void show_barks(const proto::UiModel& model, const barks::Camera& camera, std::uint64_t now,
                   std::vector<proto::UiEvent>& out);
+  // Floating Text: its panel with GraceUI's callback, made at its first use; whether frames are drawn through it; and
+  // the sheet of what stands over heads now.
+  bool over_panel();
+  bool over_works(std::uint64_t now);
+  void show_over(std::uint64_t now);
   bool faces();
   bool submit(Panel& p, std::uint64_t now, bool force);
   void hide(Panel& p);
@@ -300,6 +321,7 @@ class Surfaces {
   std::uint32_t italic_face_ = 0;  // 0: none, and the Tarnished's lines are drawn upright in the text's face
   std::uint32_t name_face_ = 0;    // 0: none (the serif's type), and the name line is the text's
   std::uint32_t label_face_ = 0;   // the box's names (proposal 0012 §3.2); 0: the ui's
+  std::uint32_t large_face_ = 0;   // Floating Text's larger sizes (O257); 0: the text's, drawn larger
   surfaces::Faces faces_;
   surfaces::Type type_ = surfaces::Type::Serif;
   bool plain_cap_ = false;
@@ -307,6 +329,7 @@ class Surfaces {
   std::uint32_t plain_changes_ = 0;
   std::uint32_t talk_ = 0;
   std::uint32_t skip_ = 0;
+  bool keys_live_ = true;  // as GraceUI has the two hotkeys: live when registered
   std::uint32_t talk_vk_ = kKeyTalk;
   std::string key_words_ = "B";
   std::string pad_words_;  // the pad's chord; empty: none, or GraceUI does not say
@@ -316,6 +339,24 @@ class Surfaces {
   surfaces::BoxStyle style_;       // the box's settings now
   surfaces::BoxStyle made_style_;  // ... and those its panels were last laid out for
   bool bounds_cap_ = false;  // GraceUI moves a panel in place (has_cap("panel-bounds"), ABI 1.15, D350)
+  // Floating Text (floating.hpp). The follower lives as long as GraceUI may call it: until disconnect has returned, or
+  // for good.
+  bool on_present_cap_ = false;
+  proto::Latest<proto::RenderFeed>* heads_ = nullptr;
+  std::unique_ptr<floating::Follower> follower_;
+  floating::Writer writer_;
+  floating::Style floating_;
+  floating::PagePlace place_;
+  bool over_ran_ = false;  // take_floating_run's: something stood there, and has gone
+  std::optional<proto::PageView> said_;  // the page up, or the last one while it fades
+  Panel over_;                             // the whole display, drawn by the callback alone
+  bool over_stopped_ = false;              // no frame came for the sheet waited on
+  std::uint64_t over_seq_ = 0;             // the last sheet given
+  std::uint64_t over_wait_ = 0;            // the first sheet not yet drawn, and when it was given
+  std::uint64_t over_since_ = 0;
+  std::uint64_t page_seq_ = 0;  // the first sheet with the page up, until a frame has shown it
+  std::optional<proto::PageId> page_seen_;
+  proto::PageKind page_seen_kind_ = proto::PageKind::Speech;
   Panel page_;
   Panel box_;
   Panel hint_;
@@ -344,6 +385,9 @@ class Surfaces {
   proto::ConvId box_conv_ = 0;  // the conversation whose draft the editor took
   std::optional<proto::ChatBox> last_box_;
   std::uint32_t box_edits_ = 0;
+  std::uint32_t typed_edits_ = 0;  // the line's edits as the core was last told of them, or as the box took input
+  std::uint64_t typed_at_ = 0;     // when
+  static constexpr std::uint64_t kTypedMs = 10000;
   float scroll_ = 0;
   float page_asked_y_ = -1.0f;  // the lower third's place last asked of GraceUI (proposal 0012 §3.1)
   surfaces::HistoryView history_;  // the box's history as the player scrolled it (proposal 0012 §3.4)
@@ -438,6 +482,8 @@ class Surfaces {
   std::uint32_t portrait_px_ = 0;
   surfaces::PortraitFade portrait_fade_;
   std::optional<surfaces::PortraitSide> portrait_side_;
+  bool portrait_by_words_ = false;                    // it stands beside the subtitles, no box being up
+  std::optional<proto::ConvId> portrait_spoke_;       // the talk its character has spoken in: the box has it from then on
   surfaces::Caret caret_{};
   std::optional<proto::TalkHint> last_hint_;
   std::string last_hint_words_;

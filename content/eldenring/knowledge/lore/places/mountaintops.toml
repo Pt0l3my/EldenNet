@@ -58,8 +58,24 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
 # B25: the hidden snowfield beside the Mountaintops (O207: the capital's king fallen and the snowfield reached). Level 3.
 # Where the second token's halves lie, and what lies past its town, are not here. It stands in this file because the
 # same lift reaches it; a test fixture holds the file name the region's own key would give.
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "garrison"
+  topics  = ["guardians' garrison", "fire monks' fort"]
+  lexicon = ["Guardians'", "Garrison", "Forge", "Giants"]
+  text    = "The Guardians' Garrison stands high on the Mountaintops, on the way to the Forge of the Giants, and fire monks hold it."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "stargazers"
+  topics  = ["stargazers' ruins", "stargazers up there"]
+  lexicon = ["Stargazers'", "Ruins"]
+  text    = "The Stargazers' Ruins stand in the middle of the Mountaintops, on high ground that is reached over bridges."
+
 [[entry]]
 id      = "lore.places.mountaintops.hidden_field"
+subjects = ["region:snowfield"]
 audience = ["home:snowfield", "kind:learned~rumour"]
 when    = ["flag('boss.morgott') && reached('snowfield')"]
 spoiler = 3
@@ -77,3 +93,10 @@ text    = "The Consecrated Snowfield lies hidden on the low ground west of the M
   topics  = ["ordina", "liturgical town", "empty town", "sealed town", "town in the snowfield"]
   lexicon = ["Ordina"]
   text    = "In the north of the Consecrated Snowfield stands Ordina, an empty town, set there to bar the way beyond it."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "yelough_anix"
+  topics  = ["yelough anix ruins", "yelough anix", "yelough"]
+  lexicon = ["Yelough", "Anix", "Ruins", "Consecrated", "Snowfield"]
+  text    = "The Yelough Anix Ruins stand in the west of the Consecrated Snowfield, and trolls with the yellow madness in their eyes keep to them."

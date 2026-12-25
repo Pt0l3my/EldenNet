@@ -8,8 +8,12 @@
 
 == hewg @ fresh
 self - - s0 text chain
-    Of the chain you say only that you are held to this forge to serve the Tarnished who come, and that none of them put
-    it on you.
+    Of the chain you say only that you are held to this forge to serve the Tarnished who come. None of them put it on
+    you: it was on you before any of them came.
+known asked fact s0 text me_what
+    You are one of the misbegotten, and a monster in your own eyes.
+known asked fact s0 text me_years
+    You do not die here. You have stood at this anvil for one Tarnished after another, for a very long time.
 known topic rumour s0 text lore.beasts.horrors.star_beasts
     Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
     them without a touch.
@@ -25,6 +29,12 @@ known topic rumour s0 text lore.powers.grace.guidance#rest
     Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
 known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
+known topic rumour s0 text lore.things.crafts.unalloyed_gold
+    Gold with nothing else mixed into it is called unalloyed, and few have ever known how to make it. What is wrought of
+    it is held to shut out the will of powers from beyond.
+known topic fact s0 text lore.beasts.horrors.poison_flowers
+    Great flowers that feed on flesh grow in ruins and wet woods, with small ones creeping about them. They scatter a
+    poison dust, and fire is the best thing against them.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs
@@ -87,6 +97,9 @@ known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.erdtree.tree#within
     What lies within the Erdtree, no one on the road can say. Some say nothing but light.
+known topic fact s0 text lore.powers.erdtree.tree#keepers
+    Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let
+    nobody near.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
@@ -123,11 +136,31 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.things.crafts.battle_arts#whetblades
+    An art of battle is set into a weapon with a whetstone knife. Finer ones, called whetblades, lie in old strongholds,
+    and give an edge another temper.
 known topic fact s0 text lore.things.crafts.poison_cure
     Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
 known topic fact s0 text lore.things.crafts.rot_cure
     The first touch of the scarlet rot can still be driven out, with a small remedy one swallows or with a prayer of
     flame.
+known topic fact s0 text lore.things.crafts.wounds
+    Some weapons do more than cut. A cold one chills a body until it weakens, another opens wounds that all at once run
+    with blood, and a few put a foe to sleep.
+known topic fact s0 text lore.things.crafts.wounds#cures
+    There is a remedy to swallow for most such ills, small balls of moss and herb: one sort for poison, others for
+    bleeding, for the cold and for sleep.
+known topic fact s0 text lore.things.crafts.grease
+    Fighters rub grease into a blade before a fight. One kind burns, others hold lightning, poison or holy light, and
+    none of them lasts long.
+known topic fact s0 text lore.things.crafts.thrown
+    Fighters who carry no bow throw small knives, curved kukris, or clay pots packed with fire. The pots for it are of a
+    strange clay that mends by itself after every break.
+known topic fact s0 text lore.things.crafts.tailoring
+    Armour and clothes can be altered with a tailor's tools, so that a cloak comes off or a helmet sits differently.
+    Tarnished see to it while they rest at grace.
+known topic fact s0 text lore.things.crafts.tailoring#soap
+    Mushrooms give a soap that takes off mud, blood and a little poison.
 known topic fact s0 text lore.things.from_the_land.berries
     Low bushes by almost every road carry red berries. Travellers dry them for the way, and use them to keep meat and
     fowl from spoiling.
@@ -156,33 +189,38 @@ known topic fact s0 text lore.things.from_the_land.fireflies
     Fireflies gather over still water. Those by the minor Erdtrees shine gold, and folk say that they draw runes to
     whoever carries them.
 known topic fact s0 text lore.figures.the_hold.enia
-    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
-    without a Great Rune.
+    Enia, the very old woman who sits beside the Two Fingers, is the Roundtable Hold's finger reader and speaks for
+    them. She has received no Tarnished who came without a Great Rune.
 known topic fact s0 text lore.figures.the_hold.corhyn
-    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
+    Corhyn, the gentle man in the cleric's robe, is of the Golden Order, warm and patient, and a teacher of the
+    Erdtree's prayers.
 known topic fact s0 text lore.figures.the_hold.gideon
-    It is Gideon Ofnir who has led the Roundtable Hold. He has gathered word of every corner of the land, and shared it
-    with those who bring him some.
+    It is Gideon Ofnir, the man in the helm covered with eyes and ears, who has led the Roundtable Hold. He has gathered
+    word of every corner of the land, and shared it with those who bring him some.
 known topic fact s0 text lore.figures.the_hold.fia
-    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
-    something taken.
+    Fia, the sorrowful woman in the black hood, is a companion to the dying, known for holding a weary Tarnished a
+    while. Something is given in it, and something taken.
 known topic fact s0 text lore.figures.the_hold.d
     D is the name of the man in gold and silver armour: a strict and earnest hunter of those who live in death, sworn to
     the Golden Order.
 known topic fact s0 text lore.figures.the_hold.rogier
-    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
-    a search of his own.
+    Rogier, in his pointed hat, is a sorcerer among the Tarnished, good company and curious about everything. He went to
+    Stormveil Castle on a search of his own.
 known topic fact s0 text lore.figures.the_hold.nepheli
     Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
 known topic fact s0 text lore.figures.the_hold.nepheli#ward
     Gideon Ofnir took Nepheli Loux in as his daughter.
 known topic fact s0 text lore.figures.the_hold.diallos
-    Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house.
+    Diallos, with the flowers on his helm, is a young knight of House Hoslow, earnest and unsure of himself, who wants
+    to live up to his house.
 known topic fact s0 text lore.figures.the_hold.twin_maidens
     The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
     not speak.
 known topic fact s0 text lore.figures.the_hold.ensha
     Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
+known topic fact s0 text lore.figures.the_hold.vyke
+    Vyke sat at the Roundtable once, and is still counted the Tarnished who came nearest to the throne. He left one day
+    and told nobody why.
 known topic fact s0 text lore.peoples.misbegotten.servants
     You are misbegotten: beast-featured, born so, of a folk the land keeps as slaves and servants.
 known topic fact s0 text lore.peoples.misbegotten.servants#punishment
@@ -243,6 +281,7 @@ known topic fact s0 text lore.peoples.misbegotten.servants#punishment
 == hewg @ ashen
 = as @ fresh
 - self - - s0 text chain
+- known asked fact s0 text me_years
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text charge
@@ -319,6 +358,7 @@ known topic fact s0 text lore.peoples.misbegotten.servants#punishment
 == hewg @ late_on
 = as @ fresh
 - self - - s0 text chain
+- known asked fact s0 text me_years
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text charge
@@ -372,7 +412,8 @@ known topic fact s0 text lore.peoples.misbegotten.servants#punishment
 + known topic fact s2 text lore.figures.the_hold.diallos#left
     Diallos has left the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.roderika#newcomer
-    Roderika is a noblewoman from far away, who has come to the Roundtable Hold and sits apart there, grieving.
+    Roderika, the girl in the red hood, is a noblewoman from far away, who has come to the Roundtable Hold and sits
+    apart there, grieving.
 + known topic fact s1 text lore.places.roundtable.company
     The smith and the finger reader of the Roundtable Hold are always there. Others come and go.
 

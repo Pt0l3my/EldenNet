@@ -21,7 +21,7 @@ text    = "Arms are made stronger with stone cut in the old mine tunnels, worked
   # The two kinds, by the word that players use (B75).
   [[entry.part]]
   id      = "stones"
-  topics  = ["smithing stone", "somber stone", "somber smithing stone", "kinds of stone", "kind of stone", "what stone"]
+  topics  = ["smithing stone", "somber stone", "somber smithing stone", "kinds of stone", "kind of stone", "what stone", "grey stone", "gray stone", "stones for"]
   text    = "The smithing stones are of two kinds: the plain ones for common arms, and the somber ones for arms unlike any other."
 
   [[entry.part]]
@@ -48,6 +48,12 @@ content = "base"
 drafted = "assisted"
 review  = "B14-arts-and-signs"
 text    = "The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon."
+
+  # B103
+  [[entry.part]]
+  id      = "whetblades"
+  topics  = ["whetblade", "whetstone knife", "set an art", "change the art", "temper of a blade"]
+  text    = "An art of battle is set into a weapon with a whetstone knife. Finer ones, called whetblades, lie in old strongholds, and give an edge another temper."
 
 # B40: what helps against poison. The rot is another matter (powers/rot).
 [[entry]]
@@ -76,3 +82,89 @@ content = "base"
 drafted = "assisted"
 review  = "B41-people-powers-and-old-days"
 text    = "The first touch of the scarlet rot can still be driven out, with a small remedy one swallows or with a prayer of flame."
+
+# B103: what arms do beyond the cut, by the words that players use.
+[[entry]]
+id      = "lore.things.crafts.wounds"
+audience = ["kind:warrior", "kind:soldier", "kind:hunter", "kind:crafter", "kind:tarnished", "kind:trader~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["frostbite", "blood loss", "make a foe bleed", "bleed a foe", "blade that bleeds", "put a foe to sleep", "weapon of frost"]
+see     = ["lore.things.crafts.battle_arts"]
+src     = ["lore-note:things.crafts.wounds"]
+content = "base"
+drafted = "assisted"
+review  = "B103-things-nobody-could-name"
+text    = "Some weapons do more than cut. A cold one chills a body until it weakens, another opens wounds that all at once run with blood, and a few put a foe to sleep."
+
+  [[entry.part]]
+  id      = "cures"
+  topics  = ["bolus", "boluses", "stop the bleeding", "cure for the cold", "cure for bleeding"]
+  text    = "There is a remedy to swallow for most such ills, small balls of moss and herb: one sort for poison, others for bleeding, for the cold and for sleep."
+
+# B103
+[[entry]]
+id      = "lore.things.crafts.grease"
+audience = ["kind:warrior", "kind:soldier", "kind:trader", "kind:crafter", "kind:robber", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["grease", "coat my blade", "coat a blade", "put on my blade", "rub on my blade", "blade on fire", "sword on fire"]
+see     = ["lore.things.crafts.smithing"]
+src     = ["lore-note:things.crafts.grease"]
+content = "base"
+drafted = "assisted"
+review  = "B103-things-nobody-could-name"
+text    = "Fighters rub grease into a blade before a fight. One kind burns, others hold lightning, poison or holy light, and none of them lasts long."
+
+# B103: the gold, and no needle: that is a questline's.
+[[entry]]
+id      = "lore.things.crafts.unalloyed_gold"
+audience = ["kind:learned", "kind:faithful~rumour", "kind:crafter~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["unalloyed gold", "unalloyed", "purest gold"]
+see     = ["lore.powers.rot.scarlet_rot"]
+src     = ["lore-note:things.crafts.unalloyed_gold"]
+content = "base"
+drafted = "assisted"
+review  = "B103-things-nobody-could-name"
+text    = "Gold with nothing else mixed into it is called unalloyed, and few have ever known how to make it. What is wrought of it is held to shut out the will of powers from beyond."
+
+# B104
+[[entry]]
+id      = "lore.things.crafts.thrown"
+audience = ["kind:warrior", "kind:soldier", "kind:robber", "kind:hunter", "kind:trader", "kind:crafter", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["throwing knife", "throwing knives", "throwing dagger", "kukri", "things to throw", "something to throw", "throw at them", "throw at a foe", "fire pot", "cracked pot"]
+see     = ["lore.things.crafts.grease"]
+src     = ["lore-note:things.crafts.thrown"]
+content = "base"
+drafted = "assisted"
+review  = "B104-what-else-one-asks"
+text    = "Fighters who carry no bow throw small knives, curved kukris, or clay pots packed with fire. The pots for it are of a strange clay that mends by itself after every break."
+
+  [[entry.part]]
+  id      = "holy_water"
+  audience = ["kind:faithful", "kind:death_wise", "kind:warrior~rumour", "kind:tarnished~rumour"]
+  topics  = ["holy water", "keep the dead down", "stay down for good"]
+  text    = "The Golden Order's faithful bless pots of water for use against those who live in death. One felled by such a pot does not rise again."
+
+# B104
+[[entry]]
+id      = "lore.things.crafts.tailoring"
+audience = ["kind:folk", "kind:noble", "kind:trader", "kind:crafter", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["tailoring", "tailor's tools", "tailoring tools", "sewing", "alter my armour", "alter my armor", "alter my clothes", "mend my clothes", "mend my cloak", "torn cloak"]
+see     = ["lore.things.crafts.smithing"]
+src     = ["lore-note:things.crafts.tailoring"]
+content = "base"
+drafted = "assisted"
+review  = "B104-what-else-one-asks"
+text    = "Armour and clothes can be altered with a tailor's tools, so that a cloak comes off or a helmet sits differently. Tarnished see to it while they rest at grace."
+
+  [[entry.part]]
+  id      = "soap"
+  topics  = ["soap", "wash off", "wash myself", "clean myself", "get clean"]
+  text    = "Mushrooms give a soap that takes off mud, blood and a little poison."

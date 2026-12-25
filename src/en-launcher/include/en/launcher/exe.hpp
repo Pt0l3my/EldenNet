@@ -24,7 +24,7 @@ struct GateOutcome {
   enum class Kind : std::uint8_t {
     Passed,      // a supported or retired build of builds.toml
     Unknown,     // no build of builds.toml matches (or the image has no version): E05
-    NoBuilds,    // builds.toml is missing or refused: as unknown, with its reason
+    NoBuilds,    // builds.toml is missing or refused, with its reason: E14
     Unreadable,  // the executable cannot be read as a PE32+ image for x64
   };
   Kind kind = Kind::Unreadable;
