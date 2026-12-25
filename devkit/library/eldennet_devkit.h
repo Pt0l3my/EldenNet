@@ -4,9 +4,10 @@
  *   It hands over what a reader made of a file: a text by its table and its number, the numbers of what stands in a
  *   map, a map tile's pixels, how high the ground lies, a great fight's numbers, where a script sets a flag that the
  *   caller names and what it asks before, what it asks before it switches a character that the caller names on or off,
- *   the flags of a talk that the caller names, or how many images of one kind have which form. It never hands over a
- *   file, takes no path within the archives and lists none. What it hands over is the game's: it is for the player's own
- *   PC, and the caller's own rules keep it there.
+ *   the flags of a talk that the caller names, how many images of one kind have which form, or counts over the talk
+ *   scripts, the voices' recordings and the characters' models. It never hands over a file, takes no path within the
+ *   archives and lists none. What it hands over is the game's: it is for the player's own PC, and the caller's own rules
+ *   keep it there.
  *   It reads the player's install alone and changes nothing. The archives' keys are found in the player's own
  *   executable at each en_dk_open, stay in memory and are never handed over. So do the rows of the archives' indexes
  *   that a call needed: they are opened once and wiped with the last close. The Oodle library is the one in the game's
@@ -23,7 +24,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 16u
+#define EN_DK_ABI 17u
 
 #ifdef __cplusplus
 extern "C" {
@@ -467,6 +468,99 @@ typedef struct en_dk_room {
   uint32_t zero;
 } en_dk_room;
 
+/* Something that was counted. `what` says what, `of` which of it, and `n` how many. No number of a line, a text, a script,
+ * a recording or a character stands in one, nor any number of a question's answer above 100 (DataPiler DP57 to DP59). */
+typedef struct en_dk_tally {
+  uint32_t what;
+  int32_t of[4];
+  uint32_t n[6]; /* one that is larger than 32 bits is told as the largest that they hold */
+} en_dk_tally;
+
+/* `tally` is valid for this call alone. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_tally)(void* context, const en_dk_tally* tally);
+
+enum {
+  /* en_dk_count_talks. A stir is one thing that happens where nothing did before: a question's answer changed. The flags
+   * stand in one of seven ways (en/dk/talk_count.hpp): all clear, all set, every second set, one in eight, another one in
+   * eight, seven in eight, and all clear with those among them that never change. */
+  EN_DK_TALLY_TALKS = 1,    /* n: scripts, those that can't be read, scripts met once more, calls, calls of a part that isn't
+                               there, maps that can't be read; of: the first refusal's EN_DK_ number */
+  EN_DK_TALLY_CALL = 2,     /* of: bank, kind; n: scripts, calls, the fewest numbers that it takes, the most */
+  EN_DK_TALLY_NUMBER = 3,   /* of: bank, kind, which of its numbers, from 1; n: different ones over each script, scripts with
+                               one that isn't known, and of the known: rows of the talk sheet, texts, whole ones up to 100 */
+  EN_DK_TALLY_QUESTION = 4, /* of: the question; n: scripts, the fewest numbers that it is asked with, the most, scripts that
+                               were asked it before a line */
+  EN_DK_TALLY_COMPARED = 5, /* of: the question, a number up to 100 that its answer is held against, or -1 for any other;
+                               n: scripts */
+  EN_DK_TALLY_FIT = 6,      /* of: the call that offers an answer (its kind), the question; n: scripts, numbers that the
+                               question's answer is held against, those of them that are an answer offered */
+  EN_DK_TALLY_ROWS = 7,     /* n: rows, those that no call leads to, those of more than one script, rows that a call names, of
+                               them those within another's run, scripts with a row that isn't known; of: numbers that a call
+                               names and that are no row */
+  EN_DK_TALLY_RUN = 8,      /* of: a run's rows, 11 for more than 10; n: runs */
+  EN_DK_TALLY_OWNER = 9,    /* of: which of `people`, from 0; n: 0 no such script, 1 it names no row, 2 another's speaks a row of its
+                               own, 3 only another of the same person's does, 4 its rows are its own */
+  EN_DK_TALLY_ANSWER = 10,  /* of: the stir it follows, 0 for none, the turn, the question, the answer tried; n: runs that
+                               stopped there, runs that say more then, runs that ask on, 1 when it was taken */
+  EN_DK_TALLY_STIR = 11,    /* of: the question, the answer; n: scripts that ask it, scripts that say more then, lines more,
+                               its turn among the stirs that were followed, 0 for none */
+  EN_DK_TALLY_HALT = 12,    /* of: the stir, the way of the flags, why (0 over, 1 asks again, 2 comes round, 3 waits, 4 asks
+                               what isn't known, 5 a flag that isn't known, 6 does what isn't read, 7 too long, 8 odd, 9 a
+                               choice), the question; n: scripts, those of them that said a line */
+  EN_DK_TALLY_SAID = 13,    /* of: the stir, the way of the flags; n: scripts that say no line, 1, 2 to 5, more */
+  EN_DK_TALLY_WORK = 14,    /* n: millions of bytes worked out, 1 when the search was cut short */
+
+  /* en_dk_count_voices */
+  EN_DK_TALLY_BANKS = 20,       /* n: banks, those that can't be read, those cut short, sounds that no recording holds;
+                                   of: the first refusal's EN_DK_ number */
+  EN_DK_TALLY_BANK_FOLDER = 21, /* of: which folder; n: banks */
+  EN_DK_TALLY_VERSION = 22,     /* of: a version; n: banks, entries, events, sounds, entries too short, actions that play what
+                                   is in another bank */
+  EN_DK_TALLY_ARCHIVE = 23,     /* of: which archive; n: banks, recordings in files of their own */
+  EN_DK_TALLY_RECORDINGS = 24,  /* n: recordings, whole in a bank, begun in one, in a file, nowhere, without a head that
+                                   reads; of: the first of these's EN_DK_ number */
+  EN_DK_TALLY_FILE_PLACE = 25,  /* of: which place; n: recordings */
+  EN_DK_TALLY_FORM = 26,        /* of: packing, channels, rate; n: recordings */
+  EN_DK_TALLY_LENGTH = 27,      /* of: 0 under 3 s, 1 to 5, 2 to 15, 3 to 30, 4 longer, 5 not told; n: recordings */
+  EN_DK_TALLY_READ = 28,        /* n: recordings gone through whole, those that read to the very end, of them those without a
+                                   packet, and of all recordings those with a head of another form; of: the first refusal */
+  EN_DK_TALLY_WAY = 29,         /* of: a row's first voice or its second; n: rows with one, an event, a sound, a recording, a
+                                   head that reads, and rows whose two voices are the same */
+  EN_DK_TALLY_ENOUGH = 30,      /* of: a person's number, in the order of their first talk; n: 0 speaks no row, 1 has no recording of 5 to 15 s, 2 one to four,
+                                   3 five or more */
+
+  /* en_dk_count_models */
+  EN_DK_TALLY_MODELS = 40, /* n: characters with a model's binder, opened, of them unread, without a model, with several, sets
+                              of triangles for afar or for a blur */
+  EN_DK_TALLY_SHAPE = 41,  /* n: corners, triangles, the most corners of one, the most triangles, the largest binder's KiB */
+  EN_DK_TALLY_SIZE = 42,   /* of: 0 up to 10,000 triangles, 1 to 50,000, 2 to 200,000, 3 to a million, 4 more; n: models */
+  EN_DK_TALLY_FAULT = 43,  /* of: 0 a character's, 1 a piece's, then the EN_DK_ number; n: how many */
+  EN_DK_TALLY_PIECES = 44, /* n: pieces, the most of one, broken, with joints for each corner, on one joint, neither */
+  EN_DK_TALLY_JOINTS = 45  /* n: of the pieces on one joint: it is there, there is none, it isn't there, it lies elsewhere
+                              than the model; joints, the most of one */
+};
+
+/* A row of the talk sheet with its two voices, 0 or less for none. */
+typedef struct en_dk_line {
+  int32_t row, voices[2];
+} en_dk_line;
+/* One of a person's talks. */
+typedef struct en_dk_person_talk {
+  uint32_t person, talk; /* by the caller's own number, and the talk's */
+} en_dk_person_talk;
+
+enum { EN_DK_LINES_MOST = 65536, EN_DK_PEOPLE_MOST = 1024, EN_DK_CHARACTERS_MOST = 200 };
+typedef struct en_dk_count_ask {
+  const uint32_t* maps;           /* with talk scripts, as en_dk_there tells */
+  const en_dk_line* lines;        /* the lowest row first, each once */
+  const int32_t* texts;           /* the numbers of the texts that a talk's answers may have, likewise */
+  const en_dk_person_talk* people;
+  uint32_t map_count;    /* 1 to EN_DK_MAPS_MOST */
+  uint32_t line_count;   /* 1 to EN_DK_LINES_MOST */
+  uint32_t text_count;   /* up to EN_DK_LINES_MOST; `texts` may be NULL with 0 */
+  uint32_t people_count; /* up to EN_DK_PEOPLE_MOST; `people` likewise */
+} en_dk_count_ask;
+
 #ifndef EN_DK_API
 #define EN_DK_API
 #endif
@@ -609,6 +703,21 @@ EN_DK_API int32_t en_dk_talk_flags(en_dk_game* game, uint32_t map, const uint32_
  * lead, and packs none answers EN_DK_NOT_FOUND. A pack is unpacked whole: some seconds in all. */
 EN_DK_API int32_t en_dk_forms(en_dk_game* game, uint32_t kind, uint32_t most, en_dk_take_form take, void* context,
                               en_dk_form_count* count);
+
+/* Counts what the talk scripts of the maps are made of: their calls and questions, whose rows of the talk sheet are whose,
+ * and how far a run gets that follows a script to its next lines. EN_DK_NOT_FOUND when none of the maps has a script that
+ * can be read. LIKELY some seconds, at most a minute. What the numbers of the calls mean is a lead, which these counts
+ * are to bear out (0013 §20.9). */
+EN_DK_API int32_t en_dk_count_talks(en_dk_game* game, const en_dk_count_ask* ask, en_dk_take_tally take, void* context);
+
+/* Counts the voices' recordings: the banks, the packings, the lengths, how many can be read to the end, how many rows lead
+ * to one, and whether each person has enough of them. Nothing is decoded, and there is no sound. It opens every bank and the head of every recording, LIKELY ten
+ * thousand, so it takes up to some minutes. EN_DK_NOT_FOUND when there is no bank. */
+EN_DK_API int32_t en_dk_count_voices(en_dk_game* game, const en_dk_count_ask* ask, en_dk_take_tally take, void* context);
+
+/* Counts over the models of `most` characters, 1 to EN_DK_CHARACTERS_MOST, spread evenly over all that there are: pieces,
+ * corners, triangles, joints and faults. EN_DK_NOT_FOUND when there is none. */
+EN_DK_API int32_t en_dk_count_models(en_dk_game* game, uint32_t most, en_dk_take_tally take, void* context);
 
 #ifdef __cplusplus
 }

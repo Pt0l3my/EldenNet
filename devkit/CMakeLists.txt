@@ -33,7 +33,8 @@ target_link_libraries(en_devkit_next_lines PUBLIC en_devkit)
 en_link_rule(en_devkit_next_lines ALLOW en_devkit en_proto en_gal en_third_party)
 
 # Counts over the player's own files, for DataPiler's jobs (its DP57 to DP59): numbers alone, and never what was counted.
-add_library(en_devkit_counts STATIC src/talk_count.cpp)
+add_library(en_devkit_counts STATIC src/talk_count.cpp src/sound_bank.cpp src/recording.cpp src/voice_count.cpp
+  src/model_count.cpp)
 en_dll_module(en_devkit_counts)
 target_include_directories(en_devkit_counts PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(en_devkit_counts PUBLIC en_devkit_next_lines en_devkit)
@@ -75,7 +76,7 @@ en_link_rule(en_devkit_cmd ALLOW en_devkit_trial en_devkit en_launcher_core en_p
 
 # The C interface as a library of its own: `name` is the file's, without its ending.
 function(en_devkit_shared target name)
-  set(sources library/library.cpp)
+  set(sources library/library.cpp library/counts.cpp)
   if(WIN32)
     set(EN_DK_FILE ${name})
     configure_file(${CMAKE_CURRENT_SOURCE_DIR}/library/library.rc.in ${CMAKE_CURRENT_BINARY_DIR}/${target}.rc @ONLY)
@@ -135,14 +136,16 @@ if(EN_BUILD_TESTS)
     tests/test_paths.cpp tests/test_looks.cpp tests/test_pixels.cpp tests/test_map_tiles.cpp
     tests/test_map_area.cpp tests/test_installed.cpp tests/test_messages.cpp tests/test_heights.cpp
     tests/test_caves.cpp tests/test_script.cpp tests/test_switches.cpp
-    tests/test_talk.cpp tests/test_next_lines.cpp tests/test_talk_count.cpp tests/test_image_forms.cpp tests/test_icons.cpp tests/invented_talk.cpp)
+    tests/test_talk.cpp tests/test_next_lines.cpp tests/test_talk_count.cpp tests/invented_talk.cpp
+    tests/test_image_forms.cpp tests/test_icons.cpp tests/test_voices.cpp tests/invented_sound.cpp
+    tests/test_model_count.cpp)
   target_include_directories(en_devkit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/tests)
   target_link_libraries(en_devkit_tests PRIVATE en_devkit_cmd en_devkit_trial en_devkit_counts en_devkit_next_lines en_devkit
     en_dk_messages
     en_doctest)
   # Two halves, so that they run side by side: finding the keys, and reading files with them.
   set(_en_devkit_reading "*test_ciphers*,*test_archive*,*test_install*,*test_dcx*,*test_bnd4*,*test_match*")
-  string(APPEND _en_devkit_reading ",*test_model*,*test_placement*,*test_texture*,*test_tile_mask*,*test_text.*,*test_paths*,*test_looks*,*test_pixels*,*test_map_tiles*,*test_map_area*,*test_installed*,*test_messages*,*test_heights*,*test_caves*,*test_script*,*test_switches*,*test_talk*,*test_next_lines*,*test_image_forms*,*test_icons*")
+  string(APPEND _en_devkit_reading ",*test_model*,*test_placement*,*test_texture*,*test_tile_mask*,*test_text.*,*test_paths*,*test_looks*,*test_pixels*,*test_map_tiles*,*test_map_area*,*test_installed*,*test_messages*,*test_heights*,*test_caves*,*test_script*,*test_switches*,*test_talk*,*test_next_lines*,*test_image_forms*,*test_icons*,*test_voices*")
   add_test(NAME en_devkit_tests COMMAND en_devkit_tests --source-file-exclude=${_en_devkit_reading})
   add_test(NAME en_devkit_reading COMMAND en_devkit_tests --source-file=${_en_devkit_reading})
   if(WIN32)

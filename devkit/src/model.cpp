@@ -212,6 +212,8 @@ proto::Expected<Model, Fault> read_model(Bytes b, const ModelLimits& limits) {
     return proto::Unexpected{Fault{FaultKind::Unsupported, 0x08, out.version, 0x20010}};
   }
   out.box = {point(b, 0x28), point(b, 0x34)};
+  std::uint64_t joints_at = 0;
+  std::uint32_t joints = 0;
   Tables t;
   t.data_at = u32(b, 0x0c);
   t.data_bytes = u32(b, 0x10);
@@ -226,7 +228,7 @@ proto::Expected<Model, Fault> read_model(Bytes b, const ModelLimits& limits) {
     std::uint32_t* count;
   };
   const Table tables[] = {{0x14, kDummy, nullptr, nullptr},           {0x18, kMaterial, nullptr, nullptr},
-                          {0x1c, kBone, nullptr, nullptr},            {0x20, kMesh, &t.meshes_at, &t.meshes},
+                          {0x1c, kBone, &joints_at, &joints},         {0x20, kMesh, &t.meshes_at, &t.meshes},
                           {0x50, kSet, &t.sets_at, &t.sets},          {0x24, kBuffer, &t.buffers_at, &t.buffers},
                           {0x54, kLayout, &t.layouts_at, &t.layouts}};
   for (const Table& table : tables) {
@@ -240,6 +242,12 @@ proto::Expected<Model, Fault> read_model(Bytes b, const ModelLimits& limits) {
     if (table.count != nullptr) *table.count = count;
     at += count * table.each;
   }
+  out.joints.resize(joints);
+  for (std::uint32_t i = 0; i < joints; ++i) {
+    const std::uint64_t joint = joints_at + i * kBone;
+    out.joints[i] = {point(b, joint), point(b, joint + 16), point(b, joint + 32),
+                     static_cast<std::int16_t>(u16(b, joint + 28))};
+  }
   Reader reader(b, t, limits);
   out.meshes.resize(t.meshes);
   for (std::uint32_t i = 0; i < t.meshes; ++i) {
@@ -248,6 +256,9 @@ proto::Expected<Model, Fault> read_model(Bytes b, const ModelLimits& limits) {
       mesh = {};
       mesh.fault = fault;
     }
+    const std::uint64_t record = t.meshes_at + i * kMesh;
+    mesh.weighted = u8(b, record);
+    mesh.joint = static_cast<std::int32_t>(u32(b, record + 16));
   }
   return out;
 }

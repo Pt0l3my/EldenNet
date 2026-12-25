@@ -407,6 +407,14 @@ std::vector<TalkCount::Own> whose(const SpokenRows& spoken, std::span<const Pers
 
 }  // namespace
 
+TalkNow talk_leads() {
+  TalkNow out;
+  out.says_bank = kTalkDoes, out.says_kind = 1, out.if_bank = 5;
+  // The list of answers, in its two forms, and the box with a question of its own.
+  out.choices = {{23, kTalkDoes, 19, 20, {}}, {23, kTalkDoes, 149, 20, {}}, {22, kTalkDoes, 17, 0, {1, 2}}};
+  return out;
+}
+
 SpokenRows spoken_rows(std::span<const TalkToCount> talks, std::span<const std::int32_t> rows, const TalkNow& leads) {
   SpokenRows out;
   std::set<std::int32_t> starts;
