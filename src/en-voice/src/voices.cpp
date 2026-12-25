@@ -94,6 +94,10 @@ void Voices::use(Cast cast) {
   tell_voiced();
 }
 
+void Voices::learn(std::map<std::string, std::shared_ptr<const Sample>, std::less<>> samples) {
+  cast_.samples = std::move(samples);  // who has a voice now: the next poll() tells
+}
+
 Voices::Speaker& Voices::speaker(proto::SpeechId voice) {
   const auto it = std::find_if(speakers_.begin(), speakers_.end(), [&](const Speaker& s) { return s.voice == voice; });
   if (it != speakers_.end()) return *it;

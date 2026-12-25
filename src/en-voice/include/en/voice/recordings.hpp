@@ -50,11 +50,14 @@ struct Person {
 // Whose each recording is.
 struct Given {
   std::map<std::string, std::shared_ptr<const Sample>, std::less<>> samples;  // by persona
+  std::size_t from_game = 0;  // of them, their own out of the player's game
   std::shared_ptr<const Sample> everyone;
   std::vector<std::string> whose;  // one for each recording: a persona's id, kEveryone, or "" for nobody's
 };
-// By the persona's id first, then by the name; the first of two for one person stays.
-[[nodiscard]] Given give(std::span<const Recording> recordings, std::span<const Person> people);
+// By the persona's id first, then by the name; the first of two for one person stays. `game`: the characters' own
+// samples (SampleBook), for whoever has no recording of the player's.
+[[nodiscard]] Given give(std::span<const Recording> recordings, std::span<const Person> people,
+                         const std::map<std::string, std::shared_ptr<const Sample>, std::less<>>& game = {});
 
 // How a name is said: the voice gets `as` where the words have `name`. The words on the screen stay as they are.
 struct Said {

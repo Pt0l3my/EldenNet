@@ -74,6 +74,8 @@ class Voices {
   void set_notify(std::function<void()> notify) { speech_.set_notify(std::move(notify)); }
   // What was asked for goes; what sounds is stopped.
   void use(Cast cast);
+  // Whose sample is whose from here on, and nothing else of the cast: what sounds or is being made goes on as it was.
+  void learn(std::map<std::string, std::shared_ptr<const Sample>, std::less<>> samples);
   void volume(double volume) { mixer_->volume(volume); }
 
   void take(std::span<const proto::SpeechOrder> orders);

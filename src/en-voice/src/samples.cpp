@@ -1,0 +1,491 @@
+#include "en/voice/samples.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <nlohmann/json.hpp>
+#include <numbers>
+
+namespace en::voice {
+
+namespace {
+
+using json = nlohmann::json;
+
+constexpr std::string_view kOther = "speaker-";
+constexpr std::size_t kNameMost = 128;
+
+std::uint32_t far_from_best(std::uint32_t millis) noexcept {
+  return millis > kPickNearMs ? millis - kPickNearMs : kPickNearMs - millis;
+}
+
+bool makes_a_sample(std::uint32_t millis) noexcept {
+  return millis >= static_cast<std::uint32_t>(kSampleMinS * 1000) && millis <= static_cast<std::uint32_t>(kSampleMaxS * 1000);
+}
+
+std::optional<std::uint32_t> number(const json& v) {
+  if (!v.is_number_unsigned() || v.get<std::uint64_t>() > UINT32_MAX) return std::nullopt;
+  return v.get<std::uint32_t>();
+}
+
+std::optional<std::uint32_t> number(const json& o, const char* key) {
+  const auto it = o.find(key);
+  return it == o.end() ? std::nullopt : number(*it);
+}
+
+std::string text(const json& o, const char* key) {
+  const auto it = o.find(key);
+  return it != o.end() && it->is_string() ? it->get<std::string>() : std::string();
+}
+
+}  // namespace
+
+Sound half_rate(const Sound& sound) {
+  // A windowed sinc that lets half the band through, 63 places long: every second sample of what it gives is kept.
+  constexpr int kReach = 31;
+  std::vector<double> taps;
+  double sum = 0;
+  for (int i = -kReach; i <= kReach; ++i) {
+    const double x = std::numbers::pi * i * 0.46;  // a little below half, so that the slope ends there
+    const double window = 0.5 + 0.5 * std::cos(std::numbers::pi * i / (kReach + 1));
+    taps.push_back((i == 0 ? 1.0 : std::sin(x) / x) * window);
+    sum += taps.back();
+  }
+  Sound out;
+  out.rate = sound.rate / 2;
+  out.samples.reserve(sound.samples.size() / 2 + 1);
+  const auto n = static_cast<std::ptrdiff_t>(sound.samples.size());
+  for (std::ptrdiff_t at = 0; at < n; at += 2) {
+    double v = 0;
+    for (std::ptrdiff_t i = -kReach; i <= kReach; ++i) {
+      if (at + i < 0 || at + i >= n) continue;
+      v += taps[static_cast<std::size_t>(i + kReach)] * sound.samples[static_cast<std::size_t>(at + i)];
+    }
+    out.samples.push_back(static_cast<std::int16_t>(std::clamp(std::lround(v / sum), -32768L, 32767L)));
+  }
+  return out;
+}
+
+std::shared_ptr<const Sample> sample_of(Sound sound, std::string_view words) {
+  if (sound.rate < kRateMin || sound.rate > kRateMax || sound.seconds() > kSampleMaxS) return nullptr;
+  if (sound.rate >= 44'100) sound = half_rate(sound);
+  trim_silence(sound);
+  const double gain = gain_to(sound);
+  for (std::int16_t& s : sound.samples) s = static_cast<std::int16_t>(std::clamp(std::lround(s * gain), -32768L, 32767L));
+  return make_sample(write_wav(sound), words);
+}
+
+const GameLine* pick_line(std::span<const GameLine> lines, std::span<const GameRecording> without) {
+  const GameLine* best = nullptr;
+  const auto before = [](const GameLine& a, const GameLine& b) {
+    if (a.sure != b.sure) return a.sure;
+    if (far_from_best(a.millis) != far_from_best(b.millis)) return far_from_best(a.millis) < far_from_best(b.millis);
+    return a.recording < b.recording;
+  };
+  for (const GameLine& l : lines) {
+    if (!may_be_picked(l.millis) || std::find(without.begin(), without.end(), l.recording) != without.end()) continue;
+    if (best == nullptr || before(l, *best)) best = &l;
+  }
+  return best;
+}
+
+SampleBook::Entry* SampleBook::find(std::string_view id) noexcept {
+  const auto it = std::find_if(entries_.begin(), entries_.end(), [&](const Entry& e) { return e.id == id; });
+  return it == entries_.end() ? nullptr : &*it;
+}
+
+const SampleBook::Entry* SampleBook::entry(std::string_view id) const noexcept {
+  const auto it = std::find_if(entries_.begin(), entries_.end(), [&](const Entry& e) { return e.id == id; });
+  return it == entries_.end() ? nullptr : &*it;
+}
+
+SampleBook::Held* SampleBook::held(std::string_view id) noexcept {
+  const auto it = std::find_if(held_.begin(), held_.end(), [&](const Held& h) { return h.id == id; });
+  return it == held_.end() ? nullptr : &*it;
+}
+
+const SampleBook::Held* SampleBook::held(std::string_view id) const noexcept {
+  const auto it = std::find_if(held_.begin(), held_.end(), [&](const Held& h) { return h.id == id; });
+  return it == held_.end() ? nullptr : &*it;
+}
+
+SampleBook::Held& SampleBook::hold(std::string_view id) {
+  if (Held* h = held(id)) return *h;
+  if (held_.size() >= kLinesMost) {
+    const auto old = std::find_if(held_.begin(), held_.end(), [&](const Held& h) { return h.id != open_; });
+    held_.erase(old == held_.end() ? held_.begin() : old);
+  }
+  held_.push_back({std::string(id), {}, {}, false});
+  return held_.back();
+}
+
+const std::vector<GameLine>* SampleBook::lines(std::string_view id) const noexcept {
+  const Held* h = held(id);
+  return h != nullptr && h->whole ? &h->all : nullptr;
+}
+
+// The entries out of the people, the speakers and what is kept; samples there are stay with their person.
+void SampleBook::rebuild() {
+  std::vector<Entry> before = std::move(entries_);
+  entries_.clear();
+  std::vector<bool> taken(speakers_.size(), false);
+  const auto add = [&](Entry& e, const GameSpeaker& s) {
+    e.keys.push_back(s.key);
+    e.rows.insert(e.rows.end(), s.rows.begin(), s.rows.end());
+    e.recordings += s.recordings;
+    e.fitting += s.fitting;
+  };
+  const auto finish = [&](Entry& e) {
+    if (const auto k = kept_.find(e.id); k != kept_.end()) {
+      e.use = k->second.use;
+      e.none = k->second.none;
+      if (!e.ours) e.name = k->second.name;
+    }
+    const auto was = std::find_if(before.begin(), before.end(), [&](const Entry& b) { return b.id == e.id; });
+    if (was != before.end() && was->sample) {
+      e.sample = std::move(was->sample);
+      e.made = was->made;
+    } else if (const auto r = std::find_if(read_.begin(), read_.end(), [&](const auto& f) { return f.first == e.id; });
+               r != read_.end()) {
+      e.sample = r->second;
+      if (e.use) e.made = e.use->recording;
+      if (!e.use) e.sample = nullptr;  // a file nobody chose: another one is made
+    }
+    entries_.push_back(std::move(e));
+  };
+  for (const SamplePerson& p : people_) {
+    Entry e;
+    e.id = p.id;
+    e.name = p.name;
+    e.ours = true;
+    for (std::size_t i = 0; i < speakers_.size(); ++i) {
+      const std::vector<std::uint32_t>& rows = speakers_[i].rows;
+      if (std::none_of(p.rows.begin(), p.rows.end(),
+                       [&](std::uint32_t r) { return std::find(rows.begin(), rows.end(), r) != rows.end(); })) {
+        continue;
+      }
+      taken[i] = true;
+      add(e, speakers_[i]);
+    }
+    finish(e);
+  }
+  for (std::size_t i = 0; i < speakers_.size(); ++i) {
+    if (taken[i]) continue;
+    Entry e;
+    e.id = std::string(kOther) + std::to_string(speakers_[i].key);
+    add(e, speakers_[i]);
+    finish(e);
+  }
+  read_.clear();
+  ++change_;
+  ++samples_change_;
+}
+
+void SampleBook::people(std::vector<SamplePerson> people) {
+  people_ = std::move(people);
+  rebuild();
+}
+
+void SampleBook::allow(bool on) {
+  if (on == on_) return;
+  on_ = on;
+  if (!on) {
+    for (Entry& e : entries_) {
+      if (!e.sample) continue;
+      e.sample = nullptr;
+      e.made.reset();
+      files_.push_back({e.id, {}, {}});
+    }
+  }
+  ++change_;
+  ++samples_change_;
+}
+
+void SampleBook::read_kept(std::string_view file, std::string_view game) {
+  game_ = std::string(game);
+  const json j = json::parse(file, nullptr, false);
+  if (!j.is_object() || number(j, "schema") != 1u) return;
+  const bool same = text(j, "game") == game;
+  if (const auto people = j.find("people"); people != j.end() && people->is_object()) {
+    for (const auto& [id, v] : people->items()) {
+      if (!v.is_object()) continue;
+      Kept k;
+      const auto voice = number(v, "voice"), which = number(v, "which"), millis = number(v, "millis");
+      if (voice && which && millis) {
+        const auto by = v.find("player");
+        k.use = Use{{*voice, *which}, *millis, by != v.end() && by->is_boolean() && by->get<bool>()};
+      }
+      const auto none = v.find("none");
+      k.none = same && none != v.end() && none->is_boolean() && none->get<bool>();
+      k.name = text(v, "name").substr(0, kNameMost);
+      kept_.insert_or_assign(id, std::move(k));
+    }
+  }
+  const auto speakers = j.find("speakers");
+  if (same && speakers != j.end() && speakers->is_array()) {
+    std::vector<GameSpeaker> all;
+    for (const json& v : *speakers) {
+      const auto key = v.is_object() ? number(v, "key") : std::nullopt;
+      const auto recordings = v.is_object() ? number(v, "recordings") : std::nullopt;
+      if (!key || !recordings) continue;
+      GameSpeaker s{*key, {}, *recordings, number(v, "fitting").value_or(0)};
+      if (const auto rows = v.find("rows"); rows != v.end() && rows->is_array()) {
+        for (const json& r : *rows) {
+          if (const auto n = number(r)) s.rows.push_back(*n);
+        }
+      }
+      all.push_back(std::move(s));
+    }
+    if (!all.empty()) {
+      speakers_ = std::move(all);
+      who_ = Who::Here;
+    }
+  }
+  rebuild();
+}
+
+std::optional<std::string> SampleBook::take_kept() {
+  if (!std::exchange(kept_changed_, false)) return std::nullopt;
+  json j{{"schema", 1}, {"game", game_}, {"people", json::object()}, {"speakers", json::array()}};
+  for (const auto& [id, k] : kept_) {
+    json v = json::object();
+    if (k.use) {
+      v["voice"] = k.use->recording.voice;
+      v["which"] = k.use->recording.which;
+      v["millis"] = k.use->millis;
+      v["player"] = k.use->player;
+    }
+    if (k.none) v["none"] = true;
+    if (!k.name.empty()) v["name"] = k.name;
+    if (!v.empty()) j["people"][id] = std::move(v);
+  }
+  for (const GameSpeaker& s : speakers_) {
+    j["speakers"].push_back({{"key", s.key}, {"rows", s.rows}, {"recordings", s.recordings}, {"fitting", s.fitting}});
+  }
+  return j.dump(1, ' ', false, json::error_handler_t::replace);
+}
+
+void SampleBook::read_sample(std::string_view id, std::string_view wav, std::string_view words) {
+  std::shared_ptr<const Sample> sample = make_sample(wav, words);
+  if (!sample) return;
+  if (Entry* e = find(id); e != nullptr && !e->sample && e->use) {
+    e->sample = std::move(sample);
+    e->made = e->use->recording;
+    ++change_;
+    ++samples_change_;
+  } else if (e == nullptr) {
+    read_.emplace_back(std::string(id), std::move(sample));
+  }
+}
+
+std::optional<SampleBook::Ask> SampleBook::lines_for(const Entry& e, bool soon) const {
+  const Held* h = held(e.id);
+  if (h != nullptr && h->whole) return std::nullopt;
+  for (const std::uint32_t key : e.keys) {
+    if (h == nullptr || !h->by_key.contains(key)) return Ask{Ask::What::Lines, key, {}, soon};
+  }
+  return std::nullopt;
+}
+
+std::optional<SampleBook::Ask> SampleBook::sample_for(const Entry& e, bool soon) const {
+  if (e.none || e.keys.empty() || (e.sample && e.use && e.made == e.use->recording)) return std::nullopt;
+  if (const auto ask = lines_for(e, soon)) return ask;  // its words go with a sample, so they are read first
+  return e.use ? std::optional(Ask{Ask::What::Sound, 0, e.use->recording, soon}) : std::nullopt;
+}
+
+std::optional<SampleBook::Ask> SampleBook::next(bool voices, bool page, std::span<const std::string> near) {
+  if (asked_ || who_ == Who::Asked) return std::nullopt;
+  const auto ask = [&](std::optional<Ask> a) {
+    asked_ = a;
+    if (a && a->what == Ask::What::Who) who_ = Who::Asked, ++change_;
+    return a;
+  };
+  if (hear_) return ask(Ask{Ask::What::Sound, 0, *hear_, true});
+  const bool wanted = on_ && voices;
+  if (who_ == Who::NotAsked) return page || wanted ? ask(Ask{Ask::What::Who, 0, {}, page}) : std::nullopt;
+  if (const Entry* e = open_.empty() ? nullptr : entry(open_)) {
+    if (const auto a = lines_for(*e, true)) return ask(a);
+    if (on_ && e->use && e->use->player) {
+      if (const auto a = sample_for(*e, true)) return ask(a);  // their choice, server or none
+    }
+  }
+  if (!wanted) return std::nullopt;
+  for (const std::string& id : near) {
+    if (const Entry* e = entry(id); e != nullptr && e->ours) {
+      if (const auto a = sample_for(*e, true)) return ask(a);
+    }
+  }
+  for (const Entry& e : entries_) {
+    if (!e.ours) break;  // ours come first
+    if (const auto a = sample_for(e, false)) return ask(a);
+  }
+  return std::nullopt;
+}
+
+void SampleBook::told_who(std::optional<std::vector<GameSpeaker>> all) {
+  if (who_ != Who::Asked) return;
+  asked_.reset();
+  if (!all || all->empty()) {
+    who_ = Who::None;
+    ++change_;
+    return;
+  }
+  who_ = Who::Here;
+  speakers_ = std::move(*all);
+  kept_changed_ = true;
+  held_.clear();
+  rebuild();
+}
+
+void SampleBook::settle(Entry& e, const Held& h) {
+  const auto line_of = [&](const GameRecording& r) {
+    const auto it = std::find_if(h.all.begin(), h.all.end(), [&](const GameLine& l) { return l.recording == r; });
+    return it == h.all.end() ? nullptr : &*it;
+  };
+  const std::vector<GameRecording>& poor = poor_[e.id];
+  const bool spent = e.use && std::find(poor.begin(), poor.end(), e.use->recording) != poor.end();
+  if (e.use && !spent && line_of(e.use->recording) != nullptr) return;
+  if (const GameLine* l = pick_line(h.all, poor)) {
+    use(e, *l, false);
+  } else {
+    e.use.reset();
+    e.none = e.ours && !e.sample;
+    kept_[e.id].use.reset();
+    kept_[e.id].none = e.none;
+    kept_changed_ = true;
+  }
+}
+
+void SampleBook::use(Entry& e, const GameLine& line, bool player) {
+  e.use = Use{line.recording, line.millis, player};
+  e.none = false;
+  Kept& k = kept_[e.id];
+  k.use = e.use;
+  k.none = false;
+  kept_changed_ = true;
+  ++change_;
+}
+
+void SampleBook::told_lines(std::uint32_t key, std::optional<std::vector<GameLine>> lines) {
+  if (!asked_ || asked_->what != Ask::What::Lines || asked_->key != key) return;
+  asked_.reset();
+  const std::vector<GameLine> theirs = lines ? std::move(*lines) : std::vector<GameLine>{};
+  for (Entry& e : entries_) {
+    if (std::find(e.keys.begin(), e.keys.end(), key) == e.keys.end()) continue;
+    if (Held& h = hold(e.id); !h.whole) {
+      h.by_key.insert_or_assign(key, theirs);
+      if (h.by_key.size() < e.keys.size()) continue;
+      for (auto& [k, some] : h.by_key) h.all.insert(h.all.end(), some.begin(), some.end());
+      std::sort(h.all.begin(), h.all.end(), [](const GameLine& a, const GameLine& b) { return a.recording < b.recording; });
+      h.all.erase(std::unique(h.all.begin(), h.all.end(),
+                              [](const GameLine& a, const GameLine& b) { return a.recording == b.recording; }),
+                  h.all.end());
+      h.whole = true;
+      if (e.ours) settle(e, h);
+    }
+  }
+  ++change_;
+}
+
+void SampleBook::told_sound(GameRecording recording, std::optional<Sound> sound) {
+  if (!asked_ || asked_->what != Ask::What::Sound || asked_->recording != recording) return;
+  asked_.reset();
+  if (hear_ == recording) {
+    hear_.reset();
+    heard_ = sound;
+    ++change_;
+  }
+  for (Entry& e : entries_) {
+    if (!e.ours || !on_ || !e.use || e.use->recording != recording || e.made == recording) continue;
+    const Held* h = held(e.id);
+    if (h == nullptr || !h->whole) continue;  // heard alone, before their lines were read: asked for again
+    const auto line = std::find_if(h->all.begin(), h->all.end(), [&](const GameLine& l) { return l.recording == recording; });
+    std::shared_ptr<const Sample> sample =
+        sound && line != h->all.end() ? sample_of(*sound, line->sure ? std::string_view(line->words) : std::string_view())
+                                      : nullptr;
+    if (!sample) {
+      poor_[e.id].push_back(recording);
+      settle(e, *h);
+      ++change_;
+      continue;
+    }
+    files_.push_back({e.id, sample->wav, sample->words});
+    e.sample = std::move(sample);
+    e.made = recording;
+    ++change_;
+    ++samples_change_;
+  }
+}
+
+void SampleBook::open(std::string_view id) {
+  if (id == open_) return;
+  open_ = std::string(id);
+  ++change_;
+}
+
+bool SampleBook::choose(std::string_view id, GameRecording recording) {
+  Entry* e = find(id);
+  const Held* h = held(id);
+  if (e == nullptr || !e->ours || h == nullptr || !h->whole) return false;
+  const auto line = std::find_if(h->all.begin(), h->all.end(), [&](const GameLine& l) { return l.recording == recording; });
+  if (line == h->all.end() || !makes_a_sample(line->millis)) return false;
+  use(*e, *line, true);
+  return true;
+}
+
+bool SampleBook::choose_own(std::string_view id) {
+  Entry* e = find(id);
+  const Held* h = held(id);
+  if (e == nullptr || !e->ours || h == nullptr || !h->whole) return false;
+  const GameLine* l = pick_line(h->all, poor_[e->id]);
+  if (l == nullptr) return false;
+  use(*e, *l, false);
+  return true;
+}
+
+bool SampleBook::hear(GameRecording recording) {
+  if (hear_) return false;
+  hear_ = recording;
+  heard_.reset();
+  return true;
+}
+
+void SampleBook::look_again() {
+  if (who_ == Who::Asked) return;
+  who_ = Who::NotAsked;
+  for (auto& [id, k] : kept_) k.none = false;
+  for (Entry& e : entries_) e.none = false;
+  poor_.clear();
+  kept_changed_ = true;
+  ++change_;
+}
+
+std::map<std::string, std::shared_ptr<const Sample>, std::less<>> SampleBook::samples() const {
+  std::map<std::string, std::shared_ptr<const Sample>, std::less<>> out;
+  if (!on_) return out;
+  for (const Entry& e : entries_) {
+    if (e.ours && e.sample) out.emplace(e.id, e.sample);
+  }
+  return out;
+}
+
+std::vector<std::uint32_t> SampleBook::nameless(std::size_t most) const {
+  std::vector<std::uint32_t> out;
+  for (const Entry& e : entries_) {
+    if (out.size() >= most) break;
+    if (!e.ours && e.name.empty() && !e.rows.empty()) out.push_back(e.rows.front());
+  }
+  return out;
+}
+
+void SampleBook::told_name(std::uint32_t row, std::string_view name) {
+  if (name.empty()) return;
+  for (Entry& e : entries_) {
+    if (e.ours || !e.name.empty() || e.rows.empty() || e.rows.front() != row) continue;
+    e.name = std::string(name.substr(0, kNameMost));
+    kept_[e.id].name = e.name;
+    kept_changed_ = true;
+    ++change_;
+  }
+}
+
+}  // namespace en::voice
