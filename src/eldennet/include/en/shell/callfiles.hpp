@@ -5,8 +5,9 @@
 // from the same bodies and events as AI › Payloads (payloads.hpp).
 //
 // - **An entry** is a header, `[date time] ` by the PC's own clock, and one JSON object over as many lines as it takes:
-//   first what the two files are paired and read by (the request's id, the attempt, the log's own `t`, what the call was
-//   for, who spoke as the pages show them, the provider), then the request's body, or the answer with its reasoning, its
+//   first EldenNet's version (the build's label, as the owner asked on 2026-12-25: an entry says by itself which test it
+//   is from), what the two files are paired and read by (the request's id, the attempt, the log's own `t`, what the call
+//   was for, who spoke as the pages show them, the provider), then the request's body, or the answer with its reasoning, its
 //   finish reason, its tokens, its times and each attempt's error in class. Whole, never cut: the page's bounds are not
 //   these files'.
 // - **Masked** as on the page (PV5): each configured key's value by the DLL's scrub, a model id shaped like a path, and
@@ -35,13 +36,14 @@ inline constexpr std::size_t kCallFileWaiting = 16u << 20;    // bytes waiting f
 // Takes each configured key's value out of a text (the DLL's).
 using CallScrub = std::function<std::string(std::string_view)>;
 
-// The entry of one attempt's body, as en-llm's SentBody gives it: `when` the PC's date and time, `at_ms` the log's `t`.
-[[nodiscard]] std::string request_entry(const core::CallRecord& calls, const CallScrub& scrub, std::string_view when,
-                                        std::uint64_t at_ms, proto::RequestId id, std::size_t attempt,
+// The entry of one attempt's body, as en-llm's SentBody gives it: `version` the build's label, `when` the PC's date and
+// time, `at_ms` the log's `t`.
+[[nodiscard]] std::string request_entry(const core::CallRecord& calls, const CallScrub& scrub, std::string_view version,
+                                        std::string_view when, std::uint64_t at_ms, proto::RequestId id, std::size_t attempt,
                                         const proto::AttemptInfo& info, std::string_view body);
 
 // The entry of a request's end, chat or decision call; empty for every other event.
-[[nodiscard]] std::string reply_entry(const core::CallRecord& calls, const CallScrub& scrub, std::string_view when,
-                                      std::uint64_t at_ms, const proto::LlmEvent& e);
+[[nodiscard]] std::string reply_entry(const core::CallRecord& calls, const CallScrub& scrub, std::string_view version,
+                                      std::string_view when, std::uint64_t at_ms, const proto::LlmEvent& e);
 
 }  // namespace en::shell

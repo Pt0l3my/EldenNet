@@ -346,7 +346,7 @@ class AugurView final : public augur::AugurCtx {
   IdCache* cache = nullptr;              // its cache, the core's
   std::string build;                     // the game build's key, for the checks record ("" before it is known)
   std::span<const augur::AwayPoint> away;  // the core's away_, set before each step
-  std::span<const augur::PersonaId> with;  // the core's with_, set at each snapshot
+  std::span<const augur::PersonaId> with;  // the core's taking_in_, set at each snapshot
 
  private:
   [[nodiscard]] std::size_t active_stage(std::size_t persona) const noexcept;
@@ -575,15 +575,18 @@ class Core {
   [[nodiscard]] StageHold stage_hold(std::size_t persona) const;
   [[nodiscard]] std::optional<Beckon> beckon_of(std::size_t persona) const;
   [[nodiscard]] std::optional<PlayMs> spoke_of(std::size_t persona, std::string_view key) const;
+  [[nodiscard]] std::optional<PlayMs> talked_of(std::size_t persona) const;  // their last talk with the Tarnished
+  [[nodiscard]] std::optional<PlayMs> stage_since(std::size_t persona) const;  // since when it is at its active stage
   // Whether the Tarnished has attacked it, and the two haven't spoken since nor a later stage of its begun (O245).
   [[nodiscard]] bool wronged(std::size_t persona) const;
-  [[nodiscard]] std::optional<RenderedPrompt> own_prompt(std::size_t persona, const UnaskedTask& task) const;
+  [[nodiscard]] std::optional<RenderedPrompt> own_prompt(std::size_t persona, proto::ChrHandle as, const UnaskedTask& task) const;
   void speak_record(const std::vector<augur::Event>& events);
   void own_said(const OwnSaid& s, Outputs& out);
   // Heard lines (heard.hpp; NPC §9.8) and deeds seen (witnessed.hpp): the step's NpcSaid events, kills and victories
   // kept for the next steps' readers, the old ones gone.
   void hear(Mono at, const Outputs& out);
   void note_moments(Mono at, const Outputs& out);
+  void follow_kept(const proto::WorldSnapshot& s);  // what a companion at the graces has kept, told once she is there
   [[nodiscard]] Scene here(std::size_t persona) const;  // block 9's place, hour, others near and the Tarnished
   // Block 9's "just now" lines for a persona (MEM §1.4): what it heard and saw lately, `moment`'s line first.
   [[nodiscard]] std::vector<std::string> just_now(std::size_t persona, Mono at,
@@ -683,9 +686,21 @@ class Core {
   std::vector<ShownBy> shown_by_;  // by persona; empty before it was seen in this playthrough
   std::vector<bool> turned_;       // by persona: its bar shows the name of its fight's second part (kTurnStage)
   std::vector<augur::PersonaId> with_;  // the companions with no body at a stage of their presence (companions.hpp)
+  std::vector<augur::PersonaId> taking_in_;  // those of them who take in what happens on the way (Presence::witnesses)
   VisitRun visits_;                // and one who visits them now, who is then among those (O245)
   std::vector<Tri> world_was_;     // by world stage: as last read on this journey, unknown where never
   std::string new_land_;           // a region first stood in this journey, not the journey's first: its key, one step
+  // What a companion who comes at a lit grace alone (Presence::By::Grace) has to say of the way there: the last great foe
+  // the Tarnished brought down, and the last land new to the journey, since she was last near. For kKeptMs of play.
+  struct Kept {
+    std::size_t persona = 0;
+    bool here = false;  // at the last snapshot
+    std::optional<Deed> fall;
+    std::string land;   // its key
+    PlayMs fall_pt = 0, land_pt = 0;
+  };
+  static constexpr PlayMs kKeptMs = 20 * 60 * 1000;
+  std::vector<Kept> kept_;
   MeetWatch meet_;
   StepWatch steps_;
   std::vector<StepSeen> rose_;  // the steps whose number rose since the last step (on_flags)

@@ -169,6 +169,18 @@ TEST_CASE("overlay: EldenNet's own lines in GraceUI's log at connect, behind the
     CHECK(g.log_lines[0].first == GRACEUI_LOG_INFO);
     CHECK(g.log_lines[0].second == "connected: debug view ready");
   }
+  SUBCASE("the version in full goes first (O263)") {
+    fake::Grace g;
+    Report r;
+    Options with = options(true);
+    with.label = "0.1.0-prealpha.8";
+    auto o = connect(g, with, r);
+    REQUIRE(o != nullptr);
+    REQUIRE(g.log_lines.size() == 2);
+    CHECK(g.log_lines[0].first == GRACEUI_LOG_INFO);
+    CHECK(g.log_lines[0].second == "EldenNet 0.1.0-prealpha.8");
+    CHECK(g.log_lines[1].second == "connected: debug view ready");
+  }
   SUBCASE("F11 taken first: the view is made, and a warning says what its unbound hotkey means") {
     fake::Grace g;
     g.taken_keys = {kKeyF11};

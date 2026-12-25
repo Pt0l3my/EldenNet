@@ -111,7 +111,7 @@ page ai.models:
   Works.
   COMBAT LINES
   Write lines now
-  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
+  In a fight near you, one fighter at a time says a new line from Combat's provider. When none comes in time they say a written one, and Write lines now has more of those written. A moment is one thing a fighter reacts to, such as a heavy blow.
   LIMITS
   How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
@@ -518,7 +518,7 @@ page ai.models:
   Works.
   COMBAT LINES
   Write lines now
-  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
+  In a fight near you, one fighter at a time says a new line from Combat's provider. When none comes in time they say a written one, and Write lines now has more of those written. A moment is one thing a fighter reacts to, such as a heavy blow.
   LIMITS
   How long each job's answer may be, and how long EldenNet waits for it.
   RELATED
@@ -932,7 +932,7 @@ page ai.models:
   Works.
   COMBAT LINES
   Write lines now
-  Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.
+  In a fight near you, one fighter at a time says a new line from Combat's provider. When none comes in time they say a written one, and Write lines now has more of those written. A moment is one thing a fighter reacts to, such as a heavy blow.
   LIMITS
   How long each job's answer may be, and how long EldenNet waits for it.
   RELATED

@@ -11,13 +11,30 @@ known always fact s0 text bio_knows
     You were taught that a knight's place is in front of whoever has no armour.
 known topic fact s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
+known topic fact s0 text lore.beasts.horrors.tree_wardens
+    By many of the minor Erdtrees stands a huge, headless thing like a walking tree stump, with a great staff. It
+    strikes down whoever comes to the tree. Fire hurts it most.
+known topic fact s0 text lore.beasts.horrors.tree_wardens#why
+    The guards of the minor Erdtrees are called avatars. They came up when the Elden Ring was shattered, to protect the
+    Erdtree's young.
+known topic fact s0 text lore.beasts.horrors.poison_flowers
+    Great flowers that feed on flesh grow in ruins and wet woods, with small ones creeping about them. They scatter a
+    poison dust, and fire is the best thing against them.
 known topic fact s0 text lore.beasts.the_dead.risen
     In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
     stir.
 known topic fact s0 text lore.beasts.the_dead.risen#shades
     Pale shades linger where people died, murmuring. They answer no one and harm no one.
+known topic fact s0 text lore.beasts.the_dead.risen#rotting
+    Not all of the walking dead are bones. Rotting corpses drift about graves and old battlefields in crowds, slow and
+    dull, and are dangerous by their number.
 known topic fact s0 text lore.beasts.vermin.scarabs
     Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when caught.
+known topic fact s0 text lore.beasts.vermin.pests
+    Pale creatures like prawns as tall as a man crawl about the lands touched by the scarlet rot, with spears in their
+    many arms. They make those spears themselves, so they are no mere beasts.
+known topic fact s0 text lore.beasts.wolves_and_hounds.lions
+    Old lions are kept to guard castles and forts, with a blade bound to one paw. They are quicker than they look.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs
@@ -48,6 +65,12 @@ known topic fact s0 text lore.customs.faith.churches#priests
     Most churches have no priest now, and stand open to whoever passes.
 known topic fact s0 text lore.customs.oaths.signs
     A sign of gold left on the ground calls the one who left it to fight at the finder's side, for that one fight.
+known topic fact s0 text lore.customs.oaths.signs#messages
+    Tarnished leave words on the ground for one another, written with a withered finger. Some are a help to whoever
+    comes after, and some are a cruel joke.
+known topic fact s0 text lore.customs.oaths.signs#stains
+    Where a Tarnished has died, a stain of blood may stay on the ground. Whoever touches it sees a shade act out how
+    they fell.
 known topic fact s0 text lore.customs.roads.night_roads
     Few travel the roads by night: worse things are abroad then than by day.
 known topic fact s0 text lore.customs.roads.night_roads#riders
@@ -94,6 +117,9 @@ known topic fact s0 text lore.figures.redmane.radahn#horse
     horse he rode.
 known topic fact s0 text lore.figures.redmane.radahn#stars
     The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
+known topic fact s0 text lore.figures.redmane.oneil
+    O'Neil commanded men who had been sent away in punishment, in the war in Caelid. His lord fled and he did not. He
+    was last seen with his standard, in the swamp of Aeonia.
 known topic fact s0 text lore.history.shattering.war
     Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
@@ -108,6 +134,9 @@ known topic fact s0 text lore.history.shattering.war#since_the_war
     The war of the Shattering is long past, and yet many of its soldiers still stand where it left them.
 known topic fact s0 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
+known topic fact s0 text lore.peoples.albinaurics.made_folk#archers
+    The older kind of albinauric are feared as archers, who strike from very far off. Some of the women among them ride
+    great wolves.
 known topic fact s0 text lore.peoples.giants.trolls
     Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
     carriages.
@@ -133,6 +162,15 @@ known topic fact s0 text lore.peoples.soldiery.kaiden
 known topic fact s0 text lore.peoples.soldiery.helmed
     There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
     fight is near.
+known topic fact s0 text lore.peoples.soldiery.banished
+    Banished knights lost their homes by ill luck or by their own misdeeds, and were sent to the edges of the land. They
+    fight as well as any knight alive, and serve whoever will have them.
+known topic fact s0 text lore.peoples.soldiery.militia
+    The vulgar militia are small people, scorned for it, who took up arms to earn a living. They watch over old
+    battlefields and forbidden ground, lie in wait, and cut with jagged blades.
+known topic fact s0 text lore.peoples.sorcerers.joined
+    Great balls of stone faces drift about some ruins and lonely towers. They are slow, and cast sorceries from afar. A
+    hammer breaks them best.
 known topic fact s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text lore.places.caelid.rot_country#beasts
@@ -239,6 +277,9 @@ known topic fact s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic fact s0 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.powers.spirits.ashes#glovewort
+    What strengthens ashes is glovewort, a pale flower found growing among tombs. Common ashes take the grave kind. The
+    ashes of the renowned need ghost glovewort, and that is rarer.
 known topic fact s0 text lore.things.arms.storied
     A few arms have a tale of their own: the sword of Castle Morne, made of a whole clan's blades; the headsman's sword
     of House Marais; one hewn from a ruin that fell out of the sky.
@@ -252,11 +293,34 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.things.crafts.battle_arts#whetblades
+    An art of battle is set into a weapon with a whetstone knife. Finer ones, called whetblades, lie in old strongholds,
+    and give an edge another temper.
 known topic fact s0 text lore.things.crafts.poison_cure
     Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
 known topic fact s0 text lore.things.crafts.rot_cure
     The first touch of the scarlet rot can still be driven out, with a small remedy one swallows or with a prayer of
     flame.
+known topic fact s0 text lore.things.crafts.wounds
+    Some weapons do more than cut. A cold one chills a body until it weakens, another opens wounds that all at once run
+    with blood, and a few put a foe to sleep.
+known topic fact s0 text lore.things.crafts.wounds#cures
+    There is a remedy to swallow for most such ills, small balls of moss and herb: one sort for poison, others for
+    bleeding, for the cold and for sleep.
+known topic fact s0 text lore.things.crafts.grease
+    Fighters rub grease into a blade before a fight. One kind burns, others hold lightning, poison or holy light, and
+    none of them lasts long.
+known topic fact s0 text lore.things.crafts.thrown
+    Fighters who carry no bow throw small knives, curved kukris, or clay pots packed with fire. The pots for it are of a
+    strange clay that mends by itself after every break.
+known topic fact s0 text lore.things.crafts.thrown#holy_water
+    The Golden Order's faithful bless pots of water for use against those who live in death. One felled by such a pot
+    does not rise again.
+known topic fact s0 text lore.things.crafts.tailoring
+    Armour and clothes can be altered with a tailor's tools, so that a cloak comes off or a helmet sits differently.
+    Tarnished see to it while they rest at grace.
+known topic fact s0 text lore.things.crafts.tailoring#soap
+    Mushrooms give a soap that takes off mud, blood and a little poison.
 known topic fact s0 text lore.things.flasks.tears
     A Tarnished carries flasks of red and blue tears, to close wounds and to restore spent strength, and resting at
     grace refills them.
@@ -268,6 +332,9 @@ known topic fact s0 text lore.things.from_the_land.sunflowers
 known topic fact s0 text lore.things.keys_and_tokens.imp_seals
     Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is spent in the
     opening.
+known topic fact s0 text lore.things.keys_and_tokens.imp_seals#imbued
+    The gates on the hill of the Four Belfries want a stone key of another sort, one with a power set in it. Few of
+    those are left.
 known topic fact s0 text lore.things.wayside.map_pillars
     Tall slabs of stone stand by the roads, and at the foot of each a map of the country round about can be had.
 known topic fact s0 text lore.things.wayside.pointing_statues
@@ -287,12 +354,18 @@ known topic fact s0 text lore.things.wayside.golems
     stranger comes close.
 known topic fact s0 text lore.things.wayside.talismans
     Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead.
+known topic fact s0 text lore.things.wayside.talismans#twig
+    One talisman is a dry twig, held to come from the Erdtree. It breaks when its bearer dies, and their runes stay with
+    them.
 known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.
 known topic fact s0 text lore.things.wayside.sword_mounds
     Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and words on it
     say who fought there.
+known topic fact s0 text lore.things.wayside.marker_stones
+    Travellers leave glowing stones, called rainbow stones, along a path they mean to find again. One dropped over an
+    edge tells by its sound how deep the fall is.
 known topic rumour s0 text lore.beasts.horrors.tree_serpents
     Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
     sores.
@@ -318,6 +391,9 @@ known topic rumour s0 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#where
     Where her knight carried Malenia, no one who tells the tale can say.
+known topic rumour s0 text lore.figures.the_hold.vyke
+    Vyke sat at the Roundtable once, and is still counted the Tarnished who came nearest to the throne. He left one day
+    and told nobody why.
 known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars
     Godfrey's host never lost a battle. His last war ended in the west of Caelid, and it was there that his grace began
     to fade.
@@ -329,6 +405,9 @@ known topic rumour s0 text lore.history.shattering.malenias_march
     there could hold them.
 known topic rumour s0 text lore.history.shattering.malenias_march#godrick
     Godrick once met Malenia in battle in Limgrave. He lost, and pleaded with her to spare him.
+known topic rumour s0 text lore.peoples.ancients.stone_lords
+    There are a few very tall people with skin of stone, pale or dark, of an ancient race. They are said to have come to
+    life when a star fell, long ago. Their sorcery pulls at the weight of things.
 known topic rumour s0 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 known topic rumour s0 text lore.peoples.homelands.land_of_reeds#fighters
@@ -354,12 +433,18 @@ known topic rumour s0 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 known topic rumour s0 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
+known topic rumour s0 text lore.peoples.merchants.bell_hunter
+    Someone hunts merchants for their bells. He comes by night to huts that stand alone: a huge man in armour, whose
+    sword strikes from farther off than any sword should.
 known topic rumour s0 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
 known topic rumour s0 text lore.peoples.recusants.hunters_of_kin#letters
     It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
     done.
+known topic rumour s0 text lore.peoples.sorcerers.academy_folk#battlemages
+    When the academy shut its gates in the war, only its battlemages went out. Their sorceries are made for fighting:
+    one goes off like a cannon, another falls like a great hammer.
 known topic rumour s0 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 known topic rumour s0 text lore.places.dragonbarrow.heights#mother
@@ -383,6 +468,8 @@ known topic rumour s0 text lore.places.limgrave.east_woods#beasts
     Bears live in the Mistwood, and worse.
 known topic rumour s0 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
+known topic rumour s0 text lore.places.limgrave.east_woods#ruins
+    The Mistwood Ruins lie deep in the Mistwood, half swallowed by the trees.
 known topic rumour s0 text lore.places.limgrave.church
     The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
 known topic rumour s0 text lore.places.limgrave.church#anvil
@@ -444,12 +531,18 @@ known topic rumour s0 text lore.powers.golden_order.order#hunters
 known topic rumour s0 text lore.powers.golden_order.order#school
     A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
     single source, and that nothing is without its cause.
+known topic rumour s0 text lore.things.crafts.unalloyed_gold
+    Gold with nothing else mixed into it is called unalloyed, and few have ever known how to make it. What is wrought of
+    it is held to shut out the will of powers from beyond.
 known topic rumour s0 text lore.things.from_the_land.yellow_flowers
     A small flower of a dusty yellow grows all over the land, and folk say it comes up where the Erdtree's leaves once
     fell.
 known topic rumour s0 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
+known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
+    Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind. Several
+    lie at the top of the lone towers that people call rises.
 
 == lionel @ after_mohg
 = as @ after_godrick

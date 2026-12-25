@@ -750,6 +750,33 @@ evidence = ["ci:pilot"]
 spoiler = 2
 
 [[flag]]
+alias = "boss.lansseax_road"
+id = 992064
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "boss.lansseax"
+id = 992065
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "boss.adula"
+id = 992066
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
 alias = "story.hub_open"
 id = 990020
 kind = "outcome"
@@ -810,6 +837,16 @@ evidence = ["ci:pilot"]
 spoiler = 0
 
 [[flag]]
+alias = "boc.things_back"
+id = 992063
+kind = "state"
+ng = "unknown"
+proved_by = ["boc.attendant"]
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 0
+
+[[flag]]
 alias = "boc.attendant"
 block = "boc"
 offset = 7
@@ -840,6 +877,15 @@ spoiler = 3
 [[flag]]
 alias = "boc.reborn"
 id = 990042
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "boc.at_queens_door"
+id = 992054
 kind = "state"
 ng = "unknown"
 verified = true
@@ -1159,6 +1205,16 @@ spoiler = 3
 # ---- S14.1.c's second batch, mirrored with invented ids (ci:pilot) ----
 
 [[flag]]
+alias = "rogier.at_hold"
+id = 992060
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+proved_by = ["rogier.asleep"]
+
+[[flag]]
 alias = "rogier.mark_sought"
 id = 990048
 kind = "state"
@@ -1234,6 +1290,15 @@ spoiler = 2
 [[flag]]
 alias = "fia.dagger_given"
 id = 990054
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "fia.by_the_body"
+id = 992067
 kind = "state"
 ng = "unknown"
 verified = true
@@ -1328,6 +1393,15 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+
+[[flag]]
+alias = "nepheli.at_hold"
+id = 992061
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
 
 [[flag]]
 alias = "nepheli.at_village"
@@ -1538,6 +1612,24 @@ evidence = ["ci:pilot"]
 spoiler = 1
 
 [[flag]]
+alias = "edgar.revenger"
+id = 992055
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "edgar.revenger_beaten"
+id = 992056
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
 alias = "hyetta.first_fruit"
 id = 990080
 kind = "state"
@@ -1623,6 +1715,15 @@ verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
 proved_by = ["sellen.took_academy", "sellen.changed"]
+
+[[flag]]
+alias = "sellen.at_library"
+id = 992057
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
 
 [[flag]]
 alias = "sellen.took_academy"
@@ -1816,6 +1917,24 @@ proved_by = ["bernahl.hunt_done"]
 [[flag]]
 alias = "bernahl.hunt_done"
 id = 990106
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "bernahl.invades"
+id = 992058
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "bernahl.beaten"
+id = 992059
 kind = "state"
 ng = "unknown"
 verified = true
@@ -2137,6 +2256,16 @@ evidence = ["ci:pilot"]
 spoiler = 1
 
 [[flag]]
+alias = "yura.near_academy"
+id = 992062
+kind = "state"
+ng = "unknown"
+proved_by = ["yura.at_gate"]
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
 alias = "yura.at_gate"
 id = 990142
 kind = "state"
@@ -2338,6 +2467,16 @@ spoiler = 2
 [[flag]]
 alias = "melina.parted"
 id = 990161
+kind = "state"
+ng = "unknown"
+proved_by = ["melina.parted_too"]
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "melina.parted_too"
+id = 992053
 kind = "state"
 ng = "unknown"
 verified = true

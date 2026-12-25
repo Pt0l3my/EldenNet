@@ -1894,7 +1894,14 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       opening = !holding_ && !asked_;
       if (opening) hands_ = surfaces::BoxHands{pressed_ != 0 && now <= pressed_ + 1000 && !pressed_by_key_};
       if ((holding_ || away_) && box.conv != box_conv_) {
-        editor_.set(box.draft, box.max_chars, box.max_bytes);  // another conversation in the same box
+        // Another conversation in the same box: a line sent moved it to another who hears. What was being typed stays,
+        // after the line that waited behind that one, if any did.
+        std::string line = box.draft;
+        if (const std::string typed = box.callout ? std::string() : editor_.text(); !typed.empty()) {
+          if (!line.empty()) line += ' ';
+          line += typed;
+        }
+        editor_.set(line, box.max_chars, box.max_bytes);
         box_conv_ = box.conv;
       }
       if ((holding_ || away_) && box.returned != returned_) {

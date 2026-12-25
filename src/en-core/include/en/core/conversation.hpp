@@ -100,6 +100,8 @@ struct ConversationTimes {
   static constexpr float kNearestM = 5.0f;         // rule 5 (8 m sheltered)
   static constexpr float kConeDeg = 25.0f;
   static constexpr float kWalkAwayM = 12.0f;
+  static constexpr float kLeaveMoreM = 4.0f;       // one spoken to from farther off parts this much beyond that
+  static constexpr float kSpeechM = 16.0f;         // as far as a voice carries (augur's Radius::Speech)
   static constexpr float kNativeKeyM = 8.0f;       // native talk within this of the Tarnished keeps the key
   static constexpr std::size_t kListWhole = 16;    // fewer than the reader's least: the snapshot lists all who are near
   static constexpr float kNativePartnerM = 3.0f;   // native talk of nobody named, this near the partner, is the partner's
@@ -254,6 +256,13 @@ struct ConversationWorld {
     std::string_view where;
   };
   std::optional<Visitor> visitor;
+  // When the Tarnished last had a talk with a persona, and since when it is at its stage, in play time: with several
+  // who travel along with no body, the talk key comes to the one last spoken with, then to the latest come (O252).
+  struct Since {
+    std::optional<std::int64_t> talked;
+    std::optional<std::int64_t> began;
+  };
+  std::function<Since(std::size_t persona)> since;
   // Target rule 0 (NPC §5.2, §5.9; v0.4 slice 4): a persona's line addressed to the Tarnished that showed within the
   // last 10 s. While it may be answered the hint reads "Answer", and the talk key opens a conversation with its speaker
   // (`opened_by = Npc(line)`), the line its first NPC turn in block 6.
@@ -274,8 +283,9 @@ struct ConversationWorld {
                                          std::span<const Seen>, const Recall&)>
       turn_keys;
   // Proposal 0012 §3.2: who hears the Tarnished speak to `partner` now (Augur's in_hearing), as personas of `cast`,
-  // the partner first when it hears. Unset, the box's foot names the partner alone.
-  std::function<std::vector<std::size_t>(std::size_t partner)> hearing;
+  // the partner first when it hears; none: who would hear a line sent to nobody (O255). Unset, the box's foot names
+  // the partner alone.
+  std::function<std::vector<std::size_t>(std::optional<std::size_t> partner)> hearing;
   // Block 9's "just now" lines for `persona` (MEM §1.4; heard.hpp): the lines it heard said lately, at most three.
   // Unset, block 9 has none.
   std::function<std::vector<std::string>(std::size_t persona)> just_now;

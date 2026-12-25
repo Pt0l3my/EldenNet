@@ -4,7 +4,7 @@
 schema = 1
 npc    = "thops"
 drafted = "assisted"
-review  = "P16-the-academys-people"
+review  = "B95-what-the-teachers-teach"
 
 # ---- Block 3, his own road (tracks.md §13): each opened by a stage of his persona's track ----
 
@@ -15,3 +15,14 @@ block   = "self"
 when    = ["during('key_given')"]
 spoiler = 1
 text    = "This Tarnished has given you a key to the academy of your own. You are going back to it, and to your studies."
+
+# ---- B95: what is taught or sold here, by topic: the whole list, each for its price (V35 to V37) ----
+
+[[segment]]
+id        = "taught"
+when      = ["!passed('thops.dead')"]
+spoiler   = 0
+certainty = "fact"
+priority  = 60
+topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock"]
+text      = "Sorceries taught here, each for its price in runes: glintstone pebble, glintstone arc and starlight. That is all: this teacher can make nothing of a scroll that is brought to him."

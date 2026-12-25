@@ -864,6 +864,7 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     const en::overlay::Found found = en::overlay::find();
     en::overlay::Options options;
     options.version = kVersion;
+    options.label = kVersionLabel;
     options.view = s.settings.debug_panel && !off_game;
     // The Mark's hotkey: in a development session (debug.panel), or when the launcher's console holds Pause, which
     // then hands the Marks over to it (later launchers' consoles are taken up on T6).

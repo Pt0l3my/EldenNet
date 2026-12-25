@@ -125,7 +125,9 @@ struct ChatBox {
   BoxView view = BoxView::Closed;
   ConvId conv = 0;
   ConvState state = ConvState::Closed;
-  std::string partner;                // the header's target, as the game shows the name ("Speak to …", O97)
+  // The header's target, as the game shows the name ("Speak to …", O97). Empty: nobody has been addressed yet, and whom
+  // the line is for is settled once it is sent (O255).
+  std::string partner;
   std::vector<std::string> heard_by;  // the personas in the speech audience ("… heard by: …", NPC §5.1)
   // Proposal 0012 §3.5: each name in `heard_by`, in its order, as its persona's id: the `@` list's and a sent line's
   // addressee.

@@ -1,7 +1,8 @@
 // The scrubbed logger (dll.hpp; ARCH §1.2's T11): any thread pushes a line onto a ring of fixed lines and never waits;
 // T11 writes them to logs\eldennet.log as `[date time] ELDENNET <event> key=value ... t=<ms>` (log_stamp.hpp: when the
 // line was made, by the PC's clock), rotating it past 1 MiB (one older file kept), and the model calls' entries to
-// requests.log and replies.log beside it (callfiles.hpp, O240). Lines made before the logger starts (T1's Pin and Gate)
+// requests.log and replies.log beside it (callfiles.hpp, O240). Each file, and each start of the game in one, begins with
+// a line that names the build (`log version=...`; the owner, 2026-12-25). Lines made before the logger starts (T1's Pin and Gate)
 // wait in the ring, so a second copy, which never starts it, never writes to the shared log (ARCH §3.2's Safety). When
 // the ring is full a line is dropped and counted.
 #include <algorithm>
@@ -355,11 +356,25 @@ HANDLE open_log() noexcept {
   return f;
 }
 
+// The line each file and each start begins with: which build wrote what follows. Its bytes.
+DWORD head_line(HANDLE f, bool goes_on) noexcept {
+  if (f == INVALID_HANDLE_VALUE) return 0;
+  char out[160];
+  const std::uint64_t now = since_ms();
+  const int n = std::snprintf(out, sizeof out, "%sELDENNET log version=%.*s part=%s t=%" PRIu64 "\r\n",
+                              en::proto::stamp_text(time_at(now)).c_str(), static_cast<int>(kVersionLabel.size()),
+                              kVersionLabel.data(), goes_on ? "goes_on" : "start", now);
+  DWORD put = 0;
+  if (n > 0) WriteFile(f, out, static_cast<DWORD>(n), &put, nullptr);
+  return put;
+}
+
 DWORD WINAPI writer_main(void*) noexcept {
   return en::proto::ffi_guard(en::proto::Component::DllMain, DWORD{1}, []() -> DWORD {
     HANDLE f = open_log();
     LARGE_INTEGER size{};
     std::uint64_t written = f != INVALID_HANDLE_VALUE && GetFileSizeEx(f, &size) ? static_cast<std::uint64_t>(size.QuadPart) : 0;
+    written += head_line(f, false);
     en::shell::LogEntry e;
     char out[en::shell::kLineBytes + 96];
     Waiting waiting;
@@ -382,7 +397,7 @@ DWORD WINAPI writer_main(void*) noexcept {
           CloseHandle(f);
           MoveFileExW(g_file, g_older, MOVEFILE_REPLACE_EXISTING);
           f = open_log();
-          written = 0;
+          written = head_line(f, true);
         }
       }
       if (any && f != INVALID_HANDLE_VALUE) FlushFileBuffers(f);

@@ -1,0 +1,9 @@
+# A flag state of V41's talks (docs/lore/reviews/V41 on docs/lore): the first hours.
+# Invented test data, our own; an alias not listed reads false.
+schema = 1
+state = "v41_stormhill"
+journey = 1
+region = "stormhill"
+reached = ["limgrave", "stormhill"]
+
+[flags]

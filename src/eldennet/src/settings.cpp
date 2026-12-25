@@ -48,6 +48,9 @@ bool* feature(core::Features& f, std::string_view key) noexcept {
   if (key == "light_check") return &f.light_check;
   if (key == "at_graces") return &f.at_graces;
   if (key == "in_doll") return &f.in_doll;
+  if (key == "in_ashes") return &f.in_ashes;
+  if (key == "in_stone") return &f.in_stone;
+  if (key == "fight_lines") return &f.fight_lines;
   return nullptr;
 }
 
@@ -108,6 +111,7 @@ std::optional<RangeKey> number_key(core::Behaviour& b, std::string_view key) noe
 std::optional<CountKey> count_key(core::Behaviour& b, std::string_view key) noexcept {
   if (const auto k = under(key, "pacing")) return pacing_count(b.pacing, *k);
   if (key == "autonomy.period_s") return CountKey{&b.autonomy.period_s, core::Autonomy::kPeriod};
+  if (key == "autonomy.with_you_s") return CountKey{&b.autonomy.with_you_s, core::Autonomy::kWithYou};
   if (key == kPoolJobsKey) return CountKey{&b.pools.max_jobs_per_session, core::Pools::kMaxJobs};
   if (key == "knowledge.lines") return CountKey{&b.knowledge.lines, core::KnowledgeLimits::kLines};
   if (core::ReactionSetting* set = reaction_key(b, key, "cooldown_s")) {
@@ -374,6 +378,8 @@ void read_autonomy(Reader& r, const toml::table& t, Settings& s) {
       if (const auto b = r.boolean(v, where)) s.behaviour.autonomy.enabled = *b;
     } else if (k.str() == "period_s") {
       if (const auto n = r.count(v, where, core::Autonomy::kPeriod)) s.behaviour.autonomy.period_s = *n;
+    } else if (k.str() == "with_you_s") {
+      if (const auto n = r.count(v, where, core::Autonomy::kWithYou)) s.behaviour.autonomy.with_you_s = *n;
     } else {
       r.problem(where, "is not a key of settings.toml");
     }
@@ -615,12 +621,12 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
   core::Behaviour held = b;
   std::vector<std::string> keys;
   for (const char* k : {"chat", "barks", "speak_up", "callout", "memory", "labels", "npc_to_npc", "self_awareness",
-                        "status_awareness", "light_check", "at_graces", "in_doll"}) {
+                         "status_awareness", "light_check", "at_graces", "in_doll", "in_ashes", "in_stone", "fight_lines"}) {
     keys.push_back(std::string("features.") + k);
   }
   for (const char* k : {"range.talk_m", "range.hear_m", "range.fight_m", "pacing.gap_s", "pacing.group_gap_s",
                         "pacing.fight_max", "pacing.idle_max", "pacing.talk_max", "autonomy.enabled",
-                        "autonomy.period_s"}) {
+                        "autonomy.period_s", "autonomy.with_you_s"}) {
     keys.emplace_back(k);
   }
   keys.emplace_back(kPoolJobsKey);

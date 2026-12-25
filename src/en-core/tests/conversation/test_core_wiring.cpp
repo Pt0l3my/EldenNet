@@ -203,7 +203,7 @@ TEST_CASE("what the Tarnished perceived lately: the ride in the core's own step,
   CHECK(s.core.seen(s.t).now.empty());
 }
 
-TEST_CASE("in the game's realm the test persona never resolves, so the talk key opens nothing") {
+TEST_CASE("in the game's realm the test persona never resolves, so the talk key opens the box with nobody in it (O255)") {
   Session s;
   CHECK(s.core.load_content(content_with_overrides(), Realm::Game).empty());
   (void)s.feed(in(data_ready()));
@@ -212,7 +212,9 @@ TEST_CASE("in the game's realm the test persona never resolves, so the talk key 
   s.world(30);
   CHECK_FALSE(s.last.ui.hint.has_value());
   const Outputs o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
-  CHECK(o.ui.chat.view == proto::BoxView::Closed);
+  CHECK(o.ui.chat.view == proto::BoxView::Open);
+  CHECK(o.ui.chat.partner.empty());
+  CHECK_FALSE(s.core.conversation().partner().has_value());
   CHECK(o.commits.empty());
 }
 

@@ -123,16 +123,31 @@ mood = "hurt, frightened, ashamed"
 journey_title = "At the sea cave"
 journey = "He lay beaten at the mouth of the sea cave, where he had gone back for his things."
 
+# From the talk in which he gets them (Quarry 73.2) until the road brings him to the lake: he no longer lies there beaten.
+[[stages]]
+id = "things_back"
+when = "passed('boc.things_back')"
+at = "limgrave"
+state = "awake"
+road = "You were beaten and left lying in a cave by the sea, and the Tarnished has won your sewing things back for you."
+where = "at the mouth of the Coastal Cave, on Limgrave's shore"
+mood = "overcome, grateful, a little braver"
+journey_title = "His things again"
+journey = "The Tarnished won his sewing things back from the sea cave and put them in his hands."
+journey_on = "event"
+
 [[stages]]
 id = "attendant"
-when = "passed('boc.attendant')"      # +7, a label (ER07 §4.6); kept (B59)
+# +7, a label (ER07 §4.6); kept (B59). It brings him to the lake before he has offered his service there (Quarry 73.2),
+# so the road holds both before the offer and after it.
+when = "passed('boc.attendant')"
 at = "here"                         # at whichever grace the Tarnished rests (§32)
 state = "awake"
-road = "You serve the Tarnished as a seamster now, keeping beside the places where they stop to rest."
+road = "The Tarnished won your sewing things back. You have come after them along the road, and keep beside the places where they rest, ready to sew for them."
 where = "beside a place of grace where the Tarnished rests"
 mood = "grateful, eager to be of use"
 journey_title = "The seamster"
-journey = "Given back his sewing things, he took service with the Tarnished as a seamster, and was found afterwards beside the places where they rest."
+journey = "He came after the Tarnished to serve them as a seamster, and was found beside the places where they rest."
 
 [[stages]]
 id = "gold_needle"
@@ -163,3 +178,15 @@ where = "at the academy queen's side, in Raya Lucaria"
 journey_on = "seen"                 # the step stands at a sighting (tracks.md §20, "How each step stands")
 journey_title = "Made anew"
 journey = "Given the means, he had himself made anew, and sat afterwards at the academy queen's side in a new shape, giving no answer."
+
+# The third course (A4; Quarry, y1.117): his wish heard, and neither granted nor talked out of him.
+[[stages]]
+id = "at_queens_door"
+when = "passed('boc.at_queens_door')"
+at = "raya_lucaria"
+state = "awake"
+road = "You have gone to the academy by yourself, in hope that its queen will make you anew, and you wait outside her library."
+where = "outside the academy's great library, in Raya Lucaria"
+mood = "ashamed of his looks, hopeful"
+journey_title = "At the queen's door"
+journey = "Still wishing to be made anew, he went to the academy by himself, and waited outside its queen's library."

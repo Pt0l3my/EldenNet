@@ -275,12 +275,13 @@ TEST_CASE("the refusals at the talk key give their toasts, or none") {
     CHECK(r.conv.state() == proto::ConvState::Closed);
     CHECK(r.toasted("Not now: danger is near."));
   }
-  SUBCASE("nothing in range: no response") {
+  SUBCASE("nobody in range: no word, and the box with nobody in it (O255)") {
     Rig r;
     r.keeper(9.0f, 60.0f);
     r.wait(3250);
     r.open();
-    CHECK(r.conv.state() == proto::ConvState::Closed);
+    CHECK(r.conv.box_open());
+    CHECK_FALSE(r.conv.partner().has_value());
     CHECK(r.toasts.empty());
   }
   SUBCASE("struck by the Tarnished within 30 s: no generated speech, and no word") {

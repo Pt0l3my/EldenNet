@@ -3626,6 +3626,7 @@ def check_graceui_by_hand(r):
          kept.get("journey") == {"pictures": 120}, "settings.toml at the end: %s" % kept, failures)
     for event, kv in (("setting", {"key": "chat.rows", "effect": "now", "by": "hand"}),
                       ("setting", {"key": "features.callout", "effect": "next_step", "by": "hand"}),
+                      # The rows, the call-out, and the box that stays open: the first file said so, the edit leaves it out.
                       ("settings_again", {"refused": 0, "taken": 3}), ("settings_again", {"refused": 1, "taken": 0}),
                       ("settings_again", {"refused": 0, "taken": 1}), ("ai_again", {"result": "ready"}),
                       ("ai_again", {"result": "refused", "in_use": 1}), ("ai_again", {"result": "taken_back"})):
@@ -7380,6 +7381,87 @@ case("launcher-eldennet-graceui-chatbox-pick", LGAME + ["--dll", "{eldennetdll}"
           "decision with the listener's dots, the server picks the farther one, and the box retargets with the line "
           "to it; labels, never names, in the call, and its one row in the playthrough's decisions table; no chat "
           "text in the log")
+# The chat box with nobody in it (O255, the owner: "allow text entry without a target"), through GraceUI's test build.
+# The crowd stands from 9 m on (--ring-from 9), past the talk key's 8 m and three of them within the speech's 16 m, with
+# the `decisions` slot on the fake server: B opens the box all the same (`key what=free`), a line sent goes to the one
+# whom the decision picks among the three, and that one answers. The call offers three labels and says how far each
+# stands. The box goes with Enter here, as shipped.
+FREE_KEYS = "1500:b,1620:return,2300:b,2400:escape"
+FREE_TYPED = "1560:Good evening"
+FREE_DECIDED = [(0.5, "C")]
+FREE_REPORTS = "1440,1530,1900,2340,2440"
+
+
+def install_free(paths):
+    install_crowd(paths, decided=FREE_DECIDED)
+
+
+def check_chatbox_nobody(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    counts = server.snapshot() if server is not None else {}
+    prompts = server.prompts_seen() if server is not None else []
+    calls = server.decisions_seen() if server is not None else []
+    if server is not None:
+        server.close()
+    said = [[b for b in (TALK_PROMPT_BIT,) + CROWD_BITS if b in p] for p in prompts]
+    print("model: %s; prompts: %s" % (counts, said))
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 4 + shipped_rows()}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    failures += want(r, "ELDENNET", "key", which="first", what="free")
+    failures += want_grace(r, 1530, holder=2)
+    call = calls[0] if len(calls) == 1 else ""
+    need("Answer with one label: A, B, C." in call and " m away" in call and TALK_PROMPT_BIT not in call and
+         not any(b in call for b in CROWD_BITS), "the decision's prompt (%d calls): %s" % (len(calls), call[-600:]), failures)
+    need(len(said) >= 1 and len(said[0]) == 1, "who answered: %s" % said[:1], failures)
+    failures += any_line(r, "ELDENNET", "commit", kind="player_said", chars=len(FREE_TYPED.split(":", 1)[1]))
+    failures += any_line(r, "ELDENNET", "commit", kind="npc_said")
+    failures += any_line(r, "ELDENNET", "chat", what="close", reason="escape")
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    need("evening" not in text.split(), "the log holds chat text", failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox-nobody", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--one-block", "--ring-from", "9", "--press-keys", FREE_KEYS, "--type-at", FREE_TYPED,
+          "--grace-report", FREE_REPORTS, frames=2520),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(LEAK_SETTINGS, probe=True, then=install_free), check=check_chatbox_nobody,
+     what="The chat box with nobody in it through GraceUI's test build: B opens it with everyone past the talk key's "
+          "reach, a line sent goes to the one the decision picks among the three who hear, and that one answers; no "
+          "chat text in the log")
+# And with nobody in hearing (--ring-from 25): the box opens, and the line sent comes back to it, which stays open with
+# Enter though the shipped box goes then. No model is asked, and nothing is kept.
+ALONE_KEYS = "1500:b,1620:return,1900:escape"
+ALONE_REPORTS = "1440,1530,1760,1960"
+
+
+def check_chatbox_alone(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    counts = server.snapshot() if server is not None else {}
+    prompts = server.prompts_seen() if server is not None else []
+    if server is not None:
+        server.close()
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    failures += want(r, "ELDENNET", "key", which="first", what="free")
+    failures += want_grace(r, 1530, holder=2) + want_grace(r, 1760, holder=2) + want_grace(r, 1960, holder=0)
+    need([e for e in r.events("ELDENNET", "chat") if e.get("what") == "submit"], "no line was sent", failures)
+    need(not prompts and counts.get("open_chats", 0) == 0, "a model was asked: %s" % counts, failures)
+    need(not r.events("ELDENNET", "commit"), "something was kept: %s" % r.events("ELDENNET", "commit")[:2], failures)
+    failures += any_line(r, "ELDENNET", "chat", what="close", reason="escape")
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-chatbox-alone", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--one-block", "--ring-from", "25", "--press-keys", ALONE_KEYS, "--type-at", FREE_TYPED,
+          "--grace-report", ALONE_REPORTS, frames=2100),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(LEAK_SETTINGS, probe=True, then=install_free), check=check_chatbox_alone,
+     what="The chat box with nobody in hearing through GraceUI's test build: the line sent comes back to the box, "
+          "which stays open; no model asked and nothing kept")
 # The box's foot and its scrolling (proposal 0012 §3.3, §3.4), through GraceUI's test build, among the crowd closer in
 # (--near-ring: five bound at 2, 4, 6, 12 and 14 m, a generic one at 10 m) in a narrow box at the large text size:
 # the partner and "+N more" at the foot, the others behind it; three lines and their replies, then PgUp scrolls back
@@ -13532,7 +13614,8 @@ def unstamped(text):
 
 
 def check_stamps(appdata):
-    """Every row of EldenNet's own logs opens with a date and time, and the day is the PC's (or a day beside it)."""
+    """Every row of EldenNet's own logs opens with a date and time, the day the PC's (or one beside it), and each file
+    begins with the build's version."""
     failures = []
     today = datetime.date.today()
     for name in ("eldennet.log", "launcher.log", "dashboard.log", "dashboard-program.log"):
@@ -13547,6 +13630,9 @@ def check_stamps(appdata):
         days = {l[1:11] for l in rows if STAMP.match(l)}
         near = {(today + datetime.timedelta(days=d)).isoformat() for d in (-1, 0, 1)}
         need(days <= near, "%s: dated %s" % (name, sorted(days - near)[:3]), failures)
+        # A file's first row names the build that wrote it (the owner, 2026-12-25).
+        need(not rows or " version=" in rows[0], "%s begins with no version: %r" % (name, rows[0][:80] if rows else ""),
+             failures)
     return failures
 
 

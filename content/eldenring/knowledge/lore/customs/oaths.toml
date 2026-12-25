@@ -15,3 +15,16 @@ content = "base"
 drafted = "assisted"
 review  = "B14-arts-and-signs"
 text    = "A sign of gold left on the ground calls the one who left it to fight at the finder's side, for that one fight."
+
+  # B104
+  [[entry.part]]
+  id      = "messages"
+  audience = ["kind:tarnished", "kind:guided", "kind:traveller~rumour"]
+  topics  = ["message on the ground", "writes these messages", "these messages", "messages on the ground", "words on the ground", "writing on the ground", "written on the ground"]
+  text    = "Tarnished leave words on the ground for one another, written with a withered finger. Some are a help to whoever comes after, and some are a cruel joke."
+
+  [[entry.part]]
+  id      = "stains"
+  audience = ["kind:tarnished", "kind:guided", "kind:traveller~rumour"]
+  topics  = ["bloodstain", "stain of blood", "blood on the ground"]
+  text    = "Where a Tarnished has died, a stain of blood may stay on the ground. Whoever touches it sees a shade act out how they fell."

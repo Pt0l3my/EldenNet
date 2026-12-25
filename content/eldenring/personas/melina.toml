@@ -90,6 +90,62 @@ been   = ["roundtable"]
 kinds  = ["guide", "guided", "learned", "faithful", "tarnished"]
 without = ["lore.powers.erdtree.tree#within", "lore.figures.golden_lineage.radagon#since"]   # she knows better (B68)
 
+# She goes with the Tarnished through every land (Lore's B100): once they have come to one she knows it as they do, and
+# of the others she has heard. The first two nobody has heard of from afar.
+[[belongs.tie]]
+to   = "lore.places.stormhill.hill#base"
+when = ["since('accord')"]
+[[belongs.tie]]
+to   = "lore.places.weeping_peninsula.headland#base"
+when = ["since('accord')"]
+[[belongs.tie]]
+to   = "lore.places.limgrave.castle#base"
+when = ["since('accord') && reached('stormveil')"]
+[[belongs.tie]]
+to   = "lore.places.liurnia.lake_country#base"
+when = ["since('accord') && reached('liurnia')"]
+[[belongs.tie]]
+to   = "lore.places.raya_lucaria.academy#base"
+when = ["since('accord') && reached('raya_lucaria')"]
+[[belongs.tie]]
+to   = "lore.places.caelid.rot_country#base"
+when = ["since('accord') && reached('caelid')"]
+[[belongs.tie]]
+to   = "lore.places.dragonbarrow.heights#base"
+when = ["since('accord') && reached('dragonbarrow')"]
+[[belongs.tie]]
+to   = "lore.places.altus.plateau#base"
+when = ["since('accord') && reached('altus')"]
+[[belongs.tie]]
+to   = "lore.places.gelmir.mountain#base"
+when = ["since('accord') && reached('gelmir')"]
+[[belongs.tie]]
+to   = "lore.places.volcano_manor.house#base"
+when = ["since('accord') && reached('volcano_manor')"]
+[[belongs.tie]]
+to   = "lore.places.leyndell.capital#base"
+when = ["since('accord') && reached('leyndell')"]
+[[belongs.tie]]
+to   = "lore.places.underground.rivers#base"
+when = ["since('accord') && reached('underground')"]
+[[belongs.tie]]
+to   = "lore.places.depths.roots#base"
+when = ["since('accord') && reached('depths')"]
+[[belongs.tie]]
+to   = "lore.places.mountaintops.snows#base"
+when = ["since('accord') && reached('mountaintops')"]
+[[belongs.tie]]
+to   = "lore.places.mountaintops.hidden_field#base"
+when = ["since('accord') && reached('snowfield')"]
+[[belongs.tie]]
+to   = "lore.places.haligtree.tree#base"
+when = ["since('accord') && reached('haligtree')"]
+
+[[belongs.tie]]                     # a tale no longer once they stand there (B100)
+to     = "lore.places.haligtree.tale"
+when   = ["!reached('haligtree')"]
+inside = true
+
 [[belongs.tie]]                     # a people she may touch too nearly to tell of them as of strangers (B41)
 to     = "lore.peoples.homelands.numen"
 when   = ["false"]
@@ -175,7 +231,7 @@ journey = "On the plateau she said that she had been born at the foot of the Erd
 
 [[stages]]
 id = "parted"
-when = "passed('melina.accord') && reached('leyndell')" # tracks.md §18: the capital reached, her leave taken
+when = "passed('melina.parted')"      # A4 (Quarry, y1.115): her leave, a talk at a grace in the capital
 at = "leyndell"
 road = "In the capital you took your leave of this Tarnished's company. They keep the steed and what you do with their runes, but you no longer travel at their side."
 where = "in Leyndell, the capital"

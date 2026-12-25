@@ -114,6 +114,12 @@ struct Field {
     REQUIRE(core.state().phase == Phase::InWorld);
     REQUIRE_FALSE(core.state().dormant);
   }
+  // Fighters say their written lines at once, with no model asked (`features.fight_lines` off).
+  void written() {
+    Behaviour b = core.behaviour();
+    b.features.fight_lines = false;
+    REQUIRE_FALSE(core.set_behaviour(b).has_value());
+  }
   void snaps(int n) {
     for (int i = 0; i < n; ++i) {
       t += 250;
@@ -201,6 +207,65 @@ TEST_CASE("core: a fight is over once the last foe has fallen, or is gone from t
   }
 }
 
+TEST_CASE("core: a soldier of team 48 is a foe, and his side gone for seconds makes no second fight and no second call") {
+  constexpr std::uint8_t kNoSide = 0;  // what the live team reads while the game has taken a soldier's side away
+  Field f;
+  f.start(builtin_content(), Realm::Game);
+  // A castle soldier as shipped, 6 m off, struck by the Tarnished.
+  const auto fight = [&f](std::uint8_t team) {
+    proto::Chr c = soldier(kSoldier, {6, 0, 0}, 500);
+    c.param = 43112010;
+    c.model = 4311;
+    c.team = team;
+    f.chars.assign(1, c);
+    f.snaps(2);
+    f.strike(kSoldier, 40);
+    f.snaps(4);
+  };
+  const auto fights = [&f] {
+    return std::count_if(f.events.begin(), f.events.end(),
+                         [](const augur::Event& e) { return std::holds_alternative<augur::Engaged>(e.kind); });
+  };
+  const auto calls = [&f] {
+    return std::count_if(f.notes.begin(), f.notes.end(), [](const BarkNote& n) {
+      return n.what == BarkNote::What::Admitted && n.trigger == "engaged";
+    });
+  };
+  SUBCASE("48: he speaks, and no talk may open") {
+    fight(48);
+    CHECK(f.core.conversation().danger());
+    CHECK(fights() == 1);
+    CHECK(calls() == 1);
+  }
+  SUBCASE("no side since he came: no fight") {
+    fight(kNoSide);
+    CHECK_FALSE(f.core.conversation().danger());
+    CHECK(fights() == 0);
+    CHECK(f.notes.empty());
+  }
+  SUBCASE("a side gone for some seconds: the same fight goes on") {
+    fight(48);
+    f.chars[0].team = kNoSide;
+    for (int i = 0; i < 14; ++i) {
+      CAPTURE(i);
+      f.snaps(1);
+      CHECK(f.core.conversation().danger());
+    }
+    f.chars[0].team = 48;
+    f.snaps(8);
+    CHECK(f.core.conversation().danger());
+    CHECK(fights() == 1);
+    CHECK(calls() == 1);
+  }
+  SUBCASE("a side gone for good: over after 10 s") {
+    fight(48);
+    f.chars[0].team = kNoSide;
+    f.snaps(60);
+    CHECK_FALSE(f.core.conversation().danger());
+    CHECK(fights() == 1);
+  }
+}
+
 TEST_CASE("core: a character never drawn since they came near is not there, until they are drawn") {
   Field f;
   f.start(camp_content());
@@ -224,6 +289,7 @@ TEST_CASE("core: a character never drawn since they came near is not there, unti
 TEST_CASE("core barks: a struck soldier's engaged line, in the model, shown, and heard as a K NpcSaid") {
   Field f;
   f.start(camp_content());
+  f.written();
   CHECK(f.core.triggers().rows().size() >= 9);
   f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
   f.snaps(2);
@@ -272,6 +338,7 @@ TEST_CASE("core barks: a fault in what is said unasked: the line goes, the next 
   Field f;
   f.keeper = true;
   f.start(camp_content());
+  f.written();
   f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
   f.chars.push_back(soldier(kOther, {6, 4, 0}, 500));
   f.snaps(2);
@@ -364,9 +431,43 @@ TEST_CASE("core barks: one recorded as silent whom the game's record names: held
   CHECK(f.spoke.size() == 1);
 }
 
+TEST_CASE("core barks: a struck soldier's line is asked of the model as it happens, one line for one soldier (O262)") {
+  Field f;
+  f.start(camp_content());
+  f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
+  f.chars.push_back(soldier(kOther, {7, 0, 0}, 500));
+  f.snaps(2);
+  const auto asked = [&] {
+    std::vector<proto::LlmRequest> out;
+    for (const proto::LlmRequest& r : f.requests) {
+      const auto* c = std::get_if<proto::ChatRequest>(&r.body);
+      if (c != nullptr && c->slot == proto::kBarkFight) out.push_back(r);
+    }
+    return out;
+  };
+  f.strike(kSoldier, 40);
+  f.snaps(1);
+  REQUIRE(asked().size() == 1);
+  const proto::LlmRequest r = asked()[0];
+  CHECK(f.views.empty());  // its answer first
+  proto::LlmEvent e;
+  e.id = r.id;
+  e.kind = proto::EventKind::Ended;
+  proto::ChatResult said;
+  said.text = "Hold the line there!";
+  e.chat = said;
+  (void)f.feed(CoreInput{e});
+  f.snaps(1);
+  REQUIRE(f.views.size() == 1);
+  CHECK(f.views[0].speaker == proto::ChrHandle{kSoldier});
+  CHECK(f.views[0].text == "Hold the line there!");
+  CHECK(asked().size() == 1);
+}
+
 TEST_CASE("core barks: a filmed scene of the game's: the line that is up goes, and none comes until it is over") {
   Field f;
   f.start(camp_content());
+  f.written();
   f.lens = 0.84f;
   f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
   f.snaps(2);
@@ -402,6 +503,7 @@ TEST_CASE("core barks: floating labels off: the feed's line alone, and no head a
   f.start(camp_content());
   Behaviour b = f.core.behaviour();
   b.features.labels = false;
+  b.features.fight_lines = false;
   REQUIRE_FALSE(f.core.set_behaviour(b).has_value());
   f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
   f.snaps(2);
@@ -413,7 +515,7 @@ TEST_CASE("core barks: floating labels off: the feed's line alone, and no head a
                      [](const proto::GameCommand::SetTracked& t) { return t.handles.size() != 0; }));
 }
 
-TEST_CASE("core barks: a castle soldier as shipped speaks in the game's own realm, on a row the rounds met alone") {
+TEST_CASE("core barks: a castle soldier as shipped speaks as one on a row the rounds met, and as a stranger else") {
   for (const std::uint32_t row : {43112010u, 43119999u}) {
     CAPTURE(row);
     Field f;
@@ -425,7 +527,25 @@ TEST_CASE("core barks: a castle soldier as shipped speaks in the game's own real
     f.snaps(2);
     f.strike(kSoldier, 40);
     f.snaps(4);
-    CHECK(f.notes.empty() == (row == 43119999u));
+    REQUIRE_FALSE(f.notes.empty());
+    CHECK(f.notes[0].kind_key == (row == 43119999u ? "card:nameless_soldier" : "card:godrick_soldier"));
+  }
+}
+
+TEST_CASE("core barks: someone the game gives a voice, and we don't know, is held as a foe, and holds those around") {
+  // The first row is on types.toml's list of people with a talk of their own (O250), the second is nobody's.
+  for (const std::uint32_t row : {500000010u, 500999990u}) {
+    CAPTURE(row);
+    Field f;
+    f.start(builtin_content(), Realm::Game);
+    proto::Chr c = soldier(kSoldier, {6, 0, 0}, 500);
+    c.param = row;
+    c.model = 0;
+    f.chars.push_back(c);
+    f.snaps(2);
+    f.strike(kSoldier, 40);
+    f.snaps(4);
+    CHECK(f.notes.empty() == (row == 500000010u));
   }
 }
 
@@ -441,7 +561,12 @@ TEST_CASE("core barks: unknown means held: a card not yet recorded, and a ci: re
   }
   {
     Field f;
-    f.start(camp_content(), Realm::Game);  // a ci: record never holds in the game's realm: the fallback card
+    std::vector<ContentFile> files = camp_content();
+    std::string stranger = shipped_text("archetypes/nameless_soldier.toml");
+    const std::size_t at = stranger.find("scripted = \"none\"");
+    REQUIRE(at != std::string::npos);
+    files.push_back(over("archetypes/nameless_soldier.toml", stranger.replace(at, 17, "scripted = \"unknown\"")));
+    f.start(files, Realm::Game);  // a ci: record never holds in the game's realm: the fallback card
     f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
     f.snaps(2);
     f.strike(kSoldier, 40);
@@ -909,6 +1034,9 @@ TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, it
   f.keeper = true;  // the Lantern-Keeper at 2 m, for the conversation at the end
   (void)f.feed(CoreInput{CoreInput::Account{0, "none", true}});
   f.start(awake_content());
+  Behaviour ahead = f.core.behaviour();
+  ahead.pools.max_jobs_per_session = 60;  // the player has lines written ahead (O262)
+  REQUIRE_FALSE(f.core.set_behaviour(ahead).has_value());
   const Mono t0 = f.t;
   f.chars.push_back(idler({18, 0, 0}));
   const auto calls = [&] {
@@ -1017,6 +1145,9 @@ TEST_CASE("core barks: a batch on a local model gives way to a line somebody mea
     f.store = &st;
     (void)f.feed(CoreInput{CoreInput::Account{0, "none", true}});
     f.start(awake_content());
+    Behaviour ahead = f.core.behaviour();
+    ahead.pools.max_jobs_per_session = 60;  // the player has lines written ahead (O262)
+    REQUIRE_FALSE(f.core.set_behaviour(ahead).has_value());
     (void)f.feed(CoreInput{proto::NetHealth{true, false, 0, local}});
     f.chars.push_back(idler({18, 0, 0}));
     const auto batches = [&] {
@@ -1049,12 +1180,12 @@ TEST_CASE("core barks: Write lines now: every variant read, its batches at rest 
                          [](const proto::LlmRequest& r) { return r.id >= kPoolRequests; });
   };
   f.snaps(2);
-  CHECK(f.core.pools_view().state == proto::PoolState::Ready);  // no card met yet: nothing wanted
+  CHECK(f.core.pools_view().state == proto::PoolState::Off);  // none in quiet moments (O262); asked for, they come
   // Under Pause AI the core refuses it, as the space does.
   (void)f.feed(CoreInput{CoreInput::Pause{true}});
   (void)f.feed(CoreInput{CoreInput::Prebake{}});
   CHECK_FALSE(f.core.pools().prebaking());
-  CHECK(f.core.pools_view().state == proto::PoolState::Paused);
+  CHECK(f.core.pools_view().state == proto::PoolState::Off);
   (void)f.feed(CoreInput{CoreInput::Pause{false}});
   (void)f.feed(CoreInput{CoreInput::Prebake{}});
   CHECK(f.core.pools().prebaking());

@@ -136,7 +136,7 @@ bool Core::wronged(std::size_t persona) const {
   if (f == store_.facts().end()) return false;
   const auto struck = fact_number(f->second, fact::kLastAttackedPt);
   const auto met = fact_number(f->second, fact::kLastMetPt);
-  const auto began = pt_in(f->second, fact::kStagePt, p.stages[persona_stage(persona)].id);
+  const auto began = stage_since(persona);
   return struck && (!met || *met < *struck) && (!began || *began < *struck);
 }
 
@@ -155,11 +155,31 @@ std::optional<PlayMs> Core::spoke_of(std::size_t persona, std::string_view key) 
   return k->second;
 }
 
+std::optional<PlayMs> Core::talked_of(std::size_t persona) const {
+  if (!content_loaded_ || persona >= directory_.size() || store_.mode() != StorePath::Mode::Open) return std::nullopt;
+  const auto f = store_.facts().find(directory_.persona(persona).id);
+  return f != store_.facts().end() ? fact_number(f->second, fact::kLastMetPt) : std::nullopt;
+}
+
+std::optional<PlayMs> Core::stage_since(std::size_t persona) const {
+  if (!content_loaded_ || persona >= directory_.size()) return std::nullopt;
+  const Persona& p = directory_.persona(persona);
+  const std::string& stage = p.stages[persona_stage(persona)].id;
+  if (store_.mode() == StorePath::Mode::Open) {
+    const auto f = store_.facts().find(p.id);
+    return f != store_.facts().end() ? pt_in(f->second, fact::kStagePt, stage) : std::nullopt;
+  }
+  const auto s = speak_seen_.find(p.id);
+  if (s == speak_seen_.end()) return std::nullopt;
+  const auto t = s->second.stage_pt.find(stage);
+  return t != s->second.stage_pt.end() ? std::optional<PlayMs>(t->second) : std::nullopt;
+}
+
 // The persona's own prompt (NPC §7.8): blocks 1 to 5b as a reply's, block 6 (a) the last talk's lines, as a new talk's
 // first reply has them, block 7 at its stage (no since-line or cue: a greeting's news cue waits), block 8 from the
 // store, block 9's scene and "just now" lines, then the task. Block 6 (c), the persona's own recent lines, waits
 // for the memory job's "said unasked" notes.
-std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const UnaskedTask& task) const {
+std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, proto::ChrHandle as, const UnaskedTask& task) const {
   if (!content_loaded_ || persona >= directory_.size()) return std::nullopt;
   const Persona& p = directory_.persona(persona);
   const nlohmann::json record =
@@ -171,12 +191,15 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
   ctx.scene = here(persona);
   if (task.motive == to_string(OwnMotive::Visit) && p.presence && p.presence->visits) {
     ctx.visiting = p.presence->visits->where;
+  } else if (companion_of(as) && p.presence) {
+    ctx.visiting = p.presence->where;
   }
   // What the persona heard said and saw happen lately (MEM §1.4): first what the line is about, an answer's heard line
   // or a remark's deed (NPC §9.8).
   ctx.scene.just_now = just_now(persona, heard_at_, task.moment ? &*task.moment : nullptr);
   std::optional<TarnishedBlock> tarnished;
-  const std::string looks = p.sees() ? directory_.pack().tarnished_seen : std::string();
+  const bool sees = p.sees() && !p.shut_in(persona_stage(persona));
+  const std::string looks = sees ? directory_.pack().tarnished_seen : std::string();
   if (!looks.empty()) tarnished.emplace().looks = looks;  // without the store: the player's own words of them alone
   std::vector<Turn> earlier;
   if (store_.mode() == StorePath::Mode::Off) {
@@ -258,6 +281,8 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
   TurnTalk talk;
   talk.situation = &situation;
   talk.lines = behaviour_.knowledge.lines;
+  // Asked to remark on a new land, they are told what they know of it: with its name alone a model makes the rest up.
+  talk.of_ground = task.motive == to_string(OwnMotive::NewLand);
   const std::vector<KnowledgeLine> known_lines = knowledge_.knowledge_lines(persona, flags_, known_.world, talk, seen,
                                                                             recall);
   std::vector<KnowledgeText> known_texts;
@@ -278,8 +303,9 @@ OwnHost Core::own_host() const {
   h.beckon = [this](std::size_t persona) { return beckon_of(persona); };
   h.stage = [this](std::size_t persona) { return persona_stage(persona); };
   h.spoke = [this](std::size_t persona, std::string_view key) { return spoke_of(persona, key); };
-  h.prompt = [this](std::size_t persona, proto::ChrHandle, const UnaskedTask& task) {
-    return own_prompt(persona, task);
+  h.talked = [this](std::size_t persona) { return talked_of(persona); };
+  h.prompt = [this](std::size_t persona, proto::ChrHandle as, const UnaskedTask& task) {
+    return own_prompt(persona, as, task);
   };
   h.called = [this](std::size_t persona, const augur::ActorRef& who) { return namer(persona)(who); };
   return h;
@@ -459,6 +485,7 @@ std::optional<HeardLine> Core::overhear(proto::ChrHandle speaker, std::string_vi
 Scene Core::here(std::size_t persona) const {
   Scene s;
   if (!last_ || persona >= directory_.size()) return s;
+  if (directory_.persona(persona).shut_in(persona_stage(persona))) return s;  // it knows neither place nor hour (O252)
   if (flags_.region) {
     for (const Region& r : knowledge_.regions()) {
       if (r.key == *flags_.region) s.place = r.name;
@@ -571,7 +598,7 @@ std::string talk_line(const std::string& name, std::span<const std::pair<bool, s
 void Core::note_moments(Mono at, const Outputs& out) {
   const std::string land = std::exchange(new_land_, {});
   std::vector<augur::PersonaId> theirs;
-  for (const augur::PersonaId w : with_) {
+  for (const augur::PersonaId w : taking_in_) {
     if (w.index >= directory_.size() || !directory_.persona(w.index).presence) continue;
     if (directory_.persona(w.index).presence->by != Presence::By::Tarnished) continue;
     if (visits_.visiting(w.index)) continue;  // come for a matter of her own: her visit's line is her only one unasked
@@ -616,6 +643,62 @@ void Core::note_moments(Mono at, const Outputs& out) {
   }
 }
 
+// The other companion, who comes at a lit grace alone (O242): she takes in what the Tarnished does on the way, and is
+// there to say so only at the next grace, when the moment itself is long over. So the last great foe's fall and the last
+// new land are kept for her, each told as a moment of its own as she comes; until a line of hers has told it, it is told
+// again at the next grace, for kKeptMs of play. Before the step's own lines, or her greeting would go first.
+void Core::follow_kept(const proto::WorldSnapshot& s) {
+  const auto play = static_cast<PlayMs>(s.player->play_time_ms);
+  for (const augur::PersonaId w : with_) {
+    if (w.index >= directory_.size() || !directory_.persona(w.index).presence) continue;
+    if (directory_.persona(w.index).presence->by != Presence::By::Grace) continue;
+    auto it = std::find_if(kept_.begin(), kept_.end(), [&](const Kept& k) { return k.persona == w.index; });
+    if (it == kept_.end()) it = kept_.insert(kept_.end(), Kept{w.index, false, std::nullopt, {}, 0, 0});
+    Kept& k = *it;
+    const bool here = std::any_of(s.chars.begin(), s.chars.end(),
+                                  [&](const proto::Chr& c) { return c.handle == companion_handle(w.index); });
+    const bool came = here && (!k.here || !new_land_.empty());
+    k.here = here;
+    if (!new_land_.empty()) {
+      k.land = new_land_;
+      k.land_pt = play;
+    }
+    if (!came) continue;
+    const auto over = [&](PlayMs since, OwnMotive told) {
+      const auto pt = spoke_of(w.index, to_string(told));
+      return play > since + kKeptMs || play < since || (pt && *pt >= since);
+    };
+    if (k.fall && over(k.fall_pt, OwnMotive::SawVictory)) k.fall.reset();
+    if (!k.land.empty() && over(k.land_pt, OwnMotive::NewLand)) k.land.clear();
+    if (!view_.persona_may_perceive(w)) continue;
+    const auto tell = [&](Deed d) {
+      d.ev.id = augur_.next_id();
+      d.ev.t_mono_ms = s.mono_ms;
+      augur::tell_alone(d.ev, std::span(&w, 1));
+      d.at = s.mono_ms;
+      d.late = true;
+      deeds_.add(std::move(d));
+    };
+    if (k.fall) {
+      Deed d = *k.fall;
+      deeds_.let_go(d.ev.id, w);
+      d.line = late_line(d.line);
+      tell(std::move(d));
+    }
+    for (const Region& r : knowledge_.regions()) {
+      if (k.land.empty() || r.key != k.land || r.name.empty()) continue;
+      Deed d;
+      d.ev.kind = augur::PlaceEntered{s.place ? s.place->place_id.value_or(0) : 0, {}};
+      d.ev.event_class = augur::Class::P;
+      d.ev.source = augur::SourceId::Subscriber;
+      d.ev.confidence = 1.0f;
+      d.line = "since you last stood beside them, the Tarnished has come into " + r.name + ", a land new to this journey";
+      d.about = r.name;
+      tell(std::move(d));
+    }
+  }
+}
+
 std::optional<augur::EventId> Core::talk_ended(std::size_t witness, const std::string& with,
                                                std::span<const std::pair<bool, std::string>> last) {
   std::string line = talk_line(with, last);
@@ -656,7 +739,14 @@ void Core::hear(Mono at, const Outputs& out) {
       }
     }
     std::string line = seen_line(ev, [this](const augur::ActorRef& a) { return actor_named(a); }, 1, bar);
-    deeds_.add(Deed{ev, std::move(line), at, std::move(bar)});
+    Deed deed{ev, std::move(line), at, std::move(bar)};
+    // A companion who comes at the graces alone, and is at none now, tells of a great foe's fall at the next one.
+    for (Kept& k : kept_) {
+      if (!won || k.here || !augur::seen_by(ev, augur::PersonaId{static_cast<std::uint32_t>(k.persona)})) continue;
+      k.fall = deed;
+      k.fall_pt = last_ && last_->player ? static_cast<PlayMs>(last_->player->play_time_ms) : 0;
+    }
+    deeds_.add(std::move(deed));
   }
   note_moments(at, out);
   const Mono ttl = static_cast<Mono>(triggers_.limits().heard_ttl_s * 1000.0f + 0.5f);

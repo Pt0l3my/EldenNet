@@ -6,14 +6,14 @@ is pinned to, the licences, README.txt and SHA256SUMS, zipped. Run it with `pyth
     build.py player --build build-cl-rel --graceui <graceui>/build-cl-rel --engine build/src/en-tools/eldennet-engine
                     --out EldenNet-0.1.0.zip
     build.py play   --build build-cl-play --graceui <graceui>/build-cl-rel --engine build/src/en-tools/eldennet-engine
-                    --out EldenNet-Play.zip
+                    --out EldenNet-0.1.0-prealpha.8.zip
 
 `player` is a release: the release eldennet.dll (EN_PROBE off), labelled X.Y.Z or X.Y.Z-rc.N, from a clean checkout. It is
 refused while a release build could not hold a conversation on gal/'s own proved entries (lint --gal --release --for
 talk), and while any text it carries still waits for its review (lint --knowledge --release), whatever else is ready.
 
 `play` is the owner's first play of the whole before a release: the probe build of eldennet.dll (EN_PROBE on), labelled
-0.1.0-play.N, which may also rest on gal/'s leads (lint --gal --for talk). It is for the owner's PC alone, and its
+X.Y.Z-prealpha.N (0.1.0-play.N until the seventh), which may also rest on gal/'s leads (lint --gal --for talk). It is for the owner's PC alone, and its
 README.txt says so.
 
 Both build trees must be clang-cl Release ones. GraceUI's must be the pinned version at the pinned commit
@@ -36,7 +36,7 @@ import tomllib  # Python 3.11 and later
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 PLAYER_LABEL = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?")
-PLAY_LABEL = re.compile(r"0\.1\.0-play\.[0-9]+")
+PLAY_LABEL = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+-prealpha\.[0-9]+")
 SPECIAL_BUILD = "SpecialBuild".encode("utf-16-le")  # the probe build's version resource
 
 
@@ -75,7 +75,7 @@ def check_tree(cache, kind):
     if kind == "player" and (probe or not PLAYER_LABEL.fullmatch(label)):
         raise Refused("a player's package takes EN_PROBE off and EN_VERSION_LABEL=X.Y.Z or X.Y.Z-rc.N")
     if kind == "play" and not (probe and PLAY_LABEL.fullmatch(label)):
-        raise Refused("a play package takes EN_PROBE on and EN_VERSION_LABEL=0.1.0-play.N")
+        raise Refused("a play package takes EN_PROBE on and EN_VERSION_LABEL=X.Y.Z-prealpha.N")
     for option in ("EN_HOOKS", "EN_ACTIONS", "EN_FREEZE"):
         if cache.get(option, "OFF") == "ON":
             raise Refused("%s must be off" % option)

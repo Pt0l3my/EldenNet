@@ -775,12 +775,13 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"journey.pictures", 300}, {"chat.width", 46}, {"chat.rows", 6},
                 {"chat.text_size", "medium"}, {"chat.opacity", 80}, {"chat.times", true},
                 {"chat.stay", false},
-                {"pools.max_jobs_per_session", 60}, {"pacing.gap_s", 2.5}, {"pacing.group_gap_s", 8},
+                {"pools.max_jobs_per_session", 0}, {"pacing.gap_s", 2.5}, {"pacing.group_gap_s", 8},
                 {"pacing.fight_max", 6}, {"pacing.idle_max", 2}, {"pacing.talk_max", 4},
                 {"range.talk_m", 8}, {"range.hear_m", 20}, {"range.fight_m", 40}, {"features.speak_up", true},
                 {"features.barks", true}, {"features.npc_to_npc", true}, {"autonomy.enabled", true},
-                {"autonomy.period_s", 120}, {"features.chat", true}, {"features.callout", true},
-                {"features.at_graces", true}, {"features.in_doll", true},
+                {"autonomy.period_s", 120}, {"autonomy.with_you_s", 600}, {"features.chat", true}, {"features.callout", true},
+                {"features.at_graces", true}, {"features.in_doll", true}, {"features.in_ashes", true}, {"features.in_stone", true},
+                {"features.fight_lines", true},
                 {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
                 {"features.memory", true}, {"features.labels", true}, {"floating.size", 100},
                 {"floating.height", 0}, {"floating.name", false}};
@@ -803,11 +804,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 88);
+  CHECK(s.values().size() == 92);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 88);
+  CHECK(body["description"].size() == 92);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -2096,7 +2097,7 @@ TEST_CASE("space: AI › Models and servers sets everything up on one page, and 
   // Combat lines: its batches per session, the pools' state and kinds, and "Write lines now" (PAGES §4.6.2), its
   // confirmation saying what it costs.
   const json pools = section(models["sections"], "pools");
-  CHECK(pools["blocks"][0] == json{{"kind", "settings"}, {"keys", json::array({"pools.max_jobs_per_session"})}});
+  CHECK(pools["blocks"][0] == json{{"kind", "settings"}, {"keys", json::array({"features.fight_lines", "pools.max_jobs_per_session"})}});
   CHECK(pools["blocks"][1]["topic"] == "ai.pools");
   CHECK(pools["blocks"][2]["component"] == "table");
   REQUIRE(pools["actions"].size() == 1);
@@ -2458,8 +2459,7 @@ TEST_CASE("space: Docs: About's slots from what EldenNet knows, a row left out w
   SpaceFacts f = facts_of("title");
   f.label = "0.1.0-test.1";
   CHECK(about_rows(s.body("docs/about", f)) == std::map<std::string, std::string>{
-                                                   {"EldenNet", "0.1.0"}, {"GraceUI", "0.2.12"},
-                                                   {"Build", "0.1.0-test.1"}});
+                                                   {"EldenNet", "0.1.0-test.1"}, {"GraceUI", "0.2.12"}});
   SpaceFacts unknown = f;
   unknown.graceui = 0;
   unknown.label = {};
@@ -4086,7 +4086,7 @@ TEST_CASE("space: the Combat lines card's state in words and every kind counted,
   const std::pair<PoolState, std::string_view> words[] = {
       {PoolState::Closed, "Combat lines start once EldenNet has found your saves."},
       {PoolState::Unavailable, "New combat lines are unavailable this session, and fighters say their written lines"},
-      {PoolState::Off, "New combat lines are off, and fighters say their written lines."},
+      {PoolState::Off, "No lines are written in quiet moments."},
       {PoolState::Paused, "Paused with the AI: nothing is written until you resume it. 4 of 60"},
       {PoolState::Held, "Held: no model call may go out now."},
       {PoolState::Talk, "Waiting while you talk: your local model serves the conversation alone."},
@@ -4134,20 +4134,19 @@ TEST_CASE("space: Write lines now, at the title or at rest, handed to the DLL (P
   p.prebake = true;
   CHECK(answer_of()["error"] == "busy");
   p.prebake = false;
-  for (const PoolState taken : {PoolState::Calming, PoolState::Spent, PoolState::Ready, PoolState::Preparing}) {
+  for (const PoolState taken : {PoolState::Calming, PoolState::Spent, PoolState::Ready, PoolState::Preparing,
+                                PoolState::Off}) {
     p.state = taken;
     CHECK(answer_of()["ok"] == true);
   }
-  CHECK(s.take_requests().size() == 4);
-  // Refused, each in its own words: not at rest, the pools shut or off, the AI paused, no provider, the gate shut.
+  CHECK(s.take_requests().size() == 5);  // Off, no batches in quiet moments, is no bar: the player asks
+  // Refused, each in its own words: not at rest, the pools shut, the AI paused, no provider, the gate shut.
   p.state = PoolState::Fight;
   CHECK(detail() == "Not in a fight: try again at rest, or at the title.");
   p.state = PoolState::Talk;
   CHECK(detail().rfind("Not while you talk on a local model", 0) == 0);
   p.state = PoolState::Held;
   CHECK(detail().rfind("No model call may go out now.", 0) == 0);
-  p.state = PoolState::Off;
-  CHECK(detail() == "Set Combat-line batches per session above 0 first.");
   p.state = PoolState::Unavailable;
   CHECK(detail().rfind("New combat lines are unavailable this session.", 0) == 0);
   p.state = PoolState::Closed;

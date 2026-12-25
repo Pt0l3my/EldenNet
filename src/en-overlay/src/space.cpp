@@ -197,6 +197,11 @@ std::string version_of(const std::array<std::uint16_t, 3>& v) {
   return std::to_string(v[0]) + "." + std::to_string(v[1]) + "." + std::to_string(v[2]);
 }
 
+// EldenNet's version as the pages show it: the build's label (0.1.0-prealpha.8 for a test build), else its three numbers.
+std::string shown_version(const SpaceFacts& f) {
+  return f.label.empty() || f.label == "dev" ? version_of(f.version) : std::string(f.label);
+}
+
 std::string packed_version(std::uint32_t v) {
   return std::to_string(GRACEUI_VERSION_MAJOR(v)) + "." + std::to_string(GRACEUI_VERSION_MINOR(v)) + "." +
          std::to_string(GRACEUI_VERSION_PATCH(v));
@@ -510,7 +515,7 @@ json compatibility_body(const SpaceFacts& f) {
                            : f.build_supported ? "Recognised, not readable yet"
                                                : "Not supported yet"));
   }
-  checks.push_back(check("EldenNet " + version_of(f.version), "pass",
+  checks.push_back(check("EldenNet " + shown_version(f), "pass",
                          f.saved != nullptr ? ""
                          : f.launcher ? "Started by the EldenNet launcher"
                                     : "Started by another loader; EldenNet started its crash watch itself"));
@@ -965,8 +970,7 @@ json pools_body(const SpaceFacts& f) {
           "says why.";
       break;
     case S::Off:
-      s = "New combat lines are off, and fighters say their written lines. Set Combat-line batches per session above 0 "
-          "to have them written.";
+      s = "No lines are written in quiet moments. Write lines now has some written at once.";
       break;
     case S::Preparing:
       s = p.preparing.empty() ? std::string("Writing lines.") : "Writing lines for " + p.preparing + ".";
@@ -1464,7 +1468,7 @@ json content_body(const SpaceFacts& f) {
   if (c.cards != 0) brings.push_back(counted(c.cards, "card", "cards"));
   if (c.knowledge) brings.emplace_back("what characters know");
   if (c.rules) brings.emplace_back("the event rules");
-  std::string shipped = "EldenNet " + version_of(f.version);
+  std::string shipped = "EldenNet " + shown_version(f);
   if (brings.empty()) {
     shipped += " has loaded no content of its own.";
   } else {
@@ -1533,9 +1537,9 @@ json docs_body(std::string_view id, const SpaceFacts& f) {
   if (body.is_discarded() || !body.is_object()) return json::object();  // a defect en_overlay_tests catches
   if (id != kDocsAbout) return body;
   const std::pair<std::string_view, std::string> slots[] = {
-      {"{eldennet_version}", f.version == std::array<std::uint16_t, 3>{} ? std::string() : version_of(f.version)},
+      {"{eldennet_version}", f.version == std::array<std::uint16_t, 3>{} ? std::string() : shown_version(f)},
       {"{graceui_version}", f.graceui != 0 ? packed_version(f.graceui) : std::string()},
-      {"{build}", std::string(f.label)}};
+      {"{build}", f.label == shown_version(f) ? std::string() : std::string(f.label)}};  // said once, as the version
   for (json& block : body["blocks"]) {
     if (!block.is_object() || !block.contains("table")) continue;
     json kept = json::array();
@@ -1949,7 +1953,7 @@ const char* level_word(LogLevel level) noexcept {
 
 const char* job_words(std::string_view slot) noexcept {
   if (slot == proto::kDialogue || slot == proto::kBarkLive) return "Dialogue";  // a short live line is Dialogue's too
-  if (slot == proto::kBarkPool) return "Combat";
+  if (slot == proto::kBarkPool || slot == proto::kBarkFight) return "Combat";
   if (slot == proto::kMemory) return "Memory";
   if (slot == proto::kActions) return "Actions";
   if (slot == proto::kSelftest) return "Try-out";  // an older record's: the jobs are tried on their own slots now
@@ -2375,7 +2379,6 @@ std::string Space::ai_command(const json& id, std::string_view name, json& args,
     if (p.state == S::Unavailable) {
       return refuse("not_now", "New combat lines are unavailable this session. System › Logs says why.");
     }
-    if (p.state == S::Off) return refuse("not_now", "Set Combat-line batches per session above 0 first.");
     if (p.prebake) return refuse("busy", "");
     if (p.state == S::Held) return refuse("not_now", "No model call may go out now. System › Status says why.");
     if (p.state == S::Talk) {

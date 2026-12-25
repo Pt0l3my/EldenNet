@@ -40,7 +40,7 @@ text    = "Trade is done at a wayside fire: the buyer comes to the seller, and n
 
   [[entry.part]]
   id      = "stock"
-  topics  = ["wares", "stock"]
+  topics  = ["your wares", "stock"]
   text    = "A road trader carries a little of most things: arrows, tools, a few oddments found on the way."
 
   [[entry.part]]

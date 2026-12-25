@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <set>
 
+#include "en/core/companions.hpp"
 #include "en/core/core.hpp"
 #include "en/core/speech_sanitizer.hpp"
 #include "content_once.hpp"
@@ -256,7 +257,7 @@ std::string echo_line(const proto::ChatRequest& request) {
     return motive.substr(k + key.size());
   };
   // A remark on a deed (NPC §9.2): what block 9 says was just seen, its first line, so that the scenario shows it there.
-  if (motive.rfind("Something has just happened", 0) == 0) {
+  if (motive.rfind("Something has just happened", 0) == 0 || motive.rfind("Since you last stood", 0) == 0) {
     constexpr std::string_view kNow = "Just now: ";
     for (const proto::Message& m : request.messages) {
       for (const proto::Part& p : m.parts) {
@@ -309,6 +310,11 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
     flag_steps.push_back({a.at, f->id, a.args[1] == "on"});
   }
   CoreRun run;
+  // Those who are there with no body (companions.hpp) are never spawned: a scene names each by the profile's own id.
+  for (std::size_t i = 0; i < core.directory().size(); ++i) {
+    const core::Persona& p = core.directory().persona(i);
+    if (p.presence) set_name(run.names, core::companion_handle(i).raw, p.id);
+  }
   // C7 over every seed of every card loaded.
   for (const core::Card& card : core.identity().cards().cards) {
     for (const auto& [key, lines] : card.seed) {
@@ -339,11 +345,16 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
     std::string text;
   };
   std::vector<Answer> answers;
+  bool watch_seen = false;  // the core asked for its flags (`flags on`), on whichever step it did
+  const auto note_watch = [&watch_seen](const core::Outputs& o) {
+    for (const proto::GameCommand& c : o.game) {
+      if (std::holds_alternative<proto::GameCommand::SetWatchFlags>(c.payload)) watch_seen = true;
+    }
+  };
   std::optional<proto::PageId> own_page;  // an own line's page waiting for the stand-in surface
   std::set<std::uint32_t> pages_seen;
   if (!sc.model.empty()) {
-    core::Outputs o = core.step(core::CoreInput{proto::NetHealth{true}}, 0);
-    (void)o;
+    note_watch(core.step(core::CoreInput{proto::NetHealth{true}}, 0));
   }
   std::vector<std::pair<std::uint64_t, std::uint64_t>> stalls;
   for (const Action& a : sc.actions) {
@@ -398,7 +409,6 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
       if (!v.shown && queued.insert(v.id).second) unacked.push_back(v);
     }
   };
-  bool watch_seen = false;  // the core asked for its flags (`flags on`)
   const auto play = [&](Step st) {
     now_t = st.now;
     auto* snap = std::get_if<std::unique_ptr<proto::WorldSnapshot>>(&st.input.payload);
@@ -461,9 +471,7 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
       seen = **snap;
     }
     core::Outputs o = core.step(std::move(st.input), st.now);
-    for (const proto::GameCommand& c : o.game) {
-      if (std::holds_alternative<proto::GameCommand::SetWatchFlags>(c.payload)) watch_seen = true;
-    }
+    note_watch(o);
     collect(o);
     if (snap == nullptr) return;
     for (; next_shout < shouts.size() && shouts[next_shout].first <= st.now; ++next_shout) {

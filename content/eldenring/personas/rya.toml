@@ -49,7 +49,7 @@ honesty = "guarded: shy of speaking of herself"
 claims = "Says little of herself, and that shyly."
 seeks = []
 ties = []
-allegiance = "none she names to a stranger"
+allegiance = "someone she does not name to a stranger"
 
 [voice]
 cadence = "Soft and hesitant, in short, polite sentences, with pauses as she gathers her courage."

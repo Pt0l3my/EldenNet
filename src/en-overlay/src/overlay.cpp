@@ -174,9 +174,11 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
 }
 
 // The lines that belong beside GraceUI's own about EldenNet (S13.2.l), in fixed words: what connect made of each part
-// asked for, a hotkey another mod took first, and the faces. Four lines at most, well within GraceUI's 32 at once.
+// asked for, a hotkey another mod took first, and the faces, after EldenNet's own version, which GraceUI's line about
+// the connection can only give as three numbers (O263). Five lines at most, well within GraceUI's 32 at once.
 void Overlay::log_connect(const Options& options, const Report& report) {
   if (!caps_log_) return;
+  if (!options.label.empty()) (void)grace_log(GRACEUI_LOG_INFO, "EldenNet " + std::string(options.label));
   std::string line = "connected";
   const char* sep = ": ";
   bool warn = false;

@@ -288,6 +288,7 @@ augur::Subject AugurView::classify(const proto::Chr& chr) const {
   s.persona.index = static_cast<std::uint32_t>(*persona);
   if (companion_of(chr.handle) && p.presence) {
     s.body = p.presence->by == Presence::By::Grace ? augur::Subject::Body::AtGrace : augur::Subject::Body::WithTarnished;
+    s.shut_in = p.shut_in(stage);
   }
   s.stage_muted = p.chat_at(stage) == ChatMode::Mute;
   s.chat = p.chat_at(stage) == ChatMode::Allowed && may_speak;
@@ -518,6 +519,7 @@ void Core::take_content(ContentParts parts) {
   callout_.clear();
   heard_.clear();
   deeds_.clear();
+  kept_.clear();
   visits_.clear();
   world_was_.clear();
   knowledge_ = std::move(parts.knowledge);
@@ -579,7 +581,7 @@ void Core::silence_in(const proto::WorldSnapshot& s, Outputs& out) {
     const Resolved r = identity_.resolve_now(*by, {}, view_.build);
     const auto* c = std::get_if<Target::Card>(&r.target.v);
     silent = c != nullptr && c->index < identity_.cards().cards.size() &&
-             identity_.cards().cards[c->index].scripted == Scripted::None;
+             types.card_scripted(by->param, identity_.cards().cards[c->index].scripted) == Scripted::None;
   }
   if (!silent) return;
   spoke_.insert(by->param);
@@ -718,6 +720,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
           heard_.clear();     // nor what was heard
           deeds_.clear();     // or seen
           visits_.leave();    // and one who visited is gone
+          if (to == Phase::Title) kept_.clear();  // what waits for the next grace outlives a load alone
         }
         break;
       }
@@ -971,7 +974,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                  [&](CoreInput::Prebake&) {
                    // The space refused it unless the pools may run; the core holds it to the same: pools on, no
                    // Pause AI. The cards are this content load's.
-                   if (behaviour_.pools.max_jobs_per_session == 0 || state_.ai_paused || !content_loaded_) return;
+                   if (state_.ai_paused || !content_loaded_) return;
                    (void)pools_.prebake(pool_cards_);
                  },
                  [&](CoreInput::StoreBacklog& b) {
@@ -1231,6 +1234,7 @@ void Core::follow_turns(const proto::WorldSnapshot& s) {
 
 void Core::follow_companions(proto::WorldSnapshot& s) {
   with_.clear();
+  taking_in_.clear();
   if (content_loaded_ && state_.phase == Phase::InWorld && s.player) {
     // Where the Tarnished stands; in a load the last region told, as the flags read it.
     std::string_view region = s.place ? s.place->region.view() : std::string_view();
@@ -1239,10 +1243,16 @@ void Core::follow_companions(proto::WorldSnapshot& s) {
     follow_visits(s, region);
     if (const auto& v = visits_.here()) with_.push_back(augur::PersonaId{static_cast<std::uint32_t>(v->persona)});
     place_companions(s, directory_, with_);
+    for (const augur::PersonaId w : with_) {
+      if (directory_.persona(w.index).presence->witnesses) taking_in_.push_back(w);
+    }
+    view_.with = taking_in_;
+    follow_kept(s);
   } else {
     visits_.leave();
+    for (Kept& k : kept_) k.here = false;
   }
-  view_.with = with_;
+  view_.with = taking_in_;
 }
 
 void Core::follow_visits(const proto::WorldSnapshot& s, std::string_view region) {
@@ -1272,7 +1282,8 @@ void Core::follow_visits(const proto::WorldSnapshot& s, std::string_view region)
                                       : std::span<const std::size_t>();
   };
   in.region = region;
-  in.on = behaviour_.features.in_doll && behaviour_.features.speak_up && behaviour_.autonomy.enabled;
+  in.on = behaviour_.features.speak_up && behaviour_.autonomy.enabled;
+  in.let = [this](const Presence& p) { return companion_on(p, behaviour_.features); };
   in.period_ms = PlayMs{behaviour_.autonomy.period_s} * 1000;
   const bool talk = conversation_.state() != proto::ConvState::Closed;
   if (talk) {
@@ -1289,9 +1300,7 @@ void Core::follow_visits(const proto::WorldSnapshot& s, std::string_view region)
             (!quiet || at >= *quiet) && store_.mode() != StorePath::Mode::Choice;
   in.last = [this](std::size_t persona) -> std::optional<PlayMs> {
     std::optional<PlayMs> last = spoke_of(persona, to_string(OwnMotive::Visit));
-    if (store_.mode() != StorePath::Mode::Open) return last;
-    const auto f = store_.facts().find(directory_.persona(persona).id);
-    const auto met = f != store_.facts().end() ? fact_number(f->second, fact::kLastMetPt) : std::nullopt;
+    const auto met = talked_of(persona);
     return met && (!last || *met > *last) ? met : last;
   };
   in.bodied = [this, &s](std::size_t persona) {
@@ -1387,6 +1396,10 @@ BarkWorld Core::bark_world(Mono at) const {
     }
     a.on_screen = tr.chr.on_screen;
     a.body = tr.subject.body;
+    if (a.bodiless() && a.is_persona() && tr.subject.persona.index < directory_.size()) {
+      const std::size_t who = tr.subject.persona.index;
+      a.shut_in = directory_.persona(who).shut_in(persona_stage(who));
+    }
     a.hostile = wm.hostile(tr.chr);
     a.side = augur::WorldModel::side_of(tr);
     a.engaged = augur::WorldModel::combatant(tr);
@@ -1441,8 +1454,8 @@ BarkWorld Core::bark_world(Mono at) const {
       // reaches the core (S2's text in game).
       a.name = a.card->label_fallback;
       a.kind_key = "card:" + a.card->id;
-      a.scripted = a.card->scripted;
-      a.voicer = a.card->scripted == Scripted::None ? Voicer::None : Voicer::Card;
+      a.scripted = types.card_scripted(tr.chr.param, a.card->scripted);
+      a.voicer = a.scripted == Scripted::None ? Voicer::None : Voicer::Card;
     } else if (r.slots.live == NpcKind::Invader || r.slots.kind == NpcKind::Invader) {
       a.kind_key = "invader";
       a.voicer = Voicer::Invader;
@@ -1503,6 +1516,10 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   in.live.safety = pool.safety;
   in.live.llm = own_llm;
   in.live.heard = &heard_;
+  // NPC §9.5 (O262): a fighter's line as its moment comes, common or named, in place of lines written ahead.
+  in.live.fight = in.live.speech && behaviour_.features.fight_lines;
+  in.live.persona_card = [this](std::size_t persona) { return identity_.persona_card(persona); };
+  in.live.light = pool.light;
   BarkContext ctx;
   ctx.behaviour = &behaviour_;
   ctx.types = identity_.loaded() ? &identity_.types() : nullptr;
@@ -1709,12 +1726,14 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     };
   }
   w.shown_name = [this](std::size_t persona) { return shown_name(persona); };
+  w.since = [this](std::size_t persona) { return ConversationWorld::Since{talked_of(persona), stage_since(persona)}; };
   w.recent = &recent_;
   w.knowledge_lines = behaviour_.knowledge.lines;
   // Proposal 0012 §3.2: the chat box's names in hearing, a line's speech audience as Augur would resolve it now.
-  w.hearing = [this](std::size_t partner) {
+  w.hearing = [this](std::optional<std::size_t> partner) {
     std::vector<std::size_t> out;
-    for (const augur::PersonaId p : augur_.in_hearing(persona_ref(augur_, partner), view_)) out.push_back(p.index);
+    const auto to = partner ? std::optional<augur::ActorRef>(persona_ref(augur_, *partner)) : std::nullopt;
+    for (const augur::PersonaId p : augur_.in_hearing(to, view_)) out.push_back(p.index);
     return out;
   };
   // Block 9's "just now" lines (MEM §1.4): what the persona heard said and saw happen lately.
@@ -1909,8 +1928,10 @@ void Core::let_go(const std::string& persona, Outputs& out) {
     deeds_.forget(id);
     recent_.forget(*index);
     if (visits_.visiting(*index)) visits_.leave();
+    std::erase_if(kept_, [&](const Kept& k) { return k.persona == *index; });
   } else {
     visits_.leave();
+    kept_.clear();
     augur_.forget(std::nullopt);
     deeds_.clear();
     recent_.clear();
@@ -2288,7 +2309,7 @@ void Core::run_pools(Mono at, Outputs& out) {
     pool_state_ = pools_.off() ? S::Unavailable : S::Closed;
   } else if (pools_.off()) {
     pool_state_ = S::Unavailable;
-  } else if (max_jobs == 0) {
+  } else if (max_jobs == 0 && !pools_.prebaking()) {
     pool_state_ = S::Off;
   } else if (!pools_.running().empty()) {
     pool_state_ = S::Preparing;

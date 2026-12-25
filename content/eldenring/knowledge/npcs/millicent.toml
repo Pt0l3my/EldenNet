@@ -16,7 +16,7 @@ id      = "pain"
 block   = "self"
 when    = ["during('in_the_church')"]
 spoiler = 0
-text    = "The sickness has taken every thought of the road from you: you want only for the pain to ease."
+text    = "The sickness has taken every thought of the road from you: you want only for the pain to ease, and all you can picture beyond this church is clean air, somewhere the rot has not reached."
 
 # The needle (level 1).
 [[segment]]

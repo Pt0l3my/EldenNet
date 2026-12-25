@@ -10,4 +10,6 @@ reached = ["limgrave", "stormhill", "stormveil", "roundtable"]    # the regions 
 "boss.margit" = true                 # the castle's gate (O207)
 "story.hub_open" = true              # the Hold's gate (O207)
 "boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
 "runes.ge1" = true

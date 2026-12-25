@@ -80,7 +80,7 @@ id        = "stock"
 when      = ["!during('wounded')"]
 certainty = "fact"
 priority  = 60
-topics    = ["trade", "wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "arrows", "bolts", "goods in stock"]
+topics    = ["trade", "your wares", "stock", "sell", "selling", "for sale", "buy", "buying", "your goods", "arrows", "bolts", "goods in stock"]
 text      = "For sale here: pickled fowl's feet, throwing knives, glass shards, heavy arrows and bolts, a parrying dagger, an estoc, a shield, a shackle, a sword-shaped stone key, a twig charm, a false light of grace, a recipe book, a herb that shows others' signs and rotting fingers. That is the whole stock."
 
 # What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.

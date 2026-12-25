@@ -1326,9 +1326,12 @@ Caret paint_box(Painter& p, const Faces& f, const Display& d, const BoxStyle& st
     prompt = U"No one hears you";
   } else if (hands.pad && hands.keyboard == BoxHands::Keyboard::None) {
     prompt = kNoPadKeyboard;  // whom they speak to stands at the foot
+  } else if (box.partner.empty() && box.heard_by.size() > 1) {  // nobody addressed yet (O255)
+    prompt = U"Speak to whoever hears you";
+    prompt += kEllipsis;
   } else {
     prompt = U"Speak to ";
-    append(prompt, box.partner);
+    append(prompt, box.partner.empty() ? box.heard_by.front() : box.partner);
     prompt += kEllipsis;
   }
   const Caret typed = paint_input(p, f, s, px, inner, hair, fx0, fy0, text_x1, fy1, edit, prompt, scroll, hit);

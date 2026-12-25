@@ -360,7 +360,28 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                     e.id == "lore.figures.carian.rennala" || e.id == "lore.places.limgrave.castle";
     // Sheet B75, the middle and the late hours: two entries with a line or two more, and one that closes in time.
     const bool b75 = e.id == "lore.powers.ring_and_runes.ring" || e.id == "lore.things.crafts.smithing";
-    const char* sheet = b75   ? "B75-the-middle-hours"
+    // Sheet B99: the foes that everyone meets and nobody had words for.
+    const bool b99 = e.id == "lore.beasts.horrors.tree_wardens" || e.id == "lore.beasts.horrors.poison_flowers" ||
+                     e.id == "lore.beasts.vermin.pests" || e.id == "lore.beasts.wolves_and_hounds.lions" ||
+                     e.id == "lore.peoples.ancients.stone_lords" || e.id == "lore.peoples.soldiery.banished" ||
+                     e.id == "lore.peoples.soldiery.militia" || e.id == "lore.peoples.merchants.bell_hunter";
+    // Sheet B103: things that players name and nobody could, and four warriors asked after by name.
+    const bool b103 = e.id == "lore.figures.carian.loretta" || e.id == "lore.figures.redmane.oneil" ||
+                      e.id == "lore.figures.road.niall" ||
+                      e.id == "lore.figures.the_hold.vyke" || e.id == "lore.things.crafts.wounds" ||
+                      e.id == "lore.things.crafts.grease" || e.id == "lore.things.crafts.unalloyed_gold" ||
+                      e.id == "lore.things.keys_and_tokens.memory_stones" ||
+                      e.id == "lore.things.wayside.marker_stones";
+    // Sheet B104: the everyday things that fifty more questions asked for.
+    const bool b104 = e.id == "lore.figures.road.borealis" || e.id == "lore.things.crafts.thrown" ||
+                      e.id == "lore.things.crafts.tailoring";
+    // Sheet B107: the ruins and towers that the map names.
+    const bool b107 = e.id == "lore.places.liurnia.ruins" || e.id == "lore.places.weeping_peninsula.landmarks";
+    const char* sheet = b107  ? "B107-ruins-and-towers-by-name"
+                        : b104 ? "B104-what-else-one-asks"
+                        : b103 ? "B103-things-nobody-could-name"
+                        : b99 ? "B99-what-else-walks-the-land"
+                        : b75 ? "B75-the-middle-hours"
                         : a1  ? "A1-the-late-state-audit"
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
@@ -399,6 +420,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b17 ? "B17-the-rot-country-from-within"
                         : b16 ? "B16-the-lake-country-from-within"
                         : e.id == "lore.powers.sorcery.teachers" ? "B95-what-the-teachers-teach"
+                        : e.id == "lore.peoples.sorcerers.joined" ? "B98-the-joined-sorcerers"
                         : b15 ? "B15-teachers-and-tokens"
                         : b14 ? "B14-arts-and-signs"
                         : b13 ? "B13-things-by-the-wayside"
@@ -431,10 +453,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   CHECK(ids == std::vector<std::string>{
                    "lore.beasts.bears.bears", "lore.beasts.birds.birds", "lore.beasts.dragons.dragons",
                    "lore.beasts.grazers.herds", "lore.beasts.horrors.basilisks", "lore.beasts.horrors.deathbirds", "lore.beasts.horrors.iron_women", "lore.beasts.horrors.star_beasts", "lore.beasts.horrors.stone_gargoyles", "lore.beasts.horrors.tree_serpents", "lore.beasts.horrors.worm_faces", "lore.beasts.horrors.creeping_hands",
-                   "lore.beasts.horrors.revenants", "lore.beasts.shore_and_marsh.shallows",
+                   "lore.beasts.horrors.revenants", "lore.beasts.horrors.tree_wardens",
+                   "lore.beasts.horrors.poison_flowers", "lore.beasts.shore_and_marsh.shallows",
                    "lore.beasts.spirit_beasts.spirits", "lore.beasts.the_dead.risen", "lore.beasts.vermin.vermin",
-                   "lore.beasts.vermin.scarabs",
-                   "lore.beasts.wolves_and_hounds.wolves", "lore.customs.burial.rites", "lore.customs.daily.food", "lore.customs.daily.getting_by", "lore.customs.daily.painters",
+                   "lore.beasts.vermin.scarabs", "lore.beasts.vermin.pests",
+                   "lore.beasts.wolves_and_hounds.wolves", "lore.beasts.wolves_and_hounds.lions", "lore.customs.burial.rites", "lore.customs.daily.food", "lore.customs.daily.getting_by", "lore.customs.daily.painters",
                    "lore.customs.faith.churches", "lore.customs.faith.saint_trina",
                    "lore.customs.faith.oracle_envoys", "lore.customs.faith.pipers", "lore.customs.law.gaols", "lore.customs.oaths.signs",
                    "lore.customs.roads.night_roads",
@@ -450,41 +473,47 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.as_found.miriel", "lore.figures.as_found.boggart", "lore.figures.as_found.gowry",
                    "lore.figures.as_found.hyetta",
                    "lore.figures.carian.rennala", "lore.figures.carian.iji", "lore.figures.carian.blaidd",
-                   "lore.figures.carian.seluvis", "lore.figures.golden_lineage.marika",
+                   "lore.figures.carian.seluvis",
+                   "lore.figures.carian.loretta", "lore.figures.golden_lineage.marika",
                    "lore.figures.golden_lineage.godrick", "lore.figures.golden_lineage.godfrey",
                    "lore.figures.golden_lineage.godwyn", "lore.figures.golden_lineage.malenia",
                    "lore.figures.golden_lineage.shardbearers", "lore.figures.golden_lineage.morgott", "lore.figures.golden_lineage.radagon", "lore.figures.golden_lineage.radagon_champion",
                    "lore.figures.manor.tanith", "lore.figures.manor.rya", "lore.figures.manor.bernahl",
                    "lore.figures.manor.patches", "lore.figures.manor.diallos",
                    "lore.figures.redmane.radahn",
+                   "lore.figures.redmane.oneil",
                    "lore.figures.road.jerren", "lore.figures.road.alexander_festival",
                    "lore.figures.road.blaidd_festival", "lore.figures.road.tragoth", "lore.figures.road.therolina",
                    "lore.figures.road.lionel", "lore.figures.road.okina", "lore.figures.road.nepheli_court",
                    "lore.figures.road.kenneth", "lore.figures.road.gostoc", "lore.figures.road.jar_bairn",
                    "lore.figures.road.diallos_keeper", "lore.figures.road.alexander_jarburg",
                    "lore.figures.road.albus", "lore.figures.road.sellen",
+                   "lore.figures.road.niall", "lore.figures.road.borealis",
                    "lore.figures.the_hold.hewg", "lore.figures.the_hold.enia", "lore.figures.the_hold.corhyn",
                    "lore.figures.the_hold.gideon", "lore.figures.the_hold.fia", "lore.figures.the_hold.d",
                    "lore.figures.the_hold.rogier", "lore.figures.the_hold.nepheli", "lore.figures.the_hold.diallos",
                    "lore.figures.the_hold.roderika", "lore.figures.the_hold.twin_maidens",
                    "lore.figures.the_hold.ensha",
+                   "lore.figures.the_hold.vyke",
                    "lore.history.age_of_the_tree.lake_wars", "lore.history.age_of_the_tree.godfreys_wars",
                    "lore.history.shattering.war", "lore.history.shattering.caelid_battle",
                    "lore.history.shattering.malenias_march", "lore.history.shattering.sieges",
                    "lore.peoples.albinaurics.made_folk", "lore.peoples.ancients.night_folk", "lore.peoples.ancients.night_tale",
-                   "lore.peoples.ancients.clay_priests",
+                   "lore.peoples.ancients.clay_priests", "lore.peoples.ancients.stone_lords",
                    "lore.peoples.clergy.fire_monks", "lore.peoples.clergy.perfumers", "lore.peoples.clergy.godskins", "lore.peoples.clergy.pale_skins",
                    "lore.peoples.commoners.folk", "lore.peoples.demi_humans.packs", "lore.peoples.giants.trolls",
                    "lore.peoples.homelands.land_of_reeds", "lore.peoples.homelands.badlands",
                    "lore.peoples.homelands.numen", "lore.peoples.homelands.this_land", "lore.peoples.homelands.eochaid",
                    "lore.peoples.invaders.bloody_fingers", "lore.peoples.jars.living_jars",
-                   "lore.peoples.merchants.road_traders",
+                   "lore.peoples.merchants.road_traders", "lore.peoples.merchants.bell_hunter",
                    "lore.peoples.misbegotten.servants", "lore.peoples.nobles.wandering",
                    "lore.peoples.nobles.hoslow",
                    "lore.peoples.omens.horned",
                    "lore.peoples.recusants.hunters_of_kin", "lore.peoples.soldiery.hosts",
                    "lore.peoples.soldiery.kaiden", "lore.peoples.soldiery.helmed",
-                   "lore.peoples.sorcerers.academy_folk", "lore.peoples.sorcerers.crystal_folk", "lore.places.altus.plateau",
+                   "lore.peoples.soldiery.banished", "lore.peoples.soldiery.militia",
+                   "lore.peoples.sorcerers.academy_folk", "lore.peoples.sorcerers.crystal_folk",
+                   "lore.peoples.sorcerers.joined", "lore.places.altus.plateau",
                    "lore.places.altus.shaded_castle",
                    "lore.places.caelid.rot_country", "lore.places.caelid.swamp", "lore.places.caelid.sellia",
                    "lore.places.caelid.highway", "lore.places.caelid.redmane_castle",
@@ -511,13 +540,14 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.liurnia.church_of_vows", "lore.places.liurnia.albinauric_village",
                    "lore.places.liurnia.jarburg", "lore.places.liurnia.academy_ways",
                    "lore.places.liurnia.three_sisters",
-                   "lore.places.liurnia.frenzy_tower",
+                   "lore.places.liurnia.frenzy_tower", "lore.places.liurnia.ruins",
                    "lore.places.mountaintops.snows",
                    "lore.places.mountaintops.hidden_field", "lore.places.raya_lucaria.academy",
                    "lore.places.roundtable.hold", "lore.places.roundtable.company", "lore.places.stormhill.hill",
                    "lore.places.stormhill.tower", "lore.places.stormveil.within", "lore.places.underground.rivers",
                    "lore.places.underground.blood_palace", "lore.places.volcano_manor.house",
-                   "lore.places.weeping_peninsula.headland", "lore.powers.blood.mother", "lore.powers.blood.blades",
+                   "lore.places.weeping_peninsula.headland", "lore.places.weeping_peninsula.landmarks",
+                   "lore.powers.blood.mother", "lore.powers.blood.blades",
                    "lore.powers.crucible.knights",
                    "lore.powers.death.deathroot", "lore.powers.death.sealed",
                    "lore.powers.dragons.communion", "lore.powers.dragons.ancient",
@@ -534,6 +564,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.arms.storied", "lore.things.crafts.smithing",
                    "lore.things.crafts.battle_arts", "lore.things.crafts.poison_cure",
                    "lore.things.crafts.rot_cure",
+                   "lore.things.crafts.wounds",
+                   "lore.things.crafts.grease",
+                   "lore.things.crafts.unalloyed_gold",
+                   "lore.things.crafts.thrown", "lore.things.crafts.tailoring",
                    "lore.things.flasks.tears",
                    "lore.things.from_the_land.berries", "lore.things.from_the_land.herbs",
                    "lore.things.from_the_land.mushrooms", "lore.things.from_the_land.yellow_flowers",
@@ -541,11 +575,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.from_the_land.game", "lore.things.from_the_land.bones",
                    "lore.things.from_the_land.feathers", "lore.things.from_the_land.fireflies", "lore.things.keys_and_tokens.imp_seals",
                    "lore.things.keys_and_tokens.remembrances",
+                   "lore.things.keys_and_tokens.memory_stones",
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts",
                    "lore.things.wayside.golems", "lore.things.wayside.talismans", "lore.things.wayside.lone_towers", "lore.things.wayside.sky_stones",
-                   "lore.things.wayside.sword_mounds"});
+                   "lore.things.wayside.sword_mounds",
+                   "lore.things.wayside.marker_stones"});
   // Forty-three files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
   // country's two), P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four (Alexander,
   // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2); and since S14.1.c's tenth batch
@@ -624,7 +660,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool sells = v == "patches" || v == "gostoc" || v == "iji";
     // B93 gave two of them what a buyer asks for in vain.
     const bool lacks = v == "patches" || v == "gostoc";
-    CHECK_MESSAGE(n.review == (lacks     ? "B93-what-they-have-not-got"
+    // B95 (what the teachers teach) gave eight of these their lessons, by topic; the ninth, Miriel, has a file for it alone.
+    const bool teaches = v == "sellen" || v == "corhyn" || v == "rogier" || v == "bernahl" || v == "d" || v == "thops" ||
+                         v == "gowry" || v == "seluvis";
+    CHECK_MESSAGE(n.review == (teaches   ? "B95-what-the-teachers-teach"
+                               : lacks   ? "B93-what-they-have-not-got"
                                : sells   ? "B92-what-the-sellers-sell"
                                : name    ? "B83-the-girl-in-the-shack"
                                : ash     ? "B75-the-middle-hours"
@@ -664,6 +704,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
         CHECK_MESSAGE(s.mode == (s.id == "stock_lacks" ? UnitMode::Always : UnitMode::Topic), at);
         continue;
       }
+      // A teacher's lessons (B95): block 7's, by topic alone. V36: a line of them in every prompt is talked of unasked.
+      if (teaches && (s.id.rfind("taught", 0) == 0 || s.id.rfind("arts", 0) == 0)) {
+        CHECK_MESSAGE(s.block == UnitBlock::Known, at);
+        CHECK_MESSAGE(s.mode == UnitMode::Topic, at);
+        continue;
+      }
       CHECK_MESSAGE(s.block != UnitBlock::Known, at);
       const bool tracked = std::all_of(s.when.source.begin(), s.when.source.end(), [&](const std::string& c) {
         return c.rfind("during('", 0) == 0 || c.rfind("since('", 0) == 0 || c.rfind("flag" + own_step, 0) == 0 ||
@@ -684,13 +730,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   CHECK(boc.npc == "boc");
   // P1-boc read block 7, P11 block 3 (S14.1.c), B33 its first line, and B73 added the tree he was.
   CHECK(boc.review == "B73-the-first-hours");
-  REQUIRE(boc.segments.size() > 7);
+  REQUIRE(boc.segments.size() > 8);
   CHECK(boc.segments[0].id == "craft");
-  const std::vector<std::string> road = {"robbed", "as_a_tree", "beaten", "service", "gold_needle", "as_he_is"};
+  const std::vector<std::string> road = {"robbed", "as_a_tree", "beaten", "service", "gold_needle", "as_he_is", "at_queens_door"};
   for (std::size_t i = 0; i < boc.segments.size(); ++i) {
     CHECK(boc.segments[i].block != UnitBlock::News);
-    CHECK(boc.segments[i].derived == (i >= 7));
-    if (i >= 1 && i <= 6) {
+    CHECK(boc.segments[i].derived == (i >= 8));
+    if (i >= 1 && i <= 7) {
       CHECK(boc.segments[i].id == road[i - 1]);
       CHECK(boc.segments[i].block == UnitBlock::Self);
     }

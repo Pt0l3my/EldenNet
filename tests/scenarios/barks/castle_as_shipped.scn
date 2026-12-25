@@ -1,7 +1,6 @@
 # The castle soldiers as the content ships them, in the game's own realm: no `card` line here opens anything. The rounds in
-# the game met them (S1) and heard no line of the game's own from them (S3), so struck, one of them speaks at once; a
-# soldier of another card, not met yet, says nothing in the same fight. The two stand more than 20 m apart: nearer, the
-# one who may have lines of the game's own keeps the other silent as well (NPC §9.4). Our own camp and numbers.
+# the game met them (S1), and no common fighter has a line of the game's own (O250), so struck, one of them speaks at
+# once, and so does a soldier of another card in the same fight. Our own camp and numbers.
 route castle-as-shipped
 mode core
 seeds 3
@@ -22,6 +21,7 @@ at 34000  hit player -> a dmg=200
 
 expect no line within 0..19999
 expect line class=combat within 20000..45000 count 1..8
-expect no line speaker=b
+expect line speaker=a
+expect line speaker=b
 expect no line class=ambient
 expect no line class=autonomous

@@ -44,6 +44,8 @@ def runs(text):
             continue
         f = dict(p.split("=", 1) for p in m.group(2).split())
         t = int(f.pop("t", "0")) if f.get("t", "0").isdigit() else 0
+        if m.group(1) == "log":  # the line each file begins with (since prealpha.8): the build, which `boot` has too
+            continue
         if m.group(1) == "boot" or not out:
             out.append([])
         out[-1].append((m.group(1), f, t))

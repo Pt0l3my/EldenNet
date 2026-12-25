@@ -35,8 +35,8 @@ inline constexpr std::uint64_t kCompanionHandles = 0xE1DE'0000'0000'0000ull;
 
 using StageOf = std::function<std::size_t(std::size_t)>;  // a persona's active stage, by its index
 
-// Whether the player lets this kind of companion speak (features.at_graces, features.in_doll).
-[[nodiscard]] bool companion_on(Presence::By by, const Features& f) noexcept;
+// Whether the player lets this companion speak: its own switch (Presence::Switch).
+[[nodiscard]] bool companion_on(const Presence& p, const Features& f) noexcept;
 
 // Whom the Tarnished travels with now: every persona whose rule names its active stage, its switch on, outside the
 // regions the rule leaves out; near a grace or not. In the pack's order.

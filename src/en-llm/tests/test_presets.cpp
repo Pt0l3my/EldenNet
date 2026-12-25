@@ -254,7 +254,7 @@ TEST_CASE("refused too: no provider named among several, a key in a preset, a fa
 }
 
 TEST_CASE("the reserved slots are read and checked in [slots.*] and in presets, and have no budget yet") {
-  CHECK(known_slots().size() == 7);
+  CHECK(known_slots().size() == 8);
   REQUIRE(reserved_slots().size() == 2);
   CHECK(reserved_slots()[0] == "actions");
   CHECK(reserved_slots()[1] == "vision");
@@ -383,7 +383,8 @@ TEST_CASE("the presets EldenNet ships: each reads as the player's file adds it, 
     const Config cfg = parse_config(t, no_env);
     CHECK(cfg.preset == id);
     for (const std::string& w : cfg.warnings) CHECK_MESSAGE(false, w);
-    for (const std::string_view slot : {kDialogue, kBarkLive, kBarkPool, kMemory, kSelftest, kDraft, kDecisions}) {
+    for (const std::string_view slot : {kDialogue, kBarkLive, kBarkPool, kBarkFight, kMemory, kSelftest, kDraft,
+                                         kDecisions}) {
       CAPTURE(slot);
       const auto it = cfg.slots.find(slot);
       REQUIRE(it != cfg.slots.end());

@@ -131,7 +131,7 @@ journey = "She gave the Tarnished a worn dagger, and asked that it be returned t
 
 [[stages]]
 id = "farewell"
-when = "passed('fia.left_hold')"      # LIKELY (B59; tracks.md §10): the hunter dead; kept (B59)
+when = "passed('fia.by_the_body')"    # LIKELY (y1.128): she stands over him. At 4127 she is gone, and no body of hers is left
 road = "You are leaving the Roundtable Hold for good."
 where = "in the Roundtable Hold, on the point of leaving it"
 mood = "calm, unashamed"

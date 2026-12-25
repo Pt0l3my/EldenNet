@@ -801,7 +801,7 @@ type = "text"
 choices_from = "ai.choices.providers"
 default = ""
 label = "Combat"
-help = "The lines fighters say in a fight, soldiers and named characters alike. They are written ahead in quiet moments, since a model answers too slowly in the middle of a fight. Choose the provider that does it. Default: Dialogue's provider, or EldenNet's own choice for OpenRouter."
+help = "The lines fighters say in a fight, soldiers and named characters alike: one short call for one line, as something happens near you. A quick model suits it best. Choose the provider that does it. Default: Dialogue's provider, or EldenNet's own choice for OpenRouter."
 synonyms = ["provider", "server", "model", "combat", "fight", "barks", "battle", "lines"]
 home = "ai.models"
 effect = "next_request"
@@ -903,17 +903,30 @@ home = "ai.models"
 effect = "next_request"
 availability = "live"
 
-# The Combat lines card's own (PAGES §4.5, §4.6.2; NPC §9.5): settings.toml's `[pools] max_jobs_per_session`, a
+# The Combat lines card's two (PAGES §4.5, §4.6.2; NPC §9.5; O262): a fighter's line as the fight goes, one call for one
+# line, and the batches written ahead, off unless the player asks for them.
+[[setting]]
+key = "features.fight_lines"
+type = "bool"
+default = true
+label = "New lines in a fight"
+help = "When something happens in a fight near you, one fighter says a new line, one call for one line. With no answer in a second and a half, they say one of their written lines instead. Off, they say written lines only. Takes effect at once."
+synonyms = ["combat lines", "fight", "live", "barks", "battle", "shouts", "features"]
+home = "ai.models"
+effect = "next_moment"
+availability = "live"
+
+# The batches written ahead: settings.toml's `[pools] max_jobs_per_session`, a
 # behaviour key the core takes at its next step. "Write lines now" is outside it.
 [[setting]]
 key = "pools.max_jobs_per_session"
 type = "integer"
-default = 60
+default = 0
 min = 0
 max = 600
 step = 10
 label = "Combat-line batches per session"
-help = "How many batches of combat lines EldenNet may ask for in one session, one model call each, while nothing else waits for the model. At 0 none are asked for, and fighters say their written lines. Write lines now is not counted. A change takes effect from the next batch."
+help = "How many batches of sixteen lines may be written in quiet moments of a session, one model call each, for fighters to fall back on when no new line comes in time. At 0, the default, none are. Write lines now is not counted. A change takes effect from the next batch."
 synonyms = ["combat lines", "prepared lines", "pool", "pools", "batches", "barks", "limit", "calls"]
 home = "ai.models"
 effect = "next_request"
@@ -943,8 +956,8 @@ home = "behaviour.conversation"
 effect = "next_moment"
 availability = "live"
 
-# The two companions with no body (O242; companions.hpp), whose switches stand together. Lore's words (proposal 0016),
-# drafts for the owner's review: the help says no more of either's story than its label does.
+# The companions with no body (O242, O252; companions.hpp), whose switches stand together. Lore's words (proposal 0016),
+# drafts for the owner's review: the help says no more of anyone's story than its label does.
 [[setting]]
 key = "features.at_graces"
 type = "bool"
@@ -963,6 +976,28 @@ default = true
 label = "Ranni speaks through the doll"
 help = "Where your story allows it, she may show herself and speak first, and later she can be spoken to wherever you are, with nobody else near. Off, she does neither; what she remembers is kept. Takes effect at once."
 synonyms = ["ranni", "doll", "companion", "features"]
+home = "behaviour.conversation"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "features.in_ashes"
+type = "bool"
+default = true
+label = "Latenna speaks from the ashes you carry"
+help = "Where your story allows it, she can be spoken to wherever you are, with nobody else near, and may speak first now and then. Off, she talks only where she stands herself; what she remembers is kept. Takes effect at once."
+synonyms = ["latenna", "ashes", "spirit", "companion", "features"]
+home = "behaviour.conversation"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "features.in_stone"
+type = "bool"
+default = true
+label = "Sellen speaks from the glintstone you carry"
+help = "Where your story allows it, she can be spoken to wherever you are, with nobody else near, and may speak first now and then. She sees nothing there and hears only you. Off, she is silent there; what she remembers is kept. Takes effect at once."
+synonyms = ["sellen", "stone", "glintstone", "companion", "features"]
 home = "behaviour.conversation"
 effect = "next_moment"
 availability = "live"
@@ -1074,6 +1109,21 @@ unit = "s"
 label = "Time between thoughts"
 help = "The shortest time between two such lines from the same character, in time played. Takes effect from the next line."
 synonyms = ["autonomy", "how often", "period", "wait"]
+home = "behaviour.speaking"
+effect = "next_moment"
+availability = "requires:autonomy.enabled"
+
+[[setting]]
+key = "autonomy.with_you_s"
+type = "integer"
+default = 600
+min = 60
+max = 3600
+step = 60
+unit = "s"
+label = "Time between a companion's thoughts"
+help = "For one who is always with you, as Ranni is in the doll: the shortest time before they speak of something of their own again, in time played, from when you two last spoke. Takes effect from the next line."
+synonyms = ["autonomy", "companion", "doll", "ranni", "how often", "period"]
 home = "behaviour.speaking"
 effect = "next_moment"
 availability = "requires:autonomy.enabled"
@@ -1248,7 +1298,7 @@ key = "reactions.foe_fled.on"
 type = "bool"
 default = true
 label = "A foe breaks away"
-help = "Someone speaks when the one they fought runs. These are written ahead only. Takes effect from the next line."
+help = "Someone speaks when the one they fought runs. These lines come from the model alone. Takes effect from the next line."
 synonyms = ["reaction", "foe fled", "react"]
 home = "behaviour.reactions"
 effect = "next_moment"
@@ -1275,7 +1325,7 @@ key = "reactions.foe_healed.on"
 type = "bool"
 default = true
 label = "A foe heals"
-help = "Someone speaks when the one they fight heals. These are written ahead only. Takes effect from the next line."
+help = "Someone speaks when the one they fight heals. These lines come from the model alone. Takes effect from the next line."
 synonyms = ["reaction", "foe healed", "react"]
 home = "behaviour.reactions"
 effect = "next_moment"
@@ -2132,7 +2182,7 @@ sections = [{ id = "jobs", title = "Who does what", description = "Your first pr
 [[page.tabs]]
 id = "lines"
 name = "Combat lines"
-sections = [{ id = "lines", title = "Lines for a fight", description = "What fighters say in a fight is written ahead, since a model answers too slowly in the middle of one. EldenNet has new lines written while you rest; you can also have them all written now.", blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.pools" }], actions = [{ id = "prebake", label = "Write lines now", command = "pools.prebake", tone = "secondary", confirm = "This has lines written for every kind of character, about 200 model calls to Combat's provider, one at a time, at the title or while you rest. If it is a service, you pay for them as for any call. Go on?" }] }]
+sections = [{ id = "lines", title = "Lines for a fight", description = "Fighters say a new line when something happens near you: one short call, one line. When no answer comes in time they say a written one. You can have more of those written now, or skip this step.", blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.pools" }], actions = [{ id = "prebake", label = "Write lines now", command = "pools.prebake", tone = "secondary", confirm = "This has lines written for every kind of character, about 200 model calls to Combat's provider, one at a time, at the title or while you rest. If it is a service, you pay for them as for any call. Go on?" }] }]
 
 [[page.tabs]]
 id = "ready"
@@ -2214,9 +2264,9 @@ actions = [{ id = "run", label = "Try every job", command = "selftest.run", tone
 [[page.sections]]
 id = "pools"
 title = "Combat lines"
-description = "Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow."
+description = "In a fight near you, one fighter at a time says a new line from Combat's provider. When none comes in time they say a written one, and Write lines now has more of those written. A moment is one thing a fighter reacts to, such as a heavy blow."
 collapsed = true
-blocks = [{ kind = "settings", keys = ["pools.max_jobs_per_session"] }, { kind = "component", component = "computed_sentence", topic = "ai.pools" }, { kind = "component", component = "table", topic = "ai.pools", props = { empty = "Each kind of character appears here once the content has loaded." } }]
+blocks = [{ kind = "settings", keys = ["features.fight_lines", "pools.max_jobs_per_session"] }, { kind = "component", component = "computed_sentence", topic = "ai.pools" }, { kind = "component", component = "table", topic = "ai.pools", props = { empty = "Each kind of character appears here once the content has loaded." } }]
 actions = [{ id = "prebake", label = "Write lines now", command = "pools.prebake", tone = "secondary", confirm = "This has lines written for every kind of character, about 200 model calls to Combat's provider, one at a time, at the title or while you rest. If it is a service, you pay for them as for any call. Go on?" }]
 
 [[page.sections]]
@@ -2732,7 +2782,7 @@ blocks = [{ kind = "settings", keys = ["features.callout"] }]
 [[page.sections]]
 id = "companions"
 title = "Companions"
-blocks = [{ kind = "settings", keys = ["features.at_graces", "features.in_doll"] }]
+blocks = [{ kind = "settings", keys = ["features.at_graces", "features.in_doll", "features.in_ashes", "features.in_stone"] }]
 
 [[page.sections]]
 id = "replies"
@@ -2774,7 +2824,7 @@ blocks = [{ kind = "settings", keys = ["features.npc_to_npc"] }, { kind = "short
 [[page.sections]]
 id = "thoughts"
 title = "Their own thoughts"
-blocks = [{ kind = "settings", keys = ["autonomy.enabled", "autonomy.period_s"] }]
+blocks = [{ kind = "settings", keys = ["autonomy.enabled", "autonomy.period_s", "autonomy.with_you_s"] }]
 
 [[page.sections]]
 id = "rest"

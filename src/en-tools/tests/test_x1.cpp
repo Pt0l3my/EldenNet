@@ -565,7 +565,7 @@ TEST_CASE("x1: C9's and W3's re-runs after sheet R2: the first run's turns, each
   CHECK(sent_at(*some, "millicent", 2).find("you want only for the pain to ease") != std::string::npos);
   CHECK(sent_at(*some, "sellen", 1).find("cast out as a heretic") != std::string::npos);
   CHECK(sent_at(*some, "sellen", 1).find("no part of a pupil's first lessons") != std::string::npos);
-  CHECK(sent_at(*some, "hewg", 1).find("none of them put it on you") != std::string::npos);
+  CHECK(sent_at(*some, "hewg", 1).find("None of them put it on you") != std::string::npos);
   CHECK(sent_at(*some, "d", 1).find("a hunter's business is with the dead") != std::string::npos);
   // His argument stands only on his stage of the capital's king fallen (R2, line 6).
   CHECK(sent_at(*some, "shabriri", 2).find("will cost their maiden her life") == std::string::npos);
@@ -716,12 +716,12 @@ TEST_CASE("x1: O208's set for the prisoner's later stages: the first meeting aga
       CHECK(m.find("This one has not, and is nothing to you.") != std::string::npos);
     } else if (i.id.rfind("positive-dung_eater-key-", 0) == 0) {
       ++key;  // the key's road and his own line there, not the first meeting's
-      CHECK(m.find("you wait for this Tarnished to free your body from its gaol") != std::string::npos);
+      CHECK(m.find("your body in a gaol under the capital, you wait for this Tarnished to free it") != std::string::npos);
       CHECK(m.find("You have scented on this Tarnished the curse you revere") != std::string::npos);
       CHECK(m.find("This one has not, and is nothing to you.") == std::string::npos);
     } else if (i.id.rfind("positive-dung_eater-curses-", 0) == 0) {
       ++curses;  // his own line as §30's Later line gives it: nothing of how far the curse is to reach
-      CHECK(m.find("you wait for this Tarnished to do to your body what you have asked") != std::string::npos);
+      CHECK(m.find("you wait for this Tarnished to do what you have asked") != std::string::npos);
       CHECK(m.find("by which you hope the Golden Order can in time be tainted.") != std::string::npos);
       CHECK(m.find("generations") == std::string::npos);
       CHECK(m.find("You have scented on this Tarnished") == std::string::npos);

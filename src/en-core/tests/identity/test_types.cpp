@@ -181,11 +181,12 @@ TEST_CASE("types.toml: its lints, in fixed words") {
   // A card with no type: the godrick soldier's type taken out.
   CHECK(has_problem(bad("id = \"card:godrick_soldier\"", "id = \"card:godrick_soldier_x\""),
                     "a card's type is card:<its card's id>"));
-  // [[boss]] and [[named]] hold S3's scripted result by row or family, and nothing else.
+  // [[boss]] and [[named]] hold S3's scripted result by row or family, and nothing else. The shipped file's own
+  // [[named]] (O250) is the first, above this place.
   const auto rec = bad("# ---- Others ----",
                        "[[boss]]\nmatch = { range = [10000000, 10009999] }\nscripted = \"none\"\n"
                        "[[named]]\nmatch = { param = 523010000 }\nscripted = \"none\"\nname = \"x\"\n");
-  CHECK(has_problem(rec, "named[0]: has an unknown key \"name\""));
+  CHECK(has_problem(rec, "named[1]: has an unknown key \"name\""));
   auto fine = identity_of(
       shipped_with({over("identity/types.toml", with_replaced(shipped, "# ---- Others ----",
                                                               "[[boss]]\nmatch = { range = [10000000, 10009999] }\n"
@@ -212,9 +213,9 @@ TEST_CASE("types.toml: a record may hold a list of rows, each once; no row besid
     REQUIRE_FALSE(got.has_value());
     CHECK(has_problem(got.error(), what));
   };
-  refused("{ params = [] }", "named[0].match.params: must hold a row");
-  refused("{ params = [10000050, 10000050] }", "named[0].match.params: must be rows, each once");
-  refused("{ params = [\"x\"] }", "named[0].match.params: must be rows, each once");
+  refused("{ params = [] }", "named[1].match.params: must hold a row");
+  refused("{ params = [10000050, 10000050] }", "named[1].match.params: must be rows, each once");
+  refused("{ params = [\"x\"] }", "named[1].match.params: must be rows, each once");
 }
 
 TEST_CASE("shipped types: a great foe is recorded as silent only where fights have shown it") {
@@ -224,6 +225,28 @@ TEST_CASE("shipped types: a great foe is recorded as silent only where fights ha
   CHECK(id->types().boss_scripted(48100920) == Scripted::None);
   CHECK(id->types().boss_scripted(48100000) == Scripted::Unknown);
   CHECK(id->types().boss_scripted(47500014) == Scripted::Unknown);  // one that speaks
+}
+
+TEST_CASE("types.toml: a row's own record goes before its card's word, either way") {
+  const auto id = identity_of(shipped_with({over(
+      "identity/types.toml", shipped_text("identity/types.toml") +
+                                 "[[named]]\nmatch = { params = [10000050] }\nscripted = \"unknown\"\n"
+                                 "[[named]]\nmatch = { params = [10000060] }\nscripted = \"none\"\n")}));
+  REQUIRE(id.has_value());
+  const TypeTable& t = id->types();
+  CHECK(t.card_scripted(10000050, Scripted::None) == Scripted::Unknown);
+  CHECK(t.card_scripted(10000060, Scripted::Unknown) == Scripted::None);
+  CHECK(t.card_scripted(10000070, Scripted::None) == Scripted::None);
+  CHECK(t.card_scripted(10000070, Scripted::Unknown) == Scripted::Unknown);
+}
+
+TEST_CASE("shipped cards: no common fighter has a line of the game's own, and a row with a voice is still held") {
+  const auto id = identity_of(shipped_with({}));
+  REQUIRE(id.has_value());
+  for (const Card& c : id->cards().cards) CHECK_MESSAGE(c.scripted == Scripted::None, c.id);  // O250
+  const TypeTable& t = id->types();
+  CHECK(t.card_scripted(500000010, Scripted::None) == Scripted::Unknown);  // a voice of one land, with no name
+  CHECK(t.card_scripted(524180068, Scripted::None) == Scripted::Unknown);  // somebody with a name, and none of ours
 }
 
 TEST_CASE("types.toml: whether a type's own live, or live in death; a type that doesn't say is unsaid") {

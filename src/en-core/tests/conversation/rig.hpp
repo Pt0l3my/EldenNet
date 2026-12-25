@@ -136,7 +136,7 @@ class Rig {
     w.decisions = decisions;
     w.decisions_bound_ms = decisions_bound_ms;
     if (hears) {
-      w.hearing = [this](std::size_t) {
+      w.hearing = [this](std::optional<std::size_t>) {
         std::vector<std::size_t> out;
         for (const std::string& id : *hears) {
           if (const auto i = cast_.find(id)) out.push_back(*i);

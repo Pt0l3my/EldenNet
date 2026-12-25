@@ -58,7 +58,7 @@ TEST_CASE("settings: v0.4's pacing, reactions, autonomy, pools and allow are rea
   using en::core::Reaction;
   // ARCH §11.5's own example, and some values of the player's.
   const LoadedSettings s = parse_settings(R"(schema = 2
-autonomy = { enabled = false, period_s = 300 }
+autonomy = { enabled = false, period_s = 300, with_you_s = 1200 }
 pacing   = { gap_s = 4, group_gap_s = 12.5, window_s = 90, fight_max = 4, idle_max = 0, talk_max = 2 }
 pools = { max_jobs_per_session = 0 }
 knowledge = { lines = 6 }
@@ -81,6 +81,7 @@ reactions = false
   const en::core::Behaviour& b = s.settings.behaviour;
   CHECK_FALSE(b.autonomy.enabled);
   CHECK(b.autonomy.period_s == 300);
+  CHECK(b.autonomy.with_you_s == 1200);
   CHECK(b.pacing.gap_s == 4.0f);
   CHECK(b.pacing.group_gap_s == 12.5f);
   CHECK(b.pacing.fight_max == 4);
@@ -106,6 +107,7 @@ reactions = false
       {"pacing = { idle_max = 9 }\n", "pacing.idle_max"},
       {"pacing = { ambient = 2 }\n", "pacing.ambient"},
       {"autonomy = { period_s = 10 }\n", "autonomy.period_s"},
+      {"autonomy = { with_you_s = 30 }\n", "autonomy.with_you_s"},
       {"pools = { max_jobs_per_session = -1 }\n", "pools.max_jobs_per_session"},
       {"knowledge = { lines = 17 }\n", "knowledge.lines"},
       {"knowledge = { lines = 3 }\n", "knowledge.lines"},
@@ -164,7 +166,7 @@ TEST_CASE("settings: features and range are read for the core, within its bounds
   using en::core::Behaviour;
   CHECK(parse_settings("", false).settings.behaviour == Behaviour{});
   LoadedSettings s = parse_settings(R"(schema = 2
-features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false, at_graces = false, in_doll = false }
+features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false, at_graces = false, in_doll = false, in_ashes = false, in_stone = false, fight_lines = false }
 range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
 )", false);
   REQUIRE_FALSE(s.refused);
@@ -178,6 +180,9 @@ range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
   CHECK_FALSE(b.features.light_check);
   CHECK_FALSE(b.features.at_graces);
   CHECK_FALSE(b.features.in_doll);
+  CHECK_FALSE(b.features.in_ashes);
+  CHECK_FALSE(b.features.in_stone);
+  CHECK_FALSE(b.features.fight_lines);
   CHECK(b.range.talk_m == 3.0f);  // a whole number is a number too; the bounds are included
   CHECK(b.range.hear_m == 30.0f);
   CHECK(b.range.fight_m == 12.5f);
@@ -215,6 +220,8 @@ TEST_CASE("settings: a pages' change of a behaviour key, on the behaviour held; 
   CHECK(is_behaviour_key("features.light_check"));
   CHECK(is_behaviour_key("features.at_graces"));
   CHECK(is_behaviour_key("features.in_doll"));
+  CHECK(is_behaviour_key("features.in_ashes"));
+  CHECK(is_behaviour_key("features.in_stone"));
   CHECK(is_behaviour_key("range.fight_m"));
   for (const char* k : {"features", "features.", "features.ambient", "range.reach_m", "debug.panel", "chat", ""}) {
     CHECK_FALSE(is_behaviour_key(k));
@@ -312,6 +319,8 @@ TEST_CASE("settings: Speaking up's and Reactions' keys from a page, two tables d
   CHECK(b.reactions.at(Reaction::LowHp).cooldown_s == 90);
   CHECK(edit_behaviour(b, flag("autonomy.enabled", false)));
   CHECK(edit_behaviour(b, number("autonomy.period_s", 300.0)));
+  CHECK(edit_behaviour(b, number("autonomy.with_you_s", 900.0)));
+  CHECK(b.autonomy.with_you_s == 900);
   CHECK_FALSE(b.autonomy.enabled);
   CHECK(b.autonomy.period_s == 300);
   const Behaviour before = b;
@@ -323,7 +332,7 @@ TEST_CASE("settings: Speaking up's and Reactions' keys from a page, two tables d
   // The file: tables made as needed, what it held kept, and the whole read back.
   const std::vector<SettingsEdit> edits = {
       flag("reactions.greet_npc.on", false), number("reactions.low_hp.cooldown_s", 90.0),
-      flag("autonomy.enabled", false), number("autonomy.period_s", 300.0)};
+      flag("autonomy.enabled", false), number("autonomy.period_s", 300.0), number("autonomy.with_you_s", 900.0)};
   const auto written = edit_settings("schema = 2\nreactions = { low_hp = { on = false } }\n", edits, false);
   REQUIRE(written.ok);
   const auto read = parse_settings(written.text, false);
@@ -400,9 +409,10 @@ TEST_CASE("settings: each behaviour setting's default and bounds on its page are
     CHECK_FALSE(taken(held->first, lo - step));
     CHECK_FALSE(taken(held->first, hi + step));
   }
-  // Pacing's eight, the pools' limit, Speaking up's five, Reactions' forty, Conversation's five, Awareness's three
-  // and Interface's switch for the labels; the light check's switch has no row yet.
-  CHECK(seen == 63);
+  // Pacing's eight, the pools' limit, Speaking up's six, the two switches for people without a body, Reactions' forty,
+  // Conversation's five, Awareness's three, Interface's switch for the labels and the fight lines' switch; the light
+  // check's switch has no row yet.
+  CHECK(seen == 67);
 }
 
 TEST_CASE("settings: an empty model name shows the title the job then has (GraceUI D448)") {

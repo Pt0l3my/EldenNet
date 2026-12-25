@@ -6,7 +6,7 @@ schema = 1
 npc    = "corhyn"
 drafted = "assisted"
 # Then B65-the-late-game, after P32-the-sweep-of-places.
-review  = "B75-the-middle-hours"
+review  = "B95-what-the-teachers-teach"
 
 # ---- Block 3, his own road (tracks.md §11): each opened by a stage of his persona's track ----
 
@@ -71,3 +71,41 @@ block   = "self"
 when    = ["during('snow') && passed('corhyn.draught_offered')"]
 spoiler = 3
 text    = "This Tarnished has offered you a draught that makes one forget. You laughed, and said you only wished it were so easy."
+
+# ---- B95: what is taught or sold here, by topic: the whole list, each for its price (V35 to V37) ----
+
+[[segment]]
+id        = "taught"
+when      = ["!since('seeking')"]
+spoiler   = 0
+certainty = "fact"
+priority  = 60
+topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock", "prayers"]
+text      = "Prayers taught here, each for its price in runes: heal, urgent heal, cure poison, magic fortification, flame fortification, rejection, catch flame and flame sling. That is all, but for what is written in a prayer book that is brought here."
+
+[[segment]]
+id        = "taught_seeking"
+when      = ["since('seeking') && !since('found')"]
+spoiler   = 2
+certainty = "fact"
+priority  = 60
+topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock", "prayers"]
+text      = "Prayers taught here, each for its price in runes: heal, urgent heal, great heal, cure poison, magic fortification, flame fortification, lightning fortification, rejection, catch flame and flame sling. That is all, but for what is written in a prayer book that is brought here."
+
+[[segment]]
+id        = "taught_found"
+when      = ["since('found') && !passed('corhyn.riddle_answered')"]
+spoiler   = 2
+certainty = "fact"
+priority  = 60
+topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock", "prayers"]
+text      = "Prayers taught here, each for its price in runes: heal, urgent heal, great heal, cure poison, magic fortification, flame fortification, lightning fortification, discus of light, rejection, catch flame and flame sling. That is all, but for what is written in a prayer book that is brought here."
+
+[[segment]]
+id        = "taught_answered"
+when      = ["passed('corhyn.riddle_answered')"]
+spoiler   = 2
+certainty = "fact"
+priority  = 60
+topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock", "prayers"]
+text      = "Prayers taught here, each for its price in runes: heal, urgent heal, great heal, cure poison, magic fortification, flame fortification, lightning fortification, discus of light, immutable shield, rejection, catch flame and flame sling. That is all, but for what stands in a prayer book brought here."

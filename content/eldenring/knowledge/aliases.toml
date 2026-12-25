@@ -10,6 +10,18 @@ here = [
   "where are we", "where am I", "this village", "this castle", "this town", "wrong with this land", "safe ahead",
   "lies ahead", "what is ahead",
 ]
+# Bare words that ask it of one who goes along with the Tarnished, and what says that they mean the person or somewhere
+# else (B100). Of nobody else: who stands in one place has much to say of it, at every "here".
+here_words = ["here", "land", "place", "region", "country", "area", "where I am", "where we are", "are we now",
+  "out there", "around us", "taken us", "brought us", "have we come"]
+here_not = [
+  "you here", "I here", "doing here", "come here", "came here", "comes here", "get here", "got here", "how long",
+  "stay here", "wait here", "leave here", "been here long", "here is", "here are", "here to", "here for",
+  "right here", "here you",
+  "your land", "your country", "your place", "my land", "my country", "my place", "the land", "the country",
+  "the place", "a place", "any place", "other land", "far land", "lands between", "land of", "country of", "place of",
+  "first place", "no place", "took place", "take place", "takes place", "in place", "own land", "own country", "home land",
+]
 
 # Asked after the speaker's own people, which names nobody: it chooses the lines the speaker is told from inside (`inside`
 # in the library), and no line that others hold of the same people (Lore's sheet B56).
@@ -43,10 +55,10 @@ names = [
   "hugues", "hyetta", "incantation", "irina", "irith", "istvan", "jarburg", "jerren", "kaiden", "kalé", "kenneth",
   "laiedd", "lansseax", "latenna", "leyndell", "limgrave", "lionel", "liurnia", "loretta", "lucaria", "lusat",
   "magnus", "makar", "maleigh", "malenia", "maliketh", "marais", "margit", "marika", "mausoleum", "medallion",
-  "melina", "millicent", "miquella", "miriam", "miriel", "misbegotten", "mistwood", "mohgwyn", "moongrum", "morgott",
-  "morne", "mountaintops", "murkwater", "nepheli", "nerijus", "niall", "nokron", "nokstella", "numen", "ofnir",
-  "okina", "ordina", "ordovis", "perfumer", "phillia", "pidia", "placidusax", "plateau", "radagon", "radahn", "ranni",
-  "raya", "recusant", "redmane", "remembrance", "renna", "rennala", "rileigh", "roderika", "rogier", "rold",
+  "melina", "millicent", "miquella", "miranda", "miriam", "miriel", "misbegotten", "mistwood", "mohgwyn", "moongrum",
+  "morgott", "morne", "mountaintops", "murkwater", "nepheli", "nerijus", "niall", "nokron", "nokstella", "numen",
+  "ofnir", "okina", "ordina", "ordovis", "perfumer", "phillia", "pidia", "placidusax", "plateau", "radagon", "radahn",
+  "ranni", "raya", "recusant", "redmane", "remembrance", "renna", "rennala", "rileigh", "roderika", "rogier", "rold",
   "roundtable", "rya", "rykard", "sanctum", "scarab", "scarlet", "sellen", "sellia", "seluvis", "sentinel",
   "shabriri", "shardbearer", "shattering", "siluria", "siofra", "smarag", "snowfield", "sorcerer", "sorcery",
   "stormgate", "stormhill", "stormveil", "summonwater", "talisman", "tanith", "tarnished", "theodorix", "therolina",
@@ -762,3 +774,54 @@ topic = "not in the shop"
 [[alias]]
 says  = ["against the cold", "anything warm", "something warm", "to sleep on", "a drink", "some bread", "some wine", "some ale"]
 topic = "not in the shop"
+
+# B95: the many ways to ask a teacher. "lessons" and "spells" stand in the teachers' own
+# files alone, "lesson cost" in the library's line on teachers too, and "goods in stock" in the sellers' files too.
+[[alias]]
+says  = ["looking for a teacher", "need a teacher", "be my teacher", "as a student", "your student", "take students", "a pupil", "your pupil"]
+topic = "lessons"
+
+[[alias]]
+says  = ["learn", "train", "training", "trainer", "apprentice", "tutor", "instruct", "instruction"]
+topic = "lessons"
+
+[[alias]]
+says  = ["teach", "teaching", "share what you know", "share your knowledge", "trick or two", "pass some of it on", "skill", "technique"]
+topic = "lessons"
+
+[[alias]]
+says  = ["show me how", "show me something", "could show me", "stronger", "better fighter", "fight better", "which arts", "what arts"]
+topic = "lessons"
+
+[[alias]]
+says  = ["improve", "study under", "better warrior", "tricks do you have", "pick up from you", "where do I start", "something new", "new powers"]
+topic = "lessons"
+
+[[alias]]
+says  = ["charge for", "do you charge", "for free", "free of charge", "pay you for", "asking for one", "for your knowledge", "price of a lesson"]
+topic = "lesson cost"
+
+[[alias]]
+says  = ["do you sell", "can I get for", "can I buy", "to buy something", "anything for sale", "what is for sale", "are you offering"]
+topic = "goods in stock"
+
+[[alias]]
+says  = ["useful magic", "any magic", "some magic", "new magic", "learn magic", "magic do you know", "know magic", "kind of magic"]
+topic = "spells"
+
+# B96: and to ask a seller for his goods.
+[[alias]]
+says  = ["what have you got", "what do you have", "got anything", "have you anything", "anything useful", "anything good", "in your bag", "in that bag"]
+topic = "goods in stock"
+
+[[alias]]
+says  = ["shop", "shopping", "supplies", "merchandise", "what do you offer", "you recommend", "spare any", "part with"]
+topic = "goods in stock"
+
+[[alias]]
+says  = ["what goods", "selling", "equipment", "gear", "purchase", "do business", "get rid of", "your pack"]
+topic = "goods in stock"
+
+[[alias]]
+says  = ["the best thing you have", "that could help me", "what you brought", "runes for something", "you still selling", "browse", "inventory", "shopkeeper"]
+topic = "goods in stock"

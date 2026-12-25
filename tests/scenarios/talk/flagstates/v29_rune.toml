@@ -10,4 +10,6 @@ reached = ["limgrave", "weeping_peninsula", "stormhill", "stormveil", "roundtabl
 "story.hub_open" = true
 "boss.margit" = true
 "boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
 "runes.ge1" = true

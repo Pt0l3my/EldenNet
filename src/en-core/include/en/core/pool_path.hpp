@@ -63,6 +63,7 @@ namespace en::core {
 struct Card;
 struct Persona;
 class Directory;
+struct Trigger;
 class Triggers;
 
 // The pools' request ids: their own range of LlmRequest ids, above the memory job's (core.hpp's ranges).
@@ -88,6 +89,13 @@ struct PoolJobInput {
   const LightList* light = nullptr;           // the light check's keys (O224); null while features.light_check is off
   Safety safety = Safety::Faithful;           // Behaviour::safety, for what a batch may hold
 };
+
+// A card's variant by its id; nothing for a stage that bars its fighter's keys, which is no variant of its card (K278).
+[[nodiscard]] std::optional<std::uint8_t> variant_index(const Card& card, std::string_view variant);
+// Whether a persona speaks a trigger's pool lines: its combat keys (NPC §9.11), and the keys no one seeds
+// (`foe_fled`, `foe_healed`), never `idle`, which is a card's; `player_fell` only for a character whose bio seeds it
+// (NPC §4.5), as the seed is what says that it gloats at all.
+[[nodiscard]] bool persona_trigger(const Card& card, const Trigger& t);
 
 // The keys the job fills for a card's variant, in its order: each trigger with lines of its own, against the Tarnished
 // and, where the trigger meets others, against another foe (first for a persona who can be summoned); an idle key at

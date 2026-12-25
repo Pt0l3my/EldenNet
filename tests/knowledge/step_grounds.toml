@@ -20,7 +20,7 @@ steps = [
   { step = "alexander.tunnel", on = ["caelid"] },
   { step = "alexander.festival", on = ["caelid"] },
   { step = "alexander.on_field", on = ["caelid"], with = ["boss.radahn"] },
-  { step = "alexander.stuck_again", on = ["liurnia"] },
+  { step = "alexander.stuck_again", on = ["liurnia", "gelmir"] },
   { step = "alexander.lava", on = ["gelmir"] },
   { step = "alexander.duel", on = ["farum_azula"] },
 ]
@@ -51,6 +51,7 @@ steps = [
   { step = "boc.attendant", on = ["liurnia", "altus", "leyndell"] },
   { on = ["raya_lucaria"] },
   { step = "boc.reborn", on = ["raya_lucaria"] },
+  { step = "boc.at_queens_door", on = ["raya_lucaria"] },
 ]
 
 [[person]]
@@ -108,6 +109,7 @@ id = "edgar"
 steps = [
   { on = ["weeping_peninsula"] },
   { step = "edgar.at_body", on = ["weeping_peninsula"] },
+  { step = "edgar.revenger", on = ["liurnia"] },
 ]
 
 [[person]]
@@ -122,6 +124,7 @@ steps = [
 id = "fia"
 steps = [
   { on = ["roundtable"] },
+  { step = "fia.by_the_body", on = ["roundtable"] },
   { step = "fia.left_hold" },
   { step = "fia.at_roots", on = ["depths"] },
 ]
@@ -213,7 +216,7 @@ steps = [{ on = ["liurnia"] }]
 [[person]]
 id = "nepheli_loux"
 steps = [
-  { on = ["roundtable"], with = ["boss.godrick"] },
+  { step = "nepheli.at_hold", on = ["roundtable"] },
   { step = "nepheli.at_village", on = ["liurnia"] },
   { step = "nepheli.heartsick", on = ["roundtable"] },
   { step = "nepheli.lord", on = ["stormveil"] },
@@ -264,7 +267,7 @@ steps = [
 id = "rogier"
 steps = [
   { on = ["stormveil"] },
-  { on = ["roundtable"], with = ["boss.godrick"] },
+  { step = "rogier.at_hold", on = ["roundtable"] },
   { step = "rogier.asleep", on = ["roundtable"] },
 ]
 
@@ -283,6 +286,7 @@ steps = [
 id = "sellen"
 steps = [
   { on = ["limgrave"] },
+  { step = "sellen.at_library", on = ["raya_lucaria"] },
   { step = "sellen.took_academy", on = ["raya_lucaria"] },
   { step = "sellen.changed", on = ["raya_lucaria"] },
 ]
@@ -334,5 +338,6 @@ steps = [
 id = "yura"
 steps = [
   { on = ["limgrave"] },
+  { step = "yura.near_academy", on = ["liurnia"] },
   { step = "yura.dying", on = ["altus"] },
 ]

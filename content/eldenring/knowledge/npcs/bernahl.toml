@@ -5,7 +5,7 @@ schema = 1
 npc    = "bernahl"
 drafted = "assisted"
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P17-the-manors-people.
-review  = "B33-what-they-offer-to-tell"
+review  = "B95-what-the-teachers-teach"
 
 # ---- Block 3, his own road (tracks.md §14): each opened by a stage of his persona's track ----
 
@@ -53,3 +53,23 @@ by        = "own"
 when      = ["since('lord_fallen')"]
 news      = "w:manor_lord_fallen"
 spoiler   = 2
+
+# ---- B95: what is taught or sold here, by topic: the whole list, each for its price (V35 to V37) ----
+
+[[segment]]
+id        = "arts"
+when      = ["!since('at_manor')"]
+spoiler   = 0
+certainty = "fact"
+priority  = 60
+topics    = ["battle arts", "ashes of war", "arts of battle", "lessons", "teach me", "lesson cost", "arts cost", "your price", "goods in stock"]
+text      = "Battle arts for sale here for runes: stamp, kick, endure, war cry, spinning slash, impaling thrust, quickstep, storm blade and parry, and an ash that takes the art out of a weapon. That is all, and no scroll or prayer book is read here."
+
+[[segment]]
+id        = "arts_manor"
+when      = ["since('at_manor')"]
+spoiler   = 2
+certainty = "fact"
+priority  = 60
+topics    = ["battle arts", "ashes of war", "arts of battle", "lessons", "teach me", "lesson cost", "arts cost", "your price", "goods in stock"]
+text      = "Battle arts for sale here for runes: stamp, kick, endure, war cry, spinning slash, impaling thrust, quickstep, storm blade, parry, eruption and assassin's gambit, and an ash that takes the art out of a weapon. That is all, and no scroll or prayer book is read here."

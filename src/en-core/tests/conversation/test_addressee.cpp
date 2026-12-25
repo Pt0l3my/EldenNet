@@ -60,7 +60,7 @@ TEST_CASE("addressee_call: the target's key is the rule; names become labels; no
   CHECK(call.rule == "A");
   REQUIRE(call.options.size() == 2);
   CHECK(call.options[0].key == "A");
-  CHECK(call.options[0].text == "A ferryman past his prime.");
+  CHECK(call.options[0].text == "A ferryman past his prime. (the one the Tarnished is speaking with)");
   CHECK(call.options[1].text == "(no summary)");
   REQUIRE(call.state.size() == 3);
   CHECK(call.state[0].text == "B, is the ferry running?");
@@ -169,6 +169,123 @@ TEST_CASE("another's pick moves the box to them with the line, as `@` does; only
   CHECK(decisions(r) == 1);  // the moved line is not decided again
   CHECK(r.last.ui.chat.history.back().listener == "Wren");
   CHECK_FALSE(r.last.ui.chat.history.back().picking);
+}
+
+TEST_CASE("another's pick, and they walk off before the page up ends: every line that never went is the old box's draft") {
+  Rig r;
+  two(r);
+  r.say("Go on.");
+  r.picked("A");
+  r.delta("One. Two. ");
+  REQUIRE(r.page().has_value());
+  r.wait(250);
+  r.say("Will you mend my net?");
+  r.say("It is torn.");
+  REQUIRE(r.conv.queued() == "It is torn.");
+  r.picked("B");
+  REQUIRE(r.ended.empty());  // the page up plays out first
+  r.remove(kWren);
+  r.hears = std::vector<std::string>{"lantern_keeper"};
+  r.wait(8000);
+  REQUIRE(r.ended == std::vector<EndReason>{EndReason::Retarget});
+  r.open();
+  REQUIRE(r.conv.partner() == "lantern_keeper");
+  CHECK(r.last.ui.chat.draft == "Will you mend my net? It is torn.");
+}
+
+TEST_CASE("a line sent while a pick runs waits for it, though the page cut off comes down meanwhile") {
+  Rig r;
+  two(r);
+  r.say("Go on.");
+  r.picked("A");
+  r.delta("One. Two. ");
+  REQUIRE(r.page().has_value());
+  r.wait(1500);
+  r.say("Will you mend my net?");  // cuts the page off, which stays until it has shown 2 s
+  r.say("It is torn.");
+  REQUIRE(r.conv.queued() == "It is torn.");
+  r.wait(1000);
+  CHECK(r.conv.queued() == "It is torn.");  // and not a pick of its own in the place of the first
+  r.picked("A");
+  r.delta("Leave it here. ");
+  r.finish();
+  r.wait(8000);
+  if (r.decision() != nullptr) r.picked("A");
+  std::vector<std::string> said;
+  for (const Commit& c : r.of(Commit::Kind::PlayerSaid)) said.push_back(c.text);
+  CHECK(said == std::vector<std::string>{"Go on.", "Will you mend my net?", "It is torn."});
+}
+
+TEST_CASE("the box closed before it moved to another stays closed: they answer, and it never opens by itself") {
+  for (const bool named : {true, false}) {
+    for (const proto::CloseReason why : {proto::CloseReason::Escape, proto::CloseReason::FocusLost}) {
+      CAPTURE(named);
+      CAPTURE(why == proto::CloseReason::Escape);
+      Rig r;
+      two(r);
+      r.say("Go on.");
+      r.picked("A");
+      r.delta("One. Two. ");
+      REQUIRE(r.page().has_value());
+      r.ui(proto::UiEvent{proto::UiEvent::Submit{"Will you mend my net?", named ? "wren" : ""}});
+      if (!named) {
+        r.say("It is torn.");  // waits behind the pick, which goes to another
+        r.picked("B");
+      }
+      REQUIRE(r.conv.partner() == "lantern_keeper");  // the page up plays out first
+      r.close(why, "And");
+      r.wait(3500);
+      REQUIRE(r.conv.partner() == "wren");
+      CHECK_FALSE(r.conv.box_open());
+      CHECK(r.of(Commit::Kind::PlayerSaid).back().text == "Will you mend my net?");
+      r.delta("I will. ");
+      r.finish();
+      r.wait(500);
+      REQUIRE(r.page().has_value());
+      CHECK(r.page()->text == "I will.");
+      r.wait(8000);
+      // Esc ends the talk once the answer has had its time, as with one partner; the game behind a window doesn't.
+      CHECK((r.conv.state() == ConvState::Closed) == (why == proto::CloseReason::Escape));
+      CHECK_FALSE(r.conv.box_open());
+      r.remove(kKeeper);
+      r.find(kWren)->dist_m = 2.0f;
+      r.find(kWren)->bearing_deg = 5.0f;
+      r.wait(4000);
+      r.open();  // what waited is in the box that the player opens
+      REQUIRE(r.conv.partner() == "wren");
+      CHECK(r.last.ui.chat.draft == (named ? "" : "It is torn."));
+    }
+  }
+}
+
+TEST_CASE("a line sent while the box moves to another waits in their box") {
+  Rig r;
+  two(r);
+  r.say("Go on.");
+  r.picked("A");
+  r.delta("One. Two. ");
+  REQUIRE(r.page().has_value());
+  SUBCASE("behind the one that moves it") {
+    r.ui(proto::UiEvent{proto::UiEvent::Submit{"Will you mend my net?", "wren"}});
+    REQUIRE(r.conv.partner() == "lantern_keeper");  // the page up plays out first
+    r.say("It is torn.");
+    r.say("Badly.");
+    r.wait(3500);
+    REQUIRE(r.conv.partner() == "wren");
+    CHECK(r.of(Commit::Kind::PlayerSaid).back().text == "Will you mend my net?");
+    CHECK(r.last.ui.chat.draft == "It is torn. Badly.");
+  }
+  SUBCASE("and one whose pick was still to come, before it") {
+    r.say("Is it far?");
+    REQUIRE(r.decision() != nullptr);
+    r.ui(proto::UiEvent{proto::UiEvent::Submit{"Will you mend my net?", "wren"}});
+    r.say("It is torn.");
+    r.picked("B");  // to the same one: the line with `@` goes all the same
+    r.wait(3500);
+    REQUIRE(r.conv.partner() == "wren");
+    CHECK(r.of(Commit::Kind::PlayerSaid).back().text == "Will you mend my net?");
+    CHECK(r.last.ui.chat.draft == "Is it far? It is torn.");
+  }
 }
 
 TEST_CASE("a box that goes with its line stays gone when the line moves to another, picked or named with `@`") {
@@ -282,6 +399,14 @@ TEST_CASE("a gate closed on a gap alone while the box picks: the call is cancell
   CHECK(std::find(r.cancels.begin(), r.cancels.end(), id) != r.cancels.end());
   CHECK(r.conv.state() == ConvState::Held);
   CHECK(r.of(Commit::Kind::PlayerSaid).empty());
+  // The line stays in sight meanwhile, as one that waits for the target.
+  const std::vector<proto::HistoryLine>& h = r.last.ui.chat.history;
+  REQUIRE_FALSE(h.empty());
+  CHECK(h.back().text == "Still burning?");
+  CHECK(h.back().waiting);
+  CHECK_FALSE(h.back().picking);
+  CHECK(h.back().listener == r.last.ui.chat.partner);
+  CHECK(h.back().time.has_value());
   r.picked("B");  // a pick that comes back after the cancel changes nothing
   CHECK(r.of(Commit::Kind::PlayerSaid).empty());
   r.wait(3000);
@@ -291,6 +416,8 @@ TEST_CASE("a gate closed on a gap alone while the box picks: the call is cancell
   CHECK(r.ended.empty());
   REQUIRE(r.of(Commit::Kind::PlayerSaid).size() == 1);
   CHECK(r.of(Commit::Kind::PlayerSaid)[0].persona == "lantern_keeper");
+  CHECK(std::count_if(h.begin(), h.end(), [](const auto& l) { return l.text == "Still burning?"; }) == 1);
+  CHECK_FALSE(h.back().waiting);
   CHECK(r.requests.back().kind() == proto::RequestKind::Chat);
   CHECK(decisions(r) == 1);  // asked once; the reopening does not pick again
 }

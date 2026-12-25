@@ -55,10 +55,11 @@ TEST_CASE("the talk key tells the log what came of it, whom it was for, and who 
   r.wait(3250);
   r.open();
   REQUIRE(r.last.key);
-  CHECK(r.last.key->what == "nobody");
+  CHECK(r.last.key->what == "free");  // the box with nobody in it (O255)
   CHECK(r.last.key->who.empty());
   CHECK(r.last.key->row == 81100);
   CHECK(r.last.key->m == doctest::Approx(30.0f));
+  r.close(proto::CloseReason::Escape);
 
   r.keeper(2.5f);
   r.wait(500);
@@ -474,6 +475,31 @@ TEST_CASE("a failed render sends nothing and takes the failed request's path") {
   CHECK(r.of(Commit::Kind::PlayerSaid).size() == 1);
 }
 
+TEST_CASE("a stage's own self (StageSelf): its lines stand in for an answer, however many they are") {
+  Rig r(std::string(kWrenRecord) + "[[stages]]\nid = \"undone\"\nwhen = \"runes_held >= 1\"\n[stages.self]\n"
+                                   "reply_words_max = 10\ndeflections = [\"Gone.\", \"Can't.\", \"No.\", \"Lost.\"]\n");
+  r.knowledge.emplace().personas.resize(8);
+  r.remove(kKeeper);
+  r.add(character(kWren, 4100, 2.0f));
+  r.open_box();
+  const auto deflects = [&] {
+    r.say("Say the word.");
+    r.delta("BANNED word. ");
+    r.delta("BANNED again. ");
+    REQUIRE(r.page().has_value());
+    const std::string shown = r.page()->text;
+    r.wait(4000);
+    return shown;
+  };
+  CHECK(deflects() == "Not today.");  // her own, the file's first
+  for (Grounding& g : r.knowledge->personas) g.stage = 1;
+  // The stage's four, each once: the ring is laid anew when their number changes.
+  std::vector<std::string> four;
+  for (int i = 0; i < 4; ++i) four.push_back(deflects());
+  std::sort(four.begin(), four.end());
+  CHECK(four == std::vector<std::string>{"Can't.", "Gone.", "Lost.", "No."});
+}
+
 TEST_CASE("a hard lint hit regenerates once, then the persona deflects") {
   Rig r;
   r.open_box();
@@ -525,6 +551,29 @@ TEST_CASE("Held: native talk nearby holds what is not shown, resumes 1.5 s after
   r.wait(10250);
   CHECK(r.conv.state() == ConvState::Open);
   for (const Commit& c : r.commits) CHECK(c.text.find("Three") == std::string::npos);
+}
+
+TEST_CASE("Held: a line that waits behind a reply dropped at 10 s, or at 30 s, is not lost with it") {
+  Rig r;
+  r.open_box();
+  r.keeper(4.0f);
+  r.say("Go on.");
+  r.say("And then?");  // the reply has shown nothing yet
+  REQUIRE(r.conv.queued() == "And then?");
+  SUBCASE("the game's own talk") { r.snap.ui.talk_cam = true; }
+  SUBCASE("the overlay hidden") { r.snap.ui.hud = proto::HudState::HideAll; }
+  r.wait(250);
+  REQUIRE(r.conv.state() == ConvState::Held);
+  r.wait(31000);
+  r.snap.ui.talk_cam = false;
+  r.snap.ui.hud = proto::HudState::Default;
+  r.wait(2000);
+  bool said = false;
+  for (const Commit& c : r.of(Commit::Kind::PlayerSaid)) said = said || c.text == "And then?";
+  const bool waits = r.conv.queued() == "And then?";
+  const bool back = r.last.ui.chat.draft.find("And then?") != std::string::npos ||
+                    r.last.ui.chat.returned_text.find("And then?") != std::string::npos;
+  CHECK((said || waits || back));
 }
 
 TEST_CASE("the observer passed: another's line holds the pages at any distance, and the partner's own talk ends ours") {
@@ -1073,6 +1122,18 @@ TEST_CASE("Esc: at once with nothing pending; with a reply pending it closes the
     CHECK(r.ended == std::vector<EndReason>{EndReason::Closed});
     CHECK(r.of(Commit::Kind::NpcPage).size() == 1);  // "Two." showed all the same
     CHECK(r.cancels.empty());
+  }
+  SUBCASE("and a reply that fails ends it too, once its word has been up") {
+    Rig r;
+    r.open_box();
+    r.say("Go on.");
+    r.close(proto::CloseReason::Escape);
+    r.finish(proto::ErrorClass::Server);
+    r.wait(500);
+    REQUIRE(r.page().has_value());
+    CHECK(r.page()->kind == proto::PageKind::Failure);
+    r.wait(8000);
+    CHECK(r.ended == std::vector<EndReason>{EndReason::Closed});  // not left open, and everyone else held, for 120 s
   }
   SUBCASE("the box opened again while the reply paces: the conversation goes on after it") {
     Rig r;

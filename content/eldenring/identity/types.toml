@@ -21,6 +21,24 @@ match = { params = [48100020, 48100920] }
 scripted = "none"
 note = "s3 rounds 38 and 39"
 
+# People of the shared human model whom the game gives a talk of their own, and who are bound to nobody here: voices of a
+# land, those of the downloaded land, some bodies. Struck, one of them is a foe whom nothing else names, and falls to a
+# card; but no card's word that its people are silent holds for these rows. Read in the game's data
+# (tools/bindings/check.py keeps the list whole).
+[[named]]
+match = { params = [
+  90010000, 500000010, 500000020, 500000032, 500000040, 500000042, 500000066, 523030000, 523040012, 523100112,
+  523220066, 523320038, 524030081, 524030085, 524060084, 524090090, 524090190, 524090290, 524120090, 524130098,
+  524140080, 524140089, 524140090, 524140099, 524140189, 524140198, 524150080, 524150089, 524150090, 524150189,
+  524160080, 524160089, 524160099, 524160199, 524170080, 524170089, 524170099, 524170189, 524180068, 524180089,
+  524180090, 524180189, 524180198, 524180199, 524190081, 524190087, 524190089, 524200090, 524200190, 524250089,
+  524250090, 524250189, 524250190, 533290040, 534031085, 534140098, 534140099, 534140198, 534160089, 534160099,
+  534160189, 534170098, 534180098, 534180099, 534190087, 534190089, 534190189, 544130088, 544130090, 544140094,
+  544150080, 544150083, 544150090, 544150180, 544150183, 544150190, 544190087,
+] }
+scripted = "unknown"
+note = "placed with a talk number of its own"
+
 # The words a tag may take (O193): a type's tags above and a named character's (its persona's `tags`) are among them,
 # so the settings page can group named characters with the types. Our own words; a word is added here with the first
 # type or persona that uses it. A tag says what a stranger would see, as a persona's `what_they_are` does.

@@ -53,7 +53,7 @@ when      = ["since('caught') && !during('lord_dead') && !since('new_court')"]
 spoiler   = 1
 certainty = "fact"
 priority  = 60
-topics    = ["trade", "wares", "stock", "sell", "goods in stock", "for sale", "buy", "buying", "your goods", "arrows", "bolts"]
+topics    = ["trade", "your wares", "stock", "sell", "goods in stock", "for sale", "buy", "buying", "your goods", "arrows", "bolts"]
 text      = "For sale here are pickled fowl's feet, storm hawks' feathers, bits of old ruins, heavy arrows and bolts, a buckler, a studded fist wrap, a bandit's clothes, a herb that shows others' signs and a few rotting fingers. That is the whole stock."
 
 [[segment]]
@@ -62,7 +62,7 @@ when      = ["since('new_court')"]
 spoiler   = 3
 certainty = "fact"
 priority  = 60
-topics    = ["trade", "wares", "stock", "sell", "goods in stock", "for sale", "buy", "buying", "your goods", "arrows", "bolts"]
+topics    = ["trade", "your wares", "stock", "sell", "goods in stock", "for sale", "buy", "buying", "your goods", "arrows", "bolts"]
 text      = "For sale here are pickled fowl's feet, storm hawks' feathers, bits of old ruins, heavy arrows and bolts, a buckler, a studded fist wrap, a bandit's clothes, a herb that shows others' signs, one ancient dragon's smithing stone and a few rotting fingers. That is the whole stock."
 
 # What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.

@@ -381,7 +381,7 @@ void Knowledge::index_names() {
     }
     words(a.topic);
   }
-  for (const auto* phrases : {&here_, &kin_, &back_}) {
+  for (const auto* phrases : {&here_, &here_words_, &kin_, &back_}) {
     for (const std::vector<std::string>& p : *phrases) {
       for (const std::string& w : p) spelling_.add_known(w);
     }
@@ -519,15 +519,33 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   };
   std::optional<Spoken> where;
   std::string here;
-  if (subject < personas_.size() && subject < view.personas.size() && view.personas[subject] < personas_[subject].stages.size() &&
-      asks(here_)) {
-    const KnowledgePersona::StageInfo& stage = personas_[subject].stages[view.personas[subject]];
+  const KnowledgePersona::StageInfo* const met =
+      subject < personas_.size() && subject < view.personas.size() &&
+              view.personas[subject] < personas_[subject].stages.size()
+          ? &personas_[subject].stages[view.personas[subject]]
+          : nullptr;
+  // One who goes where the Tarnished goes (Lore's B100), and isn't shut off from it all, as in a stone. Only of them do
+  // bare words such as "here" ask of the place: who stands in one place has much to say of it, and it would fill the
+  // turn at "Do you get many visitors here?".
+  const bool along = met != nullptr && met->at == "here" && met->hears != "none";
+  if (met != nullptr && (talk.of_ground || asks(here_) || (along && asks(here_words_) && !asks(here_not_)))) {
+    const KnowledgePersona::StageInfo& stage = *met;
     // "here" is the ground of the meeting (NPC §3.1): the Tarnished's region, else the last one its stages gave.
     const std::string region = stage.at != "here" ? stage.at : fs.region.value_or(stage.named);
     // Met on other ground than its stage's (O219's guard, a later stage unread): its `where` tells of another place.
-    if (!stage.where.empty() && !region.empty() && (stage.at == "here" || fs.region.value_or(region) == region)) {
-      where.emplace(stage.where_at(region), aliases_);
-      here = "region:" + region;
+    if (!region.empty() && (stage.at == "here" || fs.region.value_or(region) == region)) {
+      std::string stands = stage.where.empty() ? std::string() : std::string(stage.where_at(region));
+      // Such a one has no place of their own to name ("in the small doll"), so the land's own name says where they are,
+      // and finds the line that tells of the land.
+      if (along) {
+        for (const Region& r : regions_) {
+          if (r.key == region) stands += " " + r.name;
+        }
+      }
+      if (!stands.empty()) {
+        where.emplace(stands, aliases_);
+        here = "region:" + region;
+      }
     }
   }
   const auto of_here = [&](const OpenUnit& u) {

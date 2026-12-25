@@ -182,7 +182,7 @@ always  fact    stock_lacks
 =2      rumour  lore.beasts.spirit_beasts.spirits#steed
 =2      fact    lore.beasts.the_dead.risen
 =2      rumour  lore.beasts.the_dead.risen#live_in_death
-=2      fact    lore.beasts.the_dead.risen#shades
+=2      fact    lore.beasts.the_dead.risen#rotting
 
 == gowry_asked_of_the_flame_by_its_name: gowry at after_radahn
 =4      rumour  lore.powers.frenzy.yellow_madness
@@ -213,10 +213,10 @@ always  fact    stock_lacks
 =2      rumour  lore.places.liurnia.frenzy_tower
 =2      rumour  lore.places.liurnia.highways#bellum
 =2      rumour  lore.places.altus.plateau#ways
+=2      rumour  lore.figures.road.borealis
+=2      rumour  lore.figures.road.niall
 =2      rumour  lore.peoples.giants.trolls
 =2      rumour  lore.peoples.giants.trolls#bound
-=2      rumour  lore.peoples.giants.trolls#god
-=2      rumour  lore.peoples.giants.trolls#lord
 
 == merchant_asked_after_their_people: kale at fresh
 always  fact    trade

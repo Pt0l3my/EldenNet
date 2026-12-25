@@ -7,7 +7,7 @@ npc    = "sellen"
 drafted = "assisted"
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P16-the-academys-people.
 # Then B33-what-they-offer-to-tell (what an offer or an errand needs), after R2-a-line-for-each-hole.
-review  = "B33-what-they-offer-to-tell"
+review  = "B95-what-the-teachers-teach"
 
 # ---- Block 3, her own road (tracks.md §13): each opened by a stage of her persona's track ----
 
@@ -45,6 +45,14 @@ when    = ["during('new_body')"]
 spoiler = 2
 text    = "You live again in a new body, a puppet's, in a hidden cellar behind the royal manor of the lake country."
 
+# What was said to her in the stone (B97; O252): kept, and out of time.
+[[segment]]
+id      = "from_the_stone"
+block   = "self"
+when    = ["since('new_body') && !since('ruined')"]
+spoiler = 2
+text    = "Whatever this Tarnished said to you while you were in the stone comes back to you as if heard half asleep. You can't tell how long you were in it."
+
 # The academy taken (level 2; rule 6): her aim opens here and nowhere earlier.
 [[segment]]
 id      = "took_academy"
@@ -59,7 +67,7 @@ id      = "ruined"
 block   = "self"
 when    = ["since('ruined')"]
 spoiler = 3
-text    = "Your reaching went wrong. You are no longer a woman but a mass of sorcerers' heads grown together, at the side of the library. You can still teach."
+text    = "Many sorcerers are joined into one in you, as those who follow the primeval current do it, to make the seed of a star. How it came upon you, you can't say. You can still teach."
 
 # ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
 
@@ -70,3 +78,31 @@ by        = "own"
 when      = ["since('took_academy')"]
 news      = "w:queen_fallen"
 spoiler   = 2
+
+# ---- B95: what is taught or sold here, by topic: the whole list, each for its price (V35 to V37) ----
+
+[[segment]]
+id        = "taught"
+when      = ["!since('took_academy') && !during('stone_given')"]   # nothing can be bought from a stone (B97)
+spoiler   = 0
+certainty = "fact"
+priority  = 60
+topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock"]
+text      = "Sorceries taught here to a pupil, each for its price in runes: glintstone pebble, glintstone stars, glintstone arc, crystal barrage, scholar's armament and scholar's shield. That is all, but for what is written in a scroll that is brought here."
+
+[[segment]]
+id        = "taught_more"                   # shut at her last stage: she has ten words there (Lore's B97 §8)
+when      = ["during('took_academy')"]
+spoiler   = 3
+certainty = "fact"
+priority  = 60
+topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock"]
+text      = "Sorceries taught here to a pupil, each for its price in runes: glintstone pebble, glintstone stars, glintstone arc, crystal barrage, scholar's armament, scholar's shield and shard spiral. That is all, but for what is written in a scroll that is brought here."
+# Asked of the academy's queen, one in five gave her the other queen's children (Lore's sheet R5; WHY§1846).
+[[segment]]
+id      = "two_queens"
+block   = "self"
+when    = ["during('took_academy')"]
+spoiler = 0
+lexicon = ["Marika"]
+text    = "The academy's queen, whose hall this is, and Marika, whose Ring it was, are two different women."

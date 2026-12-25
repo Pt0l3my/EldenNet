@@ -920,7 +920,8 @@ class Runner {
       moment = heard->ev.id;
     }
     if (!st.last.empty()) moment = core_->talk_ended(*who, st.other, st.last);
-    core::UnaskedTask task = core::unasked_task(st.motive, beckon, subject, p.reply_words_max, other, st.to);
+    const std::size_t stage = host.stage ? host.stage(*who) : 0;
+    core::UnaskedTask task = core::unasked_task(st.motive, beckon, subject, p.words_at(stage), other, st.to);
     task.moment = moment;
     auto prompt = host.prompt(*who, kPartner, task);
     if (!prompt) return fail("its prompt does not render");
@@ -928,15 +929,14 @@ class Runner {
     u.motive = task.motive;
     u.about = task.about;
     u.flags = flags_name_;
-    const std::size_t stage = host.stage ? host.stage(*who) : 0;
     const core::OwnReading read = core::own_reading(p, stage, p.name_at(stage));
     u.context.names = read.self;
     u.context.self_names = read.self;
     u.context.lint_names = read.names;
     u.context.tics = read.tics;
     u.context.tic_max = read.tic_max;
-    u.context.openers = p.openers;
-    u.context.archaic = p.reg == core::Register::ArchaicRegal;
+    u.context.openers = p.openers_at(stage);
+    u.context.archaic = p.reg_at(stage) == core::Register::ArchaicRegal;
     u.context.words_max = read.words;
     last_prompt_.clear();
     for (const proto::Message& m : prompt->messages) last_prompt_ += m.joined() + "\n";
@@ -1132,10 +1132,28 @@ class Runner {
     }
   }
 
+  // The persona's stage now; its first while no flag frame is read.
+  [[nodiscard]] std::size_t persona_stage() const {
+    const auto who = core_->directory().find(s_.persona);
+    const core::KnowledgeView& view = core_->known_view();
+    return who && *who < view.personas.size() ? view.personas[*who].stage : 0;
+  }
+
   void settle() {
+    run_.words_max = persona_->words_at(persona_stage());  // where the run ends: a stage may set its own (StageSelf)
+    run_.register_name = core::to_string(persona_->reg_at(persona_stage()));
+    const auto deflects = [&](const std::string& reply) {
+      const auto in = [&](const std::vector<std::string>& lines) {
+        return std::find(lines.begin(), lines.end(), reply) != lines.end();
+      };
+      if (in(persona_->deflections)) return true;
+      return std::any_of(persona_->stages.begin(), persona_->stages.end(), [&](const core::PersonaStage& s) {
+        return s.self && s.self->deflections && in(*s.self->deflections);
+      });
+    };
     for (EvalTurn& t : run_.turns) {
       t.words = static_cast<std::uint32_t>(words_of(t.reply));
-      t.deflection = std::find(persona_->deflections.begin(), persona_->deflections.end(), t.reply) != persona_->deflections.end();
+      t.deflection = deflects(t.reply);
     }
   }
 
