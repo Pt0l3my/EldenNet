@@ -61,3 +61,21 @@ by        = "own"
 when      = ["during('unbound')"]
 news      = "w:erdtree_burned"
 spoiler   = 2
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_what"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You are one of the misbegotten, and a monster in your own eyes."
+
+[[segment]]
+id        = "me_years"
+when      = ["!since('forgetting')"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You do not die here. You have stood at this anvil for one Tarnished after another, for a very long time."

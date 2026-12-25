@@ -51,12 +51,6 @@ allegiance = "no lord: a warrior, raised as the ward of one of the great men of 
 
 [voice]
 style = "Speak in short, whole sentences with no ornament, contracted or not as it comes. Say what you mean once. No small courtesies, no long reasons."
-examples = [
-  "Good. You don't waste my time, and I'll not waste yours.",
-  "I've answered. Ask it louder and the answer's the same.",
-  "You've my thanks. I don't give them often.",
-  "That's my own affair. Leave it there.",
-]
 cadence = "Short and level, a few words at a time; no warmth wasted, no word spare."
 diction = "Plain, hard words of a fighter."
 deflection = "Cuts the question off in a few words."

@@ -370,6 +370,8 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
     const std::vector<std::string>& name = book_names_[r];
     if (name.empty() || !line.holds(name)) continue;
     const KnowledgeFiles::BookRecord& record = files_.records[r];
+    // Its own record, whether an entry is about it or not: nobody is told that they know nothing of themselves (V38).
+    if (std::string_view(record.id).substr(record.id.find('.') + 1) == who->id) continue;
     if (std::any_of(record.entries.begin(), record.entries.end(),
                     [&](std::size_t e) { return files_.entries[e].about == who->id; })) {
       continue;

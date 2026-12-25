@@ -457,6 +457,28 @@ TEST_CASE("What the newest line names: titles the speaker holds nothing of") {
   CHECK(asked("test_stake", "Are you the waiting stranger?", "fresh") == said({}));
 }
 
+TEST_CASE("Nobody is said to know nothing of themselves: a record of the speaker's own is left out by its id") {
+  const auto unknown = [](const UnitsWorld& w, std::string_view npc) {
+    const FlagState fs = units_state(w, "fresh");
+    return w.knowledge.turn_asked(units_subject(w, npc), fs, w.knowledge.derive(fs), "Are you the far fire?").unknown;
+  };
+  const std::vector<std::string> title = {"the far fire"};
+  CHECK(unknown(book_world(), "test_tollwarden") == title);
+  // The far fire's record again, as a person's and as a beast's, under the toll warden's own id and with no entry about
+  // them, as most people's are.
+  for (const std::string kind : {"person", "beast"}) {
+    std::string text = kBook;
+    const auto all = [&](std::string_view from, const std::string& to) {
+      for (auto at = text.find(from); at != std::string::npos; at = text.find(from, at + to.size())) text.replace(at, from.size(), to);
+    };
+    all("event.far_fire", kind + ".test_tollwarden");
+    all("kind = \"event\"", "kind = \"" + kind + "\"");
+    const UnitsWorld w = book_world(text);
+    CHECK_MESSAGE(unknown(w, "test_tollwarden").empty(), kind);
+    CHECK_MESSAGE(unknown(w, "test_stake") == title, kind);  // somebody else is told so still
+  }
+}
+
 TEST_CASE("What a question asks of and the speaker holds something on is told apart: the two have talked of it then") {
   const UnitsWorld w = book_world();
   const FlagState fs = units_state(w, "fresh");

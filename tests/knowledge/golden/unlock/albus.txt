@@ -12,6 +12,9 @@ self - - s1 text the_raid
     no faces.
 self - - s1 text village
     Your village has been destroyed, and those of your people still in it have lost their wits.
+known asked fact s0 text me_origin
+    You are an Albinauric, made by hand and not born. The village was your home, and its folk were all the family you
+    had.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs

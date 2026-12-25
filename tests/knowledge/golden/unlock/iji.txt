@@ -9,6 +9,9 @@
 == iji @ fresh
 known topic fact s0 text stock
     For sale at this anvil are smithing stones of the somber kind, for arms unlike any other. That is the whole stock.
+known asked fact s0 text me_what
+    You are a troll, and have been a smith to the lake's royal house. You are old and could have stopped long ago, but
+    you have no mind to.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

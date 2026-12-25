@@ -710,6 +710,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
         CHECK_MESSAGE(s.mode == UnitMode::Topic, at);
         continue;
       }
+      // What they say of themselves when asked (B106, held to V41): block 7's, by the asking alone. Its text speaks to
+      // them (KN8), and it waits on whatever step makes it true, another's among them.
+      if (s.id.rfind("me_", 0) == 0) {
+        CHECK_MESSAGE(s.block == UnitBlock::Known, at);
+        CHECK_MESSAGE(s.mode == UnitMode::Asked, at);
+        continue;
+      }
       CHECK_MESSAGE(s.block != UnitBlock::Known, at);
       const bool tracked = std::all_of(s.when.source.begin(), s.when.source.end(), [&](const std::string& c) {
         return c.rfind("during('", 0) == 0 || c.rfind("since('", 0) == 0 || c.rfind("flag" + own_step, 0) == 0 ||
@@ -730,12 +737,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   CHECK(boc.npc == "boc");
   // P1-boc read block 7, P11 block 3 (S14.1.c), B33 its first line, and B73 added the tree he was.
   CHECK(boc.review == "B73-the-first-hours");
-  REQUIRE(boc.segments.size() > 8);
+  REQUIRE(boc.segments.size() > 10);
   CHECK(boc.segments[0].id == "craft");
   const std::vector<std::string> road = {"robbed", "as_a_tree", "beaten", "service", "gold_needle", "as_he_is", "at_queens_door"};
   for (std::size_t i = 0; i < boc.segments.size(); ++i) {
     CHECK(boc.segments[i].block != UnitBlock::News);
-    CHECK(boc.segments[i].derived == (i >= 8));
+    CHECK(boc.segments[i].derived == (i >= 10));  // eight of his road and craft, and two of himself when asked (B106)
     if (i >= 1 && i <= 7) {
       CHECK(boc.segments[i].id == road[i - 1]);
       CHECK(boc.segments[i].block == UnitBlock::Self);

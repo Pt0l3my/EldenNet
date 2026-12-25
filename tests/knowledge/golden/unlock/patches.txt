@@ -14,6 +14,9 @@ known topic fact s0 text stock
 known always fact s0 text stock_lacks
     Of food only the pickled fowl's feet are for sale here. There is no drink, no blanket or bedding, and nothing that
     heals a wound.
+known asked fact s0 text me_before
+    You have lived by robbing travellers, and showed a few others how it is done for a share of their food. It frightens
+    you more than it pays, and you would sooner keep a shop.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

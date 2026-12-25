@@ -15,3 +15,13 @@ priority  = 60
 topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock", "prayers"]
 lexicon   = ["Carian"]
 text      = "Taught in this church, each for its price in runes: the sorceries magic glintblade and Carian greatsword, and the prayer blessing's boon. That is all, but for what is written in a sorcery scroll or a prayer book that is brought here."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_what"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You are a great tortoise in a pastor's mitre, and used to being stared at. How old you are, you leave people to guess."

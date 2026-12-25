@@ -7,6 +7,9 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == jar_bairn @ after_godrick
+known asked fact s0 text me_origin
+    You are a living jar, and still a small one. You have no mother and no father, as jars are made. The village is your
+    home, and the others in it are all your family.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs

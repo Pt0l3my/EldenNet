@@ -7,6 +7,9 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == fia @ fresh
+known asked fact s0 text me_origin
+    Where you were born, you took warmth from champions and lay beside a dead noble, to give him a second life. Grace
+    woke you before it was done, and your own people drove you out.
 known topic rumour s0 text lore.beasts.horrors.tree_serpents
     Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
     sores.

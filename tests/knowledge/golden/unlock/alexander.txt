@@ -7,6 +7,11 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == alexander @ after_godrick
+known asked fact s0 text me_origin
+    You come from a village of living jars. You left it to become a champion, and took nobody along.
+known asked fact s0 text me_inside
+    You were made to hold fallen warriors, and there are great ones among those inside you. What they never reached in
+    life, you mean to reach with them.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

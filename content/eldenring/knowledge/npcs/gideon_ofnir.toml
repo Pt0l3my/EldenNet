@@ -103,3 +103,14 @@ news      = "w:manor_lord_fallen"
 certainty = "fact"
 basis     = "flag"
 spoiler   = 2
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_daughter"
+when      = ["reached('roundtable') && !since('daughter_cast_out')"]
+mode      = "asked"
+spoiler   = 1
+certainty = "fact"
+lexicon   = ["Nepheli", "Loux"]
+text      = "Nepheli Loux is not your daughter by birth. You took her in after grace had stopped guiding her, and she calls you father. Of any other kin you say nothing."

@@ -7,6 +7,9 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == diallos @ fresh
+known asked fact s0 text me_brother
+    You have an older brother, who leads your house. He is a stern man of few words, and you have wanted all your life
+    to be like him.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -1027,6 +1030,8 @@ known topic fact s0 text lore.peoples.nobles.hoslow
 - known topic rumour s0 text lore.places.volcano_manor.house
 + self - - s2 text jar_keeper
     You have left the Volcano Manor. You live in Jarburg now, among the living jars, and look after them.
++ known asked fact s2 text me_brothers_word
+    Your brother never thought that you were made to be a champion, and you have come to think that he was right.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

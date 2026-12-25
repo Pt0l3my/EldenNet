@@ -11,6 +11,9 @@ known topic fact s0 text taught
     Taught in this church, each for its price in runes: the sorceries magic glintblade and Carian greatsword, and the
     prayer blessing's boon. That is all, but for what is written in a sorcery scroll or a prayer book that is brought
     here.
+known asked fact s0 text me_what
+    You are a great tortoise in a pastor's mitre, and used to being stared at. How old you are, you leave people to
+    guess.
 known topic rumour s0 text lore.beasts.horrors.basilisks
     Basilisks live in deep, wet places: crawling things with great bulging eyes. Their dark breath kills whoever stays
     in it.

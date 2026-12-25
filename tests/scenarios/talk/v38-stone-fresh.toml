@@ -31,7 +31,7 @@ ms = 20000
 [[step]]
 do = "expect"
 state = "open"
-prompt_has = ["glintstone that this Tarnished carries"]
+prompt_has = ["glintstone that your apprentice"]
 
 [[step]]
 do = "esc"

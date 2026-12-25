@@ -231,6 +231,32 @@ when = ["since('doll')"]
 to   = "lore.places.farum_azula.city#base"
 when = ["since('doll')"]
 
+# Who lives in each (V39: asked it, she said that nobody did).
+[[belongs.tie]]
+to   = "lore.peoples.commoners.folk#few"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.caelid.redmane_castle#host"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.dragonbarrow.sanctum#beast"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.gelmir.hermit_village#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.underground.rivers#ancestors"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.mountaintops.snows#zamor"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.mountaintops.hidden_field#yelough_anix"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.haligtree.tree#state"
+when = ["since('doll')"]
+
 # The war her own kin fought, which nobody of her house would call hearsay (B100).
 [[belongs.tie]]
 to   = "lore.history.shattering.caelid_battle#base"

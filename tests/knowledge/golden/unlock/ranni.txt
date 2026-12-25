@@ -340,6 +340,8 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + self - - s2 text task
     The treasure you want lies in Nokron, the Eternal City, under the earth; to find it is this Tarnished's task. You
     tell them where, and not why.
++ known asked fact s1 text me_family
+    Your mother is Rennala, queen of the Carian house, and your father was Radagon, who left her.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.

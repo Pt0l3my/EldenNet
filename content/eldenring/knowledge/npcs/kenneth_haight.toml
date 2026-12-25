@@ -43,3 +43,14 @@ by        = "own"
 when      = ["since('new_court')"]
 news      = "w:castle_fallen"
 spoiler   = 2
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_family"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+lexicon   = ["Limgrave"]
+text      = "Your house has a fort in the east of Limgrave. You speak proudly and at length of its name, and never of a wife or children."

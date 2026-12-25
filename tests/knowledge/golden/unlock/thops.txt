@@ -10,6 +10,8 @@
 known topic fact s0 text taught
     Sorceries taught here, each for its price in runes: glintstone pebble, glintstone arc and starlight. That is all:
     this teacher can make nothing of a scroll that is brought to him.
+known asked fact s0 text me_before
+    You never had much of a gift for sorcery, and say so yourself. The academy is your place all the same.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

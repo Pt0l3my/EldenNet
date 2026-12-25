@@ -7,6 +7,11 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == rogier @ fresh
+known asked fact s0 text me_friend
+    You had a companion on the road for a while, both of you students of death. You still call him a friend, though the
+    two of you have gone separate ways for good.
+known asked fact s0 text me_fight
+    You fight with a slender sword and with sorcery together.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -1116,6 +1121,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 
 == rogier @ after_godrick
 = as @ fresh
+- known asked fact s0 text me_fight
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -1147,6 +1153,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 
 == rogier @ after_mohg
 = as @ fresh
+- known asked fact s0 text me_fight
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -1217,6 +1224,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 
 == rogier @ after_morgott
 = as @ fresh
+- known asked fact s0 text me_fight
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -1275,6 +1283,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 
 == rogier @ after_radahn
 = as @ fresh
+- known asked fact s0 text me_fight
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
@@ -1320,6 +1329,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 
 == rogier @ after_rykard
 = as @ fresh
+- known asked fact s0 text me_fight
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -1360,6 +1370,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 
 == rogier @ ashen
 = as @ fresh
+- known asked fact s0 text me_fight
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -1460,6 +1471,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 
 == rogier @ capital_reached
 = as @ fresh
+- known asked fact s0 text me_fight
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -1500,6 +1512,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 
 == rogier @ erdtree_burned
 = as @ fresh
+- known asked fact s0 text me_fight
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -1583,6 +1596,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 
 == rogier @ festival
 = as @ fresh
+- known asked fact s0 text me_fight
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -1624,6 +1638,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 
 == rogier @ late_on
 = as @ fresh
+- known asked fact s0 text me_fight
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -1707,6 +1722,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 
 == rogier @ midway
 = as @ fresh
+- known asked fact s0 text me_fight
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text balcony
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
@@ -1738,6 +1754,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 
 == rogier @ two_runes
 = as @ fresh
+- known asked fact s0 text me_fight
 - known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 - known topic fact s0 v0 lore.figures.carian.rennala#queen
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord

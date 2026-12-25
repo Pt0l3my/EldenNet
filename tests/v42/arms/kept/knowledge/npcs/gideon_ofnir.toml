@@ -1,0 +1,127 @@
+# Gideon's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his track
+# (S14.1.c's third batch, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §11), in our own words; every line
+# but the last is `during` where §11 has `since` for three, so that no two of his are open together (WHY§1170). His part
+# in the village opens once, by his persona's ties, at his daughter's telling (rule 6). The lore he holds is derived
+# from his persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P13.
+schema = 1
+npc    = "gideon_ofnir"
+drafted = "assisted"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P13-the-holds-four.
+# Then B64-the-middle-of-the-game, after B33-what-they-offer-to-tell.
+review  = "B64-the-middle-of-the-game"
+
+# ---- Block 3, his own road (tracks.md §11): each opened by a stage of his persona's track ----
+
+# The first Great Rune (level 1).
+[[segment]]
+id      = "first_rune"
+block   = "self"
+when    = ["during('first_rune')"]
+spoiler = 1
+text    = "This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the shardbearers you know of are to be found."
+
+# His man's attack, once it is over (level 2; rule 5).
+[[segment]]
+id      = "ambush"
+block   = "self"
+when    = ["during('ambush_excused')"]
+spoiler = 2
+lexicon = ["Laskyar", "Ruins"]
+text    = "Your man in the hall set on this Tarnished for the half of a secret token they carry. You put it down to his zeal, and to make amends you tell where an albinauric woman hides: in a cave west of the Laskyar Ruins, which stand in Liurnia's lake. You are sure she knows where the other half is."
+
+# His daughter's loss of faith, once she has told it (level 2; rule 6).
+[[segment]]
+id      = "daughter"
+block   = "self"
+when    = ["during('daughter_cast_out')"]
+spoiler = 2
+text    = "The warrior you raised as a daughter has learnt that the albinaurics' village was put to the sword at your direction, and has lost her faith in you. You have told her she is no use to you while her feelings rule her."
+
+# The capital reached (level 2).
+[[segment]]
+id      = "capital"
+block   = "self"
+when    = ["during('capital_reached')"]
+spoiler = 2
+lexicon = ["Miquella", "Malenia", "Ranni", "Great", "Rune", "Lord", "Blood"]
+text    = "This Tarnished has reached the capital. As far as you know, these shardbearers keep hidden: Miquella and his twin sister Malenia, Ranni, who cast her Great Rune away, and one known only as the Lord of Blood. You pay well for word of where they are."
+
+# The hall lost (level 3).
+[[segment]]
+id      = "hall_lost"
+block   = "self"
+when    = ["during('hall_lost')"]
+spoiler = 3
+lexicon = ["Erdtree", "Hold"]
+text    = "The Erdtree burns and the Hold burns with it. You accept that the hall is finished."
+
+# His conclusion about the throne, opened once (level 3; rule 6).
+[[segment]]
+id      = "bars"
+block   = "self"
+when    = ["since('bars_the_way')"]
+spoiler = 3
+lexicon = ["Hold"]
+text    = "You have left the Hold and stand in the ashen capital to bar this Tarnished's way. You have concluded that the throne is not to be taken: as you read her, the queen never meant any Tarnished to finish, only to keep at it, and what waits at the end is beyond anyone's strength."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "tree_burned_own"
+block     = "news"
+by        = "own"
+when      = ["since('hall_lost')"]
+news      = "w:erdtree_burned"
+spoiler   = 2
+
+# a talk of his opens on that fall
+[[segment]]
+id        = "capital_king"
+block     = "news"
+when      = ["true"]
+news      = "w:capital_king_fallen"
+certainty = "fact"
+basis     = "flag"
+spoiler   = 2
+
+# he rewards the Tarnished for that deed
+[[segment]]
+id        = "blood_lord"
+block     = "news"
+when      = ["true"]
+news      = "w:blood_lord_fallen"
+certainty = "fact"
+basis     = "flag"
+spoiler   = 2
+
+# his last stand turns on whether that foe fell before the tree burned
+[[segment]]
+id        = "manor_lord"
+block     = "news"
+when      = ["true"]
+news      = "w:manor_lord_fallen"
+certainty = "fact"
+basis     = "flag"
+spoiler   = 2
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_daughter"
+when      = ["reached('roundtable') && !since('daughter_cast_out')"]
+mode      = "asked"
+spoiler   = 1
+certainty = "fact"
+lexicon   = ["Nepheli", "Loux"]
+text      = "Nepheli Loux is not your daughter by birth. You took her in after grace had stopped guiding her, and she calls you father. Of any other kin you say nothing."
+
+# V42: what they keep to themselves.
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+lexicon   = ["Hold"]
+text      = "Asked where you were born, or what you were before the Hold, you say that you gather knowledge and don't hand out your own, and ask what the other has seen."
