@@ -385,6 +385,9 @@ class Surfaces {
   proto::ConvId box_conv_ = 0;  // the conversation whose draft the editor took
   std::optional<proto::ChatBox> last_box_;
   std::uint32_t box_edits_ = 0;
+  std::uint32_t typed_edits_ = 0;  // the line's edits as the core was last told of them, or as the box took input
+  std::uint64_t typed_at_ = 0;     // when
+  static constexpr std::uint64_t kTypedMs = 10000;
   float scroll_ = 0;
   float page_asked_y_ = -1.0f;  // the lower third's place last asked of GraceUI (proposal 0012 §3.1)
   surfaces::HistoryView history_;  // the box's history as the player scrolled it (proposal 0012 §3.4)

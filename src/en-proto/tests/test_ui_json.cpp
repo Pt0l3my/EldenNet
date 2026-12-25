@@ -114,6 +114,7 @@ UiEvent event_of(UiEvent::Choose e) { return UiEvent{e}; }
 UiEvent event_of(UiEvent::ChoiceClosed e) { return UiEvent{std::move(e)}; }
 UiEvent event_of(UiEvent::BarkShown e) { return UiEvent{e}; }
 UiEvent event_of(UiEvent::BarkDropped e) { return UiEvent{e}; }
+UiEvent event_of(UiEvent::Typing e) { return UiEvent{e}; }
 
 }  // namespace
 
@@ -194,6 +195,8 @@ TEST_CASE("every event kind round-trips with its version, and holds exactly one 
   round_trip(event_of(UiEvent::ChoiceClosed{4, CloseReason::NotNow, "danger"}));
   round_trip(event_of(UiEvent::BarkShown{41, (std::uint64_t{1} << 54) + 7}));
   round_trip(event_of(UiEvent::BarkDropped{41, BarkDrop::Offscreen}));
+  round_trip(event_of(UiEvent::Typing{}));
+  CHECK(json(event_of(UiEvent::Typing{})) == json{{"version", 1}, {"typing", json::object()}});  // that, and no words
   CHECK(json(event_of(UiEvent::BarkDropped{41, BarkDrop::Late}))["bark_dropped"]["reason"] == "late");
   CHECK(json(event_of(UiEvent::Choose{4, ChoiceAnswer::Keep}))["choose"]["answer"] == "keep");
   round_trip(UiEvent{});
@@ -235,11 +238,11 @@ TEST_CASE("malformed forms are refused, naming the path and the problem") {
   // Exactly one kind.
   CHECK(refusal<UiEvent>(json{{"version", 1}}) ==
         "UiEvent: needs exactly one of \"open_chat\", \"submit\", \"page_shown\", \"close\", \"skip\", \"choose\", "
-        "\"choice_closed\", \"bark_shown\" and \"bark_dropped\"");
+        "\"choice_closed\", \"bark_shown\", \"bark_dropped\" and \"typing\"");
   CHECK(refusal<UiEvent>(json{{"version", 1}, {"skip", json::object()}, {"submit", json::object()}}) ==
         "UiEvent: needs exactly one of \"open_chat\", \"submit\", \"page_shown\", \"close\", \"skip\", \"choose\", "
-        "\"choice_closed\", \"bark_shown\" and \"bark_dropped\"");
-  CHECK(refusal<UiEvent>(json{{"version", 1}, {"typing", json::object()}}) == "UiEvent: has an unknown field \"typing\"");
+        "\"choice_closed\", \"bark_shown\", \"bark_dropped\" and \"typing\"");
+  CHECK(refusal<UiEvent>(json{{"version", 1}, {"gesture", json::object()}}) == "UiEvent: has an unknown field \"gesture\"");
 
   // Each field of its own type, by its path.
   CHECK(refusal<UiModel>(json{{"version", 1}, {"chat", {{"view", "wide"}}}}) ==

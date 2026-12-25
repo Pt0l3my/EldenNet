@@ -242,9 +242,9 @@ Content, identity, the conversation and the core's wiring; the eval is en-tools'
     after the talk, or 5 s after it if it does not, WHY§1340); the refusals' toasts (§5.1);
   - NPC §6.1's states (Closed, Open, Awaiting, Streaming, Paging, Held, Ending) and §6.2's timers: the card at 350 ms,
     20 s from the line to the "…" page, the cut-off's 2 s, the native hold's 1.5 s and 10 s and the hidden's 30 s, 12 m
-    for 2 s, danger's 10 s, 120 s idle, 2 s unresolvable, the draft's 60 s, 3 s of quiet barks; queue-don't-cancel
-    (§6.3); one request in flight, ids from `kConversationRequests` (1 << 48) up; the lint's regeneration once, then
-    the persona's deflection (§8.4); a failed request or render: the "…" page, never committed, with its class's toast;
+    for 2 s, danger's 10 s, 120 s idle (from the last line, or the last typing), 2 s unresolvable, the draft's 60 s,
+    3 s of quiet barks; queue-don't-cancel (§6.3); one request in flight, ids from `kConversationRequests` (1 << 48)
+    up; the lint's regeneration once, then the persona's deflection (§8.4); a failed request or render: the "…" page, never committed, with its class's toast;
   - commit on display (§8.7): the first PageShown of a reply's page creates its NpcSaid and each later one grows it;
     a page never acknowledged is never committed; acks of the last reply are taken 500 ms after an end; a duplicate is
     ignored; Tab ends a hold no sooner than 300 ms after its first frame, and a skip names its page, so a late one

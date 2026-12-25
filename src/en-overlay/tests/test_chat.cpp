@@ -506,6 +506,27 @@ TEST_CASE("chat: typing: the talk key's character swallowed, the caret moves, En
   CHECK(shut->draft.empty());
 }
 
+TEST_CASE("chat: a line being written is told at most every ten seconds, the last change with it (NPC §5.7)") {
+  Session s;
+  s.open();
+  const auto told = [&](std::uint64_t wait) {
+    s.now += wait;
+    auto ev = s.poll();
+    for (auto& e : s.show(open_box())) ev.push_back(std::move(e));
+    return find<proto::UiEvent::Typing>(ev).has_value();
+  };
+  CHECK_FALSE(told(20000));  // open, and nothing written
+  s.g.type("Is ");
+  CHECK(told(30));
+  s.g.type("it ");
+  CHECK_FALSE(told(30));
+  CHECK_FALSE(told(5000));
+  CHECK(told(5000));  // the last change is told too, though nothing came after it
+  CHECK_FALSE(told(60000));
+  s.g.type("far?");
+  CHECK(told(30));
+}
+
 TEST_CASE("chat: the history scrolled by PgUp, PgDn, End and the pad, drawn again each time; sending returns to the "
           "latest") {
   // Proposal 0012 §3.4: twenty one-row lines in six rows.

@@ -754,6 +754,22 @@ TEST_CASE("a line sent from a box that goes: the reply comes without it, and the
   CHECK(r.ended == std::vector<EndReason>{EndReason::Idle});
 }
 
+TEST_CASE("a line being written keeps its talk open: the two minutes without one begin again (NPC §5.7)") {
+  Rig r;
+  r.observer = true;
+  r.open_box();
+  const auto typing = [&] { r.ui(proto::UiEvent{proto::UiEvent::Typing{}}); };
+  for (int i = 0; i < 3; ++i) {
+    r.wait(100000);
+    REQUIRE(r.conv.box_open());
+    typing();
+  }
+  CHECK(r.ended.empty());
+  r.wait(121000);
+  CHECK_FALSE(r.conv.box_open());
+  CHECK(r.ended == std::vector<EndReason>{EndReason::Idle});
+}
+
 TEST_CASE("the box gone with the line: a line the game calls out meanwhile holds the reply, and never drops it") {
   Rig r;
   r.observer = true;

@@ -855,6 +855,16 @@ case("launcher-spike-s0a", LGAME + ["--dll", "{galtest}", "--spike", "s0a", "--r
      check=lambda r: check_spike("s0a", 3, ready=3, crashes=0, timeout=0)(r) + check_spike_report_s0a(r),
      what="--spike s0a --runs 3: each run starts, injects, reaches Ready at the title, is closed; the tally passes; "
           "spike-report reads the log: three early runs pass their rules, the late load not run yet")
+# The game's end while a thread of ours opens a file (ARCH §1.7). The thread is stopped where it stands, and the C++
+# runtime, which used to close its files then, took the one half made for a fault of ours: two ends in three were told
+# as crashes (0xC0000409) with a thread as busy as this one, and one in some 250 with galtest's own few lines.
+case("launcher-exit-busy-files", LGAME + ["--dll", "{galtest}", "--spike", "s0a", "--runs", "6",
+                                          "--run-timeout", "60"] +
+     ["--", "--forever", "--stay-title", "--fps", "60", "--status-file", "{status}"], program="{launcher}",
+     needs=LGAL_NEEDS, toolchains=("clang-cl",), env=dict(GALTEST_ENV, EN_GALTEST_BUSY_FILES="1"), timeout=240,
+     check=check_spike("s0a", 6, ready=6, crashes=0, timeout=0),
+     what="six games closed while a thread of the DLL's opens files without a pause: each ends as a game does, none as "
+          "a crash")
 case("launcher-spike-s0d-crash", LGAME + ["--dll", "{galtest}", "--spike", "s0d-crash", "--runs", "2",
                                           "--run-timeout", "60"] +
      ["--", "--forever", "--stay-title", "--fps", "60", "--status-file", "{status}"], program="{launcher}",
@@ -1700,7 +1710,7 @@ def graceui_version(r):
 def eldennet_version(r):
     """This build's own version, as its log opens with it: a test build's holds its label (O263)."""
     said = [e.get("version") for e in r.events("ELDENNET", "boot")]
-    if len(said) != 1 or not re.match(r"^0\.1\.0(-[a-z][a-z0-9]*(\.[0-9]+)?)?$", said[0] or ""):
+    if len(said) != 1 or not re.match(r"^[0-9]+\.[0-9]+\.[0-9]+(-[a-z][a-z0-9]*(\.[0-9]+)?)?$", said[0] or ""):
         raise ValueError("the boot line's version: %s" % said)
     return said[0]
 
@@ -8427,12 +8437,12 @@ case("launcher-eldennet-graceui-own", LGAME + ["--dll", "{eldennetdll}", "--cons
           "then the talk key opens the chat box and the line typed is answered from the player's words, with none of "
           "them in the log")
 # The overrides folder edited by hand while the game runs (ARCH §11.6), on a PC that has none when it starts. After the
-# first press of the talk key, which nobody answers, the tests write the same character's file as a person would, in a
-# folder made then: Content packs says it is loaded. A slip in it (a key no such file has) is refused by name, and its
+# first press of the talk key, whose box has nobody in it and is closed again (O255; new content waits for an open box to
+# close), the tests write the same character's file as a person would, in a folder made then: Content packs says it is loaded. A slip in it (a key no such file has) is refused by name, and its
 # version before stays in use; a persona index of nobody's refuses the whole load, and the content before stays; that
 # one deleted, the folder loads again. The talk key then opens the chat box, and the prompt holds the words of the
 # version that loaded.
-HAND_KEYS = "1200:b,4500:b,4740:return,5400:escape"
+HAND_KEYS = "1200:b,1290:escape,4500:b,4740:return,5400:escape"
 HAND_REPORTS = "360,1140,1260,4440,4560,5460"
 HAND_FILE = ('schema = 1\nid = "p81100"\nrev = 1\nseen = [ { param = 81100, name_id = 1101, entity = 0, bar = 0 } ]\n'
              'identity = "%s"\n' % OWN_IDENTITY)
@@ -8505,8 +8515,8 @@ def check_graceui_hand(r):
     need(d.get("before") == 1, "the folder was done after the second press: %s" % d.get("before"), failures)
     keys = [int(e["qpc_ms"]) for e in r.events("FAKEGAME", "key_down") if e.get("key") == "0x42"]
     opened = [int(e["submitted_ms"]) for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"]
-    need(len(keys) == 2 and len(opened) == 1 and opened[0] >= keys[-1], "the talk key at %s, the box at %s" %
-         (keys, opened), failures)
+    need(len(keys) == len(opened) == 2 and all(o >= k for k, o in zip(keys, opened)), "the talk key at %s, the box at %s"
+         % (keys, opened), failures)
     failures += any_line(r, "ELDENNET", "content_load", why="files", ok=1, held=0)
     failures += any_line(r, "ELDENNET", "content_load", why="files", ok=1, held=1)
     failures += any_line(r, "ELDENNET", "content_load", why="files", ok=0)
@@ -15253,6 +15263,8 @@ def job_talk_flags(foes, stands, pictured, asked, answered, one, presses=7):
     need([r["flag"] for r in own] == asked and own == rows[-len(asked):] and
          foes.get("flags_asked") == len(rows) == 208 + len(asked),
          "the job's flags: %d of %d" % (len(own), len(rows)), failures)
+    # And those of a group that the full tree holds too (--full-tree: every 89th; package 59's talk is of the 11,701st).
+    answered = [f for f in asked if f in answered or f // 1000 % 89 == 0]
     need([r["flag"] for r in own if r.get("answered")] == answered, "answered: %s" % [
         r["flag"] for r in own if r.get("answered")], failures)
     need([(r["flag"], r["set_first"], r["changes_seen"]) for r in own if r.get("set_now")] == [(one, False, 1)] and

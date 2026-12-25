@@ -357,8 +357,14 @@ struct UiEvent {
     friend bool operator==(const BarkDropped&, const BarkDropped&) = default;
   };
 
+  // The line in the box changed under the player's hands: the overlay says so at most every 10 s, with nothing of what
+  // was typed, so that a box being written in never closes as an idle one (NPC §5.7).
+  struct Typing {
+    friend bool operator==(const Typing&, const Typing&) = default;
+  };
+
   // A default UiEvent is an OpenChat by the talk key, as a default Lifecycle is a DataReady.
-  std::variant<OpenChat, Submit, PageShown, Close, Skip, Choose, ChoiceClosed, BarkShown, BarkDropped> event;
+  std::variant<OpenChat, Submit, PageShown, Close, Skip, Choose, ChoiceClosed, BarkShown, BarkDropped, Typing> event;
 
   bool operator==(const UiEvent&) const = default;
 };
@@ -384,8 +390,8 @@ const char* to_string(BarkDrop v);      // late, offscreen
 // As the model client's messages (llm.hpp): every field under its own name, an absent optional as null; read strictly,
 // with a field left out keeping its default and anything else refused with ProtoError, naming the path and the
 // problem. A UiModel and a UiEvent also carry "version", which must be there and be kUiVersion; a UiEvent holds
-// exactly one of "open_chat", "submit", "page_shown", "close", "skip", "choose", "choice_closed", "bark_shown" and
-// "bark_dropped". A handle is an integer.
+// exactly one of "open_chat", "submit", "page_shown", "close", "skip", "choose", "choice_closed", "bark_shown",
+// "bark_dropped" and "typing". A handle is an integer.
 //
 //   {"version": 1, "page_shown": {"page": {"conv": 3, "reply": 2, "index": 0}, "t_ms": 81234}}
 
@@ -454,6 +460,8 @@ void to_json(nlohmann::json& j, const UiEvent::BarkShown& v);
 void from_json(const nlohmann::json& j, UiEvent::BarkShown& v);
 void to_json(nlohmann::json& j, const UiEvent::BarkDropped& v);
 void from_json(const nlohmann::json& j, UiEvent::BarkDropped& v);
+void to_json(nlohmann::json& j, const UiEvent::Typing& v);
+void from_json(const nlohmann::json& j, UiEvent::Typing& v);
 void to_json(nlohmann::json& j, const UiEvent& v);
 void from_json(const nlohmann::json& j, UiEvent& v);
 
