@@ -14794,8 +14794,9 @@ def job_festival(result, d, foes, pictured, folder):
 JOB_CASES = {
     "p63-blaidd": ("5", ["--talk-spans", "21,23,26,28", "--talk-lines", "--talk-who", "0,0", "--voice", "--prompt"], 4500,
                    job_behind("p63-blaidd", [2, 3], 1, 4)),
-    "p63-castle": ("5", ["--talk-spans", "21,23,26,28,36,38", "--talk-lines", "--talk-who", "0,1,2", "--voice", "--prompt"],
-                   5100, job_behind("p63-castle", [2, 3, 5], 3, 6)),
+    # (The fake game has two who speak: the first of them stands for Jerren as well.)
+    "p63-castle": ("5", ["--talk-spans", "21,23,26,28,36,38", "--talk-lines", "--talk-who", "0,1,0", "--voice", "--prompt"],
+                   5100, job_behind("p63-castle", [2, 3, 5], 2, 6)),
     # (The first near is the great foe; the sixth and the eighth are called in the fifteenth second.)
     "p63-radahn": ("5", ["--sets", "2", "--bar-span", "10,42,0", "--kill-at-s", "39", "--summon-span", "15,60",
                          "--summons-apart", "--near-off", "1,6,0,1,8,0,14,6,1,14,8,1", "--talk-spans", "46,48,51,53",
