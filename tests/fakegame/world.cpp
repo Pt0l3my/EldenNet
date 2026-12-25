@@ -1433,7 +1433,8 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           auto* book = static_cast<FG::PhraseBookImp*>(fg_get_phrases());
           const auto& struck = t.struck_at;
           if (record == nullptr && (talking || !struck.empty()) && book != nullptr) {
-            record = static_cast<char*>(fakegame::alloc_block(struck.empty() ? 0x500 : 0x800));
+            // Its last field, who struck the player, is past the block that the read-only rounds' cases were made with.
+            record = static_cast<char*>(fakegame::alloc_block(struck.empty() && t.talk_script.empty() ? 0x500 : 0x800));
             const std::uint64_t none = ~std::uint64_t{0};
             std::memcpy(record + 0x4C0, &none, sizeof none);
             std::memcpy(record + 0x4C8, &none, sizeof none);

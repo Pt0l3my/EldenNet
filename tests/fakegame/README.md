@@ -328,8 +328,12 @@ in the person's own words (O267), with the switch that hides nothing (`debug.gam
 third near character with the game's key (`--talk-spans`), whose talk says two lines, waits five seconds for a choice and
 says one line behind the first answer (`--talk-script`: from and to in seconds of the world, and the line's number). The
 lines' words come from a file of the test's (`ELDENNET_TEST_LINES`), in place of the reader of talk scripts and the game's
-tables. Each passage has to be asked for and ready before the game comes to it, then shown, told and kept; and no word of
-the game's lines or of the replies stands in eldennet.log. `launcher-eldennet-graceui-talk-real-start`: the first conversation from the real game's start, with the same cut table:
+tables. Each passage has to be asked for and ready before the game comes to it, then stand on the screen within a second and a
+half of the game's own line, be told and be kept, in the person's words; no word of the game's stands in any log, and none
+of the replies' in eldennet.log. `launcher-eldennet-graceui-talk-reader`: the same talk with
+the switch that only watches (`dry`) and the devkit's own reader beside the game, as the DLL starts it: it can't read this
+game, says why, is ended and not tried again, and the talk is the game's own. `launcher-eldennet-graceui-talk-real-start`:
+the first conversation from the real game's start, with the same cut table:
 nothing of the game's objects there for four seconds but the task hub, the characters, the HUD, the save's slot and the
 clock missing for the whole title, twenty seconds of it, and all there in the world (`--late-statics 240`). No group is
 turned off, no banner shown, the gate opens at the title, the log says when each group passed and each object came, and

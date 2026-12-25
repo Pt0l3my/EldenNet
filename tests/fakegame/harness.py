@@ -16,6 +16,7 @@ import argparse
 import bisect
 import collections
 import datetime
+import glob
 import hashlib
 import importlib.util
 import json
@@ -4385,8 +4386,8 @@ case("launcher-eldennet-graceui-talk-as-table", LGAME + ["--dll", "{eldennetdll}
 
 # The game's own talk in the person's own words (O267; proposal 0018; en-core's taken_lines.hpp), with the switch that
 # tries it without hiding anything ("after"): the player talks to the third near character with the game's own key, whose
-# talk says two lines, waits for a choice for five seconds, and says one line behind the first answer. The reader's
-# messages don't carry a talk's lines yet, so the DLL takes them from the tests' file (game_lines.cpp). What must be:
+# talk says two lines, waits for a choice for five seconds, and says one line behind the first answer. There is no script
+# of such a talk that the reader could read, so the DLL takes its lines from the tests' file (game_lines.cpp). What must be:
 # the first passage asked for as soon as the offer to talk stands, and ready when the talk begins; the second asked for
 # while the game waits for the choice; both told and kept; and not a word of the game's or of the replies in a log that
 # says it keeps none (O258's requests.log leaves the game's out).
@@ -4412,6 +4413,7 @@ def install_talk_taken(paths):
     with open(row, "w", encoding="utf-8") as f:
         f.write(text.replace("param = 81100", "param = 81300"))
     gal = os.path.join(paths["endir"], "gal")
+    shutil.copy2(source_path("gal", "ids.toml"), os.path.join(gal, "ids.toml"))  # what the statics' numbers mean
     bind_talk_record(gal)
     bind_offer(gal)
     place_statics(paths, more=(("talk_world", 1016, "PhraseBook"),))
@@ -4432,14 +4434,45 @@ def check_talk_taken(r):
     failures = []
     failures += any_line(r, "ELDENNET", "game_lines", what="known", chosen=0, lines=2, answers=2)
     failures += any_line(r, "ELDENNET", "game_lines", what="known", chosen=1, lines=1, answers=0)
-    talk = r.events("ELDENNET", "game_talk")
-    print("the game's talk: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in talk))
+    talk = [(e.get("what"), e.get("ok"), e.get("lines"), int(e.get("ms", "0")), int(e.get("t", "0")))
+            for e in r.events("ELDENNET", "game_talk")]
+    print("the game's talk: %s" % talk)
     print("the model server's count: %s" % asked)
-    return failures
+    # From the offer to the talk's end: each passage asked for and answered before the game came to it.
+    ended = next((i for i, e in enumerate(talk) if e[0] == "ended"), len(talk))
+    order = [e[0] for e in talk[:ended + 1]]
+    need(order[:5] == ["known", "asked", "answered", "begun", "met"] and order[-1] == "ended" and
+         order.count("asked") == 3 and order.count("answered") == 3 and order.count("chosen") == 1,
+         "the talk's steps: %s" % order, failures)
+    need(all(e[1] == "1" for e in talk[:ended] if e[0] in ("answered", "chosen", "met")),
+         "a version failed, or the answer chosen wasn't known: %s" % talk, failures)
+    met = [e for e in talk if e[0] == "met"]
+    need([e[2] for e in met] == ["2", "1"], "the passages reached: %s" % met, failures)
+    need(met and met[0][3] > 3000 and met[-1][3] > 8000, "how long they stood ready: %s" % met, failures)
+    # Each on the screen after the game's own line, within a second and a half of its end: 8 s after the talk's
+    # beginning, and 19.
+    begun = next((e[4] for e in talk if e[0] == "begun"), 0)
+    shown = [int(e.get("t", "0")) - begun for e in r.events("ELDENNET", "chat") if e.get("what") == "page_shown"]
+    need(len(shown) == 2 and 7900 <= shown[0] <= 9500 and 18900 <= shown[1] <= 20500,
+         "their own words on the screen, from the talk's beginning: %s" % shown, failures)
+    # Kept in their own words, and told; the game's words in no log of ours, theirs in the archive's alone.
+    saves = glob.glob(os.path.join(r.paths["appdata"], "EldenNet", "saves", "*", "pt-*.sqlite"))
+    kept = store_query(saves[0], "SELECT text FROM events WHERE kind = 'NpcSaid' ORDER BY id") if len(saves) == 1 else saves
+    mine = ["".join(TAKEN_REPLIES[0]), TAKEN_REPLIES[1][0]]
+    need(kept == [(t,) for t in mine], "what the journey keeps: %s" % kept, failures)
+    logs = {}
+    for name in ("eldennet.log", "requests.log", "replies.log"):
+        with open(os.path.join(r.paths["appdata"], "EldenNet", "logs", name), encoding="utf-8") as f:
+            logs[name] = f.read()
+    for text in [t for _, t in TAKEN_LINES] + TAKEN_ANSWERS:
+        need(not any(text.rstrip(".") in log for log in logs.values()), "the game's words in a log: %s" % text, failures)
+    for text in mine:
+        need(text.split(". ")[0] not in logs["eldennet.log"], "a reply in eldennet.log: %s" % text, failures)
+    return failures + en_log_is_clean(r)
 
 
 case("launcher-eldennet-graceui-talk-taken", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
+     game("--d3d12", "--calm", "--near-ring", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
           "--talk-who", "0", "--talk-spans", TAKEN_TALK[0], "--talk-script", TAKEN_TALK[1],
           "--grace-report", "600,1500,1700,1900,2300,2500", frames=3000),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
@@ -4448,6 +4481,47 @@ case("launcher-eldennet-graceui-talk-taken", LGAME + ["--dll", "{eldennetdll}", 
                               then=install_talk_taken), check=check_talk_taken,
      what="The game's own talk in the person's own words (O267), with nothing hidden: two lines, a choice and the line "
           "behind the answer taken, each passage made before the game comes to it, shown, told and kept")
+
+
+# The same talk with the switch that only watches ("dry"), and the devkit's own reader beside the game as the DLL starts
+# it: in the world it is started once and asked to open the game it stands beside. This one is no game that it knows, so
+# it says why and is ended, and isn't tried again; the talk goes on as the game made it, and nothing of ours is asked of
+# a model or shown.
+def install_talk_reader(paths):
+    install_talk_taken(paths)
+    shutil.copy2(paths["devkit_child"], os.path.join(paths["endir"], "eldennet-devkit.exe"))
+
+
+def check_talk_reader(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    asked = server.snapshot() if server is not None else {}
+    if server is not None:
+        server.close()
+    failures = []
+    reader = [e for e in r.events("ELDENNET", "game_lines") if e.get("what") == "reader"]
+    print("the reader: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in reader))
+    print("the model server's count: %s" % asked)
+    need([(e.get("does"), e.get("how")) for e in reader] == [("started", "ok"), ("stopped", "not_found")],
+         "the reader's steps: %s" % reader, failures)
+    failures += any_line(r, "ELDENNET", "game_lines", what="unknown", lines=0, answers=0)
+    failures += any_line(r, "ELDENNET", "game_lines", what="words", state="off")  # the fake game's table has none
+    talk = [(e.get("what"), e.get("ok"), e.get("lines")) for e in r.events("ELDENNET", "game_talk")]
+    need(not any(what in ("asked", "answered") or (what == "met" and ok == "1") for what, ok, _ in talk),
+         "a talk was taken over without its lines: %s" % talk, failures)
+    need([what for what, _, _ in talk if what in ("begun", "ended")] == ["begun", "ended"], "the talk: %s" % talk, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-talk-reader", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--near-ring", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
+          "--talk-who", "0", "--talk-spans", TAKEN_TALK[0], "--talk-script", TAKEN_TALK[1],
+          "--grace-report", "600,1500,1700,1900,2300,2500", frames=3000),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "devkit_child"), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS.replace("debug = { ", 'debug = { game_talk = "dry", '), probe=True,
+                              then=install_talk_reader), check=check_talk_reader,
+     what="The reader of the game's talk scripts beside a game that it can't read (O267): started once in the world, "
+          "ended with its reason, and the talk untouched")
 
 
 # A companion with no body (O242; en-core's companions.hpp): the test persona bound to no character at all, there by its

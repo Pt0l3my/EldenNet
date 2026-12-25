@@ -142,6 +142,7 @@ void ErBackend::read_talk(const GameThread& gt) {
     talk_tries_ = 0;
     talk_busy_ = talk_at_ < talk_ask_.ids.size();
   };
+  if (!talk_) talk_off(TalkWordsSeen::State::Off, ParamMiss::None, TextMiss::None, 0);
   const bool off = !talk_ || !book_.live(Group::Text) || !book_.live(Group::Params);
   if (!off) {
     // Until the names have passed their own tests in this world a table may be one that the game is still filling.
