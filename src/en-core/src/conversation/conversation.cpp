@@ -618,7 +618,6 @@ struct Conversation::Impl {
     }
     for (const std::string& line : ctx.scene.just_now) note_line(line);
     if (st == nullptr || model == nullptr || fs == nullptr || !k->world.have_frame) return;
-    if (cast()->persona(conv->persona).shut_in(stage_of(conv->persona))) return;  // no news comes to it (O252)
     NewsRecord rec;
     if (const auto f = st->facts().find(conv->persona_id); f != st->facts().end()) {
       for (const auto& [item, word] : fact_pairs(f->second, fact::kWorldSeen)) {

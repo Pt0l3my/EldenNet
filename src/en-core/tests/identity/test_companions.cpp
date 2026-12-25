@@ -719,4 +719,6 @@ TEST_CASE("companions through the core: one shut in has learned nothing since th
   const std::string prompt = asked(r, "What do you say?");
   CHECK(prompt.find("\"Yes, I am listening.\"") != std::string::npos);  // she remembers the talk
   CHECK(prompt.find("Since you last spoke with the Tarnished, you have learned") == std::string::npos);
+  CHECK(prompt.find("In the land, you have heard") == std::string::npos);
+  CHECK(prompt.find("is dead") == std::string::npos);  // nor in what she knows of the lore
 }
