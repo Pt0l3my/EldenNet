@@ -55,7 +55,7 @@ id      = "service"
 block   = "self"
 when    = ["since('attendant') && !since('at_queens_door')"]
 spoiler = 1
-text    = "The Tarnished won your things back, and you have taken service with them as a seamster. You set up wherever they stop to rest, and are glad of the work."
+text    = "A fine hand with a needle is what you have to give, and you mean to be this Tarnished's own seamster. You are glad of any work they bring you."
 
 # The golden needle, and the wish it wakes (level 2), while it is his road.
 [[segment]]

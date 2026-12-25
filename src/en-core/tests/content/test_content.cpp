@@ -157,10 +157,10 @@ TEST_CASE("Boc, a draft (S14.1.b): his persona loads with the shipped content, b
   CHECK(boc->state_at(0) == Conscious::Awake);
   std::vector<std::string> ids;
   for (const PersonaStage& st : boc->stages) ids.push_back(st.id);
-  CHECK(ids == std::vector<std::string>{"hiding", "collapsed", "in_liurnia", "attendant", "gold_needle", "told_beautiful",
+  CHECK(ids == std::vector<std::string>{"hiding", "collapsed", "things_back", "attendant", "gold_needle", "told_beautiful",
                                         "reborn", "at_queens_door"});
   CHECK(boc->state_at(1) == Conscious::Unknown);  // whether he can talk in the cave is owed (NPC §3.6)
-  CHECK(boc->state_at(2) == Conscious::Awake);    // and his wait by the lake sets it again
+  CHECK(boc->state_at(2) == Conscious::Awake);    // and his things given back set it again
   for (std::size_t i = 1; i < boc->stages.size(); ++i) CHECK_MESSAGE(boc->stages[i].shows, boc->stages[i].id);
   // The title reaches the record the renderer reads; the name never does (the game's, or the fallback, is passed).
   const nlohmann::json r = boc->resolved(0);
