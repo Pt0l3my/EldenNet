@@ -41,8 +41,8 @@ namespace fs = std::filesystem;
 [[nodiscard]] std::string local_stamp();  // YYYYMMDD-HHMMSS, local time
 
 // The launcher's lines: "LAUNCHER <event> key=value … t=<ms>", to standard output when there is one (a console, or a
-// pipe as under the tests) and to launcher.log. They hold numbers and fixed words only: never a path, a user name or
-// an id (PV rules).
+// pipe as under the tests) and to launcher.log, where each opens with its date and time (log_stamp.hpp). They hold
+// numbers and fixed words only: never a path, a user name or an id (PV rules).
 // Since spike.10 (WHY§290) launcher.log is written first and the console by a thread of its own, through a bounded
 // queue that drops lines rather than wait (lines.hpp), with QuickEdit off for the launcher's console; close_output, at
 // the end, waits a second at most for the console, notes in the log how many lines it was given and dropped, and

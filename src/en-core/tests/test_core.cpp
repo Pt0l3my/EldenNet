@@ -200,11 +200,12 @@ TEST_CASE("a world read well and a gate that never opens for readings lost: stil
   Session s;
   s.to_title();
   CHECK_FALSE(s.to_world().state.waits_long);
-  // Every fourth reading is lost, so the next one carries the gap and the gate's five seconds begin again.
+  // Every fourth reading comes after more than a second of lost ones: it carries the gap, too long a time went unseen,
+  // and the gate's five seconds begin again.
   Outputs o;
   const Mono from = s.t - 250;  // the world's first reading, of the two that to_world() makes
   for (int i = 0; s.t < from + kWaitsLongMs + 1000; ++i) {
-    auto w = world(s.t + 250);
+    auto w = world(s.t + (i % 4 == 0 ? 1250 : 250));
     w.gap = i % 4 == 0;
     o = s.snap(w);
     CHECK_FALSE(o.state.gate_open);

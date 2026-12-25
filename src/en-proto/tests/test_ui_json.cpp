@@ -208,6 +208,7 @@ TEST_CASE("every event kind round-trips with its version, and holds exactly one 
   CHECK(json(event_of(UiEvent::Close{CloseReason::NotNow, "", "a menu is open"}))["close"]["reason"] == "not_now");
   CHECK(read_json<UiEvent>(R"({"version": 1, "skip": {}})") == event_of(UiEvent::Skip{}));
   CHECK(read_json<UiEvent>(R"({"version": 1, "submit": {"text": "Hello."}})") == event_of(UiEvent::Submit{"Hello."}));
+  round_trip(event_of(UiEvent::Submit{"Hello.", "wren", true}));  // sent from a box that goes with it
 }
 
 TEST_CASE("a field left out keeps its default") {

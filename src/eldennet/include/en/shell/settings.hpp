@@ -53,6 +53,7 @@ struct ChatBoxSettings {
   std::uint8_t text_size = 1;  // chat.text_size: 0 small, 1 medium, 2 large
   std::uint32_t opacity = 80;  // chat.opacity: per cent, the ground's
   bool times = true;           // chat.times: each line's time
+  bool stay = false;           // chat.stay: open after a line is sent
   // Where the player left the box (proposal 0012 §3.9): its centre's fractions of the screen, used on a free axis, and
   // the edge or centre line it is attached to on each axis (kChatAttachX's and kChatAttachY's indices, BoxStyle's
   // AttachX and AttachY). Kept, not shown on the page; Reset place and size puts them back.

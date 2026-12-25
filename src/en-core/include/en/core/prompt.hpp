@@ -1,9 +1,9 @@
 #pragma once
 // The dialogue prompt, part A's (NPC §7.1 to §7.3; DESIGN §8.3): one exchange's messages, rendered by en-prompt from
 // the content pack's templates (prompts/dialogue/, the registers, the world frame) and what the conversation hands
-// over, with the cache marks on their parts (cache A after block 1, one after block 5, B after block 5b). A render
-// resolves every name or fails, and a failed render sends nothing: the conversation takes the path of a failed request
-// (NPC §7.1, the "…" page, §6.2). Records enter as quoted data, never as template source.
+// over, with the cache marks on their parts (one after block 5, B after block 5b). A render resolves every name or
+// fails, and a failed render sends nothing: the conversation takes the path of a failed request (NPC
+// §7.1, the "…" page, §6.2). Records enter as quoted data, never as template source.
 //
 // Part A implements PromptRenderer in src/prompt/, on en-prompt's MemorySource over the templates the content loader
 // read (en-core does no I/O; ARCH §2.3); stubs.hpp has a trivial stub. A context field may be added with a default that

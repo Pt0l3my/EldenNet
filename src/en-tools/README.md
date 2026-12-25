@@ -528,8 +528,10 @@ reading and checking it was nearly all of a run's time, and the sets are made of
 
 A scenario (`tests/scenarios/talk/*.toml`, `lib/eval_run.hpp` has its schema) names its persona, its overrides, its
 script and recording, one invented character (its NpcParam row, distance, bearing; the clock and the subtitles), and
-its steps from when the world is ready and the observer allows chat: `open`, `say`, `wait`, `esc`, `skip`, `move`,
-`flags`, `restart` (a fresh core with the same content and flag state: a first meeting again, with no earlier lines)
+its steps from when the world is ready and the observer allows chat: `open`, `say` (with `leaves = true` the box goes
+with the line, as in the game; otherwise it stays, and has the whole reply at its first page), `wait`, `esc`, `skip`,
+`move`, `flags`, `restart` (a fresh core with the same content and flag state: a first meeting again, with no earlier
+lines)
 and `expect`, whose fields (the state, the box, the lines, the "…" pages, the deflections, the regenerations and
 the requests cancelled so far, the last ending, the last reply's text, a toast that went up, and texts the last
 dialogue request's messages hold or lack, `prompt_has` and `prompt_lacks`, and the reply attempts whose "Name:" the

@@ -109,13 +109,19 @@ do = "expect"
 prompt_has = ["[The Tarnished, as you know them]", "They told you their name is Wren.",
   "The Tarnished told you (their word only, not proof):\n- They mean to take the castle on the cliffs, or so they say."]
 
+# The box goes with the line, as in the game, so the reply is kept page by page as it shows: the oracle's T1 cuts
+# between the two. The talk key brings the box back for Esc.
 [[step]]
 do = "say"
 text = "Thought you should hear it from me."
+leaves = true
 
 [[step]]
 do = "wait"
 ms = 7000
+
+[[step]]
+do = "open"
 
 [[step]]
 do = "esc"

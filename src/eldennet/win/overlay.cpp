@@ -255,6 +255,7 @@ en::overlay::surfaces::BoxStyle box_style(const en::shell::ChatBoxSettings& c) n
   b.text = static_cast<en::overlay::surfaces::TextSize>(c.text_size);
   b.opacity_pct = c.opacity;
   b.times = c.times;
+  b.stay = c.stay;
   b.x = c.x;  // where the player left it (§3.9)
   b.y = c.y;
   b.attach_x = static_cast<en::overlay::surfaces::AttachX>(c.attach_x);
@@ -517,9 +518,9 @@ bool chat_edit(en::shell::ChatBoxSettings& c, const en::shell::SettingsEdit& e) 
   if (e.key == "chat.width") return whole(en::shell::kChatWidth, c.width);
   if (e.key == "chat.rows") return whole(en::shell::kChatRows, c.rows);
   if (e.key == "chat.opacity") return whole(en::shell::kChatOpacity, c.opacity);
-  if (e.key == "chat.times") {
+  if (e.key == "chat.times" || e.key == "chat.stay") {
     if (e.is_number || e.is_text) return false;
-    c.times = e.flag;
+    (e.key == "chat.times" ? c.times : c.stay) = e.flag;
     return true;
   }
   if (e.key == "chat.text_size" && e.is_text) {

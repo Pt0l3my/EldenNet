@@ -231,6 +231,12 @@ class Reply final : public ReplyPager {
     return s;
   }
 
+  [[nodiscard]] std::string rest() const override {
+    std::string out;
+    for (const std::string& piece : queue_) out = joined(out, piece);
+    return out;
+  }
+
  private:
   std::uint16_t cap_;
   std::deque<std::string> queue_;  // sentences, or the rest of one, waiting for a page

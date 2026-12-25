@@ -465,6 +465,7 @@ TEST_CASE("chat: typing: the talk key's character swallowed, the caret moves, En
   auto sent = find<proto::UiEvent::Submit>(ev);
   REQUIRE(sent);
   CHECK(sent->text == "Hello the");
+  CHECK(sent->leaves);  // the box goes with it (chat.stay off): the core's word, which the model brings
   // The line emptied: Enter again sends nothing.
   s.g.key(0x0D, false);
   s.g.key(0x0D, true);
@@ -475,6 +476,25 @@ TEST_CASE("chat: typing: the talk key's character swallowed, the caret moves, En
   auto pad = find<proto::UiEvent::Submit>(s.poll());
   REQUIRE(pad);
   CHECK(pad->text == "Yes");
+  CHECK(pad->leaves);
+  // chat.stay on: the box stays.
+  surfaces::BoxStyle stays;
+  stays.stay = true;
+  s.o->surfaces()->style(stays);
+  s.g.type("More");
+  s.g.pad(0x1000, false);
+  s.g.pad(0x1000, true);
+  pad = find<proto::UiEvent::Submit>(s.poll());
+  REQUIRE(pad);
+  CHECK_FALSE(pad->leaves);
+  // Shut by the model: the input goes back to the game at once, with nothing in the line.
+  proto::UiModel gone = open_box();
+  gone.chat.view = proto::BoxView::Closed;
+  s.now += 40;
+  const auto shut = find<proto::UiEvent::Close>(s.show(gone));
+  REQUIRE(shut);
+  CHECK(shut->reason == proto::CloseReason::Shut);
+  CHECK(shut->draft.empty());
 }
 
 TEST_CASE("chat: the history scrolled by PgUp, PgDn, End and the pad, drawn again each time; sending returns to the "
@@ -752,6 +772,28 @@ TEST_CASE("chat: the line keeps NPC §8.5's limit, and the kept draft is typed o
   sent = find<proto::UiEvent::Submit>(s.poll());
   REQUIRE(sent);
   CHECK(sent->text == "abcde");
+}
+
+TEST_CASE("chat: the box moves to another who hears, and the words being typed stay in it") {
+  Session s;
+  s.open();
+  s.g.type("Is the ford safe?");
+  s.g.key(0x0D, true);
+  s.now += 40;
+  REQUIRE(find<proto::UiEvent::Submit>(s.poll()));
+  s.g.type("And the");  // typed on while the listener is picked and the page up plays out
+  s.now += 40;
+  (void)s.poll();
+  std::string waited;
+  SUBCASE("alone") {}
+  SUBCASE("after a line that waited, which comes back in the box") { waited = "Will you mend my net?"; }
+  CHECK(s.show(open_box(2, waited)).empty());
+  s.g.type(" bridge?");
+  s.g.key(0x0D, true);
+  s.now += 40;
+  const auto sent = find<proto::UiEvent::Submit>(s.poll());
+  REQUIRE(sent);
+  CHECK(sent->text == (waited.empty() ? "" : waited + " ") + "And the bridge?");
 }
 
 TEST_CASE("chat: Esc closes with its draft and gives input back; nothing of the box's input outlives it") {

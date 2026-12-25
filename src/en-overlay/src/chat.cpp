@@ -567,16 +567,18 @@ void Surfaces::submit_line(std::vector<proto::UiEvent>& out) {
   const surfaces::Addressed to = surfaces::addressed(line, heard_names_);
   if (last_box_ && last_box_->callout) {
     out.emplace_back(proto::UiEvent::Submit{line});  // NPC §9.7: to the one called, whatever it starts with
+    // (its box goes with the line at any setting)
   } else if (to.who) {
     if (to.rest.empty()) return;  // a name alone says nothing
-    out.emplace_back(proto::UiEvent::Submit{std::string(to.rest), heard_keys_[*to.who]});
+    out.emplace_back(proto::UiEvent::Submit{std::string(to.rest), heard_keys_[*to.who], !style_.stay});
   } else if (const surfaces::Addressed gone = surfaces::addressed(line, known_names_); gone.who) {
     note_ = known_names_[*gone.who] + " cannot hear you now.";  // the line stays in the input
     note_at_ = editor_.edits();
     ++address_moves_;
     return;
   } else {
-    out.emplace_back(proto::UiEvent::Submit{line});  // no name the box knows: the line as typed, the rules' pick
+    // No name the box knows: the line as typed, the rules' pick.
+    out.emplace_back(proto::UiEvent::Submit{line, std::string(), !style_.stay});
   }
   editor_.clear();
   if (history_.back != 0) ++history_moves_;
@@ -1734,7 +1736,14 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       opening = !holding_ && !asked_;
       if (opening) hands_ = surfaces::BoxHands{pressed_ != 0 && now <= pressed_ + 1000 && !pressed_by_key_};
       if ((holding_ || away_) && box.conv != box_conv_) {
-        editor_.set(box.draft, box.max_chars, box.max_bytes);  // another conversation in the same box
+        // Another conversation in the same box: a line sent moved it to another who hears. What was being typed stays,
+        // after the line that waited behind that one, if any did.
+        std::string line = box.draft;
+        if (const std::string typed = box.callout ? std::string() : editor_.text(); !typed.empty()) {
+          if (!line.empty()) line += ' ';
+          line += typed;
+        }
+        editor_.set(line, box.max_chars, box.max_bytes);
         box_conv_ = box.conv;
       }
       if ((holding_ || away_) && box.returned != returned_) {

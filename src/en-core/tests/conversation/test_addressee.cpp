@@ -216,6 +216,118 @@ TEST_CASE("a line sent while a pick runs waits for it, though the page cut off c
   CHECK(said == std::vector<std::string>{"Go on.", "Will you mend my net?", "It is torn."});
 }
 
+TEST_CASE("the box closed before it moved to another stays closed: they answer, and it never opens by itself") {
+  for (const bool named : {true, false}) {
+    for (const proto::CloseReason why : {proto::CloseReason::Escape, proto::CloseReason::FocusLost}) {
+      CAPTURE(named);
+      CAPTURE(why == proto::CloseReason::Escape);
+      Rig r;
+      two(r);
+      r.say("Go on.");
+      r.picked("A");
+      r.delta("One. Two. ");
+      REQUIRE(r.page().has_value());
+      r.ui(proto::UiEvent{proto::UiEvent::Submit{"Will you mend my net?", named ? "wren" : ""}});
+      if (!named) {
+        r.say("It is torn.");  // waits behind the pick, which goes to another
+        r.picked("B");
+      }
+      REQUIRE(r.conv.partner() == "lantern_keeper");  // the page up plays out first
+      r.close(why, "And");
+      r.wait(3500);
+      REQUIRE(r.conv.partner() == "wren");
+      CHECK_FALSE(r.conv.box_open());
+      CHECK(r.of(Commit::Kind::PlayerSaid).back().text == "Will you mend my net?");
+      r.delta("I will. ");
+      r.finish();
+      r.wait(500);
+      REQUIRE(r.page().has_value());
+      CHECK(r.page()->text == "I will.");
+      r.wait(8000);
+      // Esc ends the talk once the answer has had its time, as with one partner; the game behind a window doesn't.
+      CHECK((r.conv.state() == ConvState::Closed) == (why == proto::CloseReason::Escape));
+      CHECK_FALSE(r.conv.box_open());
+      r.remove(kKeeper);
+      r.find(kWren)->dist_m = 2.0f;
+      r.find(kWren)->bearing_deg = 5.0f;
+      r.wait(4000);
+      r.open();  // what waited is in the box that the player opens
+      REQUIRE(r.conv.partner() == "wren");
+      CHECK(r.last.ui.chat.draft == (named ? "" : "It is torn."));
+    }
+  }
+}
+
+TEST_CASE("a line sent while the box moves to another waits in their box") {
+  Rig r;
+  two(r);
+  r.say("Go on.");
+  r.picked("A");
+  r.delta("One. Two. ");
+  REQUIRE(r.page().has_value());
+  SUBCASE("behind the one that moves it") {
+    r.ui(proto::UiEvent{proto::UiEvent::Submit{"Will you mend my net?", "wren"}});
+    REQUIRE(r.conv.partner() == "lantern_keeper");  // the page up plays out first
+    r.say("It is torn.");
+    r.say("Badly.");
+    r.wait(3500);
+    REQUIRE(r.conv.partner() == "wren");
+    CHECK(r.of(Commit::Kind::PlayerSaid).back().text == "Will you mend my net?");
+    CHECK(r.last.ui.chat.draft == "It is torn. Badly.");
+  }
+  SUBCASE("and one whose pick was still to come, before it") {
+    r.say("Is it far?");
+    REQUIRE(r.decision() != nullptr);
+    r.ui(proto::UiEvent{proto::UiEvent::Submit{"Will you mend my net?", "wren"}});
+    r.say("It is torn.");
+    r.picked("B");  // to the same one: the line with `@` goes all the same
+    r.wait(3500);
+    REQUIRE(r.conv.partner() == "wren");
+    CHECK(r.of(Commit::Kind::PlayerSaid).back().text == "Will you mend my net?");
+    CHECK(r.last.ui.chat.draft == "Is it far? It is torn.");
+  }
+}
+
+TEST_CASE("a box that goes with its line stays gone when the line moves to another, picked or named with `@`") {
+  Rig r;
+  two(r);
+  SUBCASE("picked") {
+    r.send("Will you mend my net?");
+    CHECK_FALSE(r.conv.box_open());
+    r.picked("B");
+  }
+  SUBCASE("named") { r.send("Will you mend my net?", "wren"); }
+  CHECK(r.ended == std::vector<EndReason>{EndReason::Retarget});
+  CHECK(r.conv.partner() == "wren");
+  CHECK_FALSE(r.conv.box_open());
+  const auto said = r.of(Commit::Kind::PlayerSaid);
+  REQUIRE(said.size() == 1);
+  CHECK(said[0].persona == "wren");
+  r.open();  // the keeper is still the nearest, as when the line went: the key goes on with the talk there is
+  CHECK(r.last.key->what == "again");
+  CHECK(r.conv.box_open());
+  CHECK(r.conv.partner() == "wren");
+}
+
+TEST_CASE("a box that went with its line: another aim than the one it went with speaks to them") {
+  Rig r;
+  two(r);
+  r.send("Stay well.", "lantern_keeper");
+  r.delta("And you. ");
+  r.finish();
+  r.wait(10000);
+  REQUIRE(r.conv.partner() == "lantern_keeper");
+  r.keeper(7.5f);  // the Tarnished has walked over to the other
+  for (proto::Chr& c : r.snap.chars) {
+    if (c.handle == kWren) c.dist_m = 1.5f, c.bearing_deg = 0.0f;
+  }
+  r.wait(3250);  // and stood there long enough for a greeting of the game's own
+  r.open();
+  CHECK(r.ended == std::vector<EndReason>{EndReason::Retarget});
+  CHECK(r.conv.partner() == "wren");
+  CHECK(r.conv.box_open());
+}
+
 TEST_CASE("the picking row is timed at the send, and the picked line keeps that time, moved or not (Grace's GR52)") {
   Rig r;
   two(r);

@@ -259,6 +259,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   Reader r(*context.record, persona);
   json p;
   p["identity"] = r.text("stage.identity");
+  // Whether that field gives a name itself ("You are …"); one that only describes gets the name before it (O254).
+  p["identity_names"] = p["identity"].is_string() && p["identity"].get_ref<const std::string&>().starts_with("You are ");
   p["title"] = r.text("title", true);  // O196: block 2 tells the model it is a title, not part of the name
   p["role"] = r.text("public.role", true);
   p["summary"] = r.text("public.summary");
@@ -557,7 +559,10 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
     for (std::size_t i = 0; i < kBlockCount; ++i) render_block(i);
     const auto assembled = [&] {
       std::vector<prompt::Message> all;
-      for (const auto& b : blocks) all.insert(all.end(), b.begin(), b.end());
+      for (const Block at : kPromptOrder) {
+        const std::vector<prompt::Message>& b = blocks[static_cast<std::size_t>(at)];
+        all.insert(all.end(), b.begin(), b.end());
+      }
       return prompt::merge_same_role(std::move(all));
     };
     PromptReport report;
