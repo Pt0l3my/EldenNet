@@ -122,7 +122,7 @@ mood = "rough, resigned"
 journey_title = "The burning"
 journey = "With the Erdtree alight and the hall burning, he said he had no wish to leave, and meant to end his days at his forge."
 [stages.self]                       # A9: the chains are gone with the fire
-what_they_are = "The Roundtable Hold's smith, his chains broken and he still at the forge: rough-spoken, short with words and tireless."
+what_they_are = "The Roundtable Hold's smith, at the forge still though his chains are broken: rough-spoken, short with words and tireless."
 appearance = "A smith at work at his anvil, his chains broken."
 seeks = ["Stay at his forge, and finish what he began"]
 

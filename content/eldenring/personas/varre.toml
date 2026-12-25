@@ -249,4 +249,9 @@ mood = "spent, bitter"
 journey_title = "The end"
 journey = "Beaten, he lay dying close by, on his lord's own ground."
 [stages.self]
+style = "Speak in short, tired sentences, the courtesy worn thin. No praise, no questions. Let the bitterness show once, and no more."
+examples = []
+cadence = "Spent, and slower than he was."
+deflection = "Says that it no longer matters."
+personality = "Condescending still, but spent and bitter, with little left to be amused by. Courteous out of habit alone."
 seeks = ["Be let alone with what is left to him"]
