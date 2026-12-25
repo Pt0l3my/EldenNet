@@ -3286,6 +3286,14 @@ system layer alone, a function to call in `sys/register.cpp` alone, and nothing 
 `Interlocked` call; what a `std::memcpy` writes is then always a buffer of ours, for no other pointer into the game
 exists.
 
+**`tidy-pure` and `tidy-win`, as built** (2026-12-25, WHY§1914): one configuration, `.clang-tidy`, for every module, run
+by hand with `tools/tidy/tidy.py`, over everything or over what a change touched. One tree is enough for both stages: the
+clang-cl build's, only configured, which holds every source that ships. No finding stands. The configuration says which
+checks it leaves out and why. `bugprone-unchecked-optional-access` (§2.4) and the analyzer cost minutes a file and speak
+mostly of what a caller holds, so `--deep` runs them for a person to read. Of §2.4's arithmetic, a number that loses its
+upper part without a cast is an error of every Clang build of the DLL's modules (`en_dll_module`). Unchecked indexing is
+left to review: no check tells an index that was looked at before from one that was not.
+
 ### 12.2 Test types
 
 | Type | Modules | Examples |

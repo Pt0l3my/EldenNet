@@ -1147,8 +1147,9 @@ the last trimmed first. `kb.groups` gives a template the three groups in this or
   folder>...`: the devkit reads the English text tables of the install itself, so no export is needed, and each file of
   ours is read as a plain run of words, its comments and Markdown too, so the research notes can be asked about as well.
   Its report says where six words on end or more of ours stand in a text of the game: our file, the line, the word it
-  begins at, how many, in how many texts, and whether it is one of them from end to end, as a name is. It holds no word
-  of either, nor which text of the game it was. The skeletons of steps 1 to 3 were never built: Lore's notes and sheets
+  begins at, how many, in how many texts, whether it is one of them from end to end, and whether that one reads as a name
+  (one line of ten words at most, with no mark at its end); a copy of a short line that somebody says is no name. It
+  holds no word of either, nor which text of the game it was. The skeletons of steps 1 to 3 were never built: Lore's notes and sheets
   took their place (O194).
 
 ---

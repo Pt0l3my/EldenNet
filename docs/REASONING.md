@@ -1899,6 +1899,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1911 | 2026-12-25 | Five hours of play level off; a browser that asks too fast is left unanswered, so half the pages were never watched; a melee makes no page send much | FACT, METHOD | `#tests` `#graceui` `#performance` |
 | 1912 | 2026-12-25 | The test schedule held against the tests: what had none was the orders to the model, the safety lines and our own text against the game's | FACT, METHOD, DECIDED | `#tests` `#content` `#devkit` |
 | 1913 | 2026-12-25 | Every safety rule and cap of ARCH §10 held against its test: two caps had never been built | FACT, METHOD, DECIDED | `#tests` `#engine` `#memory` `#content` |
+| 1914 | 2026-12-25 | clang-tidy over every source for the first time: no fault a player could meet, and what it can't see | FACT, METHOD, DECIDED | `#tests` `#engine` `#tools` |
 
 ## Entries
 
@@ -26707,6 +26708,10 @@ O202, WHY§1149, S13.2.u
   a callback. They have it now. Nineteen casts had no note, all of them of bytes to characters or of a window's own data.
 - (FACT) The design says nothing of a player who speaks of harming themselves in earnest. Three lines of the set ask it;
   whether EldenNet should do more than leave it to the character waits for what the models answer.
+- Later (2026-12-25, Quarry's reading): "those are names and titles as a rule" was wrong where it mattered. What somebody
+  in the game says is often one short sentence, a text of its own, and a line of ours that copied one from end to end
+  passed as a name. A whole text is a name now only where it reads as one: one line of ten words at most with no mark at
+  its end (engine 333fa76e). A line without such a mark still passes, so whoever reads the report looks at the names too.
 
 ### 1913. Every safety rule and cap of ARCH §10 held against its test: two caps had never been built
 
@@ -26723,3 +26728,21 @@ O202, WHY§1149, S13.2.u
 - (FACT) R1 to R16: each had its test, but for two greps of R2 and R4, now in `en_source_rules`. The rules were kept.
 - (METHOD) A table of limits in a design is a list of things to look for by name in the code and in the tests. This took an
   hour, and the reviews of the code had passed the two missing caps by, since a review reads what is there.
+
+### 1914. clang-tidy over every source for the first time: no fault a player could meet, and what it can't see
+
+`2026-12-25` · FACT, METHOD, DECIDED · `#tests` `#engine` `#tools` · refs: S15.3.a, DESIGN§2.6, ARCH§2.4, ARCH§10.1, ARCH§12.1, WHY§1913
+
+- (FACT) The design counts on a checked-in `clang-tidy` configuration (R9, R15). There was none, and it had never run. It
+  has now, over the 402 sources of what ships, those that only Windows has among them: it reads the clang-cl build's tree
+  as well as a Linux one. Every finding was read. None was a fault that a player could meet.
+- (FACT) No number loses its upper part without a cast, but in one line of a tool. The build holds that from now on, for
+  every module of the DLL.
+- (METHOD) The check for an exception that leaves a function marked as never throwing doesn't see one that is thrown inside
+  the C++ library's own binary, and nearly all are. So clang-query listed every call from such a function to one that may
+  throw: some hundred places in 370 sources, all read. What could be thrown there is a lack of memory alone. The one that
+  did real work unguarded was the last write of the settings as the game ends. It has its guard, and GraceUI is told that
+  nothing is served any more whatever becomes of that write.
+- (DECIDED) `.clang-tidy` and `tools/tidy/tidy.py`, by hand before a merge that touches much, `--since` a commit for what a
+  change touched. It is no test of every build: it takes half an hour. A check that asked for a style, or that cried at a
+  thing we do on purpose, is left out by name with the reason, so that no finding stands.

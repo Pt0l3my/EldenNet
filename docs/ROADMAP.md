@@ -5393,6 +5393,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (engine 0c13a8d1, WHY§1912, WHY§1913): DESIGN §16.3's schedule and ARCH §10's rules and caps were held
     against the tests that exist, and what was missing is built: a set of orders and safety lines for the owner's
     models, our own text against the game's (`devkit words`), the source rules for every module, and two caps.
+    And clang-tidy, which the design counts on, has read every source for the first time (WHY§1914): no fault that a
+    player could meet; from now on it is a command with a checked-in configuration.
 - b GraceUI in game: the close matrix, the Steam Deck and HDR, the ABI and handshake tests, pairing
   - needs: S15.2
   - refs: GraceUI:DESIGN§10
@@ -5448,6 +5450,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     and mouse only (2026-11-22, WHY§350).
     Later (2026-12-25, WHY§1826, WHY§1827): the pages walked by the four directions outside the game, every stop reached
     but one, which GraceUI mends; two texts cut on the Deck's screen are shorter, and every change is held to that screen.
+    Since GraceUI 0.2.172 that walk is one of the page tests: every page, in every state of the game, on both screens and
+    at both sizes, with every stop in reach.
     Later (2026-12-24): GraceUI's own audit of names, roles and contrast went over EldenNet's pages in the browser with
     every tab, fold and member open, in six states of the game and with Developer views on. It found one thing, which is
     GraceUI's and was given to it: two forms of one command on a page share their fields' ids, so a press on the second
