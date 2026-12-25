@@ -398,6 +398,12 @@ messages::Answer Reader::reply(const messages::Image& question) {
   return out;
 }
 
+// Which steps of the game's scripts speak, and what they ask before a line, isn't known yet (0013 §20.9): so nothing is
+// told, and nothing guessed.
+messages::Answer Reader::reply(const messages::Lines& question) {
+  return messages::Fault{question.id, Outcome::Unsupported};
+}
+
 messages::Answer Reader::answer(const messages::Question& question) {
   const messages::Fault failed{messages::id_of(question), Outcome::Failed};
   try {

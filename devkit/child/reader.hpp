@@ -81,6 +81,7 @@ class Reader {
   [[nodiscard]] messages::Answer reply(const messages::Packs& question);
   [[nodiscard]] messages::Answer reply(const messages::Pack& question);
   [[nodiscard]] messages::Answer reply(const messages::Image& question);
+  [[nodiscard]] messages::Answer reply(const messages::Lines& question);
 
   PlayerGame game_;
   std::optional<Drawn> drawn_;

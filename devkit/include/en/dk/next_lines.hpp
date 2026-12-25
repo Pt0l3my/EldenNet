@@ -1,0 +1,138 @@
+#pragma once
+// The lines that a talk would say next (proposal 0013 §20; O256): one way through a talk script, with the flags as they
+// stand, somebody near who opens the talk and hears it out. A TRIAL on invented scripts: no program of EldenNet's holds
+// it. The library runs it to count why it stops on the game's own scripts, and for nothing else (en/dk/talk_count.hpp).
+//
+// It says what comes next only while it knows: where a branch asks something that it has no answer to, or a step waits
+// for what only the game or an event does, it halts there and says why. It never takes a way because that is the
+// likely one. What it says is places in the script, and nothing is written: flags that the script sets on the way hold
+// for the run alone.
+//
+// How a script runs is a lead, borne out by no game: every machine that is out looks at its branches once a step, the one
+// that called before the one it called; the first branch that holds is taken; a machine that is called begins after the
+// calls beside it; one whose caller goes on is dropped.
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <optional>
+#include <set>
+#include <utility>
+#include <vector>
+
+#include "en/dk/talk.hpp"
+
+namespace en::dk {
+
+// Something a script asks the game that is no flag, by the question's number, and what it is answered with.
+struct TalkAnswer {
+  std::int64_t question = 0;
+  std::int64_t with = 0;
+  bool once = false;  // for what the player does, such as the talk's key: when it is asked again, the talk is over
+};
+
+// Something a script asks that goes on by itself: how long it has been in the state it is in. When nothing else goes on,
+// time passes until one of these is what it is waited for.
+struct TalkClock {
+  std::int64_t question = 0;
+  double each_second = 1;  // 1 for one that counts seconds
+};
+
+// How the scripts let the player choose: calls put the answers up one by one, and later the script asks which was chosen.
+// A list begun after that question was asked is another choice.
+struct TalkChoice {
+  std::int64_t question = 0;                 // what asks which was chosen
+  std::int32_t offers_bank = 0, offers = 0;  // the call that puts an answer up: its number, then its text's
+  std::int32_t clears = 0;                   // of the same bank, the call that takes them all down; 0: none is known
+  std::vector<std::int64_t> always;          // the answers, where the call is one that asks and names none itself
+};
+
+struct TalkNow {
+  std::function<std::optional<bool>(std::uint32_t)> flag;  // whether it is set; none: not known
+  std::vector<TalkAnswer> answers;
+  std::vector<TalkClock> clocks;
+  std::int32_t says_bank = 0, says_kind = 0;  // the call that speaks: its first number is the line's
+  // The bank whose calls are done only when their first number holds, and are else those of the common bank with the
+  // numbers behind it; 0: none is known.
+  std::int32_t if_bank = 0;
+  std::vector<TalkChoice> choices;
+  std::vector<std::int64_t> chosen;  // what the player answers, one choice after another; the first without one halts it
+};
+
+struct NextLine {
+  std::uint32_t call = 0;              // in talk.calls()
+  std::optional<std::int64_t> number;  // for the caller alone, in memory: none where the script reckons it from
+                                       // something that isn't known
+  friend bool operator==(const NextLine&, const NextLine&) = default;
+};
+
+// An answer that the player may choose, in the order the script puts them up.
+struct TalkOffer {
+  std::int64_t answer = 0;
+  std::uint32_t call = 0;            // in talk.calls()
+  std::optional<std::int64_t> text;  // the number of what it says, as a line's: in memory alone
+  friend bool operator==(const TalkOffer&, const TalkOffer&) = default;
+};
+
+enum class TalkHalt : std::uint8_t {
+  Over,     // the first machine came to its end
+  Again,    // it asks for what the player does once more: the talk that would be held now is over
+  Round,    // it came to where it was before, with nothing changed since
+  Waits,    // no branch holds, and nothing that the script does by itself changes that
+  Asks,     // a branch asks something that there is no answer to: `asks` is the question's number
+  Flag,     // a branch asks a flag whose value isn't known: `asks` is the flag
+  Unclear,  // the script does what isn't read here, and what it does next isn't known: `asks` is a TalkUnclear, or the
+            // byte (128 and more) that put something not known into the words
+  Odd,      // words that don't come out: `asks` is the byte at which they stop
+  TooLong,
+  Choice,  // it asks which answer was chosen, and none was given: `offered` are those on the list
+};
+
+enum class TalkUnclear : std::uint8_t {
+  Words = 1,  // words that come to something not known
+  Held,       // a branch held and led nowhere, and one after it holds too
+  Astray,     // a way to a state that isn't of the same machine
+  Empty,      // a machine without a state
+  Flag,       // which flag is set, or to what, isn't known
+  NoMachine,  // a call of a machine that isn't there
+  Called,     // a machine called where none is looked for, or a second one at once
+  Offer,      // an answer whose number isn't known
+};
+
+struct NextLines {
+  std::vector<NextLine> lines;  // in order, as far as they are known
+  TalkHalt why = TalkHalt::Over;
+  std::uint32_t state = Talk::kNone;  // in talk.states(): where it halts
+  std::int64_t asks = 0;
+  double seconds = 0;  // that passed while nothing else went on
+  std::vector<TalkOffer> offered;           // with Choice alone
+  std::uint32_t steps = 0;                  // ways taken from one state to another
+  std::uint64_t work = 0;                   // bytes of words worked out
+  std::map<std::uint32_t, bool> set;        // the flags that the script set or cleared on the way
+  std::set<std::int64_t> answered;          // the questions that an answer was given to
+  std::map<std::pair<std::int32_t, std::int32_t>, std::uint32_t> passed;  // calls that aren't read, by bank and kind
+};
+
+struct NextLineLimits {
+  std::uint32_t max_steps = 4'096;
+  std::uint32_t max_lines = 256;
+  std::uint32_t max_depth = 24;          // machines called by one another
+  std::uint64_t max_work = 20'000'000;   // bytes of words worked out: well below a second
+};
+
+// Begins with the first machine that no other calls.
+[[nodiscard]] NextLines next_lines(const Talk& talk, const TalkNow& now, const NextLineLimits& limits = {});
+
+// The same, and behind the choice that it halts at the lines of each answer, up to the next choice or the end.
+struct NextPassages {
+  struct Behind {
+    TalkOffer answer;
+    NextLines then;          // from the talk's beginning
+    std::uint32_t from = 0;  // of `then.lines`, the first behind the answer
+  };
+  NextLines first;
+  std::vector<Behind> behind;  // one for each answer on the list; empty where it halts at anything else
+};
+// The limit on work holds for all of them together.
+[[nodiscard]] NextPassages next_passages(const Talk& talk, const TalkNow& now, const NextLineLimits& limits = {});
+
+}  // namespace en::dk

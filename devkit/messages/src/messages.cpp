@@ -1,5 +1,6 @@
 #include "en/dk/messages.hpp"
 
+#include <algorithm>
 #include <limits>
 #include <span>
 #include <type_traits>
@@ -31,6 +32,9 @@ constexpr std::array<std::string_view, 11> kFormats = {"other", "bc1", "bc2",   
 constexpr std::array<std::string_view, 3> kHas = {"no_number", "no_text", "text"};
 constexpr std::array<std::string_view, kParts> kPartNames = {"masks", "tiles",     "tile", "items",
                                                              "menus", "placement", "model"};
+constexpr std::array<std::string_view, 3> kOf = {"unknown", "silent", "talk"};
+constexpr std::array<std::string_view, 10> kWhy = {"over", "again",   "round", "waits",    "asks",
+                                                   "flag", "unclear", "odd",   "too_long", "choice"};
 constexpr std::array<std::string_view, 7> kBroken = {"head_length", "body_length", "not_ours", "word",
                                                      "fields",      "range",       "body"};
 
@@ -64,13 +68,13 @@ class Fields {
     return whole(next(name), least, most);
   }
   std::int32_t below_zero_too(const char* name) { return either_sign(next(name)); }
-  std::optional<std::int32_t> perhaps(const char* name) {
-    const json* const v = next(name);
+  std::optional<std::int32_t> perhaps(const char* name) { return perhaps(next(name)); }
+  std::optional<std::int32_t> perhaps(const json* v) {
     if (v != nullptr && v->is_null()) return std::nullopt;
     return either_sign(v);
   }
-  std::optional<std::uint32_t> perhaps_number(const char* name) {
-    const json* const v = next(name);
+  std::optional<std::uint32_t> perhaps_number(const char* name) { return perhaps_number(next(name)); }
+  std::optional<std::uint32_t> perhaps_number(const json* v) {
     if (v != nullptr && v->is_null()) return std::nullopt;
     return whole(v, 0, kMost32);
   }
@@ -84,6 +88,22 @@ class Fields {
     std::vector<std::uint32_t> out;
     if (v == nullptr || !v->is_array() || v->size() != length) return wrong(Broken::Fields), out;
     for (const json& one : *v) out.push_back(whole(&one, 0, most));
+    return out;
+  }
+  // A list with at most so many entries; none where it is anything else.
+  const json* up_to(const json* v, std::size_t most) {
+    if (v == nullptr || !v->is_array()) return wrong(Broken::Fields), nullptr;
+    if (v->size() > most) return wrong(Broken::Range), nullptr;
+    return v;
+  }
+  std::vector<std::uint32_t> numbers(const json* v, std::size_t length, std::uint32_t most, bool rising) {
+    std::vector<std::uint32_t> out;
+    if (up_to(v, length) == nullptr) return out;
+    for (const json& one : *v) {
+      const std::uint32_t n = whole(&one, 1, most);
+      if (rising && !out.empty() && n <= out.back()) wrong(Broken::Range);
+      out.push_back(n);
+    }
     return out;
   }
   const json* next(const char* name) {
@@ -108,11 +128,6 @@ class Fields {
     return static_cast<std::uint32_t>(n);
   }
 
- private:
-  std::string_view word(const json* v) {
-    if (v == nullptr || !v->is_string()) return wrong(Broken::Fields), std::string_view();
-    return v->get_ref<const std::string&>();
-  }
   std::int32_t either_sign(const json* v) {
     if (v == nullptr || !v->is_number_integer()) return wrong(Broken::Fields), 0;
     constexpr auto kMost = std::numeric_limits<std::int32_t>::max();
@@ -120,6 +135,12 @@ class Fields {
     const auto n = v->get<std::int64_t>();
     if (n < std::numeric_limits<std::int32_t>::min()) return wrong(Broken::Range), 0;
     return static_cast<std::int32_t>(n);
+  }
+
+ private:
+  std::string_view word(const json* v) {
+    if (v == nullptr || !v->is_string()) return wrong(Broken::Fields), std::string_view();
+    return v->get_ref<const std::string&>();
   }
 
   const json* object_;
@@ -198,6 +219,81 @@ PackFound::Image image_of(Fields& f, const json& v) {
     f.wrong(Broken::Range);
   }
   return out;
+}
+
+constexpr std::uint32_t kMostRow = std::numeric_limits<std::int32_t>::max();
+
+using Why = LinesFound::Why;
+// What the run stopped at, told with a question and a flag alone.
+void check_asks(Fields& f, Why why, const std::optional<std::uint32_t>& asks) {
+  if (asks.has_value() != (why == Why::Asks || why == Why::Flag)) f.wrong(Broken::Range);
+}
+
+Lines lines_of(Fields& f) {
+  Lines q;
+  q.id = f.number("id", 1);
+  q.talk = f.number("talk", 0, kMostRow);
+  q.map = f.number("map");
+  q.entity = f.number("entity");
+  q.row = f.number("row", 0, kMostRow);
+  // One of the two ways, and a body has its map.
+  const bool body = q.map != 0 && (q.entity != 0 || q.row != 0);
+  if (q.talk != 0 ? (q.map != 0 || q.entity != 0 || q.row != 0) : !body) f.wrong(Broken::Range);
+  q.on = f.numbers(f.next("on"), kMostFlags, kMost32, true);
+  q.off = f.numbers(f.next("off"), kMostFlags, kMost32, true);
+  if (q.on.size() + q.off.size() > kMostFlags) f.wrong(Broken::Range);
+  for (const std::uint32_t flag : q.off) {
+    if (std::binary_search(q.on.begin(), q.on.end(), flag)) f.wrong(Broken::Range);
+  }
+  if (const json* const known = f.up_to(f.next("known"), kMostKnown); known != nullptr) {
+    for (const json& one : *known) {
+      if (!one.is_array() || one.size() != 2) {
+        f.wrong(Broken::Fields);
+        break;
+      }
+      const Lines::Known k{f.whole(&one[0], 0, kMost32), f.either_sign(&one[1])};
+      if (!q.known.empty() && k.question <= q.known.back().question) f.wrong(Broken::Range);
+      q.known.push_back(k);
+    }
+  }
+  if (const json* const chosen = f.up_to(f.next("chosen"), kMostChosen); chosen != nullptr) {
+    for (const json& one : *chosen) q.chosen.push_back(f.either_sign(&one));
+  }
+  return q;
+}
+
+LinesFound found_of(Fields& f) {
+  LinesFound a;
+  a.id = f.number("id", 1);
+  a.of = f.one_of<LinesFound::Of>("of", kOf);
+  a.talk = f.number("talk", 0, kMostRow);
+  a.lines = f.numbers(f.next("lines"), kMostLines, kMostRow, false);
+  a.why = f.one_of<Why>("why", kWhy);
+  a.asks = f.perhaps_number("asks");
+  check_asks(f, a.why, a.asks);
+  if (const json* const behind = f.up_to(f.next("behind"), kMostOffers); behind != nullptr) {
+    for (const json& one : *behind) {
+      if (!one.is_array() || one.size() != 5) {
+        f.wrong(Broken::Fields);
+        break;
+      }
+      LinesFound::Offer o;
+      o.answer = f.either_sign(&one[0]);
+      o.text = f.perhaps(&one[1]);
+      o.why = f.one_of<Why>(&one[2], kWhy);
+      o.asks = f.perhaps_number(&one[3]);
+      check_asks(f, o.why, o.asks);
+      o.lines = f.numbers(&one[4], kMostLines, kMostRow, false);
+      a.behind.push_back(std::move(o));
+    }
+  }
+  a.needs = f.numbers(f.next("needs"), kMostFlags, kMost32, true);
+  a.more = f.flag("more");
+  if (!a.behind.empty() && a.why != Why::Choice) f.wrong(Broken::Range);
+  if ((a.talk != 0) != (a.of == LinesFound::Of::Talk)) f.wrong(Broken::Range);
+  // Without a talk there is nothing to tell.
+  if (a.of != LinesFound::Of::Talk && (!a.lines.empty() || a.why != Why::Over || !a.needs.empty() || a.more)) f.wrong(Broken::Range);
+  return a;
 }
 
 // The images' names, a line each: none has a control character of its own.
@@ -287,6 +383,10 @@ proto::Expected<Question, Broken> read_question(std::string_view head, std::stri
     q.column = f.number("column", 0, tiles_along(kMostSide, q.level) - 1);
     q.row = f.number("row", 0, tiles_along(kMostSide, q.level) - 1);
     return finished<Image, Question>(f, q, none(body));
+  }
+  if (word == "lines") {
+    Lines q = lines_of(f);
+    return finished<Lines, Question>(f, std::move(q), none(body));
   }
   return Unexpected{Broken::Word};
 }
@@ -405,6 +505,10 @@ proto::Expected<Answer, Broken> read_answer(std::string_view head, std::string_v
     a.pixels = std::string(body);
     return finished<ImageDrawn, Answer>(f, std::move(a), wrong);
   }
+  if (word == "lines") {
+    LinesFound a = found_of(f);
+    return finished<LinesFound, Answer>(f, std::move(a), none(body));
+  }
   if (word == "fault") {
     Fault a;
     a.id = f.number("id");
@@ -438,6 +542,12 @@ std::string bytes_of(const Question& question) {
         } else if constexpr (std::is_same_v<Q, Pack>) {
           return with_lengths({{"t", "pack"}, {"id", q.id}, {"kind", name_of(kPictures, q.kind)},
                                {"number", q.number}}, {});
+        } else if constexpr (std::is_same_v<Q, Lines>) {
+          json known = json::array();
+          for (const auto& k : q.known) known.push_back(json::array({k.question, k.with}));
+          return with_lengths({{"t", "lines"}, {"id", q.id}, {"talk", q.talk}, {"map", q.map}, {"entity", q.entity},
+                               {"row", q.row}, {"on", q.on}, {"off", q.off}, {"known", std::move(known)},
+                               {"chosen", q.chosen}}, {});
         } else {
           static_assert(std::is_same_v<Q, Image>);
           return with_lengths({{"t", "image"}, {"id", q.id}, {"kind", name_of(kPictures, q.kind)},
@@ -488,6 +598,14 @@ std::string bytes_of(const Answer& answer) {
                                {"after", or_null(a.after)}, {"images", std::move(images)}, {"more", a.more}}, names);
         } else if constexpr (std::is_same_v<A, ImageDrawn>) {
           return with_lengths({{"t", "image"}, {"id", a.id}, {"seen", a.seen}}, a.pixels);
+        } else if constexpr (std::is_same_v<A, LinesFound>) {
+          json behind = json::array();
+          for (const auto& o : a.behind) {
+            behind.push_back(json::array({o.answer, or_null(o.text), name_of(kWhy, o.why), or_null(o.asks), o.lines}));
+          }
+          return with_lengths({{"t", "lines"}, {"id", a.id}, {"of", name_of(kOf, a.of)}, {"talk", a.talk},
+                               {"lines", a.lines}, {"why", name_of(kWhy, a.why)}, {"asks", or_null(a.asks)},
+                               {"behind", std::move(behind)}, {"needs", a.needs}, {"more", a.more}}, {});
         } else {
           static_assert(std::is_same_v<A, Fault>);
           return with_lengths({{"t", "fault"}, {"id", a.id}, {"why", to_string(a.why)}}, {});

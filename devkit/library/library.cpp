@@ -22,6 +22,7 @@
 #include <utility>
 #include <vector>
 
+#include "counts.hpp"
 #include "eldennet_devkit.h"
 #include "en/dk/bnd4.hpp"
 #include "en/dk/caves.hpp"
@@ -65,22 +66,6 @@ struct en_dk_game {
 };
 
 namespace {
-
-constexpr std::int32_t number_of(FaultKind kind) noexcept {
-  switch (kind) {
-    case FaultKind::NotFound: return EN_DK_NOT_FOUND;
-    case FaultKind::Busy: return EN_DK_BUSY;
-    case FaultKind::Io: return EN_DK_IO;
-    case FaultKind::Malformed: return EN_DK_MALFORMED;
-    case FaultKind::Damaged: return EN_DK_DAMAGED;
-    case FaultKind::TooLarge: return EN_DK_TOO_LARGE;
-    case FaultKind::Unsupported: return EN_DK_UNSUPPORTED;
-    case FaultKind::NoKey: return EN_DK_NO_KEY;
-    case FaultKind::NoOodle: return EN_DK_NO_OODLE;
-    case FaultKind::Stopped: return EN_DK_STOPPED;
-  }
-  return EN_DK_FAILED;
-}
 
 // No exception may cross into a caller written in another language.
 template <class Do>
@@ -315,11 +300,6 @@ en_dk_cave numbers_of(const Cave& cave, std::uint64_t cells) noexcept {
           cave.turned,
           cave.tilted,
           tally(cave.pieces)};
-}
-
-MapId map_of(std::uint32_t number) noexcept {
-  return {static_cast<std::uint8_t>(number / 1'000'000), static_cast<std::uint8_t>(number / 10'000 % 100),
-          static_cast<std::uint8_t>(number / 100 % 100), static_cast<std::uint8_t>(number % 100)};
 }
 
 std::string script_of(std::uint32_t map) {
@@ -887,6 +867,26 @@ std::int32_t en_dk_talk_flags(en_dk_game* game, std::uint32_t map, const std::ui
   });
   if (count != nullptr) *count = seen;
   return answer;
+}
+
+std::int32_t en_dk_count_talks(en_dk_game* game, const en_dk_count_ask* ask, en_dk_take_tally take, void* context) {
+  const bool right = game != nullptr && counts_ask_right(ask) && take != nullptr;
+  return !right ? EN_DK_WRONG_CALL : guarded([&] {
+    return count_talks_for(GameFiles(*game->install, game->oodle.get()), *ask, take, context);
+  });
+}
+
+std::int32_t en_dk_count_voices(en_dk_game* game, const en_dk_count_ask* ask, en_dk_take_tally take, void* context) {
+  const bool right = game != nullptr && counts_ask_right(ask) && take != nullptr;
+  return !right ? EN_DK_WRONG_CALL : guarded([&] {
+    return count_voices_for(*game->install, GameFiles(*game->install, game->oodle.get()), *ask, take, context);
+  });
+}
+
+std::int32_t en_dk_count_models(en_dk_game* game, std::uint32_t most, en_dk_take_tally take, void* context) {
+  const bool right = game != nullptr && most >= 1 && most <= EN_DK_CHARACTERS_MOST && take != nullptr;
+  return !right ? EN_DK_WRONG_CALL
+                : guarded([&] { return count_models_for(*game->install, game->oodle.get(), most, take, context); });
 }
 
 }  // extern "C"
