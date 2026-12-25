@@ -470,6 +470,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--prompt-spans") ok = p.numbers(o.prompt_spans) && o.prompt_spans.size() % 2 == 0;
     else if (n == L"--close-window-at") ok = p.number(o.close_window_at);
     else if (n == L"--talk-who") ok = p.numbers(o.talk_who);
+    else if (n == L"--talk-script") ok = p.numbers(o.talk_script) && o.talk_script.size() % 3 == 0;
     else if (n == L"--talk-mutes") ok = p.numbers(o.talk_mutes);
     else if (n == L"--wide-sheet") o.wide_sheet = true;
     else if (n == L"--items") o.items = true;

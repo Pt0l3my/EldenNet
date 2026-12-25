@@ -4383,6 +4383,74 @@ case("launcher-eldennet-graceui-talk-as-table", LGAME + ["--dll", "{eldennetdll}
           "its reply in the lower third too")
 
 
+# The game's own talk in the person's own words (O267; proposal 0018; en-core's taken_lines.hpp), with the switch that
+# tries it without hiding anything ("after"): the player talks to the third near character with the game's own key, whose
+# talk says two lines, waits for a choice for five seconds, and says one line behind the first answer. The reader's
+# messages don't carry a talk's lines yet, so the DLL takes them from the tests' file (game_lines.cpp). What must be:
+# the first passage asked for as soon as the offer to talk stands, and ready when the talk begins; the second asked for
+# while the game waits for the choice; both told and kept; and not a word of the game's or of the replies in a log that
+# says it keeps none (O258's requests.log leaves the game's out).
+TAKEN_LINES = [(81001, "The ford at Harrow is drowned."), (81002, "Take the reeds, and go by day."),
+               (81010, "Then carry this lantern for me."), (81020, "Then go, and shut the door behind you.")]
+TAKEN_ANSWERS = ["I will go by the reeds.", "I will wait here."]
+TAKEN_REPLIES = [["Harrow's ford lies drowned. ", "Go through the reeds, by day."],
+                 ["Carry this lantern for me, then."], ["Shut the door behind you as you go."]]
+# Seconds of the world: the talk from 22 to 44, and its lines.
+TAKEN_TALK = ("22,44", "22,26,81001,26,30,81002,36,41,81010")
+
+
+def install_talk_taken(paths):
+    """The first conversation's set-up, with the persona at the third near character's row, the talk's record and offer
+    bound as the game's layout binds them, the tests' file of the game's lines, and a reply for each passage."""
+    install_talk(paths)
+    server = TALK_RUNS[paths["case"]]
+    server.scripted = [list(r) for r in TAKEN_REPLIES]
+    row = os.path.join(paths["appdata"], "EldenNet", "overrides", "identity", "personas.toml")
+    with open(row, encoding="utf-8") as f:
+        text = f.read()
+    assert text.count("param = 81100") == 1
+    with open(row, "w", encoding="utf-8") as f:
+        f.write(text.replace("param = 81100", "param = 81300"))
+    gal = os.path.join(paths["endir"], "gal")
+    bind_talk_record(gal)
+    bind_offer(gal)
+    place_statics(paths, more=(("talk_world", 1016, "PhraseBook"),))
+    rows = [{"id": i, "text": t} for i, t in TAKEN_LINES]
+    paths["lines"] = os.path.join(paths["case"], "lines.json")
+    with open(paths["lines"], "w", encoding="utf-8") as f:
+        json.dump({"roads": [{"after": [], "lines": rows[:2],
+                              "answers": [{"answer": 1, "text": TAKEN_ANSWERS[0], "lines": rows[2:3]},
+                                          {"answer": 2, "text": TAKEN_ANSWERS[1], "lines": rows[3:]}]},
+                             {"after": [1], "lines": rows[2:3]}, {"after": [2], "lines": rows[3:]}]}, f)
+
+
+def check_talk_taken(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    asked = server.snapshot() if server is not None else {}
+    if server is not None:
+        server.close()
+    failures = []
+    failures += any_line(r, "ELDENNET", "game_lines", what="wanted", chosen=0)
+    failures += any_line(r, "ELDENNET", "game_lines", what="known", chosen=0, lines=2, answers=2)
+    failures += any_line(r, "ELDENNET", "game_lines", what="known", chosen=1, lines=1, answers=0)
+    talk = r.events("ELDENNET", "game_talk")
+    print("the game's talk: %s" % "; ".join(" ".join("%s=%s" % kv for kv in e.items()) for e in talk))
+    print("the model server's count: %s" % asked)
+    return failures
+
+
+case("launcher-eldennet-graceui-talk-taken", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
+          "--talk-who", "0", "--talk-spans", TAKEN_TALK[0], "--talk-script", TAKEN_TALK[1],
+          "--grace-report", "600,1500,1700,1900,2300,2500", frames=3000),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_LINES="{lines}"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS.replace("debug = { ", 'debug = { game_talk = "after", '), probe=True,
+                              then=install_talk_taken), check=check_talk_taken,
+     what="The game's own talk in the person's own words (O267), with nothing hidden: two lines, a choice and the line "
+          "behind the answer taken, each passage made before the game comes to it, shown, told and kept")
+
+
 # A companion with no body (O242; en-core's companions.hpp): the test persona bound to no character at all, there by its
 # own rule wherever the player goes, once a flag of the fake game's (4321010, which stands from the start) puts it at the
 # stage its rule names. The flag's alias is a test's own: its evidence is a `ci:` record, read in the tests' realm alone.
@@ -11959,10 +12027,16 @@ case("launcher-eldennet-read-tape", LBASE + ["--no-steam-check", "--game", "{gam
 
 
 def narrow_leads(paths, more=()):
-    """The narrow tape's leads in the fake game: the layout made a build's table (schema 2, as the game's own is)
-    that names two of the catalogue's five lead statics, at two of the fake game's own statics (from --describe),
-    so that the round places them, reads them at every look and follows a word of each. Everything else is found
-    as before. `more`: further leads, as (label, id, the fake game's static)."""
+    """The narrow tape's leads in the fake game: two of the catalogue's five lead statics (place_statics), so that the
+    round reads them at every look and follows a word of each."""
+    place_statics(paths, more)
+    with_saves(paths)
+
+
+def place_statics(paths, more=()):
+    """The layout made a build's table (schema 2, as the game's own is) that names the offer's two statics, at two of
+    the fake game's own (from --describe). Everything else is found as before. `more`: further ones, as (label, id, the
+    fake game's static)."""
     at = {e["name"]: e["static_rva"] for e in paths["truth"]["fd4"]["singletons"]}
     layout = os.path.join(paths["endir"], "gal", "layouts", "fakegame.toml")
     with open(layout) as f:
@@ -11976,7 +12050,6 @@ def narrow_leads(paths, more=()):
                  'status = "lead"\n' % (label, ident, at[name]))
     with open(layout, "w") as f:
         f.write(body)
-    with_saves(paths)
 
 
 def speaker_leads(paths):
@@ -12496,6 +12569,10 @@ def read_reader_gal(gal):
     """The reader's gal/: the voice's, with the talk's static's object and the talk record behind it bound as the
     game's layout binds them (leads), at the fake game's places."""
     read_voice_gal(gal)
+    bind_talk_record(gal)
+
+
+def bind_talk_record(gal):
     layout = os.path.join(gal, "layouts", "fakegame.toml")
     with open(layout, "a") as f:
         f.write('\n[class.talk_world]\ncopy_size = 0x48\nstatus = "lead"\n[class.talk_world.fields]\n'
@@ -12571,6 +12648,10 @@ def read_events_gal(gal):
     """The events' gal/: the reader's, with the offer to talk and whom a character speaks to bound as the game's
     layout binds them (leads), at the fake game's places (--offer)."""
     read_reader_gal(gal)
+    bind_offer(gal)
+
+
+def bind_offer(gal):
     layout = os.path.join(gal, "layouts", "fakegame.toml")
     with open(layout) as f:
         body = f.read()

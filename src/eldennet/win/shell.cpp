@@ -585,6 +585,8 @@ DWORD core_loop(void* param) noexcept {
       llm_in.clear();
       ai_pump(s, may_call(s, *core), llm_in);
       for (en::proto::LlmEvent& e : llm_in) step(en::core::CoreInput{std::move(e)}, now);
+      // The game's own lines for the talk at hand (O267), once they are read.
+      if (auto lines = lines_tick()) step(en::core::CoreInput{std::move(*lines)}, now);
       // The voices (O260): how what was ordered stands.
       if (const en::proto::SpeechNow* v = voice_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
         step(en::core::CoreInput{*v}, now);

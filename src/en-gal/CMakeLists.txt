@@ -59,6 +59,7 @@ set(EN_GAL_GAME_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/backend_bodies.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/backend_layout.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/readers.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_words.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/task.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/lodestar_trial.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/lodestar_chars.cpp
@@ -109,6 +110,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_builds.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ids.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_place_rows.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talk_words.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_job_file.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_layout.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_table.cpp

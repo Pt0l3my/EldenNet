@@ -256,6 +256,7 @@ void conversation_out(Shell& s, en::core::Outputs& out) noexcept {
       l.num("lines", n.lines).num("more", n.more).num("ms", n.ms);
       log(l);
     }
+    lines_want(out.talk_want);
     if (out.key) {
       Line l("key");
       l.word("what", out.key->what).word("who", out.key->who.empty() ? std::string_view("none") : std::string_view(out.key->who));

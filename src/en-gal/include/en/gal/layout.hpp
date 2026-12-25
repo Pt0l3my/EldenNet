@@ -149,6 +149,16 @@ struct PlaceRowsLayout {
   ParamLayout points, graces;
 };
 
+// Where the words of the game's own talk are (O267; en/proto/talk_read.hpp): `[talk_words]` with the text tables of its
+// lines and of the answers in its lists, an expansion's before the game's own, and `[talk_words.sheet]`, its sheet of
+// rows as a `[param.*]` with the one field `text` (i32), the number of the row's words. Proved apart from the names'
+// tables and those of `[param.*]`, and when they are first asked for: one that fails costs the talk's words alone.
+struct TalkWordsLayout {
+  ParamLayout sheet;
+  std::vector<std::uint32_t> lines, answers;
+  LayoutStatus status = LayoutStatus::Lead;  // of the tables; the sheet has its own
+};
+
 // The registers of register_task's arguments (ARCH §6.4): Windows x64 passes the first four in rcx, rdx, r8 and r9.
 enum class ArgRegister : std::uint8_t { Rcx, Rdx, R8, R9 };
 [[nodiscard]] const char* to_string(ArgRegister r) noexcept;  // "rcx", "rdx", "r8", "r9"
@@ -371,6 +381,7 @@ class Layout {
   [[nodiscard]] const std::optional<ChrSets>& chr_sets() const noexcept { return chr_sets_; }
   [[nodiscard]] const std::optional<ParamList>& param_list() const noexcept { return param_list_; }
   [[nodiscard]] const std::optional<PlaceRowsLayout>& place_rows() const noexcept { return place_rows_; }
+  [[nodiscard]] const std::optional<TalkWordsLayout>& talk_words() const noexcept { return talk_words_; }
   [[nodiscard]] const std::optional<DlrfLayout>& dlrf() const noexcept { return dlrf_; }
   [[nodiscard]] const SelfTestIds& selftest() const noexcept { return selftest_; }
   // Schema 2: the build's table and where it came from. A schema 1 file has neither.
@@ -423,6 +434,7 @@ class Layout {
   std::optional<ChrSets> chr_sets_;
   std::optional<ParamList> param_list_;
   std::optional<PlaceRowsLayout> place_rows_;
+  std::optional<TalkWordsLayout> talk_words_;
   std::optional<DlrfLayout> dlrf_;
   SelfTestIds selftest_;
   std::uint32_t schema_ = 1;

@@ -1117,6 +1117,25 @@ ash_names = [422, 322, 35]
 leads = ["ash_names"]
 status = "confirmed"
 
+# THE WORDS OF THE GAME'S OWN TALK (O267): its sheet of rows, one a line, with the number of the line's words; the tables
+# that hold them, the expansion's before the game's own; and those of the answers in its lists. From rounds 40 and 41,
+# four reports alike, whose decoding gives [param.NpcParam]'s own rows, size and mark: 7,565 of the sheet's numbers are
+# ids of table 1, 1,790 of table 360, and some 950 of neither (a row with no words). By counts and marks alone, no text
+# seen. LEADS, until EldenNet's own reader has read by them beside a survey; the least sure is table 366, by its place in
+# the order of the tables. One that fails its proof costs the talk's words and nothing else.
+[talk_words]
+lines = [360, 1]
+answers = [366, 33]
+status = "lead"
+[talk_words.sheet]
+slot = 18
+rows = 10309
+row_size = 96
+type_mark = 0x5E7C7DED
+status = "lead"
+[talk_words.sheet.fields]
+text = { off = 0x4, ty = "i32" }
+
 # How a character's handle leads to its body, near or not: the characters' manager keeps sets of slots of sixteen
 # bytes, a body's address first in each. Leads of round 49's four tapes, CONFIRMED by round 51 (below). The handle's
 # lower half holds the set's number (eight bits from bit 20 on) and, below it, the slot; its upper half the block. Sets

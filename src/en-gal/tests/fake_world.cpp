@@ -495,6 +495,44 @@ std::uint64_t FakeWorld::make_spots(std::span<const Spot> rows, std::string_view
   return block;
 }
 
+std::uint64_t FakeWorld::make_talk(std::span<const std::pair<std::uint32_t, std::int32_t>> rows, std::string_view name) {
+  const auto n = static_cast<std::uint32_t>(rows.size());
+  const std::uint32_t refs = 0x28, data = refs + n * 0x18, end = data + n * 0x30;
+  const std::uint64_t block = mem.alloc(end + 0x50);
+  mem.write(block + end, std::as_bytes(std::span<const char>(name.data(), name.size())));
+  mem.put<std::uint64_t>(block + 0x8, end);
+  for (std::uint32_t i = 0; i < n; ++i) {
+    mem.put<std::uint32_t>(block + refs + 0x18 * i, rows[i].first);
+    mem.put<std::uint64_t>(block + refs + 0x18 * i + 0x8, data + 0x30 * i);
+    mem.put<std::int32_t>(block + data + 0x30 * i + 0x4, rows[i].second);
+  }
+  mem.put<std::uint16_t>(block + 0x6, static_cast<std::uint16_t>(n));
+  mem.put<std::uint32_t>(block + 0x14, data);
+  mem.put<std::uint64_t>(block + 0x18, end);
+  return block;
+}
+
+std::uint64_t FakeWorld::put_texts(std::uint32_t table, std::uint32_t first, std::span<const std::u16string> texts) {
+  const std::uint64_t entries = 0x38, strings = entries + 8 * texts.size();
+  std::uint64_t end = strings;
+  for (const std::u16string& t : texts) end += 2 * (t.size() + 1);
+  const std::uint64_t f = mem.alloc(end + 0x100);
+  mem.put<std::uint32_t>(f + 0x4, static_cast<std::uint32_t>(end));
+  mem.put<std::uint32_t>(f + 0xC, 1);
+  mem.put<std::uint64_t>(f + 0x18, f + entries);
+  mem.put<std::int32_t>(f + 0x28 + 4, static_cast<std::int32_t>(first));
+  mem.put<std::int32_t>(f + 0x28 + 8, static_cast<std::int32_t>(first + texts.size() - 1));
+  std::uint64_t at = strings;
+  for (std::size_t i = 0; i < texts.size(); ++i) {
+    if (texts[i].empty()) continue;
+    mem.put<std::uint64_t>(f + entries + 8 * i, at);
+    mem.put_utf16(f + at, texts[i]);
+    at += 2 * (texts[i].size() + 1);
+  }
+  mem.put<std::uint64_t>(mem.get<std::uint64_t>(text_list + 0x8) + 8ull * table, f);
+  return f;
+}
+
 void FakeWorld::put_table(std::uint32_t entry, std::uint64_t block) {
   const std::uint64_t inner = mem.alloc(0x18), outer = mem.alloc(0x18);
   mem.put<std::uint64_t>(inner + 0x8, block);
@@ -664,6 +702,12 @@ void FakeWorld::build_image(const WorldOptions& options) {
                              "\ntype_mark = 0xE5551AE1\n" + std::string(kFields) +
                              ", area = { off = 0x1C, ty = \"i32\" } }\n\n";
     layout.insert(layout.find("[fmg]\n"), rows);
+  }
+  if (options.talk_words) {
+    layout.insert(layout.find("[fmg]\n"),
+                  "[talk_words]\nlines = [9, 8]\nanswers = [10]\nstatus = \"confirmed\"\n"
+                  "[talk_words.sheet]\nslot = 7\nrows = 6\nrow_size = 0x30\nstatus = \"confirmed\"\n"
+                  "fields = { text = { off = 0x4, ty = \"i32\" } }\n\n");
   }
   if (options.param_rows != 3) {
     constexpr std::string_view rows = "rows = 3\n";

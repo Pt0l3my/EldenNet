@@ -394,6 +394,16 @@ void TakenTalk::speak(const TalkSeen& seen, Acts& out) {
   }
 }
 
+std::optional<TakenTalk::Next> TakenTalk::next() const {
+  for (const Part& p : parts_) {
+    if (p.old || p.answer || p.state == State::Saying || p.state == State::Said) continue;
+    if (p.passed && (p.state == State::AsMade || p.state == State::Failed)) continue;
+    if (p.state != State::Ready || !p.checked) return std::nullopt;
+    return Next{p.ref, p.words};
+  }
+  return std::nullopt;
+}
+
 void TakenTalk::hide(const TalkSeen& seen) {
   hidden_.clear();
   if (!seen.hides) return;

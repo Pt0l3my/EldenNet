@@ -472,6 +472,32 @@ TEST_CASE("the two tables of places keep to their form: both of them, each with 
                   "is a lead, which a release build refuses"));
 }
 
+TEST_CASE("the talk's words keep to their form: its tables, and a sheet whose one field is the text's number") {
+  const std::string sheet = "[talk_words.sheet]\nslot = 3\nrows = 9\nrow_size = 0x60\ntype_mark = 7\n"
+                            "status = \"confirmed\"\nfields = { text = { off = 0x4, ty = \"i32\" } }\n";
+  const std::string tables = "[talk_words]\nlines = [360, 1]\nanswers = [33]\nstatus = \"confirmed\"\n";
+  const auto with = [](std::string words, std::string_view from = "", std::string_view to = "") {
+    if (!from.empty()) words.replace(words.find(from), from.size(), to);
+    return changed("[param_list]\n", words + "[param_list]\n");
+  };
+  const auto l = load_layout(gated(), with(tables + sheet), kNeeds, LayoutMode::Release);
+  REQUIRE(l.has_value());
+  REQUIRE(l->talk_words().has_value());
+  CHECK(l->talk_words()->lines == std::vector<std::uint32_t>{360, 1});
+  CHECK(l->talk_words()->answers == std::vector<std::uint32_t>{33});
+  CHECK(l->talk_words()->sheet.slot == 3);
+  CHECK(l->max_copy_size() >= 0x60);
+  CHECK_FALSE(l->has_leads());
+  CHECK(has_error(refusal(with(tables)), "layout.toml: talk_words.sheet", "is missing"));
+  CHECK(has_error(refusal(with(tables + sheet, "lines = [360, 1]\n", "")), "layout.toml: talk_words.lines", "names no table"));
+  CHECK(has_error(refusal(with(tables + sheet, "slot = 3", "slot = 5")), "layout.toml: talk_words.sheet.slot",
+                  "is past the end of param_list"));
+  CHECK(has_error(refusal(with(tables + sheet, "text = {", "words = {")), "layout.toml: talk_words.sheet.fields",
+                  "must be text (i32) alone"));
+  CHECK(has_error(refusal(with(tables + sheet, "confirmed", "lead")), "layout.toml: talk_words",
+                  "is a lead, which a release build refuses"));
+}
+
 TEST_CASE("the task, the provenance and the self-test ids keep to their forms") {
   CHECK(has_error(refusal(changed("run_slot = 2", "run_slot = 4")), "layout.toml: task.run_slot",
                   "must be below vtable_slots"));

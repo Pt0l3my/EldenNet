@@ -6,6 +6,7 @@ schema = 1
 name = "taken-boc"
 persona = "boc"
 overrides = "pilot-overrides"
+mock = "taken-boc.mock.toml"
 
 [world]
 param = 81405

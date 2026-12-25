@@ -99,6 +99,7 @@ set(EN_DLL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/win/shell.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/overlay.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/conversation.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/game_lines.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/voice.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/store.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/memory.cpp

@@ -125,6 +125,16 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     // The items' come last, and none of them is one that must pass: the characters' names never wait on an item's.
     for (const auto& tables : fmg->item_names) hold(tables);
   }
+  if (const auto& words = discovery.layout().talk_words(); words && discovery.layout().param_list()) {
+    const auto proofs = [](const std::vector<std::uint32_t>& tables) {
+      std::vector<TextProof> out(tables.size());
+      for (std::size_t i = 0; i < tables.size(); ++i) out[i].table = tables[i];
+      if (!out.empty()) out.back().base = true;  // the game's own, behind an expansion's
+      return out;
+    };
+    talk_.emplace(TalkTables{ParamProof{&words->sheet, 0, 0, std::vector<std::uint32_t>(words->sheet.rows), 0},
+                             &words->sheet.fields.front(), proofs(words->lines), proofs(words->answers)});
+  }
 }
 
 ErBackend::~ErBackend() = default;
@@ -138,6 +148,10 @@ void ErBackend::trip(Group g, GroupWhy why) noexcept {
 }
 
 void ErBackend::fault(Group g) noexcept {
+  if (quiet_) {  // the talk's words: told as not read, and no group's fault
+    quiet_hurt_ = true;
+    return;
+  }
   if (reader_.spent()) return;  // a spent budget abandons the snapshot: a soft fault, not the group's
   const auto bit = static_cast<std::uint16_t>(1u << static_cast<unsigned>(g));
   faulted_tick_ = static_cast<std::uint16_t>(faulted_tick_ | bit);
@@ -439,6 +453,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
     }
   }
   if (mode_ == ReadMode::Full && !reader_.spent()) playthrough_ready(out);
+  if (mode_ == ReadMode::Full && talk_busy_ && talk_told_n_ == 0 && !reader_.spent()) read_talk(gt);
   building_ = false;
   if (opts_.steady && !reader_.spent()) {
     for (std::size_t g = 0; g < proto::kGroupCount; ++g) {

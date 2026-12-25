@@ -1,0 +1,24 @@
+# The scripted model for taken-hewg.toml (mockllm): each passage in the person's own words, so that the scripted run
+# goes from asking to saying. Our own words, one reply per request, in order.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "If you find black iron, bring it me. There's some left in the seam at Gallow Rise, or there was. I can put an edge on this with that, one that will not turn."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The girl hasn't eaten, not for three days. She won't take it from me. See if she will from you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I made that for a man named Aldous. He never came back for it, so it hangs there yet. Every winter I oil it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Leave the hammer be. It isn't yours, nor mine. It's hers, who put me in these chains."
+first_token_ms = 600
+chunk_ms = 40

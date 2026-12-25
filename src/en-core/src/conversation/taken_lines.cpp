@@ -22,15 +22,19 @@ std::uint32_t words_in(std::string_view text) {
   return n;
 }
 
-// A version's pages, every sentence of it. Its prompt held it to its length, so only what a page can be binds it.
-std::vector<Page> pages_of(std::string_view text, const TakenPerson& p, const SpeechParts& parts, Mono now) {
+std::vector<Sentence> sentences_of(std::string_view text, const TakenPerson& p, const SpeechParts& parts) {
   const OwnReading read = own_reading(*p.who, p.stage, p.name);
   auto stream = parts.sanitizer.open(SanitizeContext{read.self});
-  std::vector<Sentence> sentences;
-  stream->feed(text, sentences);
-  stream->finish(sentences);
+  std::vector<Sentence> out;
+  stream->feed(text, out);
+  stream->finish(out);
+  return out;
+}
+
+// A version's pages, every sentence of it. Its prompt held it to its length, so only what a page can be binds it.
+std::vector<Page> pages_of(std::string_view text, const TakenPerson& p, const SpeechParts& parts, Mono now) {
   auto pager = parts.pager.open(PageContext{0xFFFF, 0xFF});
-  for (Sentence& x : sentences) {
+  for (Sentence& x : sentences_of(text, p, parts)) {
     if (pager->push(std::move(x)) != Take::Kept) break;
   }
   pager->end();
@@ -82,6 +86,7 @@ void TakenLines::clear() {
   for (const Asked& a : asked_) cancel_.push_back(a.request);
   asked_.clear();
   saying_.reset();
+  next_up_.reset();
   watch_.clear();
   now_ = {};
   talk_ = {};
@@ -108,11 +113,17 @@ TakenOut TakenLines::step(const TakenIn& in) {
   fresh_ = false;
   for (const TakenAct& a : talk_.step(seen, ahead, in.told)) act(a, in, out);
   speak(in, out);
+  make_ahead(in);
   if (seen.allowed && now_.with.raw != 0 && !lost_) out.want = TalkWant{now_.with, now_.talks, chosen_};
   if (in.way == TakenWay::Over) out.hide = talk_.hidden();
   covers_ = in.way == TakenWay::Over && now_.talking && !talk_.hidden().empty();
-  Voiced* const voice = saying_ ? saying_->voiced.get() : nullptr;
-  voices_.orders(std::span(&voice, 1), out.voice);
+  std::vector<Voiced*> voices;
+  for (std::optional<Saying>* x : {&saying_, &next_up_}) {
+    if (!*x || !(*x)->voiced) continue;
+    if (in.voice != nullptr) (*x)->voiced->told(in.voice->lines);
+    voices.push_back((*x)->voiced.get());
+  }
+  voices_.orders(voices, out.voice);
   return out;
 }
 
@@ -297,13 +308,40 @@ void TakenLines::ask(const TakenAsk& a, const TakenIn& in, TakenOut& out) {
   asked_.push_back(std::move(q));
 }
 
-void TakenLines::say(const TakenSay& a, const TakenIn& in, TakenOut& out) {
+TakenLines::Saying TakenLines::make(std::uint32_t ref, std::string_view text, const TakenIn& in) {
   const std::optional<TakenPerson> p = in.person ? in.person(now_.with) : std::nullopt;
   Saying s;
-  s.ref = a.ref;
+  s.ref = ref;
   s.body = now_.with;
-  if (p) s.who = *p;
-  if (p && in.parts != nullptr) s.pages = pages_of(a.text, *p, *in.parts, in.now);
+  if (!p || in.parts == nullptr) return s;
+  s.who = *p;
+  s.pages = pages_of(text, *p, *in.parts, in.now);
+  if (in.way != TakenWay::Dry && !s.pages.empty() && !p->voice.empty()) {
+    s.voiced = std::make_unique<Voiced>(voices_.last(), p->voice, s.body);
+    // A sentence at a time: the first is heard while the others are still being made.
+    std::string so_far;
+    for (const Sentence& x : sentences_of(joined(s.pages), *p, *in.parts)) {
+      so_far += (so_far.empty() ? "" : " ") + x.text;
+      s.voiced->text(so_far, false);
+    }
+    s.voiced->text(so_far, true);
+  }
+  return s;
+}
+
+void TakenLines::make_ahead(const TakenIn& in) {
+  const std::optional<TakenTalk::Next> n = talk_.next();
+  if (!n || in.way == TakenWay::Dry || now_.with.raw == 0) {
+    next_up_.reset();
+    return;
+  }
+  if (next_up_ && next_up_->ref == n->ref) return;
+  next_up_ = make(n->ref, n->text, in);
+}
+
+void TakenLines::say(const TakenSay& a, const TakenIn& in, TakenOut& out) {
+  Saying s = next_up_ && next_up_->ref == a.ref ? std::move(*next_up_) : make(a.ref, a.text, in);
+  next_up_.reset();
   if (s.pages.empty()) {
     for (const TakenAct& x : talk_.spoken(a.ref, {})) act(x, in, out);
     return;
@@ -311,10 +349,6 @@ void TakenLines::say(const TakenSay& a, const TakenIn& in, TakenOut& out) {
   s.until = in.now;
   for (const Page& page : s.pages) s.until += page.hold_ms;
   s.view = kTakenViewIds + ++next_view_;
-  if (in.way != TakenWay::Dry && !s.who.voice.empty()) {
-    s.voiced = std::make_unique<Voiced>(voices_.last(), s.who.voice, s.body);
-    s.voiced->text(joined(s.pages), true);
-  }
   saying_ = std::move(s);
 }
 

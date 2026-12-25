@@ -222,7 +222,7 @@ struct CoreInput {
     std::vector<GameLine> ahead;
     std::uint32_t talk = 0;
     std::uint32_t choices = 0;
-    std::vector<TalkAhead::Answer> answers;
+    std::vector<TalkAhead::Answer> answers = {};
   };
   // For the tests alone, and a probe build's own switch: the part's next run throws, or the step itself without one.
   struct Break {

@@ -117,6 +117,13 @@ class TakenTalk {
   // The game's lines that are to be hidden and silent now, both or neither.
   [[nodiscard]] const std::vector<std::uint32_t>& hidden() const noexcept { return hidden_; }
   [[nodiscard]] bool speaking() const noexcept { return saying_ != 0; }
+  // The version that would be said next, once the game comes to it, while it is ready and stands behind no answer: what
+  // takes time before it can be heard is made for this one alone.
+  struct Next {
+    std::uint32_t ref = 0;
+    std::string_view text;
+  };
+  [[nodiscard]] std::optional<Next> next() const;
 
  private:
   enum class State : std::uint8_t { Asked, Ready, Failed, AsMade, Saying, Said };

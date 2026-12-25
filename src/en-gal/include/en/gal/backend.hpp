@@ -28,6 +28,7 @@
 #include "en/gal/sys.hpp"
 #include "en/proto/backend.hpp"
 #include "en/proto/lifecycle.hpp"
+#include "en/proto/talk_read.hpp"
 
 namespace en::gal {
 
@@ -482,6 +483,27 @@ class ErBackend final : public proto::GameBackend {
   // The place as the last snapshot in the world found it by [place_rows]: its name's number, its kind and how far off.
   [[nodiscard]] const std::optional<NearPlace>& near_place() const noexcept { return near_place_; }
   [[nodiscard]] const std::optional<NearArea>& near_area() const noexcept { return near_area_; }
+  // The words of the game's own talk and the flags its script asks about (en/proto/talk_read.hpp; O267), by the
+  // layout's [talk_words]: one ask at a time, answered over the readings that follow, some of it in each, last of all
+  // they do and only from what the budget has left. False while the ask before is still being answered.
+  // An ask for lines or answers with no ids makes the proofs of the sheet and the tables, and is answered once.
+  // Nothing that goes wrong here counts against a group: the names never wait on the talk's words, nor fall with them.
+  [[nodiscard]] bool ask_talk(const proto::TalkAsk& ask) noexcept;
+  [[nodiscard]] bool talk_busy() const noexcept { return talk_busy_; }
+  // What a reading had to tell; no other tells more until these are taken.
+  [[nodiscard]] std::span<const proto::TalkTold> talk_told() const noexcept {
+    return std::span<const proto::TalkTold>(talk_tolds_).first(talk_told_n_);
+  }
+  void talk_taken() noexcept { talk_told_n_ = 0; }
+  // Whether the talk's words can be read (any thread may ask), and what failed: the sheet's ParamMiss, or a table's
+  // TextMiss with its number.
+  struct TalkWordsSeen {
+    enum class State : std::uint8_t { Unasked, Proving, Ready, Off } state = State::Unasked;
+    ParamMiss sheet = ParamMiss::None;
+    TextMiss text = TextMiss::None;
+    std::uint32_t table = 0;
+  };
+  [[nodiscard]] TalkWordsSeen talk_words() const noexcept;
   // A round's own look for the place (layout_look.hpp's PlaceSeen), outside a snapshot: the same search, and the length
   // of the name found by its number.
   [[nodiscard]] PlaceSeen place_look(const proto::GameThread& gt);
@@ -635,6 +657,10 @@ class ErBackend final : public proto::GameBackend {
   void note_identity(const ObjView& sheet, const proto::Player& player);
   // Text and params (readers.cpp).
   bool text_lookup(const proto::GameThread& gt, std::uint32_t table, std::uint32_t id, proto::TextEntry& out);
+  // The units of a table's text by its id, copied into `room`: none on a fault of the read or one longer than the room;
+  // a span that begins nowhere where the table, the entry or the text isn't there.
+  std::optional<std::span<const std::byte>> text_units(const proto::GameThread& gt, std::uint32_t table, std::uint32_t id,
+                                                       std::span<std::byte> room);
   StoreName name_of(const proto::GameThread& gt, std::int32_t number,
                     bool place = false);  // in the layout's tables of names, or of places', in their order
   StoreName name_in(const proto::GameThread& gt, const std::vector<std::uint32_t>* tables, std::int32_t number);
@@ -669,6 +695,10 @@ class ErBackend final : public proto::GameBackend {
   PhaseA text_phase_a(const proto::GameThread& gt);
   // The proof of every table of names the layout gives, some of it a tick: Failed sets text_miss_.
   PhaseA prove_text(const proto::GameThread& gt);
+  struct TextProof;
+  enum class TextStep : std::uint8_t { Running, Proved, Absent, Missed };  // Absent: the game has no such table
+  // One table's proof, some of it a tick: Missed says why. `read` counts the tick's bytes of proofs.
+  TextStep prove_table(const proto::GameThread& gt, TextProof& p, std::uint32_t& read, TextMiss& why);
   PhaseA params_phase_a(const proto::GameThread& gt);
   // The proof of every table the layout names, some of it a tick, and again where a table's block has moved: Failed
   // sets param_miss_. Nothing is looked up before it has passed.
@@ -676,6 +706,16 @@ class ErBackend final : public proto::GameBackend {
   struct ParamProof;
   // One table's proof: Failed says why in `miss`. `read` counts the tick's bytes of proofs.
   PhaseA prove_rows(const proto::GameThread& gt, ParamProof& p, std::uint32_t& read, ParamMiss& miss);
+  // A row's bytes, in the scratch, by its id: false on a fault, or before the table is proved.
+  bool row_lookup(const proto::GameThread& gt, ParamProof& p, std::uint32_t id, std::span<const std::byte>& row,
+                  RowSeen& seen);
+  // The talk's step of a reading (talk_words.cpp).
+  void read_talk(const proto::GameThread& gt);
+  void read_talk_flags(const proto::GameThread& gt);
+  PhaseA prove_talk(const proto::GameThread& gt);
+  void talk_off(TalkWordsSeen::State state, ParamMiss sheet, TextMiss text, std::uint32_t table) noexcept;
+  // Copies enough are left of this reading's for `need` more, and for phase B's while it is still to run.
+  [[nodiscard]] bool room_for(std::uint32_t need) const noexcept;
   // The place by the rows of [place_rows] (place_rows.hpp): the tables' own proofs, then the nearest found, once a second.
   bool place_rows_ready(const proto::GameThread& gt);
   // `self`: the main player's object. Whether a place is near, or why it cannot be said.
@@ -865,6 +905,25 @@ class ErBackend final : public proto::GameBackend {
   PhaseA miss_text(std::uint32_t table, TextMiss miss) noexcept;
   [[nodiscard]] bool text_refused(std::uint32_t table) const noexcept;
   std::atomic<std::uint32_t> text_miss_{0};  // the TextMiss, and the table's number above it
+  // The talk's words: the sheet's proof and the tables', by the layout's [talk_words]; they run once one asks.
+  static constexpr std::size_t kTalkTick = 6;  // answers a reading, at most
+  struct TalkTables {
+    ParamProof sheet;
+    const FieldLayout* text = nullptr;
+    std::vector<TextProof> lines, answers;
+    bool proved = false, off = false;
+  };
+  std::optional<TalkTables> talk_;  // none: the layout has no [talk_words]
+  proto::TalkAsk talk_ask_;
+  bool talk_busy_ = false;
+  std::size_t talk_at_ = 0;       // the ids answered so far
+  std::uint8_t talk_tries_ = 0;   // of the next one
+  std::uint32_t talk_set_ = 0;    // the flags read so far that are set
+  std::array<proto::TalkTold, kTalkTick> talk_tolds_{};
+  std::size_t talk_told_n_ = 0;
+  bool quiet_ = false;            // the talk's own step runs: a fault is no group's
+  bool quiet_hurt_ = false;       // and one there was
+  std::atomic<std::uint32_t> talk_seen_{0};  // TalkWordsSeen, packed
   std::array<ParamAsk, 128> param_asks_{};
   std::size_t param_count_ = 0;
   std::array<proto::ChrHandle, 8> tracked_{};

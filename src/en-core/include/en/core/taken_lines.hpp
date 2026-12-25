@@ -6,6 +6,8 @@
 // - **A version counts only where all of the passage is in it** (game_lines.hpp): one that fails, is refused by the
 //   lint or leaves something out is none, and the game's own line is seen and heard as it was made.
 // - **A choice** is known by what comes after it: the game's line is the first behind one of the answers.
+// - **A voice is made ahead,** for a server at home takes one to two seconds for a sentence (WHY§1884): for the next
+//   passage alone, never for each of several answers.
 // - **The first way to run it is dry** (`TakenWay::Dry`): the versions are made and read, nothing is shown, said or
 //   hidden, and notes in numbers alone say what would have come of it.
 //
@@ -163,6 +165,8 @@ class TakenLines {
   [[nodiscard]] std::string version(const Asked& a, const TakenIn& in, TakenOut& out) const;
   void act(const TakenAct& a, const TakenIn& in, TakenOut& out);
   void ask(const TakenAsk& a, const TakenIn& in, TakenOut& out);
+  [[nodiscard]] Saying make(std::uint32_t ref, std::string_view text, const TakenIn& in);
+  void make_ahead(const TakenIn& in);
   void say(const TakenSay& a, const TakenIn& in, TakenOut& out);
   void speak(const TakenIn& in, TakenOut& out);
   void over(const TakenIn& in, TakenOut& out);
@@ -178,6 +182,7 @@ class TakenLines {
   bool lost_ = false;    // a choice was made, and which isn't known: nothing more is ahead in this talk
   std::vector<Asked> asked_;
   std::optional<Saying> saying_;
+  std::optional<Saying> next_up_;  // with a voice: the next to be said, whose sound is made before the game comes to it
   std::vector<proto::RequestId> cancel_;
   VoiceBook voices_{kTakenSpeechIds};
   proto::RequestId next_ = 0;

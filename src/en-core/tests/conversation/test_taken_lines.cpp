@@ -402,12 +402,21 @@ TEST_CASE("behind the game's own line, the version waits for its silence") {
 TEST_CASE("a voice says it page by page, and a danger or the switch ends it at once") {
   Ferry f;
   f.voice = "ferryman_test";
+  f.heard.make_ms = 1'800;  // a server at home
   f.ready();
+  f.run(2'500);
+  // Made before the key, and nothing of it is heard yet.
+  CHECK(f.heard.who.front() == "ferryman_test");
+  CHECK(f.heard.made.size() == 2);
+  CHECK(f.heard.played.empty());
   f.offer({});
   f.says(11);
-  f.run(1'500);
-  CHECK(f.heard.who.front() == "ferryman_test");
+  f.step();
+  REQUIRE(f.last.page);  // at once: its sound is there
+  f.run(300);
   CHECK(f.heard.played.size() == 1);
+  CHECK(f.heard.made.size() == 2);  // and not made again
+  f.run(700);
   REQUIRE(f.last.page);
   f.allowed = false;
   f.step();
@@ -417,6 +426,41 @@ TEST_CASE("a voice says it page by page, and a danger or the switch ends it at o
   CHECK(f.heard.forgotten == 1);
   CHECK(f.said == std::vector<std::string>{"Harrow Ford has no bridge now, it is down."});
   CHECK(f.told == std::vector<std::uint32_t>{11});  // as much as was up
+}
+
+TEST_CASE("a voice made ahead is for the next passage alone, and goes with the talk") {
+  Ferry f;
+  f.voice = "ferryman_test";
+  f.ready();
+  f.offer({});
+  f.says(11);
+  f.step();
+  f.says(12);
+  f.step();
+  const std::size_t first = f.heard.made.size();
+  f.answers(kTollTold, 1);
+  f.answers("My brother Osric had the ferry, before it was mine.", 2);
+  f.run(200);
+  CHECK(f.heard.made.size() == first);  // which of the two will be asked for isn't known
+  f.says(0);
+  f.s.ui.hud = proto::HudState::PopupMenu;
+  f.run(12'000);
+  f.s.ui.hud = proto::HudState::Default;
+  f.says(21);
+  f.step();
+  CHECK(f.heard.made.size() == first + 1);
+  CHECK(f.heard.made.back() == kTollTold);
+
+  Ferry g;  // the Tarnished walks off before the key
+  g.voice = "ferryman_test";
+  g.ready();
+  g.run(500);
+  CHECK(g.heard.made.size() == 2);
+  g.offer({});
+  g.s.chars[0].dist_m = 30.0f;
+  g.run(100);
+  CHECK(g.heard.forgotten == 1);
+  CHECK(g.heard.played.empty());
 }
 
 TEST_CASE("a call that never ends is let go, and a load cancels what is asked for") {

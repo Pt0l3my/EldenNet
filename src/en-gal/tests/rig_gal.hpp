@@ -71,6 +71,23 @@ class FakeIo final : public TaskIo {
     render = feed;
   }
 
+  // The talk's channel: one ask at a time, what it was told, and a channel that takes nothing while `talk_full`.
+  bool pop_talk(proto::TalkAsk& out) noexcept override {
+    if (!talk_ask) return false;
+    out = *talk_ask;
+    talk_ask.reset();
+    return true;
+  }
+  bool push_talk(const proto::TalkTold& told) noexcept override {
+    if (talk_full || talk_count >= talk.size()) return false;
+    talk[talk_count++] = told;
+    return true;
+  }
+  std::optional<proto::TalkAsk> talk_ask;
+  std::array<proto::TalkTold, 64> talk{};
+  std::size_t talk_count = 0;
+  bool talk_full = false;
+
   const proto::WorldSnapshot& last() const { return *last_; }
   template <class K>
   std::size_t count_life() const {

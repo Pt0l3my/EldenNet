@@ -181,6 +181,9 @@ bool Layout::has_leads() const noexcept {
                       lead(place_rows_->graces.status) || lead_field(place_rows_->graces.fields))) {
     return true;
   }
+  if (talk_words_ && (lead(talk_words_->status) || lead(talk_words_->sheet.status) || lead_field(talk_words_->sheet.fields))) {
+    return true;
+  }
   return std::any_of(classes_.begin(), classes_.end(),
                      [&](const ClassLayout& c) { return lead(c.status) || lead_field(c.fields); }) ||
          std::any_of(params_.begin(), params_.end(),
@@ -194,6 +197,7 @@ std::uint32_t Layout::max_copy_size() const noexcept {
     most = std::max({most, c.copy_size.value_or(0) + c.far_bytes, c.stride.value_or(0) + c.far_bytes});
   }
   for (const ParamLayout& p : params_) most = std::max(most, p.row_size);
+  if (talk_words_) most = std::max(most, talk_words_->sheet.row_size);
   return most;
 }
 
@@ -1143,6 +1147,25 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     r.done();
     layout.place_rows_ = std::move(out);
   }
+  if (const toml::table* words = root.table("talk_words", false)) {
+    Table w(*words, "talk_words", errors);
+    TalkWordsLayout out;
+    out.lines = read_ids(w, "lines", errors);
+    out.answers = read_ids(w, "answers", errors);
+    if (out.lines.empty()) errors.add(w.where("lines"), "names no table");
+    if (out.lines.size() > 8) errors.add(w.where("lines"), "has more than 8 tables");
+    if (out.answers.size() > 8) errors.add(w.where("answers"), "has more than 8 tables");
+    out.status = read_status(w, errors).value_or(LayoutStatus::Lead);
+    if (const toml::table* sheet = w.table("sheet", true)) {
+      read_param(*sheet, "sheet", "talk_words.sheet", errors, out.sheet);
+      const auto& f = out.sheet.fields;
+      if (f.size() != 1 || f.front().name != "text" || f.front().type != FieldType::I32 || f.front().is_far) {
+        errors.add("talk_words.sheet.fields", "must be text (i32) alone");
+      }
+    }
+    w.done();
+    layout.talk_words_ = std::move(out);
+  }
   if (const toml::table* fmg = root.table("fmg", false)) {
     Table f(*fmg, "fmg", errors);
     FmgLayout out;
@@ -1251,6 +1274,9 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
       for (const ParamLayout* p : {&layout.place_rows_->points, &layout.place_rows_->graces}) {
         if (p->slot >= layout.param_list_->len) errors.add("place_rows." + p->name + ".slot", "is past the end of param_list");
       }
+    }
+    if (layout.talk_words_ && layout.talk_words_->sheet.slot >= layout.param_list_->len) {
+      errors.add("talk_words.sheet.slot", "is past the end of param_list");
     }
   }
   if (const toml::table* dlrf = root.table("dlrf", false)) {
@@ -1392,6 +1418,14 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
         } else {
           refuse_fields("place_rows." + p->name, p->fields);
         }
+      }
+    }
+    if (const auto& words = layout.talk_words_) {
+      if (words->status == LayoutStatus::Lead) refuse("talk_words");
+      if (words->sheet.status == LayoutStatus::Lead) {
+        refuse("talk_words.sheet");
+      } else {
+        refuse_fields("talk_words.sheet", words->sheet.fields);
       }
     }
     for (const ItemEntry& i : layout.items_) {

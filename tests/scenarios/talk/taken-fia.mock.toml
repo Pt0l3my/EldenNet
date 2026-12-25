@@ -1,0 +1,24 @@
+# The scripted model for taken-fia.toml (mockllm): each passage in the person's own words, so that the scripted run
+# goes from asking to saying. Our own words, one reply per request, in order.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "Beneath this hall a man lies cold. I held his hand, and the name he spoke to me was Merrick. Would you take it to his sister, at the Glass Weir?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I can feel how weary you are. Rest here a little, in my arms. No harm will find you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Before long they will come for me, men in white with a brand upon the hand. When they do, I ask you not to stand between us."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "In the city of Vessany I was a girl. They gave me a dead king to keep warm, and a bed of black lilies. It is the lilies I remember best."
+first_token_ms = 600
+chunk_ms = 40

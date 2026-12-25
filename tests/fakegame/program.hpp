@@ -156,6 +156,10 @@ struct Options {
   // character that speaks while a talk is held (all ones otherwise), at 0x4C8 the last speaker's once a talk has
   // ended, at 0x4D0 a number that goes up by one with each line spoken, at 0x4E0 a fraction that fades.
   bool talk_record = false;
+  // The game's own talk taken over (O267; proposal 0018), with talk_lines and talk_record: the lines as they are given,
+  // threes of (from, to, number; whole seconds of the world), in the place of a talk's two; between them nobody speaks,
+  // as at a choice. A number stands in the record as long as its line does.
+  std::vector<std::uint32_t> talk_script;
   // The talk as events (the thirty-fourth round), with prompt and talk_record. offer: the lobby warden's object
   // holds the offer to talk (at 0x2C the kind of act, 3 while a talk is offered and all ones otherwise; at 0x5C a
   // fraction, one while the offer is on screen and nothing otherwise); the third and the fourth near character

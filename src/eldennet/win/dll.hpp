@@ -594,6 +594,12 @@ bool content_tick(Shell& s, en::core::Core& core) noexcept;
 // words and numbers.
 void conversation_out(Shell& s, en::core::Outputs& out) noexcept;
 
+// ---- The game's own lines for the talk at hand (game_lines.cpp; O267) ----
+// T6, after each step of the core: what it wants to know of the talk; asked for once, whenever it changes.
+void lines_want(const std::optional<en::core::TalkWant>& want) noexcept;
+// T6, each wake: the answer, for the core, once it is there.
+[[nodiscard]] std::optional<en::core::CoreInput::GameLines> lines_tick() noexcept;
+
 // ---- The store (store.cpp; ARCH §1.2's T9, §1.3's C8; MEM §8.2, §8.6) ----
 // T6 at its start: T9 started on <data>\saves (kept for the process, R14), and the account looked for (store_account).
 void store_start(Shell& s, std::vector<en::core::CoreInput>& to_core) noexcept;
