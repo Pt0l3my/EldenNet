@@ -6159,6 +6159,17 @@ the labels of before alone. As built since (NPC §10.3, WHY§1900 to §1903): re
 head too, the place is taken anew in every frame shown, and nothing fades with distance within 20 m. No line of sight yet
 (S13.2.v).
 
+**Later (2026-12-25), after the owner's play of 0.1.0-prealpha.11** (told to Grace, with a picture of somebody who sits by a
+fire): "this needs fixing"; "the name for this sitting NPC is very high up, which makes me think that the floating
+subtitles are only told to be at certain height, and they don't actually hook to the center of the speaker's head to adjust
+height as they move, sit or jump." They are right: the height is a standing person's over the feet. The words are to stand
+over the head itself, read in every frame. Where a head is in the game is being looked for (Lodestar); until it is found,
+whoever is known to sit gets their words lower.
+They asked how the Skyrim mod they know settles it: "can we at least harvest some of that logic?" Its way, which Grace read
+in its author's source (GPL-3.0, so nothing of it is copied): the head's bone as the game has just posed it, taken anew in
+each frame without easing; a fixed gap over it that grows with the body's height; feet and height only where a body has no
+head. Ours goes the same way.
+
 ## O258
 
 **All logs of a session in one download** · *2026-12-25 · Decided by the owner*
@@ -6398,7 +6409,7 @@ line's text can be hidden and its voice can't be silenced.
 
 ## O268
 
-**The first package that changes something in the running game** · *2026-12-25 · Open*
+**The first package that changes something in the running game** · *2026-12-25 · Decided by the owner*
 
 **Question.** Everything EldenNet has done so far only reads the game. Turning to the player (O261) and the game's talk
 taken over (O267) each need a small change in the running game. May a test package try them, for moments, on a character
@@ -6426,6 +6437,10 @@ neither O261 nor the hidden lines of O267 can be built; the lines in a person's 
 **Recommendation.** (a). The paper is
 [2026-12-25-first-writes.md](ops/spikes/2026-12-25-first-writes.md); the reading rounds for the look are done (round 52).
 
+**Decision.** (a), all three, the save's compare before the lines. It covers these three and nothing beside them.
+
+**Owner's words.** To "May a test package make these three temporary changes?": "yes" (2026-12-25)
+
 **Follows from.** O41, O65, O261, O264, O267.
 - Later (2026-12-25, round 52 and Quarry's count of the talk scripts): what the look promises is the head alone. In the
   game's own talks a standing person's head follows the player to about 60 degrees on each side; the body turned once in
@@ -6436,6 +6451,7 @@ neither O261 nor the hidden lines of O267 can be built; the lines in a person's 
   be EldenNet's to add. The question stays as it is: the look promises the head alone.
 - Later (2026-12-25, Quarry's reading of those 18): they always turn to the player, around the menus of a talk (a shop, a
   forge). One person beyond them turns by an animation of their own. Nobody else has a turn of the whole body.
+- Later (2026-12-25, decided): Lodestar builds the package, with a sheet that says before each step what it changes.
 
 ## O269
 

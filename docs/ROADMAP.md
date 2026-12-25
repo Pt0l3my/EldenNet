@@ -3962,7 +3962,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O255, O97, NPC§5.1, NPC§5.2
   - gives: the owner's wish of 2026-12-25, for the package after 0.1.0-play.7.
     Merged with x, which built it on 2026-12-25.
-- s Floating Text: replies and lines people start above the speaker's head, with a size and a height [done]
+- s Floating Text: replies and lines people start above the speaker's head, with a size and a height [active]
   - refs: O257, NPC§10.3, WHY§1900, WHY§1901, WHY§1902, WHY§1903
   - gives: the owner's wish of 2026-12-25; it takes the place of the floating labels of S13.2.a's third slice. Built the
     same day (engine eca8bfff) after the owner's play of 0.1.0-play.7, where the labels were faded and choppy: the place
@@ -3971,6 +3971,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-25): on wip/b28 the words stand over the head of the very tall too, by the height that the game's own
     table gives each kind, used only when thirteen known rows read as they should (WHY§1893). To judge in the game: those
     who sit or lie.
+    Reopened (2026-12-25) by the owner's play of 0.1.0-prealpha.11: over somebody who sits, the words stand a sitting
+    person's height too high. First, whoever is known to sit gets them lower; then the head's own place, read in every
+    frame, once a reading round has found it. The portraits take the same place.
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written
   - refs: O256, O264, O267, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md, docs/proposals/0018-the-games-talk-taken-over.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
@@ -4030,6 +4033,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: the owner's wish of 2026-12-25. First a spike, by a test package of its own on a character of no quest: the
     game's own look-at of its talks, then a standing person's heading; who may turn, who only looks, and that all is as
     before once the talk ends. Then a setting, and the owner's word on the way.
+    Allowed (2026-12-25, O268): the test package for the look, on a character made for tests.
 - x The chat box opens with nobody at hand, and the line itself finds its listener [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2, WHY§1848
   - gives: the owner's wish of 2026-12-25, asked for again after 0.1.0-play.7. Built the same day (engine 71b10f9f): the

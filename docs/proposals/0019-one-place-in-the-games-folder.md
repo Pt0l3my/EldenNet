@@ -74,6 +74,14 @@ ELDEN RING\Game\
   made by hand may not be writable. That is what item 6 is for.
 - **Another mod loader** still works: it loads `EldenNet\eldennet.dll` from there, and the files go to the same `user`.
 
+- **Libraries of other mods lie beside the game** under Windows' own names (`version.dll`, `dxgi.dll`), and Windows looks
+  in a program's own folder first. So `EldenNet.exe` takes Windows' libraries from Windows' folder alone: by the linker's
+  `/DEPENDENTLOADFLAG` for those it is linked to, and by its first call for those that come later. The packer refuses a
+  program without it. (Added on 2026-12-25; found by Quarry.)
+- **Research packages stay apart.** Lodestar's packages, which only read, are unpacked into a folder of their own, anywhere,
+  never into `Game`: there they would put an older `eldennet.dll` over the player's. Their files go to a `user` folder
+  beside their own DLL. (Added on 2026-12-25.)
+
 ## 5. Order of work
 
 | Step | What | In |
