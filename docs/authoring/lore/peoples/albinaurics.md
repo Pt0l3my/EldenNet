@@ -42,3 +42,13 @@ For `knowledge/lore/peoples/albinaurics.toml` (B9). Rests on the primer's `peopl
 - **Later (2026-12-06, sheet I2):** the four texts have their `inside`, for the albinaurics with a profile; their
   ties come with their drafts. The younger kind's line from inside leaves out how their heads look. The archer
   may speak of the haven on her own road before the library line opens: that is for her stage lines.
+
+### archers: the archers (B99)
+- **Held to be so:**
+  - [W, the page on them] Those of the first kind who shoot from very far off, and are feared for it; some of them
+    ride great wolves. Those who are met are women.
+- **Who would know it, and from when:** kind:warrior, kind:learned, kind:hunter~rumour, kind:traveller~rumour; from the
+  start.
+- **Versions:** none.
+- **Leaves out:** the town where they are met; Latenna by name.
+- **Test questions:** who shoots from the back of a wolf.

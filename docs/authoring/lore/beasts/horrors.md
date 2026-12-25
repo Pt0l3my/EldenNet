@@ -104,3 +104,25 @@ down, those mean that one.
 - **Leaves out:** whose they were, and any tie to the lord who grafts: not told.
 - **Test questions:** what a revenant is.
 - **Lexicon:** none.
+
+### tree_wardens: the guards of the minor Erdtrees (B99)
+- **Held to be so:**
+  - [W, the page on the avatars] Large, headless, like a tree stump, with a staff; one by most of the minor Erdtrees.
+    Fire works well on them.
+  - [W, the same] They came up after the Elden Ring was shattered, to protect the young of the Erdtree. Told in the
+    part `why`, by the faithful and the learned.
+- **Who would know it, and from when:** kind:traveller, kind:tarnished, kind:faithful, kind:learned, kind:folk~rumour;
+  from the start.
+- **Versions:** none.
+- **Leaves out:** that some of them are rotten; which trees have one.
+- **Test questions:** what stands by the small tree; how an avatar is beaten.
+
+### poison_flowers: the walking flowers (B99)
+- **Held to be so:**
+  - [W, the page on the sprouts] They feed on flesh, creep slowly and scatter a poison dust; small ones go with a
+    great one. Fire works well on them.
+- **Who would know it, and from when:** kind:traveller, kind:tarnished, kind:crafter, kind:folk~rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** the ruins where they are met first; the name Miranda stands in the search words and in the
+  encyclopedia's title, not in the line.
+- **Test questions:** what poisoned the player in the ruins.

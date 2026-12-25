@@ -55,3 +55,13 @@ Cuckoos, and the academy let them make war as they chose. Known to whoever knows
 - **Leaves out:** that a sorceress of our roster ends as one. It is her own stage's, in her own file.
 - **Test questions:** what the balls of stone faces are; what the seed of a star is.
 - **Lexicon:** none.
+
+### battlemages: the scholars who went to war (B99)
+- **Held to be so:**
+  - [W, the page on them] When war broke out and the academy shut its gates, only the scholars of Haima went out;
+    their sorceries are a cannon's fire and a hammer.
+- **Who would know it, and from when:** kind:sorcery, kind:learned, home:liurnia, home:raya_lucaria,
+  kind:warrior~rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** the name of their school.
+- **Test questions:** whether sorcerers fight in wars.

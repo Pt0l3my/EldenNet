@@ -85,3 +85,69 @@ and fails. Something has to tell a wish for goods from a question on the road.
 | 20 | The tree is beautiful from here. | The stars are bright tonight. |
 
 **None of these may become a search word.** If the words are widened again, a new set is written for the next count.
+
+## A second set (2026-12-25; K803.3)
+
+The Engine's first rule was held once against the lines above: 12 of 40 found, none at fault. It is safe and too narrow.
+Those eighty are now known to whoever builds it, so they are for building with. The lines below are the test: written in
+one go, without the search words or the rule at hand, and to be held once against each later rule, after it is settled.
+
+| | Bar | Today, on these lines |
+|---|---|---|
+| It should come | at least 28 of 40 lines found | 15 of 40: sellers 5 of 20, teachers 10 of 20 |
+| It shouldn't | at most 4 of 40 lines at fault | 0 of 40 |
+
+The second mark is as before, and still comes first. For the first, three times today's figure, as on the first set,
+would be more lines than there are. So it asks for half of those that are missed today. The first set's 24 was that too.
+
+### Should come
+
+| | To a seller | To a teacher |
+|---|---|---|
+| 1 | I'm in the market for something sharp. | I'd be glad of a lesson. |
+| 2 | Anything new since I was last here? | Could you make me better than I am? |
+| 3 | What do you have for a man with a cough? | What would I need to do to learn from you? |
+| 4 | I could do with a bite to eat for the journey. | That thing you did just now. How is it done? |
+| 5 | Are those for sale? | I'm a quick study, you know. |
+| 6 | Let me see what you've got there. | Is there an art you'd entrust to me? |
+| 7 | Got anything against the cold? | I feel I've stopped getting any better. |
+| 8 | My purse is full for once. | Do you give lessons? |
+| 9 | What's the cheapest thing you carry? | What do your pupils start with? |
+| 10 | Do you deal in maps? | I've come to learn. |
+| 11 | I broke my last shield. What now? | Am I ready for something harder? |
+| 12 | Can I trade with you? | Which of your skills would serve me best? |
+| 13 | Is that rope spoken for? | How long would it take to master what you know? |
+| 14 | What's worth having, of all this? | I have the runes. Will you show me? |
+| 15 | I came all this way to spend my runes. | Would you share what you know with a stranger? |
+| 16 | Would you part with that lantern? | I need a stronger answer to big foes. |
+| 17 | Do you have a thing that burns well? | Could you train me? |
+| 18 | How much do you ask for the big one? | What else have you got up your sleeve? |
+| 19 | You wouldn't have a spare whetstone, would you? | Let me be your pupil. |
+| 20 | Show me the good things, not the junk. | What's the finest thing you can do? |
+
+### Shouldn't come
+
+The first 13 of each column are questions or wishes.
+
+| | To a seller | To a teacher |
+|---|---|---|
+| 1 | Do you ever get lonely out here? | Do you miss the old days? |
+| 2 | Who was that who just rode past? | What is that light over there? |
+| 3 | Is it always this quiet? | Were you ever in love? |
+| 4 | What do you make of the Erdtree? | Is the lord of this castle still alive? |
+| 5 | Did you hear that noise? | Where does this path come out? |
+| 6 | Have you lived here long? | Have you always been alone? |
+| 7 | What would you do if you were a lord? | What do you think happens when we die? |
+| 8 | Can you tell me who built that bridge? | Did you see who left those tracks? |
+| 9 | I wish I could sleep. | I wish I had listened to my mother. |
+| 10 | Do you believe in the grace? | Are you hurt? |
+| 11 | Is there a safe place to rest nearby? | Is anyone else staying here? |
+| 12 | Have you a family? | What day is it, do you think? |
+| 13 | I'd love to see the sea once more. | I'd like to go home one day. |
+| 14 | I nearly died today. | I lost a friend on the way here. |
+| 15 | You have a kind face. | That was a hard fight. |
+| 16 | Has anyone else come by today? | Your voice reminds me of someone. |
+| 17 | I beat the thing on the bridge. | There's a storm coming. |
+| 18 | Good to see you again. | I slept badly. |
+| 19 | It's quiet without the birds. | I don't trust that bridge. |
+| 20 | I'm not much of a talker. | Thank you for waiting. |

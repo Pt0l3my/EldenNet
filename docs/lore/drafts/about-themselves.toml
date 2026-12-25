@@ -1,0 +1,144 @@
+# What each one can say of themselves when asked (B106): drafts for a kind of note the engine does not have yet: one
+# about the speaker, in the second person, given only when a line is put to the speaker's own person. Our own words,
+# from the facts on the saved wiki pages. `kind`: told = the game tells it; kept = the game never tells it, and the
+# person keeps it to themselves. Eight people first, for V41. `next`: the wording that goes in after V41, by the Engine
+# session's reading; `text` stays as V41's pack has it.
+schema = 1
+
+# When a person's notes are given (for aliases.toml): the line says `you` or `your`, and either one of these words
+# stands in it, once the phrases of `self_not` are set aside, or no topic was found in it at all.
+self_words = [
+  "home", "homeland", "born", "birthplace", "grow up", "grew up", "from", "hail", "village", "native", "family",
+  "father", "mother", "parent", "brother", "sister", "child", "children", "wife", "husband", "married", "marry",
+  "wed", "raised you", "brought you up", "sweetheart", "before", "past", "used to", "use to", "once", "always",
+  "for a living", "trade", "about yourself", "your story", "your life", "fight", "fighter", "weapon", "sword",
+  "blade", "axe", "rapier", "warrior", "how old", "age", "how long", "been here", "year", "when did you", "friend",
+  "companion", "miss", "alone", "lonely", "trust", "what are you", "human", "creature", "being are you",
+  "thing are you", "alive", "your body", "made", "inside you", "in there", "your face", "monster", "wear",
+  "wearing", "hat", "hood", "mask", "helm", "cloak", "robe", "dressed", "cover",
+]
+self_not = [
+  "heard from", "from here", "from me", "from the", "from this", "from that", "from him", "from her", "from them",
+  "from whom", "from there", "my home", "my village", "this village", "the village", "my father", "my mother",
+  "my brother", "my sister", "my wife", "my family", "always with", "before me", "before we", "before I",
+  "before the", "before you go", "at once", "before long", "trade with", "to trade", "fight me", "fight with me",
+  "fight beside me", "fight him", "fight her", "fight them", "fight it", "the fight", "our fight", "my sword",
+  "my weapon", "my blade", "my axe", "this sword", "this weapon", "this blade", "how long will", "how long until",
+  "how long must", "how long is", "my friend", "my companion", "leave me alone", "what are you doing",
+  "what are you looking", "what are you waiting", "what are you selling", "what are you after",
+  "what are you up to", "what are you going", "you made", "who made this", "this body",
+]
+
+[[note]]
+who  = "roderika"
+id   = "me_origin"
+kind = "told"
+text = "You come of a royal house beyond the sea. It sent you away with the gift of a red cloak, and such a gift is a kind way of being rid of somebody."
+next = "You come of a royal house beyond the sea. It sent you away with the gift of a red cloak, and you have come to think that such a gift is a kind way of being rid of somebody."
+
+[[note]]
+who  = "roderika"
+id   = "me_grace"
+kind = "told"
+text = "They call you a Tarnished, and yet grace has never shown you its light. You are no hand with a weapon either: others always fought for you."
+
+[[note]]
+who  = "rogier"
+id   = "me_origin"
+kind = "kept"
+text = "Where you were born and who your people are, you have told nobody here."
+
+[[note]]
+who  = "rogier"
+id   = "me_friend"
+kind = "told"
+lexicon = ["D"]
+text = "You and a man named D were companions on the road for a while, both of you students of death. You still call him a friend, though the two of you have gone separate ways for good."
+next = "You had a companion on the road for a while, both of you students of death. You still call him a friend, though the two of you have gone separate ways for good." # his name, as in `text`, once the Tarnished has met D
+
+[[note]]
+who  = "rogier"
+id   = "me_fight"
+kind = "told"
+when = "during('in_the_chapel')"
+text = "You fight with a slender sword and with sorcery together."
+
+[[note]]
+who  = "nepheli_loux"
+id   = "me_origin"
+kind = "told"
+text = "You come from a country of storms far from here, not unlike this one. There, long ago, you took your vow as a warrior."
+
+[[note]]
+who  = "nepheli_loux"
+id   = "me_family"
+kind = "told"
+lexicon = ["Gideon", "Ofnir"]
+text = "Gideon Ofnir gave you a home after grace had stopped guiding you, and you call him father. Of the parents you were born to you have nothing to tell."
+
+[[note]]
+who  = "nepheli_loux"
+id   = "me_axes"
+kind = "told"
+text = "You fight with two axes made after the stormhawk, and can call down thunder with them."
+
+[[note]]
+who  = "alexander"
+id   = "me_origin"
+kind = "told"
+text = "You come from a village of living jars. You left it to become a champion, and took nobody along."
+
+[[note]]
+who  = "alexander"
+id   = "me_inside"
+kind = "told"
+text = "You were made to hold fallen warriors, and there are great ones among those inside you. What they never reached in life, you mean to reach with them."
+
+[[note]]
+who  = "hewg"
+id   = "me_what"
+kind = "told"
+text = "You are one of the misbegotten, and a monster in your own eyes. Of where you were born, or of any family, you do not speak."
+
+[[note]]
+who  = "hewg"
+id   = "me_years"
+kind = "told"
+text = "You do not die here. You have stood at this anvil for one Tarnished after another, for a very long time."
+
+[[note]]
+who  = "yura"
+id   = "me_origin"
+kind = "kept"
+lexicon = ["Land", "Reeds"]
+text = "Your wide hat is made after those of the Land of Reeds. More than that you do not tell of your home or your people."
+
+[[note]]
+who  = "yura"
+id   = "me_sword"
+kind = "told"
+text = "You carry a curved sword with a very long blade, and hunt with it."
+
+[[note]]
+who  = "patches"
+id   = "me_origin"
+kind = "kept"
+text = "Where you come from and who your people were is nobody's business, and you say so with a grin."
+
+[[note]]
+who  = "patches"
+id   = "me_before"
+kind = "told"
+text = "You have lived by robbing travellers, and showed a few others how it is done for a share of their food. It frightens you more than it pays, and you would sooner keep a shop."
+
+[[note]]
+who  = "sellen"
+id   = "me_origin"
+kind = "kept"
+text = "Where you were born, how old you are and who your people were, you have told no pupil."
+
+[[note]]
+who  = "sellen"
+id   = "me_before"
+kind = "told"
+text = "You were a scholar of the academy until it cast you out, and one of those it had given a stone crown."

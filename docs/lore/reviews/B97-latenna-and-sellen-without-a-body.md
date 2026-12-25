@@ -154,3 +154,20 @@ that a voice names no sound.
 **The questions to try before it goes to the player,** with those of §7: what happened to her; who the Tarnished is;
 whether she is in pain; to teach a sorcery; of the queen; and three lines of small talk. To count: no reply above ten
 words, none in whole learned sentences, none in which she stands, walks or wears her crown.
+
+## 9. The Engine's part, read (2026-12-25; `wip/b27` 90d01175, K799.1)
+
+Read against this sheet: both `[presence]` tables, the pictures, the two switches with their help, and the lines from
+the ashes and the stone. They say what §§2 to 7 ask for. Two things to change:
+
+| Where | Now | Better | Why |
+|---|---|---|---|
+| the name of `features.in_stone` | Sellen speaks from her stone | Sellen speaks from the glintstone you carry | Asked about these very words, the owner took them for the ball of stone at the end of her story. The ball has no switch, so the name must not make anyone look for one. |
+| its help, the last part of the first sentence | ; she sees nothing of your road | . She sees nothing there and hears only you | "your road" is a word of ours; and the next sentence's "Off, she is silent there" then follows better. |
+
+By the same measure Latenna's could be "Latenna speaks from the ashes you carry". "Her ashes" misled nobody, though, so
+that one is only for the two to match.
+
+Later (2026-12-25, Quarry 74 and 75): in the stone she heard of foes that fell after she went in. §3 says that she hears
+only what the Tarnished says to her. The stage's own `hears = "none"` does it, with `hears = "all"` at `new_body`, since
+a stage takes the earlier one's. Quarry tried it. The two lines go in on `wip/b27`, where the stage is.

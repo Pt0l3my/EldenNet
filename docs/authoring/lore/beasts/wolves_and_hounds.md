@@ -13,3 +13,13 @@ the game alone, so every claim is GK and nothing here goes above spoiler 0. Ids 
 - **Leaves out:** the wolves that answer a summons and the one who howls in the Mistwood (questlines: blaidd).
 - **Test questions:** who the wolf-man of the woods is; whether wolves can be called to fight.
 - **Lexicon:** none.
+
+### lions: the lions of the castles (B99)
+- **Held to be so:**
+  - [W, the page on them] Kept as guards at Stormveil, Fort Gael, Redmane Castle, Castle Sol and the capital; a blade
+    is tied to one of the front legs.
+- **Who would know it, and from when:** kind:warrior, kind:soldier, kind:tarnished, home:stormveil, home:caelid,
+  kind:traveller~rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** who first kept them.
+- **Test questions:** what the lion with the blade was.

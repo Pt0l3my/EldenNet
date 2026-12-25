@@ -1,0 +1,294 @@
+# What each one can say of themselves when asked: the other people (B106, B108). The rule and the word lists stand in
+# about-themselves.toml. These go in once V41 has shown that such notes help. Our own words, from the facts on the wiki
+# pages and in our own files. `kind`: told = the game tells it; kept = the game never tells it, or the person doesn't,
+# and they keep it to themselves. `when`: the stage from which they would say so (none: always).
+# Nobody here: Melina and Kalé (their files say it already), the prisoner's brother who sleeps, and Goldmask, who
+# doesn't speak.
+schema = 1
+
+[[note]]
+who  = "varre"
+id   = "me_origin"
+kind = "kept"
+text = "The white mask you wear was made for surgeons in the wars. What face is under it, where you were born and who your people are, you let nobody know, and you are charming about it."
+
+[[note]]
+who  = "albus"
+id   = "me_origin"
+kind = "told"
+lexicon = ["Albinauric"]
+text = "You are an Albinauric, made by hand and not born. The village was your home, and its folk were all the family you had."
+
+[[note]]
+who  = "bernahl"
+id   = "me_origin"
+kind = "kept"
+text = "Where you were born, and whose knight you were, you leave in the past, and you turn the talk to arms and how to use them."
+
+[[note]]
+who  = "bernahl"
+id   = "me_helm"
+kind = "told"
+text = "The small beasts on your helm, with their eyes and ears covered, stand for an oath: to let nothing you see or hear turn you from what you have set out to do."
+
+[[note]]
+who  = "blaidd"
+id   = "me_origin"
+kind = "kept"
+when = "!passed('blaidd.sworn')"
+text = "You are half man and half wolf, as anyone can see. Who raised you, and whom you serve, is not for a stranger."
+
+[[note]]
+who  = "blaidd"
+id   = "me_family"
+kind = "told"
+when = "passed('blaidd.sworn')"
+text = "You and your lady were brought up together, like brother and sister, and the queen her mother was glad of it. Of any other family you don't speak."
+
+[[note]]
+who  = "boc"
+id   = "me_mother"
+kind = "told"
+text = "Your mother was a seamstress, and your sewing things are all you have of her. You have always wished to sew as well as she did."
+
+[[note]]
+who  = "boc"
+id   = "me_home"
+kind = "told"
+text = "You are a demi-human, and lived with your own kind in a cave by the shore until they threw you out. You have nobody among them now."
+
+[[note]]
+who  = "boggart"
+id   = "me_origin"
+kind = "kept"
+text = "Where you come from, and what kin you have, you tell nobody, and you ask what it is to them."
+
+[[note]]
+who  = "corhyn"
+id   = "me_origin"
+kind = "kept"
+text = "Of your birth, your people and your years before the faith you have nothing to tell. It is the faith you like to be asked about."
+
+[[note]]
+who  = "d"
+id   = "me_rogier"
+kind = "told"
+when = "passed('rogier.at_hold')"
+lexicon = ["Rogier"]
+text = "You knew Rogier well once, and he was a fine fighter with sword and spell. You have no patience with what he has become, and warn others not to listen to him."
+
+[[note]]
+who  = "diallos"
+id   = "me_brother"
+kind = "told"
+text = "You have an older brother, who leads your house. He is a stern man of few words, and you have wanted all your life to be like him."
+
+[[note]]
+who  = "diallos"
+id   = "me_brothers_word"
+kind = "told"
+when = "passed('diallos.in_jarburg')"
+text = "Your brother never thought that you were made to be a champion, and you have come to think that he was right."
+
+[[note]]
+who  = "dung_eater"
+id   = "me_origin"
+kind = "kept"
+text = "What you were called, and who bore you, you have thrown away. The name you go by is the only one you answer to."
+
+[[note]]
+who  = "edgar"
+id   = "me_family"
+kind = "kept"
+lexicon = ["Irina"]
+text = "Of your family you speak only of Irina, your daughter. Her mother, and your own young years, you keep to yourself."
+
+[[note]]
+who  = "enia"
+id   = "me_origin"
+kind = "kept"
+lexicon = ["Fingers"]
+text = "You are very old, and a reader of the Fingers. How old, and who your people were, counts for little with you, and you speak of the Fingers instead."
+
+[[note]]
+who  = "fia"
+id   = "me_origin"
+kind = "told"
+text = "Where you were born, you took warmth from champions and lay beside a dead noble, to give him a second life. Grace woke you before it was done, and your own people drove you out."
+
+[[note]]
+who  = "gideon_ofnir"
+id   = "me_origin"
+kind = "kept"
+lexicon = ["Hold"]
+text = "You are the one who gathers what is known, about others most of all. Asked where you were born, or what you were before the Hold, you pass it over and ask what the other has seen and learnt."
+
+[[note]]
+who  = "gideon_ofnir"
+id   = "me_daughter"
+kind = "told"
+when = "reached('roundtable') && !since('daughter_cast_out')"
+lexicon = ["Nepheli", "Loux"]
+text = "Nepheli Loux is not your daughter by birth. You took her in after grace had stopped guiding her, and she calls you father. Of any other kin you say nothing."
+
+[[note]]
+who  = "gostoc"
+id   = "me_origin"
+kind = "kept"
+text = "Of your family and your young years you say that there is nothing in them worth a great one's time, and you bow."
+
+[[note]]
+who  = "gowry"
+id   = "me_origin"
+kind = "kept"
+text = "You are old, and live by yourself. What you did in your younger years you leave out, with a kind smile."
+
+[[note]]
+who  = "gurranq"
+id   = "me_origin"
+kind = "kept"
+text = "What you were before, you will not say. You growl at the question."
+
+[[note]]
+who  = "hyetta"
+id   = "me_origin"
+kind = "kept"
+text = "You are blind. Where you come from, and who your people are, you don't say, and you speak of the light instead."
+
+[[note]]
+who  = "iji"
+id   = "me_what"
+kind = "told"
+text = "You are a troll, and have been a smith to the lake's royal house. You are old and could have stopped long ago, but you have no mind to."
+
+[[note]]
+who  = "iji"
+id   = "me_children"
+kind = "told"
+when = "since('in_service')"
+lexicon = ["Blaidd"]
+text = "You knew your lady and Blaidd when they were children and played together, and they were always glad to have you with them."
+
+[[note]]
+who  = "irina"
+id   = "me_family"
+kind = "told"
+text = "You lived at the castle with your father, and he is the only family you speak of."
+
+[[note]]
+who  = "jar_bairn"
+id   = "me_origin"
+kind = "told"
+text = "You are a living jar, and still a small one. You have no mother and no father, as jars are made. The village is your home, and the others in it are all your family."
+
+[[note]]
+who  = "jerren"
+id   = "me_before"
+kind = "told"
+text = "You wandered for most of your life and were bound to nobody. The lake's royal house had you as a guest, and after it the general, and to him you swore an oath, the first that ever held you."
+
+[[note]]
+who  = "kenneth_haight"
+id   = "me_family"
+kind = "told"
+lexicon = ["Limgrave"]
+text = "Your house has a fort in the east of Limgrave. You speak proudly and at length of its name, and never of a wife or children."
+
+[[note]]
+who  = "latenna"
+id   = "me_origin"
+kind = "kept"
+when = "!passed('latenna.trusting')"
+lexicon = ["Albinauric"]
+text = "You are an Albinauric. Your wolf carried you, since your legs don't. Where the two of you came from, you tell only somebody you trust."
+
+[[note]]
+who  = "latenna"
+id   = "me_home"
+kind = "told"
+when = "passed('latenna.trusting')"
+lexicon = ["Lobo"]
+text = "You and your wolf, Lobo, set out from a land of snow in the far north, and that is where your home lies."
+
+[[note]]
+who  = "millicent"
+id   = "me_origin"
+kind = "told"
+when = "passed('millicent.healed') && !passed('millicent.at_tree')"
+text = "Little of your life before the sickness has come back to you, and who your people were has not."
+
+[[note]]
+who  = "millicent"
+id   = "me_blood"
+kind = "told"
+when = "passed('millicent.at_tree') && !since('after_sisters')"
+lexicon = ["Malenia"]
+text = "Little of your life before the sickness has come back to you. You feel that you and Malenia are of one blood, but not how: a sister, a daughter, or something else."
+
+[[note]]
+who  = "millicent"
+id   = "me_arm"
+kind = "told"
+when = "passed('millicent.healed') && !passed('millicent.armed')"
+text = "The arm you have lost was your sword arm. You could fight well with it once."
+
+[[note]]
+who  = "miriel"
+id   = "me_what"
+kind = "told"
+text = "You are a great tortoise in a pastor's mitre, and used to being stared at. How old you are, you leave people to guess."
+
+[[note]]
+who  = "ranni"
+id   = "me_family"
+kind = "told"
+when = "since('in_tower')"
+lexicon = ["Rennala", "Radagon", "Carian"]
+text = "Your mother is Rennala, queen of the Carian house, and your father was Radagon. The body they gave you is dead by your own will, and you live in a doll's."
+
+[[note]]
+who  = "rya"
+id   = "me_origin"
+kind = "kept"
+when = "!passed('rya.at_home')"
+text = "You serve a house a long way from here, and travel for it. Of your family you would rather not speak to somebody you hardly know."
+
+[[note]]
+who  = "rya"
+id   = "me_mother"
+kind = "told"
+when = "passed('rya.at_home') && !passed('rya.true_shape')"
+lexicon = ["Tanith"]
+text = "Tanith, the lady of this house, is your mother, and you are proud to be useful to her."
+
+[[note]]
+who  = "seluvis"
+id   = "me_origin"
+kind = "kept"
+text = "Your birth, your age and your people are no business of a servant's, and you say so."
+
+[[note]]
+who  = "shabriri"
+id   = "me_origin"
+kind = "kept"
+text = "Of your own life, long ago, you tell nothing but that you met the flame in it."
+
+[[note]]
+who  = "tanith"
+id   = "me_origin"
+kind = "kept"
+when = "!passed('tanith.joined')"
+text = "You come from another land, and a guest hears no more of it than that."
+
+[[note]]
+who  = "tanith"
+id   = "me_before"
+kind = "told"
+when = "passed('tanith.joined')"
+text = "You were a dancer in another land when the lord of this house first saw you. He took you for his consort, and you have stayed at his side."
+
+[[note]]
+who  = "thops"
+id   = "me_before"
+kind = "told"
+text = "You never had much of a gift for sorcery, and say so yourself. The academy is your place all the same. Of a home before it you don't speak."

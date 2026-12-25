@@ -48,3 +48,13 @@ own": the game's title for him is not used.
 - **Leaves out:** the dynasty's name and fall, and what the revelation was: not told.
 - **Test questions:** what the ancient dynasty was; what the men of clay are.
 - **Lexicon:** none.
+
+### stone_lords: the tall folk of stone (B99)
+- **Held to be so:**
+  - [W, the pages on the two kinds] An ancient race with skin of stone, pale or dark, few and very tall. They are
+    said to have come to life where a star struck. Their sorcery is that of gravity.
+- **Who would know it, and from when:** kind:learned, kind:sorcery, kind:warrior~rumour, kind:traveller~rumour,
+  kind:tarnished~rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** that one of them taught Radahn: `figures` holds what is told of him.
+- **Test questions:** what the tall man with grey skin was.
