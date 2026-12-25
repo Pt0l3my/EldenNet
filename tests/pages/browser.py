@@ -198,6 +198,8 @@ class Browser:
                     self.latest[(f.get("space"), f.get("topic"))] = f.get("body")
                 if f.get("t") == "ping":  # the protocol's liveness, every 15 s: two unanswered close the socket
                     self.send({"v": 1, "t": "pong"})
+                if f.get("t") == "error" and f.get("code") == "rate_limited":  # some of what was asked went unread
+                    raise BrowserError("the server left messages out: %s" % f.get("detail"))
                 return f
 
     def next(self, want, timeout=None):

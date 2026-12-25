@@ -182,7 +182,8 @@ cmake --build build-cl
 - **A crowd at blows** (S13.4.c; a probe build): `launcher-eldennet-graceui-crowd` has twelve characters and the player
   strike one another four times a second for half a minute while a browser watches every topic of every page, the
   developer's too, and prints what each sent. No topic may come more than four times a second. The tests' browser sends
-  at a page's own pace, 16 messages a second: GraceUI takes 20 and leaves out what is over, without a word.
+  at a page's own pace, 16 messages a second. GraceUI takes 20, leaves out what is over and says so in an error frame,
+  on which the browser stops with a failure.
 - **GraceUI's cases** (`ctest -R fakegame.launcher-eldennet-graceui`, clang-cl) need a test build of GraceUI, built from
   GraceUI's own repository as its BUILD.md says, in a build tree of its own:
 
