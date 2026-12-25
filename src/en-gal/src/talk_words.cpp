@@ -134,6 +134,7 @@ void ErBackend::read_talk(const GameThread& gt) {
     t.id = id;
     t.text = {};
     t.table = 0;
+    t.number = 0;
     t.units = 0;
     return t;
   };
@@ -188,7 +189,9 @@ void ErBackend::read_talk(const GameThread& gt) {
     }
     if (!read) {
       if (++talk_tries_ < kTries) return;  // the next reading tries it again
-      tell(id, TalkTold::Got::Unread).table = table;
+      TalkTold& unread = tell(id, TalkTold::Got::Unread);
+      unread.table = table;
+      unread.number = text.value_or(0);
       next();
       continue;
     }
@@ -197,6 +200,7 @@ void ErBackend::read_talk(const GameThread& gt) {
     const std::size_t n = said(std::span<char16_t>(line).first(std::min(units.size() / 2, line.size())));
     TalkTold& t = tell(id, n == 0 ? TalkTold::Got::None : TalkTold::Got::Read);
     t.table = table;
+    t.number = text.value_or(0);
     t.units = static_cast<std::uint16_t>(units.size() / 2);
     // Cut nowhere: words that don't fit whole are words not read.
     if (n != 0 && !to_utf8(std::span<const char16_t>(line.data(), n), t.text)) {
