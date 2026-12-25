@@ -16,9 +16,10 @@ Which character
   By what that package read, Blaidd waits for that one by the Siofra River, and Jerren and Alexander stand at Redmane
   Castle, so the festival should be on.
 
-  WHAT IT CHANGES FOR THAT CHARACTER, for good, as in any play: Radahn can be beaten once. When he falls, the star
-  falls too, the festival is over, and Blaidd and Alexander go on with their own stories. If you want to keep the
-  character as it is, use another one, or stop after 1-blaidd.cmd and tell me.
+  WHAT IT CHANGES FOR THAT CHARACTER, for good, as in any play: Radahn can be beaten once. When he falls, a star falls
+  too and opens a new way in the land, the festival is over, and Blaidd and Alexander go on with their own stories. If
+  you want to see that with another character, or keep this one as it is, stop before 3-radahn.cmd and tell me: the
+  first two jobs are worth having alone.
 
   Another character will do for 2-castle.cmd and 3-radahn.cmd if you have lit any grace on the Altus Plateau or on
   Mt. Gelmir (those inside Volcano Manor do not count): that is what begins the festival.
@@ -95,12 +96,14 @@ The steps
 
    3-radahn.cmd (the fight):
 
+     BEFORE YOU START IT: a win changes this character's land and story for good (see "Which character", above).
      THE WAY: from the grace Chamber Outside the Plaza cross the plaza, go up the stairs opposite Jerren, through the
      chapel, out by its EAST door, and down with the lift. Beside the waygate at the bottom, press, and wait ten
      seconds. Then touch it: it takes you to the Wailing Dunes.
      THE HELPERS: Radahn shoots from far off, so hold your shield up or ride Torrent. The first golden signs lie
      straight ahead, behind wreckage that stops his arrows. Stand beside them and press BEFORE you touch one. Then
-     call them, and the others on the way. There can be eight in all, and whoever falls can be called again.
+     call them, and the others on the way. There can be eight in all, but leave signs untouched as you like: a win
+     matters more than eight called. Whoever falls can be called again.
      THE FIGHT: keep away, keep him and the helpers in your sight, and press at the points the panel names: some helpers
      called, his bar at half, the fight over. If a press does not suit the moment, make it when you can.
      WON: a film follows. Then talk to Alexander and to Blaidd on the dunes, near the new grace Starscourge Radahn.
@@ -183,7 +186,7 @@ As in the rounds before: which of the 217 places in the game's memory holds whic
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
 of them are marked as dead, beside their health; and each time one of them loses health: when, how much it had and
 has, and its two numbers); the spirits you have called; 209 of the game's event flags and, once a second, 34 more in
-the first job, 74 in the second and 75 in the third, which say where these people's stories and the festival stand;
+the first job, 74 in the second and 85 in the third, which say where these people's stories and the festival stand;
 the spots of the game's display that name a character; and the numbers that say which menu is up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in

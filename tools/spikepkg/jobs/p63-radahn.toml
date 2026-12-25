@@ -11,7 +11,7 @@ what = "Starscourge Radahn, with the festival's helpers"
 [seek]
 bodies = true
 flags = [[3360, 3369], [3600, 3619], [3660, 3679], [9130, 9130], [9410, 9413], [1052382800, 1052382809],
-         [1252380800, 1252380809]]
+         [1252380800, 1252380809], [1252382800, 1252382809]]
 fields = ["boss_bar.handle[0]", "boss_bar.name_id[0]", "characters.summon_count", "talk_record.speaker",
           "talk_record.last_speaker", "talk_record.line", "menus.subtitle_talk", "menus.subtitle_event",
           "menus.screen_state", "menus.open_kinds", "vitals.noticed", "animation.number", "character.switched_on"]
@@ -26,7 +26,7 @@ span = 0x800
 
 [[step]]
 do = "Load a character at the waygate to the dunes"
-detail = "15 TO 20 MINUTES, A HARD FIGHT: won or lost, both are good. WHO: the character of 2-castle.cmd. WHERE: Redmane Castle, grace Chamber Outside the Plaza. Cross the plaza, up the stairs opposite Jerren, through the chapel, out by its EAST door, down with the lift. Stand beside the waygate, do not touch it, and press Pause."
+detail = "15 TO 20 MINUTES, A HARD FIGHT: won or lost, both are good. A win moves this character's story on for good. WHO: the character of 2-castle.cmd. WHERE: Redmane Castle, grace Chamber Outside the Plaza. Cross the plaza, up the stairs opposite Jerren, through the chapel, out by its EAST door, down with the lift. Stand beside the waygate, do not touch it, and press Pause."
 button = "I stand at the waygate"
 expect = ["looks"]
 
@@ -48,8 +48,8 @@ expect = ["looks", "bar"]
 
 [[step]]
 do = "Call the others on the way"
-detail = "WHO: up to eight in all: Blaidd, Alexander, Patches, Okina, Lionel, Therolina, Tragoth and Jerren. WHERE: more golden signs lie further on, towards Radahn. When you have called five or more, or find no more signs, press Pause."
-button = "I have called five or more"
+detail = "WHO: up to eight in all: Blaidd, Alexander, Patches, Okina, Lionel, Therolina, Tragoth and Jerren. WHERE: more golden signs lie further on, towards Radahn. You may leave signs untouched: a win matters more than eight called. When you have called five or more, or have enough, or find no more signs, press Pause."
+button = "I have called enough"
 expect = ["looks", "bar"]
 
 [[step]]
