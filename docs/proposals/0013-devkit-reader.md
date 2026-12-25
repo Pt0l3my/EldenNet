@@ -1555,6 +1555,8 @@ differ. It belongs to older versions of the engine, and LIKELY isn't needed: the
 ### 21.3 Bounds
 
 - **In memory only** (K864): no sound in a file, a log, a report or a download, and none leaving the PC but to the player's own voice server, as `09-voices.md` §6.5 has it. A rule of ours, so nothing of the devkit's pages plays or saves one.
+  *Later (2026-12-25, O270):* the samples in use are kept in EldenNet's own folder in the game's, with a button that deletes them, and
+  the page Voice samples may play one at the player's press. Everything else of this bound stands.
 - **Input is hostile, as everywhere:** a bank of at most 256 MiB, a recording of at most 60 s and 8 MiB, at most 100,000 entries a bank, and a limit on work. The bank, the head and the packets each get a fuzz target and invented files; the decoder runs under the sanitizers with ours.
 - **Where it runs** is Engine's to say. The reader's library, so that the game's own process needn't hold a decoder, is what I'd recommend.
 

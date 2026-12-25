@@ -5553,7 +5553,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 ### S17.2 v1.5
 
 - S17.2.a Text-to-speech and speech-to-text, with the Voice pages [active]
-  - refs: O8, O260, O267, SN09§7, DESIGN§13, PAGES§4.6.3, GraceUI:DESIGN§10
+  - refs: O8, O260, O267, O270, SN09§7, DESIGN§13, PAGES§4.6.3, GraceUI:DESIGN§10
   - gives: with their seams in the engine, moved here from S8.1.c (audit of 2026-12-22). The voices are made from the
     game's own recordings on the player's PC and never shipped (O62).
     Later (2026-12-25): whether the voices start now, as a try-out that v1.0 doesn't wait for, is O260. The study of
@@ -5570,6 +5570,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     The first package with voices, 0.1.0-prealpha.11 with GraceUI 0.2.173, went to the owner that evening: 31 cases of
     the stand-in game pass on it.
     After it: `names.txt` beside the recordings says how a name is said, and the Docs page has a guide on voices.
+    Later the same day (the owner's evening with prealpha.11): the try spoke, and the merchant didn't, for a switch
+    had been overlooked. Voices are now on as soon as a speech server is given, and the log gives a reason with each
+    answer that is not asked for aloud (WHY§1896). V5 becomes the tab Voice samples (O270): everybody's recordings
+    listed from the player's own game with words and length, one picked by EldenNet and changed by the player.
 
 ### S17.3 Later [idea]
 

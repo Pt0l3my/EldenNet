@@ -6234,6 +6234,13 @@ yes; whether chosen samples are kept in a private store with a delete button.
 
 **Follows from.** O8, O62, O84, O217, O249; [the study](research/skyrimnet/09-voices.md).
 
+- Later (2026-12-25, the owner's first evening with voices): address, recording and try were right, and nobody spoke,
+  for the switch "Spoken voices" had been overlooked. So the address is the switch: with a speech server given, voices
+  are on; without one nothing is sent. The setting stays, to have silence. The page says so beside the try, and the
+  log gives a reason with each answer that is not asked for aloud.
+- Later (2026-12-25): both questions of "To ask once it runs" are answered by O270: the player picks the samples, and
+  those in use are kept.
+
 ## O261
 
 **The one spoken to turns to the Tarnished and pays attention** · *2026-12-25 · Decided by the owner; the way comes back to
@@ -6473,3 +6480,34 @@ the guides, and each place that says `%APPDATA%\EldenNet`. The files a player ha
 after asking. The game's own saves stay where the game keeps them.
 
 **Follows from.** O5, O66, O71, O76.
+
+## O270
+
+**A tab with every character's recordings, to choose their voice from** · *2026-12-25 · Decided by the owner*
+
+**Question.** Where does a character's voice come from, and who chooses the recording that the speech server imitates?
+V5 (O260) had EldenNet choose alone, out of sight, and keep nothing.
+
+**Decision.** Voice gets a tab, Voice samples. EldenNet reads the player's own game for everybody who has spoken
+lines, matches them by id and name, and lists each one's recordings with their words and their length. It chooses one
+by itself, longer than 3 seconds and shorter than 10; the one in use is marked, and the player can choose another.
+
+**Owner's words.** "can eldennet extract voice sample from NPCs? I would like to have Voice Samples tab added to Voice
+main tab and there it eldenNet would store every extracted voice samples per NPC (yes it would know it be NPC ID). it
+should be able to check game files and find the database for every NPCs (for spoken lines) and match them by NPC ID
+and Name, then list them and show which sample is selected and used a voice sample for TTS (when TTS asks for it),
+user can select different one. each voice sample is shown with spoken text and audio length. eldennet selects one from
+the list automatically that is under 10 sec but longer than 3 sec." (2026-12-25)
+
+**What it changes.** The bound "in memory only" of proposal 0013 §21.3 gives way for the samples in use: they are kept
+in `Game\EldenNet\user\voices`, and a button deletes them. All seven thousand recordings are listed and not copied,
+for they would fill some gigabytes; one is taken out when it is used or heard. The rest of the bounds stand: nothing
+of a recording, its words included, in a log, a report or the pack of logs; nothing shipped (O62); nothing sent but to
+the player's own speech server on this PC or in their home network, and the address they give is the yes to that;
+decoding in a process of its own, never in the game's.
+
+**Settled by the Engine, to be changed at a word.** A recording of the player's own, put into the folder, goes before
+one from the game. The words of lines not heard yet tell the story ahead of play, so a person's lines open only when
+the player opens that person. A person or a great foe the game never voices has no entry (O217, O249).
+
+**Follows from.** O62, O217, O249, O260; proposal [0013](proposals/0013-devkit-reader.md) §21.

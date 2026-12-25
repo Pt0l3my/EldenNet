@@ -1911,6 +1911,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1893 | 2026-12-25 | How tall somebody is comes from the game's table at each start, and thirteen known rows must agree first | DECIDED | `#overlay` `#gal` |
 | 1894 | 2026-12-25 | A reply's first sentence is short enough for the voice, so none is cut at a comma | FACT | `#voices` `#prompt` |
 | 1895 | 2026-12-25 | Within one talk people speak less of their own matter in small talk, not more | FACT | `#prompt` `#eval` |
+| 1896 | 2026-12-25 | A try that works while the switch for play is off: an evening of silence, and nothing said why | FACT, METHOD | `#voices` `#ui` `#logs` |
+| 1897 | 2026-12-25 | How the two first met is known only when a line says it, and one line by topic is enough | FACT | `#knowledge` `#eval` |
+| 1898 | 2026-12-25 | What the player did for somebody may stand in every prompt of a stage | FACT | `#prompts` `#eval` |
+| 1899 | 2026-12-25 | A line of news is taken up where its words meet the player's | LIKELY | `#prompts` `#world` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26895,6 +26899,46 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   start of one, though five of the seven earlier replies had told it already. What was said doesn't pull more of the same.
 - Two other last sentences for the turn's task moved that by at most 6 of 120, under the bar of 15 set before. The sentence
   stays as it ships.
+
+### 1896. A try that works while the switch for play is off: an evening of silence, and nothing said why
+
+`2026-12-25` · FACT, METHOD · `#voices` `#ui` `#logs` · refs: O260, O270, WHY§1883, WHY§1884, S17.2.a
+
+- (FACT) In the owner's evening with 0.1.0-prealpha.11 the page's try spoke twice, in 2.0 and 1.7 s, from the
+  recording it was to speak from. In play eleven answers came and none was asked for aloud: "Spoken voices" was off,
+  as shipped. The page's sentence said so at its top; the try, just below, said "you should hear it now" and nothing
+  else.
+- (FACT) The log had the reason in one field of one line (`voices on=0`), and nothing at the answers themselves.
+  Whoever read it for the owner had to guess.
+- What changed: with a speech server given, voices are on; without one nothing is sent. The try says when play stays
+  silent. Each answer's line in the log carries a word: `asked`, or why not (`off`, `no_server`, `server_too_far`,
+  `no_recording`, `server_rests`, `volume_0`, `not_begun`).
+- (METHOD) A feature with an address, a file and a switch has two of them too many to be overlooked. What must be
+  given anyway is the switch; a switch besides it is there to turn the feature off. And a try must fail, or say so,
+  wherever play would.
+
+### 1897. How the two first met is known only when a line says it, and one line by topic is enough
+
+`2026-12-25` · FACT · `#knowledge` `#eval` · refs: V45, KN19
+
+- (FACT) Asked how the two first met, people at a later stage don't know it from their road (11 and 10 of 66 right).
+  One line found by topic mends it (62 and 66 of 66) and stands in no other prompt.
+- (FACT) Where that line named a thing that the person's own line tells of a later moment, the smaller model mixed the
+  two.
+
+### 1898. What the player did for somebody may stand in every prompt of a stage
+
+`2026-12-25` · FACT · `#prompts` `#eval` · refs: V46, V43, V44
+
+- (FACT) A line that says what the player did for somebody came up unasked in 5 and 6 of 120 small-talk replies, where
+  a person's own matter comes up in about half (V43, V44). Without it hardly anybody knows of the deed when asked.
+
+### 1899. A line of news is taken up where its words meet the player's
+
+`2026-12-25` · LIKELY · `#prompts` `#world` · refs: V46, V47
+
+- (LIKELY) "The road north lies open" answers "I should be going", wherever the speaker stands. Such a clause belongs
+  with those who live by the road. V47 tests it.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 
