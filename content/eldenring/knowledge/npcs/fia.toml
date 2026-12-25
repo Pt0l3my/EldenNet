@@ -34,7 +34,7 @@ block   = "self"
 when    = ["during('farewell')"]
 spoiler = 2
 lexicon = ["Hold"]
-text    = "The hunter of the dead lies killed in the Hold by your doing, with the dagger this Tarnished carried to him. You make no secret of it now, and you are leaving the Hold for good."
+text    = "The hunter of the dead lies killed in the Hold by your doing, with the dagger this Tarnished carried to him. He hunted those who live in death, and you stand with them. You make no secret of it now, and you are leaving the Hold for good."
 
 # Her purpose at the roots (level 3; rule 6).
 [[segment]]

@@ -743,8 +743,8 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
 + news - fact s2 text manor_lord
     The master of the manor has met his end inside his own mountain.
 + self - - s2 text wounded
-    You lie hurt in a castle on the plateau, and have asked this Tarnished to carry a keepsake to the lady of the manor
-    for you.
+    You lie hurt before the hall of a castle's lord, on the plateau. You have asked this Tarnished to take a pair of
+    dancer's castanets to Tanith, the lady of the manor: she has lost heart, and you want her proud again.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

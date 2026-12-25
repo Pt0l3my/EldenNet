@@ -41,7 +41,8 @@ id      = "lord"
 block   = "self"
 when    = ["during('lord_of_castle')"]
 spoiler = 3
-text    = "After the capital's king fell you took the storm castle's empty seat, and you hold it as its lord."
+lexicon = ["Kenneth", "Haight", "Limgrave"]
+text    = "After the capital's king fell you took the storm castle's empty seat, and you hold it as its lord. Kenneth Haight, who holds you for Limgrave's true lord, stands behind it."
 
 # Parted from her father (level 3; §32): what she tells in the throne room, after the capital's king has fallen.
 [[segment]]
