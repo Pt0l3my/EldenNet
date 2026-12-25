@@ -139,6 +139,8 @@ struct ParamLayout {
   std::optional<std::uint32_t> type_mark;
   LayoutStatus status = LayoutStatus::Lead;
   std::vector<FieldLayout> fields;
+
+  [[nodiscard]] const FieldLayout* field(std::string_view name) const noexcept;
 };
 
 // The two tables of rows by which the reader names the place the player stands at (Engine's K439; place_rows.hpp): the
@@ -154,7 +156,7 @@ struct PlaceRowsLayout {
 // rows as a `[param.*]` with the one field `text` (i32), the number of the row's words. Proved apart from the names'
 // tables and those of `[param.*]`, and when they are first asked for: one that fails costs the talk's words alone.
 struct TalkWordsLayout {
-  ParamLayout sheet;
+  ParamLayout sheet;  // `text`, and where they are known `voice`, `text_f` and `voice_f`: a line's words and its voice
   std::vector<std::uint32_t> lines, answers;
   LayoutStatus status = LayoutStatus::Lead;  // of the tables; the sheet has its own
 };

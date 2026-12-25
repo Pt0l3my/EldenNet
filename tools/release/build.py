@@ -115,6 +115,8 @@ def check_program(name, data, label, kind):
     for word in (b"MH_CreateHook", b"ImGui_ImplDX12", b"ImGui_ImplWin32"):  # GraceUI's alone (its G15)
         if word in data:
             raise Refused("eldennet.dll holds %s, which is GraceUI's alone" % word.decode())
+    if b"eldennet-trial" in data:  # what writes to the running game is a test package's of its own, and no play's (O268)
+        raise Refused("eldennet.dll knows the trial that writes to the game (O268)")
     if b"cloud-budget" not in data:
         raise Refused("eldennet.dll holds no presets (content/eldenring/models.toml)")
 

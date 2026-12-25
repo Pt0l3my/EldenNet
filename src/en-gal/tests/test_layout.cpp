@@ -474,7 +474,7 @@ TEST_CASE("the two tables of places keep to their form: both of them, each with 
                   "is a lead, which a release build refuses"));
 }
 
-TEST_CASE("the talk's words keep to their form: its tables, and a sheet whose one field is the text's number") {
+TEST_CASE("the talk's words keep to their form: its tables, and a sheet with the text's number, and the voice's where it is known") {
   const std::string sheet = "[talk_words.sheet]\nslot = 3\nrows = 9\nrow_size = 0x60\ntype_mark = 7\n"
                             "status = \"confirmed\"\nfields = { text = { off = 0x4, ty = \"i32\" } }\n";
   const std::string tables = "[talk_words]\nlines = [360, 1]\nanswers = [33]\nstatus = \"confirmed\"\n";
@@ -495,7 +495,18 @@ TEST_CASE("the talk's words keep to their form: its tables, and a sheet whose on
   CHECK(has_error(refusal(with(tables + sheet, "slot = 3", "slot = 5")), "layout.toml: talk_words.sheet.slot",
                   "is past the end of param_list"));
   CHECK(has_error(refusal(with(tables + sheet, "text = {", "words = {")), "layout.toml: talk_words.sheet.fields",
-                  "must be text (i32) alone"));
+                  "must be text and, where known, voice, text_f and voice_f (all i32)"));
+  {
+    const auto more = load_layout(gated(), with(tables + sheet, "ty = \"i32\" } }",
+                                                "ty = \"i32\" }, voice = { off = 0x8, ty = \"i32\", status = \"lead\" } }"),
+                                  kNeeds, LayoutMode::Dev);
+    REQUIRE(more.has_value());
+    REQUIRE(more->talk_words()->sheet.field("voice"));
+    CHECK(more->talk_words()->sheet.field("voice")->off == 0x8);
+    CHECK(more->talk_words()->sheet.field("text")->off == 0x4);
+    CHECK_FALSE(more->talk_words()->sheet.field("voice_f"));
+    CHECK(more->has_leads());
+  }
   CHECK(has_error(refusal(with(tables + sheet, "confirmed", "lead")), "layout.toml: talk_words",
                   "is a lead, which a release build refuses"));
 }

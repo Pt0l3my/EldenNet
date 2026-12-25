@@ -1139,8 +1139,14 @@ rows = 10309
 row_size = 96
 type_mark = 0x5E7C7DED
 status = "lead"
+# The voice's number after the text's, and both once more for a female Tarnished: four fields hold a number in nearly
+# every row (+0x4 and +0x8 lack one in a single row each, +0x28 and +0x2C in eight), and in either pair the first is a
+# text's more often. Nothing of EldenNet's reads the last three; a round that needs them proves them first.
 [talk_words.sheet.fields]
 text = { off = 0x4, ty = "i32" }
+voice = { off = 0x8, ty = "i32", status = "lead" }
+text_f = { off = 0x28, ty = "i32", status = "lead" }
+voice_f = { off = 0x2C, ty = "i32", status = "lead" }
 
 # How a character's handle leads to its body, near or not: the characters' manager keeps sets of slots of sixteen
 # bytes, a body's address first in each. Leads of round 49's four tapes, CONFIRMED by round 51 (below). The handle's
