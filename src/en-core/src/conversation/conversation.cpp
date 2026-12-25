@@ -2003,7 +2003,12 @@ struct Conversation::Impl {
           if (draft && conv) conv->box_draft = std::move(*draft);
         }
       } else if (line) {
-        keep_draft(was, *line);  // gone before the page up ended: the line kept as the old box's draft
+        // Gone before the page up ended: the line is the old box's draft, with the one that waited behind it, after what
+        // was sent before it and before what was typed since.
+        const std::string sent = kept_sent(was), typed = kept_draft(was).substr(sent.size());
+        std::string lines = clean_line(sent + " " + *line + " " + draft.value_or(std::string()));
+        keep_draft(was, clean_line(lines + " " + typed));
+        drafts.back().sent = std::move(lines);
       }
     }
   }
@@ -2237,9 +2242,8 @@ struct Conversation::Impl {
       conv->reply.reset();
     }
     conv->tail.reset();
-    conv->queued.reset();
     conv->idle_from = now;
-    after_reply();
+    after_reply();  // a line that waited behind it goes now, as one sent while the pages are held does
   }
 
   void after_reply() {

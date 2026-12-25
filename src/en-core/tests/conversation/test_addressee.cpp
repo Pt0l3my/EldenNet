@@ -171,6 +171,28 @@ TEST_CASE("another's pick moves the box to them with the line, as `@` does; only
   CHECK_FALSE(r.last.ui.chat.history.back().picking);
 }
 
+TEST_CASE("another's pick, and they walk off before the page up ends: every line that never went is the old box's draft") {
+  Rig r;
+  two(r);
+  r.say("Go on.");
+  r.picked("A");
+  r.delta("One. Two. ");
+  REQUIRE(r.page().has_value());
+  r.wait(250);
+  r.say("Will you mend my net?");
+  r.say("It is torn.");
+  REQUIRE(r.conv.queued() == "It is torn.");
+  r.picked("B");
+  REQUIRE(r.ended.empty());  // the page up plays out first
+  r.remove(kWren);
+  r.hears = std::vector<std::string>{"lantern_keeper"};
+  r.wait(8000);
+  REQUIRE(r.ended == std::vector<EndReason>{EndReason::Retarget});
+  r.open();
+  REQUIRE(r.conv.partner() == "lantern_keeper");
+  CHECK(r.last.ui.chat.draft == "Will you mend my net? It is torn.");
+}
+
 TEST_CASE("the picking row is timed at the send, and the picked line keeps that time, moved or not (Grace's GR52)") {
   Rig r;
   two(r);
