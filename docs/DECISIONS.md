@@ -6427,3 +6427,7 @@ neither O261 nor the hidden lines of O267 can be built; the lines in a person's 
 [2026-12-25-first-writes.md](ops/spikes/2026-12-25-first-writes.md); the reading rounds for the look are done (round 52).
 
 **Follows from.** O41, O65, O261, O264, O267.
+- Later (2026-12-25, round 52 and Quarry's count of the talk scripts): what the look promises is the head alone. In the
+  game's own talks a standing person's head follows the player to about 60 degrees on each side; the body turned once in
+  six talks, inside an animation of that person's own, and none of the 365 talk scripts orders a turn to the player. A
+  turned body would be EldenNet's to add, and is a question of its own once the look works.
