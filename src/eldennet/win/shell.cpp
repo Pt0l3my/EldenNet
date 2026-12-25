@@ -243,15 +243,15 @@ bool tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uin
 // At the same moments, what EldenNet's own steps took and how fast the session's lines came, since the start: the
 // figures of System › Performance and System › Traces, which nobody writes down as they play (DESIGN §1.3's C3 and C5).
 // A real game's are known only from a player's log.
-void tell_measures(const Shell& s, const en::gal::TaskStatus& st, bool local) {
+void tell_measures(const Shell& s, const en::core::Core& core, bool local) {
   const auto mean = [](const en::proto::StepTimes& t) { return t.steps == 0 ? 0 : t.sum_us / t.steps; };
-  const en::proto::StepTimes reader = en::gal::step_times(st.task_us);
-  const en::proto::StepTimes reading = en::gal::step_times(st.build_us);
-  const en::proto::StepTimes core = en::gal::step_times(s.core_us);
-  log(Line("cost").num("steps", reader.steps).num("mean_us", mean(reader)).num("p99_us", reader.p99_us)
-          .num("max_us", reader.max_us).num("readings", reading.steps).num("reading_mean_us", mean(reading))
-          .num("reading_p99_us", reading.p99_us).num("core_steps", core.steps).num("core_mean_us", mean(core))
-          .num("core_p99_us", core.p99_us).num("core_max_us", core.max_us));
+  const en::proto::PerfView p = perf_view(s, core);
+  log(Line("cost").num("steps", p.reader.steps).num("mean_us", mean(p.reader)).num("p99_us", p.reader.p99_us)
+          .num("max_us", p.reader.max_us).num("readings", p.reading.steps).num("reading_mean_us", mean(p.reading))
+          .num("reading_p99_us", p.reading.p99_us).num("core_steps", p.core.steps).num("core_mean_us", mean(p.core))
+          .num("core_p99_us", p.core.p99_us).num("core_max_us", p.core.max_us).num("frames", p.frame.steps)
+          .num("frame_mean_us", mean(p.frame)).num("frame_p99_us", p.frame.p99_us)
+          .num("frame_max_us", p.frame.max_us));
   const en::proto::TraceSummary& t = ai_traces(s).summary;
   if (t.calls == 0) return;
   Line answers("answers");
@@ -617,7 +617,7 @@ DWORD core_loop(void* param) noexcept {
         tell_reader(st, reader_told);
         tell_waits(st, cs.waits_long, cs.gate_why, reader_told);
         if (tell_readings(st, io.snaps.overwritten(), now, cs.phase, reader_told)) {
-          tell_measures(s, st, net.dialogue_local);
+          tell_measures(s, *core, net.dialogue_local);
         }
         block::counts(snapshots,
                       reader.faults(en::gal::FaultKind::Copy) + reader.faults(en::gal::FaultKind::Injected),

@@ -45,6 +45,7 @@ PARTS = {"conversation": "talks", "remarks": "what is said unasked", "memories":
 # DESIGN §1.3's targets that a log can speak of: C3's for the reader's step in microseconds, and C5's for the first page
 # of an answer in milliseconds, by where the talk's model runs (en-proto's perf.hpp and traces.hpp).
 STEP_US = (150, 500)
+FRAME_US = 500
 PAGE_MS = {"0": (1600, 3000), "1": (2500, 4500)}
 # Why a line said unasked was let go before it showed (en-core's BarkNote, UiEvent::BarkDropped).
 DROPS = {"late": "too late", "offscreen": "its speaker far off and out of sight", "gone": "its speaker gone",
@@ -105,6 +106,10 @@ def measures(run):
                     f"{held(mean <= STEP_US[0] and p99 <= STEP_US[1])} (C3); the core's: "
                     f"{c.get('core_mean_us', 0) / 1000:.2f} ms, 99 in 100 within "
                     f"{c.get('core_p99_us', 0) / 1000:.2f} ms, the longest {c.get('core_max_us', 0) / 1000:.1f} ms.")
+    if c and c.get("frames"):
+        p99 = c.get("frame_p99_us", 0)
+        said.append(f"Words over heads: {c['frames']} frames of the game's, {c.get('frame_mean_us', 0) / 1000:.2f} ms of "
+                    f"each on average, 99 in 100 within {p99 / 1000:.2f} ms, {held(p99 <= FRAME_US)} (C3).")
     a = last.get("answers")
     if a and "page_median_ms" in a:
         median, p90 = PAGE_MS[str(a.get("local", 0))]

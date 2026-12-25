@@ -351,7 +351,7 @@
         "purpose": "See how long EldenNet's own steps take while you play, and whether they stay within its limits.",
         "steps": [
           "Read the tiles: the time within which 99 in 100 of the core's steps and of the reader's finish.",
-          "EldenNet reads the game on a thread of its own, and GraceUI draws its panels: none of it runs in the game's frame.",
+          "EldenNet reads the game on a thread of its own. Only words over people's heads are placed in the game's own frame.",
           "Look down Budgets: each of EldenNet's limits beside what it measured, passed or a warning.",
           "Read Tasks for each kind of step: how many ran, their mean, the time 99 in 100 finish within, and the longest.",
           "Storage says what this version keeps, and until when."
@@ -366,7 +366,7 @@
         {
           "id": "now",
           "title": "This session",
-          "description": "Measured on EldenNet's own threads: none of its code runs in the game's frame in this version.",
+          "description": "Measured on EldenNet's own threads, and in the game's frame for words over people's heads.",
           "blocks": [
             {
               "kind": "component",
@@ -378,7 +378,7 @@
         {
           "id": "budgets",
           "title": "Budgets",
-          "description": "EldenNet's limits for its reader's steps, beside what it measured this session.",
+          "description": "EldenNet's limits for reading the game and for its part of a frame, beside what it measured.",
           "blocks": [
             {
               "kind": "component",

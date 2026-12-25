@@ -11,6 +11,9 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-25, tests/pages (topics.json of world and multiplayer, system.performance): what each frame with words over
+  people's heads costs (Floating Text, O257), with its limit, beside the reader's and the core's steps; the page no
+  longer says that nothing of EldenNet's runs in the game's frame. Drawn by GraceUI 0.2.172.
 - 2026-12-25, tests/pages (topics.json with characters, history.memories.world, browser/): Memories tells what the
   last talk left somebody with (MEM §2.4), and says how long a keepsake stays in words, "Passing", "A long while" or
   "Never forgotten", where a number stood.

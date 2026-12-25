@@ -434,6 +434,32 @@ TEST_CASE("floating: GraceUI's callback answers KEEP without words, and DRAW wit
   CHECK(allocations == 0);
 }
 
+TEST_CASE("floating: what a frame with words cost is counted by GraceUI's measure, and only for frames that had some") {
+  Stand s;
+  GraceUiPresentFrame at{};
+  at.size = sizeof at;
+  // Each call carries what the one before took: nothing was drawn before these, so none of it counts.
+  for (int i = 0; i < 3; ++i) {
+    at.time_us = static_cast<std::int64_t>(kNow * 1000 + static_cast<std::uint64_t>(i));
+    at.spent_us = 700.0f;
+    CHECK(Follower::on_present(s.follower.get(), &at, &s.list) == GRACEUI_PRESENT_KEEP);
+  }
+  CHECK(s.follower->cost().count() == 0);
+  proto::RenderFeed cam = camera_feed();
+  head(cam, kA, 0, 0, 5);
+  s.feed(cam, kNow * 1000 + 10);
+  s.sheet({Stand::item(1, kA)}, {U"aaa"});
+  for (int i = 0; i < 4; ++i) {
+    at.time_us = static_cast<std::int64_t>(kNow * 1000 + 10 + static_cast<std::uint64_t>(i));
+    at.spent_us = 40.0f;
+    CHECK(Follower::on_present(s.follower.get(), &at, &s.list) == GRACEUI_PRESENT_DRAW);
+  }
+  const proto::StepTimes t = proto::step_times(s.follower->cost());
+  CHECK(t.steps == 3);  // the first of the four told of a frame without words, and the last's own cost comes next
+  CHECK(t.sum_us == 120);
+  CHECK(t.max_us == 40);
+}
+
 TEST_CASE("floating: a page's place: over the head in sight and near, else at the foot, held 150 ms, cross-faded") {
   const Style style;
   const proto::PageView p = page(kA);

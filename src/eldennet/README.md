@@ -314,8 +314,9 @@ After each wake, once T1 has published the connection:
   page, which `record_step` now times), and `SpaceFacts::perf` a `PerfView` that `fill_perf` makes: the reader's steps
   and readings from the task's histograms (`step_times`), the core's steps from `Shell::core_us`, C13's histogram that
   T6 fills around each `Core::step` alone, timed by QPC in µs (`mono_us`), and the core's log in memory (its entries,
-  those dropped, its capacity). Nothing of GraceUI's or the game's: the DLL registers no `on_present` callback, so it
-  has no frame cost to give, and it counts none of its memory.
+  those dropped, its capacity), and what each frame with words over heads cost (Floating Text's `on_present`
+  callback, by GraceUI's own measure). Nothing of GraceUI's or the game's, and it counts none of its memory. The log
+  has the same figures every ten minutes and at each return to the title (`cost`, and `answers` for the first pages).
 - **Tools › Workshop** (`workshop.cpp`, `ai.cpp`, `shell.cpp`, `overlay.cpp`; PAGES §4.6.8, SP8; S11.4.a): en_shell's
   `Workshop` (`workshop.hpp`) kept on T6 while the space's own `debug.panel` is on, as it publishes it (the page follows
   the switch at once, F11 waits for the next start: O130 (a)), and emptied at the wake it goes off, one log line each

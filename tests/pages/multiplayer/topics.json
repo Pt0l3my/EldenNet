@@ -2544,6 +2544,11 @@
           "detail": "0.64 ms, over its 0.50 ms limit",
           "label": "Reading the game: 99 steps in 100",
           "state": "warn"
+        },
+        {
+          "detail": "0.03 ms, within its 0.50 ms limit",
+          "label": "Words over heads: 99 frames in 100",
+          "state": "pass"
         }
       ]
     },
@@ -2607,6 +2612,13 @@
           "p99": "0.10 ms",
           "steps": "80,100",
           "task": "The core: each step"
+        },
+        {
+          "longest": "0.18 ms",
+          "mean": "0.01 ms",
+          "p99": "0.03 ms",
+          "steps": "5,240",
+          "task": "Words over heads: each frame"
         }
       ]
     },

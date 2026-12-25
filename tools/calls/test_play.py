@@ -145,6 +145,14 @@ class PlayTest(unittest.TestCase):
         self.assertIn("within 0.48 ms, over the target (C3)", a)
         self.assertIn("The first page of 3 answers: half within 2.6 s, over the target for a model on a server of the "
                       "player's own (C5).", a)
+        self.assertNotIn("Words over heads", a)
+        with_words = cost.replace(" t=", " frames=%d frame_mean_us=12 frame_p99_us=%d frame_max_us=700 t=")
+        a = answer(PLAYED + with_words % (120, 480, 0, 0, 80000))
+        self.assertNotIn("Words over heads", a)  # none stood over a head
+        a = answer(PLAYED + with_words % (120, 480, 5240, 31, 80000))
+        self.assertIn("Words over heads: 5240 frames of the game's, 0.01 ms of each on average, 99 in 100 within "
+                      "0.03 ms, within the target (C3).", a)
+        self.assertIn("over the target (C3)", answer(PLAYED + with_words % (120, 480, 5240, 639, 80000)))
         # The world left for the title and entered again: the time at the title is no play.
         a = answer(START + "ELDENNET change what=phase to=in_world t=60000\n"
                    "ELDENNET change what=phase to=title t=360000\n"

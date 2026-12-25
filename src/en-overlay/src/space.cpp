@@ -1201,17 +1201,19 @@ json performance_body(const SpaceFacts& f) {
   json tiles = json::array();
   if (p.core.steps != 0) tiles.push_back(item("99 in 100 core steps within", step_of(p.core.p99_us)));
   if (p.reader.steps != 0) tiles.push_back(item("99 in 100 game readings within", step_of(p.reader.p99_us)));
-  // Budgets: C3's limits for the reader's step (the task), beside its figures; within passes, over warns.
+  // Budgets: C3's limits for the reader's step and for words in the game's frame, beside their figures; within passes,
+  // over warns.
   json checks = json::array();
+  const auto limit = [&](std::string_view label, std::uint64_t us, std::uint64_t max) {
+    const bool within = us <= max;
+    checks.push_back(check(label, within ? "pass" : "warn",
+                           step_of(us) + (within ? ", within its " : ", over its ") + step_of(max) + " limit"));
+  };
   if (p.reader.steps != 0) {
-    const auto limit = [&](std::string_view label, std::uint64_t us, std::uint64_t max) {
-      const bool within = us <= max;
-      checks.push_back(check(label, within ? "pass" : "warn",
-                             step_of(us) + (within ? ", within its " : ", over its ") + step_of(max) + " limit"));
-    };
     limit("Reading the game: the mean step", p.reader.sum_us / p.reader.steps, proto::kReaderMeanUs);
     limit("Reading the game: 99 steps in 100", p.reader.p99_us, proto::kReaderP99Us);
   }
+  if (p.frame.steps != 0) limit("Words over heads: 99 frames in 100", p.frame.p99_us, proto::kFrameP99Us);
   // Tasks: a row per kind of step that has run.
   json rows = json::array();
   const auto task = [&](std::string_view name, const proto::StepTimes& t) {
@@ -1225,6 +1227,7 @@ json performance_body(const SpaceFacts& f) {
   task("Reading the game: each step", p.reader);
   task("Reading the game: each reading built", p.reading);
   task("The core: each step", p.core);
+  task("Words over heads: each frame", p.frame);
   json columns = json::array({column("task", "Task"), column("steps", "Steps", true), column("mean", "Mean", true),
                               column("p99", "99 in 100 within", true), column("longest", "Longest", true)});
   // Storage, in words: the played character's file and its backups, and the conversations' log, once the core's is
