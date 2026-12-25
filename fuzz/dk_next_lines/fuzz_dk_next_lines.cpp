@@ -1,4 +1,4 @@
-// The trial that says what a talk would say next (en/dk/next_lines.hpp), over arbitrary bytes: every line it tells of is
+// What a talk would say next (en/dk/next_lines.hpp), over arbitrary bytes: every line it tells of is
 // a call of the kind that speaks, the limits hold, and with fewer flags known it says no other line, only fewer. Behind
 // each answer of a choice stands what was said before it.
 #include <algorithm>

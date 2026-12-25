@@ -1,7 +1,7 @@
 #pragma once
 // The lines that a talk would say next (proposal 0013 §20; O256): one way through a talk script, with the flags as they
-// stand, somebody near who opens the talk and hears it out. A TRIAL on invented scripts: no program of EldenNet's holds
-// it. The library runs it to count why it stops on the game's own scripts, and for nothing else (en/dk/talk_count.hpp).
+// stand, somebody near who opens the talk and hears it out. The reader's own process answers the dashboard with it (O267),
+// and the library runs it to count why it stops on the game's own scripts (en/dk/talk_count.hpp).
 //
 // It says what comes next only while it knows: where a branch asks something that it has no answer to, or a step waits
 // for what only the game or an event does, it halts there and says why. It never takes a way because that is the

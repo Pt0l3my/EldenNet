@@ -14,7 +14,7 @@ later, plugin authors. The decisions are O73 to O75, O79 and O102; the plan is
 | `en_devkit_library` | `library` | `eldennet-devkit.dll`, the reader behind a plain C interface, for DataPiler's own helper process on the player's PC (DataPiler DP39). It opens an install and hands over texts, each with its table and number, the characters a map places, each with its numbers and its place, the places on the map's sheets with their masks, and one tile's pixels at a time, the map alone unless the whole tile is asked for, the heights of a sheet's ground or of a cave's floor, the great fights' numbers out of a map's event script, where such a script sets a flag that the caller names, which flags it asks before it sets such a flag, and before it switches a character that the caller names on or off, where a map's talk scripts set or clear a named flag and what they ask before, every flag of up to ten talks that the caller names, how many of the icons, or of the characters' images, have which format, size and number of levels, and three counts, over the talk scripts, the voices' recordings and the characters' models; it has no call that gives a file, takes a path within the archives or lists one. `eldennet_devkit.h` is the interface. The default build leaves it out, and no other package may hold it |
 
 | `en_dk_messages` | `messages` | What EldenNet's dashboard and the program below say to each other, written, read and checked by one text of the rules for both sides (0013 §13.3, §13.4). It holds nothing of the reader, and it is all of the devkit that `eldennet.dll` may link: the configuration stops otherwise |
-| `eldennet-devkit-child` | `child` | `eldennet-devkit.exe`, the reader in a process of its own, for the dashboard's tools while the game is closed (0013 §13; proposal 0014). It answers through its two pipes: a self-test, which maps there are, one tile of a map, a binder's text tables, one text, how many icons there are, what one icon's pack holds, and one tile of an image in it (0013 §18). It has no command line, writes no file and no log, gives up the right to write before it reads its first message, and ends when its input closes. `eldennet.dll` starts it for the pages under Tools, never in the game, and only once the player has agreed to Safe use there (`src/eldennet`: `devkit.hpp`, `win/reader_process.hpp`) |
+| `eldennet-devkit-child` | `child` | `eldennet-devkit.exe`, the reader in a process of its own, for the dashboard's tools while the game is closed (0013 §13; proposal 0014) and for the game's next lines (proposal 0018). It answers through its two pipes: a self-test, which maps there are, one tile of a map, a binder's text tables, one text, how many icons there are, what one icon's pack holds, one tile of an image in it (0013 §18), and the next lines of somebody's talk (0013 §20). It has no command line, writes no file and no log, gives up the right to write before it reads its first message, and ends when its input closes. `eldennet.dll` starts it for the pages under Tools, with the game closed and only once the player has agreed to Safe use there; a talk's next lines are asked for while the game runs, behind a setting of their own (O267) (`src/eldennet`: `devkit.hpp`, `win/reader_process.hpp`) |
 
 The key check and the match passed on the owner's PC on 2026-12-22, on game 2.7.2.0: the keys, the indexes, the paths,
 the encryption, the digests, the packing and the binders are facts for that version (0013 §9). So are the map's models,
@@ -36,8 +36,12 @@ A talk script is read for two things and for nothing else: where it sets or clea
 it asks on the way there (DP52, 0013 §16), and which flags it sets, clears and asks at all, for up to ten talks that the
 caller names (DP54, 0013 §17). Nothing of what is said is handed over, nor the number of a line.
 
-A trial follows a talk script by what is known now to the lines that it would say next (`next_lines`, 0013 §20): their
-places in the script, and why it stopped. It has read invented scripts alone, and only the first count below uses it.
+For O267 a talk script is also followed, by what is known now, to the lines that it would say next (`next_lines`, 0013 §20):
+up to the next choice or the end, with the lines behind each answer, or to what it asks that isn't known. `talk_leads` holds
+which calls and questions of the game's scripts are which, and `talk_scripts` finds a body's talk and the talk's script.
+The dashboard asks for them with the game's flags as they stand (`Lines` in `messages.hpp`) and gets a line as its row of
+the talk sheet, never what it says; they stand in no file and no log. The first count below uses the same code: it stopped
+at the first wait of every script, which is mended, and the next one tells how far this gets (0013 §20.9).
 
 The images that a viewer is to show one day (0013 §18) are only counted so far (`image_forms`, DataPiler DP55): of up to 200
 packs of each kind how many images have which format, size and levels. No number, name or pixel of one is handed over.
@@ -72,8 +76,9 @@ is `en_dk_open_again`.
 - Nothing of the game is in here: no file, text, key, path list or byte of its code. The tests invent all they read.
 - Commands print, log and report counts, numbers and checks only. A text goes from the reader to its caller and nowhere
   else: `cli_test.py` looks for one in everything that `devkit text` and `devkit words` say.
-- `eldennet-devkit.exe` hands a text, a tile or the names in an icon's pack to the dashboard, which asked for it, and to
-  nothing else. The build stops when it imports anything but the system's plain libraries, so it has no way to the network.
+- `eldennet-devkit.exe` hands a text, a tile, the names in an icon's pack or the rows of a talk's next lines to the
+  dashboard, which asked for it, and to nothing else. The build stops when it imports anything but the system's plain
+  libraries, so it has no way to the network.
 - Every reader treats its input as hostile, and has a fuzz target (`fuzz/dk_*`). So do the messages, both ways.
 - `--installed` finds the game as EldenNet's launcher does, with the launcher's own code: the one `launcher.toml`
   remembers, else the one in Steam's libraries. It only reads them, writes nothing there, opens no window and says which

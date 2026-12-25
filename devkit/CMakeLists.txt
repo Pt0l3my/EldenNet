@@ -3,7 +3,8 @@
 #   executable, a file looked up and read by its path, the packed container and the binder, the player's own Oodle, and
 #   the map's files and the text tables once they are out of their binders.
 # - en_devkit_trial, the key trial: `eldennet-engine devkit keys` alone links it, never the DLL or the launcher.
-# - en_devkit_next_lines, a trial on invented scripts: which lines a talk would say next. Only the counts link it.
+# - en_devkit_next_lines, which lines a talk would say next, and where its script lies: for the reader's own process and
+#   the counts.
 # - en_devkit_counts, what DataPiler's library counts for research and nothing else needs: no command or program links it.
 # - en_devkit_cmd, the devkit's commands, which eldennet-engine hands `devkit` to.
 # - en_devkit_library, eldennet-devkit.dll: the reader behind a C interface, for DataPiler's helper process (DataPiler
@@ -25,8 +26,8 @@ target_include_directories(en_devkit PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(en_devkit PUBLIC en_proto en_gal)
 en_link_rule(en_devkit ALLOW en_proto en_gal en_third_party)
 
-# A trial (0013 §20, O256): the tests, the fuzz targets and the counts link it, and nothing else may.
-add_library(en_devkit_next_lines STATIC src/next_lines.cpp)
+# The game's next lines (0013 §20, O267), for the reader's own process and the counts, and never for the game's.
+add_library(en_devkit_next_lines STATIC src/next_lines.cpp src/talk_leads.cpp src/talk_scripts.cpp)
 en_dll_module(en_devkit_next_lines)
 target_include_directories(en_devkit_next_lines PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(en_devkit_next_lines PUBLIC en_devkit)
@@ -98,11 +99,13 @@ endif()
 
 # The dashboard's reader. A program without a window or a console: a console would be a second process beside it, and the
 # job it runs in allows one.
-add_executable(eldennet-devkit-child WIN32 child/main.cpp child/reader.cpp child/system.cpp)
+add_executable(eldennet-devkit-child WIN32 child/main.cpp child/reader.cpp child/next.cpp child/system.cpp)
 set_target_properties(eldennet-devkit-child PROPERTIES OUTPUT_NAME eldennet-devkit)
 target_compile_definitions(eldennet-devkit-child PRIVATE EN_DK_VERSION="${EN_VERSION_LABEL}")
-target_link_libraries(eldennet-devkit-child PRIVATE en_dk_messages en_devkit en_gal en_proto Threads::Threads)
-en_link_rule(eldennet-devkit-child ALLOW en_dk_messages en_devkit en_gal en_proto en_third_party Threads::Threads)
+target_link_libraries(eldennet-devkit-child PRIVATE en_dk_messages en_devkit_next_lines en_devkit en_gal en_proto
+  Threads::Threads)
+en_link_rule(eldennet-devkit-child ALLOW en_dk_messages en_devkit_next_lines en_devkit en_gal en_proto en_third_party
+  Threads::Threads)
 if(WIN32)
   configure_file(${CMAKE_CURRENT_SOURCE_DIR}/child/child.rc.in ${CMAKE_CURRENT_BINARY_DIR}/child.rc @ONLY)
   target_sources(eldennet-devkit-child PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/child.rc)
@@ -139,12 +142,13 @@ if(EN_BUILD_TESTS)
     tests/test_map_area.cpp tests/test_installed.cpp tests/test_messages.cpp tests/test_heights.cpp
     tests/test_caves.cpp tests/test_script.cpp tests/test_switches.cpp
     tests/test_talk.cpp tests/test_next_lines.cpp tests/test_talk_count.cpp tests/test_talk_named.cpp tests/invented_talk.cpp
+    tests/test_talk_scripts.cpp tests/test_next.cpp child/next.cpp
     tests/test_image_forms.cpp tests/test_icons.cpp tests/test_voices.cpp tests/invented_sound.cpp
     tests/test_model_count.cpp tests/test_own_words.cpp)
-  target_include_directories(en_devkit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/tests)
-  target_link_libraries(en_devkit_tests PRIVATE en_devkit_cmd en_devkit_trial en_devkit_counts en_devkit_next_lines en_devkit
-    en_dk_messages
-    en_doctest)
+  target_include_directories(en_devkit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/tests
+    ${CMAKE_CURRENT_SOURCE_DIR}/child)
+  target_link_libraries(en_devkit_tests PRIVATE en_devkit_cmd en_devkit_trial en_devkit_counts en_devkit_next_lines
+    en_devkit en_dk_messages en_doctest)
   # Two halves, so that they run side by side: finding the keys, and reading files with them.
   set(_en_devkit_reading "*test_ciphers*,*test_archive*,*test_install*,*test_dcx*,*test_bnd4*,*test_match*")
   string(APPEND _en_devkit_reading ",*test_model*,*test_placement*,*test_texture*,*test_tile_mask*,*test_text.*,*test_paths*,*test_looks*,*test_pixels*,*test_map_tiles*,*test_map_area*,*test_installed*,*test_messages*,*test_heights*,*test_caves*,*test_script*,*test_switches*,*test_talk*,*test_next_lines*,*test_image_forms*,*test_icons*,*test_voices*,*test_own_words*")
