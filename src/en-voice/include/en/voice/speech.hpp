@@ -6,6 +6,7 @@
 #include <condition_variable>
 #include <cstdint>
 #include <deque>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <vector>
@@ -30,6 +31,8 @@ class Speech {
   Speech(const Speech&) = delete;
   Speech& operator=(const Speech&) = delete;
 
+  // Called on the thread, once a sentence is made or has failed: it wakes whoever takes it. Set before the first ask.
+  void set_notify(std::function<void()> notify);
   // Another server, or the same with other settings; all that was asked for is dropped.
   void use(Server server);
   // Asks for a sentence: its number, or 0 while the queue is full or no thread could be had.
@@ -59,6 +62,7 @@ class Speech {
   std::uint64_t running_ = 0;  // 0 between two
   bool wanted_ = false;        // whether the running one still is
   std::shared_ptr<Client> client_;
+  std::function<void()> notify_;
   std::atomic<bool> stop_{false};  // for the running one
   bool ending_ = false;
   llm::StackThread thread_;  // last: it uses everything above

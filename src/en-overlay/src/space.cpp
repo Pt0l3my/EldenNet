@@ -1893,6 +1893,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   if (topic == kTracesTopic) return 500;        // a line's first token, its first page and its end come close together
   if (topic == kPayloadsTopic) return 500;      // likewise: the list's rows follow the record's
   if (topic == kPoolsTopic) return 1000;        // its state and counts, filled each wake: at most once a second
+  if (topic == kVoiceTopic) return 250;         // the try's end is waited for
   if (topic == kWorkshopExchange) return 250;   // a reply's pieces stream in
   if (topic == kWorkshopStatus) return 250;     // the header switch's state follows a press at once
   if (topic == kWorkshopWorld || topic == kWorkshopKnown || topic == kWorkshopUnknown || topic == kWorkshopKinds) {
@@ -1901,7 +1902,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 38> kStates = {
+constexpr std::array<std::string_view, 39> kStates = {
     "settings",
     "status",
     "errors",
@@ -1911,6 +1912,7 @@ constexpr std::array<std::string_view, 38> kStates = {
     kWhereKey,
     kBudgets,
     kPoolsTopic,
+    kVoiceTopic,
     kPacingWords,
     kSetupTopic,
     kBookStateTopic,
@@ -2626,6 +2628,27 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       notes_.back().result = "ok";
       return {};
     }
+    if (name == kVoiceTry) {
+      // One sentence to the player's own server (O260), under the rules of the AI pages' try-out: no call while the gate
+      // is shut or AI is paused.
+      const auto refuse = [&](const char* code, std::string words) {
+        notes_.back().result = code;
+        return answer(id, code, words);
+      };
+      if (facts.voice == nullptr || facts.level == Level::Starting) return refuse("not_now", "EldenNet is still starting.");
+      if (facts.level == Level::Inactive) return refuse("not_now", banner_words(facts));
+      if (facts.voice->address != VoiceFacts::Address::Good) {
+        return refuse("not_now", voice_trouble_words(VoiceTrouble::Address));
+      }
+      if (facts.voice->tried == VoiceFacts::Try::Running) return refuse("busy", "");
+      if (facts.ai_paused) return refuse("not_now", "Pause AI is on: resume it to try your voices.");
+      if (!facts.gate_open) {
+        return refuse("not_now", "The try waits until EldenNet has confirmed that this session is offline and solo.");
+      }
+      voice_try_ = true;
+      notes_.back().result = "ok";
+      return answer(id, "", "");
+    }
     if (name == kLogsPack) {
       if (logs_packing_) {
         notes_.back().result = "busy";
@@ -2911,6 +2934,7 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kWhereKey) return where_body(facts);
   if (topic == kBudgets) return budgets_body(facts);
   if (topic == kPoolsTopic) return pools_body(facts);
+  if (topic == kVoiceTopic) return facts.voice == nullptr ? json::object() : voice_body(*facts.voice);
   if (topic == kPacingWords) return pacing_body();
   if (topic == kSetupTopic) {
     json b = setup_.body(setup_facts(facts));

@@ -26,8 +26,8 @@ id      = "ambush"
 block   = "self"
 when    = ["during('ambush_excused')"]
 spoiler = 2
-lexicon = ["Laskyar", "Ruins"]
-text    = "Your man in the hall set on this Tarnished for the half of a secret token they carry. You put it down to his zeal, and to make amends you tell where an albinauric woman hides: in a cave west of the Laskyar Ruins, which stand in Liurnia's lake. You are sure she knows where the other half is."
+lexicon = ["Laskyar", "Ruins", "Ensha"]
+text    = "Ensha, your man in the hall, set on this Tarnished for the half of a secret token they carry. You put it down to his zeal, and to make amends you tell where an albinauric woman hides: in a cave west of the Laskyar Ruins, which stand in Liurnia's lake. You are sure she knows where the other half is."
 
 # His daughter's loss of faith, once she has told it (level 2; rule 6).
 [[segment]]
@@ -35,7 +35,8 @@ id      = "daughter"
 block   = "self"
 when    = ["during('daughter_cast_out')"]
 spoiler = 2
-text    = "The warrior you raised as a daughter has learnt that the albinaurics' village was put to the sword at your direction, and has lost her faith in you. You have told her she is no use to you while her feelings rule her."
+lexicon = ["Nepheli"]
+text    = "Nepheli, the warrior you raised as a daughter, has learnt that the albinaurics' village was put to the sword at your direction, and has lost her faith in you. You have told her she is no use to you while her feelings rule her."
 
 # The capital reached (level 2).
 [[segment]]

@@ -8,7 +8,8 @@
 //   sample: the server that refuses it reads the field.
 // - Page: a Gradio page with the function `generate_audio`, which the Higgs servers made for SkyrimNet put before their
 //   engine: the sample is uploaded, the sentence asked for, the answer awaited in an event stream and the file fetched.
-//   Such a server has no voice of its own.
+//   Such a server has no voice of its own. A proxy that takes SkyrimNet's calls alone has the function and doesn't say
+//   so, and keeps the first recording it got under a name for good; so a recording's name is made of its sound.
 //
 // A Client is used by one thread at a time and blocks; Speech (speech.hpp) gives it a thread and a queue.
 #include <atomic>
@@ -74,7 +75,8 @@ inline constexpr double kSampleMaxS = 30.0;
 struct Sample {
   std::string wav;
   std::string words;
-  std::string id;  // 16 hex digits of its content: two samples of one sound share it, and none has a name in it
+  std::string id;     // 16 hex digits of its content, its words included; none has a name in it
+  std::string sound;  // and of its sound alone: what a server that keeps recordings by name knows it by
 };
 // Nothing when the file is no WAV that read_wav takes, too large, or not of 3 to 30 seconds.
 [[nodiscard]] std::shared_ptr<const Sample> make_sample(std::string_view wav, std::string_view words);

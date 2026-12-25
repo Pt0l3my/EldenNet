@@ -116,6 +116,11 @@ mood = "proud, devoted"
 journey_title = "The master found"
 journey = "Told where Goldmask stood, on a broken bridge in the north of the plateau, he joined him there, proud to serve a master who did not speak."
 [stages.self]
+allegiance = "the Golden Order's faith, and the silent master he has found, whose meaning he writes down"
+subjects = ["his master, and what his silence means",
+            "the Golden Order and its law",
+            "the Erdtree and its faith",
+            "prayers, and the teaching of them"]
 seeks = ["Understand what his master writes, and set it down faithfully"]
 
 [[stages]]
@@ -164,6 +169,10 @@ mood = "bitter, laughing"
 journey_title = "In the ashes"
 journey = "In the ashen capital he said that his master had been mad, an enemy of the Golden Order after all, and laughed as the Erdtree burned."
 [stages.self]                       # A9: no patient teacher any more
+allegiance = "the Golden Order, which he holds to be perfect, whatever burns"
+subjects = ["the Golden Order, and that it needs no mending",
+            "his master's madness",
+            "the burning of the Erdtree"]
 what_they_are = "A man of the faith who has lost his master and his peace, and clings to the Golden Order the harder."
 role = "a man of the faith, laughing among the ashes"
 appearance = "A man of the faith, sitting in the ashes."

@@ -260,6 +260,7 @@ void conversation_out(Shell& s, en::core::Outputs& out) noexcept {
       log(l);
     }
     for (const en::proto::RequestId id : out.cancels) ai_cancel(s, id);
+    voice_orders(s, out.voice);
     // The model calls' record (en-core's calls.hpp): each request's row and the pages shown, before the requests go,
     // so that one the model client does not take ends its row.
     en::core::record_step(s.calls, out, since_ms());

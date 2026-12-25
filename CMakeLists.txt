@@ -1,6 +1,7 @@
 # EldenNet: our own engine core (O84), built outside the game first (roadmap S8.1.a).
 cmake_minimum_required(VERSION 3.20)
-project(EldenNet VERSION 0.0.1 LANGUAGES CXX)
+# The one place the version's numbers stand: every program's resource, the label below, the pages and the log take them.
+project(EldenNet VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

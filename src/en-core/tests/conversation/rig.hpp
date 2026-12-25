@@ -6,6 +6,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -13,6 +14,7 @@
 #include "en/core/conversation.hpp"
 #include "en/core/stubs.hpp"
 #include "../test_files.hpp"
+#include "fake_voice.hpp"
 
 namespace en::core::test {
 
@@ -131,6 +133,8 @@ class Rig {
     w.log = &log;
     w.answer = answer;
     w.observer = observer;
+    if (voice) w.voice = &voice_now;
+    w.allows = allows;
     if (flags) w.flags = &*flags;
     if (knowledge) w.knowledge = &*knowledge;
     w.decisions = decisions;
@@ -153,6 +157,7 @@ class Rig {
     snap.mono_ms = now;
     ConversationInput in;
     in.now = now;
+    if (voice) voice_now = proto::SpeechNow{voiced, voice->states(now)};
     in.world = world(fresh);
     in.ui = ui;
     in.llm = llm;
@@ -172,6 +177,7 @@ class Rig {
   }
   const ConversationOutput& took(ConversationOutput o) {
     last = std::move(o);
+    if (voice) voice->take(last.voice, now);
     for (const Commit& c : last.commits) {
       log.apply(c);
       commits.push_back(c);
@@ -290,6 +296,10 @@ class Rig {
   std::optional<std::vector<std::string>> hears;     // who hears the Tarnished (Augur's in_hearing), by persona id
   bool decisions = false;           // the `decisions` slot usable (NPC §9.2's addressee)
   Mono decisions_bound_ms = 1500;   // its first-token bound, cloud's
+  std::optional<Voice> voice;                        // a voice made up here (fake_voice.hpp); none: text alone
+  std::vector<std::string> voiced = {"lantern_keeper"};  // whose it is
+  proto::SpeechNow voice_now;
+  std::function<bool(std::size_t, Allow)> allows;  // none: everything is allowed
   bool auto_ack = true;  // the fake surface acknowledges each speech page on the step it appears
   std::optional<proto::PageId> acked;
 

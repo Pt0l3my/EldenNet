@@ -32,6 +32,11 @@ void Speech::drop_running() {
   stop_.store(true, std::memory_order_relaxed);
 }
 
+void Speech::set_notify(std::function<void()> notify) {
+  const std::lock_guard lock(mutex_);
+  notify_ = std::move(notify);
+}
+
 void Speech::use(Server server) {
   auto client = std::make_shared<Client>(std::move(server), transport_, clock_);
   const std::lock_guard lock(mutex_);
@@ -92,7 +97,9 @@ void Speech::run() noexcept {
     Reply reply = client->speak(job.line, &stop_);
     lock.lock();
     running_ = 0;
-    if (wanted_) made_.push_back({job.number, std::move(reply)});
+    if (!wanted_) continue;
+    made_.push_back({job.number, std::move(reply)});
+    if (notify_) notify_();
   }
 }
 

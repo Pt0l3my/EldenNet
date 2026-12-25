@@ -66,7 +66,7 @@ block   = "self"
 when    = ["during('snows')"]
 spoiler = 3
 lexicon = ["Mountaintops", "Giants", "Malenia"]
-text    = "You have come as far as the Mountaintops of the Giants, and you are bound further north still: Malenia is there, and you mean to give something back to her."
+text    = "You have come as far as the Mountaintops of the Giants, and you are bound further north still. Malenia is there, and you mean to give back to her what she once had and let go: a mind of her own, which the rot could not rule."
 
 # At the tree (level 3).
 [[segment]]
@@ -74,8 +74,8 @@ id      = "at_the_tree"
 block   = "self"
 when    = ["during('at_the_tree')"]
 spoiler = 3
-lexicon = ["Haligtree"]
-text    = "You have reached the Haligtree, and wait in a prayer room in the city about its trunk."
+lexicon = ["Haligtree", "Malenia", "Radahn"]
+text    = "You have reached the Haligtree, and wait in a prayer room in the city about its trunk. Malenia is near. What you mean to give back to her is what she let go in her battle with Radahn: a mind of her own, which the rot could not rule."
 
 # The sisters (level 3): hard matter said plainly and briefly.
 [[segment]]

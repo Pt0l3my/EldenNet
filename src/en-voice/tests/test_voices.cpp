@@ -1,0 +1,214 @@
+// The voices from order to sound (voices.hpp), with a stand-in server and no sound device: the output lets time go by.
+#include <doctest.h>
+
+#include <chrono>
+#include <thread>
+
+#include "en/voice/voices.hpp"
+#include "stand_in.hpp"
+
+using namespace en;
+using namespace en::voice;
+using namespace en::voice::test;
+using At = proto::SpeechState::At;
+using What = proto::SpeechOrder::What;
+
+namespace {
+
+struct Stage {
+  SpeechStandIn server;
+  Voices voices{llm::make_default_transport_factory()};
+  std::chrono::steady_clock::time_point t0 = std::chrono::steady_clock::now();
+  std::uint64_t skipped = 0;
+
+  Cast cast() {
+    Cast c;
+    c.server.base = server.base();
+    c.server.door = Door::Speech;
+    c.server.model = "m";
+    c.server.sample_way = SampleWay::VoiceRef;
+    c.people = {"wren", "miller"};
+    c.samples["wren"] = make_sample(write_wav(tone(4)), "The words of it.");
+    return c;
+  }
+  std::uint64_t ms() const {
+    return skipped +
+           static_cast<std::uint64_t>(
+               std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
+  }
+  void order(What what, proto::SpeechId id, proto::SpeechId voice, std::string text = {}, std::string who = "wren") {
+    const proto::SpeechOrder o{what, id, voice, std::move(who), proto::ChrHandle{9}, std::move(text)};
+    voices.take({&o, 1});
+  }
+  std::optional<proto::SpeechState> line(proto::SpeechId id) {
+    voices.poll(ms());
+    for (const proto::SpeechState& s : voices.now().lines) {
+      if (s.id == id) return s;
+    }
+    return std::nullopt;
+  }
+  bool comes(proto::SpeechId id, At at, int within_ms = 4000) {
+    const std::uint64_t until = ms() + static_cast<std::uint64_t>(within_ms);
+    while (ms() < until) {
+      if (const auto s = line(id); s && s->at == at) return true;
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+    return false;
+  }
+};
+
+}  // namespace
+
+TEST_CASE("voices: what is said is the sentence without its quotation marks, a dash as a pause") {
+  CHECK(to_say("\xE2\x80\x9CThe ford\xE2\x80\x9D is shut.") == "The ford is shut.");
+  CHECK(to_say("The ford \xE2\x80\x94 the old one \xE2\x80\x94 is shut\xE2\x80\xA6") ==
+        "The ford, the old one, is shut...");
+  CHECK(to_say("\xE2\x80\x94 no. It\xE2\x80\x99s *shut*, \xE2\x80\x94 now") == "no. It's shut, now");
+  CHECK(to_say("well-worn road") == "well-worn road");
+  CHECK(to_say("  Go  on --") == "Go on");
+  CHECK(to_say("...").empty());
+  CHECK(to_say("\xE2\x80\xA6").empty());
+  CHECK(to_say("").empty());
+}
+
+TEST_CASE("voices: a sentence is made, waits for its Play, sounds and is done; those after it follow") {
+  Stage s;
+  s.server.reads = "voice_ref";
+  s.voices.use(s.cast());
+  CHECK(s.voices.now().voiced == std::vector<std::string>{"wren"});  // the other has no sample
+  s.order(What::Make, 1, 100, "The ford is shut.");
+  s.order(What::Make, 2, 100, "Go by the \xE2\x80\x9Cmill\xE2\x80\x9D.");
+  CHECK(s.line(1)->at == At::Making);
+  REQUIRE(s.comes(1, At::Ready));
+  REQUIRE(s.comes(2, At::Ready));
+  CHECK(s.line(1)->length_ms > 100);
+  {
+    const std::lock_guard lock(s.server.mutex);
+    REQUIRE(s.server.asked.size() == 2);
+    CHECK(s.server.asked[0].at("input") == "The ford is shut.");
+    CHECK(s.server.asked[1].at("input") == "Go by the mill.");
+    CHECK(s.server.asked[1].contains("voice_ref"));
+  }
+  CHECK(s.voices.mixer().silent());  // not before its Play
+  s.order(What::Play, 1, 100);
+  s.order(What::Play, 2, 100);
+  REQUIRE(s.comes(1, At::Playing));
+  CHECK(s.line(2)->at == At::Ready);
+  REQUIRE(s.comes(2, At::Playing));
+  CHECK(s.line(1)->at == At::Done);
+  REQUIRE(s.comes(2, At::Done));
+  CHECK(s.line(2)->heard_ms == s.line(2)->length_ms);
+  s.order(What::Forget, 0, 100);
+  s.voices.poll(s.ms());
+  CHECK(s.voices.now().lines.empty());
+  const std::vector<SpeechNote> notes = s.voices.notes();
+  REQUIRE(notes.size() == 2);
+  CHECK(notes[0].fault == Fault::None);
+  CHECK(notes[0].letters == 17);
+  CHECK(s.voices.notes().empty());
+}
+
+TEST_CASE(
+    "voices: stopped, a sentence can be said again; dropped, it is gone; words with nothing to say fail at once") {
+  Stage s;
+  s.voices.use(s.cast());
+  s.order(What::Make, 1, 100, "The ford is shut.");
+  REQUIRE(s.comes(1, At::Ready));
+  s.order(What::Play, 1, 100);
+  REQUIRE(s.comes(1, At::Playing));
+  s.order(What::Stop, 0, 100);
+  CHECK(s.line(1)->at == At::Ready);
+  CHECK(s.line(1)->heard_ms == 0);
+  s.order(What::Play, 1, 100);
+  REQUIRE(s.comes(1, At::Done));
+  s.order(What::Make, 2, 100, "...");
+  CHECK(s.line(2)->at == At::Failed);
+  s.server.wait_ms = 300;
+  s.order(What::Make, 3, 100, "Wait here.");
+  s.order(What::Drop, 3, 100);
+  CHECK_FALSE(s.line(3).has_value());
+  CHECK_FALSE(s.comes(3, At::Ready, 500));
+}
+
+TEST_CASE("voices: a sound that runs on far past its sentence is left out, and the server is asked again") {
+  Stage s;
+  s.voices.use(s.cast());
+  s.server.sound_ms = 20'000;
+  for (proto::SpeechId id = 1; id <= 4; ++id) {
+    s.order(What::Make, id, 100, "The ford is shut.");
+    REQUIRE(s.comes(id, At::Failed));
+  }
+  const std::vector<SpeechNote> notes = s.voices.notes();
+  REQUIRE(notes.size() == 4);
+  CHECK(notes[3].fault == Fault::TooLarge);
+  CHECK_FALSE(s.voices.resting());
+  s.server.sound_ms = 2'000;
+  s.order(What::Make, 5, 100, "The ford is shut.");
+  CHECK(s.comes(5, At::Ready));
+}
+
+TEST_CASE("voices: a server that fails three times on end rests, and nobody has a voice until it has") {
+  Stage s;
+  s.voices.use(s.cast());
+  s.server.status = 400;
+  for (proto::SpeechId id = 1; id <= 3; ++id) {
+    CHECK_FALSE(s.voices.resting());
+    s.order(What::Make, id, 100, "The ford is shut.");
+    REQUIRE(s.comes(id, At::Failed));
+  }
+  CHECK(s.voices.resting());
+  CHECK(s.voices.now().voiced.empty());
+  s.server.status = 200;
+  s.skipped += Voices::kRestMs;
+  CHECK(s.voices.poll(s.ms()));
+  CHECK_FALSE(s.voices.resting());
+  CHECK(s.voices.now().voiced.size() == 1);
+}
+
+TEST_CASE("voices: one for everybody without their own; other settings end what is under way; off, nobody speaks") {
+  Stage s;
+  Cast c = s.cast();
+  c.everyone_voice = "harbour";
+  s.voices.use(c);
+  CHECK(s.voices.now().voiced == std::vector<std::string>{"wren", "miller"});
+  s.order(What::Make, 1, 100, "The ford is shut.", "miller");
+  REQUIRE(s.comes(1, At::Ready));
+  {
+    const std::lock_guard lock(s.server.mutex);
+    CHECK(s.server.asked.back().at("voice") == "harbour");
+  }
+  s.order(What::Play, 1, 100);
+  s.voices.use(Cast{});
+  s.voices.poll(s.ms());
+  CHECK(s.voices.now().voiced.empty());
+  CHECK(s.line(1)->at == At::Failed);
+  s.order(What::Make, 2, 100, "Go by the mill.");
+  CHECK(s.line(2)->at == At::Failed);
+  c.on = false;  // the switch alone: nobody has a voice, and a try is still made
+  s.voices.use(c);
+  s.voices.poll(s.ms());
+  CHECK(s.voices.now().voiced.empty());
+  s.voices.try_it("This is a try.");
+  CHECK(s.voices.trial().at == Trial::At::Running);
+  s.voices.forget_all();
+  s.voices.poll(s.ms());
+  CHECK(s.voices.now().lines.empty());
+}
+
+TEST_CASE("voices: the player's own try says one sentence and tells how it went") {
+  Stage s;
+  s.voices.try_it("This is a try.");
+  CHECK(s.voices.trial().at == Trial::At::Done);  // no server
+  CHECK(s.voices.trial().note.fault == Fault::Address);
+  s.voices.use(s.cast());
+  s.voices.try_it("This is a try.");
+  CHECK(s.voices.trial().at == Trial::At::Running);
+  for (int i = 0; i < 800 && s.voices.trial().at == Trial::At::Running; ++i) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    s.voices.poll(s.ms());
+  }
+  CHECK(s.voices.trial().note.fault == Fault::None);
+  CHECK(s.voices.trial().note.length_ms > 100);
+  CHECK_FALSE(s.voices.mixer().silent());
+  CHECK(s.voices.now().lines.empty());
+}

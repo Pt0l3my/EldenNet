@@ -30,6 +30,7 @@
 #include "en/llm/secret.hpp"
 #include "en/overlay/pictures.hpp"
 #include "en/overlay/space.hpp"
+#include "en/overlay/voice.hpp"
 #include "en/gal/discovery.hpp"
 #include "en/gal/native_sys.hpp"
 #include "en/gal/task.hpp"
@@ -55,7 +56,7 @@ class Overlay;  // overlay.hpp: en-overlay's connection, for devkit_tiles
 
 namespace eldennet {
 
-inline constexpr std::array<std::uint16_t, 3> kVersion = {0, 1, 0};
+inline constexpr std::array<std::uint16_t, 3> kVersion = {EN_DLL_VERSION_NUMBERS};  // CMake's project version
 #ifdef EN_DLL_VERSION_LABEL
 inline constexpr std::string_view kVersionLabel = EN_DLL_VERSION_LABEL;  // EN_VERSION_LABEL: "0.1.0-spike.1"
 #else
@@ -293,6 +294,7 @@ struct OverlayLink;  // overlay.cpp: en-overlay's connection and what T6 last sh
 struct ConfigAgain;  // below: settings.toml, providers.toml and secrets.toml as T10 read them again
 struct AiFilesRead;  // ai.cpp: providers.toml, models.toml and secrets.toml as T1 read them, and the transport
 struct ContentRead;  // conversation.cpp: the overrides folder and the realm, as T1 read them
+struct VoicesRead;   // voice.cpp: the player's recordings as T10 read them
 struct ContentNext;  // watcher.cpp: the overrides folder read again on T10, made into the content's parts
 struct SpikeState;   // spike.cpp: an S0 run's report, made by T1 at Safety in such a run
 struct Shell {
@@ -342,6 +344,7 @@ struct Shell {
   std::atomic<bool> watch_ask{false};
   std::atomic<ContentNext*> content_next{nullptr};
   std::unique_ptr<ContentNext> content_waiting;  // T6's
+  std::atomic<VoicesRead*> voices_next{nullptr};  // the voices folder's recordings, the newest alone, T10 to T6
   // The config folder's files read again by T10 once a change in it has settled, the newest alone (ARCH §11.6): T6
   // takes what the player changed in them by hand.
   std::atomic<ConfigAgain*> config_next{nullptr};
@@ -393,6 +396,21 @@ en::gal::TaskIo& task_io(Io& io) noexcept;
 bool start_core(Shell& s) noexcept;     // T6
 bool start_watcher_thread(Shell& s) noexcept;  // T10
 void push_banner(Shell& s, en::core::BannerReason reason, std::string_view detail) noexcept;
+
+// ---- The spoken voices (voice.cpp; en-voice; O260) ----
+[[nodiscard]] std::wstring voices_folder(const Shell& s);
+void read_voices(Shell& s) noexcept;  // T10: the player's recordings, read whole
+// T6: one of the `voice.*` settings changed; false when it is refused.
+bool voice_change(Shell& s, const en::shell::SettingsEdit& e) noexcept;
+// T6: the core's orders, in the step that gave them; and a core that is gone, with every voice of its own.
+void voice_orders(Shell& s, const std::vector<en::proto::SpeechOrder>& orders) noexcept;
+void voice_core_gone(Shell& s) noexcept;
+// T6, each wake: what the server and the mixer have done since, for the core when it changed, or null.
+[[nodiscard]] const en::proto::SpeechNow* voice_tick(Shell& s, const en::core::Core& core,
+                                                     const en::proto::WorldSnapshot* latest, std::uint64_t now) noexcept;
+void voice_try(Shell& s) noexcept;  // T6: Voice › Text-to-speech's Try it
+[[nodiscard]] const en::overlay::VoiceFacts* voice_facts(Shell& s) noexcept;  // T6: that page's
+[[nodiscard]] std::string voice_own_host(Shell& s) noexcept;  // T6: the speech server's, never in a report
 
 // ---- GraceUI (overlay.cpp; en-overlay): the connect on T1, then each wake of T6 ----
 // Connect or ConnectB (ARCH §3.2): find GraceUI, connect, and, connected, publish the link for T6. One log line; a

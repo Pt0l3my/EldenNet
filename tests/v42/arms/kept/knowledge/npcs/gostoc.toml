@@ -31,7 +31,8 @@ id      = "new_court"
 block   = "self"
 when    = ["during('new_court')"]
 spoiler = 3
-text    = "The storm castle has a new lord, and you serve in her hall. You still have things to sell."
+lexicon = ["Nepheli", "Loux"]
+text    = "The storm castle has a new lord, Nepheli Loux, and you serve in her hall. You still have things to sell."
 
 # ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
 

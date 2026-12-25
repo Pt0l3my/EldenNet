@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "bd70bef297112f7a"
+    "hash": "130aa4e32f3c4602"
   },
   "settings": [
     {
@@ -202,6 +202,113 @@
         "heads"
       ],
       "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "voice.on",
+      "type": "bool",
+      "default": false,
+      "label": "Spoken voices",
+      "help": "Characters with a voice say their answers aloud, from where they stand, through your own speech server. Their words show as before, and stay until they are said. Takes effect from the next answer.",
+      "synonyms": [
+        "voice",
+        "voices",
+        "tts",
+        "speech",
+        "spoken",
+        "aloud",
+        "sound",
+        "audio",
+        "hear"
+      ],
+      "home": "voice.tts",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "voice.volume",
+      "type": "integer",
+      "default": 80,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Volume",
+      "help": "How loud the voices are beside the game's own sound. Takes effect at once.",
+      "synonyms": [
+        "voice",
+        "voices",
+        "volume",
+        "loud",
+        "loudness",
+        "quiet",
+        "sound"
+      ],
+      "home": "voice.tts",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "voice.server",
+      "type": "text",
+      "default": "",
+      "label": "Address",
+      "help": "Where your speech server answers, as its own window shows it: on this PC, or on another PC of your home by its number. EldenNet sends sentences and recordings there and nowhere else. Takes effect at once.",
+      "synonyms": [
+        "voice",
+        "server",
+        "address",
+        "tts",
+        "speech",
+        "port",
+        "url",
+        "higgs",
+        "xtts"
+      ],
+      "home": "voice.tts",
+      "effect": "now",
+      "availability": "live",
+      "locked": false,
+      "sensitive": true,
+      "example": "127.0.0.1:7860"
+    },
+    {
+      "key": "voice.everyone",
+      "type": "text",
+      "default": "",
+      "label": "A voice for everyone else",
+      "help": "One of your server's own voices, by its name there, for characters without a recording. Left empty, they are read, not heard, unless the folder holds everyone.wav. Takes effect at once.",
+      "synonyms": [
+        "voice",
+        "everyone",
+        "default",
+        "fallback",
+        "speaker",
+        "name"
+      ],
+      "home": "voice.tts",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "voice.model",
+      "type": "text",
+      "default": "",
+      "label": "Model",
+      "help": "The speech model's name, for a server that holds several. Left empty, it is the first one the server names. Takes effect at once.",
+      "synonyms": [
+        "voice",
+        "model",
+        "tts",
+        "speech",
+        "name"
+      ],
+      "home": "voice.tts",
       "effect": "now",
       "availability": "live",
       "locked": false

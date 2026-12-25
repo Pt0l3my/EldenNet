@@ -1151,7 +1151,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
 - known topic rumour s0 text lore.places.liurnia.albinauric_village
 + self - - s3 text lord
-    After the capital's king fell you took the storm castle's empty seat, and you hold it as its lord.
+    After the capital's king fell you took the storm castle's empty seat, and you hold it as its lord. Kenneth Haight,
+    who holds you for Limgrave's true lord, stands behind it.
 + self - - s3 text parted
     You have broken with your father and told him so, holding to the oath you swore long ago as a warrior. You have
     thanked this Tarnished for their help.

@@ -51,7 +51,8 @@ id      = "daughter"
 block   = "self"
 when    = ["since('girl_healed')"]
 spoiler = 1
-text    = "You call the girl one of your daughters: you found her as an infant in the rot's swamp, and say so freely."
+lexicon = ["Millicent"]
+text    = "You call the girl, Millicent, one of your daughters: you found her as an infant in the rot's swamp, and say so freely."
 
 # His pride in her (level 1): not yet what the sisters are for (§15, Later).
 [[segment]]
@@ -76,7 +77,8 @@ id      = "bereft"
 block   = "self"
 when    = ["since('bereft')"]
 spoiler = 1
-text    = "You weep in your shack. The girl you tended is dead."
+lexicon = ["Millicent"]
+text    = "You weep in your shack. Millicent, the girl you tended, is dead."
 
 # ---- B95: what is taught or sold here, by topic: the whole list, each for its price (V35 to V37) ----
 

@@ -28,6 +28,7 @@ constexpr std::size_t kEventMost = std::size_t{1} << 20;
 constexpr milliseconds kLook{20};        // between two looks at `stop`
 constexpr milliseconds kAskShort{6000};  // for what a server says of itself
 constexpr std::string_view kFunction = "/generate_audio";
+constexpr std::string_view kBarePrefix = "/gradio_api";  // where SkyrimNet looks for it
 // Where the page's function takes the words, their language, the sample and the sample's second form (WHY§1874).
 constexpr std::size_t kPageText = 1, kPageLanguage = 2, kPageSample = 3, kPageStored = 4, kPageFields = 27;
 
@@ -175,12 +176,18 @@ std::shared_ptr<const Sample> make_sample(std::string_view wav, std::string_view
   auto out = std::make_shared<Sample>();
   out->wav = write_wav(*sound);  // one plain form, whatever the file's
   out->words = std::string(words);
-  proto::Blake3 hash;
-  hash.update(out->wav);
-  hash.update(out->words);
-  static constexpr std::string_view kHex = "0123456789abcdef";
-  const proto::Blake3::Digest d = hash.finish();
-  for (std::size_t i = 0; i < 8; ++i) out->id += kHex[d[i] >> 4], out->id += kHex[d[i] & 15u];
+  const auto digits = [](std::string_view a, std::string_view b) {
+    proto::Blake3 hash;
+    hash.update(a);
+    hash.update(b);
+    static constexpr std::string_view kHex = "0123456789abcdef";
+    const proto::Blake3::Digest d = hash.finish();
+    std::string s;
+    for (std::size_t i = 0; i < 8; ++i) s += kHex[d[i] >> 4], s += kHex[d[i] & 15u];
+    return s;
+  };
+  out->id = digits(out->wav, out->words);
+  out->sound = digits(out->wav, {});
   return out;
 }
 
@@ -196,7 +203,7 @@ struct Client::Impl {
   bool model_asked = false;
   std::string prefix;                          // the page's
   json fields;                                 // the page's function: each field's default
-  std::map<std::string, std::string> uploads;  // a sample's id, and where the page keeps it
+  std::map<std::string, std::string> uploads;  // a sample's sound, and where the page keeps it
 
   [[nodiscard]] llm::TimePoint in(milliseconds t) const { return clock->now() + t; }
 
@@ -281,6 +288,18 @@ struct Client::Impl {
           return Fault::None;
         }
       }
+    }
+    // One that has the page's calls and no word of itself (SkyrimNet never asks): it wants a file where one is uploaded,
+    // and whoever hasn't the call says that there is none.
+    const Got bare = exchange("POST", std::string(kBarePrefix) + "/upload", "----\r\n",
+                              "multipart/form-data; boundary=--", soon, kTextMost);
+    if (bare.fault == Fault::Stopped || bare.fault == Fault::TimedOut) return bare.fault;
+    if (bare.fault == Fault::None || bare.fault == Fault::BadRequest) {
+      prefix = kBarePrefix;
+      fields = json::array();
+      for (std::size_t i = 0; i < kPageFields; ++i) fields.push_back(nullptr);
+      door = Door::Page;
+      return Fault::None;
     }
     if (server.door == Door::Page) return Fault::NotFound;
     door = Door::Speech;
@@ -388,13 +407,13 @@ struct Client::Impl {
   // -- the page of the Higgs servers made for SkyrimNet ----------------------------------------------------------------
 
   Fault upload(const Sample& sample, llm::TimePoint until, std::string& where) {
-    if (const auto it = uploads.find(sample.id); it != uploads.end()) {
+    if (const auto it = uploads.find(sample.sound); it != uploads.end()) {
       where = it->second;
       return Fault::None;
     }
     // A mark that no sample holds: its own hash, and no sound is made of dashes.
     const std::string mark = "----eldennet" + sample.id;
-    std::string body = "--" + mark + "\r\nContent-Disposition: form-data; name=\"files\"; filename=\"" + sample.id +
+    std::string body = "--" + mark + "\r\nContent-Disposition: form-data; name=\"files\"; filename=\"eldennet-" + sample.sound +
                        ".wav\"\r\nContent-Type: audio/wav\r\n\r\n" + sample.wav + "\r\n--" + mark + "--\r\n";
     const Got got = exchange("POST", prefix + "/upload", std::move(body), "multipart/form-data; boundary=" + mark, until,
                              kTextMost);
@@ -402,7 +421,7 @@ struct Client::Impl {
     const json paths = got.object();
     if (!paths.is_array() || paths.empty() || words_of(paths[0]).empty()) return Fault::Server;
     where = words_of(paths[0]);
-    uploads[sample.id] = where;
+    uploads[sample.sound] = where;
     return Fault::None;
   }
 

@@ -230,10 +230,11 @@ struct CoreInput {
   // C1's snapshot, C2's lifecycle message, T1's banner, the tick; then the surfaces' event (C7), the model client's
   // event (C10) and the model client's health, which the shell passes when it changes; and the player's Pause AI.
   // Then the store's answers (C8, in order), the account, the answer to the choice and the spill ring's state; a
-  // forget the pages asked, a picture GraceUI took, and "Write lines now". Last, the two of the dashboard off game.
+  // forget the pages asked, a picture GraceUI took, and "Write lines now". Then the two of the dashboard off game, the
+  // game's own lines and how the voice stands, whenever that changes.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
-               Forget, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, Break>
+               Forget, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, proto::SpeechNow, Break>
       payload;
 };
 
@@ -301,6 +302,8 @@ struct Outputs {
   std::vector<Forgot> forgot;
   // The game's own lines a reply told on this step (proposal 0017), by the game's numbers: never for a log.
   std::vector<std::uint32_t> told_lines;
+  // What the voice is to do, in order (SN09 V3; O260). A character's words: never logged, recorded or counted.
+  std::vector<proto::SpeechOrder> voice;
   // The step's commits, already applied to the core's event log (log()): chat text, so never for a log file, a
   // recording or a numbers-only report (PV rules).
   std::vector<Commit> commits;
@@ -537,6 +540,7 @@ class Core {
   void set_line_seed(std::uint64_t root) noexcept { barks_.set_line_seed(root); }
   // What the scheduler asks the core for a persona's own line (own_lines.hpp): its stage, its beckon, its prompt.
   // Public for the eval's sets of unasked lines, which ask for the same prompt the scheduler would.
+  [[nodiscard]] bool lets(std::size_t persona, Allow key) const;
   [[nodiscard]] OwnHost own_host() const;
   // A line said by someone here, heard as a bark or an own line is (hear()): the line as kept, or none when no one is
   // at that handle, no name is held for the speaker or no one hears it. For the eval's sets of answers alone: the
@@ -733,6 +737,7 @@ class Core {
   std::vector<ContentError> content_warnings_;
   MemoryLog log_;
   StorePath store_;
+  proto::SpeechNow voice_;  // the voice as the shell last told it
   GameTalk game_talk_;  // CoreInput::GameLines, the newest, and what of them was told in this journey
   // PersonaAway's points for Augur (DESIGN §6.5; MEM §2.2), worked out again when the facts, the file's mode or the
   // content change (refresh_away), never per step.
