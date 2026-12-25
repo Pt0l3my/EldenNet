@@ -4290,8 +4290,9 @@ case("launcher-eldennet-graceui-talk-aloud", LGAME + ["--dll", "{eldennetdll}", 
 
 
 # Voices set up through the page alone, as a player does it (O260): Voice › Text-to-speech stands among the pages; its
-# button makes the recordings' folder and opens it, a recording put there while the game runs is listed, the server's
-# address is given, Try it has one sentence made, and the switch turns voices on. The test server takes SkyrimNet's calls alone.
+# button makes the recordings' folder and opens it, a recording put there while the game runs is listed, a
+# name is given the sound it has, the server's address is given, Try it has one sentence made, and the switch turns
+# voices on. The test server takes SkyrimNet's calls alone.
 VOICE_PAGE = "voice.tts"
 
 
@@ -4321,7 +4322,11 @@ def browse_voice_page(paths, out):
         out["after"] = os.path.isdir(folder)
         with open(os.path.join(folder, "everyone.wav"), "wb") as f:
             f.write(fake_voices.tone(5))
+        with open(os.path.join(folder, "names.txt"), "w", encoding="utf-8") as f:
+            f.write("# as it sounds\nNight = nyte\n")
         out["listed"] = view.wait(E, "voice", lambda b: len(rows(b)) == 1, timeout=20)
+        out["names"] = view.wait(E, "voice", lambda b: b.get("names", {}).get("sentence", "").startswith("1 name "),
+                                timeout=20)
         server = VOICE_RUNS[paths["case"]]
         out["server"] = view.command(E, "settings.set", {"key": "voice.server", "value": "localhost:%d" % server.port})
         for _ in range(40):  # the gate opens five clean seconds after the title
@@ -4354,6 +4359,8 @@ def check_voice_page(r):
     for step in ("server", "tried", "folder", "on"):
         need(d.get(step, {}).get("ok") is True, "%s: %s" % (step, d.get(step)), failures)
     need(len(server.said) == 1, "the sentences asked for: %d" % len(server.said), failures)
+    need(bool(d.get("names")) and all("nyte is longer" in s for s in server.said),
+         "a word of names.txt: %s, said %s" % (bool(d.get("names")), server.said), failures)
     need(d.get("before") is False and d.get("after") is True, "the folder before and after the button: %s, %s" %
          (d.get("before"), d.get("after")), failures)
     print("tried: %s; listed: %s; spoken: %s" % ((d.get("heard") or {}).get("tried"), (d.get("listed") or {}).get("files"),
@@ -4364,7 +4371,7 @@ def check_voice_page(r):
     need(bool(d.get("heard")) and bool(d.get("listed")) and bool(d.get("spoken")), "the page didn't follow: %s" % d, failures)
     failures += any_line(r, "ELDENNET", "folder", which="voices", opened=1)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
-    for words in ("everyone.wav", "localhost", ":%d" % server.port):
+    for words in ("everyone.wav", "localhost", "nyte", ":%d" % server.port):
         need(words not in text, "the log holds %s" % words, failures)
     return failures + en_log_is_clean(r)
 

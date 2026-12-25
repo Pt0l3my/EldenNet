@@ -24,7 +24,7 @@ namespace eldennet {
 
 struct VoicesRead {
   std::vector<en::voice::Recording> files;
-  bool folder = false;
+  std::vector<en::voice::Said> names;
 };
 
 namespace {
@@ -38,6 +38,7 @@ static_assert(static_cast<int>(ov::VoiceTrouble::TakesNoSample) == static_cast<i
 static_assert(static_cast<int>(ov::VoiceFile::Is::Unread) == static_cast<int>(ev::Recording::Is::Unread));
 
 constexpr std::size_t kWordsMax = 4096;                  // a recording's words
+constexpr std::size_t kNamesMax = 64 * 1024;             // names.txt
 constexpr std::size_t kAllMax = std::size_t{256} << 20;  // of all recordings together
 
 // T6's, made once and kept for the process (R14).
@@ -89,6 +90,7 @@ void give(Shell& s, VoiceRun& v) {
                                           : ov::VoiceFacts::Address::Elsewhere;
   f.own = v.given.samples.size();
   f.everyone = v.given.everyone != nullptr || !v.settings.everyone.empty();
+  f.names = v.read ? v.read->names.size() : 0;
   f.files.clear();
   for (std::size_t i = 0; v.read && i < v.read->files.size(); ++i) {
     const ev::Recording& r = v.read->files[i];
@@ -127,6 +129,7 @@ void give(Shell& s, VoiceRun& v) {
   cast.everyone = v.given.everyone;
   cast.everyone_voice = v.settings.everyone;
   for (const ev::Person& p : v.people) cast.people.push_back(p.id);
+  if (v.read) cast.names = v.read->names;
   v.voices->use(std::move(cast));
   v.tell = true;
   log(Line("voices")
@@ -134,7 +137,8 @@ void give(Shell& s, VoiceRun& v) {
           .flag("server", !v.address.base.empty())
           .num("own", f.own)
           .flag("everyone", f.everyone)
-          .num("files", f.files.size()));
+          .num("files", f.files.size())
+          .num("names", f.names));
 }
 
 void notes(VoiceRun& v) {
@@ -231,6 +235,7 @@ void read_voices(Shell& s) noexcept {
       }
       read->files.push_back(std::move(r));
     }
+    if (const std::optional<std::string> t = read_text(root + L"\\names.txt", kNamesMax)) read->names = ev::read_names(*t);
     const auto good =
         std::count_if(read->files.begin(), read->files.end(), [](const auto& r) { return r.sample != nullptr; });
     log(Line("voice_files")

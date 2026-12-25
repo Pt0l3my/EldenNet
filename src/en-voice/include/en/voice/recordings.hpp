@@ -16,6 +16,9 @@ namespace en::voice {
 
 inline constexpr std::size_t kRecordingsMost = 200;
 inline constexpr std::string_view kEveryone = "everyone";
+inline constexpr std::string_view kNamesFile = "names.txt";  // in the same folder
+inline constexpr std::size_t kNamesMost = 300;
+inline constexpr std::size_t kNameMaxBytes = 64;  // of a name, and of how it is said
 
 // One file, as it was read.
 struct Recording {
@@ -52,5 +55,17 @@ struct Given {
 };
 // By the persona's id first, then by the name; the first of two for one person stays.
 [[nodiscard]] Given give(std::span<const Recording> recordings, std::span<const Person> people);
+
+// How a name is said: the voice gets `as` where the words have `name`. The words on the screen stay as they are.
+struct Said {
+  std::string name;
+  std::string as;
+  bool operator==(const Said&) const = default;
+};
+// The player's names.txt: `name = as said`, one to a line; `#` begins a remark. A line that isn't one is left out, and
+// so is a name given before.
+[[nodiscard]] std::vector<Said> read_names(std::string_view text);
+// `text` with each name as it is said: whole words alone, whatever their capitals and accents, the longest name first.
+[[nodiscard]] std::string as_said(std::string_view text, std::span<const Said> names);
 
 }  // namespace en::voice

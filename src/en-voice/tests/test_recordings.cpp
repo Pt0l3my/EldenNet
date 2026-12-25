@@ -48,3 +48,34 @@ TEST_CASE("recordings: each is given to its person by id or name, once; one for 
   CHECK(g.samples.at("old_miller") == files[0].sample);
   CHECK(g.everyone == files[3].sample);
 }
+
+TEST_CASE("names: names.txt is read line by line; what isn't a line of it, or comes twice, is left out") {
+  const std::vector<Said> names = read_names(
+      "\xEF\xBB\xBF# how they are said\r\n"
+      "Wrenn = Renn\r\n"
+      "  Old Ossa=OH-sah   # the ferry's\r\n"
+      "wrenn = Vrenn\n"
+      "no sign\n"
+      "= nobody\n"
+      "Nothing =\n"
+      "Kal\xC3\xA8n = kah-LEN");
+  CHECK(names == std::vector<Said>{{"Wrenn", "Renn"}, {"Old Ossa", "OH-sah"}, {"Kal\xC3\xA8n", "kah-LEN"}});
+  CHECK(read_names("").empty());
+  CHECK(read_names(std::string(kNameMaxBytes + 1, 'a') + " = b").empty());
+  std::string many;
+  for (int i = 0; i < 400; ++i) many += "n" + std::to_string(i) + " = m\n";
+  CHECK(read_names(many).size() == kNamesMost);
+}
+
+TEST_CASE("names: whole words alone, whatever their capitals and accents, and the longest name first") {
+  const std::vector<Said> names = {{"Wrenn", "Renn"}, {"Wrenn Ossa", "Renn OH-sah"}, {"Kal\xC3\xA8n", "kah-LEN"}};
+  CHECK(as_said("Ask Wrenn, or WRENN's brother.", names) == "Ask Renn, or Renn's brother.");
+  CHECK(as_said("Wrenn Ossa went; Wrenn stayed.", names) == "Renn OH-sah went; Renn stayed.");
+  CHECK(as_said("Wrennish, unwrenn, \xC3\xA9wrenn, wrenn\xC3\xA9 and wrenn2 are others.", names) ==
+        "Wrennish, unwrenn, \xC3\xA9wrenn, wrenn\xC3\xA9 and wrenn2 are others.");
+  CHECK(as_said("Kalen and Kal\xC3\xA8n\xE2\x80\x94" "both.", names) == "kah-LEN and kah-LEN\xE2\x80\x94" "both.");
+  CHECK(as_said("Nobody of these.", names) == "Nobody of these.");
+  CHECK(as_said("", names).empty());
+  CHECK(as_said("Wren", names) == "Wren");
+  CHECK(as_said("Wrenn", {}) == "Wrenn");
+}

@@ -169,13 +169,15 @@ TEST_CASE("voices: one for everybody without their own; other settings end what 
   Stage s;
   Cast c = s.cast();
   c.everyone_voice = "harbour";
+  c.names = {{"Ossa", "OH-sah"}};
   s.voices.use(c);
   CHECK(s.voices.now().voiced == std::vector<std::string>{"wren", "miller"});
-  s.order(What::Make, 1, 100, "The ford is shut.", "miller");
+  s.order(What::Make, 1, 100, "The ford is shut, Ossa.", "miller");
   REQUIRE(s.comes(1, At::Ready));
   {
     const std::lock_guard lock(s.server.mutex);
     CHECK(s.server.asked.back().at("voice") == "harbour");
+    CHECK(s.server.asked.back().at("input") == "The ford is shut, OH-sah.");  // a name as the player has it said
   }
   s.order(What::Play, 1, 100);
   s.voices.use(Cast{});
