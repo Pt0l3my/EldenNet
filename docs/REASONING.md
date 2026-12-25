@@ -1878,6 +1878,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1860 | 2026-12-25 | A greeting was thrown away because its speaker was out of the snapshot for two seconds | FACT, DECIDED | `#barks` `#ownertest` |
 | 1861 | 2026-12-25 | What the Tarnished wore at the last meeting is kept as two numbers, and told at the next | DECIDED | `#prompt` `#memory` `#ownertest` |
 | 1862 | 2026-12-25 | What a talk left one feeling is a sentence of its own, and it opens the next talk | DECIDED | `#prompt` `#memory` `#ownertest` |
+| 1863 | 2026-12-25 | A talk that a loading screen cut short was dated play time 0 | FACT | `#memory` `#core` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26368,6 +26369,22 @@ O202, WHY§1149, S13.2.u
 - (DECIDED) A key of its own rather than a word from the list a memory's feeling has: "uneasy" alone gives a reply
   nothing to hold on to, and the reason is what makes it this talk's.
 - Not measured yet: how often a model writes a feeling where nothing happened. The two example answers show one of each.
+
+### 1863. A talk that a loading screen cut short was dated play time 0
+
+`2026-12-25` · FACT · `#memory` `#core` · refs: MEM§1.2, MEM§2.2, WHY§1861
+
+- (FACT) A loading screen hides the player from the reader. A talk still open then ends in that same step, and its end
+  was dated by the player's own play time: none, so 0. That is every talk left by fast travel, by a death or by quitting
+  within its two minutes of silence.
+- What it did: the day of the last meeting became the journey's first moment. The next talk said that a long while had
+  passed, or some time, however short it was.
+- (DECIDED) Without a player, the time is as they last stood, for a talk's end and for all else the core dates. Augur's
+  own events had it so already.
+- (FACT) A second fault beside it: straight from the world to the title, with no loading screen between, the file closed
+  before the talk had ended in it, so the end was lost. The game shows a loading screen, so it was seen in a test alone.
+  The file now closes after the talk's end.
+- (METHOD) Both came out of a test that ended a talk as a player does, by leaving, and then looked at the next meeting.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 

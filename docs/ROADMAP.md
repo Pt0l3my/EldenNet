@@ -3984,7 +3984,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-25, WHY§1855, WHY§1856; engine b3a54a7f, wip/b28): no Recall ask where the Tarnished only greets,
     thanks or takes leave; a person's notes about themselves given when they are asked about themselves. A shorter ask
     and none stand as two arms in C11 and C14, for a run on the owner's models.
-    Later (2026-12-25, WHY§1858 to WHY§1862; wip/b28): the memory job weighs in three words, sees two answers that
+    Later (2026-12-25, WHY§1858 to WHY§1863; wip/b28): the memory job weighs in three words, sees two answers that
     differ and keeps nothing of mere courtesies; the second job reads the talk too; an old talk's lines go once memory
     holds them.
     The fact that answers best stands last, and what only stands around stops at six. A stage's mood is how a talk
