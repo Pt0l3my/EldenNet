@@ -65,3 +65,9 @@ review  = "B6-basics"
   spoiler = 2
   topics  = ["tree burning", "erdtree on fire", "burning tree", "red tree", "red sky", "sky so red", "sky is red", "tree on fire", "burned the tree", "burnt the tree", "fire to the tree", "burning up in the sky"]
   text    = "The Erdtree burns: its gold has turned to a smouldering red, and every country can see it."
+
+  # B110: who stands guard there.
+  [[entry.part]]
+  id      = "keepers"
+  topics  = ["robed guardians", "men with spears", "golden men", "guard the tree", "guards the tree", "guards of the tree", "guarding the tree"]
+  text    = "Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let nobody near."

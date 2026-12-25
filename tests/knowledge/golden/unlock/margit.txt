@@ -55,11 +55,11 @@ known topic fact s0 text lore.customs.war.arenas
 known topic fact s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
 known topic fact s0 text lore.figures.as_found.bernahl
-    A veteran knight with no lord has long kept the Warmaster's Shack on Stormhill, teaching the arts of battle to
-    anyone who can pay in runes.
+    A veteran knight with no lord, beasts worked on his silver helm, has long kept the Warmaster's Shack on Stormhill,
+    teaching the arts of battle to anyone who can pay in runes.
 known topic fact s0 text lore.figures.as_found.roderika
-    A noblewoman has been seen sitting alone in the Stormhill Shack, grieving for companions who went on up to the
-    castle.
+    A young noblewoman in a red hood has been seen sitting alone in the Stormhill Shack, grieving for companions who
+    went on up to the castle.
 known topic fact s0 text lore.figures.as_found.alexander
     A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
 known topic fact s0 text lore.figures.golden_lineage.marika
@@ -145,6 +145,9 @@ known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.erdtree.tree#within
     What lies within the Erdtree, no one on the road can say. Some say the souls of the dead.
+known topic fact s0 text lore.powers.erdtree.tree#keepers
+    Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let
+    nobody near.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
@@ -203,7 +206,8 @@ known topic fact s0 text lore.things.wayside.sword_mounds
     Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and words on it
     say who fought there.
 known topic rumour s0 text lore.figures.as_found.gostoc
-    Stormveil Castle's main gate has long had an old keeper, humble in his manner, who tells strangers of a side way in.
+    Stormveil Castle's main gate has long had an old keeper, tall and stooped, humble in his manner, who tells strangers
+    of a side way in.
 known topic rumour s0 text lore.figures.as_found.kale
     A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
     plain goods to whoever stops there.

@@ -103,6 +103,95 @@ ordinary = [
   "ya yeah yep yes yo youre youve",
 ]
 
+# Someone known by their looks alone: whoever asks "Who is the girl in the red hood?" has no name for her yet (B111).
+[[alias]]
+says  = ["red hood", "girl in red", "woman in red", "crying girl", "girl crying", "sad girl", "girl in the shack"]
+topic = "roderika"
+
+[[alias]]
+says  = ["wolf man", "wolfman", "man with a wolf head", "man with the wolf head", "man who looks like a wolf", "wolf warrior"]
+topic = "blaidd"
+
+[[alias]]
+says  = ["merchant by the church", "merchant at the church", "trader by the church", "trader at the church", "red cap"]
+topic = "kalé"
+
+[[alias]]
+says  = ["robbed me", "bald robber", "bald thief", "bald merchant", "bald fellow", "bald one"]
+topic = "patches"
+
+[[alias]]
+says  = ["noble on a ruin", "from a wall", "from the wall", "man on the wall", "man on a wall", "wants help with his castle", "wants his castle back", "lost his castle"]
+topic = "kenneth"
+
+[[alias]]
+says  = ["hunched man", "stands at the castle gate", "man at the castle gate", "old man at the gate", "man by the castle gate", "servant at the gate"]
+topic = "gostoc"
+
+[[alias]]
+says  = ["animals on his helm", "animals on his helmet", "beasts on his helm", "beasts on his helmet", "knight in the shack", "sells battle arts"]
+topic = "bernahl"
+
+[[alias]]
+says  = ["straw hat", "man under the ruined road", "warned me about the dragon", "warned me about a dragon"]
+topic = "yura"
+
+[[alias]]
+says  = ["hugs people", "hugged me", "hold me", "held me", "holds you", "woman in the black robe", "woman in black robes", "woman in the black hood"]
+topic = "fia"
+
+[[alias]]
+says  = ["ears on his helm", "ears on his helmet", "eyes and ears", "ears and eyes", "covered in ears", "covered in eyes", "man at the desk", "full of eyes"]
+topic = "gideon"
+
+[[alias]]
+says  = ["old hag", "hag", "old crone", "old lady", "woman beside the fingers", "woman by the fingers"]
+topic = "enia"
+
+[[alias]]
+says  = ["hand at the hold", "hand in the hold", "two big fingers", "big fingers", "giant fingers", "huge fingers"]
+topic = "two fingers"
+
+[[alias]]
+says  = ["sorcerer with the pointed hat", "sorcerer with a pointed hat", "man in the pointed hat", "man with the pointed hat", "wizard at the hold", "sorcerer at the hold"]
+topic = "rogier"
+
+[[alias]]
+says  = ["priest at the hold", "priest who left", "priest from the hold", "cleric at the hold", "teaches prayers at the hold"]
+topic = "corhyn"
+
+[[alias]]
+says  = ["flowers on his helm", "flowers on his helmet", "knight with the flowers", "knight with flowers"]
+topic = "diallos"
+
+[[alias]]
+says  = ["armour of bones", "skeleton armour", "made of bones", "wearing bones", "stands and never speaks"]
+topic = "ensha"
+
+[[alias]]
+says  = ["blind maiden", "blind lady", "girl who cannot see"]
+topic = "blind girl"
+
+[[alias]]
+says  = ["eats grapes", "wants grapes", "asked me for grapes", "asks for grapes", "gave her a grape"]
+topic = "hyetta"
+
+[[alias]]
+says  = ["girl in the gazebo", "pale girl", "lost her necklace", "stole her necklace", "her necklace", "girl in the lake"]
+topic = "rya"
+
+[[alias]]
+says  = ["sells prawns", "selling prawns", "boiling prawns", "boils prawns", "crab seller", "sells crab", "prawn man", "prawn seller"]
+topic = "boggart"
+
+[[alias]]
+says  = ["giant smith", "giant blacksmith", "troll blacksmith", "smith by the manor"]
+topic = "iji"
+
+[[alias]]
+says  = ["wide hat", "rude sorcerer", "rude man in the tower", "haughty man", "haughty sorcerer"]
+topic = "seluvis"
+
 # What a name is often typed as, and lies nearer to another one, or to none.
 [[alias]]
 says  = ["melania", "milania", "mallenia"]

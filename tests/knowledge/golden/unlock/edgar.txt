@@ -219,6 +219,9 @@ known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.erdtree.tree#within
     What lies within the Erdtree, no one on the road can say. Some say nothing but light.
+known topic fact s0 text lore.powers.erdtree.tree#keepers
+    Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let
+    nobody near.
 known topic fact s0 text lore.powers.gods.greater_will
     The Greater Will is held to be the power behind the Erdtree and its Order. No one has seen it: it speaks through the
     Fingers alone.
@@ -337,7 +340,8 @@ known topic rumour s0 text lore.customs.faith.pipers
 known topic rumour s0 text lore.customs.roads.night_roads#captain
     The black riders of the night once had an omen for their captain, and were the death of many a great warrior.
 known topic rumour s0 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, in a ragged pointed hood, loud and blunt, has long spoken for Redmane Castle to
+    whoever reaches it.
 known topic rumour s0 text lore.figures.as_found.miriel
     The pastor of the Church of Vows is a great tortoise in a mitre, who teaches sorceries and prayers alike.
 known topic rumour s0 text lore.figures.carian.loretta
@@ -450,6 +454,9 @@ known topic rumour s0 text lore.places.gelmir.mountain#war
     fighting of that war.
 known topic rumour s0 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
+known topic rumour s0 text lore.places.gelmir.mountain#camps
+    The capital's soldiers still keep camps on Mount Gelmir's slopes, and a long rope ladder hangs on the cliff below
+    the first of them.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon

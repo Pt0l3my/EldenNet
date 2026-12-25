@@ -118,6 +118,9 @@ known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.erdtree.tree#within
     What lies within the Erdtree, no one on the road can say. Some say the souls of the dead.
+known topic fact s0 text lore.powers.erdtree.tree#keepers
+    Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let
+    nobody near.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
@@ -178,8 +181,8 @@ known topic rumour s0 text lore.things.arms.storied
 = as @ after_godrick
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic fact s1 text lore.figures.manor.tanith
-    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
-    guard.
+    Tanith, in white silk and a mask, is the lady of Volcano Manor, gracious to its guests and certain of its cause,
+    with a silent knight for her guard.
 + known topic fact s1 text lore.figures.manor.rya
     Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s2 v3 lore.powers.grace.road#on
@@ -189,8 +192,8 @@ known topic rumour s0 text lore.things.arms.storied
 = as @ after_godrick
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic fact s1 text lore.figures.manor.tanith
-    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
-    guard.
+    Tanith, in white silk and a mask, is the lady of Volcano Manor, gracious to its guests and certain of its cause,
+    with a silent knight for her guard.
 + known topic fact s1 text lore.figures.manor.rya
     Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s2 v3 lore.powers.grace.road#on
@@ -207,8 +210,8 @@ known topic rumour s0 text lore.things.arms.storied
 = as @ after_godrick
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic fact s1 text lore.figures.manor.tanith
-    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
-    guard.
+    Tanith, in white silk and a mask, is the lady of Volcano Manor, gracious to its guests and certain of its cause,
+    with a silent knight for her guard.
 + known topic fact s1 text lore.figures.manor.rya
     Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s1 v2 lore.powers.grace.road#on
@@ -220,8 +223,8 @@ known topic rumour s0 text lore.things.arms.storied
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic fact s1 text lore.figures.manor.tanith
-    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
-    guard.
+    Tanith, in white silk and a mask, is the lady of Volcano Manor, gracious to its guests and certain of its cause,
+    with a silent knight for her guard.
 + known topic fact s1 text lore.figures.manor.rya
     Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -241,8 +244,8 @@ known topic rumour s0 text lore.things.arms.storied
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic fact s1 text lore.figures.manor.tanith
-    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
-    guard.
+    Tanith, in white silk and a mask, is the lady of Volcano Manor, gracious to its guests and certain of its cause,
+    with a silent knight for her guard.
 + known topic fact s1 text lore.figures.manor.rya
     Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -280,8 +283,8 @@ known topic rumour s0 text lore.things.arms.storied
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + known topic fact s1 text lore.figures.manor.tanith
-    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
-    guard.
+    Tanith, in white silk and a mask, is the lady of Volcano Manor, gracious to its guests and certain of its cause,
+    with a silent knight for her guard.
 + known topic fact s3 text lore.figures.manor.tanith#gone
     Tanith is gone from the hall where she received Volcano Manor's guests.
 + known topic fact s1 text lore.figures.manor.rya
@@ -289,11 +292,13 @@ known topic rumour s0 text lore.things.arms.storied
 + known topic fact s2 text lore.figures.manor.rya#away
     Rya has not been in her room at Volcano Manor of late.
 + known topic fact s2 text lore.figures.manor.bernahl
-    Bernahl is a veteran knight who joined Volcano Manor. He teaches the arts of battle and says plainly what he thinks.
+    Bernahl, with the beasts on his helm, is a veteran knight who joined Volcano Manor. He teaches the arts of battle
+    and says plainly what he thinks.
 + known topic fact s2 text lore.figures.manor.patches
     Patches is a bald, smooth-talking trader who came to Volcano Manor with things to sell.
 + known topic fact s2 text lore.figures.manor.diallos
-    Diallos, a young knight of House Hoslow, came to join Volcano Manor, and has seemed unsure that he should have.
+    Diallos, a young knight of House Hoslow with flowers on his helm, came to join Volcano Manor, and has seemed unsure
+    that he should have.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 v3 lore.powers.grace.road#on
@@ -306,14 +311,15 @@ known topic rumour s0 text lore.things.arms.storied
 + known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 + known topic fact s1 text lore.figures.manor.tanith
-    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
-    guard.
+    Tanith, in white silk and a mask, is the lady of Volcano Manor, gracious to its guests and certain of its cause,
+    with a silent knight for her guard.
 + known topic fact s1 text lore.figures.manor.rya
     Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s2 text lore.figures.manor.rya#away
     Rya has not been in her room at Volcano Manor of late.
 + known topic fact s2 text lore.figures.manor.bernahl
-    Bernahl is a veteran knight who joined Volcano Manor. He teaches the arts of battle and says plainly what he thinks.
+    Bernahl, with the beasts on his helm, is a veteran knight who joined Volcano Manor. He teaches the arts of battle
+    and says plainly what he thinks.
 + known topic fact s2 text lore.figures.manor.patches
     Patches is a bald, smooth-talking trader who came to Volcano Manor with things to sell.
 + known topic fact s1 v2 lore.powers.grace.road#on

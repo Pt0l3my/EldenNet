@@ -54,8 +54,8 @@ known topic rumour s0 text lore.customs.war.arenas
 known topic rumour s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
 known topic rumour s0 text lore.figures.as_found.seluvis
-    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
-    to him.
+    A preceptor in sorcery, a haughty man in a wide hat, has long kept one of the three towers behind Caria Manor, and
+    has looked down on whoever came to him.
 known topic rumour s0 text lore.figures.as_found.gowry
     An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
     with a sick girl.
@@ -181,8 +181,8 @@ known topic rumour s0 text lore.peoples.omens.horned#hunters
 known topic rumour s0 text lore.peoples.omens.horned#first_hunter
     The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 known topic rumour s0 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
+    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
+    leaf the whole year, with windmill villages and old battlefields.
 known topic rumour s0 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
     cliffs north of Liurnia's lake.
@@ -226,6 +226,9 @@ known topic rumour s0 text lore.places.gelmir.mountain#war
     fighting of that war.
 known topic rumour s0 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
+known topic rumour s0 text lore.places.gelmir.mountain#camps
+    The capital's soldiers still keep camps on Mount Gelmir's slopes, and a long rope ladder hangs on the cliff below
+    the first of them.
 known topic rumour s0 text lore.places.haligtree.tale
     There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 known topic rumour s0 text lore.places.haligtree.tale#maker
@@ -460,8 +463,8 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#carried
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
 known topic fact s0 text lore.figures.as_found.iji
-    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
-    courteously told strangers to keep away from the manor.
+    A huge old troll smith in a helm of mirrors has long sat at an anvil by the road to Caria Manor. He has worked many
+    a traveller's arms, and courteously told strangers to keep away from the manor.
 known topic fact s0 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 known topic fact s0 text lore.figures.as_found.thops
@@ -692,6 +695,9 @@ known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.erdtree.tree#within
     What lies within the Erdtree, no one on the road can say. Some say nothing but light.
+known topic fact s0 text lore.powers.erdtree.tree#keepers
+    Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let
+    nobody near.
 known topic fact s0 text lore.powers.gods.greater_will
     The Greater Will is held to be the power behind the Erdtree and its Order. No one has seen it: it speaks through the
     Fingers alone.

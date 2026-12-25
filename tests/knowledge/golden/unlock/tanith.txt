@@ -118,6 +118,9 @@ known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.erdtree.tree#within
     What lies within the Erdtree, no one on the road can say. Some say nothing but light.
+known topic fact s0 text lore.powers.erdtree.tree#keepers
+    Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let
+    nobody near.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
@@ -299,7 +302,8 @@ known topic rumour s0 text lore.things.arms.storied
 + known topic fact s2 text lore.figures.manor.rya#away
     Rya has not been in her room at Volcano Manor of late.
 + known topic fact s2 text lore.figures.manor.bernahl
-    Bernahl is a veteran knight who joined Volcano Manor. He teaches the arts of battle and says plainly what he thinks.
+    Bernahl, with the beasts on his helm, is a veteran knight who joined Volcano Manor. He teaches the arts of battle
+    and says plainly what he thinks.
 + known topic fact s2 text lore.figures.manor.bernahl#left
     Bernahl has left Volcano Manor since its lord fell.
 + known topic fact s2 text lore.figures.manor.patches
@@ -307,7 +311,8 @@ known topic rumour s0 text lore.things.arms.storied
 + known topic fact s2 text lore.figures.manor.patches#left
     Patches has gone from Volcano Manor since its lord fell.
 + known topic fact s2 text lore.figures.manor.diallos
-    Diallos, a young knight of House Hoslow, came to join Volcano Manor, and has seemed unsure that he should have.
+    Diallos, a young knight of House Hoslow with flowers on his helm, came to join Volcano Manor, and has seemed unsure
+    that he should have.
 + known topic fact s2 text lore.figures.manor.diallos#left
     Diallos has gone from Volcano Manor since its lord fell.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -331,7 +336,8 @@ known topic rumour s0 text lore.things.arms.storied
 + known topic fact s2 text lore.figures.manor.rya#away
     Rya has not been in her room at Volcano Manor of late.
 + known topic fact s2 text lore.figures.manor.bernahl
-    Bernahl is a veteran knight who joined Volcano Manor. He teaches the arts of battle and says plainly what he thinks.
+    Bernahl, with the beasts on his helm, is a veteran knight who joined Volcano Manor. He teaches the arts of battle
+    and says plainly what he thinks.
 + known topic fact s2 text lore.figures.manor.bernahl#left
     Bernahl has left Volcano Manor since its lord fell.
 + known topic fact s2 text lore.figures.manor.patches

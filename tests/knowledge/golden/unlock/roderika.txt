@@ -104,8 +104,8 @@ known topic fact s0 text lore.customs.war.hosts_at_war#fields
 known topic fact s0 text lore.customs.war.hosts_at_war#surgeons
     Surgeons in white masks used to walk the field after a battle, and gave a quick end to those past mending.
 known topic fact s0 text lore.figures.as_found.bernahl
-    A veteran knight with no lord has long kept the Warmaster's Shack on Stormhill, teaching the arts of battle to
-    anyone who can pay in runes.
+    A veteran knight with no lord, beasts worked on his silver helm, has long kept the Warmaster's Shack on Stormhill,
+    teaching the arts of battle to anyone who can pay in runes.
 known topic fact s0 text lore.figures.as_found.alexander
     A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
 known topic fact s0 text lore.figures.golden_lineage.marika
@@ -204,6 +204,9 @@ known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.erdtree.tree#within
     What lies within the Erdtree, no one on the road can say. Some say the souls of the dead.
+known topic fact s0 text lore.powers.erdtree.tree#keepers
+    Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let
+    nobody near.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.golden_order.order#scorn
@@ -278,7 +281,8 @@ known topic rumour s0 text lore.customs.war.arenas
 known topic rumour s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
 known topic rumour s0 text lore.figures.as_found.gostoc
-    Stormveil Castle's main gate has long had an old keeper, humble in his manner, who tells strangers of a side way in.
+    Stormveil Castle's main gate has long had an old keeper, tall and stooped, humble in his manner, who tells strangers
+    of a side way in.
 known topic rumour s0 text lore.figures.as_found.kale
     A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
     plain goods to whoever stops there.
@@ -774,20 +778,21 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 + known topic fact s0 text lore.figures.the_hold.hewg#chain
     Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
 + known topic fact s0 text lore.figures.the_hold.enia
-    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
-    without a Great Rune.
+    Enia, the very old woman who sits beside the Two Fingers, is the Roundtable Hold's finger reader and speaks for
+    them. She has received no Tarnished who came without a Great Rune.
 + known topic fact s0 text lore.figures.the_hold.corhyn
-    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
+    Corhyn, the gentle man in the cleric's robe, is of the Golden Order, warm and patient, and a teacher of the
+    Erdtree's prayers.
 + known topic fact s2 text lore.figures.the_hold.corhyn#left
     Corhyn has left the Roundtable Hold.
 + known topic fact s0 text lore.figures.the_hold.gideon
-    It is Gideon Ofnir who has led the Roundtable Hold. He has gathered word of every corner of the land, and shared it
-    with those who bring him some.
+    It is Gideon Ofnir, the man in the helm covered with eyes and ears, who has led the Roundtable Hold. He has gathered
+    word of every corner of the land, and shared it with those who bring him some.
 + known topic fact s3 text lore.figures.the_hold.gideon#left
     Gideon Ofnir has gone from the Roundtable Hold.
 + known topic fact s0 text lore.figures.the_hold.fia
-    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
-    something taken.
+    Fia, the sorrowful woman in the black hood, is a companion to the dying, known for holding a weary Tarnished a
+    while. Something is given in it, and something taken.
 + known topic fact s2 text lore.figures.the_hold.fia#left
     Fia has gone from the Roundtable Hold.
 + known topic fact s0 text lore.figures.the_hold.d
@@ -796,8 +801,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 + known topic fact s2 text lore.figures.the_hold.d#killed
     D has been found dead in the Roundtable Hold, where no blood may be shed.
 + known topic fact s0 text lore.figures.the_hold.rogier
-    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
-    a search of his own.
+    Rogier, in his pointed hat, is a sorcerer among the Tarnished, good company and curious about everything. He went to
+    Stormveil Castle on a search of his own.
 + known topic fact s2 text lore.figures.the_hold.rogier#died
     Rogier has died at the Roundtable Hold, on the balcony he kept to.
 + known topic fact s0 text lore.figures.the_hold.nepheli
@@ -807,7 +812,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 + known topic fact s3 text lore.figures.the_hold.nepheli#left
     Nepheli Loux has left the Roundtable Hold.
 + known topic fact s0 text lore.figures.the_hold.diallos
-    Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house.
+    Diallos, with the flowers on his helm, is a young knight of House Hoslow, earnest and unsure of himself, who wants
+    to live up to his house.
 + known topic fact s2 text lore.figures.the_hold.diallos#left
     Diallos has left the Roundtable Hold.
 + known topic fact s0 text lore.figures.the_hold.twin_maidens
@@ -844,24 +850,25 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 + known topic fact s0 text lore.figures.the_hold.hewg#chain
     Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
 + known topic fact s0 text lore.figures.the_hold.enia
-    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
-    without a Great Rune.
+    Enia, the very old woman who sits beside the Two Fingers, is the Roundtable Hold's finger reader and speaks for
+    them. She has received no Tarnished who came without a Great Rune.
 + known topic fact s0 text lore.figures.the_hold.corhyn
-    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
+    Corhyn, the gentle man in the cleric's robe, is of the Golden Order, warm and patient, and a teacher of the
+    Erdtree's prayers.
 + known topic fact s2 text lore.figures.the_hold.corhyn#left
     Corhyn has left the Roundtable Hold.
 + known topic fact s0 text lore.figures.the_hold.gideon
-    It is Gideon Ofnir who has led the Roundtable Hold. He has gathered word of every corner of the land, and shared it
-    with those who bring him some.
+    It is Gideon Ofnir, the man in the helm covered with eyes and ears, who has led the Roundtable Hold. He has gathered
+    word of every corner of the land, and shared it with those who bring him some.
 + known topic fact s0 text lore.figures.the_hold.fia
-    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
-    something taken.
+    Fia, the sorrowful woman in the black hood, is a companion to the dying, known for holding a weary Tarnished a
+    while. Something is given in it, and something taken.
 + known topic fact s0 text lore.figures.the_hold.d
     D is the name of the man in gold and silver armour: a strict and earnest hunter of those who live in death, sworn to
     the Golden Order.
 + known topic fact s0 text lore.figures.the_hold.rogier
-    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
-    a search of his own.
+    Rogier, in his pointed hat, is a sorcerer among the Tarnished, good company and curious about everything. He went to
+    Stormveil Castle on a search of his own.
 + known topic fact s2 text lore.figures.the_hold.rogier#asleep
     Rogier has sunk into a deep sleep on his balcony at the Roundtable Hold, and nobody can wake him.
 + known topic fact s0 text lore.figures.the_hold.nepheli
@@ -871,7 +878,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 + known topic fact s2 text lore.figures.the_hold.nepheli#heartsick
     Nepheli Loux came back to the Roundtable Hold downcast, with all the heart gone out of her.
 + known topic fact s0 text lore.figures.the_hold.diallos
-    Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house.
+    Diallos, with the flowers on his helm, is a young knight of House Hoslow, earnest and unsure of himself, who wants
+    to live up to his house.
 + known topic fact s2 text lore.figures.the_hold.diallos#left
     Diallos has left the Roundtable Hold.
 + known topic fact s0 text lore.figures.the_hold.twin_maidens

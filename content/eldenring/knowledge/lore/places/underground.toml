@@ -51,7 +51,7 @@ text    = "Two rivers, the Siofra and the Ainsel, run deep under the land, and o
   # B37: the waterfall under the earth. As the city is.
   [[entry.part]]
   id      = "aqueduct"
-  topics  = ["siofra aqueduct", "aqueduct", "waterfall"]
+  topics  = ["siofra aqueduct", "aqueduct", "waterfall", "water falling", "falls from the roof", "falling from the roof"]
   lexicon = ["Aqueduct", "Nokron"]
   text    = "The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below."
 

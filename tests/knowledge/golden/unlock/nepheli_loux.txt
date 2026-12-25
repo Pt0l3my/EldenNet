@@ -123,13 +123,14 @@ known topic fact s0 text lore.customs.war.arenas
 known topic fact s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
 known topic fact s0 text lore.figures.as_found.bernahl
-    A veteran knight with no lord has long kept the Warmaster's Shack on Stormhill, teaching the arts of battle to
-    anyone who can pay in runes.
+    A veteran knight with no lord, beasts worked on his silver helm, has long kept the Warmaster's Shack on Stormhill,
+    teaching the arts of battle to anyone who can pay in runes.
 known topic fact s0 text lore.figures.as_found.gostoc
-    Stormveil Castle's main gate has long had an old keeper, humble in his manner, who tells strangers of a side way in.
+    Stormveil Castle's main gate has long had an old keeper, tall and stooped, humble in his manner, who tells strangers
+    of a side way in.
 known topic fact s0 text lore.figures.as_found.roderika
-    A noblewoman has been seen sitting alone in the Stormhill Shack, grieving for companions who went on up to the
-    castle.
+    A young noblewoman in a red hood has been seen sitting alone in the Stormhill Shack, grieving for companions who
+    went on up to the castle.
 known topic fact s0 text lore.figures.as_found.alexander
     A huge living jar has been seen stuck fast in the ground in the north of Stormhill, calling to passers-by for help.
 known topic fact s0 v0 lore.figures.as_found.rogier#seen
@@ -267,6 +268,9 @@ known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.erdtree.tree#within
     What lies within the Erdtree, no one on the road can say. Some say the souls of the dead.
+known topic fact s0 text lore.powers.erdtree.tree#keepers
+    Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let
+    nobody near.
 known topic fact s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic fact s0 text lore.powers.fingers.two_fingers#readers
@@ -438,10 +442,11 @@ known topic rumour s0 text lore.beasts.vermin.pests
 known topic rumour s0 text lore.customs.roads.night_roads#captain
     The black riders of the night once had an omen for their captain, and were the death of many a great warrior.
 known topic rumour s0 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, in a ragged pointed hood, loud and blunt, has long spoken for Redmane Castle to
+    whoever reaches it.
 known topic rumour s0 text lore.figures.as_found.tanith
-    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
-    silent knight beside her.
+    The lady of Volcano Manor, masked and dressed in white silk, has long received the Tarnished who came to her house
+    as guests, gracious to each, with a silent knight beside her.
 known topic rumour s0 text lore.figures.as_found.kale
     A road trader has long kept shop by a fire in the ruined Church of Elleh, beside Limgrave's coast road, and sells
     plain goods to whoever stops there.
@@ -576,6 +581,9 @@ known topic rumour s0 text lore.places.gelmir.mountain#war
     fighting of that war.
 known topic rumour s0 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
+known topic rumour s0 text lore.places.gelmir.mountain#camps
+    The capital's soldiers still keep camps on Mount Gelmir's slopes, and a long rope ladder hangs on the cliff below
+    the first of them.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon
@@ -726,24 +734,26 @@ known topic fact s0 text lore.figures.the_hold.hewg
 known topic fact s0 text lore.figures.the_hold.hewg#chain
     Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
 known topic fact s0 text lore.figures.the_hold.enia
-    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
-    without a Great Rune.
+    Enia, the very old woman who sits beside the Two Fingers, is the Roundtable Hold's finger reader and speaks for
+    them. She has received no Tarnished who came without a Great Rune.
 known topic fact s0 text lore.figures.the_hold.corhyn
-    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
+    Corhyn, the gentle man in the cleric's robe, is of the Golden Order, warm and patient, and a teacher of the
+    Erdtree's prayers.
 known topic fact s0 text lore.figures.the_hold.gideon
-    It is Gideon Ofnir who has led the Roundtable Hold. He has gathered word of every corner of the land, and shared it
-    with those who bring him some.
+    It is Gideon Ofnir, the man in the helm covered with eyes and ears, who has led the Roundtable Hold. He has gathered
+    word of every corner of the land, and shared it with those who bring him some.
 known topic fact s0 text lore.figures.the_hold.fia
-    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
-    something taken.
+    Fia, the sorrowful woman in the black hood, is a companion to the dying, known for holding a weary Tarnished a
+    while. Something is given in it, and something taken.
 known topic fact s0 text lore.figures.the_hold.d
     D is the name of the man in gold and silver armour: a strict and earnest hunter of those who live in death, sworn to
     the Golden Order.
 known topic fact s0 text lore.figures.the_hold.rogier
-    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
-    a search of his own.
+    Rogier, in his pointed hat, is a sorcerer among the Tarnished, good company and curious about everything. He went to
+    Stormveil Castle on a search of his own.
 known topic fact s0 text lore.figures.the_hold.diallos
-    Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house.
+    Diallos, with the flowers on his helm, is a young knight of House Hoslow, earnest and unsure of himself, who wants
+    to live up to his house.
 known topic fact s0 text lore.figures.the_hold.twin_maidens
     The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
     not speak.
@@ -1219,7 +1229,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known topic fact s2 text lore.figures.the_hold.diallos#left
     Diallos has left the Roundtable Hold.
 + known topic fact s1 text lore.figures.the_hold.roderika#newcomer
-    Roderika is a noblewoman from far away, who has come to the Roundtable Hold and sits apart there, grieving.
+    Roderika, the girl in the red hood, is a noblewoman from far away, who has come to the Roundtable Hold and sits
+    apart there, grieving.
 + known topic fact s1 text lore.places.roundtable.company
     The smith and the finger reader of the Roundtable Hold are always there. Others come and go.
 + known topic fact s1 text lore.places.liurnia.albinauric_village

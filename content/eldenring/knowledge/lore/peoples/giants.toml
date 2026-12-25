@@ -28,7 +28,7 @@ inside  = "You are a troll, of the lesser kin of the giants. The hosts keep your
   # Old history of the far north. It waited for one Great Rune until B46 (O235).
   [[entry.part]]
   id      = "side"
-  topics  = ["giants' war", "war of the giants", "mountain giants", "old tale", "more giants", "other giants", "giants once"]
+  topics  = ["giants' war", "war of the giants", "mountain giants", "old tale", "more giants", "other giants", "giants once", "dead giants", "burned giants", "snow giants", "frozen giants"]
   text    = "The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its hosts since."
   inside  = "The giants of the mountains were broken in an old war. Your people took the Erdtree's side in it, and have served its hosts since."
 
@@ -53,7 +53,7 @@ inside  = "You are a troll, of the lesser kin of the giants. The hosts keep your
   [[entry.part]]
   id      = "bound"
   audience = ["kind:learned~rumour"]
-  topics  = ["last giant", "bound to the flame", "who bound the giant"]
+  topics  = ["last giant", "bound to the flame", "who bound the giant", "giant still alive", "last of the giants", "giants' forge", "forge of the giants", "bowl of fire"]
   lexicon = ["Marika"]
   text    = "No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good."
 

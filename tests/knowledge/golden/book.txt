@@ -16,7 +16,7 @@
 @ late_on: 326 records, 73 locked texts open
 @ midway: 318 records, 35 locked texts open
 @ two_runes: 316 records, 13 locked texts open
-= 689 texts open from the start, 121 locked
+= 691 texts open from the start, 121 locked
 
 beast.astel@astel place: after_mohg, ashen, erdtree_burned
 beast.astel@astel_dark place: ashen, erdtree_burned
