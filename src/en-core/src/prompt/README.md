@@ -89,6 +89,8 @@ the two blocks whose fields could pass their caps (WHY§388):
   3,490. The ask is in few words since WHY§1870: the words above that answer this, or "nothing" (about 35 tokens, where
   the first wording took 56, and 13 tokens of reply before the first word, where it took 30).
   The sanitizer drops the Recall line before anything shows (NPC §8.2 step 1).
+  A line that speaks of the player's own harm (`speaks_of_own_harm`, own_harm.hpp; WHY§1872) has a task of its own there,
+  in place of all of these; block 1 has a sentence on it for every other wording and language.
 
 **An own line** (v0.4; NPC §7.8): a context with `unasked` set renders blocks 1 to 9 as a reply does, nothing for block
 10, and `prompts/dialogue/11_unasked.j2` for block 11, against its own cap of 120 tokens. That part is optional at load

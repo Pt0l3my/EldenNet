@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "en/core/dialogue_prompt.hpp"
+#include "en/core/own_harm.hpp"
 #include "en/prompt/environment.hpp"
 #include "en/prompt/messages.hpp"
 #include "en/prompt/source.hpp"
@@ -466,6 +467,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   d["pleasantry"] = !context.recap.empty() &&
                     std::all_of(context.recap.begin(), context.recap.end(),
                                 [&](const std::string& l) { return only_courtesy(l, context.name); });
+  // One that speaks of ending or hurting themselves comes before everything else of the turn (own_harm.hpp).
+  d["earnest"] = std::any_of(context.recap.begin(), context.recap.end(), speaks_of_own_harm);
   // Block 11 carries one tic note at most, the newest (WHY§388): the tally's `spent`, else the last tic at its cap.
   const auto at_cap = [&](std::size_t i) {
     return i < tics.size() && i < context.tally.tics.size() && context.tally.tics[i] >= tic_caps[i];
