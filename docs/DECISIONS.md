@@ -6279,3 +6279,22 @@ graceui.log, under EldenNet's name; on System › Status, Docs › About and in 
 package and of the logs' archive.
 
 **Follows from.** O183, O240, O258, O259.
+
+## O264
+
+**The words of the game's own lines go to the dialogue model** · *2026-12-25 · Open*
+
+**Question.** For a person to tell the game's own lines in their own words (O256), the text of the next lines has to stand
+in the prompt. With a model in the cloud it leaves the player's PC, each time one of them has something to tell. May it?
+
+**Options.** (a) Yes, and the switch says so in plain words; the text is read at run time, is in none of our files or logs,
+and is left out of the log download (recommended). (b) Only with a model on the player's own network. (c) No: then the
+feature can't be built, for a model can't retell what it isn't given.
+
+**Recommendation.** (a). The switch is off at first, and the player who turns it on has read what it does. It is one
+passage of at most 400 bytes at a time, from the player's own game.
+
+**What it changes.** Proposal [0017](proposals/0017-the-games-own-lines.md) §2 and §6. Quarry's counts on the owner's files,
+which come first, are a question of their own.
+
+**Follows from.** O256, O195, O212, O258; WHY§1571.
