@@ -139,3 +139,16 @@ TEST_CASE("talk scripts: whose talk it is, by the body") {
   CHECK(standing.talk_of(files, {12, 4, 0, 0}, 1, 2).error().kind == FaultKind::Malformed);
   CHECK(map_of_block(0x3c2a'2400) == MapId{60, 42, 36, 0});
 }
+
+TEST_CASE("talk scripts: everybody on every map who has a talk, each pair of a talk and a row once") {
+  invented::Game game;
+  game.put(placement_path({12, 3, 0, 0}), placement({{77, 500, 301}, {0, 501, 0}, {0, 502, -1}, {0, 503, 303, 10}}));
+  game.put(placement_path({60, 42, 36, 0}), placement({{78, 500, 301}, {79, 499, 301}, {0, -1, 300}}));
+  game.put(placement_path({61, 3, 4, 12}), Bytes(300));
+  const GameFiles files = game.open();
+  game.install->keep_rows();
+  const TalkingBodies all = talking_bodies(files);
+  CHECK(all.bodies == std::vector<TalkingBody>{{300, -1}, {301, 499}, {301, 500}});
+  CHECK(all.maps == 2);
+  CHECK(all.unread == 1);
+}

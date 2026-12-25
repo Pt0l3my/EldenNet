@@ -81,14 +81,14 @@ enum class TalkHalt : std::uint8_t {
   Asks,     // a branch asks something that there is no answer to: `asks` is the question's number
   Flag,     // a branch asks a flag whose value isn't known: `asks` is the flag
   Unclear,  // the script does what isn't read here, and what it does next isn't known: `asks` is a TalkUnclear, or the
-            // byte (128 and more) that put something not known into the words
+            // byte (128 and more) of its words that something not known came from
   Odd,      // words that don't come out: `asks` is the byte at which they stop
   TooLong,
   Choice,  // it asks which answer was chosen, and none was given: `offered` are those on the list
 };
 
 enum class TalkUnclear : std::uint8_t {
-  Words = 1,  // words that come to something not known
+  Words = 1,  // words that come to something not known, and nothing tells why
   Held,       // a branch held and led nowhere, and one after it holds too
   Astray,     // a way to a state that isn't of the same machine
   Empty,      // a machine without a state
@@ -96,6 +96,7 @@ enum class TalkUnclear : std::uint8_t {
   NoMachine,  // a call of a machine that isn't there
   Called,     // a machine called where none is looked for, or a second one at once
   Offer,      // an answer whose number isn't known
+  Out,        // words that ask whether what a machine came back with is so, while it is still out
 };
 
 struct NextLines {

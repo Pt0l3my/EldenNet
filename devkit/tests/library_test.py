@@ -498,12 +498,15 @@ def load(path):
                                ctypes.c_void_p, ctypes.POINTER(SwitchCount)]
     lib.en_dk_talk_flags.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, TAKE_TALK_FLAG,
                                      ctypes.c_void_p, ctypes.POINTER(TalkCount)]
-    for call in (lib.en_dk_count_talks, lib.en_dk_count_voices):
+    for call in (lib.en_dk_count_talks, lib.en_dk_count_voices, lib.en_dk_count_speakers):
         call.argtypes = [ctypes.c_void_p, ctypes.POINTER(CountAsk), TAKE_TALLY, ctypes.c_void_p]
     lib.en_dk_count_models.argtypes = [ctypes.c_void_p, ctypes.c_uint32, TAKE_TALLY, ctypes.c_void_p]
     lib.en_dk_named_steps.restype = ctypes.c_int32
     lib.en_dk_named_steps.argtypes = [ctypes.c_void_p, ctypes.POINTER(CountAsk), ctypes.POINTER(StepKind), ctypes.c_uint32,
                                       TAKE_STEP, ctypes.c_void_p, ctypes.POINTER(NamedCount)]
+    lib.en_dk_talk_ways.restype = ctypes.c_int32
+    lib.en_dk_talk_ways.argtypes = [ctypes.c_void_p, ctypes.POINTER(CountAsk), ctypes.POINTER(WaysAsk), TAKE_WAY,
+                                    ctypes.c_void_p, ctypes.POINTER(WayCount)]
     return lib
 
 
@@ -542,6 +545,30 @@ class NamedCount(ctypes.Structure):
 
 
 TAKE_STEP = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(NamedStep))
+
+
+class WaysAsk(ctypes.Structure):
+    _fields_ = [("kinds", ctypes.POINTER(StepKind)), ("behind", ctypes.POINTER(StepKind)),
+                ("questions", ctypes.POINTER(ctypes.c_int32)),
+                *((n, ctypes.c_uint32) for n in ("kind_count", "behind_count", "question_count"))]
+
+
+class WayAsk(ctypes.Structure):
+    _fields_ = [("part", ctypes.c_uint32), ("question", ctypes.c_int32), ("flag", ctypes.c_uint32), ("how", ctypes.c_uint32),
+                ("number", ctypes.c_uint32), ("with_", ctypes.c_int32), ("either", ctypes.c_uint32)]
+
+
+class TalkWay(ctypes.Structure):
+    _fields_ = [("bank", ctypes.c_int32), ("kind", ctypes.c_int32),
+                *((n, ctypes.c_uint32) for n in ("mine", "person", "takes", "known", "held")), ("numbers", ctypes.c_int32 * 4),
+                *((n, ctypes.c_uint32) for n in ("said", "ask_count", "left_out", "scripts", "times")), ("asks", WayAsk * 24)]
+
+
+class WayCount(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in ("scripts", "with_", "unread", "cut_short", "others", "ways")]
+
+
+TAKE_WAY = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(TalkWay))
 
 
 TAKE_TALLY = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Tally))
@@ -620,7 +647,7 @@ def digest(rows):
 
 def from_python(library, exe, wants, placed, masked, check):
     lib = load(library)
-    check("the interface's number", lib.en_dk_abi() == 18 and lib.en_dk_label().startswith(b"0."))
+    check("the interface's number", lib.en_dk_abi() == 19 and lib.en_dk_label().startswith(b"0."))
     game, about = ctypes.c_void_p(), About()
     check("opens", lib.en_dk_open(os.fsencode(exe), ctypes.byref(game), ctypes.byref(about)) == OK and game.value)
     check("about it", (about.archives, about.usable, about.oodle, about.has_version) == (1, 1, NO_OODLE, 0))
@@ -966,6 +993,7 @@ def from_python(library, exe, wants, placed, masked, check):
     ground(lib, game, check)
     counts(lib, game, check)
     steps(lib, game, check)
+    ways(lib, game, check)
     lib.en_dk_close(game)
     lib.en_dk_close(None)
 
@@ -1011,7 +1039,7 @@ CAVE_FILES = {"/map/mapstudio/m12_01_00_00.msb.dcx": placement(
 
 
 def tallies(lib, game, which, maps=(SPEAK_MAP,), lines=LINES, texts=TEXTS, people=((7, 712_000_010),), stop_after=0, most=200):
-    """What one of the three counts answers, and its tallies as (what, of, n), without the noughts at their ends."""
+    """What one of the four counts answers, and its tallies as (what, of, n), without the noughts at their ends."""
     rows, whole = [], []
 
     def short(numbers):
@@ -1022,6 +1050,8 @@ def tallies(lib, game, which, maps=(SPEAK_MAP,), lines=LINES, texts=TEXTS, peopl
 
     def take(_context, tally):
         t = tally.contents
+        if t.what == 55:  # how long it took, never the same twice
+            t.n[:] = [0] * len(t.n)
         rows.append((t.what, short(t.of), short(t.n)))
         whole.append(ctypes.string_at(ctypes.addressof(t), ctypes.sizeof(t)))
         return 1 if len(rows) == stop_after else 0
@@ -1031,13 +1061,14 @@ def tallies(lib, game, which, maps=(SPEAK_MAP,), lines=LINES, texts=TEXTS, peopl
     ask = CountAsk((ctypes.c_uint32 * len(maps))(*maps), (Line * len(lines))(*(Line(r, (a, b)) for r, a, b in lines)),
                    (ctypes.c_int32 * len(texts))(*texts), (PersonTalk * len(people))(*people),
                    len(maps), len(lines), len(texts), len(people))
-    call = lib.en_dk_count_talks if which == "talks" else lib.en_dk_count_voices
+    call = {"talks": lib.en_dk_count_talks, "voices": lib.en_dk_count_voices, "speakers": lib.en_dk_count_speakers}[which]
     return call(game, ctypes.byref(ask), TAKE_TALLY(take), None), rows, whole
 
 
 # How many tallies library_check has to be given for its own ask, which is tallies' own, and the sum over them: what
 # counts() below finds, so that the other builds' library is held against the one that is looked at here.
-COUNTED = {"talks": (89, "511955f8373d6e28"), "voices": (14, "6fe31421628229e7"), "models": (6, "9b8f93e215c05691")}
+COUNTED = {"talks": (89, "511955f8373d6e28"), "voices": (14, "6fe31421628229e7"), "speakers": (6, "a5394634672ebfe2"),
+           "models": (6, "9b8f93e215c05691")}
 
 
 def steps(lib, game, check):
@@ -1073,8 +1104,51 @@ def steps(lib, game, check):
     check("nobody's: %s" % (got,), got[1] == [(1, 20, 0, 0, *alone[0][4:])])
 
 
+def ways(lib, game, check):
+    """What is asked before the clearing of the list, and before what the list's answer leads to, over SPEAKS."""
+    maps, people = (SPEAK_MAP, SWITCH_MAP, BAD_MAP, MAP), ((7, 712_000_010),)
+    ask = CountAsk((ctypes.c_uint32 * len(maps))(*maps), (Line * len(LINES))(*(Line(r, (a, b)) for r, a, b in LINES)),
+                   (ctypes.c_int32 * len(TEXTS))(*TEXTS), (PersonTalk * len(people))(*people),
+                   len(maps), len(LINES), len(TEXTS), len(people))
+
+    def told(kinds=(), questions=(), behind=(), stop_after=0, given=None):
+        rows, seen = [], WayCount()
+
+        def take(_context, way):
+            w = way.contents
+            rows.append(((w.bank, w.kind), w.mine, w.person, w.takes, w.said, w.left_out, w.scripts, w.times, tuple(
+                (a.part, a.question, a.flag, a.how, a.number, a.with_, a.either) for a in w.asks[:w.ask_count])))
+            check("nothing behind the last question", not any(a.part for a in w.asks[w.ask_count:]))
+            return 1 if len(rows) == stop_after else 0
+
+        wanted = WaysAsk((StepKind * len(kinds))(*kinds) if kinds else None, (StepKind * len(behind))(*behind) if behind else None,
+                         (ctypes.c_int32 * len(questions))(*questions) if questions else None,
+                         len(kinds), len(behind), len(questions) if given is None else given)
+        answer = lib.en_dk_talk_ways(game, ctypes.byref(ask), ctypes.byref(wanted), TAKE_WAY(take), None, ctypes.byref(seen))
+        return answer, rows, (seen.scripts, seen.with_, seen.unread, seen.cut_short, seen.others, seen.ways)
+
+    taken, before, same, whole = 1, 2, 1, 1
+    clears = ((1, 20), 1, 7, 0, 0, 0, 1, 1, ((taken, 57, 0, same, whole, 1, 0),))
+    leads = [((0, 0), 1, 7, 0, 0, 0, 1, 1, ((taken, 23, 0, same, whole, 1, 0),)),
+             ((0, 0), 1, 7, 0, 0, 0, 1, 1, ((before, 23, 0, same, whole, 1, 0), (taken, 23, 0, same, whole, 2, 0)))]
+    got = told(kinds=[(1, 20)])
+    check("the ways to a step: %s" % (got,), got == (OK, [clears], (5, 1, 2, 0, 0, 1)))
+    got = told(questions=[23], behind=[(1, 20)])
+    check("the ways from a question: %s" % (got,), got == (OK, leads, (5, 1, 2, 0, 0, 2)))
+    got = told(questions=[57], behind=[(1, 20)])
+    check("a step behind a question: %s" % (got,), got[:2] == (OK, [clears]))
+    got = told(kinds=[(1, 20)], questions=[23], stop_after=1)
+    check("stops at a way: %s" % (got,), got[0] == STOPPED and len(got[1]) == 1 and got[2][5] == 3)
+    for wrong in ({}, {"behind": [(1, 20)]}, {"kinds": [(1, 1)]}, {"questions": [23], "behind": [(1, 19)]}, {"questions": [15]},
+                  {"questions": [1, 2, 3, 4]}, {"kinds": [(1, 20)] * 11}, {"kinds": [(1, 20)], "given": 1}):
+        check("no ways of %s" % (wrong,), told(**wrong) == (WRONG_CALL, [], (0,) * 6))
+    ask.people_count = 0
+    got = told(kinds=[(1, 20)])
+    check("nobody's steps aren't told: %s" % (got,), got == (OK, [], (5, 0, 2, 0, 1, 0)))
+
+
 def counts(lib, game, check):
-    """The three counts, over SPEAKS, VOICE_FILES and one invented character."""
+    """The four counts, over SPEAKS, VOICE_FILES and one invented character."""
     # The second map has scripts of its own that say nothing, the third is damaged, and the fourth has none.
     maps = (SPEAK_MAP, SWITCH_MAP, BAD_MAP, MAP)
     people = ((7, 712_000_010), (8, 712_000_011), (7, 712_000_011), (9, 712_000_001), (10, 5))
@@ -1113,6 +1187,11 @@ def counts(lib, game, check):
     got, rows, _ = tallies(lib, game, "voices", (MAP,), people=())
     check("voices without people: %d" % got, got == OK and rows == want[:-4])
 
+    got, rows, _ = tallies(lib, game, "speakers", maps, people=people)
+    # 5000 alone has a recording of one channel; CAVE_FILES has a body with the talk 1, which begins like it, and like 5.
+    want = [(50, (1,), (4, 4, 2, 1)), (51, (), (4, 3, 1, 1)), (52, (), (1, 1, 1, 1, 0, 1)), (53, (), (1, 1, 6, 3)),
+            (54, (7,), (1, 0, 0, 1)), (54, (8,), ()), (54, (9,), ()), (54, (10,), (0, 0, 0, 0, 1, 1)), (55, (), ())]
+    check("counts speakers: %d %s" % (got, rows), got == OK and rows == want)
     got, rows, _ = tallies(lib, game, "models")
     check("counts models: %d %s" % (got, rows), got == OK and rows == [
         (40, (), (2, 2, 1)), (41, (), (4, 2, 4, 2)), (42, (), (1,)), (43, (0, MALFORMED), (1,)), (44, (), (1, 1, 0, 0, 1)),
@@ -1279,6 +1358,8 @@ def main():
         both = [("A.fmg", h.text_table(first)), ("B.fmg", h.text_table(second))]
         files = {"/msg/engus/item.msgbnd.dcx": h.binder(both),
                  "/msg/engus/menu.msgbnd.dcx": h.binder([("A.fmg", bytes(bare)), ("Odd.fmg", odd)]),
+                 # What the count of the speakers finds: the texts 5000 to 5003, beside a table that is no text's
+                 "/msg/engus/menu_dlc01.msgbnd.dcx": h.binder([("Odd.fmg", odd), ("Said.fmg", h.text_table(second[:4], 5_000))]),
                  "/map/mapstudio/m60_43_39_00.msb.dcx": placement(models, parts),
                  "/map/mapstudio/m11_00_00_00.msb.dcx": placement(models, parts)[:-0x18],
                  "/map/mapstudio/m12_05_00_00.msb.dcx": placement(models, parts, 75),
@@ -1352,7 +1433,7 @@ def main():
             r = subprocess.run(args, capture_output=True, text=True)
             lines = r.stdout.split("\n")
             check("the checker: exit %d %s" % (r.returncode, r.stderr), r.returncode == 0 and not r.stderr)
-            check("loads", lines[0].startswith("abi 18 label 0."))
+            check("loads", lines[0].startswith("abi 19 label 0."))
             check("opens: " + lines[1],
                   lines[1] == "open 0 archives 1 usable 1 oodle %d" % (OK if a.oodle else NO_OODLE))
             seen = want[:3] if stop else want
