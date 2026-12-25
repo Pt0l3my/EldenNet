@@ -72,3 +72,10 @@ out of four. The bars are written into its sheet before any answer exists.
 - The contraction count is a wiki page's, not the game's. Quarry could count it in the game's own text on the owner's
   PC, numbers only.
 - For the second reader: each want against its stage, above all Seluvis, Gowry, Sellen in her new body and Ranni.
+
+## Later
+
+- **2026-12-25 (the Engine's K815):** a stage may hold `seeks`, `style` and `examples`, on wip/b27. A stage that names a
+  register without a style takes that register's sentence. All 41 sentences go in at once. The example lines go in for
+  five people first, and the rest wait for the measure. Proposed as the five: Varré, Roderika, Rogier, Nepheli and
+  Melina, who are among the first one meets.
