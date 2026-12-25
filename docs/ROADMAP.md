@@ -4832,6 +4832,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the number that says the guide is out, once play bears it out. The two companions' pace over an hour is mended first
     (WHY§1803). Lodestar's package 61 reads the guide at two graces, and which of the people each of the owner's
     characters can still meet.
+- z Two more who are heard without a body: the one in her ashes and the one in her stone [active]
+  - needs: u, v
+  - refs: O252, O242, O243, docs/proposals/0016-companions-without-a-body.md
+  - gives: Lore writes a sheet of their stages, where they are, when they fall silent and their first lines. To build: one who
+    answers and never begins, and witnesses nothing; whom the talk key reaches when several travel along; thoughts of
+    two companions kept apart; a switch for each.
 
 ### S14.2 The roster's first batch
 

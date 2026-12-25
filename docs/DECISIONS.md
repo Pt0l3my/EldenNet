@@ -5950,8 +5950,7 @@ with voice can appear and interact with player)." (to Lodestar, 2026-12-24; rela
 data, which gives none of their rows a talk; a row that the game's talk record names once is held again (WHY§1763). O249
 shrinks to the great foes and the called ones. The next jobs in the game ask for people with a voice, each named with
 their place, and roadmap S14.1.y holds the work. It is read as the game's own appearances: EldenNet still puts nobody
-into the game's world. Whether more people should be heard without a body, as the two companions are, is the owner's to
-say, and Lore has put it to them.
+into the game's world. Whether more people should be heard without a body, as the two companions are, was asked next (O252).
 
 **Follows from.** O249, O242, O245, O32.
 
@@ -5973,3 +5972,25 @@ chance more than one time in four (WHY§1805).
 alone, as the sellers' goods are.
 
 **Follows from.** O235; WHY§1800.
+
+## O252
+
+**Two more characters are heard without a body** · *2026-12-25 · Decided by the owner*
+
+**Question.** Who else may be heard without a body, as the two companions of O242 are? Asked by the Lore session, from what
+the game itself gives each of them, with four offered: one carried in her ashes, one in her stone, one behind the flame of
+frenzy, and a voice in a wood.
+
+**Recommendation.** The first two: both travel with the Tarnished in the game's own story, as a thing the player holds.
+
+**Decision.** Those two.
+
+**Owner's words.** "Latenna and Sellen" (to Lore, 2026-12-24; relayed in its message e543).
+
+**What it changes.** Each gets a presence with the Tarnished at the stages in which the player carries her, a switch beside the
+two there are, and her pause between thoughts (`autonomy.with_you_s`). The second answers and never begins, and
+witnesses nothing on the way: in the game she doesn't know, on waking, how long it has been. With several who travel
+along, the talk key without a name reaches whoever spoke last, and `@` chooses. Their stages, words and silences are
+Lore's sheet; roadmap S14.1.z.
+
+**Follows from.** O242, O243, O250; docs/proposals/0016-companions-without-a-body.md.

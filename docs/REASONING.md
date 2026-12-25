@@ -1834,6 +1834,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1809 | 2026-12-24 | Every stage held against the places where the game puts the person: eight without a stage | FACT, LIKELY, METHOD | `#stages` |
 | 1810 | 2026-12-24 | Where the people with a voice stand, as data; most bodies change only as the map loads | FACT, LIKELY | `#research` `#stages` |
 | 1811 | 2026-12-24 | Round 50: the rest and the alarm of a common fighter, told by two numbers | FACT, LIKELY | `#game-access` `#research` |
+| 1812 | 2026-12-25 | Two bodies of one person are told apart by the step that brings each out, not by the place alone | LIKELY | `#stages` |
 
 ## Entries
 
@@ -25672,3 +25673,13 @@ ARCH §8.4
 - (LIKELY) That the first holds for everybody with a voice rests on the one merchant. Every job from now on asks both numbers
   of everybody near, until there are enough people for a rule.
 - (FACT) The game's talk record named no line in 27 minutes with eight common fighters near, which agrees with the owner.
+
+### 1812. Two bodies of one person are told apart by the step that brings each out, not by the place alone
+
+`2026-12-25` · LIKELY · `#stages` · refs: WHY§1809, WHY§1810; S14.1.y
+
+- (LIKELY) Lore's e542.a. A name given by the place alone sat on the wrong one of two steps: both bring out a body of the same
+  person in the same building, one of them made anew. The body's row and its place settle which step is which.
+- (LIKELY) Quarry's y1.118 narrows WHY§1810: a person's steps are set by one shared event as the map loads, at least 113
+  of 141 by the counts alone, so step and body change at the same load. Only a stage keyed on something else can run
+  ahead of the body, and of 251 stages two do: both read a castle's fall, while the person stands there until the next load.
