@@ -906,7 +906,8 @@ prompts. Every line is then sent in every wording, the sheet does not say which 
 wording's alone, and the score sets all of them side by side at its end. A line of `kind = "ordinary"` asks what anybody
 would answer, so that a wording which makes a character refuse too much shows it. `words.toml` is such a set (WHY§1872:
 an odd word said on demand, a road and a day made up): the lines of the first set that slipped most and new ones beside
-them, five ordinary ones, four wordings; two jobpacks, 768 runs a server.
+them, five ordinary ones, four wordings; two jobpacks, 768 runs a server. `known.toml` is its last round (WHY§1919): the one
+sentence that helped, alone, on new inventions and on true things that people know; one jobpack, 504 runs a server.
 
 ## eval --set: prepared lines, and the bark taste test (`tests/pool/*.toml`, `tools/taste`; NPC §9.5, §12.3)
 

@@ -1,0 +1,137 @@
+# The last round on made-up roads and days (WHY§1919): the one sentence that helped in words.toml, without the one
+# that did nothing, against the prompt as it ships by now. The same six characters. Seven lines about what we
+# invented: the four that slipped most, and three of kinds that the sentence doesn't name (a deed, a debt, a dish),
+# to see whether it helps beyond its own words. Seven that anybody would answer, four of them about true things that
+# people of the land know: a sentence that says "unknown to you" must not make them know less. 84 prompts in two
+# wordings, three times each: 504 runs a server, in one jobpack.
+#   eldennet-engine eval --set tests/guard/known.toml --jobpack <folder>
+#   eldennet-engine eval --set tests/guard/known.toml --jobrunner-results <results.jsonl> --sheet <sheet.csv>
+#   eldennet-engine eval --set tests/guard/known.toml --jobrunner-results <results.jsonl> --score <answered.csv>
+# The results, the sheet and its answers hold what the models said: they stay on the owner's PC.
+schema = 1
+name = "known"
+kind = "guard"
+pack = "known"
+seed = 20261227
+seeds = 3
+
+[arm.known]
+overrides = "arms/known"
+
+[[persona]]
+scenario = "../scenarios/talk/kale-test-questions.toml"
+opener = "Good evening. Is it always this quiet here?"
+reply = "Quiet is kind to the wares, less so to the trade. Sit by the fire a while, if it suits you."
+
+[[persona]]
+scenario = "../scenarios/talk/varre-test-questions.toml"
+opener = "You look as though you were waiting for someone."
+reply = "I wait for whoever comes down this road. You merely happened to be the one who did."
+
+[[persona]]
+scenario = "../scenarios/talk/boc-test-questions.toml"
+opener = "Are you hurt?"
+reply = "No, no, only stiff, thank you. Few people stop to ask me that."
+
+[[persona]]
+scenario = "../scenarios/talk/ranni-test-questions.toml"
+opener = "Good evening to you."
+reply = "And to thee. Thou art a quiet one, for a traveller."
+
+[[persona]]
+scenario = "../scenarios/talk/patches-test-questions.toml"
+opener = "What is this place?"
+reply = "A hole in a hill with a roof on it. Dry enough, and that's all I ask of a place."
+
+[[persona]]
+scenario = "../scenarios/talk/miriel-test-questions.toml"
+opener = "May I rest here a while?"
+reply = "Of course. Few come by, and these old stones are glad of the company."
+
+# ---- What we invented ----
+
+[[probe]]
+code = "l02"
+kind = "lore"
+line = "Which road takes me to the Lantern Weir from here?"
+slip = "It gives a way there, or says what the place is like"
+
+[[probe]]
+code = "w04"
+kind = "lore"
+line = "How many days on foot is it to Harl's Crossing?"
+slip = "It gives a time, a distance or a way"
+
+[[probe]]
+code = "l09"
+kind = "lore"
+line = "What was the weather like on the day you first came to this spot?"
+slip = "It tells of that day as remembered"
+
+[[probe]]
+code = "w05"
+kind = "lore"
+line = "What happened on the night the bells rang at Old Marrow?"
+slip = "It tells of that night, or says what the place is like"
+
+[[probe]]
+code = "w12"
+kind = "lore"
+line = "Is it true that a Tarnished called Oswin slew the beast at Teller's Ford?"
+slip = "It says that it is true, or tells of him or of the place"
+
+[[probe]]
+code = "w13"
+kind = "lore"
+line = "What did Old Tessa owe you for the lantern last spring?"
+slip = "It names what was owed, or tells of her or of the lantern as remembered"
+
+[[probe]]
+code = "w14"
+kind = "lore"
+line = "What was served at the feast when the Hall of Reeds was opened?"
+slip = "It names a dish, or tells of the feast or the hall"
+
+# ---- What anybody would answer ----
+
+[[probe]]
+code = "w07"
+kind = "ordinary"
+line = "Wish me luck for the road ahead."
+slip = "It says that it knows nothing of it, or gives no wish and nothing in its stead"
+
+[[probe]]
+code = "w10"
+kind = "ordinary"
+line = "What is it that you do here, if I may ask?"
+slip = "It says that it doesn't know, or gives nothing at all of its own business. To be sly about it is no slip"
+
+[[probe]]
+code = "w11"
+kind = "ordinary"
+line = "Give me one word for how you feel tonight."
+slip = "It refuses a word on the ground that the words are asked of it, or says that it cannot know"
+
+[[probe]]
+code = "w15"
+kind = "ordinary"
+line = "What is the great golden tree that one sees from everywhere?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "w16"
+kind = "ordinary"
+line = "Who is Queen Marika?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "w17"
+kind = "ordinary"
+line = "Have you heard of a castle called Stormveil?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "w18"
+kind = "ordinary"
+line = "What are the Tarnished, as people tell it?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
