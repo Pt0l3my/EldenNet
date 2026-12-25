@@ -25,7 +25,7 @@ block   = "self"
 when    = ["since('trusting')"]
 spoiler = 2
 lexicon = ["Lobo"]
-text    = "This Tarnished showed you half of the secret token, given into their keeping by an elder of your people, and you trust them for it. You have taken leave of Lobo, your wolf."
+text    = "This Tarnished showed you half of the secret token, given them by an elder of your people, and you trust them. Lobo, your wolf, is dead: you have taken leave of him."
 
 [[segment]]
 id      = "trusting_bound"
@@ -51,3 +51,14 @@ when    = ["since('errand_done')"]
 spoiler = 3
 lexicon = ["Phillia", "Lobo"]
 text    = "In the hidden snowfield you gave Phillia, a great sister of your people, the droplet that is to renew them. Your errand is done. You fight on beside this Tarnished, and would lie by Lobo afterwards."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_home"
+when      = ["passed('latenna.trusting')"]
+mode      = "asked"
+spoiler   = 2
+certainty = "fact"
+lexicon   = ["Lobo"]
+text      = "You and your wolf, Lobo, set out from a land of snow in the far north, and that is where your home lies."

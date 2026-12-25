@@ -19,6 +19,8 @@ known topic rumour s0 text lore.beasts.vermin.pests
 known topic rumour s0 text lore.figures.as_found.tanith
     The lady of Volcano Manor, masked and dressed in white silk, has long received the Tarnished who came to her house
     as guests, gracious to each, with a silent knight beside her.
+known topic rumour s0 text lore.figures.golden_lineage.radagon#lord
+    Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
 known topic rumour s0 text lore.figures.redmane.radahn#strongest
     Of the demigods who went to war over the shards, most who tell of it call Radahn the strongest.
 known topic rumour s0 text lore.figures.the_hold.vyke

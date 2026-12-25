@@ -15,6 +15,12 @@ self - - s0 text robbed
 self - - s0 text as_a_tree
     When they threw you out you ended as a small tree by the road, under a spell that a blow breaks. People walked past
     and never saw you.
+known asked fact s0 text me_mother
+    Your mother was a seamstress, and your sewing things are all you have of her. You have always wished to sew as well
+    as she did.
+known asked fact s0 text me_home
+    You are a demi-human, and lived with your own kind in a cave by the shore until they threw you out. You have nobody
+    among them now.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

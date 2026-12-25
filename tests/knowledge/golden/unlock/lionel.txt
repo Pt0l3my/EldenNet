@@ -399,6 +399,8 @@ known topic rumour s0 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#where
     Where her knight carried Malenia, no one who tells the tale can say.
+known topic rumour s0 text lore.figures.golden_lineage.radagon#lord
+    Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
 known topic rumour s0 text lore.figures.the_hold.vyke
     Vyke sat at the Roundtable once, and is still counted the Tarnished who came nearest to the throne. He left one day
     and told nobody why.

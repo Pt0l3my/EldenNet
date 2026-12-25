@@ -1,0 +1,15 @@
+# A flag state of V42's talks (docs/lore/reviews/V42 on docs/lore): a first meeting in volcano_manor.
+# Invented test data, our own; an alias not listed reads false.
+schema = 1
+state = "v42_manor"
+journey = 1
+region = "volcano_manor"
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "altus", "gelmir", "volcano_manor"]
+
+[flags]
+"story.hub_open" = true
+"boss.margit" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true

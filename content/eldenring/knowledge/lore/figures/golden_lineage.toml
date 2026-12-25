@@ -342,6 +342,14 @@ text    = "Radagon, a red-haired champion of the Golden Order, wed Rennala, then
   text    = "Where Radagon has been since the Elden Ring was broken, no one can say."
   tales   = ["Some say that he is dead.", "Some say that he has left the land."]   # B68
 
+  # B113: asked who was Elden Lord last. The pastor tells of both lords to any visitor.
+  [[entry.part]]
+  id      = "lord"
+  audience = ["kind:learned", "kind:noble", "home:liurnia~rumour", "kind:tarnished~rumour", "kind:guided~rumour"]
+  topics  = ["last elden lord", "who is elden lord", "who is the elden lord", "elden lord now", "elden lord since", "elden lord before"]
+  lexicon = ["Radagon", "Godfrey", "Lord"]
+  text    = "Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since."
+
   # B54: the pastor calls it a mystery to any visitor.
   [[entry.part]]
   id      = "why"

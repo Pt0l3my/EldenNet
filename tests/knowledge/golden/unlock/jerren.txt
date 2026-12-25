@@ -10,6 +10,9 @@
 self - - s1 text before_festival
     The castle's gate is shut and no festival is on. The castle keeps a festival of war for your general's last battle,
     when the heavens are right for it; until then you send a Tarnished on their way.
+known asked fact s0 text me_before
+    You wandered for most of your life and were bound to nobody. The lake's royal house had you as a guest, and after it
+    the general, and to him you swore an oath, the first that ever held you.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -480,6 +483,8 @@ known topic rumour s0 text lore.figures.golden_lineage.radagon
     Godfrey was sent away.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say. Some say that he is dead.
+known topic rumour s0 text lore.figures.golden_lineage.radagon#lord
+    Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#why
     Why Radagon left Rennala, no one has ever learnt. Some say that he loved the queen in the capital more.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#statue

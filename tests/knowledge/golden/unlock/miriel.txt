@@ -11,6 +11,9 @@ known topic fact s0 text taught
     Taught in this church, each for its price in runes: the sorceries magic glintblade and Carian greatsword, and the
     prayer blessing's boon. That is all, but for what is written in a sorcery scroll or a prayer book that is brought
     here.
+known asked fact s0 text me_what
+    You are a great tortoise in a pastor's mitre, and used to being stared at. How old you are, you leave people to
+    guess.
 known topic rumour s0 text lore.beasts.horrors.basilisks
     Basilisks live in deep, wet places: crawling things with great bulging eyes. Their dark breath kills whoever stays
     in it.
@@ -513,6 +516,8 @@ known topic fact s0 text lore.figures.golden_lineage.radagon
     Godfrey was sent away.
 known topic fact s0 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say. Some say that he is dead.
+known topic fact s0 text lore.figures.golden_lineage.radagon#lord
+    Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
 known topic fact s0 text lore.figures.golden_lineage.radagon#why
     Why Radagon left Rennala, no one has ever learnt. Some say that duty called him.
 known topic fact s0 text lore.figures.golden_lineage.radagon_champion

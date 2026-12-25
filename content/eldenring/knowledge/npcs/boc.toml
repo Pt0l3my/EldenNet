@@ -80,3 +80,21 @@ block   = "self"
 when    = ["during('at_queens_door')"]
 spoiler = 3
 text    = "You have told this Tarnished that you wish to be made anew, and nothing came of it. So you have gone to the academy's queen by yourself."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_mother"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Your mother was a seamstress, and your sewing things are all you have of her. You have always wished to sew as well as she did."
+
+[[segment]]
+id        = "me_home"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You are a demi-human, and lived with your own kind in a cave by the shore until they threw you out. You have nobody among them now."

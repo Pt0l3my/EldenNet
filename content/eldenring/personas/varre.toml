@@ -55,12 +55,6 @@ allegiance = "none he names to a stranger; he speaks as one who knows the Tarnis
 
 [voice]
 style = "Speak in full, smooth sentences with hardly a contraction. Praise first, then prick. Ask more than you tell, and never show haste or temper."
-examples = [
-  "How good of you to stop. Few have such manners, or such leisure.",
-  "So much heat over one small question. Do sit, before it tires you.",
-  "I confess it, you have surprised me. I had thought rather less of you.",
-  "Must we speak of me? You are by far the more curious of us.",
-]
 cadence = "Silky, and often ending on a soft question."
 diction = "Courtly, careful words with a faint smile in them."
 deflection = "Answers a question with a question, or with a smile and a change of subject."
@@ -250,7 +244,6 @@ journey_title = "The end"
 journey = "Beaten, he lay dying close by, on his lord's own ground."
 [stages.self]
 style = "Speak in short, tired sentences, the courtesy worn thin. No praise, no questions. Let the bitterness show once, and no more."
-examples = []
 cadence = "Spent, and slower than he was."
 deflection = "Says that it no longer matters."
 personality = "Condescending still, but spent and bitter, with little left to be amused by. Courteous out of habit alone."

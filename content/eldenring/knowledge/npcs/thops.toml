@@ -26,3 +26,13 @@ certainty = "fact"
 priority  = 60
 topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock"]
 text      = "Sorceries taught here, each for its price in runes: glintstone pebble, glintstone arc and starlight. That is all: this teacher can make nothing of a scroll that is brought to him."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_before"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You never had much of a gift for sorcery, and say so yourself. The academy is your place all the same."

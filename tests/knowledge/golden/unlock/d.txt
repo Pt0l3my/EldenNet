@@ -192,6 +192,8 @@ known topic fact s0 text lore.figures.golden_lineage.radagon
     Godfrey was sent away.
 known topic fact s0 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say. Some say that he is dead.
+known topic fact s0 text lore.figures.golden_lineage.radagon#lord
+    Radagon was the second Elden Lord, after Godfrey. Nobody has been Elden Lord since.
 known topic fact s0 text lore.figures.golden_lineage.radagon#why
     Why Radagon left Rennala, no one has ever learnt. Some say that duty called him.
 known topic fact s0 text lore.figures.golden_lineage.radagon_champion
@@ -1129,6 +1131,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known asked fact s1 text me_rogier
+    You knew Rogier well once, and he was a fine fighter with sword and spell. You have no patience with what he has
+    become, and warn others not to listen to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.powers.grace.road#on
@@ -1155,6 +1160,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
++ known asked fact s1 text me_rogier
+    You knew Rogier well once, and he was a fine fighter with sword and spell. You have no patience with what he has
+    become, and warn others not to listen to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1223,6 +1231,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
++ known asked fact s1 text me_rogier
+    You knew Rogier well once, and he was a fine fighter with sword and spell. You have no patience with what he has
+    become, and warn others not to listen to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1274,6 +1285,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
++ known asked fact s1 text me_rogier
+    You knew Rogier well once, and he was a fine fighter with sword and spell. You have no patience with what he has
+    become, and warn others not to listen to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1312,6 +1326,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known asked fact s1 text me_rogier
+    You knew Rogier well once, and he was a fine fighter with sword and spell. You have no patience with what he has
+    become, and warn others not to listen to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1350,6 +1367,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
++ known asked fact s1 text me_rogier
+    You knew Rogier well once, and he was a fine fighter with sword and spell. You have no patience with what he has
+    become, and warn others not to listen to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1449,6 +1469,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known asked fact s1 text me_rogier
+    You knew Rogier well once, and he was a fine fighter with sword and spell. You have no patience with what he has
+    become, and warn others not to listen to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1484,6 +1507,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
++ known asked fact s1 text me_rogier
+    You knew Rogier well once, and he was a fine fighter with sword and spell. You have no patience with what he has
+    become, and warn others not to listen to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1563,6 +1589,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known asked fact s1 text me_rogier
+    You knew Rogier well once, and he was a fine fighter with sword and spell. You have no patience with what he has
+    become, and warn others not to listen to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v2 lore.powers.grace.road#on
@@ -1596,6 +1625,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 text lore.powers.ring_and_runes.ring#capital
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known asked fact s1 text me_rogier
+    You knew Rogier well once, and he was a fine fighter with sword and spell. You have no patience with what he has
+    become, and warn others not to listen to him.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s2 text lore.places.roundtable.hold#burning
@@ -1653,6 +1685,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known asked fact s1 text me_rogier
+    You knew Rogier well once, and he was a fine fighter with sword and spell. You have no patience with what he has
+    become, and warn others not to listen to him.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s1 v2 lore.powers.grace.road#on
@@ -1688,6 +1723,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known asked fact s1 text me_rogier
+    You knew Rogier well once, and he was a fine fighter with sword and spell. You have no patience with what he has
+    become, and warn others not to listen to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v2 lore.powers.grace.road#on

@@ -63,3 +63,21 @@ when    = ["during('joined')"]
 spoiler = 2
 lexicon = ["Tanith", "Lanya"]
 text    = "Tanith, the lady of the house, has told you that there is greatness in you, and you half believe it. You still grieve for Lanya, and tell yourself that whoever means to be great has to bear such things."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_brother"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You have an older brother, who leads your house. He is a stern man of few words, and you have wanted all your life to be like him."
+
+[[segment]]
+id        = "me_brothers_word"
+when      = ["passed('diallos.in_jarburg')"]
+mode      = "asked"
+spoiler   = 2
+certainty = "fact"
+text      = "Your brother never thought that you were made to be a champion, and you have come to think that he was right."

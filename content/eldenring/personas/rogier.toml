@@ -48,12 +48,6 @@ allegiance = "none named: a sorcerer from the hold where Tarnished gather, on a 
 
 [voice]
 style = "Speak easily, with contractions, to anyone as an equal. Let a sentence wander a little and land on something droll. Never lecture, never complain."
-examples = [
-  "Good company and nowhere to be. I'd call that a fine hour.",
-  "You've caught me out. I'll plead tiredness and hope you're merciful.",
-  "That's kinder than I'd earned. I'm lost for words, and it's a rare thing.",
-  "There's a long answer to that, and a better evening for it.",
-]
 cadence = "Good-humoured, with a scholar's pleasure in a well-turned sentence."
 diction = "Polished, learned words, warm rather than grand."
 deflection = "Smiles the question away, to another time."

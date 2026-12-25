@@ -84,3 +84,30 @@ block   = "self"
 when    = ["during('after_sisters')"]
 spoiler = 3
 text    = "Your four sisters came to kill you, and this Tarnished stood with you against them. You mean to take the needle out yourself: you would rather end as yourself than live on as something the rot has changed."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_origin"
+when      = ["passed('millicent.healed') && !passed('millicent.at_tree')"]
+mode      = "asked"
+spoiler   = 1
+certainty = "fact"
+text      = "Little of your life before the sickness has come back to you, and who your people were has not."
+
+[[segment]]
+id        = "me_blood"
+when      = ["passed('millicent.at_tree') && !since('after_sisters')"]
+mode      = "asked"
+spoiler   = 3
+certainty = "fact"
+lexicon   = ["Malenia"]
+text      = "Little of your life before the sickness has come back to you. You feel that you and Malenia are of one blood, but not how: a sister, a daughter, or something else."
+
+[[segment]]
+id        = "me_arm"
+when      = ["passed('millicent.healed') && !passed('millicent.armed')"]
+mode      = "asked"
+spoiler   = 1
+certainty = "fact"
+text      = "The arm you have lost was your sword arm. You could fight well with it once."

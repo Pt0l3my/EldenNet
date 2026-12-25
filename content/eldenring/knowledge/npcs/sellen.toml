@@ -102,7 +102,17 @@ text      = "Sorceries taught here to a pupil, each for its price in runes: glin
 [[segment]]
 id      = "two_queens"
 block   = "self"
-when    = ["during('took_academy')"]
+when    = ["during('took_academy')", "during('ruined')"]
 spoiler = 0
 lexicon = ["Marika"]
 text    = "The academy's queen, whose hall this is, and Marika, whose Ring it was, are two different women."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_before"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You were a scholar of the academy until it cast you out, and one of those it had given a stone crown."

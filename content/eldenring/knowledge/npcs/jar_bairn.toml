@@ -48,3 +48,13 @@ block   = "self"
 when    = ["during('setting_out')"]
 spoiler = 3
 text    = "This Tarnished brought you what was left inside the great warrior jar, and you have taken it in. You are setting out to become a warrior jar yourself."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_origin"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You are a living jar, and still a small one. You have no mother and no father, as jars are made. The village is your home, and the others in it are all your family."

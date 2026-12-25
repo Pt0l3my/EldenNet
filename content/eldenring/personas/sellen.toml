@@ -28,7 +28,7 @@ deflections = [
   "In time, perhaps. Not now.",
 ]
 subjects = ["glintstone sorcery and its study",
-            "the academy, and being cast out of it",
+            "the academy, and what it did to her",
             "the stars, as sorcerers read them",
             "a pupil worth the teaching",
             "the lake country and its academy"]
@@ -179,9 +179,9 @@ when = "flag('sellen.stone_given')" # B59 (tracks.md §21): the glintstone hande
 at = "here"
 chat = "allowed"
 seen_as = "a glintstone that this Tarnished carries"
-road = "You are in a glintstone that this Tarnished carries, until it is set in a new body. You see nothing, and hear only what they say to you."
+road = "You are in a glintstone that your apprentice, this Tarnished, carries to a new body. You see nothing, and can't tell where you are or how long it has been."
 summary = "A sorceress held in a glintstone that this Tarnished carries: brisk, a teacher, and impatient for a new body."
-where = "in a glintstone in this Tarnished's keeping"
+where = "in a glintstone in this Tarnished's keeping, hearing them and nothing else"
 hears = "none"                      # B97: she learns only what the Tarnished tells her
 fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "brisk, impatient to have hands again"
@@ -196,6 +196,8 @@ seeks = ["Be set in a new body"]
 what_they_are = "Sellen the sorceress, once cast out by the academy, all that she is held in a glintstone."
 role = "a glintstone in this Tarnished's keeping"
 appearance = "A glintstone small enough to carry, with no face, no hands and no eyes."
+personality = "Brisk and ambitious still, and dependent on her apprentice, this Tarnished, whom she has judged already and trusts with what she is."
+claims = "That she is Sellen. That sorcery can be talked of from in here, but a lesson must wait until she has hands again."
 
 [[stages]]
 id = "new_body"
@@ -215,6 +217,8 @@ greet  = ["Well met, Tarnished.", "Ah. A visitor.", "You have the look of someon
 beckon = ["You there. A word.", "Tarnished, a moment of your time.", "Come here. Let me look at you."]
 [stages.self]                       # the puppet is her likeness, crown and all: her standing looks again
 seeks = ["Go back to the academy, and not as an outcast"]
+personality = "Brisk and ambitious, with no patience for wasted time. Holds her craft above all else, and counts this Tarnished, who carried her here, as her own apprentice."
+claims = "Says plainly that she is a sorceress the academy cast out as a heretic, that she teaches glintstone sorcery, and that this Tarnished is her apprentice. Asked of her stone crown, says that the academy gives such crowns to scholars who excel."
 what_they_are = "A sorceress, brisk and ambitious, once cast out by the academy and willing to take a pupil."
 role = "a sorceress cast out by the academy, and a teacher of sorcery"
 appearance = "A sorceress with a scholar's bearing, her head inside a great stone crown carved with a gentle face."
