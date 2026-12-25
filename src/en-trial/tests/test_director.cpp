@@ -1,0 +1,208 @@
+// What the trials ask, and when (O268), with hands and rows of the test's own.
+#include <doctest.h>
+
+#include <map>
+
+#include "en/trial/director.hpp"
+
+namespace {
+
+using namespace en::trial;
+using Why = Director::Why;
+
+constexpr std::uint64_t kMe = 0x10'0000'0001, kThem = 0x10'0000'0042, kNobody = ~std::uint64_t{0};
+
+struct FakeHands final : Hands {
+  std::vector<Ask> asks;
+  std::map<std::int32_t, Ask> open_now;
+  std::int32_t refuse = 0;
+  std::int32_t open(const Ask& ask) noexcept override {
+    if (refuse != 0) return refuse;
+    asks.push_back(ask);
+    const auto id = static_cast<std::int32_t>(asks.size() - 1);
+    open_now[id] = ask;
+    return id;
+  }
+  void close(std::int32_t id) noexcept override { open_now.erase(id); }
+  void close_all() noexcept override { open_now.clear(); }
+  std::size_t of(std::uint32_t row) const {
+    std::size_t n = 0;
+    for (const auto& [id, a] : open_now) n += a.guard[0].value == row ? 1u : 0u;
+    return n;
+  }
+};
+struct FakeRows final : Rows {
+  std::uint32_t most = 5000;
+  bool row(std::uint32_t id, RowPlace& out) noexcept override {
+    if (id > most) return false;
+    const std::uint64_t at = 0x100000 + std::uint64_t{id} * 96;
+    out = {id, 0x50000 + std::uint64_t{id} * 24, at, 0x50008 + std::uint64_t{id} * 24, {}, {}, {}, {}};
+    out.text = {at + 4, id * 10};
+    out.voice = {at + 8, id * 10};
+    out.text_other = {at + 0x28, id * 10};
+    out.voice_other = {at + 0x2C, id * 10};
+    return true;
+  }
+  bool last(RowPlace& out) noexcept override { return row(most, out); }
+};
+
+struct Play {
+  FakeHands hands;
+  FakeRows rows;
+  Director d;
+  Seen seen;
+  Person person;
+  explicit Play(std::vector<Span> spans) : d(hands, rows, spans) {
+    seen.me = kMe;
+    person = {kThem, 0x1008, 0x9000, 0x1100, 0x9030, kNobody, 150, true};
+    seen.near = &person;
+  }
+  void press() {
+    ++seen.marks;
+    seen.since_mark_ms = 0;
+    d.look(seen);
+  }
+  void run(std::uint32_t ms, std::uint32_t line = 0) {
+    seen.line = line;
+    for (std::uint32_t i = 0; i < ms; i += 50) {
+      seen.since_mark_ms += 50;
+      seen.now_us += 50'000;
+      d.look(seen);
+    }
+  }
+};
+
+TEST_CASE("a look: the nearest person who stands near is asked for once, for the span and no longer") {
+  Play p({{What::Look, 1, 10'000, 20'000}});
+  p.press();
+  p.run(9'900);
+  CHECK(p.hands.asks.empty());
+  p.run(200);
+  REQUIRE(p.hands.asks.size() == 1);
+  const Ask& a = p.hands.asks[0];
+  CHECK(a.place == Place::Look);
+  CHECK(a.address == 0x9030);
+  CHECK(a.rest == kNobody);
+  CHECK(a.ours == kMe);
+  CHECK(a.guards == 2);
+  CHECK(a.guard[0].value == kThem);
+  CHECK(a.guard[1].value == 0x9000);
+  p.run(9'800);
+  CHECK(p.hands.open_now.size() == 1);
+  p.run(200);
+  CHECK(p.hands.open_now.empty());
+  CHECK(p.hands.asks.size() == 1);
+  CHECK(p.d.told()[0].ended);
+  CHECK(p.d.told()[0].why == Why::None);
+}
+
+TEST_CASE("a look ends when the player walks off, when somebody speaks, and in danger; nobody unfit is asked for") {
+  const std::vector<Span> spans{{What::Look, 1, 0, 10'000}};
+  Play far(spans), talk(spans), danger(spans), foe(spans), busy_look(spans);
+  far.press();
+  far.person.distance_cm = 700;
+  far.run(100);
+  CHECK(far.hands.open_now.empty());
+  CHECK(far.d.told()[0].why == Why::Far);
+  talk.press();
+  talk.run(100, 900);
+  CHECK(talk.hands.open_now.empty());
+  CHECK(talk.d.told()[0].why == Why::Strayed);
+  danger.press();
+  danger.seen.busy = true;
+  danger.run(100);
+  CHECK(danger.hands.open_now.empty());
+  danger.seen.busy = false;
+  danger.run(100);
+  CHECK(danger.hands.asks.size() == 1);  // not again in this span
+  foe.person.fit = false;
+  foe.press();
+  foe.run(10'000);
+  CHECK(foe.hands.asks.empty());
+  busy_look.person.looks = kMe;  // the game has them look already
+  busy_look.press();
+  busy_look.run(500);
+  CHECK(busy_look.hands.asks.empty());
+  busy_look.person.looks = 0;
+  busy_look.run(100);
+  CHECK(busy_look.hands.asks.size() == 1);
+}
+
+TEST_CASE("the list's last row has no text's number from one press to the next") {
+  Play p({{What::Row, 2, 0, kUntilNext}});
+  p.press();
+  p.run(1000);
+  CHECK(p.hands.asks.empty());
+  p.press();
+  p.run(60'000);
+  REQUIRE(p.hands.asks.size() == 1);
+  CHECK(p.hands.asks[0].place == Place::LineText);
+  CHECK(p.hands.asks[0].ours == Director::kNone);
+  CHECK(p.hands.asks[0].rest == 50'000);
+  CHECK(p.hands.asks[0].guard[0].value == 5000);
+  CHECK(p.hands.open_now.size() == 1);
+  p.press();
+  CHECK(p.hands.open_now.empty());
+}
+
+TEST_CASE("a talk is learned as it is, then its first two rows wait for the key, and two at a time follow the lines") {
+  Play p({{What::Learn, 1, 0, kUntilNext}, {What::Text, 2, 0, kUntilNext}, {What::Both, 3, 0, kUntilNext}});
+  p.press();
+  p.run(500);
+  for (const std::uint32_t line : {100u, 101u, 102u, 103u}) p.run(2000, line);
+  p.run(2000);
+  CHECK(p.hands.asks.empty());
+  CHECK(p.d.told()[0].lines == 4);
+
+  p.press();
+  p.run(500);
+  CHECK(p.hands.of(100) == 2);  // the text's number for either body
+  CHECK(p.hands.of(101) == 2);
+  CHECK(p.hands.of(102) == 0);
+  for (const auto& [id, a] : p.hands.open_now) {
+    CHECK((a.place == Place::LineText || a.place == Place::LineTextOther));
+  }
+  p.run(2000, 100);
+  CHECK(p.hands.of(102) == 0);
+  p.run(2000, 101);
+  CHECK(p.hands.of(100) == 0);
+  CHECK(p.hands.of(101) == 2);
+  CHECK(p.hands.of(102) == 2);
+  p.run(2000, 102);
+  p.run(100);  // a gap
+  p.run(2000, 103);
+  CHECK(p.hands.of(103) == 2);
+  CHECK(p.hands.open_now.size() == 2);
+  p.run(1200);
+  CHECK(p.hands.open_now.empty());
+  CHECK(p.d.told()[1].lines == 4);
+  CHECK(p.d.told()[1].opened == 8);
+  CHECK(p.d.told()[1].why == Why::None);
+
+  p.press();
+  p.run(500);
+  CHECK(p.hands.open_now.size() == Ledger::kPlaces);
+  p.run(500, 100);
+  p.run(500, 777);  // another talk than the one learned
+  CHECK(p.hands.open_now.empty());
+  CHECK(p.d.told()[2].why == Why::Strayed);
+}
+
+TEST_CASE("without a talk learned nothing is changed, and a refusal is told by its number") {
+  Play p({{What::Voice, 1, 0, kUntilNext}, {What::Row, 2, 0, kUntilNext}});
+  p.press();
+  p.run(1000);
+  CHECK(p.d.told()[0].why == Why::NothingLearned);
+  p.hands.refuse = -5;
+  p.press();
+  p.run(20'000);
+  CHECK(p.hands.asks.empty());
+  CHECK(p.d.told()[1].why == Why::Refused);
+  CHECK(p.d.told()[1].refused == -5);
+  p.d.leave();
+  for (const What w : {What::Look, What::Row, What::Learn, What::Text, What::Voice, What::Both}) {
+    CHECK_FALSE(to_string(w).empty());
+  }
+}
+
+}  // namespace

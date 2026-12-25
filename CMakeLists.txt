@@ -197,6 +197,7 @@ add_subdirectory(src/en-gal)
 # claims) builds everywhere; the connection, the notices, the hotkeys and the view on Dear ImGui's core in the Windows
 # builds.
 add_subdirectory(src/en-overlay)
+add_subdirectory(src/en-trial)  # the trials that write (O268): a file of its own, never linked by eldennet.dll
 add_subdirectory(src/eldennet)  # eldennet.dll (part 6) and its portable shell, en_shell, which en-tools' lint reads
 add_subdirectory(devkit)  # the devkit's reader, its trial and its commands (proposal 0013), which en-tools dispatches to
 add_subdirectory(src/en-tools)

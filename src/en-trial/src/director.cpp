@@ -1,0 +1,227 @@
+#include "en/trial/director.hpp"
+
+#include <algorithm>
+
+namespace en::trial {
+
+namespace {
+
+constexpr std::uint64_t kNobody = ~std::uint64_t{0};
+
+bool empty_handle(std::uint64_t h) noexcept { return h == 0 || h == kNobody; }
+
+}  // namespace
+
+std::string_view to_string(What what) noexcept {
+  switch (what) {
+    case What::Look: return "look";
+    case What::Row: return "row";
+    case What::Learn: return "learn";
+    case What::Text: return "text";
+    case What::Voice: return "voice";
+    case What::Both: return "both";
+  }
+  return "";
+}
+
+Director::Director(Hands& hands, Rows& rows, std::span<const Span> spans)
+    : hands_(hands), rows_(rows), spans_(spans.begin(), spans.end()), told_(spans.size()) {
+  for (std::size_t i = 0; i < spans_.size(); ++i) {
+    told_[i].what = spans_[i].what;
+    told_[i].ids.reserve(Ledger::kTold);  // the reader's thread allocates nothing
+  }
+  talk_.reserve(kMostLines);
+  open_.reserve(Ledger::kPlaces);
+}
+
+void Director::begin(std::size_t i, const Seen& seen) noexcept {
+  now_ = i;
+  tries_ = 0;
+  done_ = false;
+  person_ = 0;
+  line_ = 0;
+  line_us_ = seen.now_us;
+  next_ = 0;
+  open_.clear();
+  SpanTold& t = told_[i];
+  t.begun = true;
+  t.begun_ms = seen.since_mark_ms;
+  if (t.what == What::Learn) talk_.clear();
+  t.learned = static_cast<std::uint32_t>(talk_.size());
+  if (t.what == What::Text || t.what == What::Voice || t.what == What::Both) {
+    if (talk_.empty()) finish(Why::NothingLearned);
+  }
+}
+
+// Everything of the span's goes back; the span stays the current one until its time is over.
+void Director::finish(Why why) noexcept {
+  if (now_ == SIZE_MAX || told_[now_].ended) return;
+  SpanTold& t = told_[now_];
+  if (t.what != What::Learn) hands_.close_all();
+  t.ended = true;
+  t.why = why;
+  open_.clear();
+}
+
+void Director::leave() noexcept {
+  finish(Why::None);
+  hands_.close_all();
+}
+
+bool Director::take(const Ask& ask, std::int32_t* id) noexcept {
+  SpanTold& t = told_[now_];
+  const std::int32_t got = hands_.open(ask);
+  if (got < 0) {
+    t.refused = got;
+    return false;
+  }
+  ++t.opened;
+  if (t.ids.size() < t.ids.capacity()) t.ids.push_back(got);
+  if (id != nullptr) *id = got;
+  return true;
+}
+
+Ask Director::ask_of(const RowPlace& row, Place place) noexcept {
+  const RowPlace::Number& n = place == Place::LineText        ? row.text
+                              : place == Place::LineVoice     ? row.voice
+                              : place == Place::LineTextOther ? row.text_other
+                                                              : row.voice_other;
+  Ask a;
+  a.place = place;
+  a.guards = 2;
+  a.address = n.at;
+  a.rest = n.is;
+  a.ours = kNone;
+  a.guard[0] = {row.id_at, row.id, 4, 0};
+  a.guard[1] = {row.offset_at, row.offset, 8, 0};
+  return a;
+}
+
+void Director::look(const Seen& seen) noexcept {
+  std::size_t want = SIZE_MAX;
+  for (std::size_t i = 0; i < spans_.size(); ++i) {
+    const Span& s = spans_[i];
+    if (s.mark == seen.marks && seen.since_mark_ms >= s.from_ms && seen.since_mark_ms < s.to_ms) want = i;
+  }
+  if (want != now_) {
+    finish(Why::None);
+    now_ = SIZE_MAX;
+    if (want == SIZE_MAX) return;
+    begin(want, seen);
+  }
+  if (now_ == SIZE_MAX || told_[now_].ended) return;
+  if (seen.busy) return finish(Why::Busy);
+  switch (told_[now_].what) {
+    case What::Look: return step_look(seen);
+    case What::Row: return step_row();
+    case What::Learn: return learn(seen);
+    case What::Text:
+    case What::Voice:
+    case What::Both: return step_talk(seen);
+  }
+}
+
+void Director::step_look(const Seen& seen) noexcept {
+  const Person* p = seen.near;
+  if (seen.line != 0) return finish(Why::Strayed);  // somebody speaks: that look is the game's own
+  if (done_) {
+    if (p == nullptr || p->handle != person_ || !p->fit || p->distance_cm > kLeaveCm) finish(Why::Far);
+    return;
+  }
+  if (++tries_ > kTries) return finish(told_[now_].refused != 0 ? Why::Refused : Why::Nobody);
+  if (p == nullptr || !p->fit || p->distance_cm > kReachCm || seen.me == 0 || p->handle == seen.me ||
+      empty_handle(p->handle) || !empty_handle(p->looks)) {
+    return;
+  }
+  Ask a;
+  a.place = Place::Look;
+  a.guards = 2;
+  a.address = p->look_at;
+  a.rest = p->looks;
+  a.ours = seen.me;
+  a.guard[0] = {p->handle_at, p->handle, 8, 0};
+  a.guard[1] = {p->speech_at, p->speech, 8, 0};
+  if (take(a, nullptr)) {
+    done_ = true;
+    person_ = p->handle;
+  }
+}
+
+void Director::step_row() noexcept {
+  if (done_) return;
+  if (++tries_ > kTries) return finish(told_[now_].refused != 0 ? Why::Refused : Why::NoRow);
+  RowPlace row;
+  if (rows_.last(row) && row.text.is != kNone) done_ = take(ask_of(row, Place::LineText), nullptr);
+}
+
+void Director::learn(const Seen& seen) noexcept {
+  if (seen.line == 0 || seen.line == line_) return;
+  line_ = seen.line;
+  SpanTold& t = told_[now_];
+  if (std::find(talk_.begin(), talk_.end(), seen.line) != talk_.end()) return;
+  if (talk_.size() == kMostLines) return;
+  talk_.push_back(seen.line);
+  t.lines = t.learned = static_cast<std::uint32_t>(talk_.size());
+}
+
+bool Director::open_row(std::uint32_t at) noexcept {
+  RowPlace row;
+  if (at >= talk_.size() || !rows_.row(talk_[at], row) || row.id != talk_[at]) return false;
+  const What what = told_[now_].what;
+  Open o;
+  o.row = at;
+  std::size_t n = 0;
+  bool any = false;
+  const auto one = [&](Place place, const RowPlace::Number& number) {
+    if (number.is == kNone || number.is == 0) return;  // it has none as it is
+    any = take(ask_of(row, place), &o.ids[n++]) || any;
+  };
+  if (what != What::Voice) {
+    one(Place::LineText, row.text);
+    one(Place::LineTextOther, row.text_other);
+  }
+  if (what != What::Text) {
+    one(Place::LineVoice, row.voice);
+    one(Place::LineVoiceOther, row.voice_other);
+  }
+  if (any) open_.push_back(o);
+  return any;
+}
+
+void Director::close_rows_before(std::uint32_t at) noexcept {
+  for (const Open& o : open_) {
+    if (o.row >= at) continue;
+    for (const std::int32_t id : o.ids) {
+      if (id >= 0) hands_.close(id);
+    }
+  }
+  std::erase_if(open_, [&](const Open& o) { return o.row < at; });
+}
+
+// Two rows at a time: the one that is spoken, or the first before the talk begins, and the one after it.
+void Director::step_talk(const Seen& seen) noexcept {
+  SpanTold& t = told_[now_];
+  std::uint32_t at = 0;
+  if (seen.line != 0) {
+    const auto found = std::find(talk_.begin(), talk_.end(), seen.line);
+    if (found == talk_.end()) return finish(Why::Strayed);
+    at = static_cast<std::uint32_t>(found - talk_.begin());
+    if (seen.line != line_) ++t.lines;
+    line_ = seen.line;
+    line_us_ = seen.now_us;
+    close_rows_before(at);
+  } else if (line_ != 0) {
+    // Between two lines, or after the last.
+    if (seen.now_us - line_us_ > kOverUs) return finish(Why::None);
+    return;
+  }
+  while (next_ < talk_.size() && next_ <= at + 1) {
+    if (!open_row(next_)) {
+      if (next_ == 0 && ++tries_ <= kTries && seen.line == 0) return;  // the first may be asked for again
+      if (next_ == 0) return finish(told_[now_].refused != 0 ? Why::Refused : Why::NoRow);
+    }
+    ++next_;
+  }
+}
+
+}  // namespace en::trial

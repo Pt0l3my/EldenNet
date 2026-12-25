@@ -1,0 +1,136 @@
+// What a job of the trials (O268) asks of eldennet-trial.dll, and when. It decides from what EldenNet's reader saw, and
+// writes nothing itself: the file with the hands looks at each place again before it writes (trial.hpp).
+//
+// A job names spans of its own steps and one of the owner's three changes in each: a person's look at the Tarnished;
+// the last row of the game's list of lines with no number for its text, while the game saves; and a talk already
+// heard with its lines' texts, voices or both at none. For the talk the rows are learned from the talk as it is, in
+// memory alone: no number of a row, of a text or of a voice is in a report, a log or a message.
+#pragma once
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <string_view>
+#include <vector>
+
+#include "en/trial/trial.hpp"
+
+namespace en::trial {
+
+enum class What : std::uint8_t { Look, Row, Learn, Text, Voice, Both };
+[[nodiscard]] std::string_view to_string(What what) noexcept;
+
+inline constexpr std::uint32_t kUntilNext = 0xFFFFFFFF;
+
+// From `from_ms` after the press number `mark` (1 the first) to `to_ms` after it, or to the next press.
+struct Span {
+  What what = What::Look;
+  std::uint32_t mark = 0, from_ms = 0, to_ms = kUntilNext;
+  friend constexpr bool operator==(const Span&, const Span&) = default;
+};
+
+// Somebody near, as the reader found them in this look.
+struct Person {
+  std::uint64_t handle = 0, handle_at = 0;  // their number, and where it stands on the body
+  std::uint64_t speech = 0, speech_at = 0;  // their speech part, and where the body names it
+  std::uint64_t look_at = 0, looks = 0;     // where the look stands, and what stands there now
+  std::uint32_t distance_cm = 0;
+  bool fit = false;                         // alive, at peace, on their feet and no foe
+};
+
+// A row of the list of lines: where its number and its place stand in the list's own table, and its four numbers.
+struct RowPlace {
+  std::uint32_t id = 0;
+  std::uint64_t id_at = 0, offset = 0, offset_at = 0;
+  struct Number {
+    std::uint64_t at = 0;
+    std::uint32_t is = 0;
+  };
+  Number text, voice, text_other, voice_other;
+};
+
+struct Seen {
+  std::uint32_t marks = 0, since_mark_ms = 0;
+  bool busy = false;       // a danger, a loading screen, a filmed scene, the page for quitting: no trial
+  std::uint64_t me = 0;    // the Tarnished's number
+  const Person* near = nullptr;  // the nearest person, or nobody
+  std::uint32_t line = 0;  // the row spoken now, 0 for none
+  std::uint64_t now_us = 0;
+};
+
+class Hands {
+ public:
+  virtual ~Hands() = default;
+  virtual std::int32_t open(const Ask& ask) noexcept = 0;
+  virtual void close(std::int32_t id) noexcept = 0;
+  virtual void close_all() noexcept = 0;
+};
+class Rows {
+ public:
+  virtual ~Rows() = default;
+  [[nodiscard]] virtual bool row(std::uint32_t id, RowPlace& out) noexcept = 0;
+  [[nodiscard]] virtual bool last(RowPlace& out) noexcept = 0;
+};
+
+class Director {
+ public:
+  static constexpr std::uint32_t kNone = 0xFFFFFFFF;       // the number of no text and of no voice
+  static constexpr std::size_t kMostLines = 24;            // of the talk learned
+  static constexpr std::uint32_t kReachCm = 400, kLeaveCm = 600;
+  static constexpr std::uint64_t kOverUs = 1'000'000;      // a talk is over when no line is spoken for so long
+  static constexpr std::uint32_t kTries = 200;             // of a place that is refused, a look each
+
+  // Why a span came to nothing or ended before its time.
+  enum class Why : std::uint8_t { None, Busy, Nobody, Far, NoRow, NothingLearned, Strayed, Refused };
+  struct SpanTold {
+    What what = What::Look;
+    bool begun = false, ended = false;
+    Why why = Why::None;
+    std::int32_t refused = 0;                  // the last No
+    std::uint32_t opened = 0, lines = 0;       // places taken; different lines spoken in it
+    std::uint32_t learned = 0;                 // rows the talk is known to have by its beginning
+    std::uint32_t begun_ms = 0;                // after its press
+    std::vector<std::int32_t> ids;             // the places' numbers, for the file's own counts
+  };
+
+  Director(Hands& hands, Rows& rows, std::span<const Span> spans);
+  // One look of the reader's.
+  void look(const Seen& seen) noexcept;
+  // The round leaves: everything goes back.
+  void leave() noexcept;
+
+  [[nodiscard]] std::span<const SpanTold> told() const noexcept { return told_; }
+
+ private:
+  struct Open {
+    std::uint32_t row = 0;  // its place in the talk learned
+    std::array<std::int32_t, 4> ids{-1, -1, -1, -1};
+  };
+  void begin(std::size_t i, const Seen& seen) noexcept;
+  void finish(Why why) noexcept;
+  void step_look(const Seen& seen) noexcept;
+  void step_row() noexcept;
+  void step_talk(const Seen& seen) noexcept;
+  void learn(const Seen& seen) noexcept;
+  bool take(const Ask& ask, std::int32_t* id) noexcept;
+  bool open_row(std::uint32_t at) noexcept;
+  void close_rows_before(std::uint32_t at) noexcept;
+  [[nodiscard]] static Ask ask_of(const RowPlace& row, Place place) noexcept;
+
+  Hands& hands_;
+  Rows& rows_;
+  std::vector<Span> spans_;
+  std::vector<SpanTold> told_;
+  std::size_t now_ = SIZE_MAX;      // the span under way
+  std::uint32_t tries_ = 0;
+  bool done_ = false;               // what the span wants is open, or it is given up
+  std::uint64_t person_ = 0;
+  std::vector<std::uint32_t> talk_;  // the rows learned, in their order
+  std::vector<Open> open_;
+  std::uint32_t line_ = 0;           // the line of the last look that had one
+  std::uint64_t line_us_ = 0;
+  std::uint32_t next_ = 0;           // the first row of the talk not yet asked for
+};
+
+}  // namespace en::trial
