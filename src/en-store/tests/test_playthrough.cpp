@@ -278,6 +278,37 @@ TEST_CASE("playthrough: a talk that a crash ended has no shown_context, and what
   CHECK(bundle(pt, proto::db::Bundle{2, "kale"})->prev_shown.empty());  // another journey's
 }
 
+TEST_CASE("playthrough: a talk in which they said nothing is no last talk: the tail is of the one before it") {
+  TempDir dir;
+  Playthrough pt = make_playthrough(dir.path() / "pt.sqlite");
+  std::int64_t id = kFirstEvent;
+  const auto talk = [&](std::int64_t conv, proto::Pt from, const std::vector<std::pair<std::string, std::string>>& lines) {
+    REQUIRE(conv_open(pt, conversation(conv, "kale", from)));
+    for (const auto& [kind, text] : lines) REQUIRE(append(pt, said(id++, kind, from + 100, conv, text, {{"kale", How::Direct}})));
+    proto::ConversationRow end = conversation(conv, "kale", from);
+    end.ended_pt = from + 500;
+    REQUIRE(conv_close(pt, end));
+  };
+  const auto tail = [&] {
+    std::vector<std::string> out;
+    const auto b = bundle(pt, proto::db::Bundle{1, "kale"});
+    REQUIRE(b);
+    for (const proto::StoredEvent& e : b->prev_tail) out.push_back(e.text.value_or(""));
+    return out;
+  };
+  talk(1, 1000, {});
+  CHECK(tail().empty());
+  talk(2, 2000, {{"PlayerSaid", "Is the road open?"}, {"NpcSaid", "As far as the bridge."}});
+  CHECK(tail() == std::vector<std::string>{"Is the road open?", "As far as the bridge."});
+  talk(3, 3000, {});  // the chat box opened and closed again
+  CHECK(tail() == std::vector<std::string>{"Is the road open?", "As far as the bridge."});
+  talk(4, 4000, {{"PlayerSaid", "And past it?"}});  // no answer came
+  CHECK(tail() == std::vector<std::string>{"Is the road open?", "As far as the bridge."});
+  talk(5, 5000, {{"NpcSaid", "You came back."}});  // unasked, and left at that
+  CHECK(tail() == std::vector<std::string>{"You came back."});
+  CHECK_FALSE(bundle(pt, proto::db::Bundle{2, "kale"})->prev_conv);
+}
+
 TEST_CASE("playthrough: a job's input is the persona's own evidence above the watermark, with its conversations") {
   TempDir dir;
   Playthrough pt = make_playthrough(dir.path() / "pt.sqlite");

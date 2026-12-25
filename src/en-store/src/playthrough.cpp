@@ -599,9 +599,22 @@ Result<proto::db::BundleResult> bundle(const Playthrough& pt, const proto::db::B
       if (!found) return Unexpected{found.error()};
       if (*found) out.prev_shown = older->text(0);
     }
-    auto tail = events::tail(pt.db, q.journey, q.persona, *out.prev_conv, kTailLines);
-    if (!tail) return Unexpected{tail.error()};
-    out.prev_tail = std::move(*tail);
+    // The lines come from the newest talk in which they said something: the chat box opened and closed again, or a line
+    // nobody answered, is no talk of theirs (facts.cpp's meeting() draws the same line).
+    auto spoke = Stmt::prepare(pt.db,
+                               "SELECT id FROM conversations c "
+                               "WHERE journey = ?1 AND persona = ?2 AND ended_pt IS NOT NULL "
+                               "AND EXISTS (SELECT 1 FROM events e WHERE e.conv_id = c.id AND e.kind = 'NpcSaid') "
+                               "ORDER BY started_pt DESC, id DESC LIMIT 1");
+    if (!spoke) return Unexpected{spoke.error()};
+    spoke->bind(1, std::int64_t{q.journey}).bind(2, std::string_view(q.persona));
+    auto some = spoke->step();
+    if (!some) return Unexpected{some.error()};
+    if (*some) {
+      auto tail = events::tail(pt.db, q.journey, q.persona, spoke->i64(0), kTailLines);
+      if (!tail) return Unexpected{tail.error()};
+      out.prev_tail = std::move(*tail);
+    }
   }
   auto w = watermark_of(pt.db, q.journey, q.persona);
   if (!w) return Unexpected{w.error()};
