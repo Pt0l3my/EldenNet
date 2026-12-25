@@ -547,6 +547,29 @@ TEST_CASE("Held: native talk nearby holds what is not shown, resumes 1.5 s after
   for (const Commit& c : r.commits) CHECK(c.text.find("Three") == std::string::npos);
 }
 
+TEST_CASE("Held: a line that waits behind a reply dropped at 10 s, or at 30 s, is not lost with it") {
+  Rig r;
+  r.open_box();
+  r.keeper(4.0f);
+  r.say("Go on.");
+  r.say("And then?");  // the reply has shown nothing yet
+  REQUIRE(r.conv.queued() == "And then?");
+  SUBCASE("the game's own talk") { r.snap.ui.talk_cam = true; }
+  SUBCASE("the overlay hidden") { r.snap.ui.hud = proto::HudState::HideAll; }
+  r.wait(250);
+  REQUIRE(r.conv.state() == ConvState::Held);
+  r.wait(31000);
+  r.snap.ui.talk_cam = false;
+  r.snap.ui.hud = proto::HudState::Default;
+  r.wait(2000);
+  bool said = false;
+  for (const Commit& c : r.of(Commit::Kind::PlayerSaid)) said = said || c.text == "And then?";
+  const bool waits = r.conv.queued() == "And then?";
+  const bool back = r.last.ui.chat.draft.find("And then?") != std::string::npos ||
+                    r.last.ui.chat.returned_text.find("And then?") != std::string::npos;
+  CHECK((said || waits || back));
+}
+
 TEST_CASE("the observer passed: another's line holds the pages at any distance, and the partner's own talk ends ours") {
   Rig r;
   r.observer = true;
