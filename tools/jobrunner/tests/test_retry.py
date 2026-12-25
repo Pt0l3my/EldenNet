@@ -74,11 +74,35 @@ class Retry(Base):
         path = os.path.join(j["dir"], "state.json")
         st = json.loads(read(path))
         with open(path, "w", encoding="utf-8") as fh:
-            json.dump(dict(st, ended=1, zipped="soon"), fh)
+            json.dump(dict(st, zipped="soon"), fh)
         R3 = runner(cfg_with([(self.w.url, "writer")]))
         R3.load_folder()
         self.assertFalse(view(R3, j["id"]))
         R3.quit()
+
+    def test_one_done_before_the_downloads_were_noted_counts_as_downloaded(self):
+        """1.12 (owner, 2026-12-25: "if not just make them all blue"): 1.11 was the first to note a download, so a
+        jobpack done before it stands as downloaded; one done since, and one that is not done, do not."""
+        self.three()
+        self.w.cfg["status"] = 400
+        R = self.start([(self.w, "writer")])
+        view = lambda r, i: next(x for x in r.state()["jobs"] if x["id"] == i)["zipped"]
+        j = self.go(pack([chat(1, "writer")]))
+        path = os.path.join(j["dir"], "state.json")
+        st = json.loads(read(path))
+        for ended, state, want in ((jr.ZIPS_NOTED - 60, "done", True), (jr.ZIPS_NOTED + 60, "done", False),
+                                   (None, "done", True), (jr.ZIPS_NOTED - 60, "cancelled", False)):
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(dict(st, ended=ended, state=state, zipped=None), fh)
+            R2 = runner(cfg_with([(self.w.url, "writer")]))
+            R2.load_folder()
+            self.assertEqual(view(R2, j["id"]), want, (ended, state))
+            if ended == jr.ZIPS_NOTED - 60 and state == "done":      # a Retry's results are new: it starts over
+                self.w.cfg["status"] = 200
+                R2.act(j["id"], "retry")
+                self.assertTrue(finish(R2, R2.jobs[j["id"]]))
+                self.assertFalse(view(R2, j["id"]))
+            R2.quit()
 
     def test_failed_and_skipped_go_again_and_their_new_results_replace_the_old(self):
         self.three()
@@ -437,6 +461,7 @@ class RunningNow(Base):
         self.assertIn("the server said 400", by["c6"]["why"])
         self.assertEqual((by["c7"]["state"], by["c7"]["why"]), ("skipped", jr.WRONG_SERVER["chat"]))
         self.assertEqual((by["d1"]["state"], by["d1"]["kind"], by["d1"]["jname"]), ("done", "systemone", j["title"]))
+        self.assertEqual(sorted(R.runlog_r), [e["n"] for e in v["log"]])      # and their runs, no more of them
         self.assertIsInstance(by["d1"]["total"], float)
         self.assertEqual(R.runlog_view(v["v"])["log"], [])  # nothing new since
         blob = json.dumps(v)
@@ -445,6 +470,70 @@ class RunningNow(Base):
         wait(lambda: not any(n.endswith(".tmp") for n in os.listdir(j["dir"])), 5)     # its state under way to disk
         self.assertEqual(sorted(os.listdir(j["dir"])), ["jobpack.json", "payloads.jsonl", "results.jsonl", "run.log",
                                                        "state.json"])         # nothing of the log is written
+
+    def test_each_run_keeps_its_reply_and_its_figures(self):
+        """1.12: a run's box holds its reply on one line, the tokens read anew and written, their speeds and what the
+        server had kept of the prompt; the kept ones only where both of the prompt's counts came; its payloads open
+        from it, also after its jobpack's runs were made again, and not once it has left."""
+        self.three()
+        R = self.start([(self.w, "writer"), (self.s, "scribe"), (self.d, "judge")])
+        j = self.go(pack([chat(1, "writer"), dict(DECIDE, id="d1", server="judge")]))
+        by = {e["id"]: e for e in R.runlog_view(0)["log"]}
+        res = next(r for r in j["runs"] if r["id"] == "c1")["res"]
+        e = by["c1"]
+        self.assertEqual(e["text"], " ".join(res["reply"].split()))
+        self.assertTrue(e["text"])
+        self.assertEqual((e["cut"], e["wrote"]), (False, res["usage"]["completion_tokens"]))
+        self.assertGreaterEqual(e["end"], e["at"])
+        d = next(r for r in j["runs"] if r["id"] == "d1")["res"]
+        self.assertEqual(by["d1"]["text"], jr.so_words(d["answers"]))
+        for r in ("c1", "d1"):
+            at = R.runlog_run(by[r]["n"])
+            self.assertEqual((at["id"], j["runs"][at["n"]]["id"]), (j["id"], r))
+        with R.lock:
+            R._set_runs(j, [r for r in j["runs"] if r["id"] == "d1"])
+        self.assertEqual(R.runlog_run(by["d1"]["n"]), {"id": j["id"], "n": 0})
+        for n in (by["c1"]["n"], 0, 999):
+            with self.assertRaises(jr.Bad):
+                R.runlog_run(n)
+
+        def shown(**res):
+            x = {}
+            R.runlog_reply(x, {"kind": "chat"}, res)
+            return x
+        x = shown(reply="One\n\n two ", usage={"prompt_tokens": 1182, "completion_tokens": 31, "total_tokens": 1213},
+                  timings={"prompt_n": 7, "prompt_per_second": 114.6})
+        self.assertEqual(x, {"read": 7, "wrote": 31, "ptps": 115, "cached": 1175, "of": 1182, "text": "One two", "cut": False})
+        x = shown(reply="", usage={"prompt_tokens": 40}, timings={"prompt_n": 40})        # the server's own count alone
+        self.assertEqual((x["read"], x.get("cached"), x["text"]), (40, None, ""))
+        x = shown(reply=None, usage={"prompt_tokens": 5, "total_tokens": 9}, timings={"prompt_n": 9, "prompt_per_second": True})
+        self.assertEqual((x["read"], x["ptps"], x.get("cached")), (9, None, None))
+        x = shown(reply="lantern " * 3000)
+        self.assertEqual((len(x["text"]), x["cut"], x["read"]), (jr.RUNLOG_TEXT, True, None))
+
+    def test_a_running_jobs_tables_follow_its_newest_done_run(self):
+        """1.12: of what each server ended last, the row furthest down; a server that has ended nothing for a while no
+        longer counts; nothing once the job no longer runs, and a new start looks at what ends from there on."""
+        self.three()
+        R = self.start([(self.w, "writer"), (self.s, "scribe")])
+        j = self.go(pack([chat(i) for i in range(1, 6)], server="*"))
+        runs, now = j["runs"], time.time()
+        self.assertEqual(set(j["fins"]), {self.key(self.w), self.key(self.s)})
+        self.assertIsNone(R.newest_done(j))                  # done: nothing to follow
+        self.assertIsNone(R.detail(j["id"], 0)["last"])
+        with R.lock:
+            j["state"] = "running"
+            j["fins"] = {"a": (now, runs[2]), "b": (now - 5, runs[7])}
+            self.assertEqual(R.newest_done(j), 7)
+            j["fins"]["b"] = (now - jr.NEWEST_S - 1, runs[7])
+            self.assertEqual(R.newest_done(j), 2)
+            j["fins"]["a"] = (now, dict(runs[2]))             # a run that left the job
+            self.assertIsNone(R.newest_done(j))
+            j["state"] = "paused"
+            R.go(j)
+            self.assertEqual((j["state"], j.get("fins")), ("running", None))
+            self.assertIsNone(R.newest_done(j))
+            j["state"] = "done"
 
     def test_the_page_reads_it_with_what_streams_now(self):
         servers = self.three()
@@ -460,6 +549,8 @@ class RunningNow(Base):
         self.assertEqual([(e["id"], e["state"], e["server"]) for e in v["log"]], [("c1", "done", "writer")])
         st, v2 = A.get("/api/live?since=%d" % v["v"])
         self.assertEqual(v2["log"], [])
+        self.assertEqual(A.get("/api/line?n=%d" % v["log"][0]["n"]), (200, {"id": b["id"], "n": 0}))      # 1.12
+        self.assertEqual(A.get("/api/line?n=99")[0], 400)
         st, r = A.post("/api/act", {"id": b["id"], "what": "again"})
         self.assertEqual(st, 200, r)
         self.assertTrue(finish(A.R, A.R.jobs[r["id"]]))

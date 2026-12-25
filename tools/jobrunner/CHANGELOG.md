@@ -1,7 +1,20 @@
 # Changelog
 
 All notable changes to LLM Jobrunner. The version is `VERSION` in `llm_jobrunner.py`; the launcher's resources carry
-it as 1.11.0.0.
+it as 1.12.0.0.
+
+## 1.12 - 2026-12-25
+
+Follow a job as it runs, and read what comes back.
+
+- A running jobpack's **Tasks** and **Items** tables follow the newest done task by themselves; its row is tinted.
+  Scroll a table and it stays where you put it, until you press **Follow the newest done** under it.
+- **Running now** keeps the last 2,000 runs instead of 400, and each keeps its reply. A run is a small box of two lines:
+  its time, server, tokens read and written, speeds, seconds, cache and task on the first, the reply under it. A click
+  on the task opens the run's payloads. Its box is taller.
+- A jobpack that was done before 1.11 is **blue**: nothing was noted of downloads then, so those count as downloaded.
+- A press on a button of a running jobpack is never lost any more. The card was drawn again every second, also in the
+  middle of a press; it waits for the button's release now.
 
 ## 1.11 - 2026-12-25
 

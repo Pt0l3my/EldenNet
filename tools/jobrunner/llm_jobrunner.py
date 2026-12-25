@@ -29,13 +29,14 @@ a file you drop or a message you type, and the page answers only this PC (127.0.
   - Redo and follow (1.5.1): a job's Tasks section shows each task's server and state, its servers change at any time
     but its last moments; a stopped or finished job's failed and skipped runs go again (Retry), or the whole file runs
     again as a new job (Run again); "*" leaves a server of the wrong kind out once its kind is known; Running now is a
-    log of recent runs, kept in memory only.
+    log of the last 2,000 runs, each with its reply under it (1.12), kept in memory only.
   - Folders and archives (1.6): a folder dropped or chosen is walked in the browser; a zip, 7z or tar archive (or one
     job file compressed alone) is opened here in memory, by its first bytes, under caps, and each job file in it is
     checked and queued as if dropped alone. No member is written to disk, used as a path, or run.
   - A running log (1.10): logs/jobrunner.log beside the tool, a line with its time for all it does, and Download logs,
     every log in one .7z. No prompt, reply, key, address or folder is in either.
-  - A card's border says how far its job is (1.11): not done yet, done, done and its results downloaded.
+  - A card's border says how far its job is (1.11): not done yet, done, done and its results downloaded. A running
+    job's tables follow its newest done task until you scroll one yourself (1.12).
   - One jobpack at a time (1.9.2): one started while another runs waits in the queue, and starts by itself the moment
     the one before it finishes or is stopped. Check servers goes beside whatever runs.
 
@@ -49,7 +50,7 @@ import argparse, base64, binascii, glob, hashlib, hmac, http.client, http.server
     secrets, shutil, socket, socketserver, ssl, stat, statistics, struct, subprocess, sys, tarfile, threading, time, \
     traceback, unicodedata, urllib.parse, webbrowser, zipfile, zlib
 
-VERSION = "1.11"
+VERSION = "1.12"
 TOOL = "llm_jobrunner"
 NAME = "LLM Jobrunner"
 TOP = "LLMJobrunner"                                          # a release zip's one folder
@@ -109,7 +110,10 @@ CUT_RX = re.compile(r"(?:(?<![A-Za-z])[A-Za-z]:[\\/]|\\\\|//|https?:|\[[0-9A-Fa-
 LOG_FIRST = 256 << 10                                         # a terminal opens on a log's last 256 KB
 LOG_FILE, LOG_KEEP = 4 << 20, 6                               # the running log: a file's size, how many are kept (1.10)
 FEED_MAX = 2000                                               # the Payloads tab's rows
-RUNLOG_MAX = 400                                              # Running now's lines: in memory only
+RUNLOG_MAX = 2000                                             # Running now's runs: in memory only
+RUNLOG_TEXT = 4000                                            # and the characters of a reply it shows (1.12)
+NEWEST_S = 20                                                 # a table follows the servers that ended a run this lately
+ZIPS_NOTED = 1798222080                                       # 1.11, 25 December 2026: downloads are noted from here on
 RETRIED_MAX = 50                                              # a job's retries kept (their times stay on this PC)
 JOB_ID_RX = re.compile(r"[0-9a-f]{12}(?:-[0-9]{1,4})?")       # a job: its file's sha256, and -2, -3... for Run again
 DESC_MAX = 600                                                # a jobpack's description
@@ -3694,6 +3698,7 @@ class Runner:
         self.spend = {"requests": 0, "usd": 0.0, "costed": 0, "by": {}}     # this session's cloud requests and costs
         self.logged, self.beat = {}, 0.0                          # log_servers: each card as last logged (1.10)
         self.runlog, self.runlog_n, self.runlog_v = [], 0, 0      # Running now's lines (1.5.1): in memory only
+        self.runlog_r = {}                                        # and each line's run, for its payloads (1.12)
         self.sync_servers()
 
     # -- servers: the ones Settings lists, and PandorumLLM's when its folder is on this PC
@@ -4519,18 +4524,22 @@ class Runner:
         self.runlog_add(j, r)
         return True
 
-    # -- Running now (1.5.1): a log of recent runs, a line each, kept in memory only and never written anywhere
+    # -- Running now (1.5.1): a log of recent runs, kept in memory only and never written anywhere
     def runlog_add(self, j, r):
         """A run's line as it starts (or as it ends without being sent): its server by the name its card shows, its
-        job, item, kind and time. Nothing else: no address, no prompt, no reply (the page streams a running reply from
-        live(), and drops it when the run ends)."""
+        job, item, kind and time. While it runs the page streams its reply from live(); once it has ended the reply
+        stands under it (1.12). No address and no prompt."""
         self.runlog_n += 1
         self.runlog_v += 1
         e = {"n": self.runlog_n, "v": self.runlog_v, "at": r.get("started") or time.time(), "job": j["id"],
              "jname": j["title"], "item": r["item"], "id": r["id"], "run": r["run"], "kind": r.get("kind") or "chat",
              "server": self.title_of(r["key"], r["server"] or "a server") if r["key"] else (r["server"] or "a server"),
-             "cloud": self.is_cloud(r["key"]), "state": r["state"], "why": "", "total": None, "tps": None}
+             "cloud": self.is_cloud(r["key"]), "state": r["state"], "why": "", "total": None, "tps": None,
+             "end": None, "read": None, "wrote": None, "ptps": None, "cached": None, "of": None, "text": "", "cut": False}
         self.runlog.append(e)
+        self.runlog_r[e["n"]] = r
+        for x in self.runlog[:-RUNLOG_MAX]:
+            self.runlog_r.pop(x["n"], None)
         del self.runlog[:-RUNLOG_MAX]
         if r["state"] == "running":
             LOG("run", "%s: %s#%d sent to %s, %s%s%s, try %d" % (
@@ -4559,9 +4568,28 @@ class Runner:
             e["total"] = res.get("total_s") if isinstance(res.get("total_s"), (int, float)) else None
             tps = (res.get("timings") or {}).get("predicted_per_second", res.get("tokens_per_s"))
             e["tps"] = round(tps, 1) if isinstance(tps, (int, float)) and not isinstance(tps, bool) else None
+            self.runlog_reply(e, r, res)
+        e["end"] = time.time()
         self.runlog_v += 1
         e["v"] = self.runlog_v
         self.run_words(e, r, res)
+
+    @staticmethod
+    def runlog_reply(e, r, res):
+        """What a run's line shows of its answer (1.12): the tokens its server read anew and wrote, how fast it read,
+        how many it had kept from the prompt before, and the reply (a decision task's answers) on one line. The kept
+        ones are the prompt's less those read, so they are known only where the server reported both."""
+        use, t = res.get("usage") or {}, res.get("timings") or {}
+        whole, anew = use.get("prompt_tokens"), t.get("prompt_n")
+        e["read"] = anew if _int(anew, 0, 1 << 40) else whole if _int(whole, 0, 1 << 40) else None
+        e["wrote"] = use.get("completion_tokens") if _int(use.get("completion_tokens"), 0, 1 << 40) else None
+        fast = t.get("prompt_per_second")
+        e["ptps"] = round(fast) if isinstance(fast, (int, float)) and not isinstance(fast, bool) and 0 <= fast < 1e9 else None
+        if _int(whole, 1, 1 << 40) and _int(anew, 0, whole) and _int(use.get("total_tokens"), 1, 1 << 40):
+            e["cached"], e["of"] = whole - anew, whole
+        text = so_words(res.get("answers")) if r.get("kind") == "systemone" else res.get("reply") or ""
+        text = " ".join(text[:RUNLOG_TEXT * 2].split())
+        e["text"], e["cut"] = text[:RUNLOG_TEXT], len(text) > RUNLOG_TEXT
 
     def run_words(self, e, r, res):
         """The running log's line for a run that ended: how, how long, how much it read and wrote, and why it failed."""
@@ -4588,6 +4616,16 @@ class Runner:
         version now."""
         return {"log": [dict(e) for e in self.runlog if e["v"] > since], "first": self.runlog[0]["n"] if self.runlog else
                 self.runlog_n + 1, "v": self.runlog_v}
+
+    def runlog_run(self, n):
+        """The job and the row of a line's run (1.12): its payloads open from the line, as from the job's table."""
+        with self.lock:
+            e = next((x for x in self.runlog if x["n"] == n), None)
+            j, r = self.jobs.get(e["job"]) if e else None, self.runlog_r.get(n)
+            i = next((i for i, x in enumerate(j["runs"]) if x is r), None) if j else None
+            if i is None:
+                raise Bad("that run has left its jobpack")
+            return {"id": j["id"], "n": i}
 
     def feed_add(self, j, r):
         """A row in the Payloads tab: each request as it starts, its outcome once it ends (the same run's row)."""
@@ -4926,6 +4964,7 @@ class Runner:
             r["res"] = dict(res or {}, total_s=total, model=r.get("sent_model") or s.get("model", ""))
             if s.get("cloud"):                            # a cloud item names its provider, by the owner's name
                 r["res"]["provider"] = s.get("pname") or ""
+            j.setdefault("fins", {})[r["key"]] = (time.time(), r)      # what each server ended last (newest_done)
             self.write_result(j, r)
             self.log(j, "%s#%d %s %s %.1fs" % (r["id"], r["run"], r["server"], "ok" if ok else "failed", total), False)
             if s.get("cloud"):
@@ -5046,6 +5085,7 @@ class Runner:
             return False
         j["queue"], j["cloud"]["allowed"] = 0, True
         j["state"], j["started"] = "running", j["started"] or time.time()
+        j.pop("fins", None)                               # its tables follow what ends from here on (1.12)
         for r in j["runs"]:
             if r["state"] == "queued":
                 r["attempts"] = 0
@@ -6184,7 +6224,7 @@ class Runner:
                              and not j.get("broken") else 0, "again": j["state"] in ("done", "cancelled")
                              and j.get("kind") != "check", "retried": (j.get("retried") or [0])[-1],
                              "retries": len(j.get("retried") or []), "retryWords": j.get("retry_words") or "",
-                             "zipped": bool(j["state"] == "done" and j.get("zipped") and j["zipped"] >= (j["ended"] or 0)),
+                             "zipped": self.saved(j),
                              "off": sum(1 for r in j["runs"] if r.get("off"))})
             chats = {k: {"n": len(c["msgs"]), "state": c["msgs"][-1]["state"] if c["msgs"] else ""}
                      for k, c in self.chats.items() if c["msgs"] or c["pending"]}
@@ -6282,7 +6322,17 @@ class Runner:
                              (r["error"] or r["hold"] or r.get("note") or "")[:200], r["item"],
                              res.get("cost_usd") if _money(res.get("cost_usd")) else None, r.get("kind") or "chat",
                              bool(r.get("off"))])
-            return {"ver": j["ver"], "rows": rows}
+            return {"ver": j["ver"], "rows": rows, "last": self.newest_done(j)}
+
+    @staticmethod
+    def newest_done(j):
+        """The row a running job's tables follow (1.12): of the runs its servers ended last, the one furthest down.
+        Two servers work through the list at their own pace, so following whichever ended a run last would throw the
+        table up and down; a server that has ended nothing for a while no longer counts. None: nothing to follow."""
+        fins = (j.get("fins") or {}).values() if j["state"] == "running" else ()
+        late = max((t for t, _ in fins), default=0) - NEWEST_S
+        runs = [r for t, r in fins if t >= late]
+        return max((n for n, r in enumerate(j["runs"]) if any(r is x for x in runs)), default=None) if runs else None
 
     def feed_rows(self, ver):
         """The Payloads tab: every job request this session sent, newest first - its server, its jobpack and item,
@@ -6358,6 +6408,13 @@ class Runner:
                 if L and L.get("id") == r["id"] and L.get("run") == r["run"]:
                     out["response"] = {"reply": L["text"], "reasoning": L["reasoning"], "streaming": True}
             return out
+
+    @staticmethod
+    def saved(j):
+        """Whether a done job's zip was downloaded since its last run ended. One done before 1.11, which first noted
+        the downloads, counts as downloaded (owner, 2026-12-25): nothing says which of those were."""
+        ended = j["ended"] or 0
+        return j["state"] == "done" and (ended < ZIPS_NOTED or bool(j.get("zipped") and j["zipped"] >= ended))
 
     def zipped(self, jid):
         """The page's Download zip was pressed (1.11): the card says so by its colour, also after a restart, until a
@@ -7907,6 +7964,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 with R.lock:
                     log = R.runlog_view(int(args.get("since", "0") or 0))
                 return self.send(200, dict(log, live=R.live()))
+            if path == "/api/line":                       # a line of Running now: its run's place in its jobpack
+                return self.send(200, R.runlog_run(int(args.get("n", "0") or 0)))
             if path == "/api/job":
                 return self.send(200, R.detail(args.get("id", ""), int(args.get("ver", "0") or 0)))
             if path == "/api/payload":
@@ -8652,6 +8711,8 @@ th { position: sticky; top: 0; background: var(--card2); text-align: left; font-
   padding: 7px 9px; border-bottom: 1px solid var(--edge); white-space: nowrap; }
 td { padding: 6px 9px; border-bottom: 1px solid #22262e; vertical-align: top; }
 tr.row { cursor: pointer; }
+tr.newest td { background: rgba(79,209,139,.09); }          /* a running job's newest done task: its tables follow it (1.12) */
+.logbar.tf { margin-top: 4px; }
 tr.row:hover td { background: #1c2028; }
 td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 td.mono, .mono { font-family: var(--mono); white-space: nowrap; }
@@ -8663,18 +8724,26 @@ td.prev.err { color: #ff9d9d; }
 .ck.wait, .ck.run { color: var(--run); } .ck.na { color: var(--skip); }
 .empty { color: var(--mute); padding: 14px 4px; }
 .card.empty { padding: 14px; }
-/* Running now (1.5.1): one box of fixed height, a terminal's log of recent runs; it never moves the page */
-.runlog { background: #0b0d10; border: 1px solid #343a46; border-radius: 10px; height: 280px; min-height: 120px;
-  max-height: 85vh; resize: vertical; overflow: auto; padding: 8px 12px; font: 12.5px/1.65 var(--mono); color: #cfd5de; }
-.runlog .ln { display: flex; gap: 9px; align-items: baseline; white-space: nowrap; overflow: hidden; }
+/* Running now (1.5.1): one box of fixed height, a terminal's log of recent runs; it never moves the page. Each run is a
+   small box of its own (1.12): its figures on the first line, its reply under them */
+.runlog { background: #1f2024; border: 1px solid #343a46; border-radius: 10px; height: 460px; min-height: 120px;
+  max-height: 85vh; resize: vertical; overflow: auto; padding: 8px; font: 12.5px/1.6 var(--mono); color: #e6e8ec; }
+.runlog .en { width: fit-content; max-width: 100%; margin: 0 0 9px; padding: 4px 10px; border: 1px solid #a9afba;
+  border-radius: 8px; background: #2a2b30; contain: content; }
+.runlog .en:last-child { margin-bottom: 0; }
+.runlog .en.o-running { border-color: var(--run); } .runlog .en.o-failed { border-color: var(--err); }
+.runlog .en.o-again, .runlog .en.o-skipped { border-color: #565d69; }
+.runlog .ln { display: flex; gap: 9px; align-items: baseline; white-space: pre; }
 .runlog .ln > * { flex: none; }
-.runlog .t { color: var(--mute); } .runlog .sv { color: #cfe7ff; } .runlog .jb { color: #e6e8ec; }
-.runlog .kd { color: var(--mute); } .runlog .fig { color: var(--acc); font-variant-numeric: tabular-nums; }
-.runlog .o-done { color: var(--ok); } .runlog .o-failed { color: var(--err); } .runlog .o-skipped { color: #9aa1ad; }
-.runlog .o-running { color: var(--run); } .runlog .o-again { color: var(--warn); }
-.runlog .why { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #c3c8d1; }
-.runlog .stream { flex: 1 1 auto; min-width: 0; display: flex; justify-content: flex-end; overflow: hidden; color: #eef1f5; }
-.runlog .stream span { white-space: pre; } .runlog .stream .think { color: var(--mute); }
+.runlog .t { color: #62d3e8; } .runlog .ln.re .t { color: #cfd5de; }
+.runlog .sv { min-width: var(--svw, 0); } .runlog .f { color: #cfd5de; } .runlog .f b { color: var(--ok); font-weight: 400; }
+.runlog .jb { color: var(--mute); } .runlog .jb button { background: none; border: none; padding: 0; font: inherit;
+  color: #8fb4dd; cursor: pointer; } .runlog .jb button:hover { text-decoration: underline; }
+.runlog .st-failed { color: var(--err); } .runlog .st-skipped { color: #9aa1ad; } .runlog .st-running { color: var(--run); }
+.runlog .st-again { color: var(--warn); }
+.runlog .el { color: #a9d84f; padding-left: 9px; }
+.runlog .ln > .tx { flex: 0 1 auto; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.runlog .tx.off { color: var(--mute); } .runlog .tx.bad { color: #ff9d9d; }
 .runlog .none { color: var(--mute); white-space: normal; }
 .logbar { display: flex; gap: 12px; align-items: center; margin-top: 6px; font-size: 12.5px; color: var(--mute); height: 26px; }
 .logbar .grow { flex: 1; } .logbar .nf { color: var(--warn); }
@@ -8891,7 +8960,7 @@ td.prev.err { color: #ff9d9d; }
     <div class="msgs" id="msgs"></div>
 
     <h2>Running now</h2>
-    <div class="runlog" id="live" tabindex="0" aria-label="Running now: recent runs, newest at the bottom"></div>
+    <div class="runlog" id="live" tabindex="0" aria-label="Running now: the last runs and their replies, newest at the bottom"></div>
     <div class="logbar"><span id="liveCount"></span><span class="grow"></span><span id="liveFollow"></span></div>
 
     <h2>Queue and results <span class="hint">newest at the top; one runs at a time, in the order you press Start</span><span class="h2acts"><button class="sm" id="foldAll">Fold all</button><button class="sm" id="unfoldAll">Unfold all</button></span></h2>
@@ -9271,7 +9340,7 @@ function tasksHtml(j) {
   return '<div class="tasks"><button class="ttog" data-act="tasks" data-id="' + esc(j.id) + '" aria-expanded="' + open + '" title="' + (open ? "fold" : "unfold") + ' its tasks"><span class="ar">' + (open ? "\u25be" : "\u25b8")
     + '</span><span class="k">Tasks</span><span class="sum">' + esc(tasksSummary(j)) + "</span></button>"
     + (open ? '<div class="tbody">' + routesHtml(j) + (j.lock && j.kind !== "check" ? '<div class="hint">' + esc(j.lock.charAt(0).toUpperCase() + j.lock.slice(1)) + ".</div>" : "")
-      + '<div class="tblwrap grid" id="grid-' + esc(j.id) + '">' + gridHtml(j.id) + "</div></div>" : "") + "</div>";
+      + '<div class="tblwrap grid" id="grid-' + esc(j.id) + '">' + gridHtml(j.id) + "</div>" + followHtml("grid-" + j.id) + "</div>" : "") + "</div>";
 }
 function gridHtml(id) {
   // each task, its kind and, for each server, its runs' states there (a run with no server yet: waits)
@@ -9285,6 +9354,7 @@ function gridHtml(id) {
     (items[r[11]].by[sv] = items[r[11]].by[sv] || []).push(r);
   });
   order.sort((a, b) => a - b);
+  const newest = d.rows[d.last] ? d.rows[d.last][11] : null;
   const cell = (rs) => {
     if (!rs) return '<td class="st"></td>';
     const n = {}, off = rs.every((r) => r[14]);
@@ -9293,7 +9363,7 @@ function gridHtml(id) {
       + ["done", "failed", "running", "queued", "skipped"].filter((k) => n[k]).map((k) => '<span class="chip ' + k + '">' + k + (n[k] > 1 ? " \u00d7" + int(n[k]) : "") + "</span>").join("") + "</td>";
   };
   return "<table><thead><tr><th>#</th><th>task</th><th>kind</th>" + cols.map((c) => "<th>" + esc(c) + "</th>").join("") + "</tr></thead><tbody>"
-    + order.map((k) => { const it = items[k]; return '<tr><td class="num">' + int(k) + '</td><td class="mono">' + esc(it.id) + "</td><td>" + (it.kind === "systemone" ? "decision" : "chat") + "</td>" + cols.map((c) => cell(it.by[c])).join("") + "</tr>"; }).join("")
+    + order.map((k) => { const it = items[k]; return "<tr" + (k === newest ? ' class="newest"' : "") + '><td class="num">' + int(k) + '</td><td class="mono">' + esc(it.id) + "</td><td>" + (it.kind === "systemone" ? "decision" : "chat") + "</td>" + cols.map((c) => cell(it.by[c])).join("") + "</tr>"; }).join("")
     + "</tbody></table>";
 }
 function retriedHtml(j) {
@@ -9322,18 +9392,50 @@ function paintJobs() {
         + (j.warnings.length ? '<details class="warn"><summary>' + j.warnings.length + " note" + (j.warnings.length === 1 ? "" : "s") + " on the file</summary><ul>"
           + j.warnings.map((w) => "<li>" + esc(w) + "</li>").join("") + "</ul></details>" : "")
         + checkHtml(j)
-        + (OPEN[j.id] ? '<div class="tblwrap" id="tbl-' + esc(j.id) + '">' + tableHtml(j.id) + "</div>" : "")) + "</div>";
+        + (OPEN[j.id] ? '<div class="tblwrap" id="tbl-' + esc(j.id) + '">' + tableHtml(j.id) + "</div>" + followHtml("tbl-" + j.id) : "")) + "</div>";
   }).join("");
   el2.querySelectorAll(".bar span").forEach((s) => { s.style.width = s.getAttribute("data-w") + "%"; });
-  Object.keys(tops).forEach((k) => { const t = $(k); if (t) t.scrollTop = tops[k]; });
+  el2.querySelectorAll(".tblwrap[id]").forEach((t) => placeTable(t, tops[t.id] || 0));
 }
+// ---- a running job's tables follow its newest done task (1.12), until you scroll one yourself; the button under it, or
+// the job's next start, makes it follow again
+const TFOL = {}, TSET = {};             // a table's id -> false once you scrolled it; where this page itself last put it
+function tableJob(tid) { return tid.slice(tid.indexOf("-") + 1); }
+function jobRuns(id) { const j = ST && ST.jobs.find((x) => x.id === id); return !!j && j.state === "running"; }
+function followHtml(tid) { return '<div class="logbar tf" id="f-' + esc(tid) + '" hidden></div>'; }
+function placeTable(t, top) {
+  // after its rows were drawn again: where it stood, or, while it follows, its newest done row with three more under it
+  const row = t.querySelector("tr.newest"), on = jobRuns(tableJob(t.id));
+  if (!on) delete TFOL[t.id];
+  t.scrollTop = on && row && TFOL[t.id] !== false
+    ? Math.max(0, t.scrollTop + row.getBoundingClientRect().bottom - t.getBoundingClientRect().top + 3 * row.offsetHeight - t.clientHeight) : top;
+  TSET[t.id] = t.scrollTop;
+  paintTableFollow(t);
+}
+function paintTableFollow(t) {
+  const f = $("f-" + t.id);
+  if (!f) return;
+  f.hidden = !jobRuns(tableJob(t.id)) || !t.querySelector("tr.newest") || (TFOL[t.id] !== false && t.scrollHeight <= t.clientHeight);
+  f.innerHTML = TFOL[t.id] !== false ? "following the newest done task" : '<span class="nf">not following: you scrolled</span> <button class="sm" data-act="tfollow" data-id="' + esc(t.id) + '">Follow the newest done</button>';
+}
+function byHand(t) { if (jobRuns(tableJob(t.id)) && TFOL[t.id] !== false) { TFOL[t.id] = false; paintTableFollow(t); } }
+$("jobs").addEventListener("scroll", (e) => {                 // scroll events don't bubble: caught on their way down
+  const t = e.target;
+  if (!t.classList || !t.classList.contains("tblwrap") || !t.id || Math.abs(t.scrollTop - (TSET[t.id] || 0)) < 2) return;
+  TSET[t.id] = t.scrollTop;
+  byHand(t);
+}, true);
+$("jobs").addEventListener("wheel", (e) => {                  // at once: its rows may be drawn again before it has moved
+  const t = e.target.closest(".tblwrap[id]");
+  if (t && e.deltaY && t.scrollHeight > t.clientHeight) byHand(t);
+}, { passive: true });
 function tableHtml(id) {
   const d = DETAIL[id];
   if (!d) return '<div class="empty">reading...</div>';
   const cost = d.rows.some((r) => isNum(r[12]));        // a column for costs, when a provider reported any
   const kinds = d.rows.some((r) => r[13] === "systemone");   // and for the kind, when it has decision tasks
   return "<table><thead><tr><th>#</th><th>id</th>" + (kinds ? "<th>kind</th>" : "") + "<th>run</th><th>server</th><th>status</th><th>first token s</th><th>total s</th><th>tokens</th><th>t/s</th>" + (cost ? '<th title="as its provider reported it">US$</th>' : "") + "<th>" + (kinds ? "reply or answers" : "reply") + "</th></tr></thead><tbody>"
-    + d.rows.map((r) => '<tr class="row" data-pay="' + esc(id) + '" data-n="' + int(r[0]) + '"><td class="num">' + int(r[11]) + '</td><td class="mono">' + esc(r[1]) + (kinds ? "</td><td>" + (r[13] === "systemone" ? "decision" : "chat") : "") + '</td><td class="num">' + int(r[2])
+    + d.rows.map((r) => '<tr class="row' + (r[0] === d.last ? " newest" : "") + '" data-pay="' + esc(id) + '" data-n="' + int(r[0]) + '"><td class="num">' + int(r[11]) + '</td><td class="mono">' + esc(r[1]) + (kinds ? "</td><td>" + (r[13] === "systemone" ? "decision" : "chat") : "") + '</td><td class="num">' + int(r[2])
       + "</td><td>" + esc(r[3]) + '</td><td><span class="chip ' + esc(r[4]) + '">' + esc(r[4]) + '</span></td><td class="num">' + num(r[5], 2) + '</td><td class="num">' + num(r[6], 2)
       + '</td><td class="num">' + int(r[7]) + '</td><td class="num">' + num(r[8], 1) + (cost ? '</td><td class="num">' + num(r[12], 6) : "") + '</td><td class="prev' + (r[10] ? " err" : "") + '">' + esc(r[10] || r[9]) + "</td></tr>").join("")
     + "</tbody></table>";
@@ -9341,56 +9443,78 @@ function tableHtml(id) {
 function loadDetail(id) {
   const ver = DETAIL[id] ? DETAIL[id].ver : 0;
   return api("/api/job?id=" + encodeURIComponent(id) + "&ver=" + ver).then((d) => {
-    if (d.same) return;
+    if (d.same || pressed()) return;
     DETAIL[id] = d;
     const t = $("tbl-" + id), g = $("grid-" + id);
-    if (t) { const top = t.scrollTop; t.innerHTML = tableHtml(id); t.scrollTop = top; }
-    if (g) { const top = g.scrollTop; g.innerHTML = gridHtml(id); g.scrollTop = top; }
+    if (t) { const top = t.scrollTop; t.innerHTML = tableHtml(id); placeTable(t, top); }
+    if (g) { const top = g.scrollTop; g.innerHTML = gridHtml(id); placeTable(g, top); }
   }).catch(() => {});
 }
 
 // ---- Running now (1.5.1): a terminal's log of recent runs in a box of fixed height, newest at the bottom; it follows
-// the newest line unless you scroll up. Its lines come from the tool's memory (the last 400) and are never written.
-let RLOG = { v: 0, rows: [] }, RFOLLOW = true;
+// the newest one unless you scroll up. Each run keeps a box of its own (1.12): when it was sent, its server, the tokens
+// read anew and written, how fast each went, how long it took and what the server had kept of its prompt; under it when
+// the answer was there, and the answer. They come from the tool's memory (the last 2,000) and are never written. Only a
+// box that changed is drawn again, so that a full log costs the page no more than a short one.
+let RLOG = { v: 0, by: {}, box: {}, chat: null, svw: 0 }, RFOLLOW = true;
 const RWORD = { running: "running", done: "done", failed: "failed", skipped: "skipped", again: "again" };
-function tail(t, n) { const x = String(t || "").replace(/\s+/g, " "); return x.length > n ? x.slice(-n) : x; }
+function tail(t, n) { const x = String(t || "").replace(/\s+/g, " "); return x.length > n ? "\u2026" + x.slice(-n) : x; }
+function stamp(at) {
+  const d = new Date(at * 1000), two = (x) => String(x).padStart(2, "0");
+  return "[" + two(d.getHours()) + ":" + two(d.getMinutes()) + ":" + two(d.getSeconds()) + "." + two(Math.floor(d.getMilliseconds() / 10)) + "]";
+}
+function wide(x, n) { return (isNum(x) ? String(Math.round(x)) : "-").padStart(n); }
 function logLine(e, x) {
-  let end = "";
-  if (e.state === "running") {
-    const f = x ? '<span class="fig">' + num(x.elapsed, 1) + " s" + (isNum(x.tps) ? " \u00b7 " + num(x.tps, 1) + " t/s" : "") + "</span>" : "";
-    const st = !x ? "" : x.text ? "<span>" + esc(tail(x.text, 400)) + "</span>" : x.reasoning ? '<span class="think">' + esc(tail(x.reasoning, 400)) + "</span>"
-      : '<span class="think">' + (isNum(x.so) ? "a decision task: " + int(x.so) + " question" + (x.so === 1 ? "" : "s") + ", answered whole" : "waiting for the first token...") + "</span>";
-    end = f + '<span class="stream">' + st + "</span>";
-  } else if (e.state === "done") {
-    end = '<span class="fig">' + (isNum(e.total) ? num(e.total, 1) + " s" : "") + (isNum(e.tps) ? " \u00b7 " + num(e.tps, 1) + " t/s" : "") + "</span>";
-  } else {
-    end = (isNum(e.total) ? '<span class="fig">' + num(e.total, 1) + " s</span>" : "") + '<span class="why">' + esc(e.why) + "</span>";
-  }
-  return '<div class="ln" data-n="' + int(e.n) + '"><span class="t">' + esc(new Date(e.at * 1000).toLocaleTimeString()) + "</span>"
-    + '<span class="chip name sv">' + (e.cloud ? "&#9729; " : "") + esc(e.server) + '</span><span class="jb">' + esc(e.jname) + "</span>"
-    + "<span>" + esc(e.id) + (e.run > 1 ? " #" + int(e.run) : "") + '</span><span class="kd">' + (e.kind === "systemone" ? "decision" : "chat") + "</span>"
-    + '<span class="o-' + esc(e.state) + '">' + esc(RWORD[e.state] || e.state) + "</span>" + end + "</div>";
+  // the run e; x: what streams of it now, while it runs
+  const run = e.state === "running", live = x || {}, fig = [], secs = run ? live.elapsed : e.total;
+  let text = "", cls = "";
+  if (e.state === "done" || (e.state === "failed" && isNum(e.wrote)))
+    fig.push("<b>" + wide(e.read, 5) + "</b> / <b>" + wide(e.wrote, 4) + "</b> tok", "<b>" + wide(e.ptps, 5) + "</b> / <b>" + wide(e.tps, 4) + "</b> tps");
+  else if (run)
+    fig.push("<b>" + wide(null, 5) + "</b> / <b>" + wide(live.tokens, 4) + "</b> tok", "<b>" + wide(null, 5) + "</b> / <b>" + wide(live.tps, 4) + "</b> tps");
+  if (isNum(secs)) fig.push("<b>" + secs.toFixed(run ? 1 : 3).padStart(7) + "</b> sec");
+  if (isNum(e.cached)) fig.push("cache <b>" + int(e.cached) + "</b>/<b>" + int(e.of) + "</b> <b>" + Math.round(100 * e.cached / e.of) + "</b>%");
+  if (run) {
+    text = live.text ? tail(live.text, 400) : live.reasoning ? tail(live.reasoning, 400) : isNum(live.so) ? "a decision task: " + int(live.so) + " question" + (live.so === 1 ? "" : "s") + ", answered whole" : "waiting for the first token...";
+    cls = live.text ? "" : " off";
+  } else if (e.state === "done") { text = e.text ? e.text + (e.cut ? " \u2026 (the whole reply is in its payloads)" : "") : "(an empty reply)"; cls = e.text ? "" : " off"; }
+  else { text = e.why + (e.text ? " \u00b7 " + e.text : ""); cls = e.state === "failed" ? " bad" : " off"; }
+  return '<div class="ln"><span class="t">' + stamp(e.at) + "</span><span>\u21c4</span>"
+    + '<span class="sv">' + (e.cloud ? "&#9729; " : "") + esc(e.server) + "</span>" + (e.state === "done" ? "" : '<span class="st-' + esc(e.state) + '">' + esc(RWORD[e.state] || e.state) + "</span>")
+    + fig.map((f) => '<span class="f">' + f + "</span>").join("")
+    + '<span class="jb"><button data-act="logpay" data-id="' + int(e.n) + '" title="' + esc(e.jname) + ": what was sent and what came back" + '">' + esc(e.id) + (e.run > 1 ? " #" + int(e.run) : "") + "</button>" + (e.kind === "systemone" ? " decision" : "") + "</span></div>"
+    + '<div class="ln re"><span class="t">' + stamp(run ? Date.now() / 1000 : e.end || e.at) + '</span><span class="el">\u2514</span><span class="tx' + cls + '">' + esc(text) + "</span></div>";
+}
+function logBox(e, x) {
+  // a run's box, made once and drawn again only when what it says has changed
+  let b = RLOG.box[e.n];
+  if (!b) { b = RLOG.box[e.n] = el("div", "en"); $("live").insertBefore(b, RLOG.chat); }
+  const html = logLine(e, x);
+  if (b.__h !== html) { b.__h = html; b.className = "en o-" + e.state; b.innerHTML = html; }
 }
 function paintLive(d) {
   if (!d || !Array.isArray(d.log)) return;
-  if (d.v < RLOG.v) RLOG = { v: 0, rows: [] };            // the tool started again: its log starts again
-  const by = {};
-  RLOG.rows.concat(d.log).forEach((e) => { if (e && e.n >= d.first) by[e.n] = e; });
-  RLOG.rows = Object.keys(by).map(Number).sort((a, b) => a - b).slice(-400).map((n) => by[n]);
-  RLOG.v = d.v;
+  const box = $("live");
+  if (d.v < RLOG.v || !RLOG.chat) {                       // the tool started again: its log starts again
+    box.textContent = "";
+    RLOG = { v: 0, by: {}, box: {}, chat: el("div"), svw: 0 };
+    box.appendChild(RLOG.chat);
+  }
   const L = d.live || {}, run = {}, chats = [];
   Object.keys(L).forEach((k) => { const x = L[k]; if (x.chat) chats.push(x); else run[x.job + "|" + x.id + "|" + x.run] = x; });
-  const html = RLOG.rows.map((e) => logLine(e, e.state === "running" ? run[e.job + "|" + e.id + "|" + e.run] : null)).join("")
-    + chats.map((x) => '<div class="ln"><span class="t">' + esc(new Date().toLocaleTimeString()) + '</span><span class="chip name sv">' + (x.cloud ? "&#9729; " : "") + esc(x.label)
-      + '</span><span class="o-running">answering in Chat</span><span class="fig">' + num(x.elapsed, 1) + " s</span></div>").join("");
-  const box = $("live");
-  if (html !== box.__html) {
-    const top = box.scrollTop;
-    box.innerHTML = html || '<div class="none">Nothing has run yet. Each run gets a line here as it starts, and keeps it with its outcome: done, failed and why, or skipped and why.</div>';
-    box.__html = html;
-    box.scrollTop = RFOLLOW ? box.scrollHeight : top;
-  }
-  $("liveCount").textContent = RLOG.rows.length ? RLOG.rows.length + " line" + (RLOG.rows.length === 1 ? "" : "s") + " (the last 400 are kept, in this tool's memory only)" : "";
+  Object.keys(RLOG.box).forEach((n) => { if (+n < d.first) { RLOG.box[n].remove(); delete RLOG.box[n]; delete RLOG.by[n]; } });
+  d.log.forEach((e) => { if (e && e.n >= d.first) { RLOG.by[e.n] = e; if (e.state !== "running") logBox(e, null); } });
+  const under = Object.keys(RLOG.by).filter((n) => RLOG.by[n].state === "running");
+  under.forEach((n) => { const e = RLOG.by[n]; logBox(e, run[e.job + "|" + e.id + "|" + e.run]); });
+  RLOG.v = d.v;
+  const count = Object.keys(RLOG.box).length, svw = d.log.reduce((w, e) => Math.max(w, Math.min(60, String(e.server).length + (e.cloud ? 3 : 0))), RLOG.svw);
+  if (svw !== RLOG.svw) { RLOG.svw = svw; box.style.setProperty("--svw", svw + "ch"); }
+  const said = chats.map((x) => '<div class="en o-running"><div class="ln"><span class="t">' + stamp(Date.now() / 1000) + "</span><span>\u21c4</span><span>" + (x.cloud ? "&#9729; " : "") + esc(x.label)
+    + '</span><span class="st-running">answering in Chat</span><span class="f"><b>' + num(x.elapsed, 1) + "</b> sec</span></div></div>").join("")
+    || (count ? "" : '<div class="none">Nothing has run yet. Each run gets a box here as it starts, and keeps it with its figures and its reply, or why it failed or was skipped.</div>');
+  if (RLOG.chat.__h !== said) { RLOG.chat.__h = said; RLOG.chat.innerHTML = said; }
+  if (RFOLLOW) box.scrollTop = box.scrollHeight;
+  $("liveCount").textContent = count ? count.toLocaleString("en-GB") + " run" + (count === 1 ? "" : "s") + " (the last 2,000 are kept, in this tool's memory only)" : "";
   paintFollow();
 }
 function paintFollow() {
@@ -10200,7 +10324,7 @@ function poll() {
     if (TAB === "chat") paintChat();
     const key = JSON.stringify(s.jobs) + JSON.stringify(OPEN) + ST.jobs.map((j) => store.get("jr.fold." + j.id) + "/" + store.get("jr.tasks." + j.id)).join()
       + (s.jobs.some((j) => j.editable) ? s.servers.map((v) => [v.key, v.label, v.mkind, v.up, v.fold].join("|")).join() : "");   // the pickers' lists
-    if (key !== LAST) { LAST = key; paintJobs(); }
+    if (key !== LAST && !pressed()) { LAST = key; paintJobs(); }
     s.jobs.forEach((j) => { if ((OPEN[j.id] || tasksOpen(j)) && !folded(j)) loadDetail(j.id); });
     pollFeed(false);
   }).catch(() => {
@@ -10220,6 +10344,13 @@ function pollLive() {
 function closeTab() { setTimeout(() => { try { window.close(); } catch (e) { /* the browser refused */ } }, 400); }
 
 // ---- events
+// 1.12: while a mouse button is down no card is drawn again, so a press on a running job's button is never lost, nor its
+// table's scrollbar let go. A release on a scrollbar may not be told: the next move without a button ends it too.
+let PRESS = 0;
+function pressed() { return Date.now() < PRESS; }
+document.addEventListener("pointerdown", () => { PRESS = Date.now() + 15000; }, true);
+["pointerup", "pointercancel"].forEach((n) => document.addEventListener(n, () => { setTimeout(() => { PRESS = 0; }, 0); }, true));
+document.addEventListener("pointermove", (e) => { if (PRESS && !e.buttons) PRESS = 0; }, true);
 document.addEventListener("click", (e) => {
   const gq = e.target.closest("[data-guard]");
   if (gq) { guardAnswer(gq.getAttribute("data-guard") === "yes"); return; }
@@ -10244,6 +10375,8 @@ document.addEventListener("click", (e) => {
   const id = b.getAttribute("data-id"), act = b.getAttribute("data-act");
   if (act === "items") { OPEN[id] = !OPEN[id]; LAST = ""; poll(); return; }
   if (act === "tasks") { const j = ST.jobs.find((x) => x.id === id); if (j) store.set("jr.tasks." + id, tasksOpen(j) ? "1" : "0"); LAST = ""; poll(); return; }
+  if (act === "tfollow") { const t = $(id); delete TFOL[id]; if (t) placeTable(t, t.scrollTop); return; }
+  if (act === "logpay") { api("/api/line?n=" + parseInt(id, 10)).then((x) => openPay(x.id, x.n)).catch((e2) => note(esc(e2.message))); return; }
   if (act === "livejump") { RFOLLOW = true; const lv = $("live"); lv.scrollTop = lv.scrollHeight; paintFollow(); return; }
   if (act === "fold") { const j = ST.jobs.find((x) => x.id === id); if (j) store.set("jr.fold." + id, folded(j) ? "0" : "1"); LAST = ""; poll(); return; }
   if (act === "nowait") { api("/api/nowait", { key: id }).then(poll).catch((e2) => note(esc(e2.message))); return; }

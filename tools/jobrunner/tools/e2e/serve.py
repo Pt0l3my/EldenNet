@@ -2,7 +2,7 @@
 stand-in llama-servers on loopback addresses (tests/fakes.py, through tests/_harness.py as the tests use them), and a
 folder of invented jobpacks and archives to drop (HOME/drop). It prints one line, "STAGE " and JSON (the page's address
 with its one-time ticket, and the drop folder), and runs until the page's Quit. Not part of a release; standard library
-only. Run by tools/e2e/drop.e2e.js: python3 -I tools/e2e/serve.py HOME"""
+only. Run by tools/e2e/*.e2e.js: python3 -I tools/e2e/serve.py HOME [SECONDS between a reply's pieces]"""
 import io
 import json
 import os
@@ -58,10 +58,12 @@ def drop_folder(d):
     put(os.path.join(d, "sample.jobpack.json"), read(os.path.join(ROOT, "samples", "sample.jobpack.json"), "rb"))
 
 
-def main(home):
+def main(home, delay=0.0):
     jr.set_home(home)
     fakes = [Fake(alias="writer"), Fake(host="127.0.0.2", vision=True, alias="seer", model="example-4b-vision.Q4_K_M.gguf"),
              Fake(host="127.0.0.2", alias="judge", model="example-8b.Q5_K_M.gguf"), Fake(host="127.0.0.3", alias="scribe")]
+    for f in fakes:
+        f.cfg["delay"] = delay
     with open(jr.CONFIG, "w", encoding="utf-8") as fh:
         json.dump({"servers": [{"url": f.url, "name": n} for f, n in zip(fakes, ("writer", "seer", "judge", "scribe"))],
                    "output_dir": os.path.join(home, "out")}, fh)
@@ -77,4 +79,4 @@ def main(home):
 
 
 if __name__ == "__main__":
-    main(os.path.abspath(sys.argv[1]))
+    main(os.path.abspath(sys.argv[1]), float(sys.argv[2]) if len(sys.argv) > 2 else 0.0)

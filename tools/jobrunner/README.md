@@ -1,4 +1,4 @@
-# LLM Jobrunner 1.11
+# LLM Jobrunner 1.12
 
 LLM Jobrunner runs jobpacks of prompts on your llama-servers, and on cloud models at the providers you add, and lets
 you chat with each of them, from a page in your browser. Since 1.5 it also tells a text model from a decision model
@@ -141,8 +141,8 @@ back, so LLM Jobrunner keeps them apart.
 - **Run from one folder:** the tool keeps its settings, port file, logs and update files beside itself. Keep the
   folder in your own user folder (Downloads, Documents...), which other accounts on the PC cannot read.
 
-## Moving from 1.10, 1.9.2, 1.9.1, 1.9, 1.8, 1.7, 1.6, 1.5.1, 1.5, 1.4, 1.3.1, 1.3 or 1.2
-- **From 1.10, 1.9.2, 1.9.1 or 1.9:** drop `LLMJobrunner-1.11.zip` on the Update pop-up. Everything carries over as it
+## Moving from 1.11, 1.10, 1.9.2, 1.9.1, 1.9, 1.8, 1.7, 1.6, 1.5.1, 1.5, 1.4, 1.3.1, 1.3 or 1.2
+- **From 1.11, 1.10, 1.9.2, 1.9.1 or 1.9:** drop `LLMJobrunner-1.12.zip` on the Update pop-up. Everything carries over as it
   is. A jobpack that is part way comes back paused, with every reply it has: press Resume.
 - **From 1.8:** the same zip, on the Update pop-up. Everything carries over as it is; PandorumLLM's
   server list is blank, and read only once PandorumLLM serves it (above).
@@ -268,7 +268,11 @@ back, so LLM Jobrunner keeps them apart.
   - Cloud requests that Retry or Run again would send go through the spending guard first, as Start's.
   - Each card's border says how far its job is (1.11): **amber** not done yet (ready, queued, running, paused or
     stopped), **green** done, **blue** done and its zip downloaded. The tool remembers a download over a restart; a
-    Retry's new results make the card green again until you download them.
+    Retry's new results make the card green again until you download them. A job done before 1.11, which first noted
+    the downloads, is blue (1.12).
+  - While a job runs, its Tasks and its Items table follow the newest done task (1.12), its row tinted, with the next
+    three under it. With several servers it is the one furthest down of what each finished last. Scroll a table and it
+    stays where you put it, and says so; **Follow the newest done** under it takes it back.
   - Each card has an **About** block: the jobpack's name and its description.
   - Finished jobs fold to their title row, except those finished since the tool started; click ▸ to unfold, or use
     Fold all and Unfold all. Your choice is kept in the browser.
@@ -276,12 +280,17 @@ back, so LLM Jobrunner keeps them apart.
     (for a decision task, its kind and its answers in a few words: "team: shipping 0.84 · mood 1.20"). Click a row
     for its payload log: the request as sent and the response as received.
 - **Running now** (1.5.1) is one box of fixed height, so the page never moves as runs start and end: a log in a
-  terminal's style, newest at the bottom. Each run's line shows its time, its server, its job, its task and kind; a
-  running reply streams on its own line with its speed, and a finished run keeps its line with its outcome: done with
-  its time and speed, failed and why, skipped and why, or back in the queue and why. It follows the newest line unless
-  you scroll up, says so, and **Jump to newest** follows again; drag its corner to make it taller. It keeps the last 400
-  lines, in the tool's memory only, and none of them at Quit. A reply in Chat shows as "answering in Chat", with no
-  text. What is kept on disk of a run is its line in the log below.
+  terminal's style, newest at the bottom. Each run has a small box of its own with two lines (1.12):
+  - the first: when it was sent, its server, the tokens the server read and wrote, how fast it did each (`tps`, tokens
+    a second), how long the run took, how much of the prompt the server still had from before (`cache 1175/1182 99%`;
+    the tokens read are the rest), and its task. Click the task for the run's payloads;
+  - the second: when the reply was there, and the reply. It streams while the run is under way, and stays. A failed, a
+    skipped or a put-back run says why here.
+
+  It follows the newest run unless you scroll up, says so, and **Jump to newest** follows again; drag its corner to make
+  it taller. It keeps the last 2,000 runs with up to 4,000 characters of each reply, in the tool's memory only, and none
+  of them at Quit. A reply in Chat shows as "answering in Chat", with no text. What is kept on disk of a run is its line
+  in the log below.
 - **Download logs** (1.10), at the top of the page: every log in one `.7z`, to send when something looks wrong. The
   tool keeps a log of what it does in `logs/jobrunner.log` beside itself, each line with its time to the millisecond:
   - the tool's own start, stop, update, saved settings (which, not what they hold) and any fault, with the file, the
@@ -544,13 +553,12 @@ header, the file's name is the jobpack's name and each item names its server.
   (`jobrunner-kinds.png`), a retried job's card with its Tasks and Running now from the redo run
   (`jobrunner-tasks.png`, `jobrunner-running.png`), and `sample-two-items-results.zip` from the two-item sample
   against fake servers: its replies are placeholders that show the format, not model output.
-- `LLMJobrunner.exe` is cross-compiled with MinGW-w64 and checked (a GUI x86-64 PE, version 1.11.0.0, asInvoker), but
+- `LLMJobrunner.exe` is cross-compiled with MinGW-w64 and checked (a GUI x86-64 PE, version 1.12.0.0, asInvoker), but
   it has not been started on Windows here.
 - DPAPI has not run here, off Windows. Its calls are checked against stand-ins, and before it keeps a key it must give
   a random probe back from a blob that does not hold it; otherwise no key is kept. `tests/test_keys.py` tests DPAPI
   itself on Windows.
-- The release zip passes 1.9.2's and 1.10's own update checks, and each installs it from its Update pop-up and comes
-  up as 1.11.
+- The release zip passes 1.11's own update check, which installs it from its Update pop-up and comes up as 1.12.
 - PandorumLLM's server list is read here from a stand-in written to PandorumLLM's answer (format pandorum-fleet/1,
   every value invented): patch60 was not built when 1.9 was, so 1.9 has not read a real one.
 - Not yet run against the real servers or the real providers (NanoGPT, OpenRouter), nor against PandorumLLM's port
