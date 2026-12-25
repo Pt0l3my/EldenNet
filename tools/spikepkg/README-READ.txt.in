@@ -78,7 +78,19 @@ The steps
      River Well, in the Mistwood in east Limgrave.)
      Go to his BACK, one step away, without the talk key, and press. Stay there for ten seconds. Then press the talk
      key from there and keep your feet still while he speaks; press when he has finished. Then talk to him until you
-     hear a line for the second time, and press. If a box offers to tell him of the stars or of the festival, choose it.
+     hear a line for the second time, and press.
+     HE MUST HEAR OF THE FESTIVAL FROM YOU, here, if he is to fight at your side: so it looks from the game's own
+     scripts, though the players' wiki says that he comes to the castle without it. A box offers to tell him what Sellen
+     or Iji said: choose it. It comes only if one of the two has told you of Radahn and the stars.
+     NO SUCH BOX? Finish the job, quit, and go the short way round for it:
+       1. Start 1-blaidd.cmd again, and do the next two BEFORE you press for its first row.
+       2. PRECEPTOR SELUVIS, a man with a mask under a big hat. WHERE: in his tower Seluvis's Rise, in the
+          south-west of the Three Sisters, from the grace Ranni's Rise. Ask him until he gives you a letter. Do not
+          strike him: that ends the story of all of them.
+       3. SORCERESS SELLEN, with a stone crown over her head. WHERE: in the cellar of the Waypoint Ruins, in the east
+          of Limgrave, the grace Waypoint Ruins Cellar. Give her the letter, and hear her out.
+       Then go back to Blaidd and do the job's rows. If you would rather not, go on with 2-castle.cmd all the same and
+       tell me: then we learn whether he comes without it.
 
    2-castle.cmd (the festival's guests):
 
@@ -170,6 +182,8 @@ What the jobs are after
   there.
   SEVERAL HELPERS AT ONCE, IN THE OPEN (3-radahn). EldenNet can follow one called helper inside a castle. The open
   field is kept in another way, and there it has not been seen.
+  WHO WAS CALLED, AND WHERE (3-radahn). The game keeps a mark for each sign on the dunes. With them I can tell who was
+  called at which sign and who fell, and hold EldenNet's own finding against it.
   THE FALL OF A GREAT FOE (3-radahn). Which marks the game sets when he falls, and in which order, so that people can
   speak of it at the right time and not before.
   PEOPLE WITH A VOICE (all three). Where Blaidd, Alexander and Jerren stand, when they are there, and what in their
@@ -186,8 +200,8 @@ data on 22 December ("Allow from now on"). None of the three reads the sheet or 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
 of them are marked as dead, beside their health; and each time one of them loses health: when, how much it had and
-has, and its two numbers); the spirits you have called; 209 of the game's event flags and, once a second, 34 more in
-the first job, 74 in the second and 85 in the third, which say where these people's stories and the festival stand;
+has, and its two numbers); the spirits you have called; 209 of the game's event flags and, once a second, 85 more in
+the first job, 255 in the second and 345 in the third, which say where these people's stories and the festival stand;
 the spots of the game's display that name a character; and the numbers that say which menu is up.
 
   EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in

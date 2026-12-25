@@ -9,7 +9,8 @@ what = "Blaidd by the Siofra River"
 
 [seek]
 bodies = true
-flags = [[3600, 3619], [3740, 3749], [9410, 9413]]
+flags = [[3600, 3619], [3740, 3749], [9130, 9130], [9410, 9413], [12029150, 12029159], [1034499220, 1034499229],
+         [1034509330, 1034509339], [1044369220, 1044369229], [1051369350, 1051369359]]
 fields = ["talk_record.speaker", "speech_a.offer_kind", "talk_record.last_speaker", "talk_record.line",
           "menus.subtitle_talk", "menus.subtitle_event", "menus.screen_state", "menus.open_kinds", "vitals.noticed",
           "animation.number", "character.switched_on"]
@@ -49,13 +50,13 @@ title = "Stay behind Blaidd, still"
 
 [[step]]
 do = "Talk to Blaidd from behind, and stand still"
-detail = "Press the talk key where you are, behind him, and keep your feet still while he speaks. If a box offers to tell him of the stars or of the festival, choose that. When he has finished, press Pause."
+detail = "Press the talk key where you are, behind him, and keep your feet still while he speaks. If a box offers to tell him what Sellen or Iji said, choose that: so he learns of the festival. When he has finished, press Pause."
 button = "Blaidd has finished"
 expect = ["looks"]
 
 [[step]]
 do = "Talk to Blaidd until he repeats himself"
-detail = "Press the talk key again as often as he has something new to say. When you hear a line for the second time, press Pause."
+detail = "Press the talk key again as often as he has something new to say. When you hear a line for the second time, press Pause. DID NO BOX offer to tell him what Sellen or Iji said? Then write \"no box\" in a note, and read the package's note under 1-blaidd.cmd before you go on to the next job."
 button = "He repeats himself"
 expect = ["looks"]
 
@@ -65,4 +66,4 @@ title = "Stand still beside Blaidd"
 
 [end]
 title = "Quit the game"
-detail = "Stand still for about five seconds, then quit the game as you usually do. The next job is 2-castle.cmd, with the same character."
+detail = "Stand still for about five seconds, then quit the game as you usually do. Did he hear of the festival from you? Then the next job is 2-castle.cmd, with the same character. If not, read the package's note under 1-blaidd.cmd first."
