@@ -89,12 +89,13 @@ the head alone; and where the game keeps the heading a person wants.
 ### 2.3 The steps
 
 1. **A reading round, no write.** Three standing people, each spoken to from behind and then walked round while they
-   speak. Their speech part and their other parts are recorded in full through the turn, without the tape's rule that
-   drops a word which changes at every look. (That rule is why no tape has a wanted heading: I searched three for a
-   direction that runs ahead of the player's own turning, and there is none left in them.) The questions: is +0x30 filled
-   for each of them, from which distance, and does the head follow it (pictures); which word changes before the body's
-   first stride; does the turn come again when the player walks round. One of the three is somebody with nothing to say,
-   if there is one: do they look as well?
+   speak. Their speech part and all their other parts are recorded through the turn. Today's program can do that from a
+   job file alone (`near_parts`, as round 48's camp had it). Its tape gives up a word only after 24 changes on end, so a
+   wanted heading that jumps as the turn begins is kept, where one that never rests is not. (That is why no tape has the
+   player's own: I searched three for a direction that runs ahead of their turning, and there is none left in them.)
+   The questions: is +0x30 filled for each of them, from which distance, and does the head follow it (pictures); which
+   word changes before the body's first stride; does the turn come again when the player walks round. One of the three
+   is somebody with nothing to say, if there is one: do they look as well?
 2. **The spike for (a).** Somebody of no quest, at peace, whose +0x30 stays empty beside the player. The player stands to
    their side. It is named for ten seconds, left alone for ten, and named once more while the player walks past. Then a
    loading screen, and the person stands where and how they stood at first.
