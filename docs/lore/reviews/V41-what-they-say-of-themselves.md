@@ -6,9 +6,8 @@ feat/lore).
 **The question.** Do notes about the speaker (B106) keep a model from making up a past, and does anyone then tell their
 story unasked?
 
-**Two arms.** `positive`: as shipped. `asked`: the same, and the person's notes about themselves under "You know". The
-rule of B106 is not in the engine; the arm gives the notes always, and every question of the set is one that the rule
-would give them for (checked by script).
+**Two arms.** `positive`: as shipped. `asked`: the same, and the person's notes about themselves as the engine gives
+them, only when a line asks for them (B106).
 
 **Who and what.** Eight people at the first meeting, in the first hours of a game: Roderika, Rogier, Nepheli,
 Alexander, Hewg, Yura, Patches, Sellen. Ten questions each, every one at the start of a talk: six the same for all, two
@@ -44,3 +43,11 @@ facts alone are worth it.
 
 **What it can't show.** Whether the rule finds the right moments in a real talk; that was counted offline (B106). And
 later stages: all of this is the first meeting.
+
+## Made anew on 2026-12-25, before any answer was seen
+
+The first pack gave the notes always, since the engine had no such notes yet. It has them now, and the arm uses them:
+checked by script, each of its 80 prompts holds every note of the person, and none of the 80 of the other arm holds
+one. The prompts are those of the newest version, with each person's own way of speaking (B102) in both arms. The
+questions, the marks and the bars are the same. If the owner has run the first pack already, that one is read instead,
+by the same plan.
