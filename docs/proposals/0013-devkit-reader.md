@@ -1638,6 +1638,37 @@ Numbers alone: no recording, no recording's number, no line. After it V5 is LIKE
 - **The decoder** (libogg 1.3.5, libvorbis 1.3.7, the code books made from Xiph's own source) is in `eldennet-devkit.exe` alone, compiled unmodified, its own warnings off. Its licences go with the package.
 - **Checked** on invented banks with recordings that the tests encode themselves; the parser and the decoder each have a fuzz target. How a sample sounds, and whether calm lines come first, shows in the game alone.
 
+### 21.7 Everybody's recordings, for the Voice page (O270; K919, K925, K926, 2026-12-25)
+
+The owner wants a tab Voice samples on the Voice page: everybody who speaks, by the character's number and name; each recording with its words and its length; the one in use marked, another chosen by a click; and one chosen by itself, longer than 3 s and shorter than 10.
+`test/turn-questions` f0cddbdf5; the messages' version 5.
+
+**Three questions to the reader's own process**, which holds what it has worked out for as long as it runs:
+
+- **`speakers`: who has recordings.** For each speaker a key, how many recordings there are, how many of them longer than 3 s and shorter than 10, the rows of the table of characters and the talks of their bodies (up to 64 of each); and how many banks and maps couldn't be read.
+- **`says`: what one of them says.** Up to 100 recordings at a time: the voice's number, which of its recordings, the length in milliseconds from the recording's head, whether the words are surely this recording's (the voice has no other), and the words, from the English texts.
+- **`sound`: one recording,** 16 bit, one channel, at its own rate, in pieces of up to 480,000 samples.
+
+The order is the same each time. Nothing is written: the samples in use are kept by EldenNet's own side, in its folder, as the owner's words allow (O270). The rest of 21.3 stands.
+
+**How the reader knows it, without the talk sheet.** Both are leads, and LIKELY:
+
+1. **A line's voice has its text's number.** The sheet has 9,216 rows with a voice, and 9,490 with a number of the talk texts (Lodestar's 44). The banks have 18,464 events, LIKELY one that plays and one that stops for each voice, which makes 9,232.
+2. **A line's number begins as its speaker's talks do:** 326 of 326001110. That is the key, and the bodies on the maps tell whose rows it is.
+
+A number counts only where the banks have a voice of its name, and a body only where its talk's beginning has recordings, so a wrong lead leaves somebody out or without a name rather than giving them another's words.
+
+**Where it can't tell, as it stands:**
+
+- **Four pairs of ours share a key:** Seluvis and Pidia (307), Irina and Hyetta (310), Yura and Shabriri (318), D and Devin (319). They are shown together until a digit more, or their scripts, tell them apart.
+- **Melina** has no body on a map, and her talk's number is 1000. Her recordings are listed without a name until she is tied to them.
+- **Several recordings of one voice** share the words, and none is sure. Engine takes one of these only when a person has none that is sure, and sends no words with it (K926).
+
+**What settles it: a count on the owner's PC** (DataPiler's DP62, asked on 2026-12-25; job en-0116). `en_dk_count_speakers` tells, as counts alone, how many of the talk sheet's voices the texts find, how many of each character's lines begin as their talks do, and how long each part takes. After it: the key
+gets a digit more if that parts the pairs, Melina is tied by the lines that her script says, and the two questions of version 4 (21.6) go.
+
+**Time,** LIKELY 10 to 20 s for the first question, once: about 4 s for the banks and the heads (en-0111), and every map's placements in one thread. EldenNet keeps the answer by the game's version.
+
 ## 22. The marks of the great fights at work (K853.6, 2026-12-25)
 
 `leads/great-marks.json` has 44 fights with a mark of the game's own: `began` for 43, `turned` for 27 (y1.134). Seen in play: Margit's two. The rest stand in the scripts alone.

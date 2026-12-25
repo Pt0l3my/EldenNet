@@ -2669,3 +2669,12 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   only because that one didn't). Each question says which of them it is.
 - **0 and 1 are never held back.** Both are LIKELY rows or texts somewhere, and a yes or a no is what most questions are held against.
 - A check in the fuzz target was wrong and not the reader: it took two scripts of one person for two people.
+
+### y1.153 Everybody's recordings can be found without the talk sheet, by two leads that a count has to prove
+
+`2026-12-25` · LIKELY; METHOD · `#devkit` `#datapiler` `#voices` · refs: O270, y1.39, y1.143; 0013 §21.7; `test/turn-questions`, DataPiler DP62
+
+- The voices' banks name an event after the voice's number, so a list of numbers is enough to find every recording. **The texts of the talk tables are such a list,** which the reader opens itself: LIKELY a line's voice has its text's number (9,216 rows of the sheet with a voice, 9,490 with a text).
+- **The banks' 18,464 events are LIKELY 9,232 voices,** each with one event that plays and one that stops, and not twice as many lines as the sheet has (I had told Engine so in QY196). Half of the events is 16 more than the sheet's rows with a voice.
+- **The first three digits of a line's number are LIKELY its speaker's,** as they are a talk's. Four pairs of our people share them, and Melina's talk has the number 1000.
+- A lead that fails leaves somebody without recordings or without a name. It never gives them another's words, for the text and the voice are looked up by the same number.
