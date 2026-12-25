@@ -9,7 +9,7 @@
 #include <string>
 
 #ifndef EN_ENGINE_VERSION
-#define EN_ENGINE_VERSION "0.0.1"
+#define EN_ENGINE_VERSION "dev"
 #endif
 
 int run_render_prompt(int argc, char** argv);

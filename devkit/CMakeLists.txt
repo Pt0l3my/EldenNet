@@ -66,7 +66,9 @@ function(en_devkit_shared target name)
   endif()
   add_library(${target} SHARED EXCLUDE_FROM_ALL ${sources})
   en_dll_module(${target})
-  set_target_properties(${target} PROPERTIES PREFIX "" OUTPUT_NAME ${name} CXX_VISIBILITY_PRESET hidden)
+  # Its debug file has a name of its own: the program eldennet-devkit.exe writes eldennet-devkit.pdb beside it.
+  set_target_properties(${target} PROPERTIES PREFIX "" OUTPUT_NAME ${name} PDB_NAME ${name}-library
+    CXX_VISIBILITY_PRESET hidden)
   target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/library)
   target_compile_definitions(${target} PRIVATE EN_DK_VERSION="${EN_VERSION_LABEL}")
   target_link_libraries(${target} PRIVATE en_devkit en_gal en_proto)

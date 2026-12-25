@@ -126,7 +126,8 @@ function(en_dll target gal special)
   en_dll_module(${target})
   en_dll_entry(${target})
   set_target_properties(${target} PROPERTIES OUTPUT_NAME eldennet)
-  target_compile_definitions(${target} PRIVATE EN_DLL_VERSION_LABEL="${EN_VERSION_LABEL}")
+  target_compile_definitions(${target} PRIVATE EN_DLL_VERSION_LABEL="${EN_VERSION_LABEL}"
+    "EN_DLL_VERSION_NUMBERS=${PROJECT_VERSION_MAJOR}, ${PROJECT_VERSION_MINOR}, ${PROJECT_VERSION_PATCH}")
   # en_llm: the AI pages' model client (its WinHTTP loaded by its full path, never imported); en_store: T9 and the
   # playthrough files (SQLite); advapi32 for secrets.toml's access list (write_private).
   target_link_libraries(${target} PRIVATE en_shell ${gal} en_core en_store en_gal en_overlay en_voice en_llm en_proto
