@@ -284,6 +284,27 @@ when = ["since('doll')"]
 [[belongs.tie]]
 to   = "lore.places.depths.roots#dwellers"
 when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.weeping_peninsula.headland#rising"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.weeping_peninsula.headland#ailing"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.stormveil.within#base"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.stormveil.within#stitched"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.caelid.rot_country#fire"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.caelid.rot_country#beasts"
+when = ["since('doll')"]
+[[belongs.tie]]
+to   = "lore.places.leyndell.capital#king"
+when = ["since('doll')"]
 
 # The war her own kin fought, which nobody of her house would call hearsay (B100).
 [[belongs.tie]]
