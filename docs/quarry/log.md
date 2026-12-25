@@ -2477,3 +2477,12 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   - `alexander`'s talk there sets 1051369265, 1051369266 and 1051369267; 1051369266 brings 3669. `blaidd`'s LIKELY sets 1052389305, or 1052389306 and 1052389307.
 - **`blaidd` by the river, 3610:** 12029155 is his first talk there, 12029156 LIKELY its repeat, and **12029157 says that he was told of the festival.** Before it his talk asks 1034509330 (`seluvis`), 1034499224 (`iji`) and 1044369223 (`sellen`): LIKELY one who told the Tarnished of the stars.
   - With 12029157 and 9410 the next load brings 3611, and with 9411 then 3612. 1051362739, on the castle's own map, does the same, LIKELY for the player who passed him by.
+
+### y1.134 The two marks of a great fight as data: on for 43 of the 72, turned for 27
+
+`2026-12-25` · FACT for the scripts of game 2.7.2.0 (en-0104), LIKELY for the meanings but `margit`'s · `#devkit` `#flags` `#combat` · refs: K841; y1.111, y1.127, y1.130, y1.133; `leads/great-marks.json`
+
+- **What is in it:** 44 fights, each with its fall and the number of one mark or both. No number stands there by the pattern alone: a script sets every one. `fortissax` has the turn without the beginning.
+- **28 have neither.** They are told by their falls, so that nobody makes a number for them by the pattern.
+- **The pattern goes by the fight's holder, with two tiles that differ:** the fire giant's marks follow his fall, 1252522805 and 1252522802, and Radahn's follows his character, 1052382805. Both ways were asked for both.
+- **How to read them:** the beginning only while the fall's flag is clear, since nothing takes it back at the win itself. It goes as the map starts again.
