@@ -541,8 +541,21 @@ enum {
   EN_DK_TALLY_SIZE = 42,   /* of: 0 up to 10,000 triangles, 1 to 50,000, 2 to 200,000, 3 to a million, 4 more; n: models */
   EN_DK_TALLY_FAULT = 43,  /* of: 0 a character's, 1 a piece's, then the EN_DK_ number; n: how many */
   EN_DK_TALLY_PIECES = 44, /* n: pieces, the most of one, broken, with joints for each corner, on one joint, neither */
-  EN_DK_TALLY_JOINTS = 45  /* n: of the pieces on one joint: it is there, there is none, it isn't there, it lies elsewhere
+  EN_DK_TALLY_JOINTS = 45, /* n: of the pieces on one joint: it is there, there is none, it isn't there, it lies elsewhere
                               than the model; joints, the most of one */
+
+  /* en_dk_count_speakers. A voice is a number, each counted once, and it has a recording when there is one whose length can
+   * be told. */
+  EN_DK_TALLY_SPOKEN = 50,  /* of: a table of the talk texts; n: numbers, with a text, with a voice of that number, of them
+                               with a recording, of these without a text */
+  EN_DK_TALLY_SHEET = 51,   /* n: voices of the talk sheet, with an event, with a recording, of these found by the texts */
+  EN_DK_TALLY_SPEAKERS = 52, /* n: speakers, their recordings, of them longer than 3 s and shorter than 10, those left out,
+                               voices that the sheet doesn't have, speakers with a body on a map */
+  EN_DK_TALLY_BODIES = 53,  /* n: different pairs of a talk and a character on the maps, those of a speaker, maps, unread */
+  EN_DK_TALLY_ALIKE = 54,   /* of: a person's number, as EN_DK_TALLY_ENOUGH; n: voices with a recording that their rows have, those
+                               that begin as one of their talks does, that share a digit more, different beginnings, speakers
+                               that their talks lead to, these's recordings longer than 3 s and shorter than 10 */
+  EN_DK_TALLY_TOOK = 55     /* n: milliseconds for the banks, the texts, the recordings' heads, the maps */
 };
 
 /* A row of the talk sheet with its two voices, 0 or less for none. */
@@ -825,6 +838,11 @@ EN_DK_API int32_t en_dk_talk_ways(en_dk_game* game, const en_dk_count_ask* ask, 
  * to one, and whether each person has enough of them. Nothing is decoded, and there is no sound. It opens every bank and the head of every recording, LIKELY ten
  * thousand, so it takes up to some minutes. EN_DK_NOT_FOUND when there is no bank. */
 EN_DK_API int32_t en_dk_count_voices(en_dk_game* game, const en_dk_count_ask* ask, en_dk_take_tally take, void* context);
+
+/* Counts whether everybody's voices are found by the talk texts' numbers alone, whether a speaker's begin as their talks do,
+ * and how long that takes. No text is read, and nothing is decoded. EN_DK_NOT_FOUND when there is no bank, no talk text or,
+ * with people named, no talk script. */
+EN_DK_API int32_t en_dk_count_speakers(en_dk_game* game, const en_dk_count_ask* ask, en_dk_take_tally take, void* context);
 
 /* Counts over the models of `most` characters, 1 to EN_DK_CHARACTERS_MOST, spread evenly over all that there are: pieces,
  * corners, triangles, joints and faults. EN_DK_NOT_FOUND when there is none. */

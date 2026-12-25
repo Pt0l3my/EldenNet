@@ -50,6 +50,8 @@ namespace en::dk {
                                          en_dk_take_talk_way take, void* context, en_dk_way_count& count);
 [[nodiscard]] std::int32_t count_voices_for(const Install& game, const GameFiles& files, const en_dk_count_ask& ask,
                                             en_dk_take_tally take, void* context);
+[[nodiscard]] std::int32_t count_speakers_for(const Install& game, const GameFiles& files, const en_dk_count_ask& ask,
+                                              en_dk_take_tally take, void* context);
 [[nodiscard]] std::int32_t count_models_for(const Install& game, Unpacker* oodle, std::uint32_t most,
                                             en_dk_take_tally take, void* context);
 

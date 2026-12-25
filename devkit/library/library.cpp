@@ -909,6 +909,13 @@ std::int32_t en_dk_count_voices(en_dk_game* game, const en_dk_count_ask* ask, en
   });
 }
 
+std::int32_t en_dk_count_speakers(en_dk_game* game, const en_dk_count_ask* ask, en_dk_take_tally take, void* context) {
+  const bool right = game != nullptr && counts_ask_right(ask) && take != nullptr;
+  return !right ? EN_DK_WRONG_CALL : guarded([&] {
+    return count_speakers_for(*game->install, GameFiles(*game->install, game->oodle.get()), *ask, take, context);
+  });
+}
+
 std::int32_t en_dk_count_models(en_dk_game* game, std::uint32_t most, en_dk_take_tally take, void* context) {
   const bool right = game != nullptr && most >= 1 && most <= EN_DK_CHARACTERS_MOST && take != nullptr;
   return !right ? EN_DK_WRONG_CALL

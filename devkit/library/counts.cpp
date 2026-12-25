@@ -10,6 +10,7 @@
 
 #include "en/dk/bnd4.hpp"
 #include "en/dk/model_count.hpp"
+#include "en/dk/speaker_count.hpp"
 #include "en/dk/talk.hpp"
 #include "en/dk/talk_count.hpp"
 #include "en/dk/talk_named.hpp"
@@ -111,6 +112,36 @@ std::vector<StepKind> kinds_of(std::span<const en_dk_step_kind> kinds) {
 std::vector<PersonsTalk> people_of(const en_dk_count_ask& ask) {
   std::vector<PersonsTalk> out;
   for (const auto& p : std::span(ask.people, ask.people_count)) out.push_back({p.person, p.talk});
+  return out;
+}
+
+std::vector<VoicedRow> voiced_rows(const en_dk_count_ask& ask) {
+  std::vector<VoicedRow> out;
+  for (const en_dk_line& l : std::span(ask.lines, ask.line_count)) out.push_back({l.row, {l.voices[0], l.voices[1]}});
+  return out;
+}
+
+// Each person by the caller's number, in the order of their first talk, with their talks and the rows that these speak.
+struct Speaking {
+  std::vector<std::uint32_t> persons;
+  std::vector<SpeakerCountAsk::Person> people;
+};
+Speaking speaking_of(const GameFiles& files, const en_dk_count_ask& ask) {
+  Speaking out;
+  if (ask.people_count == 0) return out;
+  Talks talks;
+  talks.read(files, std::span(ask.maps, ask.map_count));
+  const SpokenRows spoken = spoken_rows(talks.all, rows_of(ask), talk_leads());
+  for (const en_dk_person_talk& p : std::span(ask.people, ask.people_count)) {
+    const auto at = std::find(out.persons.begin(), out.persons.end(), p.person);
+    const auto which = static_cast<std::size_t>(at - out.persons.begin());
+    if (at == out.persons.end()) out.persons.push_back(p.person), out.people.emplace_back();
+    SpeakerCountAsk::Person& to = out.people[which];
+    to.talks.push_back(p.talk);
+    if (const auto of = spoken.of.find(p.talk); of != spoken.of.end()) {
+      to.rows.insert(to.rows.end(), of->second.begin(), of->second.end());
+    }
+  }
   return out;
 }
 
@@ -279,23 +310,11 @@ static_assert(static_cast<int>(TalkCount::Own::Yes) == 4 && static_cast<int>(Voi
 
 std::int32_t count_voices_for(const Install& game, const GameFiles& files, const en_dk_count_ask& ask,
                               en_dk_take_tally take, void* context) {
-  std::vector<VoicedRow> rows;
-  for (const en_dk_line& l : std::span(ask.lines, ask.line_count)) rows.push_back({l.row, {l.voices[0], l.voices[1]}});
-  std::vector<std::uint32_t> persons;
+  const std::vector<VoicedRow> rows = voiced_rows(ask);
+  const Speaking speaking = speaking_of(files, ask);
+  const std::vector<std::uint32_t>& persons = speaking.persons;
   std::vector<std::vector<std::int32_t>> their_rows;
-  if (ask.people_count != 0) {
-    Talks talks;
-    talks.read(files, std::span(ask.maps, ask.map_count));
-    const SpokenRows spoken = spoken_rows(talks.all, rows_of(ask), talk_leads());
-    for (const en_dk_person_talk& p : std::span(ask.people, ask.people_count)) {
-      const auto at = std::find(persons.begin(), persons.end(), p.person);
-      const auto which = static_cast<std::size_t>(at - persons.begin());
-      if (at == persons.end()) persons.push_back(p.person), their_rows.emplace_back();
-      if (const auto of = spoken.of.find(p.talk); of != spoken.of.end()) {
-        their_rows[which].insert(their_rows[which].end(), of->second.begin(), of->second.end());
-      }
-    }
-  }
+  for (const SpeakerCountAsk::Person& p : speaking.people) their_rows.push_back(p.rows);
   const auto read = count_voices(game, {.rows = rows, .people = their_rows});
   if (!read) return number_of(read.error().kind);
   const VoiceCount& c = *read;
@@ -331,6 +350,31 @@ std::int32_t count_voices_for(const Install& game, const GameFiles& files, const
   for (std::size_t i = 0; i < c.people.size(); ++i) {
     give({EN_DK_TALLY_ENOUGH, {named(persons[i])}, {static_cast<std::uint32_t>(c.people[i])}});
   }
+  return give.done();
+}
+
+std::int32_t count_speakers_for(const Install& game, const GameFiles& files, const en_dk_count_ask& ask,
+                                en_dk_take_tally take, void* context) {
+  const std::vector<VoicedRow> rows = voiced_rows(ask);
+  const Speaking speaking = speaking_of(files, ask);
+  const auto read = count_speakers(game, files, {.rows = rows, .people = speaking.people});
+  if (!read) return number_of(read.error().kind);
+  const SpeakerCount& c = *read;
+
+  Giver give{take, context};
+  for (std::size_t i = 0; i < c.tables.size(); ++i) {
+    const SpeakerCount::Table& t = c.tables[i];
+    if (t.there) give({EN_DK_TALLY_SPOKEN, {kSpokenTables[i]}, {t.numbers, t.texts, t.voiced, t.said, t.mute}});
+  }
+  give({EN_DK_TALLY_SHEET, {}, {c.sheet.voices, c.sheet.event, c.sheet.said, c.sheet.found}});
+  const SpeakerCount::Speakers& s = c.speakers;
+  give({EN_DK_TALLY_SPEAKERS, {}, {s.speakers, s.sayings, s.fitting, s.passed_over, s.beyond, s.standing}});
+  give({EN_DK_TALLY_BODIES, {}, {s.bodies, s.theirs, s.maps, s.unread}});
+  for (std::size_t i = 0; i < c.people.size(); ++i) {
+    const SpeakerCount::Person& p = c.people[i];
+    give({EN_DK_TALLY_ALIKE, {named(speaking.persons[i])}, {p.voices, p.alike, p.closer, p.beginnings, p.speakers, p.fitting}});
+  }
+  give({EN_DK_TALLY_TOOK, {}, {c.took[0], c.took[1], c.took[2], c.took[3]}});
   return give.done();
 }
 
