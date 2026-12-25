@@ -2322,7 +2322,7 @@ def check_graceui_pages(r):
          re.search(r"panel = true", written) and re.search(r"schema = 2", written),
          "settings.toml after the pages: %r" % written, failures)
     answered = [e for e in r.events("ELDENNET", "page") if e.get("what") == "command"]
-    need(len(answered) == 11, "%d commands answered, wanted 11" % len(answered), failures)
+    need(len(answered) == 12, "%d commands answered, wanted 12" % len(answered), failures)
     return failures + en_log_is_clean(r)
 
 
@@ -3609,7 +3609,7 @@ def check_graceui_by_hand(r):
          kept.get("journey") == {"pictures": 120}, "settings.toml at the end: %s" % kept, failures)
     for event, kv in (("setting", {"key": "chat.rows", "effect": "now", "by": "hand"}),
                       ("setting", {"key": "features.callout", "effect": "next_step", "by": "hand"}),
-                      ("settings_again", {"refused": 0, "taken": 2}), ("settings_again", {"refused": 1, "taken": 0}),
+                      ("settings_again", {"refused": 0, "taken": 3}), ("settings_again", {"refused": 1, "taken": 0}),
                       ("settings_again", {"refused": 0, "taken": 1}), ("ai_again", {"result": "ready"}),
                       ("ai_again", {"result": "refused", "in_use": 1}), ("ai_again", {"result": "taken_back"})):
         failures += any_line_kv(r, "ELDENNET", event, kv)
