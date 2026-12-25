@@ -2079,8 +2079,8 @@ into the DLL: the 31B for conversation, `bark_pool` and `memory`, with the 26B a
 ### 11.4 Config files and hot reload
 
 *Since 2026-12-25 (O269, proposal [0019](../proposals/0019-one-place-in-the-games-folder.md)), from the next package on:*
-`<install>` is `Game\EldenNet`, the launcher stands beside the game as `Game\EldenNet.exe`, and every `%APPDATA%\EldenNet`
-below is `Game\EldenNet\user`.
+`<install>` is `Game\EldenNet`, and the launcher stands beside the game as `Game\EldenNet.exe`. The player's own files
+stay in `%APPDATA%\EldenNet`, as below (the owner, the same evening).
 
 | Path | Contents |
 |---|---|
@@ -2992,6 +2992,6 @@ table.
 | [O266](../DECISIONS.md#o266) | A player writes that they want to end their life: does EldenNet itself say something? | Yes, one quiet notice a session, with a page of free help lines (recommended); the character's kind answer alone; or the notice with a switch | Decided 2026-12-25: no notice; the character answers |
 | [O267](../DECISIONS.md#o267) | What does "the game's own lines" do to the game's own talk key? | EldenNet takes the talk over: the same lines in the person's own words and voice, the game's hidden and silent, the choices left alone; off by default | Decided 2026-12-25; the way open |
 | [O268](../DECISIONS.md#o268) | May a test package change something in the running game: a look, and one talk's lines without text and voice? | Yes to the three tries, on a character made for tests, the save's compare first, everything put back | Decided 2026-12-25 |
-| [O269](../DECISIONS.md#o269) | Where does EldenNet go on the player's PC? | `Game\EldenNet` and `Game\GraceUI`, and one program beside the game that starts it with all of it; the player's own files in `Game\EldenNet\user` (proposal 0019) | Decided 2026-12-25; being built |
+| [O269](../DECISIONS.md#o269) | Where does EldenNet go on the player's PC? | `Game\EldenNet` and `Game\GraceUI`, and one program beside the game that starts it with all of it; the player's own files stay in `%APPDATA%\EldenNet` (proposal 0019 §6) | Decided 2026-12-25; being built |
 | [O270](../DECISIONS.md#o270) | Who chooses the recording a character's voice is made from? | A tab, Voice samples, lists everyone's recordings from the player's own game with their words and length; EldenNet picks one of 3 to 10 s, and the player can pick another | Decided 2026-12-25; being built |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

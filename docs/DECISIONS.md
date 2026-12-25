@@ -6481,6 +6481,14 @@ after asking. The game's own saves stay where the game keeps them.
 
 **Follows from.** O5, O66, O71, O76.
 
+- Later (2026-12-25, the owner, the same evening): **the player's own files go back to `%APPDATA%\EldenNet`**, all of
+  them, logs included; `Game` holds the program alone. First the logs were to have a folder of their own: "can you also
+  make eldennet collect its logs inside game/Eldennet/logs". Then: "actually maybe it was better to have logs in
+  user\logs, since people may uninstall/delete their Elden Ring, and that would mean a loss of EldenNet's database", and
+  "let's have it in ...\AppData\Roaming\EldenNet. we can go back to that". So nothing is moved at the first start,
+  and no version with the files in `Game` ever left this repository. The rest stands: `EldenNet.exe`, `EldenNet\`
+  and `GraceUI\` in `Game`, and nothing else of ours beside the game (proposal 0019 §6).
+
 ## O270
 
 **A tab with every character's recordings, to choose their voice from** · *2026-12-25 · Decided by the owner*
@@ -6511,3 +6519,7 @@ one from the game. The words of lines not heard yet tell the story ahead of play
 the player opens that person. A person or a great foe the game never voices has no entry (O217, O249).
 
 **Follows from.** O62, O217, O249, O260; proposal [0013](proposals/0013-devkit-reader.md) §21.
+
+- Later (2026-12-25, with O269's Later line): the samples in use lie in `%APPDATA%\EldenNet\voices`, with the player's
+  other files. The switch **Voices from your game** takes the place of a button that deletes them: turned off, it
+  removes them, and on again they are taken out anew.

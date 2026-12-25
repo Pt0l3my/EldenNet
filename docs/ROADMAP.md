@@ -5436,12 +5436,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: GraceUI:DESIGN§10
   - gives: the pad and Steam Deck rows run on testers' machines; the owner tests with keyboard and mouse only
     (2026-11-22, WHY§350).
-- c EldenNet in the game's own folder: `Game\EldenNet` and `Game\GraceUI`, one program beside the game [next]
+- c EldenNet in the game's own folder: `Game\EldenNet` and `Game\GraceUI`, one program beside the game [active]
   - refs: O269, ARCH§4, DESIGN§11.4
   - gives: one place for everything (the owner, 2026-12-25; proposal 0019), brought forward to the next test package:
-    the program `EldenNet.exe`, the player's own files in `Game\EldenNet\user` with the old ones moved after asking,
-    no Steam number file beside the game, and packages that are unpacked straight into `Game`. Then the keys locked to
-    the Windows user, since a mod's folder is easily shared.
+    the program `EldenNet.exe`, no Steam number file beside the game, and packages that are unpacked straight into
+    `Game`. The player's own files, logs included, stay in `%APPDATA%\EldenNet`, so that removing the game loses no
+    memory (the owner, the same evening); with that the move of the old files and the locking of the keys are dropped.
 
 ## S16 v1.0 [planned]
 

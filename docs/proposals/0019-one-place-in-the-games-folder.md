@@ -1,6 +1,7 @@
 # Proposal 0019: everything in the game's own folder
 
-*2026-12-25 · Decided by the owner (O269); this is the plan for it.*
+*2026-12-25 · Decided by the owner (O269); this is the plan for it. The same evening the owner put the player's own files
+back to `%APPDATA%\EldenNet`: §6 says what that changes, and goes before anything above it.*
 
 ## 1. What the owner asked for
 
@@ -95,3 +96,19 @@ ELDEN RING\Game\
 Tests: the launcher's own on Linux and under Wine (each way a move can fail, a folder without write access, a launcher in
 the wrong place); the packed cases in a stand-in `Game` folder, with a check after each that nothing was written outside
 the two folders; an update over an older version with memories in it.
+
+## 6. The player's own files stay in AppData (the owner, 2026-12-25)
+
+"actually maybe it was better to have logs in user\logs, since people may uninstall/delete their Elden Ring, and that
+would mean a loss of EldenNet's database"; "let's have it in ...\AppData\Roaming\EldenNet. we can go back to that".
+
+- **`Game` holds the program:** `EldenNet.exe`, `EldenNet\` without its `user\`, and `GraceUI\`. **`%APPDATA%\EldenNet`
+  holds the player's own**, all of it, as every version so far had it: settings, keys, memories, voices, overrides,
+  reports, recordings, copies of the game's saves, logs and crash records.
+- **Dropped with it:** the move at the first start (§3 item 3), the write check (item 6), and the keys locked to the
+  Windows user (§4, step 4): they were for a folder that is easily deleted, shared or guarded, and this one is none of
+  these. The keys' file keeps its own access rule, as before.
+- **Research packages** write there too, as before.
+- **To remove EldenNet:** delete the three in `Game`; for everything, `%APPDATA%\EldenNet` as well.
+- **As planned:** the launcher's place and its E15, no Steam number file beside the game (item 4), GraceUI straight from
+  the package (item 5), Windows' libraries from Windows' folder, and the order of work's steps 1 to 3 and 5.

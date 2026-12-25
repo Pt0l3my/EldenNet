@@ -1939,6 +1939,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1921 | 2026-12-25 | The game's lines in the person's own words: asked to make them anew, they copy a third less and drop a part more often; a reply takes half a second | FACT, DECIDED | `#prompts` `#measuring` `#talk` |
 | 1922 | 2026-12-25 | Asked to go through the game's line piece by piece, they leave out as much and invent more: the shipped wording stays | FACT, DECIDED | `#prompts` `#measuring` `#talk` |
 | 1923 | 2026-12-25 | "Not written here is unknown to you" stops four in five of the made-up things, and shows what our own notes leave out: Ranni had never heard of Stormveil | FACT, DECIDED, METHOD | `#prompts` `#measuring` `#lore` `#knowledge` |
+| 1940 | 2026-12-25 | Where a mod's files lie: the program goes with the game, what the player made does not | DECIDED, METHOD | `#launcher` `#release` `#privacy` |
 
 ## Entries
 
@@ -27378,3 +27379,17 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   beyond chance), once the gaps are closed or meant, in the same landing as the test. Before it, one short run of the
   ordinary questions for the characters whose gaps were closed.
 - (METHOD) Two lines of the prompts had changed since the pack, the same in both wordings, so the comparison holds.
+
+### 1940. Where a mod's files lie: the program goes with the game, what the player made does not
+
+`2026-12-25` · DECIDED, METHOD · `#launcher` `#release` `#privacy` · refs: O269, S15.3.c
+
+- (DECIDED) O269 first put everything into the game's folder, the player's files too. Built and tested, it needed a move
+  of the old files with a check of each, a write check, three errors of its own, a warning that whoever deletes the
+  game's folder deletes the memories, and later a lock on the keys. The owner thought that warning through the same
+  evening and took the player's files back to AppData. All of it went, and nothing of it had left the repository.
+- (METHOD) A list of precautions around one choice is a sign about the choice. The message to the owner had this one as
+  something to remember ("before you delete the folder, keep a copy"), not as what the choice costs, with the other
+  way beside it. Such a sentence belongs before the building, as a question.
+- (FACT) Under Wine a program takes Wine's own library before one of the same name beside it, whatever the program's
+  rule says. So no stand-in case can show `/DEPENDENTLOADFLAG` at work; the packer reads the flag out of each program.
