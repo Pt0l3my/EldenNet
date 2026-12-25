@@ -2,7 +2,7 @@
 #include <map>
 #include <random>
 
-#include "doctest/doctest.h"
+#include <doctest.h>
 #include "en/shell/archive.hpp"
 #include "lzma_check.hpp"
 
