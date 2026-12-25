@@ -1430,6 +1430,9 @@ Waiting in part for our own engine's design (O84): see §7.8's deferred list.
 
 Input target ≤ 2,800 tokens, hard cap 3,500, `max_tokens` 140. The caps sum to 3,460 (block 4 carries a profile's `instructions`); a typical mid-game prompt is about 2,525. The cached prefix is ≤ 1,460 tokens. Trim in this order: oldest history, lowest-weight keepsakes (never the protected one), lowest-priority topic entries, nearby others; blocks 1–5b are never trimmed, nor are block 7's since-line (≤ 55 tokens) and reaction cue (≤ 35). Earlier turns stay in history as bare dialogue, so it stays byte-stable. A world change re-renders block 5b at the next turn, as a stage change does (NPC §3.2).
 
+*Since 2026-12-25 (O254):* the prompt opens with who the person is: blocks 2, 3 and 4 stand before block 1, and only the
+two breakpoints after blocks 5 and 5b are left. The blocks keep their numbers.
+
 *Since 2026-12-06 (O204; WHY§1054):* block 7 at ≤ 1,000 tokens for now, the target 3,520 and the hard cap 4,220; the
 caps sum to 4,210 (NPC §7.3). On the pilot's packs block 7 is 177 to 274 tokens on average and at most 503
 (WHY§1060). The server's context is the player's to set (O205); trimming back waits until there is an alpha. *Since
@@ -2956,4 +2959,10 @@ table.
 | [O250](../DECISIONS.md#o250) | What is worth the owner's play: every kind of fighter measured for lines of the game's own? | No: common fighters never talk, and count as silent. Look where the people with a voice appear and can meet the player; no step of a job longer than two minutes | Decided 2026-12-24 |
 | [O251](../DECISIONS.md#o251) | Do the teachers' lists go in, though their trial missed one bar? | Yes (recommended) | Decided 2026-12-24 |
 | [O252](../DECISIONS.md#o252) | Who else may be heard without a body, as the two companions are? | The one carried in her ashes and the one in her stone (recommended); the second takes in nothing but what is said to her | Decided 2026-12-25 |
+| [O253](../DECISIONS.md#o253) | Does the chat box stay after a line is sent, and when does a reply stand in it? | It goes with the line, and the talk key brings it back; in an open box the reply stands as soon as its first subtitle does | Decided 2026-12-25 |
+| [O254](../DECISIONS.md#o254) | Should a prompt open with who the person is, rather than with the frame all share? | Yes, by name, in every prompt a person's lines are written from | Decided 2026-12-25 |
+| [O255](../DECISIONS.md#o255) | May the chat box open with nobody at hand? | Yes: whoever hears the line answers, picked when it is sent | Decided 2026-12-25 |
+| [O256](../DECISIONS.md#o256) | May a person tell the game's own lines, in order and in their own words? | Yes, a setting, off at first; how the game itself is moved on is asked once that works | Decided 2026-12-25; the second step open |
+| [O257](../DECISIONS.md#o257) | What is said above the speaker's head, with a size and a height? | Yes, as Floating Text, for replies too | Decided 2026-12-25 |
+| [O258](../DECISIONS.md#o258) | All logs of a session in one download? | Yes, a button on System › Logs, one `.7z`, on this PC only | Decided 2026-12-25 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

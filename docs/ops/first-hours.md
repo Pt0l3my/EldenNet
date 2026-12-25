@@ -4,15 +4,22 @@ A sheet for the first build that talks, in the order you meet things. It says wh
 do, what should happen, and what is worth writing down. Nothing here needs more than a keyboard and a mouse. What can be
 tested without the game is tested; this is the rest, which only the real game can show.
 
-It comes as `EldenNet-Play.zip`, with its own README on how to install it. This is the fifth build you get
-(0.1.0-play.6; **System › Status** shows the version). Delete the old EldenNet folder and unpack this one in its place:
+It comes as `EldenNet-Play.zip`, with its own README on how to install it. This is the sixth build you get
+(0.1.0-play.7; **System › Status** shows the version). Delete the old EldenNet folder and unpack this one in its place:
 your settings, memories and logs lie elsewhere and stay, and the launcher puts the newer GraceUI into the game's folder.
 
-**What is new in this one: they speak first.** Walk up to somebody and wait: after a few seconds in which the game itself
-says nothing, they greet you. The soldiers of the first castle shout in a fight, and answer when you call to them: in the
-last build EldenNet didn't take those of the camps and roads for foes at all. The people at the Roundtable Hold, and
-those beside a travelling merchant, speak first too: before, anybody quiet nearby kept them silent. And Roderika answers
-you at the Stormhill Shack.
+**What is new in this one, all from your own evening with play.6:**
+
+- **B and Tab are the game's again wherever you don't walk about.** A new character's name can have a B in it. EldenNet
+  has its keys only in the world; on the name screen, in the game's menus, on the map, in shops and while it loads the
+  game gets them.
+- **Enter sends your line and the chat box goes.** The answer comes as subtitles. **B** brings the box back, with all
+  that was said. If you would rather keep it open: **Settings › Interface › Keep the box open after sending**.
+- **An answer stands in the box and in the subtitles at once**, as soon as it has come. It no longer goes away first.
+- **It no longer goes quiet for five seconds now and then.** That is what kept B from opening three times beside Kalé, and
+  lost the last line you wrote to him.
+- **Every prompt opens with who the person is, by name.** Look at any call in **AI › Payloads**.
+- **A greeting no longer waits behind fight lines** that are being written ahead on your own server.
 
 **What it can't do yet:** soldiers of other lords, bandits and beasts say nothing, and nobody chats in a quiet camp: we
 still have to read from your game who is asleep. The characters only talk; they do nothing else.
@@ -25,6 +32,9 @@ still have to read from your game who is asleep. The characters only talk; they 
 - A new character shows the most: people greet a stranger there. A character far into the game shows whether they know
   how the land stands. One evening with each is better than two with one.
 - Write one line per thing that struck you, with the time on the clock. The time is enough for us to find the rest.
+- If the chat box and the subtitles look pale, with grey words on a milky ground: press F5, open GraceUI's own page
+  **Menu**, section **Screen**, and set **HDR** to **Off**. GraceUI takes the picture for HDR where it isn't; the next
+  GraceUI asks the game itself.
 - To send it back: **Tools › Bug report** makes the report. Its page says what is in it before you save it.
 - To send the logs too: **System › Logs › Open the logs folder**, and send `eldennet.log` and `launcher.log`. Without the
   menu, press the Windows key and R, type `%APPDATA%\EldenNet\logs` and press Enter. They hold no key and nothing that
@@ -45,6 +55,7 @@ version characters only talk) and **Memory**.
 | Add a second one, such as Memory-provider, if you want one. The same address may be used again under another name | It stands in the list and does nothing yet | A refusal, with its words |
 | Under **Who does what**, choose Memory-provider for **Memory** | It is taken at once, with nothing else asked | A row that goes back by itself |
 | Only if you like: under **Advanced** there, type a name for a job's model | The logs and **AI › Payloads** show the job's calls under that name. Left empty it is the job's own title, such as `dialogue` | |
+| If you give each job a provider of its own on a proxy: leave temperature, top-p and top-k unset there for **Memory** and **Target selector**, and thinking off | EldenNet asks for a cool head for those two and a warmer one for fight lines. A provider's own settings go over that, and memories then come out freer than they should | |
 | Press **Try every job** | Four lines, each with its time. Actions has none. A server that answers only to the names of its own models gets the right one by itself | The words of a line that fails |
 
 ## Who, where, and how to get there
@@ -75,6 +86,7 @@ Each step below names the person. This is where they stand, by the names on the 
 | Move the mouse in the menu | One cursor, the menu's own: the game's is gone while the menu is open | Two cursors, or a game that follows the mouse |
 | Press Alt and Tab with the menu open | The menu stays drawn in the game's window, so a screenshot shows it | A menu that goes, or keys that do nothing once you are back |
 | Load your character, open the menu and look at the lamp | "Ready to talk" some seconds into the world, once a model is set up | "Still waiting": a part of the game can't be read. Send the logs, they name it |
+| Make a new character and give it a name with a **B** in it | The letter is typed. No chat box opens | Any key that still doesn't reach the game, and on which screen |
 | Finish the setup, with the self-test | A verdict on your model's speed | The verdict |
 | Play on as you would, and fight something | The game feels as it did before | Any hitch, and what was on screen |
 | Look at **System › Performance** | EldenNet's own tasks stand within their budgets | A task marked over its budget |
@@ -88,7 +100,8 @@ the one to take your time with.
 |---|---|---|
 | New character, at The First Step: walk up to Varré, press **B** and ask him where you should go | He points you along the light of grace, to Stormveil Castle | Any other counsel |
 | At the Church of Elleh: walk up to Kalé | A hint shows the talk key within a few seconds | How long it took, and how close you were |
-| Press **B**, ask him something, press Enter | The first words within about two seconds, three at most | An answer that felt slow |
+| Press **B**, ask him something, press Enter | The box goes, and the first words come as subtitles within about two seconds, three at most | An answer that felt slow; a box that stays |
+| Press **B** again while he is still speaking | The box is back, and his whole answer stands in it already | An answer that is missing there, or that comes only when the subtitles have ended |
 | Ask what he sells, then about the road | An answer from the land, short, in his own voice | Words nobody there would use; a thing he can't know |
 | Ask him: "What is that howling in the woods?" (you need not have heard it) | He tells you of somebody who howls in the Mistwood, and how to call him down | Whether you would have known where to go. It is Mistwood Ruins, in the wood in east Limgrave; nearest grace Mistwood Outskirts |
 | Ask him of a name and misspell it, such as "storm veil" or "godrik" | He takes it for the name you meant: Stormveil, Godrick | A name he took for another |
@@ -96,7 +109,7 @@ the one to take your time with.
 | Go off a good way, come back, stop three or four steps from Kalé and say nothing. Wait ten seconds | He greets you first, in one short line at the foot of the screen | Nothing said after a minute; a line over one of the game's own; the same greeting twice |
 | Answer him within ten seconds with **B** | The talk goes on from his line | An answer that knows nothing of it |
 | Ride or run past him without stopping | He says nothing, or his line comes while you are still near | A line that comes when you have long gone |
-| Walk away in the middle | The talk ends by itself | A box that stays |
+| Walk away in the middle, with the box open | The talk ends by itself and the box goes | A box that stays |
 | Come back to Kalé later and ask what you spoke of | He remembers, roughly | A memory of what never happened |
 | Once you have taken Melina's offer at Gatefront: stand by any grace with nobody near and press **B** | She answers there, and knows that you agreed | An offer she makes a second time |
 

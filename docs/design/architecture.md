@@ -957,6 +957,10 @@ clean        = session_ok && anticheat_ok && coop_mod_ok && (solo_world if in_wo
 - *2026-12-19 (WHY§1359):* the gate still closes at once on a `gap` snapshot and reopens only after its 5,000 ms. It
   remembers a closure caused by a gap alone (every other clause clean) until it opens or another clause fails, and
   the conversation holds through it for up to 10 s instead of ending (NPC §5.8); nothing is sent while it is closed.
+- *2026-12-25 (WHY§1840):* a `gap` snapshot counts as not clean only when more than 1,000 ms (`kGateMaxGapMs`) went
+  unseen before it. One that follows sooner is judged on what it says itself, by every other clause: it is whole, and
+  company that came in the moment not seen closes the gate on it. The owner's first long session had lost one reading
+  in 458, and each had shut the gate for 5 s.
 
 ### 5.2 Effects of a false gate
 

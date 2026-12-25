@@ -1839,6 +1839,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1814 | 2026-12-25 | Two who are heard without a body: whose word to trust on where they are | FACT, DECIDED | `#characters` `#schedule` |
 | 1815 | 2026-12-25 | No voice is invented yet: great foes and called allies without one stay silent, and a question that asked too much | DECIDED, FACT, METHOD | `#bosses` `#voice` `#barks` `#process` |
 | 1816 | 2026-12-25 | The talk key was the game's nowhere, not even where a character is named | FACT | `#overlay` `#input` `#ownertest` `#method` |
+| 1817 | 2026-12-25 | Three bodies stood where nobody of ours was, and one stage on the wrong ground | FACT | `#identity` `#content` `#method` |
+| 1818 | 2026-12-25 | The chat box and the subtitles show a reply together, and the box goes with the line sent | DECIDED, FACT | `#overlay` `#conversation` `#ownertest` |
+| 1819 | 2026-12-25 | Every prompt in a character's voice opens with the person, by name | DECIDED, FACT | `#prompt` `#ownertest` |
+| 1840 | 2026-12-25 | One lost reading shut EldenNet for five seconds, thirty-four times in an evening | FACT, DECIDED | `#gate` `#ownertest` `#conversation` |
+| 1841 | 2026-12-25 | A greeting waited behind fight lines written ahead | FACT, DECIDED | `#barks` `#pools` `#ownertest` |
 
 ## Entries
 
@@ -25749,3 +25754,90 @@ ARCH §8.4
 - (METHOD) S11.2.cf stood as done with "unused until the menu state is confirmed" in its last sentence. A part that is
   done but waits to be used gets a part of its own for the use, marked waiting on what it needs, or nobody meets it
   again when that comes.
+
+### 1817. Three bodies stood where nobody of ours was, and one stage on the wrong ground
+
+`2026-12-25` · FACT · `#identity` `#content` `#method` · refs: S14.1.y, NPC§2.1, WHY§1801, WHY§1813
+
+- The walk of S14.1.y takes every body of the script reading's list of appearances, one by one: the Tarnished walks up
+  to it at the step that brings it out, with the people who stand around it. Most speak first. The silent ones were
+  gone through by what held them.
+- **Three rows were somebody's only at other stages.** A row may be bound between two stages of its person. One ended
+  before a stage that was put in later, on the same ground; one began five stages late; one was held for the fight in a
+  cave, and the game brings that body out at a much later ambush there. Each stood in the game with a voice and was
+  nobody to us. Mended in `identity/personas.toml`.
+- **One stage had the wrong ground.** The game puts one of them on the volcano at the step before the one our stage
+  reads, for a Tarnished who never freed him from his second hole. There he was mute, held by his stage's own region.
+  The stage now reads that step too, when the Tarnished stands on that ground.
+- **Kept from coming back.** `tests/knowledge/bodies.toml` says for 101 cases which step brings each out, or why none
+  does, and `tools/bindings/check.py` holds every bound row against it: the row has to be theirs at the first stage that
+  reads the step. Against the files as they were it names the three, and nothing else. `test_step_grounds.cpp` now
+  stands on each ground of a step in turn, since a stage may ask where the Tarnished is.
+- **The rest were right, or the walk's own doing:** asleep, dead or mad by their stage; foes beside them; plain bodies
+  without a talk. At the Roundtable four were silent because the walk had put an invader's body there, which in play
+  comes only when called.
+
+### 1818. The chat box and the subtitles show a reply together, and the box goes with the line sent
+
+`2026-12-25` · DECIDED, FACT · `#overlay` `#conversation` `#ownertest` · refs: O253, O218, NPC§5.1, NPC§5.8, NPC§10.1, PAGES§4.6.5
+
+- The owner, on play.6: "when an NPC responds, it will first show normal subtitles, and then those subtitles disappear
+  for a few seconds then reappear inside chatbox. The subtitles and chatbox text both should arrive immediately when the
+  payload is received." And: "when entering a text in chatbox, make the chatbox disappear and show the subs."
+- (FACT) Nothing was broken: proposal 0012 §3.3 let a reply join the box only once its last page had ended, so that the
+  box never told more than the subtitles had. In play that reads as a line that is lost and comes back.
+- (DECIDED, by O253) An open box has the whole reply on the frame its first page shows, and through a line of the
+  game's own that holds the pages back. The subtitles keep their pages and times. Enter closes the box; the talk goes
+  on, and the talk key brings the box back with all that was said. `chat.stay` keeps it open for who wants that.
+- **What "shown" means now.** Memory and the next prompt still read only what the Tarnished was shown (commit on
+  display). With the box open that is the whole reply; with it closed, the pages that came up. A reply cut off after
+  its box showed it whole is not a cut-off reply.
+
+### 1819. Every prompt in a character's voice opens with the person, by name
+
+`2026-12-25` · DECIDED, FACT · `#prompt` `#ownertest` · refs: O254, NPC§7.8, NPC§9.5, MEM§12.6
+
+- The owner, with a payload on the screen: "I think it would be better if the prompts started with who the NPC is instead
+  of a paragraph stating generic things. it should start with who they are right at the top (with their name)."
+- The order was the prefix cache's: the frame, alike for everybody, stood first so that a provider with a cache reads it
+  once for all. The blocks are now who they are, what they keep to themselves, their voice, then the frame, the
+  contract and the rest as before (`kPromptOrder`). The prepared lines' and call-outs' frame opens with the speaker too.
+- (FACT) The cost: about 300 tokens more read afresh when the Tarnished turns from one person to another. Within one talk
+  nothing changes: the same head stands before every line of it. On the owner's own servers the reply still began
+  after 0.3 to 0.5 s, so nothing was measured that would speak against it.
+
+### 1840. One lost reading shut EldenNet for five seconds, thirty-four times in an evening
+
+`2026-12-25` · FACT, DECIDED · `#gate` `#ownertest` `#conversation` · refs: ARCH§5.1, ARCH§6.5, WHY§1352, WHY§1359, S14.1.q, C4
+
+- (FACT, the owner's session of play.6, 36 minutes, 26 of them in the world) 21,519 readings of the game were good and 47
+  were lost, one in 458: a list that changed while it was read, three times running. Each marks the next reading `gap`,
+  and the gate took that for company. It shut 33 times in the world, opened 5.1 s later each time, and found nobody.
+- (FACT) What it did to the player: the talk key answered "not ready" three times beside a merchant; subtitles went and
+  came back; a greeting and two batches of prepared lines were lost. And one line of 136 letters was held, sent on the
+  step that opened the gate, and refused by our own model client, which heard of the opening a wake later. Its answer
+  never came. The owner's proxy saw nothing for five minutes and its keeper wrote that the mod's log would tell: it did.
+- (FACT) The rule gave nothing for its price. The mark stands on the reading after the lost one, which is whole and says
+  itself whether the Tarnished is alone. Company that came in the moment not seen is there in it, and shuts the gate on
+  it, on the very step on which the mark did.
+- (DECIDED, Engine; amends 1352 and 1359) A lost reading counts only when more than 1,000 ms went unseen
+  (`kGateMaxGapMs`, the bound the hold already had). Every other clause is asked of every reading as before, so C4
+  stands: dormant within one reading. Company that comes and goes inside one second would go unseen, as it did before.
+- (DECIDED) The client hears of the gate in the core's own step, as Engine Support had built it for the starts that
+  fail.
+- (METHOD) 1352 kept the rule since a gap "is a stall of the test machine rather than a fault". A count from a real
+  session was missing, and the log has had it since the readings' line: a bound that shuts something for the player gets
+  its count read from the first real log that has one.
+
+### 1841. A greeting waited behind fight lines written ahead
+
+`2026-12-25` · FACT, DECIDED · `#barks` `#pools` `#ownertest` · refs: NPC§9.5, S13.2.a, WHY§1840
+
+- (FACT) Nine batches of prepared lines went out within 17 s as the owner walked up to the merchant. All jobs of theirs
+  run on one server with one place, and his greeting began after 1.7 s in place of 0.3 s. Prepared lines gave way to a
+  conversation on a local model, never to a line somebody means to say.
+- (DECIDED) They give way to both now, and to a call-out's answer: the batch in flight is cancelled, given back and
+  asked for again at the next calm. On a cloud service nothing changes.
+- (FACT, the same report, on the owner's proxy) A provider's own sampler settings go over what a request asks for: a
+  memory is asked at 0.3 and written at 0.8, a choice of who answers is asked at 0 and drawn at 0.8. We can't see it
+  from here. The owner is told: Memory and Target selector want providers with no samplers set.

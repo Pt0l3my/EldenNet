@@ -38,7 +38,7 @@ slug 024a612a-24db-41f3-b91d-c0b13685df61).
 
 # EldenNet's roadmap
 
-- updated: 2026-12-23
+- updated: 2026-12-25
 - refs: DESIGN§0, DESIGN§16, DESIGN§19, GraceUI:DESIGN§0, GraceUI:DESIGN§10, CLAUDE
 
 EldenNet is an LLM-driven NPC framework for Elden Ring, based on SkyrimNet with its author's
@@ -3469,19 +3469,25 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     4f2ae47e, GraceUI 0.2.168) went out when the owner asked for a test, with its seven packed cases passed and the last
     part of its whole check still running. Beside the owner's upscaler the menu no longer ends the game, but it
     doesn't show there; the mend is GraceUI's, in its next version.
+    Later (2026-12-25): the owner's session with play.6, 36 minutes: dialogue, combat and memory worked. Its logs and
+    the owner's words gave play.7: the talk key left to the game outside the world (WHY§1816), the box and the
+    subtitles together (O253), prompts that open with the person (O254), and a gate that a single lost reading no
+    longer shuts (WHY§1840).
 
 ### S11.6 The owner's first test of the package
 
 - needs: S11.5
-- S11.6.a The start waits for the game's objects, and the log says when each came [active]
+- S11.6.a The start waits for the game's objects, and the log says when each came [done]
   - refs: ARCH§6.7, WHY§1725, WHY§1726, WHY§1728, WHY§1733
   - gives: the owner's fourth point: "Eldennet states that it couldn't confirm "offline solo session"". Built
     2026-12-24 with its own case of the fake game, which now can begin as the real game does, and mended again after
     Quarry's independent read. The owner has it since the same day in the third package; the second would have stayed
-    silent. Done once the owner's own log shows a talk.
-- b The logs' folder opened from System › Logs, and named in the guide and the sheet [active]
+    silent. Done once the owner's own log shows a talk:
+    play.6's does, with 15 lines and 14 answers (2026-12-25).
+- b The logs' folder opened from System › Logs, and named in the guide and the sheet [done]
   - refs: PAGES§4.6.7, WHY§1727
   - gives: the fifth point: "where are the logs??? how do I share logs?".
+    Later (2026-12-25): still too long a way. A download of all of them is part e.
 - c The game's own cursor stays put and hidden under the menu; the menu stays drawn when the game's window loses the
     focus [active]
   - refs: WHY§1725
@@ -3498,6 +3504,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Models and Self-test, on GraceUI 0.2.165; an address taken as pasted; servers on this PC found by themselves with
     their loaded model; Try every job, a line each; the player's own servers before a paid service; and a server that
     refuses a title is given a name by itself.
+    Later (2026-12-25): the owner's play.6 ran on four providers of their own, one a job, and every job answered.
+- e All logs of a session in one download from System › Logs, as a `.7z` [next]
+  - refs: O258, PAGES§4.6.7
+  - gives: the owner's wish of 2026-12-25. GraceUI's server hands the browser a file of a mod's, on this PC only; EldenNet
+    writes the archive. The page says first that requests and replies hold what was said, and that no key is in it.
 
 ## S12 v0.3 Remembrance
 
@@ -3930,6 +3941,18 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     for a second after its last sign. To set by the game: the 5 s, by how long its own lines take to begin (S10.1.m).
     Later (2026-12-24, engine 2d7b0afb; WHY§1748): S3's observer has passed, so characters speak first in the game from
     the package after 0.1.0-play.5 on. To watch in the owner's play: how often, and whether ever over the game's own.
+- r The chat box opens with nobody at hand, and the line finds its listener when it is sent [next]
+  - refs: O255, O97, NPC§5.1, NPC§5.2
+  - gives: the owner's wish of 2026-12-25, for the package after 0.1.0-play.7.
+- s Floating Text: replies and lines people start above the speaker's head, with a size and a height [next]
+  - refs: O257, NPC§10.3
+  - gives: the owner's wish of 2026-12-25; it takes the place of the floating labels of S13.2.a's third slice.
+- t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written
+  - refs: O256, O195, O212, WHY§1571
+  - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
+    flags the player's own game holds; its text, read there and never kept; a block of the prompt that hands on the
+    next one's sense; a line the game has spoken itself counted as told. The second step, the game's own talk moved on
+    with the chat, goes to the owner once this one works.
 
 ### S13.3 GraceUI 0.4
 

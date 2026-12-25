@@ -6020,3 +6020,127 @@ one another. Their stages, words and silences are Lore's sheet
   own in place of the persona's; the words are Lore's sheet (B97, section 8), few and broken, as the game has her.
 
 **Follows from.** O242, O243, O250; docs/proposals/0016-companions-without-a-body.md.
+
+## O253
+
+**The chat box goes with the line, and shows a reply with its subtitles** · *2026-12-25 · Decided by the owner*
+
+**Question.** Two of the owner's findings from the first real talks (play.6). The box stayed open over the picture after a
+line was sent. And a reply showed as subtitles, was gone, and only then stood in the box: proposal 0012 §3.3 had it join
+the history when its pages end, so that the same line was never on the screen twice.
+
+**Decision.** Enter sends the line and the box goes; the reply comes as subtitles, and the talk key brings the box back on
+the same talk. In an open box the whole reply that has come stands in the history on the frame that shows its first
+subtitle.
+
+**Owner's words.** "when entering a text in chatbox, make the chatbox disappear and show the subs. the chatbox should draw
+back after entering a text." "also I noticed that when an NPC responds, it will first show normal subtitles, and then
+those subtitles disappear for a few seconds then reappear inside chatbox. The subtitles and chatbox text both should
+arrive immediately when the payload is received." (2026-12-25)
+
+**What it changes.** `chat.stay`, off, keeps the box open after a line for a player who wants that. What an open box has
+shown counts as said and heard at once, for the memories and the next prompt; with the box away the subtitles count, page
+by page, as before. A line of the game's own hides our subtitles for its time, never the box's text. The line may stand
+on the screen twice while its subtitles run, which this decision accepts over proposal 0012 §3.3.
+
+**Follows from.** O218; NPC §5.1, §8.7, §10.1; WHY§1818.
+
+## O254
+
+**A prompt opens with who the person is** · *2026-12-25 · Decided by the owner*
+
+**Question.** Every prompt opened with the frame that all persons share (how people speak here), and only then said who
+speaks. The order kept one start for all, which a provider may keep between two people. Should it open with the person?
+
+**Decision.** Yes, by name, in every prompt a person's lines are written from.
+
+**Owner's words.** "I think it would be better if the prompts started with who the NPC is instead of a paragraph stating
+generic things. it should start with who they are right at the top (with their name)." (2026-12-25)
+
+**What it changes.** Blocks 2, 3 and 4 (who they are, within, their voice) stand before block 1 in the dialogue prompt and
+in the lines spoken unasked; the blocks keep their numbers. Block 2 loses its heading, so that the first words are "You are"
+and the name; block 1 gets one ("How people speak here"). The prepared lines' prompts and a called fighter's answer open with
+"Who speaks" and the card, then the rules of the lines. The journal's and the record's prompts open with the name already.
+Two people's prompts share no start any more, some 300 tokens: a server that keeps one start at a time reads those again when
+the person changes, which it did for the rest of the prompt in any case.
+
+**Follows from.** O36; NPC §3.3, §7.3, §7.8, §9.5; WHY§1819.
+
+## O255
+
+**The chat box opens with nobody at hand** · *2026-12-25 · Decided by the owner*
+
+**Question.** The talk key opens the chat box only once somebody is chosen: the one at hand, or nobody. In the owner's first
+long session it was pressed 21 times with nobody near enough, and nothing came but a hint.
+
+**Decision.** The key opens the box wherever talk is possible at all. The line is chosen a listener when it is sent, not
+when the box opens.
+
+**Owner's words.** "also, allow text entry without a target (I assume that's not allowed yet due to no target selector
+implemented to select free text target?)" (2026-12-25)
+
+**What it changes.** The line goes to those in hearing: one of them answers without a call; of several, the target
+selector's call picks (O97). With nobody in hearing the box says so, and the line stays in it. Who may answer stays as it
+is (O217, O249).
+
+**Follows from.** O97, O218, O253; NPC §5.1, §5.2.
+
+## O256
+
+**The game's own lines, in order and in the person's own words** · *2026-12-25 · Decided by the owner; how the game itself
+is moved on comes back to them*
+
+**Question.** What a person has to say in the game comes in a fixed order, one press of the game's talk key after another.
+Can the person tell it in the chat, in their own words, so that a talk with them moves the game's lines on?
+
+**Decision.** Yes, as a setting, off at first, in two steps. **First**, the person knows which lines of the game's come next
+and tells what they say, in order, in their own words; a line that the game has spoken itself counts as told. Nothing
+is written to the game, and its own talk still moves a quest on. **Then** the game's own talk moves on with the chat.
+That asks for something EldenNet does not do today, and its way goes to the owner once the first step works.
+
+**Owner's words.** "can you also add setting to detect the NPCs lines by order and allow the NPC to speak those in their own
+word, essentially progressing the game's lines." (2026-12-25)
+
+**For the second step.** (a) EldenNet presses the game's own talk key and skips the lines the person has told, so that the
+game does its own bookkeeping; (b) EldenNet writes the game's flags itself. (a) is recommended when it is asked: (b) would
+be the first write into the game, on numbers that research may have wrong, in a save that keeps them.
+
+**What it changes.** The lines are read at run time from the player's own install and never carried: not in a file of ours,
+a log, a report or a message (WHY§1571). R2 of DESIGN §2.6 holds for the first step.
+
+**Follows from.** O31, O32, O41, O51, O195, O212.
+
+## O257
+
+**Floating Text: what is said, above the head of who says it** · *2026-12-25 · Decided by the owner*
+
+**Question.** Floating labels show only what people start by themselves, two at a time, in one size. The owner uses a mod for
+another game that puts every subtitle over the speaker's head.
+
+**Decision.** Built as asked, under the name Floating Text: replies and lines people start, above the speaker's head, with a
+size and a height of the player's choice.
+
+**Owner's words.** "can you add feature to make subtitles appear on top of NPC heads (and settings to adjust size and height
+(vertical position) of text, call this (Floating Text)." (2026-12-25, relayed by the GraceUI session)
+
+**What it changes.** It takes the place of Floating labels on Voice › Text and subtitles. When the speaker is off the
+screen, too far off or has no body, the text stands at the foot of the screen as today. Nothing of either mod is used.
+
+**Follows from.** NPC §10.3.
+
+## O258
+
+**All logs of a session in one download** · *2026-12-25 · Decided by the owner*
+
+**Question.** The logs lie in a folder that has to be found, packed and sent by hand.
+
+**Decision.** A button on System › Logs hands them to the browser as one `.7z` file.
+
+**Owner's words.** "can you implement a download session logs for EldenNet in the UI? with a click the user could download
+from browser all the logs compressed in 7z format." (2026-12-25)
+
+**What it changes.** The page says before the click what is in the file: the requests and replies hold what was said, no log
+holds a key. On this PC only, as every file the pages hand out. GraceUI's server learns to hand over a file of a mod's,
+and EldenNet to write the archive.
+
+**Follows from.** O183, O240; GraceUI's D263.

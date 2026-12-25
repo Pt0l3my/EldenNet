@@ -1790,6 +1790,11 @@ world played alone, with the HUD up. At the title, where a character is named, o
 menus, a shop and the map, and in multiplayer, they are paused (GraceUI's D280) and the game gets them, the pad's chord
 too. The player's bindings stay, and GraceUI's Hotkeys page says that they are paused.
 
+*2026-12-25, O253 (WHY§1818):* the box goes with the line it sends, and the reply comes as subtitles. The talk stays open
+without it: the hint shows the talk key once nothing is said or on its way, the key brings the box back on the same talk,
+and an idle talk ends as before. `chat.stay` (off) keeps the box. A box that goes hands the keyboard and the mouse back to
+the game with the line.
+
 *2026-12-24 (engine 2d7b0afb, WHY§1738):* when another window comes in front, the box stays on the screen with its words and
 holds neither keyboard nor mouse; back in the game it has both again. Danger, a loading screen and another holder still
 close it, its draft kept.
@@ -2265,6 +2270,11 @@ waits until EldenNet has an alpha (O204's later note).
 *Since 2026-12-23 (O109 (b); WHY§1618):* a player's `instructions` have 70 tokens of their own. Where they stand, block
 4's cap is 300, the target 3,590 and the hard cap 4,290; a shipped voice is still held to 230 without them (PL9).
 
+*Since 2026-12-25 (O254; WHY§1819):* the prompt opens with who the person is, by name. The blocks stand in the order 2, 3,
+4, 1, 5, 5b, then 6 to 11, and keep their numbers. Block 2 has no heading, so that the first words are "You are" and the
+name; block 1 is headed "How people speak here:" and its first sentence no longer says "you are a person". Cache A is gone:
+the breakpoints are the one after block 5 and B after 5b. The skeleton below shows the order before it.
+
 **Skeleton** (section labels are ours and end in a colon; `[…]` lines are message markers; `{{ }}` marks fields):
 
 ```text
@@ -2617,6 +2627,11 @@ en-proto's `UiModel` and `UiEvent`, and a page carries its kind (only a Speech p
 `PageShown` names the first frame submitted to GraceUI, never transparent, its time on T6's clock (item 1). v0.2 has
 no store: item 5's commit goes in the same step to the event log kept in memory behind the store's interface, and the
 WAL transaction per page comes with the store in v0.3.
+
+*Since 2026-12-25 (O253; WHY§1818):* what an open box shows is shown. Once a reply's first page has its ack, all of the
+reply that has come is committed in one step, and what comes later as it comes, each word once; a page's own ack then adds
+nothing. A reply that arrives while the game's own line holds the pages is committed so without a page. With the box
+away, or with the subtitles in the history strip, items 1 to 3 hold unchanged.
 
 ---
 
@@ -2972,7 +2987,7 @@ second try's reminder says why. `answer`, `status_warn` and `status_plea` speak 
 **Idle serving fallback:** `{r}:{t}:{w}` → `{r}:{t}:-` → `{r}:-:-` → seeds. This is safe because validation rejects time or weather words in any key whose bucket is `-`.
 
 **Generation:**
-- **When:** lazily, on a card variant's first sighting, at a calm moment (resting, or 60 s without a combat signal). Never in a boss fight, never while a local model is serving dialogue (DESIGN §9.3), and never while a conversation is open on a local provider.
+- **When:** lazily, on a card variant's first sighting, at a calm moment (resting, or 60 s without a combat signal). Never in a boss fight, never while a local model is serving dialogue (DESIGN §9.3), and never while a conversation is open on a local provider. *Since 2026-12-25 (WHY§1841):* nor while a line of a person's own accord or a call-out's answer is awaited from one; a batch in flight then gives way, as to a conversation.
 - **Order:** the seen variant's combat triggers for `vs:tarnished`; `vs:other` once an NPC-pair fight with that card is first seen; an `answer` key once its answered key exists; status keys once S8 passes; then `idle/{region}:-:-`, then the exact current idle context once weather is verified. The limits are unchanged.
 - **Limits:** one `bark_pool` job in flight; `pools.max_jobs_per_session = 60` (0 turns pools off); the wizard's optional pre-bake covers the 6 shipped cards; the wizard warns against `:free` models.
 - **Failure:** retry once, then mark the key `failed` with a 1 h backoff. Seeds keep serving.
@@ -3356,7 +3371,8 @@ WHY§1297), with the edge `#C8B27A` α 0.35. A history row is a 52 px column for
 `#ADA799`), the speaker's and the listener's names, "Speaker › Listener" (Noto Sans SemiBold 17 px: gold for an NPC,
 `#9DB4C7` for "You"; the "›" (U+203A) in Noto Sans Regular `#ADA799` with 5 px each side, O218 (g)) and the words (EB Garamond 20 px
 on 28 px rows; the Tarnished's in italic `#B4AE9F`); EldenNet's own notes are italic `#ADA799` with no name. It holds
-the last 200 committed lines of the playthrough's conversations, a reply joining it when its pages end, and fades its
+the last 200 committed lines of the playthrough's conversations, a reply joining it when its pages end (since
+2026-12-25, O253: whole, on the frame that shows its first page), and fades its
 top 44 px while older lines lie above. The lower third keeps its place unless the box would cover it, then stands 16 px
 above the box (or below it when there is no room above). Width, rows, text size, the ground's opacity and the times are
 settings with one home (Settings > Interface > Chat box, PAGES), applied while the box is open. Every text colour reads

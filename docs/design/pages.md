@@ -238,6 +238,9 @@ size scales everything in the box (Small 0.9, Medium 1, Large 1.2), its rows and
 "Reset place and size" (`chat.reset`) puts width and rows back and keeps the rest; `chat.place` and the gear's sheet
 come with the pointer part.
 
+*2026-12-25, O253:* a sixth key, `chat.stay` ("Keep the box open after sending", off): off, the box goes once a line is
+sent and the talk key brings it back; on, it stays until the player closes it.
+
 *2026-12-12, built (part 3b, WHY§1289):* `chat.place` is four keys of `settings.toml`'s `[chat]` table: `x` and `y`,
 the box's centre as fractions of the screen (0 to 1), and `attach_x` (free, left, centre, right) and `attach_y` (free,
 top, bottom), the edge or centre line it is attached to. The DLL writes them when the player lets go of the box,
