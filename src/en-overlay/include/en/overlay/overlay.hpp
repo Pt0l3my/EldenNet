@@ -82,6 +82,7 @@ enum class Outcome : std::uint8_t {
 
 struct Options {
   std::array<std::uint16_t, 3> version{};  // EldenNet's own
+  std::string_view label;                  // the same in full, a test build's number with it, for GraceUI's log (O263)
   bool view = false;                       // debug.panel: the F11 view, its panel, atlas and hotkey (PAGES SP8)
   bool mark = false;                       // the Mark's hotkey at once (else `register_mark` later)
   // EldenNet's space (D169): the views to register it for (GRACEUI_VIEW_GAME, GRACEUI_VIEW_BROWSER), or 0 for none. The
