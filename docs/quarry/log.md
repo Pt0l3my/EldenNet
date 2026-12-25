@@ -2389,7 +2389,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **`yura`:** 3627 waits for 7607 alone.
 - **`jerren`:** 3366 with the festival, 3367 with Radahn's fall, 3368 by his talk, 3369 by 1044369231, 3370 once Sellen is in her new body (9118 and 1034509256), with no body of his on any map, 3371 with 7608, 3372 after his last talk or if Sellen is dead.
 - **7601 and 7607 to 7612 LIKELY mark fights won against invaders or beside a summon:** 7601 `varre` beaten, 7607 the invader by the river (`yura`), 7608 Jerren's side and 7609 Sellen's, 7610 and 7611 `millicent`'s, 7612 the invasion that counts for `varre`.
-- **`fia` leaves the Hold in three ways:** after what her talk sets (11109015), as the forge burns, or with `d_hunter` dead. So she can go without the dagger. 4128 comes with the champions' fall, 4131 with `fortissax`'s.
+- **`fia` leaves the Hold in three ways:** after what her talk sets (11109015), as the forge burns, or with `d` dead (4043), once the festival is prepared or 3063 stands. So she can go without the dagger. 4128 comes with the champions' fall, 4131 with `fortissax`'s.
 - **`patches`, `varre`, `bernahl`, `kenneth`, `diallos`:** what their steps wait for bears out our stages. None is put back.
 
 ### y1.129 The voices without a body, and what brings Melina
