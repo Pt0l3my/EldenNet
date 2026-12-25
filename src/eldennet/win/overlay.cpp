@@ -60,6 +60,8 @@ struct OverlayLink {
   GraceUiStatus refused = GRACEUI_OK;
   GraceUiStatus page_refused = GRACEUI_OK;
   std::uint32_t plain_changes = 0;  // the surfaces' changes of Plain text logged (D268)
+  std::string_view page_at;         // Floating Text: where a page was last logged to be, and its state (literals)
+  std::string_view floating_state;
   std::uint32_t choice_shown = 0;   // the rollback choice's panel last logged as shown, by its id
   std::size_t choice_focus = 0;     // and its focus as last logged
   // The journey's pictures: each answer of capture's but ok and busy, and each end but ok, logged once a session.
@@ -81,6 +83,11 @@ static_assert(en::shell::kChatWidth.lo == en::overlay::surfaces::kBoxWidthPct.lo
               en::shell::kChatRows.hi == en::overlay::surfaces::kBoxRowsRange.hi &&
               en::shell::kChatOpacity.lo == en::overlay::surfaces::kBoxOpacityPct.lo &&
               en::shell::kChatOpacity.hi == en::overlay::surfaces::kBoxOpacityPct.hi);
+// Floating Text's are its own (floating.hpp, O257).
+static_assert(en::shell::kFloatingSize.lo == en::overlay::floating::kSizeMin &&
+              en::shell::kFloatingSize.hi == en::overlay::floating::kSizeMax &&
+              en::shell::kFloatingHeight.lo == en::overlay::floating::kHeightMin &&
+              en::shell::kFloatingHeight.hi == en::overlay::floating::kHeightMax);
 
 namespace {
 
@@ -264,6 +271,10 @@ en::overlay::surfaces::BoxStyle box_style(const en::shell::ChatBoxSettings& c) n
   return en::overlay::surfaces::clamped(b);
 }
 
+en::overlay::floating::Style floating_style(const en::shell::FloatingSettings& f) noexcept {
+  return en::overlay::floating::Style{f.size, f.height, f.name};
+}
+
 struct SpaceState {
   en::overlay::Space space;
   std::map<std::string, en::shell::SettingsEdit> edits;  // every edit of the session, by key
@@ -271,6 +282,7 @@ struct SpaceState {
   bool unwritten = false;
   std::uint64_t posted_ms = 0;  // when T11 was last given them
   en::shell::ChatBoxSettings chat;  // the chat box's settings: settings.toml's at the start, the pages' since
+  en::shell::FloatingSettings floating;  // Floating Text's, likewise
   en::shell::Settings file;  // settings.toml as last read (the defaults if it was refused), for what changes by hand
   bool file_read = false;    // whether it was ever read without a problem: a refused edit then keeps what it held
 };
@@ -297,6 +309,7 @@ SpaceState& space_state(const Shell& s) {
     sp.set_setup_done(s.settings.setup_done);
     sp.set_book_whole(s.settings.book_whole);
     g_space->chat = s.settings.chat;
+    g_space->floating = s.settings.floating;
   }
   return *g_space;
 }
@@ -540,6 +553,28 @@ bool chat_edit(en::shell::ChatBoxSettings& c, const en::shell::SettingsEdit& e) 
   return false;
 }
 
+// The same for one of Floating Text's settings (O257).
+bool floating_edit(en::shell::FloatingSettings& f, const en::shell::SettingsEdit& e) noexcept {
+  if (e.key == "floating.size") {
+    if (!e.is_number || e.number != std::floor(e.number) || e.number < en::shell::kFloatingSize.lo ||
+        e.number > en::shell::kFloatingSize.hi) {
+      return false;
+    }
+    f.size = static_cast<std::uint32_t>(e.number);
+    return true;
+  }
+  if (e.key == "floating.height") {
+    if (!e.is_number || !(e.number >= en::shell::kFloatingHeight.lo) || !(e.number <= en::shell::kFloatingHeight.hi)) {
+      return false;
+    }
+    f.height = static_cast<float>(e.number);
+    return true;
+  }
+  if (e.key != "floating.name" || e.is_number || e.is_text) return false;
+  f.name = e.flag;
+  return true;
+}
+
 // Proposal 0012 §3.9: the chat box's place, kept as the pages' settings are (D14: written once they have been quiet
 // for 300 ms): where the player left it, or its first place for Reset place and size. Its width and rows go to the page
 // too; the box takes all of it back through style() at the next tick.
@@ -647,6 +682,14 @@ bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool
   // space checked each against its description; anything else is neither applied nor written.
   if (e.key.rfind("chat.", 0) == 0) {
     if (!chat_edit(st.chat, e)) {
+      said("refused", LogLevel::Warn);
+      return false;
+    }
+    said("now");
+    return true;
+  }
+  if (e.key.rfind("floating.", 0) == 0) {  // Floating Text's (O257), likewise
+    if (!floating_edit(st.floating, e)) {
       said("refused", LogLevel::Warn);
       return false;
     }
@@ -866,6 +909,7 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     if (o->view_ready() && !o->view_bound()) log(Line("view").word("hotkey", "unbound"), LogLevel::Warn);
     auto* link = new OverlayLink();  // lives for the process (R14)
     link->overlay = o;
+    if (en::overlay::Surfaces* sf = o->surfaces()) sf->heads(&s.heads);  // before T6's first show
     if (std::wstring own = grace_folder(found.api.table()); !own.empty()) link->grace_logs = own + L"\\user";
     s.overlay.store(link, std::memory_order_release);
     SetEvent(s.wake);  // T6 shows what it has at once
@@ -1032,7 +1076,10 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       facts.devkit = devkit_tick(s, space->space, now);
     }
     // The chat box's settings (proposal 0012 §3.6): settings.toml's at the start, the pages' changes since.
-    if (en::overlay::Surfaces* sf = o.surfaces()) sf->style(box_style(space != nullptr ? space->chat : s.settings.chat));
+    if (en::overlay::Surfaces* sf = o.surfaces()) {
+      sf->style(box_style(space != nullptr ? space->chat : s.settings.chat));
+      sf->floating(floating_style(space != nullptr ? space->floating : s.settings.floating));  // and Floating Text's
+    }
     en::overlay::Overlay::Step step =
         pages ? o.step(view, &space->space, &facts, now) : o.step(view, nullptr, nullptr, now);
     for (en::proto::UiEvent& e : step.ui) {
@@ -1240,6 +1287,23 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
       } else if (sf->choice_focus() != link->choice_focus) {
         link->choice_focus = sf->choice_focus();  // EldenNet's own focus, moved by the player's keys or pad
         log(Line("choice").word("what", "focus").num("panel", model.choice->id).num("focus", link->choice_focus));
+      }
+    }
+    if (en::overlay::Surfaces* sf = o.surfaces()) {
+      // ... and once nothing stands over a head any more, how many frames drew it and in how many it moved.
+      if (const auto run = sf->take_floating_run()) {
+        log(Line("floating_run").num("frames", run->frames).num("moved", run->moved).num("spent_us", run->spent_us)
+                .num("mean_us", run->mean_us).num("gap_us", run->gap_us));
+      }
+    }
+    if (en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr && model.page) {
+      // Floating Text: where the page is now, over its speaker's head or at the foot of the screen, and why it can't be
+      // over one where GraceUI draws no frames for it; told as it changes, once a page is up.
+      const std::string_view at = sf->page_over_head() ? "head" : "foot";
+      if (at != link->page_at || sf->floating_state() != link->floating_state) {
+        link->page_at = at;
+        link->floating_state = sf->floating_state();
+        log(Line("floating").word("page", at).word("state", link->floating_state).flag("body", model.page->body.raw != 0));
       }
     }
     if (en::overlay::Surfaces* sf = o.surfaces()) {

@@ -32,15 +32,7 @@ float fade_in(std::uint64_t now, std::uint64_t first) noexcept {
 }
 
 const proto::Head* head_of(const Camera& c, proto::ChrHandle h) noexcept {
-  if (c.feed == nullptr) return nullptr;
-  for (const proto::Head& head : c.feed->heads) {
-    if (head.handle == h) return &head;
-  }
-  return nullptr;
-}
-
-std::array<float, 3> anchor_of(const proto::Head& h) noexcept {
-  return {h.pos[0], h.pos[1] + kLabelHeightM, h.pos[2]};
+  return c.feed != nullptr ? barks::head_of(*c.feed, h) : nullptr;
 }
 
 float aspect_of(const Display& d, const Camera& c) noexcept {
@@ -60,6 +52,19 @@ std::size_t distance_step(float dist_m, std::optional<std::size_t> from) noexcep
   while (k + 1 < kSteps.size() && dist_m > kSteps[k].within_m + kHysteresisM) ++k;
   while (k > 0 && dist_m < kSteps[k - 1].within_m - kHysteresisM) --k;
   return k;
+}
+
+float size_at(float dist_m) noexcept {
+  float from = kSteps[0].within_m;
+  if (!(dist_m > from)) return kSteps[0].scale;
+  for (std::size_t k = 1; k < kSteps.size(); ++k) {
+    const float to = k + 1 < kSteps.size() ? kSteps[k].within_m : from + 10.0f;
+    if (dist_m <= to) {
+      return kSteps[k - 1].scale + (kSteps[k].scale - kSteps[k - 1].scale) * (dist_m - from) / (to - from);
+    }
+    from = to;
+  }
+  return kSteps.back().scale;
 }
 
 Projection project(const proto::RenderFeed& feed, const std::array<float, 3>& point, float aspect) noexcept {
@@ -97,6 +102,19 @@ Projection project(const std::array<float, 16>& m, float fov_rad, const std::arr
   p.ndc_y = sy / z;
   p.on_screen = std::fabs(p.ndc_x) <= kOnScreenX && std::fabs(p.ndc_y) <= kOnScreenY;
   return p;
+}
+
+Projection in_sight(const proto::RenderFeed& feed, const std::array<float, 3>& pos, float lift, float aspect) noexcept {
+  Projection p = project(feed, {pos[0], pos[1] + lift, pos[2]}, aspect);
+  if (!p.on_screen && !p.behind) p.on_screen = project(feed, {pos[0], pos[1] + kChestM, pos[2]}, aspect).on_screen;
+  return p;
+}
+
+const proto::Head* head_of(const proto::RenderFeed& feed, proto::ChrHandle h) noexcept {
+  for (const proto::Head& head : feed.heads) {
+    if (head.handle == h) return &head;
+  }
+  return nullptr;
 }
 
 std::array<float, 2> edge_point(const Display& d, float dir_x, float dir_y) noexcept {
@@ -194,7 +212,7 @@ void Stage::arrive(const proto::BarkView& v, const Display& d, const Faces& f, s
   Line l;
   l.view = v;
   l.arrived = now;
-  l.label_rows = wrap_chars(surfaces::decode(v.text), kLabelChars, kLabelLines);
+  l.label_rows = floating::even_lines(surfaces::decode(v.text), kLabelChars, kLabelLines);
   for (std::size_t i = 0; i < l.label_rows.size() && i < kLabelLines; ++i) {
     l.row_w1[i] = measure(f.text, 1.0f, l.label_rows[i]);
   }
@@ -265,7 +283,7 @@ void Stage::follow(Line& l, const Camera& camera, const Display& d, std::uint64_
     gone();
     return;
   }
-  const Projection pr = project(*camera.feed, anchor_of(*head), aspect_of(d, camera));
+  const Projection pr = in_sight(*camera.feed, head->pos, floating::lift(style_), aspect_of(d, camera));
   // The switch between on and off screen holds for 150 ms first; a new place, never a slide across the screen.
   if (pr.on_screen != l.on_screen) {
     if (!l.switch_since) l.switch_since = now;
@@ -281,7 +299,12 @@ void Stage::follow(Line& l, const Camera& camera, const Display& d, std::uint64_
   l.far_off = !l.on_screen && pr.dist_m > kChevronM;
   std::array<float, 2> target{l.x, l.y};
   if (l.on_screen) {
-    if (!pr.behind) target = to_pixels(d, pr.ndc_x, pr.ndc_y);
+    if (!pr.behind) {
+      target = to_pixels(d, pr.ndc_x, pr.ndc_y);
+      // Never over the top of the screen: the speaker stands close, and only the place over them is out of sight.
+      const float rows = static_cast<float>(l.label_rows.size()) * lh(floating::text_px(d, style_, 1.0f));
+      target[1] = std::max(target[1], std::floor(kEdgeInset * d.height) + rows);
+    }
     l.step = distance_step(pr.dist_m, l.step);
   } else {
     target = edge_point(d, pr.dir_x, pr.dir_y);
@@ -346,7 +369,7 @@ void Stage::update(std::span<const proto::BarkView> barks, const Camera& camera,
         } else if (const proto::Head* head = head_of(camera, l.view.speaker); head == nullptr || !head->present) {
           if (now >= l.arrived + kHeadWaitMs) l.mode = Mode::Feed;  // no head came: the feed line alone
         } else {
-          const Projection pr = project(*camera.feed, anchor_of(*head), aspect_of(d, camera));
+          const Projection pr = in_sight(*camera.feed, head->pos, floating::lift(style_), aspect_of(d, camera));
           if (!pr.on_screen && pr.dist_m > kChevronM) {
             drop(i, proto::BarkDrop::Offscreen);  // nobody in sight to say it (NPC §10.3)
             continue;
@@ -389,7 +412,7 @@ std::size_t Stage::place(const Faces& f, const Display& d, std::uint64_t now,
       const DistanceStep& st = kSteps[std::min(l.step.value_or(0), kSteps.size() - 1)];
       p.scale = st.scale;
       p.alpha = alpha * st.opacity;
-      p.px = kLabelPx * s * st.scale;
+      p.px = floating::text_px(d, style_, st.scale);
       float w = 0;
       for (std::size_t r = 0; r < l.label_rows.size() && r < kLabelLines; ++r) w = std::max(w, l.row_w1[r] * p.px);
       const float h = static_cast<float>(l.label_rows.size()) * lh(p.px);
@@ -446,7 +469,28 @@ std::size_t Stage::place(const Faces& f, const Display& d, std::uint64_t now,
   return n;
 }
 
-void Stage::paint(Painter& p, const Faces& f, const Display& d, std::uint64_t now) const {
+void Stage::over_heads(floating::Writer& w, floating::Sheet& sheet, const Faces& f, const Display& d,
+                       std::uint64_t now) const {
+  std::array<Placed, kPlacedMax> placed{};
+  const std::size_t n = place(f, d, now, placed);
+  for (std::size_t i = 0; i < n; ++i) {
+    const Placed& pl = placed[i];
+    if (pl.chevron) continue;
+    const Line& l = *pl.line;
+    floating::Item item;
+    item.id = std::uint64_t{l.view.id} + 1;  // never 0; a page's have the top bit (chat.cpp)
+    item.group = l.view.id + 1;
+    item.body = l.view.speaker;
+    item.lift_m = floating::lift(style_);
+    item.alpha = pl.alpha;
+    item.alpha_next = label_alpha(l, now + surfaces::kSubmitEveryMs) *
+                      kSteps[std::min(l.step.value_or(0), kSteps.size() - 1)].opacity;
+    (void)w.add(sheet, f, item, l.label_rows, style_.name ? surfaces::decode(l.view.name) : std::u32string(),
+                floating::text_px(d, style_, 1.0f));
+  }
+}
+
+void Stage::paint(Painter& p, const Faces& f, const Display& d, std::uint64_t now, bool labels) const {
   const float s = d.content_scale;
   // The labels and the chevrons.
   std::array<Placed, kPlacedMax> placed{};
@@ -461,12 +505,13 @@ void Stage::paint(Painter& p, const Faces& f, const Display& d, std::uint64_t no
       p.text(f.text, pl.px, pl.x0, pl.y0, t, faded(kTextInk, pl.alpha));
       continue;
     }
+    if (!labels) continue;
     float y = pl.y0;
     const float centre = (pl.x0 + pl.x1) / 2.0f;
     for (std::size_t r = 0; r < l.label_rows.size() && r < kLabelLines; ++r) {
       const float x = std::floor(centre - l.row_w1[r] * pl.px / 2.0f);
-      p.text(f.text, pl.px, x + shadow, y + shadow, l.label_rows[r], faded(kShadow, pl.alpha));
-      p.text(f.text, pl.px, x, y, l.label_rows[r], faded(kTextInk, pl.alpha));
+      p.text(f.at(pl.px), pl.px, x + shadow, y + shadow, l.label_rows[r], faded(kShadow, pl.alpha));
+      p.text(f.at(pl.px), pl.px, x, y, l.label_rows[r], faded(kTextInk, pl.alpha));
       y += lh(pl.px);
     }
   }

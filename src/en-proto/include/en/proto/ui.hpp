@@ -82,6 +82,9 @@ struct PageView {
   std::uint8_t count = 1;     // the reply's pages sealed so far: id.index < count
   bool last = false;          // the reply is complete and no page follows this one: it fades out after its hold
   std::uint32_t hold_ms = 0;  // how long it holds from its first visible frame (NPC §8.6); 0 for a card
+  // Whose head it may stand over (Floating Text, O257); none (0) keeps it at the foot of the screen: the player has it
+  // off, or the speaker has no body.
+  ChrHandle body;
 
   bool operator==(const PageView&) const = default;
 };

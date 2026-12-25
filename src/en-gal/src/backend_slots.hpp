@@ -38,6 +38,8 @@ enum : std::size_t {
   kRenderChr,
   kRenderParts,
   kRenderMotion,
+  kRenderCamera,
+  kRenderView,
   kSummons,
   kTalkWorld,
   kTalkRecord,

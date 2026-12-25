@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "811ffd7c2b9c6c24"
+    "hash": "946ac143bfeed335"
   },
   "settings": [
     {
@@ -119,19 +119,90 @@
       "key": "features.labels",
       "type": "bool",
       "default": true,
-      "label": "Lines above heads",
-      "help": "What people say unasked shows above the one who says it. Off, it shows at the lower left of the screen, with the speaker's name. Takes effect from the next line.",
+      "label": "Floating Text",
+      "help": "What people say stands over their heads, and stays there as you and they move. Off, answers to you show at the foot of the screen, and what is said unasked at the lower left. Takes effect from the next line.",
       "synonyms": [
         "labels",
         "floating",
-        "feed",
         "subtitles",
+        "heads",
+        "above",
+        "overhead",
+        "feed",
         "barks",
-        "names",
         "features"
       ],
       "home": "settings.interface",
       "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "floating.size",
+      "type": "integer",
+      "default": 100,
+      "min": 75,
+      "max": 200,
+      "step": 5,
+      "unit": "%",
+      "label": "Floating Text size",
+      "help": "How large the words over people's heads are. They are smaller the farther away somebody is. Takes effect at once.",
+      "synonyms": [
+        "floating",
+        "subtitles",
+        "size",
+        "text",
+        "font",
+        "larger",
+        "smaller",
+        "heads"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "floating.height",
+      "type": "number",
+      "default": 0,
+      "min": -1,
+      "max": 2,
+      "step": 0.1,
+      "unit": "m",
+      "label": "Floating Text height",
+      "help": "How far above or below their usual place, just over the head, the words stand. Takes effect at once.",
+      "synonyms": [
+        "floating",
+        "subtitles",
+        "height",
+        "position",
+        "vertical",
+        "higher",
+        "lower",
+        "heads"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "floating.name",
+      "type": "bool",
+      "default": false,
+      "label": "Floating Text names",
+      "help": "Shows who is speaking above their words, once you know the name. Takes effect at once.",
+      "synonyms": [
+        "floating",
+        "subtitles",
+        "name",
+        "speaker",
+        "who",
+        "heads"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
       "availability": "live",
       "locked": false
     },

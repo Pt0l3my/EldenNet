@@ -81,6 +81,7 @@ class FakeWorld {
   std::vector<std::uint64_t> npc_handles;
   std::uint64_t player_handle = 0;
   std::uint64_t near = 0;      // the near list's array
+  std::uint64_t view = 0;      // the camera's view: its transform, its field of view at 0x40
   // Another copy of the param table's block, its header, references and rows all as they should be.
   std::uint64_t make_params(std::uint32_t rows);
   // A table of places' block, and its place in the store's list: entry 5 the points, entry 6 the graces.

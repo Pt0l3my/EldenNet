@@ -1343,6 +1343,28 @@ TEST_CASE("backend: the render feed follows the tracked characters every frame")
   CHECK(r.io.render.heads[0].pos[0] == doctest::Approx(107.0));
   CHECK_FALSE(r.io.render.heads[1].present);
   CHECK(r.io.render.camera_ok);
+  // The camera is this frame's, not the last snapshot's (four a second): it turns, and the very next feed has it. One
+  // that is no rotation (a scene's cut, half written) is no camera for that frame alone, and no fault of the group's.
+  const std::uint64_t snapshots = r.task.status().snapshots.load();
+  const auto turn = [&](float right_x, float right_z, float fov) {
+    r.w.mem.put<float>(r.w.view + 0x0, right_x);
+    r.w.mem.put<float>(r.w.view + 0x8, right_z);
+    r.w.mem.put<float>(r.w.view + 0x20, -right_z);
+    r.w.mem.put<float>(r.w.view + 0x28, right_x);
+    r.w.mem.put<float>(r.w.view + 0x40, fov);
+    r.w.sys->tick(kFrame);
+  };
+  turn(0.6f, 0.8f, 0.7f);
+  CHECK(r.io.render.camera_ok);
+  CHECK(r.io.render.view[8] == doctest::Approx(-0.8));
+  CHECK(r.io.render.fov_rad == doctest::Approx(0.7));
+  turn(0.6f, 0.0f, 0.7f);
+  CHECK_FALSE(r.io.render.camera_ok);
+  turn(1.0f, 0.0f, 0.9f);
+  CHECK(r.io.render.camera_ok);
+  CHECK(r.io.render.view[8] == doctest::Approx(0.0));
+  CHECK(r.task.status().snapshots.load() - snapshots <= 1);  // all within a snapshot's time
+  CHECK(r.task.backend().book().breaker_total(Group::Camera) == 0);
   // Gone since the snapshot (freed): simply not present, and no fault is counted; another character at its address
   // (its handle differs) is not taken for it.
   r.w.mem.release(r.w.npcs[1]);

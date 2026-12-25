@@ -9,12 +9,14 @@
 //   4 s from its first frame and fades over 350 ms; a fourth line takes the oldest's place at once. It needs no camera.
 // - The labels: a line whose surface is Label gets one, with its feed line, while the render feed is fresh, has the
 //   camera and has its speaker's head, at most 2 at once (another line has its feed line alone), none while a page is
-//   up in the lower third (a page outranks every label). A label line whose head the feed has not brought yet waits
-//   for it up to 250 ms, then takes its feed line alone. The anchor is the head plus 2.0 m up (y, as S1 is to confirm);
-//   on screen when |ndc.x| <= 0.97 and |ndc.y| <= 0.95 in front of the camera, a switch first held for 150 ms; scaled
-//   and faded by the distance steps, each with 0.75 m of hysteresis; its text laid out once (32 characters, 2 lines);
-//   its place smoothed with τ = 60 ms and snapped to whole pixels; placed nearest first, a later one moved up past an
-//   overlap by 6 px. Off screen within 12 m it is an edge chevron with the speaker's name, 3% in from the edge; off
+//   up at the foot of the screen (a page there outranks every label). A label line whose head the feed has not brought yet waits
+//   for it up to 250 ms, then takes its feed line alone. The anchor is the head plus 2.0 m up and the player's height
+//   setting; on screen when it, or the speaker's own chest under it, has |ndc.x| <= 0.97 and |ndc.y| <= 0.95 in front
+//   of the camera, a switch first held for 150 ms; scaled and faded by the distance steps, each with 0.75 m of
+//   hysteresis, and sized by the player's size setting; its text laid out once (45 characters, 3 lines, as even as its
+//   words allow); placed nearest first, a later one moved up past an overlap by 6 px. With GraceUI's callback for each
+//   frame a label is a block of floating.hpp's, over its head in every frame (over_heads); without it, it is drawn here
+//   at T6's pace, its place smoothed with τ = 60 ms and snapped to whole pixels. Off screen within 12 m it is an edge chevron with the speaker's name, 3% in from the edge; off
 //   screen beyond 12 m at the line's first frame, the line is dropped (BarkDropped{Offscreen}), its feed line with it,
 //   and later it is only hidden. No name on an on-screen label (ER03 §3.2). It holds the line's `hold_ms` from its
 //   first frame and fades over 350 ms; a head that leaves the render feed, or the camera lost, fades it over 200 ms.
@@ -40,6 +42,7 @@
 #include <string_view>
 #include <vector>
 
+#include "en/overlay/floating.hpp"
 #include "en/overlay/surfaces.hpp"
 #include "en/proto/render.hpp"
 #include "en/proto/ui.hpp"
@@ -71,9 +74,9 @@ inline constexpr float kHysteresisM = 0.75f;
 inline constexpr float kSmoothTauMs = 60.0f;
 inline constexpr float kOverlapGapPx = 6.0f;
 inline constexpr float kEdgeInset = 0.03f;
-inline constexpr std::size_t kLabelChars = 32;
-inline constexpr std::size_t kLabelLines = 2;
-inline constexpr float kLabelPx = 24.0f;    // EB Garamond, times the distance step's scale
+inline constexpr float kChestM = 1.3f;    // a speaker close by is in sight though the place over them is above the screen
+inline constexpr std::size_t kLabelChars = floating::kChars;
+inline constexpr std::size_t kLabelLines = floating::kLineLines;
 inline constexpr float kChevronPx = 20.0f;
 inline constexpr float kFeedPx = 20.0f;
 inline constexpr char32_t kChevronLeft = U'‹';   // ‹
@@ -84,15 +87,19 @@ struct DistanceStep {
   float scale;
   float opacity;
 };
+// The words at full strength as far as 20 m (the owner's play of 2026-12-25: they looked faded).
 inline constexpr std::array<DistanceStep, 6> kSteps = {{{5.0f, 1.00f, 1.00f},
-                                                         {10.0f, 0.90f, 0.95f},
-                                                         {15.0f, 0.80f, 0.90f},
-                                                         {20.0f, 0.72f, 0.80f},
-                                                         {30.0f, 0.65f, 0.70f},
-                                                         {1e30f, 0.60f, 0.60f}}};
+                                                         {10.0f, 0.90f, 1.00f},
+                                                         {15.0f, 0.80f, 1.00f},
+                                                         {20.0f, 0.72f, 1.00f},
+                                                         {30.0f, 0.65f, 0.90f},
+                                                         {1e30f, 0.60f, 0.80f}}};
 // The step for `dist_m`, coming from step `from` (none: the step it falls in): a step moves only once the distance is
 // past its bound by the hysteresis.
 [[nodiscard]] std::size_t distance_step(float dist_m, std::optional<std::size_t> from) noexcept;
+// The steps' sizes as one line, each reached at its step's far end: what is placed in every frame grows and shrinks
+// with the distance instead of by steps (floating.hpp).
+[[nodiscard]] float size_at(float dist_m) noexcept;
 
 // ---- The camera ----
 
@@ -112,6 +119,11 @@ struct Projection {
 // journey's pictures project with the snapshot's camera (pictures.hpp's crop_of).
 [[nodiscard]] Projection project(const std::array<float, 16>& view, float fov_rad, const std::array<float, 3>& point,
                                  float aspect) noexcept;
+// The place `lift` metres over a speaker at `pos`, its on_screen also true where their chest is in sight.
+[[nodiscard]] Projection in_sight(const proto::RenderFeed& feed, const std::array<float, 3>& pos, float lift,
+                                  float aspect) noexcept;
+// A tracked character's head in the feed, or null.
+[[nodiscard]] const proto::Head* head_of(const proto::RenderFeed& feed, proto::ChrHandle h) noexcept;
 // The point of the screen's edge, 3% in, along (dir_x, dir_y) from the centre, in the display's pixels.
 [[nodiscard]] std::array<float, 2> edge_point(const Display& d, float dir_x, float dir_y) noexcept;
 // Ndc to the display's pixels (y down).
@@ -153,13 +165,18 @@ struct ShownNote {
 class Stage {
  public:
   Stage();
+  // Floating Text's settings, from the next update.
+  void style(const floating::Style& s) noexcept { style_ = floating::clamped(s); }
   // The model's lines and the newest render feed at `now`: new lines join (laid out once), lines no longer listed
-  // leave, lines not yet shown are dropped past their deadline, and each label follows its head. `page_up`: the lower
-  // third holds a page.
+  // leave, lines not yet shown are dropped past their deadline, and each label follows its head. `page_up`: a page is
+  // up at the foot of the screen.
   void update(std::span<const proto::BarkView> barks, const Camera& camera, bool page_up, const Display& d,
               const Faces& f, std::uint64_t now);
-  // The frame at `now`, in the barks panel's pixels (the display's).
-  void paint(Painter& p, const Faces& f, const Display& d, std::uint64_t now) const;
+  // The frame at `now`, in the barks panel's pixels (the display's); without its labels where over_heads has them.
+  void paint(Painter& p, const Faces& f, const Display& d, std::uint64_t now, bool labels = true) const;
+  // The labels on screen at `now` as blocks for the present thread, nearest first.
+  void over_heads(floating::Writer& w, floating::Sheet& sheet, const Faces& f, const Display& d,
+                  std::uint64_t now) const;
   // The frame painted at `now` was submitted: a BarkShown for each line it showed first (with its note).
   void submitted(std::uint64_t now, std::vector<proto::UiEvent>& out, std::vector<ShownNote>* notes = nullptr);
   // The lines update dropped since the last take (BarkDropped), appended to `out`.
@@ -254,6 +271,7 @@ class Stage {
   std::vector<proto::UiEvent> dropped_;
   bool page_up_ = false;
   std::uint64_t last_update_ = 0;
+  floating::Style style_;
   Counts counts_;
 };
 

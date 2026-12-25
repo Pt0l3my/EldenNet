@@ -387,12 +387,15 @@ TEST_CASE("surfaces: each type's faces: the serif's files, or Plain text's Noto 
     }
     return out;
   };
-  // Roles: 0 the text, 1 the ui, 2 the italic, 3 the name line, 4 the box's names (proposal 0012 §3.2, in both types).
+  // Roles: 0 the text, 1 the ui, 2 the italic, 3 the name line, 4 the box's names (proposal 0012 §3.2, in both types),
+  // 5 the text again for Floating Text's larger sizes (O257).
   CHECK(listed(Type::Serif) == std::vector<std::string>{"0 fonts\\EBGaramond-Regular.ttf 30",
+                                                        "5 fonts\\EBGaramond-Regular.ttf 52",
                                                         "1 fonts\\NotoSans-Regular.ttf 18",
                                                         "2 fonts\\EBGaramond-Italic.ttf 30",
                                                         "4 fonts\\NotoSans-SemiBold.ttf 17"});
   CHECK(listed(Type::Plain) == std::vector<std::string>{"0 fonts\\NotoSans-Regular.ttf 30",
+                                                        "5 fonts\\NotoSans-Regular.ttf 52",
                                                         "1 fonts\\NotoSans-Regular.ttf 18",
                                                         "3 fonts\\NotoSans-SemiBold.ttf 20",
                                                         "4 fonts\\NotoSans-SemiBold.ttf 17"});

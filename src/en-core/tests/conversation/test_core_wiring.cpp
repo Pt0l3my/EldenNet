@@ -5,6 +5,8 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -249,6 +251,73 @@ TEST_CASE("the built-in content loads in the game's realm: the shipped rows bind
   }
   CHECK_FALSE(core.load_content(broken, Realm::Game).empty());
   CHECK(persona_rows(core.directory().pack().rows) == 44);  // the old content stays
+}
+
+TEST_CASE("Floating Text: the partner's head is read from the talk's opening, and each page says whose it is (O257)") {
+  bool on = true;
+  SUBCASE("on, as at first") {}
+  SUBCASE("off: no page has a body, and nobody is read in every frame") { on = false; }
+  Session s;
+  REQUIRE(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
+  Behaviour b = s.core.behaviour();
+  REQUIRE(b.features.labels);
+  b.features.labels = on;
+  REQUIRE_FALSE(s.core.set_behaviour(b).has_value());
+  (void)s.feed(in(data_ready()));
+  (void)s.feed(CoreInput{proto::NetHealth{true}});
+  (void)s.feed(in(playthrough_ready()));
+  s.world(30);
+  const auto tracked = [](const Outputs& o) {
+    std::optional<std::vector<std::uint64_t>> out;
+    for (const proto::GameCommand& c : o.game) {
+      const auto* t = std::get_if<proto::GameCommand::SetTracked>(&c.payload);
+      if (t == nullptr) continue;
+      out.emplace();
+      for (const proto::ChrHandle h : t->handles) out->push_back(h.raw);
+    }
+    return out;
+  };
+  constexpr std::uint64_t kKeeper = 0x500;
+  Outputs o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  if (on) {
+    CHECK(tracked(o) == std::vector<std::uint64_t>{kKeeper});  // before a word is said
+  } else {
+    CHECK_FALSE(tracked(o).value_or(std::vector<std::uint64_t>{}).size() > 0);
+  }
+  o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"Is the lamp yours?"}}});
+  REQUIRE(o.requests.size() == 1);
+  // The card with "…" while they think, where one is up.
+  std::vector<std::uint64_t> bodies;
+  std::vector<std::vector<std::uint64_t>> asked;
+  const auto look = [&](const Outputs& out) {
+    if (out.ui.page && out.ui.page->surface == proto::Surface::LowerThird) bodies.push_back(out.ui.page->body.raw);
+    if (const auto t = tracked(out)) asked.push_back(*t);
+  };
+  look(o);
+  for (int i = 0; i < 12; ++i) {
+    s.world(1);
+    look(s.last);
+  }
+  proto::LlmEvent d;
+  d.kind = proto::EventKind::Delta;
+  d.id = o.requests[0].id;
+  d.text = "Hm. It keeps me as I keep it. ";
+  look(s.feed(CoreInput{d}));
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = o.requests[0].id;
+  e.chat = proto::ChatResult{};
+  look(s.feed(CoreInput{e}));
+  // The box is put away, and what they say goes on over their head.
+  look(s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, "", ""}}}));
+  for (int i = 0; i < 20; ++i) {
+    s.world(1);
+    look(s.last);
+  }
+  REQUIRE_FALSE(bodies.empty());
+  for (const std::uint64_t body : bodies) CHECK(body == (on ? kKeeper : 0u));
+  for (const auto& t : asked) CHECK((t.empty() || t == std::vector<std::uint64_t>{kKeeper}));
+  if (!on) CHECK(std::all_of(asked.begin(), asked.end(), [](const auto& t) { return t.empty(); }));
 }
 
 TEST_CASE("content loaded anew while a conversation is open ends it, its request cancelled") {

@@ -182,7 +182,13 @@ surfaces::EditView Editor::view() const noexcept {
 
 Surfaces::Surfaces(const graceui::Api& api, GraceUiConsumer me) : api_(api), me_(me) {}
 
-Surfaces::~Surfaces() = default;
+Surfaces::~Surfaces() {
+  if (!follower_) return;
+  // GraceUI lets go of the callback, and only then of what it draws from; where it doesn't answer so, that stays.
+  GraceUiPresentHook none{};
+  none.size = sizeof none;
+  if (api_.table()->set_on_present(me_, over_.id, &none) != GRACEUI_OK) (void)follower_.release();
+}
 
 std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsumer me, const Fonts& fonts,
                                          const GraceUiConnectAnswer& answer, SurfacesReport& report) {
@@ -231,6 +237,7 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
                         : f.role == surfaces::Role::Ui     ? s->ui_face_
                         : f.role == surfaces::Role::Italic ? s->italic_face_
                         : f.role == surfaces::Role::Label  ? s->label_face_
+                        : f.role == surfaces::Role::Large  ? s->large_face_
                                                            : s->name_face_;
     if (bytes.empty()) continue;
     GraceUiFaceDesc d{};
@@ -246,7 +253,7 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
       id = 0;
     }
   }
-  static_assert(GRACEUI_FACES_ELDENNET >= 4, "the surfaces' four faces are within what GraceUI gives EldenNet (D139)");
+  static_assert(GRACEUI_FACES_ELDENNET >= 5, "the surfaces' five faces are within what GraceUI gives EldenNet (D139)");
   report.italic = s->italic_face_ != 0;
   const auto file_of = [&](surfaces::Role role) -> std::string_view {
     for (const surfaces::FaceFile& f : surfaces::faces_of(s->type_)) {
@@ -295,6 +302,8 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
   s->hotkey_by_ = api.has_cap(GRACEUI_CAP_HOTKEY_BY);  // ABI 1.7 (D243): what pressed a hotkey
   // ABI 1.15 (D350): one set of panels for the session, moved in place at each display.
   s->bounds_cap_ = api.has_cap(GRACEUI_CAP_PANEL_BOUNDS) && GRACEUI_API1_COVERS(t, set_panel_bounds);
+  // ABI 1.8 (D259): Floating Text's callback for each frame, set at its first use.
+  s->on_present_cap_ = api.has_cap(GRACEUI_CAP_ON_PRESENT) && GRACEUI_API1_COVERS(t, set_on_present);
   // ABI 1.19 (D374): the pointer's start, the holder's wants changed in place and the pointer's shape (proposal 0012
   // §3.7); without them the box takes the keyboard and the pad alone, as before.
   s->pointer_cap_ = api.has_cap(GRACEUI_CAP_POINTER) && GRACEUI_API1_COVERS(t, set_input_wants) &&
@@ -1577,6 +1586,7 @@ bool Surfaces::faces() {
   faces_.italic = own(italic_face_);
   faces_.name = own(name_face_);
   faces_.label = own(label_face_);
+  faces_.large = own(large_face_);
   return text && ui && faces_.usable();
 }
 
@@ -1614,7 +1624,8 @@ bool Surfaces::bark_panel() {
 
 void Surfaces::show_barks(const proto::UiModel& model, const barks::Camera& camera, std::uint64_t now,
                           std::vector<proto::UiEvent>& out) {
-  const bool page_up = model.page && model.page->surface == proto::Surface::LowerThird;
+  // A page at the foot of the screen outranks the labels; one over its speaker's head stands among them.
+  const bool page_up = model.page && model.page->surface == proto::Surface::LowerThird && place_.head(now) < 1.0f;
   stage_.update(model.barks, camera, page_up, display_, faces_, now);
   stage_.take_dropped(out);
   if (stage_.empty()) {
@@ -1624,8 +1635,138 @@ void Surfaces::show_barks(const proto::UiModel& model, const barks::Camera& came
   if (!bark_panel()) return;
   if ((stage_.moving(now) || !barks_.shown || barks_.resized) && due(barks_, now)) {
     barks_.painter.reset(barks_.desc.width, barks_.desc.height, white_, 0.5f, 0.5f);
-    stage_.paint(barks_.painter, faces_, display_, now);
+    stage_.paint(barks_.painter, faces_, display_, now, !(follower_ && !over_stopped_));
     if (submit(barks_, now, false)) stage_.submitted(now, out, &bark_notes_);
+  }
+}
+
+// ---- Floating Text (floating.hpp) ----
+
+void Surfaces::floating(const floating::Style& s) noexcept {
+  floating_ = floating::clamped(s);
+  stage_.style(floating_);
+}
+
+const char* Surfaces::floating_state() const noexcept {
+  if (!on_present_cap_ || !bounds_cap_) return "off";
+  return over_stopped_ ? "stopped" : "on";
+}
+
+std::optional<floating::Drawn> Surfaces::take_floating_run() noexcept {
+  if (!over_ran_ || !follower_) return std::nullopt;
+  over_ran_ = false;
+  return follower_->take_counts();
+}
+
+bool Surfaces::over_panel() {
+  if (!on_present_cap_ || !bounds_cap_ || heads_ == nullptr) return false;
+  const GraceUiPanelDesc want = barks::barks_panel(display_);  // the whole display, on the hud layer
+  if (over_.id != 0) {
+    if (want.width != over_.desc.width || want.height != over_.desc.height) (void)resize(over_, want);
+    return true;
+  }
+  const GraceUiApi1* t = api_.table();
+  if (!GRACEUI_API1_COVERS(t, set_on_present)) {
+    on_present_cap_ = false;
+    return false;
+  }
+  Panel made;
+  made.desc = want;
+  if (api_.create_panel(me_, made.desc, made.id) != GRACEUI_OK) {
+    ++counts_.refused;
+    on_present_cap_ = false;  // not asked again: pages at the foot, labels at T6's pace
+    return false;
+  }
+  auto follower = std::make_unique<floating::Follower>();
+  follower->heads(heads_);
+  GraceUiPresentHook hook{};
+  hook.size = sizeof hook;
+  hook.vertex_capacity = floating::kVerticesMax;
+  hook.index_capacity = floating::kIndicesMax;
+  hook.command_capacity = 1;
+  hook.callback = &floating::Follower::on_present;
+  hook.user = follower.get();
+  if (t->set_on_present(me_, made.id, &hook) != GRACEUI_OK) {
+    ++counts_.refused;
+    on_present_cap_ = false;
+    return false;
+  }
+  follower_ = std::move(follower);
+  over_ = std::move(made);
+  return true;
+}
+
+bool Surfaces::over_works(std::uint64_t now) {
+  if (!over_panel()) return false;
+  if (over_wait_ != 0 && follower_->drawn() >= over_wait_) {
+    over_wait_ = 0;
+    over_stopped_ = false;  // its frames come (again)
+  }
+  // The game behind another window, GraceUI's menu over everything, or the callback suspended: the page goes to the
+  // foot of the screen, where it is acknowledged as before, and what stands here waits for the frames to come back.
+  if (over_wait_ != 0 && now >= over_since_ + floating::kDrawnWaitMs) over_stopped_ = true;
+  return !over_stopped_;
+}
+
+void Surfaces::show_over(std::uint64_t now) {
+  if (!follower_) return;
+  const float head = place_.head(now);
+  const bool page = said_ && !place_.waiting() && (head > 0.0f || place_.moving(now)) && !over_stopped_;
+  if (!page && stage_.empty() && over_wait_ == 0) {
+    over_ran_ = over_ran_ || over_.shown;
+    hide(over_);
+    return;
+  }
+  if (due(over_, now)) {
+    // Again at every turn while anything stands there: a sheet two seconds old is not drawn (floating.hpp).
+    floating::Sheet& sheet = follower_->next();
+    writer_.begin(sheet, display_, now);
+    if (page) {
+      const float px = floating::text_px(display_, floating_, 1.0f);
+      const std::uint64_t later = now + surfaces::kSubmitEveryMs;
+      const float head_later = place_.head(later);
+      const std::vector<surfaces::LowerThird::Drawn> next = lower_.frame(later);
+      for (const surfaces::LowerThird::Drawn& d : lower_.frame(now)) {
+        floating::Item item;
+        // Never a label's id: the top bit, the page and its kind (a card and its reply's first page are two).
+        item.id = (std::uint64_t{1} << 63) | (std::uint64_t{static_cast<std::uint8_t>(d.page.kind)} << 56) |
+                  (std::uint64_t{d.page.id.conv & 0xFFFFu} << 40) | (std::uint64_t{d.page.id.reply} << 8) |
+                  d.page.id.index;
+        item.body = d.page.body;
+        item.lift_m = floating::lift(floating_);
+        item.alpha = d.alpha * head;
+        for (const surfaces::LowerThird::Drawn& n : next) {
+          if (n.page.id == d.page.id && n.page.kind == d.page.kind) item.alpha_next = n.alpha * head_later;
+        }
+        const std::vector<std::u32string> rows =
+            d.page.kind == proto::PageKind::Speech
+                ? floating::even_lines(surfaces::decode(d.page.text), floating::kChars, floating::kPageLines)
+                : std::vector<std::u32string>{std::u32string(1, U'…')};
+        (void)writer_.add(sheet, faces_, item, rows,
+                          floating_.name ? surfaces::decode(surfaces::upper(d.page.speaker)) : std::u32string(), px);
+      }
+    }
+    if (!over_stopped_) stage_.over_heads(writer_, sheet, faces_, display_, now);
+    over_seq_ = follower_->publish();
+    if (page && lower_.current() &&
+        (page_seen_ != lower_.current()->id || page_seen_kind_ != lower_.current()->kind)) {
+      page_seen_ = lower_.current()->id;  // PageShown once a frame has drawn this sheet, its first with the page
+      page_seen_kind_ = lower_.current()->kind;
+      page_seq_ = over_seq_;
+    }
+    over_.submitted = true;
+    over_.last_submit = now;
+    if (over_wait_ == 0) {
+      over_wait_ = over_seq_;
+      over_since_ = now;
+    }
+    if (!over_.shown) {
+      if (api_.show_panel(me_, over_.id) == GRACEUI_OK) {
+        over_.shown = true;
+      } else {
+        ++counts_.refused;
+      }
+    }
   }
 }
 
@@ -1684,20 +1825,37 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
   std::optional<proto::PageView> lower;
   if (model.page && model.page->surface == proto::Surface::LowerThird) lower = model.page;
   lower_.update(lower, now);
-  if (lower_.empty(now)) {
+  const auto acknowledged = [&] {
+    if (const auto shown = lower_.submitted(now)) {
+      out.emplace_back(*shown);
+      ++counts_.shown;
+    }
+  };
+  // Floating Text (O257): the page over its speaker's head where it can be read there, else here.
+  const bool page_gone = lower_.empty(now);
+  if (lower) {
+    said_ = lower;
+  } else if (page_gone) {
+    said_.reset();
+  }
+  const bool over = ((said_ && said_->body.raw != 0) || !model.barks.empty() || over_wait_ != 0) && over_works(now);
+  place_.update(said_ ? &*said_ : nullptr, camera, display_, floating_, over, now);
+  if (page_seq_ != 0 && follower_ && follower_->drawn() >= page_seq_) {
+    page_seq_ = 0;
+    acknowledged();  // a frame of the game has shown it
+  }
+  const float foot = 1.0f - place_.head(now);
+  if (page_gone) {
     hide(page_);
     (void)lower_.submitted(now);  // the page that left is let go
-  } else if ((lower_.moving(now) || !page_.shown || page_.resized) && due(page_, now)) {
+  } else if (place_.waiting() || foot <= 0.0f) {
+    hide(page_);
+  } else if ((lower_.moving(now) || place_.moving(now) || !page_.shown || page_.resized) && due(page_, now)) {
     page_.painter.reset(page_.desc.width, page_.desc.height, white_, 0.5f, 0.5f);
     for (const surfaces::LowerThird::Drawn& d : lower_.frame(now)) {
-      surfaces::paint_page(page_.painter, faces_, display_, d.page, d.alpha);
+      surfaces::paint_page(page_.painter, faces_, display_, d.page, d.alpha * foot);
     }
-    if (submit(page_, now, false)) {
-      if (const auto shown = lower_.submitted(now)) {
-        out.emplace_back(*shown);
-        ++counts_.shown;
-      }
-    }
+    if (submit(page_, now, false)) acknowledged();
   }
 
   // ---- The box.
@@ -1937,6 +2095,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
 
   // ---- The own-initiative lines: the feed and the labels (barks.hpp).
   show_barks(model, camera, now, out);
+  show_over(now);
   return out;
 }
 

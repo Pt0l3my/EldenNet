@@ -73,8 +73,8 @@ the group table, so the harness checks each of them end to end.
 
 Both Windows builds build en-overlay's connection to GraceUI (part 12) and Dear ImGui 1.93.0's core for its F11 view,
 which the top-level `CMakeLists.txt` downloads at configure time at GraceUI's own pin (tag v1.93.0's commit, each file
-by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 72c5e70 (GraceUI 0.2.168, protocol 1.38, ABI 1.23). Its
-`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, 72c5e70 (GraceUI 0.2.168, protocol 1.38, ABI 1.23),
+by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 8e16410 (GraceUI 0.2.170, protocol 1.38, ABI 1.23). Its
+`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, 8e16410 (GraceUI 0.2.170, protocol 1.38, ABI 1.23),
 each checked against its SHA-256 when the build is configured: graceui.h for ABI 1.17's pictures (D369), asked behind
 their has_cap, ABI 1.15's set_panel_bounds (D350), 1.19's pointer (D374, the chat box's mouse), 1.20's open_page
 (D375, the chat box's sheet opening its settings' page), 1.21's menu key in a notice (D393, the setup's
@@ -194,7 +194,7 @@ cmake --build build-cl
   launcher's pre-flight checks GraceUI's own version file. Without `EN_GRACEUI_DIR` (or with a folder that holds no
   `graceui.dll` and `graceui.toml`) they are left out, with a line saying so. They need Mesa's lavapipe
   (`mesa-vulkan-drivers`) for Wine's Direct3D 12, as GraceUI's harness does. Build GraceUI at the pinned commit
-  (72c5e70, GraceUI 0.2.168; third_party/graceui-sys holds its ABI 1.23 headers), so the space and the
+  (8e16410, GraceUI 0.2.170; third_party/graceui-sys holds its ABI 1.23 headers), so the space and the
   surfaces meet the checks they will meet. The page lint and the preview are pinned to the same commit
   (`tests/pages/lint.py`): the page data is protocol 1.38's since a job's model name shows its default title, faint, while
   it is empty (GraceUI D448), after 1.37's, by which AI › Models and servers shows
@@ -273,9 +273,9 @@ cmake --build build-cl
 - **EldenNet's pages** (`src/en-overlay/pages/space.toml`, its JSON beside it and `src/space_data.cpp`, all written by
   `python3 -I tools/pages/build.py`) have four CTest checks of their own: `en_pages_build` (`--check`: the outputs are
   what the source builds), in every build with Python; `en_pages_lint`, GraceUI's own page lint, with
-  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 72c5e70>` (`tests/pages/lint.py` checks the lint's files against their
+  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 8e16410>` (`tests/pages/lint.py` checks the lint's files against their
   SHA-256 first); and, in a Linux build, `en_pages_preview` with `-DEN_GRACE_DEV=<grace-dev of a Linux build of GraceUI
-  at 72c5e70>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
+  at 8e16410>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
   commands, and each page's in-game structure (`grace-dev --dump`) matches `tests/pages/golden/`. The fixture states'
   `topics.json` are what en_overlay_tests builds (`EN_UPDATE_FIXTURES=1` writes them anew; `EN_UPDATE_GOLDENS=1` the
   dumps), and no text of any page is cut short in the menu, at its own size and at its largest, on a full HD screen and on the Steam Deck's (`--cut-words`, GraceUI

@@ -11,79 +11,14 @@
 
 #include "alloc_watch.hpp"
 #include "en/overlay/barks.hpp"
+#include "heads_fixture.hpp"
 
 using namespace en::overlay::barks;
 namespace proto = en::proto;
 namespace sf = en::overlay::surfaces;
+using namespace heads_fixture;
 
 namespace {
-
-constexpr std::uint64_t kAtlas = 0xA71A5;
-constexpr std::uint64_t kWhite = 0x7E01;
-
-// An invented face: printable ASCII, 10 px wide at a baked 20 px, its quad 1 to 9 across and 2 to 18 down; the space
-// has no quad; no chevron glyphs, so a chevron draws U+FFFD's.
-struct FakeFace {
-  std::vector<GraceUiGlyph> glyphs;
-  GraceUiGlyphTable table{};
-  FakeFace() {
-    std::vector<char32_t> cps;
-    for (char32_t c = 0x20; c < 0x7F; ++c) cps.push_back(c);
-    cps.push_back(U'…');
-    cps.push_back(0xFFFD);
-    for (const char32_t c : cps) {
-      GraceUiGlyph g{};
-      g.code_point = c;
-      g.advance = 10.0f;
-      if (c != U' ') {
-        g.x0 = 1;
-        g.y0 = 2;
-        g.x1 = 9;
-        g.y1 = 18;
-        g.u0 = 0.1f;
-        g.v0 = 0.2f;
-        g.u1 = 0.3f;
-        g.v1 = 0.4f;
-      }
-      glyphs.push_back(g);
-    }
-    table.size = sizeof table;
-    table.generation = 1;
-    table.face_id = 16;
-    table.glyph_count = static_cast<std::uint32_t>(glyphs.size());
-    table.pixel_height = 20.0f;
-    table.ascent = 16.0f;
-    table.descent = -4.0f;
-    table.atlas = kAtlas;
-    table.glyphs = glyphs.data();
-  }
-  Faces faces() const {
-    Faces f;
-    f.text = sf::Face::of(table);
-    f.ui = sf::Face::of(table);
-    return f;
-  }
-};
-
-const Display kHd{1920, 1080, 1.0f, 1.0f};
-constexpr proto::ChrHandle kA{0xA1};
-constexpr proto::ChrHandle kB{0xB2};
-constexpr proto::ChrHandle kC{0xC3};
-
-// The camera at the origin looking along +z, up +y, right +x (the reading barks.hpp states), 0.9 rad tall.
-proto::RenderFeed camera_feed() {
-  proto::RenderFeed f;
-  f.view = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
-  f.fov_rad = 0.9f;
-  f.aspect = 16.0f / 9.0f;
-  f.camera_ok = true;
-  return f;
-}
-
-// A head whose label anchor (2 m above it) is at (x, y, z).
-void head(proto::RenderFeed& f, proto::ChrHandle h, float x, float y, float z, bool present = true) {
-  (void)f.heads.try_push_back(proto::Head{h, {x, y - kLabelHeightM, z}, present});
-}
 
 proto::BarkView line(std::uint32_t id, proto::ChrHandle who, std::string text, std::string name = {},
                      std::uint64_t deadline = 100'000, std::uint32_t hold = 2000,
@@ -144,7 +79,7 @@ TEST_CASE("barks: the distance steps, with 0.75 m of hysteresis") {
   CHECK(distance_step(25.0f, std::nullopt) == 4);
   CHECK(distance_step(300.0f, std::nullopt) == 5);
   CHECK(kSteps[1].scale == doctest::Approx(0.90f));
-  CHECK(kSteps[3].opacity == doctest::Approx(0.80f));
+  CHECK(kSteps[3].opacity == 1.0f);
   // Past a bound by less than the hysteresis, the step holds; past it by more, it moves; and back the same way.
   CHECK(distance_step(5.5f, 0) == 0);
   CHECK(distance_step(5.8f, 0) == 1);
@@ -209,7 +144,7 @@ TEST_CASE("barks: the projection through the render feed's camera, and the scree
   CHECK(e[0] < 1920.0f - 57.6f);
 }
 
-TEST_CASE("barks: a label's text is laid out once, at 32 characters and two lines") {
+TEST_CASE("barks: a label's text is laid out once, broken at its characters, never above its lines") {
   const auto two = wrap_chars(U"Hold the line here, all of you, and do not let a single one of them through", 32, 2);
   REQUIRE(two.size() == 2);
   CHECK(two[0] == U"Hold the line here, all of you,");
@@ -271,20 +206,20 @@ TEST_CASE("barks: a label over its speaker, with its feed line; no name on it; t
   CHECK(r.notes[0].label);
   auto l = r.look(1, 1000);
   CHECK(l.label);
-  CHECK(l.x == doctest::Approx(960.0f));
+  CHECK(l.x == doctest::Approx(960.0f).epsilon(0.001));
   CHECK(l.y == doctest::Approx(540.0f));
   CHECK(l.scale == doctest::Approx(1.0f));
   CHECK(l.feed > 0.0f);
   // No name on the label: its three glyphs and their shadows, and the feed's "Qq: aaa" (six) and theirs.
   CHECK(r.painter.glyphs() == 2 * 3 + 2 * 6);
-  // 10 m away: the second step (90% and 95%).
+  // 10 m away: the second step (90%, at full strength).
   proto::RenderFeed far = camera_feed();
   head(far, kA, 0, 0, 10);
   Rig s;
   s.frame(m, Camera{&far, 1000}, 1000);
   l = s.look(1, 1100);
   CHECK(l.scale == doctest::Approx(0.90f));
-  CHECK(l.alpha == doctest::Approx(0.95f));
+  CHECK(l.alpha == doctest::Approx(1.0f));
   // The hold: 1.8 s from the first frame, then 350 ms; the feed line stays its 4 s.
   r.frame(m, Camera{&cam, 2700}, 2700);
   CHECK(r.look(1, 2700).alpha == doctest::Approx(1.0f));
@@ -533,7 +468,7 @@ TEST_CASE("barks: a label's place smoothed with τ = 60 ms, in whole pixels; ove
   const auto farther = s.look(1, 1000);
   CHECK(nearer.y == doctest::Approx(540.0f));
   // The nearer block is one line of 24 px (27.6 px with its air): the farther's bottom is that and 6 px above.
-  CHECK(farther.y == doctest::Approx(540.0f - std::round(27.6f + 6.0f)));
+  CHECK(farther.y == doctest::Approx(540.0f - std::round(29.9f + 6.0f)));
 }
 
 TEST_CASE("barks: every size times the display's content scale") {

@@ -121,15 +121,18 @@ struct Session {
   // `open_page`: GraceUI 0.2.140's open_page (D375: a page of EldenNet's opened in GraceUI's menu), with the pointer.
   explicit Session(std::uint32_t kept_talk = 0, bool bounds = true, bool pointer = false, bool open_page = false)
       : Session(Extra{}, kept_talk, bounds, pointer, open_page) {}
-  // `caps`: more of GraceUI's, as a later one has them; `steam_keyboard`: whether Steam has a keyboard to show (D276).
+  // `caps`: more of GraceUI's, as a later one has them; `steam_keyboard`: whether Steam has a keyboard to show (D276);
+  // `without`: a cap an older one has not.
   struct Extra {
     std::vector<std::string> caps;
     bool steam_keyboard = true;
+    std::string without = {};
   };
   explicit Session(const Extra& extra, std::uint32_t kept_talk = 0, bool bounds = true, bool pointer = false,
                    bool open_page = false) {
     g.caps.insert(g.caps.end(), extra.caps.begin(), extra.caps.end());
     g.steam_keyboard = extra.steam_keyboard;
+    if (!extra.without.empty()) std::erase(g.caps, extra.without);
     if (kept_talk != 0) g.kept_keys["talk"] = kept_talk;
     if (!bounds) g.caps.erase(std::remove(g.caps.begin(), g.caps.end(), std::string("panel-bounds")), g.caps.end());
     if (pointer || open_page) {
@@ -164,16 +167,17 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   REQUIRE(o != nullptr);
   REQUIRE(o->surfaces() != nullptr);
   CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures faces input holder-events "
-                      "display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page hotkey-pause");
+                      "display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page hotkey-pause "
+                      "on-present");
   CHECK(std::string(r.surfaces.state) == "ready");
   CHECK(g.textures.size() == 1);  // the white texture, in the registration window
   CHECK_FALSE(g.window_closed);
-  // The four faces, GraceUI's own files as the DLL read them, scaled, before warm-up (eldennet-changes §33, §69): the
+  // The five faces, GraceUI's own files as the DLL read them, scaled, before warm-up (eldennet-changes §33, §69): the
   // serif, the sans and the serif's italic, at the serif's size (the Tarnished's lines scale down from it), and the
   // box's names in Noto Sans SemiBold at 17 (proposal 0012 §3.2). Plain text is off (the fake's default): the serif's
-  // type.
-  REQUIRE(g.faces.size() == 4);
-  CHECK(r.surfaces.faces == 4);
+  // type; and the text again at 52 px, for Floating Text at its larger sizes (O257).
+  REQUIRE(g.faces.size() == 5);
+  CHECK(r.surfaces.faces == 5);
   CHECK(r.surfaces.italic);
   CHECK(r.surfaces.type == surfaces::Type::Serif);
   CHECK(r.surfaces.plain_cap);
@@ -183,7 +187,7 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   CHECK(g.log_lines[0].first == GRACEUI_LOG_INFO);
   CHECK(g.log_lines[0].second == "connected: conversation ready");
   CHECK(g.log_lines[1].first == GRACEUI_LOG_INFO);
-  CHECK(g.log_lines[1].second == "faces: 4 of EldenNet's registered (serif, with the italic)");
+  CHECK(g.log_lines[1].second == "faces: 5 of EldenNet's registered (serif, with the italic)");
   CHECK(r.surfaces.text == "EBGaramond-Regular");
   CHECK(r.surfaces.name == "EBGaramond-Regular");
   CHECK(r.surfaces.tarnished == "EBGaramond-Italic");
@@ -191,12 +195,15 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   CHECK(g.faces[0].pixel_height == 30);
   CHECK(g.faces[0].flags == GRACEUI_FACE_SCALED);
   CHECK(g.faces[0].bytes == kSerif.size());
-  CHECK(g.faces[1].pixel_height == 18);
-  CHECK(g.faces[2].pixel_height == 30);
-  CHECK(g.faces[2].flags == GRACEUI_FACE_SCALED);
-  CHECK(g.faces[2].bytes == kItalic.size());
-  CHECK(g.faces[3].pixel_height == 17);
-  CHECK(g.faces[3].bytes == kSansBold.size());
+  CHECK(g.faces[1].pixel_height == 52);
+  CHECK(g.faces[1].flags == GRACEUI_FACE_SCALED);
+  CHECK(g.faces[1].bytes == kSerif.size());
+  CHECK(g.faces[2].pixel_height == 18);
+  CHECK(g.faces[3].pixel_height == 30);
+  CHECK(g.faces[3].flags == GRACEUI_FACE_SCALED);
+  CHECK(g.faces[3].bytes == kItalic.size());
+  CHECK(g.faces[4].pixel_height == 17);
+  CHECK(g.faces[4].bytes == kSansBold.size());
   // The hotkeys by their stable ids and players' names (§48): talk on B (O153) with the pad chord, D-pad Up then View
   // (§47), and skip on Tab.
   REQUIRE(g.hotkeys.size() == 2);
@@ -225,7 +232,7 @@ TEST_CASE("chat: faces after warm-up are too late, and the surfaces draw GraceUI
   CHECK(r.surfaces.faces == 0);
   CHECK_FALSE(r.surfaces.italic);
   CHECK(r.surfaces.face_status == GRACEUI_TOO_LATE);
-  CHECK(g.faces_too_late == 4);
+  CHECK(g.faces_too_late == 5);
   g.display();
   (void)o->step(status(), nullptr, nullptr, 1000);
   proto::UiModel m;
@@ -241,7 +248,7 @@ TEST_CASE("chat: faces after warm-up are too late, and the surfaces draw GraceUI
 TEST_CASE("chat: the italic face read for each show where GraceUI's folder has it; none registered below 0.2.36") {
   // With it (GraceUI 0.2.36, D241): its glyph table read with the serif's for each show that draws, so that the box
   // draws the Tarnished's lines with it (surfaces.hpp's Faces::tarnished; test_surfaces.cpp checks the quads).
-  constexpr std::uint32_t kItalicFace = 18;  // the fake's ids: the mod's faces from 16, in registration order
+  constexpr std::uint32_t kItalicFace = 19;  // the fake's ids: the mod's faces from 16, in registration order
   {
     Session s;
     s.open();
@@ -255,9 +262,9 @@ TEST_CASE("chat: the italic face read for each show where GraceUI's folder has i
   auto o = connect(g, options(true, false), r);
   REQUIRE(o != nullptr);
   CHECK(std::string(r.surfaces.state) == "ready");
-  REQUIRE(g.faces.size() == 3);
-  CHECK(r.surfaces.faces == 3);
-  CHECK(g.faces[2].bytes == kSansBold.size());  // id 18 is the names' face here
+  REQUIRE(g.faces.size() == 4);
+  CHECK(r.surfaces.faces == 4);
+  CHECK(g.faces[3].bytes == kSansBold.size());  // id 19 is the names' face here
   CHECK_FALSE(r.surfaces.italic);
   g.warm_up();
   (void)o->step(status(), nullptr, nullptr, 10'000);
@@ -285,18 +292,20 @@ TEST_CASE("chat: Plain text on at connect (O134): Noto Sans Regular and SemiBold
   // Each file once, Noto Sans Regular serving the text and the ui; neither EB Garamond asked for.
   CHECK(asked == std::vector<std::string>{"fonts\\NotoSans-Regular.ttf", "fonts\\NotoSans-SemiBold.ttf"});
   CHECK(r.surfaces.files == 2);
-  // Four faces, as many as the serif's: the text at the page's 30 px, the ui at 18, the name line at its 20, the
-  // box's names at 17 (proposal 0012 §3.2), each file read once.
-  REQUIRE(g.faces.size() == 4);
-  CHECK(r.surfaces.faces == 4);
+  // Five faces, as many as the serif's: the text at the page's 30 px and at 52, the ui at 18, the name line at its 20,
+  // the box's names at 17 (proposal 0012 §3.2), each file read once.
+  REQUIRE(g.faces.size() == 5);
+  CHECK(r.surfaces.faces == 5);
   CHECK(g.faces[0].pixel_height == 30);
   CHECK(g.faces[0].bytes == kSans.size());
-  CHECK(g.faces[1].pixel_height == 18);
+  CHECK(g.faces[1].pixel_height == 52);
   CHECK(g.faces[1].bytes == kSans.size());
-  CHECK(g.faces[2].pixel_height == 20);
-  CHECK(g.faces[2].bytes == kSansBold.size());
-  CHECK(g.faces[3].pixel_height == 17);
+  CHECK(g.faces[2].pixel_height == 18);
+  CHECK(g.faces[2].bytes == kSans.size());
+  CHECK(g.faces[3].pixel_height == 20);
   CHECK(g.faces[3].bytes == kSansBold.size());
+  CHECK(g.faces[4].pixel_height == 17);
+  CHECK(g.faces[4].bytes == kSansBold.size());
   for (const fake::Face& f : g.faces) CHECK(f.flags == GRACEUI_FACE_SCALED);
   CHECK_FALSE(r.surfaces.italic);  // no sans italic: the Tarnished's lines are the text's, told by their colour
   CHECK(r.surfaces.text == "NotoSans-Regular");
@@ -311,7 +320,7 @@ TEST_CASE("chat: Plain text on at connect (O134): Noto Sans Regular and SemiBold
   CHECK(find<proto::UiEvent::PageShown>(o->show(m, 10'000)).has_value());
   CHECK(g.refused_lists == 0);
   CHECK(g.glyph_tables_of[16] >= 1);
-  CHECK(g.glyph_tables_of[18] >= 1);
+  CHECK(g.glyph_tables_of[19] >= 1);
 }
 
 TEST_CASE("chat: the serif without the cap or with Plain text off, whatever else the answer holds") {
@@ -328,7 +337,7 @@ TEST_CASE("chat: the serif without the cap or with Plain text off, whatever else
     CHECK(r.surfaces.type == surfaces::Type::Serif);
     CHECK(asked == std::vector<std::string>{"fonts\\EBGaramond-Regular.ttf", "fonts\\NotoSans-Regular.ttf",
                                             "fonts\\EBGaramond-Italic.ttf", "fonts\\NotoSans-SemiBold.ttf"});
-    CHECK(g.faces.size() == 4);
+    CHECK(g.faces.size() == 5);
     // Its display events say nothing of Plain text either: nothing is noted.
     g.warm_up();
     g.set_plain_text(false);
@@ -346,7 +355,7 @@ TEST_CASE("chat: the serif without the cap or with Plain text off, whatever else
     CHECK(r.surfaces.type == surfaces::Type::Serif);
     // Noto Sans SemiBold for the box's names alone (proposal 0012 §3.2): no name line at its 20 px.
     CHECK(std::count(asked.begin(), asked.end(), "fonts\\NotoSans-SemiBold.ttf") == 1);
-    CHECK(g.faces.size() == 4);
+    CHECK(g.faces.size() == 5);
     for (const fake::Face& f : g.faces) CHECK(f.pixel_height != 20);
   }
 }
@@ -372,7 +381,7 @@ TEST_CASE("chat: Plain text changed in the session: noted, and no face registere
     CHECK(sf.plain_text_changes() == 1);
     CHECK(sf.plain_text_now() == !at_launch);
     CHECK(sf.type() == type);  // the faces chosen at connect stay
-    CHECK(g.faces.size() == 4);
+    CHECK(g.faces.size() == 5);
     CHECK(g.faces_too_late == 0);  // nothing even asked for after warm-up (invariant 11)
     CHECK(g.textures.size() == 1);
     CHECK(asked.size() == files);
@@ -386,7 +395,7 @@ TEST_CASE("chat: Plain text changed in the session: noted, and no face registere
     (void)o->step(status(), nullptr, nullptr, 10'300);
     CHECK(sf.plain_text_changes() == 2);
     CHECK(sf.plain_text_now() == at_launch);
-    CHECK(g.faces.size() == 4);
+    CHECK(g.faces.size() == 5);
   }
 }
 
@@ -990,6 +999,148 @@ TEST_CASE("chat: a page's PageShown on its first submitted frame; Tab skips it; 
   c.page->kind = proto::PageKind::Card;
   s.now += 1000;
   CHECK(!find<proto::UiEvent::PageShown>(s.show(c)).has_value());
+}
+
+// Floating Text (O257): the speaker of a page at (x, 0, z), 2 m under the camera's height, so that the words stand at
+// the middle of the screen straight ahead of a camera at the origin that looks along +z.
+proto::RenderFeed sees(proto::ChrHandle who, float x, float z, std::uint64_t now) {
+  proto::RenderFeed feed;
+  feed.view = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+  feed.fov_rad = 0.9f;
+  feed.aspect = 16.0f / 9.0f;
+  feed.camera_ok = true;
+  feed.qpc_us = now * 1000;
+  (void)feed.heads.try_push_back(proto::Head{who, {x, -2, z}, true});
+  return feed;
+}
+
+// The panel with a callback, and the middle of what it drew in the last frame, across the screen.
+const fake::Panel* over_heads(const fake::Grace& g) {
+  for (const auto& [id, p] : g.panels) {
+    if (p.hook.callback != nullptr) return &p;
+  }
+  return nullptr;
+}
+float middle_x(const fake::Panel& p) {
+  float lo = 1e9f, hi = -1e9f;
+  for (const GraceUiDrawVert& v : p.drawn) {
+    lo = std::min(lo, v.x);
+    hi = std::max(hi, v.x);
+  }
+  return (lo + hi) / 2.0f;
+}
+
+TEST_CASE("chat: Floating Text: a page over its speaker's head, drawn in every frame, and at the foot out of sight") {
+  Session s;
+  proto::Latest<proto::RenderFeed> heads;
+  s.o->surfaces()->heads(&heads);
+  constexpr proto::ChrHandle kWho{0xC1};
+  proto::UiModel m;
+  m.page = speech(0);
+  m.page->body = kWho;
+  proto::RenderFeed feed = sees(kWho, 0, 6, s.now);
+  heads.publish(feed);
+  const auto show = [&] { return s.o->show(m, s.now, barks::Camera{&feed, s.now}); };
+  // Laid out, and not acknowledged before a frame of the game has shown it.
+  CHECK(!find<proto::UiEvent::PageShown>(show()).has_value());
+  REQUIRE(s.g.present_sets == 1);
+  const fake::Panel* over = over_heads(s.g);
+  REQUIRE(over != nullptr);
+  CHECK(over->shown);
+  CHECK(over->desc.width == 1920.0f);
+  CHECK(over->desc.layer == GRACEUI_LAYER_HUD);
+  CHECK(std::string(s.o->surfaces()->floating_state()) == "on");
+  CHECK(s.o->surfaces()->page_over_head());
+  s.now += 100;
+  feed.qpc_us = s.now * 1000;
+  heads.publish(feed);
+  s.g.frame(s.now * 1000);
+  REQUIRE_FALSE(over->drawn.empty());
+  CHECK(middle_x(*over) == doctest::Approx(960.0f).epsilon(0.01));
+  const auto shown = find<proto::UiEvent::PageShown>(show());
+  REQUIRE(shown);
+  CHECK(shown->page == m.page->id);
+  // The camera moves between two of T6's turns: the words go with the head, a reading behind, with no turn of T6's.
+  feed.view[12] = 1.0f;
+  for (int i = 0; i < 8; ++i) {
+    feed.qpc_us += 16'000;
+    heads.publish(feed);
+    s.g.frame(feed.qpc_us);
+  }
+  CHECK(middle_x(*over) < 960.0f - 100.0f);
+  // Behind the camera: at the foot of the screen after 150 ms, and nothing over a head once the two have cross-faded.
+  feed.view = {-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1};
+  for (int i = 0; i < 8; ++i) {
+    s.now += 100;
+    feed.qpc_us = s.now * 1000;
+    heads.publish(feed);
+    s.g.frame(s.now * 1000);
+    CHECK(!find<proto::UiEvent::PageShown>(show()).has_value());  // one page, acknowledged once
+  }
+  CHECK_FALSE(s.o->surfaces()->page_over_head());
+  CHECK_FALSE(over->shown);
+  bool foot = false;
+  for (const auto& [id, p] : s.g.panels) foot = foot || (p.shown && p.hook.callback == nullptr);
+  CHECK(foot);
+  CHECK(s.g.refused_lists == 0);
+}
+
+TEST_CASE("chat: Floating Text: a page stays at the foot without a body, a callback or frames, and is acknowledged") {
+  constexpr proto::ChrHandle kWho{0xC1};
+  SUBCASE("a page with no body (Floating Text off, or nobody there)") {
+    Session s;
+    proto::Latest<proto::RenderFeed> heads;
+    s.o->surfaces()->heads(&heads);
+    proto::UiModel m;
+    m.page = speech(0);
+    CHECK(find<proto::UiEvent::PageShown>(s.show(m)).has_value());
+    CHECK(over_heads(s.g) == nullptr);
+    CHECK_FALSE(s.o->surfaces()->page_over_head());
+  }
+  SUBCASE("a GraceUI without the callback") {
+    Session s(Session::Extra{{}, true, "on-present"});
+    proto::Latest<proto::RenderFeed> heads;
+    s.o->surfaces()->heads(&heads);
+    proto::UiModel m;
+    m.page = speech(0);
+    m.page->body = kWho;
+    const proto::RenderFeed feed = sees(kWho, 0, 6, s.now);
+    CHECK(find<proto::UiEvent::PageShown>(s.o->show(m, s.now, barks::Camera{&feed, s.now})).has_value());
+    CHECK(s.g.present_sets == 0);
+    CHECK(std::string(s.o->surfaces()->floating_state()) == "off");
+  }
+  SUBCASE("no frames come (the game behind another window)") {
+    Session s;
+    proto::Latest<proto::RenderFeed> heads;
+    s.o->surfaces()->heads(&heads);
+    proto::UiModel m;
+    m.page = speech(0);
+    m.page->body = kWho;
+    bool acknowledged = false;
+    std::uint64_t at = 0;
+    for (int i = 0; i < 8 && !acknowledged; ++i) {
+      const proto::RenderFeed feed = sees(kWho, 0, 6, s.now);
+      heads.publish(feed);
+      acknowledged = find<proto::UiEvent::PageShown>(s.o->show(m, s.now, barks::Camera{&feed, s.now})).has_value();
+      at = s.now;
+      s.now += 100;
+    }
+    CHECK(acknowledged);  // at the foot, once three tenths of a second brought no frame
+    CHECK(at >= 10'300);
+    CHECK(std::string(s.o->surfaces()->floating_state()) == "stopped");
+    // The frames come back: the next page is over the head again.
+    m.page = speech(1);
+    m.page->body = kWho;
+    for (int i = 0; i < 6; ++i) {
+      const proto::RenderFeed feed = sees(kWho, 0, 6, s.now);
+      heads.publish(feed);
+      s.g.frame(s.now * 1000);
+      (void)s.o->show(m, s.now, barks::Camera{&feed, s.now});
+      s.now += 100;
+    }
+    CHECK(s.o->surfaces()->page_over_head());
+    CHECK(std::string(s.o->surfaces()->floating_state()) == "on");
+  }
 }
 
 TEST_CASE("chat: own-initiative lines on a panel of their own: BarkShown on the first frame, BarkDropped unshown") {

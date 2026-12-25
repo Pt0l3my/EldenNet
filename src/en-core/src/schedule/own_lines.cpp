@@ -804,6 +804,7 @@ void OwnLines::publish(const BarkWorld& w, const BarkContext& ctx) {
     v.count = 1;
     v.last = true;
     v.hold_ms = l.hold_ms;
+    v.body = l.speaker;  // Floating Text (O257)
     page_ = std::move(v);
     page_until_ = w.now.mono + kOwnDrawMs + l.hold_ms;
   } else {

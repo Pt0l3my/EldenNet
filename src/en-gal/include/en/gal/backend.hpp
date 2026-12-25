@@ -522,6 +522,9 @@ class ErBackend final : public proto::GameBackend {
   void read_ui(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_place(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_camera(const proto::GameThread& gt, proto::WorldSnapshot& out);
+  // The camera as it stands this frame, for the render feed: false where it can't be read or is no camera. A miss is
+  // not the group's fault, as the heads' are not: the snapshot's own reading judges the group.
+  bool camera_now(const proto::GameThread& gt, proto::RenderFeed& out);
   void read_flags(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_requests(const proto::GameThread& gt, proto::WorldSnapshot& out);
   // Which of the game's objects are there, for the log (objects()): each static the build has a place for, looked at
@@ -655,7 +658,7 @@ class ErBackend final : public proto::GameBackend {
   SteadyCounts steady_;
   std::uint64_t vtable_skips_ = 0;
   bool inert_ = false;
-  std::array<float, 16> cam_{};  // the last snapshot's view, for the bearings and the render feed
+  std::array<float, 16> cam_{};  // the last snapshot's view, for the bearings (the render feed reads its own)
   float cam_fov_ = 0.0f;
   float cam_aspect_ = 0.0f;
   bool cam_ok_ = false;

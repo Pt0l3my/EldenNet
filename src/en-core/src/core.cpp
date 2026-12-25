@@ -2548,10 +2548,19 @@ void Core::track_none(Outputs& out) {
   out.game.push_back(proto::GameCommand{proto::GameCommand::SetTracked{}});
 }
 
-// The render feed's heads (ARCH §7.4): the speakers of the lines in the model a label may show (surface Label), each
-// once, at most eight, the oldest line's first; a SetTracked whenever they change, and SetTracked{} once none is left.
+// The render feed's heads (ARCH §7.4), with Floating Text on (O257): whom the Tarnished talks with, from the talk's
+// opening, so that their head is known before their first page; the page's speaker; and the speakers of the lines in the
+// model a label may show (surface Label); each once, at most eight, the oldest line's first; a SetTracked whenever they
+// change, and SetTracked{} once none is left. With it off, no page has a body and nobody is read each frame.
 void Core::track_barks(Outputs& out) {
   proto::GameCommand::SetTracked want;
+  if (out.ui.page && (!behaviour_.features.labels || companion_of(out.ui.page->body))) out.ui.page->body = {};
+  const auto add = [&](proto::ChrHandle h) {
+    if (h.raw == 0 || std::find(want.handles.begin(), want.handles.end(), h) != want.handles.end()) return;
+    (void)want.handles.try_push_back(h);
+  };
+  if (behaviour_.features.labels && state_.phase == Phase::InWorld) add(conversation_.body());
+  if (out.ui.page && out.ui.page->surface == proto::Surface::LowerThird) add(out.ui.page->body);
   for (const proto::BarkView& v : out.ui.barks) {
     if (v.surface != proto::BarkSurface::Label) continue;
     if (std::find(want.handles.begin(), want.handles.end(), v.speaker) != want.handles.end()) continue;

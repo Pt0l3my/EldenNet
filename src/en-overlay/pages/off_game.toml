@@ -10,7 +10,7 @@
 [leave]
 pages = ["system.performance", "system.traces", "history.world", "tools.monitor", "tools.workshop"]
 quick = ["pause"]
-# And Open the logs folder: a space marks at most 16 commands as this PC's alone (GraceUI 0.2.168), and Pack all logs
+# And Open the logs folder: a space marks at most 16 commands as this PC's alone (GraceUI 0.2.170), and Pack all logs
 # opens the folder too.
 actions = ["home/pause", "ai.models/prebake", "history.memories/forget_journey", "system.logs/open"]
 tabs = ["setup/status", "setup/lines"]

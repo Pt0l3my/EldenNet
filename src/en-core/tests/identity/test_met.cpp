@@ -58,6 +58,7 @@ struct World {
     for (int i = 0; i < n; ++i) {
       t += 250;
       proto::WorldSnapshot s = test::world(t);
+      s.ui.hud = proto::HudState::Default;
       s.player->handle = proto::ChrHandle{1};
       s.player->hp = proto::Meter{400, 400};
       for (const proto::Chr& c : chars) (void)s.chars.try_push_back(c);
