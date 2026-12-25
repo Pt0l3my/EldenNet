@@ -144,6 +144,33 @@ TEST_CASE("floating: the words follow the head in every frame, with the camera t
     const auto p = barks::project(cam, {0, 0, 5}, 16.0f / 9.0f);
     CHECK(std::abs(middle(s.spot(0)) - barks::to_pixels(kHd, p.ndc_x, p.ndc_y)[0]) <= 0.01f);
   }
+  // One second of a camera that turns, at 60 and at 120 frames a second, a new sheet at T6's ten a second: a new place
+  // in every frame, each where the head is.
+  for (const std::uint64_t rate : {60u, 120u}) {
+    CAPTURE(rate);
+    Stand t;
+    t.sheet({Stand::item(1, kA)}, {U"aaa"});
+    (void)t.follower->take_counts();
+    std::uint64_t sheet_at = kNow;
+    for (std::uint64_t i = 0; i < rate; ++i) {
+      const std::uint64_t us = kNow * 1000 + i * 1'000'000 / rate;
+      if (us / 1000 >= sheet_at + 100) {
+        sheet_at = us / 1000;
+        t.sheet({Stand::item(1, kA)}, {U"aaa"}, sheet_at);
+      }
+      const float turn = 0.4f * (static_cast<float>(i) / static_cast<float>(rate) - 0.5f);  // radians, about y
+      proto::RenderFeed at = camera_feed();
+      at.view = {std::cos(turn), 0, -std::sin(turn), 0, 0, 1, 0, 0, std::sin(turn), 0, std::cos(turn), 0, 0, 0, 0, 1};
+      head(at, kA, 0, 0, 5);
+      t.feed(at, us);
+      REQUIRE(t.frame(us));
+      const auto p = barks::project(at, {0, 0, 5}, 16.0f / 9.0f);
+      CHECK(std::abs(middle(t.spot(0)) - barks::to_pixels(kHd, p.ndc_x, p.ndc_y)[0]) <= 0.01f);
+    }
+    const Drawn drawn = t.follower->take_counts();
+    CHECK(drawn.frames == rate);
+    CHECK(drawn.moved == rate - 1);
+  }
   // They walk: likewise.
   proto::RenderFeed walked = camera_feed();
   head(walked, kA, -2, 0, 5);

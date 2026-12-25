@@ -1652,6 +1652,12 @@ const char* Surfaces::floating_state() const noexcept {
   return over_stopped_ ? "stopped" : "on";
 }
 
+std::optional<floating::Drawn> Surfaces::take_floating_run() noexcept {
+  if (!over_ran_ || !follower_) return std::nullopt;
+  over_ran_ = false;
+  return follower_->take_counts();
+}
+
 bool Surfaces::over_panel() {
   if (!on_present_cap_ || !bounds_cap_ || heads_ == nullptr) return false;
   const GraceUiPanelDesc want = barks::barks_panel(display_);  // the whole display, on the hud layer
@@ -1707,6 +1713,7 @@ void Surfaces::show_over(std::uint64_t now) {
   const float head = place_.head(now);
   const bool page = said_ && !place_.waiting() && (head > 0.0f || place_.moving(now)) && !over_stopped_;
   if (!page && stage_.empty() && over_wait_ == 0) {
+    over_ran_ = over_ran_ || over_.shown;
     hide(over_);
     return;
   }

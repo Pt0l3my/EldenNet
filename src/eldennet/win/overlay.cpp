@@ -1288,6 +1288,12 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
         log(Line("choice").word("what", "focus").num("panel", model.choice->id).num("focus", link->choice_focus));
       }
     }
+    if (en::overlay::Surfaces* sf = o.surfaces()) {
+      // ... and once nothing stands over a head any more, how many frames drew it and in how many it moved.
+      if (const auto run = sf->take_floating_run()) {
+        log(Line("floating_run").num("frames", run->frames).num("moved", run->moved).num("spent_us", run->spent_us));
+      }
+    }
     if (en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr && model.page) {
       // Floating Text: where the page is now, over its speaker's head or at the foot of the screen, and why it can't be
       // over one where GraceUI draws no frames for it; told as it changes, once a page is up.

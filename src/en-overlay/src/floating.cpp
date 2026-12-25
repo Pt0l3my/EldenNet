@@ -158,6 +158,11 @@ std::uint64_t Follower::publish() noexcept {
   return seq_;
 }
 
+Drawn Follower::take_counts() noexcept {
+  return Drawn{frames_.exchange(0, std::memory_order_relaxed), moved_.exchange(0, std::memory_order_relaxed),
+               spent_us_.exchange(0, std::memory_order_relaxed)};
+}
+
 bool Follower::frame(std::uint64_t now_us, GraceUiDrawList& list) noexcept {
   const proto::RenderFeed* feed = feed_ != nullptr ? feed_->newest() : nullptr;
   const Sheet* s = sheets_.newest();
@@ -186,6 +191,7 @@ bool Follower::frame(std::uint64_t now_us, GraceUiDrawList& list) noexcept {
     }
   }
   places_ = places;
+  bool moved = false;
   if (camera && now_us <= s->at_us + kStaleUs && s->width > 0.0f && s->height > 0.0f) {
     const Display d{s->width, s->height, s->scale};
     const float edge_x = std::floor(kEdge * d.width);
@@ -231,9 +237,12 @@ bool Follower::frame(std::uint64_t now_us, GraceUiDrawList& list) noexcept {
         push += up * std::min(1.0f, shared / (kRampPx * d.content_scale));
       }
       at.push = at.placed ? at.push + (push - at.push) * ease : push;
-      at.placed = true;
       y1 = std::max(edge_y + height, y1 - at.push);
       const float top = y1 - height;
+      moved = moved || (at.placed && (std::abs(at.x - p[0]) > 0.05f || std::abs(at.y - y1) > 0.05f));
+      at.placed = true;
+      at.x = p[0];
+      at.y = y1;
       spot.shown = true;
       spot.x0 = x0;
       spot.y0 = top;
@@ -254,6 +263,8 @@ bool Follower::frame(std::uint64_t now_us, GraceUiDrawList& list) noexcept {
   }
   drawn_.store(s->seq, std::memory_order_release);  // T6 waits on it for a page's first frame
   if (out_.indices == 0) return false;
+  frames_.fetch_add(1, std::memory_order_relaxed);
+  if (moved) moved_.fetch_add(1, std::memory_order_relaxed);
   command_ = GraceUiDrawCommand{};
   command_.clip_x1 = s->width;
   command_.clip_y1 = s->height;
@@ -272,8 +283,11 @@ bool Follower::frame(std::uint64_t now_us, GraceUiDrawList& list) noexcept {
 
 std::uint32_t Follower::on_present(void* user, const GraceUiPresentFrame* frame, GraceUiDrawList* list) noexcept {
   if (user == nullptr || frame == nullptr || list == nullptr) return GRACEUI_PRESENT_KEEP;
+  auto& self = *static_cast<Follower*>(user);
+  const auto spent = static_cast<std::uint32_t>(std::clamp(frame->spent_us, 0.0f, 1e6f));  // the frame before's
+  if (spent > self.spent_us_.load(std::memory_order_relaxed)) self.spent_us_.store(spent, std::memory_order_relaxed);
   const auto now = static_cast<std::uint64_t>(std::max<std::int64_t>(frame->time_us, 0));
-  return static_cast<Follower*>(user)->frame(now, *list) ? GRACEUI_PRESENT_DRAW : GRACEUI_PRESENT_KEEP;
+  return self.frame(now, *list) ? GRACEUI_PRESENT_DRAW : GRACEUI_PRESENT_KEEP;
 }
 
 // ---- Where a page is ----

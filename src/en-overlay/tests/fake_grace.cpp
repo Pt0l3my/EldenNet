@@ -1068,14 +1068,14 @@ void Grace::frame(std::uint64_t time_us) {
   bool any = false;
   for (const auto& [id, p] : panels) any = any || p.shown;
   if (!any) return;
-  ++frames;
+  ++present_frames;
   for (auto& [id, p] : panels) {
     p.drawn.clear();
     if (!p.shown || p.hook.callback == nullptr) continue;
     GraceUiPresentFrame f{};
     f.size = sizeof f;
     f.panel = id;
-    f.frame = frames;
+    f.frame = present_frames;
     f.time_us = static_cast<int64_t>(time_us);
     f.delta_seconds = 1.0f / 60.0f;
     f.width = p.desc.width;

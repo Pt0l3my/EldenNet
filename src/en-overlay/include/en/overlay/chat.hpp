@@ -237,6 +237,8 @@ class Surfaces {
   void floating(const floating::Style& s) noexcept;
   void heads(proto::Latest<proto::RenderFeed>* feed) noexcept { heads_ = feed; }
   [[nodiscard]] const char* floating_state() const noexcept;
+  // What the present thread drew while something stood over a head, once it all has gone; none between.
+  [[nodiscard]] std::optional<floating::Drawn> take_floating_run() noexcept;
   [[nodiscard]] bool page_over_head() const noexcept { return place_.over(); }  // the page up, or its last place
   [[nodiscard]] std::uint64_t floating_panel() const noexcept { return over_.id; }  // for the tests: 0 before its first
   [[nodiscard]] const floating::Follower* follower() const noexcept { return follower_.get(); }  // ... and its blocks
@@ -345,6 +347,7 @@ class Surfaces {
   floating::Writer writer_;
   floating::Style floating_;
   floating::PagePlace place_;
+  bool over_ran_ = false;  // take_floating_run's: something stood there, and has gone
   std::optional<proto::PageView> said_;  // the page up, or the last one while it fades
   Panel over_;                             // the whole display, drawn by the callback alone
   bool over_stopped_ = false;              // no frame came for the sheet waited on

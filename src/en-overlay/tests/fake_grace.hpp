@@ -170,7 +170,7 @@ struct Grace {
   void* wake = nullptr;              // the wait handle's event, once asked for
   std::uint32_t wakes_asked = 0;
   std::uint32_t present_sets = 0;    // set_on_present calls (ABI 1.8, D259)
-  std::uint64_t frames = 0;          // frame()'s, those with a shown panel
+  std::uint64_t present_frames = 0;  // frame()'s, those with a shown panel
   std::deque<GraceUiEvent> events;
   std::uint64_t submits = 0;
   std::uint64_t refused_lists = 0;

@@ -142,6 +142,14 @@ struct Drawing {
   std::array<std::uint16_t, kIndicesMax> index{};
 };
 
+// What the present thread did since it was last asked: the log's proof that the words follow (`moved`: the frames in
+// which some block stood elsewhere than in the frame before), and what it cost at the most (GraceUI's own measure).
+struct Drawn {
+  std::uint32_t frames = 0;
+  std::uint32_t moved = 0;
+  std::uint32_t spent_us = 0;
+};
+
 class Follower {
  public:
   Follower() = default;
@@ -156,6 +164,7 @@ class Follower {
   std::uint64_t publish() noexcept;
   // The newest sheet a frame has been drawn with (its seq), whatever of it was in sight.
   [[nodiscard]] std::uint64_t drawn() const noexcept { return drawn_.load(std::memory_order_acquire); }
+  [[nodiscard]] Drawn take_counts() noexcept;
 
   // The present thread's: the frame at `now_us` into `list`; false when there is nothing to draw.
   bool frame(std::uint64_t now_us, GraceUiDrawList& list) noexcept;
@@ -176,12 +185,17 @@ class Follower {
     std::uint64_t id = 0;
     bool known = false;
     std::array<float, 3> pos{};
-    bool placed = false;  // it was drawn in the frame before
+    bool placed = false;  // it was drawn in the frame before, and
+    float x = 0;          // there
+    float y = 0;
     float push = 0;       // how far up it stands, clear of another
   };
   proto::Latest<Sheet> sheets_;
   std::uint64_t seq_ = 0;  // T6's
   std::atomic<std::uint64_t> drawn_{0};
+  std::atomic<std::uint32_t> frames_{0};
+  std::atomic<std::uint32_t> moved_{0};
+  std::atomic<std::uint32_t> spent_us_{0};
   proto::Latest<proto::RenderFeed>* feed_ = nullptr;
   std::array<Place, kItemsMax> places_{};
   std::array<Spot, kItemsMax> spots_{};
