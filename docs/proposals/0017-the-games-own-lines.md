@@ -75,6 +75,10 @@ It stands in block 11, the task, right before what is asked, for one turn at a t
 The measure in the second row is a guess until it has been tried: §8 (3). It has to err on the side of "not told".
 Telling a thing twice is a small fault, and never telling it is a large one.
 
+*Later (2026-12-25, WHY§1876):* tried on 720 replies of the owner's two models. Half of the telling words is what a copy
+holds, not a retelling: it is a third now, of the passage as a whole; and only a line with three or more telling words of
+its own asks for one of them. Read by hand, the facts are kept in about 233 of 240 replies.
+
 What was told is remembered with the journey, as a mark that can't be read back: a keyed hash of the line's number,
 with a key that never leaves the player's PC (WHY§1571). It holds for one journey, and goes when the player has a
 character forget.

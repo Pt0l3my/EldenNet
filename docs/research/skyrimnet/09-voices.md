@@ -340,6 +340,9 @@ V4 is worth having alone: it proves the timing, the least certain part, before t
 9. **SN06 §7.2** advises one engine on the CPU beside the HTTP one. DESIGN rules that out inside the game, so it could
    only be a separate program, later.
 
+*Later (2026-12-25, with V1 to V4 built):* points 2 and 3 are settled as §6.3 says, in NPC §10.8; 1 there too, as a
+note; 7 in PAGES §4.6.3. Point 4 stands: tags come with V6. Points 5 and 6 are O249's and O260's.
+
 ## 9. What the text files can't tell
 
 The calls sent to each engine; how a voice is registered; where made voices and cached lines are kept, and how long; how

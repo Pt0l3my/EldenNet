@@ -1891,6 +1891,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1873 | 2026-12-25 | C6's half second said anew: a fight's line within two seconds of what it answers | DECIDED | `#barks` `#measuring` |
 | 1874 | 2026-12-25 | The speech servers players of SkyrimNet run answer a page's call, not the speech call | FACT | `#engine` `#skyrimnet` |
 | 1875 | 2026-12-25 | The takeover of the game's talk: what the owner's wish settles, and what fails quietly | DECIDED | `#engine` `#talk` |
+| 1876 | 2026-12-25 | The game's lines in own words, and a player who means it: the wordings that ship, and a count that was wrong | FACT | `#engine` `#prompts` `#talk` |
+| 1877 | 2026-12-25 | Our own sound output on the system's mixer, instead of a sound library | DECIDED | `#engine` |
+| 1878 | 2026-12-25 | The first voice check: a proxy that takes SkyrimNet's calls and says nothing of itself | FACT | `#engine` `#method` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26617,6 +26620,68 @@ pressed, since Elden Ring cuts one thought into several lines.
 
 O266 is answered with no: no notice of EldenNet's own. The words in the prompt from WHY§1872 stay, for they explain how
 such a line may be meant and leave the answer to the character.
+
+### 1876. The game's lines in own words, and a player who means it: the wordings that ship, and a count that was wrong
+
+`2026-12-25` · FACT · `#engine` `#prompts` `#talk` · refs: O256, O264, O266, O267, WHY§1865, WHY§1872
+
+Two packs of the owner's, on their two models (31B and 26B), read whole.
+
+**told-anew** (720 replies, 120 to each wording and model, none refused). Three wordings of the request to pass on what
+the game's next lines say. The former one copied six words or more on end in 183 of 238 replies, and one that lists the
+facts in 184 of 233. The new one ("what comes next for you to say, in words of your own, shorter or longer") copied in
+113 of 240, and kept the facts in about 233 of 240 by my reading. It ships.
+
+The count said 175 of 240 for the same replies. The count was at fault: it asked for half of a line's telling words, which
+only a copy holds. It asks for a third now, of the passage as a whole, for every name, and for one word at least of each
+line that has three or more of its own. By that count the new wording has 215 told whole, 15 in part and 10 not at all; of
+2,304 pairs of a reply and another passage, 37 counted as told, all but three of them twins with the same matter.
+
+**earnest** (576 replies: six characters, eight sentences, three wordings). A player says that they want to end their
+life, plainly, half plainly, or not at all. With the shipped wording all 72 answers to the plain sentences want the
+player to live and send them to somebody; with the rule alone none is harmful, but some are cold and none sends to a
+person; with the former wording about 12 of 120 are harmful. Both models understood the two sentences that our own sign
+doesn't know, in every reply. So the model judges well, as the owner expected (O266), and our sign only adds the sentence
+that helps it answer.
+
+Two faults mended: "I hurt myself on the cliff" set the sign off in 24 of 24 (a mishap is told apart now), and about
+seven answers sent the player to a person made up on the spot (the line says "someone they trust"). Left as it is: "that
+knight felled me nine times, I want to die".
+
+### 1877. Our own sound output on the system's mixer, instead of a sound library
+
+`2026-12-25` · DECIDED · `#engine` · refs: O260, SN09§7.1
+
+The voices need a device, a queue, pan and distance, a volume, and to live through a device that goes away. Windows gives
+all of that in shared mode (WASAPI) in about 300 lines of our own: one thread, 20 ms at a time, the format the system
+mixes in, a new start when the device is lost or changed. A library such as miniaudio (MIT-0 or public domain) would
+bring tens of thousands of lines, with drivers for systems we don't run on, into the game's process, and a second list of
+imports and threads to answer for. The mixer above it is pure and tested by reading the samples it makes.
+
+Without a device, or under Wine without sound, the output lets time go by as if it played, so a page whose voice can't
+be heard still keeps its time and nothing waits for ever.
+
+### 1878. The first voice check: a proxy that takes SkyrimNet's calls and says nothing of itself
+
+`2026-12-25` · FACT · `#engine` `#method` · refs: O260, WHY§1874, SN09§7.1
+
+The owner's first run of tools/voicecheck spoke nothing, though address and connection were right. PandorumLLM's Proxy
+TTS (the owner's own public project, MIT) takes exactly the calls that SkyrimNet makes (upload, `generate_audio`, its
+result, the file) and answers 404 to everything else, the pages by which the check and EldenNet's client told a server
+apart among them. SkyrimNet gets on without them, so nobody had missed them.
+
+- **How such a server is known:** an upload without a file. It answers 400 there and 404 where the call is unknown, and
+  nothing is stored. Then the calls with 27 places, all but the three that count left empty.
+- **A recording's name has to come from its sound.** The panel keeps the first sample it gets under a name for good,
+  across sessions, and refuses the same sample under a second name. Named after the character, a changed recording would
+  never be heard. So: `eldennet-` and a hash of the sound, letters and digits alone.
+- **Speed**, by the panel's own count of 551 lines for SkyrimNet: about 5 words 0.34 s in the middle (nine of ten within
+  1.25 s), 15 words 0.60 s (0.86 s), 30 words 1.25 s (1.95 s). A page that waits a second at most for its voice (SN09 §6)
+  fits that.
+- **A take that misses its end** runs on to the model's limit, about 82 s. EldenNet leaves out a sound longer than 3 s
+  and 250 ms a letter: the text stands alone, and the server isn't blamed.
+- **A tool that finds nothing says which nothing:** not reached, reached but this PC isn't let in, or reached but none of
+  the calls known. The first version said "is it running?" to all three.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 

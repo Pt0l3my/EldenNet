@@ -526,6 +526,8 @@ are shown directly, never prompted.
 | `stages.journey_on` | `seen \| event` | default: the meeting | — (Characters › Journey) | When the stage's quest step stands, if not at a meeting (K72, 2026-12-07; WHY§1138): `seen`, at the first sighting while the stage is current (PersonaSeen: within 10 m for 2 s), or a meeting if one comes first; `event`, at the first change into the stage recorded in play (StageChanged). Needs `journey` on the same stage; refused on the base stage. **Content rule (Lore's, held in review):** an `event` stage's `when` reads only an act of the Tarnished's own or a scene they are in, never a flag that can be set out of their sight. Non-inheriting |
 | `stages.journey_fell` | prose | ≤ 48 words | — (Characters › Journey) | The line on the chain's fell step when the persona dies at this stage and the Tarnished perceived it (SP7; K72, 2026-12-07; WHY§1138): written only where every death at that stage ends the persona's road. No title, never a step of its own; the stage at a death is the one recorded then, or the one it moved from when the move came within 10 s before. Third person, past tense, one sentence; never rendered in a prompt; PL5's banned words. Non-inheriting |
 | `stages.summary` | prose | ≤ 40 words, never the base stage's | the two decisions of §9.2 | 2026-12-22 (WHY§1477): who the persona has become, where the first meeting's `public.summary` misleads; kept by the later stages until one sets its own. No dialogue prompt, page or memory job reads it |
+| `stages.self.allegiance` | prose | ≤ 20 words | private | 2026-12-25: whom it serves from this stage on, in `private.allegiance`'s stead in block 3's "Whom you serve:"; kept until a later stage sets its own |
+| `stages.self.subjects` | [string] | 3–8; ≤ 10 words, ≤ 50 chars each | own-initiative task | 2026-12-25: what it talks about unasked from this stage on, in `subjects`' stead; kept until a later stage sets its own. A player's own list (§4.7) goes before both |
 | `stages.seed` | `greet`, `beckon` = [3 lines] | exactly 3 per key, ≤ 20 words | shown directly (§5.9) | The stage's own fallback lines, for a stage where the persona's `[seed]` would be wrong, such as grief (P21 §3; WHY§1227, 2026-12-11): each key is kept by the later stages until one sets it again; refused on the base stage, whose lines are the `[seed]` |
 | *(the revealed layer)* | — | — | — | What the persona holds of its past, aims and ties from a stage on (O46) is a segment of block `self` in the knowledge file, opened by `since('<stage>')`: ≤ 80 words open together, added to block 3 (MEM §5.2). `stages.unlock` is refused at load |
 | `stages.forbid` | [string] | ≤ 6 × 12 words | — (eval-only) | The topics of the persona's test questions (§12.1); never rendered and never checked at runtime (O36, O86). Each entry names a **topic**, never the secret, so a question built on it asks without telling |
@@ -3592,6 +3594,22 @@ enum class InputSource { Typed, Stt, Intent };                  // PlayerSaid ca
 - **v1.5 `TtsSink`:** hold = `max(audio_ms + 250, 2000)`. "Shown" becomes "playback of this page started", through the same `PageShown` ack, so commit-on-display is unchanged.
 - **`voice_key` resolution:** the character's own game voice, made on the player's PC (O62) → persona `voice_key` → card variant → card → body type and age band → default. Keys are stable IDs, never display names (SN06 §7.1 item 6).
 - **STT:** enters as `InputSource::Stt`. Prompts render it like typed text but tag it in history. Push-to-talk, name hints and a pinned language follow later (SN00 row 35).
+
+*As built (2026-12-25, O260; engine wip/b28):* the voices come now, as a try-out that is off by default, and not by the
+interface above, which nothing in the code has. What holds instead:
+
+- **Sentences, not pages, are spoken.** The core orders each sentence as its words are taken (`proto::SpeechOrder`: make,
+  play, drop, stop, forget) and hears back how each stands (`SpeechNow`). A page knows which sentences it holds, and one
+  may go over from a page to the next. A sentence of fewer than 12 letters is joined to its neighbour.
+- **"Shown" stays "drawn"**, so the text, the memory and the marks never wait for a voice. A page waits at most 1 s for
+  its first sentence's sound, then comes without it; it stays until its sentences are said and 250 ms more, 1 s at least.
+  A sentence that is late or failed leaves the page its reading time (§8.6).
+- **Two stops.** Now: a skip, a scene, the game's own talk near by, a new place, a death, the switch. At the sentence's
+  end: a cut-off by the player's next line, the speaker walking away.
+- **Who speaks:** a persona whose recording is in the player's folder, or anybody if the player set a voice for everyone;
+  nobody else has a made-up voice (O249). The `tts` allowance has its say. The lines a character starts are said too, one
+  voice at a time; fight labels aren't.
+- **What is out of reach of the log:** the words, the server's address, the recordings' names.
 
 ---
 

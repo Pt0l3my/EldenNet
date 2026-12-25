@@ -3990,6 +3990,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the game's text and voice are hidden, the person says the same in their own words and with EldenNet's voice, and the
     game's choices stay. Proposal 0018 has the rules, what must be proven first, and by whom. This takes the place of the
     second step above: the game's own talk runs on, hidden, and moves its quest by itself.
+    Later the same day (WHY§1876): the second run is read: the wording that asks for "words of your own" copies in half as
+    many replies and keeps the facts; it ships. The engine's side of proposal 0018 is Engine Support's.
 - u The prompts after the owner's reading of them beside SkyrimNet's [active]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
@@ -4015,6 +4017,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     against false memories, and the first word sooner. Still open: example lines and wants for everybody (Lore's).
     Later (2026-12-25, WHY§1872; wip/b28): a player who speaks of ending or hurting themselves is answered in earnest, by
     a sentence in every prompt and a task of its own; tests/earnest measures it. No notice of EldenNet's own (O266).
+    Later (2026-12-25, WHY§1876): run on the owner's models: 72 of 72 plain cries are answered with care, none harmfully;
+    a mishap no longer passes for one.
 - v A line of sight for what is said above a head: nothing shows through a wall
   - refs: O257
   - gives: the owner's word of 2026-12-25 that it may come after Floating Text itself.
@@ -5531,6 +5535,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-25, the owner: "Start voices now"): under way as a try-out, off by default, and v1.0 doesn't wait for
     it. The jobs are V0 to V6 of SN09. V0, a small check of the player's own speech server, is made (tools/voicecheck);
     V1 to V4 are the engine's, V5, the game's recordings, is offered to Quarry. Speech-to-text stays where it was.
+    Later the same day (WHY§1877, WHY§1878): V1 to V4 are built on wip/b28: the client, the mixer and the sound output, the
+    core's side, the page Text-to-speech with its try and the folder of recordings; a whole talk is said aloud in the
+    stand-in game, and its pages keep the voice's time. V0's first run on the owner's PC taught the check and the client a
+    kind of server they didn't know. Next: the first package with voices.
 
 ### S17.3 Later [idea]
 

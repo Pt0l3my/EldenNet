@@ -49,6 +49,18 @@ game's talk is moved on with the chat) has its answer: it is the game's own talk
 8. **Told once is told.** The marks of 0017 §5 hold for this road too: what was told here, the chat doesn't tell again,
    and the other way round.
 
+*Later the same day, from what Lodestar measured in the owner's talks (LIKELY where not said):*
+
+- The next line of a talk is the very next row of the talk sheet, in 102 of 102 (FACT). The script is needed for the
+  first row alone, and for where the talk stops or waits.
+- The first line stands within 0.08 s of the offer's going, in 12 of 12 (FACT). So it has to be changed while the offer
+  is on the screen, before the key is pressed; by then rule 1 must hold for it.
+- A line ends when its voice ends (124 of 145). With the voice's number at none a line would have no length and the talk
+  would rush by. The second way is the game's own loudness of voices, at nothing for the talk and put back after it.
+- Silencing everybody for the length of a talk is all right, but only at the running loudness: a number that the game's
+  options hold could be kept by a save. The number's way is measured first; one of the two is built, not both.
+- Whether a voice played shows in the game's store of sounds; the speaker and the first line come in the same look (P6).
+
 ## 4. The prompt
 
 SkyrimNet has this feature, its Universal Translator, and the owner pointed to it (2026-12-25). It takes each stock line as
@@ -86,8 +98,8 @@ person said just before stands above it, and "Go straight on from there" takes t
 | P3 | The same with the voice's number: is it silent, and does the line run on, neither rushing by nor hanging? (step 4) | Lodestar |
 | P4 | That a save keeps nothing of a changed row (step 2) | Lodestar |
 | P5 | Does the choice appear untouched, and at its time, when all lines before it are hidden? (step 5) | Lodestar |
-| P6 | Our own sign that the game is speaking, without the subtitle: the talk's record alone (first-writes §3.5) | Engine |
-| P7 | The person's own version: is it true to the line and no copy of it (tests/told), and is it there in time? | Engine |
+| P6 | Our own sign that the game is speaking, without the subtitle: the talk's record alone (first-writes §3.5) | Engine Support |
+| P7 | The person's own version: is it true to the line and no copy of it (tests/told), and is it there in time? | Engine Support |
 
 If P2 fails, the text's own entry comes next, and a hook of ours on the look-up of texts last (O65), each with a spike of
 its own. If P3 alone fails, the owner decides whether they want the text without the voice.
@@ -116,4 +128,5 @@ game's line and not over it. Neither is shown before it works.
 2. P1, on Quarry's reader; P2 to P5, after the reading round that is with the owner now.
 3. The engine's side on the stand-in game: a talk of its own with a script, lines, a choice; the rules of §3, each with a
    test; then a package with the reader alone, which hides nothing and says in the log what it would have done.
+   *2026-12-25:* all of it, P6 and P7 included, is Engine Support's.
 4. The first package that hides, for a person of no quest, with the owner's yes.
