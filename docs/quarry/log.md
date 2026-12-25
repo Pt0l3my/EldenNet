@@ -2659,3 +2659,13 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **Windows looks for a program's libraries beside the program first,** and in the game's folder other mods lay theirs under Windows' own names (`dxgi.dll`, `version.dll`, `winhttp.dll`). The launcher asks for `IPHLPAPI.DLL` by name, and for more while it runs.
   A link option (`/DEPENDENTLOADFLAG:0x800`) and one call at the start keep it to Windows' own folder.
 - **The reader isn't touched:** it takes pairs of `.bhd` and `.bdt` alone, so nothing of ours in that folder may have the ending `.bhd`.
+
+### y1.152 What a script asks before a step is told with its direction, its "or" and the ways that weren't taken
+
+`2026-12-25` · DECIDED (the owner, DP61: "Allow turn questions"); METHOD, on invented scripts · `#devkit` `#datapiler` `#dialogue` · refs: O261, y1.148; 0013 §20.12; `test/turn-questions`, DataPiler S134
+
+- `en-0113` told which kinds of question come before a turn and not what they are held against, so D's two animations had no side.
+- **Three things a plain list of questions gets wrong:** a script that asks for the opposite (the direction has to be turned round), an "or" (each of its questions may be the one that isn't so), and a way that was tried first and not taken (the next one holds
+  only because that one didn't). Each question says which of them it is.
+- **0 and 1 are never held back.** Both are LIKELY rows or texts somewhere, and a yes or a no is what most questions are held against.
+- A check in the fuzz target was wrong and not the reader: it took two scripts of one person for two people.

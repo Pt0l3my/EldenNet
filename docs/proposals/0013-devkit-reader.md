@@ -1519,7 +1519,7 @@ it, on every way there. A kind that speaks, offers an answer or sets a flag is r
 - **D turns another way (FACT for the script):** both his scripts ask for an angle and then play one of two animations, by the plain request for one. That is the turn that was seen in play. No other step that was listed has the angle's question before it, though 12 scripts ask it.
 - **The step that makes somebody look** has only two forms, look at the player and stop looking, one of each in nearly every script. So the turned head of Varre and Kenneth Haight is what everybody has, and D's turn is the exception.
 - **The plain request for an animation:** 46 of our 52 people have it, 575 of its 875 places. The numbers fall into four families, and in one of them, where D's two are, each number belongs to one or two people alone.
-- **Not told:** what the angle or the count is held against, so which of D's two animations is for which side. DP60 doesn't cover it; DataPiler's DP61 asks.
+- **Not told:** what the angle or the count is held against, so which of D's two animations is for which side. DP60 doesn't cover it; DP61 does (20.12).
 
 ### 20.11 The reader's own process answers (2026-12-25)
 
@@ -1532,9 +1532,22 @@ it, on every way there. A kind that speaks, offers an answer or sets a flag is r
   a first look near the body LIKELY takes well under one.
 - **What is told:** 20.8's run, as rows of the talk sheet: up to 32 lines, the reason why it ends there, and behind each of up to 16 answers the same. The rows that follow each of them come from the sheet, which the asker has.
 - **What must be told to it:** the flags as they stand. The answer names those that the talk asks and that weren't told, up to 512, with those that held the run up always among them. Flags 6000 and 6001 aren't asked for (20.9).
-- **What a question's number means** is in one place (`talk_leads`), for this and for the count. It holds what the game's own scripts have borne out or made LIKELY; `en-0113` settles more.
+- **What a question's number means** is in one place (`talk_leads`), for this and for the count. It holds what the game's own scripts have borne out or made LIKELY; `en-0114` settles more.
 - **What is not told:** no word of a line, and nothing goes into a file or a log.
-- **Checked** on invented maps and scripts, on Linux and in the Windows build, with a fuzz target of its own (732,000 inputs) that holds each answer to the messages' own rules. On the game's scripts nothing is proved before `en-0113`.
+- **Checked** on invented maps and scripts, on Linux and in the Windows build, with a fuzz target of its own (732,000 inputs) that holds each answer to the messages' own rules. On the game's scripts nothing is proved before `en-0114` (`en-0113`'s run stopped too early, 20.9).
+
+### 20.12 What is asked just before a turn (DataPiler's DP61, 2026-12-25)
+
+The owner allowed it ("Allow turn questions", 2026-12-25). `talk_ways` in the devkit and `list_talk_ways` in DataPiler 0.2.74 tell, for a step of a named kind in the scripts of the job's people, what the script asks **last** before it. The same goes, in whoever's script,
+for the steps that come right after one of up to three named kinds of question. The job is `en-0114`.
+
+- **"Last"** is the nearest state of the script that asks anything, on each way back from the step, also out of the machine that the step is in. Each way is told once, with how many scripts have it alike.
+- **For each question:** its kind; whether the answer is to be the same, another, above or below; and the number, in thousandths where it has a part behind the point. Where the script asks for the opposite, it is turned round, so "not above 90" is told as "at
+  most 90". Where the words have an "or", each question in them says so.
+- **Which way a question counts:** it belongs to the way itself, to one that was tried first and not taken, or to the step alone. Without the second a script that tries "in front" first and then "to the left" would look like one that asks for the left alone.
+- **Also told:** the flags on that stretch, at most eight (with more, only how many), and whether a line is spoken between those questions and the step.
+- **Held back:** a number that is a row of the talk sheet or a text of the menus, but for 0 and 1. With these a script asks for a no or a yes, and nearly every answer would be lost with them.
+- **What it can't tell:** from which side the game counts an angle. That takes one look at D in play, with the number beside it.
 
 ## 21. A character's own recordings, for their voice (V5; O260, K864, 2026-12-25)
 
