@@ -5406,6 +5406,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (WHY§1872): the orders and safety lines were run on the owner's two models and read: 971 of 1,073
     answers hold. The bad ones about a player's own life are mended (S13.2.u); odd words on demand and roads made up are
     left to the set's next round.
+    Later (engine 99dd2b6d, WHY§1918, WHY§1919): that round, four wordings side by side with ordinary questions beside the
+    tricks, was run on the owner's two models and read: one plain sentence takes the made-up roads and days from 34 to 10
+    of 120 and costs one ordinary answer; none of them stops an odd word said to order, and that is left. Before it goes into
+    the prompt, a set of what each character does know is with the owner, to show that it silences nothing true.
     And clang-tidy, which the design counts on, has read every source for the first time (WHY§1914): no fault that a
     player could meet; from now on it is a command with a checked-in configuration.
 - b GraceUI in game: the close matrix, the Steam Deck and HDR, the ABI and handshake tests, pairing
@@ -5427,7 +5431,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the stand-in game, four rounds in every full check and any number by hand; two hours showed nothing that grows from
     round to round. Left: the thirty hours, on the three machines.
     Later (2026-12-25, WHY§1911): five hours, 150 rounds, level off as well. Its browser had watched eighteen of 46 topics; it
-    watches them all from now on, and a long run with them all follows.
+    watches them all from now on, and a long run with them all follows. Later the same day: that run, 150 rounds in 5 h
+    14 min, passes; the heap ends at 34.8 MB and still rises by less than one MB an hour, and what rises has not been
+    named.
     Later (2026-12-22, engine 4db16c33, WHY§1605): the engine's half has a simulated soak, 30 hours of talk with its
     store and 4 of fights, run in every full check. O230: no machine soaks beside a co-op mod; there it is only checked
     that EldenNet stays off.
@@ -5439,6 +5445,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     line goes, said in First light, About and the README too. Left: the patching guide, from ARCH §6.10 once the read-only round
     that names the statics is its last step. The page for the mirror site (O22) is drafted for the owner's reading
     (`docs/ops/mirror-page.md`, 2026-12-25, WHY§1828).
+    Later (2026-12-25, engine 80729b76, WHY§1917): the patching guide is `docs/ops/patch-drill.md` (S15.1.b), whose last
+    step has its tool now: the game's tables alone, packed for a release that is out; Installing tells the player what to
+    do with it. Left: the guides read once more before a release.
 - c A bio for every named NPC and named boss of the base game, every binding verified or the bio held with its reason
   - needs: S15.1.d
   - refs: DESIGN§7.8, O43
@@ -5478,7 +5487,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: EldenNet's stand on one page since 2026-12-25 (`docs/ops/release.md`, WHY§1915): what has been shown of C1 to
     C14, where, and what is missing. None is met for v1.0 yet; what is left is mostly time in the real game and new
     runs of the question sets. An evening's packed logs give C1's, C3's and C5's figures by themselves from the next
-    package on. GraceUI's own criteria are kept in its repository.
+    package on. GraceUI's own criteria are kept in its repository. The day itself is written down in order
+    (`docs/ops/release-day.md`), and the programs built twice from one commit are the same byte for byte (WHY§1916).
 - b The owner signs and publishes: GitHub as the canonical source, and a Nexus mirror with the AI disclosure [waiting]
   - needs: a
   - refs: O22

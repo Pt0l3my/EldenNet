@@ -95,7 +95,8 @@ odd count of F11's toggles the view, and each of the Mark's is stamped), the vie
 `show_panel` after the first list, `hide_panel` to close), and `register_mark` when the launcher's console asks for
 the Mark later. `poll` answering not connected or inactive ends it: nothing more is called. v0.1 registers no
 `on_present` callback, so none of EldenNet's code runs on T3; GraceUI draws on T3 the lists T6 submitted. (Since
-2026-12-25 it registers one, for Floating Text alone: §7.4, O257.) The chat
+2026-12-25 it registers one, for Floating Text alone: §7.4, O257; what it costs in a frame that has words is measured
+for System › Performance and the log.) The chat
 box's typing (GraceUI 0.2.1's holder events, D176, ABI 1.1) and the display's scale (0.2.2's display event, D180, ABI
 1.2; O93) will reach EldenNet through the same `poll` on T6 (WHY§241, §245, §252).
 
@@ -1713,7 +1714,8 @@ rounds as they ran on 2.7.2.0 and stay until L5 lands.
 *Since 2026-12-24 (S15.1.b; WHY§1782):* the day itself, step by step with its times, is in
 [docs/ops/patch-drill.md](../ops/patch-drill.md). R1 is now the managers' round (plan 0), which writes the new build's
 draft table; `eldennet-engine lodestar carry` makes the layout from it and the last build's, with all that is carried
-over as leads, and `lodestar diff` says what differs. No call is made in the game. Steps 5 and 6 below stand.
+over as leads, and `lodestar diff` says what differs. No call is made in the game. Steps 5 and 6 below stand; the zip of
+step 6 is made by `tools/release/build.py tables` (2026-12-25, WHY§1917).
 
 ```mermaid
 flowchart LR
@@ -3246,7 +3248,7 @@ the bench runs (WHY§99). Its rule takes the candidate both searches ranked firs
 | `licences` | Linux: the third-party check over `THIRD_PARTY.md` and the build's sources. Every third-party source is vendored with its licence files, or fetched at configure time from its own project and pinned by SHA-256 (`CMakeLists.txt`), and each is listed in `THIRD_PARTY.md` with its version and licence, against an allowlist (MIT, Apache-2.0, Apache-2.0 WITH LLVM-exception, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unicode-3.0, CC0-1.0, BSL-1.0, MPL-2.0, the curl licence, SQLite's public-domain dedication). System libraries are listed apart: WinHTTP, which the Windows binaries load from the system directory, and libcurl, which only the Linux and test builds link. The ban list refuses fromsoftware-rs, `from-singleton`, me3, `dearxan` and libER by name. *Since GraceUI's G15 (2026-11-08):* MinHook and the overlay's renderer backends are GraceUI's, so EldenNet's ban list also refuses, by name, every known hook library (MinHook, Detours, PolyHook, subhook, funchook, Frida, Dobby, kiero) and any ImGui renderer backend (`imgui_impl_*`); Dear ImGui's core stays allowed without a backend, for F11, as one copy at the version GraceUI pins (DESIGN O25). Once a first hook of EldenNet's own is approved (O65), its one hook library is the ban list's single exception, allowed in `en-gal` behind `hooks`, its licence checked when it is chosen. A hook library under another name is caught when it is adopted, by the licence check every new dependency gets (CLAUDE.md) (R12) | A source not listed, unpinned, or fetched from elsewhere than its own project; a hash that differs; any other licence; a listed name |
 | `licence-files` | `eldennet-engine lint --licence-files`: walks every third-party source folder, vendored or fetched into the build tree, and fails on any file whose text contains `NON-AI` or `NON AI`. It also compares the SHA-256 of Dear ImGui 1.93.0's `LICENSE.txt` (F11's core) with the value recorded in the repository, and checks that `THIRD_PARTY.md` carries the notice of every licence file it finds in a linked dependency's source (DESIGN O25). *Since GraceUI's G15:* in EldenNet's tree no source may be MinHook (`MinHook.h`, or a C definition of `MH_Initialize`) or have a name that matches `(?i)min[-_]?hook\|detour\|retour\|ilhook\|neohook\|frida\|dobby\|kiero\|polyhook\|subhook\|funchook`, save the one hook library O65 may allow in `en-gal`'s `hooks`; MinHook's licence checks, and its HDE's, are GraceUI's (GraceUI §2.2, GraceUI's proposal 0001 §4.14) | A licence file contradicting a library's declared licence (the case in ER00 §7); a changed Dear ImGui licence text; a MinHook copy, or a source whose name matches the pattern; a missing third-party notice |
 | `options` | Linux: the release build's CMake cache, and `eldennet.dll`'s link graph and symbols | `EN_PROBE`, `EN_HOOKS`, `EN_ACTIONS` or `EN_FREEZE` on; MinHook or an ImGui renderer backend linked at all, since GraceUI's G15 (GraceUI's release job checks its own pinned Dear ImGui and MinHook) |
-| `build-release` | Two independent runners: clang-cl and lld-link with the pinned LLVM and xwin SDK and CRT, `SOURCE_DATE_EPOCH`, path prefixes mapped, `/Brepro` | Their SHA-256 hashes differ (not reproducible) |
+| `build-release` | Two independent runners: clang-cl and lld-link with the pinned LLVM and xwin SDK and CRT, `SOURCE_DATE_EPOCH`, path prefixes mapped, `/Brepro`. *As built (2026-12-25, WHY§1916):* `tools/release/reproduce.py` clones the commit to one fixed place and builds the five programs there, since a program holds a trace of where its sources lay; `twice` holds two builds against each other | Their SHA-256 hashes differ (not reproducible) |
 | `sign` | Every tester build from v0.1, and release tags | `SHA256SUMS` signed with the project's minisign key (the public key is in the README); Authenticode signing when a certificate is available (K4) |
 
 **The DLL's checks, as built** (the first in-game build, 2026-11-16, and part 12, 2026-11-20; WHY§195, §220). In the

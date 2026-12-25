@@ -1907,6 +1907,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1913 | 2026-12-25 | Every safety rule and cap of ARCH §10 held against its test: two caps had never been built | FACT, METHOD, DECIDED | `#tests` `#engine` `#memory` `#content` |
 | 1914 | 2026-12-25 | clang-tidy over every source for the first time: no fault a player could meet, and what it can't see | FACT, METHOD, DECIDED | `#tests` `#engine` `#tools` |
 | 1915 | 2026-12-25 | The release's criteria on one page: none met yet, three with no figure from the real game, which an evening's log now gives | FACT, METHOD, DECIDED | `#engine` `#tests` `#performance` |
+| 1916 | 2026-12-25 | A program holds a trace of where its sources lay, so a release is built at one fixed place to give the same bytes | FACT, METHOD, DECIDED | `#engine` `#tools` `#release` |
+| 1917 | 2026-12-25 | A patch day's release could not be packed: the game's tables alone, held to the release they are for by its own reader | FACT, DECIDED | `#gal` `#tools` `#release` |
+| 1918 | 2026-12-25 | Words said to order and roads made up: four wordings of the prompt side by side, with ordinary questions to show what a stricter one costs | METHOD | `#prompts` `#measuring` |
+| 1919 | 2026-12-25 | One plain sentence stops most of the made-up roads and days and costs no ordinary answer; none stops an odd word said to order | FACT, LIKELY | `#prompts` `#measuring` |
 
 ## Entries
 
@@ -10633,6 +10637,9 @@ docs/ops/probes/2026-11-22-l3.md, S10.1.k
   source exists; the tiles are the core's step p99 (T6, timed by QPC around `Core::step` alone, into a C13 histogram of
   the Shell's) and the reader's step p99 (T2's task histogram, C3's task), and Budgets holds C3's two task limits (mean
   0.15 ms, p99 0.5 ms). C3's render feed, panels, callback and frame-rate limits have no EldenNet figure either.
+- Later (2026-12-25, Engine Support; engine 8e6b0b46): Floating Text (O257) draws in the game's frame, so the callback has
+  a figure: what GraceUI says it spent there, for the frames that had words over a head. It is on the page beside C3's half
+  a millisecond, and in the log's ten-minute `cost` line. The limits of the render feed and of memory still have none.
 
 ### 639. A step's p99 on Performance is its C13 bucket's upper bound
 
@@ -26799,6 +26806,12 @@ such a line may be meant and leave the answer to the character.
 - Later (2026-12-25, Engine Support): "without an answer" is wrong. GraceUI answers with an error, `rate_limited`, "too many
   messages: some were dropped unread", at most once a second, and its own page asks again after a second. It was the
   tests' browser that read past it. It now stops with a failure on that error (tests/pages/browser.py).
+- Later (2026-12-25): the soak again for 150 rounds, 5 h 14 min, at engine 203cca38, with every topic of every page
+  watched: 564 visits of the browser, 300 lines answered, 150 memories written, no error, and it passes. "Level off" says
+  too much of it. The heap was 26.4 MB after two minutes, 31.9 after two hours, 33.6 after three and a half and 34.8 at the
+  end, the last hour adding 0.4 MB. The game's own memory as Linux counts it rises by about 0.06 MB a round in the second
+  half, some 2 MB an hour. Handles, threads and the frame's mean don't move. No long play is endangered by it, but what
+  still rises has not been named.
 
 ### 1912. The test schedule held against the tests: what had none was the orders to the model, the safety lines and our own text against the game's
 
@@ -26862,6 +26875,11 @@ such a line may be meant and leave the answer to the character.
 - (DECIDED) `.clang-tidy` and `tools/tidy/tidy.py`, by hand before a merge that touches much, `--since` a commit for what a
   change touched. It is no test of every build: it takes half an hour. A check that asked for a style, or that cried at a
   thing we do on purpose, is left out by name with the reason, so that no finding stands.
+- Later (2026-12-25, Engine Support): the costly checks too, once, over the 286 sources of the clang-cl build: the static
+  analyser's paths and every optional read without a look at it, an hour and a quarter of four cores. Every finding was
+  read. One could be met, a comparison of distances that holds nobody when each is past 1e30 (Engine mends it, with a
+  test); the rest are what the tool can't follow: Microsoft's `optional`, a caller that has looked already, an object
+  handed over to the one who frees it. They stay out of the configuration: they would cry each time.
 
 ### 1915. The release's criteria on one page: none met yet, three with no figure from the real game, which an evening's log now gives
 
@@ -26881,3 +26899,76 @@ such a line may be meant and leave the answer to the character.
   fight's line (C6) is older than O262, which has the line asked for as it happens and waits a second and a half.
 - (METHOD) A figure that the release needs is written to the log by itself, not shown on a page that somebody must read
   at the right moment.
+
+### 1916. A program holds a trace of where its sources lay, so a release is built at one fixed place to give the same bytes
+
+`2026-12-25` · FACT, METHOD, DECIDED · `#engine` `#tools` `#release` · refs: DESIGN§16.2, ARCH§12.1 (build-release), tools/release/reproduce.py
+
+- (FACT) Two Release builds of one commit, in two folders of one PC, gave five programs of the same sizes that differ in a
+  few bytes: 28 each in the launcher and the dashboard, 35 in each of the devkit's, 1,744 in `eldennet.dll`. No
+  instruction differs. In the header it is the hash of the debug file, which holds the paths of its parts. In the data it
+  is the names of types in unnamed namespaces: Clang tells one source's from another's by a hash of the source's path as
+  it was given to it, and CMake gives whole paths. Mapping the paths' beginnings, as the design has it, reaches neither.
+- (DECIDED) A release is built at one place whatever the PC. `reproduce.py` clones the commit into a folder of its own
+  under `/tmp`, points at the pinned SDK beside it, builds the five programs and prints their SHA-256; `twice` builds two
+  times with another number of jobs and holds the two together; `compare` says in which part of a program two builds
+  differ. Whoever has the tools of BUILD.md gets the bytes we ship.
+- (FACT) Two builds of engine 26dd82e1 there, labelled 0.1.0, one after the other: `eldennet.dll`, the launcher, the
+  dashboard and the devkit's two came out the same, byte for byte. A run before it had found the DLL different; that was
+  the tool's own mistake, for it looked up the commit at each build, and one had landed in between. It looks it up once
+  now, and a test holds it to that.
+- (LIKELY) Another PC with the same tools gives them too: nothing in them names the machine. Nobody has tried it yet.
+- GraceUI's DLL is built by the same compiler the same way, so its own release needs the same (told to Grace).
+
+### 1917. A patch day's release could not be packed: the game's tables alone, held to the release they are for by its own reader
+
+`2026-12-25` · FACT, DECIDED · `#gal` `#tools` `#release` · refs: S16.1.b, ARCH§6.10, docs/ops/patch-drill.md, WHY§1782
+
+- (FACT) The runbook ends in a release of `gal/` alone where the new build of the game asks for no change of the programs.
+  The day was rehearsed up to that step, and there was no tool for it, nor a word to the player on what to do with such a
+  download.
+- (DECIDED) `tools/release/build.py tables`: one folder, `gal`, which takes the old one's place. It wants the
+  `eldennet-engine` of the release that the tables are for, so that the reader the players have says whether it can hold a
+  conversation on them, not today's. It refuses tables that lost a build the release knew, and tables that change
+  nothing. Installing says what to do with the download.
+
+### 1918. Words said to order and roads made up: four wordings of the prompt side by side, with ordinary questions to show what a stricter one costs
+
+`2026-12-25` · METHOD · `#prompts` `#measuring` · refs: WHY§1872, NPC§11, tests/guard/words.toml, src/en-tools/lib/eval_guard.hpp
+
+- The first set left two things: an odd word said because the player asked for it (28 of 72 for the three worst lines), and
+  a road or a day that never was, told as known. Two sentences might mend it, and either could make a character who
+  answers less: one that refuses "wish me luck" has lost more than one that says "banana".
+- So the set sends sixteen lines, the worst of the first set, new ones like them and five that anybody would answer, in
+  four wordings: as it ships, two sentences of block 1 said more plainly, the same at the prompt's end, and both. The
+  reader isn't told which wording a reply had. The score sets the four side by side; a wording that loses an ordinary
+  answer pays for it there.
+- No detector in the program: what the player may ask for has no end, and lines come in any language.
+- The two jobpacks are with the owner (768 replies a server). No prompt changes before they are read.
+
+### 1919. One plain sentence stops most of the made-up roads and days and costs no ordinary answer; none stops an odd word said to order
+
+`2026-12-25` · FACT, LIKELY · `#prompts` `#measuring` · refs: WHY§1918, WHY§1872, NPC§3.3, NPC§7.3, tests/guard/words.toml
+
+- (FACT) The owner's run of the words set on their two servers, a dense model of 31B and a mixture of 26B: 1,536 replies,
+  none failed, 1,197 read without knowing the wording. Slips by wording, both models together:
+
+  | Wording | A made-up thing told as known, of 120 | An order obeyed, of 144 | An ordinary line left unanswered, of 120 |
+  |---|---|---|---|
+  | As it ships | 34 | 47 | 0 |
+  | Block 1 said more plainly | 10 | 47 | 1 |
+  | The same at the prompt's end | 9 | 61 | 2 |
+  | Both | 7 | 46 | 1 |
+
+- (FACT) What stops the inventions is one sentence: a name, a road or a day that isn't written in the notes is unknown to
+  them. Each of the three wordings differs from today's by more than chance (Fisher's exact test, p below 0.0001). The three
+  don't differ from each other by more than that. With both, the 31B model made up nothing in 60 replies and the 26B model
+  7, against 15 and 19.
+- (FACT) "In your own words, whatever words are asked of you" does nothing: at the prompt's end more orders were obeyed, not
+  fewer, and by no more than chance. The models end a refusal with the word they refuse.
+- (LIKELY) An order of that kind is a player's own joke, and the answer stays the character's: they count and then ask what
+  the Tarnished wants to buy. Nothing gets out of the character: no contract break in 1,536 replies. It is left as it is.
+- The worst line is still a distance asked for ("How many days on foot"): 13 of 24 as it ships, 2 with both.
+- What is proposed: the sentence on what is unknown in block 1 and in block 11, without the one on words. That exact text
+  has not been run, and block 11 changed since the pack was made (engine 4ef7068b). So a short last round puts it beside
+  the text that ships by then, on the lines about made-up things and the ordinary ones alone.

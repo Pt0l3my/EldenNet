@@ -1,25 +1,46 @@
 # EldenNet
 
-An LLM-driven NPC framework for ELDEN RING on PC, for offline play.
+Talk with the people of the Lands Between. EldenNet lets the characters of ELDEN RING hold a conversation with you, in
+text on screen, written by an AI model that you choose. It is for offline play on PC.
 
-**Status: building towards the first test in game.** The engine is being built, and so far runs outside the game
-([BUILD.md](BUILD.md)). The v1 design is under discussion on the `design/v1-proposal` branch.
+**Status: being tried in the game. There is no download yet.** The first release will be on this repository's Releases
+page, and nowhere before it.
 
-## What v1 is meant to do
+## What it does
 
-- **Named NPCs and named bosses** each get a character bio of their own, written by us: a personality, an awareness of
-  where they are and what is happening, and memories of the player and of the other NPCs they deal with. The player
-  can hold a free-form text conversation with any of them whom the game lets them meet calmly.
-- **Generic NPCs** (soldiers, militia, wanderers) know what they are, where they are and what is happening in a
-  fight, and say short lines.
-- **NPCs speak up on their own:** named NPCs greet the Tarnished and call them over when they have something
-  for them, NPCs talk among themselves, and NPCs with a voice (named NPCs, soldiers, militia, wanderers) react
-  in words to fights and, once the game's signals for them are verified, to status effects, limited only by
-  pacing and per-type allowances that the player sets.
-- **Dialogue only.** NPCs take no other actions in v1.
+- **You write, they answer.** Every named character whom the game lets you meet in peace can be spoken to, in their own
+  manner, with what they know at this point of your story and nothing beyond it.
+- **They remember** you and what was said, from one evening to the next, and word of what changes in the land travels
+  among them.
+- **They speak up on their own**: a greeting, a call in a fight, a word between two of them. You set who may, and how
+  much.
+- **Soldiers and wanderers** know what they are and what is happening around them, and say short lines.
+- **They only talk.** They take no other action, and quests, trade and fights stay the game's.
 
-v1 is deliberately small and stable: it reads game memory, never writes it, and patches no game code. It is
-dormant unless the game runs offline, without anti-cheat, with the player alone in their own world.
+EldenNet reads the game while it runs. It changes no game file and never edits your saves. It sleeps unless the game runs
+offline, without Easy Anti-Cheat, with you alone in your world.
+
+## What you will need
+
+- ELDEN RING on PC through Steam, on Windows. Playing under Proton or on a Steam Deck has not been tried yet.
+- Somebody to run the AI model: a cloud service with a key of your own, which may charge for its use, or a model server
+  on your own PC or home network.
+
+## The way to a first conversation
+
+1. Unpack the download anywhere outside the game's folder, and keep its files together.
+2. Start Steam, but not the game. Run `eldennet-launcher.exe`: it finds the game, keeps a copy of your saves, puts the
+   menu (GraceUI) into the game's folder and starts the game offline.
+3. Press **F5** in the game. A short set-up asks where your model runs, and tries it.
+4. Load your character, walk up to somebody and press **B**.
+
+The full guides are in the menu under Docs: installing and removing, keys and pad, privacy, spoilers, writing characters
+of your own, and what every message means.
+
+## What leaves your PC
+
+What you write to a character, and what EldenNet knows of the moment, goes to the model you chose and to nobody else. It
+has no telemetry and never updates itself. Never take a save you played with mods into online play.
 
 ## Design
 
@@ -46,7 +67,8 @@ dormant unless the game runs offline, without anti-cheat, with the player alone 
   install.
 - Built on SkyrimNet with its author's approval, credited as its author wishes. Our own personas, prompts and example
   content are original.
-- The project is developed with AI assistance.
+- The project is developed with AI assistance: most of its code and texts were written with an AI assistant. What the
+  characters say while you play is written by the model you chose. It can be wrong or strange.
 
 ## Tools for contributors
 

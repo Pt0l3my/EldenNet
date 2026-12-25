@@ -14,7 +14,7 @@ No criterion is met for v1.0 yet. What is left is mostly time in the real game, 
 
 | | What must be true | Shown so far | Still missing |
 |---|---|---|---|
-| C1 | No crash or hang in 30 hours on three machines; 20 starts forced to fail, each ending safely | Stand-in: 23 forced starts, no crash (WHY§1821); five hours of play with nothing that grows (WHY§1911). Without: 30 simulated hours of talk (WHY§1605) | Ten hours in the game before v0.1's exit, then the 30 hours on three machines, one with Proton and one with HDR: testers |
+| C1 | No crash or hang in 30 hours on three machines; 20 starts forced to fail, each ending safely | Stand-in: 23 forced starts, no crash (WHY§1821); two times five hours of play; the memory still rises by one or two MB an hour (WHY§1911). Without: 30 simulated hours of talk (WHY§1605) | Ten hours in the game before v0.1's exit, then the 30 hours on three machines, one with Proton and one with HDR: testers |
 | C2 | A game version nobody knows: a banner, and nothing read | Stand-in: passes (WHY§1821) | A real unknown version. The next patch of the game is the first chance ([patch drill](patch-drill.md)) |
 | C3 | The reader's step at most 0.15 ms on average and 0.5 ms for 99 in 100, at 32 characters; at most one frame a second lost | In the game: only a trial of the reading, 5 µs (WHY§1156), and a test build's figures (WHY§1338). A player's build has never been measured there | An evening's log, which holds the figures from the next package on. The frame rate with and without EldenNet: the owner, once |
 | C4 | With others in the world EldenNet is silent within a quarter of a second and asks no model | Stand-in: passes for company, a co-op mod and the anti-cheat ([matrix](compatibility.md) §3) | Seen with other players in the game (O230 leaves out co-op mods) |
@@ -38,8 +38,9 @@ title, what EldenNet's own steps took and how fast the answers came. The file th
 python3 -I tools/calls/play.py EldenNet-logs-....7z --short
 ```
 
-It answers in words: the minutes in the world (C1), the reader's step against C3's limits, the first pages against C5's,
-the fight's lines shown and dropped (C6), and every fault. Nobody needs to write a figure down.
+It answers in words: the minutes in the world (C1), the reader's step and the words over heads against C3's limits, the
+first pages against C5's, the fight's lines shown and dropped (C6), and every fault. Nobody needs to write a figure
+down. What is done on the day itself, once every row is met, is in [release-day.md](release-day.md).
 
 ## What each side can do next
 

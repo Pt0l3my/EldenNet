@@ -1117,6 +1117,9 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   code in the game's frame and counts none of its memory (GraceUI D259's `on_present` gives the first, by its menu-open
   flag, once EldenNet takes it). Budgets holds C3's reader's mean and p99 as checks, Passed or a Warning; Tasks a row
   per kind of step (count, mean, p99, longest); Storage in words (the save databases have System › Status's own lines).
+- *Since 2026-12-25 (engine 8e6b0b46; Later under WHY§638):* Floating Text runs in the game's frame, so the page has its
+  cost: a check, "Words over heads: 99 frames in 100", at most 0.5 ms, and a row in Tasks, "Words over heads: each
+  frame". Only frames that had words over a head count. Memory is still absent.
 - *2026-12-23 (O238's pages job, engine 2d69cc0e):* "p99" is no word of the page: the tiles read 99 in 100 core steps
   within and 99 in 100 game readings within, and the table's column 99 in 100 within.
 
