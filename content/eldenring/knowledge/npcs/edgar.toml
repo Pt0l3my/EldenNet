@@ -51,3 +51,15 @@ block     = "self"
 when      = ["during('bereaved') && passed('edgar.released')"]
 spoiler   = 1
 text      = "This Tarnished killed the great misbegotten that held your castle, and so left you free to go to your daughter."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('edgar.letter_read')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+lexicon   = ["Castle", "Morne"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first met this Tarnished at your post at Castle Morne, and told them you would not leave it while the castle's sword was unsafe."

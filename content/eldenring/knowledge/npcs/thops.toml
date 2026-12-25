@@ -46,3 +46,15 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 text      = "Asked of a home, you say that the academy is yours. Asked of a family, you beg pardon, and say that you would rather not speak of them."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('thops.key_given')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+lexicon   = ["Church", "Irith", "Liurnia"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first met this Tarnished in the Church of Irith, by Liurnia's lake, and asked them for a spare key to the academy, should they find one."

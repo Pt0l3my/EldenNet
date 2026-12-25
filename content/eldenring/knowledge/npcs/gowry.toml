@@ -118,3 +118,14 @@ block     = "self"
 when      = ["since('back_trading') && !during('weeping')"]
 spoiler   = 1
 text      = "This Tarnished found you the broken needle in the swamp, and took it to the girl once it was mended."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('gowry.needle_in')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first met this Tarnished in your shack, a stranger to you then, and told them of a girl who was sick with the rot."

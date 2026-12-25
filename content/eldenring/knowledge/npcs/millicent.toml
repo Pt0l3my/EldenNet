@@ -120,3 +120,15 @@ block     = "self"
 when      = ["since('at_the_shack') && !since('armed')"]
 spoiler   = 1
 text      = "The needle that holds back your rot was brought to you by this Tarnished. But for them you would never have left the church."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('millicent.healed')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+lexicon   = ["Church", "Plague", "Sellia"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first met this Tarnished in the Church of the Plague, above Sellia, where you lay sick with the rot and warned them to keep away."

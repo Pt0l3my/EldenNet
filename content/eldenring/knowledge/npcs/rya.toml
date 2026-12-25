@@ -145,3 +145,15 @@ block     = "self"
 when      = ["since('on_plateau') && !since('hidden_way') && passed('rya.invited')"]
 spoiler   = 1
 text      = "Out on the lake this Tarnished got your stolen necklace back for you."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('rya.invited') && !since('forgotten')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+lexicon   = ["Liurnia"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first met this Tarnished out on Liurnia's lake, where you asked them to get back the necklace that was stolen from you."

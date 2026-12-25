@@ -647,6 +647,11 @@ TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal;
         lint_with({{kWarden, mode, "mode      = \"asked\""}, {kWarden, "two coins for a traveller", "two coins to you from a traveller"}});
     CHECK_FALSE_MESSAGE(finds(own, {"segment[0].text"}), joined(own));  // its part is flat still
   }
+  SUBCASE("the line on how the two first met speaks to its speaker, though it is found by topic (V45)") {
+    const std::string id = "id        = \"post\"";
+    const std::vector<std::string> flat = lint_with({{kWarden, id, "id        = \"met_first\""}});
+    CHECK_MESSAGE(finds(flat, {"KN8 error", "segment[0].text: is about its speaker, in the second person"}), joined(flat));
+  }
   SUBCASE("a news line: no witness verb, no doer, no number") {
     const std::string star = "A star came down beyond the hills, and no cart crossed the bridge that day.";
     const std::vector<std::string> saw = lint_with({{kWarden, star, "The carters saw a star come down beyond the hills."}});

@@ -27,3 +27,15 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 text      = "Asked what you were before, or who your kin are, you say that it is not to be asked."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('gurranq.fed')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+lexicon   = ["Death"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first met this Tarnished in the sanctum, and only growled at them until they brought you Death."

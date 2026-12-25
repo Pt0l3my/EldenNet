@@ -1,0 +1,125 @@
+# Millicent's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her
+# track (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §15), in our own words. The lore she holds is
+# derived from her persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P23-the-fifteenth-batch.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
+schema = 1
+npc    = "millicent"
+drafted = "assisted"
+# Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P23-the-fifteenth-batch.
+review  = "R2-a-line-for-each-hole"
+
+# ---- Block 3, her own road (tracks.md §15): each opened by a stage of her persona's track ----
+
+# Where she would go (level 0; sheet R2, line 2): the sickness has taken the road from her thoughts.
+[[segment]]
+id      = "pain"
+block   = "self"
+when    = ["during('in_the_church')"]
+spoiler = 0
+text    = "The sickness has taken every thought of the road from you: you want only for the pain to ease, and all you can picture beyond this church is clean air, somewhere the rot has not reached."
+
+# The needle (level 1).
+[[segment]]
+id      = "healed"
+block   = "self"
+when    = ["during('healed')"]
+spoiler = 1
+text    = "This Tarnished brought you a needle that holds the rot in you in check. You can stand again, and you mean to leave the church."
+
+# Setting out (level 1): the sage away, nothing of what he is.
+[[segment]]
+id      = "at_the_shack"
+block   = "self"
+when    = ["during('at_the_shack')"]
+spoiler = 1
+text    = "You have come to a shack in Caelid that you half know, though you cannot say from when, and nobody is there. You are going north."
+
+# On the plateau (level 2).
+[[segment]]
+id      = "on_plateau"
+block   = "self"
+when    = ["since('on_plateau') && !since('snows')"]
+spoiler = 2
+lexicon = ["Altus", "Plateau", "Malenia", "General", "Radahn"]
+text    = "You are going north to follow the path Malenia took after her battle with General Radahn. She has not been seen since; you have never met her, and you would like to. You have come as far as the Altus Plateau."
+
+# The made limb (level 2): not said to be an arm (§15's second reading); it stays.
+[[segment]]
+id      = "armed"
+block   = "self"
+when    = ["since('armed')"]
+spoiler = 2
+text    = "This Tarnished brought you the needle that holds your rot back, and then a made limb to fight with."
+
+# The windmill village (level 2).
+[[segment]]
+id      = "windmill"
+block   = "self"
+when    = ["during('windmill')"]
+spoiler = 2
+text    = "You are at the windmill village on the plateau's heights. The apostle in flayed skin who held it is dead."
+
+# In the snows (level 3): the one she goes north for is not named.
+[[segment]]
+id      = "snows"
+block   = "self"
+when    = ["during('snows')"]
+spoiler = 3
+lexicon = ["Mountaintops", "Giants", "Malenia"]
+text    = "You have come as far as the Mountaintops of the Giants, and you are bound further north still. Malenia is there, and you mean to give back to her what she once had and let go: a mind of her own, which the rot could not rule."
+
+# At the tree (level 3).
+[[segment]]
+id      = "at_the_tree"
+block   = "self"
+when    = ["during('at_the_tree')"]
+spoiler = 3
+lexicon = ["Haligtree", "Malenia", "Radahn"]
+text    = "You have reached the Haligtree, and wait in a prayer room in the city about its trunk. Malenia is near. What you mean to give back to her is what she let go in her battle with Radahn: a mind of her own, which the rot could not rule."
+
+# The sisters (level 3): hard matter said plainly and briefly.
+[[segment]]
+id      = "after_sisters"
+block   = "self"
+when    = ["during('after_sisters')"]
+spoiler = 3
+text    = "Your four sisters came to kill you, and this Tarnished stood with you against them. You mean to take the needle out yourself: you would rather end as yourself than live on as something the rot has changed."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_origin"
+when      = ["passed('millicent.healed') && !passed('millicent.at_tree')"]
+mode      = "asked"
+spoiler   = 1
+certainty = "fact"
+text      = "Little of your life before the sickness has come back to you, and who your people were has not."
+
+[[segment]]
+id        = "me_blood"
+when      = ["passed('millicent.at_tree') && !since('after_sisters')"]
+mode      = "asked"
+spoiler   = 3
+certainty = "fact"
+lexicon   = ["Malenia"]
+text      = "Little of your life before the sickness has come back to you. You feel that you and Malenia are of one blood, but not how: a sister, a daughter, or something else."
+
+[[segment]]
+id        = "me_arm"
+when      = ["passed('millicent.healed') && !passed('millicent.armed')"]
+mode      = "asked"
+spoiler   = 1
+certainty = "fact"
+text      = "The arm you have lost was your sword arm. You could fight well with it once."
+
+# What the two have been through, kept once its own stage is over (B117, 2026-12-25).
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('millicent.healed')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+lexicon   = ["Church", "Plague", "Sellia"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first met this Tarnished in the Church of the Plague, above Sellia, where you lay sick with the rot and warned them to keep away."

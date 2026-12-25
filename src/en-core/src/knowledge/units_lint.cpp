@@ -168,7 +168,8 @@ struct UnitLint {
   // foe's title or line (O216), for the player: impersonal, as the library's, and named by its own field. 'b' is a
   // line of a character's own profile (NPC §4.5): "You know:" introduces it, so it may speak to the character. 't' is
   // one of a library text's tales, as impersonal as the text. 'a' is a known segment of mode "asked" (B106): what its
-  // speaker would say of themselves, so it speaks to them.
+  // speaker would say of themselves, so it speaks to them; and so does the one on how they first met the Tarnished
+  // ("met_first", V45), which is found by topic.
   void wording(const std::string& text, char kind, const std::vector<std::string>& lexicon, const std::string& file, std::size_t line,
                const std::string& where) {
     const std::string at = kind == 'i' ? where + ".inside" : kind == 'f' || kind == 't' ? where : where + ".text";
@@ -364,7 +365,7 @@ struct UnitLint {
     const auto file_of = [&](const Segment& seg) -> const std::string& { return n.file_of(seg); };
     for (const Segment& seg : n.segments) {
       level(seg.when, seg.spoiler, file_of(seg), seg.line, seg.at, *subject);
-      const char known = seg.mode == UnitMode::Asked ? 'a' : 'k';
+      const char known = seg.mode == UnitMode::Asked || seg.id == "met_first" ? 'a' : 'k';
       const char kind = seg.bio ? 'b' : seg.block == UnitBlock::Known ? known : seg.block == UnitBlock::Self ? 's' : 'n';
       parts(seg.parts, seg.when, seg.spoiler, *subject, kind, seg.lexicon, n.file);
       if (seg.block == UnitBlock::News) continue;

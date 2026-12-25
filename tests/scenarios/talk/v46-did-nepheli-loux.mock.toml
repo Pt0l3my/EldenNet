@@ -1,0 +1,33 @@
+# The replies of v46-did-nepheli-loux.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Good evening to you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "As ever, thank you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Then find a place to lie down."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Not often, these days."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Go with care."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You have, and more than once."
+first_token_ms = 600
+chunk_ms = 40

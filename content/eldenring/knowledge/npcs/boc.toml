@@ -107,3 +107,15 @@ block     = "self"
 when      = ["since('collapsed') && !during('gold_needle')"]
 spoiler   = 0
 text      = "It was this Tarnished who broke the spell that had made a small tree of you."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('boc.collapsed')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+lexicon   = ["Agheel", "Lake", "Limgrave"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first met this Tarnished by the road near Agheel Lake, in Limgrave. You were a small tree then, under a spell, and they broke it."
