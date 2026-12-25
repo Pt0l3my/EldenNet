@@ -1,0 +1,227 @@
+#include <doctest.h>
+
+#include <chrono>
+#include <thread>
+
+#include "en/voice/client.hpp"
+#include "en/voice/speech.hpp"
+#include "stand_in.hpp"
+
+using namespace en::voice;
+using namespace en::voice::test;
+using namespace std::chrono_literals;
+
+namespace {
+
+std::shared_ptr<const Sample> sample(double seconds = 5) { return make_sample(write_wav(tone(seconds, 16000)), "A word or two."); }
+
+Line line(std::string text, std::string voice = {}, std::shared_ptr<const Sample> from = nullptr) {
+  Line out;
+  out.text = std::move(text);
+  out.voice = std::move(voice);
+  out.sample = std::move(from);
+  return out;
+}
+
+Client client(const std::string& base, Door door = Door::Find) {
+  Server s;
+  s.base = base;
+  s.door = door;
+  return Client(std::move(s), en::llm::make_default_transport_factory());
+}
+
+}  // namespace
+
+TEST_CASE("speech address: this PC and the home network, in the forms people type; nothing beyond") {
+  const auto home = [](const char* d) { return "http://10." + std::string(d) + ":7860"; };
+  CHECK(check_server(" localhost:8000/ ").base == "http://localhost:8000");
+  CHECK(check_server("http://localhost:8000/v1").base == "http://localhost:8000");
+  CHECK(check_server("http://localhost:8000/v1/audio/speech").base == "http://localhost:8000");
+  CHECK(check_server("http://0.0.0.0:7860").base == "http://localhost:7860");
+  CHECK(check_server(home("1.2.3")).base == home("1.2.3"));
+  CHECK(check_server(home("1.2.3").substr(7)).base == home("1.2.3"));
+  for (const char* typed : {"https://speech.example.com", "http://speech.example.com", "https://8.8.8.8", "speech-pc:7860"}) {
+    CAPTURE(typed);
+    CHECK(check_server(typed).base.empty());
+    CHECK(check_server(typed).elsewhere);
+  }
+  for (const char* typed : {"", "   ", "http://", "ftp://localhost", "http://a:b@localhost:1", "localhost:99999"}) {
+    CAPTURE(typed);
+    CHECK(check_server(typed).base.empty());
+    CHECK_FALSE(check_server(typed).elsewhere);
+  }
+  Client c = client("https://speech.example.com");
+  CHECK(c.speak(line("Well met.")).fault == Fault::Address);
+}
+
+TEST_CASE("speech sample: a recording of three to thirty seconds, known by its content") {
+  CHECK_FALSE(make_sample("no sound", ""));
+  CHECK_FALSE(sample(2));
+  CHECK_FALSE(sample(31));
+  const auto a = sample(5), b = sample(5), c = sample(6);
+  REQUIRE(a);
+  CHECK(a->id.size() == 16);
+  CHECK(a->id == b->id);
+  CHECK(a->id != c->id);
+}
+
+TEST_CASE("speech server: a sentence is made, its silent ends gone, by the model the server names") {
+  SpeechStandIn s;
+  Client c = client(s.base());
+  const Reply r = c.speak(line("Well met.", "harbour"));
+  CHECK(r.fault == Fault::None);
+  CHECK(r.status == 200);
+  CHECK(r.sound.rate == 24000);
+  CHECK(r.sound.seconds() == doctest::Approx(0.62).epsilon(0.03));
+  CHECK(c.door() == Door::Speech);
+  REQUIRE(s.asked.size() == 1);
+  CHECK(s.asked[0] == json{{"input", "Well met."}, {"model", "invented-voice-model"}, {"response_format", "wav"}, {"voice", "harbour"}});
+  CHECK(c.voices() == std::vector<std::string>{"harbour", "quarry", "mill"});
+  CHECK(c.speak(line("  ")).fault == Fault::NoSound);
+  s.raw = true;
+  CHECK(c.speak(line("Raw samples.")).sound.seconds() == doctest::Approx(0.62).epsilon(0.03));
+}
+
+TEST_CASE("speech server: the way it takes a sample is found once, and kept") {
+  const std::pair<const char*, SampleWay> ways[] = {
+      {"voice_ref", SampleWay::VoiceRef}, {"ref_audio", SampleWay::RefAudio}, {"references", SampleWay::References}};
+  for (const auto& [field, way] : ways) {
+    CAPTURE(field);
+    SpeechStandIn s;
+    s.reads = field;
+    Client c = client(s.base());
+    CHECK(c.speak(line("Well met.", "harbour", sample())).fault == Fault::None);
+    CHECK(c.sample_way() == way);
+    REQUIRE(s.asked.size() == 4);  // three broken ones and the sentence
+    CHECK(s.asked[3].contains(field));
+    CHECK_FALSE(s.asked[3].contains("voice"));  // the sample goes before a name
+    CHECK(c.speak(line("Again.", "", sample())).fault == Fault::None);
+    CHECK(s.asked.size() == 5);
+  }
+  SpeechStandIn none;
+  Client c = client(none.base());
+  CHECK(c.speak(line("Well met.", "", sample())).fault == Fault::TakesNoSample);
+  CHECK(c.speak(line("Well met.", "", sample())).fault == Fault::TakesNoSample);
+  CHECK(none.asked.size() == 3);  // not asked again
+}
+
+TEST_CASE("speech server: its faults, each by its own name; a 5xx is tried once more") {
+  SpeechStandIn s;
+  Client c = client(s.base());
+  s.fail_first = 1;
+  CHECK(c.speak(line("Well met.")).fault == Fault::None);
+  s.fail_first = 2;
+  CHECK(c.speak(line("Well met.")).fault == Fault::Server);
+  const std::pair<int, Fault> all[] = {{400, Fault::BadRequest}, {401, Fault::Refused},    {404, Fault::NotFound},
+                                       {413, Fault::TooLarge},   {422, Fault::BadRequest}, {429, Fault::Busy},
+                                       {503, Fault::Busy}};
+  for (const auto& [status, fault] : all) {
+    CAPTURE(status);
+    s.status = status;
+    const Reply r = c.speak(line("Well met."));
+    CHECK(r.fault == fault);
+    CHECK(r.status == status);
+  }
+  std::string gone;
+  {
+    SpeechStandIn short_lived;
+    gone = short_lived.base();
+  }
+  Client nobody = client(gone);
+  CHECK(nobody.speak(line("Well met.")).fault == Fault::NoConnection);
+}
+
+TEST_CASE("speech server: a sentence that takes too long, or is no longer wanted, ends at once") {
+  SpeechStandIn s;
+  s.wait_ms = 5000;
+  Server at;
+  at.base = s.base();
+  at.timeout = 300ms;
+  Client c(at, en::llm::make_default_transport_factory());
+  const Reply late = c.speak(line("Well met."));
+  CHECK(late.fault == Fault::TimedOut);
+  CHECK(late.took < 2s);
+  Client slow = client(s.base());
+  std::atomic<bool> stop{false};
+  std::thread later([&] {
+    std::this_thread::sleep_for(150ms);
+    stop = true;
+  });
+  const Reply r = slow.speak(line("Well met."), &stop);
+  later.join();
+  CHECK(r.fault == Fault::Stopped);
+  CHECK(r.took < 2s);
+}
+
+TEST_CASE("speech page: the sample is handed in once, the sound fetched from the page's own address") {
+  PageStandIn p;
+  Client c = client(p.base());
+  CHECK(c.speak(line("Well met.")).fault == Fault::NeedsSample);
+  CHECK(c.door() == Door::Page);
+  const auto s = sample();
+  const Reply r = c.speak(line("Well \"met\".", "", s));
+  CHECK(r.fault == Fault::None);
+  CHECK(r.sound.seconds() == doctest::Approx(0.62).epsilon(0.03));
+  CHECK(p.last_upload.find(s->wav) != std::string::npos);
+  REQUIRE(p.last_data.size() == 29);
+  CHECK(p.last_data[0] == 0);  // as the page gives it
+  CHECK(p.last_data[1] == "Well \"met\".");
+  CHECK(p.last_data[2] == "en-us");
+  CHECK(p.last_data[3]["path"] == "kept/sample 1.wav");
+  CHECK(p.last_data[4].is_null());
+  CHECK(p.last_data[28] == 28);
+  CHECK(c.speak(line("Again.", "", s)).fault == Fault::None);
+  CHECK(p.uploads == 1);
+  p.forgets = true;  // started anew: the sample is handed in once more
+  CHECK(c.speak(line("Again.", "", s)).fault == Fault::None);
+  CHECK(p.uploads == 2);
+  p.fails = true;
+  CHECK(c.speak(line("Again.", "", s)).fault == Fault::Server);
+}
+
+TEST_CASE("speech page: one without a prefix is known too") {
+  PageStandIn p;
+  p.prefix = "";
+  Client c = client(p.base());
+  CHECK(c.speak(line("Well met.", "", sample())).fault == Fault::None);
+  CHECK(c.door() == Door::Page);
+}
+
+TEST_CASE("speech queue: sentences come back in their order; what isn't wanted doesn't") {
+  SpeechStandIn s;
+  Speech speech(en::llm::make_default_transport_factory());
+  CHECK(speech.ask(line("Nobody listens yet.")) == 0);
+  Server at;
+  at.base = s.base();
+  speech.use(at);
+  const auto all = [&](std::size_t n) {
+    std::vector<Made> got;
+    for (int i = 0; i < 500 && got.size() < n; ++i) {
+      for (Made& m : speech.take()) got.push_back(std::move(m));
+      std::this_thread::sleep_for(10ms);
+    }
+    return got;
+  };
+  const std::uint64_t one = speech.ask(line("One.")), two = speech.ask(line("Two."));
+  REQUIRE(one != 0);
+  std::vector<Made> got = all(2);
+  REQUIRE(got.size() == 2);
+  CHECK(got[0].job == one);
+  CHECK(got[1].job == two);
+  CHECK(got[1].reply.fault == Fault::None);
+  s.wait_ms = 3000;
+  const std::uint64_t cut = speech.ask(line("Cut off.")), never = speech.ask(line("Never begun."));
+  std::this_thread::sleep_for(100ms);
+  speech.drop(never);
+  speech.drop(cut);
+  s.wait_ms = 0;
+  const std::uint64_t after = speech.ask(line("After."));
+  got = all(1);
+  REQUIRE(got.size() == 1);
+  CHECK(got[0].job == after);
+  for (std::size_t i = 0; i < Speech::kQueueMost + 2; ++i) (void)speech.ask(line("Many."));
+  CHECK(speech.ask(line("One too many.")) == 0);
+  speech.drop_all();
+  for (int i = 0; i < 200 && !speech.idle(); ++i) std::this_thread::sleep_for(10ms);
+  CHECK(speech.idle());
+}
