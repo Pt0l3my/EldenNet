@@ -59,13 +59,15 @@ float reach(OwnMotive m, bool to_player, const Behaviour& b) noexcept {
 }
 
 // What one with no body may speak up for (O242): its greeting where the Tarnished comes to it, the matter of its stage,
-// a thought, and what the Tarnished has just done; one who travels with them, their two moments besides. Never an
-// answer or a greeting to someone else, nor a word on a common kill. One who visits (O245), what brought it alone.
+// a thought, what the Tarnished has just done, and a land new to the journey (told to the one who comes at the graces only
+// once she is there: core_own.cpp's follow_kept); one who travels with them, a talk just over besides. Never an answer
+// or a greeting to someone else, nor a word on a common kill. One who visits (O245), what brought it alone.
 bool own_motive(const BarkActor& a, OwnMotive m) noexcept {
   if (a.visiting || m == OwnMotive::Visit) return a.visiting && m == OwnMotive::Visit;
   const bool with = a.body == augur::Subject::Body::WithTarnished;
   switch (m) {
     case OwnMotive::NewLand:
+      return a.bodiless();
     case OwnMotive::TalkEnded:
       return with;
     case OwnMotive::GreetPlayer:
