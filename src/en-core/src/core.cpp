@@ -1608,9 +1608,10 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.recent = &recent_;
   w.knowledge_lines = behaviour_.knowledge.lines;
   // Proposal 0012 §3.2: the chat box's names in hearing, a line's speech audience as Augur would resolve it now.
-  w.hearing = [this](std::size_t partner) {
+  w.hearing = [this](std::optional<std::size_t> partner) {
     std::vector<std::size_t> out;
-    for (const augur::PersonaId p : augur_.in_hearing(persona_ref(augur_, partner), view_)) out.push_back(p.index);
+    const auto to = partner ? std::optional<augur::ActorRef>(persona_ref(augur_, *partner)) : std::nullopt;
+    for (const augur::PersonaId p : augur_.in_hearing(to, view_)) out.push_back(p.index);
     return out;
   };
   // Block 9's "just now" lines (MEM §1.4): what the persona heard said and saw happen lately.

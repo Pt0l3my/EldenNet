@@ -708,7 +708,7 @@ void Augur::resolve_deferred(Mono now, bool timer, const AugurCtx& ctx, EventBat
   }
 }
 
-std::vector<PersonaId> Augur::in_hearing(const ActorRef& partner, const AugurCtx& ctx) const {
+std::vector<PersonaId> Augur::in_hearing(const std::optional<ActorRef>& partner, const AugurCtx& ctx) const {
   Event ev;
   ev.event_class = Class::P;
   ev.subject = ActorRef::player();

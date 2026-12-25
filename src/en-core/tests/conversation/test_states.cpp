@@ -55,10 +55,11 @@ TEST_CASE("the talk key tells the log what came of it, whom it was for, and who 
   r.wait(3250);
   r.open();
   REQUIRE(r.last.key);
-  CHECK(r.last.key->what == "nobody");
+  CHECK(r.last.key->what == "free");  // the box with nobody in it (O255)
   CHECK(r.last.key->who.empty());
   CHECK(r.last.key->row == 81100);
   CHECK(r.last.key->m == doctest::Approx(30.0f));
+  r.close(proto::CloseReason::Escape);
 
   r.keeper(2.5f);
   r.wait(500);

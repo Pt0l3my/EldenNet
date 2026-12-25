@@ -60,7 +60,7 @@ TEST_CASE("addressee_call: the target's key is the rule; names become labels; no
   CHECK(call.rule == "A");
   REQUIRE(call.options.size() == 2);
   CHECK(call.options[0].key == "A");
-  CHECK(call.options[0].text == "A ferryman past his prime.");
+  CHECK(call.options[0].text == "A ferryman past his prime. (the one the Tarnished is speaking with)");
   CHECK(call.options[1].text == "(no summary)");
   REQUIRE(call.state.size() == 3);
   CHECK(call.state[0].text == "B, is the ferry running?");
