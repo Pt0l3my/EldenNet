@@ -794,6 +794,219 @@ case("launcher-inject-title", LGAME + ["--dll", "{galtest}", "--console", "--inj
      what="injected at the title (a late load): Dormant there, the title clause's gate open")
 
 
+# A package's list of steps (--steps; the owner's wish through Engine's K855): the panel beside a start as a player's,
+# paced, with the tester's answers from the tests' hand.
+STEPS_FILE = """schema = 1
+id = "play-harness"
+what = "the harness's own list"
+
+[[step]]
+title = "Look round"
+where = "the plaza"
+do = "Turn once."
+should = "Nothing."
+minutes = 1
+
+[[step]]
+title = "Ask twice"
+do = "Ask him twice."
+
+[[step]]
+title = "Stand still"
+wait = 5
+
+[[step]]
+title = "Leave him"
+do = "Walk away."
+button = "I left"
+
+[[step]]
+title = "Come back"
+do = "Walk to him again."
+"""
+STEPS_BROKEN = STEPS_FILE.replace('do = "Ask him twice."', 'object = "menus"')
+
+
+def with_steps(text):
+    def prepare(paths):
+        paths["stepsfile"] = os.path.join(paths["case"], "steps.toml")
+        with open(paths["stepsfile"], "wb") as f:
+            f.write(text.encode())
+    return prepare
+
+
+def answers_of(path):
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(l) for l in f if l.strip()]
+
+
+def steps_home(result, n=1):
+    return os.path.join(result.paths["appdata"], "EldenNet", "steps", "play-harness-%d" % n)
+
+
+def steps_answers(result, n=1):
+    return answers_of(os.path.join(steps_home(result, n), "answers.jsonl"))
+
+
+def check_steps(result):
+    """Each step ends with its answer: by the pace as expected, by the tests' hand gone wrong or skipped, the wait by
+    itself; a line each in answers.jsonl of the start's own folder, in order, after the run's own and before its end; the
+    marks for the steps the tester ends; the keys asked for; the panel shown. The game's side tells no look here, so a
+    launcher that can take pictures takes none, not even its test, and says why."""
+    failures = any_line(result, "LAUNCHER", "steps", ok=1, id="play-harness", steps=5)
+    failures += any_line(result, "LAUNCHER", "tasks", count=6, panel=1, steps="play-harness")
+    failures += any_line(result, "LAUNCHER", "answers", on=1, file=1)
+    failures += any_line(result, "LAUNCHER", "task", n=2, of=6, by="test", mark=1, answer="wrong")
+    failures += any_line(result, "LAUNCHER", "task", n=4, of=6, by="test", mark=1, answer="skipped")
+    failures += any_line(result, "LAUNCHER", "mark", n=4)
+    failures += any_line(result, "LAUNCHER", "panel", closed=1)
+    failures += said(result, "EldenNet steps: ", "Task 1 of 6: Look round. Where: the plaza Turn once. What should happen: "
+                                                 "Nothing. About 1 minute.")
+    lines = steps_answers(result)
+    need(lines and {k: lines[0].get(k) for k in ("schema", "list", "steps")} == {"schema": 1, "list": "play-harness", "steps": 6},
+         "the run's own line: %s" % lines[:1], failures)
+    got = [(l["step"], l["title"], l["answer"], l["by"]) for l in lines if "step" in l]
+    need(got == [(1, "Look round", "expected", "time"), (2, "Ask twice", "wrong", "test"), (3, "Stand still", "none", "time"),
+                 (4, "Leave him", "skipped", "test"), (5, "Come back", "expected", "time"), (6, "That was all", "none", "end")],
+         "the answers: %s" % got, failures)
+    ends = [l for l in lines if "end" in l]
+    need([(e["end"], e["done"], e["of"]) for e in ends] == [("closed", 5, 6)], "the run's end: %s" % ends, failures)
+    times = [l["t"] for l in lines]
+    need(times == sorted(times), "the answers' times: %s" % times, failures)
+    if any(e.get("on") == "1" for e in result.events("LAUNCHER", "shots")):
+        failures += any_line(result, "LAUNCHER", "shot", kept_back=1, said=1, blind=1)
+        folder = os.path.join(steps_home(result), "shots")
+        shots = os.listdir(folder) if os.path.isdir(folder) else []
+        need(shots == [] and not [e for e in result.events("LAUNCHER", "shot") if "test" in e],
+             "pictures with no look: %s" % shots, failures)
+    return failures + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(result)
+
+
+def check_steps_pictures(result):
+    """Pictures beside a list of steps: one as the tester ends a step and one they ask for, while the looks say that the
+    menus' system page is down; none while they say that it is up, the note box's own among them. The box's words are kept
+    as those of the step that went wrong. All of it in the start's own folder, and nothing in the round's."""
+    home, failures = steps_home(result), []
+    failures += said(result, "EldenNet steps: ", "%APPDATA%\\EldenNet\\steps\\play-harness-1\\shots")
+    failures += any_line(result, "LAUNCHER", "shot", test=1, removed=1)
+    shots = sorted(os.listdir(os.path.join(home, "shots"))) if os.path.isdir(os.path.join(home, "shots")) else []
+    kinds = [re.sub(r"^shot-\d+-|\.jpg$", "", n) for n in shots]
+    need(kinds == ["press", "note"], "the pictures: %s" % shots, failures)
+    asked = [(e["picture"], e["by"]) for e in result.events("LAUNCHER", "answers") if "picture" in e]
+    need(asked == [("1", "test"), ("1", "test")], "the pictures asked for: %s" % asked, failures)
+    failures += any_line(result, "LAUNCHER", "shot", kept_back=1, said=1, blind=0)
+    failures += any_line(result, "LAUNCHER", "note", kept=1, step=5, about=5, wrote=1)
+    path = os.path.join(home, "notes.txt")
+    text = open(path, encoding="utf-8", newline="").read() if os.path.exists(path) else ""
+    need(re.search(r"step=5 about=5 picture=0\r\n" + re.escape(ANSWER_WORDS), text), "notes.txt: %r" % text, failures)
+    need({l["step"]: l["answer"] for l in steps_answers(result) if "step" in l} ==
+         {1: "expected", 2: "skipped", 3: "none", 4: "expected", 5: "wrong", 6: "none"}, "the answers: %s" %
+         steps_answers(result), failures)
+    need(not os.path.exists(os.path.join(result.paths["appdata"], "EldenNet", "probe")), "a round's folder was made", failures)
+    need(not [l for l in result.lines if ANSWER_WORDS in l], "a note's words on the console", failures)
+    return failures + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(result)
+
+
+def check_steps_crash(result):
+    """The game crashes with steps still to do: the answers given are in the file, and its last line says that the game
+    crashed and how far the tester was. The next start goes on at the step after them, in a folder of its own; one with
+    --steps-anew begins at the first."""
+    crashed, on, anew = result.runs
+    failures = want(crashed, "LAUNCHER", "end", kind="crash")
+    lines = steps_answers(result)
+    done = [l for l in lines if "step" in l]
+    need(1 <= len(done) <= 3 and lines[-1].get("end") == "crash" and lines[-1].get("done") == len(done) and
+         lines[0].get("before") == [], "the answers: %s" % lines, failures)
+    more = steps_answers(result, 2)
+    need(more and more[0]["before"] == [l["answer"] for l in done] and more[0]["sum"] == lines[0]["sum"] and
+         [l["step"] for l in more if "step" in l] == list(range(len(done) + 1, 7)) and more[-1].get("end") == "closed",
+         "the start that goes on: %s" % more, failures)
+    failures += any_line(on, "LAUNCHER", "tasks", count=6, **{"from": len(done) + 1})
+    first = steps_answers(result, 3)
+    need(first and first[0]["before"] == [] and [l["step"] for l in first if "step" in l][:1] == [1],
+         "the start from the first step: %s" % first, failures)
+    failures += any_line(anew, "LAUNCHER", "steps", folder=3, made=1, answered=0)
+    return failures
+
+
+def check_steps_file(result):
+    """--check-steps tells each step as the panel will show it, or what is wrong with the file, and starts nothing."""
+    good, bad = result.runs
+    failures = any_line(good, "LAUNCHER", "steps", ok=1, id="play-harness", steps=5)
+    failures += said(good, "EldenNet steps: ", "4. Leave him. Walk away.")
+    failures += any_line(bad, "LAUNCHER", "steps", ok=0)
+    need(any(l.startswith("EldenNet steps: ") and "object" in l for l in bad.lines), "why it is refused: %s" % bad.lines[-4:],
+         failures)
+    need(not any(r.events("LAUNCHER", "started") for r in result.runs), "a game was started", failures)
+    return failures
+
+
+ANSWER_WORDS = "The menu did not open."
+
+
+def steps_args(*extra, pace=3, frames=1200, then=()):
+    # The window bottom left and narrow, clear of the panel: Wine cannot leave the panel out of a copy (JOB_GAME).
+    return (LGAME + ["--dll", "{galtest}", "--steps", "{stepsfile}", "--steps-pace-s", str(pace)] + list(extra) +
+            game("--paint-window", "--window-width", "560", "--window-under", "9000,9001", *then, frames=frames))
+
+
+case("launcher-steps", steps_args(),
+     program="{launcher}", needs=LGAL_NEEDS, toolchains=("clang-cl",), timeout=180, prepare=with_steps(STEPS_FILE),
+     env=dict(GALTEST_ENV, ELDENNET_TEST_ANSWERS="2=wrong|4=skip"), check=check_steps,
+     what="a package's list of steps on the panel: " + " ".join(check_steps.__doc__.split()))
+case("launcher-steps-pictures", steps_args(pace=5, frames=1800), program="{launcher}", needs=LGAL_NEEDS + ("pictures",),
+     toolchains=("clang-cl",), timeout=180, prepare=with_steps(STEPS_FILE), check=check_steps_pictures,
+     env=dict(GALTEST_ENV, EN_GALTEST_LOOK="120,200", ELDENNET_TEST_ANSWERS="2=skip|4=picture|5=wrong",
+              ELDENNET_TEST_NOTE="5=" + ANSWER_WORDS),
+     what="pictures and a note beside a list of steps: " + " ".join(check_steps_pictures.__doc__.split()))
+def play_package(paths):
+    """A play package as its tester has it: the launcher in a folder of its own, its list beside it."""
+    home = os.path.join(paths["case"], "package")
+    os.makedirs(home)
+    shutil.copy2(paths["launcher"], os.path.join(home, "eldennet-launcher.exe"))
+    paths["launcher"] = os.path.join(home, "eldennet-launcher.exe")
+    with open(os.path.join(home, "steps.toml"), "wb") as f:
+        f.write(STEPS_FILE.encode())
+
+
+def break_the_list(paths, _):
+    with open(os.path.join(os.path.dirname(paths["launcher"]), "steps.toml"), "wb") as f:
+        f.write(STEPS_BROKEN.encode())
+
+
+def check_steps_beside(result):
+    """A start without an option takes the list that lies beside a probe build's launcher; one that cannot be read does not
+    stop the game: the panel says so and has nothing to answer, and no folder is made for it."""
+    good, bad = result.runs
+    failures = any_line(good, "LAUNCHER", "tasks", count=6, panel=1, steps="play-harness")
+    failures += any_line(good, "LAUNCHER", "answers", on=1, file=1)
+    need(len(steps_answers(result)) >= 1, "no answers' file", failures)
+    failures += any_line(bad, "LAUNCHER", "steps", ok=0) + any_line(bad, "LAUNCHER", "tasks", count=1, panel=1)
+    failures += said(bad, "EldenNet steps: ", "The list of steps can't be read")
+    need(not bad.events("LAUNCHER", "answers") and not bad.events("LAUNCHER", "notes") and
+         not bad.events("LAUNCHER", "shots"), "a list that was refused asks for answers", failures)
+    failures += any_line(bad, "LAUNCHER", "started", ok=1) + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(bad)
+    need(not os.path.exists(steps_home(result, 2)), "a folder for a refused list", failures)
+    return failures
+
+
+PLAY_ARGS = LGAME + ["--dll", "{galtest}"] + game(frames=300)
+case("launcher-steps-beside", PLAY_ARGS, again=[PLAY_ARGS], between=break_the_list, program="{launcher}",
+     needs=LGAL_NEEDS + ("pictures",), toolchains=("clang-cl",), timeout=180, prepare=play_package, env=GALTEST_ENV,
+     check=check_steps_beside,
+     what="a play package's own list: " + " ".join(check_steps_beside.__doc__.split()))
+case("launcher-steps-crash", steps_args(pace=2, frames=720, then=["--crash", "av-read", "--crash-at", "400"]),
+     program="{launcher}", needs=LGAL_NEEDS, toolchains=("clang-cl",), timeout=240, prepare=with_steps(STEPS_FILE), env=GALTEST_ENV, check=check_steps_crash,
+     again=[steps_args(pace=1, frames=600), steps_args("--steps-anew", pace=1, frames=300)],
+     what="a list of steps and a crash: " + " ".join(check_steps_crash.__doc__.split()))
+case("launcher-check-steps", LBASE + ["--check-steps", "{stepsfile}"], program="{launcher}", needs=LNEEDS, exit=2, first_exit=0,
+     again=[LBASE + ["--check-steps", "{stepsfile}"]], between=lambda paths, n: with_steps(STEPS_BROKEN)(paths),
+     prepare=with_steps(STEPS_FILE), timeout=60, check=check_steps_file,
+     what="a list of steps read and told: " + " ".join(check_steps_file.__doc__.split()))
+
+
 def check_crash(thread, filter_ran=True):
     def check(result):
         failures = want(result, "LAUNCHER", "end", kind="crash", exit_code="0xC0000005",
@@ -15379,7 +15592,7 @@ def check_read_job(file, more):
         report = os.path.join(folder, "lodestar-found.json")
         if not os.path.exists(report):
             return failures + ["no report in the job's folder: %s" % (os.listdir(folder) if os.path.isdir(folder) else "none")]
-        want_files = {"job.toml", "job-runs.json", "lodestar-found.json", "lodestar-table.toml", "eldennet.log",
+        want_files = {"job.toml", "answers.jsonl", "job-runs.json", "lodestar-found.json", "lodestar-table.toml", "eldennet.log",
                       "launcher.log", "shots"}
         taped = bool(parsed.get("watch"))
         if taped:
@@ -16548,7 +16761,7 @@ def check_own_again(result):
     need(listed["job"] == "own-again" and listed["job_file_sha256"] == sha_of(OWN_JOB) and
          [r["folder"] for r in listed["runs"]] == ["job-own-again", "job-own-again/again-1"] and
          all(after.get(("again-1/" if r["folder"].endswith("again-1") else "") + x["name"]) == x["sha256"]
-             for r in listed["runs"] for x in r["files"]) and all(len(r["files"]) == 7 for r in listed["runs"]),
+             for r in listed["runs"] for x in r["files"]) and all(len(r["files"]) == 8 for r in listed["runs"]),
          "the runs' list: %s" % listed, failures)
     # And how each run ended (Engine's K478): the game's exit code, and the last line of EldenNet's own log.
     need(all(r["exit_code"] == "0x00000000" and r["end"] == "clean" and r.get("after_leaving_ms", -1) >= 0 and
@@ -16557,7 +16770,7 @@ def check_own_again(result):
     failures += any_line(third, "LAUNCHER", "job", folder=0)
     need(not third.events("LAUNCHER", "job") or not any(e.get("folder") == "1" for e in third.events("LAUNCHER", "job")),
          "the changed file was given a folder", failures)
-    need(not third.events("FAKEGAME", "init") and files_under(home) == after, "the refused file changed something",
+    need(not third.events("LAUNCHER", "started") and files_under(home) == after, "the refused file changed something",
          failures)
     return failures
 
@@ -16574,7 +16787,7 @@ def check_own_refused(result):
     for n, (run, reason) in enumerate(zip(result.runs, reasons), 1):
         problems = [l for l in run.lines if l.startswith("LAUNCHER job ok=0")]
         need(problems and re.search(reason, " ".join(problems)), "session %d's reason: %s" % (n, problems), failures)
-        need(not run.events("FAKEGAME", "init"), "session %d started the game" % n, failures)
+        need(not run.events("LAUNCHER", "started"), "session %d started the game" % n, failures)
     need(not os.path.exists(job_home(result.paths)), "a refused file made a folder", failures)
     # What a tester sends back of a job that never had a folder (O228): the launcher's log, with its reason.
     last = os.path.join(os.path.dirname(job_home(result.paths)), "launcher-last.log")
@@ -16662,6 +16875,36 @@ def check_own_notes(result):
     failures += check_lines(("LAUNCHER", "end", {"kind": "clean"}))(result)
     print("    notes: %d kept, pictured %s" % (len(got), [g[4] for g in got]))
     return failures
+
+
+# The panel's rows, as for the notes: row 3 goes wrong, with the tests' words in its box; a picture of the tester's own as
+# row 5 begins; and row 7 is skipped.
+
+
+def check_own_answers(result):
+    """The tester's answers in a job: a step that went wrong opens the box about it, and its words are kept as that step's;
+    a skipped one leaves its mark like any other and is never asked about, though the round did not gather it; a picture of
+    the tester's own is taken; each answer has its line in the job's folder, which the runs' list names."""
+    folder = job_home(result.paths)
+    failures = any_line(result, "LAUNCHER", "answers", on=1, file=1)
+    failures += any_line(result, "LAUNCHER", "task", n=3, by="test", mark=1, answer="wrong")
+    failures += any_line(result, "LAUNCHER", "task", n=7, by="test", mark=1, answer="skipped")
+    failures += any_line(result, "LAUNCHER", "note", open=1, step=3, about=3)
+    failures += any_line(result, "LAUNCHER", "note", kept=1, step=3, about=3, wrote=1)
+    failures += any_line(result, "LAUNCHER", "answers", picture=1, by="test")
+    asked = [e.get("about") for e in result.events("LAUNCHER", "note") if "asks" in e]
+    need(not {"3", "7"} & set(asked), "asked about a step the tester had answered: %s" % asked, failures)
+    lines = answers_of(os.path.join(folder, "answers.jsonl"))
+    got = {l["step"]: l["answer"] for l in lines if "step" in l}
+    need(got == {1: "none", 2: "expected", 3: "wrong", 4: "expected", 5: "expected", 6: "expected", 7: "skipped",
+                 8: "expected", 9: "none"}, "the answers: %s" % got, failures)
+    need(len([e for e in result.events("LAUNCHER", "mark") if "n" in e]) == 7, "the marks of seven steps", failures)
+    with open(os.path.join(folder, "job-runs.json")) as f:
+        run = json.load(f)["runs"][0]
+    need("answers.jsonl" in {x["name"] for x in run["files"]} and run["others"] == 0, "the runs' list: %s" % run, failures)
+    need(not [l for l in result.lines if ANSWER_WORDS in l] and
+         not any(ANSWER_WORDS in json.dumps(l) for l in lines), "a note's words outside its file", failures)
+    return failures + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(result)
 
 
 def with_own_job(text):
@@ -16825,6 +17068,11 @@ case("launcher-eldennet-read-own-notes", own_job_args(OWN_JOB), program="{launch
      toolchains=("clang-cl",), env=dict(EN_ENV, ELDENNET_TEST_NOTE=NOTE_HOOK), timeout=200,
      prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_own_job(OWN_JOB)), check=check_own_notes,
      what="a job with notes: " + " ".join(check_own_notes.__doc__.split()))
+case("launcher-eldennet-read-own-answers", own_job_args(OWN_JOB), program="{launcher}", needs=EN_PICTURE_NEEDS,
+     toolchains=("clang-cl",), timeout=200,
+     env=dict(EN_ENV, ELDENNET_TEST_ANSWERS="3=wrong|5=picture|7=skip", ELDENNET_TEST_NOTE="3=" + ANSWER_WORDS),
+     prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_own_job(OWN_JOB)), check=check_own_answers,
+     what="a job with the tester's answers: " + " ".join(check_own_answers.__doc__.split()))
 case("launcher-eldennet-read-own-refused", own_job_args(OWN_CHANGED), exit=2, first_exit=2,
      again=[own_job_args(OWN_JOB, word=False), own_job_args(OWN_BROKEN), LBASE + ["--check-job", "{jobfile}", "--allow-sheet"]],
      between=refused_between, program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV,

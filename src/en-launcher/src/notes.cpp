@@ -54,7 +54,7 @@ bool NoteBook::judged(const std::vector<TaskRow>& rows) {
     const TaskRow& r = rows[i];
     if (r.state != TaskState::Done || r.mark == 0) continue;
     if (r.gathered == proto::watch::kGathered) std::erase(open_, i + 1);
-    if (r.gathered != proto::watch::kNotGathered) continue;
+    if (r.gathered != proto::watch::kNotGathered || r.answer == Answer::Skipped) continue;
     if (std::find(asked_.begin(), asked_.end(), i + 1) != asked_.end()) continue;
     asked_.push_back(i + 1);
     open_.push_back(i + 1);
@@ -89,7 +89,11 @@ std::size_t NoteBook::asking() const noexcept { return open_.empty() ? 0 : open_
 bool NoteBook::keep(Note note) {
   note.words = note_words(note.words);
   if (note.words.empty() || notes_.size() >= kMostNotes) return false;
-  if (note.about != 0) std::erase(open_, note.about);
+  if (note.about != 0) {
+    std::erase(open_, note.about);
+    // A step the tester has written about of their own accord is not asked about later.
+    if (std::find(asked_.begin(), asked_.end(), note.about) == asked_.end()) asked_.push_back(note.about);
+  }
   notes_.push_back(std::move(note));
   return true;
 }
@@ -120,7 +124,15 @@ std::string note_line(const NoteBook& book, bool key_works) {
   return "To write a note: " + how + ".";
 }
 
-std::string note_heading(std::size_t about) {
+std::string list_note_text() {
+  return " Your notes and pictures stay on this PC. They go into the packed logs when you pack them.";
+}
+
+std::string note_heading(std::size_t about, bool wrong) {
+  if (wrong) {
+    return "Step " + std::to_string(about) + " went wrong. What happened, and what did you do? Enter keeps it, Escape "
+           "goes on without words.";
+  }
   if (about == 0) return "A note. Enter keeps it, Escape drops it.";
   return "Step " + std::to_string(about) + " was not gathered. What was on the screen, and what did you do? Enter keeps "
          "it, Escape drops it.";

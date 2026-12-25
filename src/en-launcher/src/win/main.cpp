@@ -11,6 +11,7 @@
 
 #include "en/launcher/appid.hpp"
 #include "en/launcher/backup.hpp"
+#include "en/launcher/blake3.hpp"
 #include "en/launcher/exe.hpp"
 #include "en/launcher/graceui.hpp"
 #include "en/launcher/graceui_install.hpp"
@@ -38,6 +39,11 @@ constexpr int kExitUsage = 2;
 constexpr int kExitCannot = 3;
 constexpr std::size_t kCrashRecordsKept = 20;
 
+struct List {  // --steps: a package's list of steps, and the sum of its bytes
+  gal::job::StepsFile file;
+  std::string sum;
+};
+
 struct Ctx {
   Options o;
   Paths p;
@@ -45,6 +51,7 @@ struct Ctx {
   GameSpec game = elden_ring();
   // --read-job: the job's file once it passed its check, and this run's folder once it was made.
   std::optional<CheckedJob> job;
+  std::optional<List> steps;  // --steps: the package's list, once read
   std::optional<JobRun> job_run;
 };
 
@@ -252,6 +259,26 @@ std::optional<CheckedJob> load_job(const std::string& file, const std::string& w
   return std::nullopt;
 }
 
+// A package's list of steps (--steps, --check-steps), or why it is refused, told as a job file's is.
+std::optional<List> load_steps(const std::string& file) {
+  const auto text = read_text(path_from_utf8(file), gal::job::kMaxFileBytes);
+  if (!text) {
+    say("steps ok=0 read=0");
+    console_line("The list of steps cannot be read, or is larger than it may be.", "EldenNet steps: ");
+    return std::nullopt;
+  }
+  auto read = gal::job::read_steps(*text);
+  if (read) {
+    say("steps ok=1 id=%s steps=%zu", read->id.c_str(), read->steps.size());
+    Blake3 h;
+    h.update(*text);
+    return List{std::move(*read), to_hex(h.finish())};
+  }
+  say("steps ok=0 problems=%zu", read.error().size());
+  for (const gal::SchemaError& e : read.error()) console_line(gal::describe(e), "EldenNet steps: ");
+  return std::nullopt;
+}
+
 // ---- One start, watched to its end ----
 
 struct Run {
@@ -284,6 +311,41 @@ SpikeFolder make_spike_folder(const Ctx& c) {
       made ? 1 : 0);
   if (!made) return SpikeFolder{std::nullopt, ec ? static_cast<DWORD>(ec.value()) : DWORD{ERROR_ALREADY_EXISTS}, 0};
   return SpikeFolder{folder, 0, static_cast<std::uint32_t>(std::stoul(name.substr(name.rfind('-') + 1)))};
+}
+
+// A start with a package's list of steps (--steps) gets a folder of its own, steps\<id>-<n>: its answers, and in a
+// launcher with the probe option its notes and pictures. The last start's answers say where the list goes on.
+struct ListFolder {
+  std::optional<fs::path> path;  // nothing where it cannot be made: the panel runs, and no answer is kept
+  std::string name;
+  ListStart start;
+};
+ListFolder make_steps_folder(const Ctx& c) {
+  ListFolder out;
+  out.start.sum = c.steps->sum;
+  const std::string& id = c.steps->file.id;
+  const fs::path all = c.p.en / L"steps";
+  std::error_code ec;
+  fs::create_directories(all, ec);
+  std::vector<std::string> names;
+  for (fs::directory_iterator it(all, ec), end; !ec && it != end; it.increment(ec)) {
+    if (it->is_directory(ec)) names.push_back(narrow(it->path().filename().wstring()));
+  }
+  const std::uint32_t last = last_numbered(id, names);
+  if (last != 0 && !c.o.steps_anew) {
+    if (const auto text = read_text(all / widen(id + "-" + std::to_string(last)) / widen(kAnswersFile), 256u << 10)) {
+      out.start.before = answers_so_far(*text, out.start.sum, c.steps->file.steps.size());
+    }
+  }
+  out.name = id + "-" + std::to_string(last + 1);
+  ec.clear();
+  const fs::path folder = all / widen(out.name);
+  if (fs::create_directory(folder, ec) && !ec) out.path = folder;
+  say("steps folder=%u made=%d answered=%zu", last + 1, out.path ? 1 : 0, out.start.before.size());
+  if (!out.path) {
+    console_line("The folder for your answers could not be made: write them down yourself, please.", "EldenNet steps: ");
+  }
+  return out;
 }
 
 Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe, const std::string& build,
@@ -435,11 +497,32 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   plan.read_pace_s = c.o.read_pace_s;
   plan.read_pace_ms = c.o.read_pace_ms;
   plan.read_plan = c.o.read_plan;
-  if (c.job) plan.job = &c.job->job;
+  if (c.job) {
+    plan.job = &c.job->job;
+    plan.answers_file = read_folder(c) / widen(kAnswersFile);
+  }
+  if (c.steps) {
+    plan.steps = &c.steps->file;
+  }
+  if (c.steps && !c.steps->file.steps.empty()) {
+    ListFolder folder = make_steps_folder(c);
+    plan.steps_pace_s = c.o.steps_pace_s;
+    plan.steps_start = std::move(folder.start);
+    if (folder.path) plan.answers_file = *folder.path / widen(kAnswersFile);
+#if defined(EN_LAUNCHER_SHOTS)
+    if (folder.path) {
+      plan.shots_dir = *folder.path / L"shots";
+      plan.shots_where = "steps\\" + folder.name + "\\shots";
+    }
+#endif
+  }
 #if defined(EN_LAUNCHER_SHOTS)
   // The foes watch's pictures (plan 19, and a focused job, which runs that watch too; O221, K303): beside the
   // round's files.
-  if (plan.read && w::is_pictured(plan.read_plan)) plan.shots_dir = read_folder(c) / L"shots";
+  if (plan.read && w::is_pictured(plan.read_plan)) {
+    plan.shots_dir = read_folder(c) / L"shots";
+    plan.shots_where = narrow(plan.shots_dir->lexically_relative(c.p.en).wstring());
+  }
 #endif
   plan.spike = c.o.spike;
   if (c.o.spike == w::Spike::S0a || c.o.spike == w::Spike::S0dCrash) plan.run_timeout_s = c.o.run_timeout_s;
@@ -511,6 +594,21 @@ int do_start(Ctx& c) {
     c.job = load_job(*c.o.read_job, c.o.read_job_sha256, c.o.allow_sheet);
     if (!c.job) return kExitUsage;
   }
+  if (c.o.steps) {
+    c.steps = load_steps(*c.o.steps);
+    if (!c.steps) return kExitUsage;
+  }
+#if defined(EN_LAUNCHER_SHOTS)
+  // A play package of a probe tree is started by a double click, with its list beside the launcher.
+  if (!c.steps && !c.o.read && !c.o.vanilla && c.o.spike == w::Spike::None) {
+    const fs::path beside = c.p.exe_dir / widen(kListBeside);
+    std::error_code ec;
+    if (fs::exists(beside, ec)) {
+      c.steps = load_steps(narrow(beside.wstring()));
+      if (!c.steps) c.steps = List{unread_list(), {}};
+    }
+  }
+#endif
   explain_last_crash(c.p);
   const Found found = find_game(GameAsk{c.o.game, c.o.steam}, c.p, c.cfg, c.game, true);
   say("discovery how=%s found=%d libraries=%zu manifests=%zu", found.how, found.exe ? 1 : 0, found.libraries,
@@ -714,6 +812,18 @@ int do_check_job(const Ctx& c) {
   return kExitDone;
 }
 
+// --check-steps: a package's list of steps, read as a start reads it, and each step as the panel will show it.
+int do_check_steps(const Ctx& c) {
+  const auto steps = load_steps(*c.o.check_steps);
+  if (!steps) return kExitUsage;
+  std::size_t n = 0;
+  for (Task& t : steps_tasks(steps->file)) {
+    std::ranges::replace(t.detail, '\n', ' ');
+    console_line(std::to_string(++n) + ". " + t.title + ". " + t.detail, "EldenNet steps: ");
+  }
+  return kExitDone;
+}
+
 int do_backup_only(const Ctx& c) {
   const BackupReport b = back_up_saves(BackupSpec{c.p.saves, c.p.backups, elden_ring_save_files(), 10, local_stamp()});
   say("backup folders=%zu made=%zu unchanged=%zu empty=%zu removed=%zu problems=%zu", b.folders, b.made, b.unchanged,
@@ -807,7 +917,7 @@ int run_launcher() {
   if (c.o.gal) c.p.gal = fs::absolute(path_from_utf8(*c.o.gal));
   open_log(c.p.logs);
   static constexpr const char* kActions[] = {"start", "backup_only", "cleanup", "diagnostics", "watch", "help",
-                                           "check_job"};
+                                           "check_job", "check_steps"};
   say("begin version=%s action=%s spike=%s runs=%u console=%d ignored_args=%zu", EN_LAUNCHER_VERSION,
       kActions[static_cast<int>(c.o.action)], w::to_string(c.o.spike), c.o.runs, c.o.console ? 1 : 0, c.o.ignored);
   c.cfg = load_config(c.p);
@@ -830,6 +940,9 @@ int run_launcher() {
       break;
     case Action::CheckJob:
       code = do_check_job(c);
+      break;
+    case Action::CheckSteps:
+      code = do_check_steps(c);
       break;
     case Action::Help:
       break;
