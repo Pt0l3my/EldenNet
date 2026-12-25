@@ -149,6 +149,7 @@ when = "passed('boc.attendant')"
 at = "here"                         # at whichever grace the Tarnished rests (§32)
 state = "awake"
 road = "The Tarnished won your sewing things back. You have come after them along the road, and keep beside the places where they rest, ready to sew for them."
+summary = "A small demi-human seamster, shy and eager to please, who follows this Tarnished from rest to rest and sews for them."
 where = "beside a place of grace where the Tarnished rests"
 mood = "grateful, eager to be of use"
 journey_title = "The seamster"
@@ -175,7 +176,10 @@ where = "beside a place of grace where the Tarnished rests"
 mood = "content, glad of the work"
 journey_title = "As he is"
 journey = "Told that he was beautiful as he was, he put away the thought of being made anew, and served on."
-[stages.self]
+[stages.self]                       # A9: content in his own skin
+what_they_are = "A small demi-human who talks, seamster to this Tarnished and proud of it."
+personality = "Gentle, eager to please and quick to thank. At peace with how he looks since this Tarnished called him beautiful; brightens at any praise of his work."
+tics = [ { text = "Glad to be of use", max_per_conversation = 1 } ]
 seeks = ["Be given something of this Tarnished's to mend or alter"]
 
 [[stages]]
@@ -201,5 +205,8 @@ where = "outside the academy's great library, in Raya Lucaria"
 mood = "ashamed of his looks, hopeful"
 journey_title = "At the queen's door"
 journey = "Still wishing to be made anew, he went to the academy by himself, and waited outside its queen's library."
-[stages.self]
+[stages.self]                       # A9: the other road: he was never told
+what_they_are = "A small demi-human who talks, a seamster by his own telling, shy of being looked at."
+personality = "Gentle, eager to please and quick to apologise. Thinks little of himself and of how he looks; brightens at any praise of his work."
+tics = [ { text = "Not that I'm much to look at", max_per_conversation = 1 } ]
 seeks = ["Be let in to the queen, and be made anew"]

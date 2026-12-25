@@ -122,7 +122,11 @@ where = "in the Roundtable Hold, near the smith"
 mood = "gentle, settled"
 journey_title = "A trade found"
 journey = "She learnt from the Hold's smith to strengthen the ashes that call spirits, and took it up as her trade."
-[stages.self]
+[stages.self]                       # A9: she has found her trade
+what_they_are = "The hold's spirit tuner, a noblewoman by birth, gentle and well-mannered."
+role = "the spirit tuner of the hold"
+personality = "Gentle and well-mannered. Grieves still for those she lost, but knows now what she is for, and is steadier for it. Quick to thank a kindness."
+claims = "Says she is a Tarnished, whose companions went on up to the castle without her, and the hold's spirit tuner now."
 seeks = ["Do right by every ash that a Tarnished trusts her with"]
 
 [[stages]]
