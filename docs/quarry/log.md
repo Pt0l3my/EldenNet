@@ -2486,3 +2486,16 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **28 have neither.** They are told by their falls, so that nobody makes a number for them by the pattern.
 - **The pattern goes by the fight's holder, with two tiles that differ:** the fire giant's marks follow his fall, 1252522805 and 1252522802, and Radahn's follows his character, 1052382805. Both ways were asked for both.
 - **How to read them:** the beginning only while the fall's flag is clear, since nothing takes it back at the win itself. It goes as the map starts again.
+
+### y1.135 The box with nobody in it (O255), walked at random: one fault, a text left with somebody was wiped by a line from another box
+
+`2026-12-25` · FACT for the core on `wip/play8` 2befd3b3, seen in its tests and not in the game · `#conversation` `#tests` · refs: K828, K841, K848, QY178; O255, y1.125; `test/walk-nobody`
+
+- **The walk has a second kind now.** Both people come and go: within the talk key's reach, within hearing, beyond both, or gone. So the box opens with nobody in it too, and half of these walks begin with a text left in somebody's box. Lines go with `@` and without, also in the moment in which their addressee leaves.
+- **What it checks beside the lost words:** a line reaches only one who heard it, one with `@` only its addressee, and no line that was told is still in a box at the end. These three held in every walk.
+- **The fault:** a text typed to somebody and not sent, its box closed, was gone without a word once a line began a talk with them from another box. It happened in two ways:
+  - from the box with nobody in it. `speak_up` put the text back in the store, and the closing of that box, or its next line, took it out again;
+  - by `@` or by the pick, from another's box. This one is older than O255, and the first kind of walk never met it, since nobody there has a text waiting often enough.
+- **The mend:** the store knows which text a box never showed. The lines that never went had such a mark already; a text from before a talk that a line began has it now too, and waits for the next box. "Not sent: your line waits in the chat box." still comes for a line that was sent, and not for such a text.
+- **Seen on the way, as designed:** a kept text lasts 60 s (`kDraftMs`), and one who walks off is still spoken to for 2 s.
+- **Checked:** 6,000 walks of each kind without a fault. Without the mend 2 of the 200 that the suite runs fail, and each of the two new cases does.
