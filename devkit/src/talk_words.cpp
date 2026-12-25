@@ -1,5 +1,6 @@
 #include "talk_words.hpp"
 
+#include <algorithm>
 #include <bit>
 #include <cmath>
 #include <utility>
@@ -144,6 +145,37 @@ Value reckon(std::uint8_t how, const Value& a, const Value& b) {
   }
 }
 
+TalkHow told(std::uint8_t how) noexcept {
+  switch (how) {
+    case kAtMost: return TalkHow::AtMost;
+    case kAtLeast: return TalkHow::AtLeast;
+    case kBelow: return TalkHow::Below;
+    case kAbove: return TalkHow::Above;
+    case kIs: return TalkHow::Same;
+    default: return TalkHow::NotSame;
+  }
+}
+
+// What has to be so for it not to be.
+void turn(TalkHeld& h) noexcept {
+  switch (h.how) {
+    case TalkHow::Otherwise: return;
+    case TalkHow::Same: h.how = TalkHow::NotSame; return;
+    case TalkHow::NotSame: h.how = TalkHow::Same; return;
+    case TalkHow::Above: h.how = TalkHow::AtMost; return;
+    case TalkHow::AtLeast: h.how = TalkHow::Below; return;
+    case TalkHow::Below: h.how = TalkHow::AtLeast; return;
+    case TalkHow::AtMost: h.how = TalkHow::Above; return;
+    case TalkHow::Bare: h.how = TalkHow::Same, h.with = 0; return;
+  }
+}
+void turn(std::span<TalkHeld> all) noexcept {
+  for (TalkHeld& h : all) turn(h);
+  if (all.size() > 1) {  // not both is the one or the other, and the other way round
+    for (TalkHeld& h : all) h.either = !h.either;
+  }
+}
+
 }  // namespace
 
 Condition CameBack::is(std::int64_t number) const { return std::get<Condition>(held_against(kIs, *this, number)); }
@@ -163,20 +195,46 @@ Condition TalkWords::so(const Value& v) {
 }
 
 struct TalkWords::Pile {
+  // What a value was made from: all of `held` from here on, up to where the next one on the pile begins.
+  struct From {
+    std::size_t held = 0;
+    bool so = false;  // it says whether something is so
+  };
   std::vector<Value> values;
+  std::vector<From> from;
 
-  bool put(Value v) {
+  bool put(Value v, From f) {
     if (values.size() >= kMostOnPile) return false;
-    values.push_back(std::move(v));
+    values.push_back(std::move(v)), from.push_back(f);
     return true;
   }
   std::optional<Value> take() {
     if (values.empty()) return std::nullopt;
     Value v = std::move(values.back());
-    values.pop_back();
+    values.pop_back(), from.pop_back();
     return v;
   }
+  [[nodiscard]] From last(std::size_t back = 0) const { return from[from.size() - 1 - back]; }
 };
+
+// `a` and `b` are what is compared, and what each was made from.
+void TalkWords::hold_against(std::uint8_t how, const Value& a, std::size_t from_a, bool so_a, const Value& b,
+                             std::size_t from_b, bool so_b) {
+  const std::span<TalkHeld> all(held);
+  const auto left = all.subspan(from_a, from_b - from_a), right = all.subspan(from_b);
+  if (left.empty() && right.empty()) return;
+  const bool alone = left.empty() || right.empty();
+  const auto with = left.empty() ? real(a) : right.empty() ? real(b) : std::nullopt;
+  const auto its = left.empty() ? right : left;
+  if (left.empty()) how = other_way_round(how);
+  if (alone && its.size() == 1 && its[0].how == TalkHow::Bare) {  // the number may be one that isn't known
+    its[0].how = told(how), its[0].with = with;
+  } else if (with && (left.empty() ? so_b : so_a)) {
+    if (!*compare(how, 1, *with) && *compare(how, 0, *with)) turn(its);
+  } else {
+    for (TalkHeld& h : all.subspan(from_a)) h.how = TalkHow::Otherwise, h.with.reset();
+  }
+}
 
 void TalkWords::note(const Value& what, const Value& with) {
   const auto n = real(with);
@@ -215,38 +273,49 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
   while (at < words.size()) {
     const auto byte = little::u8(words, at++);
     stopped = byte;
+    const Pile::From here{held.size()};
     const auto more = [&](std::size_t bytes) { return words.size() - at >= bytes; };
     bool right = true;
     if (byte < kPlain) {
-      right = pile.put(std::int64_t{byte} - 64);
+      right = pile.put(std::int64_t{byte} - 64, here);
     } else if (byte == kFloat && more(4)) {
-      right = pile.put(within(little::f32(words, at)));
+      right = pile.put(within(little::f32(words, at)), here);
       at += 4;
     } else if (byte == kDouble && more(8)) {
-      right = pile.put(within(std::bit_cast<double>(little::u64(words, at))));
+      right = pile.put(within(std::bit_cast<double>(little::u64(words, at))), here);
       at += 8;
     } else if (byte == kWhole && more(4)) {
-      right = pile.put(std::int64_t{static_cast<std::int32_t>(little::u32(words, at))});
+      right = pile.put(std::int64_t{static_cast<std::int32_t>(little::u32(words, at))}, here);
       at += 4;
     } else if (byte >= kAsk && byte <= kAskEnd) {
       std::vector<std::int64_t> given;
+      Pile::From from = here;
       for (int i = byte - kAsk; right && i > 0; --i) {
+        if (!pile.from.empty()) from = pile.last();
         const auto one = pile.take();
         right = one.has_value();
         if (one) given.push_back(number(*one).value_or(0));
       }
+      if (!pile.from.empty()) from = pile.last();
       const auto what = pile.take();
       if (!right || !what) return std::nullopt;
       const auto its_number = number(*what);
+      // What its own numbers are asked for stands beside it, and is held against nothing that is known.
+      for (std::size_t i = from.held; i < held.size(); ++i) held[i].how = TalkHow::Otherwise, held[i].with.reset();
+      if (from.held == held.size()) from = here;
+      if (its_number && known_ == nullptr && held.size() < kMostOthers) {
+        const bool flags = its_number == kFlag && given.size() == 1 && given[0] > 0;
+        held.push_back({*its_number, flags ? static_cast<std::uint32_t>(given[0]) : 0, TalkHow::Bare, std::nullopt, false});
+      }
       if (its_number == kFlag && given.size() == 1 && given[0] > 0) {
         const auto its = static_cast<std::uint32_t>(given[0]);
         asked.push_back(its);
         if (known_ == nullptr) {
-          right = pile.put(Condition::of(its, true));
+          right = pile.put(Condition::of(its, true), from);
         } else {
           const auto set = known_->flag ? known_->flag(its) : std::nullopt;
           if (!set) lacks = Lack{TalkHalt::Flag, its};
-          right = pile.put(set ? Value{std::int64_t{*set}} : Value{Unknown{}});
+          right = pile.put(set ? Value{std::int64_t{*set}} : Value{Unknown{}}, from);
         }
       } else {
         // The last number given is the first one taken.
@@ -262,7 +331,8 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
         const auto clock = known_ != nullptr && known_->clock && its_number ? known_->clock(*its_number) : std::nullopt;
         const auto answer =
             known_ != nullptr && known_->other && its_number && !clock ? known_->other(*its_number) : TalkKnown::Answer{};
-        right = pile.put(clock ? Value{*clock} : answer.with ? Value{*answer.with} : Value{Unknown{its_number.value_or(0)}});
+        right = pile.put(clock ? Value{*clock} : answer.with ? Value{*answer.with} : Value{Unknown{its_number.value_or(0)}},
+                         from);
         if (!its_number) {
           lack(byte);
         } else if (!clock && !answer.with) {
@@ -272,36 +342,50 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
         }
       }
     } else if ((byte >= kPlus && byte <= kIsNot && byte != kMinusOne) || byte == kAnd || byte == kOr) {
+      if (pile.values.size() < 2) return std::nullopt;
+      const Pile::From from_b = pile.last(), from_a = pile.last(1);
       const auto b = pile.take(), a = pile.take();
-      if (!a || !b) return std::nullopt;
       if (byte == kAnd || byte == kOr) {
         Condition both = known(byte == kAnd);
         both.add(holds(*a), byte == kAnd), both.add(holds(*b), byte == kAnd);
-        right = pile.put(std::move(both));
+        if (byte == kOr && from_a.held < from_b.held && from_b.held < held.size()) {
+          for (std::size_t i = from_a.held; i < held.size(); ++i) held[i].either = true;
+        }
+        right = pile.put(std::move(both), {from_a.held, true});
+      } else if (byte >= kAtMost) {
+        note(*a, *b), note(*b, *a);
+        hold_against(byte, *a, from_a.held, from_a.so, *b, from_b.held, from_b.so);
+        right = pile.put(cleared(hold(byte, *a, *b), byte), {from_a.held, true});
       } else {
-        if (byte >= kAtMost) note(*a, *b), note(*b, *a);
-        right = pile.put(cleared(byte < kAtMost ? reckon(byte, *a, *b) : hold(byte, *a, *b), byte));
+        for (std::size_t i = from_a.held; i < held.size(); ++i) held[i].how = TalkHow::Otherwise, held[i].with.reset();
+        right = pile.put(cleared(reckon(byte, *a, *b), byte), {from_a.held});
       }
     } else if (byte == kNot || byte == kMinusOne) {
+      if (pile.values.empty()) return std::nullopt;
+      const Pile::From from = pile.last();
       const auto a = pile.take();
-      if (!a) return std::nullopt;
+      const auto its = std::span(held).subspan(from.held);
       if (byte == kNot) {
-        right = pile.put(holds(*a).turned());
+        turn(its);
+        right = pile.put(holds(*a).turned(), {from.held, true});
       } else {
-        right = pile.put(cleared(reckon(kMinus, std::int64_t{0}, *a), byte));
+        for (TalkHeld& h : its) h.how = TalkHow::Otherwise, h.with.reset();
+        right = pile.put(cleared(reckon(kMinus, std::int64_t{0}, *a), byte), {from.held});
       }
     } else if (byte == kText) {
       while (more(2) && little::u16(words, at) != 0) at += 2;
       if (!more(2)) return std::nullopt;
       at += 2;
-      right = pile.put(Unknown{});
+      right = pile.put(Unknown{}, here);
       lack(byte);
     } else if (byte >= kKeep && byte < kFetch) {
       if (pile.values.empty()) return std::nullopt;
-      places()[byte - kKeep] = Kept{pile.values.back(), true, lacks, once};  // and it stays on the pile
+      const auto its = std::span(held).subspan(pile.last().held);
+      places()[byte - kKeep] = Kept{pile.values.back(), true, lacks, once, {its.begin(), its.end()}, pile.last().so};  // and it stays
     } else if (byte >= kFetch && byte < kLeaveOff) {
       const Kept& kept = places()[byte - kFetch];
-      right = pile.put(kept.value);
+      if (held.size() < kMostOthers) held.insert(held.end(), kept.held.begin(), kept.held.end());
+      right = pile.put(kept.value, {here.held, kept.so});
       once.insert(kept.once.begin(), kept.once.end());
       if (!kept.there) {
         lack(byte);
@@ -309,21 +393,22 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
         lacks = kept.lacks;
       }
     } else if (byte == kHanded) {
-      const auto turn = pile.take();
-      if (!turn) return std::nullopt;
-      const auto n = number(*turn);
+      if (pile.values.empty()) return std::nullopt;
+      const Pile::From from = pile.last();
+      const auto which = pile.take();
+      const auto n = number(*which);
       const bool there = n && *n >= 0 && static_cast<std::uint64_t>(*n) < given_.size();
       const auto handed = there ? given_[static_cast<std::size_t>(*n)] : std::nullopt;
       const auto part = there && !handed && known_ != nullptr && known_->part ? known_->part(static_cast<std::size_t>(*n))
                                                                               : std::nullopt;
-      right = pile.put(handed ? Value{*handed} : part ? Value{*part} : Value{Unknown{}});
+      right = pile.put(handed ? Value{*handed} : part ? Value{*part} : Value{Unknown{}}, from);
       if (!handed && !part) lack(byte);
     } else if (byte == kStillOut) {
       const bool told = known_ != nullptr && known_->out;
-      right = pile.put(told ? Value{std::int64_t{*known_->out}} : Value{Unknown{}});
+      right = pile.put(told ? Value{std::int64_t{*known_->out}} : Value{Unknown{}}, here);
       if (!told) lack(byte);
     } else if (byte == kCameBack) {
-      right = pile.put(back_ ? Value{*back_} : Value{Unknown{}});
+      right = pile.put(back_ ? Value{*back_} : Value{Unknown{}}, here);
       if (!back_) lack(byte);
     } else if (byte == kEnd) {
       break;

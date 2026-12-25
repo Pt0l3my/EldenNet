@@ -24,7 +24,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 18u
+#define EN_DK_ABI 19u
 
 #ifdef __cplusplus
 extern "C" {
@@ -597,6 +597,66 @@ typedef struct en_dk_named_count {
 
 typedef int32_t (*en_dk_take_named_step)(void* context, const en_dk_named_step* step);
 
+/* What is asked last on the ways to a step, in full (DataPiler DP61). */
+enum { EN_DK_WAY_QUESTIONS_MOST = 3, EN_DK_WAY_ASKS = 24, EN_DK_WAY_FLAGS = 8 };
+typedef struct en_dk_ways_ask {
+  const en_dk_step_kind* kinds;  /* the steps to tell in the people's scripts */
+  const en_dk_step_kind* behind; /* the steps to tell in every script where they come right behind one of `questions` */
+  const int32_t* questions;      /* by their kind, and never a flag's, 15 */
+  uint32_t kind_count;     /* up to EN_DK_STEP_KINDS_MOST; `kinds` may be NULL with 0 */
+  uint32_t behind_count;   /* likewise */
+  uint32_t question_count; /* up to EN_DK_WAY_QUESTIONS_MOST, likewise; one of the kinds or questions at least */
+} en_dk_ways_ask;
+
+enum {
+  EN_DK_WAY_TAKEN = 1, /* the change of state that leads to the step asks it, and so it holds; but see `either` */
+  EN_DK_WAY_BEFORE,    /* an earlier change of the same state does, and that wasn't taken */
+  EN_DK_WAY_STEP       /* the step itself, which is done only when it holds */
+};
+enum {
+  EN_DK_HOW_OTHERWISE = 0, /* reckoned with, or held against something that isn't a number */
+  EN_DK_HOW_SAME,
+  EN_DK_HOW_NOT_SAME,
+  EN_DK_HOW_ABOVE,
+  EN_DK_HOW_AT_LEAST,
+  EN_DK_HOW_BELOW,
+  EN_DK_HOW_AT_MOST,
+  EN_DK_HOW_TOO_MANY /* more than EN_DK_WAY_FLAGS flags are asked: this stands for them all, and `with` counts them */
+};
+enum {
+  EN_DK_WITH_NOT_KNOWN = 0,
+  EN_DK_WITH_WHOLE,
+  EN_DK_WITH_THOUSANDTHS, /* it has a part behind the point, and `with` is a thousand times as large */
+  EN_DK_WITH_HELD_BACK    /* it is a row of the talk sheet or a text's number other than 0 and 1, and isn't told */
+};
+typedef struct en_dk_way_ask {
+  uint32_t part;     /* EN_DK_WAY_ */
+  int32_t question;  /* its kind */
+  uint32_t flag;     /* of question 15, where its number is known; else 0 */
+  uint32_t how;      /* EN_DK_HOW_ */
+  uint32_t number;   /* EN_DK_WITH_ */
+  int32_t with;
+  uint32_t either;   /* 1: the words have an "or", and another that stands with this may hold instead */
+} en_dk_way_ask;
+typedef struct en_dk_talk_way {
+  int32_t bank, kind; /* 0 and 0: a named question is asked, and none of the steps comes right behind it */
+  uint32_t mine, person, takes, known, held; /* as in en_dk_named_step, and `numbers` too */
+  int32_t numbers[EN_DK_STEP_NUMBERS];
+  uint32_t said;      /* 1: a line is spoken between these questions and the step */
+  uint32_t ask_count; /* how many stand in `asks`, in the order they are asked */
+  uint32_t left_out;  /* how many more there are */
+  uint32_t scripts, times;
+  en_dk_way_ask asks[EN_DK_WAY_ASKS];
+} en_dk_talk_way;
+
+typedef struct en_dk_way_count {
+  uint32_t scripts, with, unread, cut_short; /* as in en_dk_named_count */
+  uint32_t others; /* steps of `kinds` in scripts that are none of the people's: they aren't told */
+  uint32_t ways;   /* all there are, also those behind one at which the caller stopped */
+} en_dk_way_count;
+
+typedef int32_t (*en_dk_take_talk_way)(void* context, const en_dk_talk_way* way);
+
 #ifndef EN_DK_API
 #define EN_DK_API
 #endif
@@ -753,6 +813,13 @@ EN_DK_API int32_t en_dk_count_talks(en_dk_game* game, const en_dk_count_ask* ask
 EN_DK_API int32_t en_dk_named_steps(en_dk_game* game, const en_dk_count_ask* ask, const en_dk_step_kind* kinds,
                                     uint32_t kind_count, en_dk_take_named_step take, void* context,
                                     en_dk_named_count* count);
+
+/* Hands over the ways to the steps of a few kinds: what each way asks last before it, what the answers are held against,
+ * the flags among them, and whether a line is spoken in between. The steps of `kinds` in the people's scripts alone; for
+ * `questions` in every script the steps of `behind` that come right behind one, or that none does. The people's come
+ * first. EN_DK_WRONG_CALL as for en_dk_named_steps, and for a flag's question; else as there. `count` may be NULL. */
+EN_DK_API int32_t en_dk_talk_ways(en_dk_game* game, const en_dk_count_ask* ask, const en_dk_ways_ask* ways,
+                                  en_dk_take_talk_way take, void* context, en_dk_way_count* count);
 
 /* Counts the voices' recordings: the banks, the packings, the lengths, how many can be read to the end, how many rows lead
  * to one, and whether each person has enough of them. Nothing is decoded, and there is no sound. It opens every bank and the head of every recording, LIKELY ten

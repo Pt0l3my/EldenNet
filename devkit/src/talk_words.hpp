@@ -48,6 +48,26 @@ struct Clock {
 // A number is whole where it can be: a double is one with a part behind the point.
 using Value = std::variant<Unknown, std::int64_t, double, Clock, Condition, CameBack>;
 
+// What words ask, and what the answer is held against: for telling what a script wants before it does something.
+enum class TalkHow : std::uint8_t {
+  Otherwise,  // reckoned with, or held against something that isn't a number
+  Same,
+  NotSame,
+  Above,
+  AtLeast,
+  Below,
+  AtMost,
+  Bare,  // held against nothing: where it stands for a condition, anything but 0 is so
+};
+struct TalkHeld {
+  std::int64_t question = 0;
+  std::uint32_t flag = 0;  // of the question for one, where its number is known
+  TalkHow how = TalkHow::Bare;
+  std::optional<double> with;  // none: a number that isn't known, such as one that the machine is handed
+  bool either = false;  // another that stands with it may be so instead: where the words mix "and" and "or", a hint
+  friend bool operator==(const TalkHeld&, const TalkHeld&) = default;
+};
+
 // What is known of the game while one way through a script is run (en/dk/next_lines.hpp). Without it a flag is a
 // condition, and all else that is asked isn't known.
 struct TalkKnown {
@@ -69,6 +89,8 @@ struct Kept {
   bool there = false;
   std::optional<Lack> lacks;
   std::set<std::int64_t> once;
+  std::vector<TalkHeld> held;
+  bool so = false;  // it says whether something is so
 };
 using KeptPlaces = std::array<Kept, 8>;
 
@@ -102,11 +124,14 @@ class TalkWords {
   std::vector<std::pair<std::int64_t, std::uint32_t>> questions;    // all else that is asked, and with how many numbers
   // A question, and a number that its answer is held against; none for one with a part behind the point.
   std::vector<std::pair<std::int64_t, std::optional<std::int64_t>>> compared;
-  std::vector<double> later;  // seconds until a clock that was held against a number comes to it
+  std::vector<TalkHeld> held;  // all that is asked, in its order; kept only where nothing is known of the game
+  std::vector<double> later;   // seconds until a clock that was held against a number comes to it
 
  private:
   struct Pile;
   void note(const Value& what, const Value& with);  // for `compared` and `later`
+  void hold_against(std::uint8_t how, const Value& a, std::size_t from_a, bool so_a, const Value& b, std::size_t from_b,
+                    bool so_b);                     // for `held`
   void lack(std::uint8_t byte);                     // that put something not known on the pile
   Value cleared(Value v, std::uint8_t byte);        // of what this byte worked out: a lack of its own is told
   [[nodiscard]] KeptPlaces& places() noexcept { return places_ != nullptr ? *places_ : own_; }
