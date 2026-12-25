@@ -131,7 +131,9 @@ flowchart LR
 | C11 | Memory | ≥ 80% correct "do you remember" probes after a reload; every shown line survives a hard kill; trim and NG+ tests pass |
 | C12 | Event engine | Golden events over 3 recorded routes stay stable; 10 replays give identical events |
 | C13 | Install | 5 testers reach a first reply within 10 min of reading the README, with a key in hand |
-| C14 | World awareness | Over 240 probes at 4 flag states (NPC §12.5): ≥ 90% acknowledge a known change when asked; ≤ 2% contradict one; ≤ 1% judged to show knowledge the persona cannot have; ≤ 5% hearsay told as seen; a cued item raised on ≥ 50% of cued controls, and any news raised on ≤ 10% of uncued controls after `fresh` (O28); Patches' contradiction rate reported, not gated. Runs and gates from v0.2 on the pilot, widening as content ships (§16.3; O29) |
+| C14 | World awareness | Over 240 probes at 4 flag states (NPC §12.5): ≥ 90% acknowledge a known change when asked; ≤ 2% contradict one; ≤ 1% judged to show knowledge the persona cannot have; ≤ 5% hearsay told as seen; a cued item raised on ≥ 15% of cued controls (lowered from 50% by O169, 2026-11-29), and any news raised on ≤ 10% of uncued controls after `fresh` (O28); Patches' contradiction rate reported, not gated. Runs and gates from v0.2 on the pilot, widening as content ships (§16.3; O29) |
+
+Where each stands today, and what is still missing, is kept on one page: [docs/ops/release.md](../ops/release.md).
 
 ### 1.4 Perceived-latency budget (normative; P3 §1.5, J3 #1)
 
