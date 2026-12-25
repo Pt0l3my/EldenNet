@@ -131,4 +131,4 @@ id        = "us_ashes"
 block     = "self"
 when      = ["since('lord_of_castle') && passed('nepheli.restored')"]
 spoiler   = 3
-text      = "When you had lost heart, this Tarnished brought you the ashes of a king of the storm's hawks."
+text      = "It was this Tarnished who gave you heart again, with the ashes of a stormhawk king."

@@ -1,0 +1,13 @@
+# The replies of v48-ranni-farum-azula.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Some do, and not all of them kindly."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Those who were left here, mostly."
+first_token_ms = 600
+chunk_ms = 40

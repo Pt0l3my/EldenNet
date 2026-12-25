@@ -657,7 +657,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -684,7 +684,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -720,7 +720,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -756,7 +756,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -789,7 +789,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -824,7 +824,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -870,7 +870,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -902,7 +902,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -942,7 +942,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -978,7 +978,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s3 text new_court
     The storm castle has a new lord, Nepheli Loux, and you serve in her hall. You still have things to sell.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s3 text stock_at_court
     For sale here are pickled fowl's feet, storm hawks' feathers, bits of old ruins, heavy arrows and bolts, a buckler,
     a studded fist wrap, a bandit's clothes, a herb that shows others' signs, one ancient dragon's smithing stone and a
@@ -1041,7 +1041,7 @@ known topic fact s0 v0 lore.figures.as_found.nepheli#seen
     Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any
     love, and you need not hide it now.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord

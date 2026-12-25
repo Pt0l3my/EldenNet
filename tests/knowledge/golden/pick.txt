@@ -16,13 +16,13 @@ always  fact    stock_lacks
 == kale_asked_of_this_place: kale at fresh
 always  fact    trade
 always  fact    stock_lacks
+=4      fact    lore.places.limgrave.roads#soldiers
 =3      fact    lore.places.limgrave.church#anvil
 =3      fact    lore.peoples.homelands.this_land#lie
 =3      fact    lore.places.limgrave.church
 =3      fact    lore.places.limgrave.roads
 =3      rumour  lore.places.limgrave.roads#dragon
 =3      fact    lore.places.limgrave.roads#lie
-=3      fact    lore.places.limgrave.roads#soldiers
 
 == boggart_asked_where_they_are: boggart at lake_no_rune
 =4      fact    lore.places.liurnia.shallows
@@ -32,9 +32,9 @@ always  fact    stock_lacks
 =4      fact    lore.places.liurnia.shallows#irith
 =4      fact    lore.places.liurnia.shallows#lobsters
 =4      fact    lore.places.liurnia.shallows#rose
+=3      fact    lore.places.liurnia.highways#soldiers
 =3      fact    lore.places.liurnia.lake_country
 =3      fact    lore.places.liurnia.lake_country#academy
-=3      fact    lore.places.liurnia.lake_country#cliff_path
 
 == boggart_asked_of_the_academy_and_these_parts: boggart at lake_no_rune
 =7      fact    lore.places.liurnia.lake_country#academy
@@ -45,8 +45,8 @@ always  fact    stock_lacks
 =5      fact    lore.places.liurnia.shallows#irith
 =5      fact    lore.places.liurnia.shallows#lobsters
 =5      fact    lore.places.liurnia.shallows#rose
+=4      fact    lore.places.liurnia.highways#soldiers
 =4      fact    lore.places.liurnia.lake_country
-=4      fact    lore.places.liurnia.lake_country#cliff_path
 
 == kale_asked_of_his_people: kale at fresh
 always  fact    trade
