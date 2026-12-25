@@ -23,5 +23,8 @@ Kenneth and Diallos are borne out.
 must have gone before: the dagger given, D dead, Fia by the body. In `late_on` D counts as dead, and his list of what
 he knows is shorter for it.
 
-**For the second reader.** That body 11100741 stands by D is LIKELY, not read: both bodies' rows end alike, and hers
-stands only at 4126. Her first meeting there in play will settle it (`flags/bodies.toml` has the row).
+**Settled the same day (Quarry 78).** That she stands by D is FACT from the maps: her body 11100741 is 1.3 m from his,
+and 42 m from the one in her own room. One event sets 4126 for her and 4048 for him, and asks that he was at the Hold
+and has the dagger. So at our stage he is dead by the dagger every time, and the line is right. If he died otherwise,
+or the forge burns, she goes from 4125 straight to 4127 and the stage never comes. The rows still say LIKELY; that goes
+with the next change to the catalogue.
