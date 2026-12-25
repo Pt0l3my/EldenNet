@@ -44,7 +44,7 @@ block   = "self"
 when    = ["during('jar_keeper')"]
 spoiler = 2
 lexicon = ["Volcano", "Manor", "Jarburg"]
-text    = "You have left the Volcano Manor. You live in Jarburg now, among the living jars, and look after them."
+text    = "You have left the Volcano Manor and its hunts, and sworn never to lift a sword again. You live in Jarburg now, among the living jars, and look after them."
 
 # The raid (level 2): hard matter, said plainly and briefly.
 [[segment]]

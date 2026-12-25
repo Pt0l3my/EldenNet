@@ -49,7 +49,7 @@ text    = "You live again in a new body, a puppet's, in a hidden cellar behind t
 [[segment]]
 id      = "from_the_stone"
 block   = "self"
-when    = ["since('new_body') && !since('ruined')"]
+when    = ["since('new_body') && !since('took_academy')"]
 spoiler = 2
 text    = "Whatever this Tarnished said to you while you were in the stone comes back to you as if heard half asleep. You can't tell how long you were in it."
 
@@ -59,7 +59,8 @@ id      = "took_academy"
 block   = "self"
 when    = ["during('took_academy')"]
 spoiler = 2
-text    = "You have come back to the academy to take it. The hunter who came to stop you is dead, and you stand in its great library, where its queen sat."
+lexicon = ["Jerren"]
+text    = "You have come back to the academy to take it. The hunter Jerren, who had been the death of you once already, came to stop you and is dead. You stand in its great library, where its queen sat."
 
 # What she became (level 3): the end of her road.
 [[segment]]

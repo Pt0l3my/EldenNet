@@ -199,7 +199,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ after_godrick
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + self - - s2 text keeper_come
-    The village has someone to tend it now, a young knight. You would have liked a big, strong one.
+    The village has someone to tend it now, a young knight named Diallos. You would have liked a big, strong one, but
+    his hands are just right for it.
 + known topic fact s2 text lore.figures.road.diallos_keeper
     Diallos, a knight of House Hoslow, has come to Jarburg to tend its jars, and is gentle with them.
 + known topic fact s1 v2 lore.powers.grace.road#on

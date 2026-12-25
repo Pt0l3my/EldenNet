@@ -33,7 +33,8 @@ id      = "hunt_done"
 block   = "self"
 when    = ["during('hunt_done')"]
 spoiler = 2
-text    = "You and this Tarnished have hunted two Tarnished in the capital, side by side."
+lexicon = ["Vargram", "Wilhelm"]
+text    = "You and this Tarnished have hunted two Tarnished in the capital, side by side: Vargram, and Wilhelm the sorcerer."
 
 # The lord's fall (level 2).
 [[segment]]

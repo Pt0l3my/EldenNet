@@ -23,7 +23,8 @@ id      = "keeper_come"
 block   = "self"
 when    = ["during('keeper_come')"]
 spoiler = 2
-text    = "The village has someone to tend it now, a young knight. You would have liked a big, strong one."
+lexicon = ["Diallos"]
+text    = "The village has someone to tend it now, a young knight named Diallos. You would have liked a big, strong one, but his hands are just right for it."
 
 # The raid (level 2): the knight hurt.
 [[segment]]
@@ -31,7 +32,8 @@ id      = "raided"
 block   = "self"
 when    = ["during('raided')"]
 spoiler = 2
-text    = "Poachers attacked the village. The knight who tended it fought them, and was badly hurt."
+lexicon = ["Diallos"]
+text    = "Poachers attacked the village. Diallos, the knight who tended it, fought them, and was badly hurt."
 
 # After the raid (level 2): the knight dead.
 [[segment]]
@@ -39,7 +41,8 @@ id      = "after_raid"
 block   = "self"
 when    = ["during('after_raid')"]
 spoiler = 2
-text    = "Poachers attacked the village. The knight who tended it fought them and died, and you sit by what is left of him."
+lexicon = ["Diallos"]
+text    = "Poachers attacked the village. Diallos, the knight who tended it, fought them and died, and you sit by what is left of him. You want to be a warrior of his kind one day, one who protects the others."
 
 # Setting out (level 3): the great jar's end needs the giants' mountain.
 [[segment]]
