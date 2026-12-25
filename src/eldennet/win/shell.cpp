@@ -735,9 +735,11 @@ DWORD core_loop(void* param) noexcept {
 // T6. Its loop has no end of its own: a return is an exception that nothing below held (core_loop's stop_core holds a
 // step's), and the thread's end is told in the log, never silent.
 DWORD WINAPI core_main(void* param) noexcept {
-  const DWORD code = core_loop(param);
-  log(Line("core_ended").num("code", code), LogLevel::Error);
-  return code;
+  return en::proto::ffi_guard(en::proto::Component::DllMain, DWORD{1}, [&]() -> DWORD {
+    const DWORD code = core_loop(param);
+    log(Line("core_ended").num("code", code), LogLevel::Error);
+    return code;
+  });
 }
 
 }  // namespace
