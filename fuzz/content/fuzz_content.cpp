@@ -1,10 +1,11 @@
 // en_fuzz_content: a file a player may write into the overrides folder, or a plugin's author later, through the
 // content's whole load (Core::load_content's make_content): the pack and its layers, the prompts and the lexicon, quest
 // and world awareness, the cards and the types. The input is a byte for the file (from 224 on the cast's and the player's
-// own), a byte for how its text is made, then the text: the text itself, or a shipped file's with a stretch of it replaced (two bytes for the place, one for the
-// stretch's length, in 256ths of the file), which reaches the checks past the reading. A finding is an exception, a
-// refusal with no error or with more than the list's cap, or any sanitizer report. The shipped cast is cut to one
-// persona and no lore, so that a load takes milliseconds.
+// own), a byte for how its text is made, then the text: the text itself, or a shipped file's with a stretch of it
+// replaced (two bytes for the place, one for the stretch's length, in 256ths of the file), which reaches the checks past
+// the reading. Of what loads, every persona is read at each of its stages, and past the last, as a prompt would. A
+// finding is an exception, a refusal with no error or with more than the list's cap, or any sanitizer report. The
+// shipped cast is cut to one persona and no lore, so that a load takes milliseconds.
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -117,6 +118,16 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
   if (!parts) {
     for (const en::core::ContentError& e : parts.error()) {
       if (e.problem.empty() || e.problem.size() > 1024) fail("an error that says nothing, or too much");
+    }
+    return 0;
+  }
+  for (const en::core::Persona& p : parts->pack.personas) {
+    for (std::size_t i = 0; i <= p.stages.size(); ++i) {
+      const bool objects = p.resolved(i).is_object() && p.resolved(i, false, "limgrave").is_object();
+      if (!objects || p.name_at(i).empty() || p.words_at(i) == 0) fail("a persona that can't be read at a stage");
+      (void)p.summary_at(i), (void)p.seen_as_at(i), (void)p.forbid_at(i);
+      (void)p.deflections_at(i), (void)p.openers_at(i), (void)p.tics_at(i);
+      (void)p.seed_at(i, "greet"), (void)p.away_at(i, "limgrave");
     }
   }
   return 0;
