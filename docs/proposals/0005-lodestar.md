@@ -218,19 +218,23 @@ once, at the owner's Mark, in a probe build, and reported (handover-2026-11-21 �
 1. **Patch day.** The new build's fingerprint is in no table. EldenNet shows its banner and reads nothing (L1). O12
    stands: an unknown build never runs on trial.
 2. **Find again, offline.** The owner (later, any maintainer) runs `lodestar find` on the new executable, about five
-   minutes with the game closed, then `lodestar diff` against the last build's table. For each id it says: found once
-   by its recipes, found but ambiguous, or not found; and for a function, whether its digest is unchanged apart from
-   its place (the review carries over) or its code changed (its verdict is judged again).
-3. **In game, only for what needs it.** The ids found by `instance_class` and `invariant`, and any member whose
-   self-test fails, take one read-only probe run.
+   minutes with the game closed. *Corrected 2026-12-25:* it gives the new build's fingerprint, the slots that the
+   game's accessors load, the characters' classes and the task groups' table. **It does not name the managers**, so no
+   table can be made of it alone, as this step first promised. `lodestar diff` therefore comes after step 3, on the
+   draft that the round in the game writes. The table holds no function today, so there is no digest to compare.
+3. **In game.** *Corrected 2026-12-25:* one read-only round of about ten minutes names all the managers and writes the
+   draft of the new build's places. `lodestar diff` then holds it against the last build's table, and `lodestar carry`
+   brings over everything else as leads. The field rounds confirm those, or a member that does not check is searched
+   for again.
 4. **Review, then a data-only release.** The record is written, the new table enters `gal/` as leads, the self-tests
    and the smoke route run (ARCH §6.10 steps 4 and 5), and the table is promoted. If no recipe and no code changed,
    the release is the `gal/` folder alone.
 5. **What no longer checks is refused, per id.** A build whose table lacks an optional id runs without that id's
    features; one that lacks a required id stays at L1 until it is found.
 
-This is ARCH §6.10's runbook with two changes: the in-game round makes no call into the game, and a patch that only
-moves things needs no in-game round for most ids.
+This is ARCH §6.10's runbook with one change: the in-game round makes no call into the game. *Corrected 2026-12-25:*
+every new build needs rounds in the game, one for the managers and then the field rounds, also when the patch only
+moved things. The steps with their times, and what of them has been rehearsed, are in `docs/ops/patch-drill.md`.
 
 ## 9. The services
 
