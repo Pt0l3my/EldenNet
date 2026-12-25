@@ -188,11 +188,11 @@ OwnReading own_reading(const Persona& p, std::size_t stage, std::string_view sho
   }
   r.names = r.self;
   for (const std::string& a : p.address_forms) r.names.push_back(a);
-  for (const Tic& t : p.tics) {
+  for (const Tic& t : p.tics_at(stage)) {
     r.tics.push_back(t.text);
     r.tic_max.push_back(t.max_per_conversation);
   }
-  r.words = static_cast<std::uint16_t>(std::min<std::uint32_t>(kUnaskedWordsMax, p.reply_words_max));
+  r.words = static_cast<std::uint16_t>(std::min<std::uint32_t>(kUnaskedWordsMax, p.words_at(stage)));
   return r;
 }
 
@@ -218,8 +218,8 @@ void OwnLines::finish(const OwnIn& in, const Directory& personas, Pacer& pacer, 
   stream->finish(sentences);
   LintContext lc;
   lc.safety = in.safety;
-  lc.archaic = p.reg == Register::ArchaicRegal;
-  lc.openers = p.openers;
+  lc.archaic = p.reg_at(l.stage_at) == Register::ArchaicRegal;
+  lc.openers = p.openers_at(l.stage_at);
   lc.tics = read.tics;
   lc.names = read.names;
   lc.self_names = read.self;
@@ -448,12 +448,13 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
       from = in.host.called ? in.host.called(a.persona, aim->heard->said().speaker) : aim->heard->speaker_name;
     }
   }
+  const std::uint32_t words = p.words_at(in.host.stage ? in.host.stage(a.persona) : 0);
   UnaskedTask task =
-      m == OwnMotive::Answer     ? unasked_task(m, {}, {}, p.reply_words_max, from, to)
-      : m == OwnMotive::GreetNpc ? unasked_task(m, {}, {}, p.reply_words_max, to, to)
-      : on_deed(m)               ? unasked_task(m, {}, {}, p.reply_words_max, aim->deed->about, to)
-      : a.bodiless()             ? unasked_task(m, beckon, subject, p.reply_words_max, {}, "the Tarnished")
-                                 : unasked_task(m, beckon, subject, p.reply_words_max);
+      m == OwnMotive::Answer     ? unasked_task(m, {}, {}, words, from, to)
+      : m == OwnMotive::GreetNpc ? unasked_task(m, {}, {}, words, to, to)
+      : on_deed(m)               ? unasked_task(m, {}, {}, words, aim->deed->about, to)
+      : a.bodiless()             ? unasked_task(m, beckon, subject, words, {}, "the Tarnished")
+                                 : unasked_task(m, beckon, subject, words);
   if (m == OwnMotive::Answer) task.moment = aim->heard->ev.id;
   if (on_deed(m)) task.moment = aim->deed->ev.id;
   if (on_deed(m) && aim->deed->late) {

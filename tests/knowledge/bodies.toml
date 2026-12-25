@@ -17,6 +17,7 @@ schema = 1
 id = "boc"
 bodies = [
   { row = 41109110, by = ["boc.collapsed"] },
+  { row = 41109020, by = ["boc.attendant"] },
   { row = 41109024, by = ["boc.at_queens_door"] },
   { row = 41109030, by = ["boc.attendant"] },
   { row = 41109034, by = ["boc.attendant"] },
@@ -71,6 +72,7 @@ bodies = [
 [[person]]
 id = "yura"
 bodies = [
+  { row = 523180020, by = ["yura.near_academy"] },
   { row = 523180330, by = ["yura.dying"] },
 ]
 
@@ -208,7 +210,8 @@ bodies = [
   { row = 523130030, by = ["rya.on_plateau"] },
   { row = 523130038, by = ["rya.at_home", "rya.hint_ready", "rya.woken"] },
   { row = 523130130, by = ["rya.on_plateau"] },
-  { row = 39509038, why = "her true shape, another model" },
+  { row = 39509038, by = ["rya.at_home", "rya.hint_ready", "rya.woken"] },
+  { row = 39509038, not_at = "rya.at_home", why = "her true shape: further numbers choose between it and the girl in that room" },
   { row = 523130138, by = ["rya.asks_death"] },
 ]
 
@@ -230,6 +233,13 @@ bodies = [
   { row = 523480256, why = "after that fight" },
   { row = 523480340, by = ["millicent.at_shack"] },
   { row = 523480440, by = ["millicent.healed"] },
+]
+
+[[person]]
+id = "jar_bairn"
+bodies = [
+  { row = 44919020, by = ["jar_bairn.awake"] },
+  { row = 44919320, by = ["jar_bairn.awake"] },
 ]
 
 [[person]]

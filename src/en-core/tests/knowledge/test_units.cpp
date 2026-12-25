@@ -399,6 +399,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : b17 ? "B17-the-rot-country-from-within"
                         : b16 ? "B16-the-lake-country-from-within"
                         : e.id == "lore.powers.sorcery.teachers" ? "B95-what-the-teachers-teach"
+                        : e.id == "lore.peoples.sorcerers.joined" ? "B98-the-joined-sorcerers"
                         : b15 ? "B15-teachers-and-tokens"
                         : b14 ? "B14-arts-and-signs"
                         : b13 ? "B13-things-by-the-wayside"
@@ -484,7 +485,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.peoples.omens.horned",
                    "lore.peoples.recusants.hunters_of_kin", "lore.peoples.soldiery.hosts",
                    "lore.peoples.soldiery.kaiden", "lore.peoples.soldiery.helmed",
-                   "lore.peoples.sorcerers.academy_folk", "lore.peoples.sorcerers.crystal_folk", "lore.places.altus.plateau",
+                   "lore.peoples.sorcerers.academy_folk", "lore.peoples.sorcerers.crystal_folk",
+                   "lore.peoples.sorcerers.joined", "lore.places.altus.plateau",
                    "lore.places.altus.shaded_castle",
                    "lore.places.caelid.rot_country", "lore.places.caelid.swamp", "lore.places.caelid.sellia",
                    "lore.places.caelid.highway", "lore.places.caelid.redmane_castle",

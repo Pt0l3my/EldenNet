@@ -230,7 +230,7 @@ regions = ["raya_lucaria", "liurnia"]
 entries = ["lore.peoples.sorcerers.academy_folk"]
 see = [
   "person.rennala", "place.liurnia_of_the_lakes", "place.academy_of_raya_lucaria", "power.glintstone_sorcery",
-  "person.thops", "people.crystalians",
+  "person.thops", "people.crystalians", "people.joined_sorcerers",
 ]
 opens = "start"
 
@@ -240,6 +240,15 @@ kind = "people"
 title = "The Crystalians"
 themes = ["sorcery", "danger"]
 entries = ["lore.peoples.sorcerers.crystal_folk"]
+see = ["people.sorcerers_of_the_academy", "power.glintstone_sorcery"]
+opens = "start"
+
+[[record]]
+id = "people.joined_sorcerers"
+kind = "people"
+title = "The balls of stone faces"
+themes = ["sorcery", "danger"]
+entries = ["lore.peoples.sorcerers.joined"]
 see = ["people.sorcerers_of_the_academy", "power.glintstone_sorcery"]
 opens = "start"
 

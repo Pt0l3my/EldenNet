@@ -123,6 +123,19 @@ mood = "hurt, frightened, ashamed"
 journey_title = "At the sea cave"
 journey = "He lay beaten at the mouth of the sea cave, where he had gone back for his things."
 
+# In the lake country he waits by a grace before he takes service (K796.4). The number that brings him there isn't told
+# yet, so the place says it: whoever meets him there finds him so.
+[[stages]]
+id = "in_liurnia"
+when = "passed('boc.collapsed') && region('liurnia')"
+at = "liurnia"
+state = "awake"
+road = "The Tarnished won your things back. You have followed the road to the lake country, and wait by a place of grace, hoping to serve them as a seamster."
+where = "beside a place of grace by the lake, in Liurnia"
+mood = "shy, hopeful"
+journey_title = "To the lake country"
+journey = "With his things his own again, he waited by a place of grace in the lake country."
+
 [[stages]]
 id = "attendant"
 when = "passed('boc.attendant')"      # +7, a label (ER07 §4.6); kept (B59)

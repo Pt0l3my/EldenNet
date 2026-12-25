@@ -9,6 +9,7 @@
 id = "sellen"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
+# B97-latenna-and-sellen-without-a-body §8 holds what she is and how she speaks at her last stage.
 # P5-the-second-nine read the first meeting, and P16-the-academys-people the stage track (S14.1.c), whose four changes
 # to her are applied.
 # P16-the-academys-people, then P19-the-lines-shown-directly (every line shown directly).
@@ -220,19 +221,51 @@ mood = "triumphant, cold"
 journey_title = "The academy"
 journey = "She came back to take the academy, and after the Tarnished fought for her against the hunter who came to stop her, she stood in its great library."
 
-# The end of her road, level 3 by what it tells (§13). Mute (P16): the research gives the changed form no word (it
-# trades, which the game does itself), and the fields read at every stage (her looks, her voice, her greetings) would
-# describe the woman she no longer is. Not by O217, which reaches bosses alone. Its road and the level 3 self line stay,
-# for the page and for a later change of mind.
+# The end of her road, level 3 by what it tells (§13). She may be spoken to (the owner's word of 2026-12-25; Lore's B97
+# §8), and her answers are few and broken, as the game has her there: so what she is, how she looks and how she speaks
+# are this stage's own ([stages.self]), in the stead of the woman's she no longer is.
 [[stages]]
 id = "ruined"
 seen_as = "a mass of sorcerers' heads grown together"
 when = "passed('sellen.changed')" # read in the scripts (en-0076; tracks.md §13)
-chat = "mute"
-journey_on = "seen"                 # no meeting reaches a mute stage: the step stands when she is seen
-road = "Your reaching went wrong. You are a mass of sorcerers' heads grown together at the library's side, and you can still teach."
+chat = "allowed"
+road = "Your reaching went wrong. You are a mass of sorcerers' heads grown together beside the library. Words come hard. You still know this Tarnished, your pupil, and can teach."
 where = "at the side of the academy's great library, in Raya Lucaria"
 fights = false                      # no fight at this stage: no combat line, none prepared (K278)
-mood = "diminished, still proud"
+mood = "hurt, and far away"
+summary = "What is left of Sellen the sorceress: a mass of sorcerers' heads grown together in the academy's library, in pain and hardly able to speak."
 journey_title = "What she became"
 journey = "She was found at the side of the library as a mass of sorcerers' heads grown together, and could still teach."
+[stages.seed]
+greet  = ["Is it... you?", "You... came.", "Stay... a little."]
+beckon = ["Here... here.", "Don't... go.", "Listen..."]
+[stages.self]
+what_they_are = "What is left of Sellen, once a sorceress: a mass of sorcerers' heads grown into one."
+role = "a mass of sorcerers' heads grown together"
+appearance = "Many sorcerers' heads in their stone crowns, grown together into one great mass. Her own crown lies beside it."
+personality = "Slow, hurt and far away, where she was brisk and ambitious. Glad of whoever comes, and surer of her craft than of herself."
+claims = "Little: that she is Sellen, and that she reached too far. For the rest she finds no words."
+register = "broken"
+reply_words_max = 10
+cadence = "In pieces: a word or two, a pause, and often no end to the sentence."
+diction = "Short plain words. The learned ones no longer come."
+deflection = "Loses the thread and falls silent."
+openers = []
+tics = []
+deflections = ["It is... gone.", "I... can't.", "Not... that."]
+
+# The other end of the choice at the library: the hunter's hunt is done, so she died there (K794.7). It never stands
+# in one playthrough with the two stages before it, and is last because a stage's state is kept by those after it.
+[[stages]]
+id = "dead"
+seen_as = "a sorceress lying dead"
+when = "passed('jerren.hunt_done')"   # read in the scripts (en-0076; tracks.md §29)
+at = "raya_lucaria"
+chat = "refuse"
+state = "senseless"
+hears = "none"
+fights = false
+road = "You came back to take the academy, and died at its great library, where this Tarnished fought beside the hunter."
+journey_on = "event"
+journey_title = "Her death"
+journey = "At the academy's great library the Tarnished fought beside the hunter who had come for her, and she died there."

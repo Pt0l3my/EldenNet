@@ -8,6 +8,16 @@
 
 namespace en::core::bio {
 
+std::vector<Tic> read_tics(const toml::array& tics) {
+  std::vector<Tic> out;
+  for (const toml::node& n : tics) {
+    const toml::table& tt = *n.as_table();
+    out.push_back(Tic{tt["text"].value_or(std::string()),
+                      static_cast<std::uint8_t>(tt["max_per_conversation"].value_or(std::int64_t{1}))});
+  }
+  return out;
+}
+
 void read_shared(const toml::table& t, const ContentFile& file, const PersonaRow& row, std::string_view index,
                  Persona& p, Errors& errors) {
   p.id = t["id"].value_or(std::string());
@@ -44,13 +54,7 @@ void read_shared(const toml::table& t, const ContentFile& file, const PersonaRow
   p.deflections = strings_at(t, "deflections");
   if (const auto* voice = t["voice"].as_table()) {
     p.openers = strings_at(*voice, "openers");
-    if (const auto* tics = (*voice)["tics"].as_array()) {
-      for (const toml::node& n : *tics) {
-        const toml::table& tt = *n.as_table();
-        p.tics.push_back(Tic{tt["text"].value_or(std::string()),
-                             static_cast<std::uint8_t>(tt["max_per_conversation"].value_or(std::int64_t{1}))});
-      }
-    }
+    if (const auto* tics = (*voice)["tics"].as_array()) p.tics = read_tics(*tics);
   }
 }
 

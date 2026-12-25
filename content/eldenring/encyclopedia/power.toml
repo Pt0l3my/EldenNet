@@ -210,7 +210,7 @@ see = [
   "person.sellen", "people.sorcerers_of_the_academy", "place.sellia_town_of_sorcery", "place.liurnia_of_the_lakes",
   "place.ways_to_the_academy", "place.academy_of_raya_lucaria", "power.stars_and_fate",
   "power.first_masters_of_the_academy", "material.crystal_buds", "material.cracked_crystal", "material.fireflies",
-  "person.miriam", "people.crystalians",
+  "person.miriam", "people.crystalians", "people.joined_sorcerers",
 ]
 opens = "start"
 

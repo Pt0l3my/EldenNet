@@ -129,7 +129,12 @@ journey = "At the Volcano Manor he was one of its recusants, of long standing am
 id = "hunt_offered"
 when = "passed('bernahl.hunt_offered')"  # by its item (B59; tracks.md §14): two of the house's requests done
 road = "You have offered this Tarnished a hunt of your own: two Tarnished in the capital, you and they together against the pair."
+at = "here"                         # he waits in the Manor, and is met in the capital for the hunt itself
 where = "in the Volcano Manor, or in the capital once the hunt is on"
+where_in = [
+  { region = "volcano_manor", where = "in the Volcano Manor" },
+  { region = "leyndell", where = "in the capital, Leyndell, on the hunt you offered" },
+]
 mood = "eager, blunt"
 journey_title = "The hunt offered"
 journey = "He offered the Tarnished a hunt of his own: two Tarnished in the capital, to be taken together."
@@ -137,6 +142,7 @@ journey = "He offered the Tarnished a hunt of his own: two Tarnished in the capi
 [[stages]]
 id = "hunt_done"
 when = "passed('bernahl.hunt_done')"   # by its item (B59; tracks.md §14)
+at = "volcano_manor"
 road = "You and this Tarnished have hunted two Tarnished in the capital, side by side."
 where = "in the Volcano Manor"
 mood = "satisfied, gruff"

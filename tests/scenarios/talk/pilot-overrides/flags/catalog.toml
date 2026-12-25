@@ -2210,6 +2210,16 @@ evidence = ["ci:pilot"]
 spoiler = 1
 
 [[flag]]
+alias = "yura.near_academy"
+id = 992062
+kind = "state"
+ng = "unknown"
+proved_by = ["yura.at_gate"]
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
 alias = "yura.at_gate"
 id = 990142
 kind = "state"

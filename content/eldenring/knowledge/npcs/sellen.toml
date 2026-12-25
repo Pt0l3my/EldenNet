@@ -67,7 +67,7 @@ id      = "ruined"
 block   = "self"
 when    = ["since('ruined')"]
 spoiler = 3
-text    = "Your reaching went wrong. You are no longer a woman but a mass of sorcerers' heads grown together, at the side of the library. You can still teach."
+text    = "Many sorcerers are joined into one in you, as those who follow the primeval current do it, to make the seed of a star. How it came upon you, you can't say. You can still teach."
 
 # ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
 
@@ -91,8 +91,8 @@ topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "i
 text      = "Sorceries taught here to a pupil, each for its price in runes: glintstone pebble, glintstone stars, glintstone arc, crystal barrage, scholar's armament and scholar's shield. That is all, but for what is written in a scroll that is brought here."
 
 [[segment]]
-id        = "taught_more"
-when      = ["since('took_academy')"]
+id        = "taught_more"                   # shut at her last stage: she has ten words there (Lore's B97 §8)
+when      = ["during('took_academy')"]
 spoiler   = 3
 certainty = "fact"
 priority  = 60
