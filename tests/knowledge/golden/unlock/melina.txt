@@ -839,6 +839,8 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
++ known topic rumour s2 text lore.places.depths.roots#dwellers
+    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
 + known topic rumour s3 text lore.places.depths.roots#prince
     Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
     prince.
@@ -1078,6 +1080,8 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
     his battle there.
 + known topic fact s2 text lore.places.depths.roots
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
++ known topic fact s2 text lore.places.depths.roots#dwellers
+    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
 + known topic fact s0 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic fact s0 text lore.places.dragonbarrow.sanctum#beast
@@ -1266,6 +1270,8 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
     his battle there.
 + known topic fact s2 text lore.places.depths.roots
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
++ known topic fact s2 text lore.places.depths.roots#dwellers
+    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
 + known topic fact s0 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic fact s0 text lore.places.dragonbarrow.sanctum#beast

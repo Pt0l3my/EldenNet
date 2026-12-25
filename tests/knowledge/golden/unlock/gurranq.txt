@@ -226,6 +226,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
++ known topic rumour s2 text lore.places.depths.roots#dwellers
+    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
 
 == gurranq @ after_morgott
 = as @ after_godrick
@@ -278,6 +280,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
++ known topic rumour s2 text lore.places.depths.roots#dwellers
+    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
 
 == gurranq @ capital_reached
 = as @ after_godrick
@@ -307,6 +311,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
     A third old city, nameless, stands among the Erdtree's roots.
++ known topic rumour s2 text lore.places.depths.roots#dwellers
+    Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there.
 
 == gurranq @ festival
 = as @ after_godrick
