@@ -123,11 +123,20 @@ struct MemoryBundle {
   std::uint32_t pending = 0;                  // events above the watermark it perceived
   std::optional<proto::LivedVersion> lived;
   GearSeen gear;  // the Tarnished's, at that conversation
+  std::vector<std::string> settled;  // what the two have talked through so far, that conversation included (`settle`)
 };
 // The last talk's lines as a prompt shows them (MEM §4.3): none once the journal has taken them in and that talk is
 // kTailFreshMs of play ago or more. The summary and the keepsakes tell of it then, and the same things came three times.
 inline constexpr proto::Pt kTailFreshMs = 1800000;
 [[nodiscard]] std::span<const proto::StoredEvent> fresh_tail(const MemoryBundle& b, proto::Pt now) noexcept;
+
+// What the two have talked through (MEM §4.3, §12.7; the owner's prompt reading, 2026-12-25): the encyclopedia's
+// records the Tarnished asked of by name and was answered on by one who holds something on them, the newest last. Each
+// conversation writes the whole list to its `shown_context`, so the last one's tells of all before it in the journey.
+inline constexpr std::size_t kSettledKept = 12;  // of the list
+inline constexpr std::size_t kSettledShown = 4;  // of the newest, in block 8
+[[nodiscard]] std::vector<std::string> settled_of(std::string_view shown_context);
+void settle(std::vector<std::string>& list, std::span<const std::string> more);  // each once, the newest last
 
 // Block 8's parts, rendered (MEM §4.3): the told name and the facts in words on one paragraph, the disposition, the
 // summary in the persona's own words, then the three keepsake groups, each in weight order. A keepsake keeps its
@@ -147,6 +156,7 @@ struct TarnishedBlock {
   std::string feeling;  // the journal's, while the last talk is no long while ago (kFeelingMs)
   std::vector<std::string> lived;  // the lived layer's lines (lived.hpp; MEM §13.6), under their fixed lead
   std::string summary;
+  std::vector<std::string> settled;  // titles of what they have talked through before (add_settled)
   bool spoken = false;  // the two have talked: if not, what it holds of the Tarnished's words was only overheard
   std::vector<Line> seen, proved, said;
   std::vector<Line> heard;   // what other NPCs said of the Tarnished: their word only
@@ -186,6 +196,9 @@ inline constexpr proto::Pt kFeelingMs = 6 * 3600000;
 inline constexpr std::size_t kOthersShown = 4;
 void add_others(TarnishedBlock& b, const Journal& journal, std::span<const std::string> people,
                 std::span<const std::string> towards = {});
+// The titles of what the two have talked through before, the newest first given: at most kSettledShown, in the room the
+// block has left within its cap.
+void add_settled(TarnishedBlock& b, std::span<const std::string> titles);
 // The block's estimate, as the template sets it out.
 [[nodiscard]] std::uint32_t block_tokens(const TarnishedBlock& b) noexcept;
 

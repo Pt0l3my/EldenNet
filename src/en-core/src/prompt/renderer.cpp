@@ -394,7 +394,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   json tarnished = {{"shown", context.tarnished != nullptr}, {"looks", ""}, {"facts", json::array()},
                     {"disposition", ""},     {"feeling", ""},
                     {"lived", json::array()},
-                    {"summary", ""},  {"seen", json::array()},    {"proved", json::array()},
+                    {"summary", ""},  {"settled", json::array()},
+                    {"seen", json::array()}, {"proved", json::array()},
                     {"said", json::array()}, {"heard", json::array()}, {"others", json::array()},
                     {"spoken", false}};
   if (const TarnishedBlock* t = context.tarnished) {
@@ -405,6 +406,7 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
     tarnished["feeling"] = t->feeling;
     tarnished["lived"] = t->lived;
     tarnished["summary"] = t->summary;
+    tarnished["settled"] = t->settled;
     const auto lines = [](const std::vector<TarnishedBlock::Line>& g) {
       json a = json::array();
       for (const auto& l : g) {

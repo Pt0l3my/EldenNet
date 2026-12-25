@@ -709,6 +709,7 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
       m.pending = res->pending_count;
       m.lived = res->lived;
       m.gear = gear_seen(res->prev_shown);
+      m.settled = settled_of(res->prev_shown);
       bundles_[persona] = std::move(m);
     }
     return e;

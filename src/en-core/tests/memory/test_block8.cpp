@@ -297,6 +297,39 @@ TEST_CASE("block 8: what the last talk left it feeling stands in the first excha
   CHECK(tarnished_block(&once, &j, now).feeling.empty());
 }
 
+TEST_CASE("block 8: what the two have talked through before is named, the newest first, and yields its room") {
+  // Each once, the newest last, and no more than are kept.
+  std::vector<std::string> list = settled_of(R"([{"gear":[1,2]},{"talked":["a.one","a.two"]},{"unit":"moths"}])");
+  CHECK(list == std::vector<std::string>{"a.one", "a.two"});
+  settle(list, std::array<std::string, 2>{"a.three", "a.one"});
+  CHECK(list == std::vector<std::string>{"a.two", "a.three", "a.one"});
+  for (int i = 0; i < 20; ++i) settle(list, std::array<std::string, 1>{"b." + std::to_string(i)});
+  CHECK(list.size() == kSettledKept);
+  CHECK(list.back() == "b.19");
+  for (const char* none : {"", "null", "{}", "[]", R"([{"talked":"a"}])", R"([{"talked":[1,""]}])"}) {
+    CHECK(settled_of(none).empty());
+  }
+
+  Shipped s;
+  Journal j;
+  j.summary = "The newcomer asked after the castle.";
+  const proto::PersonaFacts once = facts({{"met_count", "1"}});
+  TarnishedBlock b = tarnished_block(&once, &j, BlockNow{});
+  const std::uint32_t before = block_tokens(b);
+  add_settled(b, std::array<std::string, 6>{"the old bell", "", "eel weirs", "the ferry", "rope", "tar"});
+  CHECK(b.settled == std::vector<std::string>{"the old bell", "eel weirs", "the ferry", "rope"});
+  CHECK(block_tokens(b) > before + 20);
+  CHECK(all_text(s.render(&b)).find("In your own words: \"The newcomer asked after the castle.\"\n"
+                                    "You two have already talked of these: the old bell, eel weirs, the ferry, rope. "
+                                    "Don't bring them up again yourself.") != std::string::npos);
+  add_settled(b, {});
+  CHECK(all_text(s.render(&b)).find("already talked of") == std::string::npos);
+  // A block that is full has no room for them.
+  b.summary = std::string(kBlock8Cap * 4, 'x');
+  add_settled(b, std::array<std::string, 1>{"the old bell"});
+  CHECK(b.settled.empty());
+}
+
 TEST_CASE("block 8: one who only overheard the Tarnished was told nothing: the name and the words say so") {
   Shipped s;
   Journal j;

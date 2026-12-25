@@ -279,6 +279,11 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, proto::ChrHa
     }
     add_others(*tarnished, *b->journal, situation.nearby, towards);
   }
+  if (const MemoryBundle* b = store_.mode() == StorePath::Mode::Open ? store_.bundle(p.id) : nullptr; b && tarnished) {
+    std::vector<std::string> titles;  // what they have talked through: nothing to begin a talk with again
+    for (auto id = b->settled.rbegin(); id != b->settled.rend(); ++id) titles.push_back(knowledge_.record_title(*id));
+    add_settled(*tarnished, titles);
+  }
   TurnTalk talk;
   talk.situation = &situation;
   talk.lines = behaviour_.knowledge.lines;
