@@ -2850,7 +2850,7 @@ does = "talk"
 answer = "likely"
 any = [{ id = 4226, with = [3966] }, { id = 4226, with = [3967] }]
 sure = "read"
-src = ["en-0050", "en-0076"]
+src = ["en-0050", "en-0076", "round 51"]
 
 [[appearance]]
 who = "nepheli_loux"
@@ -3128,7 +3128,7 @@ does = "talk"
 answer = "likely"
 any = [{ id = 4126 }]
 sure = "read"
-src = ["en-0050", "en-0076"]
+src = ["en-0050", "en-0076", "round 51"]
 
 [[appearance]]
 who = "fia"
@@ -3289,7 +3289,7 @@ does = "talk"
 answer = "likely"
 any = [{ id = 3966 }, { id = 3967 }]
 sure = "read"
-src = ["en-0050", "en-0076"]
+src = ["en-0050", "en-0076", "round 51"]
 
 [[appearance]]
 who = "iji"
@@ -3513,7 +3513,7 @@ does = "talk"
 answer = "likely"
 any = [{ id = 3485 }, { id = 3486 }, { id = 3487, alias = "enia.refused" }, { id = 3488 }]
 sure = "read"
-src = ["en-0050", "en-0076"]
+src = ["en-0050", "en-0076", "round 51"]
 open = ["one step more asks more numbers than a job may tell"]
 
 [[appearance]]
@@ -3528,7 +3528,7 @@ does = "talk"
 answer = "likely"
 none = [{ id = 110, alias = "story.forge" }, { id = 11109656, alias = "gideon.ambush_done" }]
 sure = "read"
-src = ["en-0050", "en-0076"]
+src = ["en-0050", "en-0076", "round 51"]
 
 [[appearance]]
 who = "ensha"
@@ -3703,7 +3703,7 @@ talk = 213001110
 does = "talk"
 answer = "likely"
 sure = "likely"
-src = ["en-0050", "en-0076"]
+src = ["en-0050", "en-0076", "round 51"]
 open = ["what brings it out: the script asks more numbers than a job may tell"]
 
 [[appearance]]
@@ -4100,7 +4100,7 @@ does = "talk"
 answer = "likely"
 always = true
 sure = "read"
-src = ["en-0050"]
+src = ["en-0050", "round 51"]
 
 [[appearance]]
 who = "vyke"

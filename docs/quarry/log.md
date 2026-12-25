@@ -2424,4 +2424,18 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   - `blaidd` in the gaol is a voice alone (1044350701) until 1044350715, and stands there himself (1044350700) after it.
 - **118 and Melina:** a character with 118 set had no row to call her. The graces' talk never asks 118. It asks 110 before anything of hers, and the game sets the two in events that follow each other. There 1046389200 stood from the start too, so her words at that grace had LIKELY been
   said, and that alone is reason enough.
+  - *Later (2026-12-25, Lodestar's 38):* 1046389202 and 1046389203 were clear there, so nothing had been said. 110 and 118 were both set where no row came, and both clear where it did, 4653 clear in each: 110 is LIKELY the reason, one run each way.
 - **What to keep:** a table made of the answers has to carry the whole question. The rows looked right because the stage alone is right most of the time.
+
+### y1.131 Stages that begin while their person still stands at the last place: Millicent at the shack, Corhyn on the bridge, Blaidd in the gaol
+
+`2026-12-25` · FACT for the scripts and what EldenNet's own code answers (feat/lore 5b938834); LIKELY for what follows in play · `#devkit` `#quests` `#prompts` · refs: O219; y1.65, y1.69, y1.104, y1.118, y1.120, y1.130; branch test/still-there
+
+- **What was asked:** the exact conditions of y1.130 against our stages. A body stands where it is until the next load, so a stage that hangs on what a talk sets begins too early. y1.120 tried each body's own numbers alone, so it couldn't see this.
+- **`millicent`:** in the shack her own talk sets 1050389266 while 4187 stands. Our `on_plateau` hung on it: she is in Altus at once, and O219's guard refuses her in Caelid for the rest of the visit, LIKELY right after her goodbye. The next load sets 4197, and with it she stands on the plateau.
+  The mend: `on_plateau` hangs on 4197 (`millicent.went_on`).
+- **`corhyn`:** with 4208 he still stands on the plateau's bridge (1040540705) while 1040549254 is set, and on the capital's height (11000725) as well. Our `capital` began at 4208, so on the bridge he was told that he stands in Leyndell. He wasn't refused, as the two regions lie side by side.
+  The mend: `capital` waits until 1040549254 is clear, as `snow` waits for 11009554. What sets it was never asked.
+- **`blaidd` in the gaol:** the body that can be spoken to comes with 1044350715, after the voice's own talk (1044359260) is over. Our `imprisoned` has him shut in still. It is Lore's text, so it was told and not mended.
+- **State of the two mends:** written with a case of their own on test/still-there, and not run yet as this is written.
+- **No other stage does so,** of the 16 that move their person to another region on a number that is no step of the quest's own. Those that name another place within the same region weren't looked through.
