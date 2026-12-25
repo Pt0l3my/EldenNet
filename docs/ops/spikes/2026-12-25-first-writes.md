@@ -172,13 +172,14 @@ the head alone; and where the game keeps the heading a person wants.
 
 | | Way | For | Against | Verdict |
 |---|---|---|---|---|
-| v1 | **The row's voice number set to none,** and back | the same kind of write as a1, on the same row; touches nobody else | the line LIKELY loses its length (3.2, 4). It could also hang until its time limit, and a line that hangs holds the player | **first**, since it is quickly tried |
-| v2 | **The game's own loudness of voices at nothing** for the length of the talk, and back | **the line keeps its length to the look**, and the talk its choices at their time | it silences every voice for that while, a warning cry too; its place is not known; **the game keeps its options on the disk**, so that a crash of the PC in a talk could leave the voices off until the player turns them up | **second**, and LIKELY the one that serves 0018 best |
-| v3 | The row's voice number led to a recording that is silent and of about the same length | keeps a length; touches nobody else | whether the game has such recordings is not known; the lengths would never fit well | a question for Quarry, no more |
-| v4 | The loudness of this one person's voice, in the game's sound engine | the length stays, and nobody else is silenced | the place is not known, and it LIKELY needs a call into the game's sound engine or a hook (O65) | only if v1 and v2 fail |
+| v1 | **The row's voice number set to none,** and back | the same kind of write as a1, on the same row; touches nobody else | the line LIKELY loses its length (3.2, 4). It could also hang until its time limit, and a line that hangs holds the player | **measured first:** it is the smallest write. Kept if the line keeps its length |
+| v2 | **The running loudness of voices** in the game's sound at nothing for the length of the talk, and back | **the line keeps its length to the look**, and the talk its choices at their time | it silences every voice for that while, which Engine finds all right (K869); its place is not known, nor whether there is one | second, beside v3 |
+| v3 | The row's voice number led to a recording that is silent and long enough | keeps a length; touches nobody else | whether the game has such recordings is not known | second, beside v2; a question for Quarry |
+| v4 | The loudness of this one person's voice, in the game's sound engine | the length stays, and nobody else is silenced | the place is not known, and it LIKELY needs a call into the game's sound engine or a hook (O65) | only if v1 to v3 fail |
+| no | The game's own option for the loudness of voices | its place would be found easily | the game keeps its options on the disk. A game that closes or saves in the middle of a talk leaves the player's own setting at nothing | **out** (K869) |
 
-If v2 is taken, the old loudness is written down on the disk before it is changed, so that EldenNet's next start can put
-it right. That note is our own file and holds one number.
+One of v2 and v3 is built, not both. As the end state a talk that runs to its choice in a moment is not good enough (K869):
+the choice would stand before the question was heard.
 
 ### 3.4 What could keep it
 
@@ -198,14 +199,15 @@ it right. That note is our own file and holds one number.
 
 1. **A reading round, no write.** The places of the voice's number and of the second text and voice in the row, each
    shown by its own values, as the text's number was. That a row reads the same through a whole evening. Whose rows are
-   whose, with Quarry. And, for v2, the owner moves the slider for voices down and up twice in the game's options, so that
-   its place shows. This can ride on any round with talks.
+   whose, with Quarry. And, for v2, the owner moves the slider for voices down and up twice in the game's options: the
+   option's own place shows, and with it any other value that follows it, the running loudness among them. This can ride
+   on any round with talks.
 2. **The save's copy** (3.4), with a row changed that nobody speaks: the row's old value goes back before the character
    is left.
 3. **The spike for the text** (0018's P2). A person who has nothing new to say and repeats a talk of two lines or more, so
    that no quest moves. Three talks: as it is, with the text at none, and as it is again. Seen by: the pictures (is the
    dark band behind the text gone too?), the record (does each line last as long, to the look?), the owner's eyes.
-4. **The spike for the voice** (P3), in the same three talks, v1 before v2. Whether a voice played needs nobody's ear: the
+4. **The spike for the voice** (P3), in the same three talks, v1 before the others. Whether a voice played needs nobody's ear: the
    store of recordings shows for each line if one was taken in and given back. With the way out ready: everything goes
    back after six seconds, whatever happens.
 5. **Both, with a choice after them** (P5): the choice untouched, and when it comes, against the talk as it was made.
@@ -234,7 +236,7 @@ game reads a row once, and two rows at a time are enough.
 | The reading round for the voice | two talks, and the slider for voices moved down and up twice; some four minutes | reading one more of the game's options (round 38 looked for another and did not find it) |
 | The save's copy | one short run on a test character | reading that part of the save file, on their PC |
 | The look-at spike | some five minutes with one person | **the first write** |
-| The spikes for text and voice | three talks each with one person | **a write to the game's sheets in memory**, and for v2 **to the game's option for the loudness of voices**, in memory |
+| The spikes for text and voice | three talks each with one person | **a write to the game's sheets in memory**, and for v2 **to the running loudness of voices** |
 
 I would do the reading round first and take the look-at before the text and the voice: its place is one field on one
 body, it lies in no sheet, the game uses it for the same thing, and it empties itself.
@@ -249,10 +251,6 @@ Asked on 2026-12-25 and answered the same day (K855):
 3. Who writes: one write about each millisecond only in the spike. Where a single write is enough, as for the rows of a
    talk, the reader's thread does it. A step in the game's own frame would need a hook and the owner's approval (O65).
 4. The dated note to R2 and R12 is Engine's, once the owner has said yes to a spike.
-
-Open:
-
-5. If a line without a voice has no length, is a talk that runs through in a moment good enough for 0018, or does it go
-   straight to v2? (3.2, 4). The spike for v1 shows how it feels; my advice is to look for the loudness's place in the next
-   reading round, whatever comes of v1.
-6. May v2 silence everybody for the length of a talk?
+5. A line without a voice (K869): measured first. If it has no length, v2 or v3, as 3.3 has it now.
+6. The loudness way may silence everybody for the length of a talk, but never by the game's option.
+7. One question to the owner, for the look-at and the first row together, and not before package 62's files are read.
