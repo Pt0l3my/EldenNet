@@ -283,7 +283,7 @@ proto::Expected<Lived, JobFailure> validate_lived(std::string_view text, std::st
     }
     if (words(t) > cap) {
       const auto comma = t.rfind(',');
-      if (comma == std::string::npos) return std::nullopt;
+      if (comma == std::string::npos || words(t.substr(0, comma)) == 0) return std::nullopt;
       t = t.substr(0, comma) + ".";
     }
     return t;
@@ -291,9 +291,9 @@ proto::Expected<Lived, JobFailure> validate_lived(std::string_view text, std::st
   const auto drop = [&] { ++check.dropped; };
   const auto next_id = [&](char prefix) { return std::string(1, prefix) + std::to_string(l.next_entry++); };
   // towards: the moderate tier, at most 2 changes; `who` a person among a cited memory's actors.
-  static const json kNone = json::array();
+  const json none = json::array();
   std::size_t changes = 0;
-  for (const json& e : o["towards"].is_array() ? o["towards"] : kNone) {
+  for (const json& e : o["towards"].is_array() ? o["towards"] : none) {
     if (changes >= 2 || !e.is_object()) {
       drop();
       continue;
@@ -356,7 +356,7 @@ proto::Expected<Lived, JobFailure> validate_lived(std::string_view text, std::st
   const auto line_part = [&](const char* key, std::vector<LivedEntry>& part, char prefix, std::size_t cap,
                              bool learned) {
     std::size_t done = 0;
-    for (const json& e : o[key].is_array() ? o[key] : kNone) {
+    for (const json& e : o[key].is_array() ? o[key] : none) {
       if (done >= 1 || !e.is_object()) {
         drop();
         continue;

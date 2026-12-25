@@ -878,6 +878,9 @@ struct Conversation::Impl {
     if (snap() == nullptr) return note_key("not_active");
     if (cast() == nullptr || !in->world.chat) {  // features.chat off: the key speaks to no one, and may still call out
       out->call = !conv && in->world.callout && in->world.chat_held.empty();
+      if (!out->call && !in->world.chat_gone.empty()) {
+        toast(ToastClass::Status, proto::ToastLevel::Info, in->world.chat_gone);
+      }
       return note_key(out->call ? "call" : "chat_off");
     }
     if (!in->world.chat_held.empty()) {

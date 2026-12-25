@@ -1732,7 +1732,10 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   if (const auto& a = barks_.own().answer(); a && at < a->until) {
     w.answer = ConversationWorld::Answer{a->speaker, a->text, a->view};
   }
-  if (off(Part::Conversation)) w.chat = false;
+  if (off(Part::Conversation)) {  // no hint, no box, and the talk key says why
+    if (w.chat) w.chat_gone = kTalkOff;
+    w.chat = false;
+  }
   ConversationOutput co;
   if (!contain(Part::Conversation, at, out, [&] { co = conversation_.step(in); })) {
     co = ConversationOutput{};

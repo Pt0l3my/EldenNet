@@ -224,6 +224,8 @@ struct ConversationWorld {
   std::int64_t news_cooldown_ms = 60000;
   // Named chat held (MEM §9.1: the rollback choice waits): the talk key opens nothing and toasts these words.
   std::string_view chat_held;
+  // `chat` is off not by the player's choice but after faults (ARCH R8): the talk key says so in these words.
+  std::string_view chat_gone;
   // Somebody mute with nothing to say stands in the talk key's reach (who.hpp's Hint; NPC §5.1): with no one to open on,
   // the key says so rather than nothing.
   bool mute_near = false;

@@ -3516,6 +3516,22 @@ TEST_CASE("space: the fixture states' topics.json, which grace-dev previews (tes
 // shows anywhere else, reach a view in AI › Payloads' members alone, payload/<row>; not even its master list holds
 // them. Each needle is a line of the payloads fixture's own (calls_fixture.hpp). A reply's text that reached the screen
 // is no needle: History shows it by right.
+TEST_CASE("space: whatever name a view asks a family's member by, the answer is a frame of JSON with that name in it") {
+  for (const std::string& member : {std::string("a\":\"b"), std::string("\\"), std::string("a\nb"), std::string("\xff")}) {
+    Space s;
+    const SpaceFacts f = world();
+    s.sync(f);
+    std::vector<std::string> frames;
+    for (const char* family : {"payload/", "character/", "memory/"}) {
+      const json sub{{"v", 1}, {"t", "sub"}, {"space", "eldennet"}, {"id", 0}, {"topic", std::string(family).append(member)}};
+      s.watched(sub.dump(-1, ' ', false, json::error_handler_t::replace));
+    }
+    for (std::uint64_t at = 1000; at < 6000; at += 500) s.collect(f, at, frames);
+    REQUIRE_FALSE(frames.empty());
+    for (const std::string& frame : frames) CHECK(json::accept(frame));
+  }
+}
+
 TEST_CASE("space: a prompt and an unshown answer reach payload/<row> and no other topic (invariant 1, O183)") {
   for (const char* state : kStates) {
     INFO(state);

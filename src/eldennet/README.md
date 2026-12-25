@@ -141,7 +141,11 @@ spikes.
   10 s (with `events=`, how many of Augur's events there have been, `ai_paused=`, and `calls=`, the model calls
   recorded), hands each change and each of Augur's events of
   the step to the F11 view's rings, and notes a stall (a running task with no snapshot for 5 s, at which the core shuts
-  its gate; WHY§1820). A probe build honours the launcher's crash request (S0-D's `s0d-crash`) on this thread.
+  its gate; WHY§1820). A probe build honours the launcher's crash request (S0-D's `s0d-crash`) on this thread. An
+  exception that a part of the core held is one line (`part_fault part=… off=… kind=…`); one that left its step ends it
+  for the session (`core_fault where=step kind=…`; ARCH R8): a new core takes its place for the banner alone, the calls
+  stop, the game has its input back and the pages say why. What a guard of the DLL's own caught is told once
+  (`guard caught=…`), and the thread's end, which has no other cause, too (`core_ended`). Its stack is 8 MB (ARCH §10.2).
 - **T10, the watcher** (`watcher.cpp`), repeats the anti-cheat module check and looks for `ersc.dll` (C14), every 5 s
   in the first two minutes, while other mods are still being loaded, then every 60 s. What it has seen once it never
   forgets, and a list of modules Windows would not give counts as no answer: at the start EldenNet then stays off
@@ -349,7 +353,8 @@ overlay = { connect = true }                    # GraceUI's connect (part 12); f
 gal = { copy = "seh" }                          # or "rpm": ReadProcessMemory on our own process (S0-D)
 probe = { round = "read", settle_s = 10,
           fault_group = "camera", fault_every = 0, fault_after_s = 2,
-          quiet_from_s = 0, quiet_s = 0 }       # a probe build's only (EN_PROBE); quiet_*: a reader that stops
+          quiet_from_s = 0, quiet_s = 0,        # a probe build's only (EN_PROBE); quiet_*: a reader that stops
+          throw_in = "none", throw_after_s = 0, throw_times = 1 }   # internal errors in a part of the core
                                                 # round = "read": the read-only round (no call; below)
 ```
 

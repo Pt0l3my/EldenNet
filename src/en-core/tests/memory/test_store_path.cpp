@@ -1412,8 +1412,12 @@ TEST_CASE("a fault in a conversation closes it, its call cancelled and its lines
   CHECK(s.core.part_troubles()[0].words == kTalkOff);
   CHECK(s.core.off(Part::Conversation));
   CHECK(s.core.state().level == Level::L3);
+  s.world(40);
+  s.toasts.clear();
   (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
   CHECK(s.last.ui.chat.view == proto::BoxView::Closed);
+  s.world(2);
+  CHECK(s.toasted(kTalkOff));  // the key says why it opens nothing
   CHECK(s.core.conversation().state() == proto::ConvState::Closed);
   // And one more, in what is left of its step: it is run no more, and the core goes on.
   o = s.feed(CoreInput{CoreInput::Break{Part::Conversation}});

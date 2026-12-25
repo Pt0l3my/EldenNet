@@ -48,8 +48,17 @@ memory and the store come later.
   a structural group tripped (`task_tripped`, or `session_failed` for `session`) or anti-cheat seen later (the banner
   stays and the gate stays closed). L1 is for the session. From L2, the model client's health (`proto::NetHealth`,
   which the shell passes when it changes) takes it to L4 with a healthy dialogue model, or L3 once an optional group
-  has tripped (in a snapshot's health or by its GroupTripped), and back to L2 when the model is not healthy. "AI
+  has tripped (in a snapshot's health or by its GroupTripped) or a part of the core is off after faults (below), and
+  back to L2 when the model is not healthy. "AI
   paused" waits for its setting. `ai_allowed` (C15) is the gate open at L2 or above; speech needs L3 or above.
+- **An exception stays in its part** (ARCH R8; `core.hpp`'s `Part`, `Core::contain`): the conversation, what is said
+  unasked, the memory jobs and the bark pools' job each run inside a handler. A part's first exception lets go of what
+  it was doing (the conversation ends as after a fault of the box's, its calls cancelled and its lines kept; a memory
+  being written is put off, its job's `last_error` `internal`), and the second turns the part off for the session, with
+  a toast and a line of `part_troubles()` for the pages; the pools', which nobody sees, says it on its card alone. The
+  step's `faults` name each by its class (`fault_word()`, such as `json.302`), never by its message, which can quote what
+  was read. An exception anywhere else leaves `step()`: the core is then over, and whoever runs it puts a new one in its
+  place for the `core_fault` banner alone.
 - **What the player sees** (ARCH §5.4, §10.3): `banner_text(reason, build, detail)` gives the banner's words, and the
   badge "EldenNet paused (multiplayer)" is up while in a world with the gate closed for a reason of the session, until
   the gate has held its 5 s again. A loading screen closes the gate too (it is neither a world nor the title), but

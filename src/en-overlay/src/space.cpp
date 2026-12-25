@@ -254,6 +254,11 @@ json check(std::string_view label, std::string_view state, std::string detail) {
 
 std::string text_of(const json& j) { return j.dump(-1, ' ', false, json::error_handler_t::replace); }
 
+// A state frame up to its revision. The topic is written as JSON: a family's member is whatever a view asked for.
+std::string state_head(std::string_view topic) {
+  return R"({"v":1,"t":"state","space":"eldennet","topic":)" + text_of(json(topic)) + R"(,"rev":)";
+}
+
 // The groups that a conversation needs (en-core's caps_conversation).
 bool needed_to_talk(proto::Group g) noexcept {
   switch (g) {
@@ -2992,7 +2997,7 @@ void Space::collect_docs(const SpaceFacts& facts, std::uint64_t now_ms, std::vec
     t.last = std::move(text);
     t.last_ms = now_ms;
     ++t.rev;
-    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + topic + R"(","rev":)" +
+    frames.push_back(state_head(topic) +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
 }
@@ -3019,7 +3024,7 @@ void Space::collect_payloads(const SpaceFacts& facts, std::uint64_t now_ms, std:
     t.last = std::move(text);
     t.last_ms = now_ms;
     ++t.rev;
-    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + topic + R"(","rev":)" +
+    frames.push_back(state_head(topic) +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
 }
@@ -3164,7 +3169,7 @@ void Space::collect_workshop(const SpaceFacts& facts, std::uint64_t now_ms, std:
     t.last = std::move(text);
     t.last_ms = now_ms;
     ++t.rev;
-    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + topic + R"(","rev":)" +
+    frames.push_back(state_head(topic) +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
   if (going_off) {
@@ -3431,7 +3436,7 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
     t.last = std::move(text);
     t.last_ms = now_ms;
     ++t.rev;
-    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + std::string(topic) + R"(","rev":)" +
+    frames.push_back(state_head(topic) +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
   // The Characters pages' topics (characters.hpp): the lists and each family member watched, on change. A kind whose
@@ -3452,7 +3457,7 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
     t.last = std::move(text);
     t.last_ms = now_ms;
     ++t.rev;
-    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + topic + R"(","rev":)" +
+    frames.push_back(state_head(topic) +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
   // The memory pages' topics (memory.hpp): each watched, on change, at most every 500 ms (Nearby's twice a second); a
@@ -3478,7 +3483,7 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
     t.last = std::move(text);
     t.last_ms = now_ms;
     ++t.rev;
-    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + topic + R"(","rev":)" +
+    frames.push_back(state_head(topic) +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
   collect_devkit_maps(facts, frames);

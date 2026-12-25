@@ -253,36 +253,17 @@ void tell_waits(const en::gal::TaskStatus& st, bool waits, en::core::Unclean gat
   }
 }
 
-// The tests' switch, ELDENNET_TEST_FAULT in the environment: "core", or a part's word and how often (1 or 2 digits), at
-// which the core's step throws once a character's world stands (ARCH R8). Only a probe build takes it.
-struct TestFault {
-  std::optional<en::core::Part> part;
-  int times = 0;
-};
-TestFault test_fault() {
-  wchar_t buf[32];
-  const DWORD n = GetEnvironmentVariableW(L"ELDENNET_TEST_FAULT", buf, 32);
-  if (n == 0 || n >= 32) return {};
-  std::string word;
-  TestFault t;
-  for (DWORD i = 0; i < n; ++i) {
-    const wchar_t c = buf[i];
-    if (c >= L'0' && c <= L'9') {
-      t.times = t.times * 10 + (c - L'0');
-    } else if (c >= L'a' && c <= L'z') {
-      word += static_cast<char>(c);
-    }
+// Where the probe's internal errors come up (settings.toml's `[probe]`): a part of the core's, or its whole step.
+std::optional<en::core::Part> throw_part(en::shell::ProbeThrow in) noexcept {
+  switch (in) {
+    case en::shell::ProbeThrow::Conversation: return en::core::Part::Conversation;
+    case en::shell::ProbeThrow::Remarks: return en::core::Part::Remarks;
+    case en::shell::ProbeThrow::Memories: return en::core::Part::Memories;
+    case en::shell::ProbeThrow::Lines: return en::core::Part::Lines;
+    case en::shell::ProbeThrow::None:
+    case en::shell::ProbeThrow::Core: break;
   }
-  bool known = word == "core";
-  for (std::size_t p = 0; p < en::core::kPartCount; ++p) {
-    if (word != en::core::to_string(static_cast<en::core::Part>(p))) continue;
-    t.part = static_cast<en::core::Part>(p);
-    known = true;
-  }
-  log(Line("test_fault").flag("accepted", kProbeBuild && known), LogLevel::Warn);
-  if (!kProbeBuild || !known) return {};
-  t.times = std::max(t.times, 1);
-  return t;
+  return std::nullopt;
 }
 
 DWORD core_loop(void* param) noexcept {
@@ -375,7 +356,8 @@ DWORD core_loop(void* param) noexcept {
     // AI › Payloads keeps what the record keeps, each text with the configured keys' values masked (ai.cpp).
     s.payloads.set_scrub([&s](std::string_view text) { return ai_mask_keys(s, text); });
     ai_test_pause(s);
-    TestFault fault = test_fault();
+    std::uint32_t throws = 0;       // the probe's internal errors so far,
+    std::uint64_t throw_next = 0;   // and when the next is due, once a conversation has opened
     const auto stop_core = [&](std::string_view where, std::string_view word, std::uint64_t now) {
       stopped = true;
       log(Line("core_fault").word("where", where).word("kind", word), LogLevel::Error);
@@ -489,10 +471,17 @@ DWORD core_loop(void* param) noexcept {
       }
       const std::uint64_t now = mono_ms();
       ended.reset();
-      // The tests' faults, one a wake once a character's world stands.
-      if (fault.times > 0 && core->state().phase == en::core::Phase::InWorld) {
-        --fault.times;
-        step(en::core::CoreInput{en::core::CoreInput::Break{fault.part}}, now);
+      // The probe's internal errors (settings.hpp's throw_in; only a probe build's settings hold any).
+      if (const en::shell::ProbeSettings& p = s.settings.probe;
+          p.throw_in != en::shell::ProbeThrow::None && throws < p.throw_times) {
+        if (throw_next == 0 && core->conversation().state() != en::proto::ConvState::Closed) {
+          throw_next = now + std::uint64_t{p.throw_after_s} * 1000;
+        }
+        if (throw_next != 0 && now >= throw_next) {
+          ++throws;
+          throw_next = now + 1000;
+          step(en::core::CoreInput{en::core::CoreInput::Break{throw_part(p.throw_in)}}, now);
+        }
       }
       // A guard of this DLL's that caught an exception: what it guards goes on as it can, and the log says it once.
       for (std::size_t c = 0; c < en::proto::kComponentSlots; ++c) {

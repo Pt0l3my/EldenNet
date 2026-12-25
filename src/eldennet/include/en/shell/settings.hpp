@@ -26,6 +26,8 @@ enum class CopyMode : std::uint8_t { Seh, Rpm };
 // them and calls nothing. (R1, the round with one call into the game, was retired 2026-11-22, O106: its word and its
 // keys are refused like any unknown one.)
 enum class ProbeRound : std::uint8_t { None, Read };
+// Where the probe's internal errors come up: a part of the core (en-core's Part, in its order), or the core whole.
+enum class ProbeThrow : std::uint8_t { None, Conversation, Remarks, Memories, Lines, Core };
 
 [[nodiscard]] const char* to_string(LogLevel l) noexcept;
 [[nodiscard]] const char* to_string(CopyMode c) noexcept;
@@ -43,6 +45,11 @@ struct ProbeSettings {
   // snapshot is built for `quiet_s` seconds. 0: off.
   std::uint32_t quiet_from_s = 0;
   std::uint32_t quiet_s = 0;
+  // Internal errors, for what contains them (ARCH R8): `throw_times` of them in `throw_in`, a second apart, from
+  // `throw_after_s` seconds after the first conversation opened.
+  ProbeThrow throw_in = ProbeThrow::None;
+  std::uint32_t throw_after_s = 0;
+  std::uint32_t throw_times = 1;
 };
 
 // The chat box's settings (proposal 0012 §3.6; PAGES §4.5's chat.*), settings.toml's `[chat]`, as en-overlay's
