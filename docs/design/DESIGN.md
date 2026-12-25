@@ -1486,7 +1486,7 @@ On a hard-lint hit in sentence 1, regenerate once with a one-line reminder, then
 | Loading, death, dormant | End at once | `travel` / `death` / `dormant` |
 | Target dead, hostile or at a muted stage | End at once | `npc_state` |
 | Native talk with this NPC | End at once | `native_talk` |
-| 120 s without a player line | End | `idle` |
+| 120 s without a player line or any typing | End | `idle` |
 
 On end: write `ConversationEnded` and update facts. Queue a memory job if there were ≥ 2 player lines and ≥ 4 committed lines. Own-initiative lines stay quiet for 3 s.
 

@@ -1880,6 +1880,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1904 | 2026-12-25 | The logs' archive is written by EldenNet itself, and the browser gets it from memory | FACT, DECIDED | `#logs` `#graceui` `#licences` |
 | 1905 | 2026-12-25 | Every stop of every page is within reach of a pad; the check for it is not yet safe to run each time | FACT, METHOD | `#graceui` `#pages` `#tests` |
 | 1906 | 2026-12-25 | A game closed while a thread opens a file could end as a crash: the C++ runtime is left alone at the process's end | FACT, DECIDED | `#engine` `#launcher` `#graceui` `#tests` |
+| 1907 | 2026-12-25 | The empty chat box came back after an internal error; and no box closes as idle while it is being written in | FACT, DECIDED | `#engine` `#overlay` `#tests` |
 
 ## Entries
 
@@ -26384,3 +26385,17 @@ ARCH §8.4
   mend.
 - (DECIDED) Both of our DLLs are entered through `en_dll_entry`, which returns at once as the process ends, so that a
   later slip, or a library's, can't bring it back.
+
+### 1907. The empty chat box came back after an internal error; and no box closes as idle while it is being written in
+
+`2026-12-25` · FACT, DECIDED · `#engine` `#overlay` `#tests` · refs: NPC§5.2, NPC§5.7, ARCH§8.9, O255, WHY§1829, WHY§1848
+
+- (FACT) Found by reading what changed between the packages 7 and 8. After an exception in the conversation's step a
+  talk was let go, but the box with nobody in it (O255, newer than the handling of such faults) was not: it closed for
+  one step, came back, and no notice said why. It goes as a talk does now, with the same notice, and what was typed is
+  there at the next opening.
+- (FACT) The two minutes without a player's line were counted from the last line sent, or the opening. Whoever took
+  longer than that over one line, with a pad's keyboard for one, had the box close under their hands. The text was kept
+  for a minute, but nothing said so.
+- (DECIDED) The overlay tells the core that the line changed, at most every 10 s and with nothing of what was typed,
+  and the two minutes begin again. Nothing of it is logged. An open box that nobody touches still closes.

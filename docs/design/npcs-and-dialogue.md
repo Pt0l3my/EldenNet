@@ -1878,6 +1878,7 @@ and the line itself is given a listener. In earshot (16 m): nobody, the line com
 several, the target selector picks by the line, whom the Tarnished looks at, whom they last spoke with and how far each
 stands, in SkyrimNet's order of signs. A name that `@` gives decides at once. Without a usable answer: the one looked at, else
 the one parted from within the idle time, else the nearest. The same signs go to the call when a line is sent in an open talk.
+This box closes after 120 s without a line or any typing, as a talk's does (WHY§1907).
 
 Mute candidates (a persona at a `mute` stage, a resolved mute with `hint = nothing_to_say`, or a persona or card whose `dialogue` allowance is off, §1.4) take part in rules 3–6 only to produce the hint line; one whose allowance is off shows "They have nothing to say to you." (§5.1). While resting (flag 9000, verified) or in the Roundtable (SpEffect 9621), rule 5 accepts targets out to 8 m, the reach rule 4 already has (DESIGN §8.1).
 
@@ -2005,7 +2006,7 @@ the keys' once a key is pressed without Steam's keyboard. The call-out's box doe
 | Loading, death, dormant | End at once | `travel` / `death` / `dormant` |
 | Target dead, hostile, at a muted or refusing stage, or unresolvable for 2 s | End at once | `npc_state` |
 | Native talk with this NPC | End at once; unshown dropped | `native_talk` |
-| 120 s without a player line (the timer pauses while `Held`) | End | `idle` |
+| 120 s without a player line (the timer pauses while `Held`). *2026-12-25 (WHY§1907; engine 4747801e):* counted from the last line or the last typing | End | `idle` |
 | Talk key on a different conversable persona | End after the current page, then open the new one | `retarget` |
 | *2026-11-21, O97:* the addressee decision picks another profiled NPC for the player's line (§5.1, §9.2) | End after the current page; the line opens a conversation with the pick at once, in the same box (`opened_by = Player`), as its first player line | `retarget` |
 | *2026-12-12, O218 (proposal 0012 §3.5; WHY§1286):* the player sends a line `@` addressed to another profiled NPC who hears | End after the current page; the line, without the name, opens a conversation with them at once, in the same box, as its first player line, and the box holds no draft. One who no longer hears is not spoken to: the line goes back to the input with "… cannot hear you now." | `retarget` |
@@ -2159,7 +2160,7 @@ struct Conversation {
 | Danger | 10 s | End |
 | Native hold | Resume 1.5 s after the end; drop at 10 s | §5.8 |
 | Hidden hold | Drop at 30 s (Conversation class expiry, DESIGN §9.4) | ESC menu, banner, `HideAll` |
-| Idle | 120 s without a player line | End |
+| Idle | 120 s without a player line, or since the last typing (WHY§1907) | End |
 | Arm | 10 s after native talk ends | Disarm |
 | Draft keep | 60 s per target | Restored on reopen |
 | Quiet barks | 3 s after the end | Scheduler gate |
