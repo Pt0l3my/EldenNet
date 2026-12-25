@@ -10,9 +10,7 @@
 [leave]
 pages = ["system.performance", "system.traces", "history.world", "tools.monitor", "tools.workshop"]
 quick = ["pause"]
-# And Open the logs folder: a space marks at most 16 commands as this PC's alone (GraceUI 0.2.170), and Pack all logs
-# opens the folder too.
-actions = ["home/pause", "ai.models/prebake", "history.memories/forget_journey", "system.logs/open"]
+actions = ["home/pause", "ai.models/prebake", "history.memories/forget_journey"]
 tabs = ["setup/status", "setup/lines"]
 sections = ["home/calls", "home/nearby", "home/now", "home/events", "characters.named/heard", "history.memories/forget"]
 # "<page>/<section>/<topic>": the prepared lines' state and counts, which the game's core holds.

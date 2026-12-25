@@ -222,6 +222,19 @@ class Browser:
         self.send({"v": 1, "t": "cmd", "space": space, "id": cid, "name": name, "args": args})
         return self.next(lambda f: f.get("t") == "result" and f.get("id") == cid, timeout)
 
+    def download(self, result):
+        """The file a command's answer gave (GraceUI D464), as a page takes it: by its one-use ticket, once."""
+        get = http.client.HTTPConnection(self.address, self.port, timeout=self.timeout)
+        get.request("GET", "/file", headers={
+            "Host": self.host, "Cookie": self.cookie, "Grace-File-Ticket": result["file"]["ticket"],
+            "Sec-Fetch-Site": "same-origin", "Sec-Fetch-Mode": "cors", "Sec-Fetch-Dest": "empty"})
+        reply = get.getresponse()
+        body = reply.read()
+        get.close()
+        if reply.status != 200 or "attachment" not in (reply.getheader("Content-Disposition") or ""):
+            raise BrowserError("no file (status %d)" % reply.status)
+        return body
+
     def wait(self, space, topic, want, timeout=None):
         """The newest state body of a watched topic that `want` accepts: the one seen already, or the next to come."""
         deadline = time.monotonic() + (timeout or self.timeout)

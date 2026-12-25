@@ -1992,7 +1992,10 @@ def browse_eldennet(paths, out):
         out["report_saved"] = [view.command("eldennet", "report.save", {}) for _ in range(2)]
         # System › Logs' button (PAGES §4.6.7): the folder opens in the system's own file window, a program of its own.
         out["logs_opened"] = view.command("eldennet", "logs.open", {})
-        out["logs_packed"] = view.command("eldennet", "logs.pack", {}, timeout=60)  # and every log in one file (O258)
+        # And every log in one file (O258), given with the answer and fetched as a browser saves it (GraceUI D464).
+        out["logs_packed"] = view.command("eldennet", "logs.pack", {}, timeout=60)
+        if "file" in out["logs_packed"]:
+            out["logs_file"] = view.download(out["logs_packed"])
         out["set_ok"] = view.command("eldennet", "settings.set", {"key": "debug.record_sessions", "value": False})
         out["set_bad"] = view.command("eldennet", "settings.set", {"key": "debug.log_level", "value": "loud"})
         out["reset_unconfirmed"] = view.command("eldennet", "settings.reset",
@@ -2011,9 +2014,7 @@ def browse_eldennet(paths, out):
 
 # What a `.7z` of EldenNet's own (src/eldennet/src/archive.cpp) holds, by name: its one LZMA stream unpacked by Python's
 # own decoder, and its header read as 7-Zip's own description of the format has it.
-def read_7z(path):
-    with open(path, "rb") as f:
-        whole = f.read()
+def read_7z(whole):
     if whole[:8] != b"7z\xbc\xaf\x27\x1c\x00\x04" or zlib.crc32(whole[12:32]) != struct.unpack("<I", whole[8:12])[0]:
         raise ValueError("no .7z, or a first header that isn't right")
     at, size, crc = struct.unpack("<QQI", whole[12:32])
@@ -2082,24 +2083,37 @@ def read_7z(path):
     return out
 
 
-# System › Logs' Pack all logs (O258): one archive in the logs folder, named by its time, with every log in it as it
-# stands on the disk (what was written since is behind it), GraceUI's own beside them, and nothing else of the folders.
-def check_packed_logs(r, answer):
+# System › Logs' Pack all logs (O258): the archive the browser saved, which the PC keeps no copy of, and the one the
+# menu's press left in the logs folder; each named by its time, with every log in it.
+def check_packed_logs(r, answer, given):
     failures = []
     folder = os.path.join(r.paths["appdata"], "EldenNet", "logs")
-    archives = [n for n in os.listdir(folder) if not n.endswith(".log")]
-    need(len(archives) == 1 and re.fullmatch(r"EldenNet-logs-[0-9A-Za-z.+-]+-\d{4}-\d\d-\d\d-\d{6}\.7z", archives[0]) is not None,
-         "the archives in the logs folder: %s" % archives, failures)
-    if failures:
-        return failures
-    try:
-        held = read_7z(os.path.join(folder, archives[0]))
-    except (ValueError, IndexError, struct.error, lzma.LZMAError) as e:
-        return ["the packed logs can't be read: %r" % e]
+    name = (answer.get("file") or {}).get("name") or ""
     detail = answer.get("detail") or ""
-    need(answer.get("ok") is True and detail.startswith("%s holds %d files, " % (archives[0], len(held))) and
-         detail.endswith(" packed. It is in the logs folder, which opened on this PC."),
+    if given is None:
+        return ["the packed logs' answer gave the browser no file: %s" % answer]
+    held = check_archive(r, folder, name, given, "browser", failures)
+    need(answer.get("ok") is True and detail.startswith("%s holds %d files, " % (name, len(held))) and
+         detail.endswith(" packed. Your browser saves it with its downloads."),
          "the packed logs' answer: %s" % answer, failures)
+    archives = [n for n in os.listdir(folder) if not n.endswith(".log")]
+    need(len(archives) == 1 and archives[0] != name, "the archives in the logs folder: %s" % archives, failures)
+    for archive in archives[:1]:
+        with open(os.path.join(folder, archive), "rb") as f:
+            check_archive(r, folder, archive, f.read(), "folder", failures)
+    return failures
+
+
+# One archive: every log as it stands on the disk (what was written since is behind it), GraceUI's own beside them, and
+# nothing else of the folders.
+def check_archive(r, folder, archive, whole, to, failures):
+    need(re.fullmatch(r"EldenNet-logs-[0-9A-Za-z.+-]+-\d{4}-\d\d-\d\d-\d{6}\.7z", archive) is not None,
+         "an archive named %s" % archive, failures)
+    try:
+        held = read_7z(whole)
+    except (ValueError, IndexError, struct.error, lzma.LZMAError) as e:
+        failures.append("the packed logs can't be read: %r" % e)
+        return {}
     for name in ("eldennet.log", "GraceUI/graceui.log"):
         need(name in held, "%s is not in the packed logs: %s" % (name, sorted(held)), failures)
     for name, text in held.items():
@@ -2110,8 +2124,8 @@ def check_packed_logs(r, answer):
                 need(f.read(len(text)) == text, "%s is packed otherwise than it stands" % name, failures)
     need({n for n in os.listdir(folder) if n.endswith(".log")} <= set(held),
          "a log is not packed: %s of %s" % (sorted(held), sorted(os.listdir(folder))), failures)
-    failures += any_line_kv(r, "ELDENNET", "logs_pack", {"ok": 1, "files": len(held), "unread": 0})
-    return failures
+    failures += any_line_kv(r, "ELDENNET", "logs_pack", {"ok": 1, "to": to, "files": len(held), "unread": 0})
+    return held
 
 
 def check_graceui_pages(r):
@@ -2259,7 +2273,7 @@ def check_graceui_pages(r):
     opened = d.get("logs_opened") or {}
     need((opened.get("ok"), opened.get("detail")) == (True, "Opened on this PC. Send eldennet.log and launcher.log."),
          "the logs folder's answer: %s" % opened, failures)
-    failures += check_packed_logs(r, d.get("logs_packed") or {})
+    failures += check_packed_logs(r, d.get("logs_packed") or {}, d.get("logs_file"))
     failures += any_line_kv(r, "ELDENNET", "report", {"saved": 1, "copy": 2})
     need(not any(PAGES_NAMED_BIT in line for line in r.lines), "a log or report line holds the words", failures)
     # The words nowhere but Bug report's preview: no other topic's frame, no log or report line, no recording, no file.

@@ -191,6 +191,12 @@ struct Grace {
   std::vector<std::string> published;
   std::uint32_t publish_refused = 0;
   std::map<std::uint64_t, std::string> answers;  // by reply handle
+  struct File {
+    std::string name;
+    std::string bytes;
+  };
+  std::map<std::uint64_t, File> files;  // answer_file's (ABI 1.24, D464), with the answer beside it
+  bool file_refused = false;            // answer_file refuses, as for a name it does not take
   std::uint32_t answer_refused = 0;
   std::uint32_t answers_late = 0;                    // refused for a reply past its deadline
   std::map<std::uint64_t, std::uint64_t> deadlines;  // by reply: a command polled and not answered yet, until when
@@ -271,7 +277,7 @@ struct Grace {
   // A view's sub, unsub and cmd, as poll gives them to the space; command answers the reply handle it gave.
   void watch(const std::string& topic);
   void unwatch(const std::string& topic);
-  std::uint64_t command(const std::string& name, const std::string& args_json);
+  std::uint64_t command(const std::string& name, const std::string& args_json, const std::string& view = {});
   // A view's request for a tile of the space's map `map` at its revision `rev`; its reply handle.
   std::uint64_t tile(const std::string& map, std::uint64_t rev, std::uint32_t level, std::uint32_t x, std::uint32_t y,
                      const std::string& kind = "image");

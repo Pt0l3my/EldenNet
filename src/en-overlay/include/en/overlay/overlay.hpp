@@ -229,6 +229,8 @@ class Overlay {
   // With `panel` (where portraits()), it is kept so that it can be drawn beside the box too (GRACEUI_CAPTURE_PANEL).
   GraceUiStatus capture(std::string_view key, const std::optional<Crop>& crop, std::uint64_t& ticket,
                         bool panel = false) noexcept;
+  // Whether GraceUI hands a page in the browser a file with a command's answer (D464, ABI 1.24, its cap "files").
+  [[nodiscard]] bool files() const noexcept { return caps_files_; }
   // Whether GraceUI can draw a kept picture in EldenNet's own panels (D434, ABI 1.23, its cap "panel-picture"): the
   // portrait beside the box (O243). `show` asks for the one the model names, at the size the box gives it, once each
   // time either changes, and lets it go with the box; a step takes how it went.
@@ -260,6 +262,8 @@ class Overlay {
   std::uint32_t graceui_version_ = 0;
   bool caps_world_ = false;
   bool caps_hotkeys_ = false;
+  GraceUiStatus answer_file(const FileAnswer& a) noexcept;
+  bool caps_files_ = false;  // has_cap("files") and the table covers answer_file (D464)
   bool caps_log_ = false;  // has_cap("log") and the table covers it (D323)
   bool caps_menu_key_ = false;  // has_cap("notice-keys") (D393)
   bool caps_served_ = false;  // has_cap("browser-view") and the table covers browser_view and stop_serving (D408)

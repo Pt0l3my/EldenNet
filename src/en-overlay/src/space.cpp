@@ -2625,7 +2625,9 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
         notes_.back().result = "busy";
         return answer(id, "busy", "The logs are still being packed.");
       }
-      logs_pack_ = true;
+      const auto view = f.find("view");  // GraceUI's word on where the command came from (D224)
+      const bool browser = view != f.end() && view->is_string() && *view == "browser";
+      logs_pack_ = browser && facts.files ? LogsTo::Browser : LogsTo::Folder;
       logs_packing_.emplace(reply, id.is_number_unsigned() ? id : json(0));
       notes_.back().result = "ok";
       return {};
@@ -3233,21 +3235,28 @@ void Space::logs_opened(bool ok) {
   logs_opening_.reset();
 }
 
-void Space::logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes) {
+void Space::logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes,
+                        std::vector<std::uint8_t> data) {
   if (!logs_packing_) return;
   json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", logs_packing_->second}};
+  json failed = r;
+  failed["error"] = "internal";
+  failed["detail"] = "The logs could not be packed. They are in " + std::string(kLogsFolder) + ".";
   if (!file.empty()) {
     const std::uint64_t tenths = bytes * 10 / (1u << 20);
     std::string size = std::to_string(tenths / 10) + "." + std::to_string(tenths % 10) + " MB";
     if (tenths == 0) size = std::to_string(std::max<std::uint64_t>(bytes / 1024, 1)) + " KB";
     r["ok"] = true;
     r["detail"] = std::string(file) + " holds " + std::to_string(files) + (files == 1 ? " file" : " files") + ", " + size +
-                  " packed. It is in the logs folder, which opened on this PC.";
-  } else {
-    r["error"] = "internal";
-    r["detail"] = "The logs could not be packed. They are in " + std::string(kLogsFolder) + ".";
+                  (data.empty() ? " packed. It is in the logs folder, which opened on this PC."
+                                : " packed. Your browser saves it with its downloads.");
+    if (!data.empty()) {
+      file_answer_ = FileAnswer{logs_packing_->first, text_of(r), text_of(failed), std::string(file), std::move(data)};
+      logs_packing_.reset();
+      return;
+    }
   }
-  answers_.emplace_back(logs_packing_->first, text_of(r));
+  answers_.emplace_back(logs_packing_->first, text_of(file.empty() ? failed : r));
   logs_packing_.reset();
 }
 

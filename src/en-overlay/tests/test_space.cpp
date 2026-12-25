@@ -562,7 +562,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   // header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and preview
   // (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the journey graph
   // (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
-  CHECK(pages["minor"] == 38);
+  CHECK(pages["minor"] == 39);
   // Pause AI for this session, the one quick switch of its own (GraceUI §78's form), and not sensitive: a paired device
   // may pause. The others are shortcuts to settings (PAGES §4.5), by their keys alone.
   json quick = json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
@@ -2828,6 +2828,50 @@ TEST_CASE("space: Logs: every log in one file through the DLL, one at a time, an
   r = said();
   CHECK(r["error"] == "internal");
   CHECK(r["detail"] == "The logs could not be packed. They are in %APPDATA%\\EldenNet\\logs.");
+}
+
+TEST_CASE("space: Logs: a page in the browser gets the archive itself, where GraceUI hands over files (D464)") {
+  Space s;
+  SpaceFacts f = facts_of("title");
+  const auto press = [&](const char* view) {
+    json c = json::parse(cmd(json::object(), "logs.pack"));
+    if (view != nullptr) c["view"] = view;
+    CHECK(s.command(c.dump(), f, 7).empty());
+    const auto to = s.take_logs_pack();
+    REQUIRE(to);
+    return *to;
+  };
+  // The browser's alone, and with a GraceUI that has answer_file alone: else the folder, as before.
+  CHECK(press("browser") == LogsTo::Folder);
+  s.logs_packed({}, 0, 0);
+  f.files = true;
+  CHECK(press("game") == LogsTo::Folder);
+  s.logs_packed({}, 0, 0);
+  CHECK(press(nullptr) == LogsTo::Folder);
+  s.logs_packed({}, 0, 0);
+  CHECK(s.take_answers().size() == 3);
+  CHECK_FALSE(s.take_file_answer());
+  CHECK(press("browser") == LogsTo::Browser);
+  s.logs_packed("EldenNet-logs-0.1.0-2026-12-25-013000.7z", 9, 5, {1, 2, 3, 4, 5});
+  CHECK(s.take_answers().empty());  // the file carries the answer
+  const auto a = s.take_file_answer();
+  REQUIRE(a);
+  CHECK_FALSE(s.take_file_answer());
+  CHECK(a->reply == 7);
+  CHECK(a->name == "EldenNet-logs-0.1.0-2026-12-25-013000.7z");
+  CHECK(a->bytes == std::vector<std::uint8_t>{1, 2, 3, 4, 5});
+  CHECK(frame(a->frame)["ok"] == true);
+  CHECK(frame(a->frame)["detail"] ==
+        "EldenNet-logs-0.1.0-2026-12-25-013000.7z holds 9 files, 1 KB packed. Your browser saves it with its downloads.");
+  CHECK(frame(a->refused)["error"] == "internal");  // in its place, should GraceUI take no such file
+  // One past GraceUI's bound stands in the folder, and says so; one that failed is answered as ever.
+  CHECK(press("browser") == LogsTo::Browser);
+  s.logs_packed("a.7z", 9, 70'000'000);
+  CHECK_FALSE(s.take_file_answer());
+  const auto later = s.take_answers();
+  REQUIRE(later.size() == 1);
+  CHECK(frame(later[0].second)["detail"] ==
+        "a.7z holds 9 files, 66.7 MB packed. It is in the logs folder, which opened on this PC.");
 }
 
 TEST_CASE("space: Logs: the button opens the folder through the DLL, one at a time, and says what to send") {

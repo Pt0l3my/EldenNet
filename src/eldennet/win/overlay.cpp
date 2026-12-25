@@ -1041,6 +1041,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     const bool pages = o.pages() && space != nullptr;
     if (pages) {
       fill_space(s, core, latest, tripped, o.graceui_version(), banner_words, facts);
+      facts.files = o.files();
       facts.settings_kept = space->file_read;
       if (const en::overlay::Surfaces* sf = o.surfaces()) {
         facts.talk_key = sf->key_words();

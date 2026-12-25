@@ -225,6 +225,7 @@ struct SpaceFacts {
   std::array<std::uint16_t, 3> version{};  // EldenNet's
   std::string_view label;                  // the build's label (EN_VERSION_LABEL): Docs' About and the bug report
   std::uint32_t graceui = 0;               // the GraceUI connected (GRACEUI_VERSION_PACK)
+  bool files = false;                      // it hands the browser a file with an answer (cap "files", ABI 1.24, D464)
   std::array<std::uint16_t, 3> floor{};    // the oldest GraceUI EldenNet works with
   proto::watch::InitState init = proto::watch::InitState::None;  // T1's start
   Level level = Level::Starting;
@@ -402,9 +403,20 @@ inline constexpr std::string_view kReportSave = "report.save";
 // System › Logs' button: the folder the log files are in, opened in the PC's Explorer (from this PC alone). The DLL does
 // it (take_logs_open) and says how it went (logs_opened).
 inline constexpr std::string_view kLogsOpen = "logs.open";
-// And its button before that one (O258): every log in one .7z, which the DLL packs beside them on a thread of its own
-// (take_logs_pack) before it opens the folder; answered when it stands there (logs_packed).
+// And its button before that one (O258): every log in one .7z, which the DLL packs on a thread of its own
+// (take_logs_pack). For a page in the browser of this PC it is handed over with the answer, and the browser saves it as
+// any download: nothing of it is written here. For the menu in the game, which can save nothing, it stands in the logs'
+// folder, which opens; and so it does with a GraceUI that hands over no file, or an archive past its bound.
 inline constexpr std::string_view kLogsPack = "logs.pack";
+enum class LogsTo : std::uint8_t { Folder, Browser };
+// An answer with a file (GraceUI's answer_file): the Overlay hands it over.
+struct FileAnswer {
+  std::uint64_t reply = 0;
+  std::string frame;    // the result, ok
+  std::string refused;  // the answer in its place, where GraceUI takes no such file
+  std::string name;
+  std::vector<std::uint8_t> bytes;
+};
 inline constexpr std::string_view kLogsFolder = "%APPDATA%\\EldenNet\\logs";
 inline constexpr std::size_t kReportWhatMax = 2000;  // characters: the form's prose field's max (D251)
 inline constexpr std::size_t kReportLogLines = 30;   // the log's newest lines in the preview
@@ -532,9 +544,11 @@ class Space {
   // The logs folder the player asks to see, for the DLL to open; and its answer. One at a time.
   [[nodiscard]] bool take_logs_open() { return std::exchange(logs_open_, false); }
   void logs_opened(bool ok);
-  // T6: the same for all logs in one file, by its name, how many files it holds and its size; no name: it failed.
-  [[nodiscard]] bool take_logs_pack() { return std::exchange(logs_pack_, false); }
-  void logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes);
+  // T6: the same for all logs in one file, by its name, how many files it holds and its size; no name: it failed. With
+  // the archive itself (`data`) it goes to the browser; without, it stands in the folder.
+  [[nodiscard]] std::optional<LogsTo> take_logs_pack() { return std::exchange(logs_pack_, std::nullopt); }
+  void logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes, std::vector<std::uint8_t> data = {});
+  [[nodiscard]] std::optional<FileAnswer> take_file_answer() { return std::exchange(file_answer_, std::nullopt); }
   // The memory pages' forgets and transcripts the space took (memory.hpp), for the DLL to make.
   [[nodiscard]] std::vector<MemoryRequest> take_memory_requests() { return memory_.take_requests(); }
   // How a forget ended, by its request's `ask` (MEM §9.5): its answer waits for the store, so that "ok" means done.
@@ -678,7 +692,8 @@ class Space {
   std::optional<std::pair<std::uint64_t, nlohmann::json>> report_saving_;  // the save on its way: its reply, its id
   bool logs_open_ = false;                                                 // the logs folder to open, until taken
   std::optional<std::pair<std::uint64_t, nlohmann::json>> logs_opening_;   // on its way: its reply, its id
-  bool logs_pack_ = false;                                                 // the logs to pack, until taken
+  std::optional<LogsTo> logs_pack_;                                        // the logs to pack, until taken
+  std::optional<FileAnswer> file_answer_;                                  // until the Overlay has it
   std::optional<std::pair<std::uint64_t, nlohmann::json>> logs_packing_;   // as logs_opening_
   std::vector<std::pair<std::uint64_t, std::string>> answers_;             // the space's own late answers
   std::map<std::uint64_t, std::pair<std::uint64_t, nlohmann::json>> forgetting_;  // the forgets on their way, by ask
