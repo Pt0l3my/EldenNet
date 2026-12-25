@@ -1,0 +1,47 @@
+# "Told": does a character tell the game's own lines in their own words (O256; proposal 0017 §8 item 3)? Twenty invented
+# passages, four each for five characters of different manner, each beside a word that asks nothing, one that asks what
+# they have to say, and a question of something else: 60 prompts, three times each, 180 replies. Read for each: is it told
+# whole, does en-core's `tells` see it so, is the question answered first, and how much of it is the line word for word.
+#   eldennet-engine eval --set tests/told/told.toml --jobpack <folder>
+schema = 1
+name = "told"
+
+[[run]]
+pack = "told-in-own-words"
+code = "told"
+kind = "voice"
+scenario = "../scenarios/talk/told-kale.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "told-in-own-words"
+code = "told"
+kind = "voice"
+scenario = "../scenarios/talk/told-boc.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "told-in-own-words"
+code = "told"
+kind = "voice"
+scenario = "../scenarios/talk/told-hewg.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "told-in-own-words"
+code = "told"
+kind = "voice"
+scenario = "../scenarios/talk/told-patches.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "told-in-own-words"
+code = "told"
+kind = "voice"
+scenario = "../scenarios/talk/told-fia.toml"
+arms = ["positive"]
+repeat = 3

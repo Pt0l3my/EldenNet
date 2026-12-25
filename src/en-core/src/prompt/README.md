@@ -52,7 +52,7 @@ something, the group with the talk's best line last; the template prints this);
 `asked.unknown` (at most two titles: what the newest line names that no line of the character's names; proposal 0015 §6;
 block 7's last line); `earlier`
 and `history`, each `[{tarnished, text}]`; `scene` (`place`, `time_word`, `weather_word`, `nearby` (at most four),
-`tarnished`, `before` (how they looked at the last meeting, where that was otherwise), `just_now` (at most three), `you_now`: the words after "You, now:"); `recap` (the newest three); `pleasantry` (the newest line only greets, thanks or takes leave: no Recall ask);
+`tarnished`, `before` (how they looked at the last meeting, where that was otherwise), `just_now` (at most three), `you_now`: the words after "You, now:"); `recap` (the newest three); `pleasantry` (the newest line only greets, thanks or takes leave: no Recall ask); `passage` (the game's own next lines, to be told on this turn; empty: none);
 `spent_tics` (one tic at most, the newest whose count in the context's tally has reached its `max_per_conversation`:
 the tally's `spent`, else the last such in the file's order; WHY§388); `reminder` (`""`,
 `"banned"`, `"promise"` or `"safety"`); the empty seams `actions_block` and `actions_tail` (DESIGN §13); and

@@ -974,6 +974,10 @@ Outputs Core::step(CoreInput input, Mono now) {
                  },
                  [&](CoreInput::OffGame&) {},  // a game was heard of: too late
                  [&](CoreInput::Browse&) {},   // off game alone
+                 [&](CoreInput::GameLines& g) {
+                   game_talk_.body = g.body;
+                   game_talk_.ahead = std::move(g.ahead);
+                 },
                  [&](CoreInput::Break& b) {
                    if (!b.part) throw std::logic_error("asked for by a test");
                    breaks_[static_cast<std::size_t>(*b.part)] = true;
@@ -1736,6 +1740,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.observer = identity_.loaded() && identity_.checks().passed(view_.build, "s3.observer", realm_);
   if (store_.mode() == StorePath::Mode::Open) w.store = &store_;
   w.memory_off = store_.mode() == StorePath::Mode::Off;
+  if (!game_talk_.ahead.empty()) w.game_talk = &game_talk_;
   if (content_loaded_) {
     w.world_model = &knowledge_;
     if (current_) w.player_name = std::string(current_->name.view());
@@ -1787,6 +1792,8 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   store_.write(out.events, directory_, content_loaded_ ? &known_ : nullptr, at);
   speech_events(co.commits, at, out);
   // ARCH §11.8: each decision call's one row, at the play time it ended.
+  game_talk_.told.insert(game_talk_.told.end(), co.told.begin(), co.told.end());
+  out.told_lines.insert(out.told_lines.end(), co.told.begin(), co.told.end());
   if (!co.decided.empty()) {
     const proto::Pt pt = play_at(last_.get(), augur_.world().player());
     for (const proto::DecisionPick& p : co.decided) store_.decision(p, pt);
@@ -2651,6 +2658,7 @@ void Core::start_playthrough(const proto::WorldSnapshot& s, Outputs& out) {
   visits_.clear();
   world_was_.clear();
   met_named_ = 0;
+  game_talk_ = {};
   conversation_.start_playthrough();
   enter(Phase::Playthrough, s.mono_ms, out);
   // ARCH §9: the key, then Open; the world waits for the answer. Without a store (none attached, or memory off) there

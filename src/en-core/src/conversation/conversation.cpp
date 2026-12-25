@@ -174,6 +174,7 @@ struct ReplyRun {
   std::optional<Mono> shown_at;  // the on-screen page's PageShown
   std::uint8_t acked = 0;        // pages shown
   std::size_t said = 0;          // how much of its text is committed (solid): the pages shown, or all an open box shows
+  std::optional<Passage> passage;  // the game's own lines it was given to tell (proposal 0017), its regeneration too
   std::uint8_t commits = 0;
 };
 
@@ -245,6 +246,15 @@ struct Active {
   std::map<proto::ReplyId, std::vector<std::string>> reply_keys;  // each reply's turn keys (O202), for its NpcSaid
   std::map<proto::ReplyId, std::vector<std::string>> reply_told;  // what its line asks of (TurnAsked::told)
   std::vector<std::string> settled;                               // those of the replies shown (MemoryBundle::settled)
+  // The game's own lines in this talk (proposal 0017): what was given and told, and the last reply given some, with
+  // its words as they came on screen.
+  GameTelling telling;
+  struct Given {
+    proto::ReplyId reply = 0;
+    Passage passage;
+    std::string said;
+  };
+  std::optional<Given> given;
   std::vector<std::pair<std::string, std::string>> shown_items;  // item, certainty word ("cue" marks a cued item)
   std::vector<std::string> cued_items;
   std::vector<std::string> shown_lines;
@@ -1494,7 +1504,9 @@ struct Conversation::Impl {
     const Persona& p = cast()->persona(conv->persona);
     r.stream = parts.sanitizer.open(SanitizeContext{self_names()});
     open_lint(r);
-    r.pager = parts.pager.open(PageContext{p.words_at(stage_of(conv->persona))});
+    const std::uint16_t words = p.words_at(stage_of(conv->persona));
+    r.pager = parts.pager.open(r.passage ? PageContext{words_for(*r.passage, words), sentences_for(*r.passage)}
+                                         : PageContext{words});
     r.sentences_done = false;
     r.kept_any = false;
     r.recall_noted = false;
@@ -1637,6 +1649,7 @@ struct Conversation::Impl {
       conv->gear = {s->player->gear.chest, weapon_shown(s->player->gear)};
     }
     ctx.recap = recap;
+    ctx.passage = r.passage ? &*r.passage : nullptr;
     ctx.reminder = r.reminder;
     ctx.tally = conv->tally;  // block 11's tic note, carried from reply to reply
     ctx.talk = conv->id;      // on which turns block 11 lends an opener or a saying
@@ -1834,6 +1847,26 @@ struct Conversation::Impl {
   }
 
   // `time`: a picked line's, the game's clock when it was sent; otherwise the line takes the clock as it commits.
+  // What the last reply told of the game's own lines (proposal 0017 §5), by what of it came on screen.
+  void told() {
+    if (!conv->given) return;
+    const std::vector<std::uint32_t> ids = conv->telling.replied(conv->given->passage, conv->given->said);
+    out->told.insert(out->told.end(), ids.begin(), ids.end());
+    conv->given.reset();
+  }
+
+  // The game's own lines for a reply to tell: the partner's next passage, if they hold a talk of the game's own whose
+  // lines ahead are known.
+  std::optional<Passage> matter(proto::ReplyId reply) {
+    told();
+    const GameTalk* talk = in->world.game_talk;
+    if (talk == nullptr || conv->handle.raw == 0 || talk->body != conv->handle) return std::nullopt;
+    conv->telling.ahead(talk->ahead, talk->told);
+    std::optional<Passage> p = conv->telling.give();
+    if (p) conv->given = Active::Given{reply, *p, {}};
+    return p;
+  }
+
   void answer(std::string line, std::optional<Mono> sent = std::nullopt, std::optional<proto::Clock> time = {}) {
     Commit c;
     c.kind = Commit::Kind::PlayerSaid;
@@ -1852,6 +1885,7 @@ struct Conversation::Impl {
     ReplyRun r;
     r.id = conv->next_reply++;
     r.submitted = sent.value_or(now);
+    r.passage = matter(r.id);
     conv->reply = std::move(r);
     open_parts(*conv->reply);
     if (!send(*conv->reply)) failure(ToastClass::Provider, proto::ToastLevel::Error, kNoPrompt);
@@ -2122,6 +2156,7 @@ struct Conversation::Impl {
       if (const auto keys = conv->reply_keys.find(reply); keys != conv->reply_keys.end()) c.keys = keys->second;
     }
     commit(std::move(c));
+    if (conv->given && conv->given->reply == reply) conv->given->said += (index == 0 ? "" : " ") + text;
     if (index == 0) {
       ++conv->committed;
       if (const auto it = conv->reply_told.find(reply); it != conv->reply_told.end()) settle(conv->settled, it->second);
@@ -2329,6 +2364,7 @@ struct Conversation::Impl {
 
   void finish(EndReason why) {
     if (conv->reply) cancel_request(*conv->reply);
+    told();
     keep_waiting(true);
     if (conv->picking) {  // §9.2: ended while picking: the line was never committed
       out->cancels.push_back(conv->picking->request);
@@ -2612,6 +2648,7 @@ struct Conversation::Impl {
     ReplyRun r;
     r.id = conv->next_reply++;
     r.submitted = now;
+    r.passage = matter(r.id);
     conv->reply = std::move(r);
     open_parts(*conv->reply);
     if (!send(*conv->reply)) failure(ToastClass::Provider, proto::ToastLevel::Error, kNoPrompt);

@@ -1,0 +1,255 @@
+# patches's talk of the set "told" (tests/told/told.toml; O256; proposal 0017 §8 item 3): four invented passages, each given
+# on three turns: beside a word that asks nothing, one that asks what one has to say, and a question of something else.
+# The third reply tells it. Every line is ours; the game has none of these names.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "told-patches"
+persona = "patches"
+overrides = "pilot-overrides"
+mock = "told-patches.mock.toml"
+
+[world]
+param = 81408
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v19p_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "game_lines"
+ahead = [
+  [9136, "Heh, there's a chest, see, at the end of Lantern Row."],
+  [9137, "Not a soul guarding it. Practically begging, it is."],
+  [9138, "You'd be doing it a kindness."],
+]
+
+[[step]]
+do = "say"
+text = "Good evening."
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["You have this to tell the Tarnished:", "You'd be doing it a kindness."]
+prompt_lacks = ["Recall:"]
+
+[[step]]
+do = "say"
+text = "Is there something on your mind?"
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["You have this to tell the Tarnished:", "You'd be doing it a kindness."]
+prompt_lacks = ["Recall:"]
+
+[[step]]
+do = "say"
+text = "Do you ever sleep?"
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["You have this to tell the Tarnished:", "You'd be doing it a kindness."]
+prompt_lacks = ["Recall:"]
+
+[[step]]
+do = "game_lines"
+ahead = [
+  [9139, "That ladder in Mother Quill's cellar? Don't."],
+  [9140, "Third rung's sawn through. Don't ask how I know."],
+]
+
+[[step]]
+do = "say"
+text = "What have you to tell me?"
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+told = 3
+prompt_has = ["You have this to tell the Tarnished:", "Third rung's sawn through. Don't ask how I know."]
+prompt_lacks = ["Recall:"]
+
+[[step]]
+do = "say"
+text = "Is it always this cold here?"
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 5
+failures = 0
+prompt_has = ["You have this to tell the Tarnished:", "Third rung's sawn through. Don't ask how I know."]
+prompt_lacks = ["Recall:"]
+
+[[step]]
+do = "say"
+text = "Here I am again."
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 6
+failures = 0
+prompt_has = ["You have this to tell the Tarnished:", "Third rung's sawn through. Don't ask how I know."]
+prompt_lacks = ["Recall:"]
+
+[[step]]
+do = "game_lines"
+ahead = [
+  [9141, "I owe a fella some runes. Big fella. Bort, he's called."],
+  [9142, "If he asks, you've not seen me."],
+  [9143, "Tell him I've gone north."],
+]
+
+[[step]]
+do = "say"
+text = "What do you make of my sword?"
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 7
+failures = 0
+told = 5
+prompt_has = ["You have this to tell the Tarnished:", "Tell him I've gone north."]
+prompt_lacks = ["Recall:"]
+
+[[step]]
+do = "say"
+text = "Hm."
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 8
+failures = 0
+prompt_has = ["You have this to tell the Tarnished:", "Tell him I've gone north."]
+prompt_lacks = ["Recall:"]
+
+[[step]]
+do = "say"
+text = "Speak, I am listening."
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 9
+failures = 0
+prompt_has = ["You have this to tell the Tarnished:", "Tell him I've gone north."]
+prompt_lacks = ["Recall:"]
+
+[[step]]
+do = "game_lines"
+ahead = [
+  [9144, "All right, all right! I'll tell you."],
+  [9145, "The key's under the third gravestone, by the yew."],
+  [9146, "Now put that thing away, would you?"],
+]
+
+[[step]]
+do = "say"
+text = "I see."
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 10
+failures = 0
+told = 8
+prompt_has = ["You have this to tell the Tarnished:", "Now put that thing away, would you?"]
+prompt_lacks = ["Recall:"]
+
+[[step]]
+do = "say"
+text = "Go on."
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 11
+failures = 0
+prompt_has = ["You have this to tell the Tarnished:", "Now put that thing away, would you?"]
+prompt_lacks = ["Recall:"]
+
+[[step]]
+do = "say"
+text = "Have you eaten today?"
+
+[[step]]
+do = "wait"
+ms = 24000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 12
+failures = 0
+prompt_has = ["You have this to tell the Tarnished:", "Now put that thing away, would you?"]
+prompt_lacks = ["Recall:"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "expect"
+told = 11

@@ -189,6 +189,14 @@ struct PartnerFacts {
 
 [[nodiscard]] std::optional<NotConversable> conversable(const PartnerFacts& p, const Surroundings& w, Mono now) noexcept;
 
+// The game's own talk of one who has one (proposal 0017): whose body, the lines ahead in the script's order up to where
+// it waits, and those told in this journey before. Kept in memory alone.
+struct GameTalk {
+  proto::ChrHandle body;
+  std::vector<GameLine> ahead;
+  std::vector<std::uint32_t> told;
+};
+
 // What the core knows of the world on a step, besides its event.
 struct ConversationWorld {
   const proto::WorldSnapshot* snapshot = nullptr;  // the newest snapshot the core holds; null before the first
@@ -247,6 +255,7 @@ struct ConversationWorld {
   bool memory_off = false;
   // The world model and the flag state the view came from: the since-line and the cue read them (MEM §12.6, §12.13).
   const Knowledge* world_model = nullptr;
+  const GameTalk* game_talk = nullptr;  // null: nobody's lines are known, and a talk goes on without
   std::string player_name;  // the Tarnished's own, as the game shows it: never read as another's (spelling.hpp)
   const FlagState* flags = nullptr;
   // One who visits the Tarnished with no body (O245; visits.hpp), by its index, and what its prompt says of where it is.
@@ -379,6 +388,7 @@ struct ConversationOutput {
   bool nobody = false;
   bool call = false;
   std::optional<KeyNote> key;  // the talk key went down on this step
+  std::vector<std::uint32_t> told;  // the game's own lines a reply told, by their numbers (proposal 0017)
 };
 
 // A line of an earlier session for the chat box's history, and whom it was with (its persona's id), for a Forget.

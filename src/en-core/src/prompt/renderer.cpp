@@ -385,7 +385,10 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   }
   d["pronoun"] = pr;
   d["possessive"] = possessive;
-  d["words_max"] = std::clamp<std::int64_t>(words.value_or(40), 10, 60);
+  const Passage* passage = context.unasked == nullptr ? context.passage : nullptr;
+  const std::int64_t words_max = std::clamp<std::int64_t>(words.value_or(40), 10, 60);
+  d["words_max"] = passage != nullptr ? words_for(*passage, static_cast<std::uint16_t>(words_max)) : words_max;
+  d["passage"] = passage != nullptr ? passage->text() : std::string();
   d["standing"] = {{"tied", standing(context.tied)}, {"land", standing(context.land)}};
   d["earlier"] = turns(context.earlier);
   d["earlier_moved_on"] = context.earlier_moved_on;
@@ -480,7 +483,7 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   d["spent_tics"] = spent;
   // The persona's ready-made words are lent on a turn, never shown in a standing block (the owner's test, 2026-12-25:
   // offered there as "may", an opener came in nearly every reply): an opener on one turn in five, a saying on one in
-  // eight and once a talk, never both, and none for a line of the persona's own.
+  // eight and once a talk, never both, and none for a line of the persona's own or one that has a passage to tell.
   const auto spoken = static_cast<std::uint32_t>(
       std::count_if(context.history.begin(), context.history.end(),
                     [](const Turn& t) { return t.who == Turn::Who::Persona; }));
@@ -491,7 +494,7 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   const LintTally& tally = context.tally;
   d["lent_opener"] = nullptr;
   d["lent_saying"] = nullptr;
-  if (context.unasked == nullptr) {
+  if (context.unasked == nullptr && passage == nullptr) {
     if (!openers.empty() && (!tally.opener || tally.since_opener >= 2) && on(5, 3)) {
       std::size_t i = (context.talk + spoken / 5) % openers.size();
       if (tally.opener && *tally.opener == i) i = (i + 1) % openers.size();
@@ -749,7 +752,8 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
     for (std::size_t i = 0; i < kBlockCount; ++i) {
       // An own line's task block has its own cap (NPC §7.8).
       const std::uint32_t cap = own && kBlocks[i].block == Block::Task ? kUnaskedCap
-                                : kBlocks[i].cap + (kBlocks[i].block == Block::Voice ? note_room : 0);
+                                : kBlocks[i].cap + (kBlocks[i].block == Block::Voice ? note_room : 0) +
+                                      (kBlocks[i].block == Block::Task && context.passage != nullptr ? kPassageRoom : 0);
       report.blocks[i] = BlockReport{kBlocks[i].block, tokens[i], tokens[i] > cap};
     }
     for (const prompt::Message& m : all) report.prompt.messages.push_back(to_proto(m));
