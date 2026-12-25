@@ -19,6 +19,7 @@
 #include "en/dk/fault.hpp"
 #include "en/dk/install.hpp"
 #include "en/dk/paths.hpp"
+#include "en/dk/recording.hpp"
 #include "en/dk/sound_bank.hpp"
 #include "en/proto/expected.hpp"
 
@@ -65,6 +66,8 @@ class VoiceBanks {
   [[nodiscard]] std::optional<std::span<const std::uint32_t>> played(std::int32_t voice) const;
   // Faults: NotFound, for one that is neither in a bank nor in a file; those of a look-up.
   [[nodiscard]] proto::Expected<Place, Fault> place(const Install& game, const Recording& r) const;
+  // A recording's head, by its first kilobyte: none when that can't be read.
+  [[nodiscard]] static std::optional<dk::Recording> head(const Install& game, const Place& place);
 
  private:
   using Events = std::map<std::uint32_t, std::vector<std::uint32_t>>;  // by the hash of the name

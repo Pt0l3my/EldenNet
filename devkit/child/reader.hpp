@@ -23,6 +23,7 @@
 #include "en/dk/text.hpp"
 #include "en/dk/texture.hpp"
 #include "en/dk/voice_banks.hpp"
+#include "en/dk/voice_people.hpp"
 
 namespace en::dk::child {
 
@@ -89,6 +90,12 @@ class Reader {
   [[nodiscard]] messages::Answer reply(const messages::Lines& question);
   [[nodiscard]] messages::Answer reply(const messages::Rows& question);
   [[nodiscard]] messages::Answer reply(const messages::Voice& question);
+  [[nodiscard]] messages::Answer reply(const messages::Speakers& question);
+  [[nodiscard]] messages::Answer reply(const messages::Says& question);
+  [[nodiscard]] messages::Answer reply(const messages::Sound& question);
+  [[nodiscard]] Read<const VoiceBanks*> banks();
+  // Without whose bodies they are: that takes every map, and only Speakers needs it.
+  [[nodiscard]] Read<VoicePeople*> people();
   // Of the talk sheet, the rows that each talk there is names; read once.
   [[nodiscard]] const std::map<std::uint32_t, std::vector<std::int64_t>>& named();
 
@@ -102,6 +109,8 @@ class Reader {
     Standing standing;
     std::optional<std::map<std::uint32_t, std::vector<std::int64_t>>> named;  // of the sheet, by every talk there is
     std::optional<VoiceBanks> banks;
+    std::optional<VoicePeople> people;
+    std::optional<std::uint32_t> unread_maps;  // once it was told whose bodies they are
   };
   std::unique_ptr<Talks> talks_ = std::make_unique<Talks>();
 };

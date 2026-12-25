@@ -7,6 +7,7 @@
 namespace en::dk {
 namespace {
 
+constexpr std::size_t kStart = 1024;  // of a recording, for its head
 constexpr std::uint64_t kLargestBank = 256ull << 20;
 constexpr std::size_t kMostEvents = 1'000'000;  // of all banks; the game's have some twenty thousand
 
@@ -98,6 +99,13 @@ proto::Expected<VoiceBanks::Place, Fault> VoiceBanks::place(const Install& game,
     return Place{std::move(*there), 0, bytes, own};
   }
   return proto::Unexpected{Fault{FaultKind::NotFound, 0, 0, 0}};
+}
+
+std::optional<dk::Recording> VoiceBanks::head(const Install& game, const Place& place) {
+  const auto start = game.read_piece(place.entry, place.at, std::min<std::uint64_t>(place.bytes, kStart));
+  if (!start) return std::nullopt;
+  const auto head = read_recording(*start, place.bytes);
+  return head ? std::optional(*head) : std::nullopt;
 }
 
 }  // namespace en::dk

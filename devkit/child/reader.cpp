@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstddef>
+#include <span>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -93,6 +95,21 @@ std::string shown(std::string name) {
     if (static_cast<unsigned char>(c) < 0x20 || c == 0x7f) c = ' ';
   }
   return name;
+}
+
+bool is_spoken(std::int32_t table) noexcept {
+  return std::find(kSpokenTables.begin(), kSpokenTables.end(), table) != kSpokenTables.end();
+}
+
+// Each sample a signed number of 16 bits, low byte first.
+std::string bytes_of(std::span<const std::int16_t> samples) {
+  std::string out;
+  out.reserve(samples.size() * 2);
+  for (const std::int16_t sample : samples) {
+    const auto n = static_cast<std::uint16_t>(sample);
+    out += static_cast<char>(n & 0xff), out += static_cast<char>(n >> 8);
+  }
+  return out;
 }
 
 bool before(const TileName& a, const TileName& b) noexcept { return tile_key(a) < tile_key(b); }
@@ -459,12 +476,9 @@ messages::Answer Reader::reply(const messages::Voice& question) {
   std::vector<VoicedRow> rows;
   for (const std::size_t i : theirs.rows) rows.push_back({question.sheet[i].row, question.sheet[i].voices});
   if (rows.empty()) return out;
-  if (!talks_->banks) {
-    auto banks = VoiceBanks::open(game_.install);
-    if (!banks) return fault(banks.error().kind);
-    talks_->banks.emplace(std::move(*banks));
-  }
-  const auto pick = pick_voice(game_.install, *talks_->banks, {.rows = rows, .nth = question.nth});
+  const auto known = banks();
+  if (!known) return messages::Fault{question.id, known.error()};
+  const auto pick = pick_voice(game_.install, **known, {.rows = rows, .nth = question.nth});
   if (!pick) return fault(pick.error().kind);
   if (pick->parts.empty()) return out;
   const auto sound = voice_sound(game_.install, *pick);
@@ -473,12 +487,107 @@ messages::Answer Reader::reply(const messages::Voice& question) {
     return fault(FaultKind::TooLarge);
   }
   for (const VoicePick::Part& p : pick->parts) out.parts.push_back({rows[p.row].row, p.which, p.alone});
-  out.choices = pick->choices, out.rate = sound->rate;
-  out.sound.reserve(sound->samples.size() * 2);
-  for (const std::int16_t sample : sound->samples) {
-    const auto n = static_cast<std::uint16_t>(sample);
-    out.sound += static_cast<char>(n & 0xff), out.sound += static_cast<char>(n >> 8);
+  out.choices = pick->choices, out.rate = sound->rate, out.sound = bytes_of(sound->samples);
+  return out;
+}
+
+Reader::Read<const VoiceBanks*> Reader::banks() {
+  if (!talks_->banks) {
+    game_.install.keep_rows();  // each recording is looked for in several places
+    auto read = VoiceBanks::open(game_.install);
+    if (!read) return no(read.error());
+    talks_->banks.emplace(std::move(*read));
   }
+  return &*talks_->banks;
+}
+
+Reader::Read<VoicePeople*> Reader::people() {
+  if (!talks_->people) {
+    const auto known = banks();
+    if (!known) return Unexpected{known.error()};
+    const auto spoken = texts(TextBinder::Menus);
+    if (!spoken) return Unexpected{spoken.error()};
+    std::vector<std::int32_t> numbers;
+    for (const Table& t : (*spoken)->tables) {
+      if (is_spoken(t.number)) t.table.each([&](std::int32_t n) { numbers.push_back(n); });
+    }
+    auto found = VoicePeople::open(game_.install, **known, std::move(numbers));
+    if (!found) return no(found.error());
+    talks_->people.emplace(std::move(*found));
+  }
+  return &*talks_->people;
+}
+
+messages::Answer Reader::reply(const messages::Speakers& question) {
+  static_assert(kVoicesOfOne == kTalksOfOne);
+  const auto found = people();
+  if (!found) return messages::Fault{question.id, found.error()};
+  if (!talks_->unread_maps) {
+    const TalkingBodies all = talking_bodies(files());
+    (*found)->stand(all.bodies);
+    talks_->unread_maps = all.unread;
+  }
+  messages::SpeakersFound out;
+  out.id = question.id, out.unread = *talks_->unread_maps;
+  for (const VoiceBanks::Bank& b : talks_->banks->banks()) out.unread += b.why.has_value();
+  const auto some = [&out](const auto& all) {
+    out.more = out.more || all.size() > messages::kMostBodies;
+    return std::vector(all.begin(), all.begin() + static_cast<std::ptrdiff_t>(std::min(all.size(), messages::kMostBodies)));
+  };
+  for (const VoicePeople::Person& p : (*found)->people()) {
+    if (out.speakers.size() == messages::kMostSpeakers || p.count > messages::kMostSayingsOfOne) {
+      out.more = true;
+      continue;
+    }
+    out.speakers.push_back({p.key, p.count, p.fitting, some(p.rows), some(p.talks)});
+  }
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Says& question) {
+  const auto found = people();
+  if (!found) return messages::Fault{question.id, found.error()};
+  messages::SaysFound out;
+  out.id = question.id, out.language = std::string(kLanguage);
+  const VoicePeople::Person* const p = (*found)->find(question.key);
+  if (p == nullptr || p->count > messages::kMostSayingsOfOne) return out;
+  out.total = p->count;
+  const auto spoken = texts(TextBinder::Menus);
+  if (!spoken) return messages::Fault{question.id, spoken.error()};
+  std::size_t bytes = 0;
+  const auto theirs = (*found)->sayings(*p);
+  for (std::size_t i = question.from; i < theirs.size() && out.sayings.size() < question.count; ++i) {
+    const VoicePeople::Saying& s = theirs[i];
+    std::string words;
+    for (const std::int32_t table : kSpokenTables) {  // the game's own first
+      for (const Table& t : (*spoken)->tables) {
+        if (words.empty() && t.number == table) words = t.table.text(s.voice).value_or("");
+      }
+    }
+    if (bytes + words.size() > messages::kMostAnswered) break;
+    bytes += words.size();
+    out.sayings.push_back({s.voice, s.which, s.millis, s.sure, std::move(words)});
+  }
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Sound& question) {
+  messages::SoundFound out;
+  out.id = question.id;
+  const auto known = banks();
+  if (!known) return messages::Fault{question.id, known.error()};
+  const auto plays = (*known)->played(question.voice);
+  if (!plays || question.which >= plays->size()) return out;
+  const auto sound = one_sound(game_.install, **known, (*plays)[question.which]);
+  if (!sound && sound.error().kind == FaultKind::NotFound) return out;
+  if (!sound) return messages::Fault{question.id, word(sound.error().kind)};
+  if (sound->rate > messages::kMostRate || sound->samples.size() > messages::kMostSamples) {
+    return messages::Fault{question.id, Outcome::TooLarge};
+  }
+  out.rate = sound->rate, out.total = static_cast<std::uint32_t>(sound->samples.size());
+  const std::span<const std::int16_t> all(sound->samples);
+  const std::size_t from = std::min<std::size_t>(question.from, all.size());
+  out.sound = bytes_of(all.subspan(from, std::min<std::size_t>(all.size() - from, messages::kMostSamplesAtOnce)));
   return out;
 }
 

@@ -1,6 +1,7 @@
 #pragma once
 // Whose talk is which, and where its script lies: the talk's number out of a map's placement file, by the body, and the
 // script by that number out of the maps' binders of them. Used by one thread; what was found stays known.
+#include <compare>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -62,6 +63,19 @@ class TalkScripts {
   std::optional<One> one_;
   std::optional<Fault> unread_;  // why the script last asked for isn't kept
 };
+
+// Somebody who stands on a map and has a talk.
+struct TalkingBody {
+  std::uint32_t talk = 0;
+  std::int32_t row = 0;  // of the table of characters, as the map has it
+  friend auto operator<=>(const TalkingBody&, const TalkingBody&) = default;
+};
+struct TalkingBodies {
+  std::vector<TalkingBody> bodies;  // rising, each pair once, however many maps have it
+  std::uint32_t maps = 0, unread = 0;  // placement files that were read, and that could not be
+};
+// Of every map there is: call Install::keep_rows() first, for it looks up 32,216 paths.
+[[nodiscard]] TalkingBodies talking_bodies(const GameFiles& files);
 
 class Standing {
  public:

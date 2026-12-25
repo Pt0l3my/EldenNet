@@ -125,8 +125,8 @@ def log_of(report):
     return open(at, encoding="utf-8").read() if os.path.exists(at) else ""
 
 
-def text_table(texts):
-    """A text table: one run of numbers from 100 on, each with its text."""
+def text_table(texts, first=100):
+    """A text table: one run of numbers from the first on, each with its text."""
     head = 0x28 + 16
     out, at = b"", head + 8 * len(texts)
     places = b""
@@ -135,7 +135,7 @@ def text_table(texts):
         out += t.encode("utf-16-le") + b"\0\0"
     size = head + len(places) + len(out)
     return (struct.pack("<BBBBIBBHIII", 0, 0, 2, 0, size, 1, 0xFF, 0, 1, len(texts), 0xFF) + struct.pack("<QQ", head, 0)
-            + struct.pack("<IiiI", 0, 100, 99 + len(texts), 0) + places + out)
+            + struct.pack("<IiiI", 0, first, first - 1 + len(texts), 0) + places + out)
 
 
 def binder(files):

@@ -352,6 +352,87 @@ VoiceFound voice_of(Fields& f) {
 }
 
 // The images' names, a line each: none has a control character of its own.
+// A list of numbers above 0, each more than the one before, from `at` on, which moves past it.
+template <class T>
+bool read_rising(std::string_view body, std::size_t& at, std::uint32_t length, std::vector<T>& out) {
+  if (length > kMostBodies || body.size() - at < std::size_t{length} * 4) return false;
+  out.reserve(length);
+  for (std::uint32_t i = 0; i < length; ++i, at += 4) {
+    const std::int32_t n = number_at(body, at);
+    if (n <= (out.empty() ? 0 : static_cast<std::int32_t>(out.back()))) return false;
+    out.push_back(static_cast<T>(n));
+  }
+  return true;
+}
+// Each speaker: the key, the two counts, how many rows and, in the upper half of the same number, how many talks; then these.
+constexpr std::size_t kSpeakerBytes = 16;
+std::optional<Broken> read_speakers(std::string_view body, std::vector<SpeakersFound::Speaker>& speakers) {
+  for (std::size_t at = 0; at < body.size();) {
+    if (body.size() - at < kSpeakerBytes || speakers.size() == kMostSpeakers) return Broken::BodyLength;
+    SpeakersFound::Speaker s{word_at(body, at), word_at(body, at + 4), word_at(body, at + 8), {}, {}};
+    const std::uint32_t lengths = word_at(body, at + 12);
+    at += kSpeakerBytes;
+    if (!speakers.empty() && s.key <= speakers.back().key) return Broken::Body;
+    if (s.recordings == 0 || s.recordings > kMostSayingsOfOne || s.fitting > s.recordings) return Broken::Body;
+    if (!read_rising(body, at, lengths & 0xffff, s.rows) || !read_rising(body, at, lengths >> 16, s.talks)) return Broken::Body;
+    speakers.push_back(std::move(s));
+  }
+  return std::nullopt;
+}
+std::string speakers_of(const std::vector<SpeakersFound::Speaker>& speakers) {
+  std::string out;
+  const auto add = [&out](std::uint32_t n) { add_number(out, static_cast<std::int32_t>(n)); };
+  for (const auto& s : speakers) {
+    add(s.key), add(s.recordings), add(s.fitting);
+    add(static_cast<std::uint32_t>(s.rows.size() | s.talks.size() << 16));
+    for (const std::int32_t row : s.rows) add_number(out, row);
+    for (const std::uint32_t talk : s.talks) add(talk);
+  }
+  return out;
+}
+
+bool is_language(std::string_view word) noexcept {
+  return word.size() == 5 && std::all_of(word.begin(), word.end(), [](char c) { return c >= 'a' && c <= 'z'; });
+}
+
+// Each saying in the head, with how many bytes of the body are its words, one after the other.
+SaysFound says_of(Fields& f, std::string_view body, std::optional<Broken>& wrong) {
+  SaysFound a;
+  a.id = f.number("id", 1);
+  a.total = f.number("total", 0, kMostSayingsOfOne);
+  a.language = std::string(f.word("language"));
+  if (!is_language(a.language)) f.wrong(Broken::Word);
+  std::size_t at = 0;
+  if (const json* const sayings = f.up_to(f.next("sayings"), kMostSayings); sayings != nullptr) {
+    for (const json& one : *sayings) {
+      if (!one.is_array() || one.size() != 5 || !one[3].is_boolean()) {
+        f.wrong(Broken::Fields);
+        break;
+      }
+      SaysFound::Saying s;
+      s.voice = static_cast<std::int32_t>(f.whole(&one[0], 1, kMostRow));
+      s.which = f.whole(&one[1], 0, kMostWhich - 1);
+      s.millis = f.whole(&one[2], 1, kMostMillis);
+      s.sure = one[3].get<bool>();
+      const std::size_t bytes = f.whole(&one[4], 0, static_cast<std::uint32_t>(kMostAnswered));
+      if (!a.sayings.empty()) {
+        const SaysFound::Saying& last = a.sayings.back();
+        if (std::pair(s.voice, s.which) <= std::pair(last.voice, last.which)) f.wrong(Broken::Range);
+      }
+      if (bytes > body.size() - at) {
+        wrong = Broken::BodyLength;
+        break;
+      }
+      s.words = std::string(body.substr(at, bytes)), at += bytes;
+      if (!proto::valid_utf8(s.words)) wrong = Broken::Body;
+      a.sayings.push_back(std::move(s));
+    }
+  }
+  if (a.sayings.size() > a.total) f.wrong(Broken::Range);
+  if (!wrong && at != body.size()) wrong = Broken::BodyLength;
+  return a;
+}
+
 std::optional<Broken> read_names(std::string_view body, std::vector<PackFound::Image>& images) {
   if (!proto::valid_utf8(body)) return Broken::Body;
   for (PackFound::Image& image : images) {
@@ -458,6 +539,23 @@ proto::Expected<Question, Broken> read_question(std::string_view head, std::stri
     q.nth = f.number("nth");
     const auto wrong = read_sheet(body, q.sheet);
     return finished<Voice, Question>(f, std::move(q), wrong);
+  }
+  if (word == "speakers") return finished<Speakers, Question>(f, Speakers{f.number("id", 1)}, none(body));
+  if (word == "says") {
+    Says q;
+    q.id = f.number("id", 1);
+    q.key = f.number("key");
+    q.from = f.number("from", 0, kMostSayingsOfOne - 1);
+    q.count = f.number("count", 1, kMostSayings);
+    return finished<Says, Question>(f, q, none(body));
+  }
+  if (word == "sound") {
+    Sound q;
+    q.id = f.number("id", 1);
+    q.voice = static_cast<std::int32_t>(f.number("voice", 1, kMostRow));
+    q.which = f.number("which", 0, kMostWhich - 1);
+    q.from = f.number("from", 0, kMostSamples - 1);
+    return finished<Sound, Question>(f, q, none(body));
   }
   return Unexpected{Broken::Word};
 }
@@ -595,6 +693,31 @@ proto::Expected<Answer, Broken> read_answer(std::string_view head, std::string_v
     a.sound = std::string(body);
     return finished<VoiceFound, Answer>(f, std::move(a), wrong);
   }
+  if (word == "speakers") {
+    SpeakersFound a;
+    a.id = f.number("id", 1);
+    a.unread = f.number("unread");
+    a.more = f.flag("more");
+    const auto wrong = read_speakers(body, a.speakers);
+    return finished<SpeakersFound, Answer>(f, std::move(a), wrong);
+  }
+  if (word == "says") {
+    std::optional<Broken> wrong;
+    SaysFound a = says_of(f, body, wrong);
+    return finished<SaysFound, Answer>(f, std::move(a), wrong);
+  }
+  if (word == "sound") {
+    SoundFound a;
+    a.id = f.number("id", 1);
+    a.rate = f.number("rate", 0, kMostRate);
+    a.total = f.number("total", 0, kMostSamples);
+    if ((a.rate == 0) != (a.total == 0)) f.wrong(Broken::Range);
+    std::optional<Broken> wrong;
+    const std::size_t samples = body.size() / 2;
+    if (body.size() % 2 != 0 || samples > kMostSamplesAtOnce || samples > a.total) wrong = Broken::BodyLength;
+    a.sound = std::string(body);
+    return finished<SoundFound, Answer>(f, std::move(a), wrong);
+  }
   if (word == "fault") {
     Fault a;
     a.id = f.number("id");
@@ -641,6 +764,12 @@ std::string bytes_of(const Question& question) {
           sheet.reserve(q.sheet.size() * kSheetRowBytes);
           for (const auto& r : q.sheet) add_number(sheet, r.row), add_number(sheet, r.voices[0]), add_number(sheet, r.voices[1]);
           return with_lengths({{"t", "voice"}, {"id", q.id}, {"talks", q.talks}, {"nth", q.nth}}, sheet);
+        } else if constexpr (std::is_same_v<Q, Speakers>) {
+          return with_lengths({{"t", "speakers"}, {"id", q.id}}, {});
+        } else if constexpr (std::is_same_v<Q, Says>) {
+          return with_lengths({{"t", "says"}, {"id", q.id}, {"key", q.key}, {"from", q.from}, {"count", q.count}}, {});
+        } else if constexpr (std::is_same_v<Q, Sound>) {
+          return with_lengths({{"t", "sound"}, {"id", q.id}, {"voice", q.voice}, {"which", q.which}, {"from", q.from}}, {});
         } else {
           static_assert(std::is_same_v<Q, Image>);
           return with_lengths({{"t", "image"}, {"id", q.id}, {"kind", name_of(kPictures, q.kind)},
@@ -709,6 +838,20 @@ std::string bytes_of(const Answer& answer) {
           for (const auto& p : a.parts) parts.push_back(json::array({p.row, p.which, p.sure}));
           return with_lengths({{"t", "voice"}, {"id", a.id}, {"scripts", a.scripts}, {"rows", a.rows},
                                {"parts", std::move(parts)}, {"choices", a.choices}, {"rate", a.rate}}, a.sound);
+        } else if constexpr (std::is_same_v<A, SpeakersFound>) {
+          return with_lengths({{"t", "speakers"}, {"id", a.id}, {"unread", a.unread}, {"more", a.more}},
+                              speakers_of(a.speakers));
+        } else if constexpr (std::is_same_v<A, SaysFound>) {
+          json sayings = json::array();
+          std::string words;
+          for (const auto& s : a.sayings) {
+            sayings.push_back(json::array({s.voice, s.which, s.millis, s.sure, s.words.size()}));
+            words += s.words;
+          }
+          return with_lengths({{"t", "says"}, {"id", a.id}, {"total", a.total}, {"language", a.language},
+                               {"sayings", std::move(sayings)}}, words);
+        } else if constexpr (std::is_same_v<A, SoundFound>) {
+          return with_lengths({{"t", "sound"}, {"id", a.id}, {"rate", a.rate}, {"total", a.total}}, a.sound);
         } else {
           static_assert(std::is_same_v<A, Fault>);
           return with_lengths({{"t", "fault"}, {"id", a.id}, {"why", to_string(a.why)}}, {});

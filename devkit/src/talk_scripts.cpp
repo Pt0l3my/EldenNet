@@ -189,4 +189,25 @@ proto::Expected<std::optional<std::uint32_t>, Fault> Standing::talk_of(const Gam
   return std::optional<std::uint32_t>();
 }
 
+TalkingBodies talking_bodies(const GameFiles& files) {
+  TalkingBodies out;
+  std::set<TalkingBody> all;
+  for (const MapId map : every_map()) {
+    const auto bytes = files.read(placement_path(map));
+    if (!bytes && bytes.error().kind == FaultKind::NotFound) continue;
+    const auto placement = bytes ? read_placement(*bytes) : proto::Expected<Placement, Fault>(proto::Unexpected{bytes.error()});
+    if (!placement) {
+      ++out.unread;
+      continue;
+    }
+    ++out.maps;
+    for (const Placement::Part& p : placement->parts) {
+      if (p.type != kCharacter || !p.character || p.character->talk <= 0) continue;
+      all.insert({static_cast<std::uint32_t>(p.character->talk), p.character->row});
+    }
+  }
+  out.bodies.assign(all.begin(), all.end());
+  return out;
+}
+
 }  // namespace en::dk

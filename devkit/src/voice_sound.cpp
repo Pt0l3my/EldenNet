@@ -110,6 +110,15 @@ Mode mode_of(std::span<const std::byte> packet, const SetUp& set_up, unsigned wi
 
 }  // namespace
 
+namespace {
+proto::Expected<VoiceSound, Fault> sound_at(const Install& game, const VoiceBanks::Place& place, const Recording& head) {
+  if (place.bytes > kLargest) return proto::Unexpected{Fault{FaultKind::TooLarge, 0, place.bytes, kLargest}};
+  const auto bytes = game.read_piece(place.entry, place.at, place.bytes);
+  if (!bytes) return proto::Unexpected{bytes.error()};
+  return decode_recording(*bytes, head);
+}
+}  // namespace
+
 proto::Expected<VoiceSound, Fault> decode_recording(std::span<const std::byte> whole, const Recording& r) {
   const auto packets = split_recording(whole, r);
   if (!packets) return proto::Unexpected{packets.error()};
@@ -167,18 +176,21 @@ proto::Expected<VoiceSound, Fault> decode_recording(std::span<const std::byte> w
   return out;
 }
 
+proto::Expected<VoiceSound, Fault> one_sound(const Install& game, const VoiceBanks& banks, std::uint32_t recording) {
+  const auto place = banks.place(game, banks.recordings()[recording]);
+  if (!place) return proto::Unexpected{place.error()};
+  const auto head = VoiceBanks::head(game, *place);
+  if (!head) return malformed();
+  return sound_at(game, *place, *head);
+}
+
 proto::Expected<VoiceSound, Fault> voice_sound(const Install& game, const VoicePick& pick) {
   if (pick.parts.empty()) return malformed();
   VoiceSound out{pick.parts.front().head.rate, {}};
   const auto pause = static_cast<std::size_t>(kVoicePause * out.rate);
   for (const VoicePick::Part& part : pick.parts) {
     if (part.head.rate != out.rate) return malformed(0, part.head.rate);
-    if (part.place.bytes > kLargest) {
-      return proto::Unexpected{Fault{FaultKind::TooLarge, 0, part.place.bytes, kLargest}};
-    }
-    const auto bytes = game.read_piece(part.place.entry, part.place.at, part.place.bytes);
-    if (!bytes) return proto::Unexpected{bytes.error()};
-    const auto one = decode_recording(*bytes, part.head);
+    const auto one = sound_at(game, part.place, part.head);
     if (!one) return proto::Unexpected{one.error()};
     if (!out.samples.empty()) out.samples.resize(out.samples.size() + pause);
     out.samples.insert(out.samples.end(), one->samples.begin(), one->samples.end());

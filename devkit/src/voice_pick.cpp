@@ -9,7 +9,6 @@
 namespace en::dk {
 namespace {
 
-constexpr std::size_t kStart = 1024;    // of a recording, for its head
 constexpr std::size_t kMostJoined = 64;  // samples of several recordings that `nth` may ask for
 
 using Part = VoicePick::Part;
@@ -55,9 +54,7 @@ proto::Expected<VoicePick, Fault> pick_voice(const Install& game, const VoiceBan
         auto place = banks.place(game, banks.recordings()[r]);
         if (!place && place.error().kind == FaultKind::NotFound) continue;
         if (!place) return proto::Unexpected{place.error()};
-        const auto start = game.read_piece(place->entry, place->at, std::min<std::uint64_t>(place->bytes, kStart));
-        if (!start) continue;
-        const auto head = read_recording(*start, place->bytes);
+        const auto head = VoiceBanks::head(game, *place);
         if (!head || head->channels != 1 || !head->vorbis) continue;
         if (head->seconds() < kShortestPart || head->seconds() > wish.most) continue;
         all.push_back({.row = static_cast<std::uint32_t>(i), .which = which, .alone = plays->size() == 1, .recording = r,
