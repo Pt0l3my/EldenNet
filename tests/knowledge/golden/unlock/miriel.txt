@@ -31,6 +31,9 @@ known topic rumour s0 text lore.beasts.the_dead.risen
     stir.
 known topic rumour s0 text lore.beasts.the_dead.risen#shades
     Pale shades linger where people died, murmuring. They answer no one and harm no one.
+known topic rumour s0 text lore.beasts.the_dead.risen#rotting
+    Not all of the walking dead are bones. Rotting corpses drift about graves and old battlefields in crowds, slow and
+    dull, and are dangerous by their number.
 known topic rumour s0 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 known topic rumour s0 text lore.customs.burial.rites#heroes
@@ -383,12 +386,21 @@ known topic fact s0 text lore.beasts.horrors.star_beasts
 known topic fact s0 text lore.beasts.horrors.creeping_hands
     About Caria Manor, and in other lonely places, great severed hands go about on their own fingers. The small ones
     come in numbers, and the largest could hold a man.
+known topic fact s0 text lore.beasts.horrors.tree_wardens
+    By many of the minor Erdtrees stands a huge, headless thing like a walking tree stump, with a great staff. It
+    strikes down whoever comes to the tree. Fire hurts it most.
+known topic fact s0 text lore.beasts.horrors.tree_wardens#why
+    The guards of the minor Erdtrees are called avatars. They came up when the Elden Ring was shattered, to protect the
+    Erdtree's young.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows
     Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
     Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#tubes
     Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow.
+known topic fact s0 text lore.beasts.vermin.pests
+    Pale creatures like prawns as tall as a man crawl about the lands touched by the scarlet rot, with spears in their
+    many arms. They make those spears themselves, so they are no mere beasts.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs
@@ -503,6 +515,12 @@ known topic fact s0 text lore.history.shattering.sieges
     could take the city, and treachery is spoken of.
 known topic fact s0 text lore.history.shattering.sieges#second
     When a second host came against Leyndell, a defender known as the Fell Omen killed its champions, and the city held.
+known topic fact s0 text lore.peoples.albinaurics.made_folk#archers
+    The older kind of albinauric are feared as archers, who strike from very far off. Some of the women among them ride
+    great wolves.
+known topic fact s0 text lore.peoples.ancients.stone_lords
+    There are a few very tall people with skin of stone, pale or dark, of an ancient race. They are said to have come to
+    life when a star fell, long ago. Their sorcery pulls at the weight of things.
 known topic fact s0 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 known topic fact s0 text lore.peoples.homelands.this_land
@@ -519,6 +537,9 @@ known topic fact s0 text lore.peoples.misbegotten.servants
     The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
 known topic fact s0 text lore.peoples.misbegotten.servants#punishment
     The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic fact s0 text lore.peoples.soldiery.banished
+    Banished knights lost their homes by ill luck or by their own misdeeds, and were sent to the edges of the land. They
+    fight as well as any knight alive, and serve whoever will have them.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk
     The academy trains sorcerers, and its gates are shut to strangers.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
@@ -531,6 +552,9 @@ known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
     at anything.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#cuckoos
     The academy's soldiers are called Cuckoos. In the war they answered to nobody for what they did in Liurnia.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#battlemages
+    When the academy shut its gates in the war, only its battlemages went out. Their sorceries are made for fighting:
+    one goes off like a cannon, another falls like a great hammer.
 known topic fact s0 text lore.peoples.sorcerers.crystal_folk
     Crystalians are people of living crystal, few and silent, met in caves and mines. A blade slides off them, and a
     hammer cracks them.

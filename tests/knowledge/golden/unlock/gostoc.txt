@@ -30,6 +30,8 @@ known topic fact s0 text lore.beasts.wolves_and_hounds.wolves
     Wolves hunt in packs across the open country, and will run down a lone traveller.
 known topic fact s0 text lore.beasts.wolves_and_hounds.wolves#strays
     Stray hounds, lean and half mad, are as dangerous as wolves and less wary of people.
+known topic fact s0 text lore.beasts.wolves_and_hounds.lions
+    Old lions are kept to guard castles and forts, with a blade bound to one paw. They are quicker than they look.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs
@@ -171,6 +173,9 @@ known topic fact s0 text lore.peoples.homelands.this_land#lie
     the capital. Caelid lies east.
 known topic fact s0 text lore.peoples.homelands.this_land#over_sea
     There are other lands over the sea, and whoever comes from them is an outlander here.
+known topic fact s0 text lore.peoples.nobles.wandering#pages
+    Pages serve the nobles, hooded and plain so that nobody looks at them twice. They keep danger from their masters
+    with a thin sword and a crossbow.
 known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
@@ -181,6 +186,12 @@ known topic fact s0 text lore.peoples.soldiery.kaiden
 known topic fact s0 text lore.peoples.soldiery.helmed
     There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
     fight is near.
+known topic fact s0 text lore.peoples.soldiery.banished
+    Banished knights lost their homes by ill luck or by their own misdeeds, and were sent to the edges of the land. They
+    fight as well as any knight alive, and serve whoever will have them.
+known topic fact s0 text lore.peoples.soldiery.militia
+    The vulgar militia are small people, scorned for it, who took up arms to earn a living. They watch over old
+    battlefields and forbidden ground, lie in wait, and cut with jagged blades.
 known topic fact s0 text lore.places.limgrave.roads
     One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.limgrave.roads#lie
@@ -322,6 +333,12 @@ known topic rumour s0 text lore.beasts.horrors.iron_women
 known topic rumour s0 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
+known topic rumour s0 text lore.beasts.horrors.tree_wardens
+    By many of the minor Erdtrees stands a huge, headless thing like a walking tree stump, with a great staff. It
+    strikes down whoever comes to the tree. Fire hurts it most.
+known topic rumour s0 text lore.beasts.horrors.poison_flowers
+    Great flowers that feed on flesh grow in ruins and wet woods, with small ones creeping about them. They scatter a
+    poison dust, and fire is the best thing against them.
 known topic rumour s0 text lore.beasts.shore_and_marsh.shallows
     Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close.
 known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#octopus
@@ -333,6 +350,9 @@ known topic rumour s0 text lore.beasts.the_dead.risen
     stir.
 known topic rumour s0 text lore.beasts.the_dead.risen#shades
     Pale shades linger where people died, murmuring. They answer no one and harm no one.
+known topic rumour s0 text lore.beasts.the_dead.risen#rotting
+    Not all of the walking dead are bones. Rotting corpses drift about graves and old battlefields in crowds, slow and
+    dull, and are dangerous by their number.
 known topic rumour s0 text lore.beasts.vermin.scarabs
     Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when caught.
 known topic rumour s0 text lore.customs.burial.rites#watchdogs

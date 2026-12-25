@@ -41,3 +41,11 @@ inside  = "You are an albinauric: one of a people made by hand, not born. The ol
   topics  = ["albinaurics' haven", "promised land", "what albinaurics seek"]
   text    = "Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it."
   inside  = "Your people tell of a haven raised far off for those the Erdtree never blessed, and seek it."
+
+  # B99: the archers, as others know them.
+  [[entry.part]]
+  id      = "archers"
+  audience = ["kind:warrior", "kind:learned", "kind:hunter~rumour", "kind:traveller~rumour"]
+  topics  = ["albinauric archer", "archer on a wolf", "woman on a wolf", "rides a wolf", "wolf rider"]
+  text    = "The older kind of albinauric are feared as archers, who strike from very far off. Some of the women among them ride great wolves."
+  inside  = "The older kind of your people are feared as archers, who strike from very far off. Some of the women among them ride great wolves."

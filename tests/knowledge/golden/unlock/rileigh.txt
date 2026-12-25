@@ -13,6 +13,9 @@ known topic rumour s0 text lore.beasts.horrors.stone_gargoyles
 known topic rumour s0 text lore.beasts.horrors.tree_serpents
     Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
     sores.
+known topic rumour s0 text lore.beasts.vermin.pests
+    Pale creatures like prawns as tall as a man crawl about the lands touched by the scarlet rot, with spears in their
+    many arms. They make those spears themselves, so they are no mere beasts.
 known topic rumour s0 text lore.figures.as_found.tanith
     The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
     silent knight beside her.
@@ -24,6 +27,9 @@ known topic rumour s0 text lore.history.shattering.sieges
     could take the city, and treachery is spoken of.
 known topic rumour s0 text lore.history.shattering.sieges#second
     When a second host came against Leyndell, a defender known as the Fell Omen killed its champions, and the city held.
+known topic rumour s0 text lore.peoples.ancients.stone_lords
+    There are a few very tall people with skin of stone, pale or dark, of an ancient race. They are said to have come to
+    life when a star fell, long ago. Their sorcery pulls at the weight of things.
 known topic rumour s0 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 known topic rumour s0 text lore.peoples.invaders.bloody_fingers#hunters
@@ -33,12 +39,18 @@ known topic rumour s0 text lore.peoples.invaders.bloody_fingers#lord
     in it.
 known topic rumour s0 text lore.peoples.invaders.bloody_fingers#nobles
     Hooded nobles serve the lord of blood as well. They spring up out of a stain of blood on the ground.
+known topic rumour s0 text lore.peoples.merchants.bell_hunter
+    Someone hunts merchants for their bells. He comes by night to huts that stand alone: a huge man in armour, whose
+    sword strikes from farther off than any sword should.
 known topic rumour s0 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
 known topic rumour s0 text lore.peoples.recusants.hunters_of_kin#letters
     It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
     done.
+known topic rumour s0 text lore.peoples.soldiery.militia
+    The vulgar militia are small people, scorned for it, who took up arms to earn a living. They watch over old
+    battlefields and forbidden ground, lie in wait, and cut with jagged blades.
 known topic rumour s0 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 known topic rumour s0 text lore.places.gelmir.mountain#war
@@ -143,8 +155,16 @@ known topic rumour s0 text lore.things.keys_and_tokens.remembrances
     draw its power out.
 known topic fact s0 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
+known topic fact s0 text lore.beasts.horrors.tree_wardens
+    By many of the minor Erdtrees stands a huge, headless thing like a walking tree stump, with a great staff. It
+    strikes down whoever comes to the tree. Fire hurts it most.
+known topic fact s0 text lore.beasts.horrors.poison_flowers
+    Great flowers that feed on flesh grow in ruins and wet woods, with small ones creeping about them. They scatter a
+    poison dust, and fire is the best thing against them.
 known topic fact s0 text lore.beasts.vermin.scarabs
     Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when caught.
+known topic fact s0 text lore.beasts.wolves_and_hounds.lions
+    Old lions are kept to guard castles and forts, with a blade bound to one paw. They are quicker than they look.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs

@@ -360,7 +360,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                     e.id == "lore.figures.carian.rennala" || e.id == "lore.places.limgrave.castle";
     // Sheet B75, the middle and the late hours: two entries with a line or two more, and one that closes in time.
     const bool b75 = e.id == "lore.powers.ring_and_runes.ring" || e.id == "lore.things.crafts.smithing";
-    const char* sheet = b75   ? "B75-the-middle-hours"
+    // Sheet B99: the foes that everyone meets and nobody had words for.
+    const bool b99 = e.id == "lore.beasts.horrors.tree_wardens" || e.id == "lore.beasts.horrors.poison_flowers" ||
+                     e.id == "lore.beasts.vermin.pests" || e.id == "lore.beasts.wolves_and_hounds.lions" ||
+                     e.id == "lore.peoples.ancients.stone_lords" || e.id == "lore.peoples.soldiery.banished" ||
+                     e.id == "lore.peoples.soldiery.militia" || e.id == "lore.peoples.merchants.bell_hunter";
+    const char* sheet = b99   ? "B99-what-else-walks-the-land"
+                        : b75 ? "B75-the-middle-hours"
                         : a1  ? "A1-the-late-state-audit"
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
@@ -432,10 +438,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   CHECK(ids == std::vector<std::string>{
                    "lore.beasts.bears.bears", "lore.beasts.birds.birds", "lore.beasts.dragons.dragons",
                    "lore.beasts.grazers.herds", "lore.beasts.horrors.basilisks", "lore.beasts.horrors.deathbirds", "lore.beasts.horrors.iron_women", "lore.beasts.horrors.star_beasts", "lore.beasts.horrors.stone_gargoyles", "lore.beasts.horrors.tree_serpents", "lore.beasts.horrors.worm_faces", "lore.beasts.horrors.creeping_hands",
-                   "lore.beasts.horrors.revenants", "lore.beasts.shore_and_marsh.shallows",
+                   "lore.beasts.horrors.revenants", "lore.beasts.horrors.tree_wardens",
+                   "lore.beasts.horrors.poison_flowers", "lore.beasts.shore_and_marsh.shallows",
                    "lore.beasts.spirit_beasts.spirits", "lore.beasts.the_dead.risen", "lore.beasts.vermin.vermin",
-                   "lore.beasts.vermin.scarabs",
-                   "lore.beasts.wolves_and_hounds.wolves", "lore.customs.burial.rites", "lore.customs.daily.food", "lore.customs.daily.getting_by", "lore.customs.daily.painters",
+                   "lore.beasts.vermin.scarabs", "lore.beasts.vermin.pests",
+                   "lore.beasts.wolves_and_hounds.wolves", "lore.beasts.wolves_and_hounds.lions", "lore.customs.burial.rites", "lore.customs.daily.food", "lore.customs.daily.getting_by", "lore.customs.daily.painters",
                    "lore.customs.faith.churches", "lore.customs.faith.saint_trina",
                    "lore.customs.faith.oracle_envoys", "lore.customs.faith.pipers", "lore.customs.law.gaols", "lore.customs.oaths.signs",
                    "lore.customs.roads.night_roads",
@@ -473,18 +480,19 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.history.shattering.war", "lore.history.shattering.caelid_battle",
                    "lore.history.shattering.malenias_march", "lore.history.shattering.sieges",
                    "lore.peoples.albinaurics.made_folk", "lore.peoples.ancients.night_folk", "lore.peoples.ancients.night_tale",
-                   "lore.peoples.ancients.clay_priests",
+                   "lore.peoples.ancients.clay_priests", "lore.peoples.ancients.stone_lords",
                    "lore.peoples.clergy.fire_monks", "lore.peoples.clergy.perfumers", "lore.peoples.clergy.godskins", "lore.peoples.clergy.pale_skins",
                    "lore.peoples.commoners.folk", "lore.peoples.demi_humans.packs", "lore.peoples.giants.trolls",
                    "lore.peoples.homelands.land_of_reeds", "lore.peoples.homelands.badlands",
                    "lore.peoples.homelands.numen", "lore.peoples.homelands.this_land", "lore.peoples.homelands.eochaid",
                    "lore.peoples.invaders.bloody_fingers", "lore.peoples.jars.living_jars",
-                   "lore.peoples.merchants.road_traders",
+                   "lore.peoples.merchants.road_traders", "lore.peoples.merchants.bell_hunter",
                    "lore.peoples.misbegotten.servants", "lore.peoples.nobles.wandering",
                    "lore.peoples.nobles.hoslow",
                    "lore.peoples.omens.horned",
                    "lore.peoples.recusants.hunters_of_kin", "lore.peoples.soldiery.hosts",
                    "lore.peoples.soldiery.kaiden", "lore.peoples.soldiery.helmed",
+                   "lore.peoples.soldiery.banished", "lore.peoples.soldiery.militia",
                    "lore.peoples.sorcerers.academy_folk", "lore.peoples.sorcerers.crystal_folk",
                    "lore.peoples.sorcerers.joined", "lore.places.altus.plateau",
                    "lore.places.altus.shaded_castle",

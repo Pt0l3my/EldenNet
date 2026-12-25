@@ -64,3 +64,16 @@ content = "base"
 drafted = "assisted"
 review  = "B50-the-wider-world"
 text    = "The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told of it, and went down there to look for a revelation."
+
+# B99: the tall folk of stone.
+[[entry]]
+id      = "lore.peoples.ancients.stone_lords"
+audience = ["kind:learned", "kind:sorcery", "kind:warrior~rumour", "kind:traveller~rumour", "kind:tarnished~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["alabaster lord", "onyx lord", "skin of stone", "man of stone", "stone man", "tall man with grey skin"]
+src     = ["lore-note:peoples.ancients.stone_lords"]
+content = "base"
+drafted = "assisted"
+review  = "B99-what-else-walks-the-land"
+text    = "There are a few very tall people with skin of stone, pale or dark, of an ancient race. They are said to have come to life when a star fell, long ago. Their sorcery pulls at the weight of things."

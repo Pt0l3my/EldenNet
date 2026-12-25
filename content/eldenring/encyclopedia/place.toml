@@ -52,7 +52,7 @@ title = "The Swamp of Aeonia"
 themes = ["rot", "danger"]
 regions = ["caelid"]
 entries = ["lore.places.caelid.swamp"]
-see = ["place.caelid", "place.sellia_town_of_sorcery", "power.scarlet_rot", "material.butterflies", "person.oneil"]
+see = ["place.caelid", "place.sellia_town_of_sorcery", "power.scarlet_rot", "material.butterflies", "person.oneil", "beast.pests"]
 opens = "start"
 
 [[record]]
