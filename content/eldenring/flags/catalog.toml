@@ -1332,6 +1332,16 @@ spoiler = 3
 note = "The half-wolf shut in a stone gaol by his old comrade."
 
 [[flag]]
+alias = "blaidd.let_out"
+id = 1044359260  # LIKELY: his talk through the seal is over, and his body stands in the gaol
+kind = "state"
+ng = "unknown"
+src = ["en-0076", "en-0105", "y1.130"]
+verified = false
+spoiler = 3
+note = "The half-wolf let out of the stone gaol."
+
+[[flag]]
 alias = "blaidd.mad"
 block = "blaidd"
 offset = 17

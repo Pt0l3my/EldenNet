@@ -496,7 +496,7 @@ TEST_CASE("pool persona: those who fight (Lore's S1): a stage's own set served t
   };
   // Each stage that bars the combat keys is no variant; every other stage is one.
   const std::vector<std::pair<std::string_view, std::vector<std::string>>> barred = {
-      {"blaidd", {"imprisoned"}}, {"alexander", {"stuck", "stuck_again"}}, {"patches", {"wounded"}},
+      {"blaidd", {"imprisoned", "let_out"}}, {"alexander", {"stuck", "stuck_again"}}, {"patches", {"wounded"}},
       {"varre", {"maze_beaten"}}, {"d", {"dead"}},
       {"nepheli_loux", {"hold_after_castle", "heartsick", "restored"}},
       {"rogier", {"hold", "mark_sought", "named", "counsel", "sleeping", "asleep"}},
