@@ -276,7 +276,20 @@ en::overlay::floating::Style floating_style(const en::shell::FloatingSettings& f
   return en::overlay::floating::Style{f.size, f.height, f.name};
 }
 
+// What this build does with the game's own talk (O267), for the pages: from debug.game_talk or the test build's own way.
+en::overlay::GameTalk talk_shown(const Shell& s) noexcept {
+  switch (s.settings.behaviour.game_talk) {
+    case en::core::TakenWay::Off: return en::overlay::GameTalk::None;
+    case en::core::TakenWay::Dry: return en::overlay::GameTalk::Tries;
+    case en::core::TakenWay::After:
+    case en::core::TakenWay::Over: return en::overlay::GameTalk::Speaks;
+  }
+  return en::overlay::GameTalk::None;
+}
+
 struct SpaceState {
+  explicit SpaceState(en::overlay::GameTalk talk) : space(en::overlay::described(false, talk).settings) {}
+
   en::overlay::Space space;
   std::map<std::string, en::shell::SettingsEdit> edits;  // every edit of the session, by key
   std::uint64_t changed_ms = 0;                           // the last change, for D14's 300 ms of quiet
@@ -299,7 +312,7 @@ nlohmann::json page_value(const en::shell::SettingsEdit& e) {
 
 SpaceState& space_state(const Shell& s) {
   if (g_space == nullptr) {
-    g_space = new SpaceState();
+    g_space = new SpaceState(talk_shown(s));
     // The values settings.toml gave at Settings (the defaults if it was refused).
     en::overlay::Space& sp = g_space->space;
     for (const en::shell::SettingsEdit& v : en::shell::page_values(s.settings)) {  // the space keeps its own keys alone
@@ -891,6 +904,7 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
                           : banner_path ? GRACEUI_VIEW_GAME
                                         : GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
     options.closed = off_game;
+    options.talk = talk_shown(s);
     // The conversation's surfaces (WHY§364, part C), on the main path alone: at L1 nothing speaks.
     if (!banner_path && !off_game && found.api) {
       options.surfaces = true;

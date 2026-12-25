@@ -52,6 +52,7 @@ bool* feature(core::Features& f, std::string_view key) noexcept {
   if (key == "in_ashes") return &f.in_ashes;
   if (key == "in_stone") return &f.in_stone;
   if (key == "fight_lines") return &f.fight_lines;
+  if (key == "game_talks") return &f.game_talks;
   return nullptr;
 }
 
@@ -556,6 +557,8 @@ core::TakenWay game_talk_of(std::string_view word) noexcept {
   return core::TakenWay::Off;
 }
 
+std::string_view word_of(core::TakenWay way) noexcept { return kGameTalk[static_cast<std::size_t>(way)]; }
+
 LoadedSettings parse_settings(std::string_view text, bool probe_build, core::TakenWay game_talk) {
   LoadedSettings out;
   out.settings.behaviour.game_talk = game_talk;
@@ -674,7 +677,8 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
   core::Behaviour held = b;
   std::vector<std::string> keys;
   for (const char* k : {"chat", "barks", "speak_up", "callout", "memory", "labels", "npc_to_npc", "self_awareness",
-                         "status_awareness", "light_check", "at_graces", "in_doll", "in_ashes", "in_stone", "fight_lines"}) {
+                         "status_awareness", "light_check", "at_graces", "in_doll", "in_ashes", "in_stone", "fight_lines",
+                         "game_talks"}) {
     keys.push_back(std::string("features.") + k);
   }
   for (const char* k : {"range.talk_m", "range.hear_m", "range.fight_m", "pacing.gap_s", "pacing.group_gap_s",

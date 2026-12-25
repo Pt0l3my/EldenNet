@@ -256,7 +256,7 @@ std::optional<en::core::CoreInput::GameLines> lines_tick(Shell& s, const en::cor
     }
 #endif
     const bool in_world = snapshot != nullptr && snapshot->life.screen == en::proto::Screen::InGame;
-    const bool on = s.host == nullptr && in_world && core.behaviour().game_talk != en::core::TakenWay::Off;
+    const bool on = s.host == nullptr && in_world && core.behaviour().talk_way() != en::core::TakenWay::Off;
     out = read_talk(s, snapshot, on, now);
   });
   return out;

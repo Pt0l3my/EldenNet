@@ -545,8 +545,8 @@ TEST_CASE("overlay: the space registered once at connect, for both views, at its
   CHECK(g.space_views == (GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER));
   CHECK(g.space_version == GRACEUI_VERSION_PACK(0, 1, 0));
   CHECK(g.space_increment == std::string(kIncrement));  // 0.2 since the AI pages
-  CHECK(g.space_pages == std::string(space_pages()));
-  CHECK(g.space_settings == std::string(settings_description()));
+  CHECK(g.space_pages == described(false, GameTalk::None).pages);  // a build that leaves the game's own talk alone
+  CHECK(g.space_settings == described(false, GameTalk::None).settings);
   CHECK(std::string(r.view) == "ready");  // the rest as before
 
   // The banner path's: the game's view alone (PAGES §4.4).

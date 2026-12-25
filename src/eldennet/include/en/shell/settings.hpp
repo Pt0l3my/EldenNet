@@ -146,6 +146,7 @@ inline constexpr std::size_t kMaxSettingsBytes = 64u << 10;
                                             core::TakenWay game_talk = core::TakenWay::Off);
 // EN_GAME_TALK's word; Off for any other.
 [[nodiscard]] core::TakenWay game_talk_of(std::string_view word) noexcept;
+[[nodiscard]] std::string_view word_of(core::TakenWay way) noexcept;
 
 // One setting changed from EldenNet's pages (its space's one command path, en-overlay's space.hpp), to be written to
 // settings.toml: a key of a table, `debug.log_level`, and its new value, a boolean, a word or a number.

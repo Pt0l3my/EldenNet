@@ -220,7 +220,7 @@ void Core::run_taken(Mono at, const proto::UiEvent* ui, const proto::LlmEvent* l
   in.snapshot = last_.get();
   in.llm = llm;
   in.ui = ui;
-  in.way = behaviour_.game_talk;
+  in.way = behaviour_.talk_way();
   in.allowed = state_.phase == Phase::InWorld && state_.level >= Level::L3 && out.ai_allowed && !state_.ai_paused &&
                !conversation_.danger() && conversation_.state() == proto::ConvState::Closed &&
                !conversation_.box_open() && !callout_.busy() && !scene_.on();

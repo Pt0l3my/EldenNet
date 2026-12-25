@@ -306,34 +306,44 @@ text    ink.hi        365, 977  178x28   clip1 glyphs 17 "Floating Text names"
 fill    ground.well  1805, 977   50x28   r14 clip1
 stroke  edge         1805, 977   50x28   r14 w1 clip1
 circle  ink.mute     1809, 981   20x20   clip1
-fill    ground.2      340,1056 1540x180  r5 clip1
-stroke  rule          340,1056 1540x180  r5 w1 clip1
-text    gold          365,1076  221x20   clip1 glyphs 21 "Your journey's pictures"
+fill    ground.2      340,1056 1540x130  r5 clip1
+stroke  rule          340,1056 1540x130  r5 w1 clip1
+text    gold          365,1076  192x20   clip1 glyphs 17 "The game's own talks"
 segment ink.mute     1843,1084    4x4    w2 clip1 ^
 segment ink.mute     1847,1084    4x4    r1 w2 clip1 v
-text    ink.mute      365,1101 1375x25   clip1 glyphs 131 "A picture of the game is taken at each step of your journey and kept on this PC, for Characters › Journey. To take none, turn EldenNet's pictures off on GraceUI › "
-text    ink.mute      365,1126  127x25   clip1 glyphs 14 "Installed mods."
-line    rule          365,1161 1490x1    clip1
-text    ink.hi        365,1177  188x28   clip1 glyphs 18 "Pictures per journey"
-text    ink.body     1814,1179   26x25   clip1 glyphs 3 "300"
-fill    ground.well  1520,1189  240x5    r2 clip1
-fill    gold         1520,1189   35x5    r2 clip1
-circle  gold.hi      1546,1182   18x18   clip1
-fill    ground.2      340,1256 1540x163  r5 clip1
-stroke  rule          340,1256 1540x163  r5 w1 clip1
-text    gold          365,1276   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1306  730x1    clip1
-text    ink.hi        380,1316  188x28   clip1 glyphs 20 "graceui/graceui.menu"
-segment gold         1063,1330   14x0    w2 clip1 v
-segment gold         1072,1325    5x5    w2 clip1 v
-segment gold         1072,1330    5x5    r1 w2 clip1 ^
-line    rule         1125,1306  730x1    clip1
-text    ink.hi       1140,1316   66x28   clip1 glyphs 7 "Journey"
-text    ink.mute     1140,1344  692x25   clip1 glyphs 66 "The people you have met on this journey and what happened with them, each a chain "
-text    ink.mute     1140,1369  177x25   clip1 glyphs 18 "along your play time."
-segment gold         1823,1330   14x0    w2 clip1 v
-segment gold         1832,1325    5x5    w2 clip1 v
-segment gold         1832,1330    5x5    r1 w2 clip1 ^
+line    rule          365,1111 1490x1    clip1
+text    ink.hi        365,1127  300x28   clip1 glyphs 28 "EldenNet speaks the game's talks"
+fill    ground.well  1805,1127   50x28   r14 clip1
+stroke  edge         1805,1127   50x28   r14 w1 clip1
+circle  ink.mute     1809,1131   20x20   clip1
+fill    ground.2      340,1206 1540x180  r5 clip1
+stroke  rule          340,1206 1540x180  r5 w1 clip1
+text    gold          365,1226  221x20   clip1 glyphs 21 "Your journey's pictures"
+segment ink.mute     1843,1234    4x4    w2 clip1 ^
+segment ink.mute     1847,1234    4x4    r1 w2 clip1 v
+text    ink.mute      365,1251 1375x25   clip1 glyphs 131 "A picture of the game is taken at each step of your journey and kept on this PC, for Characters › Journey. To take none, turn EldenNet's pictures off on GraceUI › "
+text    ink.mute      365,1276  127x25   clip1 glyphs 14 "Installed mods."
+line    rule          365,1311 1490x1    clip1
+text    ink.hi        365,1327  188x28   clip1 glyphs 18 "Pictures per journey"
+text    ink.body     1814,1329   26x25   clip1 glyphs 3 "300"
+fill    ground.well  1520,1339  240x5    r2 clip1
+fill    gold         1520,1339   35x5    r2 clip1
+circle  gold.hi      1546,1332   18x18   clip1
+fill    ground.2      340,1406 1540x163  r5 clip1
+stroke  rule          340,1406 1540x163  r5 w1 clip1
+text    gold          365,1426   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1456  730x1    clip1
+text    ink.hi        380,1466  188x28   clip1 glyphs 20 "graceui/graceui.menu"
+segment gold         1063,1480   14x0    w2 clip1 v
+segment gold         1072,1475    5x5    w2 clip1 v
+segment gold         1072,1480    5x5    r1 w2 clip1 ^
+line    rule         1125,1456  730x1    clip1
+text    ink.hi       1140,1466   66x28   clip1 glyphs 7 "Journey"
+text    ink.mute     1140,1494  692x25   clip1 glyphs 66 "The people you have met on this journey and what happened with them, each a chain "
+text    ink.mute     1140,1519  177x25   clip1 glyphs 18 "along your play time."
+segment gold         1823,1480   14x0    w2 clip1 v
+segment gold         1832,1475    5x5    w2 clip1 v
+segment gold         1832,1480    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1

@@ -4627,6 +4627,8 @@ TAKEN_ANSWERS = ["I will go by the reeds.", "I will wait here."]
 TAKEN_REPLIES = [["Harrow's ford lies drowned. ", "Go through the reeds, by day."],
                  ["Carry this lantern for me, then."], ["Shut the door behind you as you go."]]
 TAKEN_SPOKEN = ["".join(TAKEN_REPLIES[0]), TAKEN_REPLIES[1][0]]  # of the answer taken
+# The player's yes, without which nothing of the game's talk is asked of a model, and how far this build goes with it.
+TALK_TAKEN = TALK_SETTINGS.replace("debug = { ", 'features = { game_talks = true }\ndebug = { game_talk = "%s", ')
 # Seconds of the world: the talk from 22 to 44, and its lines.
 TAKEN_TALK = ("22,44", "22,26,81001,26,30,81002,36,41,81010")
 
@@ -4715,8 +4717,8 @@ def check_talk_taken(r):
     return failures
 
 
-# The package that only logs: the DLL's own way is "dry" (EN_GAME_TALK, or the file's word as here). Every version is
-# made in its time, and none is shown, told or kept.
+# The package that only logs, with the player's switch on: the DLL's own way is "dry" (EN_GAME_TALK, or the file's word as
+# here). Every version is made in its time, and none is shown, told or kept.
 def check_talk_dry(r):
     failures = []
     shown = taken_shown(r, taken_steps(r, failures))
@@ -4737,7 +4739,7 @@ for name, way, check, what in (
               "--grace-report", "600,1500,1700,1900,2300,2500", frames=3000),
          program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
          env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_LINES="{lines}"), timeout=240,
-         prepare=install_eldennet(TALK_SETTINGS.replace("debug = { ", 'debug = { game_talk = "%s", ' % way), probe=True,
+         prepare=install_eldennet(TALK_TAKEN % way, probe=True,
                                   then=install_talk_taken), check=check,
          what="The game's own talk in the person's own words (O267), " + what)
 
@@ -4777,7 +4779,7 @@ case("launcher-eldennet-graceui-talk-reader", LGAME + ["--dll", "{eldennetdll}",
           "--grace-report", "600,1500,1700,1900,2300,2500", frames=3000),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "devkit_child"), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
-     prepare=install_eldennet(TALK_SETTINGS.replace("debug = { ", 'debug = { game_talk = "dry", '), probe=True,
+     prepare=install_eldennet(TALK_TAKEN % "dry", probe=True,
                               then=install_talk_reader), check=check_talk_reader,
      what="The reader of the game's talk scripts beside a game that it can't read (O267): started once in the world, "
           "ended with its reason, and the talk untouched")
