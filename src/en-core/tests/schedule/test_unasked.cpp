@@ -245,7 +245,7 @@ TEST_CASE("unasked: another character is greeted, though they have played for ho
 }
 
 TEST_CASE("unasked: what one character said to them is not remembered of another, loaded in the same session") {
-  constexpr const char* kNever = "You have never spoken with this Tarnished.";
+  constexpr const char* kNever = "Until now you had never spoken with this Tarnished.";
   constexpr const char* kLast = "Earlier, when you last spoke with the Tarnished";
   Meeting s;
   s.start();
