@@ -179,8 +179,8 @@ LogsPacked pack(const Ask& ask, bool browser) {
 }
 
 DWORD WINAPI pack_main(void* param) noexcept {
-  const std::unique_ptr<Ask> ask{static_cast<Ask*>(param)};
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    const std::unique_ptr<Ask> ask{static_cast<Ask*>(param)};
     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_LOWEST);
     const std::uint64_t from = GetTickCount64();
     auto done = std::make_unique<LogsPacked>();
