@@ -362,6 +362,12 @@ An integer −2..+2, stored in the journal version. The memory job returns `disp
 | +1 | "You have come to think fairly well of the Tarnished." |
 | +2 | "You trust the Tarnished, as far as you trust anyone." |
 
+*Since 2026-12-25 (the owner's reading of the prompts; WHY§1862):* the disposition moves slowly and says nothing of the
+last talk. So the job also returns `feeling`: one sentence of the NPC's own on what this talk left it feeling and what
+in it did that, or null when nothing. It is stored with the version, cleaned as the summary's sentences are, and dropped
+over 32 words or where it calls an untold Tarnished by name. The next talk replaces it, or clears it with a null; a job
+in which the Tarnished said nothing leaves it as it was. Block 8 shows it (§4.3).
+
 ### 2.5 Claims
 
 A **claim** is a keepsake with `basis = said`: what the Tarnished told the NPC. Claims stay claims whatever the model wrote, because rendering puts them under a header that says so (§4.3; ER06 §5.4 "store player claims as claims"; P1 §5.9).
@@ -641,6 +647,9 @@ Sent as `response_format: json_schema` where the provider supports it, `json_obj
     "disposition_delta": { "enum": [-1, 0, 1] } } }
 ```
 
+*Since 2026-12-25 (WHY§1862):* one more required key, `"feeling": { "type": ["string", "null"], "maxLength": 200 }`
+(§2.4). An answer without it is still read, as null.
+
 `type`, `actors` and `place` are not in the schema: code sets them from the evidence each keepsake cites (§2.3), so
 the model picks only what needs judgement. `emotion` and `tags` add about 12 tokens a keepsake (EST), so the slot's 500
 tokens still hold a summary and 3 new keepsakes; a reply cut by the limit fails (§3.6 step 1) and is retried.
@@ -772,6 +781,9 @@ The Tarnished told you (their word only, not proof):
 - **Order:** name, facts, disposition, the lived layer (§13.6), summary, then the three keepsake groups: *seen*,
   *said and verified*, *said*. Inside a group: weight descending, then the newer `updated_pt` first. Empty groups are
   omitted.
+- **What the last talk left** (2026-12-25, WHY§1862): after the disposition, in a talk's first exchange and within six
+  hours of play: "What your last talk left you with, in your own words: "…"", then "Let it show as strongly as it truly
+  takes you, even where it breaks your manner." (§2.4).
 - **Another NPC's word and the others** (built 2026-12-22, WHY§1509, WHY§1513). A fourth group, "Others told you of the
   Tarnished (their word only, not proof):", holds the `heard` keepsakes about the Tarnished, within the 7. Then, under a
   header of its own, "[Others, as you remember them]", at most 4 lines on the NPCs that are near or that the turn's keys
@@ -1732,6 +1744,9 @@ CREATE INDEX intents_pj     ON npc_intents (persona, journey);
 ```
 
 `events.payload` of a `ConversationEnded` carries `known` (≤ 24 pairs, ≤ 900 bytes, §12.7), and that of an `NpcSaid` its `cue` (≤ 40 bytes, §12.13); `npc_facts` holds `world_seen`, `world_cued` and `spoke_pt` as JSON under their keys, and `world_seen_pt` as a pt. No table is added for world awareness.
+
+**The feeling** (an additive migration, 2026-12-25): `npc_journal` gains `feeling TEXT`, null when a talk left nothing
+(§2.4).
 
 **Sightings** (an additive migration): `sightings(journey, param, entity, name_id, bar, first_pt)`, numbers only: one row per named NPC that was the best talk candidate, per boss-bar holder once its bar showed and per invader once it engaged, the first time in this journey (NPC §4.7). It feeds the named slots' "once seen" rule and the profile editor's list of people met. The trim deletes rows after the cut, NG+ starts a new partition, and "Forget this journey" clears it. *As built (2026-12-22, WHY§1494):* migration 0004, with one column more, whether the meeting was in a fight alone; "the best talk candidate" became two seconds in the talk key's reach.
 

@@ -1877,6 +1877,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1859 | 2026-12-25 | The fact that answers best stands last, and what only stands around stops at six | FACT, DECIDED | `#knowledge` `#prompt` `#ownertest` |
 | 1860 | 2026-12-25 | A greeting was thrown away because its speaker was out of the snapshot for two seconds | FACT, DECIDED | `#barks` `#ownertest` |
 | 1861 | 2026-12-25 | What the Tarnished wore at the last meeting is kept as two numbers, and told at the next | DECIDED | `#prompt` `#memory` `#ownertest` |
+| 1862 | 2026-12-25 | What a talk left one feeling is a sentence of its own, and it opens the next talk | DECIDED | `#prompt` `#memory` `#ownertest` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26353,6 +26354,20 @@ O202, WHY§1149, S13.2.u
 - (DECIDED) It is said in the first exchange alone. A line that stands in every turn's prompt is taken up in every reply
   (1842).
 - A purchase is still told to nobody: nothing EldenNet reads says that one was made.
+
+### 1862. What a talk left one feeling is a sentence of its own, and it opens the next talk
+
+`2026-12-25` · DECIDED · `#prompt` `#memory` `#ownertest` · refs: MEM§2.4, MEM§4.3, S13.2.u, WHY§1858
+
+- (DECIDED) The owner asked for feelings that move. A stage's mood stays the same for hours, and the disposition is a
+  number that moves one step a talk and gives no reason. Neither tells of the last talk.
+- (DECIDED) The memory job runs after every talk that matters, so it answers one more key: what this talk left the
+  character feeling, and what in it did that, in one sentence of its own, or null.
+- (DECIDED) The next talk's first exchange shows it, with leave to let it break the character's manner. From the second
+  on it is gone, for what has just been said moves the feeling then. After six hours of play it is gone too.
+- (DECIDED) A key of its own rather than a word from the list a memory's feeling has: "uneasy" alone gives a reply
+  nothing to hold on to, and the reason is what makes it this talk's.
+- Not measured yet: how often a model writes a feeling where nothing happened. The two example answers show one of each.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 
