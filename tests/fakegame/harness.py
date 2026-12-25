@@ -1854,7 +1854,7 @@ def check_graceui_events(r):
 # four pages (S12.2.b, S13.3.a, S14.3.a, greyed at the title: "Load a character to see this."), Encyclopedia (S15.1.h,
 # greyed as they are) and Behaviour's six (S13.3.a; five of them all are the pages for later versions, S15.2.b) to System › Status, then Performance and Traces (PAGES §4.6.7), and once more to Logs, drawn in game since
 # GraceUI 0.2.50 (D257: its rows, as the browser's are, and its filter bar), where the tail's Level filter has the first focus (since GraceUI 0.2.55, D262: a stream's bar comes
-# before its rows, and the first focus is the body's first control). ↑ twice from there is the header's first button, Pack
+# before its rows, and the first focus is the body's first control). ↑ five times from there, past the three sections' heads and Open the logs folder, is Pack
 # all logs, and Enter on it packs them in the logs' folder, which opens (O258). ↓ reads on through the tail, which is as long as
 # the log has lines (GraceUI 0.2.143, D383), so ↓ is pressed to the page's end, where it stays, and ↑ twice, past the
 # two Related links, to Log detail's shortcut row; Enter on it opens its home, Settings › Developer, with the row focused; →
@@ -1868,7 +1868,7 @@ def check_graceui_events(r):
 # overrides folder holds a disable.toml of our own, which turns the test persona off, and a folder nested past the four
 # levels the DLL reads, which it leaves out.
 PAGES_KEYS = ("600:f5," + ",".join("%d:next" % (665 + 13 * i) for i in range(21)) + ",990:next,"
-              "1050:next,1132:next,1138:up,1142:up,1146:return," +
+              "1050:next,1132:next,1136:up,1138:up,1140:up,1142:up,1144:up,1148:return," +
               ",".join("%d:down" % (1152 + 2 * i) for i in range(30)) + ",1214:up,1218:up,"
               "1260:return,1380:right,1500:prior,1515:prior,"
               "1530:prior,1600:next,1615:next,1630:next,1680:next,1800:next,1920:f5")
