@@ -619,7 +619,10 @@ struct Conversation::Impl {
   [[nodiscard]] std::string_view observer_holds(proto::ChrHandle h) const {
     if (const std::string_view holds = talk_holds(); !holds.empty() || in->world.observer) return holds;
     const auto it = approached_at.find(h.raw);
-    return it != approached_at.end() && now - it->second >= T::kObserverMs ? std::string_view() : "just_met";
+    if (it != approached_at.end()) return now - it->second >= T::kObserverMs ? std::string_view() : "just_met";
+    // Someone who hears from farther off has not come near, and has no greeting of the game's to give (O255).
+    const Candidate* c = candidate_of(h);
+    return c != nullptr && snap()->chars[c->chr].dist_m > T::kReachM ? std::string_view() : "just_met";
   }
 
   // The press's word for the log (KeyNote), with whom it was for, or who stood nearest when it was for no one.
