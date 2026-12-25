@@ -107,11 +107,13 @@ std::optional<RegionMap> map_of(std::string_view name, std::size_t region) {
 }
 
 // knowledge/aliases.toml (MEM §5.4): `[[alias]]` tables, each the words that stand for one topic word; and `here`, the
-// phrases that ask of the place the two stand in, which name nothing; `kin` asks after the speaker's own people, `back`
-// points at what was just spoken of.
+// phrases that ask of the place the two stand in, which name nothing; `here_words` ask it of one who goes along (at =
+// "here"), unless one of the phrases of `here_not` says that they mean the person ("doing here") or somewhere else
+// ("your land"). `kin` asks after the speaker's own people, `back` points at what was just spoken of.
 constexpr std::array<Field, 2> kAlias = {required(list("says", 1, 8, 0, 32)), required(text("topic", 0, 32))};
 constexpr Spec kAliasSpec{kAlias};
-constexpr std::array<Field, 8> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 16, 0, 32),
+constexpr std::array<Field, 10> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 64, 0, 32),
+                                          list("here_words", 0, 16, 0, 32), list("here_not", 0, 64, 0, 32),
                                           list("kin", 0, 16, 0, 32), list("back", 0, 64, 0, 32),
                                           list("names", 0, 255, 1, 24), list("ordinary", 0, 255, 0, 120),
                                           integer("described", 0, 10), tables("alias", 0, 255, &kAliasSpec)};
@@ -1155,7 +1157,9 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     if (auto t = parse(*f, kContentFileMaxBytes, errors)) {
       Checker(f->path, errors).check(*t, kAliasesSpec, "");
       if (errors.count() == before) {
-        for (auto [key, into] : {std::pair{"here", &k.here_}, std::pair{"kin", &k.kin_}, std::pair{"back", &k.back_}}) {
+        for (auto [key, into] : {std::pair{"here", &k.here_}, std::pair{"here_words", &k.here_words_},
+                                 std::pair{"here_not", &k.here_not_}, std::pair{"kin", &k.kin_},
+                                 std::pair{"back", &k.back_}}) {
           for (const std::string& phrase : strings_at(*t, key)) {
             if (std::vector<std::string> words = topic_words(phrase); !words.empty()) into->push_back(std::move(words));
           }

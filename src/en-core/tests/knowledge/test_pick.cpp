@@ -422,6 +422,57 @@ TEST_CASE("e357: asked of the place itself, the pick reads the words the stage's
   CHECK(asked(world(phrases, "here"), {"Where are we?"}, "limgrave") == kWatch + "=4");
   const std::string mill = "where_in = [{ region = \"limgrave\", where = \"in the old mill\" }]\n";
   CHECK(asked(world(phrases, "here", mill), {"Where are we?"}, "limgrave").empty());
+  // One who goes along has no place of their own to name: the land's own name finds the line that tells of the land.
+  const auto along = [&](const std::string& at, const std::string& more = "", const std::string& words = "") {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\n" + phrases + words;
+        if (f.path == "personas/test_stake.toml") {
+          const std::string base = "at = \"limgrave\"\n";
+          const std::size_t from = f.text.find(base);
+          REQUIRE(from != std::string::npos);
+          f.text.replace(from, base.size(), "at = \"" + at + "\"\nwhere = \"in a small doll\"\n" + more);
+        }
+        if (f.path == kBridgeFile) {
+          const std::string topics = "  topics = [\"watch\"";
+          const std::size_t from = f.text.find(topics);
+          REQUIRE(from != std::string::npos);
+          f.text.replace(from, topics.size(), "  topics = [\"limgrave\", \"watch\"");
+        }
+      }
+      after(files, kBridgeFile, "  id     = \"watch\"\n", "  subjects = [\"region:limgrave\"]\n");
+    });
+  };
+  CHECK(asked(along("here"), {"What is this place?"}, "limgrave") == kWatch + "=3");  // one word, and the region
+  CHECK(asked(along("here"), {"What is this place?"}, "caelid").empty());
+  CHECK(asked(along("limgrave"), {"What is this place?"}, "limgrave").empty());  // a place of one's own says it itself
+  CHECK(asked(along("here", "hears = \"none\"\n"), {"What is this place?"}, "limgrave").empty());  // shut in a stone
+  // Bare words ask of it too, of one who goes along and of nobody else, unless the line says that it means the person.
+  const std::string bare = "here_words = [\"here\", \"land\"]\nhere_not = [\"doing here\", \"your land\"]\n";
+  const auto said = [&](const std::string& line) {
+    return asked(along("here", "", bare), {line}, "limgrave");
+  };
+  CHECK(said("Is it always so cold here?") == kWatch + "=3");
+  CHECK(said("Is this a dangerous land?") == kWatch + "=3");
+  CHECK(said("What are you doing here?").empty());
+  CHECK(said("What is your land like?").empty());
+  CHECK(said("What are you doing here, and what is this place?") == kWatch + "=3");  // a phrase of `here` asks at once
+  CHECK(asked(world(phrases + bare, "limgrave"), {"Is it always so cold here?"}, "limgrave").empty());
+  // A remark on a new land is about the land though nobody asked, and nothing else said unasked is.
+  const auto unasked = [&](bool of_ground) {
+    const UnitsWorld g = along("here");
+    Moment m;
+    m.region = "limgrave";
+    return with_talk(g, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      fs.region = m.region;
+      TurnTalk t = talk;
+      t.of_ground = of_ground;
+      return shape(g.knowledge.knowledge_lines(units_subject(g, "test_stake"), fs, g.knowledge.derive(fs), t));
+    });
+  };
+  CHECK(unasked(true) == kWatch + "=3");
+  CHECK(unasked(false).empty());
 }
 
 TEST_CASE("B57: a thing described and not named, by the question's own words") {

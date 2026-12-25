@@ -309,6 +309,11 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
++ known topic fact s0 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic fact s0 text lore.history.shattering.sieges
+    The first host to march on Leyndell in the Shattering was a league of lords. It fell apart from within before it
+    could take the city, and treachery is spoken of.
 + known topic fact s2 text lore.peoples.ancients.night_folk
     A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
     had angered the Greater Will and were driven below for it.

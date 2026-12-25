@@ -60,6 +60,7 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
 # same lift reaches it; a test fixture holds the file name the region's own key would give.
 [[entry]]
 id      = "lore.places.mountaintops.hidden_field"
+subjects = ["region:snowfield"]
 audience = ["home:snowfield", "kind:learned~rumour"]
 when    = ["flag('boss.morgott') && reached('snowfield')"]
 spoiler = 3

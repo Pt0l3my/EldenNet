@@ -10,6 +10,18 @@ here = [
   "where are we", "where am I", "this village", "this castle", "this town", "wrong with this land", "safe ahead",
   "lies ahead", "what is ahead",
 ]
+# Bare words that ask it of one who goes along with the Tarnished, and what says that they mean the person or somewhere
+# else (B100). Of nobody else: who stands in one place has much to say of it, at every "here".
+here_words = ["here", "land", "place", "region", "country", "area", "where I am", "where we are", "are we now",
+  "out there", "around us", "taken us", "brought us", "have we come"]
+here_not = [
+  "you here", "I here", "doing here", "come here", "came here", "comes here", "get here", "got here", "how long",
+  "stay here", "wait here", "leave here", "been here long", "here is", "here are", "here to", "here for",
+  "right here", "here you",
+  "your land", "your country", "your place", "my land", "my country", "my place", "the land", "the country",
+  "the place", "a place", "any place", "other land", "far land", "lands between", "land of", "country of", "place of",
+  "first place", "no place", "took place", "take place", "takes place", "in place", "own land", "own country", "home land",
+]
 
 # Asked after the speaker's own people, which names nobody: it chooses the lines the speaker is told from inside (`inside`
 # in the library), and no line that others hold of the same people (Lore's sheet B56).

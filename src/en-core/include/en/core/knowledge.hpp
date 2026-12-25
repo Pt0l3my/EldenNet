@@ -522,6 +522,7 @@ struct TurnTalk {
   const TurnSituation* situation = nullptr;  // proposal 0010: where the two stand, who is near, what happened
   std::size_t lines = kKnowledgeLinesDefault;  // the setting `knowledge.lines`: all of the turn's lines, standing within
   std::span<const std::string> leave;  // the Tarnished's own name and those in hearing: never read as another name
+  bool of_ground = false;  // the line is about the land they stand in, though nobody asked: a remark on a new one (B100)
 };
 
 // knowledge/aliases.toml (MEM §5.4): words of the Tarnished's that stand for a topic word. For matching only, never
@@ -867,6 +868,8 @@ class Knowledge {
   std::vector<Note> notes_;
   std::vector<TopicAlias> aliases_;
   std::vector<std::vector<std::string>> here_;
+  std::vector<std::vector<std::string>> here_words_;  // bare words that ask of the place too (B100), and what says
+  std::vector<std::vector<std::string>> here_not_;    // that they don't
   std::vector<std::vector<std::string>> kin_;
   std::vector<std::vector<std::string>> back_;
   std::size_t described_ = 0;
