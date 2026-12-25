@@ -24,7 +24,7 @@
 
 namespace en::shell {
 
-inline constexpr std::uint64_t kTalkReadMs = 8'000;
+inline constexpr std::uint64_t kTalkReadMs = 20'000;  // the first look for a body in a session may take seconds
 inline constexpr std::size_t kMostTalkFlags = 512;
 inline constexpr std::size_t kMostTalkLines = 32;    // before the choice, and behind each answer
 inline constexpr std::size_t kMostTalkAnswers = 16;

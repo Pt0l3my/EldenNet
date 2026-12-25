@@ -229,14 +229,14 @@ TEST_CASE("a talk's reading: an answer to a want before is let go, and one that 
   CHECK(last(t) == What::Wanted);
   t.tick(101 + kTalkReadMs);
   CHECK(last(t) == What::Late);
-  t.road(r->ref, reader.known, 9'000);
+  t.road(r->ref, reader.known, 102 + kTalkReadMs);
   CHECK_FALSE(t.ask());
   CHECK_FALSE(t.lines());
   // The reader failed.
-  t.want(wants(3), kKeeper, 10'000);
+  t.want(wants(3), kKeeper, 200 + kTalkReadMs);
   const auto s = t.question();
   REQUIRE(s);
-  t.road(s->ref, std::nullopt, 10'001);
+  t.road(s->ref, std::nullopt, 201 + kTalkReadMs);
   CHECK(last(t) == What::Unknown);
   // Nobody at hand: nothing is asked.
   t.want(std::nullopt, {}, 11'000);

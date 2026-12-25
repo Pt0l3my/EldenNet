@@ -25,7 +25,9 @@ namespace en::shell {
 class TalkScripts {
  public:
   static constexpr std::uint64_t kOpenMs = 60'000;    // for the answer to `open`, beside a game that loads
-  static constexpr std::uint64_t kAnswerMs = 10'000;  // for each other
+  // For each other. A body whose talk has no script costs one look at every map, once in a session of the reader: the
+  // talk has long gone on without it (kTalkReadMs), and the look is let end, since every later question gains by it.
+  static constexpr std::uint64_t kAnswerMs = 60'000;
   static constexpr std::uint64_t kAgainMs = 30'000;   // from a stop to the next start
   static constexpr std::uint32_t kMostStarts = 3;     // of a session
   static constexpr std::uint64_t kBetweenMs = 100;    // from an answer to the next question
