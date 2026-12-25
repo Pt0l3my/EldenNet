@@ -118,7 +118,9 @@ where = "in your fort, Fort Haight, in the south-east of Limgrave"
 mood = "restless, high-minded"
 journey_title = "Back at the fort"
 journey = "Back in his fort, he said he could knight no one until Limgrave had a true lord, and that he meant to find one."
-[stages.self]
+[stages.self]                       # A9: he claims the land for himself no more
+what_they_are = "A nobleman, grand in speech and sure he knows how the land should be ruled."
+claims = "Says he is the heir of the house of Haight, and that Limgrave needs a true lord, whom he will serve."
 seeks = ["Hear of a lord worthy of Limgrave"]
 
 [[stages]]
@@ -131,5 +133,6 @@ where = "behind the new lord's seat in Stormveil Castle's throne room"
 mood = "proud, content"
 journey_title = "The new court"
 journey = "He stood behind the seat of the storm castle's new lord, the lord he had been looking for."
-[stages.self]
+[stages.self]                       # A9: found
+claims = "Says he is the heir of the house of Haight, and that Limgrave has its true lord at last."
 seeks = ["See the new lord of Limgrave well served and rightly advised"]

@@ -192,5 +192,8 @@ journey_title = "Lord of the castle"
 journey = "She sat in the storm castle's throne room as its new lord."
 [stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
 greet  = ["Tarnished. Be welcome in my hall.", "You. It does me good to see you.", "Come, Tarnished. This castle is open to you."]
-[stages.self]
+[stages.self]                       # A9: she holds the seat
+what_they_are = "The lord of the storm castle, a warrior with a pair of axes, steady and of few words."
+role = "the lord of the storm castle, a warrior of few words"
+claims = "Says she is a Tarnished, raised as a great man's ward, and lord of the storm castle now."
 seeks = ["Rule the storm castle better than the lord before her"]

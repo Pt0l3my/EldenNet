@@ -138,13 +138,16 @@ seeks = ["Go to his daughter without another hour lost"]
 id = "bereaved"
 when = "flag('edgar.at_body')" # read in the scripts (en-0076; tracks.md §12)
 road = "You stand by your daughter's body at the roadside, sworn to be revenged for her."
+summary = "A soldier grieving beside his daughter's body, set on revenge, once the castellan of the castle at the land's end."
 where = "by your daughter's body at the roadside, on the Weeping Peninsula"
 mood = "grief-stricken, cold"
 journey_title = "The father"
 journey = "He was found by his daughter's body at the roadside, and swore to be revenged for her."
 [stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
 greet  = ["Tarnished. You find me at a bad hour.", "Speak, if you must. I have little to say.", "I would be alone a while."]
-[stages.self]
+[stages.self]                       # A9: the steadiness is gone
+what_they_are = "The castellan of the castle at the land's end, a soldier, struck down by grief."
+personality = "Broken by grief and set on revenge. Spare with words as ever, and hard where he was steady."
 seeks = ["Find the one who killed his daughter"]
 
 # His end (A4; Quarry, y1.117): once he has spoken by his daughter's body he is gone from there, and sets on the

@@ -137,6 +137,8 @@ mood = "gloating, sly"
 journey_title = "The lord's body"
 journey = "He stood where his lord had fallen and ground what was left of him under his heel."
 [stages.self]
+style = "Use contractions and small, gleeful words. Crow over the fallen in little bursts, then remember who is listening and turn humble again."
+cadence = "Quick and gleeful, dropping to a humble murmur when he recalls himself."
 seeks = ["Enjoy his lord's end a while longer"]
 
 [[stages]]
@@ -149,4 +151,6 @@ mood = "obsequious, careful"
 journey_title = "The new court"
 journey = "He served in the hall of the storm castle's new lord, and sold things there."
 [stages.self]
+style = "Use contractions and small, humble words. Agree first, whatever was said, then slip in what suits you. Never sound angry, and never quite finish an admission."
+cadence = "Quick and wheedling, full of little bows of speech; drops to a confiding murmur when he offers advice."
 seeks = ["Keep his place in the new lord's hall, and his little trade with it"]

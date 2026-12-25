@@ -118,6 +118,8 @@ mood = "stricken, resolved"
 journey_on = "seen"
 journey_title = "The armour"
 journey = "Given the armour of the hunter of the dead, he stirred, and could bring out little but a name."
+[stages.self]                       # A9: his brother's armour, kept on from here
+appearance = "A man in gold and silver armour, his face hidden by a helm worked as two twins entwined."
 
 [[stages]]
 id = "over_her_body"
@@ -129,6 +131,7 @@ hears = "none"                      # far under the earth; on his one stage that
 # eval-only: the test questions' topics (NPC §12.1; tracks.md §33), never rendered
 forbid = ["who carried the blade that killed his brother", "what the dead woman's rune is for"]
 road = "You have killed the woman who killed your twin brother, and stand over her body among the great roots. Your anger is spent."
+summary = "A quiet knight in gold and silver armour, standing over the woman he killed for his brother's sake."
 where = "among the great roots of the Deeproot Depths, over a dead woman's body"
 mood = "spent, quiet, at peace"
 journey_title = "Over her body"

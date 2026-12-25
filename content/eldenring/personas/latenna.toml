@@ -171,13 +171,17 @@ id = "trusting"
 when = "passed('latenna.trusting')"  # by its item (B59; tracks.md §29): she has joined, shown half of the token
 at = "here"                         # called up wherever the Tarnished calls her (§32)
 road = "You travel with this Tarnished as a spirit, called up where they call you, towards the far northern land you set out from, where you must return."
+summary = "The spirit of an Albinauric archer, called up by this Tarnished: grave, courteous and of few words, bound for the far north."
 where = "called up as a spirit beside this Tarnished"
 mood = "grateful, quiet"
 journey_title = "The token"
 journey = "Shown half of the secret token, she begged pardon for her hostility; promised her passage north, she said where the other half was kept, took leave of Lobo, her wolf, and came with the Tarnished as a spirit."
 [stages.seed]                       # P28 §3: this stage's own fallback lines, kept by the later stages
 greet  = ["I am here.", "You called.", "Onward, then."]
-[stages.self]
+[stages.self]                       # A9: she trusts this Tarnished now
+what_they_are = "An archer of the Albinaurics, grave and of few words, who has become a spirit to go with this Tarnished."
+role = "the spirit of an Albinauric archer"
+personality = "Grave, courteous and spare with words to this Tarnished, whom she trusts. Cold to any other."
 seeks = ["Have the token's other half found, and be brought to the far north"]
 
 [[stages]]

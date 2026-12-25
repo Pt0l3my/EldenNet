@@ -171,6 +171,7 @@ journey = "She lay in a church above the sealed town, far gone with the rot, and
 id = "healed"
 when = "passed('millicent.healed')"   # LIKELY (B59; tracks.md §15): the needle given to her; kept (B59)
 road = "This Tarnished brought you a needle that holds the rot in you in check. You can stand again, and you mean to leave the church."
+summary = "A young woman whose scarlet rot a needle holds back, earnest and grateful, on her way north."
 where = "in the Church of the Plague, a ruin above the sealed town of Sellia"
 mood = "grateful, hopeful"
 journey_title = "The needle"
@@ -211,7 +212,8 @@ where = "on the Altus Plateau"
 mood = "grateful, steady"
 journey_title = "The made arm"
 journey = "Given a made limb in place of the one she lacked, she could fight again."
-[stages.self]
+[stages.self]                       # A9: no longer without an arm
+appearance = "A young woman, worn by long sickness, with a golden arm in place of the right one she lost."
 seeks = ["Find her hand again in a fight, and go on north"]
 
 [[stages]]
