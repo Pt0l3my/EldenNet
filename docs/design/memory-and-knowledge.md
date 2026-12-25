@@ -648,7 +648,8 @@ Sent as `response_format: json_schema` where the provider supports it, `json_obj
 ```
 
 *Since 2026-12-25 (WHY§1862):* one more required key, `"feeling": { "type": ["string", "null"], "maxLength": 200 }`
-(§2.4). An answer without it is still read, as null.
+(§2.4). An answer without it is still read, as null, and so is one of fewer than three words: a model that is held to
+no schema may write "null" or "None." as text.
 
 `type`, `actors` and `place` are not in the schema: code sets them from the evidence each keepsake cites (§2.3), so
 the model picks only what needs judgement. `emotion` and `tags` add about 12 tokens a keepsake (EST), so the slot's 500
@@ -781,7 +782,7 @@ The Tarnished told you (their word only, not proof):
 - **Order:** name, facts, disposition, the lived layer (§13.6), summary, then the three keepsake groups: *seen*,
   *said and verified*, *said*. Inside a group: weight descending, then the newer `updated_pt` first. Empty groups are
   omitted.
-- **What the last talk left** (2026-12-25, WHY§1862): after the disposition, in a talk's first exchange and within six
+- **What the last talk left** (2026-12-25, WHY§1862): after the lived lines, in a talk's first exchange and within six
   hours of play: "What your last talk left you with, in your own words: "…"", then "Let it show as strongly as it truly
   takes you, even where it breaks your manner." (§2.4).
 - **Another NPC's word and the others** (built 2026-12-22, WHY§1509, WHY§1513). A fourth group, "Others told you of the
