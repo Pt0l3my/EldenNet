@@ -155,7 +155,7 @@ tags  = { race = "troll" }
 match = { range = [46000000, 46099999] }   # UNVERIFIED (S1)
 ```
 
-Per-boss records (`[[boss]]`, keyed by NpcParam family) hold only S3's `scripted` result for that boss (§9.11; DESIGN §9.10). They are data, never rows on the page, and carry no name. Records for other non-persona kinds (`[[named]]`, keyed by NpcParam row or family: named NPCs, invaders, nomadic merchants, `summon:npc`) hold the same result, so a character profile bound to one clears the scripted-line gate once S3 has recorded it (§4.5). A record's `match` is a row, a range or a list of rows (`params`). A named character of ours that is called to a fight is judged by the `[[named]]` record of the body called, not by the person's own voice elsewhere (WHY§1762).
+Per-boss records (`[[boss]]`, keyed by NpcParam family) hold only S3's `scripted` result for that boss (§9.11; DESIGN §9.10). They are data, never rows on the page, and carry no name. Records for other non-persona kinds (`[[named]]`, keyed by NpcParam row or family: named NPCs, invaders, nomadic merchants, `summon:npc`) hold the same result, so a character profile bound to one clears the scripted-line gate once S3 has recorded it (§4.5). A record's `match` is a row, a range or a list of rows (`params`). A named character of ours that is called to a fight is judged by the `[[named]]` record of the body called, not by the person's own voice elsewhere (WHY§1762). A card's own `scripted` word covers its whole kind, and all seven cards say `none` (*2026-12-24, O250: common fighters never talk*); a row with a `[[named]]` record of its own keeps that record's word, whatever its card says, and the rows of people with a name that no persona holds are kept there as `unknown`, so none of them speaks as a nameless soldier (engine c59619df).
 
 **Kinds, types and tags.**
 
@@ -575,6 +575,13 @@ segments of its knowledge file (O46, which replaces O36's "a persona's secrets s
   so it is inactive while its flag cannot be read: silence is the safe side. Code only, never rendered. Such a one is
   put among the characters near by code, under a handle no game object has, and never beside its own body; O219's guard
   and `approach` do not ask about it, since its rule says where it is and the game has no approach line of its body's.
+  *2026-12-25 (O252; wip/b27):* `switch`, the player's switch that silences it (`at_graces`, `in_doll`, `in_ashes`,
+  `in_stone`; by `by` when it is left out). `where`, a whole sentence of at most 40 words that block 7 says in place of
+  the stage's while it is there with no body, for one who also has a body at the same stages (a spirit called up).
+  `witnesses = false`: it is shut in. No event has it for an audience, so no deed, no land and no talk of another's is
+  news to it; its prompt has no place, no hour, nobody near and no look of the Tarnished; and of the reasons to speak
+  unasked it keeps the passing thought alone. With several who travel along, a talk key with no name goes to the one last
+  spoken with, then to the one whose stage began last; a person with a body and the one at a grace still go before them.
 - **`[presence.visits]`** (*2026-12-24, O245, proposal 0016 §12; engine e809458f*): one who will travel with the Tarnished
   comes to them before that, now and then, when it chooses. `stages` and `not_in` as the presence's (none of its stages);
   `where`, a whole sentence of at most 40 words that block 7 says in place of the stage's while the visit lasts; and one
@@ -2708,6 +2715,12 @@ Every rule is checked at load against the Augur event registry. User rule files 
 *2026-12-23 (O242; engine acb47095):* `new_land` and `talk_ended` (a companion who travels along with no body; Autonomous,
 speaker, live, no seed) are no reactions of the player's list: they obey `autonomy.enabled` and wait
 `autonomy.period_s`, each for itself, and live 25 s, past the place's name on screen and a talk's own quiet.
+
+*2026-12-25 (WHY§1803; wip/b26):* one who travels along would have had a thought every two minutes of a whole journey.
+Its thoughts wait `autonomy.with_you_s` (600 s of play, 60 to 3,600) from when the two last spoke, whoever began it;
+`autonomy.period_s` stays for people met. The one at the graces remarks on a land new to the journey and on a great foe
+felled too: what happened away from a grace is kept, the newest of each, and said at the next. Two companions' thoughts
+stand two minutes apart (wip/b27).
 
 *2026-12-24, visits (O245; engine e809458f):* `visit` obeys the same switch, and `features.in_doll`. It comes where a line
 could be said at once (a model answers, no talk, no fight, no banner, the HUD shown), 10 autonomy periods of play after

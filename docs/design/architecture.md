@@ -2878,7 +2878,7 @@ job's model removes the whole table. en-llm's `Config::picked` names the slots w
 schema = 2
 enabled = true                                           # false → Off at the next launch, AI paused now (§1.5)
 features = { chat = true, barks = true, speak_up = true, callout = true, memory = true, labels = true, npc_to_npc = true, self_awareness = true, status_awareness = true }
-autonomy = { enabled = true, period_s = 120 }           # 30–1800; enabled gates the autonomy motive only, the tick still runs (DESIGN §9.8); free-tier presets write enabled = false
+autonomy = { enabled = true, period_s = 120, with_you_s = 600 }   # 30–1800; 60–3600, for one who travels along with no body; enabled gates the autonomy motive only, the tick still runs (DESIGN §9.8); free-tier presets write enabled = false
 range    = { talk_m = 8.0, hear_m = 20.0, fight_m = 40.0 }   # 3–16, 8–30, 10–40
 pacing   = { gap_s = 2.5, group_gap_s = 8.0, fight_max = 6, idle_max = 2, talk_max = 4 }   # a minute's; window_s is read past since 2026-12-23
 # NPC §10.7. `scale` and the menu's options are GraceUI's (GraceUI D84, D115), and EldenNet's text follows the scale
