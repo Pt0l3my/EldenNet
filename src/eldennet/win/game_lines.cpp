@@ -39,6 +39,14 @@ namespace {
 
 constexpr std::uint64_t kUseMs = 60'000;  // from one of the log's lines on what the reader uses to the next
 
+// What the words of one kind came to in one table, since the log last told it: counts, and the longest text met there.
+struct Tally {
+  en::proto::TalkAsk::Kind kind = en::proto::TalkAsk::Kind::Lines;
+  std::uint32_t table = 0;  // 0: in none of them
+  std::uint32_t read = 0, none = 0, unread = 0;
+  std::uint32_t longest = 0;  // in UTF-16 units, as it stands there
+};
+
 struct Talk {
   std::optional<en::core::TalkWant> wanted;  // by the core, now
   bool asked = false;                        // since the tests' file last answered
@@ -50,6 +58,7 @@ struct Talk {
   bool warmed = false;                       // the game's tables proved, before the first talk needs them
   std::uint64_t used_ms = 0;                 // the last look at what the reader uses
   std::uint8_t words = 0;                    // the talk's words, as last logged
+  std::vector<Tally> tallies;
   Talk(std::wstring program, std::string game)
       : process(std::move(program)), scripts(process, std::string(kVersionLabel), std::move(game)) {}
 };
@@ -76,6 +85,23 @@ void write_use(Talk& t, std::uint64_t now) {
           .num("cpu_ms", use->cpu_ms));
 }
 
+void count(Talk& t, const en::proto::TalkTold& told) {
+  using Got = en::proto::TalkTold::Got;
+  if (told.kind == en::proto::TalkAsk::Kind::Flags || told.id == 0) return;
+  auto at = std::ranges::find_if(t.tallies, [&](const Tally& y) { return y.kind == told.kind && y.table == told.table; });
+  if (at == t.tallies.end()) at = t.tallies.insert(at, Tally{told.kind, told.table});
+  ++(told.got == Got::Read ? at->read : told.got == Got::None ? at->none : at->unread);
+  at->longest = std::max<std::uint32_t>(at->longest, told.units);
+}
+
+void write_tallies(Talk& t) {
+  for (const Tally& y : std::exchange(t.tallies, {})) {
+    log(Line("game_lines").word("what", "texts")
+            .word("of", y.kind == en::proto::TalkAsk::Kind::Lines ? "lines" : "answers").num("table", y.table)
+            .num("read", y.read).num("none", y.none).num("unread", y.unread).num("longest", y.longest));
+  }
+}
+
 void write_notes(Talk& t) {
   using What = TalkScripts::Note::What;
   for (const TalkScripts::Note& n : t.scripts.take_notes()) {
@@ -97,6 +123,7 @@ void write_notes(Talk& t) {
           .num("answers", n.answers);
     }
     log(l);
+    if (n.what != TalkReading::Note::What::Wanted) write_tallies(t);
   }
 }
 
@@ -152,7 +179,10 @@ std::optional<en::core::CoreInput::GameLines> read_talk(Shell& s, const en::prot
     (void)s.talk_asks.try_push(proofs);
   }
   en::proto::TalkTold told;
-  while (s.talk_tolds.try_pop(told)) t.reading.told(told, now);
+  while (s.talk_tolds.try_pop(told)) {
+    count(t, told);
+    t.reading.told(told, now);
+  }
   if (auto q = t.reading.question()) t.scripts.ask(std::move(*q));
   t.scripts.step(on, now);
   for (TalkScripts::Heard& h : t.scripts.take_heard()) t.reading.road(h.ref, std::move(h.road), now);

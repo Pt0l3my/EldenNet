@@ -175,12 +175,14 @@ def taken(run):
     if ends:
         said.append("What the talk's reading came to: " + ", ".join(
             f"{len(v)} {k} (half within {middle(v) / 1000:.1f} s)" for k, v in ends.items()) + ".")
-    halts, stops, opened = {}, {}, []
+    halts, kinds, stops, opened = {}, {}, {}, []
     for f in lines:
         if f.get("what") != "reader":
             continue
         if f.get("does") == "road":
             halts[f.get("how", "?")] = halts.get(f.get("how", "?"), 0) + 1
+            if "asks" in f:
+                kinds[number(f, "asks")] = kinds.get(number(f, "asks"), 0) + 1
         elif f.get("does") == "stopped":
             stops[f.get("how", "?")] = stops.get(f.get("how", "?"), 0) + 1
         elif f.get("does") == "opened":
@@ -189,6 +191,9 @@ def taken(run):
         said.append(f"The reader of the talk scripts was open after {opened[0] / 1000:.1f} s.")
     if halts:
         said.append("Its answers halted at: " + ", ".join(f"{k} ({n})" for k, n in sorted(halts.items())) + ".")
+    if kinds:
+        said.append("Questions of the scripts that it can't answer, by their number: " +
+                    ", ".join(f"{k} ({n})" for k, n in sorted(kinds.items())) + ".")
     if stops:
         said.append("It stopped: " + ", ".join(f"{k} ({n})" for k, n in sorted(stops.items())) + ".")
     use = [f for f in lines if f.get("what") == "reader_use"]
@@ -201,6 +206,18 @@ def taken(run):
         said.append("The game's own words could be read." if f["state"] == "ready" else
                     f"The game's own words could not be read (sheet {f.get('sheet', '?')}, text {f.get('text', '?')}, "
                     f"table {f.get('table', '?')}).")
+    found = {}
+    for f in lines:
+        if f.get("what") == "texts":
+            at = found.setdefault((f.get("of") == "answers", number(f, "table")), [0, 0, 0])
+            at[0] += number(f, "read")
+            at[1] += number(f, "none") + number(f, "unread")
+            at[2] = max(at[2], number(f, "longest"))
+    for (answers, table), (read, out, longest) in sorted(found.items()):
+        where = f"in the game's table {table}" if table else "in none of the tables"
+        said.append(f"Words of its {'answers' if answers else 'lines'} {where}: {read} read" +
+                    (f", {out} without words or not read" if out else "") +
+                    (f", the longest {longest} characters" if longest else "") + ".")
     return said
 
 

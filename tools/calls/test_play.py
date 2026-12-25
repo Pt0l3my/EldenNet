@@ -187,10 +187,14 @@ class PlayTest(unittest.TestCase):
         self.assertNotIn("The game's own talk", answer(PLAYED))
         rows = ["game_lines what=words state=ready", "game_lines what=reader does=started how=ok ms=0",
                 "game_lines what=reader does=opened how=ok ms=2400",
-                "game_lines what=reader does=road how=flag ms=30 lines=0 answers=0 needs=70 asks=4",
-                "game_lines what=reader does=road how=choice ms=40 lines=3 answers=2 needs=0 asks=71",
+                "game_lines what=reader does=road how=asks ms=30 lines=0 answers=0 needs=70 asks=4",
+                "game_lines what=reader does=road how=choice ms=40 lines=3 answers=2 needs=0",
                 "game_lines what=known ms=410 questions=2 flags=70 lines=3 answers=2",
+                "game_lines what=texts of=lines table=360 read=3 none=0 unread=0 longest=118",
+                "game_lines what=texts of=answers table=33 read=1 none=0 unread=0 longest=9",
                 "game_lines what=late ms=8010 questions=1 flags=0 lines=0 answers=0",
+                "game_lines what=texts of=lines table=360 read=2 none=0 unread=1 longest=140",
+                "game_lines what=texts of=answers table=0 read=0 none=1 unread=0 longest=0",
                 "game_talk what=begun ok=1 lines=0 more=0 ms=0", "game_talk what=asked ok=1 lines=2 more=0 ms=0",
                 "game_talk what=asked ok=1 lines=1 more=0 ms=0", "game_talk what=answered ok=1 lines=2 more=31 ms=1800",
                 "game_talk what=answered ok=0 lines=1 more=0 ms=900", "game_talk what=met ok=1 lines=2 more=0 ms=3200",
@@ -203,7 +207,11 @@ class PlayTest(unittest.TestCase):
                   "Passages asked of the model: 2; 1 came back good, half within 1.8 s, the slowest after 1.8 s, 1 failed "
                   "or were refused.", "Answers chosen in the game's lists: 1, 1 of them known.",
                   "What the talk's reading came to: 1 known (half within 0.4 s), 1 late (half within 8.0 s).",
-                  "The reader of the talk scripts was open after 2.4 s.", "Its answers halted at: choice (1), flag (1).",
+                  "The reader of the talk scripts was open after 2.4 s.", "Its answers halted at: asks (1), choice (1).",
+                  "Questions of the scripts that it can't answer, by their number: 4 (1).",
+                  "Words of its lines in the game's table 360: 5 read, 1 without words or not read, the longest 140 "
+                  "characters.", "Words of its answers in the game's table 33: 1 read, the longest 9 characters.",
+                  "Words of its answers in none of the tables: 0 read, 1 without words or not read.",
                   "It stopped: ended (1).", "It held 60 MB at most and used 2.5 s of the processor.",
                   "The game's own words could be read."):
             self.assertIn(s, a)
