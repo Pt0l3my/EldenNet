@@ -221,7 +221,7 @@ void tell_reader(const en::gal::TaskStatus& st, ReaderTold& told) {
 // a first session is short.
 constexpr std::uint64_t kReadingsFirstMs = 60'000;
 constexpr std::uint64_t kReadingsEveryMs = 600'000;
-void tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uint64_t now, en::core::Phase phase,
+bool tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uint64_t now, en::core::Phase phase,
                    ReaderTold& told) {
   const bool left = told.played && phase == en::core::Phase::Title;
   if (left) told.played = false;
@@ -230,13 +230,39 @@ void tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uin
     if (told.readings_next == 0) told.readings_next = now + kReadingsFirstMs;
   }
   const bool due = told.readings_next != 0 && now >= told.readings_next;
-  if (!left && !due) return;
+  if (!left && !due) return false;
   if (due) told.readings_next = now + kReadingsEveryMs;
   const auto of = [](const std::atomic<std::uint64_t>& n) { return n.load(std::memory_order_relaxed); };
   log(Line("readings").num("good", of(st.snapshots)).num("torn", of(st.torn)).num("held", of(st.held))
           .num("lost", of(st.abandoned)).num("no_slot", of(st.no_slot)).num("unread", unread)
           .num("flags", of(st.flag_frames)).num("flags_short", of(st.flags_short))
           .num("odd_slots", of(st.odd_slots)));
+  return true;
+}
+
+// At the same moments, what EldenNet's own steps took and how fast the session's lines came, since the start: the
+// figures of System › Performance and System › Traces, which nobody writes down as they play (DESIGN §1.3's C3 and C5).
+// A real game's are known only from a player's log.
+void tell_measures(const Shell& s, const en::gal::TaskStatus& st, bool local) {
+  const auto mean = [](const en::proto::StepTimes& t) { return t.steps == 0 ? 0 : t.sum_us / t.steps; };
+  const en::proto::StepTimes reader = en::gal::step_times(st.task_us);
+  const en::proto::StepTimes reading = en::gal::step_times(st.build_us);
+  const en::proto::StepTimes core = en::gal::step_times(s.core_us);
+  log(Line("cost").num("steps", reader.steps).num("mean_us", mean(reader)).num("p99_us", reader.p99_us)
+          .num("max_us", reader.max_us).num("readings", reading.steps).num("reading_mean_us", mean(reading))
+          .num("reading_p99_us", reading.p99_us).num("core_steps", core.steps).num("core_mean_us", mean(core))
+          .num("core_p99_us", core.p99_us).num("core_max_us", core.max_us));
+  const en::proto::TraceSummary& t = ai_traces(s).summary;
+  if (t.calls == 0) return;
+  Line answers("answers");
+  answers.num("calls", t.calls).num("shown", t.lines).num("unshown", t.unshown);
+  const auto known = [&answers](std::string_view key, std::int64_t ms) {
+    if (ms >= 0) answers.num(key, static_cast<std::uint64_t>(ms));
+  };
+  known("token_median_ms", t.first_token_median_ms);
+  known("page_median_ms", t.first_page_median_ms);
+  known("page_p90_ms", t.first_page_p90_ms);
+  log(answers.flag("local", local));
 }
 
 // A world has stood for half a minute with a part of it still not read (en-core's State::waits_long): which, once as it
@@ -590,7 +616,9 @@ DWORD core_loop(void* param) noexcept {
         snapshots = st.snapshots.load(std::memory_order_relaxed);
         tell_reader(st, reader_told);
         tell_waits(st, cs.waits_long, cs.gate_why, reader_told);
-        tell_readings(st, io.snaps.overwritten(), now, cs.phase, reader_told);
+        if (tell_readings(st, io.snaps.overwritten(), now, cs.phase, reader_told)) {
+          tell_measures(s, st, net.dialogue_local);
+        }
         block::counts(snapshots,
                       reader.faults(en::gal::FaultKind::Copy) + reader.faults(en::gal::FaultKind::Injected),
                       tripped, static_cast<std::uint32_t>(st.task_us.percentile_us(990)));
