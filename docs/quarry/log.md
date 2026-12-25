@@ -2625,3 +2625,37 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 `2026-12-25` · FACT · `#engine` `#talk` · refs: WHY§1884; `wip/b28` 16d378db, `test_aloud.cpp`
 
 - 16d378db lets the words wait two seconds for their voice instead of one. The case "a voice that fails or comes too late" goes on looking for the page after 1.1 s, so it fails each time on that head: 1,065 of the core's 1,066 cases pass. LIKELY it needs 1,900 ms where it has 900 (not tried).
+
+### y1.148 Turning to the player is a step of its own in 18 of 365 talk scripts; D's turn is an animation picked by an angle
+
+`2026-12-25` · FACT, read in the owner's own files (game 2.7.2.0, DataPiler 0.2.73); that the animations turn the body is FACT for D alone, seen in play · `#devkit` `#datapiler` `#dialogue` `#animation` · refs: O261, y1.145; 0013 §20.10; job `en-0113`, DataPiler DP60, DP61
+
+- **The turning step** is in 28 places, always towards the player. Of our people Boc, the jar-bairn, Melina, Miriel and Rennala have it.
+- **D's two scripts ask for an angle and play one of two animations.** No other step that was listed has that question before it.
+- **Looking at the player** is in 316 of 365 scripts, with its end: a turned head is what the game gives everybody.
+- **For EldenNet:** a body's own turn can't come from the talk scripts for most people, as they have none. It has to be a step of EldenNet's own (O261), with the game's animation where there is one.
+- What the angle is held against isn't told yet: DP61.
+
+### y1.149 The run of a talk script stopped a second time: numbers a machine keeps, and a machine still at work
+
+`2026-12-25` · FACT for the count; the four causes are LIKELY until `en-0114` counts again · `#devkit` `#dialogue` `#tests` · refs: y1.144; 0013 §20.9; `test/voice-sample` fc24f035
+
+- **What happened:** in `en-0113` 305 of 365 scripts stopped at something unknown and none reached a line. The reader didn't say at what.
+- **What was wrong in the run:** the eight numbers that a machine keeps were forgotten at the end of each state; a machine still at work was "unknown" instead of "not yet"; reckoning with a clock lost the clock; conditions held against each other gave nothing.
+- **What it teaches:** every "unknown" needs its cause from the first day. Two runs on the owner's PC told that it stops and not why.
+
+### y1.150 A person's recordings need two questions, as the talk sheet and the talk scripts are in two places
+
+`2026-12-25` · METHOD, on invented files · `#devkit` `#voices` `#engine` · refs: K864, K887, K905; 0013 §21.6; `test/voice-sample` 9b87d3cd
+
+- The game holds the sheet in memory, the reader opens the scripts. So the reader first names the rows as runs, the game reads the voices' numbers of those alone, and the reader then answers with the sound.
+- A first form with one question sent the whole sheet, some 124 KB a time, and the limit of a message had to grow for it. It went back to 128 KiB.
+
+### y1.151 In the game's folder, two things take EldenNet for something else
+
+`2026-12-25` · FACT, read in the code; the launcher's half is LIKELY, not tried on Windows · `#datapiler` `#launcher` `#install` · refs: O269, K909; DataPiler S133
+
+- **DataPiler took any program that runs from the game's folder for the running game,** so with EldenNet's launcher there no job would ever start. Mended for its next version: `EldenNet.exe` there and the folder `EldenNet` don't count.
+- **Windows looks for a program's libraries beside the program first,** and in the game's folder other mods lay theirs under Windows' own names (`dxgi.dll`, `version.dll`, `winhttp.dll`). The launcher asks for `IPHLPAPI.DLL` by name, and for more while it runs.
+  A link option (`/DEPENDENTLOADFLAG:0x800`) and one call at the start keep it to Windows' own folder.
+- **The reader isn't touched:** it takes pairs of `.bhd` and `.bdt` alone, so nothing of ours in that folder may have the ending `.bhd`.

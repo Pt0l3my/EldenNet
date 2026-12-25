@@ -1492,6 +1492,16 @@ No line's number and no text. The talk sheet comes through Smithbox, as every ta
 - **How far the run gets: not answered.** It stopped at the first wait of every script. The scripts begin by waiting a part of a second, and the run took a number with a part behind the point for one that isn't known. Time didn't pass in it either. Both are mended
   (`test/next-lines`, interface 18), and `en-0113` counts again. Two questions LIKELY tell the time: one the seconds in a state, one the game's steps, 30 to a second.
 
+*Counted again (2026-12-25, `en-0113`, game 2.7.2.0): the run gets past the wait, and still to no line.* Of 365 scripts 305 stopped at something the run can't know, 58 wait for something to happen and 2 are over. The count didn't say what the something was: the reader told no cause for it. Read again with that in mind,
+four things in the run could each stop nearly every script, and all four are mended (`test/voice-sample` fc24f035):
+
+- **A machine keeps eight places for numbers,** and a script puts a number there to look at it later. The run forgot them at the end of each state. They now stay with the machine, over its branches, calls and states, and never reach another machine.
+- **A machine that is still at work has no answer yet.** A script asks "is it done, with 0?" while it runs. The run took that for something unknown; it is a plain "no", and only a question for "anything but" holds.
+- **Numbers reckoned from a clock** (two seconds more than at the start) stay clocks through plus, minus, times and divided by.
+- **Conditions held against each other** count as 1 and 0 where both are known.
+
+Everything unknown now tells its cause (a flag, a kind of question, a number handed in, a machine still at work), so the next count says what is left. It waits for the next run that is needed anyway (`en-0114`). Until then the game's next lines stay out of EldenNet's packages (K905).
+
 ### 20.10 Who turns, and what is asked before it (DataPiler's DP60)
 
 Somebody who is spoken to should turn to the player (O261). The count of 20.9 says that few scripts have a step of their own for it: the one that LIKELY turns a character to face somebody is in 18 scripts, 28 times. The one that LIKELY makes them look at somebody is in
@@ -1501,6 +1511,15 @@ The owner allowed a list of such steps (DP60, "sure", 2026-12-25). `talk_named` 
 it, on every way there. A kind that speaks, offers an answer or sets a flag is refused, and a number that is a row of the sheet or a text is held back. At most 500 rows; the job is `en-0113`.
 
 *What it can't tell:* what the numbers mean. That an animation turns somebody is seen in play (Lodestar), and the list says who has it and when.
+
+*Answered (2026-12-25, `en-0113`, 370 rows, none held back; 322 of 365 scripts have such a step):*
+
+- **The step that turns a character is always towards the player (FACT):** in all 28 places, 18 scripts. In 17 it names no animation, in 11 it names one. Of our people Boc, the jar-bairn, Melina, Miriel and Rennala have it.
+- **When it comes:** without an animation after an answer in the list (Boc, the jar-bairn, once Rennala), after the box with a question (once Rennala), or after a count (Miriel). With one, for a turn that belongs to a scene.
+- **D turns another way (FACT for the script):** both his scripts ask for an angle and then play one of two animations, by the plain request for one. That is the turn that was seen in play. No other step that was listed has the angle's question before it, though 12 scripts ask it.
+- **The step that makes somebody look** has only two forms, look at the player and stop looking, one of each in nearly every script. So the turned head of Varre and Kenneth Haight is what everybody has, and D's turn is the exception.
+- **The plain request for an animation:** 46 of our 52 people have it, 575 of its 875 places. The numbers fall into four families, and in one of them, where D's two are, each number belongs to one or two people alone.
+- **Not told:** what the angle or the count is held against, so which of D's two animations is for which side. DP60 doesn't cover it; DataPiler's DP61 asks.
 
 ### 20.11 The reader's own process answers (2026-12-25)
 
@@ -1592,6 +1611,19 @@ Numbers alone: no recording, no recording's number, no line. After it V5 is LIKE
    The order is the same each time: calm lines first if anything tells them, else those nearest to 8 s.
 4. **The bounds of 21.3 stand.** A copy that is kept, with a button to delete it, is Engine's and later.
 5. **Order:** the count, the banks and the way on invented banks, the decoder.
+
+### 21.6 Built: two questions to the reader's own process (2026-12-25)
+
+`test/voice-sample` a8d65846, 9b87d3cd and fc24f035; the messages' version 4.
+
+- **Why two questions.** From a person's lines to their recordings the reader needs the talk sheet, 10,309 rows, which only the game holds in memory. Which of them are the person's stands in the talk scripts, which only the reader opens. So EldenNet asks for the
+  **rows** of a person's talks first, as runs (a first row and how many could follow), reads the voice's numbers of those rows in the game, and asks for the **voice** with them. No table is copied whole, and one message stays under 128 KiB.
+- **What the voice's answer holds:** 16-bit sound of one channel at the recording's own rate, 6 to 10 s, from one recording or several with 0.35 s between; which rows it was made of, and of each whether the recording surely has the row's words (its voice has no other recording); and
+  how many other choices there are, so a second sample can be asked for (`nth`).
+- **Whose rows:** those that the person's talks name, and those that follow each without a gap, up to the first that another speaker's talk names.
+- **The choice is the same each time:** one recording between 6 and 10 s, the nearest to 8 first, before several put together.
+- **The decoder** (libogg 1.3.5, libvorbis 1.3.7, the code books made from Xiph's own source) is in `eldennet-devkit.exe` alone, compiled unmodified, its own warnings off. Its licences go with the package.
+- **Checked** on invented banks with recordings that the tests encode themselves; the parser and the decoder each have a fuzz target. How a sample sounds, and whether calm lines come first, shows in the game alone.
 
 ## 22. The marks of the great fights at work (K853.6, 2026-12-25)
 
