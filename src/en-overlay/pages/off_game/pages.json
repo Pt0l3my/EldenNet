@@ -3526,7 +3526,7 @@
         {
           "id": "recordings",
           "title": "Recordings",
-          "description": "In %APPDATA%\\EldenNet\\voices: one WAV file for each character, 3 to 30 seconds of that voice alone, named as the character is. What it says goes into a .txt file of the same name. everyone.wav is for all without one.",
+          "description": "One WAV file for each character: 3 to 30 seconds of that voice alone, named as the character is. What it says goes into a .txt file of the same name. everyone.wav is for all without one.",
           "blocks": [
             {
               "kind": "component",

@@ -1359,7 +1359,7 @@
             "value": "Refused: EldenNet uses its defaults"
           },
           {
-            "label": "All 92",
+            "label": "All 97",
             "value": "As shipped"
           }
         ],
@@ -4682,6 +4682,27 @@
         "value": "0"
       }
     ]
+  },
+  "voice": {
+    "files": {
+      "columns": [
+        {
+          "id": "file",
+          "label": "File"
+        },
+        {
+          "id": "whose",
+          "label": "Whose voice"
+        },
+        {
+          "id": "state",
+          "label": "State"
+        }
+      ],
+      "rows": []
+    },
+    "sentence": "Voices are off: characters are read, not heard.",
+    "tried": {}
   },
   "wizard": {
     "checks": [
