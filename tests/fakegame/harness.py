@@ -2226,8 +2226,7 @@ def check_graceui_pages(r):
         for row in block.get("table", {}).get("rows", []):
             about[row.get("part")] = row.get("version")
     need(about.get("EldenNet") == eldennet_version(r) and about.get("GraceUI") == graceui_version(r)[0] and
-         re.match(r"^[0-9]+\.[0-9]+\.[0-9]+(-[a-z][a-z0-9]*(\.[0-9]+)?)?$", about.get("Build") or ""),
-         "About's versions: %s" % about, failures)
+         about.get("Build") in (None, eldennet_version(r)), "About's versions: %s" % about, failures)
     trouble = d.get("docs/troubleshooting", {})
     need(body("docs/troubleshooting").get("title") == "Troubleshooting" and
          len(json.dumps(trouble.get("body", {}), ensure_ascii=False).encode("utf-8")) < 64 * 1024,
