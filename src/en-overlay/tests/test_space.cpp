@@ -552,7 +552,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
                                           "encyclopedia.whole", "logs.open", "logs.pack"}));
-  // The floor's minor, GraceUI 0.2.166's (D264: register_pages refuses a newer one): 1.38's example in a
+  // The floor's minor, GraceUI 0.2.171's (D264: register_pages refuses a newer one): 1.39's file for the browser
+  // (D464), on 1.38's example in a
   // text setting's empty field (D448), 1.37's section shown with a topic,
   // picker on a picker's row and form field's example (D443 to D445), on 1.36's families of a row and a scope (D429 to
   // D432), 1.35's setting beside its switch (D425 to D427), 1.34's list under headings and switch that asks (D409, D410), 1.33's row that opens a document (D400), 1.32's 128 topics a space (D379), 1.31's

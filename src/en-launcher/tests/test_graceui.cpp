@@ -92,7 +92,7 @@ TEST_CASE("GraceUI's pre-flight: every listed file matches, the ABI and the floo
   f.put("graceui.dll", kDll);
   f.put("fonts/NotoSans-Regular.ttf", kFont);
   f.put("user/settings.toml", "not listed: GraceUI's own, at run time (D84)");
-  f.manifest("0.2.166", "[1, 10]",
+  f.manifest("0.2.171", "[1, 10]",
              Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont));
   const GraceReport r = check_graceui(f.grace);
   CHECK(r.result == GraceCheck::Ok);
@@ -122,7 +122,7 @@ TEST_CASE("GraceUI's pre-flight: each way it fails, named without a path") {
   SUBCASE("a file missing, of another size, or another hash") {
     Folder f;
     f.put("graceui.dll", kDll);
-    f.manifest("0.2.166", "[1, 10]",
+    f.manifest("0.2.171", "[1, 10]",
                Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont));
     GraceReport r = check_graceui(f.grace);
     CHECK(r.result == GraceCheck::FileMissing);
@@ -147,7 +147,7 @@ TEST_CASE("GraceUI's pre-flight: each way it fails, named without a path") {
     f.put("user/settings.toml", "GraceUI's own, at run time (D84): never listed, never reported");
     f.put("web/user/extra.js", "not listed: only the top-level user/ is GraceUI's");
     f.put("fonts/Extra.ttf", "not listed either");
-    f.manifest("0.2.166", "[1, 10]",
+    f.manifest("0.2.171", "[1, 10]",
                Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont) +
                    Folder::entry("NOTICE.txt", "a notice"));
     // Missing first, whatever else differs.
@@ -183,10 +183,10 @@ TEST_CASE("GraceUI's pre-flight: each way it fails, named without a path") {
     GraceReport r = check_graceui(f.grace);
     CHECK(r.result == GraceCheck::AbiMajor);
     CHECK(graceui_problem(r) == "this GraceUI speaks ABI 2, and EldenNet needs ABI 1");
-    f.manifest("0.2.165", "[1, 10]", Folder::entry("graceui.dll", kDll));
+    f.manifest("0.2.170", "[1, 10]", Folder::entry("graceui.dll", kDll));
     r = check_graceui(f.grace);
     CHECK(r.result == GraceCheck::TooOld);
-    CHECK(graceui_problem(r) == "this GraceUI is version 0.2.165, and EldenNet needs 0.2.166 or newer");
+    CHECK(graceui_problem(r) == "this GraceUI is version 0.2.170, and EldenNet needs 0.2.171 or newer");
   }
 }
 
