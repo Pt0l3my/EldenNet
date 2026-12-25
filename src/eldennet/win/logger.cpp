@@ -1,8 +1,9 @@
 // The scrubbed logger (dll.hpp; ARCH §1.2's T11): any thread pushes a line onto a ring of fixed lines and never waits;
-// T11 writes them to logs\eldennet.log as `ELDENNET <event> key=value ... t=<ms>`, rotating it past 1 MiB (one older
-// file kept), and the model calls' entries to requests.log and replies.log beside it (callfiles.hpp, O240). Lines made
-// before the logger starts (T1's Pin and Gate) wait in the ring, so a second copy, which never
-// starts it, never writes to the shared log (ARCH §3.2's Safety). When the ring is full a line is dropped and counted.
+// T11 writes them to logs\eldennet.log as `[date time] ELDENNET <event> key=value ... t=<ms>` (log_stamp.hpp: when the
+// line was made, by the PC's clock), rotating it past 1 MiB (one older file kept), and the model calls' entries to
+// requests.log and replies.log beside it (callfiles.hpp, O240). Lines made before the logger starts (T1's Pin and Gate)
+// wait in the ring, so a second copy, which never starts it, never writes to the shared log (ARCH §3.2's Safety). When
+// the ring is full a line is dropped and counted.
 #include <algorithm>
 #include <cinttypes>
 #include <cstdio>
@@ -11,6 +12,7 @@
 #include "dll.hpp"
 #include "en/core/profile.hpp"
 #include "en/proto/ffi_guard.hpp"
+#include "en/proto/log_stamp.hpp"
 #include "en/shell/report.hpp"
 
 namespace eldennet {
@@ -328,6 +330,24 @@ ReportWritten write_report(const ReportWrite& w) {
   return out;
 }
 
+// The PC's date and time at `at_ms` of the log's clock, a moment gone by: a line may have waited in the ring.
+en::proto::LogTime time_at(std::uint64_t at_ms) noexcept {
+  FILETIME file{};
+  GetSystemTimeAsFileTime(&file);
+  const std::uint64_t now_ms = since_ms();
+  ULARGE_INTEGER at{};
+  at.LowPart = file.dwLowDateTime;
+  at.HighPart = file.dwHighDateTime;
+  at.QuadPart -= (now_ms > at_ms ? now_ms - at_ms : 0) * 10'000;  // in steps of 100 ns
+  file.dwLowDateTime = at.LowPart;
+  file.dwHighDateTime = at.HighPart;
+  SYSTEMTIME utc{}, t{};
+  if (FileTimeToSystemTime(&file, &utc) == 0 || SystemTimeToTzSpecificLocalTime(nullptr, &utc, &t) == 0) {
+    GetLocalTime(&t);
+  }
+  return {t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, t.wMilliseconds};
+}
+
 HANDLE open_log() noexcept {
   HANDLE f = CreateFileW(g_file, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_DELETE, nullptr, OPEN_ALWAYS,
                          FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -340,7 +360,7 @@ DWORD WINAPI writer_main(void*) noexcept {
     LARGE_INTEGER size{};
     std::uint64_t written = f != INVALID_HANDLE_VALUE && GetFileSizeEx(f, &size) ? static_cast<std::uint64_t>(size.QuadPart) : 0;
     en::shell::LogEntry e;
-    char out[en::shell::kLineBytes + 64];
+    char out[en::shell::kLineBytes + 96];
     Waiting waiting;
     for (;;) {
       g_working.store(true);  // before anything is taken, so that logger_busy never sees neither
@@ -348,7 +368,8 @@ DWORD WINAPI writer_main(void*) noexcept {
       while (en::shell::LogRing* r = ring()) {
         if (!r->try_pop(e)) break;
         any = true;
-        const int n = std::snprintf(out, sizeof out, "ELDENNET %.*s t=%" PRIu64 "\r\n", static_cast<int>(e.len),
+        const int n = std::snprintf(out, sizeof out, "%sELDENNET %.*s t=%" PRIu64 "\r\n",
+                                    en::proto::stamp_text(time_at(e.at_ms)).c_str(), static_cast<int>(e.len),
                                     e.text.data(), e.at_ms);
         if (n <= 0) continue;
         if (TailRing* t = tail()) (void)t->try_push(e);  // the pages' copy, written or not
@@ -541,15 +562,7 @@ void post_call_files_forget() noexcept {
   });
 }
 
-std::string local_time_text() {
-  SYSTEMTIME t{};
-  GetLocalTime(&t);
-  char out[32];
-  std::snprintf(out, sizeof out, "%04u-%02u-%02u %02u:%02u:%02u.%03u", static_cast<unsigned>(t.wYear),
-                static_cast<unsigned>(t.wMonth), static_cast<unsigned>(t.wDay), static_cast<unsigned>(t.wHour),
-                static_cast<unsigned>(t.wMinute), static_cast<unsigned>(t.wSecond), static_cast<unsigned>(t.wMilliseconds));
-  return out;
-}
+std::string local_time_text() { return en::proto::time_text(time_at(since_ms())); }
 
 bool post_profile_write(ProfileWrite& write) noexcept {
   return en::proto::ffi_guard(en::proto::Component::DllMain, false, [&] {

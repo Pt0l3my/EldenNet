@@ -13,7 +13,8 @@ import pathlib
 import re
 import sys
 
-LINE = re.compile(r"^ELDENNET ([a-z_0-9]+)((?: [a-z_0-9]+=\S*)*)\s*$")
+# Each row opens with the date and time since play.7; an older log has none.
+LINE = re.compile(r"^(?:\[[0-9-]{10} [0-9:.]{12}\] )?ELDENNET ([a-z_0-9]+)((?: [a-z_0-9]+=\S*)*)\s*$")
 # The seven parts of the game a conversation needs (en-core's conversation.cpp).
 NEEDED = ("session", "world", "player", "flags", "ui", "place", "params")
 # What a press of the talk key came to, in words (en-core's KeyNote; the rest say themselves).

@@ -22,7 +22,7 @@ ELDENNET change what=gate_opened to=open t=19000
 ELDENNET key what=nobody who=none row=4100 model=41 dm=25 t=20000
 ELDENNET key what=nobody who=none row=4100 model=41 dm=25 t=21000
 ELDENNET key what=talk_rest who=wren t=22000
-ELDENNET key what=opened who=wren t=25000
+[2026-03-09 01:02:05.040] ELDENNET key what=opened who=wren t=25000
 ELDENNET key what=again who=own row=70100 model=7 dm=20 t=26000
 ELDENNET commit kind=player_said conv=1 chars=12 t=29000
 ELDENNET llm what=failed error=Auth id=5 t=29500

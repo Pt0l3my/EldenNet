@@ -259,8 +259,8 @@ with the appid for the env method and the spike folder as above).
 `%APPDATA%\EldenNet\` (`--appdata` in place of `%APPDATA%`): `config\launcher.toml` (the game's path, `appid_method`,
 `remove_after`, `notices_seen`), `config\launcher-state.toml` (the appid file it made), `logs\launcher.log` (its
 lines; one older log is kept past 1 MiB), `crashes\`, `spikes\`, `save-backups\`. Its lines (`LAUNCHER <event>
-key=value … t=<ms>`, on standard output when there is one, and in the log) hold numbers and fixed words, never a path,
-a user name or an id.
+key=value … t=<ms>`, on standard output when there is one, and in the log, where each opens with its date and time)
+hold numbers and fixed words, never a path, a user name or an id.
 
 ## What waits
 
