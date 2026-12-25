@@ -6431,3 +6431,6 @@ neither O261 nor the hidden lines of O267 can be built; the lines in a person's 
   game's own talks a standing person's head follows the player to about 60 degrees on each side; the body turned once in
   six talks, inside an animation of that person's own, and none of the 365 talk scripts orders a turn to the player. A
   turned body would be EldenNet's to add, and is a question of its own once the look works.
+- Later (2026-12-25, a correction to the line above, Lodestar 364): 18 of the 365 talk scripts do order a body to turn
+  to somebody, 28 times in all, and whether the player is among those is being read. For the others a turned body would
+  be EldenNet's to add. The question stays as it is: the look promises the head alone.
