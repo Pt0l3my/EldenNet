@@ -60,7 +60,7 @@ if(EN_BUILD_TESTS AND NOT WIN32)
   # core mode (test_scn_core.cpp).
   # And the dialogue prompt on the shipped templates and the lexicon on the shipped lists (the first conversation's part
   # A: test_dialogue_prompt.cpp), which en-core's own tests leave to invented ones; and the eval (part B: test_eval.cpp).
-  set(_en_tools_suites scn scn_core eval dialogue_prompt table_diff tap x1 oracle probes callout_set pool_set guard_set speed foes_sheet)
+  set(_en_tools_suites scn scn_core eval dialogue_prompt table_diff tap x1 oracle probes callout_set pool_set guard_set great_names speed foes_sheet)
   list(TRANSFORM _en_tools_suites PREPEND ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ OUTPUT_VARIABLE _en_tools_files)
   list(TRANSFORM _en_tools_files APPEND .cpp)
   add_executable(en_tools_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp ${_en_tools_files}
