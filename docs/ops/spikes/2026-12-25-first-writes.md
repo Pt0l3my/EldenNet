@@ -108,6 +108,11 @@ the head alone; and where the game keeps the heading a person wants.
   they did". The game itself leaves them turned until the place is loaded again. My advice is to leave it so.
 - They will often stand a little off, some 10° to 20°, as in the game's own talks.
 - Those who sit, lie, lean or are stuck get the head at most.
+- **Who may turn at all** starts from Lore's list by person and stage (docs/lore, reviews/A5, none of it read in the game).
+  A surer source is in our table already: the number of the animation a body is in, where 700 to 799 is a rest in a pose
+  (confirmed by round 50). Anybody in one gets the head at most, whatever the list says. D's turn and the pot's stillness
+  agree with the list.
+- Two of the people are blind. They may turn towards a voice, but nobody's gaze that follows the player should be theirs.
 
 ## 3. O256's second switch: one person's subtitle, and their voice
 
