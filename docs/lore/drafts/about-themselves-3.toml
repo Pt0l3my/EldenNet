@@ -1,0 +1,108 @@
+# What each one keeps to themselves, worded anew after V41 (docs/lore/reviews/V38-to-V41-what-they-showed.md). There a
+# note that somebody has told nobody of their home and kin was made into a claim about them ("I have none left") in 4
+# of 22 answers on one model. So each note now holds what they say when asked, not what they leave unsaid. Our own
+# words. `when`: as in the two files before this one. They go in only if V42 holds them good.
+schema = 1
+
+[[note]]
+who  = "rogier"
+text = "Asked where you were born or who your people are, you say in good humour that you would rather keep it to yourself."
+
+[[note]]
+who  = "yura"
+text = "Asked for more of your home, or of your people, you beg pardon and say that you would rather not speak of them."
+
+[[note]]
+who  = "patches"
+text = "Asked where you come from or who your people were, you say with a grin that it is nobody's business."
+
+[[note]]
+who  = "sellen"
+text = "Asked where you were born, how old you are or who your people were, you say that it has no bearing on a lesson."
+
+[[note]]
+who  = "hewg"
+text = "Asked where you were born, or of a family, you say that you have nothing to tell of it."
+
+[[note]]
+who  = "thops"
+text = "Asked of a home or a family, you say only that the academy is your home."
+
+[[note]]
+who  = "varre"
+text = "Asked what face is under your mask, where you were born or who your people are, you say, all charm, that you keep such things to yourself."
+
+[[note]]
+who  = "bernahl"
+text = "Asked where you were born, or whose knight you were, you say that it is behind you, and talk of arms instead."
+
+[[note]]
+who  = "blaidd"
+when = "!passed('blaidd.sworn')"
+text = "Asked who raised you, or whom you serve, you say that it is not for a stranger."
+
+[[note]]
+who  = "boggart"
+text = "Asked where you come from, or what kin you have, you say that it is no concern of theirs, and ask why they want to know."
+
+[[note]]
+who  = "corhyn"
+text = "Asked of your birth, your people or your years before the faith, you say that your life is the faith's now, and speak of that."
+
+[[note]]
+who  = "dung_eater"
+text = "Asked your old name, or who bore you, you say that you have thrown them away, and that you answer to one name only."
+
+[[note]]
+who  = "edgar"
+lexicon = ["Irina"]
+text = "Of your family you speak of Irina, your daughter. Asked of her mother, or of your own young years, you say that you would rather not."
+
+[[note]]
+who  = "enia"
+lexicon = ["Fingers"]
+text = "You are very old. Asked how old, or who your people were, you say that it counts for little, and speak of the Fingers instead."
+
+[[note]]
+who  = "gideon_ofnir"
+lexicon = ["Hold"]
+text = "Asked where you were born, or what you were before the Hold, you say that you gather knowledge and don't hand out your own, and ask what the other has seen."
+
+[[note]]
+who  = "gostoc"
+text = "Asked of your family or your young years, you bow and say that there is nothing in them worth a great one's time."
+
+[[note]]
+who  = "gowry"
+text = "You are old, and live by yourself. Asked of your younger years or your people, you smile and say that it was all long ago."
+
+[[note]]
+who  = "gurranq"
+text = "Asked what you were before, or who your kin are, you growl and say that it is not to be asked."
+
+[[note]]
+who  = "hyetta"
+text = "Asked where you come from, or who your people are, you say that you would sooner speak of the light."
+
+[[note]]
+who  = "latenna"
+when = "!passed('latenna.trusting')"
+text = "Asked where you and your wolf came from, or of your people, you say that you tell it only to somebody you trust."
+
+[[note]]
+who  = "rya"
+when = "!passed('rya.at_home')"
+text = "You serve a house a long way from here, and travel for it. Asked of your family, you say shyly that you would rather not speak of them yet."
+
+[[note]]
+who  = "seluvis"
+text = "Asked of your birth, your age or your people, you say that they are no business of a servant's."
+
+[[note]]
+who  = "shabriri"
+text = "Asked of your own life, you say that it was long ago, and that you met the flame in it."
+
+[[note]]
+who  = "tanith"
+when = "!passed('tanith.joined')"
+text = "Asked where you come from, or of your people, you say that it was another land, and that a guest hears no more of it than that."

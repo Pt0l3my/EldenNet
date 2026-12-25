@@ -16,10 +16,12 @@ which says the words of `sample.txt`). To hear it with another, put `my-sample.w
 
 **What it keeps to itself.** It talks to this one server and to nothing else, and refuses an address on the internet.
 The report holds times, sizes, counts and yes or no: no address, and no name of a voice, a file, a model or a PC. A
-sample handed over with the upload call is deleted from the server again; a server may keep others in its own cache.
+sample handed over with the upload call of `/v1/audio/voices` is deleted from the server again. A server that takes
+SkyrimNet's calls keeps it, as `voice-check-….wav`; delete it there if you like.
 
 **The two kinds it knows.** Servers with the call `POST /v1/audio/speech` (audio.cpp, vLLM-Omni, SGLang-Omni and many
 others), and the page with the function `generate_audio` that the Higgs servers made for SkyrimNet put before their
-engine.
+engine; behind a proxy that takes SkyrimNet's calls without a page of its own, as PandorumLLM's Proxy TTS, it is known
+by its upload call.
 
 Tests, with stand-in servers: `python3 -m unittest discover -s tests`. Standard library only; MIT, as EldenNet is.

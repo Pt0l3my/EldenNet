@@ -2927,6 +2927,7 @@ pools = { max_jobs_per_session = 60 }                    # 0 turns generated poo
 knowledge = { lines = 10 }                               # 4–16: lines a turn, standing ones within (0010)
 budget = { requests_per_hour = 600 }                     # 60–3600 (impl); replies are never refused (§11.4)
 safety = { level = "faithful" }                          # faithful | gentle (O17)
+voice = { on = false, server = "", volume = 80, everyone = "", model = "" }   # O260; volume 0–100; the server on this PC or at home only
 hotkeys = { talk = "T", skip_page = "Tab", debug = "F11" }   # talk default from S4; the defaults EldenNet registers with GraceUI, whose Hotkeys page keeps the player's bindings (GraceUI D77, D84); the menu key (F5) is GraceUI's, so `settings` goes, by a migration before v0.6 (unknown keys are refused)
 augur = { allow_custom_rules = false }
 debug = { panel = false, record_sessions = false, record_redact_text = false, log_level = "info" }
@@ -3053,6 +3054,8 @@ the player's comments and layout in it (WHY§1544).
 over it, and T10 looks at it again every two seconds, since letting a file go gives no signal. A page's change that can't
 be written stays in use and is tried again every five seconds, each file by itself; until then the files T10 reads are
 older than what is in use and are not taken, and Home's Problems name the file.
+*Since 2026-12-25 (O260):* `voices/` is watched too, the player's own recordings: T10 reads and measures them whole (WAV
+of 3 to 30 seconds, up to 256 MB together), and T6 takes the newest reading.
 
 When each change takes effect:
 

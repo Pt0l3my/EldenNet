@@ -1,5 +1,7 @@
 # V40: can they be told apart by how they speak?
 
+**Run and read on 2026-12-25:** the results are in `V38-to-V41-what-they-showed.md`.
+
 The plan, written on 2026-12-25 before any answer exists. **State:** made, waits for its answers. Nothing
 below changes after the first one is seen.
 

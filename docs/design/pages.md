@@ -644,6 +644,13 @@ them. No controls in v1. Its v1.5 controls (engine, endpoint, test voice, volume
 *As built (2026-12-24, S15.2.b):* O62 superseded "what never comes": the page says that each character will speak in the
 voice the game gives them where it has one, made on the player's PC from their own copy of the game, and staying there.
 The summary by kind waits for v1.5, when the allowance does something.
+*As built (2026-12-25, O260; engine wip/b28):* a page with controls, for the try-out. **Voices**: `voice.on` (off),
+`voice.volume` (80), and in one sentence how voices stand. **Your speech server**: `voice.server`, on this PC or in the
+home network and nowhere else; Try it (`voice.try`), which says one sentence of ours and tells in words what is in the
+way if it can't; under Advanced `voice.everyone` (a voice of the server's for whoever has no recording) and
+`voice.model`. **Recordings**: the player's own WAV files in `%APPDATA%\EldenNet\voices`, one for each character, with
+whose each is and whether it can be used; `everyone.wav` is for all without one. Topic `voice` holds the state; no
+address leaves the settings, the log and a report never have it.
 
 **Speech-to-text** (`voice.stt`; v1.5, a statement page in v1). Talking aloud to named NPCs arrives in v1.5
 (`InputSource::Stt`); typing stays. Push-to-talk will live in Settings › Hotkeys. No controls in v1. *(Since G37 every
