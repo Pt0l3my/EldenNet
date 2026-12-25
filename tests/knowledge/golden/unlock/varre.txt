@@ -1006,7 +1006,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.powers.grace.road#on
@@ -1032,7 +1032,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -1099,7 +1099,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -1150,7 +1150,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -1188,7 +1188,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v2 lore.powers.grace.road#on
@@ -1226,7 +1226,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -1322,7 +1322,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v2 lore.powers.grace.road#on
@@ -1360,7 +1360,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 text lore.places.liurnia.lake_country#academy
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + self - - s2 text loyalty
     You serve a lord of blood who is raising a dynasty of his own, and you seek out Tarnished fit to be his knights.
     This one has doubted the Fingers to your face, and you have begun to prove them.
@@ -1460,7 +1460,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v2 lore.powers.grace.road#on
@@ -1582,7 +1582,7 @@ known topic rumour s0 text lore.things.wayside.talismans#twig
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + news - rumour s1 text castle
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 v2 lore.powers.grace.road#on

@@ -1416,7 +1416,7 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     You have found Limgrave the lord you were looking for, Nepheli Loux, whom you chose yourself, and you stand behind
     her seat in the storm castle.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + self - - s1 text us_fort
     This Tarnished beat the knight who had taken your fort, and gave it back to you.
 + known topic fact s1 text met_first
