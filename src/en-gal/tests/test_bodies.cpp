@@ -458,6 +458,54 @@ TEST_CASE("bodies: a job finds the called in any block of the open field, and th
   CHECK(r.world_faults() == 0);
 }
 
+TEST_CASE("bodies: in the open field the search and the followed take few copies, and it waits in a slow snapshot") {
+  Sets r;
+  const std::uint64_t foe = kField | 0x1730'0018u;
+  const auto called = [](std::size_t npc) { return kField | (0x1730'0020u + static_cast<std::uint32_t>(npc)); };
+  r.rename(0, foe);
+  std::vector<std::array<std::uint64_t, 2>> all{{foe, r.w->npcs[0]}};
+  for (std::size_t i = 1; i < 4; ++i) {
+    r.rename(i, called(i));
+    r.w->mem.put<std::int32_t>(r.w->npcs[i] + 0x1C, 19);
+    all.push_back({called(i), r.w->npcs[i]});
+  }
+  // Four hundred of other blocks, on both sides: nine halvings to find anyone.
+  for (std::uint32_t i = 0; i < 400; ++i) {
+    const std::uint64_t block = kField + ((std::uint64_t{i % 5} * 0x100) << 32) - (0x200ull << 32);
+    if (block != kField) all.push_back({block | (0x1730'0100u + i), r.w->npcs[0]});
+  }
+  r.pairs(all);
+  r.leave_out(3);
+  const auto copies = [&] {
+    (void)r.look();
+    return r.backend->reader().copies();
+  };
+  const std::uint32_t before = copies();
+  r.bar(foe);
+  // A reading that has taken long already is not made longer: the search waits.
+  r.w->sys->clock_step_us = 400;
+  for (int i = 0; i < 10; ++i) (void)copies();
+  CHECK(r.out->chars.size() == 1);
+  r.w->sys->clock_step_us = 0;
+  // The search alone: the number of pairs, the halving at first, the pairs, and the body of each.
+  CHECK(copies() <= before + 1 + 9 + 1 + 8);
+  (void)copies();
+  CHECK(r.out->chars.size() == 4);
+  for (int i = 0; i < 10; ++i) (void)copies();
+  // Two passes later only the following is left: ten copies each, not eighteen.
+  const std::uint32_t after = copies();
+  CHECK(r.out->chars.size() == 4);
+  CHECK(after - before <= 3 * 10 + 1);
+  // One leaves and all behind it move up: found again at its new place, in the same snapshot.
+  all.erase(all.begin() + 1);
+  r.pairs(all);
+  (void)copies();
+  CHECK(r.one(called(1)) == nullptr);
+  CHECK(r.one(called(2)) != nullptr);
+  CHECK(r.one(called(3)) != nullptr);
+  CHECK(r.world_faults() == 0);
+}
+
 TEST_CASE("bodies: a snapshot follows nobody by a lead, and nobody once too little of its budget is left") {
   const std::uint64_t foe = kField | 0x1730'0040u;
   const auto lost = [&](Sets& r) {

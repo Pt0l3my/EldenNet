@@ -315,6 +315,7 @@ proto::Capabilities ErBackend::probe(const GameThread&) {
 
 Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto::WorldSnapshot& out) {
   if (inert_) return Unexpected{proto::ReadError::Inert};
+  reading_since_us_ = sys_.now_us();
   reader_.begin_tick();
   book_.begin_tick();
   tick_.fill(kUnread);

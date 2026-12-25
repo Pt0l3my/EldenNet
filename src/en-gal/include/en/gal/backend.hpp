@@ -585,8 +585,10 @@ class ErBackend final : public proto::GameBackend {
   [[nodiscard]] std::uint64_t manager_at() const noexcept;
   std::optional<SetRecord> set_record(const proto::GameThread& gt, std::uint32_t number);
   std::optional<std::uint32_t> pairs_there(const proto::GameThread& gt);
-  // The first pair of `len` whose handle is not below `handle`: `len` where every one is.
-  std::optional<std::uint32_t> first_pair(const proto::GameThread& gt, std::uint64_t handle, std::uint32_t len);
+  // The first pair of `len` whose handle is not below `handle`: `len` where every one is. `hint`: where it was the last
+  // time, looked at first (one copy in place of the halving's nine or so), and mended where it moved.
+  std::optional<std::uint32_t> first_pair(const proto::GameThread& gt, std::uint64_t handle, std::uint32_t len,
+                                          std::uint32_t& hint);
   std::size_t summoned_at(const proto::GameThread& gt, std::span<std::uint64_t> out);
   // Adds the body to the snapshot, with its mark, where it carries that handle; `called`: and is called to a fight.
   bool follow(const proto::GameThread& gt, std::uint64_t at, std::uint64_t handle, proto::WorldSnapshot& out,
@@ -597,11 +599,13 @@ class ErBackend final : public proto::GameBackend {
   // bar is up and ten seconds after, until two passes have met nobody new.
   static constexpr std::size_t kCalledMost = 8, kSlotsALook = 8;
   static constexpr std::uint64_t kCalledForMs = 10'000;
+  static constexpr std::uint64_t kSearchWithinUs = 300;  // no look in a snapshot that has taken longer than this already
   static constexpr std::uint8_t kQuietPasses = 2;
   struct Called {
     std::uint64_t foe = 0;       // the bar's holder, whose handle names the place; 0: no fight
     std::uint64_t until_ms = 0;  // looked for until then
     std::uint64_t next = 0;      // where the next look begins: a slot, or in the open field a handle
+    std::uint32_t pair = 0, first = 0;  // in the open field: that handle's pair, and the first of the foe's block
     std::uint8_t quiet = 0;      // passes that have ended with nobody new since the last one was met
     bool met = false;            // somebody new in the pass under way
     // A job's look alone: every second pass goes through all the pairs of the open field, in whatever block they stand;
@@ -787,6 +791,14 @@ class ErBackend final : public proto::GameBackend {
   };
   std::array<Seen, proto::kMaxSnapshotChars + 1 + 4 + kSummonedMost + kCalledMost> seen_{};  // (and those followed)
   Called called_, asked_;  // the snapshot's, and a job's look's
+  // Where in the open field's pairs the ones asked for lately were found, the oldest given up for a new one.
+  struct PairHint {
+    std::uint64_t handle = 0;
+    std::uint32_t at = 0;
+  };
+  std::array<PairHint, 2 * kCalledMost> pair_hints_{};
+  std::size_t pair_hint_next_ = 0;
+  std::uint64_t reading_since_us_ = 0;  // when the snapshot under way began
   std::uint64_t odd_slots_ = 0;
   std::size_t seen_count_ = 0;
   std::uint32_t near_all_ = 0;

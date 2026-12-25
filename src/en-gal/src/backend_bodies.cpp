@@ -84,8 +84,15 @@ std::optional<std::uint32_t> ErBackend::pairs_there(const GameThread& gt) {
   return *n <= sets.most ? *n : 0;  // (all ones while the world loads)
 }
 
-std::optional<std::uint32_t> ErBackend::first_pair(const GameThread& gt, std::uint64_t handle, std::uint32_t len) {
+std::optional<std::uint32_t> ErBackend::first_pair(const GameThread& gt, std::uint64_t handle, std::uint32_t len,
+                                                   std::uint32_t& hint) {
   const std::uint64_t at = manager_at() + d_.layout().chr_sets()->pairs;
+  // Where it was: the pair there and the one before it, which must lie on the two sides of the handle.
+  if (hint != 0 && hint < len) {
+    const auto two = reader_.copy<std::array<std::uint64_t, 4>>(gt, Group::World, at + std::uint64_t{hint - 1} * kPairBytes);
+    if (!two) return std::nullopt;
+    if ((*two)[0] < handle && (*two)[2] >= handle) return hint;
+  }
   std::uint32_t low = 0, high = len;
   while (low < high) {
     const std::uint32_t mid = low + (high - low) / 2;
@@ -97,6 +104,7 @@ std::optional<std::uint32_t> ErBackend::first_pair(const GameThread& gt, std::ui
       high = mid;
     }
   }
+  hint = low;
   return low;
 }
 
@@ -111,7 +119,12 @@ ErBackend::BodyAt ErBackend::body_at(const GameThread& gt, std::uint64_t handle)
   }
   if (number == sets->first + sets->count) {
     const auto len = pairs_there(gt);
-    const auto k = len ? first_pair(gt, handle, *len) : std::nullopt;
+    auto hint = std::find_if(pair_hints_.begin(), pair_hints_.end(), [&](const PairHint& h) { return h.handle == handle; });
+    if (hint == pair_hints_.end()) {
+      hint = pair_hints_.begin() + static_cast<std::ptrdiff_t>(pair_hint_next_++ % pair_hints_.size());
+      *hint = {handle, 0};
+    }
+    const auto k = len ? first_pair(gt, handle, *len, hint->at) : std::nullopt;
     if (!k) return out;
     out.state = BodyAt::kEmpty;
     if (*k >= *len) return out;
@@ -247,7 +260,8 @@ void ErBackend::look_for_the_called(const GameThread& gt, Called& fight) {
   // The open field: the pairs of the foe's own block, which stand together, for the handles are in order; or all.
   const auto len = pairs_there(gt);
   if (!len) return;
-  const auto k = first_pair(gt, fight.all ? fight.next : std::max(fight.next, std::uint64_t{block} << 32), *len);
+  const std::uint64_t from = fight.all ? fight.next : std::max(fight.next, std::uint64_t{block} << 32);
+  const auto k = first_pair(gt, from, *len, fight.next == 0 && !fight.all ? fight.first : fight.pair);
   if (!k) return;
   const std::uint32_t n = std::min<std::uint32_t>(*len - *k, fight.a_look());
   std::array<std::byte, 4 * kSlotsALook * kPairBytes> room{};
@@ -262,6 +276,7 @@ void ErBackend::look_for_the_called(const GameThread& gt, Called& fight) {
       body(at, [&](std::uint64_t h) { return h == handle; });
     }
     fight.next = handle + 1;
+    fight.pair = *k + i + 1;
   }
   if (n < fight.a_look()) pass_ends();
 }
@@ -326,7 +341,11 @@ void ErBackend::read_followed(const GameThread& gt, proto::WorldSnapshot& out) {
       (void)follow(gt, body.at, called_.who[i], out, true);
     }
   }
-  if (called_.quiet < kQuietPasses && called_.n < called_.most() && room()) look_for_the_called(gt, called_);
+  // The search comes last, and waits where the reading has taken long already: a snapshot is not to be slow for it.
+  if (called_.quiet < kQuietPasses && called_.n < called_.most() && room() &&
+      sys_.now_us() - reading_since_us_ < kSearchWithinUs) {
+    look_for_the_called(gt, called_);
+  }
 }
 
 void ErBackend::bodies_look(const GameThread& gt, const WorldAlone& alone, BodiesSeen& out) {
