@@ -236,5 +236,98 @@ class Package(unittest.TestCase):
             self.assertFalse([n for n in z.namelist() if "/user/" in n])
 
 
+class Tables(unittest.TestCase):
+    """A patch day's release: gal/ alone, held to the release it is for."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+        self.out = os.path.join(self.dir, "tables.zip")
+        self.now = dict((n[len("gal/"):], d) for n, d in build.shared.gal_files())
+        self.old = {**self.now, "builds.toml": b'[[build]]\nkey = "2.7.2.0-ww"\napp = "1.17.2"\n'}
+        self.commit = "0123abc"
+        for target, name, value in ((build, "released_tables", lambda release: self.old),
+                                    (build.shared, "git_commit", lambda: self.commit)):
+            self.addCleanup(setattr, target, name, getattr(target, name))
+            setattr(target, name, value)
+        self.engine()
+
+    def engine(self, label="0.1.0", code=0):
+        self.eng = os.path.join(self.dir, "engine")
+        write(self.eng, "#!/bin/sh\nif [ \"$1\" = version ]; then echo eldennet-engine %s; exit 0; fi\n"
+                        "[ \"$1 $2 $4 $5 $6\" = 'lint --gal --for talk --release' ] || exit 9\n"
+                        "echo 'talk waits on: ui'; exit %d\n" % (label, code))
+        os.chmod(self.eng, os.stat(self.eng).st_mode | stat.S_IXUSR)
+
+    def run_build(self, *more, release="v0.1.0"):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = build.main(["tables", "--release", release, "--engine", self.eng, "--out", self.out, *more])
+        return code, out.getvalue() + err.getvalue()
+
+    def refused(self, words, **options):
+        code, said = self.run_build(**options)
+        self.assertEqual(code, 1, said)
+        self.assertIn(words, said)
+        self.assertFalse(os.path.exists(self.out))
+
+    def test_the_package(self):
+        code, said = self.run_build()
+        self.assertEqual(code, 0, said)
+        with zipfile.ZipFile(self.out) as z:
+            files = {n: z.read(n) for n in z.namelist()}
+        # One folder, which takes the old one's place, and in it every table byte for byte.
+        self.assertEqual({n.split("/", 1)[0] for n in files}, {"gal"})
+        self.assertEqual(set(files), {"gal/" + n for n in self.now} | {"gal/UPDATE.txt", "gal/SHA256SUMS"})
+        for name, data in self.now.items():
+            self.assertEqual(files["gal/" + name], data, name)
+        text = files["gal/UPDATE.txt"].decode()
+        self.assertTrue(text.startswith("EldenNet 0.1.0: new tables for the game\r\n====="))
+        self.assertIn("knows with them: 1.17.2.", text)
+        self.assertEqual([line for line in text.split("\r\n") if len(line) > 80], [])
+        with open(self.out, "rb") as f:
+            first = f.read()
+        self.assertEqual(self.run_build(release="0.1.0")[0], 0)
+        with open(self.out, "rb") as f:
+            self.assertEqual(f.read(), first)
+
+    def test_what_is_refused(self):
+        self.engine(code=1)
+        self.refused("talk waits on: ui")
+        self.engine(label="0.2.0")
+        self.refused("--engine is the one of 0.2.0, not of v0.1.0")
+        self.engine(label="0.1.0-prealpha.3")
+        self.refused("not a release's own")
+        self.engine()
+        self.commit += "+changes"
+        self.refused("clean checkout")
+        self.commit = "0123abc"
+        self.old["builds.toml"] += b'[[build]]\nkey = "2.7.1.0-ww"\napp = "1.17.1"\n'
+        self.refused("a build that v0.1.0 knew is gone: 2.7.1.0-ww")
+        self.old = dict(self.now)
+        self.refused("is what v0.1.0 holds already")
+
+    def test_options_of_the_other_kinds(self):
+        for more in (["--build", self.dir], ["--graceui", self.dir]):
+            with self.assertRaises(SystemExit):
+                self.run_build(*more)
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            build.main(["player", "--engine", self.eng, "--out", self.out])
+
+
+class ReleasedTables(unittest.TestCase):
+    def test_from_the_checkouts_own_history(self):
+        try:
+            build.shared.git_commit()
+        except (OSError, build.subprocess.CalledProcessError):
+            self.skipTest("no checkout with a history")
+        had = build.released_tables("HEAD")
+        self.assertIn("2.7.2.0-ww", build.builds_of(had["builds.toml"]))
+        self.assertIn("layouts/2.7.2.0-ww.toml", had)
+        for no_release in ("v99.0.0", "--output=x"):
+            with self.assertRaises(build.Refused):
+                build.released_tables(no_release)
+
+
 if __name__ == "__main__":
     unittest.main()

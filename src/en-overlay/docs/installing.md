@@ -84,7 +84,9 @@ Close the game, then replace the files in `<EldenNet folder>` with the new downl
 overrides and backups are in `%APPDATA%\EldenNet`, so they stay as they are.
 
 When the game is patched, EldenNet may not know the new build yet. The launcher asks before it starts the game, and
-EldenNet then stays inactive until an update adds that build. The game itself runs as usual.
+EldenNet then stays inactive until an update adds that build. The game itself runs as usual. Such an update may be new
+tables alone, for the version of EldenNet you have: a download that holds one folder, `gal`. Close the game, delete the
+folder `gal` in `<EldenNet folder>` and put the new one in its place.
 
 ## Updating GraceUI
 

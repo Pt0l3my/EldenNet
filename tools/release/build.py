@@ -7,6 +7,7 @@ is pinned to, the licences, README.txt and SHA256SUMS, zipped. Run it with `pyth
                     --out EldenNet-0.1.0.zip
     build.py play   --build build-cl-play --graceui <graceui>/build-cl-rel --engine build/src/en-tools/eldennet-engine
                     --out EldenNet-0.1.0-prealpha.8.zip
+    build.py tables --release v0.1.0 --engine <that release's own eldennet-engine> --out EldenNet-tables-0.1.0.zip
 
 `player` is a release: the release eldennet.dll (EN_PROBE off), labelled X.Y.Z or X.Y.Z-rc.N, from a clean checkout. It is
 refused while a release build could not hold a conversation on gal/'s own proved entries (lint --gal --release --for
@@ -16,6 +17,11 @@ talk), and while any text it carries still waits for its review (lint --knowledg
 X.Y.Z-prealpha.N (0.1.0-play.N until the seventh), which may also rest on gal/'s leads (lint --gal --for talk). It is
 for the owner's PC alone, and its README.txt says so. With it goes steps.toml, what to test, which the launcher's panel
 shows over the game (O265): tools/release/steps/prealpha-N.toml, refused where there is none for its label.
+
+`tables` is a patch day's release (docs/ops/patch-drill.md, step 7): the folder gal/ alone, for the players of a release
+that is out, where the new build of the game needs no change of the programs. The engine is the one of that release, so
+that its own reader says whether it can hold a conversation on the new tables; every build the release knew must still be
+in them; and what changes nothing is refused.
 
 Both build trees must be clang-cl Release ones. GraceUI's must be the pinned version at the pinned commit
 (graceui_pin.hpp, THIRD_PARTY.md), without GRACEUI_TEST_EXPORTS: every file of its GraceUI folder is held to its own
@@ -276,15 +282,87 @@ def package(kind, build, graceui, engine, out):
     return shared.pack(files, "EldenNet", out, label)
 
 
+def released_tables(release):
+    """gal/ as the release had it: {path in gal/: its bytes}."""
+    if release.startswith("-"):
+        raise Refused("this checkout holds no release %s" % release)
+    listed = subprocess.run(["git", "-C", REPO, "ls-tree", "-r", "-z", "--name-only", release, "--", "gal"],
+                            capture_output=True, text=True)
+    if listed.returncode != 0 or not listed.stdout:
+        raise Refused("this checkout holds no release %s" % release)
+    return {n[len("gal/"):]: subprocess.run(["git", "-C", REPO, "show", "%s:%s" % (release, n)], capture_output=True,
+                                            check=True).stdout for n in listed.stdout.split("\0") if n}
+
+
+def builds_of(data):
+    """The game's builds that a builds.toml holds: key -> the game's own version number, as players know it."""
+    return {b["key"]: b["app"] for b in tomllib.loads(data.decode("utf-8"))["build"]}
+
+
+UPDATE = """EldenNet %(label)s: new tables for the game
+%(line)s
+
+These files tell EldenNet %(label)s where to read in the game. They are for
+that version of EldenNet alone; its programs stay as they are.
+
+The game's versions EldenNet knows with them: %(apps)s.
+
+1. Close the game.
+2. In your EldenNet folder, delete the folder gal.
+3. Put this folder gal in its place.
+
+Your settings, keys and the characters' memories are not touched.
+(Made from the source at %(commit)s.)
+"""
+
+
+def tables(release, engine, out):
+    commit = shared.git_commit()
+    if commit.endswith("+changes"):
+        raise Refused("a release's tables are packed from a clean checkout")
+    said = subprocess.run([engine, "version"], capture_output=True, text=True).stdout.split()
+    label = said[1] if len(said) > 1 else ""
+    if not re.fullmatch(PLAYER_LABEL, label):
+        raise Refused("--engine is not a release's own: it calls itself %s" % (label or "nothing"))
+    if release.lstrip("v") != label:
+        raise Refused("--engine is the one of %s, not of %s" % (label, release))
+    if os.path.exists(os.path.join(REPO, "gal", "patterns.toml")):
+        raise Refused("gal/ must hold no patterns.toml (O102)")
+    files = [(name[len("gal/"):], data) for name, data in shared.gal_files()]
+    old, new = released_tables(release), dict(files)
+    if old == new:
+        raise Refused("gal/ is what %s holds already" % release)
+    had, has = builds_of(old["builds.toml"]), builds_of(new["builds.toml"])
+    gone = sorted(set(had) - set(has))
+    if gone:
+        raise Refused("a build that %s knew is gone: %s" % (release, ", ".join(gone)))
+    talk_ready(engine, os.path.join(REPO, "gal"), "player")
+    title = "EldenNet %s: new tables for the game" % label
+    files.append(("UPDATE.txt", shared.crlf(UPDATE % {"label": label, "line": "=" * len(title), "commit": commit,
+                                                      "apps": ", ".join(sorted(set(has.values())))})))
+    for name, data in files:
+        if shared.PERSONAL.search(data.decode("utf-8")):
+            raise Refused("%s holds a path of this PC" % name)
+    return shared.pack(files, "gal", out, label)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("kind", choices=["player", "play"])
-    p.add_argument("--build", required=True, help="EldenNet's clang-cl Release tree, with its label set")
-    p.add_argument("--graceui", required=True, help="GraceUI's clang-cl Release tree at the pin, without test exports")
-    p.add_argument("--engine", required=True, help="a Linux eldennet-engine of the same commit, for its lints")
+    p.add_argument("kind", choices=["player", "play", "tables"])
+    p.add_argument("--build", help="EldenNet's clang-cl Release tree, with its label set")
+    p.add_argument("--graceui", help="GraceUI's clang-cl Release tree at the pin, without test exports")
+    p.add_argument("--release", help="for tables: the release they are for, by its tag")
+    p.add_argument("--engine", required=True, help="a Linux eldennet-engine of the same commit, for its lints; for "
+                                                   "tables, of the release they are for")
     p.add_argument("--out", required=True, help="the zip to write")
     a = p.parse_args(argv)
+    if a.kind == "tables" and (a.build or a.graceui or not a.release):
+        p.error("tables takes --release, --engine and --out")
+    if a.kind != "tables" and (a.release or not a.build or not a.graceui):
+        p.error("%s takes --build, --graceui, --engine and --out" % a.kind)
     try:
+        if a.kind == "tables":
+            return tables(a.release, a.engine, a.out)
         return package(a.kind, a.build, a.graceui, a.engine, a.out)
     except (Refused, OSError) as e:
         print("release: %s" % e, file=sys.stderr)

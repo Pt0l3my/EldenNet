@@ -573,6 +573,16 @@ whole; it is never shipped to players. The script's own notes list what else it 
 holds each reason. Before a package leaves: `sha256sum -c SHA256SUMS`, the launcher's `--help` under Wine, a fake-game
 case started from the unzipped folder, and the privacy sweep on the zip; a release's `SHA256SUMS` is then signed by hand.
 
+On a patch day, when the new build of the game needs new tables and no change of the programs, `build.py tables` packs
+gal/ alone for a release that is out. `--engine` is that release's own `eldennet-engine`, so its own reader says whether
+it can hold a conversation on them. The steps of that day are the patch drill, with the design documents
+(`docs/ops/patch-drill.md` on `design/v1-proposal`).
+
+```sh
+python3 -I tools/release/build.py tables --release v0.1.0 --engine <the release's>/eldennet-engine \
+  --out EldenNet-tables-0.1.0.zip
+```
+
 A release's five programs are built by `tools/release/reproduce.py`, so that anyone can get the same bytes from the same
 commit: it clones the commit into `/tmp/eldennet-release`, builds it there and prints each program's SHA-256. The place
 is always the same one because a program holds a trace of where its sources lay. `twice` builds two times and holds the
