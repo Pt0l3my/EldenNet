@@ -1904,6 +1904,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1886 | 2026-12-25 | What a character is within is measured at every stage before it ships | METHOD | `#prompt` `#content` |
 | 1887 | 2026-12-25 | Within one person, cutting a matter to one place of the profile hardly makes them say it less | FACT | `#prompt` `#eval` |
 | 1888 | 2026-12-25 | Goods named in a line that always stands are offered unasked; found by topic, only when asked for | FACT | `#prompt` `#eval` |
+| 1889 | 2026-12-25 | A count that rises only after a talk must be worded so that it is true during it | FACT | `#prompt` `#memory` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26804,6 +26805,17 @@ taking it out of all fields but one lowers it by 8% on one model and 11% on the 
 By Lore's pack V43: a shopkeeper whose always-standing line named what he sells offered it in 19 of 32 replies of small
 talk. With the goods in a line of their own that the talk's topic finds, in none of 32, and in 4 of 4 when the
 Tarnished was hungry. What is for the asking goes by topic, not into a standing line.
+
+### 1889. A count that rises only after a talk must be worded so that it is true during it
+
+`2026-12-25` · FACT · `#prompt` `#memory` · refs: WHY§1876
+
+Lore found it while building pack V44: in a first talk block 8 said "You have never spoken with this Tarnished." on
+every turn, since the number of meetings rises only once the talk is over and merged. From the second line on it went
+against the talk that stands above it, in all 252 prompts of the pack's later turns. It reads "Until now you had never
+spoken with this Tarnished." now, true on the first turn, on every later one and in a line nobody asked for. The
+sentence for a talk remembered by nothing had the same flaw and says "no earlier talk" now.
+- **Rule.** A sentence drawn from a stored count is read once against the middle of a talk, not only its start.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 

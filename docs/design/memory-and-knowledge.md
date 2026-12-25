@@ -244,7 +244,7 @@ meeting.
 
 | Key | Type | Source event (`how`) | Update rule | Words in block 8 (original) |
 |---|---|---|---|---|
-| `met_count` | `uint32_t` | meeting (direct) | +1 per merged meeting | 0: "You have never spoken with this Tarnished." · 1: "You have spoken with the Tarnished once before." · 2–4: "…a few times." · ≥ 5: "…many times." |
+| `met_count` | `uint32_t` | meeting (direct) | +1 per merged meeting | 0: "Until now you had never spoken with this Tarnished." (the line stands through the whole first talk, WHY§1889) · 1: "You have spoken with the Tarnished once before." · 2–4: "…a few times." · ≥ 5: "…many times." |
 | `first_met_pt`, `first_met_place` | pt, place id | first meeting | set once | "You first met at {place}." only if it is not the current place |
 | `last_met_pt`, `last_met_place` | pt, place id | each meeting | overwrite | absence words (DESIGN §5.5): nothing under 1 h of play; "Some time has passed since you two last talked." up to 6 h; "…a long while…" beyond |
 | `last_seen_pos`, `last_seen_block` | position, block | each meeting and each `PersonaSeen` (direct) | overwrite | not rendered. The point `PersonaAway` watches (DESIGN §6.5; DATA §3.1 gap 2) |
@@ -440,8 +440,8 @@ assertions `fact`, `journal`, `prompt contains|lacks` (§11).
 | **E** 3:20 | Wren strikes Kalé by accident | Kalé direct; Lantern-Keeper witnessed | `times_attacked = 1`; pending note "struck"; chat refused for 30 s (NPC §5.3). The Lantern-Keeper's "saw attack" note starts its witness job: journal v2 adds k2 `seen`, 0.6: "I saw the Tarnished strike Kalé in his own shop." | "The Tarnished struck you once, only a short while ago." |
 | **F** 3:22 | Chat with Kalé | Kalé direct | Journal v3: new k3 `seen` (cites the "struck" note), 0.75: "The Tarnished struck me in my own shop and called it an accident." k3 is now **protected**. `disposition = −1` | "You are wary of the Tarnished." k3 under "You saw for yourself". Block 7 opens with the since-line "Since you last spoke with the Tarnished, you have learned of the death of the castle's lord.", then the cue for the Tarnished's part (k2 is proved): "On your mind: the death of the castle's lord, because of what the Tarnished told you of it." (§12.13) |
 | **F2** 3:24 | A quiet moment after F's job: Kalé's lived update is due (his disposition moved and k3 is newly protected, §13.2) | — | Lived v1: `towards` the Tarnished, `wary`, citing k3: "I keep an eye on them since they struck me in my own shop." | Kalé's block 8, after the disposition: "Since then, in your own words:" and the entry, under "the Tarnished" (§13.6) |
-| **G** 3:30 | First chat with the Lantern-Keeper | Lantern-Keeper direct | **During** the chat: its block 8 opens "You heard them give their name as Wren. You have never spoken with this Tarnished.", then its witness memories k1 and k2 (steps A and E); the name came only through its own memory jobs (overheard counts as "in its hearing", DESIGN §8.8). **After** it: `met_count = 1` | It may use the name once (DESIGN §8.8); the name stays "heard" until the Tarnished gives it in a conversation with it |
-| **H** 40:00 | NG+: `ng_lvl` 0 → 1 | — | Journey 2 epoch; journey-1 rows unchanged (table hash) | Kalé's journey-2 prompt: "You have never spoken with this Tarnished." It lacks "Wren", k1–k3, his lived entry and any news line: block 5b shows his base road only (the boss flag reset with NG+) |
+| **G** 3:30 | First chat with the Lantern-Keeper | Lantern-Keeper direct | **During** the chat: its block 8 opens "You heard them give their name as Wren. Until now you had never spoken with this Tarnished.", then its witness memories k1 and k2 (steps A and E); the name came only through its own memory jobs (overheard counts as "in its hearing", DESIGN §8.8). **After** it: `met_count = 1` | It may use the name once (DESIGN §8.8); the name stays "heard" until the Tarnished gives it in a conversation with it |
+| **H** 40:00 | NG+: `ng_lvl` 0 → 1 | — | Journey 2 epoch; journey-1 rows unchanged (table hash) | Kalé's journey-2 prompt: "Until now you had never spoken with this Tarnished." It lacks "Wren", k1–k3, his lived entry and any news line: block 5b shows his base road only (the boss flag reset with NG+) |
 
 **Assertions beyond the table:**
 - `event_audience` holds no rows for any card handle.
@@ -799,7 +799,7 @@ The Tarnished told you (their word only, not proof):
   header of its own, "[Others, as you remember them]", at most 4 lines on the NPCs that are near or that the turn's keys
   name (`npc:<id>`): how the keeper has come to see each (§13.6), then its keepsakes of them, heaviest first, only in
   the room the block has left within its cap.
-- **No journal and no meeting:** block 8 is the single line "You have never spoken with this Tarnished." (plus the `seen_count` line if it applies).
+- **No journal and no meeting:** block 8 is the single line "Until now you had never spoken with this Tarnished." (plus the `seen_count` line if it applies).
   With memory turned off it says the same until the two have talked in this session. While the store is opening, waits
   for a choice or is down it says nothing, for then nobody knows (2026-12-23, WHY§1653).
 - **A witness's journal and no meeting:** the name line, if any, and that line, then the journal in the order above
