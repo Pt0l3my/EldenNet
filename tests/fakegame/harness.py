@@ -2054,7 +2054,9 @@ def browse_eldennet(paths, out):
         out["report_saved"] = [view.command("eldennet", "report.save", {}) for _ in range(2)]
         # System › Logs' button (PAGES §4.6.7): the folder opens in the system's own file window, a program of its own.
         out["logs_opened"] = view.command("eldennet", "logs.open", {})
-        # And every log in one file (O258), given with the answer and fetched as a browser saves it (GraceUI D464).
+        # And every log in one file (O258), given with the answer and fetched as a browser saves it (GraceUI D464), with
+        # what a test's panel left of its last start (O265).
+        write_test_steps(paths["appdata"])
         out["logs_packed"] = view.command("eldennet", "logs.pack", {}, timeout=60)
         if "file" in out["logs_packed"]:
             out["logs_file"] = view.download(out["logs_packed"])
@@ -2074,8 +2076,24 @@ def browse_eldennet(paths, out):
             view.close()
 
 
-# What a `.7z` of EldenNet's own (src/eldennet/src/archive.cpp) holds, by name: its one LZMA stream unpacked by Python's
-# own decoder, and its header read as 7-Zip's own description of the format has it.
+# A start of a test's panel as the launcher leaves it (O265), and files beside it that are none of its own.
+TEST_STEPS = {"example-1/answers.jsonl": b'{"schema":1,"list":"example","steps":1}\n',
+              "example-1/notes.txt": b"[00:01] the bell rang twice\n",
+              "example-1/shots/000001000-1.jpg": bytes(range(256)) * 300,
+              "example-1/shots/000002000-1.jpg": b"\xff\xd8" + b"\x5a" * 5000}
+TEST_STEPS_NOT = {"example-1/shots/half.part": b"x", "example-1/other.bin": b"x", "loose.txt": b"x"}
+
+
+def write_test_steps(appdata):
+    for name, held in {**TEST_STEPS, **TEST_STEPS_NOT}.items():
+        path = os.path.join(appdata, "EldenNet", "steps", *name.split("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(held)
+
+
+# What a `.7z` of EldenNet's own (src/eldennet/src/archive.cpp) holds, by name: its LZMA stream unpacked by Python's own
+# decoder, the stream of its stored files behind it, and its header read as 7-Zip's own description of the format has it.
 def read_7z(whole):
     if whole[:8] != b"7z\xbc\xaf\x27\x1c\x00\x04" or zlib.crc32(whole[12:32]) != struct.unpack("<I", whole[8:12])[0]:
         raise ValueError("no .7z, or a first header that isn't right")
@@ -2105,19 +2123,27 @@ def read_7z(whole):
         if got != ids:
             raise ValueError("the header has %s for %s at %d" % (got, ids, place))
 
-    expect(1, 4, 6, 0, 1, 9)
-    packed = number()
-    expect(0, 7, 11, 1, 0, 1, 0x23, 3, 1, 1, 5)
+    expect(1, 4, 6, 0)
+    folders = number()  # the packed stream, and one of stored files behind it where there are any
+    if folders not in (1, 2):
+        raise ValueError("%d folders" % folders)
+    expect(9)
+    packed = [number() for _ in range(folders)]
+    expect(0, 7, 11, folders, 0, 1, 0x23, 3, 1, 1, 5)
     properties, room = take(1)[0], struct.unpack("<I", take(4))[0]
+    if folders == 2:
+        expect(1, 1, 0)
     expect(12)
-    unpacked = number()
+    unpacked = [number() for _ in range(folders)]
     expect(0, 8, 13)
-    streams = number()
-    sizes = []
-    if streams > 1:
+    of = [number() for _ in range(folders)]
+    streams = sum(of)
+    if streams > folders:
         expect(9)
-        sizes = [number() for _ in range(streams - 1)]
-    sizes.append(unpacked - sum(sizes))
+    sizes = []
+    for k, n in enumerate(of):
+        some = [number() for _ in range(n - 1)]
+        sizes += some + [unpacked[k] - sum(some)]
     expect(10, 1)
     crcs = struct.unpack("<%dI" % streams, take(4 * streams))
     expect(0, 0, 5)
@@ -2133,7 +2159,9 @@ def read_7z(whole):
         raise ValueError("%d names and %d streams for %d files" % (len(names), streams, count))
     lzma1 = {"id": lzma.FILTER_LZMA1, "dict_size": room, "lc": properties % 9, "lp": properties // 9 % 5,
              "pb": properties // 45}
-    body = lzma.LZMADecompressor(lzma.FORMAT_RAW, filters=[lzma1]).decompress(whole[32:32 + packed], unpacked)
+    body = lzma.LZMADecompressor(lzma.FORMAT_RAW, filters=[lzma1]).decompress(whole[32:32 + packed[0]], unpacked[0])
+    if folders == 2:
+        body += whole[32 + packed[0]:32 + sum(packed)]
     out, from_ = {}, 0
     left = list(zip(sizes, crcs))
     for name, none in zip(names, empty):
@@ -2154,21 +2182,22 @@ def check_packed_logs(r, answer, given):
     detail = answer.get("detail") or ""
     if given is None:
         return ["the packed logs' answer gave the browser no file: %s" % answer]
-    held = check_archive(r, folder, name, given, "browser", failures)
-    need(answer.get("ok") is True and detail.startswith("%s holds %d files, " % (name, len(held))) and
+    held = check_archive(r, folder, name, given, "browser", failures, TEST_STEPS)
+    need(answer.get("ok") is True and
+         detail.startswith("%s holds %d files, 2 of them pictures from your test, " % (name, len(held))) and
          detail.endswith(" packed. Your browser saves it with its downloads."),
          "the packed logs' answer: %s" % answer, failures)
     archives = [n for n in os.listdir(folder) if not n.endswith(".log")]
     need(len(archives) == 1 and archives[0] != name, "the archives in the logs folder: %s" % archives, failures)
     for archive in archives[:1]:
         with open(os.path.join(folder, archive), "rb") as f:
-            check_archive(r, folder, archive, f.read(), "folder", failures)
+            check_archive(r, folder, archive, f.read(), "folder", failures, TEST_STEPS)
     return failures
 
 
 # One archive: every log as it stands on the disk (what was written since is behind it), GraceUI's own beside them, and
 # nothing else of the folders.
-def check_archive(r, folder, archive, whole, to, failures):
+def check_archive(r, folder, archive, whole, to, failures, steps=None):
     need(re.fullmatch(r"EldenNet-logs-[0-9A-Za-z.+-]+-\d{4}-\d\d-\d\d-\d{6}\.7z", archive) is not None,
          "an archive named %s" % archive, failures)
     try:
@@ -2179,14 +2208,19 @@ def check_archive(r, folder, archive, whole, to, failures):
     for name in ("eldennet.log", "GraceUI/graceui.log"):
         need(name in held, "%s is not in the packed logs: %s" % (name, sorted(held)), failures)
     for name, text in held.items():
-        need(re.fullmatch(r"[\w.-]+\.log|crashes/[\w.-]+\.json|GraceUI/graceui[\w.-]*\.log", name) is not None,
-             "%s is no log" % name, failures)
+        need(re.fullmatch(r"[\w.-]+\.log|crashes/[\w.-]+\.json|GraceUI/graceui[\w.-]*\.log", name) is not None or
+             name.startswith("steps/"), "%s is no log" % name, failures)
         if "/" not in name:
             with open(os.path.join(folder, name), "rb") as f:
                 need(f.read(len(text)) == text, "%s is packed otherwise than it stands" % name, failures)
     need({n for n in os.listdir(folder) if n.endswith(".log")} <= set(held),
          "a log is not packed: %s of %s" % (sorted(held), sorted(os.listdir(folder))), failures)
-    failures += any_line_kv(r, "ELDENNET", "logs_pack", {"ok": 1, "to": to, "files": len(held), "unread": 0})
+    of_test = {n: t for n, t in held.items() if n.startswith("steps/")}
+    need(of_test == {"steps/" + n: t for n, t in (steps or {}).items()}, "of the test's steps: %s" % sorted(of_test),
+         failures)
+    failures += any_line_kv(r, "ELDENNET", "logs_pack", {"ok": 1, "to": to, "files": len(held), "unread": 0,
+                                                         "pictures": len([n for n in of_test if n.endswith(".jpg")]),
+                                                         "left": 0})
     return held
 
 

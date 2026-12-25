@@ -547,7 +547,9 @@ class Space {
   // T6: the same for all logs in one file, by its name, how many files it holds and its size; no name: it failed. With
   // the archive itself (`data`) it goes to the browser; without, it stands in the folder.
   [[nodiscard]] std::optional<LogsTo> take_logs_pack() { return std::exchange(logs_pack_, std::nullopt); }
-  void logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes, std::vector<std::uint8_t> data = {});
+  // `pictures` of them are a test's (O265), and `left` more had no room.
+  void logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes, std::vector<std::uint8_t> data = {},
+                   std::size_t pictures = 0, std::size_t left = 0);
   [[nodiscard]] std::optional<FileAnswer> take_file_answer() { return std::exchange(file_answer_, std::nullopt); }
   // The memory pages' forgets and transcripts the space took (memory.hpp), for the DLL to make.
   [[nodiscard]] std::vector<MemoryRequest> take_memory_requests() { return memory_.take_requests(); }

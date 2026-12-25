@@ -335,6 +335,9 @@ DWORD core_loop(void* param) noexcept {
     std::uint64_t last_status = 0;
     std::uint64_t last_flush = 0;
     std::uint32_t marks_seen = 0;
+#if EN_PROBE
+    std::uint32_t looks_told = 0;
+#endif
     std::uint64_t stall_snapshots = 0;
     std::uint64_t stall_since = 0;
     bool stalled = false;
@@ -529,6 +532,18 @@ DWORD core_loop(void* param) noexcept {
         latest->session.anticheat = latest->session.anticheat || s.anticheat.load(std::memory_order_relaxed);
         latest->session.ersc_loaded = latest->session.ersc_loaded || s.ersc.load(std::memory_order_relaxed);
         if (rec.on()) rec.put(en::shell::snapshot_line(*latest, latest->mono_ms));
+#if EN_PROBE
+        // For the pictures of a test's panel (O265), which the launcher takes: whether a page that shows the Tarnished's
+        // name is up. Out of the world, where the saves are listed by name, and where it wasn't read, it counts as up. A
+        // round of the reader's has a look of its own.
+        if (block::probe_request() == w::ProbeRequest::None) {
+          const std::optional<bool>& page = latest->ui.name_page;
+          const bool in_world = latest->screen == en::proto::Screen::InGame;
+          block::probe_look(++looks_told, !in_world || page.value_or(true)
+                                              ? w::kLookSystem | (in_world && !page ? w::kLookBlind : 0u)
+                                              : 0u);
+        }
+#endif
         step(en::core::CoreInput{std::make_unique<en::proto::WorldSnapshot>(*latest)}, now);
       }
       // The model client: its health when it changes (L3 and L4, ARCH §6.8), then its events (C10).

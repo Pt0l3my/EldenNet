@@ -198,6 +198,10 @@ struct Ui {
   std::optional<std::uint32_t> offer_kind;
   std::optional<bool> offer_shown;
   std::optional<ChrHandle> offer_at_hand;
+  // A page of the game's menus that shows the Tarnished's name is up (the status page or the system page): for the
+  // pictures of a test's panel (O265), which are never taken under one. Empty where it was not read or the build names
+  // neither. No recording carries it.
+  std::optional<bool> name_page;
 
   friend constexpr bool operator==(const Ui&, const Ui&) = default;
 };

@@ -833,6 +833,7 @@ class ErBackend final : public proto::GameBackend {
     std::uint8_t misses = 0;         // its failed proofs running (test_misses)
   };
   std::vector<ParamProof> params_;  // one a table, in the layout's order
+  std::uint32_t name_pages_ = 0;    // the open kinds' bits of the pages that show the Tarnished's name; 0: not named
   struct PlaceTable {
     ParamProof proof;
     const FieldLayout *map = nullptr, *pos = nullptr, *name = nullptr, *flag = nullptr, *area = nullptr;

@@ -10,6 +10,9 @@
 // - **What goes in** is chosen by name: `*.log` of the logs folder, `*.json` of the crash records (numbers and module
 //   names; never a dump, which none of ours writes and O71 keeps on the PC) and GraceUI's own logs. No recording, no
 //   memory, no setting.
+// - **A test build's steps** (O265) go with them: what the tester answered, their notes and the pictures they took, by
+//   the launcher's own folder for each start (`steps\<list>-<n>`), the newest starts and pictures first, as many as leave
+//   room for the browser's most. The answer says how many pictures there are, and how many were too many.
 // - **One archive stands in the folder**, the last: the one before it goes, and a part file that a closed game left. A
 //   forget takes it too, and one being made then comes to nothing: the calls' files in it hold what was said.
 #include <algorithm>
@@ -28,9 +31,11 @@ namespace eldennet {
 namespace {
 
 constexpr std::uint64_t kBrowserMax = std::uint64_t{64} << 20;  // GRACEUI_FILE_MAX
+constexpr std::uint64_t kPicturesMax = std::uint64_t{44} << 20;  // of a test's: the rest is the logs'
+constexpr std::size_t kStarts = 8, kPictures = 400;              // the starts of a test that go in, and their pictures
 
 struct Ask {
-  std::wstring logs, crashes, grace;
+  std::wstring logs, crashes, grace, steps;
   bool browser = false;
   std::uint32_t forgets = 0;  // as many as had been at the press
 };
@@ -42,6 +47,8 @@ constinit std::atomic<LogsPacked*> g_packed{nullptr};
 struct Found {
   std::wstring path;
   std::string name;  // in the archive
+  en::shell::Weighed weighs;
+  bool picture = false;
 };
 
 class File {
@@ -59,8 +66,9 @@ class File {
   HANDLE h_;
 };
 
-// The files of a folder by their pattern, plain files alone, by name.
-std::vector<Found> files_of(const std::wstring& folder, const wchar_t* pattern, std::string_view under) {
+// The files of a folder by their pattern, plain files alone (or its plain folders), by name.
+std::vector<Found> files_of(const std::wstring& folder, const wchar_t* pattern, std::string_view under,
+                            std::size_t most = 100, bool folders = false) {
   std::vector<Found> out;
   if (folder.empty()) return out;
   const std::wstring in = folder.back() == L'\\' ? folder : folder + L"\\";
@@ -68,12 +76,48 @@ std::vector<Found> files_of(const std::wstring& folder, const wchar_t* pattern, 
   HANDLE h = FindFirstFileExW((in + pattern).c_str(), FindExInfoBasic, &fd, FindExSearchNameMatch, nullptr, 0);
   if (h == INVALID_HANDLE_VALUE) return out;
   do {
-    if ((fd.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) != 0) continue;
+    if ((fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0 ||
+        ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0) != folders || fd.cFileName[0] == L'.') {
+      continue;
+    }
     std::string name = utf8_of(fd.cFileName);
-    if (!name.empty()) out.push_back({in + fd.cFileName, std::string(under) + name});
-  } while (out.size() < 100 && FindNextFileW(h, &fd) != 0);
+    if (name.empty()) continue;
+    const auto both = [](DWORD high, DWORD low) { return std::uint64_t{high} << 32 | low; };
+    out.push_back({in + fd.cFileName, std::string(under) + name,
+                   {both(fd.nFileSizeHigh, fd.nFileSizeLow),
+                    both(fd.ftLastWriteTime.dwHighDateTime, fd.ftLastWriteTime.dwLowDateTime)}});
+  } while (out.size() < most && FindNextFileW(h, &fd) != 0);
   FindClose(h);
   std::sort(out.begin(), out.end(), [](const Found& a, const Found& b) { return a.name < b.name; });
+  return out;
+}
+
+// The answers, notes and pictures of a test's last starts. `left`: the pictures there was no room for.
+std::vector<Found> steps_of(const std::wstring& folder, std::size_t& left) {
+  std::vector<Found> starts = files_of(folder, L"*", "steps/", 1000, true);
+  std::vector<en::shell::Weighed> weighed;
+  for (const Found& f : starts) weighed.push_back({0, f.weighs.written});
+  const std::vector<bool> last = en::shell::newest_within(weighed, 0, kStarts);
+  std::vector<Found> out, shots;
+  for (std::size_t i = 0; i < starts.size(); ++i) {
+    if (!last[i]) continue;
+    const std::string under = starts[i].name + "/";
+    for (const wchar_t* one : {L"answers.jsonl", L"notes.txt"}) {
+      for (Found& f : files_of(starts[i].path, one, under)) out.push_back(std::move(f));
+    }
+    for (Found& f : files_of(starts[i].path + L"\\shots", L"*.jpg", under + "shots/", 2000)) shots.push_back(std::move(f));
+  }
+  weighed.clear();
+  for (const Found& f : shots) weighed.push_back(f.weighs);
+  const std::vector<bool> kept = en::shell::newest_within(weighed, kPicturesMax, kPictures);
+  for (std::size_t i = 0; i < shots.size(); ++i) {
+    shots[i].picture = true;
+    if (kept[i]) {
+      out.push_back(std::move(shots[i]));
+    } else {
+      ++left;
+    }
+  }
   return out;
 }
 
@@ -97,6 +141,7 @@ LogsPacked pack(const Ask& ask, bool browser) {
   std::vector<Found> all = files_of(ask.logs, L"*.log", "");
   for (Found& f : files_of(ask.crashes, L"*.json", "crashes/")) all.push_back(std::move(f));
   for (Found& f : files_of(ask.grace, L"graceui*.log", "GraceUI/")) all.push_back(std::move(f));
+  for (Found& f : steps_of(ask.steps, out.left)) all.push_back(std::move(f));
   std::vector<std::unique_ptr<File>> held;
   std::vector<en::shell::ArchiveFile> files;
   for (const Found& f : all) {
@@ -110,6 +155,8 @@ LogsPacked pack(const Ask& ask, bool browser) {
     }
     en::shell::ArchiveFile a;
     a.name = f.name;
+    a.stored = f.picture;
+    out.pictures += f.picture ? 1 : 0;
     BY_HANDLE_FILE_INFORMATION info{};
     if (GetFileInformationByHandle(held.back()->get(), &info) != 0) {
       a.written = std::uint64_t{info.ftLastWriteTime.dwHighDateTime} << 32 | info.ftLastWriteTime.dwLowDateTime;
@@ -192,6 +239,7 @@ DWORD WINAPI pack_main(void* param) noexcept {
     log(en::shell::Line("logs_pack").flag("ok", done->ok)
             .word("to", !done->ok ? "none" : done->data.empty() ? "folder" : "browser")
             .num("files", done->files).num("unread", done->unread)
+            .num("pictures", done->pictures).num("left", done->left)
             .num("bytes", done->unpacked).num("packed", done->bytes).num("ms", GetTickCount64() - from),
         done->ok ? en::shell::LogLevel::Info : en::shell::LogLevel::Warn);
     if (done->ok && done->data.empty()) (void)open_folder(ask->logs);
@@ -211,6 +259,7 @@ bool start_logs_pack(const Shell& s, std::wstring grace, bool browser) noexcept 
     ask->logs = s.paths.data + L"\\logs";
     ask->crashes = s.paths.data + L"\\crashes";
     ask->grace = std::move(grace);
+    ask->steps = s.paths.data + L"\\steps";
     ask->browser = browser;
     ask->forgets = g_forgets.load(std::memory_order_acquire);
     HANDLE t = CreateThread(nullptr, 0, &pack_main, ask.get(), 0, nullptr);

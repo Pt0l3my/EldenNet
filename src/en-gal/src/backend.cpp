@@ -81,6 +81,16 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     const GroupWhy why = discovery.report().groups[g];
     if (why != GroupWhy::None) book_.trip(static_cast<Group>(g), why);
   }
+  if (const FieldLayout* kinds = b_.field(Fld::OpenKinds)) {
+    if (const BitsTable* names = discovery.layout().find_bits(kinds->bits_table)) {
+      std::uint32_t status = 0, system = 0;
+      for (const auto& [bit, name] : names->values) {
+        if (name == "status") status = bit;
+        if (name == "system") system = bit;
+      }
+      if (status != 0 && system != 0) name_pages_ = status | system;  // one alone can't say that no name is up
+    }
+  }
   params_.reserve(discovery.layout().params().size());
   for (const ParamLayout& p : discovery.layout().params()) {
     params_.push_back(ParamProof{&p, 0, 0, std::vector<std::uint32_t>(p.rows), 0});
@@ -990,6 +1000,11 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
       if (const auto p = object(gt, Group::Ui, Cls::Popup, *popup, kPopup)) {
         const auto talk = p->integer(b_.field(Fld::PopupTalk));
         if (talk && *talk >= 0) out.ui.popup_talk_id = static_cast<std::uint32_t>(*talk);
+      }
+    }
+    if (name_pages_ != 0) {
+      if (const auto n = menus->integer(b_.field(Fld::OpenKinds)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
+        out.ui.name_page = (static_cast<std::uint32_t>(*n) & name_pages_) != 0;
       }
     }
     // A subtitle of the game's own on the screen, a talk's or an event's: its place holds this value while one stands,

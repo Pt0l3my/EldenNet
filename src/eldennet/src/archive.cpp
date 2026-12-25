@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <bit>
 #include <cstring>
+#include <numeric>
 #include <string_view>
 #include <utility>
 
@@ -482,115 +483,153 @@ enum Id : std::uint8_t {
 }  // namespace
 
 std::optional<ArchiveMade> write_7z(
-    std::span<const ArchiveFile> files,
+    std::span<const ArchiveFile> given,
     const std::function<bool(std::uint64_t at, std::span<const std::uint8_t>)>& put,
     const std::function<bool()>& stop) {
   constexpr std::uint64_t kFirst = 32;  // the signature's header, written last
+  std::vector<const ArchiveFile*> files;  // as they stand in the archive: the packed ones, then the stored
+  for (const bool stored : {false, true}) {
+    for (const ArchiveFile& f : given) {
+      if (f.stored == stored) files.push_back(&f);
+    }
+  }
   Crc crc;
   std::vector<std::uint64_t> sizes(files.size());
   std::vector<std::uint32_t> crcs(files.size());
-  std::uint64_t packed = 0, unpacked = 0;
+  // The two streams, the packed one and the stored: their bytes in the archive, and out of it.
+  std::array<std::uint64_t, 2> packed{}, unpacked{};
+  std::uint64_t to = kFirst;
   {
-    std::uint64_t to = kFirst;
-    LzmaEncoder lzma([&](std::span<const std::uint8_t> b) {
+    const auto on = [&](std::span<const std::uint8_t> b) {
       const bool ok = put(to, b);
       to += b.size();
       return ok;
-    });
+    };
+    LzmaEncoder lzma(on);
+    bool open = true;  // the packed stream isn't at its end yet
+    const auto close = [&] {
+      open = false;
+      if (unpacked[0] == 0) return true;
+      if (!lzma.finish()) return false;
+      packed[0] = lzma.packed();
+      return true;
+    };
     std::vector<std::uint8_t> piece(std::size_t{1} << 18);
     for (std::size_t i = 0; i < files.size(); ++i) {
+      const bool stored = files[i]->stored;
+      if (stored && open && !close()) return std::nullopt;
       while (true) {
         if (stop && stop()) return std::nullopt;
-        const std::optional<std::size_t> n = files[i].read(piece);
+        const std::optional<std::size_t> n = files[i]->read(piece);
         if (!n || *n == 0) break;
         const std::span<const std::uint8_t> got(piece.data(), std::min(*n, piece.size()));
-        if (!lzma.write(got)) return std::nullopt;
+        if (!(stored ? on(got) : lzma.write(got))) return std::nullopt;
         crc.add(got);
         sizes[i] += got.size();
       }
       crcs[i] = crc.take();
-      unpacked += sizes[i];
+      unpacked[stored ? 1 : 0] += sizes[i];
     }
-    if (unpacked != 0) {
-      if (!lzma.finish()) return std::nullopt;
-      packed = lzma.packed();
-    }
+    if (open && !close()) return std::nullopt;
+    packed[1] = unpacked[1];
   }
+  const std::uint64_t streams = packed[0] + packed[1];
   Bytes h;
   if (!files.empty()) {
     h.push_back(kHeader);
-    std::vector<std::size_t> held;  // the files with bytes, which alone are streams
+    // The files with bytes, which alone are streams, by the stream they lie in.
+    std::array<std::vector<std::size_t>, 2> held;
     std::vector<bool> empty(files.size());
-    for (std::size_t i = 0; i < files.size(); ++i) sizes[i] != 0 ? held.push_back(i) : void(empty[i] = true);
-    if (!held.empty()) {
+    for (std::size_t i = 0; i < files.size(); ++i) {
+      sizes[i] != 0 ? held[files[i]->stored ? 1 : 0].push_back(i) : void(empty[i] = true);
+    }
+    const std::size_t filled = held[0].size() + held[1].size();
+    if (filled != 0) {
+      const std::uint64_t folders = (held[0].empty() ? 0u : 1u) + (held[1].empty() ? 0u : 1u);
       h.push_back(kMainStreams);
       h.push_back(kPack);
       h.number(0);  // from the first byte after the signature's header
-      h.number(1);  // one stream
+      h.number(folders);  // a stream each
       h.push_back(kSize);
-      h.number(packed);
+      for (std::size_t k = 0; k < 2; ++k) {
+        if (!held[k].empty()) h.number(packed[k]);
+      }
       h.push_back(kEnd);
       h.push_back(kUnpack);
       h.push_back(kFolder);
-      h.number(1);
+      h.number(folders);
       h.push_back(0);  // here, not elsewhere
-      h.number(1);     // one coder: LZMA, whose name has three bytes, with properties
-      h.le(0x01010323u, 4);
-      const auto props = LzmaEncoder::properties();
-      h.number(props.size());
-      h.insert(h.end(), props.begin(), props.end());
+      if (!held[0].empty()) {
+        h.number(1);  // one coder: LZMA, whose name has three bytes, with properties
+        h.le(0x01010323u, 4);
+        const auto props = LzmaEncoder::properties();
+        h.number(props.size());
+        h.insert(h.end(), props.begin(), props.end());
+      }
+      if (!held[1].empty()) {
+        h.number(1);  // one coder: Copy, whose name has one byte, with none
+        h.le(0x0001u, 2);
+      }
       h.push_back(kUnpackSize);
-      h.number(unpacked);
+      for (std::size_t k = 0; k < 2; ++k) {
+        if (!held[k].empty()) h.number(unpacked[k]);
+      }
       h.push_back(kEnd);
       h.push_back(kSubStreams);
       h.push_back(kCount);
-      h.number(held.size());
-      if (held.size() > 1) {  // the last one's is the rest
+      for (const auto& of : held) {
+        if (!of.empty()) h.number(of.size());
+      }
+      if (filled > folders) {  // the last one's of each is the rest
         h.push_back(kSize);
-        for (std::size_t k = 0; k + 1 < held.size(); ++k) h.number(sizes[held[k]]);
+        for (const auto& of : held) {
+          for (std::size_t k = 0; k + 1 < of.size(); ++k) h.number(sizes[of[k]]);
+        }
       }
       h.push_back(kCrc);
       h.push_back(1);  // each one's
-      for (const std::size_t i : held) h.le(crcs[i], 4);
+      for (const auto& of : held) {
+        for (const std::size_t i : of) h.le(crcs[i], 4);
+      }
       h.push_back(kEnd);
       h.push_back(kEnd);
     }
     h.push_back(kFiles);
     h.number(files.size());
-    if (held.size() != files.size()) {
+    if (filled != files.size()) {
       Bytes b;
       b.bits(empty);
       h.property(kEmptyStream, b);
       Bytes f;  // each of them a file, no folder
-      f.bits(std::vector<bool>(files.size() - held.size(), true));
+      f.bits(std::vector<bool>(files.size() - filled, true));
       h.property(kEmptyFile, f);
     }
     Bytes names;
     names.push_back(0);
-    for (const ArchiveFile& f : files) {
-      utf16(names, f.name);
+    for (const ArchiveFile* f : files) {
+      utf16(names, f->name);
       names.le(0, 2);
     }
     h.property(kNames, names);
     std::vector<bool> timed;
-    for (const ArchiveFile& f : files) timed.push_back(f.written != 0);
+    for (const ArchiveFile* f : files) timed.push_back(f->written != 0);
     if (std::find(timed.begin(), timed.end(), true) != timed.end()) {
       Bytes t;
       const bool all = std::find(timed.begin(), timed.end(), false) == timed.end();
       t.push_back(all ? 1 : 0);
       if (!all) t.bits(timed);
       t.push_back(0);
-      for (const ArchiveFile& f : files) {
-        if (f.written != 0) t.le(f.written, 8);
+      for (const ArchiveFile* f : files) {
+        if (f->written != 0) t.le(f->written, 8);
       }
       h.property(kWritten, t);
     }
     h.push_back(kEnd);
     h.push_back(kEnd);
-    if (!put(kFirst + packed, h)) return std::nullopt;
+    if (!put(kFirst + streams, h)) return std::nullopt;
   }
   Bytes start;
-  start.le(packed, 8);
+  start.le(streams, 8);
   start.le(h.size(), 8);
   crc.add(h);
   start.le(h.empty() ? 0 : crc.take(), 4);
@@ -601,7 +640,23 @@ std::optional<ArchiveMade> write_7z(
   first.le(crc.take(), 4);
   first.insert(first.end(), start.begin(), start.end());
   if (!put(0, first)) return std::nullopt;
-  return ArchiveMade{kFirst + packed + h.size(), unpacked};
+  return ArchiveMade{kFirst + streams + h.size(), unpacked[0] + unpacked[1]};
+}
+
+std::vector<bool> newest_within(std::span<const Weighed> files, std::uint64_t most, std::size_t count) {
+  std::vector<std::size_t> order(files.size());
+  std::iota(order.begin(), order.end(), std::size_t{0});
+  std::stable_sort(order.begin(), order.end(),
+                   [&](std::size_t a, std::size_t b) { return files[a].written > files[b].written; });
+  std::vector<bool> taken(files.size());
+  for (const std::size_t i : order) {
+    if (count == 0) break;
+    if (files[i].bytes > most) continue;
+    most -= files[i].bytes;
+    --count;
+    taken[i] = true;
+  }
+  return taken;
 }
 
 }  // namespace en::shell
