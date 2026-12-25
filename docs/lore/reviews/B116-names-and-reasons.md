@@ -40,6 +40,20 @@ road and own lines together, each held against the question a player asks right 
 Besides, Sellen's line on what she heard in the stone goes once she has taken the academy, to stay under the eighty
 words that a person's own lines may have together.
 
+## Can they be asked on about the people they name?
+
+The engine's `explain` was asked what each speaker holds. Kenneth, Gostoc, Nepheli, the Bairn, Gideon, Fia and Millicent
+hold a library entry on the person or people their line names. Four name somebody whom they hold no entry on, and
+have only what their own lines say: Sellen of Jerren, Patches of Tragoth, Gowry of Millicent, and Bernahl of Vargram and
+Wilhelm.
+
+## Whom they serve, once their story has moved on
+
+A stage may now change whom somebody serves and what they like to talk of (the Engine session's K873). Seven stages had
+it wrong for want of that, and are mended in the personas (`drafts/stage-allegiance.toml`): Blaidd names his lady from
+his oath on, Corhyn has his master and then only the Order, Kenneth has a lord to look for and then Nepheli, and Tanith
+names Rykard from the stage where she tells of him.
+
 ## What was left as it is
 
 - Who hurt Patches, who killed Irina, and whose dead body Shabriri wears as he sees it: nobody says so to the player in

@@ -1,6 +1,6 @@
 # Whom four people serve, and what they like to talk of, once their story has moved on (e565, K852.5): for the keys
-# `allegiance` and `subjects` in a stage's `[stages.self]`, which the Engine session is building. Our own words. They go
-# into the personas once the keys are there; until then the standing field holds at every stage, and is wrong at these.
+# `allegiance` and `subjects` in a stage's `[stages.self]`, which the Engine session has built (K873). Our own words.
+# In the personas since 2026-12-25; kept here as the record.
 # A key set by a stage stays with the later ones until another sets it again.
 schema = 1
 
@@ -30,7 +30,7 @@ allegiance = "the house of Haight, and the true lord he looks for, to set Limgra
 [[stage]]
 who        = "kenneth_haight"
 id         = "new_court"
-allegiance = "Limgrave's true lord, behind whose seat he stands, and the house of Haight at her side"
+allegiance = "Nepheli Loux, whom he holds to be Limgrave's true lord, and the house of Haight at her side"
 
 # Her lord is named to the Tarnished at this stage (her own line `lord_told`).
 [[stage]]
