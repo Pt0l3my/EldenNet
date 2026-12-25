@@ -1,7 +1,7 @@
 # The static checks every source of ours passes (ARCH §2.4, §10.1's R9 and R15). `python3 -I tools/tidy/tidy.py --build
 # <a tree configured with clang++>` runs them; no finding stands. What is left out, and why:
 # - easily-swappable-parameters, implicit-widening, narrowing-conversions, branch-clone, optional-value-conversion: they
-#   ask for a style, not for the mending of a fault (the compilers' own -Wconversion is an error in every build).
+#   ask for a style, not for the mending of a fault.
 # - incorrect-roundings, assignment-in-if-condition, inc-dec-in-conditions: each place was read once (2026-12-25) and is
 #   right as it stands: our rounding by a half is of values that are never negative.
 # - unhandled-exception-at-new: each stands inside an ffi_guard, which the check does not see (en_source_rules does).

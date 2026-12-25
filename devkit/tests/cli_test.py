@@ -246,7 +246,8 @@ def check_words(a, engine, rng, key, check):
     game = os.path.join(a.work, "words game")
     os.makedirs(game)
     exe = os.path.join(game, "wordsgame.exe")
-    texts = ["The Quillonberry bridge was never built by hands", "Lord of the Long Marrow Fen", ""]
+    texts = ["The Quillonberry bridge was never built by hands", "Lord of the Long Marrow Fen", "",
+             "I have sold marrow lanterns all night."]
     tables = binder([("Bridges.fmg", text_table(texts))])
     bhd, bdt = archive(rng, {"/msg/engus/item.msgbnd.dcx": tables, "/msg/engus/menu.msgbnd.dcx": tables}, key)
     for end, data in ((".bhd", bhd), (".bdt", bdt), (".exe", executable(der(key[0])))):
@@ -274,7 +275,7 @@ def check_words(a, engine, rng, key, check):
 
     j = run(0, ours)
     check("words: a name alone %s" % j["found"], j["complete"] and j["found"] == [
-        {"file": ["people", "two_toml"], "line": 3, "word": 2, "words": 6, "texts": 2, "whole": True}])
+        {"file": ["people", "two_toml"], "line": 3, "word": 2, "words": 6, "texts": 2, "whole": True, "name": True}])
     with open(os.path.join(ours, "people", "one.toml"), "a", encoding="utf-8") as f:
         f.write("more = \"that quillonberry bridge was never built by us\"\n")
     j = run(1, ours)
@@ -282,6 +283,11 @@ def check_words(a, engine, rng, key, check):
                                                      for x in j["found"]] ==
           [(["people", "one_toml"], 2, 3, 6, False), (["people", "two_toml"], 3, 2, 6, True)])
     check("words: one file alone", len(run(0, os.path.join(ours, "people", "two.toml"))["found"]) == 1)
+    line = os.path.join(a.work, "words line.toml")
+    with open(line, "w", encoding="utf-8") as f:
+        f.write("text = \"I have sold marrow lanterns all night.\"\n")
+    check("words: a whole line of somebody's is no name",
+          [(x["words"], x["whole"], x["name"]) for x in run(1, line)["found"]] == [(7, True, False)])
     for word in ("uillonb", "marrow", "bridge", "fmg", "wordsgame", "engus", a.work.lower()):
         check("words says %r" % word, word not in said.lower())
     for args in ([exe, "--out", out], [exe, "--ours", ours], [exe, "--out", out, "--ours", ours + " no"],
