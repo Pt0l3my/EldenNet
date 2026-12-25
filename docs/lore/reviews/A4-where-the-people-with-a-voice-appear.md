@@ -184,3 +184,6 @@ when it wasn't true, for a Tarnished who walked on to Liurnia without helping hi
   seamster, no longer that he is.
 - A stage `things_back`, from the talk in the cave in which he gets his things (LIKELY, by the script), until he is by
   the lake. Without it he said that he lay beaten, right after the Tarnished had helped him.
+
+Later (2026-12-25, Quarry 74): once he has his things back, his body LIKELY stays in the cave until the next load, so
+`things_back` has its place for the rest of that visit. Read in the files, not seen in play.

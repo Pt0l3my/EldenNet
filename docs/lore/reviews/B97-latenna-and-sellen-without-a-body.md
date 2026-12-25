@@ -167,3 +167,7 @@ the ashes and the stone. They say what §§2 to 7 ask for. Two things to change:
 
 By the same measure Latenna's could be "Latenna speaks from the ashes you carry". "Her ashes" misled nobody, though, so
 that one is only for the two to match.
+
+Later (2026-12-25, Quarry 74 and 75): in the stone she heard of foes that fell after she went in. §3 says that she hears
+only what the Tarnished says to her. The stage's own `hears = "none"` does it, with `hears = "all"` at `new_body`, since
+a stage takes the earlier one's. Quarry tried it. The two lines go in on `wip/b27`, where the stage is.
