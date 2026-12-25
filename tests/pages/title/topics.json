@@ -959,7 +959,7 @@
       },
       {
         "label": "How they speak",
-        "value": "Everyday, with old idiom"
+        "value": "Everyday, old idiom"
       },
       {
         "label": "News",
@@ -1218,7 +1218,7 @@
     ]
   },
   "profiles/persona.ferryman": {
-    "draft_help": "Sends your rough notes, and your notes when you revise, to cloud-one, and nothing of the game.",
+    "draft_help": "Sends what you have written here to cloud-one, and nothing of the game.",
     "fields": [
       {
         "help": "One paragraph in your own words: how they speak and carry themselves. It joins the end of their voice in every conversation.",
@@ -1258,7 +1258,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -1275,7 +1275,7 @@
         "kind": "choice",
         "label": "How they speak",
         "nullable": true,
-        "reference": "Everyday, with old idiom",
+        "reference": "Everyday, old idiom",
         "reference_label": "As shipped",
         "value": null
       },
@@ -1302,7 +1302,7 @@
     "target": "persona.ferryman"
   },
   "profiles/persona.weaver": {
-    "draft_help": "Sends your rough notes, and your notes when you revise, to cloud-one, and nothing of the game.",
+    "draft_help": "Sends what you have written here to cloud-one, and nothing of the game.",
     "fields": [
       {
         "help": "One paragraph in your own words: how they speak and carry themselves. It joins the end of their voice in every conversation.",
@@ -1344,7 +1344,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -2924,7 +2924,7 @@
     "target": "summon.spirit"
   },
   "types.notes/card.river_warden": {
-    "draft_help": "Sends your rough notes, and your notes when you revise, to cloud-one, and nothing of the game.",
+    "draft_help": "Sends what you have written here to cloud-one, and nothing of the game.",
     "fields": [
       {
         "help": "One paragraph in your own words: how they speak and carry themselves. A model reads it when it prepares lines for them; their shipped lines stay as they are.",
@@ -2963,7 +2963,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -2980,7 +2980,7 @@
         "kind": "choice",
         "label": "How they speak",
         "nullable": true,
-        "reference": "Everyday, with old idiom",
+        "reference": "Everyday, old idiom",
         "reference_label": "As shipped",
         "value": null
       },

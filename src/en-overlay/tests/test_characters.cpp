@@ -138,7 +138,7 @@ TEST_CASE("characters: the list and a general profile hold what a first meeting 
   REQUIRE(general["items"].size() == 5);
   CHECK(general["items"][0]["label"] == "What anyone sees of them");
   CHECK(general["items"][2]["value"] == "the river's moods; coins and what they buy; the weather over the water");
-  CHECK(general["items"][3]["value"] == "Everyday, with old idiom");
+  CHECK(general["items"][3]["value"] == "Everyday, old idiom");
   CHECK(general["items"][4]["value"] == "Speaks of news that touches them or you");
   // The weaver has no news temperament: absent, never a placeholder.
   CHECK(Characters::general_body(f, "persona.weaver")["items"].size() == 4);
@@ -344,7 +344,7 @@ TEST_CASE("characters: the editor's document: the four fields, null where left t
   }
   CHECK(doc_of(none, "subjects")["reference"] ==
         json{"the river's moods", "coins and what they buy", "the weather over the water"});
-  CHECK(doc_of(none, "register")["reference"] == "Everyday, with old idiom");
+  CHECK(doc_of(none, "register")["reference"] == "Everyday, old idiom");
   CHECK(doc_of(none, "register")["choices"].size() == 5);
   CHECK(doc_of(none, "reply_words_max")["reference"] == "30");
   CHECK(doc_of(none, "instructions")["max_words"] == 35);

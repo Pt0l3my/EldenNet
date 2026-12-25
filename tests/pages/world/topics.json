@@ -2377,7 +2377,7 @@
       },
       {
         "label": "How they speak",
-        "value": "Everyday, with old idiom"
+        "value": "Everyday, old idiom"
       },
       {
         "label": "News",
@@ -3014,7 +3014,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -3214,7 +3214,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -3326,7 +3326,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -3343,7 +3343,7 @@
         "kind": "choice",
         "label": "How they speak",
         "nullable": true,
-        "reference": "Everyday, with old idiom",
+        "reference": "Everyday, old idiom",
         "reference_label": "As shipped",
         "value": null
       },
@@ -3408,7 +3408,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -3494,7 +3494,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -5279,7 +5279,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -5296,7 +5296,7 @@
         "kind": "choice",
         "label": "How they speak",
         "nullable": true,
-        "reference": "Everyday, with old idiom",
+        "reference": "Everyday, old idiom",
         "reference_label": "As shipped",
         "value": null
       },
