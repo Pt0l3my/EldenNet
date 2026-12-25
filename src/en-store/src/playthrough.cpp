@@ -586,6 +586,19 @@ Result<proto::db::BundleResult> bundle(const Playthrough& pt, const proto::db::B
   if (*has) {
     out.prev_conv = c->i64(0);
     out.prev_shown = c->text(1);
+    if (out.prev_shown == "[]") {
+      // A talk that a crash ended has none (rollback.cpp closes its row): what is carried on from talk to talk, the
+      // list of what the two have talked through, stands in the one before it.
+      auto older = Stmt::prepare(pt.db,
+                                 "SELECT shown_context FROM conversations "
+                                 "WHERE journey = ?1 AND persona = ?2 AND ended_pt IS NOT NULL AND shown_context <> '[]' "
+                                 "ORDER BY started_pt DESC, id DESC LIMIT 1");
+      if (!older) return Unexpected{older.error()};
+      older->bind(1, std::int64_t{q.journey}).bind(2, std::string_view(q.persona));
+      auto found = older->step();
+      if (!found) return Unexpected{found.error()};
+      if (*found) out.prev_shown = older->text(0);
+    }
     auto tail = events::tail(pt.db, q.journey, q.persona, *out.prev_conv, kTailLines);
     if (!tail) return Unexpected{tail.error()};
     out.prev_tail = std::move(*tail);

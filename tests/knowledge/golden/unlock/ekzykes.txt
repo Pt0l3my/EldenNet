@@ -36,7 +36,8 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#carried
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
 known topic fact s0 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, in a ragged pointed hood, loud and blunt, has long spoken for Redmane Castle to
+    whoever reaches it.
 known topic fact s0 text lore.figures.as_found.gowry
     An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
     with a sick girl.
@@ -129,6 +130,9 @@ known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.erdtree.tree#within
     What lies within the Erdtree, no one on the road can say. Some say nothing but light.
+known topic fact s0 text lore.powers.erdtree.tree#keepers
+    Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let
+    nobody near.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished

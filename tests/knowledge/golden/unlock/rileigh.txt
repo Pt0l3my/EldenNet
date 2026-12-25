@@ -17,8 +17,8 @@ known topic rumour s0 text lore.beasts.vermin.pests
     Pale creatures like prawns as tall as a man crawl about the lands touched by the scarlet rot, with spears in their
     many arms. They make those spears themselves, so they are no mere beasts.
 known topic rumour s0 text lore.figures.as_found.tanith
-    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
-    silent knight beside her.
+    The lady of Volcano Manor, masked and dressed in white silk, has long received the Tarnished who came to her house
+    as guests, gracious to each, with a silent knight beside her.
 known topic rumour s0 text lore.figures.the_hold.vyke
     Vyke sat at the Roundtable once, and is still counted the Tarnished who came nearest to the throne. He left one day
     and told nobody why.
@@ -61,6 +61,9 @@ known topic rumour s0 text lore.places.gelmir.mountain#war
     fighting of that war.
 known topic rumour s0 text lore.places.gelmir.mountain#fire
     Molten rock runs down Mount Gelmir's sides.
+known topic rumour s0 text lore.places.gelmir.mountain#camps
+    The capital's soldiers still keep camps on Mount Gelmir's slopes, and a long rope ladder hangs on the cliff below
+    the first of them.
 known topic rumour s0 text lore.places.gelmir.fort_laiedd
     Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
 known topic rumour s0 text lore.places.gelmir.hermit_village
@@ -272,8 +275,8 @@ known topic fact s0 text lore.peoples.soldiery.helmed
     There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
     fight is near.
 known topic fact s0 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
+    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, its woods in golden
+    leaf the whole year, with windmill villages and old battlefields.
 known topic fact s0 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
     cliffs north of Liurnia's lake.
@@ -305,6 +308,9 @@ known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.erdtree.tree#within
     What lies within the Erdtree, no one on the road can say. Some say nothing but light.
+known topic fact s0 text lore.powers.erdtree.tree#keepers
+    Robed guardians with long bladed spears keep watch by some of the minor Erdtrees and about the great one, and let
+    nobody near.
 known topic fact s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic fact s0 text lore.powers.fingers.two_fingers#readers

@@ -38,4 +38,4 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_has = ["Fia is a companion"]
+prompt_has = ["is a companion to the dying"]

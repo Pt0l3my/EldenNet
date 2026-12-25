@@ -24,7 +24,7 @@ What your last talk left you with, in your own words: {{ quote(tarnished.feeling
 Let it show as strongly as it truly takes you, even where it breaks your manner.
 {% endif %}
 {% if not empty(tarnished.summary) %}In your own words: {{ quote(tarnished.summary) }}{% endif %}
-{% if not empty(tarnished.settled) %}You two have already talked of these: {{ join(tarnished.settled, ", ") }}. Don't bring them up again yourself.{% endif %}
+{% if not empty(tarnished.settled) %}You two have already talked of these: {{ join(tarnished.settled, ", ") }}. Don't bring them up again yourself unless something new has come of them.{% endif %}
 {% if not empty(tarnished.seen) %}
 You saw for yourself:
 {% for k in tarnished.seen %}

@@ -129,6 +129,7 @@ always  fact    stock_lacks
 =5      fact    lore.powers.grace.guidance
 =4      fact    lore.powers.erdtree.tree#at_the_capital
 =4      fact    lore.powers.erdtree.tree#faith
+=4      fact    lore.powers.erdtree.tree#keepers
 =4      fact    lore.powers.erdtree.tree#minor
 =4      fact    lore.powers.grace.guidance#blessing
 =4      fact    lore.powers.grace.guidance#rest

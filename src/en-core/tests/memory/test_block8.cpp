@@ -321,7 +321,7 @@ TEST_CASE("block 8: what the two have talked through before is named, the newest
   CHECK(block_tokens(b) > before + 20);
   CHECK(all_text(s.render(&b)).find("In your own words: \"The newcomer asked after the castle.\"\n"
                                     "You two have already talked of these: the old bell, eel weirs, the ferry, rope. "
-                                    "Don't bring them up again yourself.") != std::string::npos);
+                                    "Don't bring them up again yourself unless something new has come of them.") != std::string::npos);
   add_settled(b, {});
   CHECK(all_text(s.render(&b)).find("already talked of") == std::string::npos);
   // A block that is full has no room for them.

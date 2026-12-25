@@ -254,6 +254,30 @@ TEST_CASE("playthrough: the bundle's tail is the last six direct lines of the la
   CHECK(k->pending_count == 8);
 }
 
+TEST_CASE("playthrough: a talk that a crash ended has no shown_context, and what is carried on comes from the one before") {
+  TempDir dir;
+  Playthrough pt = make_playthrough(dir.path() / "pt.sqlite");
+  const auto talk = [&](std::int64_t id, const std::string& persona, proto::Pt from, const std::string& shown) {
+    REQUIRE(conv_open(pt, conversation(id, persona, from)));
+    proto::ConversationRow end = conversation(id, persona, from);
+    end.ended_pt = from + 500;
+    end.shown_context = shown;
+    REQUIRE(conv_close(pt, end));
+  };
+  talk(1, "kale", 1000, R"([{"talked":["custom.churches"]}])");
+  talk(2, "lantern_keeper", 2000, R"([{"talked":["custom.food"]}])");
+  talk(3, "kale", 3000, "[]");
+  auto b = bundle(pt, proto::db::Bundle{1, "kale"});
+  REQUIRE(b);
+  CHECK(b->prev_conv == 3);  // the tail is still the last talk's
+  CHECK(b->prev_shown == R"([{"talked":["custom.churches"]}])");
+  talk(4, "kale", 4000, "[]");
+  CHECK(bundle(pt, proto::db::Bundle{1, "kale"})->prev_shown == R"([{"talked":["custom.churches"]}])");
+  talk(5, "kale", 5000, R"([{"gear":[1,2]}])");  // one that ended as a talk does carries the list on by itself
+  CHECK(bundle(pt, proto::db::Bundle{1, "kale"})->prev_shown == R"([{"gear":[1,2]}])");
+  CHECK(bundle(pt, proto::db::Bundle{2, "kale"})->prev_shown.empty());  // another journey's
+}
+
 TEST_CASE("playthrough: a job's input is the persona's own evidence above the watermark, with its conversations") {
   TempDir dir;
   Playthrough pt = make_playthrough(dir.path() / "pt.sqlite");

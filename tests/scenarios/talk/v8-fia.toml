@@ -38,7 +38,7 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_has = ["Rogier is a sorcerer"]
+prompt_has = ["is a sorcerer among the Tarnished"]
 
 [[step]]
 do = "esc"
