@@ -389,10 +389,6 @@
             {
               "part": "GraceUI",
               "version": "0.2.12"
-            },
-            {
-              "part": "Build",
-              "version": "0.1.0"
             }
           ]
         }
@@ -750,21 +746,18 @@
           ],
           [
             {
-              "text": "Under "
-            },
-            {
               "strong": true,
               "text": "Combat lines"
             },
             {
-              "text": ", press "
+              "text": " needs nothing from you: in a fight near you, one fighter at a time says a new line. "
             },
             {
               "strong": true,
               "text": "Write lines now"
             },
             {
-              "text": " to have what fighters say in a fight written ahead, or skip the step: EldenNet also has new ones written while you rest. "
+              "text": " has more written ones made for when an answer comes too late. "
             },
             {
               "strong": true,
@@ -3771,7 +3764,7 @@
             "value": "Read"
           },
           {
-            "label": "All 88",
+            "label": "All 89",
             "value": "As shipped"
           }
         ],
@@ -3844,7 +3837,7 @@
     ],
     "share": {
       "file": "eldennet-report-2026-11-25.txt",
-      "text": "EldenNet bug report, 2026-11-25\n\nWhat happened\nIn your words:\nThe lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc closed it.\n\nVersions\nEldenNet: 0.1.0\nBuild: 0.1.0\nGraceUI: 0.2.12\nGraceUI needed: 0.2.12 or later\nGame build: 3.14.15.0, supported\nStarted by: The EldenNet launcher\n\nState\nState: AI paused\nWhy: AI is paused for this session.\nStart: Started\nOffline and solo: Confirmed\nReading the game: 9600 readings so far\nWhat it can read: 9 of 11 groups have passed their self-tests\nStopped after faults: The camera\nProblems: The camera: EldenNet stopped reading it after faults.\nAI: AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.\nThe log: Writing\nRecording: On\nThis session: 1 h 5 min\n\nSettings\nSettings file: Read\nAll 88: As shipped\n\nRecent log\nNewest lines:\n0:00:00  boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev\n0:00:00  gate result=passed ms=11\n0:00:00  init state=settings\n0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12\n0:00:06  init state=ready\n0:00:06  change what=phase to=title\n0:01:01  change what=phase to=in_world\n0:20:00  tripped group=camera\n"
+      "text": "EldenNet bug report, 2026-11-25\n\nWhat happened\nIn your words:\nThe lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc closed it.\n\nVersions\nEldenNet: 0.1.0\nBuild: 0.1.0\nGraceUI: 0.2.12\nGraceUI needed: 0.2.12 or later\nGame build: 3.14.15.0, supported\nStarted by: The EldenNet launcher\n\nState\nState: AI paused\nWhy: AI is paused for this session.\nStart: Started\nOffline and solo: Confirmed\nReading the game: 9600 readings so far\nWhat it can read: 9 of 11 groups have passed their self-tests\nStopped after faults: The camera\nProblems: The camera: EldenNet stopped reading it after faults.\nAI: AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.\nThe log: Writing\nRecording: On\nThis session: 1 h 5 min\n\nSettings\nSettings file: Read\nAll 89: As shipped\n\nRecent log\nNewest lines:\n0:00:00  boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev\n0:00:00  gate result=passed ms=11\n0:00:00  init state=settings\n0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12\n0:00:06  init state=ready\n0:00:06  change what=phase to=title\n0:01:01  change what=phase to=in_world\n0:20:00  tripped group=camera\n"
     }
   },
   "selftest": {
@@ -5635,7 +5628,7 @@
       }
     ],
     "rev": 1315743361,
-    "sentence": "What you set here holds for this type alone. They say short lines, prepared or written ahead.",
+    "sentence": "What you set here holds for this type alone. They say short lines.",
     "state": {
       "line": "Nothing of yours is set here.",
       "tone": "mute",

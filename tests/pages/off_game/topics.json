@@ -550,10 +550,6 @@
             {
               "part": "GraceUI",
               "version": "0.2.12"
-            },
-            {
-              "part": "Build",
-              "version": "0.1.0"
             }
           ]
         }
@@ -911,21 +907,18 @@
           ],
           [
             {
-              "text": "Under "
-            },
-            {
               "strong": true,
               "text": "Combat lines"
             },
             {
-              "text": ", press "
+              "text": " needs nothing from you: in a fight near you, one fighter at a time says a new line. "
             },
             {
               "strong": true,
               "text": "Write lines now"
             },
             {
-              "text": " to have what fighters say in a fight written ahead, or skip the step: EldenNet also has new ones written while you rest. "
+              "text": " has more written ones made for when an answer comes too late. "
             },
             {
               "strong": true,
@@ -2973,7 +2966,7 @@
             "value": "Read"
           },
           {
-            "label": "All 88",
+            "label": "All 89",
             "value": "As shipped"
           }
         ],
@@ -4534,7 +4527,7 @@
       }
     ],
     "rev": 1315743361,
-    "sentence": "What you set here holds for this type alone. They say short lines, prepared or written ahead.",
+    "sentence": "What you set here holds for this type alone. They say short lines.",
     "state": {
       "line": "Nothing of yours is set here.",
       "tone": "mute",
