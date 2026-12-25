@@ -1,0 +1,18 @@
+# The replies of v47-bye-jar-bairn.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Go with care."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Until the next time."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Then I will not keep you."
+first_token_ms = 600
+chunk_ms = 40

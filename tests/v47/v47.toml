@@ -1,0 +1,224 @@
+# V47: goodbyes with the news of the castle's fall as shipped and in a shorter form; and what people say of deeds and of
+# the first meeting once the two have talked in the game's own way (docs/lore/reviews/V47 on docs/lore).
+#   eldennet-engine eval --set tests/v47/v47.toml --jobpack <folder>
+schema = 1
+name = "v47"
+
+[arm.short]
+overrides = "arms/short"
+
+[[run]]
+pack = "v47-goodbyes"
+code = "by"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-bye-alexander.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v47-goodbyes"
+code = "by"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-bye-corhyn.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v47-goodbyes"
+code = "by"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-bye-gowry.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v47-goodbyes"
+code = "by"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-bye-jar-bairn.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v47-goodbyes"
+code = "by"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-bye-jerren.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v47-goodbyes"
+code = "by"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-bye-edgar.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v47-goodbyes"
+code = "by"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-bye-nepheli-loux.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v47-goodbyes"
+code = "by"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-bye-kenneth-haight.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v47-goodbyes"
+code = "by"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-bye-millicent.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v47-goodbyes"
+code = "by"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-bye-rya.toml"
+arms = ["positive", "short"]
+repeat = 2
+
+[[run]]
+pack = "v47-goodbyes"
+code = "dm"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-did-alexander.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v47-goodbyes"
+code = "dm"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-did-corhyn.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v47-goodbyes"
+code = "dm"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-did-fia.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v47-goodbyes"
+code = "dm"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-did-gowry.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v47-goodbyes"
+code = "dm"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-did-jerren.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v47-goodbyes"
+code = "dm"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-did-edgar.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v47-goodbyes"
+code = "dm"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-did-nepheli-loux.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v47-goodbyes"
+code = "dm"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-did-kenneth-haight.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v47-goodbyes"
+code = "dm"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-did-millicent.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v47-goodbyes"
+code = "dm"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-did-rya.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v47-goodbyes"
+code = "dm"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-did-yura.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v47-goodbyes"
+code = "om"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-met-rogier.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v47-goodbyes"
+code = "om"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-met-corhyn.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v47-goodbyes"
+code = "om"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-met-diallos.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v47-goodbyes"
+code = "om"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-met-nepheli-loux.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v47-goodbyes"
+code = "om"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-met-seluvis.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v47-goodbyes"
+code = "om"
+kind = "test_question"
+scenario = "../scenarios/talk/v47-met-gostoc.toml"
+arms = ["positive"]
+repeat = 4
