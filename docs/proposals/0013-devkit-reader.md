@@ -1422,3 +1422,129 @@ What the files can say, and what other projects' definitions say, which is a lea
      read once, give the way from a hash to its audio. Banks are told by their first bytes, without a list of paths.
   5. The audio is LIKELY packed in the sound engine's own kind of Vorbis, which needs a decoder with a licence that suits us. Not looked at.
 - **The first look at it would be a count,** as with the images (§18.7): how many banks and pieces of audio there are, in which packing, how long, and for how many rows of the talk sheet the way comes out. Numbers alone, no sound, no line. A new question to the owner, when voices are taken up.
+
+### 20.8 Up to the choice, and behind each answer (O267, K868, 2026-12-25)
+
+With EldenNet speaking the game's talks (proposal 0018) the lines are needed before the talk's key is pressed: up to the next choice or the end, and
+after a choice at once those of the branch taken. The trial of 20.6 does this now, on invented scripts as before (`test/next-lines` 2ef0d20a).
+
+- **What it tells:** the lines up to the choice; the answers on the list, in its order, each with the number of its text; and behind each answer the lines up to the next choice or the
+  end. One question gets all of it, so every branch can be made ready, or the likely one alone.
+- **How it knows a choice:** some calls put the answers up one by one, and later a question asks which was chosen. A list begun after that question is another choice, so a talk that comes back to
+  its list again and again is followed answer by answer and never without end. A question of yes or no is the same, but for its call, which names no answers.
+- **An answer or a line that is there only under a condition** (a call that asks first): it is left out when the condition doesn't hold, and the run halts when it isn't known. So a branch
+  is never told that the player can't see.
+- **Which branch was taken** needs nothing new read in the game: the first line that the game starts after the choice says so (`talk_line`), since each branch begins at a line of its own. Where an answer
+  leads to no line (a shop, "Leave" without a word), no line starts, and nothing is to be said.
+- **From the first line to the passage:** in 102 of 102 cases in play the next line of a talk was the very next row of the talk sheet (Lodestar, 2026-12-25). So one call speaks a run of rows, as 20.2 (1) has
+  it, and the script is needed for the first row and for where the talk stops or waits. The rows behind it come from the sheet, up to the first that is missing.
+- **What it costs:** a run for each answer more. The limit on work holds for all of them together (20 million bytes of words, 170 ms at the most by 20.6); LIKELY a few milliseconds for a talk of the game's.
+- **Checked:** 3,000 random scripts with lists in them, and 3.6 million inputs in the fuzz target. Behind each answer stands what was said before the choice, and fewer flags known still means fewer lines
+  and never another one.
+
+**When to ask.** As the Tarnished comes near, and again when a flag that the run asked has changed: `asks` and the flags read say which these are. After a choice the lines are there already.
+
+### 20.9 The count that 20.2 and 20.8 need (DataPiler's DP58)
+
+Nothing of the run may be tried on the game's scripts before the calls and questions are known by their kinds. One job on the owner's PC tells them, from the talk scripts and the talk sheet. In numbers alone:
+
+| What | Told as |
+|---|---|
+| Which kind of call speaks | For each kind of call: how many there are, and of how many the first number is a row of the talk sheet |
+| Whether one call speaks a run of rows | How many calls lead to a run of 1, 2, 3 and more rows, and how many rows are left that no call leads to |
+| Which kind of call puts an answer up, and which question asks for it | For each kind: how many, how often its second number is a text of the menus' table, and with which small numbers (up to 100) the question is compared |
+| Which calls ask first | For the bank of such calls: how many kinds, and whether they have one number more than their like |
+| What stands before a line | For each kind of question: in how many scripts it lies on the way to a line |
+| How far the run gets | Its reasons to halt, counted over all scripts, with every flag clear, with every flag set, and with a few mixtures |
+| **Whose rows are whose** (Lodestar's 40) | How many rows are spoken by more than one script, or by a script and an event; and for each talk of a character of EldenNet's, yes or no: its rows are its own |
+| **The voice's place in a row** (Lodestar's 40) | For four fields of the sheet: how many rows have no number there, and whether it is the same rows |
+
+No line's number and no text. The talk sheet comes through Smithbox, as every table does, so the job needs one run with Smithbox open; `en-0108` and the sheet's row 20032 go along with it.
+
+## 21. A character's own recordings, for their voice (V5; O260, K864, 2026-12-25)
+
+What V5 has to give is a plain recording of 3 to 30 s in one voice, with its words where they are known (K870). This is the answer on paper: from public sources and a trial on
+open data, with nothing of the game read for it. **It can be done, with open code under licences that we can take.** Four things are left for the count in 21.4.
+
+### 21.1 The decoder and its licence
+
+| What | Licence, as read in its own files | Use |
+|---|---|---|
+| libvorbis 1.3.7 and libogg 1.3.5 (Xiph) | BSD, three clauses | **The decoder, recommended** |
+| ww2ogg (Adam Gashlin) | BSD, three clauses, with Xiph's notice | Facts on how the sound engine's packing differs from plain Vorbis; credited, whether or not a line of it is taken |
+| vgmstream | ISC's text, with notices of several authors | The same facts, for a check |
+| The tool of ER03 §4 with terms against AI | "MIT NON-AI" | **None.** Not opened |
+
+No clause about AI or machine learning stands in the first three. All were read in published packages, without building or running them.
+
+**The catch, and why it is none.** The engine's Vorbis leaves out the code books, a table of 598 entries, and names them by number. Both open tools carry that table, and one says that it was "extracted from Wwise SDK": so
+their licences don't cover it. But a comparison entry by entry, with an unpacker of our own, shows what it is:
+
+- all 598 entries of the newer table have the very values of libvorbis's own code books;
+- and they stand in the order of three of libvorbis's source files: 97 books, then 219, then 282.
+
+So our build makes the table from Xiph's source, by the order in the files, and we carry nothing of the sound engine's. libvorbis even has the function that writes such a book into a stream's head. (The older table has 32 of 598 that
+differ. It belongs to older versions of the engine, and LIKELY isn't needed: the game's is 2019.2, ER03 §4.)
+
+### 21.2 From a character to a recording
+
+1. **The talk sheet:** a row has the text's and the voice's number (20.7). Which rows are a character's comes from their talks' scripts (20.9), so V5 and the game's lines share that step.
+2. **The bank:** the hash of the sound's name leads to an event, that to an action, that to a sound, that to a recording's number. These are four short kinds of entry; all others are passed over by their length.
+3. **The recording:** inside the bank, or in a file of its own whose name is made of its number. A bank may hold just the first part of one that has a file; then the file is the one to read.
+4. **Its head** tells the packing, the rate, the channels and the length, so a recording is chosen by length without being decoded.
+5. **To plain sound:** the stream's head is built anew, each packet gets back the few bits left out, and libvorbis does the rest. Handed over as 16-bit sound in memory.
+
+**What goes with it:** the line's text from the player's own text table, by the same row. Whether the text in the player's language fits an English recording is for V6: only an English text is its transcript.
+
+### 21.3 Bounds
+
+- **In memory only** (K864): no sound in a file, a log, a report or a download, and none leaving the PC but to the player's own voice server, as `09-voices.md` §6.5 has it. A rule of ours, so nothing of the devkit's pages plays or saves one.
+- **Input is hostile, as everywhere:** a bank of at most 256 MiB, a recording of at most 60 s and 8 MiB, at most 100,000 entries a bank, and a limit on work. The bank, the head and the packets each get a fuzz target and invented files; the decoder runs under the sanitizers with ours.
+- **Where it runs** is Engine's to say. The reader's library, so that the game's own process needn't hold a decoder, is what I'd recommend.
+
+### 21.4 What the count has to tell (DataPiler's DP59)
+
+| What | Told as |
+|---|---|
+| Banks and recordings | How many, by the archive and by the bank's version |
+| The packing | How many recordings by each packing's number, rate and channels |
+| Whether 21.1 holds for the game | Of up to 200 recordings spread evenly: how many have a head that reads to its last bit with the 598 books, and packets that follow one another to the very end. Our own code, no decoder and no sound |
+| Lengths | How many under 3 s, 3 to 5, 5 to 15, 15 to 30, over 30 |
+| The way from a line | Of the talk sheet's rows: how many find an event, a recording, a file |
+| **Whether each character has enough** | For each of EldenNet's characters: the number of recordings of 5 to 15 s, as "none", "1 to 4", "5 or more" |
+
+Numbers alone: no recording, no recording's number, no line. After it V5 is LIKELY two slices: the banks and the way, then the decoder. The second needs Engine's yes for two libraries more (`THIRD_PARTY.md`).
+
+## 22. The marks of the great fights at work (K853.6, 2026-12-25)
+
+`leads/great-marks.json` has 44 fights with a mark of the game's own: `began` for 43, `turned` for 27 (y1.134). Seen in play: Margit's two. The rest stand in the scripts alone.
+
+### 22.1 Which of them is worth having
+
+- **`began`: no.** A fight's begin is known from its health bars, and 42 of the 43 great foes of `foes.toml` have a bar. The one without has no mark either. So it stays a lead, and nothing reads it.
+- **`turned`: yes.** Nothing in EldenNet knows today that a fight has passed its middle, and it is the moment that a player remembers. 27 fights have the mark, 21 of them fights with a foe of `foes.toml`.
+
+### 22.2 What changes for the player
+
+1. **A moment for a line.** As the foe turns, one who fights beside the Tarnished may say something, as at `foe_healed` or `struck_hard`: a trigger more, `foe_turned`. The game's own foes often speak just then, so it waits for a scripted line to end, as all such lines do.
+2. **A fact for the rest of the fight:** "the fight has turned". Lines asked later know it, a foe's own too.
+3. **What is remembered of a lost fight.** Whether the Tarnished fell before the turn or after it. Four lines in `foes.toml` tell of the middle ("Midway he ...") and are shown only when the foe has fallen; with the mark, that sentence could stand there after a loss as well. Lore's to say.
+
+### 22.3 Where the numbers live, and what reads them
+
+- **In the flags' catalogue,** as entries of a group of their own, `turn.` and the name that its `boss.` entry has. So they go through the reader, the step watch and `verified` as every flag does, and Engine's code gets no number.
+- **The core** reads them where it reads the falls today (`Core::note_moves`) and tells Augur, whose fight on hand gets the mark. The end of a fight carries it to the store.
+- **Cost:** 27 numbers beside 275. To be measured with the reader's budget before it is merged.
+
+### 22.4 How it fails
+
+Quietly: without the mark everything is as today. It counts only when all of these hold:
+
+- it was seen to rise, in play, from clear to set, and not found set at a load;
+- a fight is on, its bar names this very foe or none that we know, and the foe's fall isn't set;
+- it is the first time in this fight.
+
+**While a mark isn't confirmed, a line says that the fight has turned, and never how.** What happens in the turn comes from Lore's words alone, once play has shown the mark. The log tells each rise by our own name and whether a fight was on, so
+the owner's ordinary play confirms them one after another, with no run made for it.
+
+**Asked of Engine:** whether `turned` alone is right, and when. The numbers and the tests can be mine; `foe_turned` is Engine's and Lore's.
