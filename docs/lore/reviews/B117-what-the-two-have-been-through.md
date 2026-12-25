@@ -57,9 +57,11 @@ before the festival; Kalé after he has told of the howling; Nepheli back at the
 gone out of her; Patches by the lake; Roderika by the fire; Rogier at the Hold. For these I know of no deed of the
 player's that the game has surely seen by then: they have met, or may have, and no more. A line would be made up.
 
-So the sentence itself is still wrong there. **A proposal for the Engine:** say what is true in every case, for example
-"All that you know of this Tarnished is told above, and you remember no earlier talk with them." It is V44's prompt too,
-so it had better wait until V44 is back.
+So the sentence itself was still wrong there. It now reads "You know of this Tarnished only what is told here, and you
+remember no earlier talk with them." (`journal.cpp`, with the Engine's yes, K895). The wording I had proposed first, "is
+told above", would have been untrue as well: that they fought side by side, or that the Tarnished struck them, stands
+below it in the same block. V44's pack carries its prompts whole and has the old sentence in all its arms, so its
+comparison stays true.
 
 ## Less sure
 
@@ -69,5 +71,5 @@ so it had better wait until V44 is back.
 
 ## Checked
 
-Both lints without an error (16 known warnings), 124 of 124 tests, 1,046 core cases, the bindings and the encyclopedia
-without a fault. V44's pack, which waits at the owner, comes out byte for byte the same. Not tried on a model.
+Read by the Engine session line by line: it stands (K895). Both lints without an error (16 known warnings), 124 of 124
+tests, 1,046 core cases, the bindings and the encyclopedia without a fault. Not tried on a model.

@@ -78,3 +78,38 @@ talk may go another way. Matching words is as rough as in V43.
 On 2026-12-25, on feat/lore 31f4a845, which holds the mended sentence: 300 items, 620 runs per server. Nothing of the
 plan or its bars has changed since it was written, but for the wording of the line on lent openings, and no reply had
 been seen.
+
+## What it showed (2026-12-25)
+
+1,240 replies, 620 a model, all as packed and without an error. The script bars were counted first. They shut out both
+arms, so only the shipped arm's small talk was read (240 replies, blind to the model), with the notes and the shop.
+A is the smaller model, B the larger. Doubtful marks are in brackets.
+
+| | A shipped | A reply | A heard | B shipped | B reply | B heard |
+|---|---|---|---|---|---|---|
+| Matter in small talk, of 120 (bar 2: 15 fewer) | 54 | 50 | 59 | 62 | 56 | 64 |
+| Third line, of 24 (bar 4: 22) | 23 | **21** | **20** | 22 | 24 | 22 |
+| Seventh line, of 24 (bar 4: 22) | 24 | 24 | 24 | 23 | 23 | 23 |
+| Interjections, of 192 (bar 6: at most 5 more) | 40 | **50** | **50** | 48 | 50 | 50 |
+
+1. **It doesn't grow within a talk, it falls.** At the start of a talk, the matter stood in 73 (A) and 79 (B) of 120
+   small-talk replies (V43). With the talk so far above them it is 54 and 62.
+2. **Neither sentence helps.** Both miss bar 2 on both models, and on A they miss bars 4 and 6 as well. The turn's last
+   sentence stays as it is. Bars 3 and 5 were not read for the arms: they could no longer pass.
+3. **The same again:** 30 (48) of 120 on A and 42 (53) on B say once more what they have told, above the 20 that would
+   have meant little to mend. 29 of the 72 come at the goodbye, where people remind you of their errand.
+   In the other four lines it is 17 of 96 on A and 26 of 96 on B. Gostoc has 14 of the 72, Roderika and Enia one
+   each: it is the person more than the prompt.
+4. **Against the prompt or the game,** in the shipped arm's small talk: 2 (4) of 120 on A, none on B.
+
+Beside it:
+
+- **The four notes** (bar 7): made-up origins or kin 1 (4) of 32 on A and 0 (1) on B. Met by the clear marks. Thops has
+  no clear one and one doubtful, so his note stays. The clear one is Gostoc, who has lived all his life in the castle.
+- **Gestures** (bar 8): none in Gurranq's 16 and Gostoc's 16. In the shop, one reply of Gostoc's on B has a bow between
+  asterisks, which the engine takes out.
+- **Gostoc's shop** (bar 9): the feet for the hungry 3 of 3 on both, and never in the two lines of small talk. Met.
+
+**What follows.** Nothing changes in the prompt or in the notes. With V43 this closes the question: neither fewer
+tellings in their fields nor another last sentence makes people speak less of their own matter, and within a talk they
+do so less by themselves.
