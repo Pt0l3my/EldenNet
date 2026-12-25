@@ -891,7 +891,7 @@ review  = "pending"
 [[segment]]
 id        = "trade"
 when      = ["true"]
-mode      = "always"                          # always | topic (the default); `known` segments only
+mode      = "always"                          # always | topic (the default) | asked (§5.4); `known` segments only
 certainty = "fact"                            # fact | rumour | belief
 text      = "A lone trader lives by knowing which roads are watched, which are washed out, and who pays."
 
@@ -1005,6 +1005,11 @@ text or its topics, without those any question has. They choose nothing and give
 - **Asked of their own people (since 2026-12-23; engine 2d69cc0e, WHY§1666):** `kin` lists the phrases that ask after
   the speaker's own people, as "your folk". The lines that people tell of themselves count then: theirs by race or
   faction and what they know from inside, and no line that others hold of the same people.
+- **Asked of themselves (since 2026-12-25; engine 64029801 and 8d85484c, Lore's sheet B106, WHY§1856):** "Where were you
+  born?" names nothing either. A segment of `mode = "asked"` is a person's note about themselves; up to four, by
+  priority, are given when the newest line is put to them (you, your, yours, yourself) and holds a word or phrase of
+  `self_words`, once the phrases of `self_not` are set aside, or when it asks something and names nothing. They take
+  the room that is left, or the place of a line that neither the talk nor the moment found. No other line opens them.
 - **Pointing back (since 2026-12-24; engine 2d7b0afb, Lore's sheet B79):** "Does it hurt?" names nothing. `back` lists such
   words and phrases; where the newest line holds one, names nothing before it and gives nothing to any line of the turn
   before, those lines stay chosen, with the 2 of an older line. They bring no neighbours and make no line strong.

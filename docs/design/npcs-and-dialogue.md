@@ -2290,6 +2290,8 @@ Input target ≤ 2,800 tokens and hard cap 3,500 (the caps above sum to 3,460; a
 
 *Since 2026-12-04 (O181; WHY§842):* block 11 asks first for one line beginning "Recall:" (what the Tarnished's line takes for granted, and whether the persona's memory holds it), then for the reply, in the tested wording; it rises to 130 tokens and block 6 falls to 840, so the caps still sum to 3,490 under the hard cap of 3,500. `max_tokens` is 180, the tested value (ARCH §11.4).
 
+*Since 2026-12-25 (WHY§1855):* block 11 leaves the Recall ask out where every line since the persona's last answer only greets, thanks or takes leave (`only_courtesy`: at most eight words, no question mark and no digit, each word from a fixed list or the persona's own name).
+
 *Since 2026-12-05 (O193; WHY§963):* where `public.what_they_are` is set, block 2 renders it in the summary's place:
 the two say much the same, the stage's road and place say where the persona is and what it is doing, and block 2
 keeps its 120 tokens. The summary stays the public paragraph of the pages and of others' views. A titled persona keeps

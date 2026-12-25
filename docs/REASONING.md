@@ -1868,6 +1868,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1850 | 2026-12-25 | A check that no line came from somebody passed because nobody could be named so | FACT, METHOD | `#testing` `#barks` |
 | 1851 | 2026-12-25 | A called body is known for certain, and one that waits by its sign is there before it is called | FACT, LIKELY | `#engine` `#identity` `#research` |
 | 1852 | 2026-12-25 | The game keeps a mark that a great fight is on | FACT, LIKELY | `#research` `#events` |
+| 1853 | 2026-12-25 | A condition that asks a step nobody can read shuts more than itself | FACT, METHOD | `#content` `#knowledge` |
+| 1854 | 2026-12-25 | A case that is written and not run keeps its fault to itself | FACT, METHOD | `#testing` `#conversation` |
+| 1855 | 2026-12-25 | No Recall line where the Tarnished only greets, thanks or takes leave | DECIDED, METHOD | `#prompts` `#measuring` |
+| 1856 | 2026-12-25 | What a person says of themselves is given when they are asked about themselves | DECIDED | `#knowledge` `#prompts` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26216,6 +26220,56 @@ ARCH §8.4
   number, and 27 have a second one for the turn in the middle.
 - (LIKELY) The same marks work in the other fights. "The fight has turned" can then be an event of its own, read and
   never guessed from the bar.
+
+### 1853. A condition that asks a step nobody can read shuts more than itself
+
+`2026-12-25` · FACT, METHOD · `#content` `#knowledge` · refs: MEM§7.4, WHY§1813
+
+- (FACT) A person's stage began with "this step, which has no number yet, or that one, which has". It opened by the
+  second half as it should. But a line that gives something away wants every step behind it verified, those of the
+  person's stage among them, and it looks at the words of the condition, not at which half held. So from that stage on
+  the person kept silent about their own journey.
+- (FACT) No test of a talk showed it. The check that walks every stage as the game sets it did, since it compares what
+  a stage may say with what it does say (`stages_as_the_game_test`).
+- (METHOD) A step with no number stays out of a condition that has a readable one beside it, and stands in the
+  person's step list until its number is known.
+
+### 1854. A case that is written and not run keeps its fault to itself
+
+`2026-12-25` · FACT, METHOD · `#testing` `#conversation` · refs: O255, WHY§1483, NPC§5.2
+
+- (FACT) The box with nobody in it passed all its tests on Linux. In its first run in the stand-in game a line was
+  sent to three people within hearing, and the box said that nobody was near enough. Where nothing tells of the game's
+  own talk, one who has just come within reach is given three seconds for a greeting of the game's. People farther off
+  had never come within reach, so their three seconds never ended. The tests all had that reading.
+- (DECIDED) Someone who hears from beyond the talk key's reach has no greeting to wait for (engine 2befd3b3).
+- (METHOD) The rule of WHY§1483 held once more: a case that is written is run before its branch is pushed.
+
+### 1855. No Recall line where the Tarnished only greets, thanks or takes leave
+
+`2026-12-25` · DECIDED, METHOD · `#prompts` `#measuring` · refs: O181, S13.2.u, WHY§1846, WHY§842
+
+- (DECIDED) The Recall line has the model check what a line takes for granted. "Hello" takes nothing for granted, and
+  the line is then only time spent before the first word. Block 11 leaves the ask out where every line since the last
+  answer is a greeting, thanks or a goodbye: eight words at most, no question mark, no number, each word from a fixed
+  list or the person's own name (engine 8c84da7b).
+- (METHOD) Whether it may be shorter everywhere, or go, is measured and not guessed: C11 and C14 have two arms more.
+  Arm brief asks for the few words of the person's own that answer the line, or "nothing"; arm bare asks for no such
+  line. All arms at once are too many runs for a pack, so `eval --set` takes `--arms brief,bare` and `--seeds N`.
+- (METHOD) Later lines of the owner's feedback on the prompts wait for that result, since the ask's place, last before
+  the answer, is where another word would go.
+
+### 1856. What a person says of themselves is given when they are asked about themselves
+
+`2026-12-25` · DECIDED · `#knowledge` `#prompts` · refs: MEM§5.4, WHY§1666, NPC§7.3
+
+- (FACT) "Where were you born?" names nothing that a topic could match, so the person's own notes stayed out of the
+  prompt and the model made something up.
+- (DECIDED) A note may be `mode = "asked"`: up to four stand in block 7 when the newest line is put to the person
+  (you, your, yourself) and holds one of the words of `self_words` in the alias file, or when it asks something and
+  names nothing at all. Phrases that mean something else ("at once") are set aside first. They take the room that is
+  left and the place of what merely stands around, never that of what the line named (engine 64029801, 8d85484c).
+- (DECIDED) The second half needs a question, by its mark or its first word: "You were right." asks for nothing.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 
