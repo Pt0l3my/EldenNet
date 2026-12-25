@@ -87,6 +87,9 @@ known topic rumour s0 text lore.figures.redmane.radahn#stars
     The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
 known topic rumour s0 text lore.figures.road.niall
     The commander of Castle Sol was one Niall, an old soldier with a blade in place of a leg.
+known topic rumour s0 text lore.figures.road.borealis
+    A dragon named Borealis is told of on the frozen lake of the Mountaintops. A freezing fog goes with it, and its
+    breath is ice.
 known topic rumour s0 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 known topic rumour s0 text lore.peoples.albinaurics.made_folk#scorned
@@ -337,6 +340,8 @@ known topic rumour s0 text lore.powers.crucible.knights#source
     to come of it, and the Golden Order came to count them a taint.
 known topic rumour s0 text lore.powers.crucible.knights#lord
     In their day the Crucible knights served Godfrey, the first Elden Lord.
+known topic rumour s0 text lore.powers.crucible.knights#foremost
+    Two were counted foremost among the Crucible knights: Ordovis with his greatsword, and Siluria with her spear.
 known topic rumour s0 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 known topic rumour s0 text lore.powers.death.deathroot#hunters
@@ -652,6 +657,9 @@ known topic fact s0 text lore.things.crafts.rot_cure
 known topic fact s0 text lore.things.crafts.unalloyed_gold
     Gold with nothing else mixed into it is called unalloyed, and few have ever known how to make it. What is wrought of
     it is held to shut out the will of powers from beyond.
+known topic fact s0 text lore.things.crafts.thrown#holy_water
+    The Golden Order's faithful bless pots of water for use against those who live in death. One felled by such a pot
+    does not rise again.
 known topic fact s0 text lore.things.from_the_land.sunflowers
     Tall golden flowers stand about the minor Erdtrees, with their faces turned to the great one. What is made from them
     hurts the risen dead.

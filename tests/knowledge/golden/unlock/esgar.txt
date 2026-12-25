@@ -142,6 +142,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
     Ring was broken.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.things.crafts.thrown#holy_water
+    The Golden Order's faithful bless pots of water for use against those who live in death. One felled by such a pot
+    does not rise again.
 known topic fact s0 text lore.things.from_the_land.sunflowers
     Tall golden flowers stand about the minor Erdtrees, with their faces turned to the great one. What is made from them
     hurts the risen dead.

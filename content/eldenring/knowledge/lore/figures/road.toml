@@ -256,3 +256,20 @@ content = "base"
 drafted = "assisted"
 review  = "B103-things-nobody-could-name"
 text    = "The commander of Castle Sol was one Niall, an old soldier with a blade in place of a leg."
+
+# B104
+[[entry]]
+id      = "lore.figures.road.borealis"
+about   = "borealis"
+audience = ["home:mountaintops", "kind:learned~rumour"]
+subjects = ["region:mountaintops"]
+when    = ["true"]
+spoiler = 0
+topics  = ["borealis", "freezing fog", "dragon in the snow", "dragon on the ice", "dragon of ice"]
+see     = ["lore.places.mountaintops.snows"]
+src     = ["lore-note:figures.road.borealis"]
+lexicon = ["Borealis", "Mountaintops"]
+content = "base"
+drafted = "assisted"
+review  = "B104-what-else-one-asks"
+text    = "A dragon named Borealis is told of on the frozen lake of the Mountaintops. A freezing fog goes with it, and its breath is ice."

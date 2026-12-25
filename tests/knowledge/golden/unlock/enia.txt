@@ -20,6 +20,12 @@ known topic fact s0 text lore.customs.faith.churches#priests
     Most churches have no priest now, and stand open to whoever passes.
 known topic fact s0 text lore.customs.oaths.signs
     A sign of gold left on the ground calls the one who left it to fight at the finder's side, for that one fight.
+known topic fact s0 text lore.customs.oaths.signs#messages
+    Tarnished leave words on the ground for one another, written with a withered finger. Some are a help to whoever
+    comes after, and some are a cruel joke.
+known topic fact s0 text lore.customs.oaths.signs#stains
+    Where a Tarnished has died, a stain of blood may stay on the ground. Whoever touches it sees a shade act out how
+    they fell.
 known topic fact s0 text lore.customs.roads.night_roads
     Few travel the roads by night: worse things are abroad then than by day.
 known topic fact s0 text lore.customs.roads.night_roads#riders

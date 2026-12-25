@@ -129,3 +129,42 @@ content = "base"
 drafted = "assisted"
 review  = "B103-things-nobody-could-name"
 text    = "Gold with nothing else mixed into it is called unalloyed, and few have ever known how to make it. What is wrought of it is held to shut out the will of powers from beyond."
+
+# B104
+[[entry]]
+id      = "lore.things.crafts.thrown"
+audience = ["kind:warrior", "kind:soldier", "kind:robber", "kind:hunter", "kind:trader", "kind:crafter", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["throwing knife", "throwing knives", "throwing dagger", "kukri", "things to throw", "something to throw", "throw at them", "throw at a foe", "fire pot", "cracked pot"]
+see     = ["lore.things.crafts.grease"]
+src     = ["lore-note:things.crafts.thrown"]
+content = "base"
+drafted = "assisted"
+review  = "B104-what-else-one-asks"
+text    = "Fighters who carry no bow throw small knives, curved kukris, or clay pots packed with fire. The pots for it are of a strange clay that mends by itself after every break."
+
+  [[entry.part]]
+  id      = "holy_water"
+  audience = ["kind:faithful", "kind:death_wise", "kind:warrior~rumour", "kind:tarnished~rumour"]
+  topics  = ["holy water", "keep the dead down", "stay down for good"]
+  text    = "The Golden Order's faithful bless pots of water for use against those who live in death. One felled by such a pot does not rise again."
+
+# B104
+[[entry]]
+id      = "lore.things.crafts.tailoring"
+audience = ["kind:folk", "kind:noble", "kind:trader", "kind:crafter", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["tailoring", "tailor's tools", "tailoring tools", "sewing", "alter my armour", "alter my armor", "alter my clothes", "mend my clothes", "mend my cloak", "torn cloak"]
+see     = ["lore.things.crafts.smithing"]
+src     = ["lore-note:things.crafts.tailoring"]
+content = "base"
+drafted = "assisted"
+review  = "B104-what-else-one-asks"
+text    = "Armour and clothes can be altered with a tailor's tools, so that a cloak comes off or a helmet sits differently. Tarnished see to it while they rest at grace."
+
+  [[entry.part]]
+  id      = "soap"
+  topics  = ["soap", "wash off", "wash myself", "clean myself", "get clean"]
+  text    = "Mushrooms give a soap that takes off mud, blood and a little poison."

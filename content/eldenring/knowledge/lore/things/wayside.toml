@@ -123,6 +123,12 @@ drafted = "assisted"
 review  = "B40-what-a-newcomer-asks"
 text    = "Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead."
 
+  # B104
+  [[entry.part]]
+  id      = "twig"
+  topics  = ["sacrificial twig", "twig", "keep my runes", "without losing my runes", "not lose my runes"]
+  text    = "One talisman is a dry twig, held to come from the Erdtree. It breaks when its bearer dies, and their runes stay with them."
+
 # B40: the lone towers of the land; no riddle is answered here. The three behind the manor are the lake country's.
 [[entry]]
 id      = "lore.things.wayside.lone_towers"

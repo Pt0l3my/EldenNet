@@ -372,7 +372,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                       e.id == "lore.things.crafts.grease" || e.id == "lore.things.crafts.unalloyed_gold" ||
                       e.id == "lore.things.keys_and_tokens.memory_stones" ||
                       e.id == "lore.things.wayside.marker_stones";
-    const char* sheet = b103  ? "B103-things-nobody-could-name"
+    // Sheet B104: the everyday things that fifty more questions asked for.
+    const bool b104 = e.id == "lore.figures.road.borealis" || e.id == "lore.things.crafts.thrown" ||
+                      e.id == "lore.things.crafts.tailoring";
+    const char* sheet = b104  ? "B104-what-else-one-asks"
+                        : b103 ? "B103-things-nobody-could-name"
                         : b99 ? "B99-what-else-walks-the-land"
                         : b75 ? "B75-the-middle-hours"
                         : a1  ? "A1-the-late-state-audit"
@@ -481,7 +485,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.road.kenneth", "lore.figures.road.gostoc", "lore.figures.road.jar_bairn",
                    "lore.figures.road.diallos_keeper", "lore.figures.road.alexander_jarburg",
                    "lore.figures.road.albus", "lore.figures.road.sellen",
-                   "lore.figures.road.niall",
+                   "lore.figures.road.niall", "lore.figures.road.borealis",
                    "lore.figures.the_hold.hewg", "lore.figures.the_hold.enia", "lore.figures.the_hold.corhyn",
                    "lore.figures.the_hold.gideon", "lore.figures.the_hold.fia", "lore.figures.the_hold.d",
                    "lore.figures.the_hold.rogier", "lore.figures.the_hold.nepheli", "lore.figures.the_hold.diallos",
@@ -559,6 +563,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.crafts.wounds",
                    "lore.things.crafts.grease",
                    "lore.things.crafts.unalloyed_gold",
+                   "lore.things.crafts.thrown", "lore.things.crafts.tailoring",
                    "lore.things.flasks.tears",
                    "lore.things.from_the_land.berries", "lore.things.from_the_land.herbs",
                    "lore.things.from_the_land.mushrooms", "lore.things.from_the_land.yellow_flowers",

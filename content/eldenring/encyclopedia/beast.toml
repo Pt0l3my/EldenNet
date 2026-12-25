@@ -222,6 +222,7 @@ kind = "beast"
 title = "Borealis"
 themes = ["dragons"]
 regions = ["mountaintops"]
+entries = ["lore.figures.road.borealis"]
 see = ["beast.dragons", "place.mountaintops_of_the_giants"]
 opens = "start"
 

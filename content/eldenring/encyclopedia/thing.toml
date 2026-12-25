@@ -20,7 +20,7 @@ themes = ["craft"]
 entries = ["lore.things.crafts.smithing"]
 see = [
   "beast.wild_herds", "person.hewg", "place.church_of_elleh", "place.roundtable_hold", "thing.arts_of_battle",
-  "material.cracked_crystal", "custom.food", "thing.greases",
+  "material.cracked_crystal", "custom.food", "thing.greases", "custom.tailoring",
 ]
 opens = "start"
 
@@ -198,7 +198,7 @@ kind = "thing"
 title = "Greases for a blade"
 themes = ["war", "craft"]
 entries = ["lore.things.crafts.grease"]
-see = ["thing.smithing_and_the_mines"]
+see = ["thing.smithing_and_the_mines", "thing.things_to_throw"]
 opens = "start"
 
 [[record]]
@@ -217,4 +217,13 @@ title = "Memory stones"
 themes = ["sorcery"]
 entries = ["lore.things.keys_and_tokens.memory_stones"]
 see = ["thing.lone_rises"]
+opens = "start"
+
+[[record]]
+id = "thing.things_to_throw"
+kind = "thing"
+title = "Things to throw"
+themes = ["war", "craft"]
+entries = ["lore.things.crafts.thrown"]
+see = ["thing.greases"]
 opens = "start"
