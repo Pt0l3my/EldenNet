@@ -5997,4 +5997,8 @@ reaches whoever spoke last, then the latest come, and `@` chooses; no two of the
 one another. Their stages, words and silences are Lore's sheet
 (docs/lore/reviews/B97-latenna-and-sellen-without-a-body.md); roadmap S14.1.z.
 
+- Later (2026-12-25): asked whether the second should also get a voice in the last form she can take, where she has been
+  mute: "Give the ball a voice" (to Lore; its message e547). A stage may then set looks, a voice and a longest reply of its
+  own in place of the persona's; the words are Lore's sheet (B97, section 8), few and broken, as the game has her.
+
 **Follows from.** O242, O243, O250; docs/proposals/0016-companions-without-a-body.md.

@@ -4837,7 +4837,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O252, O242, O243, docs/proposals/0016-companions-without-a-body.md
   - gives: by Lore's sheet (docs/lore/reviews/B97-latenna-and-sellen-without-a-body.md): their stages, where they are, when they
     fall silent and their first lines; one who takes in nothing but what is said to her, her prompt without place, hour or
-    people; whom the talk key reaches when several travel along; two companions' thoughts kept apart; a switch for each.
+    people; whom the talk key reaches when several travel along; two companions' thoughts kept apart; a switch for each. Then
+    a voice for a last form, by stage-level looks and voice (Lore builds it).
 
 ### S14.2 The roster's first batch
 
