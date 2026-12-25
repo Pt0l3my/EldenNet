@@ -234,7 +234,7 @@ TEST_CASE("block 8: the facts' words, the first meeting's line and the sightings
   BlockNow later = now;
   later.past_first_stage = true;
   const std::vector<std::string> told = {
-      "What has passed between you and this Tarnished is told above, and you remember no earlier talk with them."};
+      "You know of this Tarnished only what is told here, and you remember no earlier talk with them."};
   CHECK(tarnished_block(nullptr, nullptr, later).facts == told);
   CHECK(tarnished_block(&seen, nullptr, later).facts == told);
   const proto::PersonaFacts some = facts({{"met_count", "1"},

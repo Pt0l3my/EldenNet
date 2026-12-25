@@ -40,8 +40,8 @@ std::vector<std::string> fact_words(const proto::PersonaFacts* f, const Journal*
   const std::int64_t met = num(f, fact::kMetCount).value_or(0);
   if (met == 0) {
     out.emplace_back(now.past_first_stage
-                         ? "What has passed between you and this Tarnished is told above, and you remember no earlier "
-                           "talk with them."
+                         ? "You know of this Tarnished only what is told here, and you remember no earlier talk with "
+                           "them."
                          : "Until now you had never spoken with this Tarnished.");
   } else if (met == 1) {
     out.emplace_back("You have spoken with the Tarnished once before.");
