@@ -7,7 +7,8 @@
 // - **Two questions at most.** The first tells which flags the script asks about; they are read, and the second has
 //   them. The next time for the same person the flags are read first, and one question does.
 // - **What isn't known is not known** (0017 §3). A line whose words can't be read ends the lines there, and what stands
-//   behind the choice goes with it. A road that the reader doesn't know has no lines at all.
+//   behind the choice goes with it. Where the reader no longer knows the way, the lines up to there hold and nothing
+//   after them does: the game says the rest as it made it.
 // - **Nothing waits for ever.** Past kTalkReadMs the want is given up, and the talk goes on as the game made it.
 //
 // Pure. The words are the game's: in memory alone, and gone with the want.
@@ -53,7 +54,7 @@ struct TalkRoad {
     std::uint32_t text = 0;            // the number of its words
     std::vector<std::uint32_t> lines;  // rows
   };
-  bool known = false;                  // it halts at a choice, or the talk ends there
+  bool known = false;                  // it halts at a choice, or there the talk ends or waits for something
   std::vector<std::uint32_t> lines;    // rows, up to there
   std::vector<Answer> answers;
   std::vector<std::uint32_t> needs;    // flags it hadn't been told

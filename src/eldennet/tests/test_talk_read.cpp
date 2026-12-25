@@ -170,7 +170,7 @@ TEST_CASE("a talk's reading: what isn't known is not known") {
   TalkReading t;
   Reader reader;
   Game game;
-  SUBCASE("the reader doesn't know the road") { reader.known.known = false; }
+  SUBCASE("the reader doesn't know the road") { reader.known = {false, {}, {{1, 50, {3}}}, {}}; }
   SUBCASE("it knows it, and nothing is said on it") { reader.known = {true, {}, {}, {}}; }
   SUBCASE("the first line can't be read") { reader.known.lines = {900, 2}; }
   SUBCASE("the game has no words for any of them") { reader.known = {true, {8, 9}, {}, {}}; }
@@ -202,6 +202,14 @@ TEST_CASE("a talk's reading: lines up to the one that can't be read, and nothing
   REQUIRE(h->answers.size() == 2);
   CHECK(h->answers[0].lines == std::vector<core::GameLine>{{3, "Then carry this lantern."}});
   CHECK(h->answers[1].lines == std::vector<core::GameLine>{{4, "Then go."}});
+  // Where the reader no longer knows the way, the lines up to there hold.
+  reader.known = {false, {1, 2}, {{1, 50, {3}}}, {}};
+  t.want(wants(3), kKeeper, 20);
+  run(t, reader, game, 25);
+  const auto k = t.lines();
+  REQUIRE(k);
+  CHECK(k->ahead == g->ahead);
+  CHECK(k->answers.empty());
 }
 
 TEST_CASE("a talk's reading: an answer to a want before is let go, and one that never comes is given up") {

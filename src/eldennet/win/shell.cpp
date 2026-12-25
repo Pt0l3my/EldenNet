@@ -45,6 +45,15 @@ class Io final : public en::gal::TaskIo {
     renders.fetch_add(1, std::memory_order_relaxed);
   }
 
+  // The game's own talk (O267): what T6 asks, and what the game says to it.
+  bool pop_talk(en::proto::TalkAsk& out) noexcept override { return s_.talk_asks.try_pop(out); }
+  bool push_talk(const en::proto::TalkTold& told) noexcept override {
+    en::proto::TalkTold copy = told;
+    if (!s_.talk_tolds.try_push(copy)) return false;  // told again at the next reading
+    SetEvent(s_.wake);
+    return true;
+  }
+
   en::shell::SnapSlot snaps;
   en::shell::SpscRing<en::proto::Lifecycle, 64> life;
   en::shell::SpscRing<en::proto::GameCommand, 64> cmds;
@@ -586,7 +595,9 @@ DWORD core_loop(void* param) noexcept {
       ai_pump(s, may_call(s, *core), llm_in);
       for (en::proto::LlmEvent& e : llm_in) step(en::core::CoreInput{std::move(e)}, now);
       // The game's own lines for the talk at hand (O267), once they are read.
-      if (auto lines = lines_tick()) step(en::core::CoreInput{std::move(*lines)}, now);
+      if (auto lines = lines_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
+        step(en::core::CoreInput{std::move(*lines)}, now);
+      }
       // The voices (O260): how what was ordered stands.
       if (const en::proto::SpeechNow* v = voice_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
         step(en::core::CoreInput{*v}, now);

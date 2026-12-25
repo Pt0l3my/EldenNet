@@ -80,7 +80,8 @@ void TalkReading::road(std::uint32_t ref, std::optional<TalkRoad> road, std::uin
       return read_flags(needs_);
     }
   }
-  if (!road->known || (road->lines.empty() && road->answers.empty())) return end(Note::What::Unknown, now_ms);
+  if (!road->known) road->answers.clear();
+  if (road->lines.empty() && road->answers.empty()) return end(Note::What::Unknown, now_ms);
   road_ = std::move(*road);
   road_.lines.resize(std::min(road_.lines.size(), kMostTalkLines));
   road_.answers.resize(std::min(road_.answers.size(), kMostTalkAnswers));

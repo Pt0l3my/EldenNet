@@ -42,6 +42,14 @@ class ReaderProcess {
   virtual std::optional<std::uint32_t> end() = 0;
 };
 
+// The next whole answer in what has come, from `at` on, which moves past it: Short while its end isn't there yet, and
+// Broken for what no reader of ours says.
+struct NextAnswer {
+  enum class Got : std::uint8_t { Whole, Short, Broken } got = Got::Short;
+  dk::messages::Answer answer{};
+};
+[[nodiscard]] NextAnswer next_answer(std::string_view in, std::size_t& at);
+
 class Devkit {
  public:
   using Facts = overlay::DevkitFacts;

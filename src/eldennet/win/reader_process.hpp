@@ -36,6 +36,11 @@ class ReaderPipe final : public en::shell::ReaderProcess {
   bool take(std::string& into) override;
   std::optional<std::uint32_t> end() override;
 
+  // What the process holds now and at most held, and the processors' time it has had; none without one.
+  struct Use {
+    std::uint64_t held_kb = 0, most_kb = 0, cpu_ms = 0;
+  };
+  [[nodiscard]] std::optional<Use> use() const noexcept;
   // Of the process while it runs, for the tests; 0 without one.
   [[nodiscard]] DWORD id() const noexcept { return process_ != nullptr ? GetProcessId(process_) : 0; }
 

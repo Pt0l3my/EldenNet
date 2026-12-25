@@ -1,11 +1,14 @@
 // The game's own lines for the talk at hand, to be said in the person's own words (O267; proposal 0018; dll.hpp): what
 // the core wants to know (Outputs::talk_want) and what it is told (CoreInput::GameLines), both on T6.
 //
-// - Whoever reads the game's own talk scripts and text is the reader, a process of its own (O73). Until its messages
-//   carry a talk's lines, nobody answers here in a player's build, and the feature does nothing.
-// - A probe build answers from the tests' file, at the path ELDENNET_TEST_LINES names: one person's talk, as the reader
-//   would give it, in words of the tests' own. {"roads": [{"after": [answers chosen], "lines": [{"id", "text"}],
-//   "answers": [{"answer", "text", "lines": [...]}]}]}. A road that isn't there has no lines.
+// - The talk's script is read by the devkit's reader, a process of its own beside the game (O73; en-shell's
+//   talk_scripts.hpp). The flags that the script asks about, and the words of the rows it gives, are read in the game's
+//   memory on the game's thread, a few at a time (en-gal's ask_talk), over the two rings of Shell. en-shell's
+//   talk_read.hpp has the order of it.
+// - Nothing of this runs, and nothing is asked of the game, while debug.game_talk is off.
+// - A probe build answers from the tests' file instead, at the path ELDENNET_TEST_LINES names: one person's talk, as
+//   the reader would give it, in words of the tests' own. {"roads": [{"after": [answers chosen], "lines": [{"id",
+//   "text"}], "answers": [{"answer", "text", "lines": [...]}]}]}. A road that isn't there has no lines.
 // - The words are the game's: in memory alone, never in a log. The log has how many lines, by numbers.
 #include <algorithm>
 #include <fstream>
@@ -15,6 +18,9 @@
 #include <vector>
 
 #include "dll.hpp"
+#include "en/shell/talk_read.hpp"
+#include "en/shell/talk_scripts.hpp"
+#include "reader_process.hpp"
 
 #if EN_PROBE
 #include <nlohmann/json.hpp>
@@ -23,12 +29,139 @@
 namespace eldennet {
 
 using en::shell::Line;
+using en::shell::LogLevel;
+using en::shell::TalkReading;
+using en::shell::TalkScripts;
+using en::shell::TalkWhose;
 
 namespace {
+
+constexpr std::uint64_t kUseMs = 60'000;  // from one of the log's lines on what the reader uses to the next
 
 // T6's alone. (std::optional's own constructor is constexpr: nothing runs when the DLL is loaded.)
 constinit std::optional<en::core::TalkWant> g_want{};
 constinit bool g_asked = false;  // since the last answer
+
+struct Talk {
+  ReaderPipe process;
+  TalkScripts scripts;
+  TalkReading reading;
+  std::optional<en::core::TalkWant> want;  // as last given to the reading, and whose it was
+  TalkWhose whose;
+  bool warmed = false;                     // the game's tables proved, before the first talk needs them
+  std::uint64_t used_ms = 0;               // the last look at what the reader uses
+  std::uint8_t words = 0;                  // the talk's words, as last logged
+  Talk(std::wstring program, std::string game)
+      : process(std::move(program)), scripts(process, std::string(kVersionLabel), std::move(game)) {}
+};
+constinit Talk* g_talk = nullptr;  // made when the setting is first on, never destroyed
+
+// The game's own executable, for the reader's first question; empty for none.
+std::string game_path() {
+  std::wstring room(32'768, L'\0');
+  const DWORD n = GetModuleFileNameW(nullptr, room.data(), static_cast<DWORD>(room.size()));
+  return n > 0 && n < room.size() ? utf8_of(std::wstring_view(room.data(), n)) : std::string();
+}
+
+// What the reader's process holds and has cost so far: the first package's question (Quarry's ESQ24.5).
+void write_use(Talk& t, std::uint64_t now) {
+  t.used_ms = now;
+  const auto use = t.process.use();
+  if (!use) return;
+  log(Line("game_lines").word("what", "reader_use").num("held_kb", use->held_kb).num("most_kb", use->most_kb)
+          .num("cpu_ms", use->cpu_ms));
+}
+
+void write_notes(Talk& t) {
+  using What = TalkScripts::Note::What;
+  for (const TalkScripts::Note& n : t.scripts.take_notes()) {
+    Line l("game_lines");
+    l.word("what", "reader").word("does", en::shell::to_string(n.what)).word("how", n.how).num("ms", n.ms);
+    if (n.what == What::Road) {
+      l.num("lines", n.lines).num("answers", n.answers).num("needs", n.needs).num("asks", n.asks);
+    }
+    if (n.exit) l.hex("exit", *n.exit);
+    log(l, n.what == What::Stopped ? LogLevel::Warn : LogLevel::Info);
+  }
+  for (const TalkReading::Note& n : t.reading.notes()) {
+    Line l("game_lines");
+    l.word("what", en::shell::to_string(n.what));
+    if (n.what != TalkReading::Note::What::Wanted) {
+      l.num("ms", n.ms).num("questions", n.questions).num("flags", n.flags).num("lines", n.lines)
+          .num("answers", n.answers);
+    }
+    log(l);
+  }
+}
+
+// Whether the game's own words can be read, when that changes: the first package's other question.
+void write_words(Talk& t, const Shell& s) {
+  const en::gal::GalTask* const task = s.task_set.load(std::memory_order_acquire) ? s.task : nullptr;
+  if (task == nullptr) return;
+  using Seen = en::gal::ErBackend::TalkWordsSeen;
+  const Seen seen = task->backend().talk_words();
+  const auto state = static_cast<std::uint8_t>(seen.state);
+  if (state == std::exchange(t.words, state)) return;
+  Line l("game_lines");
+  l.word("what", "words");
+  switch (seen.state) {
+    case Seen::State::Unasked: l.word("state", "unasked"); break;
+    case Seen::State::Proving: l.word("state", "proving"); break;
+    case Seen::State::Ready: l.word("state", "ready"); break;
+    case Seen::State::Off:
+      l.word("state", "off").num("sheet", static_cast<std::uint32_t>(seen.sheet))
+          .num("text", static_cast<std::uint32_t>(seen.text)).num("table", seen.table);
+      break;
+  }
+  log(l, seen.state == Seen::State::Off ? LogLevel::Warn : LogLevel::Info);
+}
+
+// Whom the core asks about, as the game's files know them: from the newest snapshot, or as they were last found.
+TalkWhose whose_of(const Talk& t, const std::optional<en::core::TalkWant>& want,
+                   const en::proto::WorldSnapshot* snapshot) {
+  if (!want) return {};
+  if (snapshot != nullptr) {
+    for (const en::proto::Chr& c : snapshot->chars) {
+      if (c.handle == want->body) return {c.entity, c.block.packed, c.param};
+    }
+  }
+  return t.want && t.want->body == want->body ? t.whose : TalkWhose{};
+}
+
+std::optional<en::core::CoreInput::GameLines> read_talk(Shell& s, const en::proto::WorldSnapshot* snapshot, bool on,
+                                                        std::uint64_t now) {
+  if (!on && (g_talk == nullptr || !g_talk->scripts.runs())) return std::nullopt;
+  if (g_talk == nullptr) g_talk = new Talk(s.paths.dll_dir + L"\\eldennet-devkit.exe", game_path());
+  Talk& t = *g_talk;
+  const std::optional<en::core::TalkWant> want = on ? g_want : std::nullopt;
+  TalkWhose whose = whose_of(t, want, snapshot);
+  if (want && whose.row == 0) return std::nullopt;  // nobody by that handle was seen yet
+  // A body that walks on to the next square is the same one: what was asked for them holds.
+  if (want && t.want == want) whose = t.whose;
+  t.want = want;
+  t.whose = whose;
+  t.reading.want(want, whose, now);
+  if (on && !std::exchange(t.warmed, true)) {
+    en::proto::TalkAsk proofs;
+    proofs.kind = en::proto::TalkAsk::Kind::Lines;
+    (void)s.talk_asks.try_push(proofs);
+  }
+  en::proto::TalkTold told;
+  while (s.talk_tolds.try_pop(told)) t.reading.told(told, now);
+  if (auto q = t.reading.question()) t.scripts.ask(std::move(*q));
+  t.scripts.step(on, now);
+  for (TalkScripts::Heard& h : t.scripts.take_heard()) t.reading.road(h.ref, std::move(h.road), now);
+  while (s.talk_asks.size() < kTalkAsks) {
+    auto ask = t.reading.ask();
+    if (!ask) break;
+    (void)s.talk_asks.try_push(*ask);
+  }
+  t.reading.tick(now);
+  write_notes(t);
+  write_words(t, s);
+  if (t.scripts.runs() && now - t.used_ms >= kUseMs) write_use(t, now);
+  return t.reading.lines();
+}
 
 #if EN_PROBE
 std::vector<en::core::GameLine> lines_of(const nlohmann::json& in) {
@@ -67,20 +200,26 @@ void lines_want(const std::optional<en::core::TalkWant>& want) noexcept {
     if (want == g_want) return;
     g_want = want;
     g_asked = want.has_value();
-    if (want) log(Line("game_lines").word("what", "wanted").num("talk", want->talk).num("chosen", want->chosen.size()));
   });
 }
 
-std::optional<en::core::CoreInput::GameLines> lines_tick() noexcept {
+std::optional<en::core::CoreInput::GameLines> lines_tick(Shell& s, const en::core::Core& core,
+                                                         const en::proto::WorldSnapshot* snapshot,
+                                                         std::uint64_t now) noexcept {
   std::optional<en::core::CoreInput::GameLines> out;
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
-    if (!std::exchange(g_asked, false)) return;
 #if EN_PROBE
-    out = from_file(*g_want);
+    if (GetEnvironmentVariableW(L"ELDENNET_TEST_LINES", nullptr, 0) != 0) {
+      if (!std::exchange(g_asked, false)) return;
+      out = from_file(*g_want);
+      log(Line("game_lines").word("what", "known").num("chosen", out ? out->choices : 0)
+              .num("lines", out ? out->ahead.size() : 0).num("answers", out ? out->answers.size() : 0));
+      return;
+    }
 #endif
-    if (!out) return;
-    log(Line("game_lines").word("what", "known").num("talk", out->talk).num("chosen", out->choices)
-            .num("lines", out->ahead.size()).num("answers", out->answers.size()));
+    const bool in_world = snapshot != nullptr && snapshot->life.screen == en::proto::Screen::InGame;
+    const bool on = s.host == nullptr && in_world && core.behaviour().game_talk != en::core::TakenWay::Off;
+    out = read_talk(s, snapshot, on, now);
   });
   return out;
 }
