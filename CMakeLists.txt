@@ -172,10 +172,12 @@ include(cmake/link_rules.cmake)  # en_link_rule: ARCH §2.3's rules on the link 
 include(cmake/sqlite.cmake)  # SQLite 3.54.1's amalgamation (O146), en-store's alone: the build's one C target
 
 # The modules the DLL links hold no static object with a dynamic initialiser (it would run under the loader lock) or
-# with a destructor that runs at exit (it would run at DLL_PROCESS_DETACH): ARCH §3.1 and §1.7. Clang checks both.
+# with a destructor that runs at exit (it would run at DLL_PROCESS_DETACH): ARCH §3.1 and §1.7. Nor does a number lose
+# its upper part without a cast that says so (ARCH §2.4). Clang checks all of it.
 function(en_dll_module target)
   if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    target_compile_options(${target} PRIVATE -Werror=exit-time-destructors -Werror=global-constructors)
+    target_compile_options(${target} PRIVATE -Werror=exit-time-destructors -Werror=global-constructors
+      -Werror=shorten-64-to-32 -Werror=implicit-int-conversion)
   endif()
 endfunction()
 
