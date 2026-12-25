@@ -43,7 +43,7 @@ constexpr std::array<Words, 34> kReasons{{
     {"gate:conversation", "A conversation was open, or only just over"},
     {"gate:allowed", "Switched off for them"},
     {"gate:boss", "A great fight was on"},
-    {"gate:sleep", "Others were asleep near them"},
+    {"gate:sleep", "EldenNet could not tell if they were awake"},
     {"gate:native_talk", "The game's own talk was on near here"},
     {"gate:before_s3", kGamesOwn},
     {"gate:persona_near", kGamesOwn},

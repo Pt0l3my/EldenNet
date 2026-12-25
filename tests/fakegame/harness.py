@@ -13,6 +13,7 @@ Under Wine the process's exit status keeps only the low 8 bits of the Windows ex
 Every name and number the cases check is the fake game's own, invented (README.md).
 """
 import argparse
+import bisect
 import collections
 import datetime
 import hashlib
@@ -6345,7 +6346,7 @@ SOAK_TOPICS = ("space.state errors status system.status system.performance ai.st
                "named.journey/1 types.list content docs.list docs/about docs/getting-started pacing.words "
                "monitor.decisions shortlived wizard workshop.status workshop.events workshop.kinds workshop.known "
                "workshop.unknown workshop.world workshop.exchange").split()
-SOAK_SEEN = {}
+SOAK_SILENT = {"saved", "journey.graph/1"}  # nothing is sent of these while nothing is wrong, and no step is known
 
 
 class Endless:
@@ -6431,7 +6432,7 @@ def during_soak(paths, out):
     would open the dashboard's own program in its place, as it should."""
     last = "FAKEGAME usage frame=%d " % (SOAK_ROUND * SOAK_ROUNDS)
     over = lambda s: status_has(paths, last, time.monotonic() + s)
-    out.update(visits=0, frames=0, errors=[])
+    out.update(visits=0, frames=0, errors=[], topics=set())
     threading.Thread(target=soak_watch, args=(paths, out, over), daemon=True).start()
     port, n = grace_port(paths, time.monotonic() + 120), 0
     while port is not None and "browser" in SOAK_PLAYED and not over(1):
@@ -6445,7 +6446,7 @@ def during_soak(paths, out):
             until = time.monotonic() + (20 if n % 4 else 60)
             while time.monotonic() < until:
                 try:
-                    view.frame(timeout=1)
+                    out["topics"].add(view.frame(timeout=1).get("topic"))
                     out["frames"] += 1
                 except (browser.BrowserError, OSError):
                     if over(0.1):
@@ -6492,6 +6493,9 @@ def check_soak(r):
     if "browser" in SOAK_PLAYED:
         need(d.get("visits", 0) >= SOAK_ROUNDS and not d.get("errors"), "the browser: %s visits, %s" %
              (d.get("visits"), d.get("errors")), failures)
+        # Asked for faster than the server takes them, the later half was left out for a time, and nothing told of it.
+        unseen = {t for t in SOAK_TOPICS if not t.startswith("workshop.")} - SOAK_SILENT - d.get("topics", set())
+        need(not unseen, "topics that never came: %s" % sorted(unseen), failures)
     # What is held. The heap grows at first, in steps, as lists reach their bounds (the log's page, the calls', a
     # conversation's), so a short run is held to a coarse limit, and a long one to its second half.
     for key, more in (("handles", 8), ("threads", 4)):
@@ -6514,6 +6518,84 @@ case("launcher-eldennet-graceui-soak", LGAME + ["--dll", "{eldennetdll}", "--con
      during=during_soak, check=check_soak,
      what="a long play, round after round of the same two minutes with a browser coming and going: nothing the game "
           "holds grows from round to round")
+
+
+# ---- A crowd at blows, with a browser on every page at once (S13.4.c; PAGES §4.1's rates; GraceUI DESIGN §6.5) -------
+# Twelve characters about the player strike one another and are struck by the player, four blows a second for half a
+# minute, and the browser watches every topic of every page, developer's ones too. No topic comes more often than four
+# times a second, however much happens: a page is a picture of now, never a stream of all that was.
+CROWD_FROM, CROWD_TO, CROWD_ACTORS = 14, 44, 12
+CROWD_SEEN = 3000  # the frame at which the browser goes
+CROWD_MOST = 4.0  # a topic's frames a second, over any five seconds
+CROWD_BLOWS = ",".join("%d,%d,%d" % (at, (at * 5 + k * 3) % (CROWD_ACTORS + 1), (at * 5 + k * 4 + 1) % CROWD_ACTORS + 1)
+                       for at in range(CROWD_FROM, CROWD_TO) for k in range(4))  # when, by whom (0: the player), whom
+CROWD_SETTINGS = TALK_SETTINGS.replace("panel = false", "panel = true")
+
+
+def during_crowd(paths, out):
+    out.update(topics={}, first=None, last=None)
+    port = grace_port(paths, time.monotonic() + 120)
+    view, until = None, time.monotonic() + 60
+    while view is None:  # a tab opened before EldenNet has its pages up is answered with nothing
+        view = browser.Browser(port, timeout=20)
+        try:
+            view.sub("eldennet", "status")
+            view.state("eldennet", "status", timeout=2)
+        except browser.BrowserError:
+            view = view.close()
+            if time.monotonic() > until:
+                raise
+    for topic in SOAK_TOPICS:
+        view.sub("eldennet", topic)
+    # Closed before the game ends, or the launcher would open the dashboard's own program in the tab's place.
+    ended, looked = threading.Event(), "FAKEGAME grace frame=%d " % CROWD_SEEN
+    waits = lambda: status_has(paths, looked, time.monotonic() + 200) and ended.set()
+    threading.Thread(target=waits, daemon=True).start()
+    while not ended.is_set():
+        try:
+            f = view.frame(timeout=1)
+        except browser.BrowserError as e:
+            if "timed out" in str(e):
+                continue
+            raise
+        now = time.monotonic()
+        out["first"], out["last"] = out["first"] or now, now
+        if f.get("topic"):
+            out["topics"].setdefault(f["topic"], []).append((now, len(view.received[-1])))
+        view.received.clear()
+    view.close()
+
+
+def check_crowd(r):
+    failures, d = [], r.during
+    blows = r.events("FAKEGAME", "near_blow")
+    need(len(blows) == 4 * (CROWD_TO - CROWD_FROM), "%d blows told" % len(blows), failures)
+    rows = []
+    for topic, got in d.get("topics", {}).items():
+        at = [t for t, _ in got]
+        most = max(bisect.bisect_right(at, t + 5.0) - i for i, t in enumerate(at))
+        rows.append((sum(n for _, n in got), len(got), most, max(n for _, n in got), topic))
+        # One more than the rate gives in five seconds stands at the window's edge, and one was held up on its way.
+        need(most <= CROWD_MOST * 5 + 2, "%s came %d times in five seconds" % (topic, most), failures)
+    took = (d.get("last") or 0) - (d.get("first") or 0)
+    print("crowd: %d topics, %d frames, %d KB in %.0f s" %
+          (len(rows), sum(x[1] for x in rows), sum(x[0] for x in rows) // 1024, took))
+    for total, n, most, longest, topic in sorted(rows, reverse=True):
+        print("  %-24s %5d frames %7d B, most in 5 s %3d, longest %6d B" % (topic, n, total, most, longest))
+    unseen = set(SOAK_TOPICS) - SOAK_SILENT - set(d.get("topics", {}))
+    need(not unseen, "topics that never came: %s" % sorted(unseen), failures)
+    failures += any_line(r, "LAUNCHER", "end", kind="clean")
+    return failures
+
+
+case("launcher-eldennet-graceui-crowd", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--move-mode", "free", "--one-block", "--near-ring", "--actors", str(CROWD_ACTORS),
+          "--near-blows", CROWD_BLOWS, "--play-time-s", str(STORE_PLAY_S),
+          "--grace-report", "300,600,%d" % CROWD_SEEN, frames=3300),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",), env=STORE_ENV,
+     timeout=240, prepare=install_eldennet(CROWD_SETTINGS, probe=True, then=install_soak), during=during_crowd,
+     check=check_crowd,
+     what="A crowd at blows with a browser on every page at once: no page's data comes more than four times a second")
 
 
 # A crash with the conversation open, its line and reply already shown: both were written as they showed (a shown line

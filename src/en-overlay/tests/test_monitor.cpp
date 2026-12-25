@@ -96,6 +96,8 @@ TEST_CASE("event monitor: every reason a rule can give has words, and none is an
     CHECK_MESSAGE(!w.empty(), why);
     CHECK_MESSAGE(w.find_first_of(":_") == std::string::npos, why);
   }
+  // A calm line of one whose sleep cannot be told waits; nobody need be asleep.
+  CHECK(reason_words("gate:sleep", 0) == "EldenNet could not tell if they were awake");
   CHECK(reason_words("", 5000).empty());
   CHECK(reason_words("pace:gap", 119'000) == "Too soon after the last line (119 s left)");
   CHECK(reason_words("pace:gap", 121'000) == "Too soon after the last line (3 min left)");

@@ -13,12 +13,17 @@ A paired device at home (GraceUI's G9, D221 to D223), on the test build's listen
     phone = Browser(port, address="127.0.0.2", cookie=cookie)
 """
 import base64
+import collections
 import http.client
 import json
 import os
 import socket
 import struct
 import time
+
+
+# What a tab sends a second: the page's own pace. The server takes 20 (GraceUI DESIGN §6.8) and leaves out what is over.
+SENT_A_SECOND = 16
 
 
 class BrowserError(Exception):
@@ -54,6 +59,7 @@ class Browser:
         self.buffer = b""
         self.received = []  # every text frame, as it came: a case checks that none holds what it must not
         self.latest = {}    # (space, topic): the newest state body seen
+        self.sent = collections.deque(maxlen=SENT_A_SECOND)
         self.welcome = self._join()
         self.next_id = 1
 
@@ -114,6 +120,9 @@ class Browser:
         return welcome
 
     def send(self, message):
+        if len(self.sent) == SENT_A_SECOND:
+            time.sleep(max(0.0, self.sent[0] + 1.0 - time.monotonic()))
+        self.sent.append(time.monotonic())
         payload = json.dumps(message, separators=(",", ":")).encode("utf-8")
         head = bytes([0x81])
         n = len(payload)

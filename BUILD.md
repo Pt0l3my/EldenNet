@@ -179,6 +179,10 @@ cmake --build build-cl
   still fill in the first hours. `EN_SOAK_ROUNDS=60` and more, by hand (`harness.py run launcher-eldennet-graceui-soak`),
   hold the second half to 64 KB a round; `EN_SOAK_PARTS` (`menu`, or `storm,fight,talk`: everything the reader reads
   moved each five seconds, stutters, and a loading screen in mid-talk) and `EN_SOAK_KEYS` say which part a growth is of.
+- **A crowd at blows** (S13.4.c; a probe build): `launcher-eldennet-graceui-crowd` has twelve characters and the player
+  strike one another four times a second for half a minute while a browser watches every topic of every page, the
+  developer's too, and prints what each sent. No topic may come more than four times a second. The tests' browser sends
+  at a page's own pace, 16 messages a second: GraceUI takes 20 and leaves out what is over, without a word.
 - **GraceUI's cases** (`ctest -R fakegame.launcher-eldennet-graceui`, clang-cl) need a test build of GraceUI, built from
   GraceUI's own repository as its BUILD.md says, in a build tree of its own:
 
