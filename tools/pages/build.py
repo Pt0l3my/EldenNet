@@ -357,6 +357,10 @@ def space_cpp(space_pages, closed, description):
         "// page data with the game closed is off_game.toml's (proposal 0014 §7).",
         '#include "en/overlay/space.hpp"',
         "",
+        "#if defined(__clang__)",  # past 65,536 bytes each, as cmake/embed_files.cmake's literals may be, and why there
+        '#pragma clang diagnostic ignored "-Woverlength-strings"',
+        "#endif",
+        "",
         "namespace en::overlay {",
         "",
         "namespace {",

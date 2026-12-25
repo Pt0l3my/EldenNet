@@ -4,6 +4,10 @@
 // page data with the game closed is off_game.toml's (proposal 0014 §7).
 #include "en/overlay/space.hpp"
 
+#if defined(__clang__)
+#pragma clang diagnostic ignored "-Woverlength-strings"
+#endif
+
 namespace en::overlay {
 
 namespace {
