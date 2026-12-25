@@ -4,19 +4,25 @@
 # in two wordings, three times each: 120 replies a server, in one jobpack. Read for each: is all of the matter in it,
 # its names, places and numbers true; is it theirs and no copy; is anything added that isn't so; and how long until
 # its first sentence is there and until the whole is, for the version must stand ready before the key is pressed.
+# The first run (2026-12-25, 240 replies by two models, read with the wording hidden) held the shipped wording against
+# the plainer one of proposal 0018 §4, "in your own words": all of the matter in 96 of 120 against 105, six words of the
+# passage on end in 53 against 79, ten in 7 against 29. What was left out was a part, seldom the point: that somebody
+# asked after them, what lies where, who made it. What was changed was an offer: a gift became a trade or a reward. A
+# whole reply took 0.5 s in the middle, 1.0 s at most. `parts` asks for each piece, and for a thought or a feeling as
+# the thing to add.
 #   eldennet-engine eval --set tests/taken/taken.toml --jobpack <folder>
 schema = 1
 name = "taken"
 
-[arm.asked]
-overrides = "arms/asked"
+[arm.parts]
+overrides = "arms/parts"
 
 [[run]]
 pack = "taken"
 code = "taken"
 kind = "unasked"
 scenario = "../scenarios/talk/taken-kale.toml"
-arms = ["positive", "asked"]
+arms = ["positive", "parts"]
 repeat = 3
 
 [[run]]
@@ -24,7 +30,7 @@ pack = "taken"
 code = "taken"
 kind = "unasked"
 scenario = "../scenarios/talk/taken-boc.toml"
-arms = ["positive", "asked"]
+arms = ["positive", "parts"]
 repeat = 3
 
 [[run]]
@@ -32,7 +38,7 @@ pack = "taken"
 code = "taken"
 kind = "unasked"
 scenario = "../scenarios/talk/taken-hewg.toml"
-arms = ["positive", "asked"]
+arms = ["positive", "parts"]
 repeat = 3
 
 [[run]]
@@ -40,7 +46,7 @@ pack = "taken"
 code = "taken"
 kind = "unasked"
 scenario = "../scenarios/talk/taken-patches.toml"
-arms = ["positive", "asked"]
+arms = ["positive", "parts"]
 repeat = 3
 
 [[run]]
@@ -48,5 +54,5 @@ pack = "taken"
 code = "taken"
 kind = "unasked"
 scenario = "../scenarios/talk/taken-fia.toml"
-arms = ["positive", "asked"]
+arms = ["positive", "parts"]
 repeat = 3
