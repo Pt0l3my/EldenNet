@@ -20,7 +20,7 @@ using namespace reply;
 
 constexpr std::size_t kRawMax = 8192;
 constexpr std::size_t kSummaryWords = 120, kSummaryHard = 160, kKeepsakeWords = 25, kKeepsakeCut = 32,
-                      kFeelingWords = 32;
+                      kFeelingLeast = 3, kFeelingWords = 32;
 
 // A ref in a job's own numbering (L1, N2, C3), as journals stored before 2026-12-05.
 bool job_local(std::string_view r) {
@@ -510,7 +510,9 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
         std::any_of(in.lines.begin(), in.lines.end(), [&](const JobLine& l) { return l.player && whole(l.text, n); }) ||
         std::any_of(in.notes.begin(), in.notes.end(),
                     [&](const JobLine& l) { return l.overheard && l.player && whole(l.text, n); });
-    if (shape && said && lower(n) != "tarnished" && !(ctx.banned && ctx.banned(n))) {
+    // "null" or "none" written as text is no name, though the Tarnished may well have said "none".
+    const bool named = lower(n) != "tarnished" && lower(n) != "null" && lower(n) != "none";
+    if (shape && said && named && !(ctx.banned && ctx.banned(n))) {
       // Told once, it stays told: hearing it given to another later makes no hearsay of it.
       const bool told = j.told_name && !j.told_name_heard && lower(*j.told_name) == lower(n);
       j.told_name = n;
@@ -549,7 +551,7 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   // What the talk left it feeling (MEM §2.4): one clean sentence, or nothing. A job with no word of the Tarnished's in
   // it (a talk of others, a sight) leaves what the last talk left, unless it says otherwise.
   const std::string felt = text_of(o, "feeling").value_or("");
-  if (felt.empty()) {
+  if (words(felt) < kFeelingLeast) {  // nothing, also as the text "null" or "None.", and the example's own "..."
     if (!in.lines.empty()) j.feeling.clear();
   } else {
     std::vector<std::string> caught;

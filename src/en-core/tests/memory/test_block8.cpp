@@ -282,6 +282,11 @@ TEST_CASE("block 8: what the last talk left it feeling stands in the first excha
                                     "manner.\n"
                                     "In your own words: \"The newcomer asked after the castle.\"") !=
         std::string::npos);
+  // After the lived lines, whose "since then" is since the two first met.
+  TarnishedBlock lived = b;
+  lived.lived = {"I have grown used to them."};
+  CHECK(all_text(s.render(&lived)).find("Since then, in your own words:\nI have grown used to them.\n"
+                                        "What your last talk left you with") != std::string::npos);
   Journal none = j;
   none.feeling.clear();
   CHECK(block_tokens(b) > block_tokens(tarnished_block(&once, &none, now)) + 40);

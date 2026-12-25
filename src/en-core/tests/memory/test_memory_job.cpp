@@ -413,6 +413,14 @@ TEST_CASE("memory job: steps 8 and 9, the told name and the feeling; the charact
   const auto still = validate_reply(reply(json::array(), "Wren came by.", "Wren"), "stop", once_more, ctx);
   REQUIRE(still.has_value());
   CHECK_FALSE(still->journal.told_name_heard);
+  // Nothing, written as text, is no name, even where the Tarnished happened to say the word.
+  proto::db::JobInputResult word = evidence();
+  word.evidence.push_back(said(6, "PlayerSaid", "None of that was mine."));
+  for (const char* none : {"null", "None"}) {
+    const auto v = validate_reply(reply(json::array(), "They came by.", none), "stop", s.input(word), ctx);
+    REQUIRE(v.has_value());
+    CHECK_FALSE(v->journal.told_name.has_value());
+  }
   // A name never said is refused, and without a told name the character's name is dropped from the journal.
   const auto unsaid = validate_reply(reply(json::array(), "Wren came by. It rained.", "Ash", 5), "stop", in, ctx);
   REQUIRE(unsaid.has_value());
@@ -440,7 +448,11 @@ TEST_CASE("memory job: what a talk left it feeling is one clean sentence, until 
   const std::string uneasy = "I am uneasy, for they spoke of the lantern going out.";
   CHECK(felt(uneasy, in) == uneasy);
   CHECK(felt(nullptr, in).empty());
-  CHECK(felt(7, in).empty());                                  // of another kind
+  CHECK(felt(7, in).empty());  // of another kind
+  for (const char* none : {"null", "None.", "...", "", "Nothing."}) {  // no schema, and nothing said as text
+    CAPTURE(none);
+    CHECK(felt(none, in).empty());
+  }
   CHECK(felt("Wren made me glad.", in).empty());               // a name nobody told
   CHECK(felt("As an AI I cannot feel anything.", in).empty());  // unfit as a summary's sentence is
   std::string long_one = "I am";
