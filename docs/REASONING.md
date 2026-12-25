@@ -1888,6 +1888,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1906 | 2026-12-25 | A game closed while a thread opens a file could end as a crash: the C++ runtime is left alone at the process's end | FACT, DECIDED | `#engine` `#launcher` `#graceui` `#tests` |
 | 1907 | 2026-12-25 | The empty chat box came back after an internal error; and no box closes as idle while it is being written in | FACT, DECIDED | `#engine` `#overlay` `#tests` |
 | 1908 | 2026-12-25 | An internal error loses none of the player's words, and a play's logs are read from the page's own archive | FACT, METHOD | `#engine` `#logs` `#tests` |
+| 1909 | 2026-12-25 | The guides caught up with the empty chat box and Floating Text; the talking distance only ever meant greetings | FACT, DECIDED | `#pages` `#docs` `#memory` |
+| 1910 | 2026-12-25 | The sanitisers find nothing in the engine; a fuzzer that only loads content misses what reads it | FACT, METHOD | `#tests` `#content` |
 
 ## Entries
 
@@ -26513,3 +26515,32 @@ O202, WHY§1149, S13.2.u
 - (METHOD) `tools/calls/play.py` and `calls.py` open the `.7z` that Pack all logs makes, without unpacking it to the disk,
   so a player's evening is read from the one file. play.py tells of Floating Text, what was said unasked and why not,
   errors inside, and crash records.
+
+### 1909. The guides caught up with the empty chat box and Floating Text; the talking distance only ever meant greetings
+
+`2026-12-25` · FACT, DECIDED · `#pages` `#docs` `#memory` · refs: PAGES§4.6.6, PAGES§4.6.5, O255, O257, NPC§5.2, MEM§2.4, WHY§1862
+
+- (FACT) Keys, Getting started and Troubleshooting, the guides in the menu, still said that the talk key needs somebody
+  near, and none told where a character's words stand. Two messages of the chat box were explained nowhere. They are now
+  held against the program's own words again (engine a7113201).
+- (FACT) `range.talk_m` was "Talking distance: how close you must be to talk with someone". The talk key never read it:
+  its reach is 8 m, and 16 m for a line sent with nobody at hand. The setting says when somebody speaks to the Tarnished
+  first, and when two people near each other begin.
+- (DECIDED) It is "Greeting distance", its help says that a line is heard up to 16 m away whatever it is set to, and its
+  shortcut stands on Speaking up in place of Conversation. The key keeps its name, so a player's own value holds.
+- (DECIDED) History › Memories tells what the last talk left somebody with (WHY§1862), since the next talk begins on it,
+  and Forget takes it. A keepsake's weight stands there in the memory job's three words: 0.8 told a player nothing.
+
+### 1910. The sanitisers find nothing in the engine; a fuzzer that only loads content misses what reads it
+
+`2026-12-25` · FACT, METHOD · `#tests` `#content` · refs: S15.3.a, ARCH§10.2, WHY§1829
+
+- (FACT) At engine d69cae09, 123 of 123 tests pass under the address and undefined-behaviour sanitisers with leaks
+  looked for, and the 1,045 tests of the store, the model calls, the shell, the launcher, the prompts and the reader under
+  the thread sanitiser, with no report. What runs on Windows alone (the archive's packing, the overlay's threads) is not
+  covered: no sanitiser build of the Windows side was made.
+- (FACT) A stage that sets a register of its own, on a character with no `[voice]`, broke the prompt at its first use.
+  The content fuzzer could not find it: it loaded the files and stopped there, and its words held no `[stages.self]`.
+- (METHOD) It now reads every persona it loads at each of its stages, and past the last, as a prompt would. On the old
+  code the new seed fails at once. Twenty-five minutes each of the content, template and command fuzzers then found
+  nothing.

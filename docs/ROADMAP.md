@@ -5366,6 +5366,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     files, the memory answers and a view's commands.
     Later the same day (WHY§1820, WHY§1821): every way a start can stop is forced and names itself, on the pages and in
     the log; and readings that stop shut the gate after five seconds.
+    Later the same day (engine d69cae09, WHY§1910): every suite runs clean under the address and undefined-behaviour
+    sanitisers, and the store, the model calls, the shell and the launcher under the thread sanitiser.
 - b GraceUI in game: the close matrix, the Steam Deck and HDR, the ABI and handshake tests, pairing
   - needs: S15.2
   - refs: GraceUI:DESIGN§10

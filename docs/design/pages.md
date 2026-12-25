@@ -196,7 +196,7 @@ them, under "Shortcuts on". The two settings that arrange EldenNet's own pages a
 | `floating.size`, `floating.height`, `floating.name` | The text's size; its height above the head; the speaker's name above it (O257) | Settings › Interface, under Floating Text | | At once |
 | `autonomy.enabled`, `autonomy.period_s` | NPCs speak up on their own; how often | Behaviour › Speaking up | Quick switches (enabled) | Next moment |
 | `autonomy.with_you_s` | Time between a companion's thoughts | Behaviour › Speaking up | | Next moment |
-| `range.talk_m` | Speaking-to-you range | Behaviour › Pacing | Conversation | Next moment |
+| `range.talk_m` | Greeting distance | Behaviour › Pacing | Speaking up | Next moment |
 | `range.hear_m` | Overheard-lines range | Behaviour › Pacing | Speaking up | Next moment |
 | `range.fight_m` | Combat-lines range | Behaviour › Pacing | Combat | Next moment |
 | `pacing.gap_s` | Time between lines (`pacing.window_s` was a setting until 2026-12-23: a minute now) | Behaviour › Pacing | — | Next moment |
@@ -910,13 +910,15 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 - **Tiles.** NPCs met · Keepsakes · Memory work waiting.
 - **Filter bar.** NPC · basis (seen, you told them) · sort (time, weight).
 - **NPC card**, with one NPC chosen: the journal's summary, the disposition word, the name the Tarnished told, when the
-  journal was last written, and the facts in words, from MEM §2.2's rendered keys only (times met, where you first
+  journal was last written, *since 2026-12-25 (WHY§1909)* what the last talk left them with (MEM §2.4), and the facts in
+  words, from MEM §2.2's rendered keys only (times met, where you first
   met, seen you pass by, fought beside you, saw you fall, times struck). Facts are counters EldenNet keeps, with no
   weight and no text of their own. Never the `stage_seen`, `world_seen`, `world_seen_pt`, `world_cued`, `spoke_pt` or
   `verified:` keys (SP1); "fought beside you" without the boss's name (SP4); a place by its runtime name, and only a
   region entered (SP3).
 - **Table** (keepsakes only, at most 8 per NPC, each one witness's own memory, MEM §2.3). NPC, when, the keepsake,
-  weight (a number and a word), basis ("Seen", "You told them" for a claim, or "Heard from others", MEM §2.5), about
+  how long it stays in words (*since 2026-12-25, WHY§1909:* "Passing", "A long while", "Never forgotten", the memory
+  job's own three; a number before), basis ("Seen", "You told them" for a claim, or "Heard from others", MEM §2.5), about
   (you, themselves, the
   world, or another NPC by the name the game shows, D68), and a mark on the one protected keepsake (the heaviest about
   you with weight 0.7 or more, MEM §2.3).
@@ -969,13 +971,15 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
   safety**: `safety.level` (faithful, gentle; O17), with "Safety and spoiler rules always apply". **What comes to
   mind**: `knowledge.lines` (4 to 16, 10 by default; proposal 0010), with one sentence: more lines let an NPC bring more
   of what it knows to a turn, at a longer prompt. **Keys**: talk and
-  skip page (shortcuts), reach (`range.talk_m`, a shortcut), following the game's subtitles (a shortcut). **Notes**:
+  skip page (shortcuts), following the game's subtitles (a shortcut). **Notes**:
   typing only at safe moments (O9), the Steam keyboard on a pad (O11), names only once told (O18), lines to the
   Tarnished wait while this menu is open (D34). A later-version line: choosing from a list of intents on a pad (v1.1).
 - **Data.** Reads `settings`. Writes `settings.set`.
 - **Related.** Settings › Hotkeys, Speaking up.
 - *2026-12-23 (O238's pages job, engine 2d69cc0e):* `safety.level` has no row until it has an effect (WHY§1674); its
   key stays in settings.toml. `knowledge.lines` reads "Things a character recalls for a reply".
+- *2026-12-25 (WHY§1909):* the shortcut to `range.talk_m` is on Speaking up. It never said how near the Tarnished must be
+  to talk, only when somebody speaks to them first, and since O255 a line is heard up to 16 m away.
 
 **Speaking up** (`behaviour.speaking`; 0.3 for named NPCs, 0.4 for all).
 
@@ -983,9 +987,9 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 - **Sections.** **Who speaks unasked**: `features.speak_up` (named NPCs) and `features.barks` (other NPCs), homed here,
   and talk per window (`pacing.talk_max`, a shortcut). Which types may speak unasked is set per type on NPC types and
   per NPC on Named NPCs, not here. **Greetings**: the `greet_player` row (a shortcut); in v1 only named NPCs greet the
-  Tarnished, because the cards are hostile. **Quest business**: the `stage_talk` row (a shortcut) and one readiness word
-  per met named NPC (ready; waits for a game check on your build; not in this version); unmet personas show nothing here
-  (SP5); never a stage, never a "has something for you" mark. **News**: the `news` row (a shortcut) and one
+  Tarnished, because the cards are hostile; and the greeting distance (`range.talk_m`, a shortcut). **Quest
+  business**: the `stage_talk` row (a shortcut) and one readiness word per met named NPC (ready; waits for a game
+  check on your build; not in this version); unmet personas show nothing here (SP5); never a stage, never a "has something for you" mark. **News**: the `news` row (a shortcut) and one
   sentence on when news is raised. **Between NPCs**: `features.npc_to_npc` (homed here), the `greet_npc` and `answer`
   rows (shortcuts) and the overheard-lines range (`range.hear_m`, a shortcut); exchanges end by themselves.
   **Autonomy**: `autonomy.enabled`, `autonomy.period_s` and `autonomy.with_you_s` (homed here), the bound in words, the
