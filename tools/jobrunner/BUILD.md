@@ -18,7 +18,7 @@ x86_64-w64-mingw32-g++ -std=c++17 -O2 -Wall -Wextra -municode -mwindows -static 
 
 Checks:
 - `file LLMJobrunner.exe` must say **PE32+ executable (GUI) x86-64**.
-- `strings -a -el LLMJobrunner.exe | grep 1.10.0.0` finds its version (twice: file and product).
+- `strings -a -el LLMJobrunner.exe | grep 1.11.0.0` finds its version (twice: file and product).
 - `strings -a LLMJobrunner.exe | grep -E 'SetDefaultDllDirectories|asInvoker'` finds both, and `grep SearchPathW` finds
   nothing.
 
@@ -26,7 +26,7 @@ Checks:
 Put the built `LLMJobrunner.exe` beside `llm_jobrunner.py`, then, in that folder:
 
 ```
-python -I llm_jobrunner.py --pack-release ../LLMJobrunner-1.10.zip
+python -I llm_jobrunner.py --pack-release ../LLMJobrunner-1.11.zip
 ```
 
 It writes `manifest.sha256.txt` (every file's SHA-256: the exe, `llm_jobrunner.py`, README, CHANGELOG, BUILD,
@@ -55,7 +55,8 @@ The page in Chromium (Node and Playwright), in `tools/e2e/`, which is not part o
 stand-in llama-servers from `tests/fakes.py`, and a folder of invented jobpacks and archives to drop), drives 1.6's
 drop zone (a folder chosen, a zip, a 7z and a RAR dropped, one job file alone, a job run) and writes its screenshots
 to SHOTS; with `--samples` it makes `samples/jobrunner-jobs.png` again. `node tools/e2e/queue.e2e.js SHOTS` drives
-1.9.2's queue on the same stage (one job runs, the others wait and start by themselves). The scenes that made 1.5.1's
+1.9.2's queue on the same stage (one job runs, the others wait and start by themselves) and reads the cards' border
+colours (1.11). The scenes that made 1.5.1's
 and older samples (`page`, `gaming-pc`, `cloud`, `kinds` and `redo`) were not part of a release, and are not kept here.
 
 The stand-in decision llama-server (`tests/fakes.py`, `Fake(decision=True)`) answers System One in the shape of the
