@@ -2810,12 +2810,12 @@ TEST_CASE("space: Logs: every log in one file through the DLL, one at a time, an
   CHECK_FALSE(s.take_logs_pack());
   CHECK_FALSE(s.take_logs_open());  // the two buttons are two
   CHECK(s.take_answers().empty());
-  s.logs_packed("eldennet-logs-2026-12-25-013000.7z", 9, 4'760'000);
+  s.logs_packed("EldenNet-logs-0.1.0-2026-12-25-013000.7z", 9, 4'760'000);
   json r = said();
   CHECK(r["ok"] == true);
-  CHECK(r["detail"] == "eldennet-logs-2026-12-25-013000.7z holds 9 files, 4.5 MB packed. It is in the logs folder, "
+  CHECK(r["detail"] == "EldenNet-logs-0.1.0-2026-12-25-013000.7z holds 9 files, 4.5 MB packed. It is in the logs folder, "
                        "which opened on this PC.");
-  s.logs_packed("eldennet-logs-2026-12-25-013000.7z", 9, 1);  // nothing waits: nothing said
+  s.logs_packed("EldenNet-logs-0.1.0-2026-12-25-013000.7z", 9, 1);  // nothing waits: nothing said
   CHECK(s.take_answers().empty());
   // A small one is told in KB, one file as one, and one that failed says where the logs are.
   CHECK(s.command(cmd(json::object(), "logs.pack"), f, 7).empty());

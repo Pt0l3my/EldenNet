@@ -28,7 +28,7 @@ struct Ask {
   std::uint32_t forgets = 0;  // as many as had been at the press
 };
 constinit std::atomic<std::uint32_t> g_forgets{0};
-constexpr const wchar_t* kArchives[] = {L"eldennet-logs-*.7z", L"eldennet-logs-*.part"};
+constexpr const wchar_t* kArchives[] = {L"EldenNet-logs-*.7z", L"EldenNet-logs-*.part"};
 constinit std::atomic<bool> g_packing{false};
 constinit std::atomic<LogsPacked*> g_packed{nullptr};
 
@@ -80,9 +80,12 @@ LogsPacked pack(const Ask& ask) {
   LogsPacked out;
   SYSTEMTIME t{};
   GetLocalTime(&t);
-  char name[40];
-  std::snprintf(name, sizeof name, "eldennet-logs-%04u-%02u-%02u-%02u%02u%02u", t.wYear % 10000u, t.wMonth % 100u,
-                t.wDay % 100u, t.wHour % 100u, t.wMinute % 100u, t.wSecond % 100u);
+  // Named by the build that packed it, so that a report says at a glance which version it is of.
+  constexpr std::size_t kLabelMax = 32;
+  char name[80];
+  std::snprintf(name, sizeof name, "EldenNet-logs-%.*s-%04u-%02u-%02u-%02u%02u%02u",
+                static_cast<int>(std::min(kVersionLabel.size(), kLabelMax)), kVersionLabel.data(), t.wYear % 10000u,
+                t.wMonth % 100u, t.wDay % 100u, t.wHour % 100u, t.wMinute % 100u, t.wSecond % 100u);
   const auto forgotten = [&] { return g_forgets.load(std::memory_order_acquire) != ask.forgets; };
   std::vector<Found> all = files_of(ask.logs, L"*.log", "");
   for (Found& f : files_of(ask.crashes, L"*.json", "crashes/")) all.push_back(std::move(f));
