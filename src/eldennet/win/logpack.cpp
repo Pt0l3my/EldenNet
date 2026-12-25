@@ -136,7 +136,10 @@ LogsPacked pack(const Ask& ask, bool browser) {
       return true;
     }, forgotten);
     if (over) return pack(ask, false);
-    if (!made || forgotten()) return {};
+    if (!made || forgotten()) {
+      out.data.clear();
+      return out;
+    }
     out.ok = true;
     out.file = std::string(name) + ".7z";
     out.bytes = made->bytes;
@@ -186,7 +189,8 @@ DWORD WINAPI pack_main(void* param) noexcept {
     } catch (...) {  // no memory for it: told as any other failure
       done->ok = false;
     }
-    log(en::shell::Line("logs_pack").flag("ok", done->ok).word("to", done->data.empty() ? "folder" : "browser")
+    log(en::shell::Line("logs_pack").flag("ok", done->ok)
+            .word("to", !done->ok ? "none" : done->data.empty() ? "folder" : "browser")
             .num("files", done->files).num("unread", done->unread)
             .num("bytes", done->unpacked).num("packed", done->bytes).num("ms", GetTickCount64() - from),
         done->ok ? en::shell::LogLevel::Info : en::shell::LogLevel::Warn);
