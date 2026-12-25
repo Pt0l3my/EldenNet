@@ -10,7 +10,7 @@ the shortest, you go nowhere in it, and it tells me which jobs are worth your ti
 Which character for which job
 -----------------------------
 
-  1-people.cmd: all of yours that you still play, up to six, one after another.
+  1-people.cmd: your characters, three in a run, one after another. Start it a second time for three more.
 
   2-melina.cmd: a character who took Melina's offer (she gave you Torrent) but never chose "Talk to Melina" at the
   grace Third Church of Marika. Light that grace BEFORE you start the job: the church is a ruin in the Mistwood, the
@@ -66,14 +66,15 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-   1-people.cmd (up to six of your characters, the strongest first):
+   1-people.cmd (three of your characters, the strongest first):
 
      Load the first, press when you can move, and stand still for ten seconds. Then quit to the title screen by the
      menu's System page, load the next one, and do the same. They may stand anywhere, indoors too: nobody has to
      travel, and EldenNet writes nothing to a save.
-     No more characters? Stay where you are and press Pause for each row that is left.
-     Afterwards tell me IN THE CHAT which character was first, second and so on, in your own words. Write no name of
-     a character in a note.
+     Fewer than three? Stay where you are and press Pause for each row that is left. More than three? Quit the game
+     and start 1-people.cmd again for the next three: those files go into a folder of their own.
+     Afterwards tell me IN THE CHAT which character was first, second and so on, in both runs, in your own words.
+     Write no name of a character in a note.
 
    2-melina.cmd (a character who has met Melina):
 

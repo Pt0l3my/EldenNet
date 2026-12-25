@@ -13948,7 +13948,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p59-margit": [1] * 4, "p59-shack": [1] * 7, "p59-hold": [1] * 6, "p59-road": [1] * 7,
                 "p60-rest": [1] * 8, "p60-near": [1] * 9, "p60-liurnia": [1] * 9, "p60-gelmir": [1] * 5,
                 "p61-cave": [1] * 3, "p61-rogier": [1] * 4, "p61-melina": [1] * 8,
-                "p61-people": [1] * 6, "p61-field": [1] * 3}
+                "p61-people": [1] * 3, "p61-field": [1] * 3}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -14735,7 +14735,7 @@ def job_people(result, d, foes, pictured, folder):
     failures, stands = job_fields(d, text)
     asked = [f for first, last in tomllib.loads(text)["seek"]["flags"] for f in range(first, last + 1)]
     need(len(asked) > 400, "the job's flags: %d" % len(asked), failures)
-    return failures + job_talk_flags(foes, stands, pictured, asked, [f for f in asked if f // 1000 in (0, 3)], 3746, 6)
+    return failures + job_talk_flags(foes, stands, pictured, asked, [f for f in asked if f // 1000 in (0, 3)], 3746, 3)
 
 
 JOB_CASES = {

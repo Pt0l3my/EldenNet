@@ -4,6 +4,9 @@
 # With that every later job can name the character, the person and the place beforehand, and nobody travels for nothing.
 # Flags by number alone, no sheet and no save data; which character was which the owner tells in the chat, never in a
 # file.
+# Three characters a run, and a second run for three more: the game clears its flags at the title screen, so that each
+# change of character tells every set flag twice. One character can have some 484 of these and the round's 209 set, and
+# the report keeps 2,048 changes.
 schema = 1
 id = "p61-people"
 what = "who each of your characters can still meet"
@@ -40,7 +43,7 @@ span = 0x800
 
 [[step]]
 do = "Load your first character"
-detail = "ABOUT A MINUTE A CHARACTER, up to six of them. EldenNet writes nothing to a save. WHO: your strongest character first. WHERE: anywhere, wherever that one stands, indoors too: nobody has to travel. When you can move, press Pause."
+detail = "ABOUT A MINUTE A CHARACTER, three of them. EldenNet writes nothing to a save. WHO: your strongest character first. WHERE: anywhere, wherever that one stands, indoors too: nobody has to travel. When you can move, press Pause."
 button = "I can move"
 expect = ["looks"]
 
@@ -68,36 +71,6 @@ expect = ["looks"]
 wait = 10
 title = "Stand still"
 
-[[step]]
-do = "Load a fourth character"
-detail = "Quit to the title screen by the menu's System page, choose Load Game and one that you have not loaded in this job. When that one can move, press Pause. WHERE: anywhere, indoors too. NO MORE CHARACTERS? Stay where you are and just press Pause."
-button = "I can move, or no more"
-expect = ["looks"]
-
-[[step]]
-wait = 10
-title = "Stand still"
-
-[[step]]
-do = "Load a fifth character"
-detail = "Quit to the title screen by the menu's System page, choose Load Game and one that you have not loaded in this job. When that one can move, press Pause. WHERE: anywhere, indoors too. NO MORE CHARACTERS? Stay where you are and just press Pause."
-button = "I can move, or no more"
-expect = ["looks"]
-
-[[step]]
-wait = 10
-title = "Stand still"
-
-[[step]]
-do = "Load a sixth character"
-detail = "Quit to the title screen by the menu's System page, choose Load Game and one that you have not loaded in this job. When that one can move, press Pause. WHERE: anywhere, indoors too. NO MORE CHARACTERS? Stay where you are and just press Pause."
-button = "I can move, or no more"
-expect = ["looks"]
-
-[[step]]
-wait = 10
-title = "Stand still"
-
 [end]
 title = "Quit the game"
-detail = "Stand still for about five seconds, then quit the game as you usually do. Then send the files as the package's note says."
+detail = "Stand still for about five seconds, then quit the game as you usually do. You have more characters? Start 1-people.cmd again for the next three. Then send the files as the package's note says."
