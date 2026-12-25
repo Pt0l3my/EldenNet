@@ -772,7 +772,7 @@ void FakeWorld::build_heap(const WorldOptions& options) {
     mem.put<std::uint8_t>(clock + 0x11, 30);
   }
   const std::uint64_t eye = obj("camera", 0x10, "eye");
-  const std::uint64_t view = mem.alloc(0x50);
+  view = mem.alloc(0x50);
   for (int i = 0; i < 4; ++i) mem.put<float>(view + 4 * static_cast<std::uint64_t>(i * 5), 1.0f);
   mem.put<float>(view + 0x40, 0.9f);
   mem.put<float>(view + 0x44, 1.75f);

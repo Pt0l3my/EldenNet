@@ -783,6 +783,30 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
   return true;
 }
 
+namespace {
+
+// A copied view's transform, field of view and aspect. ARCH §6.7: an orthonormal rotation (rows of length 1 ± 0.01,
+// orthogonal within 0.01), and a field of view of 0.02 to 2.5 rad: the game films its own scenes through a long lens
+// (WHY§1746), and three faults trip the group for good.
+template <class Layout>
+bool view_of(const Layout& b, const ObjView& view, std::array<float, 16>& m, float& fov, float& aspect) {
+  for (std::size_t i = 0; i < 16; ++i) m[i] = view.f32(b.field(Fld::ViewMatrix), i).value_or(NAN);
+  fov = view.f32(b.field(Fld::ViewFov)).value_or(NAN);
+  aspect = view.f32(b.field(Fld::ViewAspect)).value_or(0.0f);
+  if (!std::isfinite(fov) || fov < 0.02f || fov > 2.5f) return false;
+  for (std::size_t r = 0; r < 3; ++r) {
+    const float len = std::sqrt(m[4 * r] * m[4 * r] + m[4 * r + 1] * m[4 * r + 1] + m[4 * r + 2] * m[4 * r + 2]);
+    if (!std::isfinite(len) || std::fabs(len - 1.0f) > 0.01f) return false;
+    for (std::size_t s = r + 1; s < 3; ++s) {
+      const float dot = m[4 * r] * m[4 * s] + m[4 * r + 1] * m[4 * s + 1] + m[4 * r + 2] * m[4 * s + 2];
+      if (std::fabs(dot) > 0.01f) return false;
+    }
+  }
+  return true;
+}
+
+}  // namespace
+
 void ErBackend::read_camera(const GameThread& gt, proto::WorldSnapshot& out) {
   cam_ok_ = false;
   const auto cam = item_object(gt, Group::Camera, Item::Camera);
@@ -791,22 +815,7 @@ void ErBackend::read_camera(const GameThread& gt, proto::WorldSnapshot& out) {
   if (!view_addr || *view_addr == 0) return;
   const auto view = object(gt, Group::Camera, Cls::View, *view_addr, kView);
   if (!view) return;
-  for (std::size_t i = 0; i < 16; ++i) cam_[i] = view->f32(b_.field(Fld::ViewMatrix), i).value_or(NAN);
-  cam_fov_ = view->f32(b_.field(Fld::ViewFov)).value_or(NAN);
-  cam_aspect_ = view->f32(b_.field(Fld::ViewAspect)).value_or(0.0f);
-  // ARCH §6.7: an orthonormal rotation (rows of length 1 ± 0.01, orthogonal within 0.01), and a field of view of 0.02
-  // to 2.5 rad: the game films its own scenes through a long lens (WHY§1746), and three faults trip the group for good.
-  bool ok = std::isfinite(cam_fov_) && cam_fov_ >= 0.02f && cam_fov_ <= 2.5f;
-  for (std::size_t r = 0; r < 3 && ok; ++r) {
-    const float len = std::sqrt(cam_[4 * r] * cam_[4 * r] + cam_[4 * r + 1] * cam_[4 * r + 1] +
-                                cam_[4 * r + 2] * cam_[4 * r + 2]);
-    ok = std::isfinite(len) && std::fabs(len - 1.0f) <= 0.01f;
-    for (std::size_t s = r + 1; s < 3 && ok; ++s) {
-      const float dot = cam_[4 * r] * cam_[4 * s] + cam_[4 * r + 1] * cam_[4 * s + 1] + cam_[4 * r + 2] * cam_[4 * s + 2];
-      ok = std::fabs(dot) <= 0.01f;
-    }
-  }
-  if (!ok) {
+  if (!view_of(b_, *view, cam_, cam_fov_, cam_aspect_)) {
     fault(Group::Camera);
     return;
   }
@@ -2074,17 +2083,28 @@ Expected<void, proto::ApplyError> ErBackend::apply(const GameThread&, const prot
   return {};  // Noop
 }
 
+bool ErBackend::camera_now(const GameThread& gt, proto::RenderFeed& out) {
+  if (book_.state(Group::Camera) != proto::GroupState::Ok) return false;
+  const auto slot_addr = d_.address(Item::Camera);
+  if (!slot_addr) return false;
+  const auto inst = reader_.copy<std::uint64_t>(gt, Group::Camera, *slot_addr);
+  if (!inst || *inst == 0) return false;
+  const auto cam = object(gt, Group::Camera, Cls::Camera, *inst, kRenderCamera, nullptr, false);
+  const auto view_addr = cam ? cam->ptr(b_.field(Fld::View)) : std::nullopt;
+  if (!view_addr || *view_addr == 0) return false;
+  const auto view = object(gt, Group::Camera, Cls::View, *view_addr, kRenderView, nullptr, false);
+  return view && view_of(b_, *view, out.view, out.fov_rad, out.aspect);
+}
+
 Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, std::span<const proto::ChrHandle> want,
                                                         proto::RenderFeed& out) {
   if (inert_) return Unexpected{proto::ReadError::Inert};
   if (mode_ != ReadMode::Full) return Unexpected{proto::ReadError::Loading};
-  // The camera from the last snapshot, and each wanted handle's position, through the address the last walk found it
+  // The camera as it stands this frame (the snapshot's is up to a quarter of a second old, and text over a head must
+  // stay over it while the player turns), and each wanted handle's position, through the address the last walk found it
   // at, checked again now: its vtable a character's and its handle the same (ARCH §7.4; WHY§159).
   reader_.begin_tick();
-  out.camera_ok = cam_ok_;
-  out.view = cam_;
-  out.fov_rad = cam_fov_;
-  out.aspect = cam_aspect_;
+  out.camera_ok = camera_now(gt, out);
   out.heads.clear();
   for (const proto::ChrHandle h : want) {
     proto::Head head{h, {}, false};

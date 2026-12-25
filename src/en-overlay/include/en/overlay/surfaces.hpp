@@ -257,10 +257,15 @@ struct Faces {
   Face italic;
   Face name;
   Face label;  // the box's names (proposal 0012 §3.2): Noto Sans SemiBold
+  Face large;  // the text's face baked larger, for Floating Text's sizes (O257): text over the text's own size is
+               // drawn from it, smaller, never from the text's, larger
   [[nodiscard]] bool usable() const noexcept { return text.usable() && ui.usable(); }
   [[nodiscard]] const Face& tarnished() const noexcept { return italic.usable() ? italic : text; }
   [[nodiscard]] const Face& name_line() const noexcept { return name.usable() ? name : text; }
   [[nodiscard]] const Face& names() const noexcept { return label.usable() ? label : ui; }
+  [[nodiscard]] const Face& at(float px) const noexcept {
+    return large.usable() && px > text.pixel_height ? large : text;
+  }
 };
 
 // ---- The type: GraceUI's serif faces, or its Plain text (O134; GraceUI D267, D268) ----
@@ -275,7 +280,7 @@ enum class Type : std::uint8_t { Serif, Plain };
 
 // A face EldenNet registers: its role, its font file in GraceUI's folder, and the size it is baked at (at 1080 lines
 // and the default Menu size; GRACEUI_FACE_SCALED scales it with the display). EldenNet ships no font file.
-enum class Role : std::uint8_t { Text, Ui, Italic, Name, Label };
+enum class Role : std::uint8_t { Text, Ui, Italic, Name, Label, Large };
 struct FaceFile {
   Role role;
   std::string_view file;  // relative to GraceUI's folder, as GraceUI names it (eldennet-changes §33, §69, §94)
@@ -285,6 +290,7 @@ inline constexpr float kTextFacePx = 30.0f;  // the text's, the page's size (the
 inline constexpr float kUiFacePx = 18.0f;    // the ui's: the box's header and the hint
 inline constexpr float kNameFacePx = 20.0f;  // Plain text's name line, at its own size
 inline constexpr float kLabelFacePx = 17.0f;  // the box's names, SemiBold (proposal 0012 §3.2)
+inline constexpr float kLargeFacePx = 52.0f;  // Floating Text's at 200 % (floating.hpp's kTextPx, twice; O257)
 // A type's faces, in their order of registration. The serif: EB Garamond Regular for the text, Noto Sans Regular for
 // the ui, EB Garamond Italic for the Tarnished's lines. Plain text, as GraceUI's menu takes it (D267: SemiBold for
 // its display and title roles, Regular for prose): Noto Sans Regular for the text and the ui, and Noto Sans SemiBold

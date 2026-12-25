@@ -303,6 +303,7 @@ struct Shell {
   en::gal::GalTask* task = nullptr;  // set once registered
   std::atomic<bool> task_set{false};
   Io* io = nullptr;
+  en::proto::Latest<en::proto::RenderFeed> heads;  // the render feed again, for the present thread (Floating Text, O257)
   HANDLE wake = nullptr;              // the core's one wake signal
   std::atomic<bool> anticheat{false};  // C14
   std::atomic<bool> ersc{false};

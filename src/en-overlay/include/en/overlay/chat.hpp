@@ -42,6 +42,7 @@
 #include <vector>
 
 #include "en/overlay/barks.hpp"
+#include "en/overlay/floating.hpp"
 #include "en/overlay/surfaces.hpp"
 #include "en/proto/ui.hpp"
 #include "graceui_sys.hpp"
@@ -99,7 +100,7 @@ class Editor {
 // What the surfaces registered at connect, for the log.
 struct SurfacesReport {
   const char* state = "off";  // "ready", "no_caps", "texture", "hotkey"
-  std::uint32_t faces = 0;    // EldenNet's faces registered (0 to 3)
+  std::uint32_t faces = 0;    // EldenNet's faces registered (0 to 5)
   bool italic = false;        // the italic among them (GraceUI's folder has it from 0.2.36)
   GraceUiStatus face_status = GRACEUI_NOT_YET;  // the last register_face's answer (too_late after GraceUI's warm-up)
   std::uint32_t files = 0;    // font files read, of those the type names (one file serves two roles in Plain text)
@@ -229,6 +230,16 @@ class Surfaces {
   // The own-initiative lines' counts, and what each line came to at its first frame since the last take (no text).
   [[nodiscard]] const barks::Stage::Counts& bark_counts() const noexcept { return stage_.counts(); }
   [[nodiscard]] std::vector<barks::ShownNote> take_bark_notes();
+  // Floating Text (O257; floating.hpp): the player's settings, taken at the next show; the heads for GraceUI's present
+  // thread, that thread's alone to read (the game thread writes them), set before the first show; and whether text is
+  // put over heads in every frame now ("off": GraceUI has no on-present or no panel-bounds; "stopped": its frames
+  // stopped coming, and pages are at the foot of the screen until they do again; "on").
+  void floating(const floating::Style& s) noexcept;
+  void heads(proto::Latest<proto::RenderFeed>* feed) noexcept { heads_ = feed; }
+  [[nodiscard]] const char* floating_state() const noexcept;
+  [[nodiscard]] bool page_over_head() const noexcept { return place_.over(); }  // the page up, or its last place
+  [[nodiscard]] std::uint64_t floating_panel() const noexcept { return over_.id; }  // for the tests: 0 before its first
+  [[nodiscard]] const floating::Follower* follower() const noexcept { return follower_.get(); }  // ... and its blocks
 
  private:
   Surfaces(const graceui::Api& api, GraceUiConsumer me);
@@ -247,6 +258,11 @@ class Surfaces {
   bool bark_panel();
   void show_barks(const proto::UiModel& model, const barks::Camera& camera, std::uint64_t now,
                   std::vector<proto::UiEvent>& out);
+  // Floating Text: its panel with GraceUI's callback, made at its first use; whether frames are drawn through it; and
+  // the sheet of what stands over heads now.
+  bool over_panel();
+  bool over_works(std::uint64_t now);
+  void show_over(std::uint64_t now);
   bool faces();
   bool submit(Panel& p, std::uint64_t now, bool force);
   void hide(Panel& p);
@@ -303,6 +319,7 @@ class Surfaces {
   std::uint32_t italic_face_ = 0;  // 0: none, and the Tarnished's lines are drawn upright in the text's face
   std::uint32_t name_face_ = 0;    // 0: none (the serif's type), and the name line is the text's
   std::uint32_t label_face_ = 0;   // the box's names (proposal 0012 §3.2); 0: the ui's
+  std::uint32_t large_face_ = 0;   // Floating Text's larger sizes (O257); 0: the text's, drawn larger
   surfaces::Faces faces_;
   surfaces::Type type_ = surfaces::Type::Serif;
   bool plain_cap_ = false;
@@ -320,6 +337,23 @@ class Surfaces {
   surfaces::BoxStyle style_;       // the box's settings now
   surfaces::BoxStyle made_style_;  // ... and those its panels were last laid out for
   bool bounds_cap_ = false;  // GraceUI moves a panel in place (has_cap("panel-bounds"), ABI 1.15, D350)
+  // Floating Text (floating.hpp). The follower lives as long as GraceUI may call it: until disconnect has returned, or
+  // for good.
+  bool on_present_cap_ = false;
+  proto::Latest<proto::RenderFeed>* heads_ = nullptr;
+  std::unique_ptr<floating::Follower> follower_;
+  floating::Writer writer_;
+  floating::Style floating_;
+  floating::PagePlace place_;
+  std::optional<proto::PageView> said_;  // the page up, or the last one while it fades
+  Panel over_;                             // the whole display, drawn by the callback alone
+  bool over_stopped_ = false;              // no frame came for the sheet waited on
+  std::uint64_t over_seq_ = 0;             // the last sheet given
+  std::uint64_t over_wait_ = 0;            // the first sheet not yet drawn, and when it was given
+  std::uint64_t over_since_ = 0;
+  std::uint64_t page_seq_ = 0;  // the first sheet with the page up, until a frame has shown it
+  std::optional<proto::PageId> page_seen_;
+  proto::PageKind page_seen_kind_ = proto::PageKind::Speech;
   Panel page_;
   Panel box_;
   Panel hint_;

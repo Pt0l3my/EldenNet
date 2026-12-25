@@ -283,6 +283,23 @@ void read_chat(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
+// floating (O257): Floating Text's size, height and names.
+void read_floating(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string key(k.str());
+    const std::string where = "floating." + key;
+    if (key == "size") {
+      if (const auto n = r.count(v, where, kFloatingSize)) s.floating.size = *n;
+    } else if (key == "height") {
+      if (const auto n = r.number(v, where, kFloatingHeight)) s.floating.height = *n;
+    } else if (key == "name") {
+      if (const auto b = r.boolean(v, where)) s.floating.name = *b;
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
 // features (the switches) and range (metres, within the core's bounds): ARCH §11.5.
 void read_features(Reader& r, const toml::table& t, Settings& s) {
   for (const auto& [k, v] : t) {
@@ -530,6 +547,8 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build) {
           if (const toml::table* t = r.table(v, key)) read_journey(r, *t, s);
         } else if (key == "chat") {
           if (const toml::table* t = r.table(v, key)) read_chat(r, *t, s);
+        } else if (key == "floating") {
+          if (const toml::table* t = r.table(v, key)) read_floating(r, *t, s);
         } else if (key == "encyclopedia") {  // the whole book's switch (en-overlay's encyclopedia.hpp)
           if (const toml::table* t = r.table(v, key)) {
             for (const auto& [ek, ev] : *t) {
@@ -666,6 +685,13 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
   number("chat.opacity", s.chat.opacity);
   flag("chat.times", s.chat.times);
   flag("chat.stay", s.chat.stay);
+  number("floating.size", s.floating.size);
+  SettingsEdit height;
+  height.key = "floating.height";
+  height.is_number = true;
+  height.number = std::round(static_cast<double>(s.floating.height) * 1e4) / 1e4;  // as the page's steps have it
+  out.push_back(std::move(height));
+  flag("floating.name", s.floating.name);
   for (const auto& [slot, set] : s.behaviour.allow) {
     SettingsEdit e;
     e.key = "allow." + slot;

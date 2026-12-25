@@ -229,7 +229,7 @@ void read(const json& j, const At& at, PageId& out) {
 void read(const json& j, const At& at, PageView& out) {
   out = PageView{};
   Fields(j, at)("id", out.id)("kind", out.kind)("surface", out.surface)("speaker", out.speaker)("text", out.text)(
-      "count", out.count)("last", out.last)("hold_ms", out.hold_ms)
+      "count", out.count)("last", out.last)("hold_ms", out.hold_ms)("body", out.body.raw)
       .done();
 }
 
@@ -395,7 +395,7 @@ json write(const PageId& v) { return {{"conv", v.conv}, {"reply", v.reply}, {"in
 json write(const PageView& v) {
   return {{"id", write(v.id)},       {"kind", to_string(v.kind)}, {"surface", to_string(v.surface)},
           {"speaker", v.speaker},    {"text", v.text},            {"count", v.count},
-          {"last", v.last},          {"hold_ms", v.hold_ms}};
+          {"last", v.last},          {"hold_ms", v.hold_ms}, {"body", v.body.raw}};
 }
 
 json write(const HistoryLine& v) {

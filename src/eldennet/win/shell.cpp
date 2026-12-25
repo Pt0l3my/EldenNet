@@ -37,9 +37,11 @@ class Io final : public en::gal::TaskIo {
   bool retire(std::shared_ptr<const std::vector<std::uint32_t>>& list) noexcept override {
     return retired.try_push(list);
   }
-  // C3: the newest render feed, for the labels (T6 takes it each wake, never waited for).
+  // C3: the newest render feed, for the labels (T6 takes it each wake, never waited for) and, each frame, for the text
+  // over people's heads (GraceUI's present thread, floating.hpp).
   void push_render(const en::proto::RenderFeed& feed) noexcept override {
     render.publish(feed);
+    s_.heads.publish(feed);
     renders.fetch_add(1, std::memory_order_relaxed);
   }
 

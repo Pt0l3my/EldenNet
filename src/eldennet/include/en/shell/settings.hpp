@@ -79,6 +79,19 @@ inline constexpr std::array<std::string_view, 4> kChatAttachX = {"free", "left",
 inline constexpr std::array<std::string_view, 3> kChatAttachY = {"free", "top", "bottom"};
 inline constexpr core::Bounds kChatFraction{0.0f, 1.0f};
 
+// Floating Text's settings (O257; Settings › Interface), settings.toml's `[floating]`, as en-overlay's floating::Style
+// takes them; whether it is on is `features.labels`, the core's (it tells the surfaces whose head a page is for). Their
+// bounds are en-overlay's (the DLL checks that they agree).
+struct FloatingSettings {
+  std::uint32_t size = 100;  // floating.size: per cent
+  float height = 0.0f;       // floating.height: metres above or below the usual place
+  bool name = false;         // floating.name: the speaker's name over what they say
+
+  friend bool operator==(const FloatingSettings&, const FloatingSettings&) = default;
+};
+inline constexpr core::WholeBounds kFloatingSize{75, 200};
+inline constexpr core::Bounds kFloatingHeight{-1.0f, 2.0f};
+
 struct Settings {
   bool enabled = true;            // false: Off (T1 exits at once)
   bool record_sessions = false;   // debug.record_sessions: the recorder (ARCH §7.5)
@@ -88,6 +101,7 @@ struct Settings {
   CopyMode copy = CopyMode::Seh;  // gal.copy
   std::uint32_t journey_pictures = 300;  // journey.pictures: kept per journey (en-overlay's pictures.hpp, WHY§1129)
   ChatBoxSettings chat;           // chat.*: the chat box's width, rows, text size, ground and times
+  FloatingSettings floating;      // floating.*: Floating Text's size, height and names
   bool book_whole = false;        // encyclopedia.whole: the whole book shows (encyclopedia.hpp), by its page's switch
   bool setup_done = false;        // setup.done: First light was finished (setup.hpp); a mark, on no page
   core::Behaviour behaviour;      // features, range, pacing, reactions, autonomy, pools and allow, for set_behaviour

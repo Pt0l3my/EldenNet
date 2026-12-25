@@ -1223,6 +1223,11 @@ struct Conversation::Impl {
                                                                         : proto::Surface::LowerThird;
   }
 
+  // Whose head a page of theirs may stand over (Floating Text, O257): none for a companion with no body.
+  [[nodiscard]] proto::ChrHandle body() const {
+    return companion_of(conv->handle) ? proto::ChrHandle{} : conv->handle;
+  }
+
   [[nodiscard]] proto::PageView page_view(const ReplyRun& r, std::uint8_t index) const {
     proto::PageView v;
     v.id = proto::PageId{conv->id, r.id, index};
@@ -1233,6 +1238,7 @@ struct Conversation::Impl {
     v.count = static_cast<std::uint8_t>(r.pages.size());
     v.last = r.pages[index].last;
     v.hold_ms = r.pages[index].hold_ms;
+    v.body = body();
     return v;
   }
 
@@ -2498,6 +2504,7 @@ struct Conversation::Impl {
       v.text = std::string(kEllipsis);
       v.last = true;
       v.hold_ms = static_cast<std::uint32_t>(T::kFailureMs);
+      v.body = body();
       m.page = std::move(v);
       return m;
     }
@@ -2516,6 +2523,7 @@ struct Conversation::Impl {
         v.surface = surface();
         v.speaker = conv->name;
         v.count = 0;
+        v.body = body();
         m.page = std::move(v);
       }
     }
@@ -2648,6 +2656,9 @@ std::optional<std::string> Conversation::partner() const {
 std::optional<std::size_t> Conversation::bodiless() const noexcept {
   if (!impl_->conv) return std::nullopt;
   return companion_of(impl_->conv->handle);
+}
+proto::ChrHandle Conversation::body() const noexcept {
+  return impl_->conv ? impl_->body() : proto::ChrHandle{};
 }
 std::optional<std::string> Conversation::queued() const {
   if (!impl_->conv) return std::nullopt;
