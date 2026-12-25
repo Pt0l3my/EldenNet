@@ -136,7 +136,7 @@ doesn't tell which way.
 | the academy, 61 m from its queen's place, LIKELY outside the library's door | m14_00 | 14000721 | 41109024 | talks | 3949 `boc.at_queens_door` |
 | the cave on the coast of Limgrave | m31_15 | 31150700 | 41109110 | talks | 3946 `boc.collapsed` |
 | Liurnia | m60_36_48 | 1036480700 | 41109120 | talks | 3947 `boc.attendant` |
-| Liurnia | m60_39_40 | 1039400710 | 41109020 | talks | more numbers than a job may tell |
+| Liurnia | m60_39_40 | 1039400710 | 41109020 | talks | LIKELY 3947 `boc.attendant` (y1.121) |
 | the plateau | m60_39_51 | 1039510700 | 41109030 | talks | 3947 `boc.attendant` |
 | Limgrave | m60_43_37 | 1043370750 | 41109010 | talks | 3945 |
 
@@ -270,7 +270,7 @@ doesn't tell which way.
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
 | her room at Volcano Manor | m16_00 | 16000720 | 523130038 | talks | 3427 `rya.at_home`, 3428 `rya.hint_ready`, 3430 `rya.woken` |
-| Volcano Manor | m16_00 | 16000721 | 39509038 | talks | more numbers than a job may tell |
+| Volcano Manor | m16_00 | 16000721 | 39509038 | talks | LIKELY 3427 `rya.at_home`, 3428 `rya.hint_ready` or 3430 `rya.woken`, and more numbers than a job may tell (y1.121) |
 | a room in the Manor's depths | m16_00 | 16000722 | 523130138 | talks | 3429 `rya.asks_death` |
 | Volcano Manor | m16_00 | 16000723 | 39509138 | talks, only ever dead | 3429 `rya.asks_death` |
 | Liurnia | m60_37_42 | 1037420700 | 523130020 | talks | LIKELY 3425 |
@@ -504,10 +504,10 @@ doesn't tell which way.
 
 | Where | Map | Body | Row | What it is | There while |
 |---|---|---|---|---|---|
-| Liurnia | m60_39_44 | 1039440705 | 44919020 | talks | more numbers than a job may tell |
+| Liurnia | m60_39_44 | 1039440705 | 44919020 | talks | LIKELY 3825, 3826 `jar_bairn.awake` or 3828, and more numbers than a job may tell (y1.121) |
 | Liurnia | m60_39_44 | 1039440706 | 44919120 | talks | 3827 |
 | Liurnia | m60_39_44 | 1039440707 | 44919220 | talks | LIKELY 3828 |
-| Liurnia | m60_39_44 | 1039440708 | 44919320 | talks | more numbers than a job may tell |
+| Liurnia | m60_39_44 | 1039440708 | 44919320 | talks | LIKELY 3825, 3826 `jar_bairn.awake` or 3828, and more numbers than a job may tell (y1.121) |
 
 **`kale`**, block 4700: 1 place with a talk
 
