@@ -10,7 +10,7 @@ C; WHY§364) adds EldenNet's own surfaces on GraceUI 0.2.20's ABI 1.5 (§31, §3
 box, the hint and the toasts. Later increments add the call-out box (v0.6) and the rest of its pages.
 
 It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 72c5e70, GraceUI
-0.2.168, ABI 1.23, protocol 1.38, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
+0.2.168, ABI 1.23, protocol 1.38, whose uploads, on_present, pad_keyboard, flows, map tiles, D298,
 page keys, D306, desktop of windows, G46, capture bytes, D373, and kept picture in a panel, D434, it does not use; its log, D323, its set_panel_bounds,
 D350 (one set of panels for the session, moved in place at each display), its pictures, D369, its pointer, D374
 (the box's mouse, proposal 0012 §3.7), its open_page, D375 (the box's sheet opening its settings' page, §3.6), its
@@ -71,7 +71,8 @@ On T1, after WaitWindow (ARCH §3.2's Connect, and ConnectB on the banner path):
    view's and the Mark's hotkeys are read again with `describe_hotkey` when the player rebinds them on GraceUI's
    Hotkeys page, D210), with the view `panels textures`, with the space `pages browser-view` (and `wake` with
    the game closed), and with the surfaces `faces input
-   holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page`. A notice's text past 512 bytes is
+   holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page
+   hotkey-pause`. A notice's text past 512 bytes is
    cut on a character's start. The answers: `connected`; `notices_only` (inactive for the anti-cheat, with a handle: the banner
    through `notice` alone, D88); or a failed connect, `absent`, `too_old`, `duplicate_id`, `inactive` (the overlay
    could not start or turned itself off), `refused` or `not_yet`, which leave EldenNet headless (ARCH §10.3's "Overlay
@@ -162,6 +163,9 @@ The view takes no input (D142): F11 shows it and hides it.
   (no face registered after warm-up, GraceUI's invariant 11); the F11 view keeps its own face. The hotkeys `talk`
   (B, with the pad chord D-pad Up then View behind `has_cap("pad-chords")`) and `skip-page` (Tab), named "Talk" and
   "Skip the page";
+  both paused (`set_hotkey_enabled` behind `has_cap("hotkey-pause")`, ABI 1.11's D280) from connect on and wherever
+  nobody can be talked with (`keys_live`, world.hpp: anywhere but in a world with the HUD up), so that there the game
+  gets them, a character's name among it;
   `wake_event`'s handle behind `has_cap("wake")`. Then, from poll: the talk hotkey opens (OpenChat, by the pad chord
   where GraceUI's `hotkey_by` says the chord alone pressed it, behind `has_cap("hotkey-by")`, 0.2.38's D243; by the key
   otherwise, and the key's own character swallowed only then), Tab skips, the display's event sizes the three panels

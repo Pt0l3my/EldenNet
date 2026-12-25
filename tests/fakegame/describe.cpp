@@ -695,7 +695,7 @@ int describe(HINSTANCE instance) {
   json enums{{"screen_state", {{"1", "Title"}, {"2", "Loading"}, {"4", "InGame"}}},
              {"lobby_state", {{"10", "Solo"}, {"11", "Hosting"}, {"12", "Visiting"}}},
              {"multiplay_role", {{"2", "Host"}, {"3", "Guest"}}},
-             {"hud_state", {{"0", "HideAll"}, {"3", "Default"}}}};
+             {"hud_state", {{"0", "HideAll"}, {"1", "ShowAll"}, {"3", "Default"}}}};
 
   json out{{"fakegame", {{"schema", 1},
 #if defined(_MSC_VER)

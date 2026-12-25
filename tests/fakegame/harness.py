@@ -5883,6 +5883,46 @@ case("launcher-eldennet-graceui-talk-leaks", LGAME + ["--dll", "{eldennetdll}", 
      what="No input leak across the chat box, GraceUI's menu and F11's view: the typing and F11 the box's while it "
           "holds input and none of it the game's, the player's exit keeping the draft, the box's Esc never the game's, "
           "and the game's keys and the view again once the box has closed")
+# The talk key is the game's wherever nobody can be talked with (the owner's test of play.6: B would not go into a new
+# character's name; WHY 1816): at the title, for ten seconds here, a B reaches the game's window and opens nothing; in
+# the world it opens the box and never reaches the game; with the game's own menu up (--own-menu) it is the game's
+# again; and with the menu closed it opens the box.
+NAMING_KEYS = "540:b,2070:b,2200:escape,2400:b,2650:b,2780:escape"
+NAMING_REPORTS = "500,580,2030,2130,2250,2360,2440,2600,2710,2840"
+
+
+def check_talk_naming(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    if server is not None:
+        server.close()
+    grace = {e.get("frame"): e for e in r.events("FAKEGAME", "grace")}
+    count = lambda what, f: int(grace.get(str(f), {}).get(what, "-1"))
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
+                           ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    for what in ("game_keys", "game_chars"):
+        at = lambda f: count(what, f)
+        need(at(580) == at(500) + 1, "%s at the title: %s before the B, %s after" % (what, at(500), at(580)), failures)
+        need(at(2130) == at(2030), "%s in the world: %s before the B, %s after" % (what, at(2030), at(2130)), failures)
+        need(at(2440) == at(2360) + 1,
+             "%s with the game's menu up: %s before the B, %s after" % (what, at(2360), at(2440)), failures)
+        need(at(2710) == at(2600), "%s with the menu closed: %s before the B, %s after" %
+             (what, at(2600), at(2710)), failures)
+    failures += want_grace(r, 580, holder=0) + want_grace(r, 2130, holder=2) + want_grace(r, 2440, holder=0)
+    failures += want_grace(r, 2710, holder=2) + want_grace(r, 2840, holder=0)
+    live = [e.get("live") for e in r.events("ELDENNET", "keys")]
+    need(live[:3] == ["1", "0", "1"], "the keys' lines: %s" % live, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-talk-naming", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--title-frames", "600", "--own-menu", "2320,2560", "--press-keys", NAMING_KEYS,
+          "--grace-report", NAMING_REPORTS, frames=2900),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(LEAK_SETTINGS, probe=True, then=install_talk), check=check_talk_naming,
+     what="The talk key given back to the game where nobody can be talked with: a B at the title and one with the "
+          "game's own menu up reach the game's window, and in the world, before the menu and after it, B opens the box "
+          "and never reaches the game")
 # The talk hotkey's pad chord (S11.4.c; GraceUI D204, ABI 1.3, "pad-chords"), D-pad Up then View, against GraceUI's real
 # test build: the fake game reads pad 0 through GraceUI's XInput filter once a frame (--pad-chord-at; Wine has no pad):
 # Up alone for 250 ms, then Up and View for 650 ms. The game sees Up (the anchor) and never View; the hotkey fires once,

@@ -926,6 +926,15 @@ GraceUiStatus describe_hotkey(GraceUiConsumer me, uint32_t id, GraceUiHotkeyBind
   return GRACEUI_OK;
 }
 
+GraceUiStatus set_hotkey_enabled(GraceUiConsumer me, uint32_t id, uint32_t enabled) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (id == 0 || id > g.hotkeys.size()) return GRACEUI_REFUSED;
+  ++g.pauses_asked;
+  g.hotkeys[id - 1].enabled = enabled != 0;
+  return GRACEUI_OK;
+}
+
 GraceUiStatus wake_event(GraceUiConsumer me, void** event) {
   Grace& g = *g_fake;
   if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
@@ -1065,6 +1074,7 @@ Grace::Grace() {
   table.set_caret = &set_caret;
   table.answer_tile = &answer_tile;
   table.describe_hotkey = &describe_hotkey;
+  table.set_hotkey_enabled = &set_hotkey_enabled;
   table.wake_event = &wake_event;
   table.set_on_present = &set_on_present;
   table.capture = &capture;
@@ -1093,7 +1103,7 @@ const GraceUiApi1* Grace::api() {
 void Grace::press(const std::string& action, std::uint32_t count, std::uint32_t by) {
   if (holding) return;  // a hotkey fires only while no holder has input (D77)
   for (std::size_t i = 0; i < hotkeys.size(); ++i) {
-    if (hotkeys[i].action == action) {
+    if (hotkeys[i].action == action && hotkeys[i].enabled) {
       GraceUiEvent e = event_of(GRACEUI_EVENT_HOTKEY);
       e.hotkey_id = static_cast<std::uint32_t>(i + 1);
       e.count = count;

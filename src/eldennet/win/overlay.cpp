@@ -945,6 +945,11 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       log(Line("world").hex("flags", flags).num("status", st));
       link->world = flags;
     }
+    // The talk and skip keys: the game's own wherever nobody can be talked with (keys_live).
+    if (en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr) {
+      const bool live = en::overlay::keys_live(in);
+      if (sf->keys(live)) log(Line("keys").flag("live", live), LogLevel::Debug);
+    }
 
     // The Mark: GraceUI's hotkey on Pause, once a console holds Pause (or debug.panel asked for it at connect), and,
     // bound, the ring asked for until it is EldenNet's. Unbound (D164), the launcher is never asked: its Pause stays
