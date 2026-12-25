@@ -234,6 +234,9 @@ The research also corrects three stage lists; these are for the Engine session, 
   also hands over a contract of his own (`manor_gift` is that, not the keepsake).
 - **Blaidd.** He can be spoken to while shut in the gaol, and asks to be let out; only the last stage refuses talk.
   So `imprisoned` holds a `self` line.
+  *Later (2026-12-25, sheet A7):* LIKELY not so. Behind the seal there is only a voice of the game's own. He stands
+  there himself once that talk is over, so a stage `let_out` follows, with a line and a step for the journey of its
+  own; the step of `imprisoned` for the journey is gone.
 - **Boc.** His later stops are three graces (the academy's east gate, the plateau's road junction, the capital's
   east rampart), each when the Tarnished rests there; then the golden needle; then one of three ends. The queen's
   fall is no condition of his wish: the tie NPC §3.6 holds as inert may go.
