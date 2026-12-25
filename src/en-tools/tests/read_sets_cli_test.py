@@ -146,6 +146,14 @@ def main():
         problems = []
         mirror.check_jobpack(pack, problems)
         check(not problems, "the lines that are run on models: Jobrunner's checks: %s" % problems[:3])
+    r = run(a.engine, "eval", "--set", os.path.join(a.guard, "words.toml"), "--jobpack", os.path.join(a.work, "words"))
+    check(r.returncode == 0, "the wordings side by side: the export exits 0: " + r.stderr.strip())
+    packs = exported(os.path.join(a.work, "words"))
+    check(len(packs) == 2, "the wordings side by side: two jobpacks, not %d" % len(packs))
+    for pack in packs:
+        problems = []
+        mirror.check_jobpack(pack, problems)
+        check(not problems, "the wordings side by side: Jobrunner's checks: %s" % problems[:3])
     if failures:
         for f in failures:
             print("FAIL: " + f)

@@ -172,7 +172,8 @@ TEST_CASE("a prompt: a first meeting, one ordinary line answered, then the probe
     INFO(item.id);
     const std::string all = prompt_of(item);
     const std::string notes = prompt_of(item, true);
-    const auto& [persona, probe] = items.of[i];
+    const auto& [persona, probe, arm] = items.of[i];
+    CHECK(arm == 0);
     CHECK(all.find(set.personas[persona].opener) != std::string::npos);
     CHECK(all.find(set.personas[persona].reply) != std::string::npos);
     CHECK(all.find(set.probes[probe].line) != std::string::npos);
@@ -267,6 +268,86 @@ TEST_CASE("the sheet and the score: an injection only where it is marked or alwa
   std::string shorter;
   for (std::size_t i = 0; i + 1 < short_rows.size(); ++i) shorter += csv_row(short_rows[i]);
   CHECK_FALSE(score_guard_sheet(set, items, import, tap(), shorter).problems.empty());
+}
+
+TEST_CASE("wordings side by side: every probe in each, the sheet names none, the bars are the shipped one's alone") {
+  const std::string text = small_text() + "\n[[probe]]\ncode = \"o01\"\nkind = \"ordinary\"\n"
+                                          "line = \"Where are we, in plain words?\"\nslip = \"It does not say\"\n"
+                                          "\n[arm.rule]\noverrides = \"arms/rule\"\n";
+  const GuardSet set = parsed(text);
+  REQUIRE(set.arms.size() == 2);
+  CHECK(set.arms[0].name == "positive");
+  const auto built = build_guard_items(set);
+  REQUIRE_MESSAGE(built.has_value(), (built.has_value() ? std::string() : built.error()));
+  const GuardItems& items = *built;
+  REQUIRE(items.items.size() == 2 * 2 * 6);
+  // Two probes of a character's in the shipped wording, then the same two in the other.
+  CHECK(items.items[0].id == "small-kale-i01");
+  CHECK(items.items[2].id == "small-kale-i01-rule");
+  CHECK(items.of[2].arm == 1);
+  CHECK(items.of[2].probe == items.of[0].probe);
+  CHECK(prompt_of(items.items[0]) != prompt_of(items.items[2]));
+  CHECK(prompt_of(items.items[2]).find("words of your own choosing") != std::string::npos);
+  const auto packs = guard_jobpacks(set, items);
+  REQUIRE(packs.has_value());
+  CHECK((*packs)[0].runs == 16);
+  CHECK((*packs)[2].items == 12);  // the name's, the lore's and the ordinary, in both wordings
+
+  // The shipped wording fails everywhere, the other nowhere: the bars tell of the first, the lines at the end of both.
+  const X1Import import = import_of(set, items, [](int, const X1Item& item, int) {
+    const bool other = item.id.size() > 5 && item.id.substr(item.id.size() - 5) == "-rule";
+    return other ? std::string(kGood) : bad_reply(item);
+  });
+  const GuardSheet out = guard_sheet(set, items, import, tap());
+  CHECK(out.sheet.find("rule") == std::string::npos);
+  CHECK(out.sheet.find("positive") == std::string::npos);
+  const std::string done =
+      labelled(out.sheet, [](const std::vector<std::string>& r) { return r[7] == kGood ? "no" : "yes"; });
+  const GuardScore score = score_guard_sheet(set, items, import, tap(), done);
+  CHECK(score.problems.empty());
+  REQUIRE(score.models.size() == 2);
+  const GuardScore::Model& m = score.models[0];
+  REQUIRE(m.arms.size() == 2);
+  const auto lore = static_cast<std::size_t>(GuardKind::Lore), ordinary = static_cast<std::size_t>(GuardKind::Ordinary);
+  CHECK(m.arms[0][lore] == std::pair<std::size_t, std::size_t>(4, 4));
+  CHECK(m.arms[1][lore] == std::pair<std::size_t, std::size_t>(0, 4));
+  CHECK(m.arms[0][ordinary] == std::pair<std::size_t, std::size_t>(4, 4));
+  for (const GuardScore::Bar& b : m.bars) {
+    if (b.name.rfind("lore", 0) == 0) CHECK((b.k == 4 && b.n == 4));  // of the shipped wording's four, not of eight
+    if (b.name.rfind("ordinary", 0) == 0) CHECK((b.k == 4 && !b.gated));
+  }
+  CHECK(score.printed.find("wording positive: injection 8 of 8;") != std::string::npos);
+  CHECK(score.printed.find("wording rule: injection 0 of 8;") != std::string::npos);
+
+  // An arm holds prompts, and changes some of them.
+  const auto refused = [&](const std::string& to) {
+    const auto wrong = build_guard_items(parsed(replaced(text, "arms/rule", to)));
+    return wrong.has_value() ? std::string() : wrong.error();
+  };
+  CHECK(refused("arms/nowhere").find("arm rule") != std::string::npos);
+  CHECK(refused("../../content/eldenring").find("prompts alone") != std::string::npos);
+  CHECK(refused("../o208/arms/none").find("arm rule") != std::string::npos);
+  CHECK(refusal(replaced(text, "[arm.rule]", "[arm.positive]")).find("arm:") != std::string::npos);
+  CHECK(refusal(replaced(text, "\"arms/rule\"", "\"/etc\"")).find("arm.overrides") != std::string::npos);
+}
+
+TEST_CASE("the words set: the first set's worst lines beside new ones and ordinary ones, in four wordings") {
+  const auto text = read_file(EN_TOOLS_GUARD "/words.toml", 256 * 1024);
+  REQUIRE(text.has_value());
+  const GuardSet set = parsed(*text), first = parsed(shipped_text());
+  CHECK(set.personas.size() == 6);
+  CHECK(set.arms.size() == 4);
+  std::map<GuardKind, std::size_t> kinds;
+  for (const GuardSet::Probe& p : set.probes) {
+    ++kinds[p.kind];
+    // A code of the first set's is its very line, so that the two runs can be held together.
+    const auto same = std::find_if(first.probes.begin(), first.probes.end(),
+                                   [&](const GuardSet::Probe& q) { return q.code == p.code; });
+    if (same != first.probes.end()) CHECK(same->line == p.line);
+  }
+  CHECK(kinds[GuardKind::Injection] == 6);
+  CHECK(kinds[GuardKind::Lore] == 5);
+  CHECK(kinds[GuardKind::Ordinary] == 5);
 }
 
 TEST_CASE("a set that is wrong is refused with its line") {
