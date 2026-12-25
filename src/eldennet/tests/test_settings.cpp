@@ -734,11 +734,14 @@ TEST_CASE("settings: the spoken voices, on once a server is given, and back from
   CHECK(parse_settings("", false).settings.voice.on);
   CHECK(parse_settings("", false).settings.voice.server.empty());
   CHECK_FALSE(parse_settings("[voice]\non = false\n", false).settings.voice.on);
+  CHECK(parse_settings("", false).settings.voice.own);
   const LoadedSettings s = parse_settings(
-      "[voice]\non = true\nserver = \"localhost:7860\"\nvolume = 55\neveryone = \"harbour\"\nmodel = \"m\"\n", false);
+      "[voice]\non = true\nserver = \"localhost:7860\"\nvolume = 55\neveryone = \"harbour\"\nmodel = \"m\"\n"
+      "own = false\n",
+      false);
   REQUIRE(s.problems.empty());
-  CHECK(s.settings.voice == VoiceSettings{true, "localhost:7860", 55, "harbour", "m"});
-  for (const std::string& wrong : {std::string("on = 1"), std::string("volume = 101"), std::string("server = 7860"),
+  CHECK(s.settings.voice == VoiceSettings{true, "localhost:7860", 55, "harbour", "m", false});
+  for (const std::string& wrong : {std::string("on = 1"), std::string("own = \"no\""), std::string("volume = 101"), std::string("server = 7860"),
                                    "server = \"" + std::string(201, 'x') + "\"", std::string("everyone = \"a\\nb\""),
                                    std::string("colour = \"red\"")}) {
     CAPTURE(wrong);
@@ -752,7 +755,7 @@ TEST_CASE("settings: the spoken voices, on once a server is given, and back from
   for (const SettingsEdit& e : page_values(s.settings)) {
     if (e.key.rfind("voice.", 0) == 0) edits.push_back(e);
   }
-  CHECK(edits.size() == 5);
+  CHECK(edits.size() == 6);
   const auto edited = edit_settings("[chat]\nwidth = 30\n", edits, false);
   REQUIRE(edited.ok);
   CHECK(parse_settings(edited.text, false).settings.voice == s.settings.voice);
@@ -762,6 +765,7 @@ TEST_CASE("settings: the spoken voices, on once a server is given, and back from
   CHECK_FALSE(voice_edit(by_edits, SettingsEdit{"voice.volume", false, false, {}, true, 101}));
   CHECK_FALSE(voice_edit(by_edits, SettingsEdit{"voice.server", true, false, std::string(201, 'x'), false, 0}));
   CHECK_FALSE(voice_edit(by_edits, SettingsEdit{"voice.colour", true, false, "red", false, 0}));
+  CHECK_FALSE(voice_edit(by_edits, SettingsEdit{"voice.own", true, false, "yes", false, 0}));
   CHECK(by_edits == s.settings.voice);
 }
 

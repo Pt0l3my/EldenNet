@@ -18,6 +18,7 @@
 #include "calls_fixture.hpp"
 #include "characters_fixture.hpp"
 #include "types_fixture.hpp"
+#include "samples_fixture.hpp"
 #include "voice_fixture.hpp"
 #include "memory_fixture.hpp"
 #include "saved_fixture.hpp"
@@ -409,6 +410,7 @@ SpaceFacts facts_of(std::string_view state) {
     f.calls = en::overlay::test::calls_fixture("title");
     f.payloads = en::overlay::test::payloads_fixture("title");
     f.voice = en::overlay::test::voice_fixture("title");
+    f.samples = en::overlay::test::samples_fixture("title");
     f.memory = en::overlay::test::saved_memory_fixture();
     f.saved = &en::overlay::test::saved_fixture();
     static const en::overlay::DevkitFacts devkit = en::overlay::test::devkit_fixture();
@@ -432,6 +434,7 @@ SpaceFacts facts_of(std::string_view state) {
   f.memory = en::overlay::test::memory_fixture(state);          // the memory pages (memory_fixture.hpp)
   f.pools = pools_fixture(state);                               // AI › Models and servers' Combat lines card
   f.voice = en::overlay::test::voice_fixture(state);            // Voice › Text-to-speech (voice_fixture.hpp)
+  f.samples = en::overlay::test::samples_fixture(state);        // Voice › Voice samples (samples_fixture.hpp)
   return f;
 }
 
@@ -543,7 +546,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                         "content", "behaviour.conversation", "behaviour.speaking",
                                         "behaviour.awareness", "behaviour.reactions", "behaviour.pacing",
                                         "tools.monitor", "tools.report", "tools.workshop", "docs", "ai.director",
-                                        "voice.tts", "voice.stt", "map", "behaviour.acts"});
+                                        "voice.tts", "voice.samples", "voice.stt", "map", "behaviour.acts"});
   // The pages for later versions (the owner's G7): tagged, and with no control of any kind, only words and links.
   std::vector<std::string> later;
   for (const json& p : pages["pages"]) {
@@ -596,7 +599,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
                                           "encyclopedia.whole", "logs.open", "logs.pack", "voice.try",
-                                          "voice.folder"}));
+                                          "voice.folder", "voice.hear", "voice.use", "voice.back", "voice.again"}));
   // The floor's minor, GraceUI 0.2.171's (D264: register_pages refuses a newer one): 1.39's file for the browser
   // (D464), on 1.38's example in a
   // text setting's empty field (D448), 1.37's section shown with a topic,
@@ -831,7 +834,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
                 {"features.memory", true}, {"features.labels", true}, {"floating.size", 100},
                 {"floating.height", 0}, {"floating.name", false}, {"voice.on", true}, {"voice.volume", 80},
-                {"voice.server", ""}, {"voice.everyone", ""}, {"voice.model", ""}};
+                {"voice.server", ""}, {"voice.everyone", ""}, {"voice.model", ""}, {"voice.own", true}};
   // Reactions' forty as described: en_shell_tests holds each to the core's own default and bounds.
   const json described = json::parse(settings_description());
   int forty = 0;
@@ -3521,6 +3524,11 @@ json fixture_topics(const char* state) {
   for (const std::string& topic : en::overlay::test::types_topics(f.types)) topics[topic] = s.body(topic, f);
   topics["content"] = s.body("content", f);
   topics["voice"] = s.body("voice", f);
+  topics["voice.people"] = s.body("voice.people", f);
+  if (f.samples->lines_there) {
+    const std::string member = "voice.person/" + f.samples->open;
+    topics[member] = s.body(member, f);
+  }
   // AI › Payloads (calls_fixture.hpp): the master list, and each call's member.
   topics["payloads"] = s.body("payloads", f);
   for (const en::proto::PayloadCall& c : f.payloads->calls) {

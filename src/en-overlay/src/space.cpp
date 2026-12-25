@@ -1894,6 +1894,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   if (topic == kPayloadsTopic) return 500;      // likewise: the list's rows follow the record's
   if (topic == kPoolsTopic) return 1000;        // its state and counts, filled each wake: at most once a second
   if (topic == kVoiceTopic) return 250;         // the try's end is waited for
+  if (topic == kVoicePeople) return 1000;       // it grows while the game's files are read
   if (topic == kWorkshopExchange) return 250;   // a reply's pieces stream in
   if (topic == kWorkshopStatus) return 250;     // the header switch's state follows a press at once
   if (topic == kWorkshopWorld || topic == kWorkshopKnown || topic == kWorkshopUnknown || topic == kWorkshopKinds) {
@@ -1902,7 +1903,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 39> kStates = {
+constexpr std::array<std::string_view, 40> kStates = {
     "settings",
     "status",
     "errors",
@@ -1913,6 +1914,7 @@ constexpr std::array<std::string_view, 39> kStates = {
     kBudgets,
     kPoolsTopic,
     kVoiceTopic,
+    kVoicePeople,
     kPacingWords,
     kSetupTopic,
     kBookStateTopic,
@@ -2652,6 +2654,31 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       notes_.back().result = "ok";
       return answer(id, "", "");
     }
+    if (name == kSampleHear || name == kSampleUse || name == kSampleBack || name == kSampleAgain) {
+      const auto refuse = [&](const char* code, const std::string& words) {
+        notes_.back().result = code;
+        return answer(id, code, words);
+      };
+      if (facts.samples == nullptr) return refuse("not_now", "EldenNet is still starting.");
+      const auto given = args.is_object() ? args.find("id") : args.end();
+      const std::string which = args.is_object() && given != args.end() && given->is_string() ? given->get<std::string>()
+                                                                                             : std::string();
+      SampleRequest r;
+      using What = SampleRequest::What;
+      if (name == kSampleHear || name == kSampleUse) {
+        const auto read = read_sample_id(which);
+        if (!read) return refuse("invalid_value", "");
+        r = *read;
+        r.what = name == kSampleHear ? What::Hear : What::Use;
+      } else {
+        r.what = name == kSampleBack ? What::Back : What::Again;
+        if (r.what == What::Back) r.person = which;
+      }
+      if (const std::string why = sample_refusal(*facts.samples, r); !why.empty()) return refuse("not_now", why);
+      sample_requests_.push_back(std::move(r));
+      notes_.back().result = "ok";
+      return answer(id, "", "");
+    }
     if (name == kLogsPack) {
       if (logs_packing_) {
         notes_.back().result = "busy";
@@ -2937,7 +2964,17 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kWhereKey) return where_body(facts);
   if (topic == kBudgets) return budgets_body(facts);
   if (topic == kPoolsTopic) return pools_body(facts);
-  if (topic == kVoiceTopic) return facts.voice == nullptr ? json::object() : voice_body(*facts.voice);
+  if (topic == kVoiceTopic) {
+    if (facts.voice == nullptr) return json::object();
+    if (facts.samples == nullptr) return voice_body(*facts.voice);
+    const SampleFacts& s = *facts.samples;
+    return voice_body(*facts.voice, samples_words(s), s.on && s.reader != SampleFacts::Reader::None);
+  }
+  if (topic == kVoicePeople) return facts.samples == nullptr ? json::object() : samples_people_body(*facts.samples);
+  if (topic.rfind(std::string(kVoicePerson) + "/", 0) == 0) {
+    return facts.samples == nullptr ? json::object()
+                                    : samples_person_body(*facts.samples, topic.substr(kVoicePerson.size() + 1));
+  }
   if (topic == kPacingWords) return pacing_body();
   if (topic == kSetupTopic) {
     json b = setup_.body(setup_facts(facts));
@@ -3017,6 +3054,39 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
     return Characters::document_body(facts.characters, topic.substr(kProfilesFamily.size() + 1));
   }
   return json::object();
+}
+
+// ---- Voice › Voice samples (samples.hpp) ----
+
+std::string_view Space::sample_person() const {
+  const std::string member = std::string(kVoicePerson) + "/";
+  for (const std::string& topic : watched_) {
+    if (topic.rfind(member, 0) == 0) return std::string_view(topic).substr(member.size());
+  }
+  return {};
+}
+
+// One person's, some hundreds of rows: built when something of the recordings changed, at most four times a second.
+void Space::collect_samples(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames) {
+  const std::string member = std::string(kVoicePerson) + "/";
+  std::erase_if(samples_sent_, [&](const auto& s) { return watched_.count(s.first) == 0; });
+  for (const std::string& topic : watched_) {
+    if (topic.rfind(member, 0) != 0 || facts.samples == nullptr) continue;
+    Topic& t = topics_[topic];
+    const auto sent = samples_sent_.find(topic);
+    const bool same = sent != samples_sent_.end() && sent->second == facts.samples->change;
+    if (!t.fresh && (same || now_ms - t.last_ms < 250)) continue;
+    json b = body(topic, facts);
+    if (b.empty() && t.rev == 0) continue;  // their lines are still being read
+    samples_sent_[topic] = facts.samples->change;
+    std::string text = text_of(b);
+    if (!t.fresh && text == t.last) continue;
+    t.fresh = false;
+    t.last = std::move(text);
+    t.last_ms = now_ms;
+    ++t.rev;
+    frames.push_back(state_head(topic) + std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
+  }
 }
 
 void Space::collect_docs(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames) {
@@ -3568,6 +3638,7 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
   collect_devkit_maps(facts, frames);
+  collect_samples(facts, now_ms, frames);
   collect_docs(facts, now_ms, frames);
   collect_workshop(facts, now_ms, frames);
   collect_payloads(facts, now_ms, frames);

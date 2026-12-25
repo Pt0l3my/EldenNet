@@ -333,6 +333,8 @@ void read_voice(Reader& r, const toml::table& t, Settings& s) {
     const std::string where = "voice." + key;
     if (key == "on") {
       if (const auto b = r.boolean(v, where)) s.voice.on = *b;
+    } else if (key == "own") {
+      if (const auto b = r.boolean(v, where)) s.voice.own = *b;
     } else if (key == "volume") {
       if (const auto n = r.count(v, where, kVoiceVolume)) s.voice.volume = *n;
     } else if (key == "server") {
@@ -716,9 +718,9 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
 }
 
 bool voice_edit(VoiceSettings& v, const SettingsEdit& e) {
-  if (e.key == "voice.on") {
+  if (e.key == "voice.on" || e.key == "voice.own") {
     if (e.is_text || e.is_number) return false;
-    v.on = e.flag;
+    (e.key == "voice.on" ? v.on : v.own) = e.flag;
     return true;
   }
   if (e.key == "voice.volume") {
@@ -781,6 +783,7 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
   number("voice.volume", s.voice.volume);
   text("voice.everyone", s.voice.everyone);
   text("voice.model", s.voice.model);
+  flag("voice.own", s.voice.own);
   for (const auto& [slot, set] : s.behaviour.allow) {
     SettingsEdit e;
     e.key = "allow." + slot;

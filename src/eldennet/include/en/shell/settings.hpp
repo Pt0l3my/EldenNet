@@ -101,6 +101,7 @@ struct VoiceSettings {
   std::uint32_t volume = 80;  // voice.volume: per cent
   std::string everyone;       // voice.everyone: the server's voice, by its name, for those without a recording
   std::string model;          // voice.model: the server's model, "" for the first it names
+  bool own = true;            // voice.own: each character's from the player's own game (O270)
 
   friend bool operator==(const VoiceSettings&, const VoiceSettings&) = default;
 };

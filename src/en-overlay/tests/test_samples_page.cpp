@@ -1,0 +1,201 @@
+// Voice › Voice samples (samples.hpp): the list, one person's recordings, and the four commands.
+#include <doctest.h>
+
+#include <string>
+#include <vector>
+
+#include "en/overlay/samples.hpp"
+#include "en/overlay/space.hpp"
+#include "samples_fixture.hpp"
+
+using namespace en::overlay;
+using en::overlay::test::samples_world;
+using nlohmann::json;
+
+namespace {
+
+SpaceFacts facts(const SampleFacts& s) {
+  static const VoiceFacts voice = [] {
+    VoiceFacts v;
+    v.on = true;
+    v.address = VoiceFacts::Address::Good;
+    return v;
+  }();
+  SpaceFacts f;
+  f.level = Level::Observing;
+  f.gate_open = true;
+  f.voice = &voice;
+  f.samples = &s;
+  return f;
+}
+json press(Space& s, const SpaceFacts& f, std::string_view name, const json& args = json::object()) {
+  const json cmd{{"v", 1}, {"t", "cmd"}, {"space", "eldennet"}, {"id", 4}, {"name", name}, {"args", args}};
+  return json::parse(s.command(cmd.dump(), f));
+}
+std::string watch(std::string_view topic) {
+  return json{{"v", 1}, {"t", "sub"}, {"space", "eldennet"}, {"topic", topic}}.dump();
+}
+std::vector<json> frames_of(Space& s, const SpaceFacts& f, std::uint64_t now, std::string_view topic) {
+  std::vector<json> out;
+  std::vector<std::string> frames;
+  s.collect(f, now, frames);
+  for (const std::string& frame : frames) {
+    if (json j = json::parse(frame); j["topic"] == topic) out.push_back(std::move(j));
+  }
+  return out;
+}
+
+}  // namespace
+
+TEST_CASE("samples page: everyone with a recording, those the player chose for first") {
+  const json b = samples_people_body(samples_world());
+  std::vector<std::string> rows;
+  for (const json& r : b["rows"]) {
+    rows.push_back(r["name"].get<std::string>() + " | " + r["count"].get<std::string>() + " | " +
+                   r["group"].get<std::string>());
+  }
+  CHECK(rows == std::vector<std::string>{"Weir-Ghost | 18 recordings | Your own file",
+                                         "Lantern-Keeper | 46 recordings · 5.4 s in use | Chosen by you",
+                                         "Ferry-Warden | 212 recordings · 8.1 s in use | Chosen by EldenNet",
+                                         "Toll-Boy | 3 recordings | Chosen by EldenNet",
+                                         "Bellwether | 31 recordings | Not among those who talk with you",
+                                         "Somebody unnamed (71) | 1 recording | Not among those who talk with you"});
+  CHECK(samples_people_body(SampleFacts{})["rows"].empty());
+}
+
+TEST_CASE("samples page: one person's recordings with their words and length, the one in use marked") {
+  SampleFacts f = samples_world();
+  const json b = samples_person_body(f, "lantern_keeper");
+  CHECK(b["sentence"] == "Their answers are made with the voice of the recording in use.");
+  REQUIRE(b["now"]["rows"].size() == 1);
+  CHECK(b["now"]["rows"][0] == json{{"id", "lantern_keeper"},
+                                    {"words", "You came by the river road. Nobody comes by the river road."},
+                                    {"length", "5.4 s"},
+                                    {"by", "You"}});
+  const json& rows = b["samples"]["rows"];
+  REQUIRE(rows.size() == 4);
+  CHECK(rows[0]["id"] == "lantern_keeper.301.0");
+  CHECK_FALSE(rows[0].contains("mark"));
+  CHECK(rows[2]["mark"] == "In use");
+  CHECK(rows[2]["tone"] == "gold");
+  CHECK(rows[2]["at"] == 2);
+  CHECK(rows[3]["words"] == "(Its words aren't known)");
+  // Nobody else's are told, and theirs not before they have been read.
+  CHECK(samples_person_body(f, "ferry_warden").empty());
+  CHECK(samples_person_body(f, "nobody").empty());
+  f.lines_there = false;
+  CHECK(samples_person_body(f, "lantern_keeper").empty());
+
+  f = samples_world();
+  const auto says = [&] { return samples_person_body(f, f.open)["sentence"].get<std::string>(); };
+  f.people[1].ready = false;
+  CHECK(says() == "It is being taken out of your game.");
+  f.people[1].choice = SampleFacts::Choice::EldenNet;
+  f.server = false;
+  CHECK(says() == "It is taken out of your game once you give a speech server.");
+  f.lines[2].in_use = false;
+  CHECK(says().rfind("None of these is longer than 3 seconds and shorter than 10", 0) == 0);
+  f.on = false;
+  CHECK(says().rfind("Voices from your game are off", 0) == 0);
+  f.people[1].own_file = true;
+  CHECK(says().rfind("Your own file in the recordings' folder goes before these", 0) == 0);
+  f = samples_world();
+  f.open = "speaker-70";
+  CHECK(says() == "You can listen to them. EldenNet doesn't speak for Bellwether.");
+}
+
+TEST_CASE("samples page: a recording's id names its person too, whatever is in their name") {
+  CHECK(sample_id("a.b", 12, 3) == "a.b.12.3");
+  CHECK(read_sample_id("a.b.12.3") == SampleRequest{SampleRequest::What::Hear, "a.b", 12, 3});
+  for (const char* bad : {"", "a", "a.1", ".1.2", "a..2", "a.1.", "a.x.2", "a.1.-2", "a.1.99999999999"}) {
+    CAPTURE(bad);
+    CHECK_FALSE(read_sample_id(bad).has_value());
+  }
+}
+
+TEST_CASE("samples page: Hear, Use, Back and Look again reach the DLL, and what can't be done is said") {
+  Space s;
+  REQUIRE(s.valid());
+  SampleFacts f = samples_world();
+  using What = SampleRequest::What;
+  CHECK(press(s, facts(f), "voice.hear", {{"id", "lantern_keeper.301.0"}})["ok"] == true);
+  CHECK(press(s, facts(f), "voice.use", {{"id", "lantern_keeper.302.0"}})["ok"] == true);
+  CHECK(press(s, facts(f), "voice.back", {{"id", "lantern_keeper"}})["ok"] == true);
+  CHECK(press(s, facts(f), "voice.again")["ok"] == true);
+  CHECK(s.take_sample_requests() == std::vector<SampleRequest>{{What::Hear, "lantern_keeper", 301, 0},
+                                                               {What::Use, "lantern_keeper", 302, 0},
+                                                               {What::Back, "lantern_keeper", 0, 0},
+                                                               {What::Again, "", 0, 0}});
+  CHECK(s.take_sample_requests().empty());
+
+  const auto refused = [&](std::string_view name, const json& args) {
+    const json r = press(s, facts(f), name, args);
+    CHECK_FALSE(r.contains("ok"));
+    return r.value("detail", std::string());
+  };
+  CHECK(refused("voice.use", {{"id", "lantern_keeper.301.0"}}) == "Too short to speak from: 3 seconds at least.");
+  CHECK(refused("voice.use", {{"id", "lantern_keeper.304.0"}}) == "Too long to speak from: 30 seconds at most.");
+  CHECK(refused("voice.hear", {{"id", "lantern_keeper.999.0"}}) == "This recording isn't there any more.");
+  CHECK(refused("voice.hear", {{"id", "ferry_warden.301.0"}}) == "Their recordings are still being read.");
+  (void)refused("voice.hear", {{"id", 7}});
+  (void)refused("voice.use", json::object());
+  f.hearing = true;
+  CHECK(refused("voice.hear", {{"id", "lantern_keeper.302.0"}}) == "The last one is still being taken out of your game.");
+  f.open = "speaker-70";
+  CHECK(refused("voice.use", {{"id", "speaker-70.302.0"}}) == "EldenNet doesn't speak for them.");
+  f.reader = SampleFacts::Reader::Reading;
+  CHECK(refused("voice.again", json::object()) == "They are being read already.");
+  SpaceFacts early = facts(f);
+  early.samples = nullptr;
+  CHECK(press(s, early, "voice.again")["detail"] == "EldenNet is still starting.");
+  CHECK(s.take_sample_requests().empty());
+}
+
+TEST_CASE("samples page: a person's recordings are published while they are looked at, and again when they change") {
+  Space s;
+  SampleFacts f = samples_world();
+  constexpr std::string_view kTopic = "voice.person/lantern_keeper";
+  CHECK(s.sample_person().empty());
+  CHECK_FALSE(s.samples_shown());
+  s.watched(watch(kTopic));
+  CHECK(s.sample_person() == "lantern_keeper");
+  CHECK(s.samples_shown());
+  f.lines_there = false;
+  CHECK(frames_of(s, facts(f), 1'000, kTopic).empty());  // nothing before they have been read
+  f.lines_there = true;
+  ++f.change;
+  const auto first = frames_of(s, facts(f), 1'100, kTopic);
+  REQUIRE(first.size() == 1);
+  CHECK(first[0]["body"]["samples"]["rows"].size() == 4);
+  CHECK(frames_of(s, facts(f), 2'000, kTopic).empty());
+  f.lines[2].in_use = false;
+  CHECK(frames_of(s, facts(f), 3'000, kTopic).empty());  // no change is told
+  ++f.change;
+  const auto again = frames_of(s, facts(f), 4'000, kTopic);
+  REQUIRE(again.size() == 1);
+  CHECK(again[0]["body"]["now"]["rows"].empty());
+  s.unwatched(watch(kTopic));
+  CHECK(s.sample_person().empty());
+}
+
+TEST_CASE("samples page: Text-to-speech says how the game's recordings stand") {
+  SampleFacts f = samples_world();
+  CHECK(samples_words(f) == "4 of those who talk with you have a voice in your game, 3 of them taken out so far. "
+                            "Voice samples shows them all.");
+  f.people[4].ready = true;
+  CHECK(samples_words(f) == "4 of those who talk with you have a voice in your game. Voice samples shows them all.");
+  Space s;
+  json b = s.body("voice", facts(f));
+  CHECK(b["game"]["sentence"] == samples_words(f));
+  f.reader = SampleFacts::Reader::Reading;
+  b = s.body("voice", facts(f));
+  CHECK(b["sentence"] == "Nobody has a voice yet.");
+  CHECK(b["game"]["sentence"].get<std::string>().find("are being read") != std::string::npos);
+  f.reader = SampleFacts::Reader::None;
+  CHECK(s.body("voice", facts(f))["sentence"].get<std::string>().find("put a recording into the folder") !=
+        std::string::npos);
+  f.on = false;
+  CHECK(samples_words(f).rfind("Off: ", 0) == 0);
+  f = SampleFacts{};
+  CHECK(samples_words(f) == "Your game's recordings wait for a speech server.");
+}

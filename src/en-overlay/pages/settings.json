@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "0dc372490aa9c483"
+    "hash": "99cc549d462544e4"
   },
   "settings": [
     {
@@ -294,6 +294,28 @@
       "locked": false,
       "sensitive": true,
       "example": "127.0.0.1:7860"
+    },
+    {
+      "key": "voice.own",
+      "type": "bool",
+      "default": true,
+      "label": "Voices from your game",
+      "help": "Each character speaks with the voice your game gave them: EldenNet takes one of their recordings out of your game's files for your speech server to speak from. It is kept in EldenNet's folder on this PC, and turning this off deletes it. Takes effect at once.",
+      "synonyms": [
+        "voice",
+        "voices",
+        "sample",
+        "samples",
+        "own",
+        "original",
+        "actor",
+        "recording",
+        "clone"
+      ],
+      "home": "voice.tts",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
     },
     {
       "key": "voice.everyone",

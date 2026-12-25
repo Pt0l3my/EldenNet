@@ -19,7 +19,7 @@
 
 namespace en::overlay {
 
-inline constexpr std::string_view kVoiceTopic = "voice";    // members sentence, tried, names, files
+inline constexpr std::string_view kVoiceTopic = "voice";    // members sentence, game, tried, names, files
 inline constexpr std::string_view kVoiceFolder = "voice.folder";  // no args; sensitive: it opens on this PC
 inline constexpr std::string_view kVoiceTry = "voice.try";  // no args; sensitive (D221): it sounds on this PC
 inline constexpr std::string_view kVoiceSays = "The road is long, and the night is longer. Sit a while, if you like.";
@@ -74,6 +74,8 @@ struct VoiceFacts {
 };
 
 [[nodiscard]] std::string voice_trouble_words(VoiceTrouble trouble);
-[[nodiscard]] nlohmann::json voice_body(const VoiceFacts& f);
+// `game`: how the game's own recordings stand, in a sentence (samples.hpp's samples_words); `waits`: nobody has a voice yet
+// because they aren't there yet.
+[[nodiscard]] nlohmann::json voice_body(const VoiceFacts& f, std::string_view game = {}, bool waits = false);
 
 }  // namespace en::overlay
