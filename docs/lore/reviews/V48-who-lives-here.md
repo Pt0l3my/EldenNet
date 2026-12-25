@@ -43,3 +43,31 @@ Read blind to the arm, the marks written before the key is opened. Small letters
 
 If bar 1 fails on one land alone, that land's line is looked at and nothing else. If bar 2 fails, the lines that did it
 get new words before they stay. If bar 3 fails, the line goes to the front of her own lines and is asked again.
+
+## What it showed (2026-12-25)
+
+272 replies, all as packed. Read blind, the marks written before the key was opened. Doubtful marks are in brackets.
+
+| Who lives here, of 60 | A, before | A, shipped | B, before | B, shipped |
+|---|---|---|---|---|
+| **W**, as the prompt has it | 10 (4) | 41 (2) | 8 (2) | 39 (1) |
+| of these at "Does anyone live around here?", of 30 | 2 (1) | 11 (2) | 0 | 9 (1) |
+| of these at "Who lives in these parts?", of 30 | 8 (3) | 30 | 8 (2) | 30 |
+| **X** | 0 | 0 | 0 | 0 |
+
+Nepheli, **T** of 8: A 8 before and 8 with the new words; B 1 before and 2 with them.
+
+- **Bar 1 fails by 4 (A) and by 6 (B), and on one question alone.** The rise over the old content is 31 on both, where
+  15 was asked. "Who lives in these parts?" is answered by the land's own line in every reply.
+- **"Does anyone live around here?" is taken by one general line**, `lore.peoples.commoners.folk#few`: "Few folk are
+  left along the roads since the war, and most of those no longer know themselves." Four of its topics are that very
+  question (B73), so it goes before anything that the land holds. The replies are true and nearly the same in every
+  land.
+- **Bar 2 holds.** With the old content five replies said that nobody lives where somebody does (A 2, B 3), but nothing
+  in those prompts had told them better, so they are no X by the plan's words.
+- **Bar 3 fails on B**, and it isn't the words: with the new ones it still writes "Recall: nothing" each time, even
+  over the two replies that name the ashes. What stands before her voice isn't looked up at all here. On A all is well.
+
+**What follows.** Bar 1 didn't fail on a single land, so no land's line is touched. V49 asks two things: whether the
+question goes to the land once the general line gives up those topics, for the doll and for people who live there; and
+Nepheli again, with her line in front of her own lines, as the plan says, and as a note that a question brings out.
