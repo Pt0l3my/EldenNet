@@ -43,7 +43,7 @@ TEST_CASE("cards: the six shipped cards and the fallback load, every one pending
     const bool met = ids[i] == "godrick_soldier";
     CHECK(c.match.verification.verified == met);
     CHECK_FALSE(c.match.verification.ci);
-    CHECK(c.scripted == (met ? Scripted::None : Scripted::Unknown));
+    CHECK(c.scripted == Scripted::None);         // O250: no fighter of these has a talk in the game
     CHECK(c.lexicon.empty());                    // no proper noun of the game's in any line
     CHECK(c.hash.size() == 8);
     CHECK(c.seed.size() == (ids[i] == "nameless_soldier" ? kFallbackSeedKeys : kSeedKeys.size()));

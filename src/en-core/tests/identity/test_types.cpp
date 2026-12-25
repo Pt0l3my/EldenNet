@@ -181,11 +181,12 @@ TEST_CASE("types.toml: its lints, in fixed words") {
   // A card with no type: the godrick soldier's type taken out.
   CHECK(has_problem(bad("id = \"card:godrick_soldier\"", "id = \"card:godrick_soldier_x\""),
                     "a card's type is card:<its card's id>"));
-  // [[boss]] and [[named]] hold S3's scripted result by row or family, and nothing else.
+  // [[boss]] and [[named]] hold S3's scripted result by row or family, and nothing else. The shipped file's own
+  // [[named]] (O250) is the first, above this place.
   const auto rec = bad("# ---- Others ----",
                        "[[boss]]\nmatch = { range = [10000000, 10009999] }\nscripted = \"none\"\n"
                        "[[named]]\nmatch = { param = 523010000 }\nscripted = \"none\"\nname = \"x\"\n");
-  CHECK(has_problem(rec, "named[0]: has an unknown key \"name\""));
+  CHECK(has_problem(rec, "named[1]: has an unknown key \"name\""));
   auto fine = identity_of(
       shipped_with({over("identity/types.toml", with_replaced(shipped, "# ---- Others ----",
                                                               "[[boss]]\nmatch = { range = [10000000, 10009999] }\n"
@@ -212,9 +213,9 @@ TEST_CASE("types.toml: a record may hold a list of rows, each once; no row besid
     REQUIRE_FALSE(got.has_value());
     CHECK(has_problem(got.error(), what));
   };
-  refused("{ params = [] }", "named[0].match.params: must hold a row");
-  refused("{ params = [10000050, 10000050] }", "named[0].match.params: must be rows, each once");
-  refused("{ params = [\"x\"] }", "named[0].match.params: must be rows, each once");
+  refused("{ params = [] }", "named[1].match.params: must hold a row");
+  refused("{ params = [10000050, 10000050] }", "named[1].match.params: must be rows, each once");
+  refused("{ params = [\"x\"] }", "named[1].match.params: must be rows, each once");
 }
 
 TEST_CASE("shipped types: a great foe is recorded as silent only where fights have shown it") {

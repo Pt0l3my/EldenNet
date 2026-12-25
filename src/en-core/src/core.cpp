@@ -233,6 +233,7 @@ augur::Subject AugurView::classify(const proto::Chr& chr) const {
   s.persona.index = static_cast<std::uint32_t>(*persona);
   if (companion_of(chr.handle) && p.presence) {
     s.body = p.presence->by == Presence::By::Grace ? augur::Subject::Body::AtGrace : augur::Subject::Body::WithTarnished;
+    s.shut_in = p.shut_in(stage);
   }
   s.stage_muted = p.chat_at(stage) == ChatMode::Mute;
   s.chat = p.chat_at(stage) == ChatMode::Allowed && may_speak;
