@@ -2324,3 +2324,30 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   - **The mend, tried:** torn three times, a reading is due again at the thread's next step, some 33 ms later, twice at the most, and lost only when the whole period went by unseen. It costs nothing while nothing is torn. On `test/torn-later` 50e8f4cf; the reader's 383 cases pass with GCC.
   - **Not taken:** a look at the list's ends around its own copy alone. It would tear less, but it would let a list through that the game has half filled, and people near would flicker away.
 - **The game's own lines in order (O256):** what the reader can do and what is missing is in 0013 §20.
+
+### y1.125 Six more ways in which the chat box lost words or opened by itself, found by a player at random
+
+`2026-12-25` · FACT for the code and the tests (wip/keys 36a0455b with my mends, merged) · `#conversation` `#overlay` `#tests` · refs: Engine's K807, K811; y1.124
+
+- **How they were found:** a test that plays at random, `test_walk.cpp`: someone types, sends, closes, opens and walks about while the model, the game and those near do as they like. Two things have to hold after each walk: no word typed is
+  lost without a word, and the box never opens by itself. 200 walks in the suite; `EN_WALKS=6000` looks further. Before the mends 19 walks in 6,000 went wrong, now none does.
+- **What was wrong, each with a case of its own that fails without the mend:**
+  1. A line sent while a pick ran was overtaken by the one behind it (d5b74b97).
+  2. The words being typed were wiped as the box moved to another who hears (ff144442).
+  3. The box opened again by itself after Esc or after the game's window had gone (ff144442).
+  4. A reply that failed after Esc left the talk open for 120 s (ff144442).
+  5. A line sent while the last page played out and the box moved was dropped (the merge fe45fd78).
+  6. A line with `@`, sent while a pick ran, was lost when the pick named somebody else (the same).
+- **Where it stands:** `test/lines-on-keys` holds all of it on wip/keys, with the conflicts settled: a box that went with its line stays so when the talk moves on.
+- **Left behind by wip/keys and wip/b27 themselves,** mended there too: the row stamp's test doesn't build with clang-cl (doctest needs `<ostream>` for a `string_view`), and three counts of settings were stale (88 in all, 66 of them the core's).
+- **A method worth keeping:** a random walk finds what lies between two features. Each of the six needs three or four things in one order, and no case written by hand had them. Its false alarms were of the test's own making, and each cost a look: what it takes for lost has to be what the design calls lost.
+
+### y1.126 The next lines of a talk, tried on invented scripts; the subtitle at the bottom of the screen; the way to a recording
+
+`2026-12-25` · FACT for the trial and the counts named, the rest leads as marked in 0013 §20.7 · `#devkit` `#talk` `#menus` `#voice` · refs: O62, O256; Engine's K811, K818; Lodestar's 34; 0013 §20.6, §20.7; WHY§24, WHY§1001; ER03 §3, §4
+
+- **The trial** (`next_lines`, `test/next-lines` 899e2955): with the flags' values it tells which calls of a talk's script would speak next, in order, and why it stops. It is a day's work, as asked. It stops at whatever it doesn't know, and with fewer
+  flags known it says fewer lines and never another one. How a script runs is still a guess, which only the trial of 0013 §20.4 can bear out.
+- **The subtitle:** nothing in our files says which menu file shows it: the devkit reads none. The menus' object in the game keeps a talk's line and an event's line apart. By the definitions a row of the talk sheet can force its subtitle on **even when the player
+  has subtitles off**, and no field hides one; so the game's own option isn't a sure way to hide a line, and holding the text back by its number is. The choices of a talk come from another table of texts.
+- **The recording:** from the voice's number by the sound's name to a hash, by the banks' lists to a piece of audio. The two archives below the game's own folder, LIKELY the sounds', opened in the key check already (y1.6). The banks' lists and the packing of the audio are unread.

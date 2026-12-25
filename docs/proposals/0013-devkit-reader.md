@@ -1294,7 +1294,7 @@ needed anyway.
 
 ## 20. The game's own lines, in order: what the reader can tell, and what is missing (O256)
 
-*A page for Engine (K807), 2026-12-25. Nothing of it is built. A lead here is a guess that a count has to bear out.*
+*A page for Engine (K807), 2026-12-25. Nothing of it is built but a trial of 20.2 (2) on invented scripts (20.6). A lead here is a guess that a count has to bear out.*
 
 O256's first step needs two things while the game runs, read only: which line of the game's own a person would say next, and that line's
 text. Neither the numbers nor the texts go into a file of ours, a log, a report or a message (WHY§1571).
@@ -1354,3 +1354,37 @@ is the check that has to pass before a person tells a line.
    20.2 are a new question to their files: which kind of call speaks, whether its rows run on by one, which kinds of question stand before it, and which field holds the text's number. Kinds and counts alone, no
    line's number and no text. It would be the next free DP entry, asked with a job that is needed anyway.
 4. **Order of work, if it goes ahead:** the count; the runner on invented talks, with its tests and a fuzz target; the talk sheet's row (Lodestar's layouts); `lines`; the trial of 20.4; the prompt's part last.
+
+### 20.6 The trial of the run (K811, 2026-12-25)
+
+20.2 (2) is a day's work and not a week's: it stands on `test/next-lines`, with tests and a fuzz target, on invented scripts alone. No program links it, and it has read no script of the game's.
+
+- **What it is given:** the script, a way to ask a flag's value, answers to questions that aren't about a flag, and which call speaks. A question without an answer stays unanswered.
+- **What it tells:** the calls that would speak, in order, as places in the script; why it stopped; which flags the script would have set on the way. A line's number exists in memory alone. Nothing is written.
+- **Why it stops:** the talk is over; the talk key would be pressed again; it came round; the script waits; it asks a flag or a question that isn't known; it does something that isn't read here.
+- **What holds in every case tried:** with fewer flags known it tells fewer lines and never another one (3,000 random scripts in the tests, 3.6 million inputs in the fuzz target). So a wrong line can come from a
+  wrong reading of how scripts run, and not from a value that is missing.
+- **What is still a guess:** how a script runs. A machine looks at its branches once a step, the first that holds is taken, and a machine that it calls goes on beside it until its caller moves on. The trial of 20.4 is the check of that.
+- **What it costs:** 170 ms for the longest run allowed, 4,096 ways taken with 200 questions before each (measured here beside a full build). A talk of the game's asks some 70 flags in all, so LIKELY a few milliseconds. It belongs in the devkit's process, not on a thread of the game's.
+
+### 20.7 The subtitle at the bottom of the screen, and the recording behind a line (K811, K818)
+
+What the files can say, and what other projects' definitions say, which is a lead until our own reading bears it out.
+
+| Question | Answer | How sure |
+|---|---|---|
+| Does a talk's subtitle have a menu file of its own? | **Not known from the files.** The devkit reads no menu file, and none of our jobs has counted them. In the game the menus' object keeps two states, one for a talk's line and one for an event's line (WHY§1001), so the two are told apart there | the states: confirmed in play for a talk, LIKELY for an event |
+| Is there a field in the talk sheet's row that hides a line? | None is known. The definitions have one for the contrary: a line that is **shown even when the player has turned subtitles off**. How many rows have it isn't counted | lead (ER03 §3.1) |
+| Can a talk's script speak a line without its text? | The call that speaks hands over a row, and the row has both the text's number and the voice's. One row of 10,309 has no text's number (WHY§24). No other way is known to us in a talk's script | FACT for the count, lead for the rest |
+| Does the game itself do so? | An event's script can play a voice as a sound on a body, LIKELY without a subtitle (ER03 §6). Whether one of the game's does isn't counted, and would be a new question to the owner | not known |
+| Do the choices of a talk come the same way? | No: their texts lie in another table than the lines' (33 and its additions; the lines' is 1). So a text held back by its table and number leaves the choices alone. **The table alone doesn't tell whose line it is:** a foe's words in a fight are LIKELY lines of the same table | FACT for the tables' numbers in the definitions, LIKELY for the use |
+
+- **What follows for O256's second switch.** The game's own subtitle option, (b) and (c) there, would still show the lines that are always shown. Holding a text back by its number, (a), would not have that gap.
+- **From a voice's number to its recording,** five steps, of which the reader has the first ground only:
+  1. The talk sheet's row has the voice's number beside the text's (WHY§24).
+  2. The sound's name is LIKELY made of that number, and the sound data knows it by a hash of the name, whose formula is public and was recomputed (ER03 §4.1).
+  3. The recordings LIKELY lie in the two archives in a folder below the game's own. **Both opened in the key check** (y1.6), so nothing new is needed to reach them.
+  4. A bank in there lists its sounds: the hash leads to an action, that to a sound, that to a piece of audio, either in the bank or in a file of its own. Which bank belongs to whom needn't be known: the lists of all voice banks,
+     read once, give the way from a hash to its audio. Banks are told by their first bytes, without a list of paths.
+  5. The audio is LIKELY packed in the sound engine's own kind of Vorbis, which needs a decoder with a licence that suits us. Not looked at.
+- **The first look at it would be a count,** as with the images (§18.7): how many banks and pieces of audio there are, in which packing, how long, and for how many rows of the talk sheet the way comes out. Numbers alone, no sound, no line. A new question to the owner, when voices are taken up.
