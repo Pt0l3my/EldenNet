@@ -12,11 +12,11 @@ only read come first. The short version:
 
 | | O261, turning to the player | O267, a line's text and voice |
 |---|---|---|
-| Way to try first | the place in the person's own speech part where the game asks, step by step, whom they look at: 8 bytes, found today on a tape we had | the text's and the voice's number in the person's own rows of the game's talk sheet, 4 bytes each; the text's place is known, the voice's is not |
+| Way to try first | the place in the person's own speech part where the game asks, step by step, whom they look at: 8 bytes, found today on a tape we had | the text's and the voice's number in the person's own rows of the game's talk sheet, 4 bytes each; the text's place is proven, the voice's likely |
 | Hook needed | no | no |
 | Can a save keep it | LIKELY not: it is the body's own state in memory | **to be proven first**: a save carries a packed copy of the game's sheets |
 | A crash leaves | nothing on the disk, if that holds | the same |
-| First step | a reading round, no write | a reading round, no write |
+| First step | a reading round, no write (package 62) | the save's copy (3.5) |
 
 ## 1. What holds for both
 
@@ -124,10 +124,18 @@ the head alone; and where the game keeps the heading a person wants.
 - **From a line to its text** (FACT, round 41): the line's number in the talk record is a row of the game's talk sheet,
   and the text's number stands at +0x4 of that row, in text table 1. (This answers Quarry's point 6 of 2026-12-25: that
   place needs no search.)
-- **The same row has the voice's number** (Quarry; its place in the row is not proven by us) and, by the definitions, a
-  second text and a second voice for a female Tarnished, the mouth's movement, a time limit, and a mark for lines shown
-  even with the subtitles off (leads, ER03 §3.1).
-- **One row of 10,309 has no text's number** (WHY§24). So the game LIKELY has a way through a line without a text.
+- **The voice's number LIKELY stands at +0x8,** right after the text's, and for a female Tarnished the text's at +0x28 and the
+  voice's at +0x2C. Round 41's search of this sheet (10,309 rows of 96 bytes) found four fields that hold a number in
+  nearly every row, in two pairs: +0x4 and +0x8 lack one in a single row each, +0x28 and +0x2C in eight rows each. In
+  either pair the first is a text's number more often than the second (9,490 rows against 9,216, and 9,487 against
+  9,215), and the second is numbered in much the same way. That is the order of the definitions (ER03 §3.1): text and
+  voice, and further on text and voice for a female Tarnished. The spike proves it: with that number at none the store
+  of recordings takes nothing in.
+- **The rest of the row** by the definitions: the mouth's movement, a time limit, and a mark for lines shown even with the
+  subtitles off (leads).
+- **No line of the game but one is without a number for its voice** (FACT for the counts, if +0x8 is its place): one row
+  of 10,309 has none at +0x4, and one has none at +0x8. If it is the same row, it is LIKELY an empty one. So it says
+  nothing of how the game takes a line without a text or a voice, as I had thought before. Only the spike does.
 - **The choices of a talk come from another table** (33), so nothing done to a line touches them (Quarry, 0013 §20.7).
 - With the subtitles off, the talk record reads the same: the speaker, the lines and their numbers (FACT, rounds 31 to 34).
 
@@ -197,11 +205,9 @@ the choice would stand before the question was heard.
 
 ### 3.5 The steps
 
-1. **A reading round, no write.** The places of the voice's number and of the second text and voice in the row, each
-   shown by its own values, as the text's number was. That a row reads the same through a whole evening. Whose rows are
-   whose, with Quarry. And, for v2, the owner moves the slider for voices down and up twice in the game's options: the
-   option's own place shows, and with it any other value that follows it, the running loudness among them. This can ride
-   on any round with talks.
+1. **No reading round before the rows** (since the four places are known from round 41). Whose rows are whose comes from
+   Quarry. Only if v1 fails is there one, for v2: the owner moves the slider for voices down and up twice in the game's
+   options. The option's own place shows, and with it any other value that follows it, the running loudness among them.
 2. **The save's copy** (3.4), with a row changed that nobody speaks: the row's old value goes back before the character
    is left.
 3. **The spike for the text** (0018's P2). A person who has nothing new to say and repeats a talk of two lines or more, so
@@ -233,12 +239,12 @@ game reads a row once, and two rows at a time are enough.
 | Step | What the owner does | New for them to allow |
 |---|---|---|
 | The reading round for the turn | three standing people from behind, one round about each; some eight minutes (package 62, with the owner) | nothing |
-| The reading round for the voice | two talks, and the slider for voices moved down and up twice; some four minutes | reading one more of the game's options (round 38 looked for another and did not find it) |
+| The reading round for the voices' loudness, only if the row's way fails | two talks, and the slider for voices moved down and up twice; some four minutes | reading one more of the game's options (round 38 looked for another and did not find it) |
 | The save's copy | one short run on a test character | reading that part of the save file, on their PC |
 | The look-at spike | some five minutes with one person | **the first write** |
 | The spikes for text and voice | three talks each with one person | **a write to the game's sheets in memory**, and for v2 **to the running loudness of voices** |
 
-I would do the reading round first and take the look-at before the text and the voice: its place is one field on one
+I would read package 62's files first and take the look-at before the text and the voice: its place is one field on one
 body, it lies in no sheet, the game uses it for the same thing, and it empties itself.
 
 ## 5. Engine's answers, and what is open
