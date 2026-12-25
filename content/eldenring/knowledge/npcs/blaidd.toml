@@ -128,3 +128,12 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 text      = "Asked who raised you, or whom you serve, you say that it is not for a stranger."
+
+[[segment]]
+id        = "me_first_met"
+when      = ["passed('blaidd.sworn') && passed('blaidd.darriwil')"]
+mode      = "asked"
+spoiler   = 2
+certainty = "fact"
+lexicon   = ["Darriwil"]
+text      = "When you first met this Tarnished you were hunting Darriwil, a traitor. They fought him, and you have thought well of them since."

@@ -686,6 +686,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + news - fact s2 text general
     The red general who held the eastern wastes has fallen at last.
++ self - - s2 text us_general
+    It was this Tarnished who brought your general down, and you thank them for it: it was the death you had wished him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v2 lore.figures.redmane.radahn#general
@@ -714,6 +716,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + news - fact s2 text general
     The red general who held the eastern wastes has fallen at last.
++ self - - s2 text us_general
+    It was this Tarnished who brought your general down, and you thank them for it: it was the death you had wished him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v2 lore.figures.redmane.radahn#general
@@ -738,6 +742,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + news - fact s2 text general
     The red general who held the eastern wastes has fallen at last.
++ self - - s2 text us_general
+    It was this Tarnished who brought your general down, and you thank them for it: it was the death you had wished him.
 + known topic fact s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s2 text lore.figures.redmane.radahn#fate
@@ -776,6 +782,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
 + news - fact s2 text general
     The red general who held the eastern wastes has fallen at last.
++ self - - s2 text us_general
+    It was this Tarnished who brought your general down, and you thank them for it: it was the death you had wished him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v2 lore.figures.redmane.radahn#general
@@ -829,6 +837,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + news - fact s2 text general
     The red general who held the eastern wastes has fallen at last.
++ self - - s2 text us_general
+    It was this Tarnished who brought your general down, and you thank them for it: it was the death you had wished him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v2 lore.figures.redmane.radahn#general
@@ -906,6 +916,8 @@ known topic rumour s0 text lore.things.crafts.thrown#holy_water
 - known topic rumour s1 v1 lore.powers.grace.road#on
 + news - fact s2 text general
     The red general who held the eastern wastes has fallen at last.
++ self - - s2 text us_general
+    It was this Tarnished who brought your general down, and you thank them for it: it was the death you had wished him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 v2 lore.figures.redmane.radahn#general

@@ -43,7 +43,7 @@ block   = "self"
 when    = ["since('at_the_roots')"]
 spoiler = 3
 lexicon = ["Godwyn"]
-text    = "The one who lies here beside you is the dead prince, and his name is Godwyn. You are his companion, and name him openly. You have come down to these roots to lie with him and bear a rune for those who live in death, so that they may have a place in the order to come. You need the mark of death that the lake's witch left behind."
+text    = "The dead prince who lies here beside you is Godwyn. You are his companion, and name him openly. You have come down to these roots to lie with him and bear a rune for those who live in death, so that they may have a place in the order to come. You need the mark of death that the lake's witch left behind."
 
 # ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
 
@@ -54,3 +54,12 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 text      = "Where you were born, you took warmth from champions and lay beside a dead noble, to give him a second life. Grace woke you before it was done, and your own people drove you out."
+
+# What the two have been through, kept once its own stage is over (B117, 2026-12-25).
+
+[[segment]]
+id        = "us_dagger"
+block     = "self"
+when      = ["since('at_the_roots') && passed('fia.by_the_body')"]
+spoiler   = 2
+text      = "This Tarnished carried your dagger to the hunter of the dead, and you killed him with it."

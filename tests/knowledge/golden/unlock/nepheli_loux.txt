@@ -1163,6 +1163,8 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + known asked fact s3 text me_family_after
     Gideon Ofnir gave you a home after grace had stopped guiding you, and you called him father. You have told him that
     you stand at his side no more. Of the parents you were born to you have nothing to tell.
++ self - - s3 text us_ashes
+    When you had lost heart, this Tarnished brought you the ashes of a king of the storm's hawks.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord

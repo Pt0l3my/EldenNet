@@ -754,8 +754,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
 + self - - s1 text tuner
-    Hewg, the Hold's smith, agreed to teach you, and you work beside him now as the Hold's spirit tuner: you strengthen
-    the ashes that Tarnished bring you.
+    This Tarnished spoke for you to Hewg, the Hold's smith. He teaches you, and you work beside him as the Hold's spirit
+    tuner: you strengthen the ashes that Tarnished bring you.
 + self - - s3 text failing
     The Hold is failing. The smith is forgetting things, this Tarnished among them, and will work himself to nothing.
     You hoped he might be talked into leaving, and you are coming to think his wish to stay is his to keep. You stay
