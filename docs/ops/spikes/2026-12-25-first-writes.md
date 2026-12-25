@@ -68,6 +68,11 @@ Read again today: the tapes of rounds 42, 43, 46, 48 and 49.
 - **The game's talk scripts have an order for it** (a lead, from our own notes, ER01 and ER03): one that turns a
   character to face a target, with an animation; and one that sets whom a speaker looks at. Neither has been seen at
   work by us.
+- **Few people have the first, nearly everybody the second** (Quarry's count over the game's 365 talk scripts, FACT as
+  counts, the meanings leads): 28 orders to face a target, in 18 scripts; the look-at in 316 scripts under a condition
+  and in 10 without one; an order "turn to face the player" in none. So the head that Varre and Kenneth turned is
+  LIKELY the rule of the game's talks and the body the exception, told for each person by their script. Turning to the
+  player would then be something that EldenNet adds for most people, not something that a talk of ours fails to start.
 - **The game has two settings for it** (ER03 §3.1, a lead): the angle at which the movement of a talk begins and the one
   at which it ends. We have not read their values.
 
