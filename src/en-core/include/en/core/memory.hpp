@@ -91,6 +91,18 @@ struct Journal {
 // never one that is another's word of them.
 [[nodiscard]] std::optional<std::size_t> protected_keepsake(const Journal& j) noexcept;
 
+// The three words a keepsake's weight has in the memory jobs (MEM §2.3): a model judges a word better than a decimal.
+// "never forgotten" is a weight the protected keepsake can have.
+struct WeightWord {
+  std::string_view word;
+  double from;     // the least weight it says
+  double written;  // the weight it writes
+};
+inline constexpr std::array<WeightWord, 3> kWeightWords = {
+    {{"passing", 0.0, 0.3}, {"kept", 0.45, 0.6}, {"never forgotten", 0.7, 0.9}}};
+[[nodiscard]] std::string_view weight_word(double weight) noexcept;
+[[nodiscard]] std::optional<double> weight_of(std::string_view word) noexcept;  // null for any other word
+
 // What the store keeps of one persona for its prompts (MEM §4.1), as the core caches it.
 struct MemoryBundle {
   std::optional<Journal> journal;
@@ -98,6 +110,10 @@ struct MemoryBundle {
   std::uint32_t pending = 0;                  // events above the watermark it perceived
   std::optional<proto::LivedVersion> lived;
 };
+// The last talk's lines as a prompt shows them (MEM §4.3): none once the journal has taken them in and that talk is
+// kTailFreshMs of play ago or more. The summary and the keepsakes tell of it then, and the same things came three times.
+inline constexpr proto::Pt kTailFreshMs = 1800000;
+[[nodiscard]] std::span<const proto::StoredEvent> fresh_tail(const MemoryBundle& b, proto::Pt now) noexcept;
 
 // Block 8's parts, rendered (MEM §4.3): the told name and the facts in words on one paragraph, the disposition, the
 // summary in the persona's own words, then the three keepsake groups, each in weight order. A keepsake keeps its

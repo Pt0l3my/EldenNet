@@ -456,6 +456,7 @@ TEST_CASE("block 7's knowledge lines print by certainty, each group in the given
   const auto prompt = loaded();
   Ctx ctx;
   DialogueContext c = ctx.context();
+  // The selection gives the best line first; the prompt prints it last, the always lines before the talk's.
   const std::vector<KnowledgeText> knowledge = {
       {"fact", "The toll is two coins.", false}, {"rumour", "A stranger waits by the road.", true},
       {"fact", "A cart pays four.", true},       {"belief", "The watch will return.", true},
@@ -468,12 +469,23 @@ TEST_CASE("block 7's knowledge lines print by certainty, each group in the given
   REQUIRE(r);
   const std::string text = all_text(r->prompt);
   CHECK(text.find("Known: The toll is two coins. A cart pays four.\n"
-                  "Heard: A stranger waits by the road. The ford is passable.\n"
+                  "Heard: The ford is passable. A stranger waits by the road.\n"
                   "Believed: The watch will return.") != std::string::npos);
   CHECK(text.find("Within: You have kept the gate since it was mended.\nWithin: You doubt the toll's master.") !=
         std::string::npos);
   CHECK(r->topics_trimmed == 0);
   CHECK(r->prompt.topics_trimmed == 0);
+
+  // `kb.groups`, as the shipped block prints them: the group that holds the best of the talk's lines comes last.
+  auto grouped = templates();
+  grouped.at("prompts/dialogue/07_know.j2") =
+      "[ user ]\n{% for g in kb.groups %}\n{{ g.held }}: {{ join(g.lines, \" \") }}\n{% endfor %}\n";
+  const auto by_group = loaded(grouped);
+  const auto ordered = by_group->report(c);
+  REQUIRE(ordered);
+  CHECK(all_text(ordered->prompt)
+            .find("believe: The watch will return.\nknow: The toll is two coins. A cart pays four.\n"
+                  "heard: The ford is passable. A stranger waits by the road.") != std::string::npos);
 
   // With none, nothing of either is printed.
   const auto bare = prompt->report(ctx.context());

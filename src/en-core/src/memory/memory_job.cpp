@@ -452,11 +452,9 @@ proto::Expected<std::vector<proto::Message>, std::string> memory_messages(std::s
     const auto prot = protected_keepsake(*in.journal);
     for (std::size_t i = 0; i < in.journal->keepsakes.size(); ++i) {
       const Keepsake& k = in.journal->keepsakes[i];
-      char w[8];
-      std::snprintf(w, sizeof w, "%.2f", k.weight);
       keepsakes.push_back({{"id", k.id},
                            {"basis", to_string(k.basis)},
-                           {"weight", w},
+                           {"weight", std::string(weight_word(k.weight))},
                            {"about", about_words(k, in)},
                            {"protected", prot && *prot == i},
                            {"emotion", k.emotion},
@@ -525,6 +523,8 @@ json memory_schema() {
   json emotions = json::array(), tags = json::array();
   for (const std::string_view e : kKeepsakeEmotions) emotions.push_back(std::string(e));
   for (const std::string_view t : kKeepsakeTags) tags.push_back(std::string(t));
+  json weights = json::array();
+  for (const WeightWord& w : kWeightWords) weights.push_back(std::string(w.word));
   // MEM §2.3: the model picks the feeling and at most two tags from closed lists; code sets type, actors, place and
   // keys from what `refs` cites, so none of them is asked.
   const json keepsake = {
@@ -536,7 +536,7 @@ json memory_schema() {
        {{"id", id},
         {"text", {{"type", "string"}, {"maxLength", 200}}},
         {"basis", {{"enum", json::array({"said", "seen", "heard"})}}},
-        {"weight", {{"type", "number"}, {"minimum", 0}, {"maximum", 1}}},
+        {"weight", {{"enum", weights}}},
         {"about", {{"enum", json::array({"tarnished", "self", "world", "other"})}}},
         {"emotion", {{"enum", emotions}}},
         {"tags", {{"type", "array"}, {"maxItems", kKeepsakeTagsMax}, {"items", {{"enum", tags}}}}},

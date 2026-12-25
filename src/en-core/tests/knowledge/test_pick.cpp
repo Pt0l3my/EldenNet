@@ -255,6 +255,47 @@ TEST_CASE("0010: the place orders the lines that merely stand beside one, after 
   CHECK(pick(w, m) == kPost + " " + kTrade + "=4 " + kBridge + "=2 " + kWatch + "=2");
 }
 
+TEST_CASE("0010: what only stands around fills a turn up to six lines; the rest of the room is the talk's") {
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>& files) {
+    std::string links;
+    for (int i = 0; i < 8; ++i) {
+      const std::string id = "lore.things.test_bridge.yard_" + std::to_string(i);
+      links += (i == 0 ? "\"" : ", \"") + id + "\"";
+      for (ContentFile& f : files) {
+        if (f.path != kBridgeFile) continue;
+        f.text += "\n[[entry]]\nid = \"" + id + "\"\nwhen = [\"true\"]\nspoiler = 0\ntopics = [\"yard\", \"mews\"]\n" +
+                  "subjects = [\"npc:test_stake\"]\nsrc = [\"lore-note:test.bridge\"]\ndrafted = \"hand\"\n" +
+                  "review = \"fixture\"\ntext = \"The yard has a post, number " + std::to_string(i) +
+                  (i == 7 ? ", by the kennel.\"\n" : ".\"\n");
+      }
+    }
+    for (ContentFile& f : files) {
+      if (f.path != "knowledge/npcs/test_tollwarden.toml") continue;
+      f.text += "\n[[segment]]\nid = \"yard\"\nwhen = [\"true\"]\ncertainty = \"fact\"\nlink = [" + links + "]\n";
+    }
+  });
+  const auto count = [&](const Moment& m) {
+    const std::string got = pick(w, m);
+    return static_cast<std::size_t>(std::count(got.begin(), got.end(), ' ')) + 1;
+  };
+  Moment m;
+  m.nearby = {"test_stake"};  // the one all eight are about stands near, and nobody speaks of the yard
+  CHECK(count(m) == kPickFill);
+  m.lines = 4;
+  CHECK(count(m) == 4);
+  m.lines = kKnowledgeLinesDefault;
+  m.player = {"What of the yard?"};
+  CHECK(count(m) == 9);  // the eight and the standing one, and nothing that only stands around beside them
+  // Asked who is there, what stands around is the answer, and the whole room is its.
+  m.player = {"Who else lives here?"};
+  CHECK(count(m) == kKnowledgeLinesDefault);
+  // One that holds the question's own word stays, and the others still stop at six.
+  m.player = {"Was there ever a kennel?"};
+  const std::string kennel = pick(w, m);
+  CHECK(kennel.find("yard_7") != std::string::npos);
+  CHECK(count(m) == kPickFill);
+}
+
 TEST_CASE("0010: the pick opens nothing") {
   const UnitsWorld w = pick_world();
   const FlagState fs = units_state(w, "fresh");
@@ -514,11 +555,15 @@ TEST_CASE("B106: what a person says of themselves, when the line is put to their
   const std::string bridge = asked(w, "Tell me of the bridge.");
   REQUIRE(bridge.size() > kPost.size());
   CHECK(asked(w, "Do you like the bridge?") == bridge);
-  CHECK(asked(w, "Were you born near the bridge?") == bridge + " " + about);
+  // Behind the lines on what it names, and before what merely stands beside them.
+  const std::size_t beside = bridge.find(" " + kTrade);
+  REQUIRE(beside != std::string::npos);
+  const std::string both = bridge.substr(0, beside) + " " + about + bridge.substr(beside);
+  CHECK(asked(w, "Were you born near the bridge?") == both);
   // A phrase that means something else is set aside first; another one beside it still asks.
   CHECK(asked(w, "Will you mend the bridge at once?") == bridge);
   CHECK(asked(w, "Will you say how long until the bridge opens?") == bridge);
-  CHECK(asked(w, "Will you say at once whether you were born near the bridge?") == bridge + " " + about);
+  CHECK(asked(w, "Will you say at once whether you were born near the bridge?") == both);
   // They take the room that is left, and the place of what merely stands around; never of what the line named.
   const std::string first = bridge.substr(0, bridge.find(' ', kPost.size() + 1));
   CHECK(asked(w, "Were you born near the bridge?", 2) == first);
@@ -581,10 +626,11 @@ TEST_CASE("B57: a thing described and not named, by the question's own words") {
   CHECK(asked(w, {"Is there a brindled quern on the road?"}) == road + " " + kBridge + "=0");
   CHECK(asked(w, {"Is there a brindled quern on the road?"}, 2) == road);
   // Where the lines are full it takes the place of one that merely stands beside another, never of one the talk found.
+  // It goes behind what the line names and before what merely stands beside it.
   const std::string watch = kPost + " " + kWatch + "=4";
   const std::string both = "Does the watch know of a wimpled gnomon?";
-  CHECK(asked(w, {both}) == watch + " " + kTrade + "=2 " + kBridge + "=2 " + kStranger + "=0");
-  CHECK(asked(w, {both}, 4) == watch + " " + kTrade + "=2 " + kStranger + "=0");
+  CHECK(asked(w, {both}) == watch + " " + kStranger + "=0 " + kTrade + "=2 " + kBridge + "=2");
+  CHECK(asked(w, {both}, 4) == watch + " " + kStranger + "=0 " + kTrade + "=2");
   CHECK(asked(w, {both}, 3) == watch + " " + kStranger + "=0");
   CHECK(asked(w, {both}, 2) == watch);
   // It opens nothing: the masons' line is not open yet.

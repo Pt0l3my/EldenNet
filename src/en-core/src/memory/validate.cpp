@@ -425,7 +425,16 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
       ++v.same_moment;
       continue;
     }
-    const double w = item.contains("weight") && item["weight"].is_number() ? item["weight"].get<double>() : 0.5;
+    // The weight as one of three words; the one the job showed for a keepsake leaves it as it was. A number, which the
+    // job took before, is read still.
+    const auto weighed = [&]() -> double {
+      const auto it = item.find("weight");
+      if (it != item.end() && it->is_number()) return it->get<double>();
+      const std::string word = it != item.end() && it->is_string() ? it->get<std::string>() : std::string();
+      if (before != nullptr && (word.empty() || word == weight_word(before->weight))) return before->weight;
+      return weight_of(word).value_or(0.5);
+    };
+    const double w = weighed();
     if (before != nullptr) {
       k.id = before->id;
       k.weight = round05(std::clamp(w, before->weight - 0.2, before->weight + 0.2));

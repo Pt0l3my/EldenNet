@@ -5,6 +5,13 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-25 `pilot_middle` fnv1a64:2dec5cb5e880c522: in block 7 the line that meets the talk best stands last, next to
+  what the Tarnished says, and what only stands around fills a turn up to six lines (WHY§1859). 120 tokens fewer.
+- 2026-12-25 `pilot_late` fnv1a64:57d715c2a9c1f314: the same order; and from a talk's second exchange on the stage's mood
+  is told as how the talk began ("When this talk began you felt ..."). 6 tokens more.
+- 2026-12-25 `long_talk` fnv1a64:6d8c783eb0568f8f: the mood, as above.
+- 2026-12-25 `crowded_regen` fnv1a64:1ad588fe5fffff15: the mood, as above.
+- 2026-12-25 `over_cap` fnv1a64:cbc015dd7af195a7: the mood, as above.
 - 2026-12-25 `pilot_late` fnv1a64:6eba8b79949014c6: the next five lines' change and B107's ruins together.
 - 2026-12-25 `pilot_start` fnv1a64:0cc2bcb5c9a0be10: the ready-made openers and sayings leave block 4, where "may" became
   nearly every reply (the owner's report on the prompts). Block 11 lends one opener on one turn in five and one saying on

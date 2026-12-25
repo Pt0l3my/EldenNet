@@ -1602,7 +1602,8 @@ struct Conversation::Impl {
     }
     if (!tarnished && !looks.empty()) tarnished.emplace().looks = looks;
     if (bundle != nullptr) {
-      for (const proto::StoredEvent& e : bundle->prev_tail) {
+      const proto::Pt pt = snap()->player ? static_cast<proto::Pt>(snap()->player->play_time_ms) : 0;
+      for (const proto::StoredEvent& e : fresh_tail(*bundle, pt)) {
         if (!e.text) continue;
         earlier.push_back(Turn{e.kind == "PlayerSaid" ? Turn::Who::Tarnished : Turn::Who::Persona, *e.text});
       }

@@ -45,8 +45,10 @@ space or comma, compared without regard to case; whole when it is only the title
 `persona.identity_names` (the record's `identity` starts with "You are ", so block 2 puts no name before it; O254), `pronoun`, `possessive`, `register`, `words_max`, `persona.*` and
 `stage.*` (above); `persona.self` (block 3's later truths: the open `self` units of the NPC's knowledge file, in the
 file's order; proposal 0006 §5); `standing.tied` and `standing.land`, each `{known, heard, believed}` (block 5b's
-lines); `kb.know`, `kb.heard` and `kb.believe` (block 7's knowledge lines by certainty, each list in the selection's
-order, what is always shown first; MEM §5.4, §5.5; the selection is knowledge.hpp's `knowledge_lines`);
+lines); `kb.know`, `kb.heard` and `kb.believe` (block 7's knowledge lines by certainty: what is always shown first, then the
+talk's, the best last; MEM §5.4, §5.5; the selection is knowledge.hpp's `knowledge_lines`, which gives the best first)
+and `kb.groups` (the same three as `[{held, lines}]`, `held` one of "know", "heard" and "believe", those that hold
+something, the group with the talk's best line last; the template prints this);
 `asked.unknown` (at most two titles: what the newest line names that no line of the character's names; proposal 0015 §6;
 block 7's last line); `earlier`
 and `history`, each `[{tarnished, text}]`; `scene` (`place`, `time_word`, `weather_word`, `nearby` (at most four),

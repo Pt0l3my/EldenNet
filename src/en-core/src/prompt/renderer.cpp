@@ -1,7 +1,9 @@
 // The dialogue prompt's renderer (NPC §7.1 to §7.3): dialogue_prompt.hpp has the rules, README.md here the data's
 // names. Every en-prompt error is caught here and answered as a PromptError: a failed render sends nothing.
 #include <algorithm>
+#include <array>
 #include <exception>
+#include <limits>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -157,16 +159,36 @@ json strings(const std::vector<std::string>& v) {
   return out;
 }
 
-// Block 7's knowledge lines by certainty (MEM §5.5), each group in the selection's order: the `always` lines first.
+// Block 7's knowledge lines by certainty (MEM §5.5), the one that best meets the talk last, next to the Tarnished's
+// line: in each group the `always` lines, then the talk's from the least to the best (the selection gives the best
+// first); and the group that holds the best of all goes last (`kb.groups`, as the template prints them).
 void regroup_knowledge(json& d) {
-  json know = json::array(), heard = json::array(), believe = json::array();
-  for (const json& l : d["kb"]["lines"]) {
+  struct Group {
+    const char* name;
+    json lines = json::array();
+    std::size_t always = 0;                                      // how many of them stand whatever is said
+    std::size_t best = std::numeric_limits<std::size_t>::max();  // the place of the talk's best line of them
+  };
+  std::array<Group, 3> groups = {{{.name = "know"}, {.name = "heard"}, {.name = "believe"}}};
+  const json& lines = d["kb"]["lines"];
+  for (std::size_t i = 0; i < lines.size(); ++i) {
+    const json& l = lines[i];
     const std::string c = l["certainty"].get<std::string>();
-    (c == "fact" ? know : c == "belief" ? believe : heard).push_back(l["text"]);
+    Group& g = groups[c == "fact" ? 0 : c == "belief" ? 2 : 1];
+    g.lines.insert(g.lines.begin() + static_cast<std::ptrdiff_t>(g.always), l["text"]);
+    if (l["topic"].get<bool>()) {
+      g.best = std::min(g.best, i);
+    } else {
+      ++g.always;
+    }
   }
-  d["kb"]["know"] = std::move(know);
-  d["kb"]["heard"] = std::move(heard);
-  d["kb"]["believe"] = std::move(believe);
+  for (const Group& g : groups) d["kb"][g.name] = g.lines;
+  std::stable_sort(groups.begin(), groups.end(), [](const Group& a, const Group& b) { return a.best > b.best; });
+  json order = json::array();
+  for (Group& g : groups) {
+    if (!g.lines.empty()) order.push_back({{"held", g.name}, {"lines", std::move(g.lines)}});
+  }
+  d["kb"]["groups"] = std::move(order);
 }
 
 json standing(const Standing& s) {

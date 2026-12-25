@@ -960,14 +960,21 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
   if (line_ && line_->phase != Line::Phase::Shown) {
     const BarkActor* sp = w.find(line_->speaker);
     const float d = sp != nullptr ? sp->dist_m : 1e9f;
+    const bool away = sp == nullptr || !sp->present;
+    if (!away) {
+      line_->away_at.reset();
+    } else if (!line_->away_at) {
+      line_->away_at = now;
+    }
     std::optional<std::string> why;
     if (w.epoch != line_->epoch) {
       why = "epoch";
     } else if (w.conversation_open) {
       why = "conversation";
-    } else if (sp == nullptr || sp->dead || !sp->present) {
+    } else if ((sp != nullptr && sp->dead) ||
+               (away && (line_->phase == Line::Phase::Showing || now - *line_->away_at >= kOwnAwayMs))) {
       why = "gone";
-    } else if (w.native_talk && w.player_pos && dist3(sp->pos, *w.player_pos) <= kScriptedNearM) {
+    } else if (!away && w.native_talk && w.player_pos && dist3(sp->pos, *w.player_pos) <= kScriptedNearM) {
       why = "native_talk";
     } else if (w.hud_hidden && line_->phase == Line::Phase::Showing) {
       why = "hud";  // one not yet shown waits at its gate
@@ -986,7 +993,7 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
       const bool ring = d <= reach(line_->motive, line_->to_player, b);
       if (now - line_->ready_at > kOwnReadyMs) {
         why = "expired";
-      } else if (!ring) {
+      } else if (!away && !ring) {
         why = "ring";
       } else if (line_->motive == OwnMotive::StageTalk) {
         const auto bk = in.host.beckon ? in.host.beckon(line_->persona) : std::nullopt;
@@ -1030,7 +1037,7 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
   std::erase_if(tracks_, [&](const auto& t) { return present.count(t.first) == 0; });
   // A ready line shows on CameNear, or within talk_m once CameNear has fired and not re-armed; autonomy at once.
   if (line_ && line_->phase == Line::Phase::Ready) {
-    const BarkActor* sp = w.find(line_->speaker);
+    const BarkActor* sp = line_->away_at ? nullptr : w.find(line_->speaker);
     const auto t = sp != nullptr ? tracks_.find(sp->handle.raw) : tracks_.end();
     bool show = false;
     if (sp != nullptr && (line_->motive == OwnMotive::Answer || line_->motive == OwnMotive::GreetNpc ||

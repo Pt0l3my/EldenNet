@@ -108,6 +108,30 @@ std::string all_text(const std::vector<proto::Message>& m) {
 
 }  // namespace
 
+TEST_CASE("block 6 (a): the last talk's lines go once the journal holds them and half an hour of play has passed") {
+  MemoryBundle b;
+  CHECK(fresh_tail(b, 0).empty());
+  for (int i = 0; i < 2; ++i) {
+    proto::StoredEvent e;
+    e.id = 40 + static_cast<proto::EventId>(i);
+    e.t_play_ms = 100 * kMin + i * kMin;
+    e.kind = i == 0 ? "PlayerSaid" : "NpcSaid";
+    e.text = i == 0 ? "Is the road safe?" : "Safe enough by day.";
+    b.prev_tail.push_back(std::move(e));
+  }
+  const proto::Pt old = 101 * kMin + kTailFreshMs;
+  CHECK(fresh_tail(b, old).size() == 2);  // no journal yet: nothing else tells of that talk
+  b.journal = example();
+  b.journal->upto_event = 40;
+  CHECK(fresh_tail(b, old).size() == 2);  // written before the talk's end
+  b.journal->upto_event = 41;
+  CHECK(fresh_tail(b, old - 1).size() == 2);
+  CHECK(fresh_tail(b, old).empty());
+  CHECK(fresh_tail(b, 50 * kMin).size() == 2);  // a save gone back to before it
+  b.journal->summary.clear();
+  CHECK(fresh_tail(b, old).size() == 2);
+}
+
 TEST_CASE("block 8: a journal round-trips through the store's form; the protected keepsake is MEM §2.3's") {
   Journal j = example();
   proto::JournalVersion v;

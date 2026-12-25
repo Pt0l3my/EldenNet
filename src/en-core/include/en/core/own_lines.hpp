@@ -91,6 +91,9 @@ inline constexpr proto::RequestId kOwnLineRequests = proto::RequestId{1} << 49; 
 inline constexpr std::uint32_t kOwnViewIds = 0x4000'0000u;  // own lines' view ids, apart from the barks'
 inline constexpr float kPrepareAddM = 12.0f;                // the prepare ring: range.talk_m + 12 m
 inline constexpr Mono kOwnReadyMs = 30000;                  // a prepared line's validity once ready
+// A speaker out of the snapshot this long is gone; for less, their line is kept: one was asked for twice in 4 s (the
+// owner's session of 2026-12-25).
+inline constexpr Mono kOwnAwayMs = 4000;
 inline constexpr Mono kOwnCallMs = 20000;                   // a call not ended by then: a timeout (impl)
 inline constexpr Mono kAnswerMs = 10000;                    // the arm window (NPC §5.9)
 inline constexpr Mono kOwnDrawMs = 4000;                    // from publishing to the first draw (NPC §9.4)
@@ -225,6 +228,7 @@ class OwnLines {
     proto::RequestId request = 0;  // 0: no call live
     std::uint64_t epoch = 0;
     Mono sent_at = 0, ready_at = 0, published_at = 0, shown_at = 0;
+    std::optional<Mono> away_at;  // since when its speaker is out of the snapshot
     std::string raw;
     std::string text;
     bool seed = false;

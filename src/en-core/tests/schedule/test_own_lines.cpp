@@ -45,6 +45,7 @@ struct Road {
   std::uint64_t epoch = 0;
   float dist = 40.0f;  // the persona from the Tarnished, along x
   bool second = false;  // the warden present too
+  bool absent = false;  // the keeper out of the snapshot
   bool twice = false;   // the second one is another body of the keeper's
   float dist2 = 40.0f;  // the warden from the Tarnished, along y
   bool decisions = false;  // the `decisions` slot usable
@@ -160,7 +161,7 @@ struct Road {
     a.stage = stage;
     a.approach = approach;
     a.engaged_last = engaged_last;
-    w.actors.push_back(a);
+    if (!absent) w.actors.push_back(a);
     if (second) {
       BarkActor b = a;
       b.handle = proto::ChrHandle{kWarden};
@@ -547,6 +548,36 @@ TEST_CASE("own lines: a reply is read by the stage's own length and sayings (Sta
     CHECK(r.tics.empty());
     CHECK(r.tic_max.empty());
   }
+}
+
+TEST_CASE("own lines: a speaker out of sight for a moment keeps their line; one gone for longer loses it") {
+  Road r;
+  r.dist = 15.0f;
+  r.at(1000);
+  REQUIRE(r.count(BarkNote::What::Admitted) == 1);
+  r.absent = true;
+  r.at(1200);
+  r.at(1200 + kOwnAwayMs - 100);
+  CHECK(r.count(BarkNote::What::Dropped) == 0);
+  // Back again: the same line, asked for once, shows as they come near; the next absence is counted from its own start.
+  r.absent = false;
+  r.at(5400);
+  r.absent = true;
+  r.at(5600);
+  r.absent = false;
+  r.dist = 7.0f;
+  r.at(6000, {r.came_near()});
+  REQUIRE(r.page);
+  r.ack_page();
+  CHECK(r.count(BarkNote::What::Admitted) == 1);
+
+  Road gone;
+  gone.dist = 15.0f;
+  gone.at(1000);
+  gone.absent = true;
+  gone.at(1200);
+  gone.at(1200 + kOwnAwayMs);
+  CHECK(gone.count(BarkNote::What::Dropped, "gone") == 1);
 }
 
 TEST_CASE("own lines: a prepared line lives 30 s; unshown, ring entry asks nothing more until a line shows") {

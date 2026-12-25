@@ -239,6 +239,41 @@ TEST_CASE("memory job: the prompt's six parts on the shipped templates, and the 
   const json schema = memory_schema();
   CHECK(schema["required"].size() == 5);
   CHECK(schema["properties"]["keepsakes"]["maxItems"] == 6);
+  CHECK(schema["properties"]["keepsakes"]["items"]["properties"]["weight"]["enum"] ==
+        json::array({"passing", "kept", "never forgotten"}));
+}
+
+TEST_CASE("memory job: a weight is one of three words, shown and answered; the word shown leaves it as it was") {
+  const Shipped s;
+  JobInput in = s.input(evidence());
+  const auto of = [&](const json& weight, json id = nullptr) {
+    json k = keepsake("The Tarnished struck me in my own shop.", "seen", {"N1"}, "tarnished", std::move(id));
+    k["weight"] = weight;
+    const auto v = validate_reply(reply(json::array({k})), "stop", in, ValidateCtx{});
+    REQUIRE(v.has_value());
+    REQUIRE(v->journal.keepsakes.size() == 1);
+    return v->journal;
+  };
+  CHECK(of("passing").keepsakes[0].weight == doctest::Approx(0.3));
+  CHECK(of("kept").keepsakes[0].weight == doctest::Approx(0.6));
+  CHECK(of("never forgotten").keepsakes[0].weight == doctest::Approx(0.9));
+  CHECK(of("heavy").keepsakes[0].weight == doctest::Approx(0.5));  // no word of the three
+  CHECK(of(nullptr).keepsakes[0].weight == doctest::Approx(0.5));
+  CHECK(of(0.7).keepsakes[0].weight == doctest::Approx(0.7));  // as it was asked before
+  // A keepsake of the journal: the word it stood under keeps its weight, another moves it by one step (0.2).
+  in.journal = of(0.5);
+  const auto m = memory_messages(s.prompts, in, "");
+  REQUIRE(m.has_value());
+  std::string all;
+  for (const proto::Message& x : *m) all += x.joined() + "\n";
+  CHECK(all.find("k1 [seen, kept, about") != std::string::npos);
+  CAPTURE(all);
+  CHECK(all.find("0.5") == std::string::npos);
+  CHECK(of("kept", "k1").keepsakes[0].weight == doctest::Approx(0.5));
+  CHECK(of(nullptr, "k1").keepsakes[0].weight == doctest::Approx(0.5));
+  CHECK(of("never forgotten", "k1").keepsakes[0].weight == doctest::Approx(0.7));
+  CHECK(of("passing", "k1").keepsakes[0].weight == doctest::Approx(0.3));
+  CHECK(protected_keepsake(of("never forgotten", "k1")).has_value());
 }
 
 TEST_CASE("memory job: step 1, the reply's shape: empty, not JSON, truncated, a key missing; a wrapped object parses") {

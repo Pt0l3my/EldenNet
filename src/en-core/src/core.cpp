@@ -2862,6 +2862,11 @@ void Core::on_lived_input(const proto::db::LivedInputResult& r, const std::strin
   }
   if (r.lived) in.lived = lived_of(*r.lived);
   in.journal = *journal;
+  if (const MemoryBundle* bundle = store_.bundle(persona); bundle != nullptr) {
+    for (const proto::StoredEvent& e : bundle->prev_tail) {
+      if (e.text && !e.text->empty()) in.talk.push_back({e.kind == "PlayerSaid", *e.text});
+    }
+  }
   proto::PersonaFacts facts;
   facts.persona = persona;
   facts.facts = r.facts;

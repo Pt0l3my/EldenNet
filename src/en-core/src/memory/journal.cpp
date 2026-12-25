@@ -205,6 +205,30 @@ std::string keepsakes_json(const std::vector<Keepsake>& keepsakes) {
   return a.dump();
 }
 
+std::span<const proto::StoredEvent> fresh_tail(const MemoryBundle& b, proto::Pt now) noexcept {
+  if (b.prev_tail.empty()) return {};
+  const proto::StoredEvent& last = b.prev_tail.back();
+  const bool taken_in = b.journal && !b.journal->summary.empty() && b.journal->upto_event >= last.id;
+  // A play time behind the talk's own is a save gone back: nothing of it is old.
+  if (taken_in && now >= last.t_play_ms + kTailFreshMs) return {};
+  return b.prev_tail;
+}
+
+std::string_view weight_word(double weight) noexcept {
+  std::string_view word = kWeightWords.front().word;
+  for (const WeightWord& w : kWeightWords) {
+    if (weight >= w.from - 1e-9) word = w.word;
+  }
+  return word;
+}
+
+std::optional<double> weight_of(std::string_view word) noexcept {
+  for (const WeightWord& w : kWeightWords) {
+    if (w.word == word) return w.written;
+  }
+  return std::nullopt;
+}
+
 std::optional<std::size_t> protected_keepsake(const Journal& j) noexcept {
   std::optional<std::size_t> best;
   for (std::size_t i = 0; i < j.keepsakes.size(); ++i) {

@@ -164,14 +164,14 @@ proto::Expected<std::vector<proto::Message>, std::string> lived_messages(std::sp
   const auto prot = protected_keepsake(in.journal);
   for (std::size_t i = 0; i < in.journal.keepsakes.size(); ++i) {
     const Keepsake& k = in.journal.keepsakes[i];
-    char w[8];
-    std::snprintf(w, sizeof w, "%.2f", k.weight);
-    std::string label = std::string(w) + ", " + to_string(k.basis);
+    std::string label = std::string(weight_word(k.weight)) + ", " + to_string(k.basis);
     if (k.check_key && in.proved && in.proved(*k.check_key)) label += ", proved";
     if (const std::string letter = letter_of(k.about); !letter.empty()) label += ", with " + letter;
     if (prot && *prot == i) label += ", keep";
     memories.push_back({{"id", k.id}, {"label", label}, {"text", k.text}});
   }
+  json talk = json::array();
+  for (const LivedSaid& l : in.talk) talk.push_back({{"tarnished", l.tarnished}, {"text", l.text}});
   json people = json::array();
   for (const LivedPerson& p : in.people) people.push_back({{"letter", p.letter}, {"label", p.label}});
   const json context = {{"name", in.name},
@@ -180,6 +180,7 @@ proto::Expected<std::vector<proto::Message>, std::string> lived_messages(std::sp
                         {"turned", turned},
                         {"summary", in.journal.summary},
                         {"memories", memories},
+                        {"talk", talk},
                         {"facts", in.facts},
                         {"feeling", in.feeling_words},
                         {"people", people},
