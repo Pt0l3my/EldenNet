@@ -193,6 +193,29 @@ TEST_CASE("another's pick, and they walk off before the page up ends: every line
   CHECK(r.last.ui.chat.draft == "Will you mend my net? It is torn.");
 }
 
+TEST_CASE("a line sent while a pick runs waits for it, though the page cut off comes down meanwhile") {
+  Rig r;
+  two(r);
+  r.say("Go on.");
+  r.picked("A");
+  r.delta("One. Two. ");
+  REQUIRE(r.page().has_value());
+  r.wait(1500);
+  r.say("Will you mend my net?");  // cuts the page off, which stays until it has shown 2 s
+  r.say("It is torn.");
+  REQUIRE(r.conv.queued() == "It is torn.");
+  r.wait(1000);
+  CHECK(r.conv.queued() == "It is torn.");  // and not a pick of its own in the place of the first
+  r.picked("A");
+  r.delta("Leave it here. ");
+  r.finish();
+  r.wait(8000);
+  if (r.decision() != nullptr) r.picked("A");
+  std::vector<std::string> said;
+  for (const Commit& c : r.of(Commit::Kind::PlayerSaid)) said.push_back(c.text);
+  CHECK(said == std::vector<std::string>{"Go on.", "Will you mend my net?", "It is torn."});
+}
+
 TEST_CASE("the picking row is timed at the send, and the picked line keeps that time, moved or not (Grace's GR52)") {
   Rig r;
   two(r);
