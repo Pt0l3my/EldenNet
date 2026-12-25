@@ -20,6 +20,8 @@ your settings, memories and logs lie elsewhere and stay, and the launcher puts t
   lost the last line you wrote to him.
 - **Every prompt opens with who the person is, by name.** Look at any call in **AI › Payloads**.
 - **A greeting no longer waits behind fight lines** that are being written ahead on your own server.
+- **Every row of our logs opens with the date and the time**, such as `[2026-12-25 01:29:10.685]`. `graceui.log` has the
+  time alone until the next GraceUI.
 
 **What it can't do yet:** soldiers of other lords, bandits and beasts say nothing, and nobody chats in a quiet camp: we
 still have to read from your game who is asleep. The characters only talk; they do nothing else.

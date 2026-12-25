@@ -492,8 +492,10 @@ are shown directly, never prompted.
 | `voice.cadence` | prose | ≤ 60 words | voice | Behaviour, never effect words (§3.3) |
 | `voice.diction` | prose | ≤ 40 words | voice | |
 | `voice.deflection` | prose | ≤ 30 words | voice | How they dodge |
-| `voice.openers` | [string] | ≤ 4, one word each | voice + lint | At most one per reply |
-| `voice.tics` | [{`text`, `max_per_conversation` 1–2}] | ≤ 3, ≤ 12 words each | voice + lint | Our own words; never a FromSoftware coinage (J2 #14) |
+| `voice.openers` | [string] | ≤ 4, one word each | block 11 + lint | At most one per reply; lent by the program one turn in five, never shown standing (WHY§1842) |
+| `voice.style` | prose | ≤ 26 words | voice | 2026-12-25 (WHY§1843): how this one speaks, in a sentence of its own; it takes the place of its register's text, in the dialogue prompt and in the fight lines' |
+| `voice.examples` | [string] | ≤ 4 × 14 words | voice | 2026-12-25 (WHY§1843): lines of ours, each in another mood, shown as "These show how you sound. Find new words for this moment."; on trial with five characters first (§3.3) |
+| `voice.tics` | [{`text`, `max_per_conversation` 1–2}] | ≤ 3, ≤ 12 words each | block 11 + lint | Our own words; never a FromSoftware coinage (J2 #14) |
 | `subjects` | [string] | 3–8 on a shipped persona; ≤ 10 words and ≤ 50 chars each | own-initiative task; the roster page (PAGES §4.6.4; PL11) | What the persona likes to talk about, in our own words; one is offered on each autonomy line (§4.6) |
 | `stirs` | [string] | 2–6 on a shipped persona or a shipped bio that speaks, 0–6 in the player's own files; ≤ 12 words each | the next-speaker decision (§9.2) | What makes it speak up unasked: a place, a name, a deed done near it, another's words (O46). Noun phrases in our own words, as `subjects`; reviewed when written, at the opening state (PL11) |
 | `instructions` | prose | ≤ 35 words, ≤ 210 chars | voice (block 4, last) | Free-text notes on the persona; usually the player's own (§4.7) |
@@ -625,7 +627,9 @@ character profile): *cryptic, enigmatic, mysterious, riddling, terse, clipped, c
 sarcastic, snarky, witty, quirky, sassy, edgy, brooding, ominous*. **Quoted sample lines** (text in quotation marks)
 inside `voice.cadence`, `voice.diction`, `voice.deflection`, `private.claims` or `instructions`, of a persona or a
 character profile, are an **error** (a warning in the player's own files, §4.7), because example lines prime one-liners
-(SN03 §5.4).
+(SN03 §5.4). *Since 2026-12-25 (WHY§1843):* example lines have one place, `voice.examples`, fenced off by its own words.
+They go to the five characters met first, are measured with and without, and spread only if replies grow neither shorter
+nor closer to the examples. The rule for the other fields stands.
 
 **Opener rule (code):**
 - a reply may begin with at most one interjection, and a second leading interjection is stripped;
@@ -633,6 +637,12 @@ character profile, are an **error** (a warning in the player's own files, §4.7)
 - an opener is stripped unless the last two replies shown had none, and the one used last is always stripped, unless the
   persona has no other (since 2026-12-22, WHY§1538; before, only the same opener in two consecutive replies);
 - a sentence left with interjections alone is never shown alone: it leads the next sentence that passes, its trailing comma, semicolon, colon or dash a full stop; it is not the reply's first sentence for §8.4, so a hard hit in the next is the first sentence's (regenerate, then deflect); a reply of interjections alone is a hard hit of the first sentence (WHY§805, §809).
+
+**Lent words (code, since 2026-12-25, WHY§1842):** no block shows the openers or the sayings standing; a model says what
+it is shown, and can't count its own turns. Block 11 lends one, for its turn alone: an opener on one turn in five, where
+the opener rule above would let it pass, and never the one used last; a saying on one in eight, once a talk; never both, and
+neither for a line the persona starts unasked. The turn is told by the talk's number and the replies so far, so a talk
+replayed gives the same prompt. Every other turn is told to begin with the matter itself.
 
 **Tic counters:** each tic is counted per conversation. When a tic reaches `max_per_conversation`, block 11 adds: "'{tic}' has had its turn in this talk; say the rest in other words." A later repeat is a soft-lint record, counted against C10.
 
@@ -2279,7 +2289,12 @@ waits until EldenNet has an alpha (O204's later note).
 *Since 2026-12-25 (O254; WHY§1819):* the prompt opens with who the person is, by name. The blocks stand in the order 2, 3,
 4, 1, 5, 5b, then 6 to 11, and keep their numbers. Block 2 has no heading, so that the first words are "You are" and the
 name; block 1 is headed "How people speak here:" and its first sentence no longer says "you are a person". Cache A is gone:
-the breakpoints are the one after block 5 and B after 5b. The skeleton below shows the order before it.
+the breakpoints are the one after block 5 and B after 5b. The skeleton below shows the order before it. Block 2's cap is
+130 for the longer names, and the caps sum to 4,220, the hard cap itself.
+
+*Since 2026-12-25 (WHY§1842, WHY§1843):* block 4 no longer lists openers and sayings, and holds the persona's own sentence
+on how they speak and their example lines where it has them. Block 5 names neither a number of words nor the trailing dots:
+the limit is said once, by the task. Block 11 lends an opener or a saying now and then (§3.3).
 
 **Skeleton** (section labels are ours and end in a colon; `[…]` lines are message markers; `{{ }}` marks fields):
 
@@ -3009,7 +3024,7 @@ second try's reminder says why. `answer`, `status_warn` and `status_plea` speak 
 7. context: in `-` keys no time, weather or place words (`lexicon/context_words.toml`, with per-card exemptions); in context keys a time or weather word must match the key's bucket;
 8. no signature coinages (`lexicon/signature.toml`);
 9. no meta text (JSON fragments, "line", "bark");
-10. dedupe after normalisation against the key's lines and its seeds, and within the batch; near-duplicates (word-set Jaccard ≥ 0.8) are rejected;
+10. dedupe after normalisation against the key's lines and its seeds, and within the batch; near-duplicates (word-set Jaccard ≥ 0.8) are rejected. *Since 2026-12-25 (WHY§1844):* so is a line that begins with the same two words as another of its batch; questions may be a quarter of the accepted batch, as "Tarnished" may, and those past it are left out; a batch of one line is held to neither. The task itself asks for four bare cries or single words, at most three questions and no two lines that begin alike;
 11. in a `vs:other` key, no line names or addresses the Tarnished. Combat seeds are written opponent-neutral (a lint), so a seed fits either opponent.
 - *Later (2026-12-19, WHY§1384):* built as part (a) of slice 9. Seeds and generated lines share one line checker;
   step 7's buckets are `context_words.toml`'s `[bucket]`; step 4's sentence-initial clause waits for a word list whose

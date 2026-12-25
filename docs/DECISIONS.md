@@ -6110,6 +6110,21 @@ a log, a report or a message (WHY§1571). R2 of DESIGN §2.6 holds for the first
 
 **Follows from.** O31, O32, O41, O51, O195, O212.
 
+**Later (2026-12-25), the owner on the game's own display.** "for the feature that replaces default NPC spoken lines and
+let's the NPC tell them in their own words. can you make that a toggle option, and also add that when turned on also have
+another toggle option to hide the UI and the subtitles that appear at the bottom of screen. (automatically on when the main
+feature is turned on)."
+
+So two switches: the feature, off at first; and under it "Hide the game's own subtitles for these lines", which is on as
+soon as the feature is, can be turned off by itself, and does nothing while the feature is off. It hides the line's text
+and its ground for people EldenNet speaks for, while they talk, and nothing else: the choices in a talk (to buy, to
+leave) stay, and so does every other subtitle of the game's. How it is done is open, and comes to the owner before it is
+built, for each way is the first thing EldenNet would change in the running game: (a) the text is held back on its way
+to the screen, by a hook of EldenNet's own (O65), so that nothing reaches a save (recommended, if a spike shows that it
+holds); (b) the game's own subtitle option is turned off for the talk and on again after it, which a save made meanwhile
+would keep; (c) the player turns that option off by hand, which hides every subtitle there is. The recorded voice goes on
+speaking the game's words under any of them; whether it can be silenced for these lines is part of the same spike.
+
 ## O257
 
 **Floating Text: what is said, above the head of who says it** · *2026-12-25 · Decided by the owner*
@@ -6144,3 +6159,68 @@ holds a key. On this PC only, as every file the pages hand out. GraceUI's server
 and EldenNet to write the archive.
 
 **Follows from.** O183, O240; GraceUI's D263.
+
+## O259
+
+**The date and the time on every row of every log** · *2026-12-25 · Decided by the owner*
+
+**Question.** The rows of eldennet.log and launcher.log gave the seconds since the start, and no clock.
+
+**Decision.** Every row of every log opens with the date and the time of day on the player's PC, to the thousandth of a
+second: `[2026-12-25 01:29:10.685]`. The seconds since the start stay behind it, for the tools that reckon with them.
+
+**Owner's words.** "also make sure you include timestamps in every log for every rows."; "looks liek neither the main one
+(eldennet.log) and neither the one for launcher has any timestamps" (2026-12-25)
+
+**What it changes.** eldennet.log, launcher.log, dashboard.log and dashboard-program.log, a row of several lines on each of
+them; requests.log and replies.log had it at the head of each entry. graceui.log gives the time alone, and the date from
+GraceUI 0.2.171. The bug report leaves the clock out, as before.
+
+**Follows from.** O183, O240.
+
+## O260
+
+**When do the characters get voices?** · *2026-12-25 · Open*
+
+**Question.** O8 has text-to-speech in v1.5, after v1.0. The owner has asked when it comes, and has shown how SkyrimNet
+does it.
+
+**Options.**
+- (a) **Now, as a try-out (recommended).** Off by default, in the packages the owner plays, and v1.0 doesn't wait for it.
+  First through a speech server of the player's own, by the call most of them answer (`/v1/audio/speech`), with that
+  server's own voices; then the game's recordings of a person, read from the player's own copy, as samples (O62).
+- (b) After v1.0, as O8 has it.
+
+**What stays whichever is chosen.** The voice samples come from the player's own install, are made ready on their PC and are
+never shipped (O62). A person or a great foe the game never voices stays text (O217, O249). The text never waits long for
+the sound. Speech is made outside the game, and played by a sound output of our own, never through the game's.
+
+**To ask once it runs.** Whether samples may go to a server on another PC of the player's own network, after one explicit
+yes; whether chosen samples are kept in a private store with a delete button.
+
+**Follows from.** O8, O62, O84, O217, O249; [the study](research/skyrimnet/09-voices.md).
+
+## O261
+
+**The one spoken to turns to the Tarnished and pays attention** · *2026-12-25 · Decided by the owner; the way comes back to
+them after a spike*
+
+**Question.** A person goes on staring ahead, or about their idling, while the chat with them is open.
+
+**Decision.** They turn to the Tarnished and are attentive for as long as the talk lasts, and then go back to what they did.
+
+**Owner's words.** "when talking to somebody it should make them turn to player and make them alert." (2026-12-25)
+
+**What it changes.** It is the first act EldenNet makes in the running game: O41's "no actions in v1" gives way for this one
+act and no other, and so does R2 of DESIGN §2.6. Nothing of it reaches a save.
+
+**The ways a spike tries, in this order.** (a) The game's own look-at of its talks, set for the person spoken to
+(recommended: the game's own movement, and it lets go by itself); (b) the heading a standing person wants, written while the
+talk is open; (c) neither, if both fight with what the game does. Whichever holds is shown to the owner with its risks before
+a package carries it, behind a setting of its own.
+
+**Bounds from the start.** Only one who stands or sits at peace, and only the person in the open talk. One who sits, lies or
+is held in a pose by the game turns the head at most. Never in a fight, never while the game's own talk or a scene runs, and
+never one the game is moving.
+
+**Follows from.** O41, O65, R2.

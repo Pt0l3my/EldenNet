@@ -3511,6 +3511,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O258, PAGES§4.6.7
   - gives: the owner's wish of 2026-12-25. GraceUI's server hands the browser a file of a mod's, on this PC only; EldenNet
     writes the archive. The page says first that requests and replies hold what was said, and that no key is in it.
+- f The date and the time on every row of every log [done]
+  - refs: O259
+  - gives: the owner's wish of 2026-12-25, in the package 0.1.0-play.7. graceui.log gets the date with GraceUI 0.2.171.
 
 ## S12 v0.3 Remembrance
 
@@ -3955,6 +3958,24 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     flags the player's own game holds; its text, read there and never kept; a block of the prompt that hands on the
     next one's sense; a line the game has spoken itself counted as told. The second step, the game's own talk moved on
     with the chat, goes to the owner once this one works.
+    Later (2026-12-25, the owner): two switches, the feature and under it "Hide the game's own subtitles for these
+    lines", on with the first. A spike asks first what holds the text back safely, and whether the recorded voice can be
+    silenced for them; the way goes to the owner (O256's Later).
+- u The prompts after the owner's reading of them beside SkyrimNet's [active]
+  - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
+  - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
+    fight lines that open with the moment, spread and checked in code; a sentence of each character's own on how they
+    speak, and example lines tried on five. Then the Recall line shorter and left out of greetings; facts matched on
+    the last lines and kept two turns; the moment in two or three lines; the mood of now beside the usual manner;
+    subjects crossed off; the memory job's scale in words. Measured by script over whole talks of six to eight turns.
+- v A line of sight for what is said above a head: nothing shows through a wall
+  - refs: O257
+  - gives: the owner's word of 2026-12-25 that it may come after Floating Text itself.
+- w The one spoken to turns to the Tarnished and is attentive while the talk lasts
+  - refs: O261, O41, O65
+  - gives: the owner's wish of 2026-12-25. First a spike, by a test package of its own on a character of no quest: the
+    game's own look-at of its talks, then a standing person's heading; who may turn, who only looks, and that all is as
+    before once the talk ends. Then a setting, and the owner's word on the way.
 
 ### S13.3 GraceUI 0.4
 
@@ -5419,6 +5440,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O8, DESIGN§13, PAGES§4.6.3, GraceUI:DESIGN§10
   - gives: with their seams in the engine, moved here from S8.1.c (audit of 2026-12-22). The voices are made from the
     game's own recordings on the player's PC and never shipped (O62).
+    Later (2026-12-25): whether the voices start now, as a try-out that v1.0 doesn't wait for, is O260. The study of
+    SkyrimNet's way and the jobs in order are in SN09 (WHY§1845).
 
 ### S17.3 Later [idea]
 

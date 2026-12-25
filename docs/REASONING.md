@@ -1857,6 +1857,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1832 | 2026-12-25 | Every parser fuzzed again for seven minutes each, and a third new target for the player's own files | FACT, METHOD | `#fuzz` `#tests` `#content` |
 | 1840 | 2026-12-25 | One lost reading shut EldenNet for five seconds, thirty-four times in an evening | FACT, DECIDED | `#gate` `#ownertest` `#conversation` |
 | 1841 | 2026-12-25 | A greeting waited behind fight lines written ahead | FACT, DECIDED | `#barks` `#pools` `#ownertest` |
+| 1842 | 2026-12-25 | What a prompt offers as "you may" comes in nearly every reply | FACT, DECIDED | `#prompt` `#ownertest` |
+| 1843 | 2026-12-25 | Example lines come back, as a trial and in a field of their own | DECIDED | `#prompt` `#voice` |
+| 1844 | 2026-12-25 | Lines written ahead for a fight asked questions and never cried out | FACT, DECIDED | `#barks` `#pools` `#ownertest` |
+| 1845 | 2026-12-25 | How SkyrimNet speaks, read for our own voices | FACT, LIKELY | `#tts` `#skyrimnet` |
 
 ## Entries
 
@@ -26055,3 +26059,58 @@ ARCH §8.4
 - (FACT, the same report, on the owner's proxy) A provider's own sampler settings go over what a request asks for: a
   memory is asked at 0.3 and written at 0.8, a choice of who answers is asked at 0 and drawn at 0.8. We can't see it
   from here. The owner is told: Memory and Target selector want providers with no samplers set.
+
+### 1842. What a prompt offers as "you may" comes in nearly every reply
+
+`2026-12-25` · FACT, DECIDED · `#prompt` `#ownertest` · refs: NPC§3.3, NPC§7.3, S13.2.u, WHY§388
+
+- (FACT) The owner's own reading of our prompts beside SkyrimNet's, over the replies of the last large round: an opener
+  from the list stood at the head of 94 % of replies, a saying in 39 to 56 % of them, and a trailing "..." in 85 %. The
+  prompt offered each as a thing one may do. Lore had counted the same from the other side the same night (its B101):
+  over 8,711 saved replies, five in six the first of a talk, eleven characters gave their saying in half or more.
+- (FACT) A model can't count its own turns, and each talk begins with the count at nothing. A cap within one talk
+  (388) does not reach the first reply, which is the one a player hears most.
+- (DECIDED) No standing block shows an opener, a saying or the dots any more. The program lends them, one turn at a time,
+  in the task: an opener on one turn in five, a saying on one in eight and once a talk, never both, none for a line the
+  person starts, by the talk's number and the replies so far, so that a talk replayed gives the same prompt. Every
+  other turn says "Begin with the matter itself."
+- (DECIDED) The limit of words is said once, by the task; the contract named another beside a line of a person's own.
+- (METHOD) To measure a manner, send what the game sends: whole talks of six to eight turns with the memory block in,
+  each repeat dropped, and count by script.
+
+### 1843. Example lines come back, as a trial and in a field of their own
+
+`2026-12-25` · DECIDED · `#prompt` `#voice` · refs: NPC§3.1, NPC§3.3, S13.2.u, WHY§1842
+
+- (FACT) 22 of 32 characters looked at share one sentence on how they speak, word for word: their register's. Two of our
+  fields, cadence and words, stand beside it, and the replies sound alike.
+- (DECIDED) `voice.style`, at most 26 words, in the register's place where a record has it; `voice.examples`, at most
+  four lines of ours of at most 14 words, each in another mood, under "These show how you sound. Find new words for this
+  moment."
+- (DECIDED) The rule against quoted sample lines in the other voice fields stands: SN03 §5.4 found that a sample line
+  brings one-liners. So the examples go to the five characters met first, are measured with and without, and spread
+  only if replies grow neither shorter nor closer to the examples.
+
+### 1844. Lines written ahead for a fight asked questions and never cried out
+
+`2026-12-25` · FACT, DECIDED · `#barks` `#pools` `#ownertest` · refs: NPC§9.5, S13.2.a, WHY§1841
+
+- (FACT) Of the fight lines the owner's evening wrote, 49 % were questions and under 1 % had four words or fewer; one
+  batch of sixteen held six greetings, though the prompt says that nobody is greeted.
+- (DECIDED) The task puts the moment first ("In a fight the manner cracks: breath is short"), and asks for four bare
+  cries, at most three questions and no two lines that begin alike.
+- (DECIDED) The check in code holds the batch to it: questions past a quarter of the lines go, as the Tarnished's name
+  does; a line that begins with the same two words as another of its batch goes; "we meet" and "pleasure to" count as
+  greetings. "There you are" does not, being a hunter's word.
+
+### 1845. How SkyrimNet speaks, read for our own voices
+
+`2026-12-25` · FACT, LIKELY · `#tts` `#skyrimnet` · refs: SN09§0, SN09§6, S17.2.a, O260
+
+- (FACT) Nine engines stand behind one block of common settings. Speech is made sentence by sentence and played in order.
+  A voice is a recording of the game's own of 5 to 15 seconds with its transcript, picked by the kind of voice. The
+  text goes on whatever happens to the sound, and no engine stands in for another.
+- (LIKELY) The best first door for us is the speech call that most servers of a player's own answer
+  (`/v1/audio/speech`). The model the owner uses with SkyrimNet can sit behind it.
+- (FACT) What our design says of a voice seam is not in the code: no sound output, no sentence on a page, no voice of a
+  character's. Those come first, and need nobody's server.

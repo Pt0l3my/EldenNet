@@ -17,6 +17,7 @@ Read the two summaries first. The numbered notes hold the detail and the sources
 | [06-speech-ui-dialogue](skyrimnet/06-speech-ui-dialogue.md) | TTS/STT, audio, lip sync, subtitles, chat overlay, how it works with vanilla dialogue |
 | [07-actions-decisions-gamemaster](skyrimnet/07-actions-decisions-gamemaster.md) | Actions, decisions, GameMaster, thoughts, and the extension seams EldenNet should keep |
 | [08-skyrim-engine](skyrimnet/08-skyrim-engine.md) | The Creation Engine under an AI NPC mod, and how each feature maps to Elden Ring |
+| [09-voices](skyrimnet/09-voices.md) | How SkyrimNet 1.5.0-rc1 speaks: its engines, samples, text rules and failures, and what EldenNet should take over (S17.2.a, O260) |
 
 ## Elden Ring: engine, modding, design and feasibility
 
