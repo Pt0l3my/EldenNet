@@ -2428,7 +2428,9 @@ def check_archive(r, folder, archive, whole, to, failures, steps=None):
                 need(f.read(len(text)) == text, "%s is packed otherwise than it stands" % name, failures)
     need({n for n in os.listdir(folder) if n.endswith(".log")} <= set(held),
          "a log is not packed: %s of %s" % (sorted(held), sorted(os.listdir(folder))), failures)
-    of_test = {n: t for n, t in held.items() if n.startswith("steps/")}
+    # a packed test brings a list of its own, which writes its first line as it starts: that file alone may be there too
+    of_test = {n: t for n, t in held.items()
+               if n.startswith("steps/") and re.fullmatch(r"steps/prealpha-\d+-\d+/answers\.jsonl", n) is None}
     need(of_test == {"steps/" + n: t for n, t in (steps or {}).items()}, "of the test's steps: %s" % sorted(of_test),
          failures)
     failures += any_line_kv(r, "ELDENNET", "logs_pack", {"ok": 1, "to": to, "files": len(held), "unread": 0,
