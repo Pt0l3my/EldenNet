@@ -10,7 +10,9 @@
 [leave]
 pages = ["system.performance", "system.traces", "history.world", "tools.monitor", "tools.workshop"]
 quick = ["pause"]
-actions = ["home/pause", "ai.models/prebake", "history.memories/forget_journey"]
+# And Open the logs folder: a space marks at most 16 commands as this PC's alone (GraceUI 0.2.168), and Pack all logs
+# opens the folder too.
+actions = ["home/pause", "ai.models/prebake", "history.memories/forget_journey", "system.logs/open"]
 tabs = ["setup/status", "setup/lines"]
 sections = ["home/calls", "home/nearby", "home/now", "home/events", "characters.named/heard", "history.memories/forget"]
 # "<page>/<section>/<topic>": the prepared lines' state and counts, which the game's core holds.
@@ -513,12 +515,12 @@ from = "Versions and start"
 to = "Versions"
 
 [[say]]
-from = "EldenNet's own log of this session, with nothing personal in it, and the folder to send it from."
-to = "The dashboard's own log, with nothing personal in it, and the folder the last game's log is in."
+from = "EldenNet's own log of this session, with nothing personal in it, and every log in one file to send."
+to = "The dashboard's own log, with nothing personal in it, and every log, the last game's too, in one file to send."
 
 [[say]]
-from = "Read what EldenNet has written to its log this session, or open the folder it is in to send it. It holds EldenNet's own words and numbers only."
-to = "Read what EldenNet has written to its log since the dashboard opened, or open the folder that holds the last game's log to send it. It holds EldenNet's own words and numbers only."
+from = "Read what EldenNet has written to its log this session, or put every log into one file to send. The log on this page holds EldenNet's own words and numbers only."
+to = "Read what EldenNet has written to its log since the dashboard opened, or put every log, the last game's too, into one file to send. The log on this page holds EldenNet's own words and numbers only."
 
 [[say]]
 from = "Keep the page open while you play: new lines join the log as they are written."

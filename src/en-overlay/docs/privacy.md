@@ -87,7 +87,9 @@ hold what AI › Payloads shows, whole, with the same marks in place of keys, pa
 words are in them, and what the characters answered. EldenNet sends them to nobody and puts them in no bug report, so
 read one before you give it to anyone. Each time you play they begin anew, and the last time's are kept beside them, as
 `requests.1.log` and `replies.1.log`. What the dashboard asks a model with the game closed goes into files of its own
-there, whose names begin with `dashboard-`. A forget on History › Memories clears the page and deletes these files.
+there, whose names begin with `dashboard-`. **Pack all logs** on System › Logs puts them into one file with the other
+logs, on this PC and only when you press it. A forget on History › Memories clears the page and deletes these files,
+the packed one too.
 
 ## Your characters' memories
 

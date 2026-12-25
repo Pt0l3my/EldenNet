@@ -483,13 +483,13 @@
       "id": "system.logs",
       "category": "system",
       "name": "Logs",
-      "description": "EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.",
+      "description": "EldenNet's own log of this session, with nothing personal in it, and every log in one file to send.",
       "help": {
-        "purpose": "Read what EldenNet has written to its log this session, or open the folder it is in to send it. It holds EldenNet's own words and numbers only.",
+        "purpose": "Read what EldenNet has written to its log this session, or put every log into one file to send. The log on this page holds EldenNet's own words and numbers only.",
         "steps": [
-          "Press Open the logs folder to send the log to somebody: eldennet.log and launcher.log are the files to send.",
-          "Read the newest lines at the top of the log.",
-          "Narrow it to one level, or find a word in it.",
+          "Press Pack all logs to send them to somebody: every log goes into one .7z file, and its folder opens.",
+          "Send it only to somebody you trust with your conversations: it holds what was said.",
+          "Read the newest lines at the top of the log. Narrow it to one level, or find a word in it.",
           "Change how much it writes with Log detail; the change applies at once.",
           "Keep the page open while you play: new lines join the log as they are written."
         ]
@@ -501,17 +501,29 @@
       "increment": "0.1",
       "actions": [
         {
+          "id": "pack",
+          "label": "Pack all logs",
+          "command": "logs.pack",
+          "tone": "primary"
+        },
+        {
           "id": "open",
           "label": "Open the logs folder",
           "command": "logs.open",
-          "tone": "primary"
+          "tone": "secondary"
         }
       ],
       "sections": [
         {
           "id": "share",
           "title": "To send your logs",
-          "description": "Send eldennet.log and launcher.log from the folder logs: they hold no key and nothing that was said. Without this button, press the Windows key and R, type %APPDATA%\\EldenNet and press Enter: logs is in there. The files of the run before end in .1.log.",
+          "description": "Pack all logs puts every log of EldenNet, its launcher and GraceUI into one .7z file, with the crash records, and opens its folder. Without the button, press the Windows key and R, type %APPDATA%\\EldenNet and press Enter: logs is in there.",
+          "blocks": []
+        },
+        {
+          "id": "holds",
+          "title": "What the logs hold",
+          "description": "No key is in them. But everything that was said is: requests.log and replies.log hold each call to a model whole. To send none of that, send eldennet.log and launcher.log alone. The files of the run before end in .1.log.",
           "blocks": []
         },
         {
@@ -3794,10 +3806,12 @@
     "wizard.step",
     "wizard.restart",
     "encyclopedia.whole",
-    "logs.open"
+    "logs.open",
+    "logs.pack"
   ],
   "slow_commands": [
-    "profile.draft"
+    "profile.draft",
+    "logs.pack"
   ],
   "sensitive_commands": [
     "providers.add",
@@ -3810,7 +3824,8 @@
     "memory.forget_npc",
     "memory.forget_journey",
     "report.save",
-    "logs.open"
+    "logs.open",
+    "logs.pack"
   ],
   "quick": [
     {

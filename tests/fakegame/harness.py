@@ -18,6 +18,7 @@ import datetime
 import hashlib
 import importlib.util
 import json
+import lzma
 import math
 import os
 import pathlib
@@ -33,6 +34,7 @@ import tempfile
 import threading
 import tomllib
 import time
+import zlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pages"))
 import browser  # noqa: E402  (tests/pages/browser.py: a browser of the tests' own, for GraceUI's server)
@@ -1990,6 +1992,7 @@ def browse_eldennet(paths, out):
         out["report_saved"] = [view.command("eldennet", "report.save", {}) for _ in range(2)]
         # System › Logs' button (PAGES §4.6.7): the folder opens in the system's own file window, a program of its own.
         out["logs_opened"] = view.command("eldennet", "logs.open", {})
+        out["logs_packed"] = view.command("eldennet", "logs.pack", {}, timeout=60)  # and every log in one file (O258)
         out["set_ok"] = view.command("eldennet", "settings.set", {"key": "debug.record_sessions", "value": False})
         out["set_bad"] = view.command("eldennet", "settings.set", {"key": "debug.log_level", "value": "loud"})
         out["reset_unconfirmed"] = view.command("eldennet", "settings.reset",
@@ -2004,6 +2007,111 @@ def browse_eldennet(paths, out):
         if view is not None:
             out["received"] = list(view.received)
             view.close()
+
+
+# What a `.7z` of EldenNet's own (src/eldennet/src/archive.cpp) holds, by name: its one LZMA stream unpacked by Python's
+# own decoder, and its header read as 7-Zip's own description of the format has it.
+def read_7z(path):
+    with open(path, "rb") as f:
+        whole = f.read()
+    if whole[:8] != b"7z\xbc\xaf\x27\x1c\x00\x04" or zlib.crc32(whole[12:32]) != struct.unpack("<I", whole[8:12])[0]:
+        raise ValueError("no .7z, or a first header that isn't right")
+    at, size, crc = struct.unpack("<QQI", whole[12:32])
+    head = whole[32 + at:]
+    if len(head) != size or zlib.crc32(head) != crc:
+        raise ValueError("the header is not whole")
+    place = 0
+
+    def take(n):
+        nonlocal place
+        place += n
+        return head[place - n:place]
+
+    def number():
+        first = take(1)[0]
+        value, mask = 0, 0x80
+        for i in range(8):
+            if not first & mask:
+                return value + ((first & (mask - 1)) << (8 * i))
+            value += take(1)[0] << (8 * i)
+            mask >>= 1
+        return value
+
+    def expect(*ids):
+        got = tuple(take(len(ids)))
+        if got != ids:
+            raise ValueError("the header has %s for %s at %d" % (got, ids, place))
+
+    expect(1, 4, 6, 0, 1, 9)
+    packed = number()
+    expect(0, 7, 11, 1, 0, 1, 0x23, 3, 1, 1, 5)
+    properties, room = take(1)[0], struct.unpack("<I", take(4))[0]
+    expect(12)
+    unpacked = number()
+    expect(0, 8, 13)
+    streams = number()
+    sizes = []
+    if streams > 1:
+        expect(9)
+        sizes = [number() for _ in range(streams - 1)]
+    sizes.append(unpacked - sum(sizes))
+    expect(10, 1)
+    crcs = struct.unpack("<%dI" % streams, take(4 * streams))
+    expect(0, 0, 5)
+    count = number()
+    names, empty = [], [False] * count
+    while (kind := take(1)[0]) != 0:
+        body = take(number())
+        if kind == 17:
+            names = body[1:].decode("utf-16-le").split("\0")[:-1]
+        elif kind == 14:
+            empty = [bool(body[i // 8] & 0x80 >> i % 8) for i in range(count)]
+    if len(names) != count or empty.count(False) != streams:
+        raise ValueError("%d names and %d streams for %d files" % (len(names), streams, count))
+    lzma1 = {"id": lzma.FILTER_LZMA1, "dict_size": room, "lc": properties % 9, "lp": properties // 9 % 5,
+             "pb": properties // 45}
+    body = lzma.LZMADecompressor(lzma.FORMAT_RAW, filters=[lzma1]).decompress(whole[32:32 + packed], unpacked)
+    out, from_ = {}, 0
+    left = list(zip(sizes, crcs))
+    for name, none in zip(names, empty):
+        size, crc = (0, 0) if none else left.pop(0)
+        out[name] = body[from_:from_ + size]
+        if len(out[name]) != size or zlib.crc32(out[name]) != crc:
+            raise ValueError("%s is not whole" % name)
+        from_ += size
+    return out
+
+
+# System › Logs' Pack all logs (O258): one archive in the logs folder, named by its time, with every log in it as it
+# stands on the disk (what was written since is behind it), GraceUI's own beside them, and nothing else of the folders.
+def check_packed_logs(r, answer):
+    failures = []
+    folder = os.path.join(r.paths["appdata"], "EldenNet", "logs")
+    archives = [n for n in os.listdir(folder) if not n.endswith(".log")]
+    need(len(archives) == 1 and re.fullmatch(r"eldennet-logs-\d{4}-\d\d-\d\d-\d{6}\.7z", archives[0]) is not None,
+         "the archives in the logs folder: %s" % archives, failures)
+    if failures:
+        return failures
+    try:
+        held = read_7z(os.path.join(folder, archives[0]))
+    except (ValueError, IndexError, struct.error, lzma.LZMAError) as e:
+        return ["the packed logs can't be read: %r" % e]
+    detail = answer.get("detail") or ""
+    need(answer.get("ok") is True and detail.startswith("%s holds %d files, " % (archives[0], len(held))) and
+         detail.endswith(" packed. It is in the logs folder, which opened on this PC."),
+         "the packed logs' answer: %s" % answer, failures)
+    for name in ("eldennet.log", "GraceUI/graceui.log"):
+        need(name in held, "%s is not in the packed logs: %s" % (name, sorted(held)), failures)
+    for name, text in held.items():
+        need(re.fullmatch(r"[\w.-]+\.log|crashes/[\w.-]+\.json|GraceUI/graceui[\w.-]*\.log", name) is not None,
+             "%s is no log" % name, failures)
+        if "/" not in name:
+            with open(os.path.join(folder, name), "rb") as f:
+                need(f.read(len(text)) == text, "%s is packed otherwise than it stands" % name, failures)
+    need({n for n in os.listdir(folder) if n.endswith(".log")} <= set(held),
+         "a log is not packed: %s of %s" % (sorted(held), sorted(os.listdir(folder))), failures)
+    failures += any_line_kv(r, "ELDENNET", "logs_pack", {"ok": 1, "files": len(held), "unread": 0})
+    return failures
 
 
 def check_graceui_pages(r):
@@ -2151,6 +2259,7 @@ def check_graceui_pages(r):
     opened = d.get("logs_opened") or {}
     need((opened.get("ok"), opened.get("detail")) == (True, "Opened on this PC. Send eldennet.log and launcher.log."),
          "the logs folder's answer: %s" % opened, failures)
+    failures += check_packed_logs(r, d.get("logs_packed") or {})
     failures += any_line_kv(r, "ELDENNET", "report", {"saved": 1, "copy": 2})
     need(not any(PAGES_NAMED_BIT in line for line in r.lines), "a log or report line holds the words", failures)
     # The words nowhere but Bug report's preview: no other topic's frame, no log or report line, no recording, no file.
@@ -6426,6 +6535,8 @@ def browse_forget(paths, out):
                                    lambda b: b.get("sentence") == FORGET_MEMORY["summary"], timeout=60)
         out["unconfirmed"] = ask("memory.forget_npc", key=FORGET_KEEPER)
         out["calls"] = {name: call_text(paths, name) for name in CALL_FILES}
+        out["packed"] = view.command(E, "logs.pack", {}, timeout=60)  # an archive of them all, which goes with them
+        out["archives"] = [n for n in os.listdir(os.path.dirname(call_file(paths, ""))) if n.endswith(".7z")]
         out["npc"] = ask("memory.forget_npc", key=FORGET_KEEPER, confirm=True)
         out["memories"] = view.wait(E, "memories/1", lambda b: not rows(b), timeout=15)
         out["conversations"] = view.wait(E, "conversations/1", lambda b: not rows(b), timeout=15)
@@ -6461,8 +6572,10 @@ def check_forget(r):
     need(TALK_TYPED in held.get("requests.log", "") and held.get("requests.1.log") == CALLS_LEFT and
          FORGET_MEMORY["summary"] in held.get("replies.log", ""), "the calls' files before: %s" %
          {name: len(text) for name, text in held.items()}, failures)
+    need(d["packed"].get("ok") is True and len(d.get("archives") or []) == 1, "the packed logs before: %s, %s" %
+         (d["packed"], d.get("archives")), failures)
     left = [name for name in os.listdir(os.path.dirname(call_file(r.paths, ""))) if "requests" in name or
-            "replies" in name]
+            "replies" in name or not name.endswith(".log")]
     need(not left, "the calls' files after the Forgets: %s" % left, failures)
     failures += any_line(r, "ELDENNET", "call_files", op="forget", ok=1)
     need(counts.get("memories") == 1, "the model server answered %s" % counts, failures)
@@ -6497,7 +6610,8 @@ case("launcher-eldennet-graceui-forget", LGAME + ["--dll", "{eldennetdll}", "--c
      what="A memory written after a conversation, on the character's page; then Forget this character and Forget this "
           "journey from the pages: refused while they talk, asked to be confirmed, answered once the store has done "
           "it, the conversation and the journal gone from the file and from every page open on them, and still in the "
-          "backup taken first; and requests.log and replies.log deleted, the last run's and the dashboard's too")
+          "backup taken first; and requests.log and replies.log deleted, the last run's and the dashboard's too, and the "
+          "archive of all logs")
 
 
 # No input leaks across the box, GraceUI's menu and F11's view (GraceUI's invariants 7, 8 and 17): the box takes the

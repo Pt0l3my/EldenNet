@@ -32,6 +32,7 @@ en_fuzz_target(content en_core)    # en-core's whole load of the content, over a
 en_fuzz_target(memory en_core)     # en-core's reader of a model's answer to a memory job
 en_fuzz_target(command en_overlay) # EldenNet's space: a view's commands, over the fixture states' invented facts
 target_include_directories(en_fuzz_command PRIVATE ${PROJECT_SOURCE_DIR}/src/en-overlay/tests)
+en_fuzz_target(archive en_shell)    # the archive of all logs, packed and read back
 en_fuzz_target(dk_keys en_devkit)  # the devkit's quick searches for public keys, over arbitrary files
 en_fuzz_target(dk_index en_devkit) # the devkit's survey of an archive's index, its blocks, and look-ups and reads in it
 en_fuzz_target(dk_dcx en_devkit)   # the devkit's packed files: the header, and the unpacking behind a stand-in

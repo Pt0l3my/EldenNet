@@ -242,7 +242,9 @@ load; Docs' list of ten documents, About with the versions and the build's label
 and Bug report's preview) and sends commands: one accepted, one value refused, a page's reset refused without its
 confirmation; Bug report's words of the case's own, which then lead its preview and are in no other topic's frame, no
 log or report line, no recording and no file of the run; and the log's part switched off, an always part's switch
-refused. settings.toml then holds both changes, written once by T11. The banner path's case also checks that EldenNet's
+refused. Then System › Logs' two buttons: the folder opens, and the archive of all logs is unpacked by a reader of the
+harness's own (`read_7z`) and held against the logs on the disk, to the byte. settings.toml then holds both changes,
+written once by T11. The banner path's case also checks that EldenNet's
 space is registered for the game's view alone there, so GraceUI's server does not start for it.
 
 v0.1's coexistence check (S10.3.d) and the chat box's last parts against GraceUI's test build (S11.4.c) have four

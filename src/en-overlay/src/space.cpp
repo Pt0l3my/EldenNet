@@ -2620,6 +2620,16 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       notes_.back().result = "ok";
       return {};
     }
+    if (name == kLogsPack) {
+      if (logs_packing_) {
+        notes_.back().result = "busy";
+        return answer(id, "busy", "The logs are still being packed.");
+      }
+      logs_pack_ = true;
+      logs_packing_.emplace(reply, id.is_number_unsigned() ? id : json(0));
+      notes_.back().result = "ok";
+      return {};
+    }
     if (name == kReportBuild || name == kReportPart || name == kReportSave) {
       return report_command(id, name, args, facts, reply);
     }
@@ -3221,6 +3231,24 @@ void Space::logs_opened(bool ok) {
   }
   answers_.emplace_back(logs_opening_->first, text_of(r));
   logs_opening_.reset();
+}
+
+void Space::logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes) {
+  if (!logs_packing_) return;
+  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", logs_packing_->second}};
+  if (!file.empty()) {
+    const std::uint64_t tenths = bytes * 10 / (1u << 20);
+    std::string size = std::to_string(tenths / 10) + "." + std::to_string(tenths % 10) + " MB";
+    if (tenths == 0) size = std::to_string(std::max<std::uint64_t>(bytes / 1024, 1)) + " KB";
+    r["ok"] = true;
+    r["detail"] = std::string(file) + " holds " + std::to_string(files) + (files == 1 ? " file" : " files") + ", " + size +
+                  " packed. It is in the logs folder, which opened on this PC.";
+  } else {
+    r["error"] = "internal";
+    r["detail"] = "The logs could not be packed. They are in " + std::string(kLogsFolder) + ".";
+  }
+  answers_.emplace_back(logs_packing_->first, text_of(r));
+  logs_packing_.reset();
 }
 
 void Space::report_saved(std::string_view file) {

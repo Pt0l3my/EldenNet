@@ -551,7 +551,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "memory.forget_npc", "memory.forget_journey", "chat.reset",
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
-                                          "encyclopedia.whole", "logs.open"}));
+                                          "encyclopedia.whole", "logs.open", "logs.pack"}));
   // The floor's minor, GraceUI 0.2.166's (D264: register_pages refuses a newer one): 1.38's example in a
   // text setting's empty field (D448), 1.37's section shown with a topic,
   // picker on a picker's row and form field's example (D443 to D445), on 1.36's families of a row and a scope (D429 to
@@ -2791,6 +2791,42 @@ TEST_CASE("space: Bug report: Save in game goes to the DLL, one at a time, and i
   CHECK(frame(answers[0].second)["error"] == "internal");
   CHECK(frame(answers[0].second)["detail"] ==
         "It could not be saved: EldenNet cannot write to its folder. Copy the report instead.");
+}
+
+TEST_CASE("space: Logs: every log in one file through the DLL, one at a time, and what became of it") {
+  Space s;
+  const SpaceFacts f = facts_of("title");
+  const auto said = [&s] {
+    const auto answers = s.take_answers();
+    REQUIRE(answers.size() == 1);
+    CHECK(answers[0].first == 7);
+    return frame(answers[0].second);
+  };
+  CHECK_FALSE(s.take_logs_pack());
+  CHECK(s.command(cmd(json::object(), "logs.pack"), f, 7).empty());  // answered later
+  CHECK(frame(s.command(cmd(json::object(), "logs.pack"), f, 8))["error"] == "busy");
+  CHECK(s.take_logs_pack());
+  CHECK_FALSE(s.take_logs_pack());
+  CHECK_FALSE(s.take_logs_open());  // the two buttons are two
+  CHECK(s.take_answers().empty());
+  s.logs_packed("eldennet-logs-2026-12-25-013000.7z", 9, 4'760'000);
+  json r = said();
+  CHECK(r["ok"] == true);
+  CHECK(r["detail"] == "eldennet-logs-2026-12-25-013000.7z holds 9 files, 4.5 MB packed. It is in the logs folder, "
+                       "which opened on this PC.");
+  s.logs_packed("eldennet-logs-2026-12-25-013000.7z", 9, 1);  // nothing waits: nothing said
+  CHECK(s.take_answers().empty());
+  // A small one is told in KB, one file as one, and one that failed says where the logs are.
+  CHECK(s.command(cmd(json::object(), "logs.pack"), f, 7).empty());
+  CHECK(s.take_logs_pack());
+  s.logs_packed("a.7z", 1, 900);
+  CHECK(said()["detail"] == "a.7z holds 1 file, 1 KB packed. It is in the logs folder, which opened on this PC.");
+  CHECK(s.command(cmd(json::object(), "logs.pack"), f, 7).empty());
+  CHECK(s.take_logs_pack());
+  s.logs_packed({}, 0, 0);
+  r = said();
+  CHECK(r["error"] == "internal");
+  CHECK(r["detail"] == "The logs could not be packed. They are in %APPDATA%\\EldenNet\\logs.");
 }
 
 TEST_CASE("space: Logs: the button opens the folder through the DLL, one at a time, and says what to send") {

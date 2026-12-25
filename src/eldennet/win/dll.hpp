@@ -160,6 +160,21 @@ bool take_report_written(ReportWritten& out) noexcept;
 // into the game); false while one waits. And how it went, once: nothing while it is on its way.
 bool post_logs_open() noexcept;
 std::optional<bool> take_logs_opened() noexcept;
+// T6: every log in one .7z beside them (logpack.cpp; O258), packed on a thread of its own, which then opens the folder;
+// `grace` is the folder of GraceUI's own logs, or empty. False while one is under way.
+struct Shell;
+struct LogsPacked {
+  bool ok = false;
+  std::string file;          // the archive's name
+  std::size_t files = 0;     // in it
+  std::size_t unread = 0;    // there, and not to be opened
+  std::uint64_t bytes = 0;   // the archive's
+  std::uint64_t unpacked = 0;
+};
+bool start_logs_pack(const Shell& s, std::wstring grace) noexcept;
+bool take_logs_packed(LogsPacked& out) noexcept;
+// T11, with the calls' files at a forget: the archive that stands in `logs`, and one being made comes to nothing.
+void forget_logs_pack(const std::wstring& logs) noexcept;
 
 // ---- Paths and the process (platform.cpp) ----
 struct Paths {
@@ -435,7 +450,8 @@ const en::proto::WorkshopView* workshop_tick(Shell& s, const en::core::Core& cor
 // T6, each wake before the space's step: today's date and what the DLL keeps out of a report.
 void report_facts(Shell& s, const en::core::Core& core, en::overlay::SpaceFacts& facts) noexcept;
 // T6, each wake after it: a report the player saved handed to T11, and T11's answer to the space.
-void report_tick(const Shell& s, en::overlay::Space& space) noexcept;
+// `grace_logs`: the folder of GraceUI's logs, for the archive of all of them.
+void report_tick(const Shell& s, en::overlay::Space& space, const std::wstring& grace_logs) noexcept;
 
 // ---- Tools › Devkit (devkit.cpp; proposal 0013 §13): the devkit's reader, for the dashboard with the game closed ----
 // T6, each wake before the space's step: the reader started, asked or ended as the page and the player's agreement say
