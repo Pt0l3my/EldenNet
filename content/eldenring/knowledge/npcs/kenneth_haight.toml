@@ -63,3 +63,15 @@ block     = "self"
 when      = ["since('at_fort')"]
 spoiler   = 1
 text      = "This Tarnished beat the knight who had taken your fort, and gave it back to you."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('kenneth.fort_retaken')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+lexicon   = ["Limgrave"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first hailed this Tarnished from the top of a ruin in the east of Limgrave, and asked them to win your fort back."

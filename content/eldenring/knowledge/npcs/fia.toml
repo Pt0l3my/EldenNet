@@ -63,3 +63,15 @@ block     = "self"
 when      = ["since('at_the_roots') && passed('fia.by_the_body')"]
 spoiler   = 2
 text      = "This Tarnished carried your dagger to the hunter of the dead, and you killed him with it."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('fia.dagger_given')"]
+spoiler   = 2
+certainty = "fact"
+priority  = 80
+lexicon   = ["Roundtable", "Hold"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first met this Tarnished in your chamber at the Roundtable Hold, and asked to hold them in your arms a while."

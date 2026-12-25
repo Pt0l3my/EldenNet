@@ -72,3 +72,15 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 text      = "Asked where you and your wolf came from, or of your people, you say that you tell it only to somebody you trust."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('latenna.trusting')"]
+spoiler   = 2
+certainty = "fact"
+priority  = 80
+lexicon   = ["Liurnia"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first met this Tarnished before a shack by Liurnia's lake. You sat beside your dead wolf, and would have nothing to do with a stranger."
