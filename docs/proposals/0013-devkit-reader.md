@@ -1514,3 +1514,37 @@ differ. It belongs to older versions of the engine, and LIKELY isn't needed: the
 | **Whether each character has enough** | For each of EldenNet's characters: the number of recordings of 5 to 15 s, as "none", "1 to 4", "5 or more" |
 
 Numbers alone: no recording, no recording's number, no line. After it V5 is LIKELY two slices: the banks and the way, then the decoder. The second needs Engine's yes for two libraries more (`THIRD_PARTY.md`).
+
+## 22. The marks of the great fights at work (K853.6, 2026-12-25)
+
+`leads/great-marks.json` has 44 fights with a mark of the game's own: `began` for 43, `turned` for 27 (y1.134). Seen in play: Margit's two. The rest stand in the scripts alone.
+
+### 22.1 Which of them is worth having
+
+- **`began`: no.** A fight's begin is known from its health bars, and 42 of the 43 great foes of `foes.toml` have a bar. The one without has no mark either. So it stays a lead, and nothing reads it.
+- **`turned`: yes.** Nothing in EldenNet knows today that a fight has passed its middle, and it is the moment that a player remembers. 27 fights have the mark, 21 of them fights with a foe of `foes.toml`.
+
+### 22.2 What changes for the player
+
+1. **A moment for a line.** As the foe turns, one who fights beside the Tarnished may say something, as at `foe_healed` or `struck_hard`: a trigger more, `foe_turned`. The game's own foes often speak just then, so it waits for a scripted line to end, as all such lines do.
+2. **A fact for the rest of the fight:** "the fight has turned". Lines asked later know it, a foe's own too.
+3. **What is remembered of a lost fight.** Whether the Tarnished fell before the turn or after it. Four lines in `foes.toml` tell of the middle ("Midway he ...") and are shown only when the foe has fallen; with the mark, that sentence could stand there after a loss as well. Lore's to say.
+
+### 22.3 Where the numbers live, and what reads them
+
+- **In the flags' catalogue,** as entries of a group of their own, `turn.` and the name that its `boss.` entry has. So they go through the reader, the step watch and `verified` as every flag does, and Engine's code gets no number.
+- **The core** reads them where it reads the falls today (`Core::note_moves`) and tells Augur, whose fight on hand gets the mark. The end of a fight carries it to the store.
+- **Cost:** 27 numbers beside 275. To be measured with the reader's budget before it is merged.
+
+### 22.4 How it fails
+
+Quietly: without the mark everything is as today. It counts only when all of these hold:
+
+- it was seen to rise, in play, from clear to set, and not found set at a load;
+- a fight is on, its bar names this very foe or none that we know, and the foe's fall isn't set;
+- it is the first time in this fight.
+
+**While a mark isn't confirmed, a line says that the fight has turned, and never how.** What happens in the turn comes from Lore's words alone, once play has shown the mark. The log tells each rise by our own name and whether a fight was on, so
+the owner's ordinary play confirms them one after another, with no run made for it.
+
+**Asked of Engine:** whether `turned` alone is right, and when. The numbers and the tests can be mine; `foe_turned` is Engine's and Lore's.
