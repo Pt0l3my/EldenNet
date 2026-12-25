@@ -234,7 +234,7 @@ and whether the name stands over it (`Style`).
   Text off all leave it in the lower third.
 - **If the present thread stops drawing** (a sheet no frame took within 300 ms), pages go to the lower third, until its
   frames come again. The DLL's log says it all: `floating page= state= body=` at each change, and
-  `floating_run frames= moved= spent_us= gap_us=` once the words have gone.
+  `floating_run frames= moved= spent_us= mean_us= gap_us=` once the words have gone.
 
 ## The F11 view (`view.hpp`)
 

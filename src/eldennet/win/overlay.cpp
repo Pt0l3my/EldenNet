@@ -1292,7 +1292,7 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
       // ... and once nothing stands over a head any more, how many frames drew it and in how many it moved.
       if (const auto run = sf->take_floating_run()) {
         log(Line("floating_run").num("frames", run->frames).num("moved", run->moved).num("spent_us", run->spent_us)
-                .num("gap_us", run->gap_us));
+                .num("mean_us", run->mean_us).num("gap_us", run->gap_us));
       }
     }
     if (en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr && model.page) {

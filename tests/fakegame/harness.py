@@ -2702,7 +2702,7 @@ def check_graceui_plain(r):
     version, _ = graceui_version(r)
     failures += check_lines(("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "path": "main",
                                                      "graceui": version, "view": "ready"}),
-                            ("ELDENNET", "surfaces", {"state": "ready", "faces": 4, "italic": 0, "fonts": 1}),
+                            ("ELDENNET", "surfaces", {"state": "ready", "faces": 5, "italic": 0, "fonts": 1}),
                             ("ELDENNET", "faces", {"type": "plain", "plain_cap": 1, "files": 2,
                                                    "text": "NotoSans-Regular", "name": "NotoSans-SemiBold",
                                                    "tarnished": "NotoSans-Regular", "ui": "NotoSans-Regular"}),
@@ -3233,11 +3233,12 @@ def check_talk(r, rows=1, files=None, later=0, replies=1):
     failures = []
     version, _ = graceui_version(r)
     # GraceUI's own faces as EldenNet's: EB Garamond and Noto Sans and, where GraceUI's folder has it (0.2.36, D241),
-    # EB Garamond Italic for the Tarnished's lines; Noto Sans SemiBold for the box's names (proposal 0012 §3.2).
+    # EB Garamond Italic for the Tarnished's lines; Noto Sans SemiBold for the box's names (proposal 0012 §3.2); and EB
+    # Garamond again, larger, for Floating Text (O257).
     italic = tuple(int(n) for n in version.split(".")) >= (0, 2, 36)
     # Plain text off (GraceUI's default): the serif's type (O134), its faces named in the log.
     failures += check_lines(("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "path": "main", "graceui": version}),
-                            ("ELDENNET", "surfaces", {"state": "ready", "faces": 4 if italic else 3,
+                            ("ELDENNET", "surfaces", {"state": "ready", "faces": 5 if italic else 4,
                                                       "italic": int(italic), "talk": "bound", "chord": "asked",
                                                       "wake": 1}),
                             ("ELDENNET", "faces", {"type": "serif", "text": "EBGaramond-Regular",
@@ -4024,7 +4025,8 @@ case("launcher-eldennet-graceui-talk", LGAME + ["--dll", "{eldennetdll}", "--con
 # Floating Text (O257): the same conversation with the camera behind the player, turning round them, and the partner
 # walking round them too: the reply stands over the partner's head, never in the lower third, and in another place in
 # every frame. The head's part of the frame: the partner is 3 to 7 m from the camera, so what is over them is in the
-# middle of it, above the horizon.
+# middle of it, above the horizon. The lower third is looked at while the box is open: before and after, the hint
+# stands there ("Speak — ...").
 FLOATING_PROBE = "150,100,810,240,232,226,208,72"
 
 
@@ -4033,7 +4035,7 @@ def check_talk_floating(r):
     failures += any_line(r, "ELDENNET", "floating", page="head", state="on", body=1)
     need(not [e for e in r.events("ELDENNET", "floating") if e.get("page") == "foot"],
          "a page at the foot: %s" % r.events("ELDENNET", "floating"), failures)
-    foot = {e.get("frame"): e.get("probe3") for e in r.events("FAKEGAME", "grace")}
+    foot = {e.get("frame"): e.get("probe3") for e in r.events("FAKEGAME", "grace") if 1500 < int(e.get("frame")) < 1950}
     need(foot and all(v == "0" for v in foot.values()), "the lower third holds words: %s" % foot, failures)
     runs = r.events("ELDENNET", "floating_run")
     need(runs, "no floating_run line", failures)

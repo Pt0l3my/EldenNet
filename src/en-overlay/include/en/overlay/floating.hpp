@@ -150,11 +150,13 @@ struct Drawing {
 };
 
 // What the present thread did since it was last asked: the log's proof that the words follow (`moved`: the frames in
-// which some block stood elsewhere than in the frame before), and what it cost at the most (GraceUI's own measure).
+// which some block stood elsewhere than in the frame before), and what it cost at the most and in the mean (GraceUI's
+// own measure, against its 500 us for a mod in each frame).
 struct Drawn {
   std::uint32_t frames = 0;
   std::uint32_t moved = 0;
   std::uint32_t spent_us = 0;
+  std::uint32_t mean_us = 0;
   std::uint32_t gap_us = 0;  // between two readings of the camera, as it is now
 };
 
@@ -212,6 +214,8 @@ class Follower {
   std::atomic<std::uint32_t> frames_{0};
   std::atomic<std::uint32_t> moved_{0};
   std::atomic<std::uint32_t> spent_us_{0};
+  std::atomic<std::uint64_t> spent_all_us_{0};
+  std::atomic<bool> drew_{false};  // in the frame before
   proto::Latest<proto::RenderFeed>* feed_ = nullptr;
   std::array<proto::RenderFeed, 4> kept_{};  // the last readings, the newest at newest_
   std::size_t kept_count_ = 0;
