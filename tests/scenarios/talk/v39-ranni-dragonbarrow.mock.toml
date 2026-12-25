@@ -1,0 +1,18 @@
+# The mock model of v39-ranni-dragonbarrow.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "So. We have come this far."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I know a little of it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Few, I think."
+first_token_ms = 600
+chunk_ms = 40
