@@ -82,15 +82,16 @@ The steps
      HE MUST HEAR OF THE FESTIVAL FROM YOU, here, if he is to fight at your side: so it looks from the game's own
      scripts, though the players' wiki says that he comes to the castle without it. A box offers to tell him what Sellen
      or Iji said: choose it. It comes only if one of the two has told you of Radahn and the stars.
-     NO SUCH BOX? Finish the job, quit, and go the short way round for it:
+     NO SUCH BOX? You may leave it at that: finish the job, tell me, and go on with 2-castle.cmd. Then we learn whether
+     he comes without it.
+     If you would rather have him at your side, there is a way round, of a quarter of an hour or so. Quit, and then:
        1. Start 1-blaidd.cmd again, and do the next two BEFORE you press for its first row.
-       2. PRECEPTOR SELUVIS, a man with a mask under a big hat. WHERE: in his tower Seluvis's Rise, in the
-          south-west of the Three Sisters, from the grace Ranni's Rise. Ask him until he gives you a letter. Do not
-          strike him: that ends the story of all of them.
+       2. PRECEPTOR SELUVIS, a man with a mask under a big hat. WHERE: in his tower Seluvis's Rise, in the south-west
+          of the Three Sisters, from the grace Ranni's Rise. Ask him until he gives you a letter. Do not strike him:
+          that ends the story of all of them.
        3. SORCERESS SELLEN, with a stone crown over her head. WHERE: in the cellar of the Waypoint Ruins, in the east
           of Limgrave, the grace Waypoint Ruins Cellar. Give her the letter, and hear her out.
-       Then go back to Blaidd and do the job's rows. If you would rather not, go on with 2-castle.cmd all the same and
-       tell me: then we learn whether he comes without it.
+       Then go back to Blaidd and do the job's rows.
 
    2-castle.cmd (the festival's guests):
 
