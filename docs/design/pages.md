@@ -184,6 +184,8 @@ them, under "Shortcuts on". The two settings that arrange EldenNet's own pages a
 | `features.callout` | Call out to other NPCs | Behaviour › Conversation | Quick switches | Next moment |
 | `features.at_graces` | Melina speaks at graces | Behaviour › Conversation | | Next moment |
 | `features.in_doll` | Ranni speaks through the doll | Behaviour › Conversation | | Next moment |
+| `features.in_ashes` | Latenna speaks from her ashes | Behaviour › Conversation | | Next moment |
+| `features.in_stone` | Sellen speaks from her stone | Behaviour › Conversation | | Next moment |
 | `features.speak_up` | Named NPCs speak unasked | Behaviour › Speaking up | Quick switches | Next moment |
 | `features.barks` | Other NPCs speak unasked | Behaviour › Speaking up | Combat, Quick switches | Next moment |
 | `features.npc_to_npc` | NPCs greet and answer each other | Behaviour › Speaking up | Quick switches | Next moment |
@@ -192,6 +194,7 @@ them, under "Shortcuts on". The two settings that arrange EldenNet's own pages a
 | `features.memory` | Named NPCs remember | Behaviour › Awareness (since 2026-12-22, WHY§1505) | Quick switches | Off: next moment; on: next load |
 | `features.labels` | Floating labels (else the feed) | Settings › Interface until Voice › Text and subtitles is built (WHY§1505) | Combat, Quick switches | Next moment |
 | `autonomy.enabled`, `autonomy.period_s` | NPCs speak up on their own; how often | Behaviour › Speaking up | Quick switches (enabled) | Next moment |
+| `autonomy.with_you_s` | Time between a companion's thoughts | Behaviour › Speaking up | | Next moment |
 | `range.talk_m` | Speaking-to-you range | Behaviour › Pacing | Conversation | Next moment |
 | `range.hear_m` | Overheard-lines range | Behaviour › Pacing | Speaking up | Next moment |
 | `range.fight_m` | Combat-lines range | Behaviour › Pacing | Combat | Next moment |
@@ -957,7 +960,8 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 - **Purpose.** Talking with named NPCs, calling out to others, and how faithful lines are.
 - **Sections.** **Conversation**: `features.chat`, with one sentence. **Call-out**: `features.callout`. **Companions**
   (*2026-12-23, O242*): `features.at_graces` and `features.in_doll`, whose help says no more of the story than their
-  labels do; the second switches the visits too (*2026-12-24, O245*). **Content
+  labels do; the second switches the visits too (*2026-12-24, O245*); `features.in_ashes` and `features.in_stone`
+  beside them (*2026-12-25, O252*). **Content
   safety**: `safety.level` (faithful, gentle; O17), with "Safety and spoiler rules always apply". **What comes to
   mind**: `knowledge.lines` (4 to 16, 10 by default; proposal 0010), with one sentence: more lines let an NPC bring more
   of what it knows to a turn, at a longer prompt. **Keys**: talk and
@@ -980,7 +984,8 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
   (SP5); never a stage, never a "has something for you" mark. **News**: the `news` row (a shortcut) and one
   sentence on when news is raised. **Between NPCs**: `features.npc_to_npc` (homed here), the `greet_npc` and `answer`
   rows (shortcuts) and the overheard-lines range (`range.hear_m`, a shortcut); exchanges end by themselves.
-  **Autonomy**: `autonomy.enabled` and `autonomy.period_s` (homed here), the bound in words, the free-preset note.
+  **Autonomy**: `autonomy.enabled`, `autonomy.period_s` and `autonomy.with_you_s` (homed here), the bound in words, the
+  free-preset note.
   **Calm remarks**: the `idle`, `saw_kill` and `saw_victory` rows and `pacing.idle_max` (shortcuts). Every reaction
   shortcut here is drawn as on Reactions (principle 1): its switch and its cooldown slider (0–6 h of play), each help
   line ending with ARCH §11.5's default ("Default: on, 10 min").
