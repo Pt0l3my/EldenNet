@@ -4364,7 +4364,9 @@ FLOATING_PROBE = "150,100,810,240,232,226,208,72"
 
 def check_talk_floating(r):
     failures = check_talk(r)
-    failures += any_line(r, "ELDENNET", "floating", page="head", state="on", body=1)
+    # 2.1 m tall by the game's own table, whose place the three known rows prove: the words stand 0.2 m over that.
+    failures += any_line(r, "ELDENNET", "heights", rows=3, agree=3, used=1)
+    failures += any_line(r, "ELDENNET", "floating", page="head", state="on", body=1, up_cm=230)
     need(not [e for e in r.events("ELDENNET", "floating") if e.get("page") == "foot"],
          "a page at the foot: %s" % r.events("ELDENNET", "floating"), failures)
     foot = {e.get("frame"): e.get("probe3") for e in r.events("FAKEGAME", "grace") if 1500 < int(e.get("frame")) < 1950}

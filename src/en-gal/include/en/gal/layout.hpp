@@ -240,6 +240,7 @@ struct SelfTestIds {
   std::vector<std::uint32_t> npc_name_ids;
   std::vector<std::uint32_t> place_name_ids;
   std::vector<std::uint32_t> npc_param_ids;
+  std::vector<std::uint32_t> npc_heights;  // an NpcParam row, then its height in whole centimetres, and so on
 };
 
 // ---- The build's table: where each of Lodestar's ids lies in this build (schema 2; proposal 0005 §5 to §7) ----

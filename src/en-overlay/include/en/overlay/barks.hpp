@@ -167,6 +167,8 @@ class Stage {
   Stage();
   // Floating Text's settings, from the next update.
   void style(const floating::Style& s) noexcept { style_ = floating::clamped(s); }
+  // How tall those near are, from the next update.
+  void tall(std::vector<floating::Tall> tall) noexcept { tall_ = std::move(tall); }
   // The model's lines and the newest render feed at `now`: new lines join (laid out once), lines no longer listed
   // leave, lines not yet shown are dropped past their deadline, and each label follows its head. `page_up`: a page is
   // up at the foot of the screen.
@@ -272,6 +274,10 @@ class Stage {
   bool page_up_ = false;
   std::uint64_t last_update_ = 0;
   floating::Style style_;
+  std::vector<floating::Tall> tall_;
+  [[nodiscard]] float lift_of(proto::ChrHandle h) const noexcept {
+    return floating::lift(style_, floating::tall_of(tall_, h));
+  }
   Counts counts_;
 };
 

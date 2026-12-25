@@ -58,7 +58,7 @@ void enter(w::InitState s) {
 }
 
 // Where this build keeps its NPCs' names (en-core's names.hpp), for T6: the layout's text tables of names, and the name
-// id's place among the fields it reads of an NpcParam row. A layout that has not found both gives nothing, and every name
+// id's and the height's place among the fields it reads of an NpcParam row. A layout that has not found both gives nothing, and every name
 // on screen stays the record's own.
 void publish_names(Shell& s, const en::gal::Layout& layout) {
   auto t = std::make_unique<en::core::NameTables>();
@@ -75,9 +75,13 @@ void publish_names(Shell& s, const en::gal::Layout& layout) {
   if (const en::gal::ParamLayout* p = layout.find_param("NpcParam")) {
     for (std::size_t i = 0; i < p->fields.size() && i < 8; ++i) {
       if (p->fields[i].name == "name_id") t->npc_name_id = static_cast<std::uint8_t>(i);
+      if (p->fields[i].name == "height") t->npc_height = static_cast<std::uint8_t>(i);
     }
   }
-  log(Line("names").num("tables", t->npc.size()).flag("name_id", t->npc_name_id.has_value()));
+  const std::vector<std::uint32_t>& known = layout.selftest().npc_heights;
+  for (std::size_t i = 0; i + 1 < known.size(); i += 2) t->known_heights.emplace_back(known[i], known[i + 1]);
+  log(Line("names").num("tables", t->npc.size()).flag("name_id", t->npc_name_id.has_value())
+          .flag("height", t->npc_height.has_value()));
   if (t->any()) s.names.store(t.release(), std::memory_order_release);
 }
 
