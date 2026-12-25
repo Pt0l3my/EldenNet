@@ -1931,6 +1931,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1917 | 2026-12-25 | A patch day's release could not be packed: the game's tables alone, held to the release they are for by its own reader | FACT, DECIDED | `#gal` `#tools` `#release` |
 | 1918 | 2026-12-25 | Words said to order and roads made up: four wordings of the prompt side by side, with ordinary questions to show what a stricter one costs | METHOD | `#prompts` `#measuring` |
 | 1919 | 2026-12-25 | One plain sentence stops most of the made-up roads and days and costs no ordinary answer; none stops an odd word said to order | FACT, LIKELY | `#prompts` `#measuring` |
+| 1920 | 2026-12-25 | The game's own talk taken over in the stand-in game, from the offer to talk to the last line, with nothing hidden | FACT, DECIDED, METHOD | `#engine` `#talk` `#tests` |
+| 1921 | 2026-12-25 | The game's lines in the person's own words: asked to make them anew, they copy a third less and drop a part more often; a reply takes half a second | FACT, DECIDED | `#prompts` `#measuring` `#talk` |
 
 ## Entries
 
@@ -27241,3 +27243,50 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
 - What is proposed: the sentence on what is unknown in block 1 and in block 11, without the one on words. That exact text
   has not been run, and block 11 changed since the pack was made (engine 4ef7068b). So a short last round puts it beside
   the text that ships by then, on the lines about made-up things and the ordinary ones alone.
+
+### 1920. The game's own talk taken over in the stand-in game, from the offer to talk to the last line, with nothing hidden
+
+`2026-12-25` · FACT, DECIDED, METHOD · `#engine` `#talk` `#tests` · refs: O267, S14.1.t, proposal 0018 §3 and §8, proposal 0013 §20, WHY§1340, WHY§1876, ARCH§1.1, ARCH§4.13, ARCH§6.9; engine 208de15f
+
+- (FACT) The way through: the core sees the game's talk in its record alone, which a hidden line leaves as it is, and
+  says whose talk it wants to know. The devkit's reader, a process beside the game, follows that talk's script and
+  gives rows of the talk sheet. The reader's thread reads the flags that the script asks about and the words of the
+  rows. The core asks the model for the first passage as soon as the game offers the talk, and for the next while one
+  is spoken: with a choice ahead, one version for each answer.
+- (FACT) With a model server that answers in 0.2 s, the first passage stood ready 5.8 s before the talk began, and
+  those behind the choice 13.8 s before the game came to them. Each was on the screen within a second and a half of
+  the game's own line. The journey keeps both in the person's own words. The game's words stand in no log: in
+  requests.log the whole part that holds them is left out.
+- (DECIDED) Four ways, `debug.game_talk` or a test build's own (`EN_GAME_TALK`): off; `dry`, which makes the versions,
+  shows nothing and logs what would have been ready; `after`, their words after the game's line; `over`, for the
+  packages that hide. Over all four stands the player's switch, `features.game_talks`, off until they turn it on: the
+  game's lines go to their model only with it (O264), and a test build doesn't change that. The first package is `dry`.
+- (DECIDED) What isn't known is not known. A script that halts at a question nobody can answer keeps the lines up to
+  there and promises nothing behind them. A line whose words can't be read ends the passage before it. A reader that
+  stops is started again after 30 s, three times a session at most; one that can't read this game not at all. In each
+  case the game says its own line, as made.
+- (METHOD) The first runs failed for two reasons, both the test's: no catalogue of ids beside its table, so the engine
+  never started; and a person nine metres off, where the engine lets go of whoever is past eight.
+- (FACT) In the owner's count of the game's 365 scripts the reader reached a line in none yet, so the first package waits
+  for Quarry's next count. All of this side is tested on scripts and lines of our own.
+- Not known before the first package: how long the reader takes to open the real game and to follow a script, what it
+  holds of the PC's memory, whether the talk sheet and its tables are where the leads say, and which questions halt it
+  most. The log answers each in numbers, and `tools/calls` says them in words.
+
+### 1921. The game's lines in the person's own words: asked to make them anew, they copy a third less and drop a part more often; a reply takes half a second
+
+`2026-12-25` · FACT, DECIDED · `#prompts` `#measuring` `#talk` · refs: O267, O256, WHY§1876, proposal 0018 §4 and P7, tests/taken
+
+- (FACT) Twenty passages of our own, for five characters, in two wordings, three times each, on the owner's two models: 240
+  replies, read with the wording hidden. The shipped one ("say it anew, sentences of your own making") kept all of the
+  matter in 96 of 120, left a part out in 19 and changed something in 5. Proposal 0018's plainer one ("in your own
+  words"): 105, 9 and 6. But it had six words of the passage on end in 79 replies against 53, and ten in 29 against 7.
+- (FACT) The point of the line was almost always there. What went missing was a part: that somebody had asked after the
+  Tarnished, who made the sword, what lies where, whose hammer. What was changed was most often an offer: a father's bell,
+  to be kept by whoever finds it, was to be paid for, or fetched for a reward, in four of twelve. The game gives none.
+- (FACT) A whole reply took 0.5 s in the middle and 1.0 s at most, so a version made as the talk is offered stands ready
+  before the key is pressed.
+- (DECIDED) The shipped wording stays. A third one goes back to the owner's models beside it: through the passage piece by
+  piece, who, what, where and when; and what is added is a thought or a feeling, not whatever comes to mind.
+- (METHOD) One line of the prompts had changed between the pack and the answers ("Until now you had never spoken"), so
+  the tool refused to read them against the new text. They were read beside the prompts they were made with.

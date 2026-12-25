@@ -3998,6 +3998,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     second step above: the game's own talk runs on, hidden, and moves its quest by itself.
     Later the same day (WHY§1876): the second run is read: the wording that asks for "words of your own" copies in half as
     many replies and keeps the facts; it ships. The engine's side of proposal 0018 is Engine Support's.
+    Later (2026-12-25, engine 208de15f, WHY§1920): that side is built and tested on the stand-in game with nothing hidden
+    (proposal 0018 §8), and the wording's first run on the owner's models is read (WHY§1921). Next: Quarry's reader far
+    enough to reach a line, then a package that only logs what would have been ready in time.
 - u The prompts after the owner's reading of them beside SkyrimNet's [active]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;

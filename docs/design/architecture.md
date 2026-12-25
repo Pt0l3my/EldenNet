@@ -46,9 +46,10 @@
 | `eldennet-dashboard.exe` | While the game is closed: started by the player or by the launcher; it ends when the game starts, ten minutes after the last tab closed, or when it is asked ([proposal 0014](../proposals/0014-dashboard-off-game.md) §5; built 2026-12-23, engine 2f650c6d) | `graceui.dll` serving alone and `eldennet.dll` without the game: the store, the settings and the pages; no hook, no overlay, no window but an error's |
 | `eldenring.exe` | The game session | `eldennet.dll`: GAL, core, store, net, overlay. All ML is reached over HTTP (DESIGN §2.1) |
 
-No helper process is spawned from inside the game, save one: under another loader, EldenNet starts the crash watcher
-itself, `eldennet-launcher --watch <pid>` beside the DLL (O71; §4.14). The out-of-process core stays a seam
-(`CoreTransport`, §2.2, DESIGN §13).
+No helper process is spawned from inside the game, save two. Under another loader, EldenNet starts the crash watcher
+itself, `eldennet-launcher --watch <pid>` beside the DLL (O71; §4.14). And while the game's own talks are to be told in a
+person's own words (O267), the devkit's reader runs beside the game, `eldennet-devkit.exe`, the same program and under the
+same limits as with the game closed (§4.13). The out-of-process core stays a seam (`CoreTransport`, §2.2, DESIGN §13).
 
 ### 1.2 Thread inventory
 
@@ -139,6 +140,8 @@ flowchart LR
 | C14 | Init and watcher → task | `ANTICHEAT` and `ERSC_LOADED`, each a `std::atomic<bool>`. *As built (WHY§191):* the core thread joins them to each snapshot's session before the core judges it; the task's own read leaves them false (WHY§169) | — | None |
 | C15 | Core → net | `AI_ALLOWED`: the client's gate, a `std::atomic<bool>` set with `Service::set_gate_open` (built), in the core's own step since engine ebd92195 (WHY§1823): opened before the step's requests go out, shut once its cancels are in. The net checks it before every send, as a second lock behind the core's own gate (C4 criterion, §5); closing it stops running requests and ends queued ones as `GateClosed` | — | None |
 | C16 | Clock → core | A 100 ms tick (impl): the core's wait on its wake signal ends at the next tick at the latest, so expiry, page pacing and timers advance with no snapshots (title, loading) | — | Ticks coalesce |
+| C18 | Core → task | Ring of `TalkAsk` (O267): up to 32 flags to read, or rows whose words to read, for the game's own talk; an ask with none has the talk's tables proved | 16 | T6 pushes only while there is room, and keeps the rest itself |
+| C19 | Task → core | Ring of `TalkTold`: one line's words, or the flags asked for; never in a snapshot, which a recording would keep | 32 | The reading keeps what doesn't fit and tells it at its next step |
 | C17 | Core → watcher | A bounded queue of our own of `ProfileWrite` (`target`, `rev`, the file's text) from the settings UI's profile editor (DESIGN §7.7) | 8 | Never blocks: when full the save is refused with "busy, try again"; the result returns on C11 as `Reload::ProfileResult { target, rev, outcome }` |
 
 The game, present, window and input threads use only non-blocking `try_push` and `try_pop` on lock-free queues,
@@ -858,6 +861,16 @@ links no devkit code. T6 starts it with a pipe each way when a page of the devki
 Safe use. It inherits no other handle, its command line is its own name and its environment `SystemRoot` alone; the
 game's path goes through the pipe. A job object keeps it from starting a process, holds it to 1 GiB, and ends it with the
 dashboard. The log has what was asked, how long it took and how it went, never a path or anything the reader said.
+
+*Beside the running game (O267; proposals 0013 §20 and 0018; engine 208de15f):* the same program follows the scripts of
+the game's own talks for T6, while the switch is on and the Tarnished is in the world (en-shell's `talk_scripts.hpp`).
+It is asked one question at a time: whose talk, the flags as they stand, the answers given so far; it answers with
+rows of the talk sheet and nothing else. The opening and an answer have 60 s each: the first look for a person may
+take seconds, and is let end, since every later one gains by it; the talk itself waits 20 s and goes on without it.
+One that stops is started again after 30 s, three times a session at most, and one that isn't of this release or can't
+read this game not at all. Whatever goes wrong, the talk goes on as the game made it. The log has its steps, what it
+holds and has cost each minute, how far each script was followed and why it halted, in counts; a flag's number and a
+line's words stand in none.
 
 ### 4.14 The crash watcher, the watch block, the Mark and R1 (O71, O89, O90; as built)
 
@@ -1681,6 +1694,14 @@ stateDiagram-v2
 - **Lookup:** binary-search the groups for `first_id ≤ id ≤ last_id`, then `index = offset_index + (id − first_id)` and `str = string_offsets[index]` (an `i64`; 0 means no entry). Copy ≤ 512 bytes and stop at the UTF-16 NUL.
 - **DLC order** is {4xx, 3xx, base}: NpcName {428, 328, 18}, PlaceName {429, 329, 19} (DESIGN §4.5).
 - **Cache:** results are cached per `(fmg, id)` until the `tables` pointer changes (impl cap 4,096 entries). There are ≤ 16 new look-ups per tick.
+
+**The talk's own words** (`[talk_words]`; O267, since engine 208de15f). A line of the game's talk is found by its row in the
+talk sheet, which has the number of its text; an answer by its text's number alone. The tables of the lines, an
+expansion's before the game's own, and those of the answers are proved like the names' tables, before the first talk
+needs them, and are a matter of their own: what fails here turns the talk's words off and no read group. Up to six
+texts a reading, from what its budget has left; a line's breaks and the game's marks become spaces, one longer than 600
+UTF-16 units is told as not read, never cut. The flags a script asks about are read with the walk below, 32 at a time.
+Nothing of it enters a snapshot, a recording or a log.
 
 **Param walk** (`params`).
 - `SoloParamRepository` slot `param.<Name>.slot` → resource → `PARAM` header.

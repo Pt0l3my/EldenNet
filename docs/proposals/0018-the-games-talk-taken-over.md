@@ -122,6 +122,10 @@ On Voice › Text and subtitles, under one heading:
 The second one is the owner's of the same day (O256's Later). With it off, the person's own version comes after the
 game's line and not over it. Neither is shown before it works.
 
+*Later (2026-12-25, engine 208de15f):* the first is `features.game_talks`, off at first, on Settings › Interface until Voice ›
+Text and subtitles is built, as Floating Text is. A build that does nothing with the game's own talk shows it on no page;
+one that only tries says so in the switch's own words, and that the lines go to the player's model all the same.
+
 ## 8. The order of work
 
 1. Voices (O260), for the person's own version is to be heard: under way.
@@ -129,4 +133,12 @@ game's line and not over it. Neither is shown before it works.
 3. The engine's side on the stand-in game: a talk of its own with a script, lines, a choice; the rules of §3, each with a
    test; then a package with the reader alone, which hides nothing and says in the log what it would have done.
    *2026-12-25:* all of it, P6 and P7 included, is Engine Support's.
+   *Later (2026-12-25, engine 208de15f, WHY§1920):* built and tested on the stand-in game, with nothing hidden: the rules
+   of §3 with a test each, the prompt of §4, the reader's process beside the game, the words and the flags read there.
+   Four ways, `debug.game_talk`, or a test build's own by `EN_GAME_TALK`: `off`; `dry`, which makes the versions, shows
+   nothing and says in the log what would have been ready in time; `after`, their own words after the game's line;
+   `over`, for the packages that hide. Whatever the way, nothing is done without the player's switch (§7), in a test build
+   too. The first package is `dry`. It waits for the reader: its answer is built (P1), and in the owner's count of
+   2026-12-25 it reached a line in none of the game's 365 scripts yet. P6 is built on the talk's record; P7's first
+   run is read (WHY§1921): the wording stays, and a version is ready within a second.
 4. The first package that hides, for a person of no quest, with the owner's yes.
