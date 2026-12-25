@@ -37,7 +37,7 @@ review  = "B6-basics"
 
   [[entry.part]]
   id      = "minor"
-  topics  = ["minor erdtree", "lesser tree", "small tree"]
+  topics  = ["minor erdtree", "lesser tree", "small tree", "little tree", "small golden tree", "little golden tree", "smaller tree", "trees glow", "glowing tree", "young erdtree"]
   text    = "Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian."
 
   # B55: an open question is said to be open (O237).

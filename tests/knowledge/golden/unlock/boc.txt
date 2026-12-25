@@ -632,6 +632,9 @@ known topic rumour s0 text lore.places.weeping_peninsula.landmarks#callu
 known topic rumour s0 text lore.places.weeping_peninsula.landmarks#forest_ruins
     In the middle of the Weeping Peninsula's northern woods lie old ruins where demi-humans live, with a queen of their
     own.
+known topic rumour s0 text lore.powers.grace.tarnished#eyes
+    Grace once showed as a touch of gold in the eyes of the land's people. When it was taken from the Tarnished's
+    forebears, their eyes went dull.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest

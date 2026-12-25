@@ -36,6 +36,13 @@ text    = "The Tarnished are outlanders whose forebears were sent away long ago,
   topics  = ["why was grace taken", "why were the tarnished sent away", "why were we sent away", "lost grace", "lose grace", "grace taken", "lose their grace", "lost their grace", "lose our grace"]
   text    = "Why grace was taken from the Tarnished's forebears, folk do not know."
 
+  # B108: what the gold in one's eyes means.
+  [[entry.part]]
+  id      = "eyes"
+  audience = ["kind:learned", "kind:faithful~rumour", "kind:folk~rumour", "kind:tarnished~rumour"]
+  topics  = ["golden eyes", "gold eyes", "gold in my eyes", "gold in your eyes", "eyes glow", "eyes gold", "eyes golden", "gold in their eyes"]
+  text    = "Grace once showed as a touch of gold in the eyes of the land's people. When it was taken from the Tarnished's forebears, their eyes went dull."
+
 [[entry]]
 id      = "lore.powers.grace.guidance"
 audience = ["kind:tarnished", "kind:guided", "heard"]
