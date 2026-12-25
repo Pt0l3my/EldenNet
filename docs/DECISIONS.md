@@ -6434,3 +6434,26 @@ neither O261 nor the hidden lines of O267 can be built; the lines in a person's 
 - Later (2026-12-25, a correction to the line above, Lodestar 364): 18 of the 365 talk scripts do order a body to turn
   to somebody, 28 times in all, and whether the player is among those is being read. For the others a turned body would
   be EldenNet's to add. The question stays as it is: the look promises the head alone.
+- Later (2026-12-25, Quarry's reading of those 18): they always turn to the player, around the menus of a talk (a shop, a
+  forge). One person beyond them turns by an animation of their own. Nobody else has a turn of the whole body.
+
+## O269
+
+**EldenNet lives in the game's own folder, with one program beside the game** · *2026-12-25 · Decided by the owner*
+
+**Question.** Where does EldenNet go on the player's PC? Until now: unpacked anywhere, GraceUI in the game's folder, and
+settings, memories and logs in the Windows user's AppData.
+
+**Decision.** `Game\EldenNet` and `Game\GraceUI`, and one program in `Game` that starts the game with all of it. No other
+file anywhere: settings, memories, logs and recordings go to `Game\EldenNet\user`. The plan is proposal
+[0019](proposals/0019-one-place-in-the-games-folder.md).
+
+**Owner's words.** "can we make eldenNet to install inside the Elden Ring "Game" directory from now on? Game/EldenNet
+Game/GraceUI I don't want files outside of those folders except for 1 executable that launches EldenNet (and every other
+elements such as GraceUI and other plugins) with the game. so plan the structure that way." (2026-12-25)
+
+**What it changes.** ARCH §4 (the launcher, its place and its installing of GraceUI), DESIGN §11.4 (the table of folders),
+the guides, and each place that says `%APPDATA%\EldenNet`. The files a player has there now are moved at the first start,
+after asking. The game's own saves stay where the game keeps them.
+
+**Follows from.** O5, O66, O71, O76.
