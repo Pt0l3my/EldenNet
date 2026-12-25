@@ -3742,8 +3742,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     are written for seventeen characters, and the engine puts them in that fight on the Tarnished's side (WHY§1762).
     They are held by the great foe's kind and the called one's, until each has a detector or is known to have no line of
     the game's own. The talk record shows a great foe's words (WHY§1761), so a detector has its source; one kind is
-    recorded as silent after two fights (WHY§1763), and O249 asks the owner whether the game's data is enough for the
-    rest. The common fighters are settled since the same day: silent in the game (O250). The reader still has to show the called ones (WHY§1773).
+    recorded as silent after two fights (WHY§1763). The common fighters are settled since the same day: silent in the
+    game (O250). The reader still has to show the called ones (WHY§1773).
+    Later (2026-12-25, O249; WHY§1815): the owner said no to lines for great foes and called ones without a voice in the
+    game. The great foes were silent already (O217). The seventeen written for have a voice elsewhere in the game, so
+    their lines wait for a question of their own.
     Later (2026-12-24, engine fb3185c4; WHY§1771): the soldiers of the camps and roads were no foes for EldenNet, their
     side's number missing from its list, so the first shipped lines of a fight could be heard at one place alone. They
     are foes now, and so is whoever strikes the Tarnished.
@@ -3963,7 +3966,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     card. The castle soldiers' card matches and speaks in a fight since round 48 heard no line of the game's own
     from them. Left: the other five kinds, each ten minutes within 20 m of the player (Lodestar's next package).
     Later (2026-12-24, O250; WHY§1802): that measure is dropped. The owner knows that no common fighter talks, and no row
-    of theirs has a talk in the game's data, so the five kinds are recorded as silent. Left: the great foes (O249).
+    of theirs has a talk in the game's data, so the five kinds are recorded as silent. Left: the ten kinds
+    of great foe with a voice, each until its lines have been told in play (O249).
 - c GraceUI's command validation and the event monitor's rates; testers tune pacing
 
 ## S14 v0.5 Veil

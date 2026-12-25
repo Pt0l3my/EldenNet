@@ -1837,6 +1837,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1812 | 2026-12-25 | Two bodies of one person are told apart by the step that brings each out, not by the place alone | LIKELY | `#stages` |
 | 1813 | 2026-12-25 | A stage that says where somebody is reads that person's own number, not the fall of a foe | FACT, METHOD | `#stages` `#quests` |
 | 1814 | 2026-12-25 | Two who are heard without a body: whose word to trust on where they are | FACT, DECIDED | `#characters` `#schedule` |
+| 1815 | 2026-12-25 | No voice is invented yet: great foes and called allies without one stay silent, and a question that asked too much | DECIDED, FACT, METHOD | `#bosses` `#voice` `#barks` `#process` |
 
 ## Entries
 
@@ -25047,6 +25048,7 @@ ARCH §8.4
 - (LIKELY) No talk of its own means no line of its own: of the great fights' bodies, ten kinds have one and each is a
   known speaker; the other 66 rows, 17 of the 20 called bodies and every row of the six kinds of common fighter have
   none. Whether that is enough for a record is O249, put to the owner.
+- Later (2026-12-25, O249, WHY§1815): it isn't, for the great foes and the called ones.
 
 ### 1764. The last foe's fall had no line, since the fight ends with it
 
@@ -25711,3 +25713,18 @@ ARCH §8.4
 - (DECIDED) The talk key without a name comes to the companion last spoken with, then to the one whose stage began last: a
   Tarnished who has just been given something to carry tries that one first. Two companions' thoughts stand two minutes
   apart, beside each one's own pause of ten.
+
+### 1815. No voice is invented yet: great foes and called allies without one stay silent, and a question that asked too much
+
+`2026-12-25` · DECIDED, FACT, METHOD · `#bosses` `#voice` `#barks` `#process` · refs: O249, O217, O250, WHY§1185, WHY§1763
+
+- (DECIDED) The owner, asked whether great foes and summoned allies with no voice lines in the game's data may speak through
+  EldenNet: "no, we don't invent voice sample yet".
+- (FACT, the content at 90d01175) No line had to be taken out. Every great foe with lines of ours is one the game
+  voices; all others are silent in their files (O217). Those with lines, and every called one, are held in a fight.
+- (FACT) The question mixed two things: a body with no talk number, and a person with no voice. All seventeen called bodies
+  without a talk number are people the game voices on their own roads. The reason given doesn't reach them, so they are
+  asked about once more, in their own words, and held until then.
+- (METHOD) O217 had answered half of the question two weeks before, and nobody looked. Before a question goes to the owner,
+  its subject is searched for in DECISIONS.md with `wp grep`, by the plain word the owner would use ("voice", not
+  "scripted line").

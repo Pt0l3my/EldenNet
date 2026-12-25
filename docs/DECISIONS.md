@@ -5901,7 +5901,7 @@ what they cost, and the page asks for the name.
 
 ## O249
 
-**When a fighter counts as having no line of the game's own** · *2026-12-24 · Open*
+**When a fighter counts as having no line of the game's own** · *2026-12-24 · Decided by the owner on 2026-12-25*
 
 **Question.** EldenNet lets nobody speak in a fight unless it knows that the game itself has no line for them, or can
 tell when it says one; in a great fight it asks that of the foe whose bar is up too. DESIGN §9.4 has S3 show it for each
@@ -5928,6 +5928,24 @@ read). Both kinds measured in play had none, and neither was heard to speak: the
 and free to speak through EldenNet, with the guard above. What stays open is the great foes and those the player calls
 to a great fight: (a) for the 66 rows of great foes and the 17 called bodies whose record holds no talk, and the one bar for
 the ten kinds that have one; (b) each kind measured in play first; (c) as (a), and the ten that speak stay held.
+
+**Decision.** No. Asked whether great foes and summoned allies with no voice lines in the game's data may speak through
+EldenNet, the owner said no, and gave the reason: nobody gets an invented voice yet.
+
+1. A great foe that the game never voices speaks no line of ours, as O217 has it since 2026-12-11. The same goes from now
+   on for one the player calls to a fight and whom the game never voices.
+2. The great foes that do have a voice stay held, each kind until its lines have been told in play (DESIGN §9.4). No play is
+   asked for it now.
+3. Nothing had to change: no great foe without a voice and no called one speaks in any build so far.
+
+**Owner's words.** "no, we don't invent voice sample yet"
+
+**What the question got wrong.** It put two facts as one. A body with no talk of its own may be a person whom the game does
+voice elsewhere: all seventeen called bodies counted above are such people, met and heard on their roads. The owner's reason
+doesn't reach them, but their "no" was given to a question that named them, so they stay held until it is asked again in
+plain words. And O217 had answered the half about the great foes already.
+
+**Not touched.** The common fighters' written lines (O42, O166, O250): the question named great foes and allies alone.
 
 ## O250
 
