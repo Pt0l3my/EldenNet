@@ -775,7 +775,8 @@ class Runner {
       switch (c.kind) {
         case core::Commit::Kind::PlayerSaid:
           run_.turns.push_back(
-              EvalTurn{c.text, "", 0, false, false, false, 0, 0, std::nullopt, {}, {}, flags_name_, {}, std::nullopt});
+              EvalTurn{c.text, "", 0, false, false, false, 0, 0, std::nullopt, {}, {}, flags_name_, {}, std::nullopt,
+                       {}});
           said_at_.push_back(c.at);
           break;
         case core::Commit::Kind::NpcSaid:
@@ -816,6 +817,12 @@ class Runner {
         for (const proto::Message& m : chat->messages) last_prompt_ += m.joined() + "\n";
         if (!run_.turns.empty() && run_.turns.back().prompt.empty()) {
           run_.turns.back().prompt = chat->messages;
+          for (const core::CallNote& n : o.calls) {  // the lines of the talk given last, as many as its call says it holds
+            if (n.what != core::CallNote::What::Sent || n.request != r.id || n.text.empty()) continue;
+            for (const core::GameLine& l : ahead_) {
+              if (n.text.find(core::Passage{{l}}.text()) != std::string::npos) run_.turns.back().passage.push_back(l);
+            }
+          }
           if (!tap_->renders().empty()) run_.turns.back().render = tap_->renders().back();
         }
       }
@@ -989,6 +996,7 @@ class Runner {
         talk_until_.reset();
         return;
       case EvalStep::Kind::GameLines:
+        ahead_ = st.ahead;
         feed(core::CoreInput{core::CoreInput::GameLines{kPartner, st.ahead}});
         return;
       case EvalStep::Kind::Strike: {  // never to the death; the dead take no more blows
@@ -1218,6 +1226,7 @@ class Runner {
   std::optional<Mono> talk_until_;      // a native talk with the partner until then
   std::optional<std::pair<std::uint64_t, std::size_t>> strike_;  // the snapshot the Tarnished's blow lands on, and on whom
   std::size_t told_ = 0;  // the game's own lines that replies told
+  std::vector<core::GameLine> ahead_;  // the step `game_lines`' newest
   std::uint32_t partner_hp_ = 100;
   std::uint32_t player_hp_ = 420;
   std::optional<std::pair<std::uint64_t, std::size_t>> hurt_;  // the snapshot an extra's blow lands on the Tarnished

@@ -211,6 +211,9 @@ class StorePath {
   // and again when one ends, so its tail is the newest; null until the store answers.
   void want_bundle(const std::string& persona);
   [[nodiscard]] const MemoryBundle* bundle(std::string_view persona) const;
+  // The mark of a line of the game's own that was told (memory.hpp's MemoryBundle::told), under the playthrough's own
+  // key; none while no playthrough is open.
+  [[nodiscard]] std::optional<std::uint32_t> line_mark(std::uint32_t line) const;
   [[nodiscard]] const std::map<std::string, MemoryBundle, std::less<>>& bundles() const noexcept { return bundles_; }
 
   // The memory jobs (MEM §3.1, §3.2): this journey's open jobs as the store last answered them. A conversation's end

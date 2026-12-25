@@ -964,6 +964,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                      let_go(f.persona, out);
                      ++forgets_;
                      forgot_[f.persona] = pt;  // the motive's record starts again from here (speak.hpp)
+                     game_talk_.told.clear();  // what the file no longer knows, this session doesn't either
                    }
                  },
                  [&](CoreInput::Picture& p) { (void)store_.picture(p.journey, p.event, p.width, p.height); },

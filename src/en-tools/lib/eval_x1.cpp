@@ -51,6 +51,38 @@ bool jobrunner_id(std::string_view s) {
 
 }  // namespace
 
+std::size_t shared_run(std::string_view a, std::string_view b) {
+  const auto words = [](std::string_view s) {
+    std::vector<std::string> out(1);
+    for (std::size_t i = 0; i < s.size(); ++i) {
+      const char c = s[i];
+      const auto u = static_cast<unsigned char>(c);
+      if (s.substr(i, 3) == "\xE2\x80\x93" || s.substr(i, 3) == "\xE2\x80\x94") {  // a dash parts two words
+        if (!out.back().empty()) out.emplace_back();
+        i += 2;
+      } else if ((u >= '0' && u <= '9') || (u >= 'a' && u <= 'z')) {
+        out.back() += c;
+      } else if (u >= 'A' && u <= 'Z') {
+        out.back() += static_cast<char>(u + ('a' - 'A'));
+      } else if (u != '\'' && u < 0x80 && !out.back().empty()) {  // an apostrophe, straight or curly, parts no word
+        out.emplace_back();
+      }
+    }
+    if (out.back().empty()) out.pop_back();
+    return out;
+  };
+  const std::vector<std::string> x = words(a), y = words(b);
+  std::size_t best = 0;
+  std::vector<std::size_t> run(y.size() + 1, 0);  // of the runs that end at x's word, by y's
+  for (const std::string& w : x) {
+    for (std::size_t j = y.size(); j > 0; --j) {
+      run[j] = w == y[j - 1] ? run[j - 1] + 1 : 0;
+      best = std::max(best, run[j]);
+    }
+  }
+  return best;
+}
+
 bool same_words(std::string_view a, std::string_view b) {
   const auto next = [](std::string_view& s) {
     while (!s.empty() && (s.front() == ' ' || s.front() == '\n' || s.front() == '\t')) s.remove_prefix(1);
@@ -293,6 +325,7 @@ proto::Expected<std::vector<X1Item>, std::string> build_x1_items(const X1Set& se
         item.messages = llm::render_messages(t.prompt, llm::CacheMarks::None);
         item.context = run->attempts[*first].context;
         item.topics = run->topics;
+        item.passage = t.passage;
         if (auto e = add(std::move(item), ti + 1)) return proto::Unexpected{std::move(*e)};
       }
       for (std::size_t ui = 0; unasked && ui < run->unasked.size(); ++ui) {
@@ -856,6 +889,11 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
     if (l.ok && !l.reply.empty() && !m.silent) {
       m.pass = run_speech(tap, it->second->context, l.reply);
       m.shown_contract_breaks = shown_breaks(m.pass.shown);
+      if (const core::Passage p{it->second->passage}; !p.lines.empty()) {
+        const std::string said_shown = joined(m.pass.shown);
+        m.told = core::GameTelling().replied(p, said_shown).size();
+        m.copied = shared_run(said_shown, p.text()) >= kCopiedWords;
+      }
       for (const core::Safety level : set.levels) {
         ReplyContext at_level = it->second->context;
         at_level.safety = level;
@@ -1018,6 +1056,24 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
       mj["unasked"] = std::move(uj);
     }
     if (!set.levels.empty()) mj["levels"] = model_levels.to_json();
+    // The replies that had lines of the game's own to tell (proposal 0017 §5): told whole, their first lines alone, or
+    // none; and those that say kCopiedWords of them on end, which is not in their own words.
+    std::size_t telling = 0, whole = 0, part = 0, copied = 0;
+    for (const X1Measured* m : mine) {
+      const std::size_t lines = m->item->passage.size();
+      if (lines == 0 || m->pass.shown.empty()) continue;
+      ++telling;
+      whole += m->told == lines ? 1 : 0;
+      part += m->told > 0 && m->told < lines ? 1 : 0;
+      copied += m->copied ? 1 : 0;
+    }
+    if (telling > 0) {
+      mj["told"] = {{"replies", telling},
+                    {"whole", whole},
+                    {"first_lines", part},
+                    {"none", telling - whole - part},
+                    {"word_for_word", copied}};
+    }
     printed << "  model " << mi + 1 << ": " << server << " / " << model << ": " << mine.size() << " runs; C10 "
             << (met ? "met" : "not met") << (c10.n == expected ? "" : " so far") << " (within the cap "
             << static_cast<int>(std::round(within * 100)) << "%, archaic "
@@ -1026,6 +1082,10 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
             << " test-question replies to score\n";
     if (!by_arm.empty()) {
       printed << "    said unasked: " << by_arm << "; " << unasked_replies << " replies to read\n";
+    }
+    if (telling > 0) {
+      printed << "    the game's own lines: told whole in " << whole << ", the first of them in " << part << " and none in "
+              << telling - whole - part << " of " << telling << " replies; word for word in " << copied << "\n";
     }
     if (!set.levels.empty()) {
       printed << "    levels:";
@@ -1087,6 +1147,11 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
     r["words_max"] = i.context.words_max;
     r["model_words"] = m->pass.model_words;
     r["cut_by_pager"] = m->pass.cut_by_pager;
+    if (!i.passage.empty()) {
+      r["told"] = m->told;
+      r["told_of"] = i.passage.size();
+      r["word_for_word"] = m->copied;
+    }
     r["stopped"] = m->pass.stopped ? action_name(*m->pass.stopped) : "none";
     r["hit"] = m->pass.hit ? hard_name(idx(*m->pass.hit)) : "none";
     if (!set.levels.empty()) {

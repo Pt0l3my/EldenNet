@@ -249,6 +249,7 @@ struct Active {
   // The game's own lines in this talk (proposal 0017): what was given and told, and the last reply given some, with
   // its words as they came on screen.
   GameTelling telling;
+  std::vector<std::uint32_t> told_lines;
   struct Given {
     proto::ReplyId reply = 0;
     Passage passage;
@@ -861,7 +862,8 @@ struct Conversation::Impl {
     conv->shown_lines.push_back(line);
   }
 
-  // MEM §12.7: what the Tarnished had on them, for the next talk's block 9, then, for the memory job,
+  // MEM §12.7: what the Tarnished had on them, for the next talk's block 9, what the two have talked through and which
+  // of the game's own lines were told, both of all their talks so far, then, for the memory job,
   // the world items by id (with their certainty, and a cue mark), then the "just now" lines, within the
   // column's 4,096 bytes.
   [[nodiscard]] std::string shown_context_json() const {
@@ -876,6 +878,19 @@ struct Conversation::Impl {
     std::vector<std::string> settled = before != nullptr ? before->settled : std::vector<std::string>();
     settle(settled, conv->settled);
     if (!settled.empty()) a.push_back(nlohmann::json{{"talked", settled}});
+    if (std::vector<std::uint32_t> marks = told_before(); !marks.empty() || !conv->told_lines.empty()) {
+      for (const std::uint32_t line : conv->told_lines) {
+        if (const auto mark = in->world.store != nullptr ? in->world.store->line_mark(line) : std::nullopt) {
+          std::erase(marks, *mark);
+          marks.push_back(*mark);
+        }
+      }
+      nlohmann::json told = nlohmann::json::array();
+      for (std::size_t i = marks.size() > kToldKept ? marks.size() - kToldKept : 0; i < marks.size(); ++i) {
+        told.push_back(told_mark_text(marks[i]));
+      }
+      if (!told.empty()) a.push_back(nlohmann::json{{"told", std::move(told)}});
+    }
     for (const auto& [item, certainty] : conv->shown_items) {
       nlohmann::json e = {{"item", item}, {"certainty", certainty}};
       if (std::find(conv->cued_items.begin(), conv->cued_items.end(), item) != conv->cued_items.end()) e["cue"] = true;
@@ -1707,7 +1722,8 @@ struct Conversation::Impl {
     r.request = next_request++;
     r.live = true;
     proto::ChatRequest request = dialogue_request(std::move(*rendered));
-    out->calls.push_back(CallNote{CallNote::What::Sent, r.request, conv->id, r.id, request.slot, conv->name, {}});
+    out->calls.push_back(CallNote{CallNote::What::Sent, r.request, conv->id, r.id, request.slot, conv->name,
+                                  r.passage ? r.passage->text() : std::string()});
     for (const NameReading& n : known.asked.read) {
       out->calls.push_back(CallNote{CallNote::What::NameRead, r.request, conv->id, r.id, {}, {}, n.typed, n.name});
     }
@@ -1852,7 +1868,14 @@ struct Conversation::Impl {
     if (!conv->given) return;
     const std::vector<std::uint32_t> ids = conv->telling.replied(conv->given->passage, conv->given->said);
     out->told.insert(out->told.end(), ids.begin(), ids.end());
+    conv->told_lines.insert(conv->told_lines.end(), ids.begin(), ids.end());
     conv->given.reset();
+  }
+
+  // The marks of the game's own lines told in the talks before this one (memory.hpp).
+  [[nodiscard]] std::vector<std::uint32_t> told_before() const {
+    const MemoryBundle* b = in->world.store != nullptr ? in->world.store->bundle(conv->persona_id) : nullptr;
+    return b != nullptr ? b->told : std::vector<std::uint32_t>();
   }
 
   // The game's own lines for a reply to tell: the partner's next passage, if they hold a talk of the game's own whose
@@ -1861,7 +1884,14 @@ struct Conversation::Impl {
     told();
     const GameTalk* talk = in->world.game_talk;
     if (talk == nullptr || conv->handle.raw == 0 || talk->body != conv->handle) return std::nullopt;
-    conv->telling.ahead(talk->ahead, talk->told);
+    std::vector<std::uint32_t> before = talk->told;
+    if (const std::vector<std::uint32_t> marks = told_before(); !marks.empty()) {
+      for (const GameLine& l : talk->ahead) {
+        const std::optional<std::uint32_t> mark = in->world.store->line_mark(l.id);
+        if (mark && std::find(marks.begin(), marks.end(), *mark) != marks.end()) before.push_back(l.id);
+      }
+    }
+    conv->telling.ahead(talk->ahead, before);
     std::optional<Passage> p = conv->telling.give();
     if (p) conv->given = Active::Given{reply, *p, {}};
     return p;

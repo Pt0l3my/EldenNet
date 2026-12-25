@@ -12,7 +12,8 @@
 //   these files'.
 // - **Masked** as on the page (PV5): each configured key's value by the DLL's scrub, a model id shaped like a path, and
 //   every word shaped like a path, a local address or a SteamID. Never a header, a base URL or a server's own message:
-//   none is taken. The Tarnished's name stays where a message holds it, as on the page.
+//   none is taken. The Tarnished's name stays where a message holds it, as on the page. The game's own lines that a prompt
+//   carries (proposal 0017) are left out, where the page shows them: the files are for sharing.
 // - **They go nowhere by themselves**: no report, page or stream reads them. Each start of the game begins them anew and
 //   keeps the last time's beside them (<name>.1.log), one file past kCallFileBytes is moved aside likewise, and a forget
 //   deletes them all, for what they hold can't be told apart by person.
@@ -32,6 +33,10 @@ enum class CallFile : std::uint8_t { Requests, Replies };
 inline constexpr std::array<std::string_view, 2> kCallFileNames = {"requests", "replies"};  // each `.log`
 inline constexpr std::uint64_t kCallFileBytes = 32u << 20;    // one file's size before it is moved aside
 inline constexpr std::size_t kCallFileWaiting = 16u << 20;    // bytes waiting for the log's thread; past it, left out
+
+// What stands in requests.log for the game's own lines that a prompt carries, to be told in the person's own words
+// (proposal 0017): the files are for sharing, and hold no text of the game's.
+inline constexpr std::string_view kGameLinesLeftOut = "[a line of the game's own, left out]";
 
 // Takes each configured key's value out of a text (the DLL's).
 using CallScrub = std::function<std::string(std::string_view)>;

@@ -324,6 +324,54 @@ TEST_CASE("x1: a results file past its bounds is refused whole, by number") {
   CHECK(lines.lines.empty());
 }
 
+TEST_CASE("x1: the replies with lines of the game's own to tell: whole, in part, not at all, word for word (0017)") {
+  CHECK(shared_run("Take the reeds, and go by day.", "He said: take the reeds and GO, by night.") == 6);
+  CHECK(shared_run("It isn\xE2\x80\x99t far\xE2\x80\x94go.", "it isn't far. Go!") == 4);
+  CHECK(shared_run("", "a word") == 0);
+  CHECK(shared_run("...", "...") == 0);
+
+  const std::filesystem::path folder = kX1.parent_path() / "told";
+  const auto toml = read_file((folder / "told.toml").string(), 256 * 1024);
+  REQUIRE(toml.has_value());
+  const auto set = parse_x1_set(*toml, folder);
+  REQUIRE(set.has_value());
+  const auto items = build_x1_items(*set);
+  REQUIRE(items.has_value());
+  REQUIRE(items->size() == 60);
+  for (const X1Item& i : *items) CHECK_FALSE(i.passage.empty());
+  const auto trader = std::find_if(items->begin(), items->end(), [](const X1Item& i) {
+    return i.persona == "kale" && i.passage.front().text.find("Harrow Ford") != std::string::npos;
+  });
+  REQUIRE(trader != items->end());
+  REQUIRE(trader->passage.size() == 3);
+  const std::string whole = "Harrow Ford has lost its bridge to the flood, so cross among the reeds, and in daylight, by day.";
+  const std::string first = "That old bridge at Harrow Ford is down.";
+  const std::string none = "I sleep when the road lets me.";
+  const std::string text = *read_file((kX1 / "sample-results.jsonl").string(), kResultsFileMax);
+  const nlohmann::json line = nlohmann::json::parse(text.substr(0, text.find('\n')));
+  std::string lines;
+  int run = 0;
+  for (const std::string& reply : {whole, first, none}) {
+    nlohmann::json l = line;
+    l["id"] = trader->id;
+    l["run"] = ++run;
+    l["reply"] = reply;
+    lines += l.dump() + "\n";
+  }
+  X1Import import;
+  read_jobrunner_results(lines, 1, *items, import);
+  REQUIRE(import.lines.size() == 3);
+  auto tap = builtin_speech_tap();
+  REQUIRE(tap.has_value());
+  const X1Outputs out = x1_measure(*set, *items, import, **tap);
+  REQUIRE(out.summary["models"].size() == 1);
+  CHECK(out.summary["models"][0]["told"] ==
+        nlohmann::json{{"replies", 3}, {"whole", 1}, {"first_lines", 1}, {"none", 1}, {"word_for_word", 0}});
+  CHECK(out.report["results"][0]["told_of"] == 3);
+  CHECK(out.printed.find("told whole in 1, the first of them in 1 and none in 1 of 3 replies") != std::string::npos);
+  CHECK(out.summary.dump().find("Harrow") == std::string::npos);  // no line of a talk in the summary
+}
+
 TEST_CASE("x1: a set's levels: each reply read at faithful and gentle, its hard hits counted per level (O208)") {
   const std::string runs =
       "[[run]]\npack = \"p\"\ncode = \"v\"\nkind = \"voice\"\nscenario = \"a.toml\"\narms = [\"positive\"]\n";

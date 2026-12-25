@@ -118,6 +118,53 @@ TEST_CASE("a whole session: boot, the world, the talk key, a line, a reply shown
   CHECK(s.core.log().events().back().reason == EndReason::Travel);
 }
 
+TEST_CASE("the game's own lines ahead of a talk: carried by the reply's call, and told by the reply (proposal 0017)") {
+  Session s;
+  REQUIRE(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
+  (void)s.feed(in(data_ready()));
+  (void)s.feed(CoreInput{proto::NetHealth{true}});
+  (void)s.feed(in(playthrough_ready()));
+  s.world(30);
+  (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  const std::vector<GameLine> ahead = {{41, "The ford at Harrow is drowned."}, {42, "Take the reeds,\nand go by day."}};
+  proto::ChrHandle body{0x500};
+  std::string carried = "The ford at Harrow is drowned. Take the reeds, and go by day.";
+  std::vector<std::uint32_t> told = {41, 42};
+  SUBCASE("the partner's own") {}
+  SUBCASE("another's") {
+    body = proto::ChrHandle{0x501};
+    carried.clear();
+    told.clear();
+  }
+  (void)s.feed(CoreInput{CoreInput::GameLines{body, ahead}});
+  Outputs o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"Is the lamp yours?"}}});
+  REQUIRE(o.requests.size() == 1);
+  CallRecord calls;
+  for (const CallNote& n : o.calls) calls.note(n, 1000);
+  const proto::RequestId id = o.requests[0].id;
+  CHECK(calls.game_words(id) == carried);  // for the files to leave out
+  CHECK(calls.game_words(id + 1).empty());
+  proto::LlmEvent d;
+  d.kind = proto::EventKind::Delta;
+  d.id = id;
+  d.text = "The ford at Harrow is drowned, so take the reeds by day. ";
+  std::vector<std::uint32_t> heard;
+  const auto hear = [&heard](const Outputs& out) {
+    heard.insert(heard.end(), out.told_lines.begin(), out.told_lines.end());
+  };
+  hear(s.feed(CoreInput{d}));
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = id;
+  e.chat = proto::ChatResult{};
+  hear(s.feed(CoreInput{e}));
+  for (int i = 0; i < 40; ++i) {
+    s.world(1);
+    hear(s.last);
+  }
+  CHECK(heard == told);
+}
+
 TEST_CASE("a snapshot taken a moment before the key press it follows ends no talk") {
   Session s;
   CHECK(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
