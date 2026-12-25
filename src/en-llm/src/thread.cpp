@@ -72,7 +72,7 @@ StackThread::StackThread(en::proto::Component component, std::size_t stack_size,
   const std::uintptr_t thread =
       _beginthreadex(nullptr, size, &thread_entry, start.get(), STACK_SIZE_PARAM_IS_A_RESERVATION, nullptr);
   if (thread == 0) throw std::system_error(errno, std::generic_category(), "a thread could not be started");
-  start.release();  // the thread owns it now
+  (void)start.release();  // the thread owns it now
   // SAFETY: _beginthreadex answers the new thread's HANDLE as an integer; this turns it back into the handle it is.
   handle_ = reinterpret_cast<void*>(thread);
 #else
@@ -87,7 +87,7 @@ StackThread::StackThread(en::proto::Component component, std::size_t stack_size,
   if (rc == 0) rc = pthread_create(&thread_, &attr, &thread_entry, start.get());
   pthread_attr_destroy(&attr);
   if (rc != 0) throw std::system_error(rc, std::generic_category(), "a thread could not be started");
-  start.release();  // the thread owns it now
+  (void)start.release();  // the thread owns it now
   joinable_ = true;
 #endif
 }

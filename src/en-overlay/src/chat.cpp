@@ -306,6 +306,7 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
   s->on_present_cap_ = api.has_cap(GRACEUI_CAP_ON_PRESENT) && GRACEUI_API1_COVERS(t, set_on_present);
   // ABI 1.19 (D374): the pointer's start, the holder's wants changed in place and the pointer's shape (proposal 0012
   // §3.7); without them the box takes the keyboard and the pad alone, as before.
+  // NOLINTNEXTLINE(misc-redundant-expression): the macro looks for the table each time
   s->pointer_cap_ = api.has_cap(GRACEUI_CAP_POINTER) && GRACEUI_API1_COVERS(t, set_input_wants) &&
                     GRACEUI_API1_COVERS(t, set_pointer_shape);
   // ABI 1.20 (D375): the sheet's last line opens the box's settings' page in GraceUI's menu (§3.6); without it the line

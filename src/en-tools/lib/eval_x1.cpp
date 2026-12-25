@@ -827,7 +827,7 @@ std::uint32_t shown_breaks(const std::vector<std::string>& shown) {
     bool bad = s.find_first_of("*_#<>[]{}`|~\n\r\t") != std::string::npos;
     if (i == 0) {
       const std::size_t colon = s.find(": ");
-      if (colon != std::string::npos && colon <= 26 && s.substr(0, colon).find_first_of(".,;!?") == std::string::npos &&
+      if (colon <= 26 && s.substr(0, colon).find_first_of(".,;!?") == std::string::npos &&
           words_of(s.substr(0, colon)) <= 3) {
         bad = true;
       }

@@ -7,9 +7,10 @@
                                         file, and what they say is to be read, for a caller holds most of it
     tidy.py --build DIR PLACE...        the sources whose path holds one of these
 
-DIR is a tree configured with clang++ and CMAKE_EXPORT_COMPILE_COMMANDS on; it need not be built but for what the
-build makes itself (the generated sources). The Windows-only sources are not in a Linux tree: clang-cl's warnings, all
-of them errors, are what holds those. Exit: 0 nothing found, 1 something, 2 usage.
+DIR is a tree configured with clang and -DCMAKE_EXPORT_COMPILE_COMMANDS=ON; it need not be built. The clang-cl tree
+(cmake/clang-cl-xwin.cmake) holds every source of what we ship, the Windows-only ones too; a Linux tree (clang++) adds
+the Linux sides. The check does not see a throw inside the C++ library's own binary, such as std::string's length_error.
+Exit: 0 nothing found, 1 something, 2 usage.
 """
 import argparse
 import concurrent.futures

@@ -1342,16 +1342,20 @@ void overlay_served(Shell& s, std::uint64_t now) noexcept {
 
 void overlay_stop(Shell& s, std::uint64_t now) noexcept {
   devkit_stop(now);
-  if (g_space != nullptr && g_space->unwritten) {
+  // Two guards: whatever becomes of the last write, GraceUI is told that nothing is served any more.
+  en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    if (g_space == nullptr || !g_space->unwritten) return;
     g_space->changed_ms = 0;  // written now, without the quiet wait
     flush_settings(*g_space, now);
-  }
-  OverlayLink* link = s.overlay.load(std::memory_order_acquire);
-  if (link == nullptr || link->lost) return;
-  const GraceUiStatus st = link->overlay->stop_serving();
-  link->lost = true;
-  link->served_ms = 0;  // and the next look says that nothing is served
-  log(Line("served").word("what", "stopped").num("status", st), st == GRACEUI_OK ? LogLevel::Info : LogLevel::Warn);
+  });
+  en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    OverlayLink* link = s.overlay.load(std::memory_order_acquire);
+    if (link == nullptr || link->lost) return;
+    const GraceUiStatus st = link->overlay->stop_serving();
+    link->lost = true;
+    link->served_ms = 0;  // and the next look says that nothing is served
+    log(Line("served").word("what", "stopped").num("status", st), st == GRACEUI_OK ? LogLevel::Info : LogLevel::Warn);
+  });
 }
 
 HANDLE overlay_wake(Shell& s) noexcept {
