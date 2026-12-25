@@ -137,3 +137,22 @@ in play.
 2. A word on section 2: the changes of wording for the Dung Eater and Bernahl, the stage in Farum Azula, and the bound
    row for Iji can be had now. The rest have their steps since Quarry's answer, in section 4.
 3. Section 3 to the owner, as a choice.
+
+## 6. What was written, 2026-12-25
+
+By the Engine's yes (K791, K793), in feat/lore:
+
+| Who | What | Read from |
+|---|---|---|
+| Melina | takes her leave at the talk, not at the city's gate; her plea about the flame holds from the capital on | `melina.parted` |
+| Rogier, Nepheli | at the Hold only once the game has put them there (Quarry 69) | two new steps, 3907 and 4226 |
+| the Dung Eater | one road, true of the shade in the Hold and of the body in its cell | as before |
+| Bernahl | the hunt in the capital named; `invades` in Farum Azula, without a talk; `dead` | 13002181, 13000180 |
+| Edgar | `revenger` by the shack, without a talk; `dead` | 3409, 1033440180 |
+| Boc | `at_queens_door`, with a line of his own | 3949 |
+| Sellen | `at_the_library`, between the new body and her end | 3467 |
+| Iji | his second body bound | 46040120 |
+
+Not written: Jerren before the library. He can still stand over the body at the Witchbane Ruins at that hour, since the
+choice waits for none of his own numbers (Quarry 70, y1.119). A stage that moves him then would shut the player's talk
+with him there. What ends his time at the ruins is asked in en-0106.
