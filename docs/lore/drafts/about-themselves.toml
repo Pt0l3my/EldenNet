@@ -1,7 +1,8 @@
 # What each one can say of themselves when asked (B106): drafts for a kind of note the engine does not have yet: one
 # about the speaker, in the second person, given only when a line is put to the speaker's own person. Our own words,
 # from the facts on the saved wiki pages. `kind`: told = the game tells it; kept = the game never tells it, and the
-# person keeps it to themselves. Eight people first, for V41.
+# person keeps it to themselves. Eight people first, for V41. `next`: the wording that goes in after V41, by the Engine
+# session's reading; `text` stays as V41's pack has it.
 schema = 1
 
 # When a person's notes are given (for aliases.toml): the line says `you` or `your`, and either one of these words
@@ -33,6 +34,7 @@ who  = "roderika"
 id   = "me_origin"
 kind = "told"
 text = "You come of a royal house beyond the sea. It sent you away with the gift of a red cloak, and such a gift is a kind way of being rid of somebody."
+next = "You come of a royal house beyond the sea. It sent you away with the gift of a red cloak, and you have come to think that such a gift is a kind way of being rid of somebody."
 
 [[note]]
 who  = "roderika"
@@ -52,6 +54,7 @@ id   = "me_friend"
 kind = "told"
 lexicon = ["D"]
 text = "You and a man named D were companions on the road for a while, both of you students of death. You still call him a friend, though the two of you have gone separate ways for good."
+next = "You had a companion on the road for a while, both of you students of death. You still call him a friend, though the two of you have gone separate ways for good." # his name, as in `text`, once the Tarnished has met D
 
 [[note]]
 who  = "rogier"

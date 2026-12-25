@@ -46,4 +46,9 @@ than you care to say" (Hewg) had no source and is out.
 **For the second reader.** Is it right that Roderika knows what a red cloak means? The game says it of such cloaks, not
 she. Rogier names D at the first meeting; in the game he does so once the Tarnished has met D.
 
+**Read by the Engine session (K831, the same day).** The rule is agreed, with both lists in `aliases.toml`, and one
+bound: these notes come last of what a turn is given, so that they never push out something the line named. Roderika
+only suspects what the gift means. Rogier speaks of a friend and companion without the name until the Tarnished has met
+D. Both wordings are in the drafts as `next`; V41's pack keeps the first ones, since it was out already.
+
 **Next.** If V41 bears it out, the same for the other 35.
