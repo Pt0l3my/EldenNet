@@ -75,10 +75,11 @@ void put_error(ordered& e, pr::ErrorClass error, int http_status) {
 
 }  // namespace
 
-std::string request_entry(const core::CallRecord& calls, const CallScrub& scrub, std::string_view when,
-                          std::uint64_t at_ms, pr::RequestId id, std::size_t attempt, const pr::AttemptInfo& info,
-                          std::string_view body) {
+std::string request_entry(const core::CallRecord& calls, const CallScrub& scrub, std::string_view version,
+                          std::string_view when, std::uint64_t at_ms, pr::RequestId id, std::size_t attempt,
+                          const pr::AttemptInfo& info, std::string_view body) {
   ordered e;
+  e["eldennet"] = version;
   e["request"] = id;
   e["attempt"] = attempt + 1;
   e["t"] = at_ms;
@@ -101,10 +102,11 @@ std::string request_entry(const core::CallRecord& calls, const CallScrub& scrub,
   return entry(when, e);
 }
 
-std::string reply_entry(const core::CallRecord& calls, const CallScrub& scrub, std::string_view when,
-                        std::uint64_t at_ms, const pr::LlmEvent& ev) {
+std::string reply_entry(const core::CallRecord& calls, const CallScrub& scrub, std::string_view version,
+                        std::string_view when, std::uint64_t at_ms, const pr::LlmEvent& ev) {
   if (ev.kind != pr::EventKind::Ended || (!ev.chat && !ev.pick)) return {};
   ordered e;
+  e["eldennet"] = version;
   e["request"] = ev.id;
   e["t"] = at_ms;
   name_call(calls, ev.id, e);

@@ -8,8 +8,8 @@
 
 == hewg @ fresh
 self - - s0 text chain
-    Of the chain you say only that you are held to this forge to serve the Tarnished who come, and that none of them put
-    it on you.
+    Of the chain you say only that you are held to this forge to serve the Tarnished who come. None of them put it on
+    you: it was on you before any of them came.
 known topic rumour s0 text lore.beasts.horrors.star_beasts
     Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
     them without a touch.

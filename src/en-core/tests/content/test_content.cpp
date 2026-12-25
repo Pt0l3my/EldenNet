@@ -505,6 +505,8 @@ allegiance = "the ford and its folk"
 [voice]
 cadence = "Short, quick sentences."
 diction = "River words."
+style = "Short words, a pause, and the river in each of them."
+examples = ["The ford is high.", "Mind the third stone."]
 deflection = "Changes the subject to the weather."
 openers = ["So,"]
 tics = [ { text = "Mark my words.", max_per_conversation = 2 } ]

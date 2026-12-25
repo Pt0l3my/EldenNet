@@ -172,6 +172,59 @@ TEST_CASE("block 11: one tic note at most, the newest spent, and the regeneratio
   CHECK(r->messages.back().joined().find("is spent") == std::string::npos);
 }
 
+TEST_CASE("block 11 lends an opener on one turn in five and a saying on one in eight, once a talk, never both") {
+  std::map<std::string, std::string> t = templates();
+  t["prompts/dialogue/11_task.j2"] =
+      "[ user ]\nAnswer.{% if not empty(lent_opener) %} Open {{ quote(lent_opener) }}.{% endif %}"
+      "{% if not empty(lent_saying) %} Say {{ quote(lent_saying) }}.{% endif %}";
+  const auto prompt = loaded(t);
+  Ctx ctx;
+  ctx.rec["voice"]["openers"] = json::array({"Ah", "Hm"});
+  const auto task = [&](const DialogueContext& c) {
+    auto r = prompt->render(c);
+    if (!r) FAIL(r.error().detail);
+    return r->messages.back().joined();
+  };
+  const auto has = [](const std::string& text, const char* what) { return text.find(what) != std::string::npos; };
+  int opened = 0, said = 0, ah = 0;
+  for (std::uint32_t talk = 0; talk < 40; ++talk) {
+    ctx.history.clear();
+    for (int turn = 0; turn < 10; ++turn) {
+      DialogueContext c = ctx.context();
+      c.talk = talk;
+      const std::string text = task(c);
+      const bool o = has(text, "Open "), s = has(text, "Say ");
+      CHECK_FALSE((o && s));
+      opened += o ? 1 : 0;
+      said += s ? 1 : 0;
+      ah += has(text, "Open \"Ah\"") ? 1 : 0;
+      ctx.history.push_back({Turn::Who::Tarnished, "And then?"});
+      ctx.history.push_back({Turn::Who::Persona, "Then the tide."});
+    }
+  }
+  CHECK(opened == 80);  // of 400 turns
+  CHECK(ah > 20);
+  CHECK(ah < 60);  // both have their turns
+  CHECK(said >= 30);
+  CHECK(said <= 50);
+
+  // Not where one was just used, not the one used last, no saying once one was said, and none for a line of its own.
+  ctx.history.clear();
+  DialogueContext c = ctx.context();
+  c.talk = 3;  // 3 * 3 % 5 == 4: the first reply is lent one
+  REQUIRE(has(task(c), "Open \"Hm\""));
+  c.tally.opener = 1;
+  c.tally.since_opener = 1;
+  CHECK_FALSE(has(task(c), "Open "));
+  c.tally.since_opener = 2;
+  CHECK(has(task(c), "Open \"Ah\""));
+  c = ctx.context();
+  c.talk = 11;  // 11 * 5 % 8 == 7, 11 * 3 % 5 == 3: a saying
+  REQUIRE(has(task(c), "Say "));
+  c.tally.tics = {0, 1, 0};
+  CHECK_FALSE(has(task(c), "Say "));
+}
+
 TEST_CASE("block_tokens: one block's estimate, rendered alone; the cap table's sum") {
   const auto prompt = loaded();
   const Ctx ctx;

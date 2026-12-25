@@ -50,6 +50,7 @@ bool* feature(core::Features& f, std::string_view key) noexcept {
   if (key == "in_doll") return &f.in_doll;
   if (key == "in_ashes") return &f.in_ashes;
   if (key == "in_stone") return &f.in_stone;
+  if (key == "fight_lines") return &f.fight_lines;
   return nullptr;
 }
 
@@ -601,7 +602,7 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
   core::Behaviour held = b;
   std::vector<std::string> keys;
   for (const char* k : {"chat", "barks", "speak_up", "callout", "memory", "labels", "npc_to_npc", "self_awareness",
-                        "status_awareness", "light_check", "at_graces", "in_doll", "in_ashes", "in_stone"}) {
+                         "status_awareness", "light_check", "at_graces", "in_doll", "in_ashes", "in_stone", "fight_lines"}) {
     keys.push_back(std::string("features.") + k);
   }
   for (const char* k : {"range.talk_m", "range.hear_m", "range.fight_m", "pacing.gap_s", "pacing.group_gap_s",

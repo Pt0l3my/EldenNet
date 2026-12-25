@@ -55,6 +55,9 @@ struct Features {
   bool in_doll = true;
   bool in_ashes = true;
   bool in_stone = true;
+  // A fighter's line as the fight goes, one call for one line (O262; fight_lines.hpp). Off: its written lines, and those
+  // written ahead.
+  bool fight_lines = true;
 
   friend constexpr bool operator==(const Features&, const Features&) = default;
 };
@@ -177,10 +180,11 @@ struct Autonomy {
   friend constexpr bool operator==(const Autonomy&, const Autonomy&) = default;
 };
 
-// `pools`: generated pool batches per session; 0 turns generated pools off (NPC §9.5, O23). The design gives no upper
-// bound; 600 is ours (impl), ten times the default.
+// `pools`: generated pool batches per session; 0, the default since the owner's word of 2026-12-25 (O262), has none
+// written in quiet moments, and "Write lines now" stands apart from it (NPC §9.5, O23). The design gives no upper bound;
+// 600 is ours (impl).
 struct Pools {
-  std::uint32_t max_jobs_per_session = 60;
+  std::uint32_t max_jobs_per_session = 0;
 
   static constexpr WholeBounds kMaxJobs{0, 600};
 

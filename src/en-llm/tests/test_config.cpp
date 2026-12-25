@@ -110,6 +110,8 @@ TEST_CASE("a preset fills the slots, and providers.toml's [slots] override it") 
   CHECK(dialogue[1].model == "talker-big");
   CHECK(cfg.slot("bark_live").models.at(0).model == "barker");
   CHECK(cfg.slot("bark_pool").models.at(0).model == "pooler");
+  CHECK(cfg.slot("bark_fight").models.at(0).model == "pooler");  // a line as the fight goes is Combat's too (O262)
+  CHECK(cfg.borrowed.at("bark_fight") == "bark_pool");
   CHECK(cfg.slot("memory").models.at(0).model == "memory-override");  // providers.toml wins
   // A preset that names no draft model uses its dialogue model, and no decisions model its bark_live model.
   CHECK(cfg.slot("draft").models.at(0).model == "talker");
@@ -128,6 +130,9 @@ TEST_CASE("every slot has the design's budgets, and unknown slot names fall thro
   CHECK(cfg.slot("bark_live").budget.max_tokens == 32);
   CHECK(cfg.slot("bark_live").budget.total == Millis(3000));
   CHECK(cfg.slot("bark_pool").budget.retries == 1);
+  CHECK(cfg.slot("bark_fight").budget.max_tokens == 40);
+  CHECK(cfg.slot("bark_fight").budget.first_token == Millis(1500));
+  CHECK(cfg.slot("bark_fight").budget.retries == 0);
   CHECK(cfg.slot("memory").budget.retries == 2);
   CHECK(cfg.slot("memory").budget.temperature == doctest::Approx(0.3));
   CHECK(cfg.slot("decisions").budget.max_tokens == 100);

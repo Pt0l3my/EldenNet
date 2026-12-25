@@ -974,7 +974,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                  [&](CoreInput::Prebake&) {
                    // The space refused it unless the pools may run; the core holds it to the same: pools on, no
                    // Pause AI. The cards are this content load's.
-                   if (behaviour_.pools.max_jobs_per_session == 0 || state_.ai_paused || !content_loaded_) return;
+                   if (state_.ai_paused || !content_loaded_) return;
                    (void)pools_.prebake(pool_cards_);
                  },
                  [&](CoreInput::StoreBacklog& b) {
@@ -1516,6 +1516,10 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   in.live.safety = pool.safety;
   in.live.llm = own_llm;
   in.live.heard = &heard_;
+  // NPC §9.5 (O262): a fighter's line as its moment comes, common or named, in place of lines written ahead.
+  in.live.fight = in.live.speech && behaviour_.features.fight_lines;
+  in.live.persona_card = [this](std::size_t persona) { return identity_.persona_card(persona); };
+  in.live.light = pool.light;
   BarkContext ctx;
   ctx.behaviour = &behaviour_;
   ctx.types = identity_.loaded() ? &identity_.types() : nullptr;
@@ -2305,7 +2309,7 @@ void Core::run_pools(Mono at, Outputs& out) {
     pool_state_ = pools_.off() ? S::Unavailable : S::Closed;
   } else if (pools_.off()) {
     pool_state_ = S::Unavailable;
-  } else if (max_jobs == 0) {
+  } else if (max_jobs == 0 && !pools_.prebaking()) {
     pool_state_ = S::Off;
   } else if (!pools_.running().empty()) {
     pool_state_ = S::Preparing;

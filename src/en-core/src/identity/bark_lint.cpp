@@ -24,8 +24,9 @@ constexpr std::array<std::string_view, 24> kBeforeOpens = {
     "i",  "i'm", "i'd",  "i've", "i'll", "you",   "you're", "you've", "your", "my", "we",  "our",
     "us", "the", "they", "they're", "their", "it", "it's",  "its",    "a",    "an", "any", "me"};
 // Rule 8: a friendly greeting (never toward the Tarnished; `greet_npc` greets the speaker's own side).
-constexpr std::array<std::string_view, 8> kGreetings = {"hello",    "greetings",    "welcome",      "well met",
-                                                        "good day", "good morning", "good evening", "hail"};
+constexpr std::array<std::string_view, 10> kGreetings = {
+    "hello",        "greetings",    "welcome", "well met", "good day",
+    "good morning", "good evening", "hail",    "we meet",  "pleasure to"};
 
 template <std::size_t N>
 std::vector<LexiconEntry> entries_of(const std::array<std::string_view, N>& words) {

@@ -114,6 +114,12 @@ struct Field {
     REQUIRE(core.state().phase == Phase::InWorld);
     REQUIRE_FALSE(core.state().dormant);
   }
+  // Fighters say their written lines at once, with no model asked (`features.fight_lines` off).
+  void written() {
+    Behaviour b = core.behaviour();
+    b.features.fight_lines = false;
+    REQUIRE_FALSE(core.set_behaviour(b).has_value());
+  }
   void snaps(int n) {
     for (int i = 0; i < n; ++i) {
       t += 250;
@@ -283,6 +289,7 @@ TEST_CASE("core: a character never drawn since they came near is not there, unti
 TEST_CASE("core barks: a struck soldier's engaged line, in the model, shown, and heard as a K NpcSaid") {
   Field f;
   f.start(camp_content());
+  f.written();
   CHECK(f.core.triggers().rows().size() >= 9);
   f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
   f.snaps(2);
@@ -423,9 +430,43 @@ TEST_CASE("core barks: one recorded as silent whom the game's record names: held
   CHECK(f.spoke.size() == 1);
 }
 
+TEST_CASE("core barks: a struck soldier's line is asked of the model as it happens, one line for one soldier (O262)") {
+  Field f;
+  f.start(camp_content());
+  f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
+  f.chars.push_back(soldier(kOther, {7, 0, 0}, 500));
+  f.snaps(2);
+  const auto asked = [&] {
+    std::vector<proto::LlmRequest> out;
+    for (const proto::LlmRequest& r : f.requests) {
+      const auto* c = std::get_if<proto::ChatRequest>(&r.body);
+      if (c != nullptr && c->slot == proto::kBarkFight) out.push_back(r);
+    }
+    return out;
+  };
+  f.strike(kSoldier, 40);
+  f.snaps(1);
+  REQUIRE(asked().size() == 1);
+  const proto::LlmRequest r = asked()[0];
+  CHECK(f.views.empty());  // its answer first
+  proto::LlmEvent e;
+  e.id = r.id;
+  e.kind = proto::EventKind::Ended;
+  proto::ChatResult said;
+  said.text = "Hold the line there!";
+  e.chat = said;
+  (void)f.feed(CoreInput{e});
+  f.snaps(1);
+  REQUIRE(f.views.size() == 1);
+  CHECK(f.views[0].speaker == proto::ChrHandle{kSoldier});
+  CHECK(f.views[0].text == "Hold the line there!");
+  CHECK(asked().size() == 1);
+}
+
 TEST_CASE("core barks: a filmed scene of the game's: the line that is up goes, and none comes until it is over") {
   Field f;
   f.start(camp_content());
+  f.written();
   f.lens = 0.84f;
   f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
   f.snaps(2);
@@ -461,6 +502,7 @@ TEST_CASE("core barks: floating labels off: the feed's line alone, and no head a
   f.start(camp_content());
   Behaviour b = f.core.behaviour();
   b.features.labels = false;
+  b.features.fight_lines = false;
   REQUIRE_FALSE(f.core.set_behaviour(b).has_value());
   f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
   f.snaps(2);
@@ -991,6 +1033,9 @@ TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, it
   f.keeper = true;  // the Lantern-Keeper at 2 m, for the conversation at the end
   (void)f.feed(CoreInput{CoreInput::Account{0, "none", true}});
   f.start(awake_content());
+  Behaviour ahead = f.core.behaviour();
+  ahead.pools.max_jobs_per_session = 60;  // the player has lines written ahead (O262)
+  REQUIRE_FALSE(f.core.set_behaviour(ahead).has_value());
   const Mono t0 = f.t;
   f.chars.push_back(idler({18, 0, 0}));
   const auto calls = [&] {
@@ -1099,6 +1144,9 @@ TEST_CASE("core barks: a batch on a local model gives way to a line somebody mea
     f.store = &st;
     (void)f.feed(CoreInput{CoreInput::Account{0, "none", true}});
     f.start(awake_content());
+    Behaviour ahead = f.core.behaviour();
+    ahead.pools.max_jobs_per_session = 60;  // the player has lines written ahead (O262)
+    REQUIRE_FALSE(f.core.set_behaviour(ahead).has_value());
     (void)f.feed(CoreInput{proto::NetHealth{true, false, 0, local}});
     f.chars.push_back(idler({18, 0, 0}));
     const auto batches = [&] {
@@ -1131,12 +1179,12 @@ TEST_CASE("core barks: Write lines now: every variant read, its batches at rest 
                          [](const proto::LlmRequest& r) { return r.id >= kPoolRequests; });
   };
   f.snaps(2);
-  CHECK(f.core.pools_view().state == proto::PoolState::Ready);  // no card met yet: nothing wanted
+  CHECK(f.core.pools_view().state == proto::PoolState::Off);  // none in quiet moments (O262); asked for, they come
   // Under Pause AI the core refuses it, as the space does.
   (void)f.feed(CoreInput{CoreInput::Pause{true}});
   (void)f.feed(CoreInput{CoreInput::Prebake{}});
   CHECK_FALSE(f.core.pools().prebaking());
-  CHECK(f.core.pools_view().state == proto::PoolState::Paused);
+  CHECK(f.core.pools_view().state == proto::PoolState::Off);
   (void)f.feed(CoreInput{CoreInput::Pause{false}});
   (void)f.feed(CoreInput{CoreInput::Prebake{}});
   CHECK(f.core.pools().prebaking());

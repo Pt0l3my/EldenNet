@@ -1116,7 +1116,7 @@ void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversat
     for (const llm::SentBody& b : bodies) {
       s.payloads.body(b.id, b.attempt, b.info, b.body);
       post_call_entry(en::shell::CallFile::Requests,
-                      en::shell::request_entry(s.calls, scrub, when, at, b.id, b.attempt, b.info, b.body));
+                      en::shell::request_entry(s.calls, scrub, kVersionLabel, when, at, b.id, b.attempt, b.info, b.body));
     }
     for (const llm::LlmEvent& e : ends) {
       // One that failed, by its class (not one let go on purpose): replies.log has the whole, but may not be to hand.
@@ -1124,7 +1124,8 @@ void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversat
       if (error != llm::ErrorClass::None && error != llm::ErrorClass::Cancelled) {
         log(Line("llm").word("what", "failed").word("error", llm::to_string(error)).num("id", e.id), LogLevel::Warn);
       }
-      post_call_entry(en::shell::CallFile::Replies, en::shell::reply_entry(s.calls, scrub, when, at, e));
+      post_call_entry(en::shell::CallFile::Replies,
+                      en::shell::reply_entry(s.calls, scrub, kVersionLabel, when, at, e));
     }
     s.payloads.sync(s.calls);
     if (st->selftest && !st->selftest->done()) st->selftest->step(*st->service);

@@ -68,11 +68,12 @@ struct Standing {
 // Persona::resolved() gives (content.hpp), and nothing else. The stage's fields are the active stage's, inheritance
 // applied. A field joins the list when a block renders it. What the NPC knows is no field of the record: block 7's
 // knowledge lines and block 3's later truths come from its knowledge file (proposal 0006; `knowledge`, `self_lines`).
-inline constexpr std::array<std::string_view, 28> kRecordFields = {
+inline constexpr std::array<std::string_view, 30> kRecordFields = {
     "register",          "pronouns",          "reply_words_max",     "instructions",   "address_forms",
     "title",             "public.role",       "public.summary",      "public.appearance", "public.what_they_are",
     "private.personality", "private.honesty", "private.claims",      "private.seeks",  "private.ties",
     "private.allegiance",  "private.ground",  "young",
+    "voice.style",       "voice.examples",
     "voice.cadence",     "voice.diction",     "voice.deflection",    "voice.openers",  "voice.tics",
     "stage.identity",    "stage.road",        "stage.where",         "stage.mood",     "stage.gist",
 };
@@ -102,6 +103,9 @@ struct DialogueContext {
   std::optional<HardList> reminder;        // block 11's note after a hard lint hit (§8.4), never the word that hit
   // Part A's additions, each defaulting to what changes nothing:
   LintTally tally;  // the last reply's: block 11's note for each tic at its max_per_conversation (§3.3)
+  // The talk's number: with the replies so far it settles on which turns block 11 lends the persona one of its openers
+  // or sayings (the standing blocks show neither, since a model says what stands there in nearly every reply).
+  std::uint32_t talk = 0;
   // Met where its stage does not stand, a later one not being readable yet (Persona::may_have_left): block 5b gives the
   // stage's road as what it was until lately, and block 7 leaves out where the persona is.
   bool left_its_place = false;

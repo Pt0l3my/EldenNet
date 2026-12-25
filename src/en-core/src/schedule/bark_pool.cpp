@@ -196,6 +196,8 @@ const char* to_string(PoolReject v) noexcept {
     case PoolReject::Meta: return "meta";
     case PoolReject::Duplicate: return "duplicate";
     case PoolReject::NearDuplicate: return "near_duplicate";
+    case PoolReject::SameStart: return "same_start";
+    case PoolReject::QuestionShare: return "question_share";
     case PoolReject::ThirdPerson: return "third_person";
   }
   return "";
@@ -285,7 +287,9 @@ PoolBatch validate_pool_batch(const PoolKey& key, std::span<const std::string> l
     std::size_t index;
     std::string text;
     bool tarnished;
+    bool question;
   };
+  std::set<std::pair<std::string, std::string>> starts;  // the batch's lines' first two words
   std::vector<Kept> kept;
   for (std::size_t i = 0; i < lines.size(); ++i) {
     PoolRejection r{i, PoolReject::Rule, std::nullopt, std::nullopt};
@@ -337,22 +341,36 @@ PoolBatch validate_pool_batch(const PoolKey& key, std::span<const std::string> l
       out.rejected.push_back(r);
       continue;
     }
-    remember(text);
-    kept.push_back(Kept{i, std::move(text), BarkLint::names_tarnished(words)});
-  }
-  // Step 5's share: the lines that name the Tarnished stay while they are at most a quarter of what is kept, so at
-  // most a third as many as the lines that do not; the later ones go.
-  const auto plain = static_cast<std::size_t>(std::count_if(kept.begin(), kept.end(), [](const Kept& k) {
-    return !k.tarnished;
-  }));
-  std::size_t naming = 0;
-  for (Kept& k : kept) {
-    if (k.tarnished && !checks.alone && ++naming > plain / 3) {
-      out.rejected.push_back(PoolRejection{k.index, PoolReject::TarnishedShare, std::nullopt, std::nullopt});
+    if (words.size() > 2 && !starts.emplace(words[0], words[1]).second) {
+      r.why = PoolReject::SameStart;
+      out.rejected.push_back(r);
       continue;
     }
-    out.accepted.push_back(std::move(k.text));
+    remember(text);
+    const bool question = text.find('?') != std::string::npos;
+    kept.push_back(Kept{i, std::move(text), BarkLint::names_tarnished(words), question});
   }
+  // The shares: the questions stay while they are at most a quarter of what is kept, so at most a third as many as the
+  // lines that ask nothing, and then step 5's, the lines that name the Tarnished, in the same way; the later ones go.
+  const auto share = [&](PoolReject why, bool Kept::* has) {
+    const auto rest = static_cast<std::size_t>(
+        std::count_if(kept.begin(), kept.end(), [&](const Kept& k) { return !(k.*has); }));
+    std::size_t n = 0;
+    std::vector<Kept> stay;
+    for (Kept& k : kept) {
+      if (k.*has && ++n > rest / 3) {
+        out.rejected.push_back(PoolRejection{k.index, why, std::nullopt, std::nullopt});
+      } else {
+        stay.push_back(std::move(k));
+      }
+    }
+    kept = std::move(stay);
+  };
+  if (!checks.alone) {
+    if (lines.size() > 4) share(PoolReject::QuestionShare, &Kept::question);  // of a batch, not of a line or two
+    share(PoolReject::TarnishedShare, &Kept::tarnished);
+  }
+  for (Kept& k : kept) out.accepted.push_back(std::move(k.text));
   std::sort(out.rejected.begin(), out.rejected.end(),
             [](const PoolRejection& a, const PoolRejection& b) { return a.index < b.index; });
   return out;
@@ -448,6 +466,8 @@ std::string pool_reminder(const PoolBatch* batch) {
     return say("spoke of the Tarnished as of someone else. Said to them it is \"Tarnished\", never \"the Tarnished\".");
   }
   if (top == "tarnished_share") return say("said \"Tarnished\". At most one line in four may.");
+  if (top == "question_share") return say("were questions. At most one line in four may ask anything.");
+  if (top == "same_start") return say("began alike. Begin every line with other words.");
   if (top == "meta") return say("held notes, numbers or markup. Write only the spoken words.");
   if (top == "duplicate") return say("repeated a line already written, or each other. Make every line different.");
   if (top == "hard") return say("used words that are not allowed. Keep to plain words.");
@@ -461,7 +481,7 @@ std::string pool_reminder(const PoolBatch* batch) {
 json card_context(const Card& c, std::uint8_t variant) {
   const CardVariant* v = variant < c.variants.size() ? &c.variants[variant] : nullptr;
   json persona = json::object();  // every key present, so the card's frame reads them as empty
-  for (const char* k : {"name", "title", "role", "what_they_are", "personality", "cadence", "diction", "instructions",
+  for (const char* k : {"name", "title", "role", "what_they_are", "personality", "style", "cadence", "diction", "instructions",
                         "road", "skills", "beside", "identity", "allegiance", "ground"}) {
     persona[k] = "";
   }
@@ -545,6 +565,7 @@ proto::Expected<std::vector<proto::Message>, std::string> pool_messages(std::spa
         {"role", text(r, "public", "role")},
         {"what_they_are", text(r, "public", "what_they_are")},
         {"personality", text(r, "private", "personality")},
+        {"style", text(r, "voice", "style")},
         {"cadence", text(r, "voice", "cadence")},
         {"diction", text(r, "voice", "diction")},
         {"instructions", r.value("instructions", std::string())},
@@ -567,8 +588,9 @@ proto::Expected<std::vector<proto::Message>, std::string> pool_messages(std::spa
   context["time"] = std::string(in.key.time());
   context["weather"] = std::string(in.key.weather());
   context["recent"] = strings(in.recent.subspan(from));
-  context["count"] = kPoolBatchLines;
+  context["count"] = in.one != nullptr ? std::size_t{1} : std::size_t{kPoolBatchLines};
   context["reminder"] = std::string(in.reminder);
+  if (in.one != nullptr) context.update(*in.one);
   return prompt_messages(std::move(mine), kPoolFolder, context);
 }
 

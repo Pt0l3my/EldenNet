@@ -136,7 +136,7 @@ class Package(unittest.TestCase):
             self.assertEqual(f.read(), first)  # the same inputs, the same zip
 
     def test_a_play_package(self):
-        self.eldennet("play", "0.1.0-play.3")
+        self.eldennet("play", "0.1.0-prealpha.3")
         self.engine(0, text=1)  # the owner's own play may hold text that still waits for its review
         code, said = self.run_build("play")
         self.assertEqual(code, 0, said)
@@ -158,11 +158,11 @@ class Package(unittest.TestCase):
         self.assertNotIn("KN6", self.run_build()[1])
 
     def test_the_wrong_tree(self):
-        self.eldennet("play", "0.1.0-play.3")
+        self.eldennet("play", "0.1.0-prealpha.3")
         self.refused("EN_PROBE off")
         self.eldennet("player", "0.1.0")
         self.refused("EN_PROBE on", "play")
-        for label in ("0.1.0-play.1", "0.1.0-lodestar.52", "0.1"):
+        for label in ("0.1.0-prealpha.1", "0.1.0-lodestar.52", "0.1"):
             self.eldennet("player", label)
             self.refused("EN_VERSION_LABEL")
         self.eldennet("player", "0.1.0", CMAKE_BUILD_TYPE="Debug")

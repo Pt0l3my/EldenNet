@@ -8,7 +8,8 @@
 
 == millicent @ after_godrick
 self - - s0 text pain
-    The sickness has taken every thought of the road from you: you want only for the pain to ease.
+    The sickness has taken every thought of the road from you: you want only for the pain to ease, and all you can
+    picture beyond this church is clean air, somewhere the rot has not reached.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

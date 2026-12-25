@@ -1145,12 +1145,13 @@
         {
           "id": "pools",
           "title": "Combat lines",
-          "description": "Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a heavy blow.",
+          "description": "In a fight near you, one fighter at a time says a new line from Combat's provider. When none comes in time they say a written one, and Write lines now has more of those written. A moment is one thing a fighter reacts to, such as a heavy blow.",
           "collapsed": true,
           "blocks": [
             {
               "kind": "settings",
               "keys": [
+                "features.fight_lines",
                 "pools.max_jobs_per_session"
               ]
             }
