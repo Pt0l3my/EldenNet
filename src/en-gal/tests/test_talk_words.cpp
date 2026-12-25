@@ -100,6 +100,14 @@ TEST_CASE("talk's words: lines by their rows and answers by their numbers, in th
     CHECK(lines[i].text.view() == want[i].second);
     CHECK(lines[i].got == (want[i].second.empty() ? Got::None : Got::Read));
   }
+  // Where the words stood, and how long they are there: a line of the game's own table, one of the expansion's, and two
+  // rows with no words.
+  CHECK(lines[1].table == 8);
+  CHECK(lines[1].units == 42);
+  CHECK(lines[2].table == 9);
+  CHECK(lines[3].table == 0);
+  CHECK(lines[3].units == 0);
+  CHECK(lines[5].table == 0);
   CHECK(t.r.task.backend().talk_words().state == Seen::State::Ready);
   const auto answers = t.told(ask(Kind::Answers, {40, 41}, 8));
   REQUIRE(answers.size() == 2);
@@ -116,6 +124,7 @@ TEST_CASE("talk's words: a line longer than any is not cut but not read, and the
   REQUIRE(lines.size() == 2);
   CHECK(lines[0].got == Got::Unread);
   CHECK(lines[0].text.empty());
+  CHECK(lines[0].table == 9);
   CHECK(lines[1].got == Got::Read);
   CHECK(t.all_ok());
 }

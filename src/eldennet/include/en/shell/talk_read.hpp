@@ -51,8 +51,8 @@ struct TalkQuestion {
 struct TalkRoad {
   struct Answer {
     std::int64_t answer = 0;
-    std::uint32_t text = 0;            // the number of its words
-    std::vector<std::uint32_t> lines;  // rows
+    std::optional<std::uint32_t> text;  // the number of its words, where it has one
+    std::vector<std::uint32_t> lines;   // rows
   };
   bool known = false;                  // it halts at a choice, or there the talk ends or waits for something
   std::vector<std::uint32_t> lines;    // rows, up to there

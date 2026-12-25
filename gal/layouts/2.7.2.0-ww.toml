@@ -1121,11 +1121,12 @@ status = "confirmed"
 # that hold them, the expansion's before the game's own; and those of the answers in its lists. From rounds 40 and 41,
 # four reports alike, whose decoding gives [param.NpcParam]'s own rows, size and mark: 7,565 of the sheet's numbers are
 # ids of table 1, 1,790 of table 360, and some 950 of neither (a row with no words). By counts and marks alone, no text
-# seen. LEADS, until EldenNet's own reader has read by them beside a survey; the least sure is table 366, by its place in
-# the order of the tables. One that fails its proof costs the talk's words and nothing else.
+# seen. The answers' numbers are ids of three tables taken together, 639 of 660 different ones, not counted by table; so
+# they are looked for in this order. LEADS, until EldenNet's own reader has read by them beside a survey. One that fails
+# its proof costs the talk's words and nothing else.
 [talk_words]
 lines = [360, 1]
-answers = [366, 33]
+answers = [33, 366, 466]
 status = "lead"
 [talk_words.sheet]
 slot = 18

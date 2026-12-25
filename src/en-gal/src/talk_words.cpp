@@ -23,9 +23,9 @@ using namespace slots;
 
 namespace {
 
-// The most copies that one line takes: its row and the row's reference; and in each of two tables the way there, its
+// The most copies that one line takes: its row and the row's reference; and in each of three tables the way there, its
 // head, the search of its groups and the entry, and then the string.
-constexpr std::uint32_t kLineCopies = 80;
+constexpr std::uint32_t kLineCopies = 110;
 constexpr std::uint32_t kProving = 128;  // left of a reading, or no proof goes on in it
 constexpr std::uint32_t kWalk = 48;      // a flags' group: the tree's head, the way down, the block
 constexpr std::uint8_t kTries = 3;       // readings, before a line that can't be read is told so
@@ -133,6 +133,8 @@ void ErBackend::read_talk(const GameThread& gt) {
     t.set = 0;
     t.id = id;
     t.text = {};
+    t.table = 0;
+    t.units = 0;
     return t;
   };
   const auto next = [&] {
@@ -174,16 +176,18 @@ void ErBackend::read_talk(const GameThread& gt) {
     // The room of the proofs' stretches holds the string: more than its kTalkUnits, and nothing else is in use here.
     const std::span<std::byte> room = scratch_->refs().first(2 * (proto::kTalkUnits + 1));
     std::span<const std::byte> units;
+    std::uint32_t table = 0;
     for (const TextProof& p : tables) {
       if (!read || !text || p.refused) continue;
       const auto found = text_units(gt, p.table, *text, room);
       read = found.has_value();
       units = found.value_or(std::span<const std::byte>{});
+      if (!read || units.data() != nullptr) table = p.table;
       if (units.data() != nullptr) break;
     }
     if (!read) {
       if (++talk_tries_ < kTries) return;  // the next reading tries it again
-      (void)tell(id, TalkTold::Got::Unread);
+      tell(id, TalkTold::Got::Unread).table = table;
       next();
       continue;
     }
@@ -191,6 +195,8 @@ void ErBackend::read_talk(const GameThread& gt) {
     (void)text_of(units, line);
     const std::size_t n = said(std::span<char16_t>(line).first(std::min(units.size() / 2, line.size())));
     TalkTold& t = tell(id, n == 0 ? TalkTold::Got::None : TalkTold::Got::Read);
+    t.table = table;
+    t.units = static_cast<std::uint16_t>(units.size() / 2);
     // Cut nowhere: words that don't fit whole are words not read.
     if (n != 0 && !to_utf8(std::span<const char16_t>(line.data(), n), t.text)) {
       t.got = TalkTold::Got::Unread;

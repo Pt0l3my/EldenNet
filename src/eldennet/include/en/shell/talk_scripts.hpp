@@ -28,6 +28,7 @@ class TalkScripts {
   static constexpr std::uint64_t kAnswerMs = 10'000;  // for each other
   static constexpr std::uint64_t kAgainMs = 30'000;   // from a stop to the next start
   static constexpr std::uint32_t kMostStarts = 3;     // of a session
+  static constexpr std::uint64_t kBetweenMs = 100;    // from an answer to the next question
 
   // As Devkit's: this build's label, and the game's executable as UTF-8, or empty when it isn't known.
   TalkScripts(ReaderProcess& process, std::string label, std::string game);
@@ -46,7 +47,9 @@ class TalkScripts {
     enum class What : std::uint8_t { Started, Opened, Road, Stopped, Closed } what = What::Started;
     std::string_view how;  // "ok", a fault's word, or why it halted there or stopped
     std::uint64_t ms = 0;  // since it was asked, or since the start
-    std::uint32_t lines = 0, answers = 0, needs = 0, asks = 0;  // of Road
+    std::uint32_t lines = 0, answers = 0, needs = 0;  // of Road, as are the next two
+    std::optional<std::uint32_t> asks;  // the kind of question it halted at, by the game's number for the kind
+    bool more = false;                  // something was left out for a limit of the message
     std::optional<std::uint32_t> exit;                          // of a process that had ended by itself
   };
   [[nodiscard]] std::vector<Note> take_notes() { return std::exchange(notes_, {}); }
@@ -74,6 +77,7 @@ class TalkScripts {
   std::optional<std::uint32_t> asked_;              // the ref of the one that waits for its answer
   std::uint32_t id_ = 0;                            // its message's
   std::uint64_t asked_ms_ = 0;                      // and since when; of `open` too
+  std::uint64_t told_ms_ = 0;                       // the last answer
   std::vector<Heard> heard_;
   std::vector<Note> notes_;
 };

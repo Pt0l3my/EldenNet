@@ -82,7 +82,9 @@ void write_notes(Talk& t) {
     Line l("game_lines");
     l.word("what", "reader").word("does", en::shell::to_string(n.what)).word("how", n.how).num("ms", n.ms);
     if (n.what == What::Road) {
-      l.num("lines", n.lines).num("answers", n.answers).num("needs", n.needs).num("asks", n.asks);
+      l.num("lines", n.lines).num("answers", n.answers).num("needs", n.needs);
+      if (n.asks) l.num("asks", *n.asks);
+      if (n.more) l.flag("more", true);
     }
     if (n.exit) l.hex("exit", *n.exit);
     log(l, n.what == What::Stopped ? LogLevel::Warn : LogLevel::Info);

@@ -89,7 +89,7 @@ void TalkReading::road(std::uint32_t ref, std::optional<TalkRoad> road, std::uin
   for (TalkRoad::Answer& a : road_.answers) {
     a.lines.resize(std::min(a.lines.size(), kMostTalkLines));
     rows.insert(rows.end(), a.lines.begin(), a.lines.end());
-    texts.push_back(a.text);
+    if (a.text) texts.push_back(*a.text);
   }
   const auto once = [](std::vector<std::uint32_t>& ids) {  // in their order, each once
     std::vector<std::uint32_t> out;
@@ -154,8 +154,7 @@ void TalkReading::words_read(std::uint64_t now_ms) {
   out.ahead = of(road_.lines);
   if (whole) {
     for (const TalkRoad::Answer& a : road_.answers) {
-      const Word& w = word(a.text, true);
-      out.answers.push_back({a.answer, w.text, of(a.lines)});
+      out.answers.push_back({a.answer, a.text ? word(*a.text, true).text : std::string(), of(a.lines)});
     }
   }
   if (out.ahead.empty() && out.answers.empty()) return end(Note::What::Unknown, now_ms);
