@@ -1,7 +1,7 @@
 # B109: notes about themselves for the others
 
-Written on 2026-12-25, by Lore. **State:** drafts in `drafts/about-themselves-2.toml`; nothing is in the content. They
-wait for V41.
+Written on 2026-12-25, by Lore. **State:** drafts in `drafts/about-themselves-2.toml`; read by the Engine session
+(K837) and mended; nothing is in the content. They wait for V41.
 
 **What it is.** B106 found that people are often asked about themselves and hold nothing to answer with. Eight have
 notes, for V41. The Engine session builds the rule already (K831), so the notes for the rest are written now: **41
@@ -27,3 +27,14 @@ knew, D on Rogier.
 
 **What follows.** If V41's bars hold, they go in with the eight. If one bar fails for the kind "kept", the 18 are
 looked at again before anything goes in.
+
+**The Engine's reading (K837), taken whole.** Good, with little to change. Fia, Varré and Ranni stay as they are. The
+rest:
+
+| Who | What is changed |
+|---|---|
+| Diallos | Two notes now. That he has an older brother and wants to be like him: always. That the brother didn't think him made to be a champion: once he lives in Jarburg, since the game brings it out as his time in the Manor ends |
+| Millicent | Two notes now. Healed, she only knows that little has come back to her. The blood she shares with Malenia she names in the Haligtree, as the game has it; before that she only wants to meet her |
+| Bernahl, Gideon, Enia | Their notes ended in a bare no. Each now turns to what they would rather speak of: arms, what the other has learnt, the Fingers (O235: who holds back every time seems unnatural) |
+
+So there are now 43 notes for the same 32 people: 25 told, 18 kept, 16 that wait for a step or end with one.

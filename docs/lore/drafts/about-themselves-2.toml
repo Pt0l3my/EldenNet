@@ -23,7 +23,7 @@ text = "You are an Albinauric, made by hand and not born. The village was your h
 who  = "bernahl"
 id   = "me_origin"
 kind = "kept"
-text = "Where you were born, and whose knight you were, you don't tell."
+text = "Where you were born, and whose knight you were, you leave in the past, and you turn the talk to arms and how to use them."
 
 [[note]]
 who  = "bernahl"
@@ -81,7 +81,14 @@ text = "You knew Rogier well once, and he was a fine fighter with sword and spel
 who  = "diallos"
 id   = "me_brother"
 kind = "told"
-text = "You have an older brother, who leads your house. He is a stern man of few words, and he never thought that you were made to be a champion. You have wanted all your life to be like him."
+text = "You have an older brother, who leads your house. He is a stern man of few words, and you have wanted all your life to be like him."
+
+[[note]]
+who  = "diallos"
+id   = "me_brothers_word"
+kind = "told"
+when = "passed('diallos.in_jarburg')"
+text = "Your brother never thought that you were made to be a champion, and you have come to think that he was right."
 
 [[note]]
 who  = "dung_eater"
@@ -100,7 +107,8 @@ text = "Of your family you speak only of Irina, your daughter. Her mother, and y
 who  = "enia"
 id   = "me_origin"
 kind = "kept"
-text = "You are very old. How old, and who your people were, you don't tell: you are a reader of the Fingers, and that is enough."
+lexicon = ["Fingers"]
+text = "You are very old, and a reader of the Fingers. How old, and who your people were, counts for little with you, and you speak of the Fingers instead."
 
 [[note]]
 who  = "fia"
@@ -112,7 +120,8 @@ text = "Where you were born, you took warmth from champions and lay beside a dea
 who  = "gideon_ofnir"
 id   = "me_origin"
 kind = "kept"
-text = "Where you were born, and what you were before the Hold, you tell nobody. You are the one who gathers such things about others."
+lexicon = ["Hold"]
+text = "You are the one who gathers what is known, about others most of all. Asked where you were born, or what you were before the Hold, you pass it over and ask what the other has seen and learnt."
 
 [[note]]
 who  = "gideon_ofnir"
@@ -205,7 +214,14 @@ text = "You and your wolf, Lobo, set out from a land of snow in the far north, a
 who  = "millicent"
 id   = "me_origin"
 kind = "told"
-when = "passed('millicent.healed') && !since('after_sisters')"
+when = "passed('millicent.healed') && !passed('millicent.at_tree')"
+text = "Little of your life before the sickness has come back to you, and who your people were has not."
+
+[[note]]
+who  = "millicent"
+id   = "me_blood"
+kind = "told"
+when = "passed('millicent.at_tree') && !since('after_sisters')"
 lexicon = ["Malenia"]
 text = "Little of your life before the sickness has come back to you. You feel that you and Malenia are of one blood, but not how: a sister, a daughter, or something else."
 

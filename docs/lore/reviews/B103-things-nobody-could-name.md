@@ -54,3 +54,6 @@ Nine entries and six parts, all of spoiler 0, since each is common knowledge of 
   knife. Is the line still fair?
 - The larval tear names what the academy's queen does with it. By O235 that is no secret of hers, but it is the line I
   am least sure of.
+
+**The Engine's answer (K837):** both stay. A smith's bench does the whetstone line no harm, and the larval tear may
+name what the queen does with it.
