@@ -499,7 +499,7 @@ def no_appid_file(result):
 
 
 def crash_records(result):
-    folder = os.path.join(result.paths["appdata"], "EldenNet", "crashes")
+    folder = os.path.join(result.paths["appdata"], "EldenNet", "logs", "crashes")
     if not os.path.isdir(folder):
         return []
     out = []
@@ -576,7 +576,7 @@ def with_foreign_appid(paths):
 
 def with_old_crash(paths):
     # The watcher's record of a crash in an earlier session, not explained yet: the next start explains it.
-    folder = os.path.join(paths["appdata"], "EldenNet", "crashes")
+    folder = os.path.join(paths["appdata"], "EldenNet", "logs", "crashes")
     os.makedirs(folder)
     with open(os.path.join(folder, "crash-20261116-090000-77.json"), "w") as f:
         json.dump({"record": 1, "kind": "crash", "exit_code": 3221225477, "crash": {"module": "fakegame.exe"},
@@ -1375,6 +1375,8 @@ def as_installed(former=False, place="", program=True, then=None):
                                ("config/secrets.toml", "schema = 1\n"),
                                ("config/launcher.toml", 'schema = 1\nappid_method = "file"\nnotices_seen = 1\n'),
                                ("overrides/notes.txt", "a note of the player's own"),
+                               ("logs/eldennet.1.log", "an older session\n"),
+                               ("crashes/crash-20261220-101010-7.json", "{}\n"),
                                ("recordings/one.txt", "an earlier session\n")):
                 path = os.path.join(old, *name.split("/"))
                 os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -1394,7 +1396,8 @@ IGAME = ["--no-dialogs", "--yes", "--console", "--roaming", "{appdata}", "--no-s
 def nothing_outside(r):
     """What a session leaves lies in the two folders, and the game's own files, its saves among them, are as they were."""
     failures = []
-    user = os.path.relpath(r.paths["user"], r.paths["case"]).replace(os.sep, "/") + "/"
+    ours = os.path.relpath(os.path.dirname(r.paths["user"]), r.paths["case"]).replace(os.sep, "/")
+    user = (ours + "/user/", ours + "/logs/")
     after = files_under(r.paths["case"])
     new = [n for n in after if n not in r.paths["before"] and not n.startswith(user)]
     need(not [n for n in new if os.path.basename(n) != "status.txt"], "files outside the folder: %s" % new[:8], failures)
@@ -1420,9 +1423,13 @@ def check_installed(former):
                                                                           "a note of the player's own")):
                 path = os.path.join(user, *name.split("/"))
                 need(os.path.exists(path) and open(path).read() == text, "%s did not come along" % name, failures)
+            for name in ("logs/eldennet.1.log", "logs/crashes/crash-20261220-101010-7.json"):
+                need(os.path.exists(os.path.join(os.path.dirname(user), *name.split("/"))), "no EldenNet/%s" % name,
+                     failures)
+        need(not os.path.exists(os.path.join(user, "logs")), "logs among the player's own files", failures)
         need(not os.path.exists(old), "the former folder is there", failures)
         for name in ("logs/eldennet.log", "logs/launcher.log"):
-            need(os.path.exists(os.path.join(user, *name.split("/"))), "no user/%s" % name, failures)
+            need(os.path.exists(os.path.join(os.path.dirname(user), *name.split("/"))), "no EldenNet/%s" % name, failures)
         need(len(os.listdir(os.path.join(user, "save-backups"))) == 2, "the saves were not copied", failures)
         for run in r.runs:
             failures += any_line(run, "LAUNCHER", "appid", method="env")
@@ -1453,7 +1460,7 @@ def user_is_a_file(paths):
 case("launcher-installed", IGAME + game(frames=600), program="{installed}", needs=EN_NEEDS, toolchains=("clang-cl",),
      timeout=240, prepare=as_installed(), again=[IGAME + game(frames=600)], check=check_installed(False),
      what="EldenNet in the game's own folder, twice: the game found beside it, everything of the player's in "
-          "EldenNet/user, and nothing written anywhere else")
+          "EldenNet/user, the logs in EldenNet/logs, and nothing written anywhere else")
 case("launcher-installed-former", IGAME + game(frames=600), program="{installed}", needs=EN_NEEDS,
      toolchains=("clang-cl",), timeout=240, prepare=as_installed(former=True), again=[IGAME + game(frames=600)],
      check=check_installed(True),
@@ -15664,7 +15671,8 @@ def cmd_run(args, rerun=False):
             with open(paths["status"], encoding="utf-8", errors="replace") as f:
                 status_text = f.read()
         if "case" in paths:  # a watcher started by the case writes its lines to its log only
-            logs = os.path.join(paths.get("user") or os.path.join(paths["appdata"], "EldenNet"), "logs")
+            logs = os.path.join(os.path.dirname(paths["user"]) if "user" in paths else
+                                os.path.join(paths["appdata"], "EldenNet"), "logs")
             if c.settle:
                 status_text += read_from(os.path.join(logs, "launcher.log"))
             # eldennet.dll's (part 6)

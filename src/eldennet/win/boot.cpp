@@ -316,7 +316,7 @@ void run_off_game(Shell& s, og::Host& host) {
     host.state.store(static_cast<std::uint32_t>(og::State::Failed), std::memory_order_release);
   };
   const Guards guards = look_for_guards(s);
-  const bool logging = !s.paths.data.empty() && start_logger(s.paths.data + L"\\logs", L"dashboard");
+  const bool logging = !s.paths.data.empty() && start_logger(s.paths.logs, L"dashboard");
   enter(w::InitState::Pin);
   enter(w::InitState::Safety);
   log(Line("safety").flag("off_game", true).flag("anticheat", guards.anticheat).flag("protected_parent", guards.parent)
@@ -407,7 +407,7 @@ void run(HMODULE module) {
   const Guards guards = look_for_guards(s);
   const bool anticheat = guards.anticheat;
   const bool protected_parent = guards.parent;
-  const bool logging = !s.paths.data.empty() && start_logger(s.paths.data + L"\\logs", L"eldennet");
+  const bool logging = !s.paths.data.empty() && start_logger(s.paths.logs, L"eldennet");
   bool watched = block::attach();
   bool watcher_started = false;
   if (!watched) {

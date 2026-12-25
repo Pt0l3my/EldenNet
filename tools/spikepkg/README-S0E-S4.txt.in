@@ -174,8 +174,8 @@ What to send back
 
   user\spikes\                   the whole folder: required
   user\logs\eldennet.log         helpful
-  user\logs\launcher.log         helpful
-  user\crashes\                  the newest file there, only if the game crashed
+  logs\launcher.log              helpful
+  logs\crashes\                  the newest file there, only if the game crashed
 
 (The folder user is in this package's folder from the first run on.) The spikes folder holds one folder for each
 run, each with its graceui-spike.jsonl and GraceUI's own log (graceui-log.txt): s0e_alone-1 for A5, s0e-1 to s0e-4 for

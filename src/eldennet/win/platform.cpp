@@ -98,12 +98,14 @@ Paths find_paths(HMODULE module) {
   p.dll = path;
   p.dll_dir = parent_of(path);
   p.gal = p.dll_dir + L"\\gal";
-  // The player's own files are in `user` beside the DLL (O269; en-launcher's place.hpp has the same rule).
+  // The player's own files are in `user` beside the DLL, and the logs in `logs` (O269; en-launcher's place.hpp has the
+  // same rule).
   // ELDENNET_APPDATA: a folder whose EldenNet\ holds them instead, for development and the tests (the launcher's
   // --appdata).
   p.data_root = env(L"ELDENNET_APPDATA");
   p.data_overridden = !p.data_root.empty();
   p.data = p.data_overridden ? p.data_root + L"\\EldenNet" : p.dll_dir + L"\\user";
+  p.logs = (p.data_overridden ? p.data : p.dll_dir) + L"\\logs";
   return p;
 }
 

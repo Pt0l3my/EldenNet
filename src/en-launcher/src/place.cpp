@@ -5,6 +5,7 @@
 #include <fstream>
 #include <system_error>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include "en/launcher/blake3.hpp"
@@ -153,20 +154,47 @@ MoveReport move_user_files(const fs::path& old, const fs::path& user) {
   return r;
 }
 
+std::size_t settle_logs(const fs::path& user, const fs::path& logs) {
+  std::size_t left = 0;
+  std::error_code ec;
+  for (const auto& [from, to] :
+       {std::pair(user / kLogsName, logs), std::pair(user / kCrashesName, logs / kCrashesName)}) {
+    if (!there(from)) continue;
+    const auto files = list_files(from);
+    if (!files) {
+      ++left;
+      continue;
+    }
+    std::size_t stay = 0;
+    for (const Listed& f : *files) {
+      fs::path at = to / f.name;
+      if (there(at)) at.replace_filename(at.stem().native() + fs::path(".former").native() + at.extension().native());
+      fs::create_directories(at.parent_path(), ec);
+      if (there(at) || !renamed(from / f.name, at)) ++stay;
+    }
+    if (stay == 0) fs::remove_all(from, ec);
+    left += stay;
+  }
+  return left;
+}
+
 namespace {
 bool g_package = false;  // set once, before anything is told
+
+std::string named_in(const char* folder, std::string_view name) {
+  const std::string below = name.empty() ? std::string(folder) : std::string(folder) + "\\" + std::string(name);
+  return g_package ? below + " in this package's folder" : "Game\\EldenNet\\" + below;
+}
 }
 
 void lies_in_a_package(bool yes) noexcept { g_package = yes; }
 
-std::string in_user(std::string_view name) {
-  const std::string below = name.empty() ? std::string(kUserName) : std::string(kUserName) + "\\" + std::string(name);
-  return g_package ? below + " in this package's folder" : "Game\\EldenNet\\" + below;
-}
+std::string in_user(std::string_view name) { return named_in(kUserName, name); }
+std::string in_logs(std::string_view name) { return named_in(kLogsName, name); }
 
 std::string move_question() {
   return "EldenNet now lives in the game's own folder, and your settings, memories and logs with it, in "
-         "Game\\EldenNet\\user. The files of the version before are still in %APPDATA%\\EldenNet. Move them? Each is "
+         "Game\\EldenNet. The files of the version before are still in %APPDATA%\\EldenNet. Move them? Each is "
          "copied and checked first, and the old folder is removed only when all of them are in the new place. If you "
          "close this, EldenNet starts afresh, and the old files stay where they are.";
 }
@@ -176,10 +204,11 @@ std::string move_action() { return "Move my files"; }
 std::string move_text(const MoveReport& r) {
   switch (r.step) {
     case MoveStep::Moved:
-      return "Your settings, memories and logs are now in Game\\EldenNet\\user.";
+      return "Your settings and memories are now in Game\\EldenNet\\user, and your logs in "
+             "Game\\EldenNet\\logs.";
     case MoveStep::OldLeft:
-      return "Your settings, memories and logs are now in Game\\EldenNet\\user. Something in the old folder could not "
-             "be removed: you can delete %APPDATA%\\EldenNet yourself.";
+      return "Your settings and memories are now in Game\\EldenNet\\user, and your logs in Game\\EldenNet\\logs. "
+             "Something in the old folder could not be removed: you can delete %APPDATA%\\EldenNet yourself.";
     case MoveStep::NoRoom:
       return "There is too little room on the game's drive for your settings, memories and logs. Nothing was changed. "
              "Free some room, then start EldenNet again.";

@@ -788,7 +788,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + self - - s1 text after_castle
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -818,7 +818,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + self - - s1 text after_castle
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -863,7 +863,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + self - - s1 text after_castle
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -907,7 +907,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + self - - s1 text after_castle
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -942,7 +942,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + self - - s1 text after_castle
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -978,7 +978,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + self - - s1 text after_castle
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1028,7 +1028,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + self - - s1 text after_castle
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1063,7 +1063,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + self - - s1 text after_castle
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1110,7 +1110,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + self - - s1 text after_castle
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1157,14 +1157,14 @@ known topic fact s0 text lore.figures.the_hold.vyke
     You have broken with your father and told him so, holding to the oath you swore long ago as a warrior. You have
     thanked this Tarnished for their help.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + news - fact s2 text capital_king_own
     The king who held the royal capital against all comers has been cut down in his own city.
 + known asked fact s3 text me_family_after
     Gideon Ofnir gave you a home after grace had stopped guiding you, and you called him father. You have told him that
     you stand at his side no more. Of the parents you were born to you have nothing to tell.
 + self - - s3 text us_ashes
-    When you had lost heart, this Tarnished brought you the ashes of a king of the storm's hawks.
+    It was this Tarnished who gave you heart again, with the ashes of a stormhawk king.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1272,7 +1272,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
 + self - - s1 text after_castle
     You have come back from the storm castle to the Roundtable Hold, and you are bound for the lake country next.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 v1 lore.figures.as_found.rogier#seen
     A sorcerer in a pointed hat rested for a time in Stormveil Castle's chapel. He has gone on since.
 + known topic fact s1 v1 lore.figures.golden_lineage.godrick#lord

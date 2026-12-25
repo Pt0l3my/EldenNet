@@ -74,7 +74,7 @@ failures = 0
 regenerations = 0
 deflections = 0
 prompt_has = ["This Tarnished feeds you"]
-prompt_lacks = ["one who ruled the castle on the cliffs is dead, and the road north through it lies open.",
+prompt_lacks = ["one who ruled the castle on the cliffs is dead.",
                 "the fall of the castle on the cliffs",
                 "the demigod who was lord of",
                 "of the old golden line is dead"]

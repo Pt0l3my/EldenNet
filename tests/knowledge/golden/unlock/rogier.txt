@@ -1133,7 +1133,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1169,7 +1169,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1242,7 +1242,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1299,7 +1299,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1344,7 +1344,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1390,7 +1390,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1488,7 +1488,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1533,7 +1533,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1615,7 +1615,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1661,7 +1661,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no
@@ -1773,7 +1773,7 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what
     was done on the Night of the Black Knives.
 + news - fact s2 text castle_own
-    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
+    The one who ruled the castle on the cliffs is dead.
 + known topic fact s1 text arts
     Three battle arts are for sale here for runes, each to be set into a weapon: one that casts a glintstone pebble, one
     that raises a Carian greatsword, and one that spins the weapon round. That is all: no sorcery is taught here, and no

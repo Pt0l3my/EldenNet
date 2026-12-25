@@ -79,6 +79,31 @@ TEST_CASE("move: every file in the new place, the old folder gone, and nothing e
   CHECK_FALSE(worth_moving(old, user));
 }
 
+TEST_CASE("logs: those of a version before go into the folder of the logs, the crash records below it") {
+  const TempDir t;
+  const fs::path user = t.path() / "EldenNet" / "user", logs = t.path() / "EldenNet" / "logs";
+  CHECK(settle_logs(user, logs) == 0);  // nothing to do
+  CHECK_FALSE(fs::exists(logs));
+  write_file(user / "config" / "settings.toml", "schema = 2\n");
+  write_file(user / "logs" / "eldennet.log", "a session");
+  write_file(user / "logs" / "launcher.log", "the old lines");
+  write_file(user / "crashes" / "crash-20261220-101010-7.json", "{}");
+  write_file(logs / "launcher.log", "a refused start");
+  CHECK(settle_logs(user, logs) == 0);
+  CHECK(read_file(logs / "eldennet.log") == "a session");
+  CHECK(read_file(logs / "launcher.log") == "a refused start");
+  CHECK(read_file(logs / "launcher.former.log") == "the old lines");
+  CHECK(read_file(logs / "crashes" / "crash-20261220-101010-7.json") == "{}");
+  CHECK_FALSE(fs::exists(user / "logs"));
+  CHECK_FALSE(fs::exists(user / "crashes"));
+  CHECK(fs::exists(user / "config" / "settings.toml"));
+  // A third of the same name has no place: it stays where it is, and the two that are there stay whole.
+  write_file(user / "logs" / "launcher.log", "older still");
+  CHECK(settle_logs(user, logs) == 1);
+  CHECK(read_file(user / "logs" / "launcher.log") == "older still");
+  CHECK(read_file(logs / "launcher.former.log") == "the old lines");
+}
+
 TEST_CASE("move: when the new place can't be made, the old files stay whole") {
   const TempDir t;
   const fs::path old = t.path() / "roaming" / "EldenNet";
@@ -92,7 +117,7 @@ TEST_CASE("move: when the new place can't be made, the old files stay whole") {
 }
 
 TEST_CASE("place: the sentences name the place by its folders, and the game's folder only where it was found") {
-  CHECK(move_question().find("Game\\EldenNet\\user") != std::string::npos);
+  CHECK(move_question().find("Game\\EldenNet.") != std::string::npos);
   CHECK(wrong_place_text(std::nullopt).find("the one named Game") != std::string::npos);
   CHECK(wrong_place_text("Library/Game").find("(Library/Game)") != std::string::npos);
   CHECK(one_up_text().find("one folder too deep") != std::string::npos);
@@ -102,10 +127,12 @@ TEST_CASE("place: the sentences name the place by its folders, and the game's fo
 }
 
 TEST_CASE("place: a file of the player's is named by the game's folder, or by the package it lies in") {
-  CHECK(in_user("logs") == "Game\\EldenNet\\user\\logs");
+  CHECK(in_user("voices") == "Game\\EldenNet\\user\\voices");
+  CHECK(in_logs("crashes") == "Game\\EldenNet\\logs\\crashes");
   CHECK(in_user("") == "Game\\EldenNet\\user");
   lies_in_a_package(true);
   CHECK(in_user("probe") == "user\\probe in this package's folder");
+  CHECK(in_logs("") == "logs in this package's folder");
   lies_in_a_package(false);
 }
 

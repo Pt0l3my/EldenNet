@@ -2887,7 +2887,7 @@ TEST_CASE("space: Logs: every log in one file through the DLL, one at a time, an
   s.logs_packed({}, 0, 0);
   r = said();
   CHECK(r["error"] == "internal");
-  CHECK(r["detail"] == "The logs could not be packed. They are in Game\\EldenNet\\user\\logs.");
+  CHECK(r["detail"] == "The logs could not be packed. They are in Game\\EldenNet\\logs.");
 }
 
 TEST_CASE("space: Logs: a page in the browser gets the archive itself, where GraceUI hands over files (D464)") {
@@ -2962,7 +2962,7 @@ TEST_CASE("space: Logs: the button opens the folder through the DLL, one at a ti
   answers = s.take_answers();
   REQUIRE(answers.size() == 1);
   CHECK(frame(answers[0].second)["error"] == "internal");
-  CHECK(frame(answers[0].second)["detail"] == "The folder didn't open. It is Game\\EldenNet\\user\\logs.");
+  CHECK(frame(answers[0].second)["detail"] == "The folder didn't open. It is Game\\EldenNet\\logs.");
 }
 
 TEST_CASE("space: Bug report: what the DLL knows is masked wherever a foreign text comes in; the last look refuses") {

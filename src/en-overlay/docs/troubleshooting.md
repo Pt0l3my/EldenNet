@@ -15,7 +15,7 @@ value that changes, such as the game's build, it is written ‹build› here.
    file: your browser saves it with your downloads, and in game the folder it is in opens. No key is in it, but
    everything that was said is, so give it only to somebody you trust with that. **Open the logs folder** opens the
    folder alone.
-4. Without the menu, open the game's folder, then `EldenNet\user\logs`. Send `eldennet.log` and `launcher.log`: they
+4. Without the menu, open the game's folder, then `EldenNet\logs`. Send `eldennet.log` and `launcher.log`: they
    hold no key and nothing that was said. Beside them, `requests.log` and `replies.log` hold what was asked of a model
    and what it answered
    ([Privacy](doc:privacy#What you type, and what characters say) says more).
@@ -345,7 +345,7 @@ overlay = { connect = true }
 
 ## The launcher's messages
 
-The launcher shows each problem in a dialog with its code. Folders named `EldenNet\user` are in the game's folder.
+The launcher shows each problem in a dialog with its code. `EldenNet\user` and `EldenNet\logs` are in the game's folder.
 
 ### E01: the game was not found
 
@@ -418,9 +418,9 @@ EldenNet.exe is not beside `eldenring.exe`, and says where to put it: [Installin
 
 ### E16: EldenNet's folder cannot be written to
 
-"EldenNet can't write into its own folder, `Game\EldenNet\user`, where your settings, memories and logs go. Windows may
-guard the folder the game is in: move the game to a Steam library folder that you can write to, or allow your account to
-change that folder." EldenNet goes to no other place without a word.
+"EldenNet can't write into its own folders, `Game\EldenNet\user`, where your settings and memories go, and
+`Game\EldenNet\logs`. Windows may guard the folder the game is in: move the game to a Steam library folder that you can
+write to, or allow your account to change that folder." EldenNet goes to no other place without a word.
 
 ### E17 and E18: moving your files
 
@@ -477,7 +477,7 @@ copy when nothing changed since the last. To restore one:
 
 ## Crash records
 
-When the game ends badly, the launcher keeps a record in `EldenNet\user\crashes` and explains it the next time it
+When the game ends badly, the launcher keeps a record in `EldenNet\logs\crashes` and explains it the next time it
 starts. A record holds numbers and fixed words only, and the names of the program files the game had loaded:
 [Crash records](doc:privacy#Crash records) says what is in it. Keep it, with the logs, for a bug report.
 

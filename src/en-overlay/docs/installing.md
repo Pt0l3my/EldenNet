@@ -25,8 +25,8 @@ In the `EldenNet` folder:
    game, choose Manage, then Browse local files, and open its `Game` folder.
 2. Unpack the download into it, so that `EldenNet.exe` and the folders `EldenNet` and `GraceUI` lie beside
    `eldenring.exe`.
-3. That is all. EldenNet keeps your settings, keys, memories, logs and save backups in `<game folder>\EldenNet\user`,
-   which it makes itself the first time it runs, and puts nothing anywhere else.
+3. That is all. EldenNet keeps your settings, keys, memories and save backups in `<game folder>\EldenNet\user`, and its
+   logs in `<game folder>\EldenNet\logs`. It makes both the first time it runs, and puts nothing anywhere else.
 
 If the launcher says that it isn't in the game's folder, it names the right one. Windows' own **Extract all** often
 makes a folder named like the download: move what is in it one level up.
@@ -129,8 +129,8 @@ browser.
 ## Removing EldenNet
 
 1. Close the game.
-2. `EldenNet\user` in `<game folder>` holds your settings, keys, memories, notes, logs and save backups. Copy out what
-   you want to keep.
+2. `EldenNet\user` in `<game folder>` holds your settings, keys, memories, notes and save backups. Copy out what you
+   want to keep.
 3. Delete `EldenNet.exe` and the `EldenNet` folder from `<game folder>`, and the `GraceUI` folder unless another mod
    uses it.
 

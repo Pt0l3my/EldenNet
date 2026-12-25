@@ -339,7 +339,7 @@ void open_first(Shell& s, MemoryLink& m) {
 // What the log says of the last time the game ran (en-overlay's saved.hpp), its older file first when there is one.
 ov::LastGame read_last_game(const Shell& s) {
   constexpr std::size_t kMost = 4u << 20;  // each is moved aside past 1 MiB (logger.cpp)
-  const std::wstring log = s.paths.data + L"\\logs\\eldennet";
+  const std::wstring log = s.paths.logs + L"\\eldennet";
   std::string text = read_text(log + L".1.log", kMost).value_or(std::string());
   text += read_text(log + L".log", kMost).value_or(std::string());
   return ov::last_game(text, ov::kReportLogLines);

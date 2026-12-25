@@ -270,9 +270,6 @@ when = ["since('doll')"]
 to   = "lore.places.liurnia.highways#soldiers"
 when = ["since('doll')"]
 [[belongs.tie]]
-to   = "lore.peoples.sorcerers.academy_folk#base"
-when = ["since('doll')"]
-[[belongs.tie]]
 to   = "lore.places.altus.plateau#dominula"
 when = ["since('doll')"]
 [[belongs.tie]]

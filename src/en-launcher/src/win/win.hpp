@@ -113,8 +113,8 @@ struct Paths {
   fs::path en;       // the player's folder: home\user, or --appdata's EldenNet
   fs::path former;   // %APPDATA%\EldenNet, where the player's files were until O269; empty with --appdata
   fs::path config;   // …\config
-  fs::path logs;     // …\logs
-  fs::path crashes;  // …\crashes
+  fs::path logs;     // home\logs, or --appdata's EldenNet\logs
+  fs::path crashes;  // logs\crashes
   fs::path spikes;   // …\spikes
   fs::path backups;  // …\save-backups
   fs::path saves;    // %APPDATA%\EldenRing

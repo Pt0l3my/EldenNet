@@ -51,8 +51,9 @@ loads a DLL that is not ours (a stand-in for another mod, such as the tests' `ve
 ## Where it lies (O269, proposal 0019; `place.hpp`)
 
 The target `eldennet-launcher` ships as `EldenNet.exe`, in the game's own `Game` folder; everything else of ours is in
-`Game\EldenNet`, the player's files in its `user\`, and GraceUI in `Game\GraceUI`. So a player's start (no `--game`,
-`--steam` or `--appdata`, no round of its own) finds the game beside itself and nowhere else:
+`Game\EldenNet`, the player's files in its `user\`, the logs in its `logs\`, and GraceUI in `Game\GraceUI`. So a
+player's start (no `--game`, `--steam` or `--appdata`, no round of its own) finds the game beside itself and nowhere
+else:
 
 - **E15**: it doesn't lie in the game's folder. The text names the folder to unpack into where it can tell (one below or
   one above, or the one Steam names), and nothing is written.
@@ -136,7 +137,7 @@ The launcher makes the **watch block** (en-proto's `watch.hpp`: one page, `Local
 events) before it loads anything, and EldenNet opens it: EldenNet writes T1's state and its status there, and, from
 its crash filter, a crash record (the code, the thread, the faulting module's file name and offset), then wakes the
 watcher and waits at most 2 s. While it waits, the watcher lists the game's modules (by file name) and answers. When
-the game ends, the watcher reads its exit code and keeps a **record** in `Game\EldenNet\user\crashes\` of any end that
+the game ends, the watcher reads its exit code and keeps a **record** in `Game\EldenNet\logs\crashes\` of any end that
 was not clean (a crash, or an exit with a code): the kind, the codes, EldenNet's last status and crash record, the
 modules, the session's length, the Marks. Numbers, fixed words and module file names only: no dump, no path, no user
 or account name, nothing of the game's or the player's text (the scrubbed summary O71 allows to be shared; a full dump
@@ -280,11 +281,13 @@ with the appid for the env method and the spike folder as above).
 
 ## Files
 
-`Game\EldenNet\user\` (with `--appdata DIR`: `DIR\EldenNet\`): `config\launcher.toml` (the game's path, `appid_method`,
-`remove_after`, `notices_seen`), `config\launcher-state.toml` (the appid file it made), `logs\launcher.log` (its
-lines; one older log is kept past 1 MiB), `crashes\`, `spikes\`, `save-backups\`. Its lines (`LAUNCHER <event>
-key=value … t=<ms>`, on standard output when there is one, and in the log, where each opens with its date and time)
-hold numbers and fixed words, never a path, a user name or an id.
+`Game\EldenNet\user\` (with `--appdata DIR`: `DIR\EldenNet\`): `config\launcher.toml` (the game's path,
+`appid_method`, `remove_after`, `notices_seen`), `config\launcher-state.toml` (the appid file it made), `spikes\`,
+`save-backups\`. `Game\EldenNet\logs\` (`DIR\EldenNet\logs\`): `launcher.log` (its lines; one older log is kept past 1
+MiB) and `crashes\`. Logs and crash records that an earlier version kept in the player's folder are moved there at the
+start (`settle_logs`; `place logs_left=N` when some could not be). Its lines (`LAUNCHER <event> key=value … t=<ms>`,
+on standard output when there is one, and in the log, where each opens with its date and time) hold numbers and fixed
+words, never a path, a user name or an id.
 
 ## What waits
 
