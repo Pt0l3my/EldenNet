@@ -404,6 +404,13 @@ struct Options {
     std::uint32_t button = 0;
   };
   std::vector<PadPress> pad_at;
+  // A play of any length (the soak's cases): --repeat-every P plays the script by frames again every P frames (the keys,
+  // the texts typed, F11, --lock-on-at, --hit-foe-at, --fell-foe-at and --reload-at, all at frames below P: script_frame),
+  // --reload-at F,F... is a loading screen at each frame listed, and --usage-every N is one `usage` line every N frames
+  // of what the process holds and what its frames cost (usage.cpp).
+  std::uint64_t repeat_every = 0;
+  std::vector<std::uint64_t> reload_at;
+  std::uint64_t usage_every = 0;
   std::wstring status_file;
   std::uint32_t exit_code = 0;
   bool describe = false;
@@ -419,6 +426,11 @@ bool present_start(HWND window);
 void present_frame();
 // --shot-at: the frame just presented, read back once GraceUI has drawn on it, written to --shot-dir as a BMP.
 void shot(std::uint64_t frame);
+// The frame of the script this frame plays: the frame itself, or with --repeat-every its place in the round.
+std::uint64_t script_frame(std::uint64_t frame) noexcept;
+// --usage-every: called every frame with the last one's time (`by_hand`: that of a press or a text of the script, which
+// waits in it, so the line leaves it out); one `usage` line at each frame asked for.
+void usage_frame(std::uint64_t frame, double frame_ms, bool by_hand);
 // F11 pressed and released into the window (SendInput, the virtual key and its scan code), the window in front.
 void press_key_into(HWND window, unsigned vk, unsigned scan, std::uint8_t hold = 0);
 // The keys (WM_KEYDOWN, WM_SYSKEYDOWN) and characters (WM_CHAR) that reached the game's own window procedure.
