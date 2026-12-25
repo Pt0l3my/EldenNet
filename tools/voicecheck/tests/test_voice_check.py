@@ -31,7 +31,7 @@ LAN = ".".join(("10", "9", "8", "7"))
 
 class Stand(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    kind, seen, lock = "engine", [], threading.Lock()
+    kind, seen, lock, mute = "engine", [], threading.Lock(), False
 
     def log_message(self, *a):
         pass
@@ -49,7 +49,7 @@ class Stand(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         k = self.kind
-        if self.path == "/health":
+        if self.path == "/health" and k != "proxy":
             return self.give(200, {"status": "ok", "engine": SECRET})
         if k == "engine" and self.path == "/v1/models":
             return self.give(200, {"data": [{"id": "secret-name-higgs-8b"}]})
@@ -62,7 +62,9 @@ class Stand(http.server.BaseHTTPRequestHandler):
         if k == "page" and self.path == "/gradio_api/info":
             rows = [{"parameter_default": i, "label": SECRET} for i in range(29)]
             return self.give(200, {"named_endpoints": {"/generate_audio": {"parameters": rows}}})
-        if k == "page" and self.path == "/gradio_api/call/generate_audio/ev1":
+        if k == "proxy" and self.path == "/gradio_api/call/generate_audio/ev1" and self.mute:
+            return self.give(200, b"event: error\ndata: {\"error\": null}\n\n", "text/event-stream")
+        if k in ("page", "proxy") and self.path == "/gradio_api/call/generate_audio/ev1":
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.end_headers()
@@ -70,7 +72,7 @@ class Stand(http.server.BaseHTTPRequestHandler):
             self.wfile.write(b"event: complete\ndata: " + json.dumps([{"path": "/tmp/x y.wav"}]).encode() + b"\n\n")
             self.close_connection = True
             return None
-        if k == "page" and self.path == "/gradio_api/file=/tmp/x%20y.wav":
+        if k in ("page", "proxy") and self.path == "/gradio_api/file=/tmp/x%20y.wav":
             return self.give(200, tone(1), "audio/wav")
         return self.give(404, {"error": "none"})
 
@@ -79,6 +81,18 @@ class Stand(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = self.body()
+        if self.kind == "shut":
+            return self.give(403, b"")
+        if self.kind == "proxy":
+            if self.path == "/gradio_api/upload":
+                name = re.search(rb'filename="(voice-check-[0-9a-f]{12}\.wav)"', body)
+                return self.give(200, ["/kept/ab/" + name[1].decode()]) if name else self.give(400, {"error": "no file"})
+            if self.path == "/gradio_api/call/generate_audio":
+                data = json.loads(body)["data"]
+                assert len(data) == 27 and data[3]["path"].startswith("/kept/ab/voice-check-") and data[0] is None
+                self.seen.append(data[1])
+                return self.give(200, {"event_id": "ev1"})
+            return self.give(404, {"error": "not found"})
         if self.kind == "page":
             if self.path == "/gradio_api/upload":
                 assert b'name="files"' in body and b"RIFF" in body
@@ -106,16 +120,16 @@ class Stand(http.server.BaseHTTPRequestHandler):
         return self.give(200, tone(words / 4), "audio/wav")
 
 
-def stand(kind):
-    h = type("H", (Stand,), {"kind": kind, "seen": []})
+def stand(kind, mute=False):
+    h = type("H", (Stand,), {"kind": kind, "seen": [], "mute": mute})
     s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h)
     threading.Thread(target=s.serve_forever, daemon=True).start()
     return s, h
 
 
 class TheCheck(unittest.TestCase):
-    def go(self, kind):
-        s, h = stand(kind)
+    def go(self, kind, mute=False):
+        s, h = stand(kind, mute)
         try:
             with tempfile.TemporaryDirectory() as d:
                 where = V.address(f"localhost:{s.server_port}/v1")
@@ -130,6 +144,27 @@ class TheCheck(unittest.TestCase):
     def private(self, text):
         for word in ("secret", "private", "Private", "someone", "localhost", "127.0", LAN, "up.wav", ":\\\\"):
             self.assertNotIn(word, text)
+
+    def test_a_proxy_that_does_not_say_what_it_is(self):
+        spoke, r, text, files, h = self.go("proxy")
+        self.assertTrue(spoke)
+        self.assertEqual(r["doors"]["skyrimnet_calls"], {"status": 400})
+        self.assertEqual((r["gradio"]["works"], r["gradio"]["fields"]), (True, 27))
+        self.assertEqual([len(r["gradio"]["words"][n]) for n in ("5", "15", "30")], [2, 2, 2])
+        self.assertIn("from-the-sample-page-30-words.wav", files)
+        self.private(text)
+
+    def test_why_nothing_was_spoken(self):
+        spoke, r, _, _, _ = self.go("proxy", mute=True)
+        self.assertFalse(spoke)
+        self.assertIn("couldn't make the sound", V.why_not(r))
+        spoke, r, _, _, _ = self.go("shut")
+        self.assertFalse(spoke)
+        self.assertIn("doesn't let this PC in", V.why_not(r))
+        r["openai"] = {"fault": {"status": 404}}
+        self.assertIn("knows none", V.why_not(r))
+        r["doors"] = {"health": {"status": 0}}
+        self.assertIn("Nothing answers", V.why_not(r))
 
     def test_the_engine(self):
         spoke, r, text, files, h = self.go("engine")

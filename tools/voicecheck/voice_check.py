@@ -7,6 +7,7 @@ you to listen to. Standard library only.
 """
 import argparse
 import base64
+import hashlib
 import http.client
 import io
 import ipaddress
@@ -20,7 +21,7 @@ import time
 import urllib.parse
 import wave
 
-VERSION = 1
+VERSION = 2
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Our own sentences: five, fifteen and thirty words.
 LINES = {
@@ -238,6 +239,20 @@ class Check:
                 if re.fullmatch(r"/[A-Za-z0-9_]{1,40}", name) and isinstance(what, dict):
                     self.functions[name] = [p for p in what.get("parameters", []) if isinstance(p, dict)]
             d["gradio_info"]["functions"] = {n: len(p) for n, p in sorted(self.functions.items())[:30]}
+        if not self.functions:
+            self.look_for_a_quiet_page()
+
+    def look_for_a_quiet_page(self):
+        """SkyrimNet's calls behind a proxy that doesn't say it has them, as PandorumLLM's Proxy TTS: it wants a file
+        where one is uploaded; whoever hasn't the call says that there is none."""
+        try:
+            status = self.s.call("POST", "/gradio_api/upload", b"----\r\n", "multipart/form-data; boundary=--",
+                                 timeout=6.0)["status"]
+        except Lost:
+            status = 0
+        self.report["doors"]["skyrimnet_calls"] = {"status": status}
+        if status in (200, 400, 422):
+            self.prefix, self.functions = "/gradio_api", {"/generate_audio": [{}] * 27}
 
     # -- the call that most servers know
     def ask(self, line, **more):
@@ -346,10 +361,12 @@ class Check:
 
     def multipart(self, fields, field, sample):
         edge = "voicecheck" + base64.b16encode(os.urandom(12)).decode()
+        # By its content: some servers keep the first sound they got under a name, for good.
+        name = "voice-check-" + hashlib.sha256(sample).hexdigest()[:12] + ".wav"
         out = b""
         for k, v in fields.items():
             out += f'--{edge}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
-        out += (f'--{edge}\r\nContent-Disposition: form-data; name="{field}"; filename="voice-check.wav"\r\n'
+        out += (f'--{edge}\r\nContent-Disposition: form-data; name="{field}"; filename="{name}"\r\n'
                 "Content-Type: audio/wav\r\n\r\n").encode() + sample + f"\r\n--{edge}--\r\n".encode()
         return out, "multipart/form-data; boundary=" + edge
 
@@ -415,6 +432,7 @@ class Check:
         r, info = speak(LINES[5])
         if not info:
             g["fault"] = self.fault(r)
+            g["said_error"] = b"event: error" in r["body"]
             return False
         g["works"], g["sound"] = True, {k: v for k, v in info.items() if k != "seconds"}
         g["first_call"], g["words"] = self.times(r, info), {}
@@ -476,6 +494,24 @@ def run(where, out, say=print, runs=3, timeout=120.0):
     return spoke, c.report
 
 
+def why_not(report):
+    """Why nothing was spoken, in a sentence, from the statuses alone."""
+    seen = {d.get("status", 0) for d in report["doors"].values()}
+    if seen == {0}:
+        return "Nothing answers at that address. Is the server running, is the port right, and does the firewall let it in?"
+    said = report["openai"].get("fault", {}).get("status")
+    if seen <= {0, 401, 403} or said in (401, 403):
+        return "It answers, but doesn't let this PC in. Its list of allowed PCs is the place to look."
+    g = report["gradio"]
+    if g.get("said_error"):
+        return "It takes SkyrimNet's calls, but couldn't make the sound. Is the voice model running? Its own log says why."
+    if g.get("fault") or g.get("upload"):
+        return "It takes SkyrimNet's calls, but not this sentence or this sample. The report says at which step."
+    if said in (404, 405):
+        return "It answers, but knows none of the calls that were tried."
+    return "It knows the call, but didn't speak. Has it finished loading?"
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("address", nargs="?", help="such as http://localhost:7860")
@@ -498,7 +534,7 @@ def main(argv=None):
     spoke, report = run(where, a.out)
     print()
     if not spoke:
-        print("The server didn't speak. Is it running, and has it finished loading?")
+        print(why_not(report))
     print("Done in %d seconds. Please send me this one file:\n  %s" % (report["took_s"], os.path.join(a.out, "voice-check.json")))
     if spoke:
         print("The sounds beside it are for you: does a 'from-the-sample' one sound like sample.wav?")
