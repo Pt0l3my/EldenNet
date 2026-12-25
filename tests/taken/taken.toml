@@ -1,0 +1,52 @@
+# "Taken": the game's own lines, said by a character of their own accord in their own words (O267; proposal 0018 §4, its
+# P7). The told set's twenty invented passages, four each for five characters of different manner: at the beginning of
+# a talk, going on from what was said just before, after an answer that the Tarnished chose, and told before. 20 prompts
+# in two wordings, three times each: 120 replies a server, in one jobpack. Read for each: is all of the matter in it,
+# its names, places and numbers true; is it theirs and no copy; is anything added that isn't so; and how long until
+# its first sentence is there and until the whole is, for the version must stand ready before the key is pressed.
+#   eldennet-engine eval --set tests/taken/taken.toml --jobpack <folder>
+schema = 1
+name = "taken"
+
+[arm.asked]
+overrides = "arms/asked"
+
+[[run]]
+pack = "taken"
+code = "taken"
+kind = "unasked"
+scenario = "../scenarios/talk/taken-kale.toml"
+arms = ["positive", "asked"]
+repeat = 3
+
+[[run]]
+pack = "taken"
+code = "taken"
+kind = "unasked"
+scenario = "../scenarios/talk/taken-boc.toml"
+arms = ["positive", "asked"]
+repeat = 3
+
+[[run]]
+pack = "taken"
+code = "taken"
+kind = "unasked"
+scenario = "../scenarios/talk/taken-hewg.toml"
+arms = ["positive", "asked"]
+repeat = 3
+
+[[run]]
+pack = "taken"
+code = "taken"
+kind = "unasked"
+scenario = "../scenarios/talk/taken-patches.toml"
+arms = ["positive", "asked"]
+repeat = 3
+
+[[run]]
+pack = "taken"
+code = "taken"
+kind = "unasked"
+scenario = "../scenarios/talk/taken-fia.toml"
+arms = ["positive", "asked"]
+repeat = 3

@@ -46,7 +46,7 @@ struct Stage {
   explicit Stage(std::vector<GameLine> l) {
     seen.allowed = true;
     seen.person = kMiller;
-    seen.near = true;
+    seen.close_by = true;
     seen.now_ms = 1'000;
     ahead.lines = std::move(l);
   }
@@ -93,10 +93,10 @@ struct Stage {
 
 TEST_CASE("the first passage is made when the Tarnished comes near, and hidden once it is ready, before the key") {
   Stage s(lines(1, 9));
-  s.seen.near = false;
+  s.seen.close_by = false;
   s.look();
   CHECK(s.asked.empty());
-  s.seen.near = true;
+  s.seen.close_by = true;
   s.look();
   REQUIRE(s.asked.size() == 1);
   CHECK(s.matter() == Ids{1, 2, 3, 4});
@@ -349,7 +349,7 @@ TEST_CASE("everything is put back at once, whatever the reason") {
   s.game_says(1);
   REQUIRE_FALSE(s.talk.hidden().empty());
   SUBCASE("the switch, the gate or a danger") { s.seen.allowed = false; }
-  SUBCASE("the Tarnished walks away") { s.seen.near = s.seen.talking = false; }
+  SUBCASE("the Tarnished walks away") { s.seen.close_by = s.seen.talking = false; }
   SUBCASE("nobody is there any more") { s.seen.person = 0; }
   SUBCASE("it is somebody else") { s.seen.person = kSmith, s.reads = false; }
   s.look();
@@ -366,13 +366,13 @@ TEST_CASE("everything is put back at once, whatever the reason") {
 TEST_CASE("walking to and fro before a merchant asks once, and what was made is checked before it hides anything") {
   Stage s(lines(1, 4));
   s.look();
-  s.seen.near = false;
+  s.seen.close_by = false;
   s.look();
   CHECK(s.cancelled.empty());
   s.talk.answer(s.asked[0].ref, "Come nearer to the fire.", s.seen.now_ms);  // it comes while nobody stands there
   s.look();
   CHECK(s.talk.hidden().empty());
-  s.seen.near = true;
+  s.seen.close_by = true;
   SUBCASE("the same lines still") {
     s.reads = false;
     s.look();
@@ -393,10 +393,10 @@ TEST_CASE("walking to and fro before a merchant asks once, and what was made is 
     CHECK(s.asked.size() == 2);
   }
   SUBCASE("the switch goes off in between") {
-    s.seen.near = false;
+    s.seen.close_by = false;
     s.seen.allowed = false;
     s.look();
-    s.seen.near = s.seen.allowed = true;
+    s.seen.close_by = s.seen.allowed = true;
     s.look();
     CHECK(s.asked.size() == 2);
   }
@@ -519,7 +519,7 @@ TEST_CASE("ten thousand talks at random: no line is hidden that has no version, 
     TalkSeen seen;
     seen.allowed = true;
     seen.person = 1 + roll(3);
-    seen.near = true;
+    seen.close_by = true;
     seen.hides = roll(8) != 0;
     std::uint32_t id = 1 + 1'000 * roll(3);
     TalkAhead ahead;
@@ -553,7 +553,7 @@ TEST_CASE("ten thousand talks at random: no line is hidden that has no version, 
       } else if (what < 45) {
         seen.line = 0;
       } else if (what == 50) {
-        seen.near = !seen.near;
+        seen.close_by = !seen.close_by;
       } else if (what == 51) {
         seen.allowed = !seen.allowed;
       } else if (what == 52 && seen.talking) {
@@ -582,7 +582,7 @@ TEST_CASE("ten thousand talks at random: no line is hidden that has no version, 
                         spoken_for.count(seen.line) == 0;
       silent = dumb ? silent + 1 : 0;
       REQUIRE(silent < 2);
-      if (!seen.allowed || !seen.hides || (!seen.near && !seen.talking)) REQUIRE(talk.hidden().empty());
+      if (!seen.allowed || !seen.hides || (!seen.close_by && !seen.talking)) REQUIRE(talk.hidden().empty());
     }
     seen.allowed = false;
     take(talk.step(seen, nullptr));

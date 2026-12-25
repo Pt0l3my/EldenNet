@@ -41,6 +41,21 @@ overlay = { connect = false }
   CHECK(s.settings.copy == CopyMode::Rpm);
 }
 
+TEST_CASE("settings: the game's own talk is left alone unless the file says how much is done of it (O267)") {
+  using en::core::TakenWay;
+  const auto way = [](const char* word) {
+    const LoadedSettings s = parse_settings("schema = 2\ndebug = { game_talk = \"" + std::string(word) + "\" }\n", false);
+    REQUIRE_FALSE(s.refused);
+    return s.settings.behaviour.game_talk;
+  };
+  CHECK(parse_settings("schema = 2\n", false).settings.behaviour.game_talk == TakenWay::Off);
+  CHECK(way("off") == TakenWay::Off);
+  CHECK(way("dry") == TakenWay::Dry);
+  CHECK(way("after") == TakenWay::After);
+  CHECK(way("over") == TakenWay::Over);
+  CHECK(parse_settings("schema = 2\ndebug = { game_talk = \"on\" }\n", false).refused);
+}
+
 TEST_CASE("settings: ARCH §11.5's tables for later increments are accepted and not read") {
   const LoadedSettings s = parse_settings(R"(schema = 2
 hotkeys = { talk = "T" }

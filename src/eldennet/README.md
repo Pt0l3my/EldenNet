@@ -349,7 +349,9 @@ schema = 2
 enabled = true                                  # false: Off, T1 ends at once
 features = { chat = true, self_awareness = true }   # and ARCH §11.5's seven others; v0.2 acts on these two
 range = { talk_m = 8.0, hear_m = 20.0, fight_m = 40.0 }
-debug = { panel = false, record_sessions = false, log_level = "info" }  # panel: F11's view; log_level: error .. debug
+debug = { panel = false, record_sessions = false, log_level = "info",   # panel: F11's view; log_level: error .. debug
+          game_talk = "off" }                   # the game's own talk in the person's words (O267): "dry" makes and
+                                                # counts them for the log alone; "after" and "over" say them too
 overlay = { connect = true }                    # GraceUI's connect (part 12); false: headless, Connect skipped
 gal = { copy = "seh" }                          # or "rpm": ReadProcessMemory on our own process (S0-D)
 probe = { round = "read", settle_s = 10,

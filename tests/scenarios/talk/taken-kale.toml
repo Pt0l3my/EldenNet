@@ -1,0 +1,54 @@
+# kale's part of the set "taken" (tests/taken/taken.toml; O267; proposal 0018 §4, P7): the four passages of
+# told-kale, said of their own accord in the game's own talk: at its beginning, going on from what was said before,
+# after an answer that the Tarnished chose, and told before. Every line is ours; the game has
+# none of these names.
+schema = 1
+name = "taken-kale"
+persona = "kale"
+overrides = "pilot-overrides"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v19p_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "taken"
+ahead = [
+  [9101, "The bridge at Harrow Ford is down."],
+  [9102, "The flood took it, two nights past."],
+  [9103, "If you mean to cross, go by the reeds, and go by day."],
+]
+
+[[step]]
+do = "taken"
+ahead = [
+  [9104, "I had a mule once, Tarnished. Clever beast."],
+  [9105, "She'd not set foot in Weeper's Hollow, not for oats, not for the stick."],
+  [9106, "I heed her still. I suggest you do the same."],
+]
+after = "The road from here is a poor one, whichever way you take it."
+
+[[step]]
+do = "taken"
+ahead = [
+  [9107, "A woman came by, asking after you."],
+  [9108, "Grey cloak. She gave no name."],
+  [9109, "She said she would wait at the Low Chapel until the moon wanes."],
+]
+after = "I have a word for you, if you would hear it."
+answered = "Tell me."
+
+[[step]]
+do = "taken"
+ahead = [
+  [9110, "Take this bell, if you find it."],
+  [9111, "It was my father's, and it lies with him, under the Stooped Oak."],
+  [9112, "I'd not ask, but my kin are few, and none of them near."],
+]
+again = true

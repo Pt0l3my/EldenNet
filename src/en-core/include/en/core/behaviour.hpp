@@ -264,8 +264,17 @@ inline constexpr std::array<std::string_view, kNpcKindCount> kNpcKinds = {
 enum class Safety : std::uint8_t { Faithful, Gentle };
 inline constexpr std::array<std::string_view, 2> kSafetyLevels = {"faithful", "gentle"};
 
+// The game's own talk in the person's own words (O267; taken_lines.hpp).
+enum class TakenWay : std::uint8_t {
+  Off,
+  Dry,    // made, read and counted; nothing shown, said or hidden
+  After,  // the person's version comes after the game's own line
+  Over,   // and in its place
+};
+
 struct Behaviour {
   Features features;
+  TakenWay game_talk = TakenWay::Off;
   Ranges range;
   Pacing pacing;
   Reactions reactions;

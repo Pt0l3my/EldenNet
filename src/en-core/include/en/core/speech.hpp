@@ -180,6 +180,8 @@ struct LintContext {
   // The light check's keys that may fire in this reply (light_check.hpp: the persona's, without those the turn's
   // prompt silenced); none: the check is off, or the persona has no keys.
   std::shared_ptr<const LightKeys> light;
+  // A line of the game's own, said anew (O267): what it promises, the game does, so the promise patterns don't hold.
+  bool promises = false;
 };
 
 // One reply's lint: its sentences in order, each checked once.

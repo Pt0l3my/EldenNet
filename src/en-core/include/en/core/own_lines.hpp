@@ -115,6 +115,16 @@ struct OwnReading {
 };
 [[nodiscard]] OwnReading own_reading(const Persona& p, std::size_t stage, std::string_view shown_name);
 
+// An answer that no reply asked for, sanitized and linted: its sentences up to the first hard hit, without
+// regeneration or deflection.
+struct OwnRead {
+  std::vector<Sentence> kept;
+  std::optional<std::string> light;  // the light check caught the sentence it ends before: its keys' short ids (O224)
+};
+[[nodiscard]] OwnRead read_own(std::string_view raw, const SpeechParts& parts, const Persona& p, std::size_t stage,
+                               std::string_view shown_name, Safety safety, std::shared_ptr<const LightKeys> light,
+                               bool promises = false);
+
 struct OwnHost {
   // MEM §12.14's beckons(P, now) for persona P: its stage's id and beckon, when its stage waits on the Tarnished.
   std::function<std::optional<Beckon>(std::size_t persona)> beckon;

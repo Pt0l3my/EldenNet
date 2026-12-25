@@ -36,7 +36,7 @@ void put_words(std::string& to, std::string_view words) {
 std::vector<TakenAct> TakenTalk::step(const TalkSeen& seen, const TalkAhead* ahead,
                                       std::span<const std::uint32_t> told) {
   Acts out;
-  const bool here = seen.allowed && seen.person != 0 && (seen.near || seen.talking);
+  const bool here = seen.allowed && seen.person != 0 && (seen.close_by || seen.talking);
   if (person_ != 0 && (!here || seen.person != person_)) release(seen.allowed, seen.now_ms, out);
   if (!here) {
     if (!seen.allowed && kept_) {
@@ -82,7 +82,7 @@ void TakenTalk::answer(std::uint32_t ref, std::string text, std::uint64_t now_ms
 std::vector<TakenAct> TakenTalk::spoken(std::uint32_t ref, std::string_view said) {
   Acts out;
   const auto tell = [&](const Part& p) {
-    if (auto lines = GameTelling{}.replied(p.matter, said); !said.empty() && !lines.empty()) {
+    if (auto lines = lines_told(p.matter, said); !said.empty() && !lines.empty()) {
       out.emplace_back(TakenTold{std::move(lines)});
     }
   };

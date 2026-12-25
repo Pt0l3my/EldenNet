@@ -46,10 +46,14 @@ struct TalkAhead {
     std::int64_t answer = 0;
     std::string text;             // what the player says with it
     std::vector<GameLine> lines;  // behind it, up to the next halt
+
+    friend bool operator==(const Answer&, const Answer&) = default;
   };
   std::uint32_t choices = 0;  // how many choices had been made in this talk when this was read
   std::vector<GameLine> lines;
   std::vector<Answer> answers;  // where it halts at a choice
+
+  friend bool operator==(const TalkAhead&, const TalkAhead&) = default;
 };
 
 // One look at the game.
@@ -60,7 +64,7 @@ struct TalkSeen {
   // Whoever the offer to talk names, the talk is with, or was with while the Tarnished still stands by them, where
   // EldenNet speaks for them; 0: nobody.
   std::uint64_t person = 0;
-  bool near = false;         // the Tarnished is near enough to talk to them
+  bool close_by = false;     // the Tarnished is near enough to talk to them
   bool talking = false;      // the game's talk with them runs
   std::uint32_t line = 0;    // the line the game says now; 0: none
   std::uint32_t choices = 0;           // choices made in this talk so far

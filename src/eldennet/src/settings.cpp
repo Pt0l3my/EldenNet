@@ -250,6 +250,11 @@ void read_debug(Reader& r, const toml::table& t, Settings& s) {
       }
     } else if (key == "panel") {
       if (const auto b = r.boolean(v, where)) s.debug_panel = *b;  // the F11 view (part 12)
+    } else if (key == "game_talk") {
+      // O267, before it is on a page: the game's own talk in the person's own words, and how much of it is done.
+      if (const auto w = r.word(v, where, std::array<std::string_view, 4>{"off", "dry", "after", "over"})) {
+        s.behaviour.game_talk = static_cast<core::TakenWay>(*w);
+      }
     } else if (key == "record_redact_text") {
       (void)r.boolean(v, where);  // the text redaction comes with S10.2.d's keyed hashes
     } else {

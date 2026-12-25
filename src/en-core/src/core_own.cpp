@@ -180,6 +180,86 @@ std::optional<PlayMs> Core::stage_since(std::size_t persona) const {
 // store, block 9's scene and "just now" lines, then the task. Block 6 (c), the persona's own recent lines, waits
 // for the memory job's "said unasked" notes.
 std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, proto::ChrHandle as, const UnaskedTask& task) const {
+  return own_prompt(persona, as, task, nullptr);
+}
+
+// A line of the game's own talk in the persona's own words (proposal 0018 §4): what an own line's prompt holds but for
+// the knowledge lines, which would only pull the persona off what it is to say.
+std::optional<RenderedPrompt> Core::taken_prompt(std::size_t persona, proto::ChrHandle as,
+                                                 const TakenTask& task) const {
+  return own_prompt(persona, as, UnaskedTask{}, &task);
+}
+
+// Whom EldenNet speaks for in the game's own talk: a persona who stands there, may speak and is no foe.
+std::optional<TakenPerson> Core::taken_person(proto::ChrHandle who) const {
+  if (!last_ || !content_loaded_ || !identity_.loaded()) return std::nullopt;
+  const auto c = std::ranges::find(last_->chars, who, &proto::Chr::handle);
+  if (c == last_->chars.end() || c->dead || augur_.world().hostile(*c)) return std::nullopt;
+  const Resolved r = identity_.resolve_now(*c, {}, view_.build);
+  const auto* p = std::get_if<Target::Persona>(&r.target.v);
+  if (p == nullptr || p->index >= directory_.size() || !r.may_speak || !lets(p->index, Allow::Dialogue)) {
+    return std::nullopt;
+  }
+  TakenPerson t;
+  t.persona = p->index;
+  t.who = &directory_.persona(p->index);
+  t.stage = persona_stage(p->index);
+  if (t.who->chat_at(t.stage) == ChatMode::Mute) return std::nullopt;
+  t.name = shown_name(p->index);
+  t.words = static_cast<std::uint16_t>(t.who->words_at(t.stage));
+  t.voice = voice_of(p->index);
+  return t;
+}
+
+// The game's own talk in the person's own words (taken_lines.hpp), while a call may go, nothing threatens and no talk
+// of ours is open.
+void Core::run_taken(Mono at, const proto::UiEvent* ui, const proto::LlmEvent* llm, Outputs& out) {
+  TakenIn in;
+  in.now = at;
+  in.epoch = conversation_.epoch();
+  in.snapshot = last_.get();
+  in.llm = llm;
+  in.ui = ui;
+  in.way = behaviour_.game_talk;
+  in.allowed = state_.phase == Phase::InWorld && state_.level >= Level::L3 && out.ai_allowed && !state_.ai_paused &&
+               !conversation_.danger() && conversation_.state() == proto::ConvState::Closed &&
+               !conversation_.box_open() && !callout_.busy() && !scene_.on();
+  in.page_free = !out.ui.page.has_value();
+  in.parts = content_loaded_ ? &conversation_.parts() : nullptr;
+  in.safety = behaviour_.safety;
+  in.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;
+  in.voice = &voice_;
+  in.told = game_talk_.told;
+  in.person = [this](proto::ChrHandle h) { return taken_person(h); };
+  in.prompt = [this](std::size_t persona, proto::ChrHandle as, const TakenTask& t) {
+    return taken_prompt(persona, as, t);
+  };
+  TakenOut t = taken_.step(in);
+  for (proto::LlmRequest& r : t.requests) out.requests.push_back(std::move(r));
+  for (CallNote& n : t.calls) out.calls.push_back(std::move(n));
+  for (const proto::RequestId id : t.cancels) out.cancels.push_back(id);
+  for (proto::SpeechOrder& o : t.voice) out.voice.push_back(std::move(o));
+  if (t.page) out.ui.page = std::move(t.page);
+  game_talk_.told.insert(game_talk_.told.end(), t.told.begin(), t.told.end());
+  out.told_lines.insert(out.told_lines.end(), t.told.begin(), t.told.end());
+  out.talk_want = std::move(t.want);
+  out.hide_lines = std::move(t.hide);
+  out.taken = std::move(t.notes);
+  for (TakenSaid& s : t.said) {
+    OwnSaid o;
+    o.persona = s.persona;
+    o.speaker = s.speaker;
+    o.motive = augur::Motive::StageTalk;
+    o.key = "game_talk";
+    o.text = std::move(s.text);
+    o.to_tarnished = true;
+    o.at = s.at;
+    own_said(o, out);
+  }
+}
+
+std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, proto::ChrHandle as, const UnaskedTask& task,
+                                               const TakenTask* taken) const {
   if (!content_loaded_ || persona >= directory_.size()) return std::nullopt;
   const Persona& p = directory_.persona(persona);
   const nlohmann::json record =
@@ -296,9 +376,10 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, proto::ChrHa
     known_texts.push_back(KnowledgeText{to_string(l.certainty), l.text, l.topic});
   }
   const std::vector<std::string> self = knowledge_.self_lines(persona, flags_, known_.world, seen, recall);
-  ctx.knowledge = known_texts;
+  if (taken == nullptr) ctx.knowledge = known_texts;
   ctx.self_lines = self;
-  ctx.unasked = &task;
+  if (taken == nullptr) ctx.unasked = &task;
+  ctx.taken = taken;
   auto r = conversation_.parts().prompt.render(ctx);
   if (!r) return std::nullopt;
   return std::move(*r);

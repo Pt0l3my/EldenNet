@@ -183,6 +183,11 @@ void OwnLines::fall_back(const Directory& personas, Pacer& pacer, Mono now, std:
   l.ready_at = now;
 }
 
+// An own line's words at the most.
+static std::uint16_t own_words(const Persona& p, std::size_t stage) {
+  return static_cast<std::uint16_t>(std::min<std::uint32_t>(kUnaskedWordsMax, p.words_at(stage)));
+}
+
 OwnReading own_reading(const Persona& p, std::size_t stage, std::string_view shown_name) {
   OwnReading r;
   for (const std::string_view n : {shown_name, std::string_view(p.name_at(stage)), std::string_view(p.display_name_fallback)}) {
@@ -194,8 +199,39 @@ OwnReading own_reading(const Persona& p, std::size_t stage, std::string_view sho
     r.tics.push_back(t.text);
     r.tic_max.push_back(t.max_per_conversation);
   }
-  r.words = static_cast<std::uint16_t>(std::min<std::uint32_t>(kUnaskedWordsMax, p.words_at(stage)));
+  r.words = own_words(p, stage);
   return r;
+}
+
+OwnRead read_own(std::string_view raw, const SpeechParts& parts, const Persona& p, std::size_t stage,
+                 std::string_view shown_name, Safety safety, std::shared_ptr<const LightKeys> light, bool promises) {
+  const OwnReading read = own_reading(p, stage, shown_name);
+  std::vector<Sentence> sentences;
+  auto stream = parts.sanitizer.open(SanitizeContext{read.self});
+  stream->feed(raw, sentences);
+  stream->finish(sentences);
+  LintContext lc;
+  lc.safety = safety;
+  lc.archaic = p.reg_at(stage) == Register::ArchaicRegal;
+  lc.openers = p.openers_at(stage);
+  lc.tics = read.tics;
+  lc.names = read.names;
+  lc.self_names = read.self;
+  lc.tic_max = read.tic_max;
+  lc.light = light;
+  lc.promises = promises;
+  auto lint = parts.lint.open(lc);
+  OwnRead out;
+  for (Sentence& s : sentences) {
+    const LintVerdict v = lint->check(s);
+    if (v.hit == HardList::Light && light) out.light = light_catch(light_keys_in(s.text, *light));
+    if (v.action == LintAction::Pass) {
+      out.kept.push_back(std::move(s));
+    } else if (v.action != LintAction::Drop) {
+      break;  // a hard hit: what comes before it stands
+    }
+  }
+  return out;
 }
 
 void OwnLines::finish(const OwnIn& in, const Directory& personas, Pacer& pacer, Mono now, OwnOut& out) {
@@ -213,47 +249,17 @@ void OwnLines::finish(const OwnIn& in, const Directory& personas, Pacer& pacer, 
     return;
   }
   const Persona& p = personas.persona(l.persona);
-  const OwnReading read = own_reading(p, l.stage_at, l.name);
-  std::vector<Sentence> sentences;
-  auto stream = in.parts->sanitizer.open(SanitizeContext{read.self});
-  stream->feed(l.raw, sentences);
-  stream->finish(sentences);
-  LintContext lc;
-  lc.safety = in.safety;
-  lc.archaic = p.reg_at(l.stage_at) == Register::ArchaicRegal;
-  lc.openers = p.openers_at(l.stage_at);
-  lc.tics = read.tics;
-  lc.names = read.names;
-  lc.self_names = read.self;
-  lc.tic_max = read.tic_max;
-  lc.light = l.light;
-  auto lint = in.parts->lint.open(lc);
-  std::vector<Sentence> kept;
-  for (Sentence& s : sentences) {
-    const LintVerdict v = lint->check(s);
-    if (v.hit == HardList::Light && l.light) {  // O224: the catch on the call's row, by its keys' short ids alone
-      const proto::LightEnd end = kept.empty() ? proto::LightEnd::Dropped : proto::LightEnd::Cut;  // the seed, or cut
-      out.calls.push_back(CallNote{CallNote::What::Light, request, 0, 0, proto::to_string(end), {},
-                                   light_catch(light_keys_in(s.text, *l.light))});
-    }
-    if (v.action == LintAction::Pass) {
-      kept.push_back(std::move(s));
-      continue;
-    }
-    if (v.action == LintAction::Drop) continue;
-    // A hard hit: in the first sentence the seed (no regeneration, no deflection); later, the line ends before it.
-    if (kept.empty()) {
-      fall_back(personas, pacer, now, "failed", out);
-      return;
-    }
-    break;
+  OwnRead read = read_own(l.raw, *in.parts, p, l.stage_at, l.name, in.safety, l.light);
+  if (read.light) {  // O224: the catch on the call's row, by its keys' short ids alone; the seed, or cut before it
+    const proto::LightEnd end = read.kept.empty() ? proto::LightEnd::Dropped : proto::LightEnd::Cut;
+    out.calls.push_back(CallNote{CallNote::What::Light, request, 0, 0, proto::to_string(end), {}, *read.light});
   }
-  if (kept.empty()) {
+  if (read.kept.empty()) {
     fall_back(personas, pacer, now, "failed", out);
     return;
   }
-  auto pager = in.parts->pager.open(PageContext{read.words});
-  for (Sentence& s : kept) {
+  auto pager = in.parts->pager.open(PageContext{own_words(p, l.stage_at)});
+  for (Sentence& s : read.kept) {
     if (pager->push(std::move(s)) != Take::Kept) break;
   }
   pager->end();

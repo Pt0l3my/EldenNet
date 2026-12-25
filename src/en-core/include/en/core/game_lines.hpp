@@ -62,6 +62,11 @@ inline constexpr std::uint16_t kPassageWords = 80;
 // own question, four at least and seven at most.
 [[nodiscard]] std::uint8_t sentences_for(const Passage& passage);
 
+// The first lines of a passage that a text tells, by their numbers, held stricter than a chat's reply is: the text is
+// the passage said anew (O267), so every line with something to tell in it must have a part in it. All of them: nothing
+// of the passage is missing.
+[[nodiscard]] std::vector<std::uint32_t> lines_told(const Passage& passage, std::string_view text);
+
 // What one talk has given of the game's lines.
 class GameTelling {
  public:
