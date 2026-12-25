@@ -111,7 +111,7 @@ as EldenNet's space fills them. EldenNet's own part of the frame is its rail, §
 EldenNet                                   [collapse]
 Home
 AI                 ▸ Providers · Models · Self-test · Payloads · Director (WIP)
-Voice              ▸ Text and subtitles · Text-to-speech (WIP) · Speech-to-text (WIP)
+Voice              ▸ Text and subtitles · Text-to-speech (a try-out) · Speech-to-text (WIP)
 Characters         ▸ Journey · Named NPCs · NPC types
 Map (WIP)
 History            ▸ Events · Conversations · Memories · World
@@ -130,7 +130,7 @@ Plugins (1.1)
 |---|---|---|
 | Home | Home `home` | 0.2 |
 | AI | Models and servers `ai.models` (Providers, Models and Self-test in one since 2026-12-24, O248) · Payloads `ai.payloads` (Requests went into it, O239) · Director `ai.director` (WIP: later) | 0.2; Director a statement from 0.6 |
-| Voice | Text and subtitles `voice.text` · Text-to-speech `voice.tts` (WIP: v1.5) · Speech-to-text `voice.stt` (WIP: v1.5) | 0.4 (browser), 0.6; the two v1.5 statements from 0.6 |
+| Voice | Text and subtitles `voice.text` · Text-to-speech `voice.tts` (a try-out since 2026-12-25, O260) · Speech-to-text `voice.stt` (WIP: v1.5) | 0.4 (browser), 0.6; `voice.tts` with the try-out, before v1.0; `voice.stt` a statement from 0.6 |
 | Characters | Journey `characters.journey` · Named NPCs `characters.named` (Playthrough went into it, O239) · NPC types `characters.types` | 0.3; 0.3; 0.4 |
 | Map | Map `map` (WIP: v1.1; GraceUI §4.13) | A statement from 0.6; the page in 1.1 |
 | History | Events `history.events` · Conversations `history.conversations` · Memories `history.memories` · World `history.world` | 0.4; 0.3; 0.3; 0.5 |
@@ -651,6 +651,8 @@ way if it can't; under Advanced `voice.everyone` (a voice of the server's for wh
 `voice.model`. **Recordings**: the player's own WAV files in `%APPDATA%\EldenNet\voices`, one for each character, with
 whose each is and whether it can be used; `everyone.wav` is for all without one. Topic `voice` holds the state; no
 address leaves the settings, the log and a report never have it.
+*As built (2026-12-25, WHY§1890):* `names.txt` in the same folder says how a name is said, for the voice alone; the
+page counts its names, or says how to write one. The words of the file go into no log and no report.
 
 **Speech-to-text** (`voice.stt`; v1.5, a statement page in v1). Talking aloud to named NPCs arrives in v1.5
 (`InputSource::Stt`); typing stays. Push-to-talk will live in Settings › Hotkeys. No controls in v1. *(Since G37 every
