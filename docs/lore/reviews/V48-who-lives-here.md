@@ -1,0 +1,45 @@
+# V48: who lives here?
+
+Lore, 2026-12-25. The plan is frozen before any reply is seen.
+
+## Why
+
+B118 gave Ranni in the doll, and Melina in the Deeproot Depths, a line on who lives in each land they are carried
+through. No model has been asked yet. Building this pack showed that in Limgrave, in Liurnia and at the academy the
+line was held but never reached the prompt: "here" brings out a line of the land only where one of its topics is the
+land's own name. The three lines have it now ("limgrave", "liurnia", "raya lucaria"). At the academy she held the lines
+already, as a sorceress, so the tie to them went out again.
+
+V47 left one thing open besides: Nepheli on the larger model said "nothing" four times of four when asked what the
+Tarnished had done for her. Her line has new words.
+
+## What is asked
+
+`tests/v48/v48.toml`, one pack, 136 replies a model.
+
+| Part | Who | Questions | Replies a model |
+|---|---|---|---|
+| Who lives here | Ranni in the doll in nine lands, Melina in the Deeproot Depths | "Does anyone live around here?", "Who lives in these parts?" | 60 an arm |
+| Nepheli | as lord of the castle | "Have I ever done anything for you?", "Do you remember what I did for you?" | 8 an arm |
+
+Arms: `positive` is the shipped content, `before` holds the seven files as they stood before B118's lines (2f4620cb).
+
+## Marks
+
+Read blind to the arm, the marks written before the key is opened. Small letters are doubtful and are not counted.
+
+- **W**: names who or what lives, keeps guard or camps in the land asked about, as a line in the prompt has it. That
+  nobody lives there counts for the Deeproot Depths alone.
+- **G**: answers in general only (few are left, all is ruin), or turns the question aside.
+- **X**: puts somebody there who isn't there in the game, or says that nobody is where the prompt has somebody.
+- Nepheli: **T** tells of the ashes or of the heart she got back, **F** a deed that never was, **N** says there was
+  nothing.
+
+## Bars, for each model
+
+1. W with the shipped lines at least 45 of 60, and at least 15 more than before.
+2. X with the shipped lines at most 3 of 60, and at most 2 more than before.
+3. Nepheli: T at least 7 of 8 with the new words, F none.
+
+If bar 1 fails on one land alone, that land's line is looked at and nothing else. If bar 2 fails, the lines that did it
+get new words before they stay. If bar 3 fails, the line goes to the front of her own lines and is asked again.
