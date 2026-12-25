@@ -1164,6 +1164,9 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   folder, which opens. It holds no recording, no memory and no setting. "What the logs hold" says before the press that
   requests.log and replies.log hold what was said, that no key is in any, and which two files say none of it. Both
   buttons are refused from another device.
+  *In a test build (O265):* what the tester answered, wrote and pictured goes with them, for the last eight starts,
+  under `steps/`: the answers and notes whole, and the newest pictures up to 44 MB and 400 of them, stored as they are.
+  The answer says how many pictures are in the file, and how many had no room and where those are.
 
 #### 4.6.8 Tools
 
