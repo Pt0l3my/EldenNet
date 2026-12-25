@@ -1900,6 +1900,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1912 | 2026-12-25 | The test schedule held against the tests: what had none was the orders to the model, the safety lines and our own text against the game's | FACT, METHOD, DECIDED | `#tests` `#content` `#devkit` |
 | 1913 | 2026-12-25 | Every safety rule and cap of ARCH §10 held against its test: two caps had never been built | FACT, METHOD, DECIDED | `#tests` `#engine` `#memory` `#content` |
 | 1914 | 2026-12-25 | clang-tidy over every source for the first time: no fault a player could meet, and what it can't see | FACT, METHOD, DECIDED | `#tests` `#engine` `#tools` |
+| 1915 | 2026-12-25 | The release's criteria on one page: none met yet, three with no figure from the real game, which an evening's log now gives | FACT, METHOD, DECIDED | `#engine` `#tests` `#performance` |
 
 ## Entries
 
@@ -26746,3 +26747,22 @@ O202, WHY§1149, S13.2.u
 - (DECIDED) `.clang-tidy` and `tools/tidy/tidy.py`, by hand before a merge that touches much, `--since` a commit for what a
   change touched. It is no test of every build: it takes half an hour. A check that asked for a style, or that cried at a
   thing we do on purpose, is left out by name with the reason, so that no finding stands.
+
+### 1915. The release's criteria on one page: none met yet, three with no figure from the real game, which an evening's log now gives
+
+`2026-12-25` · FACT, METHOD, DECIDED · `#engine` `#tests` `#performance` · refs: S16.3.a, DESIGN§1.3, DESIGN§16.3, WHY§1912, O169, O262
+
+- (FACT) What was shown of C1 to C14 stood in entries all over this log. Gathered on one page (`docs/ops/release.md`),
+  none of them is met for v1.0, and the time played, the reader's cost and the way to a first page had no figure from a
+  player's build in the real game, though the owner had played on several evenings: the two pages that show them forget them
+  as the game ends.
+- (DECIDED) The log tells them with its ten-minute line on the readings and at each return to the title: `cost` (the
+  reader's step, a reading, the core's step) and `answers` (how many lines, the median and the 90th percentile of the
+  first page, and whether the model is a local one). `tools/calls/play.py` holds them against C3 and C5 and counts the
+  minutes in the world. A package sent for something else then measures the release as well.
+- (FACT) C9, C10, C11 and C14 were last run on 2026-12-07 and 2026-12-20, before the prompts changed (WHY§1855, §1858 to
+  §1864). They say nothing of today's prompts until they are run again.
+- (FACT) DESIGN §1.3 still asked for a cued raise of 50%, where O169 had made it 15%: mended. Its half second for a
+  fight's line (C6) is older than O262, which has the line asked for as it happens and waits a second and a half.
+- (METHOD) A figure that the release needs is written to the log by itself, not shown on a page that somebody must read
+  at the right moment.
