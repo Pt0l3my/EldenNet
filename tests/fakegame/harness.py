@@ -955,9 +955,15 @@ def unknown_build_for_dll(gal):
 
 
 def any_line(result, source, event, **kv):
-    """Some line of the event holds every key=value given (where `want` reads the last line that has the keys)."""
+    """Some line of the event holds every key=value given, a number within (lo, hi) as `want` reads it (which reads the
+    last line that has the keys)."""
+    def holds(got, value):
+        if not isinstance(value, tuple):
+            return got == str(value)
+        return got is not None and re.match(r"^-?[0-9.]+$", got) is not None and value[0] <= float(got) <= value[1]
+
     for e in result.events(source, event):
-        if all(e.get(k) == str(v) for k, v in kv.items()):
+        if all(holds(e.get(k), v) for k, v in kv.items()):
             return []
     return ["no %s %s line with %s" % (source, event, " ".join("%s=%s" % i for i in sorted(kv.items())))]
 
@@ -4323,8 +4329,10 @@ def browse_voice_page(paths, out):
             if out["tried"].get("ok"):
                 break
             time.sleep(0.5)
-        out["heard"] = view.wait(E, "voice", lambda b: "making" not in b.get("tried", {}).get("sentence", "making"),
-                                timeout=20)
+        view.wait(E, "voice", lambda b: "making" not in b.get("tried", {}).get("sentence", "making"), timeout=20)
+        # Made; that there is no device to play it on shows as it is to be played, and stays.
+        out["heard"] = view.wait(E, "voice", lambda b: "no sound device" in b.get("tried", {}).get("sentence", ""),
+                                timeout=10)
         out["on"] = view.command(E, "settings.set", {"key": "voice.on", "value": True})
         out["spoken"] = view.wait(E, "voice", lambda b: "off" not in b.get("sentence", "off"), timeout=20)
     except (browser.BrowserError, OSError, ValueError, KeyError) as e:
