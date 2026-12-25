@@ -20,3 +20,4 @@ reached = ["limgrave", "stormhill", "stormveil", "liurnia", "caelid", "altus", "
 "millicent.healed" = true
 "millicent.at_shack" = true
 "millicent.on_plateau" = true
+"millicent.went_on" = true

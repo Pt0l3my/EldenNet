@@ -186,7 +186,7 @@ journey = "She stood in the old sage's shack while he was away, and said she was
 
 [[stages]]
 id = "on_plateau"
-when = "passed('millicent.on_plateau')" # read in the scripts (en-0076; tracks.md §15)
+when = "passed('millicent.went_on')"  # read in the scripts (en-0076): the number of the next load, as she says that she goes while still in the shack
 at = "altus"
 road = "You have come north as far as the Altus Plateau."
 where = "on the Altus Plateau"

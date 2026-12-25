@@ -205,6 +205,23 @@ std::vector<std::string> faults(const Shipped& s, const std::vector<Person>& tab
   return out;
 }
 
+// The stage of a person at these flags on this ground, and whether they are held as away from it.
+std::string stage_of(const Shipped& s, const std::string& id, const std::string& passed, const std::string& now,
+                     const std::string& ground) {
+  const auto who =
+      std::find_if(s.pack.personas.begin(), s.pack.personas.end(), [&](const Persona& x) { return x.id == id; });
+  REQUIRE(who != s.pack.personas.end());
+  const auto fs = s.knowledge.fixture("schema = 1\nstate = \"back\"\njourney = 1\nregion = \"" + ground +
+                                      "\"\npassed = [" + passed + "]\n[flags]\n" + now);
+  REQUIRE(fs.has_value());
+  const auto stage = s.knowledge.active_stage(static_cast<std::size_t>(who - s.pack.personas.begin()), *fs);
+  std::vector<std::string> beside;
+  for (const Region& r : s.knowledge.regions()) {
+    if (r.key == ground) beside = r.beside;
+  }
+  return who->stages[stage].id + (who->away_at(stage, ground, beside) ? ", away" : "");
+}
+
 }  // namespace
 
 TEST_CASE("the steps' grounds: at every step of a quest its people stand where the game puts them") {
@@ -231,20 +248,7 @@ TEST_CASE("the steps' grounds: a fault is told by the person, the step and the s
 TEST_CASE("the steps' grounds: who is put back where they stood is met there again, in the stage of that place") {
   const Shipped s = shipped();
   const auto at = [&](const std::string& id, const std::string& passed, const std::string& now,
-                      const std::string& ground) {
-    const auto who =
-        std::find_if(s.pack.personas.begin(), s.pack.personas.end(), [&](const Persona& x) { return x.id == id; });
-    REQUIRE(who != s.pack.personas.end());
-    const auto fs = s.knowledge.fixture("schema = 1\nstate = \"back\"\njourney = 1\nregion = \"" + ground +
-                                        "\"\npassed = [" + passed + "]\n[flags]\n" + now);
-    REQUIRE(fs.has_value());
-    const auto stage = s.knowledge.active_stage(static_cast<std::size_t>(who - s.pack.personas.begin()), *fs);
-    std::vector<std::string> beside;
-    for (const Region& r : s.knowledge.regions()) {
-      if (r.key == ground) beside = r.beside;
-    }
-    return who->stages[stage].id + (who->away_at(stage, ground, beside) ? ", away" : "");
-  };
+                      const std::string& ground) { return stage_of(s, id, passed, now, ground); };
   CHECK(at("blaidd", "\"blaidd.festival_wait\"", "\"blaidd.festival_wait\" = true\n", "caelid") == "awaiting_festival");
   CHECK(at("blaidd", "\"blaidd.festival_wait\"", "", "limgrave") == "mistwood");
   CHECK(at("blaidd", "\"blaidd.festival_wait\", \"blaidd.at_castle\"", "\"boss.radahn\" = true\n", "limgrave") ==
@@ -255,4 +259,22 @@ TEST_CASE("the steps' grounds: who is put back where they stood is met there aga
   CHECK(at("edgar", "\"edgar.at_body\"", "\"edgar.at_body\" = true\n\"edgar.released\" = true\n",
            "weeping_peninsula") == "bereaved");
   CHECK(at("edgar", "\"edgar.at_body\"", "\"edgar.released\" = true\n", "weeping_peninsula") == "released");
+}
+
+// The game moves a person at a load, not in the talk that sends them on (en-0076): until then they stand where they
+// were, so the stage of the next place may not begin with that talk.
+TEST_CASE("the steps' grounds: who says that they go on is still here, in the stage of this place, until the load") {
+  const Shipped s = shipped();
+  const std::string shack = "\"millicent.healed\", \"millicent.at_shack\"";
+  CHECK(stage_of(s, "millicent", shack, "\"millicent.at_shack\" = true\n\"millicent.on_plateau\" = true\n", "caelid") ==
+        "at_the_shack");
+  CHECK(stage_of(s, "millicent", shack + ", \"millicent.on_plateau\"",
+                 "\"millicent.went_on\" = true\n\"millicent.on_plateau\" = true\n", "altus") == "on_plateau");
+  const std::string bridge = "\"corhyn.left_hold\", \"corhyn.found_master\"";
+  CHECK(stage_of(s, "corhyn", bridge, "\"corhyn.in_capital\" = true\n\"corhyn.on_bridge\" = true\n", "altus") == "found");
+  CHECK(stage_of(s, "corhyn", bridge, "\"corhyn.in_capital\" = true\n", "leyndell") == "capital");
+  // The body in the gaol comes as the talk through its seal is over: who stands there is out (en-0076, en-0105).
+  const std::string gaol = "\"blaidd.imprisoned\"";
+  CHECK(stage_of(s, "blaidd", gaol, gaol + " = true\n", "limgrave") == "imprisoned");
+  CHECK(stage_of(s, "blaidd", gaol, gaol + " = true\n\"blaidd.let_out\" = true\n", "limgrave") == "let_out");
 }
