@@ -1499,6 +1499,15 @@ spoiler = 2
 proved_by = ["corhyn.riddle_answered"]
 
 [[flag]]
+alias = "corhyn.on_bridge"
+id = 992069
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
 alias = "corhyn.riddle_answered"
 id = 990069
 kind = "state"
@@ -2088,6 +2097,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["millicent.armed", "millicent.at_windmill"]
 
 [[flag]]
 alias = "millicent.armed"

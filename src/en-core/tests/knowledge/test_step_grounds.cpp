@@ -273,4 +273,8 @@ TEST_CASE("the steps' grounds: who says that they go on is still here, in the st
   const std::string bridge = "\"corhyn.left_hold\", \"corhyn.found_master\"";
   CHECK(stage_of(s, "corhyn", bridge, "\"corhyn.in_capital\" = true\n\"corhyn.on_bridge\" = true\n", "altus") == "found");
   CHECK(stage_of(s, "corhyn", bridge, "\"corhyn.in_capital\" = true\n", "leyndell") == "capital");
+  // The body in the gaol comes as the talk through its seal is over: who stands there is out (en-0076, en-0105).
+  const std::string gaol = "\"blaidd.imprisoned\"";
+  CHECK(stage_of(s, "blaidd", gaol, gaol + " = true\n", "limgrave") == "imprisoned");
+  CHECK(stage_of(s, "blaidd", gaol, gaol + " = true\n\"blaidd.let_out\" = true\n", "limgrave") == "let_out");
 }
