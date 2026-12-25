@@ -264,6 +264,15 @@ add_subdirectory(tests/galtest)   # the GAL's test DLL, which the harness loads 
 add_subdirectory(tests/fakegame)  # the fake game and its Wine harness (Windows builds with the tests)
 add_subdirectory(tests/vehprobe)  # the vectored-handler DLL the harness loads into it
 
+# ARCH §2.4's and §12.1's greps over every module's sources (tests/source_rules), and each rule on a line that breaks it.
+if(EN_BUILD_TESTS)
+  find_package(Python3 COMPONENTS Interpreter)
+  if(Python3_FOUND)
+    add_test(NAME en_source_rules COMMAND ${Python3_EXECUTABLE} -I
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/source_rules/source_rules.py --root ${CMAKE_CURRENT_SOURCE_DIR} --self-test)
+  endif()
+endif()
+
 # The link rules' own test (tests/linkrules): each case configures a small project of interface targets with the same
 # cmake/link_rules.cmake; `clean` must configure, and each other case must stop with the chain that reaches en-core's
 # stand-in. The real rules (src/en-launcher/CMakeLists.txt) are checked whenever this build is configured.

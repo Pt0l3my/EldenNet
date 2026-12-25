@@ -264,6 +264,7 @@ namespace {
 std::uint32_t count_text(const ImageBytes& img, const std::string& needle) {
   std::uint32_t n = 0;
   for (const SectionCopy& c : img.sections()) {
+    // SAFETY: a byte vector's storage seen as characters, its own length.
     const auto* begin = reinterpret_cast<const char*>(c.bytes.data());
     const std::string_view hay(begin, c.bytes.size());
     for (std::size_t at = hay.find(needle); at != std::string_view::npos; at = hay.find(needle, at + 1)) ++n;

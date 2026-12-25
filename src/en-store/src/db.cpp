@@ -256,6 +256,7 @@ double Stmt::f64(int i) const noexcept { return sqlite3_column_double(st_, i); }
 std::string Stmt::text(int i) const {
   const unsigned char* t = sqlite3_column_text(st_, i);
   const int n = sqlite3_column_bytes(st_, i);
+  // SAFETY: SQLite's text is bytes of UTF-8, `n` of them, until the statement steps on.
   return t != nullptr && n > 0 ? std::string(reinterpret_cast<const char*>(t), static_cast<std::size_t>(n))
                                : std::string();
 }

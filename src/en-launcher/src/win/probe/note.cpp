@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "../win.hpp"
+#include "en/proto/ffi_guard.hpp"
 
 namespace en::launcher::win {
 
@@ -22,7 +23,8 @@ constexpr int kGap = 8;
 constexpr COLORREF kBack = RGB(44, 56, 84);
 constexpr COLORREF kText = RGB(236, 236, 236);
 
-LRESULT CALLBACK note_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+LRESULT on_note(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+  // SAFETY: the note itself, as open() put it there; the window goes before it does.
   auto* self = reinterpret_cast<NoteBox*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
   switch (msg) {
     case WM_CLOSE:
@@ -44,6 +46,10 @@ LRESULT CALLBACK note_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     default:
       return DefWindowProcW(hwnd, msg, wp, lp);
   }
+}
+
+LRESULT CALLBACK note_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) noexcept {
+  return proto::ffi_guard(proto::Component::Launcher, LRESULT{0}, [&] { return on_note(hwnd, msg, wp, lp); });
 }
 
 }  // namespace
@@ -96,7 +102,7 @@ bool NoteBox::open(HWND panel, HWND game, std::string_view heading) {
     close(nullptr);
     return false;
   }
-  SetWindowLongPtrW(hwnd_, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));
+  SetWindowLongPtrW(hwnd_, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));  // SAFETY: on_note's own
   edit_ = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"",
                           WS_CHILD | WS_VISIBLE | WS_VSCROLL | ES_MULTILINE | ES_AUTOVSCROLL, at(kMargin),
                           heading_at_.bottom + at(kGap), inner, at(kEdit), hwnd_, nullptr, GetModuleHandleW(nullptr),
@@ -105,6 +111,7 @@ bool NoteBox::open(HWND panel, HWND game, std::string_view heading) {
     close(nullptr);
     return false;
   }
+  // SAFETY: WM_SETFONT takes the font's handle in this number, by its documentation.
   SendMessageW(edit_, WM_SETFONT, reinterpret_cast<WPARAM>(text_font_), FALSE);
   SendMessageW(edit_, EM_SETLIMITTEXT, kNoteLetters, 0);
   ShowWindow(hwnd_, SW_SHOW);

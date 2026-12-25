@@ -130,7 +130,9 @@ struct WindowSearch {
 
 BOOL CALLBACK each_window(HWND w, LPARAM p) noexcept {
   return proto::ffi_guard(proto::Component::Launcher, FALSE, [&]() -> BOOL {
-    auto* s = reinterpret_cast<WindowSearch*>(p);  // our own search, passed through EnumWindows
+    // SAFETY: our own search, as main_window() and close_windows() below pass it through EnumWindows, which has ended
+    // before it goes.
+    auto* s = reinterpret_cast<WindowSearch*>(p);
     DWORD owner = 0;
     GetWindowThreadProcessId(w, &owner);
     if (owner != s->pid || GetWindow(w, GW_OWNER) != nullptr) return TRUE;
@@ -152,6 +154,7 @@ BOOL CALLBACK each_window(HWND w, LPARAM p) noexcept {
 HWND main_window(DWORD pid) {
   WindowSearch s;
   s.pid = pid;
+  // SAFETY: each_window's own.
   EnumWindows(each_window, reinterpret_cast<LPARAM>(&s));
   return s.found;
 }
@@ -160,6 +163,7 @@ std::size_t close_windows(DWORD pid) {
   WindowSearch s;
   s.pid = pid;
   s.close = true;
+  // SAFETY: each_window's own.
   EnumWindows(each_window, reinterpret_cast<LPARAM>(&s));
   return s.count;
 }
@@ -175,14 +179,14 @@ std::optional<std::uint32_t> remote_connections(DWORD pid) {
     if (GetExtendedTcpTable(buf.data(), &size, FALSE, family, TCP_TABLE_OWNER_PID_CONNECTIONS, 0) != NO_ERROR) continue;
     any_table = true;
     if (family == AF_INET) {
-      const auto* t = reinterpret_cast<const MIB_TCPTABLE_OWNER_PID*>(buf.data());  // the table the call wrote
+      const auto* t = reinterpret_cast<const MIB_TCPTABLE_OWNER_PID*>(buf.data());  // SAFETY: the table the call wrote
       for (DWORD i = 0; i < t->dwNumEntries; ++i) {
         const MIB_TCPROW_OWNER_PID& r = t->table[i];
         const unsigned first = r.dwRemoteAddr & 0xFFu;  // network order: the first octet in the low byte
         if (r.dwOwningPid == pid && r.dwRemoteAddr != 0 && first != 127) ++count;
       }
     } else {
-      const auto* t = reinterpret_cast<const MIB_TCP6TABLE_OWNER_PID*>(buf.data());
+      const auto* t = reinterpret_cast<const MIB_TCP6TABLE_OWNER_PID*>(buf.data());  // SAFETY: as above
       for (DWORD i = 0; i < t->dwNumEntries; ++i) {
         const MIB_TCP6ROW_OWNER_PID& r = t->table[i];
         static constexpr UCHAR kLoopback[16] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1};

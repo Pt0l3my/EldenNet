@@ -43,7 +43,7 @@ find_package(Threads REQUIRED)
 add_library(en_devkit_cmd STATIC cmd/devkit.cpp cmd/say.cpp cmd/ask_file.cpp cmd/running.cpp cmd/game_files.cpp
   cmd/keys_run.cpp cmd/key_check.cpp cmd/keys_report.cpp cmd/check_run.cpp cmd/match.cpp cmd/match_report.cpp
   cmd/ground.cpp cmd/map_check.cpp cmd/map_report.cpp cmd/script_check.cpp cmd/talk_lines.cpp cmd/text_check.cpp
-  cmd/look_run.cpp cmd/installed.cpp)
+  cmd/look_run.cpp cmd/installed.cpp cmd/own_words.cpp cmd/words_run.cpp)
 target_include_directories(en_devkit_cmd PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/cmd)
 target_compile_definitions(en_devkit_cmd PRIVATE EN_DK_VERSION="${EN_VERSION_LABEL}")  # the log's first line
 target_link_libraries(en_devkit_cmd PUBLIC en_devkit_trial en_devkit en_gal PRIVATE en_launcher_core Threads::Threads)
@@ -118,12 +118,13 @@ if(EN_BUILD_TESTS)
     tests/test_paths.cpp tests/test_looks.cpp tests/test_pixels.cpp tests/test_map_tiles.cpp
     tests/test_map_area.cpp tests/test_installed.cpp tests/test_messages.cpp tests/test_heights.cpp
     tests/test_caves.cpp tests/test_script.cpp tests/test_switches.cpp
-    tests/test_talk.cpp tests/test_image_forms.cpp tests/test_icons.cpp tests/invented_talk.cpp)
+    tests/test_talk.cpp tests/test_image_forms.cpp tests/test_icons.cpp tests/invented_talk.cpp
+    tests/test_own_words.cpp)
   target_include_directories(en_devkit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/tests)
   target_link_libraries(en_devkit_tests PRIVATE en_devkit_cmd en_devkit_trial en_devkit en_dk_messages en_doctest)
   # Two halves, so that they run side by side: finding the keys, and reading files with them.
   set(_en_devkit_reading "*test_ciphers*,*test_archive*,*test_install*,*test_dcx*,*test_bnd4*,*test_match*")
-  string(APPEND _en_devkit_reading ",*test_model*,*test_placement*,*test_texture*,*test_tile_mask*,*test_text.*,*test_paths*,*test_looks*,*test_pixels*,*test_map_tiles*,*test_map_area*,*test_installed*,*test_messages*,*test_heights*,*test_caves*,*test_script*,*test_switches*,*test_talk*,*test_image_forms*,*test_icons*")
+  string(APPEND _en_devkit_reading ",*test_model*,*test_placement*,*test_texture*,*test_tile_mask*,*test_text.*,*test_paths*,*test_looks*,*test_pixels*,*test_map_tiles*,*test_map_area*,*test_installed*,*test_messages*,*test_heights*,*test_caves*,*test_script*,*test_switches*,*test_talk*,*test_image_forms*,*test_icons*,*test_own_words*")
   add_test(NAME en_devkit_tests COMMAND en_devkit_tests --source-file-exclude=${_en_devkit_reading})
   add_test(NAME en_devkit_reading COMMAND en_devkit_tests --source-file=${_en_devkit_reading})
   if(WIN32)

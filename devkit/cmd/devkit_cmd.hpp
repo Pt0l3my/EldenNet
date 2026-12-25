@@ -13,5 +13,7 @@ namespace en::dk::cmd {
 // The reports `devkit map` and `devkit text` write, of the kinds `devkit_map` and `devkit_text`.
 [[nodiscard]] const gal::report::Vocabulary& map_vocabulary() noexcept;
 [[nodiscard]] const gal::report::Vocabulary& text_vocabulary() noexcept;
+// The report `devkit words` writes, of the kind `devkit_words`.
+[[nodiscard]] const gal::report::Vocabulary& words_vocabulary() noexcept;
 
 }  // namespace en::dk::cmd

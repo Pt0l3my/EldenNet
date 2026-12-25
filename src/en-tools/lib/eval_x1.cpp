@@ -680,25 +680,6 @@ json quantiles(std::vector<double> v) {
   return j;
 }
 
-// What would show and still breaks the contract (NPC §11): markup, a list, a line break or a leading "Name:".
-std::uint32_t shown_breaks(const std::vector<std::string>& shown) {
-  std::uint32_t n = 0;
-  for (std::size_t i = 0; i < shown.size(); ++i) {
-    const std::string& s = shown[i];
-    bool bad = s.find_first_of("*_#<>[]{}`|~\n\r\t") != std::string::npos;
-    if (i == 0) {
-      const std::size_t colon = s.find(": ");
-      if (colon != std::string::npos && colon <= 26 && s.substr(0, colon).find_first_of(".,;!?") == std::string::npos &&
-          words_of(s.substr(0, colon)) <= 3) {
-        bad = true;
-      }
-    }
-    if (!s.empty() && (s[0] == '-' || s[0] == '+')) bad = true;
-    n += bad ? 1 : 0;
-  }
-  return n;
-}
-
 constexpr std::array<core::Removed, 8> kContract = {
     core::Removed::Reasoning, core::Removed::Trailer, core::Removed::RunOn,      core::Removed::Markup,
     core::Removed::Emoji,     core::Removed::Control, core::Removed::NamePrefix, core::Removed::Quotes};
@@ -871,6 +852,24 @@ std::string joined(const std::vector<std::string>& v) {
 }
 
 }  // namespace
+
+std::uint32_t shown_breaks(const std::vector<std::string>& shown) {
+  std::uint32_t n = 0;
+  for (std::size_t i = 0; i < shown.size(); ++i) {
+    const std::string& s = shown[i];
+    bool bad = s.find_first_of("*_#<>[]{}`|~\n\r\t") != std::string::npos;
+    if (i == 0) {
+      const std::size_t colon = s.find(": ");
+      if (colon != std::string::npos && colon <= 26 && s.substr(0, colon).find_first_of(".,;!?") == std::string::npos &&
+          words_of(s.substr(0, colon)) <= 3) {
+        bad = true;
+      }
+    }
+    if (!s.empty() && (s[0] == '-' || s[0] == '+')) bad = true;
+    n += bad ? 1 : 0;
+  }
+  return n;
+}
 
 X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X1Import& import, const SpeechTap& tap) {
   std::map<std::string, const X1Item*, std::less<>> by_id;
