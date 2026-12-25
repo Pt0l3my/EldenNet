@@ -61,6 +61,7 @@ void block(std::array<std::uint32_t, 8>& h, const std::uint8_t* b) {
 std::array<std::uint8_t, 32> sha256(std::string_view data) {
   std::array<std::uint32_t, 8> h = {0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
                                     0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19};
+  // SAFETY: a text's characters seen as bytes, its own length.
   const auto* bytes = reinterpret_cast<const std::uint8_t*>(data.data());
   std::size_t i = 0;
   for (; i + 64 <= data.size(); i += 64) block(h, bytes + i);

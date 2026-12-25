@@ -121,7 +121,7 @@ TEST_CASE("own words: the check over an invented game, whose report names our fi
   const GameFiles files = g.open();
 
   const Folder ours;
-  ours.put("People/far.away/Odd-One.toml", "# a note\ntext = \"Say the Quillonberry bridge was never built at all.\"\n");
+  ours.put("People/far.away/Odd-One.toml", "# a note\ntext = \"Say the Quillonberry bridge was never built so.\"\n");
   ours.put("People/lord.md", "He is Lord of the Long Marrow Fen.\n");
   ours.put("People/plain.toml", "text = \"nothing of anyone else's at all, not a thing\"\n");
   ours.put("People/picture.png", "the Quillonberry bridge was never built");

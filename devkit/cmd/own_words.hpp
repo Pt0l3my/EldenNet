@@ -1,8 +1,8 @@
 #pragma once
 // EldenNet's own text against the game's (the design's `kb-draft --check`: MEM §5.6, NPC §4.8's PL12): does a line of
 // ours have six words on end that a text of the game has too? Our files are read as plain runs of words, comments and
-// all, so any text file can be asked about. A text of the game is compared in memory and goes no further: what comes out
-// is where our words stand, how many on end are the same and in how many of the game's texts.
+// all, so any text file can be asked about. A text of the game is compared in memory and goes no further: what comes
+// out is where our words stand, how many on end are the same and in how many of the game's texts.
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>

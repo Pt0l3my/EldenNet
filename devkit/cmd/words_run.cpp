@@ -36,8 +36,8 @@ int run(const fs::path& exe, const std::vector<fs::path>& ours, const std::strin
     names += s.whole ? 1 : 0;
     if (!s.whole) most = std::max(most, s.words);
   }
-  say("the same {} words on end or more: at {} places of ours; at {} of them it is a whole text of the game's, as a name "
-      "is; the longest of the others has {} words",
+  say("the same {} words on end or more: at {} places of ours; at {} of them it is a whole text of the game's, as a "
+      "name is; the longest of the others has {} words",
       kWordsOnEnd, c.stretches.size(), names, most);
   if (const int bad = put_report(write_report(c), words_vocabulary(), out); bad != 0) return bad;
   const bool well = c.complete() && c.stretches.size() == names;
