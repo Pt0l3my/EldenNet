@@ -2136,6 +2136,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **What it may give:** two flags for each great fight, its beginning and its turn, for less than any reading of health. Lodestar watches `margit`'s four in the next fight with him that is needed anyway.
 - **What sets them** wasn't asked. That is DP53's question, allowed, and can go with the next job that is needed.
   *Later (2026-12-24):* en-0104 asks it for all 72 fights (y1.114).
+- *Later (2026-12-25):* en-0104 has asked it for all 72: 42 have the mark that the fight is on, 27 the one that it has turned (y1.127).
 
 ### y1.112 The rest of en-0103: many soldiers' rows are on team 48, which EldenNet doesn't take for hostile; and Kalé is put away for Ranni
 
@@ -2189,6 +2190,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **`lansseax` and `adula` have two fights each,** every one with its own flag. `lansseax`'s two share the name number 904510600, so the bar's name doesn't tell which fight it is; the map does. Whether the first one's flag rises if she flies off instead of falling isn't told. For `adula` it is LIKELY, by the two more events that set 1034500800. So Engine leaves the four out of the catalogue until it is known (K772).
 - **en-0104 is written and waits for a run that is needed anyway** (DP53, 176 flags): what sets the marks of y1.111, + 2005 and + 2002, for all 72, whether anything takes back the 23, and what the further events of `adula`'s and the mariner's maps wait for.
   *Later (2026-12-24):* Lore's catalogue at f0a7f709 holds 68 of the 72, each with the number of the list. The four of `lansseax` and `adula` wait.
+- *Later (2026-12-25):* en-0104 has run: no fall of the 72 is ever taken back, both of `lansseax`'s are falls, and `adula`'s is 1034420800 alone (y1.127).
 
 ### y1.115 Where Ranni and Melina appear: a table for the owner's new direction, one number that LIKELY says Melina is there, and two of her steps found
 
@@ -2204,6 +2206,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **en-0105 is written and waits beside en-0104** (DP50, DP52 to DP54; nothing new to be allowed): what brings out those bodies, what ten of their talks do, and what sets the flags that bring Melina.
 - **As data (Engine's K787, Lodestar's 29):** `leads/appearances.toml`, 272 rows for the 52 people. 184 are read in the
   scripts and 88 are LIKELY; 98 have something open, in a field of its own, for a look in the game or for en-0105.
+- *Later (2026-12-25):* en-0105 has run (y1.129).
 
 ### y1.116 Who stands near EldenNet's personas: 119 of their 202 placed bodies have somebody within 25 metres, and 40 a silent one within 20
 
@@ -2260,6 +2263,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **In the academy** two more bodies of his (14000715 and 14000716) are switched by no step read. LIKELY they are the fight's own, as the wiki tells of two signs there. The one that stays (14000717) comes by 3371.
 - **So for our stages:** nothing of his should hang on 3467. `at_the_body` holds rightly for as long as 3369 does. If a number stands between it and 3371, no body read stands anywhere to be spoken to in that time.
 - **en-0106** (DP53 and DP54, one second, no Smithbox) asks what sets 3365 to 3372 and what his four talks set, clear and check. It passed the check here and waits for a run that is needed anyway.
+- *Later (2026-12-25):* en-0106 has run: 3370 comes as Sellen lives on in her new body, 3371 with 7608 (y1.128).
 
 ### y1.120 Every talking body against our own stages: only Alexander on Mt. Gelmir would be kept silent for a whole visit; and job en-0107
 
@@ -2274,6 +2278,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **Silent on purpose:** `patches` at the cliff (3688; tracks.md rule 5: a trap is never told before it is sprung), and the body of `dung_eater` in its cell (4246 and 4249; §30: the body takes no generated speech).
 - **The other refusals are the trial's own,** as it gives a person's later numbers with a first stage, or an earlier body with a later number: `boc` 3945, `corhyn` 4205, 4209 and 4210, `fia` 4129, `millicent` 4185, 4187, 4191, 4192 and 4197, `rogier` 3905, `rya` 3425, `sellen` 3465 and 3467 to 3469, `thops` 3805.
 - **Never asked until now:** what sets the stages of thirteen people, among them Blaidd, Alexander, Fia, Varré and Patches (66 numbers). **en-0107** (DP53 and DP54, no Smithbox) asks it, and lists ten talks of Ranni, Blaidd, Alexander and Fia. It passed the check here and comes with Lodestar's package 61, beside en-0104 to en-0106.
+- *Later (2026-12-25):* en-0107 gave too many rows; en-0109 has run in its place. 3670 waits for his own word in the lava, so the fault is as told (y1.128).
 
 ### y1.121 Three answers for Engine: Yura is nowhere in Limgrave after 3627, Boc's first place in Liurnia is a place of 3947, and the size of Sellen's changed body was never read
 
@@ -2284,3 +2289,252 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **Two people more, told by the steps that put a body away:** `rya`'s 16000721 is put away while 3427, 3428 and 3430 are all clear, so it LIKELY comes by one of them, and some further numbers choose between it and 16000720. `jar_bairn`'s 1039440705 and 1039440708 are asked with 3825, 3826 and 3828. Both are in the two files as LIKELY. For Bernahl's, Goldmask's, Gostoc's, Gowry's, Hewg's and Irina's bodies of this kind the steps read don't settle it.
 - **How big a body is** was never read, for anyone. The devkit has no command for it, and none is needed: **en-0108** asks the table of characters for the height and the width of 54 rows, Sellen's 37301024 first, then Iji, Miriel, Alexander, Gurranq, Rennala and others of unusual size. It fits DP8 (rows picked by number) and DP24 (fields checked in the same job). It needs Smithbox, so it waits for a run that needs Smithbox anyway.
   - **Not yet known:** whether the second of its two fields has the name the job gives. If it doesn't, the job stops and says so. Here it was tried on invented rows with another field in its place.
+- *Later (2026-12-25):* 3627 comes with 7607 alone, LIKELY the invader by the river beaten (y1.128).
+
+### y1.122 Every body against the stages again, on Lore's new ones: all right but one, and Boc's `in_liurnia` LIKELY never holds where he stands
+
+`2026-12-25` · FACT for the check and the numbers read (en-0050, en-0076, en-0081, en-0083), LIKELY where it says so · `#devkit` `#quests` · refs: Lore's 52, Engine's K800; y1.118, y1.120, y1.121
+
+- **The check of y1.120 was run again** on feat/lore ebd82e52, now with the Tarnished on the body's own ground, as a stage may ask for it. Alexander is right on Mt. Gelmir and in Liurnia at 3669, Sellen at `ruined`, Bernahl at the manor. What is still away is what y1.120 names, on purpose or the trial's own. Yura's row has no step's name in the trial's table yet; `step_grounds.toml` has it, and passes. The core's whole suite passed (927 cases).
+- **`boc.in_liurnia`** asks for `boc.collapsed` passed and the Tarnished in Liurnia. But all of his bodies on that road LIKELY come by 3947, `boc.attendant`, which is the later stage and holds then. So whoever meets him by the lake finds him at `attendant`.
+- **And it can hold when it isn't true:** 3946 stands from the cave on, whether or not he has his things again. What says that he has is 31159206, set in his talk in the cave; 3947 waits for it. A Tarnished who walks on to Liurnia without giving them back would have him at a stage that says they won them.
+- **When he takes service** isn't told by a number that was read. The wiki has him offer it at the first of his places, by the lake, in the talk there (a lead, not a fact). His talk sets 1039409255 to 1039409259 around that place, and which of them says it was never asked. Words for `attendant` that are true before and after his offer need no number.
+- **Which of Rya's two bodies stands in her room** (16000720 or 16000721) isn't told either: both wait for 3427, 3428 or 3430, and the steps that choose ask more numbers than a job may tell.
+
+### y1.123 The one in the stone overheard every talk and heard the land's news; and five tests that wip/b27 left behind
+
+`2026-12-25` · FACT for the code and the tests (wip/b27 90d01175, built with GCC), LIKELY where it says so · `#companions` `#prompts` `#tests` · refs: O242, O245, O250, O252; Lore's B97; WHY§1748; y1.118, y1.122
+
+- **What was read:** the change from ac2b7aad to 90d01175, for the people who speak without a body: Melina at the graces, Ranni's doll, Latenna, and Sellen in the stone. By B97 Sellen takes in there "nothing but what the Tarnished says to her".
+- **Fault 1: she overhears every talk.** `Augur::resolve_audience` lets anybody without a body hear what is said near the Tarnished, and she is placed where they stand. So she is in the audience of the Tarnished's talk with somebody else, and the memory's job may make a memory of it.
+- **Fault 2: the land's news reaches her.** `Conversation`'s `news()` gave her "Since you last spoke with the Tarnished, you have learned of the fall of the red general …", for foes who fell while she lay in the stone.
+- **The mend, tried:** a mark on `augur::Subject` (`shut_in`), passed over where the audience of speech is made, and no news for one shut in. Four lines on `test/shut-in` efaf1084, with two cases that fail without them. What the Tarnished says to her still reaches her.
+- **Left open, for Engine and Lore:** her prompt also has "In the land, you have heard: …" and lines of lore that hang on a foe's fall. Those come from the state of the world, and it isn't known there what fell before she went in and what after.
+- **Read and found right:** what Melina keeps for the next grace (told again until a line of hers tells it, for 20 minutes of play, gone on a forget and at the title), the pauses between two travellers' thoughts, and that companions don't hear each other.
+- **Five of the core's cases fail on 90d01175 itself,** and none for a fault in the code. Three are O250's: every shipped card has `scripted = "none"` now, and `types.toml` has a `[[named]]` of its own above the place where the tests add theirs. One forgets somebody with no store, which the core refuses. One looks for a land's line at a grace while the greeting still has the floor. Mended on the same branch, faf5e673. With both commits the core's 943 cases and Augur's 86 pass with GCC. clang-cl, Wine and the other suites were not run on it.
+- **Boc in the cave** (Lore's 53.4): his body there (31150700) is switched by steps whose questions were all told, and none asks for 31159206. 3947 waits for that number, and LIKELY comes only with the next load (y1.118). So LIKELY he stays there, with his things back, until the Tarnished rests or leaves, and Lore's new stage `things_back` has its place in that time.
+- **Later (`2026-12-25`), Lore's 54:** what falls after she went in she learns from the Tarnished or not at all. The word for that exists already: a stage's `hears = "none"`, "cut off entirely" (MEM §12.5). Set at `stone_given`, and `hears = "all"` at `new_body`, since a stage takes the earlier one's, it keeps the since-line, "In the land, you have heard: …" and the lore of a later fall from her. The check in `news()` isn't needed then, so the mend in code is three lines, all for Fault 1. Tried on `test/shut-in` 0ab0a775: the core's 943 cases pass with GCC. By reading alone: lore of what an earlier talk already told her stays open to her (the Kept path), and the block itself is empty in the stone, for old news too.
+
+### y1.124 Two more ways in which a typed line was lost, and why three looks at a torn reading are often no better than one
+
+`2026-12-25` · FACT for the code, the tests and the owner's counts, LIKELY where it says so · `#conversation` `#gal` `#tests` · refs: Engine's K807; WHY§1840; y1.91, y1.123; 0013§20
+
+- **Lines typed that never went** (wip/b27 10fed1e6, read and tried). The commit puts every such line back in the box, and two ways were left:
+  - A line that waits behind a reply went with it when the pages were held too long, 10 s under the game's own talk or 30 s with the overlay hidden. The talk went on and the line was gone. Now it goes to the partner.
+  - Another was picked for a line and walked off before the page up had ended. That line came back as the old box's draft; one typed behind it didn't. Now both do, in order.
+  - On `test/kept-lines` e465fb17, two cases that fail without the mend. The core's 945 cases pass with GCC.
+- **The rest of wip/b27 that was read:** the gate that shuts by the core's tick, the record of silence held against the game's own, and the rows of people with a voice kept from a card's word. No fault found by reading.
+- **Torn readings in the real game,** which y1.91 left open: beside 21,519 good readings 176 tries were torn and 47 readings lost. 13 of the 47 were held back for a change of the lifecycle and not torn. So some 34 were torn three times running, which
+  is 102 of the tries, and a second or third look saved between 37 and 74 readings.
+  - **So a third to a half of what was torn once was lost,** though a reading is torn once in some 200 to 300. The three looks aren't independent: they LIKELY fall into one stretch in which the game changes its list, longer than three readings. A fourth at once would mostly be torn too.
+  - **The mend, tried:** torn three times, a reading is due again at the thread's next step, some 33 ms later, twice at the most, and lost only when the whole period went by unseen. It costs nothing while nothing is torn. On `test/torn-later` 50e8f4cf; the reader's 383 cases pass with GCC.
+  - **Not taken:** a look at the list's ends around its own copy alone. It would tear less, but it would let a list through that the game has half filled, and people near would flicker away.
+- **The game's own lines in order (O256):** what the reader can do and what is missing is in 0013 §20.
+
+### y1.125 Six more ways in which the chat box lost words or opened by itself, found by a player at random
+
+`2026-12-25` · FACT for the code and the tests (wip/keys 36a0455b with my mends, merged) · `#conversation` `#overlay` `#tests` · refs: Engine's K807, K811; y1.124
+
+- **How they were found:** a test that plays at random, `test_walk.cpp`: someone types, sends, closes, opens and walks about while the model, the game and those near do as they like. Two things have to hold after each walk: no word typed is
+  lost without a word, and the box never opens by itself. 200 walks in the suite; `EN_WALKS=6000` looks further. Before the mends 19 walks in 6,000 went wrong, now none does.
+- **What was wrong, each with a case of its own that fails without the mend:**
+  1. A line sent while a pick ran was overtaken by the one behind it (d5b74b97).
+  2. The words being typed were wiped as the box moved to another who hears (ff144442).
+  3. The box opened again by itself after Esc or after the game's window had gone (ff144442).
+  4. A reply that failed after Esc left the talk open for 120 s (ff144442).
+  5. A line sent while the last page played out and the box moved was dropped (the merge fe45fd78).
+  6. A line with `@`, sent while a pick ran, was lost when the pick named somebody else (the same).
+- **Where it stands:** `test/lines-on-keys` holds all of it on wip/keys, with the conflicts settled: a box that went with its line stays so when the talk moves on.
+- **Left behind by wip/keys and wip/b27 themselves,** mended there too: the row stamp's test doesn't build with clang-cl (doctest needs `<ostream>` for a `string_view`), and three counts of settings were stale (88 in all, 66 of them the core's).
+- **A method worth keeping:** a random walk finds what lies between two features. Each of the six needs three or four things in one order, and no case written by hand had them. Its false alarms were of the test's own making, and each cost a look: what it takes for lost has to be what the design calls lost.
+
+### y1.126 The next lines of a talk, tried on invented scripts; the subtitle at the bottom of the screen; the way to a recording
+
+`2026-12-25` · FACT for the trial and the counts named, the rest leads as marked in 0013 §20.7 · `#devkit` `#talk` `#menus` `#voice` · refs: O62, O256; Engine's K811, K818; Lodestar's 34; 0013 §20.6, §20.7; WHY§24, WHY§1001; ER03 §3, §4
+
+- **The trial** (`next_lines`, `test/next-lines` 899e2955): with the flags' values it tells which calls of a talk's script would speak next, in order, and why it stops. It is a day's work, as asked. It stops at whatever it doesn't know, and with fewer
+  flags known it says fewer lines and never another one. How a script runs is still a guess, which only the trial of 0013 §20.4 can bear out.
+- **The subtitle:** nothing in our files says which menu file shows it: the devkit reads none. The menus' object in the game keeps a talk's line and an event's line apart. By the definitions a row of the talk sheet can force its subtitle on **even when the player
+  has subtitles off**, and no field hides one; so the game's own option isn't a sure way to hide a line, and holding the text back by its number is. The choices of a talk come from another table of texts.
+- **The recording:** from the voice's number by the sound's name to a hash, by the banks' lists to a piece of audio. The two archives below the game's own folder, LIKELY the sounds', opened in the key check already (y1.6). The banks' lists and the packing of the audio are unread.
+
+### y1.127 The great fights: 42 of the 72 say when they are on, 27 when they have turned, and no fall is ever taken back
+
+`2026-12-25` · FACT for the scripts of game 2.7.2.0 (en-0104, DP53), LIKELY for the meanings · `#devkit` `#flags` `#combat` · refs: y1.111, y1.114; `leads/great-falls.json`
+
+- **"The fight is on", the holder's number + 2005, is set by a script for 42 of the 72.** Nearly always it is the shared event 9005800, only while the fall's flag is clear, and 9005822 takes it back as the map starts while the foe isn't beaten. Beside it
+  stands a number at + 801 or + 851 that LIKELY says the player has met this foe before.
+- **Radahn's is 1052382805,** set and cleared on the festival's two maps, so 43 with his.
+- **Those without it** are fights in the open and in the old gaols, and two others: `siluria` and `fortissax`. In the open: `alecto`, `bols`, `adula` twice, `smarag`, `foe:cleaver_one`, `lansseax` twice, `maggie`, `adan`, the drowned mariner three times, `godefroy`,
+  one of the catacomb assassin's (1040520800), the road's sentinel, `foe:windmill_one`, `agheel`, `darriwil`, the gate's sentinel, `ekzykes`, `oneil`, `hugues`, `theodorix`, `greyll`, `vyke` and `borealis`. For these the fight has to be told by the foe itself, as now.
+- **"The fight has turned", + 2002, is set for 27,** and no script takes it back there. **In seven of the gaols + 2002 is only ever cleared,** so the number means something else there: it may be read only where + 2005 is there as well, or by a list.
+- **No fall's flag is ever taken back:** the 23 that en-0070 hadn't asked about are asked now.
+- **`lansseax`:** 1037510800 and 1041520800 are each set by the shared event of a field foe's fall and by nothing else. LIKELY both are falls.
+- **`adula`: 1034420800 alone tells the fall.** 1034500800 is set by two more events: one LIKELY as she flies away, the other once 1034420800 is set. Whoever reads 1034500800 as her death is wrong after the first fight.
+- **The mariner's 1038520800** has a second setter that asks for no flag (1038522344). What it means isn't known.
+
+### y1.128 What moves fourteen people on; two of them are put back a step, and our stages don't follow
+
+`2026-12-25` · FACT for the scripts (en-0106 and en-0109, DP53 and DP54) and for our code, LIKELY for the meanings · `#devkit` `#flags` `#quests` `#personas` · refs: y1.119 to y1.121; `test/back-again`
+
+- **How it was asked:** en-0107 failed on the owner's PC with 3,784 rows, and a job may give 3,000. Most were a block being cleared as a whole, once for each step, and that was my job's fault: it asked for clearings, which say nothing about a stage. en-0109 asks for
+  what sets them alone and gave 373 rows.
+- **`blaidd` goes back, and it is a fault of ours.** At the castle he stands at 3611. As a map loads, the game puts him back to 3605, his first place, while neither 12029157 nor 1051369358 is set. The
+  first is set by his own talk, so LIKELY this is the player who passed him by without a word. Our stages `awaiting_festival` and `general_fallen` read
+  `passed(...)`, which holds on. In the woods he would speak as if he stood at the castle, and in his lady's tower and under the earth he would be taken for away and say nothing, until 3611 or 3613 comes.
+- **`edgar` goes back too,** from 3408 to 3407 while 1045349256 is clear, as was read before, and `bereaved` reads `passed(...)`.
+- **The mend, tried** on `test/back-again`: both read `flag(...)`, Blaidd's with 3611 or 3612. A case holds five ways of his and two of Edgar's and fails without it. The core's 958 cases pass with GCC. The content is Lore's to change or leave.
+- **Searched for others:** all share files that were read, 40 blocks and 205 stages. `ranni` goes from 3746 to 3745 and `millicent` from 4193 to 4191, and no stage of ours reads those. 21 stages ask more numbers than a job tells, so they stay open.
+- **`alexander`:** 3670 waits for 1035539204, which his own talk in the lava sets. He comes to the festival from the tunnel or without it.
+- **`yura`:** 3627 waits for 7607 alone.
+- **`jerren`:** 3366 with the festival, 3367 with Radahn's fall, 3368 by his talk, 3369 by 1044369231, 3370 once Sellen is in her new body (9118 and 1034509256), with no body of his on any map, 3371 with 7608, 3372 after his last talk or if Sellen is dead.
+- **7601 and 7607 to 7612 LIKELY mark fights won against invaders or beside a summon:** 7601 `varre` beaten, 7607 the invader by the river (`yura`), 7608 Jerren's side and 7609 Sellen's, 7610 and 7611 `millicent`'s, 7612 the invasion that counts for `varre`.
+- **`fia` leaves the Hold in three ways:** after what her talk sets (11109015), as the forge burns, or with `d` dead (4043), once the festival is prepared or 3063 stands. So she can go without the dagger. 4128 comes with the champions' fall, 4131 with `fortissax`'s.
+- **`patches`, `varre`, `bernahl`, `kenneth`, `diallos`:** what their steps wait for bears out our stages. None is put back.
+
+### y1.129 The voices without a body, and what brings Melina
+
+`2026-12-25` · FACT for the scripts (en-0105, DP50 and DP52 to DP54), LIKELY for the meanings · `#devkit` `#talk` `#bodies` · refs: y1.115, y1.117; `leads/appearances.toml`
+
+- **Six bodies are switched by a stage:** `blaidd`'s in the gaol while 3615 stands, until his talk has set 1044359260; `latenna`'s two while 4106 stands, each until its own talk was heard; `bernahl`'s LIKELY while 3887 stands; `fia`'s at the roots while 4130 stands; the
+  capital's king after his fall.
+- **Eleven are switched by nothing** and stand there always, all of them plain bodies: eight of `ranni`'s, the answering doll and the one in the academy's fight among them, two of `blaidd`'s and `miriel`'s. When they are heard hangs on their talks, and most of `ranni`'s are in no file. So nobody should be
+  taken for present because such a body stands near.
+- **`melina`:** 4653, that she comes by herself, is set by the graces' own talk, with 953, which comes as the player rests, and only without 1042369415 (`ranni` at the church) and 11102790 (set on the Hold's map). It
+  asks 110 (`story.forge`) or, in a form for the end, 108 (`story.frenzy`). The marks of the regions where she speaks are set and cleared by the maps, LIKELY as the player enters and leaves, and most
+  ask for nothing else.
+- **`ranni`'s height after the ring:** 1035420150 is set once, by an event that asks no other flag. LIKELY it waits for the ring being given.
+- **`boc`'s service** (1036489210) needs 3947 and is set by each of his five talks.
+
+### y1.130 The table of appearances against a real game: it holds for Melina, Margit and the Hold, six rows were wrong, and every body has its exact condition now
+
+`2026-12-25` · FACT for what the round saw and the scripts say, LIKELY for the meanings · `#devkit` `#bodies` `#talk` `#combat` · refs: Lodestar's 37 (round 51); y1.115, y1.117, y1.127, y1.129; `leads/appearances.toml`
+
+- **Borne out in play** (round 51, 700 flags, three characters): Melina's flags at the church in the east of Limgrave, in the order the table has them; 10002855 within a second of Margit's bar; 10000716 by its sign; 15 rows of the Hold.
+  - **So + 2005 says that the fight has begun,** FACT for Margit and LIKELY for the 41 others. 10002852 comes with 10002703 as he begins to speak in the middle of the fight. A load clears all three.
+- **Why six rows were wrong:** the table named the stages a body comes by and left out what else the same step asks, though the runs had told it.
+  - `d` 11100736 stands dead at 4048 only until 400349, what lies on him taken.
+  - `roderika` 11100711: at 3709 only with 11109279; 11100712 only without.
+  - `yura` 11100730 never stands: a script puts it away as the map starts, and nothing read brings it out.
+  - `ensha` 11100766: a row of the kind that invades, switched by nothing read. It isn't there until it is called, LIKELY.
+  - `dung_eater` 11100745: the script puts it away as well with 4245 standing, so on something that is no flag. Not known.
+  - `rogier` 11100755: seen with 3907 clear and 3903 set, so LIKELY his body stays when he is dead. One step of it asks too much to be told.
+- **The mend:** every body's condition is worked out anew from each way through its steps. Of the 228 bodies of others 65 had something to add or to correct: `with` and `without` beside a number, `asked` where the file doesn't tell which way, `corpse`, `never`. Five more helpers by a sign and one invader are told as such.
+  - `gideon_ofnir`'s seven further bodies in the ashes never stand by themselves either.
+  - `blaidd` in the gaol is a voice alone (1044350701) until 1044350715, and stands there himself (1044350700) after it.
+- **118 and Melina:** a character with 118 set had no row to call her. The graces' talk never asks 118. It asks 110 before anything of hers, and the game sets the two in events that follow each other. There 1046389200 stood from the start too, so her words at that grace had LIKELY been
+  said, and that alone is reason enough.
+  - *Later (2026-12-25, Lodestar's 38):* 1046389202 and 1046389203 were clear there, so nothing had been said. 110 and 118 were both set where no row came, and both clear where it did, 4653 clear in each: 110 is LIKELY the reason, one run each way.
+- **What to keep:** a table made of the answers has to carry the whole question. The rows looked right because the stage alone is right most of the time.
+
+### y1.131 Stages that begin while their person still stands at the last place: Millicent at the shack, Corhyn on the bridge, Blaidd in the gaol
+
+`2026-12-25` · FACT for the scripts and what EldenNet's own code answers (feat/lore 5b938834); LIKELY for what follows in play · `#devkit` `#quests` `#prompts` · refs: O219; y1.65, y1.69, y1.104, y1.118, y1.120, y1.130; branch test/still-there
+
+- **What was asked:** the exact conditions of y1.130 against our stages. A body stands where it is until the next load, so a stage that hangs on what a talk sets begins too early. y1.120 tried each body's own numbers alone, so it couldn't see this.
+- **`millicent`:** in the shack her own talk sets 1050389266 while 4187 stands. Our `on_plateau` hung on it: she is in Altus at once, and O219's guard refuses her in Caelid for the rest of the visit, LIKELY right after her goodbye. The next load sets 4197, and with it she stands on the plateau.
+  The mend: `on_plateau` hangs on 4197 (`millicent.went_on`).
+- **`corhyn`:** with 4208 he still stands on the plateau's bridge (1040540705) while 1040549254 is set, and on the capital's height (11000725) as well. Our `capital` began at 4208, so on the bridge he was told that he stands in Leyndell. He wasn't refused, as the two regions lie side by side.
+  The mend: `capital` waits until 1040549254 is clear, as `snow` waits for 11009554. What sets it was never asked.
+- **`blaidd` in the gaol:** the body that can be spoken to comes with 1044350715, after the voice's own talk (1044359260) is over. Our `imprisoned` has him shut in still. It is Lore's text, so it was told and not mended. *Later (2026-12-25):* Lore gave him a stage after it, `let_out` (feat/lore 4bb4727b).
+- **Tried** on test/still-there, on top of feat/lore 4bb4727b: the core's 930 cases pass with GCC. With the content as it was, the new case fails with Millicent `on_plateau, away`. The pilot's test catalogue has to know every number that a stage asks for, or 156 other cases fail.
+- **No other stage does so,** of the 16 that move their person to another region on a number that is no step of the quest's own. Those that name another place within the same region weren't looked through.
+  - *Later (2026-12-25, Lore's 58):* both mends and the case are on feat/lore 9a94bd7c.
+
+### y1.132 Three tests that only GCC's suite runs, and one of them had found a fault: near the end of her road Latenna forgets that she joined
+
+`2026-12-25` · FACT (run on 76b1c7aa and 028f1fc0) · `#devkit` `#testing` `#quests` · refs: O209, O252, O254; MEM §7.4; dfb9f442, 767a24b7; branch test/three-fails
+
+- **Clang-cl's suite and Wine's leave out the tests of the tools.** 76b1c7aa passed clang-cl's 185 of 185 and Wine's 95 of 95, and failed 3 of GCC's 122. All three came with the work of 2026-12-25 on `wip/b27` and `wip/keys`, none with a merge.
+- **`en_tools_stages_as_the_game`, a fault of the content.** `latenna`'s stage `in_the_snowfield` asks `passed('latenna.in_the_snowfield') || (passed('latenna.trusting') && reached('snowfield'))`, and the first step has no number.
+  The other half makes the stage begin. But what a character knows of itself from a stage on, at a spoiler of 2 or more, asks that every step named in that stage's condition can be read (MEM §7.4), and this one can't.
+  So with the capital's king fallen and the snowfield reached, her `trusting`, `trusting_bound` and `other_half` shut, and with them that she has joined, what binds her and what her errand is.
+  - The mend: the step without a number stays out of the condition until it has one. No other stage puts such a step beside one that can be read.
+  - Another way, not tried: the core asks only whether the condition holds with every unread step taken as unknown. That would do for every "or" at once.
+- **`en_scn.three_who_travel_along`, a fault of the runner.** It names only those a scene spawns, so whoever speaks with no body was "unnamed", and `speaker=sellen` matched nothing. Its line "no new land from her" held for the same reason and proved nothing.
+  Named by their ids, all four lines hold.
+- **`en_tools_speech_cli`, a test left behind.** O254 moved block 2's cap from 120 to 130 and took away one of the three cache marks.
+- *Later (2026-12-25, K841):* Engine had found the same three and mended them alike on `wip/play8` (ff090221, d1e9099c), so test/three-fails isn't needed.
+- **What to keep:** a head counts as passed only when GCC's suite has run on it too.
+
+### y1.133 The festival in Caelid by number: what says that it is on, the fight's mark, a flag for every sign, and who comes to the dunes when
+
+`2026-12-25` · FACT for the scripts of game 2.7.2.0, LIKELY for the meanings · `#devkit` `#quests` `#combat` `#bodies` · refs: Lodestar's 39, K841; en-0067, en-0070, en-0076, en-0104, en-0106, en-0109; y1.56, y1.114, y1.118, y1.127, y1.129
+
+- **Prepared:** 9410, set by the shared event 3040 and never taken back; what that event waits for was never asked. **Open:** 9411, set by 3040 or by 1051363700 on the castle's map, and taken back by 3040.
+  - `jerren`'s 3366 is set from 3365 with 9410, as a map loads, and goes with 9130. So 3366 says "prepared and not won", and not "open".
+  - `blaidd` tells the two apart at the castle: 3611 while 9411 is clear, 3612 while it stands. One body serves both.
+  - 9413 comes from 3040 too. Tragoth, Okina and Therolina stand in the castle while 9410 stands and 9413 doesn't.
+- **`jerren`'s opening:** his talk asks 9410 and 9411 and sets 1051362702. LIKELY 1051363700 waits for that and sets 9411. It sets 60821 right after, not one of his own numbers. 1051369235 and 1051369236 are his words after the win: 1051369235, or 1051369204, brings 3368.
+- **The fight has begun: 1052382805,** and not 1252382805. It is set on `m60_51_37` once 1052382610 stands, LIKELY the crossing to the dunes, and is taken back as `m60_52_38` starts, while the fight isn't won.
+  - **No script sets a mark for its turn:** 1052382802, 1252382802 and 1252382805 were asked in en-0104, and nothing sets or clears them.
+  - The holder is 1052380800, the bar comes by event 1252382810. The win sets 1252380800, 9130, 61130 and 9412 in one event.
+- **The helpers have one flag for each sign:** 1252382100 + 8 × the place of the sign (0 to 9) + the helper: 0 `jerren`, 1 `blaidd`, 2 `alexander`, 3 Tragoth, 4 Okina, 5 Therolina, 7 `patches`. By the pattern 6 is `lionel`, never asked. The body comes out while such a flag stands and the fight isn't won.
+  - 1252382180 + the helper and 1252382190 + the helper have to be clear for him to come out by another event. LIKELY one says that he is called and the other that he has fallen; which is which isn't known.
+  - Four need one more flag: `blaidd` 1051369359, `alexander` 1051369259, Tragoth 1052389200, `patches` 1052389250. `jerren` needs 1252382890. What sets these five was never asked. Okina and Therolina need none.
+  - Their bodies are 1052380200 + 20 × the helper, and `lionel`'s is 1052380320.
+- **After the win:** 3613 (`blaidd`) and 3668 (`alexander`, from 3667 with 9130) are set as a map loads, and their bodies on the dunes come out as the map starts. So LIKELY neither stands there before the next load.
+  - `alexander`'s talk there sets 1051369265, 1051369266 and 1051369267; 1051369266 brings 3669. `blaidd`'s LIKELY sets 1052389305, or 1052389306 and 1052389307.
+- **`blaidd` by the river, 3610:** 12029155 is his first talk there, 12029156 LIKELY its repeat, and **12029157 says that he was told of the festival.** Before it his talk asks 1034509330 (`seluvis`), 1034499224 (`iji`) and 1044369223 (`sellen`): LIKELY one who told the Tarnished of the stars.
+  - With 12029157 and 9410 the next load brings 3611, and with 9411 then 3612. 1051362739, on the castle's own map, does the same, LIKELY for the player who passed him by.
+
+### y1.134 The two marks of a great fight as data: on for 43 of the 72, turned for 27
+
+`2026-12-25` · FACT for the scripts of game 2.7.2.0 (en-0104), LIKELY for the meanings but `margit`'s · `#devkit` `#flags` `#combat` · refs: K841; y1.111, y1.127, y1.130, y1.133; `leads/great-marks.json`
+
+- **What is in it:** 44 fights, each with its fall and the number of one mark or both. No number stands there by the pattern alone: a script sets every one. `fortissax` has the turn without the beginning.
+- **28 have neither.** They are told by their falls, so that nobody makes a number for them by the pattern.
+- **The pattern goes by the fight's holder, with two tiles that differ:** the fire giant's marks follow his fall, 1252522805 and 1252522802, and Radahn's follows his character, 1052382805. Both ways were asked for both.
+- **How to read them:** the beginning only while the fall's flag is clear, since nothing takes it back at the win itself. It goes as the map starts again.
+
+### y1.135 The box with nobody in it (O255), walked at random: one fault, a text left with somebody was wiped by a line from another box
+
+`2026-12-25` · FACT for the core on `wip/play8` 2befd3b3, seen in its tests and not in the game · `#conversation` `#tests` · refs: K828, K841, K848, QY178; O255, y1.125; `test/walk-nobody`
+
+- **The walk has a second kind now.** Both people come and go: within the talk key's reach, within hearing, beyond both, or gone. So the box opens with nobody in it too, and half of these walks begin with a text left in somebody's box. Lines go with `@` and without, also in the moment in which their addressee leaves.
+- **What it checks beside the lost words:** a line reaches only one who heard it, one with `@` only its addressee, and no line that was told is still in a box at the end. These three held in every walk.
+- **The fault:** a text typed to somebody and not sent, its box closed, was gone without a word once a line began a talk with them from another box. It happened in two ways:
+  - from the box with nobody in it. `speak_up` put the text back in the store, and the closing of that box, or its next line, took it out again;
+  - by `@` or by the pick, from another's box. This one is older than O255, and the first kind of walk never met it, since nobody there has a text waiting often enough.
+- **The mend:** the store knows which text a box never showed. The lines that never went had such a mark already; a text from before a talk that a line began has it now too, and waits for the next box. "Not sent: your line waits in the chat box." still comes for a line that was sent, and not for such a text.
+- **Seen on the way, as designed:** a kept text lasts 60 s (`kDraftMs`), and one who walks off is still spoken to for 2 s.
+- **Checked:** 6,000 walks of each kind without a fault. Without the mend 2 of the 200 that the suite runs fail, and each of the two new cases does.
+
+### y1.136 Every difference of two times in the code, read once: the step's time and its snapshot's told apart in four places
+
+`2026-12-25` · FACT for the code on `wip/play8` e0e1154c, seen in its tests and not in the game · `#clocks` `#speech` `#tests` · refs: WHY§1857, QY180; `test/step-time` fe58e0aa
+
+- **What was asked:** WHY§1857's fault was a later time taken from an earlier one with no sign to hold the answer. Every other such difference in the core, Augur, the overlay, the reader's side, the model's side, the launcher, the store and `eldennet` was read for the same.
+- **Sound:** all but the core. Each goes by one clock of its own, or asks first which of the two is the later.
+- **The core's cause:** a step with a snapshot goes by the snapshot's time, a few ms before the step's own, and what happens in the step is noted by the step's own. So the newest thing lies in the future for whatever comes next.
+  - A kill just seen was told to the model as "a moment ago", each time, and never as having just happened (`witnessed.cpp`, by `heard_at_`).
+  - A great foe's fall wasn't yet among what the speaker knew to have happened, so after a fight of over two minutes the call had nothing of what they know of that foe (`core_own.cpp:271`).
+  - A call-out's box closed by a snapshot newer than its step lost the line typed in it (`callout.cpp:135`). Rare: the snapshot has to come in between.
+  - The toasts' minute let a second one through (`toasts.cpp:28`). Harmless.
+- **The mend:** the core's own clock, which never goes back, takes the newest of the three times: the step's, the snapshot's and its own.
+- **What to keep:** a test that gives a snapshot the very time of its step can't see any of this. `Field::late` in `test_core_barks.cpp` makes it older or newer. The walk of y1.135 drives the conversation alone and can't see it either.
+
+### y1.137 Another character loaded in the same session: nobody spoke to them unasked, for hours, if they had played for less
+
+`2026-12-25` · FACT for the core on `wip/play8` e0e1154c, seen in its tests and not in the game · `#speech` `#memory` `#clocks` · refs: y1.136, y1.138, QY180; `test/step-time` e88d7938
+
+- **The fault:** the pacing goes by play time, and its gap, the groups' gaps and the windows outlived the title. After a character of 100 hours, one of 1 hour got every unasked line refused as "too soon after the last one", until their own play time had passed the first one's. Talks begun by the player were never touched. Only a restart of the game helped.
+  - It takes one line said unasked to the first character, and a second one with less play time. In the test the second one was asked for nothing in ten minutes, and for six lines with the mend.
+- **Two more by the same cause, by reading:** the lived layer's next update of a persona waited for the first character's time (`lived_next_`); and with memory off, this session's record of who had greeted whom, and what was forgotten, was read as the second character's (`speak_seen_`, `forgot_`).
+- **The mend:** a playthrough that begins empties the pacing. The record and the lived layer's counts go when the character is another than the last; the same one back from the title keeps them, and isn't greeted twice.
+- **Left as it is:** Augur drops a place entered again within ten minutes, or a talk within five, by play time too (`DedupTable`). It can hold back another character's first place only where the two play times lie that close, as with two new characters made one after the other. Nothing speaks by it: the remark on a new land goes by the core's own reading of the region.
+- **Left too, by reading:** an older save of the same character, put back in the same session. With memory off, who had greeted whom stands at a later play time until it is reached again; the lived layer's next update likewise. With memory on the timeline's own question comes first (MEM §9.1).
+- **Seen on the way:** a character on another journey than the last one brings a `JourneyChanged` as they load. It comes before their file is open, so nothing is written by it.
+
+### y1.138 The second character was told the first one's talk: two playthroughs in one session set against the second alone
+
+`2026-12-25` · FACT for the core on `wip/play8` e0e1154c, seen in its tests and not in the game · `#speech` `#memory` `#tests` · refs: y1.137, QY180; `test/step-time` dee3c804
+
+- **How it was looked for:** a trial of the core plays one character at random (talks, fights, falls, deaths, loads, sites of grace, flags), goes to the title and plays another. Then it plays the second alone, from the same seed, and sets every event, call and line of the two side by side. Whatever differs was carried over.
+- **The talk:** the first talk's prompt held the other character's last lines, up to six, under "Earlier, when you last spoke with the Tarnished", and left out that they had never spoken. The core's record of the session (`log_`, `MemoryLog`) was never emptied.
+  - With memory off that heading came another number of times in 13 of 40 pairs; with memory on in one of 40. There the persona's file answers, but until it has been read (as after each talk, when it is asked for anew) the record stands in.
+- **The fight:** what fighters said in the last minute outlived a load and the title (`said_`). The model was told that it had been said in this fight already, and a good line was refused as a repeat, with a written one in its place.
+- **The kills:** where the title came with no loading screen seen before it, the dead of the last character were counted among the next one's ("killed three nearby"). Augur clears its characters, its squads and its store of news at a loading screen, and now at the title too.
+- **The mend:** the record goes when the character is another than the last, and a Forget takes the persona's part of it; the same one back from the title keeps it. The fight's lines go with all the others.
+- **After it:** 240 pairs of playthroughs, half of them with memory on and half by way of a loading screen: 236 alike. The four are two seeds, each with memory on and off. In one the second character's first reading shows them dead already, which the game doesn't do. In the other it is y1.137's place entered again. Left out of the comparison: which of several written lines is drawn, how a line is asked to begin or to name the foe, and the `JourneyChanged` of y1.137.
+- **On `wip/b28` ee614e9c with the three commits merged:** all 1,024 core cases pass, and 118 of 120 more pairs are alike, with the same two seeds. So what is new there (topics talked through, the feeling a talk left, the gear last seen) stays with its character.

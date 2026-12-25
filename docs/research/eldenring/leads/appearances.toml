@@ -15,8 +15,11 @@
 #   by: what brings a body out that no flag tells: sign (the player touches its sign), invasion, or festival (the
 #   fight on the festival's field).
 #   any, all, none: one of these flags is set, all are, none is; by number, with our alias where the catalogue has one.
-#   A script LIKELY looks at them only as the map is loaded. always: no flag is asked. With by, none has what ends it
-#   for good: the fight won, or the invader beaten (y1.117).
+#   A number under any may need more beside it: with (set) and without (clear); the same number twice is two ways.
+#   asked: the script looks at these too, and the file doesn't tell which way. corpse: the same body lies there once
+#   they are dead. A script LIKELY looks at all this only as the map is loaded. always: no flag is asked. never: a script
+#   puts it away as the map starts, and none that was read brings it out. With by, none has what ends it for good: the
+#   fight won, or the invader beaten (y1.117).
 #   offered, said: for a talk at a grace, the flag that says there is something to say, and those that say it was said.
 #   sure: read (the script says so) or likely (our reading of it).
 #   src: the jobs and rounds it comes from. open: what the files can't tell, for a look in the game or a later job.
@@ -72,8 +75,8 @@ talk = 106126000
 does = "voice"
 answer = "no"
 sure = "likely"
-src = ["en-0054", "en-0091"]
-open = ["what brings it out: en-0105 asks", "what it is for: its talk is in no file"]
+src = ["en-0054", "en-0091", "en-0105"]
+open = ["what it is for: no script switches it, and its talk is in no file"]
 
 [[appearance]]
 who = "ranni"
@@ -86,8 +89,8 @@ talk = 106101201
 does = "voice"
 answer = "no"
 sure = "likely"
-src = ["en-0054", "en-0091"]
-open = ["what brings it out: en-0105 asks", "what it is for: its talk is in no file"]
+src = ["en-0054", "en-0091", "en-0105"]
+open = ["what it is for: no script switches it, and its talk is in no file"]
 
 [[appearance]]
 who = "ranni"
@@ -100,8 +103,8 @@ talk = 106101201
 does = "voice"
 answer = "no"
 sure = "likely"
-src = ["en-0054", "en-0091"]
-open = ["what brings it out: en-0105 asks", "what it is for: its talk is in no file"]
+src = ["en-0054", "en-0091", "en-0105"]
+open = ["what it is for: no script switches it, and its talk is in no file"]
 
 [[appearance]]
 who = "ranni"
@@ -114,8 +117,8 @@ talk = 106101201
 does = "voice"
 answer = "no"
 sure = "likely"
-src = ["en-0054", "en-0091"]
-open = ["what brings it out: en-0105 asks", "what it is for: its talk is in no file"]
+src = ["en-0054", "en-0091", "en-0105"]
+open = ["what it is for: no script switches it, and its talk is in no file"]
 
 [[appearance]]
 who = "ranni"
@@ -128,8 +131,8 @@ talk = 106101201
 does = "voice"
 answer = "no"
 sure = "likely"
-src = ["en-0054", "en-0091"]
-open = ["what brings it out: en-0105 asks", "what it is for: its talk is in no file"]
+src = ["en-0054", "en-0091", "en-0105"]
+open = ["what it is for: no script switches it, and its talk is in no file"]
 
 [[appearance]]
 who = "ranni"
@@ -144,11 +147,8 @@ answer = "open"
 any = [{ id = 12019270 }, { id = 12019272 }]
 said = [{ id = 12019271, alias = "ranni.doll_answered" }, { id = 12019273 }]
 sure = "likely"
-src = ["en-0054", "en-0081", "en-0085"]
-open = [
-  "what brings the body out: en-0105 asks",
-  "whether the two tellings are heard aloud, and whether the player starts them",
-]
+src = ["en-0054", "en-0081", "en-0085", "en-0105"]
+open = ["whether the two tellings are heard aloud, and whether the player starts them"]
 
 [[appearance]]
 who = "ranni"
@@ -227,8 +227,10 @@ answer = "likely"
 any = [{ id = 3750 }]
 said = [{ id = 1034509406 }]
 sure = "read"
-src = ["en-0050", "en-0076", "en-0078"]
-open = ["what sets 1035420150, which brings 3750: en-0105 asks"]
+src = ["en-0050", "en-0076", "en-0078", "en-0105"]
+open = [
+  "what the event that sets 1035420150, which brings 3750, waits for besides flags: LIKELY the ring being given, as it is seen on the height",
+]
 
 [[appearance]]
 who = "ranni"
@@ -255,8 +257,8 @@ talk = 106901400
 does = "voice"
 answer = "no"
 sure = "likely"
-src = ["en-0054"]
-open = ["what starts it, and when: en-0105 asks", "whether it is heard, and whom the talk record names"]
+src = ["en-0054", "en-0105"]
+open = ["when it is heard: no script switches the body, and its talk is in no file", "whom the talk record names"]
 
 [[appearance]]
 who = "ranni"
@@ -269,8 +271,11 @@ talk = 106901900
 does = "voice"
 answer = "no"
 sure = "likely"
-src = ["en-0054"]
-open = ["what starts it, and when: en-0105 asks", "whether a body of hers is there as well"]
+src = ["en-0054", "en-0105"]
+open = [
+  "when it is heard: no script switches the body, and its talk is in no file",
+  "whether a body of hers is there as well",
+]
 
 [[appearance]]
 who = "melina"
@@ -281,7 +286,7 @@ graces = [61423700]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 1042379200 }]
 said = [{ id = 4680, alias = "melina.accord" }]
 sure = "likely"
@@ -297,7 +302,7 @@ place = "any grace, once Stormveil or another land is reached: the way to the Ho
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 10009656 }]
 said = [{ id = 10009655, alias = "melina.hold_shown" }]
 sure = "likely"
@@ -313,7 +318,7 @@ graces = [61423700]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 1042379202 }]
 said = [{ id = 1042379203 }]
 sure = "likely"
@@ -329,7 +334,7 @@ graces = [61423700]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }, { id = 1042372703 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 1042379208 }]
 said = [{ id = 1042379209 }]
 sure = "likely"
@@ -345,7 +350,7 @@ graces = [61423700]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }, { id = 1042372703 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }, { id = 1042372703 }]
 offered = [{ id = 1042379206 }]
 said = [{ id = 1042379207 }]
 sure = "likely"
@@ -354,18 +359,18 @@ open = ["which graces are near enough: a region of the map decides, and the file
 
 [[appearance]]
 who = "melina"
-place = "the east of Limgrave"
+place = "the east of Limgrave: the church"
 map = "m60_46_38"
 region = "limgrave"
 graces = [61463800]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 1046389201 }]
 said = [{ id = 1046389202 }, { id = 1046389203 }]
 sure = "likely"
-src = ["en-0090", "en-0096"]
+src = ["en-0090", "en-0096", "round 51"]
 open = ["which graces are near enough: a region of the map decides, and the files tell the map alone"]
 
 [[appearance]]
@@ -377,7 +382,7 @@ graces = [61433400]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 1043349250 }]
 said = [{ id = 1043349251 }, { id = 1043349252 }]
 sure = "likely"
@@ -393,7 +398,7 @@ graces = [62385000, 62385001, 63385002]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 1038509250 }]
 said = [{ id = 1038509251, alias = "melina.plateau_told" }, { id = 1038509252, alias = "melina.plateau_told_too" }]
 sure = "likely"
@@ -409,7 +414,7 @@ graces = [63435300, 63435301]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 1043539250 }]
 said = [{ id = 1043539251 }, { id = 1043539252 }]
 sure = "likely"
@@ -425,7 +430,7 @@ graces = [110000, 110001, 110002, 110003, 110004, 110005, 110007, 110008, 110009
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 11009255 }]
 said = [{ id = 11009256, alias = "melina.parted" }, { id = 11009257, alias = "melina.parted_too" }]
 sure = "likely"
@@ -444,7 +449,7 @@ graces = [63435000]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 1043509200 }]
 said = [{ id = 1043509201 }, { id = 1043509202 }]
 sure = "likely"
@@ -460,7 +465,7 @@ graces = [65545500]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 1054559200 }]
 said = [{ id = 1054559201 }, { id = 1054559202 }]
 sure = "likely"
@@ -476,7 +481,7 @@ graces = [62364800]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 1036489250 }]
 said = [{ id = 1036489251 }]
 sure = "likely"
@@ -495,7 +500,7 @@ graces = [63395100]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 1039519250 }]
 said = [{ id = 1039519251 }]
 sure = "likely"
@@ -513,7 +518,7 @@ region = "leyndell"
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 11009265 }]
 said = [{ id = 11009266 }]
 sure = "likely"
@@ -529,7 +534,7 @@ graces = [63375100, 63375200, 63385100, 63395100, 62385000]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 1037519200 }]
 said = [{ id = 1037519201 }]
 sure = "likely"
@@ -545,7 +550,7 @@ graces = [65545500, 65525600, 65525400, 65515300, 65525300]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 1054539210 }]
 said = [{ id = 1054539211 }]
 sure = "likely"
@@ -561,7 +566,7 @@ graces = [65545300]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 1054539215 }]
 said = [{ id = 1054539216, alias = "melina.at_forge" }]
 sure = "likely"
@@ -577,7 +582,7 @@ graces = [350000, 350001, 350002, 350003, 350004]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 35009350 }]
 said = [{ id = 35009351 }]
 sure = "likely"
@@ -593,7 +598,7 @@ graces = [350000, 350001, 350002, 350003, 350004]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 35009352 }]
 said = [{ id = 35009353 }]
 sure = "likely"
@@ -609,7 +614,7 @@ graces = [350000, 350001, 350002, 350003, 350004]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 35009355 }]
 said = [{ id = 35009356 }, { id = 35009357 }]
 sure = "likely"
@@ -625,7 +630,7 @@ graces = [350000, 350001, 350002, 350003, 350004]
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 35009358 }]
 said = [{ id = 35009359 }]
 sure = "likely"
@@ -638,7 +643,7 @@ place = "any grace, after Enia's word on the thorns"
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }, { id = 11109387 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 11009270 }]
 said = [{ id = 11009271 }]
 sure = "likely"
@@ -650,7 +655,7 @@ place = "any grace, after the voice in the mountains: her own choice"
 does = "grace"
 answer = "likely"
 all = [{ id = 4652 }, { id = 1049539207 }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 offered = [{ id = 11009275 }]
 said = [{ id = 11009276, alias = "melina.own_choice" }]
 sure = "likely"
@@ -665,7 +670,7 @@ does = "grace"
 answer = "likely"
 any = [{ id = 11002741 }, { id = 11002742 }, { id = 11002743 }, { id = 11002744 }]
 all = [{ id = 4652 }, { id = 4653 }, { id = 9104, alias = "boss.morgott" }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 said = [{ id = 400001, alias = "melina.token_given" }]
 sure = "likely"
 src = ["en-0090", "en-0096"]
@@ -678,7 +683,7 @@ does = "grace"
 answer = "likely"
 any = [{ id = 11009260 }, { id = 35009360 }]
 all = [{ id = 4652 }, { id = 4653 }, { id = 108, alias = "story.frenzy" }]
-none = [{ id = 1042369415 }]
+none = [{ id = 110, alias = "story.forge" }, { id = 1042369415 }]
 sure = "likely"
 src = ["en-0090", "en-0096"]
 open = ["at which grace"]
@@ -794,6 +799,7 @@ talk = 216006000
 does = "talk"
 answer = "likely"
 any = [{ id = 3615, alias = "blaidd.imprisoned" }]
+all = [{ id = 1044350715 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -808,9 +814,10 @@ row = 502160010
 talk = 216036000
 does = "voice"
 answer = "no"
-sure = "likely"
-src = ["en-0054"]
-open = ["what brings it out: en-0105 asks"]
+any = [{ id = 3615, alias = "blaidd.imprisoned" }]
+none = [{ id = 1044350715 }]
+sure = "read"
+src = ["en-0054", "en-0105"]
 
 [[appearance]]
 who = "blaidd"
@@ -838,9 +845,10 @@ row = 502160110
 talk = 216026000
 does = "voice"
 answer = "no"
-sure = "likely"
-src = ["en-0054"]
-open = ["what brings it out: en-0105 asks"]
+always = true
+sure = "read"
+src = ["en-0054", "en-0105"]
+open = ["when it is heard: its talk asks 1044352715 and 1044352716, two marks of the moment"]
 
 [[appearance]]
 who = "blaidd"
@@ -853,9 +861,10 @@ row = 502160310
 talk = 216906000
 does = "voice"
 answer = "no"
-sure = "likely"
-src = ["en-0054"]
-open = ["what brings it out: en-0105 asks"]
+always = true
+sure = "read"
+src = ["en-0054", "en-0105"]
+open = ["when it is heard: its talk asks no flag of ours or theirs"]
 
 [[appearance]]
 who = "blaidd"
@@ -914,6 +923,7 @@ answer = "likely"
 any = [{ id = 3947, alias = "boc.attendant" }]
 sure = "read"
 src = ["en-0050", "en-0076"]
+open = ["one step more asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "boc"
@@ -928,6 +938,7 @@ answer = "likely"
 any = [{ id = 3947, alias = "boc.attendant" }]
 sure = "read"
 src = ["en-0050", "en-0076"]
+open = ["one step more asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "boc"
@@ -940,6 +951,7 @@ talk = 223001400
 does = "talk"
 answer = "likely"
 any = [{ id = 3948, alias = "boc.reborn" }]
+corpse = true
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -969,6 +981,7 @@ talk = 223003115
 does = "talk"
 answer = "likely"
 any = [{ id = 3946, alias = "boc.collapsed" }]
+asked = [{ id = 1043379353 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -986,6 +999,7 @@ answer = "likely"
 any = [{ id = 3947, alias = "boc.attendant" }]
 sure = "read"
 src = ["en-0050", "en-0076"]
+open = ["one step more asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "boc"
@@ -1001,6 +1015,7 @@ answer = "likely"
 any = [{ id = 3947, alias = "boc.attendant" }]
 sure = "likely"
 src = ["en-0050", "en-0076", "en-0085"]
+open = ["one step more asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "boc"
@@ -1016,6 +1031,7 @@ answer = "likely"
 any = [{ id = 3947, alias = "boc.attendant" }]
 sure = "read"
 src = ["en-0050", "en-0076"]
+open = ["one step more asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "boc"
@@ -1029,6 +1045,7 @@ talk = 223006000
 does = "talk"
 answer = "likely"
 any = [{ id = 3945 }]
+asked = [{ id = 1043379353 }, { id = 1043379357 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -1130,6 +1147,7 @@ talk = 220026000
 does = "talk"
 answer = "likely"
 any = [{ id = 3669, alias = "alexander.stuck_again" }]
+asked = [{ id = 1039449214 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -1200,11 +1218,14 @@ region = "haligtree"
 entity = 15000701
 row = 533480056
 talk = 348101500
-does = "talk"
+does = "helper"
 answer = "likely"
-always = true
-sure = "read"
+by = "sign"
+sure = "likely"
 src = ["en-0050"]
+open = [
+  "whether its sign is how it comes: its row is of the kind that signs call, and no script that was read switches it",
+]
 
 [[appearance]]
 who = "millicent"
@@ -1410,7 +1431,7 @@ row = 523510034
 talk = 351001100
 does = "talk"
 answer = "likely"
-any = [{ id = 4208, alias = "corhyn.in_capital" }, { id = 4209, alias = "corhyn.riddle_answered" }]
+any = [{ id = 4208, alias = "corhyn.in_capital" }, { id = 4209, alias = "corhyn.riddle_answered", with = [11009554] }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -1468,7 +1489,7 @@ row = 523510130
 talk = 351006000
 does = "talk"
 answer = "likely"
-any = [{ id = 4207, alias = "corhyn.found_master" }, { id = 4208, alias = "corhyn.in_capital" }]
+any = [{ id = 4207, alias = "corhyn.found_master" }, { id = 4208, alias = "corhyn.in_capital", with = [1040549254] }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -1497,10 +1518,9 @@ row = 523180079
 talk = 318001110
 does = "talk"
 answer = "likely"
-always = true
+never = true
 sure = "read"
-src = ["en-0050", "en-0076"]
-open = ["when a script puts it away"]
+src = ["en-0050", "en-0076", "round 51"]
 
 [[appearance]]
 who = "yura"
@@ -1526,11 +1546,14 @@ graces = [62354600]
 entity = 1035460711
 row = 533181020
 talk = 318306000
-does = "talk"
+does = "helper"
 answer = "likely"
-always = true
-sure = "read"
+by = "sign"
+sure = "likely"
 src = ["en-0050"]
+open = [
+  "whether its sign is how it comes: its row is of the kind that signs call, and no script that was read switches it",
+]
 
 [[appearance]]
 who = "yura"
@@ -1557,7 +1580,7 @@ row = 523180010
 talk = 318006000
 does = "talk"
 answer = "likely"
-any = [{ id = 3626 }]
+any = [{ id = 3626, without = [1043369200] }, { id = 3626, with = [1043360800] }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -1604,6 +1627,7 @@ answer = "likely"
 any = [{ id = 3625 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
+open = ["one step more asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "hyetta"
@@ -1702,7 +1726,7 @@ row = 523090110
 talk = 309003100
 does = "talk"
 answer = "likely"
-any = [{ id = 3685 }, { id = 3686 }]
+any = [{ id = 3685, with = [31000800], without = [31002704] }, { id = 3686 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -1720,6 +1744,7 @@ any = [
   { id = 3692, alias = "patches.last_shop" },
   { id = 3694, alias = "patches.begged_off" },
 ]
+corpse = true
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -1829,11 +1854,14 @@ region = "leyndell"
 entity = 11000735
 row = 533260034
 talk = 326101100
-does = "talk"
+does = "helper"
 answer = "likely"
-always = true
-sure = "read"
+by = "sign"
+sure = "likely"
 src = ["en-0050"]
+open = [
+  "whether its sign is how it comes: its row is of the kind that signs call, and no script that was read switches it",
+]
 
 [[appearance]]
 who = "bernahl"
@@ -1902,9 +1930,10 @@ row = 503260038
 talk = 326101600
 does = "voice"
 answer = "no"
+any = [{ id = 3887 }]
+corpse = true
 sure = "likely"
-src = ["en-0054"]
-open = ["what brings it out: en-0105 asks"]
+src = ["en-0054", "en-0105"]
 
 [[appearance]]
 who = "bernahl"
@@ -1932,6 +1961,7 @@ talk = 314001110
 does = "talk"
 answer = "likely"
 any = [{ id = 3445 }]
+asked = [{ id = 11109405 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -1946,6 +1976,7 @@ talk = 314001110
 does = "talk"
 answer = "likely"
 any = [{ id = 3447, alias = "diallos.learned" }]
+asked = [{ id = 11109405 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -1959,7 +1990,11 @@ row = 523140038
 talk = 314001600
 does = "talk"
 answer = "likely"
-any = [{ id = 3448, alias = "diallos.joined" }, { id = 3449, alias = "diallos.in_house" }]
+any = [
+  { id = 3448, alias = "diallos.joined" },
+  { id = 3449, alias = "diallos.in_house", without = [16002731] },
+  { id = 3449, alias = "diallos.in_house", without = [16009405] },
+]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -1975,6 +2010,7 @@ talk = 314006000
 does = "talk"
 answer = "likely"
 any = [{ id = 3446, alias = "diallos.at_body" }]
+asked = [{ id = 11109405 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -1990,6 +2026,7 @@ talk = 314006000
 does = "talk"
 answer = "likely"
 any = [{ id = 3450, alias = "diallos.in_jarburg" }]
+asked = [{ id = 11109405 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2005,6 +2042,8 @@ talk = 314006000
 does = "talk"
 answer = "likely"
 any = [{ id = 3451, alias = "diallos.dying" }]
+asked = [{ id = 11109405 }]
+corpse = true
 sure = "read"
 src = ["en-0050", "en-0076"]
 open = ["whether it lies there dead: the same body does, at 3451"]
@@ -2079,6 +2118,7 @@ talk = 228006000
 does = "talk"
 answer = "likely"
 any = [{ id = 4105 }]
+none = [{ id = 1051587800 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2108,9 +2148,10 @@ row = 502280052
 talk = 228306000
 does = "voice"
 answer = "no"
-sure = "likely"
-src = ["en-0054"]
-open = ["what brings it out: en-0105 asks"]
+any = [{ id = 4106, alias = "latenna.errand_done" }]
+none = [{ id = 1047589205 }, { id = 1049549201 }]
+sure = "read"
+src = ["en-0054", "en-0105"]
 
 [[appearance]]
 who = "latenna"
@@ -2123,9 +2164,10 @@ row = 502280050
 talk = 228206000
 does = "voice"
 answer = "no"
-sure = "likely"
-src = ["en-0054"]
-open = ["what brings it out: en-0105 asks"]
+any = [{ id = 4106, alias = "latenna.errand_done" }]
+none = [{ id = 1047589205 }, { id = 1051569301 }]
+sure = "read"
+src = ["en-0054", "en-0105"]
 
 [[appearance]]
 who = "rya"
@@ -2144,6 +2186,7 @@ any = [
 ]
 sure = "read"
 src = ["en-0050", "en-0076"]
+open = ["one step more asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "rya"
@@ -2162,6 +2205,7 @@ any = [
 ]
 sure = "likely"
 src = ["en-0050", "en-0076"]
+open = ["one step more asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "rya"
@@ -2174,6 +2218,7 @@ talk = 313001600
 does = "talk"
 answer = "likely"
 any = [{ id = 3429, alias = "rya.asks_death" }]
+asked = [{ id = 16009327, alias = "rya.forgotten" }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2217,7 +2262,10 @@ row = 523130130
 talk = 313006000
 does = "talk"
 answer = "likely"
-any = [{ id = 3426, alias = "rya.on_plateau" }]
+any = [
+  { id = 3426, alias = "rya.on_plateau", with = [1038509205] },
+  { id = 3426, alias = "rya.on_plateau", with = [1038502700] },
+]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2232,7 +2280,10 @@ row = 523130030
 talk = 313006000
 does = "talk"
 answer = "likely"
-any = [{ id = 3426, alias = "rya.on_plateau" }]
+any = [
+  { id = 3426, alias = "rya.on_plateau", with = [1038519207] },
+  { id = 3426, alias = "rya.on_plateau", with = [1038512720] },
+]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2247,6 +2298,7 @@ talk = 316211400
 does = "talk"
 answer = "likely"
 any = [{ id = 3468, alias = "sellen.took_academy" }]
+asked = [{ id = 14009253 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2261,6 +2313,7 @@ talk = 316301400
 does = "talk"
 answer = "likely"
 any = [{ id = 3469, alias = "sellen.changed" }]
+asked = [{ id = 14002713 }, { id = 14009253 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2272,11 +2325,14 @@ region = "raya_lucaria"
 entity = 14000712
 row = 533160024
 talk = 316401400
-does = "talk"
+does = "helper"
 answer = "likely"
-always = true
-sure = "read"
+by = "sign"
+sure = "likely"
 src = ["en-0050"]
+open = [
+  "whether its sign is how it comes: its row is of the kind that signs call, and no script that was read switches it",
+]
 
 [[appearance]]
 who = "sellen"
@@ -2339,6 +2395,7 @@ any = [
   { id = 3468, alias = "sellen.took_academy" },
   { id = 3469, alias = "sellen.changed" },
 ]
+none = [{ id = 1041339259 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2360,6 +2417,7 @@ any = [
   { id = 3468, alias = "sellen.took_academy" },
   { id = 3469, alias = "sellen.changed" },
 ]
+all = [{ id = 1041339259 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2375,6 +2433,7 @@ talk = 316006000
 does = "talk"
 answer = "likely"
 any = [{ id = 3465 }]
+none = [{ id = 1044369231 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2403,8 +2462,9 @@ talk = 319001110
 does = "talk"
 answer = "likely"
 any = [{ id = 4048, alias = "d.dead" }]
+none = [{ id = 400349 }]
 sure = "read"
-src = ["en-0050", "en-0102"]
+src = ["en-0050", "en-0102", "round 51"]
 
 [[appearance]]
 who = "d"
@@ -2489,9 +2549,13 @@ row = 523230079
 talk = 323001110
 does = "talk"
 answer = "likely"
-any = [{ id = 4245 }, { id = 4246 }]
+any = [{ id = 4245 }, { id = 4246, without = [35009315] }]
 sure = "read"
-src = ["en-0050", "en-0076"]
+src = ["en-0050", "en-0076", "round 51"]
+open = [
+  "the script also puts it away with the same numbers standing, so on something that is no flag",
+  "not on the list in the game with 4245 set (round 51)",
+]
 
 [[appearance]]
 who = "dung_eater"
@@ -2506,6 +2570,7 @@ answer = "likely"
 any = [{ id = 4248 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
+open = ["the script also puts it away with the same numbers standing, so on something that is no flag"]
 
 [[appearance]]
 who = "dung_eater"
@@ -2532,6 +2597,7 @@ talk = 323003500
 does = "talk"
 answer = "likely"
 any = [{ id = 4249 }]
+corpse = true
 sure = "likely"
 src = ["en-0050", "en-0076"]
 open = ["whether it lies there dead: the same body does, at 4243"]
@@ -2574,11 +2640,14 @@ region = "raya_lucaria"
 entity = 14000715
 row = 533120024
 talk = 312101400
-does = "talk"
+does = "helper"
 answer = "likely"
-always = true
-sure = "read"
+by = "sign"
+sure = "likely"
 src = ["en-0050"]
+open = [
+  "whether its sign is how it comes: its row is of the kind that signs call, and no script that was read switches it",
+]
 
 [[appearance]]
 who = "jerren"
@@ -2664,6 +2733,7 @@ talk = 312006000
 does = "talk"
 answer = "likely"
 any = [{ id = 3366, alias = "jerren.herald" }]
+asked = [{ id = 1051369203 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -2691,6 +2761,7 @@ talk = 321006000
 does = "talk"
 answer = "likely"
 any = [{ id = 3585 }]
+asked = [{ id = 1045389203 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 open = ["the region: the nearest grace lies on another map"]
@@ -2705,6 +2776,7 @@ talk = 321006000
 does = "talk"
 answer = "likely"
 any = [{ id = 3586, alias = "kenneth.at_fort" }]
+asked = [{ id = 1045389203 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 open = ["the region: the nearest grace lies on another map"]
@@ -2776,9 +2848,9 @@ row = 523340079
 talk = 334001110
 does = "talk"
 answer = "likely"
-any = [{ id = 4226 }]
+any = [{ id = 4226, with = [3966] }, { id = 4226, with = [3967] }]
 sure = "read"
-src = ["en-0050", "en-0076"]
+src = ["en-0050", "en-0076", "round 51"]
 
 [[appearance]]
 who = "nepheli_loux"
@@ -2924,6 +2996,7 @@ talk = 331206000
 does = "talk"
 answer = "likely"
 any = [{ id = 4147, alias = "boggart.dying" }]
+corpse = true
 sure = "read"
 src = ["en-0050", "en-0076"]
 open = ["the region: the nearest grace lies on another map"]
@@ -3055,7 +3128,7 @@ does = "talk"
 answer = "likely"
 any = [{ id = 4126 }]
 sure = "read"
-src = ["en-0050", "en-0076"]
+src = ["en-0050", "en-0076", "round 51"]
 
 [[appearance]]
 who = "fia"
@@ -3067,9 +3140,9 @@ row = 523220066
 talk = 322001203
 does = "talk"
 answer = "likely"
-sure = "likely"
-src = ["en-0054"]
-open = ["what brings it out: en-0105 asks"]
+any = [{ id = 4130 }]
+sure = "read"
+src = ["en-0054", "en-0105"]
 
 [[appearance]]
 who = "fia"
@@ -3095,10 +3168,9 @@ row = 523240070
 talk = 324001105
 does = "talk"
 answer = "likely"
-always = true
+none = [{ id = 11050850 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
-open = ["when a script puts it away"]
 
 [[appearance]]
 who = "gideon_ofnir"
@@ -3109,10 +3181,9 @@ entity = 11050851
 row = 523240070
 does = "stand"
 answer = "no"
-always = true
+never = true
 sure = "read"
 src = ["en-0050", "en-0076"]
-open = ["when a script puts it away"]
 
 [[appearance]]
 who = "gideon_ofnir"
@@ -3123,10 +3194,9 @@ entity = 11050852
 row = 523240070
 does = "stand"
 answer = "no"
-always = true
+never = true
 sure = "read"
 src = ["en-0050", "en-0076"]
-open = ["when a script puts it away"]
 
 [[appearance]]
 who = "gideon_ofnir"
@@ -3137,10 +3207,9 @@ entity = 11050853
 row = 523240070
 does = "stand"
 answer = "no"
-always = true
+never = true
 sure = "read"
 src = ["en-0050", "en-0076"]
-open = ["when a script puts it away"]
 
 [[appearance]]
 who = "gideon_ofnir"
@@ -3151,10 +3220,9 @@ entity = 11050854
 row = 523240070
 does = "stand"
 answer = "no"
-always = true
+never = true
 sure = "read"
 src = ["en-0050", "en-0076"]
-open = ["when a script puts it away"]
 
 [[appearance]]
 who = "gideon_ofnir"
@@ -3165,10 +3233,9 @@ entity = 11050855
 row = 523240070
 does = "stand"
 answer = "no"
-always = true
+never = true
 sure = "read"
 src = ["en-0050", "en-0076"]
-open = ["when a script puts it away"]
 
 [[appearance]]
 who = "gideon_ofnir"
@@ -3179,10 +3246,9 @@ entity = 11050856
 row = 523240070
 does = "stand"
 answer = "no"
-always = true
+never = true
 sure = "read"
 src = ["en-0050", "en-0076"]
-open = ["when a script puts it away"]
 
 [[appearance]]
 who = "gideon_ofnir"
@@ -3193,10 +3259,9 @@ entity = 11050857
 row = 523240070
 does = "stand"
 answer = "no"
-always = true
+never = true
 sure = "read"
 src = ["en-0050", "en-0076"]
-open = ["when a script puts it away"]
 
 [[appearance]]
 who = "gideon_ofnir"
@@ -3224,7 +3289,7 @@ does = "talk"
 answer = "likely"
 any = [{ id = 3966 }, { id = 3967 }]
 sure = "read"
-src = ["en-0050", "en-0076"]
+src = ["en-0050", "en-0076", "round 51"]
 
 [[appearance]]
 who = "iji"
@@ -3295,9 +3360,9 @@ row = 523200179
 talk = 320001110
 does = "talk"
 answer = "likely"
-any = [{ id = 3708, alias = "roderika.tuner" }, { id = 3709, alias = "roderika.settled" }]
+any = [{ id = 3708, alias = "roderika.tuner" }, { id = 3709, alias = "roderika.settled", with = [11109279] }]
 sure = "read"
-src = ["en-0050", "en-0076"]
+src = ["en-0050", "en-0076", "round 51"]
 
 [[appearance]]
 who = "roderika"
@@ -3310,8 +3375,9 @@ talk = 320001110
 does = "talk"
 answer = "likely"
 any = [{ id = 3709, alias = "roderika.settled" }]
+none = [{ id = 11109279 }]
 sure = "read"
-src = ["en-0050", "en-0076"]
+src = ["en-0050", "en-0076", "round 51"]
 
 [[appearance]]
 who = "roderika"
@@ -3339,6 +3405,7 @@ talk = 325001000
 does = "talk"
 answer = "likely"
 any = [{ id = 3905 }]
+none = [{ id = 10002164 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -3354,7 +3421,7 @@ answer = "no"
 by = "sign"
 none = [{ id = 10000850 }]
 sure = "read"
-src = ["en-0050", "en-0076"]
+src = ["en-0050", "en-0076", "round 51"]
 
 [[appearance]]
 who = "rogier"
@@ -3367,8 +3434,13 @@ talk = 325001110
 does = "talk"
 answer = "likely"
 any = [{ id = 3907 }]
+corpse = true
 sure = "read"
-src = ["en-0050", "en-0076"]
+src = ["en-0050", "en-0076", "round 51"]
+open = [
+  "one step more asks more numbers than a job may tell",
+  "seen in the game with 3907 clear and 3903 set (round 51): LIKELY his dead body stays, by the step that asks too much to be told",
+]
 
 [[appearance]]
 who = "thops"
@@ -3394,6 +3466,7 @@ talk = 333006000
 does = "talk"
 answer = "likely"
 any = [{ id = 3805 }]
+asked = [{ id = 1039399203 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 open = ["the region: the nearest grace lies on another map"]
@@ -3440,7 +3513,8 @@ does = "talk"
 answer = "likely"
 any = [{ id = 3485 }, { id = 3486 }, { id = 3487, alias = "enia.refused" }, { id = 3488 }]
 sure = "read"
-src = ["en-0050", "en-0076"]
+src = ["en-0050", "en-0076", "round 51"]
+open = ["one step more asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "ensha"
@@ -3454,7 +3528,7 @@ does = "talk"
 answer = "likely"
 none = [{ id = 110, alias = "story.forge" }, { id = 11109656, alias = "gideon.ambush_done" }]
 sure = "read"
-src = ["en-0050", "en-0076"]
+src = ["en-0050", "en-0076", "round 51"]
 
 [[appearance]]
 who = "ensha"
@@ -3463,11 +3537,12 @@ map = "m11_10"
 region = "roundtable"
 entity = 11100766
 row = 543390079
-does = "stand"
+does = "invader"
 answer = "no"
-always = true
-sure = "read"
-src = ["en-0050"]
+by = "invasion"
+sure = "likely"
+src = ["en-0050", "round 51"]
+open = ["what brings it: its row is of the kind that invades, and no script that was read switches it"]
 
 [[appearance]]
 who = "gostoc"
@@ -3493,9 +3568,10 @@ row = 36650114
 talk = 302011000
 does = "talk"
 answer = "likely"
+all = [{ id = 10009510 }]
 sure = "likely"
 src = ["en-0050", "en-0076"]
-open = ["what brings it out: the script asks more numbers than a job may tell"]
+open = ["one step more asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "gostoc"
@@ -3507,9 +3583,10 @@ row = 36650214
 talk = 302021000
 does = "talk"
 answer = "likely"
+all = [{ id = 10009511 }]
 sure = "likely"
 src = ["en-0050", "en-0076"]
-open = ["what brings it out: the script asks more numbers than a job may tell"]
+open = ["one step more asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "gostoc"
@@ -3521,9 +3598,10 @@ row = 36650314
 talk = 302031000
 does = "talk"
 answer = "likely"
+all = [{ id = 10009512 }]
 sure = "likely"
 src = ["en-0050", "en-0076"]
-open = ["what brings it out: the script asks more numbers than a job may tell"]
+open = ["one step more asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "gostoc"
@@ -3535,9 +3613,10 @@ row = 36650414
 talk = 302041000
 does = "talk"
 answer = "likely"
+all = [{ id = 10009513 }]
 sure = "likely"
 src = ["en-0050", "en-0076"]
-open = ["what brings it out: the script asks more numbers than a job may tell"]
+open = ["one step more asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "gostoc"
@@ -3611,6 +3690,7 @@ answer = "likely"
 any = [{ id = 3645 }, { id = 3646 }, { id = 3647 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
+open = ["one step more asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "hewg"
@@ -3623,7 +3703,7 @@ talk = 213001110
 does = "talk"
 answer = "likely"
 sure = "likely"
-src = ["en-0050", "en-0076"]
+src = ["en-0050", "en-0076", "round 51"]
 open = ["what brings it out: the script asks more numbers than a job may tell"]
 
 [[appearance]]
@@ -3671,6 +3751,7 @@ answer = "likely"
 any = [{ id = 3825 }, { id = 3826, alias = "jar_bairn.awake" }, { id = 3828 }]
 sure = "likely"
 src = ["en-0050", "en-0076"]
+open = ["one step more asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "jar_bairn"
@@ -3684,6 +3765,7 @@ talk = 226006000
 does = "talk"
 answer = "likely"
 any = [{ id = 3827 }]
+asked = [{ id = 1039449253 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -3716,6 +3798,7 @@ answer = "likely"
 any = [{ id = 3825 }, { id = 3826, alias = "jar_bairn.awake" }, { id = 3828 }]
 sure = "likely"
 src = ["en-0050", "en-0076"]
+open = ["one step more asks more numbers than a job may tell"]
 
 [[appearance]]
 who = "kale"
@@ -3759,6 +3842,8 @@ talk = 330006000
 does = "talk"
 answer = "likely"
 any = [{ id = 3725 }]
+none = [{ id = 1037462716 }]
+asked = [{ id = 1037460701 }, { id = 1037460800 }, { id = 1037462717 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -3773,9 +3858,10 @@ row = 503300020
 talk = 330016000
 does = "voice"
 answer = "no"
-sure = "likely"
-src = ["en-0054"]
-open = ["what brings it out: en-0105 asks"]
+always = true
+sure = "read"
+src = ["en-0054", "en-0105"]
+open = ["when it is heard: its talk asks 1037469280 to 1037469288 and sets 1037469289"]
 
 [[appearance]]
 who = "pidia"
@@ -3789,6 +3875,7 @@ talk = 307106000
 does = "talk"
 answer = "likely"
 any = [{ id = 3565 }, { id = 3566 }, { id = 3567 }, { id = 3568 }]
+asked = [{ id = 1035509202 }, { id = 1035509203 }, { id = 1035509204 }, { id = 1035509205 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -3890,6 +3977,7 @@ talk = 307006000
 does = "talk"
 answer = "likely"
 any = [{ id = 3567 }, { id = 3568 }]
+asked = [{ id = 1034509328 }, { id = 1034509336 }, { id = 1034509346 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
 
@@ -3969,6 +4057,7 @@ answer = "likely"
 any = [{ id = 3109, alias = "tanith.devouring" }, { id = 3110 }, { id = 3111 }]
 sure = "read"
 src = ["en-0050", "en-0076"]
+open = ["the script also puts it away with the same numbers standing, so on something that is no flag"]
 
 [[appearance]]
 who = "therolina"
@@ -4011,7 +4100,7 @@ does = "talk"
 answer = "likely"
 always = true
 sure = "read"
-src = ["en-0050"]
+src = ["en-0050", "round 51"]
 
 [[appearance]]
 who = "vyke"

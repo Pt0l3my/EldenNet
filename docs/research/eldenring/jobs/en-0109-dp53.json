@@ -1,0 +1,130 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0109-dp53",
+ "title": "When Blaidd, Alexander, Fia and ten others move on, in place of en-0107 (DP53, DP54)",
+ "about": "Reads your game's own scripts for thirteen people with a voice: what sets each step of their roads, and which flags ten talks of Ranni, Blaidd, Alexander and Fia set, clear or check. The answers are numbers: no dialogue, no number of a line, and no name leaves your PC. It needs the game closed and takes a few seconds.",
+ "needs": "0.2.70",
+ "ops": [
+  {
+   "op": "read_asks",
+   "as": "t_dp53",
+   "flags": [
+    3185,
+    3187,
+    3188,
+    3189,
+    3190,
+    3192,
+    3193,
+    3445,
+    3449,
+    3450,
+    3451,
+    3545,
+    3546,
+    3585,
+    3586,
+    3587,
+    3605,
+    3606,
+    3607,
+    3608,
+    3609,
+    3610,
+    3611,
+    3612,
+    3613,
+    3614,
+    3615,
+    3616,
+    3617,
+    3625,
+    3626,
+    3627,
+    3629,
+    3630,
+    3645,
+    3646,
+    3647,
+    3648,
+    3665,
+    3666,
+    3667,
+    3668,
+    3669,
+    3670,
+    3671,
+    3687,
+    3688,
+    3689,
+    3690,
+    3691,
+    3692,
+    3693,
+    3696,
+    3725,
+    3885,
+    3886,
+    3887,
+    3888,
+    4125,
+    4126,
+    4127,
+    4128,
+    4129,
+    4130,
+    4131,
+    4145
+   ]
+  },
+  {
+   "op": "list_talks",
+   "as": "t_dp54",
+   "talks": [
+    106006000,
+    106026000,
+    216001202,
+    216006000,
+    216016000,
+    220006000,
+    220026000,
+    220036000,
+    322001110,
+    322011203
+   ]
+  },
+  {
+   "op": "write_share",
+   "name": "en-0109-dp53",
+   "tables": [
+    "t_dp53",
+    "t_dp54"
+   ],
+   "columns": {
+    "t_dp53": [
+     "map",
+     "event",
+     "step",
+     "flag",
+     "sets",
+     "flags",
+     "ways",
+     "asked",
+     "set",
+     "clear"
+    ],
+    "t_dp54": [
+     "block",
+     "script",
+     "order",
+     "flag",
+     "does"
+    ]
+   },
+   "notes": [
+    "event_asks",
+    "talk_lists"
+   ]
+  }
+ ]
+}
