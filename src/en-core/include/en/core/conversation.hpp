@@ -158,6 +158,12 @@ struct Surroundings {
 inline constexpr std::string_view kDangerNear = "Not now: danger is near.";
 inline constexpr std::string_view kMomentPassed = "The moment has passed.";
 inline constexpr std::string_view kBoxFault = "Conversation closed after a fault in EldenNet.";
+// A part of the core turned off after its second exception (ARCH R8; core.hpp's Part).
+inline constexpr std::string_view kTalkOff = "Conversations are off for this session after an internal error.";
+inline constexpr std::string_view kRemarksOff =
+    "Characters speak only when spoken to for this session, after an internal error.";
+inline constexpr std::string_view kMemoriesOff =
+    "Characters form no new memories this session, after an internal error.";
 
 // The Tarnished's line as typed, made safe to commit and send: control characters out (C0, DEL, C1), runs of
 // whitespace as one space, none at either end, at most `max_chars` characters and `max_bytes` bytes (NPC §8.5).
@@ -220,6 +226,8 @@ struct ConversationWorld {
   std::int64_t news_cooldown_ms = 60000;
   // Named chat held (MEM §9.1: the rollback choice waits): the talk key opens nothing and toasts these words.
   std::string_view chat_held;
+  // `chat` is off not by the player's choice but after faults (ARCH R8): the talk key says so in these words.
+  std::string_view chat_gone;
   // Somebody mute with nothing to say stands in the talk key's reach (who.hpp's Hint; NPC §5.1): with no one to open on,
   // the key says so rather than nothing.
   bool mute_near = false;
@@ -390,6 +398,9 @@ class Conversation {
   ConversationOutput step(const ConversationInput& in);
   // A toast of the core's own (the store's, store_path.hpp), under the same policy; shown from the next step.
   void notice(ToastClass cls, proto::ToastLevel level, std::string text, Mono now);
+  // step() threw (ARCH R8): the talk ends at once, as after a fault of the box's, its calls cancelled; what the step
+  // had made is lost, and `out` shows nothing until the next.
+  void let_go(const ConversationInput& in, ConversationOutput& out) noexcept;
   // A playthrough starts (the title left, or another character): the box's history, the playthrough's, empties
   // (proposal 0012 §3.3).
   void start_playthrough();

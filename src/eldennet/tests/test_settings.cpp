@@ -503,6 +503,13 @@ TEST_CASE("settings: the probe table only in a probe build") {
   REQUIRE_FALSE(quiet.refused);
   CHECK(quiet.settings.probe.quiet_from_s == 8);
   CHECK(quiet.settings.probe.quiet_s == 40);
+  const LoadedSettings thrown =
+      parse_settings("probe = { throw_in = \"core\", throw_after_s = 9, throw_times = 2 }\n", true);
+  REQUIRE_FALSE(thrown.refused);
+  CHECK(thrown.settings.probe.throw_in == ProbeThrow::Core);
+  CHECK(thrown.settings.probe.throw_after_s == 9);
+  CHECK(thrown.settings.probe.throw_times == 2);
+  CHECK(parse_settings("probe = { throw_in = \"store\" }\n", true).refused);
   // The read-only round (Lodestar's L5): a probe build's too, and a word of its own.
   const LoadedSettings read = parse_settings("probe = { round = \"read\", settle_s = 1 }\n", true);
   REQUIRE_FALSE(read.refused);

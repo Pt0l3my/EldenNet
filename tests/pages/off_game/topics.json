@@ -491,7 +491,7 @@
       },
       {
         "about": "What each message means, and what to do",
-        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · E14: EldenNet's own files are incomplete · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
+        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Stopped after an internal error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · What Models and servers says · When a server cannot be added · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · E14: EldenNet's own files are incomplete · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
         "id": "troubleshooting",
         "title": "Troubleshooting"
       },
@@ -2407,7 +2407,7 @@
       },
       {
         "label": "How they speak",
-        "value": "Everyday, with old idiom"
+        "value": "Everyday, old idiom"
       },
       {
         "label": "News",
@@ -2653,7 +2653,7 @@
     ]
   },
   "profiles/persona.ferryman": {
-    "draft_help": "Sends your rough notes, and your notes when you revise, to cloud-one, and nothing of the game.",
+    "draft_help": "Sends what you have written here to cloud-one, and nothing of the game.",
     "fields": [
       {
         "help": "One paragraph in your own words: how they speak and carry themselves. It joins the end of their voice in every conversation.",
@@ -2693,7 +2693,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -2710,7 +2710,7 @@
         "kind": "choice",
         "label": "How they speak",
         "nullable": true,
-        "reference": "Everyday, with old idiom",
+        "reference": "Everyday, old idiom",
         "reference_label": "As shipped",
         "value": null
       },
@@ -2737,7 +2737,7 @@
     "target": "persona.ferryman"
   },
   "profiles/persona.weaver": {
-    "draft_help": "Sends your rough notes, and your notes when you revise, to cloud-one, and nothing of the game.",
+    "draft_help": "Sends what you have written here to cloud-one, and nothing of the game.",
     "fields": [
       {
         "help": "One paragraph in your own words: how they speak and carry themselves. It joins the end of their voice in every conversation.",
@@ -2779,7 +2779,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -4138,7 +4138,7 @@
     "target": "summon.spirit"
   },
   "types.notes/card.river_warden": {
-    "draft_help": "Sends your rough notes, and your notes when you revise, to cloud-one, and nothing of the game.",
+    "draft_help": "Sends what you have written here to cloud-one, and nothing of the game.",
     "fields": [
       {
         "help": "One paragraph in your own words: how they speak and carry themselves. A model reads it when it prepares lines for them; their shipped lines stay as they are.",
@@ -4177,7 +4177,7 @@
             "value": "formal"
           },
           {
-            "label": "Everyday, with old idiom",
+            "label": "Everyday, old idiom",
             "value": "colloquial"
           },
           {
@@ -4194,7 +4194,7 @@
         "kind": "choice",
         "label": "How they speak",
         "nullable": true,
-        "reference": "Everyday, with old idiom",
+        "reference": "Everyday, old idiom",
         "reference_label": "As shipped",
         "value": null
       },

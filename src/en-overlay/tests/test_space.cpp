@@ -551,7 +551,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "memory.forget_npc", "memory.forget_journey", "chat.reset",
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
-                                          "encyclopedia.whole", "logs.open"}));
+                                          "encyclopedia.whole", "logs.open", "logs.pack"}));
   // The floor's minor, GraceUI 0.2.166's (D264: register_pages refuses a newer one): 1.38's example in a
   // text setting's empty field (D448), 1.37's section shown with a topic,
   // picker on a picker's row and form field's example (D443 to D445), on 1.36's families of a row and a scope (D429 to
@@ -1162,6 +1162,42 @@ TEST_CASE("space: L3 and L4 show as ready to talk, in their own words, not as L2
   CHECK(b["reason"] == "Characters answer when you speak to them, but part of the game EldenNet reads has stopped: System "
                        "› Status says which.");
   CHECK(s.body("ai.status", f)["sentence"] == "Dialogue is ready: characters answer when you speak to them.");
+
+  // A part of EldenNet's own off after internal errors (ARCH R8): said on Home, and its words among the problems; with
+  // conversations off nobody answers, whatever the lamp would say of the rest.
+  {
+    SpaceFacts p = f;
+    p.part_troubles = {{"Characters form no new memories this session, after an internal error.", "Restart the game.", true}};
+    CHECK(s.body("status", p)["word"] == "Ready to talk, in part");
+    CHECK(s.body("status", p)["reason"] == "Characters answer when you speak to them, but part of EldenNet is off after an "
+                                           "internal error: Problems, on Home, says which.");
+    const auto holds = [&](const char* topic, std::string_view name, std::string_view state) {
+      const json b = s.body(topic, p);  // held, for the range is over its member
+      for (const json& c : b["checks"]) {
+        if (c["label"] == std::string(name) && c["state"] == std::string(state)) return true;
+      }
+      return false;
+    };
+    CHECK(holds("errors", p.part_troubles[0].words, "warn"));
+    CHECK(holds("system.status", "The core", "warn"));
+    p.talk_off = true;
+    p.part_troubles = {{"Conversations are off for this session after an internal error.", "Restart the game.", true}};
+    CHECK(s.body("status", p)["word"] == "Conversations off");
+    CHECK(s.body("status", p)["tone"] == "rot");
+    CHECK(s.body("status", p)["reason"] ==
+          "Conversations are off for this session after an internal error. Restart the game to try again.");
+    CHECK(s.body("ai.status", p)["sentence"] ==
+          "Dialogue is ready, but conversations are off for this session after an internal error.");
+    // The core stopped whole: its banner, what to do, and the part's lamp.
+    p = f;
+    p.level = Level::Inactive;
+    p.stop = Stop::CoreFault;
+    p.stop_text = "EldenNet stopped after an internal error. Your game is not affected.";
+    CHECK(s.body("status", p)["word"] == "Inactive");
+    CHECK(s.body("status", p)["reason"] == std::string(p.stop_text));
+    CHECK(holds("errors", p.stop_text, "fail"));
+    CHECK(holds("system.status", "The core", "fail"));
+  }
 
   // Dormant over either speaking level, as over L2; the AI pages lead with the gate's cause, not with speech.
   for (const Level l : {Level::SpeakingInPart, Level::Speaking}) {
@@ -2757,6 +2793,42 @@ TEST_CASE("space: Bug report: Save in game goes to the DLL, one at a time, and i
         "It could not be saved: EldenNet cannot write to its folder. Copy the report instead.");
 }
 
+TEST_CASE("space: Logs: every log in one file through the DLL, one at a time, and what became of it") {
+  Space s;
+  const SpaceFacts f = facts_of("title");
+  const auto said = [&s] {
+    const auto answers = s.take_answers();
+    REQUIRE(answers.size() == 1);
+    CHECK(answers[0].first == 7);
+    return frame(answers[0].second);
+  };
+  CHECK_FALSE(s.take_logs_pack());
+  CHECK(s.command(cmd(json::object(), "logs.pack"), f, 7).empty());  // answered later
+  CHECK(frame(s.command(cmd(json::object(), "logs.pack"), f, 8))["error"] == "busy");
+  CHECK(s.take_logs_pack());
+  CHECK_FALSE(s.take_logs_pack());
+  CHECK_FALSE(s.take_logs_open());  // the two buttons are two
+  CHECK(s.take_answers().empty());
+  s.logs_packed("eldennet-logs-2026-12-25-013000.7z", 9, 4'760'000);
+  json r = said();
+  CHECK(r["ok"] == true);
+  CHECK(r["detail"] == "eldennet-logs-2026-12-25-013000.7z holds 9 files, 4.5 MB packed. It is in the logs folder, "
+                       "which opened on this PC.");
+  s.logs_packed("eldennet-logs-2026-12-25-013000.7z", 9, 1);  // nothing waits: nothing said
+  CHECK(s.take_answers().empty());
+  // A small one is told in KB, one file as one, and one that failed says where the logs are.
+  CHECK(s.command(cmd(json::object(), "logs.pack"), f, 7).empty());
+  CHECK(s.take_logs_pack());
+  s.logs_packed("a.7z", 1, 900);
+  CHECK(said()["detail"] == "a.7z holds 1 file, 1 KB packed. It is in the logs folder, which opened on this PC.");
+  CHECK(s.command(cmd(json::object(), "logs.pack"), f, 7).empty());
+  CHECK(s.take_logs_pack());
+  s.logs_packed({}, 0, 0);
+  r = said();
+  CHECK(r["error"] == "internal");
+  CHECK(r["detail"] == "The logs could not be packed. They are in %APPDATA%\\EldenNet\\logs.");
+}
+
 TEST_CASE("space: Logs: the button opens the folder through the DLL, one at a time, and says what to send") {
   Space s;
   const SpaceFacts f = facts_of("title");
@@ -3481,6 +3553,22 @@ TEST_CASE("space: the fixture states' topics.json, which grace-dev previews (tes
 // shows anywhere else, reach a view in AI › Payloads' members alone, payload/<row>; not even its master list holds
 // them. Each needle is a line of the payloads fixture's own (calls_fixture.hpp). A reply's text that reached the screen
 // is no needle: History shows it by right.
+TEST_CASE("space: whatever name a view asks a family's member by, the answer is a frame of JSON with that name in it") {
+  for (const std::string& member : {std::string("a\":\"b"), std::string("\\"), std::string("a\nb"), std::string("\xff")}) {
+    Space s;
+    const SpaceFacts f = world();
+    s.sync(f);
+    std::vector<std::string> frames;
+    for (const char* family : {"payload/", "character/", "memory/"}) {
+      const json sub{{"v", 1}, {"t", "sub"}, {"space", "eldennet"}, {"id", 0}, {"topic", std::string(family).append(member)}};
+      s.watched(sub.dump(-1, ' ', false, json::error_handler_t::replace));
+    }
+    for (std::uint64_t at = 1000; at < 6000; at += 500) s.collect(f, at, frames);
+    REQUIRE_FALSE(frames.empty());
+    for (const std::string& frame : frames) CHECK(json::accept(frame));
+  }
+}
+
 TEST_CASE("space: a prompt and an unshown answer reach payload/<row> and no other topic (invariant 1, O183)") {
   for (const char* state : kStates) {
     INFO(state);

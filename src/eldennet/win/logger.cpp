@@ -298,6 +298,7 @@ void forget_call_files() {
       }
     }
   }
+  if (g_call_folder[0] != L'\0') forget_logs_pack(g_call_folder);  // the archive of them all holds the same (O258)
   log(en::shell::Line("call_files").word("op", "forget").flag("ok", ok),
       ok ? en::shell::LogLevel::Info : en::shell::LogLevel::Warn);
 }

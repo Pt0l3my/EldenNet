@@ -234,9 +234,11 @@ fill    ground.well  1626,  10  148x35   r3
 text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
 line    rule          300,  55 1620x1   
 text    ink.hi        340,  86   80x45   clip1 glyphs 4 "Logs"
-fill    gold         1652,  89  228x40   r3 clip1
-text    on.gold      1672,  95  188x28   clip1 glyphs 17 "Open the logs folder"
-text    ink.mute      340, 136  810x25   clip1 glyphs 79 "EldenNet's own log of this session, with nothing personal in it, and the folder to send it from."
+stroke  edge         1652,  89  228x40   r3 w1 clip1
+text    ink.hi       1672,  95  188x28   clip1 glyphs 17 "Open the logs folder"
+fill    gold         1476,  89  162x40   r3 clip1
+text    on.gold      1496,  95  122x28   clip1 glyphs 11 "Pack all logs"
+text    ink.mute      340, 136  835x25   clip1 glyphs 81 "EldenNet's own log of this session, with nothing personal in it, and every log in one file to send."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.2      340, 201 1540x120  r5 clip1
@@ -244,65 +246,72 @@ stroke  rule          340, 201 1540x120  r5 w1 clip1
 text    gold          365, 221  163x20   clip1 glyphs 14 "To send your logs"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
-text    ink.mute      365, 246 1477x25   clip1 glyphs 147 "Send eldennet.log and launcher.log from the folder logs: they hold no key and nothing that was said. Without this button, press the Windows key and R, type %APPDATA%\EldenNet "
-text    ink.mute      365, 271  650x25   clip1 glyphs 62 "and press Enter: logs is in there. The files of the run before end in .1.log."
-fill    ground.2      340, 341 1540x316  r5 clip1
-stroke  rule          340, 341 1540x316  r5 w1 clip1
-text    gold          365, 361   29x20   clip1 glyphs 3 "Log"
+text    ink.mute      365, 246 1468x25   clip1 glyphs 143 "Pack all logs puts every log of EldenNet, its launcher and GraceUI into one .7z file, with the crash records, and opens its folder. Without the button, press the Windows key "
+text    ink.mute      365, 271  548x25   clip1 glyphs 55 "and R, type %APPDATA%\EldenNet and press Enter: logs is in there."
+fill    ground.2      340, 341 1540x120  r5 clip1
+stroke  rule          340, 341 1540x120  r5 w1 clip1
+text    gold          365, 361  173x20   clip1 glyphs 15 "What the logs hold"
 segment ink.mute     1843, 369    4x4    w2 clip1 ^
 segment ink.mute     1847, 369    4x4    r1 w2 clip1 v
-text    ink.mute      365, 406   42x25   clip1 glyphs 5 "Level"
-fill    ground.well   417, 401  120x35   r3 clip1
-stroke  edge          417, 401  120x35   r3 w1 clip1
-segment ink.mute      429, 415    4x4    w2 clip1 ^
-segment ink.mute      429, 418    4x4    r1 w2 clip1 v
-text    ink.hi        445, 406   25x25   clip1 glyphs 3 "All"
-segment ink.mute      521, 415    4x4    w2 clip1 v
-segment ink.mute      521, 418    4x4    r1 w2 clip1 ^
-fill    ground.well   557, 401  275x35   r3 clip1
-stroke  edge          557, 401  275x35   r3 w1 clip1
-text    ink.faint     570, 406  127x25   clip1 glyphs 12 "Find in the log"
-text    ink.faint     365, 454   59x25   clip1 glyphs 7 "0:00:06"
-text    ink.body      485, 454  219x25   clip1 glyphs 24 "change what=phase to=title"
-text    ink.faint     365, 484   59x25   clip1 glyphs 7 "0:00:06"
-text    ink.body      485, 484  135x25   clip1 glyphs 15 "init state=ready"
-text    ink.faint     365, 514   59x25   clip1 glyphs 7 "0:00:01"
-text    ink.body      485, 514  709x25   clip1 glyphs 77 "connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12"
-text    ink.faint     365, 544   59x25   clip1 glyphs 7 "0:00:00"
-text    ink.body      485, 544  160x25   clip1 glyphs 18 "init state=settings"
-text    ink.faint     365, 574   59x25   clip1 glyphs 7 "0:00:00"
-text    ink.body      485, 574  202x25   clip1 glyphs 22 "gate result=passed ms=11"
-text    ink.faint     365, 604   59x25   clip1 glyphs 7 "0:00:00"
-text    ink.body      485, 604  608x25   clip1 glyphs 67 "boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev"
-fill    ground.2      340, 677 1540x130  r5 clip1
-stroke  rule          340, 677 1540x130  r5 w1 clip1
-text    gold          365, 697   96x20   clip1 glyphs 9 "Log detail"
-segment ink.mute     1843, 705    4x4    w2 clip1 ^
-segment ink.mute     1847, 705    4x4    r1 w2 clip1 v
-line    rule          365, 732 1490x1    clip1
-text    ink.hi        365, 748   94x28   clip1 glyphs 9 "Log detail"
-text    gold         1273, 750  152x25   clip1 glyphs 16 "Lives in Developer"
-stroke  edge         1455, 743  400x38   r3 w1 clip1
-text    ink.mute     1470, 750   93x25   clip1 glyphs 10 "Errors only"
-text    ink.mute     1593, 750   68x25   clip1 glyphs 8 "Warnings"
-fill    ground.3     1677, 744   79x36   r3 clip1
-text    gold.hi      1691, 750   51x25   clip1 glyphs 6 "Normal"
-text    ink.mute     1772, 750   68x25   clip1 glyphs 8 "Detailed"
-fill    ground.2      340, 827 1540x138  r5 clip1
-stroke  rule          340, 827 1540x138  r5 w1 clip1
-text    gold          365, 847   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 877  730x1    clip1
-text    ink.hi        380, 887   56x28   clip1 glyphs 6 "Status"
-text    ink.mute      380, 915  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
-segment gold         1063, 901   14x0    w2 clip1 v
-segment gold         1072, 896    5x5    w2 clip1 v
-segment gold         1072, 901    5x5    r1 w2 clip1 ^
-line    rule         1125, 877  730x1    clip1
-text    ink.hi       1140, 887   84x28   clip1 glyphs 9 "Developer"
-text    ink.mute     1140, 915  472x25   clip1 glyphs 49 "Options for testing EldenNet and reporting its problems."
-segment gold         1823, 901   14x0    w2 clip1 v
-segment gold         1832, 896    5x5    w2 clip1 v
-segment gold         1832, 901    5x5    r1 w2 clip1 ^
+text    ink.mute      365, 386 1443x25   clip1 glyphs 141 "No key is in them. But everything that was said is: requests.log and replies.log hold each call to a model whole. To send none of that, send eldennet.log and launcher.log "
+text    ink.mute      365, 411  413x25   clip1 glyphs 40 "alone. The files of the run before end in .1.log."
+fill    ground.2      340, 481 1540x316  r5 clip1
+stroke  rule          340, 481 1540x316  r5 w1 clip1
+text    gold          365, 501   29x20   clip1 glyphs 3 "Log"
+segment ink.mute     1843, 509    4x4    w2 clip1 ^
+segment ink.mute     1847, 509    4x4    r1 w2 clip1 v
+text    ink.mute      365, 546   42x25   clip1 glyphs 5 "Level"
+fill    ground.well   417, 541  120x35   r3 clip1
+stroke  edge          417, 541  120x35   r3 w1 clip1
+segment ink.mute      429, 555    4x4    w2 clip1 ^
+segment ink.mute      429, 558    4x4    r1 w2 clip1 v
+text    ink.hi        445, 546   25x25   clip1 glyphs 3 "All"
+segment ink.mute      521, 555    4x4    w2 clip1 v
+segment ink.mute      521, 558    4x4    r1 w2 clip1 ^
+fill    ground.well   557, 541  275x35   r3 clip1
+stroke  edge          557, 541  275x35   r3 w1 clip1
+text    ink.faint     570, 546  127x25   clip1 glyphs 12 "Find in the log"
+text    ink.faint     365, 594   59x25   clip1 glyphs 7 "0:00:06"
+text    ink.body      485, 594  219x25   clip1 glyphs 24 "change what=phase to=title"
+text    ink.faint     365, 624   59x25   clip1 glyphs 7 "0:00:06"
+text    ink.body      485, 624  135x25   clip1 glyphs 15 "init state=ready"
+text    ink.faint     365, 654   59x25   clip1 glyphs 7 "0:00:01"
+text    ink.body      485, 654  709x25   clip1 glyphs 77 "connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12"
+text    ink.faint     365, 684   59x25   clip1 glyphs 7 "0:00:00"
+text    ink.body      485, 684  160x25   clip1 glyphs 18 "init state=settings"
+text    ink.faint     365, 714   59x25   clip1 glyphs 7 "0:00:00"
+text    ink.body      485, 714  202x25   clip1 glyphs 22 "gate result=passed ms=11"
+text    ink.faint     365, 744   59x25   clip1 glyphs 7 "0:00:00"
+text    ink.body      485, 744  608x25   clip1 glyphs 67 "boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev"
+fill    ground.2      340, 817 1540x130  r5 clip1
+stroke  rule          340, 817 1540x130  r5 w1 clip1
+text    gold          365, 837   96x20   clip1 glyphs 9 "Log detail"
+segment ink.mute     1843, 845    4x4    w2 clip1 ^
+segment ink.mute     1847, 845    4x4    r1 w2 clip1 v
+line    rule          365, 872 1490x1    clip1
+text    ink.hi        365, 888   94x28   clip1 glyphs 9 "Log detail"
+text    gold         1273, 890  152x25   clip1 glyphs 16 "Lives in Developer"
+stroke  edge         1455, 883  400x38   r3 w1 clip1
+text    ink.mute     1470, 890   93x25   clip1 glyphs 10 "Errors only"
+text    ink.mute     1593, 890   68x25   clip1 glyphs 8 "Warnings"
+fill    ground.3     1677, 884   79x36   r3 clip1
+text    gold.hi      1691, 890   51x25   clip1 glyphs 6 "Normal"
+text    ink.mute     1772, 890   68x25   clip1 glyphs 8 "Detailed"
+fill    ground.2      340, 967 1540x138  r5 clip1
+stroke  rule          340, 967 1540x138  r5 w1 clip1
+text    gold          365, 987   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1017  730x1    clip1
+text    ink.hi        380,1027   56x28   clip1 glyphs 6 "Status"
+text    ink.mute      380,1055  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
+segment gold         1063,1041   14x0    w2 clip1 v
+segment gold         1072,1036    5x5    w2 clip1 v
+segment gold         1072,1041    5x5    r1 w2 clip1 ^
+line    rule         1125,1017  730x1    clip1
+text    ink.hi       1140,1027   84x28   clip1 glyphs 9 "Developer"
+text    ink.mute     1140,1055  472x25   clip1 glyphs 49 "Options for testing EldenNet and reporting its problems."
+segment gold         1823,1041   14x0    w2 clip1 v
+segment gold         1832,1036    5x5    w2 clip1 v
+segment gold         1832,1041    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -315,5 +324,5 @@ fill    ground.well   477,1044   42x28   r3
 stroke  edge          477,1044   42x28   r3 w1
 text    ink.body      485,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     527,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi       414, 398  126x41   r5 w3 clip1
-# 317 items, 11084 vertices, 34896 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi       414, 538  126x41   r5 w3 clip1
+# 320 items, 11528 vertices, 35826 indices, 4 commands; check_draw_list: passes

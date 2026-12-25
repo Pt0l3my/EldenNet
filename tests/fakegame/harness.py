@@ -13,10 +13,12 @@ Under Wine the process's exit status keeps only the low 8 bits of the Windows ex
 Every name and number the cases check is the fake game's own, invented (README.md).
 """
 import argparse
+import collections
 import datetime
 import hashlib
 import importlib.util
 import json
+import lzma
 import math
 import os
 import pathlib
@@ -32,6 +34,7 @@ import tempfile
 import threading
 import tomllib
 import time
+import zlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pages"))
 import browser  # noqa: E402  (tests/pages/browser.py: a browser of the tests' own, for GraceUI's server)
@@ -1989,6 +1992,7 @@ def browse_eldennet(paths, out):
         out["report_saved"] = [view.command("eldennet", "report.save", {}) for _ in range(2)]
         # System › Logs' button (PAGES §4.6.7): the folder opens in the system's own file window, a program of its own.
         out["logs_opened"] = view.command("eldennet", "logs.open", {})
+        out["logs_packed"] = view.command("eldennet", "logs.pack", {}, timeout=60)  # and every log in one file (O258)
         out["set_ok"] = view.command("eldennet", "settings.set", {"key": "debug.record_sessions", "value": False})
         out["set_bad"] = view.command("eldennet", "settings.set", {"key": "debug.log_level", "value": "loud"})
         out["reset_unconfirmed"] = view.command("eldennet", "settings.reset",
@@ -2003,6 +2007,111 @@ def browse_eldennet(paths, out):
         if view is not None:
             out["received"] = list(view.received)
             view.close()
+
+
+# What a `.7z` of EldenNet's own (src/eldennet/src/archive.cpp) holds, by name: its one LZMA stream unpacked by Python's
+# own decoder, and its header read as 7-Zip's own description of the format has it.
+def read_7z(path):
+    with open(path, "rb") as f:
+        whole = f.read()
+    if whole[:8] != b"7z\xbc\xaf\x27\x1c\x00\x04" or zlib.crc32(whole[12:32]) != struct.unpack("<I", whole[8:12])[0]:
+        raise ValueError("no .7z, or a first header that isn't right")
+    at, size, crc = struct.unpack("<QQI", whole[12:32])
+    head = whole[32 + at:]
+    if len(head) != size or zlib.crc32(head) != crc:
+        raise ValueError("the header is not whole")
+    place = 0
+
+    def take(n):
+        nonlocal place
+        place += n
+        return head[place - n:place]
+
+    def number():
+        first = take(1)[0]
+        value, mask = 0, 0x80
+        for i in range(8):
+            if not first & mask:
+                return value + ((first & (mask - 1)) << (8 * i))
+            value += take(1)[0] << (8 * i)
+            mask >>= 1
+        return value
+
+    def expect(*ids):
+        got = tuple(take(len(ids)))
+        if got != ids:
+            raise ValueError("the header has %s for %s at %d" % (got, ids, place))
+
+    expect(1, 4, 6, 0, 1, 9)
+    packed = number()
+    expect(0, 7, 11, 1, 0, 1, 0x23, 3, 1, 1, 5)
+    properties, room = take(1)[0], struct.unpack("<I", take(4))[0]
+    expect(12)
+    unpacked = number()
+    expect(0, 8, 13)
+    streams = number()
+    sizes = []
+    if streams > 1:
+        expect(9)
+        sizes = [number() for _ in range(streams - 1)]
+    sizes.append(unpacked - sum(sizes))
+    expect(10, 1)
+    crcs = struct.unpack("<%dI" % streams, take(4 * streams))
+    expect(0, 0, 5)
+    count = number()
+    names, empty = [], [False] * count
+    while (kind := take(1)[0]) != 0:
+        body = take(number())
+        if kind == 17:
+            names = body[1:].decode("utf-16-le").split("\0")[:-1]
+        elif kind == 14:
+            empty = [bool(body[i // 8] & 0x80 >> i % 8) for i in range(count)]
+    if len(names) != count or empty.count(False) != streams:
+        raise ValueError("%d names and %d streams for %d files" % (len(names), streams, count))
+    lzma1 = {"id": lzma.FILTER_LZMA1, "dict_size": room, "lc": properties % 9, "lp": properties // 9 % 5,
+             "pb": properties // 45}
+    body = lzma.LZMADecompressor(lzma.FORMAT_RAW, filters=[lzma1]).decompress(whole[32:32 + packed], unpacked)
+    out, from_ = {}, 0
+    left = list(zip(sizes, crcs))
+    for name, none in zip(names, empty):
+        size, crc = (0, 0) if none else left.pop(0)
+        out[name] = body[from_:from_ + size]
+        if len(out[name]) != size or zlib.crc32(out[name]) != crc:
+            raise ValueError("%s is not whole" % name)
+        from_ += size
+    return out
+
+
+# System › Logs' Pack all logs (O258): one archive in the logs folder, named by its time, with every log in it as it
+# stands on the disk (what was written since is behind it), GraceUI's own beside them, and nothing else of the folders.
+def check_packed_logs(r, answer):
+    failures = []
+    folder = os.path.join(r.paths["appdata"], "EldenNet", "logs")
+    archives = [n for n in os.listdir(folder) if not n.endswith(".log")]
+    need(len(archives) == 1 and re.fullmatch(r"eldennet-logs-\d{4}-\d\d-\d\d-\d{6}\.7z", archives[0]) is not None,
+         "the archives in the logs folder: %s" % archives, failures)
+    if failures:
+        return failures
+    try:
+        held = read_7z(os.path.join(folder, archives[0]))
+    except (ValueError, IndexError, struct.error, lzma.LZMAError) as e:
+        return ["the packed logs can't be read: %r" % e]
+    detail = answer.get("detail") or ""
+    need(answer.get("ok") is True and detail.startswith("%s holds %d files, " % (archives[0], len(held))) and
+         detail.endswith(" packed. It is in the logs folder, which opened on this PC."),
+         "the packed logs' answer: %s" % answer, failures)
+    for name in ("eldennet.log", "GraceUI/graceui.log"):
+        need(name in held, "%s is not in the packed logs: %s" % (name, sorted(held)), failures)
+    for name, text in held.items():
+        need(re.fullmatch(r"[\w.-]+\.log|crashes/[\w.-]+\.json|GraceUI/graceui[\w.-]*\.log", name) is not None,
+             "%s is no log" % name, failures)
+        if "/" not in name:
+            with open(os.path.join(folder, name), "rb") as f:
+                need(f.read(len(text)) == text, "%s is packed otherwise than it stands" % name, failures)
+    need({n for n in os.listdir(folder) if n.endswith(".log")} <= set(held),
+         "a log is not packed: %s of %s" % (sorted(held), sorted(os.listdir(folder))), failures)
+    failures += any_line_kv(r, "ELDENNET", "logs_pack", {"ok": 1, "files": len(held), "unread": 0})
+    return failures
 
 
 def check_graceui_pages(r):
@@ -2150,6 +2259,7 @@ def check_graceui_pages(r):
     opened = d.get("logs_opened") or {}
     need((opened.get("ok"), opened.get("detail")) == (True, "Opened on this PC. Send eldennet.log and launcher.log."),
          "the logs folder's answer: %s" % opened, failures)
+    failures += check_packed_logs(r, d.get("logs_packed") or {})
     failures += any_line_kv(r, "ELDENNET", "report", {"saved": 1, "copy": 2})
     need(not any(PAGES_NAMED_BIT in line for line in r.lines), "a log or report line holds the words", failures)
     # The words nowhere but Bug report's preview: no other topic's frame, no log or report line, no recording, no file.
@@ -2212,7 +2322,7 @@ def check_graceui_pages(r):
          re.search(r"panel = true", written) and re.search(r"schema = 2", written),
          "settings.toml after the pages: %r" % written, failures)
     answered = [e for e in r.events("ELDENNET", "page") if e.get("what") == "command"]
-    need(len(answered) == 11, "%d commands answered, wanted 11" % len(answered), failures)
+    need(len(answered) == 12, "%d commands answered, wanted 12" % len(answered), failures)
     return failures + en_log_is_clean(r)
 
 
@@ -3499,7 +3609,7 @@ def check_graceui_by_hand(r):
          kept.get("journey") == {"pictures": 120}, "settings.toml at the end: %s" % kept, failures)
     for event, kv in (("setting", {"key": "chat.rows", "effect": "now", "by": "hand"}),
                       ("setting", {"key": "features.callout", "effect": "next_step", "by": "hand"}),
-                      ("settings_again", {"refused": 0, "taken": 2}), ("settings_again", {"refused": 1, "taken": 0}),
+                      ("settings_again", {"refused": 0, "taken": 3}), ("settings_again", {"refused": 1, "taken": 0}),
                       ("settings_again", {"refused": 0, "taken": 1}), ("ai_again", {"result": "ready"}),
                       ("ai_again", {"result": "refused", "in_use": 1}), ("ai_again", {"result": "taken_back"})):
         failures += any_line_kv(r, "ELDENNET", event, kv)
@@ -5967,6 +6077,320 @@ case("launcher-eldennet-graceui-quiet", stop_args(*QUIET_STARTS[0][2:]), again=[
           "and a long loading screen alone is told as one")
 
 
+# Internal errors (ARCH R8, §10.3): the probe's `throw_*` makes a part of the core throw, or its whole step, with the chat
+# box open and the game's keys held by it. The first in the conversation closes the box, gives the keys back, says so on
+# screen, and the next conversation is as any other; the second turns conversations off for the session, on screen and on
+# Home; one in the core's own step ends the core: the box gone, the banner, nothing asked of a model again, and the pages
+# still there to say why. In each the game plays on, and the log names the error by its class alone.
+THROW_TYPED = "Are you still there"
+THROW_STARTS = (  # what it is, the probe's words, the game's keys and what is typed
+    ("one in a conversation", {"throw_in": "conversation", "throw_after_s": 9}),
+    ("two in a conversation", {"throw_in": "conversation", "throw_after_s": 9, "throw_times": 2}),
+    ("one in the core", {"throw_in": "core", "throw_after_s": 9}),
+)
+THROW_GAME = ("--d3d12", "--calm", "--grace-report", "1530,2340,2700,3240", "--press-keys",
+              "1500:b,1700:return,2400:b,2600:return,3060:escape",
+              "--type-at", "1560:" + TALK_TYPED + ",2460:" + THROW_TYPED)
+THROW_OFF = "Conversations are off for this session after an internal error."
+THROW_STOP = "EldenNet stopped after an internal error. Your game is not affected."
+
+
+def throw_set(paths, n):
+    settings = os.path.join(paths["appdata"], "EldenNet", "config", "settings.toml")
+    whole = os.path.join(paths["case"], "settings-whole.toml")
+    if n == 0:
+        shutil.copy2(settings, whole)
+    else:
+        shutil.copy2(whole, settings)
+    with open(settings, "a") as f:
+        f.write("\n[probe]\n" + "".join("%s = %s\n" % (k, json.dumps(v)) for k, v in THROW_STARTS[n][1].items()))
+
+
+def throw_look(words, lamp):
+    def look(view, out):
+        view.sub("eldennet", "status")
+        view.sub("eldennet", "system.status")
+        out["lamp"] = view.wait("eldennet", "status", lambda b: b.get("word") == lamp, timeout=100)
+        told = lambda b: [c for c in b.get("checks", []) if c["label"] == words]
+        out["told"] = told(view.wait("eldennet", "errors", told, timeout=30))
+        core = lambda b: [c for c in b.get("checks", []) if c["label"] == "The core"]
+        out["core"] = core(view.wait("eldennet", "system.status", core, timeout=30))
+    return look
+
+
+def between_throws(paths, n):
+    seen = STOP_SEEN.setdefault(paths["case"], {})
+    throw_set(paths, n)
+    look_beside(paths, seen, n, throw_look(*((THROW_OFF, "Conversations off") if n == 1 else (THROW_STOP, "Inactive"))))
+
+
+def install_throws(paths):
+    install_store([TALK_REPLY, QUIET_REPLY, TALK_REPLY, TALK_REPLY])(paths)
+    throw_set(paths, 0)
+
+
+def check_throws(r):
+    server = TALK_RUNS.pop(r.paths["case"])
+    server.close()
+    seen, failures = STOP_SEEN.pop(r.paths["case"]), []
+    for n, (what, _) in enumerate(THROW_STARTS):
+        run, got = r.runs[n], []
+        story = []
+        for line in run.lines:
+            for start, word in (("chat what=opened", "opened"), ("chat what=submit ", "sent"),
+                                ("commit kind=npc_said ", "answered"), ("commit kind=ended ", "ended"),
+                                ("part_fault part=conversation off=0 kind=logic_error", "fault"),
+                                ("part_fault part=conversation off=1 kind=logic_error", "off"),
+                                ("core_fault where=step kind=logic_error", "stopped"),
+                                ("core_ended", "the thread ended")):
+                if line.startswith("ELDENNET " + start) and (word != "answered" or story[-1:] != ["answered"]):
+                    story.append(word)
+        first = ["opened", "sent", "answered"]
+        want_story = (first + ["fault", "ended"] + first + ["ended"], first + ["fault", "ended", "off"], first + ["stopped"])
+        need(story == want_story[n], "the log's story: %s" % story, got)
+        # The box holds the keys, and after the error nothing does; only the first start opens another.
+        got += want_grace(run, 1530, holder=2) + want_grace(run, 2340, holder=0)
+        got += want_grace(run, 2700, holder=2 if n == 0 else 0) + want_grace(run, 3240, holder=0)
+        if n == 2:
+            got += any_line(run, "ELDENNET", "change", what="banner", to="core_fault")
+            got += any_line(run, "ELDENNET", "notice", what="banner", reason="core_fault", status=0)
+        if n:
+            seen["thread%d" % n].join(30)
+            page = seen.get(n, {})
+            need("error" not in page, "the browser: %s" % page.get("error"), got)
+            need((page.get("told") or [{}])[0].get("detail", "").startswith("Restart the game to try again."),
+                 "Home's Problems: %s" % page.get("told"), got)
+            need((page.get("core") or [{}])[0].get("state") == ("warn" if n == 1 else "fail"),
+                 "System > Status: %s" % page.get("core"), got)
+        got += any_line(run, "LAUNCHER", "end", kind="clean") + en_log_is_clean(run)
+        failures += ["%s: %s" % (what, f) for f in got]
+    return failures
+
+
+case("launcher-eldennet-graceui-faults", stop_args(THROW_GAME, 3360),
+     again=[stop_args(THROW_GAME, 3360) for _ in THROW_STARTS[1:]], between=between_throws,
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",), env=STORE_ENV, timeout=150,
+     check=check_throws, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_throws),
+     what="internal errors forced with the chat box open: the first closes it and gives the keys back, the second turns "
+          "conversations off, and one in the core's own step ends the core with its banner, the game playing on")
+
+
+# ---- A long play (DESIGN C1; S10.3.a, S16.1.a): the DLL, GraceUI, the launcher and a browser over rounds of two minutes
+# -- Every round (--repeat-every) is the same script: a loading screen, a fight whose foe falls, a conversation of two
+# lines, the menu with a few of its pages, F11's view, and a calm minute in which the conversation's memory is written.
+# A browser comes and goes all the while, asks for every topic of the pages, and leaves as often without a word as with
+# one. The game says at each round's end what it holds (--usage-every), so every figure is taken at the same place of the
+# same script, and what grows from round to round is a leak, or a list that never empties. EN_SOAK_ROUNDS says how many
+# rounds (30 an hour, by hand); the full check plays the least that shows a slope.
+SOAK_ROUND = int(os.environ.get("EN_SOAK_ROUND", "7200"))  # frames; another number with keys of one's own alone
+SOAK_ROUNDS = max(4, int(os.environ.get("EN_SOAK_ROUNDS", "4")))
+SOAK_PARTS = {  # what a round is made of; EN_SOAK_PARTS plays some of them alone, to say which one a growth is of
+    "load": ("--reload-at", "10"),
+    "fight": ("--foe-actor", "3", "--lock-on-at", "440,620", "--hit-foe-at", "480", "--fell-foe-at", "600"),
+    "talk": ("1560:b,1760:return,2360:return,2960:escape", "1620:Good evening,2220:Does the lamp ever go out"),
+    "menu": ("3300:f5,3360:next,3420:next,3480:next,3540:down,3600:return,3660:prior,3720:f5",),
+    "view": ("3900:f11,4080:f11",),
+    "browser": (),
+}
+SOAK_PLAYED = os.environ.get("EN_SOAK_PARTS", ",".join(SOAK_PARTS)).split(",")
+# By hand, in the place of "load": every object the reader reads moved each five seconds and its old place freed, a
+# stutter each ten, and a loading screen in the talk's middle and in the menu's.
+SOAK_PARTS["storm"] = ("--move-every", "300", "--hitch-every", "601", "--hitch-ms", "300", "--reload-at", "10,2500,3560")
+SOAK_KB_SHORT, SOAK_KB_LONG = 1024, 64  # the heap's growth a round at most, over a few rounds and over many
+SOAK_KEYS = os.environ.get("EN_SOAK_KEYS")  # keys of one's own in place of the parts', to say which press a growth is of
+
+
+def soak_script():
+    """The parts played, as the stand-in's arguments; its keys are one list."""
+    out, keys = [], []
+    for part in SOAK_PLAYED:
+        said = SOAK_PARTS.get(part, ())
+        if said and not said[0].startswith("--"):
+            keys.append(said[0])
+            out += ["--type-at", said[1]] if len(said) > 1 else []
+        else:
+            out += said
+    keys = [SOAK_KEYS] if SOAK_KEYS else keys
+    return out + (["--press-keys", ",".join(keys)] if keys else [])
+
+
+SOAK_TOPICS = ("space.state errors status system.status system.performance ai.status ai.where ai.budgets ai.pools usage "
+               "providers payloads traces logs report selftest saved nearby world journeys memory.state memories/1 "
+               "conversations/1 events/1 events.recent encyclopedia/1 encyclopedia.state journey.graph/1 named.list "
+               "named.journey/1 types.list content docs.list docs/about docs/getting-started pacing.words "
+               "monitor.decisions shortlived wizard workshop.status workshop.events workshop.kinds workshop.known "
+               "workshop.unknown workshop.world workshop.exchange").split()
+SOAK_SEEN = {}
+
+
+class Endless:
+    """The fake model server's replies without end, each made when it is asked for."""
+    def __init__(self, make):
+        self.make, self.n = make, 0
+
+    def __bool__(self):
+        return True
+
+    def pop(self, _):
+        self.n += 1
+        return self.make(self.n)
+
+
+def soak_words(n):
+    """A reply no other of the run's is: our own words, by the number's digits in base eight."""
+    a = ("The lamp", "The wick", "The oil", "The flame", "The glass", "The road", "The rain", "The wind")
+    b = ("holds", "wavers", "leans", "waits", "gutters", "settles", "listens", "lingers")
+    c = ("by the wall", "at the bend", "under the arch", "near the well", "past the gate", "along the ditch",
+         "beside the cart", "over the step")
+    d = ("until morning", "for now", "as it did before", "while you stand there", "whatever the season",
+         "longer than most", "and asks nothing", "without a sound")
+    pick = lambda words, k: words[n // 8 ** k % 8]
+    return ["%s %s " % (pick(a, 0), pick(b, 1)), "%s " % pick(c, 2), "%s." % pick(d, 3)]
+
+
+def install_soak(paths):
+    install_barks("none")(paths)  # GraceUI, and the soldiers' card for the foe
+    held = os.path.join(paths["appdata"], "EldenNet", "overrides")
+    shutil.copytree(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scenarios", "talk", "overrides",
+                                 "identity"), os.path.join(held, "identity"))
+    server = fake_models.FakeModels("fk-invented-" + os.urandom(12).hex(), [], open_prefix="/own/",
+                                    open_models=["invented-lantern-a"])
+    server.scripted = Endless(soak_words)
+    server.memories = Endless(lambda n: json.dumps(dict(FORGET_MEMORY, summary="A traveller stood by the lamp. " +
+                                                        "".join(soak_words(n)))))
+    server.prompts, server.names = collections.deque(maxlen=20), collections.deque(maxlen=20)
+    TALK_RUNS[paths["case"]] = server
+    with open(os.path.join(paths["appdata"], "EldenNet", "config", "providers.toml"), "w") as f:
+        f.write('schema = 1\npreset = "custom"\n\n[[provider]]\nid = "lantern-box"\nflavor = "openai"\nkind = "local"\n'
+                'json_mode = "json_schema"\nbase_url = "http://127.0.0.1:%d/own/v1"\n' % server.port)
+    folder = os.path.join(paths["case"], "eldenring")
+    make_account(folder, STORE_ACCOUNTS[1], name="invented.co2", mtime=time.time() - 60)
+    paths["eldenring"] = folder
+
+
+def soak_outside(paths, out):
+    """From outside, on Linux: the game's and the launcher's memory, threads and open files, as the kernel counts them."""
+    for pid in filter(str.isdigit, os.listdir("/proc")) if os.path.isdir("/proc") else ():
+        try:
+            with open("/proc/%s/comm" % pid) as f:
+                who = {"eldennet-launch": "launcher", "fakegame.exe": "game"}.get(f.read().strip())
+            with open("/proc/%s/cmdline" % pid, "rb") as f:
+                ours = (paths["case"].replace("/", "\\") + "\\").encode() in f.read()
+            if who is None or not ours:
+                continue
+            with open("/proc/%s/status" % pid) as f:
+                said = dict(x.split(":", 1) for x in f.read().splitlines() if ":" in x)
+            out.setdefault(who, []).append((time.monotonic(), int(said["RssAnon"].split()[0]),
+                                           int(said["Threads"]), len(os.listdir("/proc/%s/fd" % pid))))
+        except (OSError, KeyError, ValueError, IndexError):
+            continue  # it has ended meanwhile
+
+
+def soak_watch(paths, out, over):
+    """soak_outside at each round's end, as the game says it."""
+    told = 0
+    while not over(1):
+        try:
+            with open(paths["status"], encoding="utf-8", errors="replace") as f:
+                now = f.read().count("FAKEGAME usage ")
+        except OSError:
+            continue
+        if now > told:
+            told = now
+            soak_outside(paths, out)
+    soak_outside(paths, out)
+
+
+def during_soak(paths, out):
+    """A browser that comes and goes until the last round has ended; no tab is left at the game's end, or the launcher
+    would open the dashboard's own program in its place, as it should."""
+    last = "FAKEGAME usage frame=%d " % (SOAK_ROUND * SOAK_ROUNDS)
+    over = lambda s: status_has(paths, last, time.monotonic() + s)
+    out.update(visits=0, frames=0, errors=[])
+    threading.Thread(target=soak_watch, args=(paths, out, over), daemon=True).start()
+    port, n = grace_port(paths, time.monotonic() + 120), 0
+    while port is not None and "browser" in SOAK_PLAYED and not over(1):
+        n += 1
+        view = None
+        try:
+            view = browser.Browser(port, timeout=20)
+            for topic in SOAK_TOPICS:
+                view.sub("eldennet", topic)
+            view.wait("eldennet", "space.state", lambda b: b, timeout=20)
+            until = time.monotonic() + (20 if n % 4 else 60)
+            while time.monotonic() < until:
+                try:
+                    view.frame(timeout=1)
+                    out["frames"] += 1
+                except (browser.BrowserError, OSError):
+                    if over(0.1):
+                        break
+                view.received.clear()
+            out["visits"] += 1
+        except (browser.BrowserError, OSError, ValueError, KeyError) as e:
+            if not over(5):
+                out["errors"].append(repr(e))
+        if view is not None and n % 2:
+            view.close()
+        elif view is not None and view.sock is not None:
+            view.sock.close()  # gone without a word, as a tab whose computer sleeps
+
+
+def check_soak(r):
+    server = TALK_RUNS.pop(r.paths["case"], None)
+    counts = server.snapshot() if server is not None else {}
+    if server is not None:
+        server.close()
+    failures, d = [], r.during
+    rows = [{k: float(v) for k, v in x.items() if re.fullmatch(r"[\d.]+", v)} for x in r.events("FAKEGAME", "usage")]
+    print("soak: %s" % {"rounds": len(rows), "visits": d.get("visits"), "topics' frames": d.get("frames"),
+                        "browser errors": d.get("errors"), "answered": counts})
+    for x in rows:
+        print("  " + " ".join("%s=%g" % kv for kv in x.items()))
+    for who in ("game", "launcher"):
+        for t, kb, threads, files in d.get(who, []):
+            print("  %s from outside: private_kb=%d threads=%d files=%d" % (who, kb, threads, files))
+    for folder, _, names in os.walk(os.path.join(r.paths["appdata"], "EldenNet")):
+        for name in names:
+            size = os.path.getsize(os.path.join(folder, name))
+            if size > 65536:
+                print("  file %d KB %s" % (size // 1024, re.sub(r"\d{17}", "account", os.path.relpath(
+                    os.path.join(folder, name), r.paths["appdata"]))))
+    need(len(rows) >= SOAK_ROUNDS, "%d rounds told of %d" % (len(rows), SOAK_ROUNDS), failures)
+    failures += any_line(r, "LAUNCHER", "end", kind="clean")
+    if len(rows) < SOAK_ROUNDS:
+        return failures
+    # The play was what the script says: two lines answered in every round, and a memory made of each talk.
+    if "talk" in SOAK_PLAYED and not SOAK_KEYS:
+        need(counts.get("scripted", 0) >= 2 * SOAK_ROUNDS, "lines answered: %s" % counts, failures)
+        need(counts.get("memories", 0) >= SOAK_ROUNDS - 1, "memories made: %s" % counts, failures)
+    if "browser" in SOAK_PLAYED:
+        need(d.get("visits", 0) >= SOAK_ROUNDS and not d.get("errors"), "the browser: %s visits, %s" %
+             (d.get("visits"), d.get("errors")), failures)
+    # What is held. The heap grows at first, in steps, as lists reach their bounds (the log's page, the calls', a
+    # conversation's), so a short run is held to a coarse limit, and a long one to its second half.
+    for key, more in (("handles", 8), ("threads", 4)):
+        need(rows[-1][key] <= rows[0][key] + more, "%s: %d after the first round, %d after the last" %
+             (key, rows[0][key], rows[-1][key]), failures)
+    since = rows[len(rows) // 2 - 1:] if len(rows) >= 20 else rows[1:]
+    a_round = (since[-1]["heap_kb"] - since[0]["heap_kb"]) / (len(since) - 1)
+    need(a_round <= (SOAK_KB_LONG if len(rows) >= 20 else SOAK_KB_SHORT), "the heap grows by %.0f KB a round, from "
+         "%d KB to %d KB over %d rounds" % (a_round, since[0]["heap_kb"], since[-1]["heap_kb"], len(since) - 1), failures)
+    held = [kb for _, kb, _, _ in d.get("launcher", [])]
+    need(not held or held[-1] <= held[0] + 4096, "the launcher holds %s KB" % held, failures)
+    return failures
+
+
+case("launcher-eldennet-graceui-soak", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--move-mode", "free", "--play-time-s", str(STORE_PLAY_S), "--repeat-every", str(SOAK_ROUND),
+          "--grace-report", "600", "--usage-every", str(SOAK_ROUND), *soak_script(), frames=SOAK_ROUND * SOAK_ROUNDS + 1200),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",), env=STORE_ENV,
+     timeout=180 + SOAK_ROUNDS * 200, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_soak),
+     during=during_soak, check=check_soak,
+     what="a long play, round after round of the same two minutes with a browser coming and going: nothing the game "
+          "holds grows from round to round")
+
+
 # A crash with the conversation open, its line and reply already shown: both were written as they showed (a shown line
 # is never lost), and the next session's open closes the conversation as crashed (MEM §3.8).
 def check_store_crash(r):
@@ -6111,6 +6535,8 @@ def browse_forget(paths, out):
                                    lambda b: b.get("sentence") == FORGET_MEMORY["summary"], timeout=60)
         out["unconfirmed"] = ask("memory.forget_npc", key=FORGET_KEEPER)
         out["calls"] = {name: call_text(paths, name) for name in CALL_FILES}
+        out["packed"] = view.command(E, "logs.pack", {}, timeout=60)  # an archive of them all, which goes with them
+        out["archives"] = [n for n in os.listdir(os.path.dirname(call_file(paths, ""))) if n.endswith(".7z")]
         out["npc"] = ask("memory.forget_npc", key=FORGET_KEEPER, confirm=True)
         out["memories"] = view.wait(E, "memories/1", lambda b: not rows(b), timeout=15)
         out["conversations"] = view.wait(E, "conversations/1", lambda b: not rows(b), timeout=15)
@@ -6146,8 +6572,10 @@ def check_forget(r):
     need(TALK_TYPED in held.get("requests.log", "") and held.get("requests.1.log") == CALLS_LEFT and
          FORGET_MEMORY["summary"] in held.get("replies.log", ""), "the calls' files before: %s" %
          {name: len(text) for name, text in held.items()}, failures)
+    need(d["packed"].get("ok") is True and len(d.get("archives") or []) == 1, "the packed logs before: %s, %s" %
+         (d["packed"], d.get("archives")), failures)
     left = [name for name in os.listdir(os.path.dirname(call_file(r.paths, ""))) if "requests" in name or
-            "replies" in name]
+            "replies" in name or not name.endswith(".log")]
     need(not left, "the calls' files after the Forgets: %s" % left, failures)
     failures += any_line(r, "ELDENNET", "call_files", op="forget", ok=1)
     need(counts.get("memories") == 1, "the model server answered %s" % counts, failures)
@@ -6182,7 +6610,8 @@ case("launcher-eldennet-graceui-forget", LGAME + ["--dll", "{eldennetdll}", "--c
      what="A memory written after a conversation, on the character's page; then Forget this character and Forget this "
           "journey from the pages: refused while they talk, asked to be confirmed, answered once the store has done "
           "it, the conversation and the journal gone from the file and from every page open on them, and still in the "
-          "backup taken first; and requests.log and replies.log deleted, the last run's and the dashboard's too")
+          "backup taken first; and requests.log and replies.log deleted, the last run's and the dashboard's too, and the "
+          "archive of all logs")
 
 
 # No input leaks across the box, GraceUI's menu and F11's view (GraceUI's invariants 7, 8 and 17): the box takes the

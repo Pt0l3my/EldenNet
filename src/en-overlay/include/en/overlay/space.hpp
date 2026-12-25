@@ -62,7 +62,7 @@ enum class Level : std::uint8_t {
   Starting,
   Inactive,        // L1: a banner says why
   Observing,       // L2: no model is ready for Conversation
-  SpeakingInPart,  // L3: NPCs speak, and an optional read group has stopped
+  SpeakingInPart,  // L3: NPCs speak, and an optional read group, or a part of EldenNet's own, has stopped
   Speaking,        // L4: NPCs speak, every read group up
 };
 enum class Stop : std::uint8_t {  // en-core's BannerReason, or none
@@ -76,6 +76,7 @@ enum class Stop : std::uint8_t {  // en-core's BannerReason, or none
   SessionFailed,
   TaskTripped,
   SpikeRun,
+  CoreFault,
 };
 enum class Where : std::uint8_t { Starting, Title, Loading, World, Stopped };  // en-core's phase, as the player meets it
 // The gate's why.
@@ -266,6 +267,10 @@ struct SpaceFacts {
     bool off = false;  // nothing is kept or read: the memory pages say so
   };
   std::vector<MemoryTrouble> memory_troubles;
+  // The parts of EldenNet's own that are off after internal errors (en-core's part_troubles; ARCH R8), for Problems; and
+  // whether conversations are one of them.
+  std::vector<MemoryTrouble> part_troubles;
+  bool talk_off = false;
   std::uint64_t session_ms = 0;   // since T1's start
   const AiFacts* ai = nullptr;    // the AI pages' facts; null: none yet (their topics publish nothing)
   // The Characters pages' facts (characters.hpp): the profiles of the loaded content and the player's layers; null
@@ -397,6 +402,9 @@ inline constexpr std::string_view kReportSave = "report.save";
 // System › Logs' button: the folder the log files are in, opened in the PC's Explorer (from this PC alone). The DLL does
 // it (take_logs_open) and says how it went (logs_opened).
 inline constexpr std::string_view kLogsOpen = "logs.open";
+// And its button before that one (O258): every log in one .7z, which the DLL packs beside them on a thread of its own
+// (take_logs_pack) before it opens the folder; answered when it stands there (logs_packed).
+inline constexpr std::string_view kLogsPack = "logs.pack";
 inline constexpr std::string_view kLogsFolder = "%APPDATA%\\EldenNet\\logs";
 inline constexpr std::size_t kReportWhatMax = 2000;  // characters: the form's prose field's max (D251)
 inline constexpr std::size_t kReportLogLines = 30;   // the log's newest lines in the preview
@@ -524,6 +532,9 @@ class Space {
   // The logs folder the player asks to see, for the DLL to open; and its answer. One at a time.
   [[nodiscard]] bool take_logs_open() { return std::exchange(logs_open_, false); }
   void logs_opened(bool ok);
+  // T6: the same for all logs in one file, by its name, how many files it holds and its size; no name: it failed.
+  [[nodiscard]] bool take_logs_pack() { return std::exchange(logs_pack_, false); }
+  void logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes);
   // The memory pages' forgets and transcripts the space took (memory.hpp), for the DLL to make.
   [[nodiscard]] std::vector<MemoryRequest> take_memory_requests() { return memory_.take_requests(); }
   // How a forget ended, by its request's `ask` (MEM §9.5): its answer waits for the store, so that "ok" means done.
@@ -667,6 +678,8 @@ class Space {
   std::optional<std::pair<std::uint64_t, nlohmann::json>> report_saving_;  // the save on its way: its reply, its id
   bool logs_open_ = false;                                                 // the logs folder to open, until taken
   std::optional<std::pair<std::uint64_t, nlohmann::json>> logs_opening_;   // on its way: its reply, its id
+  bool logs_pack_ = false;                                                 // the logs to pack, until taken
+  std::optional<std::pair<std::uint64_t, nlohmann::json>> logs_packing_;   // as logs_opening_
   std::vector<std::pair<std::uint64_t, std::string>> answers_;             // the space's own late answers
   std::map<std::uint64_t, std::pair<std::uint64_t, nlohmann::json>> forgetting_;  // the forgets on their way, by ask
   std::uint64_t forget_seq_ = 0;

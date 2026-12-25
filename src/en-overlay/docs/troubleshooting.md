@@ -11,7 +11,9 @@ value that changes, such as the game's build, it is written ‹build› here.
 2. **System › Status**: Health, EldenNet's parts, with what has stopped or still waits first and What passes folded
    below, and on its Compatibility tab the versions and how the game was started.
 3. **System › Logs**: EldenNet's log of this session. Set **Log detail** to Detailed before you try something again
-   for a bug report. **Open the logs folder** at its top opens the folder to send the files from.
+   for a bug report. **Pack all logs** at its top puts every log of EldenNet, its launcher and GraceUI into one `.7z`
+   file and opens its folder. No key is in it, but everything that was said is, so give it only to somebody you trust
+   with that. **Open the logs folder** opens the folder alone.
 4. Without the menu, press the Windows key and R, type `%APPDATA%\EldenNet\logs` and press Enter. Send
    `eldennet.log` and `launcher.log`: they hold no key and nothing that was said. Beside them, `requests.log` and
    `replies.log` hold what was asked of a model and what it answered
@@ -78,6 +80,12 @@ EldenNet launcher.
 its checks, so it stopped reading for the rest of the session. Restart the game to try again. If it happens again, keep
 the log for a bug report.
 
+### Stopped after an internal error
+
+**"EldenNet stopped after an internal error. Your game is not affected."** Something went wrong inside EldenNet itself,
+so it stopped for the rest of the session. What was said until then is kept. Restart the game to try again. If it
+happens again, keep the log for a bug report.
+
 ### Test run
 
 **"EldenNet test run: it makes no call into the game"**. A test run for the developers, started on purpose. There is
@@ -100,6 +108,9 @@ The lamp at the top of the menu reads one of these words, and How it stands, on 
 - **Ready to talk**: "EldenNet is ready: characters answer when you speak to them." All is well.
 - **Ready to talk, in part**: "Characters answer when you speak to them, but part of the game EldenNet reads has
   stopped: System › Status says which." Restarting the game tries the stopped part again.
+  When the part is EldenNet's own, Problems, on Home, says which.
+- **Conversations off**: "Conversations are off for this session after an internal error. Restart the game to try
+  again." If it happens again, keep the log for a bug report.
 - **Waiting for a character**: "At the title screen: EldenNet waits until a character is loaded."
 - **Loading**: "Loading: EldenNet waits for the world." It passes by itself.
 - **Checking**: "EldenNet checks that this session is offline and solo." or "EldenNet missed a reading of the game and
@@ -130,6 +141,10 @@ Besides the banner's words, Problems may list these.
 - **"‹part›: EldenNet stopped reading it after faults."** One part of what EldenNet reads failed its checks. "Everything
   else goes on. Restarting the game tries it again." The parts are The session, The world, Combat, Your character,
   Progress, The game's text, The game's screens, Place, The camera, The game's tables and Statuses.
+- **"Conversations are off for this session after an internal error."**, **"Characters speak only when spoken to for
+  this session, after an internal error."** or **"Characters form no new memories this session, after an internal
+  error."** Something went wrong twice inside that part of EldenNet, so it stays off until you restart the game. What
+  you say to a character is still recorded. If it happens again, keep the log for a bug report.
 - **"Your settings file has a problem, so EldenNet uses its defaults."** System › Logs names the setting. Correct it
   in `settings.toml`: EldenNet reads it again by itself. When a change made during play is at fault, it "keeps the
   settings it had". See [Your settings file](doc:troubleshooting#Your settings file).

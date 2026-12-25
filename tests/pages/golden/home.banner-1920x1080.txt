@@ -312,7 +312,7 @@ segment gold         1324,1165    5x5    r1 w2 clip1 ^
 line    rule         1377,1141  476x1    clip1
 text    ink.hi       1392,1151   38x28   clip1 glyphs 4 "Logs"
 text    ink.mute     1392,1179  413x25   clip1 glyphs 41 "EldenNet's own log of this session, with nothing "
-text    ink.mute     1392,1204  397x25   clip1 glyphs 38 "personal in it, and the folder to send it from."
+text    ink.mute     1392,1204  422x25   clip1 glyphs 40 "personal in it, and every log in one file to send."
 segment gold         1821,1165   14x0    w2 clip1 v
 segment gold         1830,1160    5x5    w2 clip1 v
 segment gold         1830,1165    5x5    r1 w2 clip1 ^

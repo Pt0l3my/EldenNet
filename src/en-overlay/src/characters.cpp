@@ -33,7 +33,7 @@ struct RegisterWords {
 constexpr std::array<RegisterWords, 5> kRegisters = {{
     {"archaic-regal", "Old and stately"},
     {"formal", "Formal and measured"},
-    {"colloquial", "Everyday, with old idiom"},
+    {"colloquial", "Everyday, old idiom"},
     {"broken", "Broken, in fragments"},
     {"chant", "Chanting, in refrains"},
 }};
@@ -503,12 +503,9 @@ json Characters::document_body(const CharacterFacts* facts, std::string_view key
   if (facts != nullptr && !facts->draft_blocked.empty()) {
     doc["draft_blocked"] = facts->draft_blocked;
   } else if (facts != nullptr && !facts->draft_provider.empty()) {
-    doc["draft_help"] = std::string("Sends your rough notes, and ") +
-                        (r->own         ? "what you have written of them"
-                         : r->tarnished ? "what you have written of yourself"
-                                        : "your notes") +
-                        " when you revise, to " +
-                        facts->draft_provider + ", and nothing of the game.";
+    // The rough notes, and at a revision the notes too, whoever they are of. Short: it stands on one line, which the
+    // Steam Deck's screen at the menu's largest size has little room for.
+    doc["draft_help"] = "Sends what you have written here to " + facts->draft_provider + ", and nothing of the game.";
   }
   return doc;
 }

@@ -65,7 +65,8 @@ const char* fix_words(Stop s) noexcept {
     case Stop::Inert: return "Look for an update of EldenNet for this build. The game itself runs as usual.";
     case Stop::SessionFailed:
       return "Start the game offline with the EldenNet launcher. The game itself runs as usual.";
-    case Stop::TaskTripped: return "Restart the game to try again. If it happens again, keep the log for a bug report.";
+    case Stop::TaskTripped:
+    case Stop::CoreFault: return "Restart the game to try again. If it happens again, keep the log for a bug report.";
     case Stop::SpikeRun: return "A test run: there is nothing to do.";
   }
   return "";
@@ -128,7 +129,9 @@ Lamp lamp_of(const SpaceFacts& f) noexcept {
     case Level::Observing:
       if (f.dormant) return dormant_lamp(f);
       return f.ai_paused ? Lamp{"AI paused", "glint"} : Lamp{"Waiting for a model", "ember"};
-    case Level::SpeakingInPart: return f.dormant ? dormant_lamp(f) : Lamp{"Ready to talk, in part", "ember"};
+    case Level::SpeakingInPart:
+      if (f.dormant) return dormant_lamp(f);
+      return f.talk_off ? Lamp{"Conversations off", "rot"} : Lamp{"Ready to talk, in part", "ember"};
     case Level::Speaking: return f.dormant ? dormant_lamp(f) : Lamp{"Ready to talk", "moss"};
   }
   return {nullptr, "glint"};
@@ -159,9 +162,14 @@ std::string reason_of(const SpaceFacts& f) {
       return "EldenNet reads the game. Characters speak once a provider does Dialogue: AI › Models and servers says "
              "what is missing.";
     case Level::SpeakingInPart:
-      return f.dormant ? dormant_words(f)
-                       : "Characters answer when you speak to them, but part of the game EldenNet reads has stopped: "
-                         "System › Status says which.";
+      if (f.dormant) return dormant_words(f);
+      if (f.talk_off) return "Conversations are off for this session after an internal error. Restart the game to try again.";
+      if (!f.part_troubles.empty()) {
+        return "Characters answer when you speak to them, but part of EldenNet is off after an internal error: Problems, "
+               "on Home, says which.";
+      }
+      return "Characters answer when you speak to them, but part of the game EldenNet reads has stopped: "
+             "System › Status says which.";
     case Level::Speaking:
       return f.dormant ? dormant_words(f) : "EldenNet is ready: characters answer when you speak to them.";
   }
@@ -245,6 +253,11 @@ json check(std::string_view label, std::string_view state, std::string detail) {
 }
 
 std::string text_of(const json& j) { return j.dump(-1, ' ', false, json::error_handler_t::replace); }
+
+// A state frame up to its revision. The topic is written as JSON: a family's member is whatever a view asked for.
+std::string state_head(std::string_view topic) {
+  return R"({"v":1,"t":"state","space":"eldennet","topic":)" + text_of(json(topic)) + R"(,"rev":)";
+}
 
 // The groups that a conversation needs (en-core's caps_conversation).
 bool needed_to_talk(proto::Group g) noexcept {
@@ -340,6 +353,7 @@ json errors_body(const SpaceFacts& f) {
                                ", or " + (one ? "it is" : "they are") + " read-only. EldenNet keeps trying, and this "
                                "line goes once it has."));
   }
+  for (const SpaceFacts::MemoryTrouble& t : f.part_troubles) checks.push_back(check(t.words, "warn", t.fix));
   for (const SpaceFacts::MemoryTrouble& t : f.memory_troubles) checks.push_back(check(t.words, "warn", t.fix));
   if (f.ai != nullptr && f.ai->files == AiFiles::Refused) {
     checks.push_back(check(f.ai->kept ? "Your providers file has a problem, so EldenNet keeps the providers it had."
@@ -438,7 +452,13 @@ json system_status_body(const SpaceFacts& f) {
       break;
     case Reading::Inert: checks.push_back(check("Reading the game", "fail", "Stopped")); break;
   }
-  checks.push_back(check("The core", "pass", "Running"));
+  if (f.stop == Stop::CoreFault) {
+    checks.push_back(check("The core", "fail", "Stopped after an internal error"));
+  } else if (!f.part_troubles.empty()) {
+    checks.push_back(check("The core", "warn", "Part of it is off after an internal error: Problems, on Home, says which"));
+  } else {
+    checks.push_back(check("The core", "pass", "Running"));
+  }
   // The providers file, once read: refused, in words (its line, never its text); else nothing to say here.
   if (f.ai != nullptr && f.ai->files == AiFiles::Refused) {
     checks.push_back(check("The providers file", "fail", refusal_words(f.ai->refusal, f.ai->refusal_line)));
@@ -729,7 +749,10 @@ std::string ai_cause(const SpaceFacts& f) {
   const bool title = f.where == Where::Title && p != nullptr && p->asked == AiStep::Passed;
   if (f.saved != nullptr || title) return "Dialogue is ready for when you play. Try every job checks every provider now.";
   if (f.level == Level::Starting) return "EldenNet is still starting.";
-  if (f.level >= Level::SpeakingInPart) return "Dialogue is ready: characters answer when you speak to them.";
+  if (f.level >= Level::SpeakingInPart) {
+    return f.talk_off ? "Dialogue is ready, but conversations are off for this session after an internal error."
+                      : "Dialogue is ready: characters answer when you speak to them.";
+  }
   return "Characters speak once Dialogue's provider answers. Try every job checks every provider meanwhile.";
 }
 
@@ -2597,6 +2620,16 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       notes_.back().result = "ok";
       return {};
     }
+    if (name == kLogsPack) {
+      if (logs_packing_) {
+        notes_.back().result = "busy";
+        return answer(id, "busy", "The logs are still being packed.");
+      }
+      logs_pack_ = true;
+      logs_packing_.emplace(reply, id.is_number_unsigned() ? id : json(0));
+      notes_.back().result = "ok";
+      return {};
+    }
     if (name == kReportBuild || name == kReportPart || name == kReportSave) {
       return report_command(id, name, args, facts, reply);
     }
@@ -2974,7 +3007,7 @@ void Space::collect_docs(const SpaceFacts& facts, std::uint64_t now_ms, std::vec
     t.last = std::move(text);
     t.last_ms = now_ms;
     ++t.rev;
-    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + topic + R"(","rev":)" +
+    frames.push_back(state_head(topic) +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
 }
@@ -3001,7 +3034,7 @@ void Space::collect_payloads(const SpaceFacts& facts, std::uint64_t now_ms, std:
     t.last = std::move(text);
     t.last_ms = now_ms;
     ++t.rev;
-    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + topic + R"(","rev":)" +
+    frames.push_back(state_head(topic) +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
 }
@@ -3146,7 +3179,7 @@ void Space::collect_workshop(const SpaceFacts& facts, std::uint64_t now_ms, std:
     t.last = std::move(text);
     t.last_ms = now_ms;
     ++t.rev;
-    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + topic + R"(","rev":)" +
+    frames.push_back(state_head(topic) +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
   if (going_off) {
@@ -3198,6 +3231,24 @@ void Space::logs_opened(bool ok) {
   }
   answers_.emplace_back(logs_opening_->first, text_of(r));
   logs_opening_.reset();
+}
+
+void Space::logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes) {
+  if (!logs_packing_) return;
+  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", logs_packing_->second}};
+  if (!file.empty()) {
+    const std::uint64_t tenths = bytes * 10 / (1u << 20);
+    std::string size = std::to_string(tenths / 10) + "." + std::to_string(tenths % 10) + " MB";
+    if (tenths == 0) size = std::to_string(std::max<std::uint64_t>(bytes / 1024, 1)) + " KB";
+    r["ok"] = true;
+    r["detail"] = std::string(file) + " holds " + std::to_string(files) + (files == 1 ? " file" : " files") + ", " + size +
+                  " packed. It is in the logs folder, which opened on this PC.";
+  } else {
+    r["error"] = "internal";
+    r["detail"] = "The logs could not be packed. They are in " + std::string(kLogsFolder) + ".";
+  }
+  answers_.emplace_back(logs_packing_->first, text_of(r));
+  logs_packing_.reset();
 }
 
 void Space::report_saved(std::string_view file) {
@@ -3413,7 +3464,7 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
     t.last = std::move(text);
     t.last_ms = now_ms;
     ++t.rev;
-    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + std::string(topic) + R"(","rev":)" +
+    frames.push_back(state_head(topic) +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
   // The Characters pages' topics (characters.hpp): the lists and each family member watched, on change. A kind whose
@@ -3434,7 +3485,7 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
     t.last = std::move(text);
     t.last_ms = now_ms;
     ++t.rev;
-    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + topic + R"(","rev":)" +
+    frames.push_back(state_head(topic) +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
   // The memory pages' topics (memory.hpp): each watched, on change, at most every 500 ms (Nearby's twice a second); a
@@ -3460,7 +3511,7 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
     t.last = std::move(text);
     t.last_ms = now_ms;
     ++t.rev;
-    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + topic + R"(","rev":)" +
+    frames.push_back(state_head(topic) +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
   collect_devkit_maps(facts, frames);

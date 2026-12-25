@@ -89,7 +89,7 @@ enum class Level : std::uint8_t {
   Starting,  // neither yet: T1 has neither reached Ready nor stopped
   L1,        // AI off: a banner says why
   L2,        // observing: the task ticks and the structural groups passed phase A
-  L3,        // L2, a healthy dialogue model (NetHealth), and an optional group tripped
+  L3,        // L2, a healthy dialogue model (NetHealth), and an optional group tripped or a part of the core off
   L4,        // L2, a healthy dialogue model, and every group up
 };
 
@@ -104,7 +104,22 @@ enum class BannerReason : std::uint8_t {
   SessionFailed,    // the `session` group failed its self-test or tripped
   TaskTripped,      // the task or a structural group tripped
   SpikeRun,         // a spike run of GraceUI's observer (S0-E, S4): T1 stops at Register and calls nothing
+  CoreFault,        // an exception left Core::step (R8): the shell put a new core in its place, for this banner alone
 };
+
+// The parts of a step whose exception stays their own (ARCH R8, §1.2): the first lets go of what the part was doing,
+// the second turns the part off for the session. One anywhere else leaves step(), and the core with it (CoreFault).
+enum class Part : std::uint8_t {
+  Conversation,  // the talk with one character; off, the key opens none, and a third time its step is no longer run
+  Remarks,       // whatever is said unasked, and the call-out
+  Memories,      // the memory and lived jobs; what is said is still recorded
+  Lines,         // the bark pools' job
+};
+inline constexpr std::size_t kPartCount = 4;
+[[nodiscard]] const char* to_string(Part p) noexcept;  // "conversation", "remarks", "memories", "lines"
+// What an exception was, in one word for the log: its class, with nlohmann's number ("json.302"). Never its message,
+// which may quote what was read. Called inside a handler.
+[[nodiscard]] std::string fault_word();
 
 [[nodiscard]] const char* to_string(Phase p) noexcept;         // "gate", "banner", "ready", "title", ...
 [[nodiscard]] const char* to_string(Level l) noexcept;         // "starting", "L1", "L2", "L3", "L4"
@@ -197,6 +212,10 @@ struct CoreInput {
   // is the account, the saved character to look at, the store's answers, the model client's health, Pause AI and the
   // tick; any other input is let go. Refused once the core has heard of a game.
   struct OffGame {};
+  // For the tests alone, and a probe build's own switch: the part's next run throws, or the step itself without one.
+  struct Break {
+    std::optional<Part> part;
+  };
   // Off game alone: the saved character whose file the pages show (StorePath::browse); an empty `fp8` closes it.
   struct Browse {
     std::uint8_t slot = 0;
@@ -208,7 +227,7 @@ struct CoreInput {
   // forget the pages asked, a picture GraceUI took, and "Write lines now". Last, the two of the dashboard off game.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
-               Forget, Picture, PortraitTaken, Prebake, OffGame, Browse>
+               Forget, Picture, PortraitTaken, Prebake, OffGame, Browse, Break>
       payload;
 };
 
@@ -286,6 +305,13 @@ struct Outputs {
   // The bark scheduler's notes of the step (barks.hpp; v0.4): each line admitted, shown or dropped, with its text, so
   // never for a log file, a recording or a numbers-only report (PV rules). The scenarios and the eval read them.
   std::vector<BarkNote> barks;
+  // The parts of this step that threw (ARCH R8): for the log.
+  struct Fault {
+    Part part = Part::Conversation;
+    bool off = false;  // for the session, from now on
+    std::string word;  // fault_word()
+  };
+  std::vector<Fault> faults;
 };
 
 // What en-core supplies Augur (ARCH §8.1). The Tarnished classifies as Player; every other character by who.hpp's
@@ -396,6 +422,10 @@ class Core {
   // What is wrong with the playthrough's memory now, for the pages: the file's troubles, no account to keep one under
   // (MEM §8.2), and the shell's spill ring behind (§8.6). None at the title or with They remember you off.
   [[nodiscard]] std::vector<MemoryTrouble> memory_troubles() const;
+  // A part turned off for the session after an exception (ARCH R8), and what to do, for the pages; none for the pools',
+  // whose card says it.
+  [[nodiscard]] bool off(Part p) const noexcept { return faults_[static_cast<std::size_t>(p)] >= 2; }
+  [[nodiscard]] std::vector<MemoryTrouble> part_troubles() const;
   [[nodiscard]] const PoolPath& pools() const noexcept { return pools_; }
   // AI › Models and servers' Combat lines card (PAGES §4.6.2): the pools' state as the last step left it, and counts
   // per card that may speak; never a line.
@@ -601,6 +631,7 @@ class Core {
   void send_memory(Mono at, Outputs& out);
   [[nodiscard]] std::shared_ptr<const LightKeys> memory_light(std::string_view persona,
                                                               std::span<const proto::Message> messages) const;
+  void memory_hygiene(std::function<bool(std::string_view)>& banned, std::vector<std::string>& aliases) const;
   void on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out);
   void on_lived_input(const proto::db::LivedInputResult& r, const std::string& persona, Mono at, Outputs& out);
   void on_lived_reply(const proto::ChatResult& result, proto::RequestId request, Mono at, Outputs& out);
@@ -611,6 +642,13 @@ class Core {
   // Its record's name for it, at its stage now; it lives as long as the persona.
   [[nodiscard]] const std::string& record_name(std::size_t persona) const;
   void init();
+  // Runs a part inside a handler: false when it threw, or is no longer run. The caller lets go of what it was doing.
+  template <class F>
+  bool contain(Part p, Mono at, Outputs& out, F&& f);
+  void note_fault(Part p, Mono at, Outputs& out);
+  void let_go_memories(Mono at, Outputs& out);
+  std::array<std::uint8_t, kPartCount> faults_{};  // this session's exceptions, by part
+  std::array<bool, kPartCount> breaks_{};          // asked for (CoreInput::Break)
 
   State state_;
   Gate gate_;

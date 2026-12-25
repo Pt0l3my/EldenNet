@@ -833,7 +833,8 @@ void world_frame_begin(std::uint64_t frame) {
       } else if (w.died && !w.reborn && w.world_s >= static_cast<float>(o.die_at_s) + 3.0f) {
         w.reborn = true;  // the dead player's world goes, and a new one loads with a new player
         enter(Phase::Loading, frame);
-      } else if (o.reload_every != 0 && w.world_frames % o.reload_every == 0) {
+      } else if ((o.reload_every != 0 && w.world_frames % o.reload_every == 0) ||
+                 std::find(o.reload_at.begin(), o.reload_at.end(), script_frame(frame)) != o.reload_at.end()) {
         enter(Phase::Loading, frame);
       } else if (o.move_every != 0 && w.world_frames % o.move_every == 0) {
         world_move_all();
@@ -1005,12 +1006,13 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         w.player != nullptr && o.foe_actor != 0 && o.foe_actor <= w.npcs.size()) {
       FG::ActorFields& foe = w.npcs[o.foe_actor - 1]->a;
       const auto now = static_cast<unsigned long long>(frame->frame);
-      if (o.hit_foe_at != 0 && frame->frame == o.hit_foe_at) {
+      const std::uint64_t scripted = fakegame::script_frame(frame->frame);
+      if (o.hit_foe_at != 0 && scripted == o.hit_foe_at) {
         foe.parts->vitals->hp -= foe.parts->vitals->max_hp / 10;
         foe.last_hit_by = w.player->a.handle;
         fakegame::status("foe_hit frame=%llu actor=%u", now, o.foe_actor);
       }
-      if (o.fell_foe_at != 0 && frame->frame == o.fell_foe_at) {
+      if (o.fell_foe_at != 0 && scripted == o.fell_foe_at) {
         foe.parts->vitals->hp = 0;
         foe.flags = static_cast<std::uint8_t>(foe.flags | (1u << FG::kActorDeadBit));
         foe.last_hit_by = foe.felled_by = w.player->a.handle;
@@ -1626,8 +1628,9 @@ void FG::MotionTask::run(const FrameInfo* frame) {
   // --lock-on-at F[,G]: the player locked on to the foe (--foe-actor), or to the first NPC, from frame F, until frame G;
   // a line at each change.
   if (!o.lock_on_at.empty()) {
-    const bool on = !w.npcs.empty() && frame->frame >= o.lock_on_at[0] &&
-                    (o.lock_on_at.size() < 2 || frame->frame < o.lock_on_at[1]);
+    const std::uint64_t scripted = fakegame::script_frame(frame->frame);
+    const bool on = !w.npcs.empty() && scripted >= o.lock_on_at[0] &&
+                    (o.lock_on_at.size() < 2 || scripted < o.lock_on_at[1]);
     const std::size_t whom = o.foe_actor != 0 && o.foe_actor <= w.npcs.size() ? o.foe_actor - 1 : 0;
     const std::uint64_t target = on ? w.npcs[whom]->a.handle : 0;
     if (w.player->p.locked_on != target) {

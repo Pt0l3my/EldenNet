@@ -49,6 +49,7 @@ struct OverlayLink {
   bool banner_known = false;
   std::optional<en::core::BannerReason> banner;
   bool badge = false;
+  std::wstring grace_logs;  // the folder of GraceUI's own logs (D84), for the archive of them all; empty: not known
   std::uint32_t world = 0xFFFFFFFFu;
   bool mark_tried = false;  // the Mark's hotkey asked for once on T6 (a GraceUI without hotkeys answers not_yet)
   bool mark_asked = false;
@@ -324,6 +325,7 @@ en::overlay::Stop stop_of(const std::optional<en::core::BannerReason>& r) noexce
     case en::core::BannerReason::SessionFailed: return S::SessionFailed;
     case en::core::BannerReason::TaskTripped: return S::TaskTripped;
     case en::core::BannerReason::SpikeRun: return S::SpikeRun;
+    case en::core::BannerReason::CoreFault: return S::CoreFault;
   }
   return S::None;
 }
@@ -430,6 +432,10 @@ void fill_space(const Shell& s, const en::core::Core& core, const en::proto::Wor
   f.unsaved_settings = left.settings;
   f.unsaved_providers = left.providers;
   f.unsaved_keys = left.secrets;
+  for (en::core::MemoryTrouble& t : core.part_troubles()) {
+    f.part_troubles.push_back({std::move(t.words), std::move(t.fix), t.off});
+  }
+  f.talk_off = core.off(en::core::Part::Conversation);
   for (en::core::MemoryTrouble& t : core.memory_troubles()) {
     f.memory_troubles.push_back({std::move(t.words), std::move(t.fix), t.off});
   }
@@ -751,23 +757,27 @@ void take_config(Shell& s, SpaceState& st) {
   }
 }
 
-// GraceUI's own font files, from the folder of the graceui.dll that answers EldenNet (Game\GraceUI\fonts\): the
-// surfaces' faces are GraceUI's (WHY§364 (2)), registered by EldenNet as its scaled faces, of the type connect chooses
-// (O134: EB Garamond Regular and Italic with Noto Sans Regular, or, with GraceUI's Plain text on, Noto Sans Regular and
-// SemiBold), each read only when that type names it. Empty where GraceUI ships none: the italic below GraceUI 0.2.36
-// (D241), when the Tarnished's lines are drawn upright. No reader without GraceUI's folder. The module is the one that
-// holds `table`'s connect, the copy EldenNet connects to, never another module of that name (an idle second copy,
-// D72; Grace's ABI review, point 8).
-en::overlay::Surfaces::Fonts grace_fonts(const GraceUiApi1* table) {
+// GraceUI's own folder: that of the module that holds `table`'s connect, the copy EldenNet connects to, never another
+// module of that name (an idle second copy, D72; Grace's ABI review, point 8).
+std::wstring grace_folder(const GraceUiApi1* table) {
   if (table == nullptr || table->connect == nullptr) return {};
   wchar_t path[MAX_PATH];
   namespace sb = en::gal::sys::boot;  // the address's cast is en-gal's sys's (ARCH §2.4)
   const std::size_t n = sb::module_path(sb::address_of_function(table->connect), path, MAX_PATH);
-  if (n == 0) return {};
   std::wstring folder(path, n);
   const std::size_t at = folder.find_last_of(L"\\/");
-  if (at == std::wstring::npos) return {};
-  folder.resize(at);
+  folder.resize(at == std::wstring::npos ? 0 : at);
+  return folder;
+}
+
+// GraceUI's own font files, from its folder's `fonts`: the surfaces' faces are GraceUI's (WHY§364 (2)), registered by
+// EldenNet as its scaled faces, of the type connect chooses (O134: EB Garamond Regular and Italic with Noto Sans
+// Regular, or, with GraceUI's Plain text on, Noto Sans Regular and SemiBold), each read only when that type names it.
+// Empty where GraceUI ships none: the italic below GraceUI 0.2.36
+// (D241), when the Tarnished's lines are drawn upright. No reader without GraceUI's folder.
+en::overlay::Surfaces::Fonts grace_fonts(const GraceUiApi1* table) {
+  const std::wstring folder = grace_folder(table);
+  if (folder.empty()) return {};
   return [folder](std::string_view file) {
     std::wstring wide(file.begin(), file.end());  // faces_of's names: ASCII, under GraceUI's folder
     return read_text(folder + L"\\" + wide, GRACEUI_FACE_BYTES_MAX).value_or(std::string());
@@ -855,6 +865,7 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     if (o->view_ready() && !o->view_bound()) log(Line("view").word("hotkey", "unbound"), LogLevel::Warn);
     auto* link = new OverlayLink();  // lives for the process (R14)
     link->overlay = o;
+    if (std::wstring own = grace_folder(found.api.table()); !own.empty()) link->grace_logs = own + L"\\user";
     s.overlay.store(link, std::memory_order_release);
     SetEvent(s.wake);  // T6 shows what it has at once
   });
@@ -1073,7 +1084,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       for (en::overlay::ProfileRequest& r : space->space.take_profile_requests()) {
         profiles_request(s, core, space->space, std::move(r));
       }
-      report_tick(s, space->space);  // the bug report the player saves, for T11, and its answer (report.cpp)
+      report_tick(s, space->space, link->grace_logs);  // the report the player saves, and the logs' folder and archive
       memory_requests(s, space->space);  // the memory pages' forgets, for the core, and their transcripts (memory.cpp)
       (void)o.answer_later(space->space);
       devkit_tiles(space->space, o, now);

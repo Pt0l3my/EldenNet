@@ -105,13 +105,13 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
     if (t.value("id", "") == "journey.step") step_private = t.value("family", false) && t.value("private", false);
   }
   CHECK(step_private);
-  CHECK(pages["slow_commands"] == json{"profile.draft"});
+  CHECK(pages["slow_commands"] == json{"profile.draft", "logs.pack"});
   // The player's notes are saved, reset and restored on this PC alone (the owner's O112 (b)); a check and a draft write
   // nothing and stay open to a paired device, as Pause AI does (ai.pause). Workshop's recording.set writes to this PC's
   // disk, as debug.record_sessions does (D221), and so does a bug report saved in game (D263).
   CHECK(pages["sensitive_commands"] == json{"providers.add", "providers.remove", "providers.key", "profile.save",
                                             "profile.reset", "profile.restore", "recording.set", "memory.forget_npc",
-                                            "memory.forget_journey", "report.save", "logs.open"});
+                                            "memory.forget_journey", "report.save", "logs.open", "logs.pack"});
   CHECK(pages["minor"] == 38);  // the floor's (GraceUI 0.2.166, D448), on 1.33's to 1.8's marks
   for (const char* c : {"profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft"}) {
     CHECK(std::find(pages["commands"].begin(), pages["commands"].end(), c) != pages["commands"].end());
@@ -138,7 +138,7 @@ TEST_CASE("characters: the list and a general profile hold what a first meeting 
   REQUIRE(general["items"].size() == 5);
   CHECK(general["items"][0]["label"] == "What anyone sees of them");
   CHECK(general["items"][2]["value"] == "the river's moods; coins and what they buy; the weather over the water");
-  CHECK(general["items"][3]["value"] == "Everyday, with old idiom");
+  CHECK(general["items"][3]["value"] == "Everyday, old idiom");
   CHECK(general["items"][4]["value"] == "Speaks of news that touches them or you");
   // The weaver has no news temperament: absent, never a placeholder.
   CHECK(Characters::general_body(f, "persona.weaver")["items"].size() == 4);
@@ -344,7 +344,7 @@ TEST_CASE("characters: the editor's document: the four fields, null where left t
   }
   CHECK(doc_of(none, "subjects")["reference"] ==
         json{"the river's moods", "coins and what they buy", "the weather over the water"});
-  CHECK(doc_of(none, "register")["reference"] == "Everyday, with old idiom");
+  CHECK(doc_of(none, "register")["reference"] == "Everyday, old idiom");
   CHECK(doc_of(none, "register")["choices"].size() == 5);
   CHECK(doc_of(none, "reply_words_max")["reference"] == "30");
   CHECK(doc_of(none, "instructions")["max_words"] == 35);

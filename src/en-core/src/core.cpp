@@ -5,9 +5,16 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <functional>
 #include <iterator>
+#include <new>
+#include <optional>
+#include <stdexcept>
 #include <type_traits>
 #include <utility>
+#include <variant>
+
+#include <nlohmann/json.hpp>
 
 #include "content/wording.hpp"  // the lexicon's banned words, for the memory job's hygiene
 #include "en/augur/audience.hpp"  // tell_alone
@@ -133,8 +140,54 @@ const char* to_string(BannerReason r) noexcept {
       return "task_tripped";
     case BannerReason::SpikeRun:
       return "spike_run";
+    case BannerReason::CoreFault:
+      return "core_fault";
   }
   return "unknown";
+}
+
+const char* to_string(Part p) noexcept {
+  switch (p) {
+    case Part::Conversation:
+      return "conversation";
+    case Part::Remarks:
+      return "remarks";
+    case Part::Memories:
+      return "memories";
+    case Part::Lines:
+      return "lines";
+  }
+  return "unknown";
+}
+
+std::string fault_word() {
+  try {
+    throw;
+  } catch (const nlohmann::json::exception& e) {
+    return "json." + std::to_string(e.id);
+  } catch (const std::bad_alloc&) {
+    return "bad_alloc";
+  } catch (const std::out_of_range&) {
+    return "out_of_range";
+  } catch (const std::invalid_argument&) {
+    return "invalid_argument";
+  } catch (const std::length_error&) {
+    return "length_error";
+  } catch (const std::bad_optional_access&) {
+    return "bad_optional";
+  } catch (const std::bad_variant_access&) {
+    return "bad_variant";
+  } catch (const std::bad_function_call&) {
+    return "bad_function";
+  } catch (const std::logic_error&) {
+    return "logic_error";
+  } catch (const std::runtime_error&) {
+    return "runtime_error";
+  } catch (const std::exception&) {
+    return "exception";
+  } catch (...) {
+    return "unknown";
+  }
 }
 
 const char* to_string(Change::What w) noexcept {
@@ -187,6 +240,8 @@ std::string banner_text(BannerReason r, std::string_view build, std::string_view
       return "EldenNet stopped reading the game after an error. Your game is not affected.";
     case BannerReason::SpikeRun:
       return "EldenNet test run: it makes no call into the game";
+    case BannerReason::CoreFault:
+      return "EldenNet stopped after an internal error. Your game is not affected.";
   }
   return out;
 }
@@ -753,6 +808,48 @@ void Core::step_off_game(CoreInput& input, Mono now, Outputs& out) {
   out.state = state_;
 }
 
+// ---- An exception stays in its part (ARCH R8) ----
+
+template <class F>
+bool Core::contain(Part p, Mono at, Outputs& out, F&& f) {
+  const auto i = static_cast<std::size_t>(p);
+  // Off: not run again. The conversation runs once more with chat off, for its toasts, hints and what is around.
+  if (faults_[i] >= (p == Part::Conversation ? 3 : 2)) return false;
+  try {
+    if (std::exchange(breaks_[i], false)) throw std::logic_error("asked for by a test");
+    std::forward<F>(f)();
+    return true;
+  } catch (...) {
+    note_fault(p, at, out);
+  }
+  return false;
+}
+
+// Inside the handler. The player hears of the first only where something of theirs ended, and of the second always, but
+// for the pools', which nobody sees: the seed lines serve.
+void Core::note_fault(Part p, Mono at, Outputs& out) {
+  const auto i = static_cast<std::size_t>(p);
+  ++faults_[i];
+  out.faults.push_back(Outputs::Fault{p, off(p), fault_word()});
+  std::string_view words;
+  if (faults_[i] == 1 && p == Part::Conversation && conversation_.partner()) words = kBoxFault;
+  if (faults_[i] == 2 && p == Part::Conversation) words = kTalkOff;
+  if (faults_[i] == 2 && p == Part::Remarks) words = kRemarksOff;
+  if (faults_[i] == 2 && p == Part::Memories) words = kMemoriesOff;
+  const ToastClass cls = off(p) ? ToastClass::Off : ToastClass::Fault;
+  if (!words.empty()) conversation_.notice(cls, proto::ToastLevel::Error, std::string(words), at);
+}
+
+std::vector<MemoryTrouble> Core::part_troubles() const {
+  constexpr std::string_view kAgain =
+      "Restart the game to try again. If it happens again, keep the log for a bug report.";
+  std::vector<MemoryTrouble> out;
+  if (off(Part::Conversation)) out.push_back(MemoryTrouble{std::string(kTalkOff), std::string(kAgain), true});
+  if (off(Part::Remarks)) out.push_back(MemoryTrouble{std::string(kRemarksOff), std::string(kAgain), true});
+  if (off(Part::Memories)) out.push_back(MemoryTrouble{std::string(kMemoriesOff), std::string(kAgain), true});
+  return out;
+}
+
 Outputs Core::step(CoreInput input, Mono now) {
   Outputs out;
   if (std::holds_alternative<CoreInput::OffGame>(input.payload) && state_.phase == Phase::Gate &&
@@ -824,9 +921,15 @@ Outputs Core::step(CoreInput input, Mono now) {
                  },
                  [&](proto::LlmEvent& e) {
                    if (e.id >= kPoolRequests) {
-                     pools_.on_llm(e, now, pool_input(false));  // the bark pools' job (pool_path.hpp)
+                     // The bark pools' job (pool_path.hpp).
+                     if (!contain(Part::Lines, now, out, [&] { pools_.on_llm(e, now, pool_input(false)); })) {
+                       pools_.yield(out.cancels);
+                     }
                    } else if (e.id >= kMemoryRequests) {
-                     on_memory_event(e, now, out);  // the memory job's: never the conversation's
+                     // The memory job's: never the conversation's.
+                     if (!contain(Part::Memories, now, out, [&] { on_memory_event(e, now, out); })) {
+                       let_go_memories(now, out);
+                     }
                    } else if (e.id >= kOwnLineRequests) {
                      own_llm = &e;  // an own line's (own_lines.hpp)
                    } else {
@@ -864,6 +967,10 @@ Outputs Core::step(CoreInput input, Mono now) {
                  },
                  [&](CoreInput::OffGame&) {},  // a game was heard of: too late
                  [&](CoreInput::Browse&) {},   // off game alone
+                 [&](CoreInput::Break& b) {
+                   if (!b.part) throw std::logic_error("asked for by a test");
+                   breaks_[static_cast<std::size_t>(*b.part)] = true;
+                 },
                  [&](CoreInput::Prebake&) {
                    // The space refused it unless the pools may run; the core holds it to the same: pools on, no
                    // Pause AI. The cards are this content load's.
@@ -899,11 +1006,24 @@ Outputs Core::step(CoreInput input, Mono now) {
     run_names(*last_, now, out);
   }
   run_conversation(at, snapshot != nullptr, ui, llm, out);
-  run_barks(at, bark_ui, own_ui, callout_ui, own_llm, out);
+  speak_record(out.events);
+  if (std::any_of(out.events.begin(), out.events.end(),
+                  [](const augur::Event& e) { return std::holds_alternative<augur::JourneyChanged>(e.kind); })) {
+    drop_memory_run({}, out);
+  }
+  if (!contain(Part::Remarks, at, out, [&] { run_barks(at, bark_ui, own_ui, callout_ui, own_llm, out); })) {
+    barks_.clear();
+    callout_.clear();
+    visits_.leave();
+    out.ui.barks.clear();
+  }
   hear(at, out);
   track_barks(out);
-  run_memory(at, out);
-  run_pools(at, out);
+  if (!contain(Part::Memories, at, out, [&] { run_memory(at, out); })) let_go_memories(at, out);
+  if (!contain(Part::Lines, at, out, [&] { run_pools(at, out); })) {
+    pools_.yield(out.cancels);
+    pool_state_ = proto::PoolState::Unavailable;
+  }
   return out;
 }
 
@@ -1364,11 +1484,6 @@ BarkWorld Core::bark_world(Mono at) const {
 
 void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* own_ui, const proto::UiEvent* callout_ui,
                      const proto::LlmEvent* own_llm, Outputs& out) {
-  speak_record(out.events);
-  if (std::any_of(out.events.begin(), out.events.end(),
-                  [](const augur::Event& e) { return std::holds_alternative<augur::JourneyChanged>(e.kind); })) {
-    drop_memory_run({}, out);
-  }
   BarksIn in;
   in.events = &out.events;
   in.ui = ui;
@@ -1535,7 +1650,10 @@ void Core::run_callout(const proto::UiEvent* ui, BarksIn& in, const BarkContext&
 // back to L2 when the model is not healthy or AI is paused. L1 stays for the session (set_level).
 void Core::climb(Mono at, Outputs& out) {
   if (state_.level < Level::L2) return;
-  const Level to = !net_.dialogue || state_.ai_paused ? Level::L2 : (optional_tripped_ ? Level::L3 : Level::L4);
+  // A part of the core's own off after faults counts as a read group's trip does (ARCH §10.3); the pools' alone is no
+  // part a player meets.
+  const bool in_part = optional_tripped_ || off(Part::Conversation) || off(Part::Remarks) || off(Part::Memories);
+  const Level to = !net_.dialogue || state_.ai_paused ? Level::L2 : (in_part ? Level::L3 : Level::L4);
   set_level(to, at, out);
 }
 
@@ -1629,7 +1747,15 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   if (const auto& a = barks_.own().answer(); a && at < a->until) {
     w.answer = ConversationWorld::Answer{a->speaker, a->text, a->view};
   }
-  ConversationOutput co = conversation_.step(in);
+  if (off(Part::Conversation)) {  // no hint, no box, and the talk key says why
+    if (w.chat) w.chat_gone = kTalkOff;
+    w.chat = false;
+  }
+  ConversationOutput co;
+  if (!contain(Part::Conversation, at, out, [&] { co = conversation_.step(in); })) {
+    co = ConversationOutput{};
+    conversation_.let_go(in, co);
+  }
   key_left_ = {co.nobody, co.call};
   if (conversation_.state() != proto::ConvState::Closed) barks_.own().answered();  // the window closes
   for (const Commit& c : co.commits) log_.apply(c);  // in the same step (NPC §8.7 item 5), and to the store below
@@ -1996,12 +2122,37 @@ void Core::on_store(const proto::DbResult& r, Mono now, Outputs& out) {
     conversation_.seed_history(
         earlier_lines(*e.recent_lines, directory_, [this](std::size_t persona) { return shown_name(persona); }));
   }
-  if (e.job_input) on_job_input(*e.job_input, now, out);
-  if (e.lived_input) on_lived_input(*e.lived_input, e.lived_persona, now, out);
+  if (e.job_input || e.lived_input) {
+    const bool ran = contain(Part::Memories, now, out, [&] {
+      if (e.job_input) on_job_input(*e.job_input, now, out);
+      if (e.lived_input) on_lived_input(*e.lived_input, e.lived_persona, now, out);
+    });
+    if (!ran) let_go_memories(now, out);
+  }
   if (store_.mode() != StorePath::Mode::Open) memory_run_.reset();  // memory off, or a choice: the job waits
 }
 
 // ---- The memory job (memory_job.hpp; MEM §3.2, §3.6, §3.7) ----
+
+// The memory being written is let go after an exception (R8), its call cancelled. Its job is put off, or parked at its
+// sixth attempt, as after a failure of its answer: the next start tries it again.
+void Core::let_go_memories(Mono at, Outputs& out) {
+  if (!memory_run_) return;
+  const MemoryRun run = std::move(*memory_run_);
+  memory_run_.reset();
+  if (run.request) out.cancels.push_back(*run.request);
+  store_.drop_inputs();
+  if (run.lived) {
+    lived_due_.erase(run.job.persona);
+    return;
+  }
+  proto::MemoryJob job = run.job;
+  ++job.attempts;
+  job.state = job.attempts >= 6 ? proto::JobState::Parked : proto::JobState::Deferred;
+  job.last_error = "internal";
+  store_.save_job(job);
+  store_.pump(at, out.db);
+}
 
 std::string Core::content_name(std::string_view persona) const {
   const auto i = directory_.find(persona);
@@ -2283,6 +2434,16 @@ void Core::send_memory(Mono at, Outputs& out) {
   (void)at;
 }
 
+// What no text of a model's may bring into a memory (MEM §3.6 step 3, §13.5 step 1): a banned or safety word, and the
+// catalogue's aliases.
+void Core::memory_hygiene(std::function<bool(std::string_view)>& banned, std::vector<std::string>& aliases) const {
+  if (builtin_ && builtin_->lint.current) {
+    const SpeechLint* lint = builtin_->lint.current.get();
+    banned = [lint](std::string_view s) { return wording::banned(lint->lexicon(), s); };
+  }
+  for (const CatalogueFlag& f : knowledge_.catalogue().flags) aliases.push_back(f.alias);
+}
+
 void Core::on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out) {
   if (!memory_run_ || !memory_run_->request || e.id != *memory_run_->request || e.kind != proto::EventKind::Ended) {
     return;
@@ -2297,11 +2458,7 @@ void Core::on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out) {
   const auto idx = directory_.find(run.job.persona);
   ValidateCtx vctx;
   vctx.character = current_ ? std::string(current_->name.view()) : std::string();
-  if (builtin_ && builtin_->lint.current) {
-    const SpeechLint* lint = builtin_->lint.current.get();
-    vctx.banned = [lint](std::string_view s) { return wording::banned(lint->lexicon(), s); };
-  }
-  for (const CatalogueFlag& f : knowledge_.catalogue().flags) vctx.aliases.push_back(f.alias);
+  memory_hygiene(vctx.banned, vctx.aliases);
   vctx.proved = [this, idx](std::string_view key) { return idx && claim_holds(*idx, key); };
   vctx.now = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
   vctx.light = run.light.get();
@@ -2712,6 +2869,7 @@ void Core::on_lived_reply(const proto::ChatResult& result, proto::RequestId requ
   check.disposition = run.lived_input ? run.lived_input->journal.disposition : 0;
   check.now = pt;
   check.light = run.light.get();
+  memory_hygiene(check.banned, check.aliases);
   proto::Expected<Lived, JobFailure> l = proto::Unexpected{JobFailure::Provider};
   if (result.error == proto::ErrorClass::None && run.lived_input) {
     l = validate_lived(result.text, result.finish_reason, *run.lived_input, check);

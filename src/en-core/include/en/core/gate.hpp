@@ -23,7 +23,7 @@ inline constexpr Mono kGateSilenceMs = 5000;  // no snapshot for this long is a 
 enum class Unclean : std::uint8_t {
   None,           // clean
   Gap,            // the snapshot is marked `gap` (an unread one was overwritten, or a reading was given up) and none
-                  // was processed for more than kGateMaxGapMs before it; or none came for kGateSilenceMs
+                  // was processed for more than kGateMaxGapMs before it, or none came for kGateSilenceMs
   SessionFailed,  // the `session` group failed its self-test or tripped
   AntiCheat,      // an anti-cheat module (C14)
   CoopMod,        // a co-op mod's module (C14; O230)
@@ -71,7 +71,7 @@ class Gate {
   // Since when the snapshots have been clean (the hold's start), while they are.
   [[nodiscard]] std::optional<Mono> clean_since() const noexcept { return clean_since_; }
   // Closed by a gap alone (S14.1.q; WHY§1352): the snapshot that closed it was marked `gap`, more than kGateMaxGapMs
-  // after the one before, while every other clause held, or none came for too long after a clean one; and nothing
+  // after the one before, while every other clause held, or none came for too long after a clean one, and nothing
   // unclean of another kind has come since. A conversation holds through such a closure rather than ending. False while
   // open, and once any other clause fails.
   [[nodiscard]] bool gap_alone() const noexcept { return gap_alone_; }

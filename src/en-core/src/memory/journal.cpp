@@ -5,6 +5,7 @@
 
 #include "en/core/facts.hpp"
 #include "en/core/memory.hpp"
+#include "reply_text.hpp"
 
 namespace en::core {
 
@@ -113,6 +114,8 @@ std::uint32_t estimate_tokens(std::size_t bytes) noexcept {
 }
 
 std::optional<Journal> journal_of(const proto::JournalVersion& v) {
+  using reply::number_of;
+  using reply::text_of;
   Journal j;
   j.version = v.version;
   j.summary = v.summary;
@@ -127,14 +130,14 @@ std::optional<Journal> journal_of(const proto::JournalVersion& v) {
   for (const json& k : a) {
     if (!k.is_object() || !k.contains("id") || !k.contains("text")) return std::nullopt;
     Keepsake s;
-    s.id = k.value("id", std::string());
-    s.text = k.value("text", std::string());
-    const std::string basis = k.value("basis", std::string("said"));
+    s.id = text_of(k, "id").value_or("");
+    s.text = text_of(k, "text").value_or("");
+    const std::string basis = text_of(k, "basis").value_or("");
     s.basis = basis == "seen"    ? Keepsake::Basis::Seen
               : basis == "heard" ? Keepsake::Basis::Heard
                                  : Keepsake::Basis::Said;
-    s.weight = rounded(k.value("weight", 0.5));
-    s.about = k.value("about", std::string("tarnished"));
+    s.weight = rounded(number_of(k, "weight", 0.5));
+    s.about = text_of(k, "about", "tarnished").value_or("tarnished");
     if (k.contains("check_key") && k["check_key"].is_string()) s.check_key = k["check_key"].get<std::string>();
     const auto strings = [&](const char* key, std::vector<std::string>& out) {
       if (!k.contains(key) || !k[key].is_array()) return;
@@ -143,14 +146,14 @@ std::optional<Journal> journal_of(const proto::JournalVersion& v) {
       }
     };
     strings("refs", s.refs);
-    s.emotion = k.value("emotion", std::string());
+    s.emotion = text_of(k, "emotion").value_or("");
     strings("tags", s.tags);
-    s.type = k.value("type", std::string("talk"));
+    s.type = text_of(k, "type", "talk").value_or("talk");
     strings("actors", s.actors);
     if (k.contains("place") && k["place"].is_number_integer()) s.place = k["place"].get<std::int64_t>();
     strings("keys", s.keys);
-    s.since_pt = k.value("since_pt", std::int64_t{0});
-    s.updated_pt = k.value("updated_pt", std::int64_t{0});
+    s.since_pt = number_of(k, "since_pt", std::int64_t{0});
+    s.updated_pt = number_of(k, "updated_pt", std::int64_t{0});
     j.keepsakes.push_back(std::move(s));
   }
   return j;

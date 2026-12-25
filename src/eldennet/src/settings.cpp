@@ -472,6 +472,15 @@ void read_probe(Reader& r, const toml::table& t, Settings& s) {
       if (const auto n = r.integer(v, where, 0, 3600)) p.quiet_from_s = static_cast<std::uint32_t>(*n);
     } else if (key == "quiet_s") {
       if (const auto n = r.integer(v, where, 0, 3600)) p.quiet_s = static_cast<std::uint32_t>(*n);
+    } else if (key == "throw_in") {
+      if (const auto w = r.word(v, where, std::array<std::string_view, 6>{"none", "conversation", "remarks", "memories",
+                                                                         "lines", "core"})) {
+        p.throw_in = static_cast<ProbeThrow>(*w);
+      }
+    } else if (key == "throw_after_s") {
+      if (const auto n = r.integer(v, where, 0, 3600)) p.throw_after_s = static_cast<std::uint32_t>(*n);
+    } else if (key == "throw_times") {
+      if (const auto n = r.integer(v, where, 1, 10)) p.throw_times = static_cast<std::uint32_t>(*n);
     } else {
       r.problem(where, "is not a key of settings.toml");
     }

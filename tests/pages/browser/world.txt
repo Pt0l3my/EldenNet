@@ -49,7 +49,7 @@ page home:
   Payloads
   What this session's model calls came to, and what each one sent and got back, word for word.
   Logs
-  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
+  EldenNet's own log of this session, with nothing personal in it, and every log in one file to send.
 page ai.models:
   Models and servers
   Who runs the AI models, and who does each job.
@@ -401,7 +401,7 @@ page settings.developer:
   Detailed
   RELATED
   Logs
-  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
+  EldenNet's own log of this session, with nothing personal in it, and every log in one file to send.
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
 page docs: present
@@ -456,7 +456,7 @@ page home:
   Payloads
   What this session's model calls came to, and what each one sent and got back, word for word.
   Logs
-  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
+  EldenNet's own log of this session, with nothing personal in it, and every log in one file to send.
 page ai.models:
   Models and servers
   Who runs the AI models, and who does each job.
@@ -808,7 +808,7 @@ page settings.developer:
   Detailed
   RELATED
   Logs
-  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
+  EldenNet's own log of this session, with nothing personal in it, and every log in one file to send.
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
 page docs: present
@@ -870,7 +870,7 @@ page home:
   Payloads
   What this session's model calls came to, and what each one sent and got back, word for word.
   Logs
-  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
+  EldenNet's own log of this session, with nothing personal in it, and every log in one file to send.
 page ai.models:
   Models and servers
   Who runs the AI models, and who does each job.
@@ -1363,7 +1363,7 @@ page tools.workshop:
   Bug report
   Write a bug report, see everything it holds, then copy it or save it.
   Logs
-  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
+  EldenNet's own log of this session, with nothing personal in it, and every log in one file to send.
 page settings.general: present
 page settings.interface: present
 page settings.developer:
@@ -1383,7 +1383,7 @@ page settings.developer:
   Detailed
   RELATED
   Logs
-  EldenNet's own log of this session, with nothing personal in it, and the folder to send it from.
+  EldenNet's own log of this session, with nothing personal in it, and every log in one file to send.
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
   Workshop

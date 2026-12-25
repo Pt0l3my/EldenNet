@@ -327,6 +327,78 @@ TEST_CASE("core barks: a struck soldier's engaged line, in the model, shown, and
   CHECK(f.views.empty());
 }
 
+TEST_CASE("core barks: a fault in what is said unasked: the line goes, the next come as before; twice, none do (R8)") {
+  Field f;
+  f.keeper = true;
+  f.start(camp_content());
+  f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
+  f.chars.push_back(soldier(kOther, {6, 4, 0}, 500));
+  f.snaps(2);
+  f.strike(kSoldier, 40);
+  f.snaps(1);
+  REQUIRE(f.views.size() == 1);
+  Outputs o = f.feed(CoreInput{CoreInput::Break{Part::Remarks}});
+  REQUIRE(o.faults.size() == 1);
+  CHECK(o.faults[0].part == Part::Remarks);
+  CHECK_FALSE(o.faults[0].off);
+  CHECK(f.views.empty());
+  CHECK(f.last.toasts.empty());
+  f.snaps(1);
+  CHECK(f.core.part_troubles().empty());
+  f.chars.clear();
+  f.snaps(400);  // that fight is over, and the pace between two lines
+  f.chars.push_back(soldier(kOther, {6, 0, 0}, 500));
+  f.snaps(2);
+  f.strike(kOther, 40);
+  f.snaps(1);
+  REQUIRE_FALSE(f.views.empty());
+  CHECK(f.views.back().speaker == proto::ChrHandle{kOther});
+
+  o = f.feed(CoreInput{CoreInput::Break{Part::Remarks}});
+  REQUIRE(o.faults.size() == 1);
+  CHECK(o.faults[0].off);
+  CHECK(f.views.empty());
+  const std::size_t said = f.count(BarkNote::What::Admitted);
+  f.snaps(1);
+  REQUIRE_FALSE(f.last.toasts.empty());
+  CHECK(f.last.toasts[0].text == kRemarksOff);
+  REQUIRE(f.core.part_troubles().size() == 1);
+  CHECK(f.core.part_troubles()[0].words == kRemarksOff);
+  f.chars.clear();
+  f.snaps(400);
+  f.chars.push_back(soldier(0x720, {6, 0, 0}, 500));
+  f.snaps(2);
+  f.strike(0x720, 40);
+  f.snaps(20);
+  CHECK(f.count(BarkNote::What::Admitted) == said);
+  // And the Lantern-Keeper is spoken with all the same.
+  f.chars.clear();
+  f.snaps(60);
+  (void)f.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  CHECK(f.core.conversation().state() != proto::ConvState::Closed);
+}
+
+TEST_CASE("core barks: a fault in the pools' job: the seeds serve, and nobody is told but the card and the log (R8)") {
+  Field f;
+  f.start(camp_content());
+  for (const bool off : {false, true}) {
+    const Outputs o = f.feed(CoreInput{CoreInput::Break{Part::Lines}});
+    REQUIRE(o.faults.size() == 1);
+    CHECK(o.faults[0].part == Part::Lines);
+    CHECK(o.faults[0].off == off);
+    f.snaps(1);
+    CHECK((f.core.pools_view().state == proto::PoolState::Unavailable) == off);
+  }
+  CHECK(f.last.toasts.empty());
+  CHECK(f.core.part_troubles().empty());
+  CHECK(f.core.state().level == Level::L4);
+  f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
+  f.snaps(2);
+  f.strike(kSoldier, 40);
+  f.snaps(1);
+  CHECK(f.count(BarkNote::What::Admitted) == 1);
+}
+
 TEST_CASE("core barks: one recorded as silent whom the game's record names: held from then on, and told once") {
   Field f;
   f.start(camp_content());

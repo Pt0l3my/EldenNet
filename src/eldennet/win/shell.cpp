@@ -253,11 +253,31 @@ void tell_waits(const en::gal::TaskStatus& st, bool waits, en::core::Unclean gat
   }
 }
 
-DWORD WINAPI core_main(void* param) noexcept {
+// Where the probe's internal errors come up (settings.toml's `[probe]`): a part of the core's, or its whole step.
+std::optional<en::core::Part> throw_part(en::shell::ProbeThrow in) noexcept {
+  switch (in) {
+    case en::shell::ProbeThrow::Conversation: return en::core::Part::Conversation;
+    case en::shell::ProbeThrow::Remarks: return en::core::Part::Remarks;
+    case en::shell::ProbeThrow::Memories: return en::core::Part::Memories;
+    case en::shell::ProbeThrow::Lines: return en::core::Part::Lines;
+    case en::shell::ProbeThrow::None:
+    case en::shell::ProbeThrow::Core: break;
+  }
+  return std::nullopt;
+}
+
+DWORD core_loop(void* param) noexcept {
   return en::proto::ffi_guard(en::proto::Component::DllMain, DWORD{1}, [&]() -> DWORD {
     Shell& s = *static_cast<Shell*>(param);
     Io& io = *s.io;
     auto core = std::make_unique<en::core::Core>();
+    // An exception that left the core's step, or this loop's own work (ARCH R8, §10.3): the core ends for the session.
+    // A new one takes its place for the banner alone, so the game has its input back and the pages say why; no step
+    // reaches it again. The old one is freed at the next wake, for this one may still hold what it read of it.
+    std::unique_ptr<en::core::Core> ended;
+    bool stopped = false;
+    std::uint32_t guards_told = 0;
+    static_assert(en::proto::kComponentSlots <= 32);
     // The behaviour settings (features, range; ARCH §11.5, WHY§476) as settings.toml gave them, the defaults when it
     // was refused; one the core refuses keeps the old (its defaults), and the log names its key, never its value.
     const auto behaviour = [&](const en::core::Behaviour& b, std::string_view why) {
@@ -336,11 +356,41 @@ DWORD WINAPI core_main(void* param) noexcept {
     // AI › Payloads keeps what the record keeps, each text with the configured keys' values masked (ai.cpp).
     s.payloads.set_scrub([&s](std::string_view text) { return ai_mask_keys(s, text); });
     ai_test_pause(s);
+    std::uint32_t throws = 0;       // the probe's internal errors so far,
+    std::uint64_t throw_next = 0;   // and when the next is due, once a conversation has opened
+    const auto stop_core = [&](std::string_view where, std::string_view word, std::uint64_t now) {
+      stopped = true;
+      log(Line("core_fault").word("where", where).word("kind", word), LogLevel::Error);
+      ended = std::exchange(core, std::make_unique<en::core::Core>());
+      if (rec.on()) rec.put(en::shell::banner_line(en::core::BannerReason::CoreFault, now));
+      en::core::Outputs out = core->step(en::core::CoreInput{en::core::BootBanner{en::core::BannerReason::CoreFault, {}}},
+                                         now);
+      for (const en::core::Change& c : out.changes) {
+        log(Line("change").word("what", en::core::to_string(c.what)).word("to", change_word(c)));
+      }
+      s.gate_open = false;
+      s.dormant = true;
+      ai_gate(s, false);  // and every call with it
+      outbox.clear();
+      outbox.push_back(en::proto::GameCommand{en::proto::GameCommand::SetTracked{}});
+      ui_model = std::move(out.ui);
+    };
     const auto step = [&](en::core::CoreInput in, std::uint64_t now) {
+      if (stopped) return;
       // The core's step alone is timed (System › Performance): what the shell then does with its outputs is not.
       const std::uint64_t began = mono_us();
-      en::core::Outputs out = core->step(std::move(in), now);
+      en::core::Outputs out;
+      try {
+        out = core->step(std::move(in), now);
+      } catch (...) {
+        stop_core("step", en::core::fault_word(), now);
+        return;
+      }
       s.core_us.record(mono_us() - began);
+      for (const en::core::Outputs::Fault& f : out.faults) {  // a part of the core threw, and was let go or turned off
+        log(Line("part_fault").word("part", en::core::to_string(f.part)).flag("off", f.off).word("kind", f.word),
+            LogLevel::Error);
+      }
       s.gate_open = out.state.gate_open;  // for the DLL's own C4 refusals (ai_submit)
       s.dormant = out.state.dormant;
       for (const en::core::BarkNote& n : out.barks) log_note(n);
@@ -420,6 +470,26 @@ DWORD WINAPI core_main(void* param) noexcept {
         WaitForSingleObject(s.wake, 100);
       }
       const std::uint64_t now = mono_ms();
+      ended.reset();
+      // The probe's internal errors (settings.hpp's throw_in; only a probe build's settings hold any).
+      if (const en::shell::ProbeSettings& p = s.settings.probe;
+          p.throw_in != en::shell::ProbeThrow::None && throws < p.throw_times) {
+        if (throw_next == 0 && core->conversation().state() != en::proto::ConvState::Closed) {
+          throw_next = now + std::uint64_t{p.throw_after_s} * 1000;
+        }
+        if (throw_next != 0 && now >= throw_next) {
+          ++throws;
+          throw_next = now + 1000;
+          step(en::core::CoreInput{en::core::CoreInput::Break{throw_part(p.throw_in)}}, now);
+        }
+      }
+      // A guard of this DLL's that caught an exception: what it guards goes on as it can, and the log says it once.
+      for (std::size_t c = 0; c < en::proto::kComponentSlots; ++c) {
+        const auto component = static_cast<en::proto::Component>(c);
+        if ((guards_told >> c & 1u) != 0 || !en::proto::tripped(component)) continue;
+        guards_told |= 1u << c;
+        log(Line("guard").word("caught", en::proto::to_string(component)), LogLevel::Error);
+      }
       take_pause(now);
       // Where the game keeps its NPCs' names, once discovery knows the layout (names.hpp).
       if (std::unique_ptr<en::core::NameTables> n{s.names.exchange(nullptr, std::memory_order_acq_rel)}) {
@@ -660,6 +730,14 @@ DWORD WINAPI core_main(void* param) noexcept {
   });
 }
 
+// T6. Its loop has no end of its own: a return is an exception that nothing below held (core_loop's stop_core holds a
+// step's), and the thread's end is told in the log, never silent.
+DWORD WINAPI core_main(void* param) noexcept {
+  const DWORD code = core_loop(param);
+  log(Line("core_ended").num("code", code), LogLevel::Error);
+  return code;
+}
+
 }  // namespace
 
 Shell* shell() noexcept { return g_shell.load(std::memory_order_acquire); }
@@ -679,7 +757,8 @@ Io* make_io(Shell& s) { return new Io(s); }  // lives for the process (R14)
 en::gal::TaskIo& task_io(Io& io) noexcept { return io; }
 
 bool start_core(Shell& s) noexcept {
-  HANDLE t = CreateThread(nullptr, 0, &core_main, &s, 0, nullptr);
+  // ARCH §10.2: 8 MB of stack, reserved and not committed.
+  HANDLE t = CreateThread(nullptr, SIZE_T{8} << 20, &core_main, &s, STACK_SIZE_PARAM_IS_A_RESERVATION, nullptr);
   if (t == nullptr) return false;
   CloseHandle(t);
   return true;

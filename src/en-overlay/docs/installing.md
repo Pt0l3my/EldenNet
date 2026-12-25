@@ -41,7 +41,7 @@ removes it once the game's window shows. If you play with others online again, s
 > **Note.** The game started this way cannot reach FromSoftware's servers. Never take a save you played with mods
 > into online play. EldenNet's backups are copies of your saves, not a separate save.
 
-Each problem the launcher reports has its own code, E01 to E12:
+Each problem the launcher reports has its own code, such as E05:
 [Troubleshooting](doc:troubleshooting#The launcher's messages) lists them. The launcher's options are under
 [Command-line tools](doc:troubleshooting#Command-line tools).
 
