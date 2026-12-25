@@ -1785,6 +1785,11 @@ frame went to GraceUI 1 ms after the talk key on the fake game. Tab, the skip ke
 is bound, not only while a page shows, since GraceUI's hotkeys have no pause: S4 checks the game does not need it. A
 refused or not-now box toasts "Chat cannot take the keyboard just now.", which does not yet name the holder.
 
+*2026-12-25 (engine 87110fc1, WHY§1816):* the talk and skip keys are EldenNet's only where somebody can be talked with: in a
+world played alone, with the HUD up. At the title, where a character is named, over a loading screen, in the game's own
+menus, a shop and the map, and in multiplayer, they are paused (GraceUI's D280) and the game gets them, the pad's chord
+too. The player's bindings stay, and GraceUI's Hotkeys page says that they are paused.
+
 *2026-12-24 (engine 2d7b0afb, WHY§1738):* when another window comes in front, the box stays on the screen with its words and
 holds neither keyboard nor mouse; back in the game it has both again. Danger, a loading screen and another holder still
 close it, its draft kept.

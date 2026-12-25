@@ -1838,6 +1838,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1813 | 2026-12-25 | A stage that says where somebody is reads that person's own number, not the fall of a foe | FACT, METHOD | `#stages` `#quests` |
 | 1814 | 2026-12-25 | Two who are heard without a body: whose word to trust on where they are | FACT, DECIDED | `#characters` `#schedule` |
 | 1815 | 2026-12-25 | No voice is invented yet: great foes and called allies without one stay silent, and a question that asked too much | DECIDED, FACT, METHOD | `#bosses` `#voice` `#barks` `#process` |
+| 1816 | 2026-12-25 | The talk key was the game's nowhere, not even where a character is named | FACT | `#overlay` `#input` `#ownertest` `#method` |
 
 ## Entries
 
@@ -25728,3 +25729,23 @@ ARCH §8.4
 - (METHOD) O217 had answered half of the question two weeks before, and nobody looked. Before a question goes to the owner,
   its subject is searched for in DECISIONS.md with `wp grep`, by the plain word the owner would use ("voice", not
   "scripted line").
+
+### 1816. The talk key was the game's nowhere, not even where a character is named
+
+`2026-12-25` · FACT · `#overlay` `#input` `#ownertest` `#method` · refs: S11.2.cf, NPC§5.1, WHY§706, WHY§727, WHY§827, O94
+
+- The owner's test of play.6: "can't use hotkeys set in EldenNet for entering name for a new character. B is set for
+  chatbox, and pressing B to enter name for new character does not work, b does not get entered."
+- GraceUI keeps a key bound with no modifier from the game for as long as it is bound, whether or not a press does
+  anything. Its call to pause a mod's own key (D280, ABI 1.11) was built on 2026-11-28 because EldenNet asked for it
+  (WHY§706), and EldenNet never called it: it waited on a reading of the game's menu. That reading was confirmed on
+  2026-12-04 (WHY§827) and the HUD's in round 39, and nobody came back to it.
+- Mended (engine 87110fc1): the talk and skip keys are paused from connect on, and live only in a world played alone
+  with the HUD up (`keys_live`, en-overlay's world.hpp). At the title, over a loading screen, in the game's own menu, an
+  NPC's menu, a shop and the map, and in a filmed scene, the game gets them, as it does in multiplayer. The player's
+  bindings stay.
+- What it leaves: the box could not open in any of those places before either, so nothing is lost there but one line of
+  the log for a press.
+- (METHOD) S11.2.cf stood as done with "unused until the menu state is confirmed" in its last sentence. A part that is
+  done but waits to be used gets a part of its own for the use, marked waiting on what it needs, or nobody meets it
+  again when that comes.

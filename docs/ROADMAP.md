@@ -2617,6 +2617,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     typed; GraceUI reads no menu state, so EldenNet pins it once the layout confirms one (Lodestar's menu_open scan
     in the twenty-second round). The Modifier drop-down (D279) stays postponed on its own branch (O150).
     Pinned with 0.2.75 (engine efc3c05; WHY§727), unused until the menu state is confirmed.
+    Used since 2026-12-25 (engine 87110fc1; WHY§1816), after the owner's B would not go into a new character's name: the
+    talk and skip keys are EldenNet's only in a world with the HUD up, and the game's everywhere else.
 - cg The controls notice names the menu's own key (GraceUI 0.2.73) [done]
   - refs: GraceUI:D281
   - gives: GraceUI's D281, built on 2026-11-28 (GraceUI main dc81f03): the notice at the menu key's first press while
