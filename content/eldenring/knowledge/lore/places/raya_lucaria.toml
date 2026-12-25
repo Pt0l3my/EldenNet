@@ -17,4 +17,12 @@ lexicon = ["Raya", "Lucaria"]
 content = "base"
 drafted = "assisted"
 review  = "B11-the-lands-further-on"
-text    = "The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the academy's key."
+text    = "The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only to one who carries the academy's key."
+
+  # B105: for one who is inside, where the gates are behind them.
+  [[entry.part]]
+  id      = "within"
+  subjects = ["region:raya_lucaria"]
+  when    = ["reached('raya_lucaria')"]
+  topics  = ["inside the academy", "in the academy", "academy like inside", "academy's halls", "lecture room", "classroom"]
+  text    = "Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a graveyard where the dead walk."

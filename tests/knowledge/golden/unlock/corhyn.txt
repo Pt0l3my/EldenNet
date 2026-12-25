@@ -297,8 +297,8 @@ known topic rumour s0 text lore.places.mountaintops.snows#zamor
     From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
     hold it yet.
 known topic rumour s0 text lore.places.raya_lucaria.academy
-    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
-    academy's key.
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates have stood sealed since the war began, and open only
+    to one who carries the academy's key.
 known topic rumour s0 text lore.places.underground.rivers
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 known topic rumour s0 text lore.places.underground.rivers#sky
@@ -865,6 +865,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s3 text lore.powers.frenzy.three_fingers
@@ -913,6 +916,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
@@ -981,6 +987,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1047,6 +1056,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     it only for one who shows a second, secret token.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#town
     In the north of the Consecrated Snowfield stands Ordina, an empty town, set there to bar the way beyond it.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s3 text lore.powers.frenzy.three_fingers
@@ -1089,6 +1101,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1143,6 +1158,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     it only for one who shows a second, secret token.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#town
     In the north of the Consecrated Snowfield stands Ordina, an empty town, set there to bar the way beyond it.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s3 text lore.powers.frenzy.three_fingers
@@ -1181,6 +1199,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1241,6 +1262,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
@@ -1295,6 +1319,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic fact s1 v2 lore.powers.grace.road#on
@@ -1324,6 +1351,9 @@ known topic fact s0 text lore.figures.the_hold.vyke
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s0 text lore.places.raya_lucaria.academy#within
+    Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
+    graveyard where the dead walk.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
