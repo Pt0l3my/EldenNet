@@ -742,7 +742,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   const std::vector<std::string> road = {"robbed", "as_a_tree", "beaten", "service", "gold_needle", "as_he_is", "at_queens_door"};
   for (std::size_t i = 0; i < boc.segments.size(); ++i) {
     CHECK(boc.segments[i].block != UnitBlock::News);
-    CHECK(boc.segments[i].derived == (i >= 10));  // eight of his road and craft, and two of himself when asked (B106)
+    CHECK(boc.segments[i].derived == (i >= 11));  // eight of his road and craft, two of himself when asked (B106), one of the Tarnished (B117)
     if (i >= 1 && i <= 7) {
       CHECK(boc.segments[i].id == road[i - 1]);
       CHECK(boc.segments[i].block == UnitBlock::Self);

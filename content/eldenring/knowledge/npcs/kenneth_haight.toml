@@ -54,3 +54,12 @@ spoiler   = 0
 certainty = "fact"
 lexicon   = ["Limgrave"]
 text      = "Your house has a fort in the east of Limgrave. You speak proudly and at length of its name, and never of a wife or children."
+
+# What the two have been through, kept once its own stage is over (B117, 2026-12-25).
+
+[[segment]]
+id        = "us_fort"
+block     = "self"
+when      = ["since('at_fort')"]
+spoiler   = 1
+text      = "This Tarnished beat the knight who had taken your fort, and gave it back to you."
