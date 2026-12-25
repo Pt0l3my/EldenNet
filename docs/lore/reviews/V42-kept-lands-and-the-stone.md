@@ -53,5 +53,5 @@ line of talk after another, without a player who presses on.
 
 ## Packed
 
-On 2026-12-25, on feat/lore 8245155c, which holds the Engine session's head 34a1c60f: 146 items, 322 runs per server. Nothing of the plan or its
-bars has changed since it was written, and no reply had been seen.
+On 2026-12-25, on feat/lore 8245155c, which holds the Engine session's head 34a1c60f: 146 items, 322 runs per server.
+Nothing of the plan or its bars has changed since it was written, and no reply had been seen.
