@@ -343,6 +343,11 @@ one answer may draw one keepsake from it for each person it is about, where any 
 
 **Weights.** Clamped to 0..1 and rounded to 0.05. A new keepsake starts at ≤ 0.9. An existing one moves by at most ±0.2 per job, so importance changes gradually and one bad job cannot erase a memory's standing.
 
+*Since 2026-12-25 (WHY§1858):* the model no longer writes a number. It reads and answers one of three words: `passing`
+(0.3), `kept` (0.6) and `never forgotten` (0.9, a weight the protected keepsake can have). A stored weight under 0.45
+is shown as the first, one of 0.7 or more as the last. A keepsake answered with the word it was shown under keeps its
+weight; another word moves it by the 0.2 above. The store, the pages and every rule here keep the number.
+
 **Eviction**, when more than 8 remain: first, new keepsakes beyond 3 per job are dropped, lowest weight first; then unprotected keepsakes are dropped by `(weight ascending, updated_pt ascending)` until 8 remain. The protected keepsake is never evicted.
 
 ### 2.4 Disposition
@@ -601,6 +606,12 @@ Block-5b items, since-line items, world topic offers of block 7 and the cued ite
 
 `ck.meaning` paraphrases the player's own words ("the Tarnished says they killed the one they called Godrick"), so no other boss name enters the prompt.
 
+*Since 2026-12-25 (the owner's reading of the prompts; WHY§1858):* the task shows two answers, one for a
+meeting that left something and one for a meeting that left nothing, since models copied the values of the single one.
+It asks to keep only what would change how the NPC greets the Tarnished or deals with them next time, and says that
+greetings, thanks and passing talk leave nothing. Rule 4 asks a keepsake to tell what the summary leaves out. The
+weights in `keepsakes` are §2.3's words.
+
 ### 3.5 Output schema
 
 Sent as `response_format: json_schema` where the provider supports it, `json_object` otherwise, or as plain text with a strict parse (provider data, ARCH §11.1). The `keep` list is what makes the 500-token `max_tokens` of the memory slot enough (DESIGN §11.2): unchanged keepsakes cost an id, not a copy.
@@ -776,6 +787,10 @@ The Tarnished told you (their word only, not proof):
 - **Own recent lines** (block 6c, O35): under the fixed `user` header "Lately you said, unasked:", up to 3 of the
   persona's own unprompted lines from the last 10 minutes of play outside any conversation, as `assistant` turns, as
   they were shown; trimmed with part (a).
+
+*Since 2026-12-25 (WHY§1858):* block 6 (a) leaves the last talk's lines out once the journal has taken that talk in and
+half an hour of play has gone by since: the summary and the keepsakes tell of it then. Before that, or while nothing
+has written it down, they stand as they did.
 
 ### 4.4 Trimming
 
@@ -1024,6 +1039,12 @@ text or its topics, without those any question has. They choose nothing and give
   also walked as the active one at each state (WHY§1242): the flags its own `when` names are tried both ways so that
   it holds, those of earlier stages are set and those only later stages name are clear, and a flag the NPC's `self`
   units name under `!`, of an earlier stage or of none, is tried both ways too.
+- **What only stands around (since 2026-12-25, WHY§1859):** a line that neither the talk nor the moment found (it is
+  beside another one, or about the place or somebody near) fills a turn up to six lines and no further. The rest of
+  `knowledge.lines` is for what was found. One that holds a rare word of the question (one that at most twelve
+  library lines hold) stays, and nothing is cut where the Tarnished asks of the place or of who is there ("Who else
+  lives here?"). The lines a question describes, and a person's own notes about themselves, go behind the lines on what
+  the question names and before all the others.
 - **What the NPC remembers** (§6.5's memory terms) is read once, when the conversation opens, and held to its last
   line, so the open set does not move within a talk for that reason.
 - Selection is deterministic: the same inputs give the same lines.
@@ -1054,6 +1075,11 @@ is measured again on the C11 and C14 packs once proposal 0010's pick scores (its
 *Since 2026-12-06 (O204; WHY§1054, WHY§1060):* block 7's cap is 1,000 tokens for now, room to develop in. On the
 pilot's packs it is 177 tokens on average and 416 at most in C11, 274 and 503 in C14; no topic line is trimmed, and
 C14 keeps all 5.5 lines chosen on average (3.4 under 280). Trimming it back waits until EldenNet has an alpha.
+
+*Since 2026-12-25 (the owner's reading of the prompts; WHY§1859):* the line that meets the talk best stands last, next
+to what the Tarnished says. In each group the `always` lines come first, then the others from the least to the best, and
+the group that holds the best of all is printed last. The pick's own order and the trim are as before, best first and
+the last trimmed first. `kb.groups` gives a template the three groups in this order.
 
 ### 5.6 Authoring scale and the drafting aid
 
@@ -2905,6 +2931,11 @@ The job sees what the NPC's own dialogue prompt would show it now, and nothing m
 | Its memories | the current journal: the summary, and each keepsake with its id, `type`, `emotion`, weight, basis (with "proved" for a claim proved true, §2.5), actors (as people letters) and the protected mark | 450 |
 | Facts and feeling | the facts in words (§2.2) and the disposition in words (§2.4) | 80 |
 | People | the Tarnished and each profiled NPC its keepsakes are about, each with a letter (`P1`…) and its name | 60 |
+
+*Since 2026-12-25 (WHY§1858):* also the last talk's own lines, at most six, each with who said it. The memories were the
+job's only evidence, and a small error of the first job's grew: two remarks became one claim. They are there to read
+the memories by; what an entry cites stays a keepsake. The light check reads the Tarnished's lines as it does
+everywhere, as their words and nothing the NPC was told.
 
 Input target ≤ 1,300 tokens, hard cap 1,800. It never holds a revealed entry that does not hold, `stages.forbid`,
 another NPC's private fields, raw evidence (its memories are its evidence) or anything of an earlier journey; and

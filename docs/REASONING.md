@@ -1873,6 +1873,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1855 | 2026-12-25 | No Recall line where the Tarnished only greets, thanks or takes leave | DECIDED, METHOD | `#prompts` `#measuring` |
 | 1856 | 2026-12-25 | What a person says of themselves is given when they are asked about themselves | DECIDED | `#knowledge` `#prompts` |
 | 1857 | 2026-12-25 | A time taken from a snapshot can lie behind the step before it | FACT | `#engine` `#method` |
+| 1858 | 2026-12-25 | A weight in words, two answers to copy from, and a talk that leaves nothing | FACT, DECIDED | `#memory` `#prompt` `#ownertest` |
+| 1859 | 2026-12-25 | The fact that answers best stands last, and what only stands around stops at six | FACT, DECIDED | `#knowledge` `#prompt` `#ownertest` |
+| 1860 | 2026-12-25 | A greeting was thrown away because its speaker was out of the snapshot for two seconds | FACT, DECIDED | `#barks` `#ownertest` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26287,6 +26290,53 @@ ARCH §8.4
   before the press and taken in after it.
 - What it teaches: a case that fails once and passes again is read before it is run again. This one passed on its
   second run, and the fault was real.
+
+### 1858. A weight in words, two answers to copy from, and a talk that leaves nothing
+
+`2026-12-25` · FACT, DECIDED · `#memory` `#prompt` `#ownertest` · refs: MEM§2.3, MEM§3.5, MEM§4.3,
+MEM§13.3, S13.2.u, WHY§1842
+
+- (FACT) The owner's reading of the memory calls of one evening: the task showed one answer, with a weight of 0.5 and a
+  change of 0, and all six memories came back at 0.5 and all four changes at 0. "The Tarnished said greetings" was kept
+  as a memory. At the next meeting the same talk stood three times in the prompt, as its last lines, a summary and
+  memories.
+- (DECIDED) The model weighs in three words and never in numbers. The numbers stay behind them, in the store and in
+  every rule. The word a memory was shown under changes nothing, so a rewrite of its text does not move its weight.
+- (DECIDED) Two answers are shown, of a meeting that left something and of one that left nothing. What is kept is what
+  would change how the NPC greets or treats the Tarnished next time.
+- (DECIDED) The last talk's lines leave the prompt half an hour of play after it, once the journal holds that talk. A
+  journal that was never written, or a save that went back, keeps them.
+- (DECIDED) The second job reads the talk's last lines beside the first one's memories, against MEM §13.3's earlier rule
+  that the memories are its only evidence. It still cites memories alone.
+- Not measured on a model yet. The four calls the owner read are too few to say how often; the next session's are.
+
+### 1859. The fact that answers best stands last, and what only stands around stops at six
+
+`2026-12-25` · FACT, DECIDED · `#knowledge` `#prompt` `#ownertest` · refs: MEM§5.4, MEM§5.5, O201,
+O202, WHY§1149, S13.2.u
+
+- (FACT) "I don't know how to return" got food of the shore beside the facts that fit, and an introduction got seventeen
+  sentences (the owner's reading). The lines beside the point were ones that neither the talk nor the moment had found:
+  they stand beside another line, or are about the place, and they filled the turn up to its ten.
+- (DECIDED) Such lines fill a turn up to six and no further. The ten of O201 stay for what the talk or the moment finds,
+  so a question that names much still gets its answer whole.
+- (FACT) The bare limit broke three of 576 played scenes: two asked who else lives there, one after a husband that only
+  a line beside the point named. What stands around is the answer to a question about "here", so the limit doesn't bind
+  such a turn, and a line that holds a rare word of the question stays. Any word of it was too much: "road" brought back
+  the wolves and the watch.
+- (DECIDED) The best line is printed last, next to the Tarnished's words. C14 had shown the same of the cue: at the
+  prompt's end it was raised in 13 and 20 of 36 replies, against 5 and 8 in block 7 (1149).
+- (DECIDED) What a question describes without naming, and a person's notes about themselves, came last of the pick and
+  were the first to be trimmed. They go behind what the question names and before the rest.
+
+### 1860. A greeting was thrown away because its speaker was out of the snapshot for two seconds
+
+`2026-12-25` · FACT, DECIDED · `#barks` `#ownertest` · refs: NPC§5.9, NPC§9.2, S13.2.u
+
+- (FACT) In the owner's session a greeting was asked for, dropped 1.8 s later as "gone", and asked for again 2.5 s after
+  that. The speaker had been missing from the snapshots for that moment only.
+- (DECIDED) A line that is asked for or ready waits four seconds for its speaker to be seen again. Death drops it at
+  once, as before, and so does an absence while the line is being shown.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 
