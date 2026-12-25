@@ -92,7 +92,6 @@ TEST_CASE("own words: a whole text of the game's is a name only where it reads a
   CHECK(one("\xe2\x80\x9cI sold the last marrow lantern today\xe2\x80\xa6\xe2\x80\x9d ") == false);
   CHECK(one("I sold the last marrow lantern today\xe2\x80\x94") == false);
   CHECK(one("I sold the last\nmarrow lantern today") == false);
-  CHECK(one("I sold the last marrow lantern today<br>") == false);
   // The same words as a name and as a line that somebody says: a line.
   const auto both = met("a b c d e f", {"A B C D E F", "a b c d e f.", "A B C D E F"});
   REQUIRE(both.size() == 1);
@@ -103,6 +102,7 @@ TEST_CASE("own words: a whole text of the game's is a name only where it reads a
   CHECK((longer[0].words == 7 && longer[0].name));
   CHECK_FALSE(cmd::reads_as_name("a b c d e f g h i j k"));
   CHECK(cmd::reads_as_name("a b c d e f g h i j"));
+  CHECK_FALSE(cmd::reads_as_name("a b c<br>"));
 }
 
 TEST_CASE("own words: a stretch never reaches from one file into the next, nor over a word that is not ours") {
