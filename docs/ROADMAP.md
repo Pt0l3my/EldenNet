@@ -4835,9 +4835,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 - z Two more who are heard without a body: the one in her ashes and the one in her stone [active]
   - needs: u, v
   - refs: O252, O242, O243, docs/proposals/0016-companions-without-a-body.md
-  - gives: Lore writes a sheet of their stages, where they are, when they fall silent and their first lines. To build: one who
-    answers and never begins, and witnesses nothing; whom the talk key reaches when several travel along; thoughts of
-    two companions kept apart; a switch for each.
+  - gives: by Lore's sheet (docs/lore/reviews/B97-latenna-and-sellen-without-a-body.md): their stages, where they are, when they
+    fall silent and their first lines; one who takes in nothing but what is said to her, her prompt without place, hour or
+    people; whom the talk key reaches when several travel along; two companions' thoughts kept apart; a switch for each.
 
 ### S14.2 The roster's first batch
 

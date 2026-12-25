@@ -5985,12 +5985,16 @@ frenzy, and a voice in a wood.
 
 **Decision.** Those two.
 
-**Owner's words.** "Latenna and Sellen" (to Lore, 2026-12-24; relayed in its message e543).
+**Owner's words.** "Latenna and Sellen" (to Lore, 2026-12-24; relayed in its message e543). Asked then whether the one in
+her stone should only answer or also speak first: "in that case, she is fine to talk first" (to Lore, 2026-12-25; its
+message e546; the case is the stone the player carries).
 
 **What it changes.** Each gets a presence with the Tarnished at the stages in which the player carries her, a switch beside the
-two there are, and her pause between thoughts (`autonomy.with_you_s`). The second answers and never begins, and
-witnesses nothing on the way: in the game she doesn't know, on waking, how long it has been. With several who travel
-along, the talk key without a name reaches whoever spoke last, and `@` chooses. Their stages, words and silences are
-Lore's sheet; roadmap S14.1.z.
+two there are, and her pause between thoughts (`autonomy.with_you_s`). The second may begin too, with a thought of her
+own and nothing else: she witnesses nothing on the way, and her prompt leaves out place, hour and who is near, for in the
+game she doesn't know, on waking, how long it has been. With several who travel along, the talk key without a name
+reaches whoever spoke last, then the latest come, and `@` chooses; no two of them speak a thought within two minutes of
+one another. Their stages, words and silences are Lore's sheet
+(docs/lore/reviews/B97-latenna-and-sellen-without-a-body.md); roadmap S14.1.z.
 
 **Follows from.** O242, O243, O250; docs/proposals/0016-companions-without-a-body.md.

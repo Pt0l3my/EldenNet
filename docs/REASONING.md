@@ -1835,6 +1835,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1810 | 2026-12-24 | Where the people with a voice stand, as data; most bodies change only as the map loads | FACT, LIKELY | `#research` `#stages` |
 | 1811 | 2026-12-24 | Round 50: the rest and the alarm of a common fighter, told by two numbers | FACT, LIKELY | `#game-access` `#research` |
 | 1812 | 2026-12-25 | Two bodies of one person are told apart by the step that brings each out, not by the place alone | LIKELY | `#stages` |
+| 1813 | 2026-12-25 | A stage that says where somebody is reads that person's own number, not the fall of a foe | FACT, METHOD | `#stages` `#quests` |
+| 1814 | 2026-12-25 | Two who are heard without a body: whose word to trust on where they are | FACT, DECIDED | `#characters` `#schedule` |
 
 ## Entries
 
@@ -25578,7 +25580,7 @@ ARCH §8.4
 
 ### 1803. An hour of travel played as shipped: one companion only greeted, the other spoke thirty times
 
-`2026-12-24` · FACT, METHOD, DECIDED · `#schedule` `#characters` · refs: O242, O245, WHY§1693, DESIGN§9.8; S14.1.u; engine 5fbd9f84
+`2026-12-24` · FACT, METHOD, DECIDED · `#schedule` `#characters` · refs: O242, O245, WHY§1693, DESIGN§9.8; S14.1.u; engine 5fbd9f84, 699a9f1b
 
 - (METHOD) One scene of an hour: fifteen sites of grace, five lands, eleven soldiers and one great foe, with a flag of the
   one companion's road or the other's. Each had been tested moment by moment, and nobody had looked at an hour.
@@ -25591,6 +25593,8 @@ ARCH §8.4
   grace in place of the greeting, until a line of hers has told them. The second has a time of her own,
   `autonomy.with_you_s`, ten minutes at first, counted from when the two last spoke, whoever began it. It is a setting and
   no hidden rule, because the owner asked for "every X period (a setting)".
+- (FACT, the same hour with the mend) The first speaks nine times: four greetings, four lands and the great foe. The second
+  seven times: four lands, the great foe and two thoughts. With both along, one of them alone remarks on the great foe.
 
 ### 1804. The scene player had thrown away the core's request for flags whenever a model stood in
 
@@ -25683,3 +25687,27 @@ ARCH §8.4
 - (LIKELY) Quarry's y1.118 narrows WHY§1810: a person's steps are set by one shared event as the map loads, at least 113
   of 141 by the counts alone, so step and body change at the same load. Only a stage keyed on something else can run
   ahead of the body, and of 251 stages two do: both read a castle's fall, while the person stands there until the next load.
+
+### 1813. A stage that says where somebody is reads that person's own number, not the fall of a foe
+
+`2026-12-25` · FACT, METHOD · `#stages` `#quests` · refs: WHY§1809, WHY§1812; S14.1.y; engine 4ed1d109
+
+- (FACT, by the tests) Lore's e545.a. A stage that reads a foe's fall moves a person at the fall, while the game moves
+  them at the next load. The two last ones, found by Quarry (y1.118), read their person's own step now, and seven more
+  places are new or corrected.
+- (METHOD) e545.b, from the test that walks the made-up playthroughs: each steps through several flag states, and a step
+  added to all but one of them reads as passed, unpassed and passed again. A new step goes into every state after its
+  moment, the small states of a single test included.
+
+### 1814. Two who are heard without a body: whose word to trust on where they are
+
+`2026-12-25` · FACT, DECIDED · `#characters` `#schedule` · refs: O252, O242, WHY§1803; S14.1.z
+
+- (FACT) A spirit has a body whenever it is called up, at the very stages at which it is carried, so the stage's place would be
+  wrong for one of the two. The presence says a place of its own (`where`), said while no body stands there.
+- (DECIDED) One who is shut in (`witnesses = false`) is in no event's audience, and her prompt has no land, no hour, nobody
+  near and no look of the Tarnished. Of the reasons to speak first she keeps the thought alone. The first plan was a word
+  for one who never begins; the owner's answer made it needless before it was used, and it was taken out.
+- (DECIDED) The talk key without a name comes to the companion last spoken with, then to the one whose stage began last: a
+  Tarnished who has just been given something to carry tries that one first. Two companions' thoughts stand two minutes
+  apart, beside each one's own pause of ten.
