@@ -104,9 +104,12 @@ TEST_CASE("talk's words: lines by their rows and answers by their numbers, in th
   // rows with no words.
   CHECK(lines[1].table == 8);
   CHECK(lines[1].units == 42);
+  CHECK(lines[1].number == 900);  // the words' own number, not the row's
   CHECK(lines[2].table == 9);
   CHECK(lines[3].table == 0);
   CHECK(lines[3].units == 0);
+  CHECK(lines[3].number == 0);
+  CHECK(lines[4].number == 777);  // a number that no table has
   CHECK(lines[5].table == 0);
   CHECK(t.r.task.backend().talk_words().state == Seen::State::Ready);
   const auto answers = t.told(ask(Kind::Answers, {40, 41}, 8));

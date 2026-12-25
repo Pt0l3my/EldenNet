@@ -35,8 +35,10 @@ struct TalkTold {
   std::uint32_t id = 0;   // else which one, and its words
   FixedString<kTalkText> text;
   // For the log, in counts alone: the table that had the words, or that couldn't be read, and how many UTF-16 units
-  // stand there. 0: none.
+  // stand there. 0: none. `number` is the words' own number there, for a job's report beside a survey's (a line's row
+  // is another): it goes into no log of the game's.
   std::uint32_t table = 0;
+  std::uint32_t number = 0;
   std::uint16_t units = 0;
 
   friend constexpr bool operator==(const TalkTold&, const TalkTold&) = default;
