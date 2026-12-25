@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <set>
 
+#include "en/core/companions.hpp"
 #include "en/core/core.hpp"
 #include "en/core/speech_sanitizer.hpp"
 #include "content_once.hpp"
@@ -309,6 +310,11 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
     flag_steps.push_back({a.at, f->id, a.args[1] == "on"});
   }
   CoreRun run;
+  // Those who are there with no body (companions.hpp) are never spawned: a scene names each by the profile's own id.
+  for (std::size_t i = 0; i < core.directory().size(); ++i) {
+    const core::Persona& p = core.directory().persona(i);
+    if (p.presence) set_name(run.names, core::companion_handle(i).raw, p.id);
+  }
   // C7 over every seed of every card loaded.
   for (const core::Card& card : core.identity().cards().cards) {
     for (const auto& [key, lines] : card.seed) {

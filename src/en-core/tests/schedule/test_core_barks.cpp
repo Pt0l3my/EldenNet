@@ -338,6 +338,7 @@ TEST_CASE("core barks: a fault in what is said unasked: the line goes, the next 
   Field f;
   f.keeper = true;
   f.start(camp_content());
+  f.written();
   f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
   f.chars.push_back(soldier(kOther, {6, 4, 0}, 500));
   f.snaps(2);

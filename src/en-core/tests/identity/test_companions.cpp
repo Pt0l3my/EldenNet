@@ -262,7 +262,8 @@ TEST_CASE("companions through the core: nobody before their step, then the talk 
   REQUIRE(r.core.state().phase == Phase::InWorld);
   CHECK_FALSE(r.last.ui.hint.has_value());  // her step not taken: no one is there
   (void)r.key();
-  CHECK(r.last.ui.chat.view != proto::BoxView::Open);
+  CHECK(r.partner().empty());  // the box with nobody in it (O255)
+  r.close();
   r.flags = kMetAtGrace;
   r.world(20);  // the flags' frame, then the three seconds a greeting of the game's may take
   REQUIRE(r.last.ui.hint.has_value());
@@ -313,7 +314,7 @@ TEST_CASE("companions through the core: who travels along is spoken to with nobo
     r.core.set_behaviour(b);
     r.world(8);
     (void)r.key();
-    CHECK(r.last.ui.chat.view != proto::BoxView::Open);
+    CHECK(r.partner().empty());
   }
   SUBCASE("a companion at a grace goes before her") {
     r.flags.insert(kMetAtGrace.begin(), kMetAtGrace.end());

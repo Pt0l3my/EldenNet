@@ -529,7 +529,7 @@ TEST_CASE("visits through the core: the key answers her line for as long as she 
   CHECK_FALSE(j.there());
   CHECK(j.last.ui.chat.view == proto::BoxView::Closed);
   (void)j.key();  // and nobody is there to call
-  CHECK(j.last.ui.chat.view != proto::BoxView::Open);
+  CHECK_FALSE(j.core.conversation().partner().has_value());
 }
 
 TEST_CASE("visits through the core: before her line the key passes her by, and a person first") {
