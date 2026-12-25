@@ -560,6 +560,10 @@ Work beside the engine and the increments, and the owner's housekeeping.
   - gives: asked by the owner and sent the same day, 2026-12-23. A job started while another runs starts by itself as
     soon as that one has finished or is stopped, in the order pressed. 233 unit tests, the page driven in a browser,
     and the update rehearsed from 1.9 and 1.9.1.
+- l Version 1.10: a log of everything it does with Download logs as one 7z, and one column a server in a job's Tasks [done]
+  - needs: k
+  - refs: WHY§1867
+  - gives: asked by the owner on 2026-12-25 and sent the same day. A job part way keeps its replies over the update.
 
 ### S7.5 GitHub [waiting]
 

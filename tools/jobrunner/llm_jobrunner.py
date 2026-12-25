@@ -33,6 +33,8 @@ a file you drop or a message you type, and the page answers only this PC (127.0.
   - Folders and archives (1.6): a folder dropped or chosen is walked in the browser; a zip, 7z or tar archive (or one
     job file compressed alone) is opened here in memory, by its first bytes, under caps, and each job file in it is
     checked and queued as if dropped alone. No member is written to disk, used as a path, or run.
+  - A running log (1.10): logs/jobrunner.log beside the tool, a line with its time for all it does, and Download logs,
+    every log in one .7z. No prompt, reply, key, address or folder is in either.
   - One jobpack at a time (1.9.2): one started while another runs waits in the queue, and starts by itself the moment
     the one before it finishes or is stopped. Check servers goes beside whatever runs.
 
@@ -44,9 +46,9 @@ Standard library only, Python 3.10 or newer. Not part of PandorumLLM.
 """
 import argparse, base64, binascii, glob, hashlib, hmac, http.client, http.server, io, ipaddress, json, math, os, re, \
     secrets, shutil, socket, socketserver, ssl, stat, statistics, struct, subprocess, sys, tarfile, threading, time, \
-    unicodedata, urllib.parse, webbrowser, zipfile, zlib
+    traceback, unicodedata, urllib.parse, webbrowser, zipfile, zlib
 
-VERSION = "1.9.2"
+VERSION = "1.10"
 TOOL = "llm_jobrunner"
 NAME = "LLM Jobrunner"
 TOP = "LLMJobrunner"                                          # a release zip's one folder
@@ -56,13 +58,14 @@ MANIFEST = "manifest.sha256.txt"
 
 def set_home(d):
     """The folder the tool keeps its settings, keys, port file, start log and update files in: its own."""
-    global HERE, CONFIG, KEYFILE, PORTFILE, STARTLOG, UPDATES
+    global HERE, CONFIG, KEYFILE, PORTFILE, STARTLOG, UPDATES, LOGDIR
     HERE = os.path.abspath(d)
     CONFIG = os.path.join(HERE, "llm_jobrunner.config.json")
     KEYFILE = os.path.join(HERE, "llm_jobrunner.keys.json")  # the providers' keys, each protected by DPAPI: never plain
     PORTFILE = os.path.join(HERE, "llm_jobrunner.port")      # where the page is, and its ticket: the exe reads it
     STARTLOG = os.path.join(HERE, "llm_jobrunner-start.log")  # why a start failed: no console under pythonw
     UPDATES = os.path.join(HERE, "update")
+    LOGDIR = os.path.join(HERE, "logs")                       # the running log (1.10): JLog, and Download logs
 
 
 set_home(os.path.dirname(os.path.abspath(__file__)))
@@ -103,6 +106,7 @@ IMG_MAX, IMG_SIDE = 8 << 20, 4096
 CUT_RX = re.compile(r"(?:(?<![A-Za-z])[A-Za-z]:[\\/]|\\\\|//|https?:|\[[0-9A-Fa-f:.%]+\]|[0-9A-Fa-f]*::[0-9A-Fa-f:]*"
                     r"|\b(?:localhost|\d{1,3}(?:\.\d{1,3}){3})\b).*", re.S)
 LOG_FIRST = 256 << 10                                         # a terminal opens on a log's last 256 KB
+LOG_FILE, LOG_KEEP = 4 << 20, 6                               # the running log: a file's size, how many are kept (1.10)
 FEED_MAX = 2000                                               # the Payloads tab's rows
 RUNLOG_MAX = 400                                              # Running now's lines: in memory only
 RETRIED_MAX = 50                                              # a job's retries kept (their times stay on this PC)
@@ -112,6 +116,7 @@ DESC_MAX = 600                                                # a jobpack's desc
 # Timings, in seconds (the tests make them shorter)
 CONNECT_S = 5                                                 # a connection to a server
 PROBE_S = 3                                                   # a look at a server: /slots, /props, /v1/models
+LOG_BEAT_S = 60                                               # a running job's line in the running log
 TICK_S = 2                                                    # the monitor's round
 RETRY_S = (2, 5, 15)                                          # a network fault's waits
 BUSY_S = 2                                                    # a busy server is asked again after
@@ -196,7 +201,88 @@ def write_atomic(path, data):
                 pass
 
 
-def start_log(text):
+def stamp(t=None):
+    """A log line's time: the PC's own clock to the millisecond, with its distance from UTC."""
+    t = time.time() if t is None else t
+    z = time.strftime("%z", time.localtime(t))
+    return "%s.%03d %s:%s" % (time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(t)), int(t * 1000) % 1000, z[:3], z[3:])
+
+
+class JLog:
+    """The running log (1.10): logs/jobrunner.log beside the tool, every line with its time, its level and its part -
+    the tool, the page, the servers, the jobs and each of their runs, Chat, the cloud and updates. Each line goes
+    through said(): no address, no path and no key. No prompt, reply, chat text or typed name of a file's folder is
+    given to it at all. A file is LOG_FILE long at most, and the last LOG_KEEP are kept (jobrunner.1.log is the one
+    before this). A log that does not write stops nothing."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.last = {}                                        # said_once: a line's words -> when
+
+    def path(self, n=0):
+        return os.path.join(LOGDIR, "jobrunner%s.log" % (".%d" % n if n else ""))
+
+    def __call__(self, part, text, level="info"):
+        words = said(text, 600) or "-"
+        line = "%s %-5s %-7s %s\n" % (stamp(), level.upper(), part, words)
+        with self.lock:
+            try:
+                os.makedirs(LOGDIR, exist_ok=True)
+                try:
+                    full = os.path.getsize(self.path()) + len(line) > LOG_FILE
+                except OSError:
+                    full = False
+                if full:
+                    for n in range(LOG_KEEP - 1, 0, -1):
+                        if os.path.exists(self.path(n - 1)):
+                            os.replace(self.path(n - 1), self.path(n))
+                with open(self.path(), "a", encoding="utf-8", errors="replace", newline="\n") as fh:
+                    fh.write(line)
+            except OSError:
+                pass
+
+    def warn(self, part, text):
+        self(part, text, "warn")
+
+    def error(self, part, text):
+        self(part, text, "error")
+
+    def once(self, part, text, every=60.0):
+        """A line that would come again and again (a page of another program knocking): once in every seconds."""
+        now = time.monotonic()
+        if now - self.last.get((part, text), -1e9) >= every:
+            if len(self.last) > 500:
+                self.last.clear()
+            self.last[(part, text)] = now
+            self.warn(part, text)
+
+    def fault(self, part, what, e):
+        """A fault with where it came from, the deepest last: file names, lines and functions, never a folder."""
+        self.error(part, "%s: %s: %s" % (what, type(e).__name__, said(e, 300)))
+        try:
+            for f in traceback.extract_tb(e.__traceback__)[-12:]:
+                self.error(part, "  at %s line %s in %s" % (os.path.basename(f.filename), f.lineno, f.name))
+        except Exception:
+            pass
+
+    def files(self):
+        """The log's files there are, the oldest first: (name, bytes)."""
+        out = []
+        with self.lock:
+            for n in range(LOG_KEEP - 1, -1, -1):
+                try:
+                    with open(self.path(n), "rb") as fh:
+                        out.append((os.path.basename(self.path(n)), fh.read(LOG_FILE + 4096)))
+                except OSError:
+                    pass
+        return out
+
+
+LOG = JLog()
+
+
+def start_log(text, level="warn"):
+    LOG("tool", text, level)
     try:
         with open(STARTLOG, "a", encoding="utf-8", errors="replace") as fh:
             fh.write("%s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), text))
@@ -3544,6 +3630,34 @@ def fenced(name, text, lang):
 
 
 # ---------------------------------------------------------------------------------------------------------- the runner
+def _own_lines(runs, got, names):
+    """The result lines of a job's "*" runs that went out under another name than their server had as the file was
+    dropped (1.10): a model read late, or one loaded meanwhile. -> {(item, id, run, server's key): the name its line
+    carries}. Whose a name is, state.json says (names); one from before 1.10 is told by the lines: two servers never
+    answered the same run under one name, so a name belongs to no server whose own name stands beside it on a run."""
+    mine, by, out = {}, {}, {}
+    for r in runs:
+        if r.get("star") and r["key"] and r["server"] and not r.get("want") and not r.get("off"):
+            mine.setdefault(r["key"], r["server"])
+    for item, rid, srv, run in got:
+        if item is not None and isinstance(srv, str):
+            by.setdefault((item, rid, run), []).append(srv)
+    said_by = {s for x in by.values() for s in x}
+    names = names if isinstance(names, dict) else {}
+    for n in sorted(said_by - {r["server"] for r in runs}):
+        key = names.get(n)
+        if key not in mine:
+            beside = {s for x in by.values() if n in x for s in x if s != n}
+            free = [k for k, own in mine.items() if own not in beside and not any(
+                out.get(w + (k,)) not in (None, n) for w, x in by.items() if n in x)]
+            key = next((k for k in free if mine[k] not in said_by), free[0] if free else None)
+        if key is not None:
+            for w, x in by.items():
+                if n in x and mine[key] not in x:
+                    out[w + (key,)] = n
+    return out
+
+
 def _targets(lst):
     """A job's kept servers (its "*" snapshot, or the owner's picks for a kind) as parse_jobpack takes them: (key,
     vision, the name its runs carry, kind), each field type-checked, a kind not said being Text."""
@@ -3577,6 +3691,7 @@ class Runner:
         self.flying = set()            # the cloud requests under way, for Quit
         self.model_lists = {}          # provider id -> (when, its /models list), read when Settings asks
         self.spend = {"requests": 0, "usd": 0.0, "costed": 0, "by": {}}     # this session's cloud requests and costs
+        self.logged, self.beat = {}, 0.0                          # log_servers: each card as last logged (1.10)
         self.runlog, self.runlog_n, self.runlog_v = [], 0, 0      # Running now's lines (1.5.1): in memory only
         self.sync_servers()
 
@@ -3799,6 +3914,14 @@ class Runner:
                 return n
         return ""
 
+    def nth(self, key):
+        """A server's name while its model is not read (1.10): "server 3" for the third card on the page. It was
+        "server" for the first such one and "server (2)" for the next, which read as the page's second server."""
+        with self.lock:
+            off = self.folded()
+            keys = [k for k, s in sorted(self.srv.items(), key=lambda x: x[1].get("order", 0)) if k not in off or k == key]
+            return "server %d" % (keys.index(key) + 1) if key in keys else "server"
+
     def star_name(self, j, r, key):
         """A "*" run's server name as it is sent (1.7): its card's title now, the model it has loaded, with (2),
         (3)... when another server of this job already carries that name. So a model loaded while a job runs gives
@@ -3810,18 +3933,45 @@ class Runner:
             for x in j["runs"]:
                 if x.get("star") and x.get("key") and x.get("server"):
                     used.setdefault(x["server"], x["key"])
-        base = self.title_of(key, "server")
+        base = self.title_of(key, self.nth(key))
         name, k = base, 1
         while used.get(name, key) != key:
             k += 1
             name = "%s (%d)" % (base, k)
         used[name] = key
         r["server"] = name
+        self._name_target(j, key, name)
+
+    def _name_target(self, j, key, name):
+        """The job's kept "*" server (its targets, and the ones the owner picked) by the name its runs carry now
+        (1.10), so that a restart gives its runs the same names. Kept while a run that was sent carries the old one."""
+        lists = [j.get("targets") or []] + list((j.get("picks") or {}).values())
+        for t in [t for x in lists for t in x if isinstance(t, dict) and t.get("key") == key and t.get("server") != name]:
+            if not any(r["key"] == key and r["server"] == t.get("server") and r["state"] != "queued" for r in j["runs"]):
+                t["server"] = name
+
+    def name_waiting(self, j):
+        """A "*" job's runs not sent yet by their servers' titles now (1.10). A file dropped before a server's model was
+        read gave its runs a name in its place (nth), which stood on the card until each was sent. A server that is
+        down, or whose model is not read, changes no name."""
+        names = {}
+        for r in j["runs"]:
+            key = r.get("key")
+            if not r.get("star") or r["state"] != "queued" or not key or r.get("want"):
+                continue
+            if key not in names:
+                s = self.srv.get(key) or {}
+                names[key] = None
+                if s.get("up") is True and s.get("model") and not s.get("cloud"):
+                    self.star_name(j, r, key)
+                    names[key] = r["server"]
+            elif names[key]:
+                r["server"] = names[key]
 
     def run_name(self, key, used):
         """The name a "*" run's result line and Check servers' row carry: the server's title, never its address or
-        port ("server" in its place), with (2), (3)... for a second server of the same name."""
-        base = self.title_of(key, "server")
+        port (its number among the cards in its place: nth), with (2), (3)... for a second server of the same name."""
+        base = self.title_of(key, self.nth(key))
         name, k = base, 1
         while name in used:
             k += 1
@@ -3897,7 +4047,7 @@ class Runner:
         if s.get("kind_said") != (k, by):
             s["kind_said"] = (k, by)                      # a job not started yet follows it (refresh_jobs)
             if by != "none":
-                start_log("%s: a %s model (signal: %s)" % (self.title_of(key), k, KIND_WORDS[by]))
+                start_log("%s: a %s model (signal: %s)" % (self.title_of(key), k, KIND_WORDS[by]), "info")
             self.drop_wrong(key)
 
     def body_of(self, key, msgs, p):
@@ -4041,11 +4191,56 @@ class Runner:
                 self.refresh_jobs()                        # kinds found since a file was dropped; tasks waiting for a kind
             except Exception as e:
                 start_log("the jobs' servers did not refresh: %s" % said(e, 120))
+            try:
+                self.log_servers()
+            except Exception as e:
+                LOG.fault("server", "the servers' lines did not write", e)
             n += 1
             for _ in range(int(TICK_S * 10)):
                 if self.stop:
                     return
                 time.sleep(0.1)
+
+    def log_servers(self):
+        """The running log's lines on the servers (1.10): each card as it changes - there, up or down and why, the
+        model it has loaded, its kind, its slots, what holds its queue - and, every LOG_BEAT_S while a job runs, how
+        far it is and what each server has left."""
+        with self.lock:
+            now, lines = {}, []
+            for key, s in sorted(self.srv.items(), key=lambda x: x[1].get("order", 0)):
+                hold = re.sub(r" until .*", "", self.gate(key))
+                now[key] = {"up": s.get("up"), "model": s.get("model") or s.get("mid") or "", "kind": self.kind_of(key)[0],
+                            "vision": bool(s.get("vision")), "hold": hold, "why": said(s.get("error") or "", 160)}
+                was, x = self.logged.get(key), now[key]
+                name = "%s%s" % (self.nth(key), " (cloud)" if s.get("cloud") else "")
+                if was is None:
+                    lines.append("%s is on the page" % name)
+                    was = {}
+                if was.get("up") != x["up"] and x["up"] is not None:
+                    lines.append("%s is %s" % (name, "up" if x["up"] else "down" + (": " + x["why"] if x["why"] else "")))
+                if was.get("model", "") != x["model"]:
+                    lines.append("%s has %s loaded%s" % (name, x["model"] or "no model it names",
+                                                         " (before: %s)" % was["model"] if was.get("model") else ""))
+                if x["model"] and (was.get("kind"), was.get("vision")) != (x["kind"], x["vision"]):
+                    lines.append("%s is a %s model%s" % (name, x["kind"], ", reads pictures" if x["vision"] else ""))
+                if was.get("hold", "") != x["hold"] and x["hold"] != "down":
+                    lines.append("%s: %s" % (name, "its queue waits: " + x["hold"] if x["hold"] else "its queue goes on"))
+            lines += ["%s left the page" % (self.logged[k].get("model") or "a server") for k in self.logged if k not in now]
+            self.logged = now
+            run = next((j for j in self.jobs.values() if j["state"] == "running"), None)
+            beat = None
+            if run and time.monotonic() - self.beat >= LOG_BEAT_S:
+                self.beat, c, left = time.monotonic(), self.counts(run), {}
+                for r in run["runs"]:
+                    if r["state"] in ("queued", "running"):
+                        left[r["server"] or "no server yet"] = left.get(r["server"] or "no server yet", 0) + 1
+                beat = "%s: %d done, %d failed, %d running, %d queued; left: %s" % (
+                    run["title"], c["done"], c["failed"], c["running"], c["queued"],
+                    ", ".join("%s %d" % x for x in sorted(left.items())) or "nothing")
+        for x in lines:
+            LOG("server", x)
+        if beat:
+            LOG("job", beat)
 
     def game_until(self, key):
         """Until when a server the game used waits: its last sight busy and the minutes set - so a change of the
@@ -4166,6 +4361,7 @@ class Runner:
                         self.wake.notify_all()
             except Exception as e:                          # a fault of any kind never ends the worker
                 start_log("a server's worker met %s: %s" % (type(e).__name__, said(e, 120)))
+                LOG.fault("run", "a server's worker", e)
                 try:
                     with self.lock:
                         if task and task[0] == "job" and task[2]["state"] == "running":
@@ -4277,6 +4473,7 @@ class Runner:
                         self.wake.notify_all()
             except Exception as e:                          # a fault of any kind never ends the lane
                 start_log("a cloud provider's lane met %s: %s" % (type(e).__name__, said(e, 120)))
+                LOG.fault("run", "a cloud provider's lane", e)
                 try:
                     with self.lock:
                         if task and task[0] == "job" and task[2]["state"] == "running":
@@ -4334,6 +4531,11 @@ class Runner:
              "cloud": self.is_cloud(r["key"]), "state": r["state"], "why": "", "total": None, "tps": None}
         self.runlog.append(e)
         del self.runlog[:-RUNLOG_MAX]
+        if r["state"] == "running":
+            LOG("run", "%s: %s#%d sent to %s, %s%s%s, try %d" % (
+                e["jname"], r["id"], r["run"], self.nth(r["key"]) if not e["cloud"] else "the cloud", r["server"],
+                " (%s)" % r["sent_model"] if r.get("sent_model") and not r["sent_model"].startswith(r["server"]) else "",
+                ", a decision task" if e["kind"] == "systemone" else "", r["attempts"]))
         r["logn"] = e["n"]
         if r["state"] != "running":
             self.runlog_end(r)
@@ -4358,6 +4560,27 @@ class Runner:
             e["tps"] = round(tps, 1) if isinstance(tps, (int, float)) and not isinstance(tps, bool) else None
         self.runlog_v += 1
         e["v"] = self.runlog_v
+        self.run_words(e, r, res)
+
+    def run_words(self, e, r, res):
+        """The running log's line for a run that ended: how, how long, how much it read and wrote, and why it failed."""
+        use, bits = res.get("usage") or {}, []
+        if r["state"] in ("done", "failed"):
+            for k, word in (("first_token_s", "first token %.2f s"), ("total_s", "whole %.2f s")):
+                if isinstance(res.get(k), (int, float)):
+                    bits.append(word % res[k])
+            for k, word in (("prompt_tokens", "%d tokens in"), ("completion_tokens", "%d out")):
+                if _int(use.get(k), 0, 1 << 40):
+                    bits.append(word % use[k])
+            if e["tps"] is not None:
+                bits.append("%.1f a second" % e["tps"])
+            if isinstance(res.get("finish_reason"), str):
+                bits.append("ended by " + said(res["finish_reason"], 40))
+        word = {"again": "back in the queue"}.get(e["state"], e["state"])
+        LOG("run", "%s: %s#%d %s on %s%s%s" % (e["jname"], r["id"], r["run"], word, r["server"] or "no server",
+                                              ", " + ", ".join(bits) if bits else "",
+                                              ": " + e["why"] if e["why"] and e["state"] != "again" else ""),
+            "warn" if e["state"] == "failed" else "info")
 
     def runlog_view(self, since):
         """Running now's lines changed since the page's last read (all of them for since 0), the oldest kept, and the
@@ -4703,12 +4926,15 @@ class Runner:
             if s.get("cloud"):                            # a cloud item names its provider, by the owner's name
                 r["res"]["provider"] = s.get("pname") or ""
             self.write_result(j, r)
-            self.log(j, "%s#%d %s %s %.1fs" % (r["id"], r["run"], r["server"], "ok" if ok else "failed", total))
+            self.log(j, "%s#%d %s %s %.1fs" % (r["id"], r["run"], r["server"], "ok" if ok else "failed", total), False)
             if s.get("cloud"):
                 self.save_state(j)                        # its cloud requests and costs, kept for a restart
 
     # -- files
-    def log(self, j, line):
+    def log(self, j, line, both=True):
+        """A line in the job's own run.log, and in the running log as well (both), where a run's end has a fuller one."""
+        if both:
+            LOG("job", "%s: %s" % (j["title"], line))
         try:
             with open(os.path.join(j["dir"], "run.log"), "a", encoding="utf-8", errors="replace") as fh:
                 fh.write("%s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), line))
@@ -4775,6 +5001,8 @@ class Runner:
             st["off"] = [[r["item"], r["id"], r["run"], r["server"], r["key"], r["kind"], r["state"], r["error"]]
                          for r in j["runs"] if r.get("off") and r["state"] in ("done", "failed", "skipped")]
             st["cloud"] = {k: j["cloud"][k] for k in ("requests", "usd", "costed")}    # never the go-ahead: asked again
+            st["names"] = {r["server"]: r["key"] for r in j["runs"]           # 1.10: each "*" run's name, whose it is
+                           if r.get("star") and r["key"] and r["server"] and not r.get("want")}
             write_atomic(os.path.join(j["dir"], "state.json"), jbytes(st))
         except OSError:
             pass
@@ -4786,7 +5014,8 @@ class Runner:
         if j["state"] == "running" or (j["state"] == "paused" and j["id"] == self.q_held):   # its last run, after Pause
             if not any(r["state"] in ("queued", "running") for r in j["runs"]):
                 j["state"], j["ended"] = "done", time.time()
-                self.log(j, "finished")
+                c = self.counts(j)
+                self.log(j, "finished: %s" % ", ".join("%d %s" % (c[k], k) for k in ("done", "failed", "skipped")))
                 self.touch(j)
                 self.save_state(j)
                 self.leaves(j)
@@ -5113,6 +5342,11 @@ class Runner:
                 j = self.jobs.get(jid)
                 if not j or j.get("broken") or j["removed"] or j["state"] in ("done", "cancelled") or j["kind"] == "check":
                     continue
+                was = [r["server"] for r in j["runs"]]
+                self.name_waiting(j)
+                if was != [r["server"] for r in j["runs"]]:
+                    self.touch(j)
+                    self.save_state(j)
                 picks = j.get("picks") or {}
                 waiting = {r["want"] for r in j["runs"] if r["state"] == "queued" and r.get("want")} - set(picks)
                 tg = [dict(t) for t in (j.get("targets") or []) if isinstance(t, dict)]
@@ -5702,7 +5936,9 @@ class Runner:
                                  star=True, picked=False, hold="", attempts=0, body=None))
                 offs[-1].pop("want", None)
         runs = sorted(runs + offs, key=lambda r: r["item"])
+        moved = _own_lines(runs, got, st.get("names"))
         for r in runs:
+            r["server"] = moved.get((r["item"], r["id"], r["run"], r["key"]), r["server"]) if r.get("star") else r["server"]
             o = got.get((r["item"], r["id"], r["server"], r["run"]))
             if o is None and not v13:
                 o = got.get((None, r["id"], None, r["run"]))
@@ -6315,6 +6551,7 @@ class Runner:
         m.update(state="streaming", started=time.time(), model=s.get("model") or m["model"], name=self.title_of(key))
         m.pop("not_before", None)
         m.pop("note", None)
+        LOG("chat", "a message goes to %s" % m["name"])
         live = {"chat": True, "t0": time.time(), "key": key}
         if lane:
             m["tries"] = m.get("tries", 0) + 1
@@ -6486,6 +6723,10 @@ class Runner:
         m.update(state=state, error=err)
         m.pop("held", None)
         self._bump(c, m)
+        if state not in ("waiting", "streaming"):
+            LOG("chat", "a reply from %s: %s%s%s" % (
+                m.get("name") or "a server", state, " after %.1f s" % (time.time() - m["started"]) if m.get("started") else "",
+                ": " + said(err, 200) if err else ""), "warn" if state == "failed" else "info")
 
     def chat_stop(self, key):
         """Stop: a reply on its way is cut upstream (the server stops generating; what came is kept); a message still
@@ -6750,7 +6991,7 @@ UPDATE_MAX = 32 << 20                                         # a release zip
 UNPACKED_MAX = 96 << 20
 MEMBERS_MAX = 500
 NEVER = ("llm_jobrunner.config.json", "llm_jobrunner.keys.json", "llm_jobrunner.port", "llm_jobrunner-start.log",
-         "update", "jobrunner-out")
+         "update", "jobrunner-out", "logs")
 TOOL_RX = re.compile(r'^TOOL = "([A-Za-z0-9_]+)"[ \t]*$', re.M)
 VERSION_RX = re.compile(r'^VERSION = "(\d{1,4}(?:\.\d{1,4}){1,3})"[ \t]*$', re.M)
 LINE_RX = re.compile(r"([0-9a-f]{64})  (.+)")
@@ -6771,7 +7012,7 @@ def safe_rel(path):
 
 
 def never_touched(rel):
-    """A file an update never writes: the settings, the port file, the start log, the update folder, the default
+    """A file an update never writes: the settings, the port file, the logs, the update folder, the default
     output folder, and the output folder Settings names when it lies inside the tool's folder."""
     low = rel.casefold()
     keep = list(NEVER)
@@ -7008,6 +7249,7 @@ def start_self(args):
 
 
 def _ulog(text):
+    LOG("update", text)
     try:
         os.makedirs(UPDATES, exist_ok=True)
         with open(os.path.join(UPDATES, "update.log"), "a", encoding="utf-8", errors="replace") as fh:
@@ -7270,6 +7512,8 @@ def save_settings(s):
     with App.cfg_lock:
         os.makedirs(s["output_dir"], exist_ok=True)
         write_atomic(CONFIG, jbytes(s, indent=1))
+        new = sorted(k for k in s if s[k] != (App.cfg or {}).get(k))
+        LOG("tool", "settings saved: %s" % (", ".join(new) or "nothing changed"))
         R = App.runner
         with R.lock:
             R.cfg = App.cfg = s
@@ -7606,6 +7850,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return ""
 
     def refuse(self, why, code=403):
+        LOG.once("page", "refused %s %s: %s" % (self.command, self.path.split("?")[0][:80], why))
         self._will_not_read()
         self.send(code, {"error": why})
 
@@ -7722,9 +7967,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if path == "/api/chat/attach":
                     return self.send(200, R.chat_attach(args.get("key", ""), fname, raw))
                 if path == "/api/drop/archive":        # 1.6: an archive's job files, each as a dropped file is
+                    LOG("page", "drop: an archive, %s" % clean_name(fname or "archive", 120))
                     room = args.get("room", "")
                     room = int(room) if re.fullmatch(r"[0-9]{1,4}", room) else ARC_JOBS
                     return self.send(200, dict(R.add_archive(fname or "archive", raw, room), ok=True))
+                LOG("page", "update: a file, %s" % clean_name(fname, 120))
                 return self.send(200, update_take(fname, raw))
             try:
                 body = json.loads(raw.decode("utf-8") or "{}")
@@ -7732,14 +7979,33 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 raise Bad("a request is a JSON object")
             if not isinstance(body, dict):
                 raise Bad("a request is a JSON object")
+            self.pressed(R, path, body)
             return self.post(R, path, body)
         except Guard as e:                                # the page shows this, asks, and sends allow_cloud
             return self.send(409, {"error": str(e), "guard": e.info})
         except (Bad, ValueError, TypeError, binascii.Error, RecursionError, KeyError) as e:
+            LOG.warn("page", "%s was refused: %s" % (path, said(e, 300) if isinstance(e, Bad) else type(e).__name__))
             return self.send(400, {"error": str(e) if isinstance(e, Bad) else "the request was not understood",
                                    "field": getattr(e, "field", "")})
         except OSError as e:
             return self.send(500, {"error": said(e, 200)})
+
+    def pressed(self, R, path, body):
+        """What was pressed on the page, in the running log: the button, and the job or the server it was for. Never
+        what was typed (a prompt, a message, an address, a key)."""
+        if path.startswith("/api/chat/") and path != "/api/chat/send":
+            return                                            # a word typed in a box saves itself: not worth a line
+        j = R.jobs.get(str(body.get("id", ""))) if path in ("/api/act", "/api/route", "/api/zip", "/api/open") else None
+        what = str(body.get("what", "")) if path == "/api/act" else ""
+        bits = [x for x in (re.sub(r"[^a-z]", "", what)[:20], j["title"] if j else "") if x]
+        if path == "/api/drop":
+            bits.append(clean_name(body.get("name") or "a file", 120))
+        elif path == "/api/play":
+            bits.append("on" if body.get("on") is True else "off")
+        elif path in ("/api/kind", "/api/nowait") and str(body.get("key", "")) in R.srv:
+            bits.append(R.nth(str(body.get("key", ""))) + (" " + re.sub(r"[^a-z]", "", str(body.get("kind", "")))[:20]
+                                                           if path == "/api/kind" else ""))
+        LOG("page", "%s%s" % (path[5:], ": " + ", ".join(bits) if bits else ""))
 
     def post(self, R, path, body):
         allow = body.get("allow_cloud", 0)                # how many cloud requests the owner let go, in the guard
@@ -7778,6 +8044,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 s["game_seen"] = 0
                 R.wake.notify_all()
             return self.send(200, {"ok": True})
+        if path == "/api/logs":                          # 1.10: every log in one archive
+            data = log_pack(R)
+            LOG("page", "the logs were packed: %d KB" % (len(data) >> 10))
+            return self.send(200, data, "application/x-7z-compressed", {
+                "Content-Disposition": 'attachment; filename="jobrunner-logs_%s.7z"' % time.strftime("%Y-%m-%d_%H%M")})
         if path == "/api/zip":
             data, name = R.zip_bytes(str(body.get("id", "")))
             ascii_name = re.sub(r"[^A-Za-z0-9._ ()-]+", "-", name) or "results"
@@ -7914,6 +8185,132 @@ def update_view():
     return v
 
 
+def settings_words(cfg):
+    """The settings the running log and the packed logs name: switches and numbers, and how many of the rest. No
+    address, folder, provider's name or key."""
+    out = []
+    for k, v in sorted(cfg.items()):
+        if isinstance(v, bool) or (isinstance(v, (int, float)) and k != "version"):
+            out.append("%s %s" % (k, str(v).lower() if isinstance(v, bool) else v))
+        elif isinstance(v, (list, dict)) and k in ("servers", "providers", "cloud_models", "kinds"):
+            out.append("%d %s" % (len(v), k))
+        elif isinstance(v, dict) and all(isinstance(x, (int, float)) for x in v.values()):
+            out += ["%s.%s %s" % (k, n, x) for n, x in sorted(v.items())]
+    return out
+
+
+def log_faults():
+    """A fault no part of the tool caught, in any thread: into the running log with where it came from."""
+    old = threading.excepthook
+
+    def met(a):
+        if a.exc_value is not None and not issubclass(a.exc_type, SystemExit):
+            LOG.fault("tool", "the thread %s ended" % (a.thread.name if a.thread else "of the tool"), a.exc_value)
+        old(a)
+    threading.excepthook = met
+
+
+def _7n(n):
+    """A number as a 7z header writes it: the first byte says how many follow, the low bytes first."""
+    for k in range(8):
+        if n < 1 << (7 * (k + 1)):
+            return bytes([(0xFF00 >> k) & 0xFF | n >> (8 * k)]) + (n & ((1 << 8 * k) - 1)).to_bytes(k, "little")
+    return b"\xff" + n.to_bytes(8, "little")
+
+
+def make_7z(files, at=None):
+    """A 7z archive of files [(name, bytes)], made here with the standard library alone: one LZMA2 stream, a plain
+    list of files. Empty files are left out."""
+    files = [(n, d) for n, d in files if d]
+    if not files:
+        raise Bad("there is nothing to pack")
+    data = b"".join(d for _, d in files)
+    packed, coder = data, b"\x01\x00"                             # as they are, where this Python has no lzma
+    if lzma is not None:
+        packed = lzma.compress(data, format=lzma.FORMAT_RAW, filters=[
+            {"id": lzma.FILTER_LZMA2, "preset": 6, "dict_size": 1 << 24}])
+        coder = b"\x21\x21" + _7n(1) + b"\x18"                       # LZMA2, 16 MB
+    names = b"".join(n.encode("utf-16-le") + b"\0\0" for n, _ in files)
+    when = struct.pack("<Q", int((time.time() if at is None else at) * 10 ** 7) + 116444736000000000)
+    h = b"\x01\x04\x06" + _7n(0) + _7n(1) + b"\x09" + _7n(len(packed)) + b"\x00"               # one packed stream
+    h += b"\x07\x0b" + _7n(1) + b"\x00" + _7n(1) + coder
+    h += b"\x0c" + _7n(len(data)) + b"\x00"
+    h += b"\x08\x0d" + _7n(len(files))
+    if len(files) > 1:
+        h += b"\x09" + b"".join(_7n(len(d)) for _, d in files[:-1])
+    h += b"\x0a\x01" + b"".join(struct.pack("<I", zlib.crc32(d)) for _, d in files) + b"\x00\x00"
+    h += b"\x05" + _7n(len(files)) + b"\x11" + _7n(len(names) + 1) + b"\x00" + names
+    h += b"\x14" + _7n(2 + 8 * len(files)) + b"\x01\x00" + when * len(files) + b"\x00\x00"
+    first = struct.pack("<QQI", len(packed), len(h), zlib.crc32(h))
+    return b"7z\xbc\xaf\x27\x1c\x00\x04" + struct.pack("<I", zlib.crc32(first)) + first + packed + h
+
+
+LOG_JOBS, LOG_JOB = 60, 2 << 20                               # the packed logs: the newest jobs, a run.log's last part
+
+
+def _tail(path, n):
+    """A text file's last n bytes, from a whole line on, or b""."""
+    try:
+        with open(path, "rb") as fh:
+            size = fh.seek(0, os.SEEK_END)
+            fh.seek(max(0, size - n))
+            b = fh.read(n)
+        return b if size <= n else b[b.find(b"\n") + 1:]
+    except OSError:
+        return b""
+
+
+def log_pack(R):
+    """Download logs (1.10): the running log, the start log, the update's log, each of the newest jobs' run.log with
+    what the job is and how far, and how the tool stands now, in one .7z. No prompt, no reply, no chat, no key, and
+    every line through said() again: no address and no path."""
+    with R.lock:
+        cards = []
+        for key, s in sorted(R.srv.items(), key=lambda x: x[1].get("order", 0)):
+            cards.append({"server": R.nth(key), "name": R.title_of(key), "cloud": bool(s.get("cloud")), "up": s.get("up"),
+                          "model": s.get("model") or s.get("mid") or "", "kind": R.kind_of(key)[0],
+                          "vision": s.get("vision"), "busy": s.get("busy"), "waits": said(R.gate(key), 160),
+                          "said": said(s.get("error") or "", 200)})
+        jobs = sorted(R.jobs.values(), key=lambda j: j.get("created") or 0)[-LOG_JOBS:]
+        heads = []
+        for j in jobs:
+            per = {}
+            for r in j["runs"]:
+                p = per.setdefault(r["server"] or "no server yet", {})
+                p[r["state"]] = p.get(r["state"], 0) + 1
+            heads.append({"title": j["title"], "file": said(j["file"], 200), "state": j["state"],
+                          "queued": bool(j.get("queue")), "runs": len(j["runs"]), "by_server": per,
+                          "added": stamp(j["created"]) if j.get("created") else "",
+                          "started": stamp(j["started"]) if j.get("started") else "",
+                          "ended": stamp(j["ended"]) if j.get("ended") else "",
+                          "warnings": [said(w, 300) for w in j.get("warnings") or []][:20], "dir": j["dir"]})
+        now = {"tool": NAME, "version": VERSION, "at": stamp(), "started": stamp(App.started), "python": sys.version.split()[0],
+               "system": sys.platform, "install": App.install, "pause_while_i_play": bool(R.play_pause),
+               "settings": settings_words(R.cfg), "servers": cards}
+
+    def lines(b):
+        return "".join(said(x, 700) + "\n" for x in b.decode("utf-8", "replace").splitlines()).encode("utf-8")
+    out = [("README.txt", ("%s %s: its logs, packed %s.\n\nnow.json holds how the tool stood as they were packed; "
+                           "logs/ what it did, a line each with its time; jobs/ each job's own lines and how far it was."
+                           "\nNo prompt, reply, chat, key, address or folder is in here. The names of your models and of "
+                           "your jobs are.\n" % (NAME, VERSION, stamp())).encode("utf-8")),
+           ("now.json", jbytes(now, indent=1))]
+    out += [("logs/" + n, b) for n, b in LOG.files()]
+    out.append(("logs/start.log", lines(_tail(STARTLOG, LOG_JOB))))
+    out.append(("logs/update.log", lines(_tail(os.path.join(UPDATES, "update.log"), LOG_JOB))))
+    used = set()
+    for h in reversed(heads):
+        d, name, k = h.pop("dir"), re.sub(r"[^A-Za-z0-9._ -]+", "-", h["title"]).strip(". ")[:80] or "job", 1
+        base = name
+        while name.casefold() in used:
+            k += 1
+            name = "%s (%d)" % (base, k)
+        used.add(name.casefold())
+        out.append(("jobs/%s/job.json" % name, jbytes(h, indent=1)))
+        out.append(("jobs/%s/run.log" % name, lines(_tail(os.path.join(d, "run.log"), LOG_JOB))))
+    return make_7z(out)
+
+
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
     # Never SO_REUSEADDR on Windows, where it would let another program bind the page's port beside this one.
@@ -7927,6 +8324,7 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
         if e is None or isinstance(e, (ConnectionError, TimeoutError, socket.timeout, BrokenPipeError)):
             return
         start_log("a request failed: %s" % type(e).__name__)
+        LOG.fault("page", "a request", e)
 
 
 def running_port():
@@ -8059,8 +8457,14 @@ def main(argv=None):
     App.update_result = update_at_start("after" if a.after_update else "failed" if a.update_failed else "",
                                         a.after_update or a.update_failed)
     App.install = install_check()
+    LOG("tool", "%s %s started: Python %s, %s, page's port %d%s" % (
+        NAME, VERSION, sys.version.split()[0], sys.platform, port,
+        ", after an update" if a.after_update else ", after an update that did not come up" if a.update_failed else ""))
+    LOG("tool", "settings: " + ", ".join(settings_words(cfg)))
+    log_faults()
     App.runner = R = Runner(cfg)
     R.load_folder()
+    LOG("tool", "%d jobs read from their folders" % len(R.jobs))
     threading.Thread(target=R.monitor, daemon=True, name="monitor").start()
     write_portfile()
     url = "http://127.0.0.1:%d/" % port
@@ -8088,6 +8492,7 @@ def main(argv=None):
                     fh.write("stopped\n")
             except OSError:
                 pass
+        LOG("tool", "stopped%s" % (" for an update" if App.stopping else ""))
         print("stopped")
     return 0
 
@@ -8439,6 +8844,7 @@ td.prev.err { color: #ff9d9d; }
     <div class="switch" id="play" role="switch" aria-checked="false" tabindex="0" title="Holds jobs and chat; whatever runs now is cut and waits, so the game has its servers"><i></i><span>Pause while I play</span></div>
     <button id="openUpd">Update</button>
     <button id="openOut">Open output folder</button>
+    <button id="getLogs" title="Every log in one .7z: what the tool, its servers and its jobs did, with times. No prompt, reply, key or address is in it">Download logs</button>
     <button id="openSet">Settings</button>
     <button id="quit" class="dng">Quit</button>
   </header>
@@ -8631,6 +9037,12 @@ function fileName(cd) {
   if (m) { try { return decodeURIComponent(m[1]); } catch (e) { /* the plain one below */ } }
   const n = cd.match(/filename="([^"]+)"/);
   return n ? n[1] : "";
+}
+function getLogs() {
+  const b = $("getLogs");
+  b.disabled = true; b.textContent = "Packing...";
+  api("/api/logs", {}).then((r) => download(r, "jobrunner-logs.7z")).catch((e) => note("The logs did not pack: " + esc(e.message)))
+    .then(() => { b.disabled = false; b.textContent = "Download logs"; });
 }
 function download(r, fallback) {
   const a = document.createElement("a");
@@ -8859,7 +9271,7 @@ function gridHtml(id) {
     const n = {}, off = rs.every((r) => r[14]);
     rs.forEach((r) => { n[r[4]] = (n[r[4]] || 0) + 1; });
     return '<td class="st' + (off ? " off" : "") + '"' + (off ? ' title="out of the plan: its runs there stay as they were"' : "") + ">"
-      + ["running", "queued", "done", "failed", "skipped"].filter((k) => n[k]).map((k) => '<span class="chip ' + k + '">' + k + (n[k] > 1 ? " \u00d7" + int(n[k]) : "") + "</span>").join("") + "</td>";
+      + ["done", "failed", "running", "queued", "skipped"].filter((k) => n[k]).map((k) => '<span class="chip ' + k + '">' + k + (n[k] > 1 ? " \u00d7" + int(n[k]) : "") + "</span>").join("") + "</td>";
   };
   return "<table><thead><tr><th>#</th><th>task</th><th>kind</th>" + cols.map((c) => "<th>" + esc(c) + "</th>").join("") + "</tr></thead><tbody>"
     + order.map((k) => { const it = items[k]; return '<tr><td class="num">' + int(k) + '</td><td class="mono">' + esc(it.id) + "</td><td>" + (it.kind === "systemone" ? "decision" : "chat") + "</td>" + cols.map((c) => cell(it.by[c])).join("") + "</tr>"; }).join("")
@@ -9914,6 +10326,7 @@ $("cMax").addEventListener("change", () => chatSet({ max_tokens: parseInt($("cMa
 $("cThink").addEventListener("click", () => chatSet({ thinking: !$("cThink").classList.contains("on") }));
 $("cThink").addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); $("cThink").click(); } });
 // the Update pop-up: a file dropped anywhere on it counts
+$("getLogs").addEventListener("click", getLogs);
 $("updAdd").addEventListener("click", () => $("updFile").click());
 $("updFile").addEventListener("change", (e) => { updGive(e.target.files && e.target.files[0]); e.target.value = ""; });
 ["dragenter", "dragover"].forEach((t) => $("updModal").addEventListener(t, (e) => { e.preventDefault(); e.stopPropagation(); $("updDrop").classList.add("over"); }));
@@ -9939,6 +10352,5 @@ if __name__ == "__main__":
     except SystemExit:
         raise
     except BaseException:                       # a crash at start: under pythonw there is no console to show it
-        import traceback
         start_log(scrub(traceback.format_exc()))
         raise

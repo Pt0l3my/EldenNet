@@ -1,7 +1,23 @@
 # Changelog
 
 All notable changes to LLM Jobrunner. The version is `VERSION` in `llm_jobrunner.py`; the launcher's resources carry
-it as 1.9.2.0.
+it as 1.10.0.0.
+
+## 1.10 - 2026-12-25
+
+A log of everything the tool does, and one column a server.
+
+- **Download logs**, at the top of the page: every log in one `.7z`. The tool now keeps `logs/jobrunner.log` beside
+  itself: its start, stop, updates and faults, each server as it changes, each jobpack, each run as it is sent and as
+  it ends, and each button pressed, every line with its time to the millisecond. No prompt, reply, chat text, key,
+  address or folder is in it. A file is 4 MB at most, and the last six are kept. An update leaves the folder alone.
+- A jobpack dropped before a server's model was read showed that server twice in its Tasks: its waiting runs under
+  "server (2)", its finished ones under the model's name. The runs that wait now take the model's name as soon as it is
+  read, so a server has one column. Until then they say "server 3" for the third card on the page, where "server (2)"
+  read as the page's second server.
+- The same jobpack forgot, over a restart or an update, which replies it had, and sent those runs again. They are kept
+  now, also for a jobpack that 1.9.2 or an older version left part way.
+- A task's labels stand in one order: done, failed, running, queued, skipped.
 
 ## 1.9.2 - 2026-12-23
 

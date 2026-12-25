@@ -1882,6 +1882,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1864 | 2026-12-25 | What two have talked through is a short list of subjects asked and answered, and it opens again when asked | DECIDED | `#prompt` `#memory` `#ownertest` |
 | 1865 | 2026-12-25 | A telling needs room: a reply was cut after three sentences, and one line can't vouch for another | FACT, DECIDED | `#engine` `#prompts` `#tests` |
 | 1866 | 2026-12-25 | What was told is kept as marks in the talk's own record, and the log files leave the game's words out | DECIDED | `#engine` `#memory` `#privacy` |
+| 1867 | 2026-12-25 | A `"*"` run's name in Jobrunner was a stand-in kept too long, and it cost the replies at a restart | FACT | `#tools` `#jobrunner` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26451,6 +26452,25 @@ O202, WHY§1149, S13.2.u
   writer what to leave out. If the words don't stand in the message as they were given, because somebody's template
   turned them round, the whole message goes: a file must never hold them because a search found nothing.
 - (FACT) A recorded session holds numbers alone, so nothing had to change there. The reply is kept as every reply is.
+
+### 1867. A `"*"` run's name in Jobrunner was a stand-in kept too long, and it cost the replies at a restart
+
+`2026-12-25` · FACT · `#tools` `#jobrunner` · refs: WHY§1412, WHY§1419, WHY§1687, S7.4.j
+
+- (FACT) A jobpack dropped before a server's model is read gave that server's runs the name "server", and the next
+  such server's "server (2)". Each run took the model's name only as it was sent. So one server stood in two columns
+  of the job's Tasks, and the owner read "server (2)" as the page's second server, where it was the third.
+- (FACT) The same split lost work: `state.json` kept the stand-in, `results.jsonl` the model's name, and a restart
+  matches the two by name. The finished runs came back as waiting and were sent again. Made again with 1.9.2 itself
+  on stand-in servers, two text ones with a decision one between them.
+- (DECIDED) From 1.10 the waiting runs take the name as soon as the model is read, a stand-in is the card's own number,
+  and `state.json` says whose each name is. An older job's names are told by its lines: two servers never answered the
+  same run under one name.
+- (METHOD) A name shown to a person is never a counter of the odd ones. It is either the thing's own name or its place
+  on the page.
+- (DECIDED) The owner asked for "comprehensive logger" and "a download log pack feature", "as 7z". The log goes through
+  the same cut as every error text (no address, path or key), and is given no prompt, reply or typed word at all, so
+  the packed logs can be sent as they are.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 

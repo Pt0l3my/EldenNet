@@ -122,14 +122,14 @@ class CheckServers(unittest.TestCase):
             self.assertEqual((job["kind"], job["state"]), ("check", "done"))
             self.assertIn("about 300 tokens", job["description"])
             rows = {x["server"]: x for x in job["check"]}
-            self.assertEqual(set(rows), {"writer", "seer", "server"})    # 1.8: one down, no model: no name
+            self.assertEqual(set(rows), {"writer", "seer", "server 3"})  # one down, no model: its place
             self.assertEqual({k: v[0] for k, v in rows["seer"]["checks"].items()},
                              {"greeting": "pass", "json": "pass", "reasoning": "pass", "long": "pass", "vision": "pass"})
             self.assertEqual(rows["writer"]["checks"]["vision"], ["na", "no vision"])
             self.assertIn("first token in", rows["writer"]["checks"]["greeting"][1])
             self.assertIn("tokens/s", rows["writer"]["checks"]["long"][1])
             self.assertIn("thinking seen", rows["writer"]["checks"]["reasoning"][1])
-            self.assertEqual((rows["server"]["up"], rows["server"]["checks"]["greeting"]), (False, ["na", "down when checked"]))
+            self.assertEqual((rows["server 3"]["up"], rows["server 3"]["checks"]["greeting"]), (False, ["na", "down when checked"]))
             self.assertEqual(rows["seer"]["model"], "seer.gguf")
             st, h, data = app.request("POST", "/api/zip", {"id": r["id"]})
             import zipfile
