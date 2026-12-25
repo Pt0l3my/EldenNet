@@ -6446,12 +6446,15 @@ def during_soak(paths, out):
             until = time.monotonic() + (20 if n % 4 else 60)
             while time.monotonic() < until:
                 try:
-                    out["topics"].add(view.frame(timeout=1).get("topic"))
+                    out["topics"].add(view.frame(timeout=1).get("topic"))  # a list's new rows are no state
                     out["frames"] += 1
-                except (browser.BrowserError, OSError):
+                except browser.BrowserError as e:
                     if over(0.1):
                         break
+                    if "timed out" not in str(e):
+                        raise
                 view.received.clear()
+            out["topics"].update(topic for _, topic in view.latest)  # and what came while space.state was waited for
             out["visits"] += 1
         except (browser.BrowserError, OSError, ValueError, KeyError) as e:
             if not over(5):
