@@ -283,6 +283,8 @@ page history.memories:
   THEIR JOURNAL
   Nothing written yet.
   BETWEEN YOU
+  What your last talk left
+  Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them.
   Met
   Once, after 12 min of play
   Memory work
@@ -851,6 +853,8 @@ page history.memories:
   THEIR JOURNAL
   Nothing written yet.
   BETWEEN YOU
+  What your last talk left
+  Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them.
   Met
   Once, after 12 min of play
   Memory work
@@ -1265,6 +1269,8 @@ page history.memories:
   THEIR JOURNAL
   Nothing written yet.
   BETWEEN YOU
+  What your last talk left
+  Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them.
   Met
   Once, after 12 min of play
   Memory work

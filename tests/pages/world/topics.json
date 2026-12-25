@@ -1574,8 +1574,8 @@
           "label": "Keepsake"
         },
         {
-          "id": "weight",
-          "label": "Weight"
+          "id": "stays",
+          "label": "How long it stays"
         },
         {
           "id": "basis",
@@ -1600,6 +1600,10 @@
         {
           "label": "How they feel",
           "value": "Warm"
+        },
+        {
+          "label": "What your last talk left",
+          "value": "Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them."
         },
         {
           "label": "Journal written",
@@ -1635,8 +1639,8 @@
           "label": "Keepsake"
         },
         {
-          "id": "weight",
-          "label": "Weight"
+          "id": "stays",
+          "label": "How long it stays"
         },
         {
           "id": "basis",
@@ -1658,7 +1662,7 @@
           "id": "1",
           "keepsake": "They asked whose lamp it was.",
           "kept": "Kept",
-          "weight": "0.8",
+          "stays": "Never forgotten",
           "when": "15 min"
         }
       ]
@@ -1668,6 +1672,10 @@
   "journal/2.lantern_keeper": {
     "card": {
       "items": [
+        {
+          "label": "What your last talk left",
+          "value": "Glad of the company, and sorry it ended: nobody else sat with me until the oil ran out, and they asked about the lamp as if the answer mattered to them."
+        },
         {
           "label": "Met",
           "value": "Once, after 12 min of play"
@@ -1703,8 +1711,8 @@
           "label": "Keepsake"
         },
         {
-          "id": "weight",
-          "label": "Weight"
+          "id": "stays",
+          "label": "How long it stays"
         },
         {
           "id": "basis",
