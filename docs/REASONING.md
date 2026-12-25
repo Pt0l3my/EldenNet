@@ -26594,3 +26594,6 @@ O202, WHY§1149, S13.2.u
   developer's page.
 - (FACT) The event monitor said "Others were asleep near them" of every calm line of a common fighter. The rule holds such a
   line while nobody can tell yet whether the speaker is awake (S8), and nobody need be asleep. It says so now.
+- Later (2026-12-25, Engine Support): "without an answer" is wrong. GraceUI answers with an error, `rate_limited`, "too many
+  messages: some were dropped unread", at most once a second, and its own page asks again after a second. It was the
+  tests' browser that read past it. It now stops with a failure on that error (tests/pages/browser.py).
