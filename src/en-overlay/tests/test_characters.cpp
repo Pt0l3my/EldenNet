@@ -112,7 +112,7 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   CHECK(pages["sensitive_commands"] == json{"providers.add", "providers.remove", "providers.key", "profile.save",
                                             "profile.reset", "profile.restore", "recording.set", "memory.forget_npc",
                                             "memory.forget_journey", "report.save", "logs.open", "logs.pack"});
-  CHECK(pages["minor"] == 39);  // the floor's (GraceUI 0.2.166, D448), on 1.33's to 1.8's marks
+  CHECK(pages["minor"] == 39);  // the floor's (GraceUI 0.2.171, D464), on 1.33's to 1.8's marks
   for (const char* c : {"profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft"}) {
     CHECK(std::find(pages["commands"].begin(), pages["commands"].end(), c) != pages["commands"].end());
   }
