@@ -416,7 +416,7 @@ TEST_CASE("records: the status and the crash record copied from a watch block; m
 
 TEST_CASE("records: the JSON form holds numbers, fixed words and module names; the next start explains a crash") {
   SessionRecord r;
-  r.launcher_version = "0.0.1";
+  r.launcher_version = "0.1.0";
   r.build = "3.14.15.0-ww";
   r.started = "20261116-101500";
   r.ended = "20261116-102000";

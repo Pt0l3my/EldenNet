@@ -55,7 +55,7 @@ class Overlay;  // overlay.hpp: en-overlay's connection, for devkit_tiles
 
 namespace eldennet {
 
-inline constexpr std::array<std::uint16_t, 3> kVersion = {0, 1, 0};
+inline constexpr std::array<std::uint16_t, 3> kVersion = {EN_DLL_VERSION_NUMBERS};  // CMake's project version
 #ifdef EN_DLL_VERSION_LABEL
 inline constexpr std::string_view kVersionLabel = EN_DLL_VERSION_LABEL;  // EN_VERSION_LABEL: "0.1.0-spike.1"
 #else
