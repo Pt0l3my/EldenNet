@@ -52,8 +52,9 @@ Drafts:
 - `robbed`: "Your own kind in the sea cave took your needle and thread and drove you out. You hide by the road, and
   want only your sewing things back."
 - `beaten`: "You went back to the cave for your things and were beaten for it. You lie where they left you."
-- `service`: "The Tarnished won your things back, and you have taken service with them as a seamster. You set up
-  wherever they stop to rest, and are glad of the work."
+- `service`: "A fine hand with a needle is what you have to give, and you mean to be this Tarnished's own seamster. You
+  are glad of any work they bring you." (Reworded on 2026-12-25: `attendant` stands before he has offered his service,
+  A4 §7.)
 - Links `since('attendant')`, as fact: `lore.places.liurnia.lake_country#base`, `lore.powers.grace.guidance#rest`
   (he keeps beside the places where a Tarnished rests). His file has neither now.
 

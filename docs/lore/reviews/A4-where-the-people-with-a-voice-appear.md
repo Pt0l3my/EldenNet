@@ -174,3 +174,13 @@ capital once the hunt is on". It now names the one where he is met (`where_in`).
 **The rule from it:** where two bodies of one person can stand at once, the place in the stage's condition says which of
 the two is meant. A condition on ground reached would not do: whoever had seen Gelmir before freeing Alexander would
 find him silent in Liurnia.
+
+Later (2026-12-25, Quarry 73): the row for Boc by the lake was wrong, and `in_liurnia` is out again. The number of
+`attendant` brings out that first place by the lake too, so the later stage always held there. And the stage could hold
+when it wasn't true, for a Tarnished who walked on to Liurnia without helping him. Now:
+
+- `attendant` is worded so that it is true before his offer and after it: he has come after the Tarnished, and keeps
+  beside the places where they rest, ready to sew for them. His own line `service` says that he means to be their
+  seamster, no longer that he is.
+- A stage `things_back`, from the talk in the cave in which he gets his things (LIKELY, by the script), until he is by
+  the lake. Without it he said that he lay beaten, right after the Tarnished had helped him.
