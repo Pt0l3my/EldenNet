@@ -15253,6 +15253,8 @@ def job_talk_flags(foes, stands, pictured, asked, answered, one, presses=7):
     need([r["flag"] for r in own] == asked and own == rows[-len(asked):] and
          foes.get("flags_asked") == len(rows) == 208 + len(asked),
          "the job's flags: %d of %d" % (len(own), len(rows)), failures)
+    # And those of a group that the full tree holds too (--full-tree: every 89th; package 59's talk is of the 11,701st).
+    answered = [f for f in asked if f in answered or f // 1000 % 89 == 0]
     need([r["flag"] for r in own if r.get("answered")] == answered, "answered: %s" % [
         r["flag"] for r in own if r.get("answered")], failures)
     need([(r["flag"], r["set_first"], r["changes_seen"]) for r in own if r.get("set_now")] == [(one, False, 1)] and
