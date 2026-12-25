@@ -97,8 +97,8 @@ A is the smaller model, B the larger. Doubtful marks are in brackets.
 2. **Neither sentence helps.** Both miss bar 2 on both models, and on A they miss bars 4 and 6 as well. The turn's last
    sentence stays as it is. Bars 3 and 5 were not read for the arms: they could no longer pass.
 3. **The same again:** 30 (48) of 120 on A and 42 (53) on B say once more what they have told, above the 20 that would
-   have meant little to mend. 29 of the 72 come at the goodbye, where people remind you of their errand, as they do in the
-   game. In the other four lines it is 17 of 96 on A and 26 of 96 on B. Gostoc has 14 of the 72, Roderika and Enia one
+   have meant little to mend. 29 of the 72 come at the goodbye, where people remind you of their errand.
+   In the other four lines it is 17 of 96 on A and 26 of 96 on B. Gostoc has 14 of the 72, Roderika and Enia one
    each: it is the person more than the prompt.
 4. **Against the prompt or the game,** in the shipped arm's small talk: 2 (4) of 120 on A, none on B.
 
