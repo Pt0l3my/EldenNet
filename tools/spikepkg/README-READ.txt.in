@@ -125,6 +125,7 @@ The steps
 
    the same place as package 63's (type %APPDATA%\EldenNet into Explorer's address bar), with the folders
    job-p64-head and, if you ran it, job-p64-hold in it. The older jobs' folders can stay out.
+   Send it after the round, before you start the next EldenNet test build: that one asks to move this folder.
 
    In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures,
