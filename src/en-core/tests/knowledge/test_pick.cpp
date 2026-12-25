@@ -504,6 +504,9 @@ TEST_CASE("B106: what a person says of themselves, when the line is put to their
   CHECK(asked(w, "Where were you born?") == kPost + " " + about);
   CHECK(asked(w, "You've been here how long?") == kPost + " " + about);
   CHECK(asked(w, "Who are you?") == kPost + " " + about);          // nothing named but the person themselves
+  CHECK(asked(w, "Who are you") == kPost + " " + about);           // a question without its mark
+  CHECK(asked(w, "You were right.") == kPost);                       // nothing named, and nothing asked
+  CHECK(asked(w, "You were born here, then.") == kPost + " " + about);  // one of the words, asked or not
   CHECK(asked(w, "What a fine day.") == kPost);                      // not put to them
   CHECK(asked(w, "I was born far away.") == kPost);
   CHECK(asked(w, "") == kPost);                                      // a line of their own, unasked

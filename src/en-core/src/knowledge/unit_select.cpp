@@ -71,6 +71,16 @@ bool phrase_in(std::span<const std::string> phrase, std::span<const std::string>
   return false;
 }
 
+// Whether a line asks: it holds a question mark, or opens with a word that opens a question.
+bool is_question(std::string_view line, const std::vector<std::string>& words) {
+  static constexpr std::array<std::string_view, 33> kFirst = {
+      "who", "whom", "whose", "what", "which", "when", "where", "why", "how", "do", "does",
+      "did", "is", "are", "was", "were", "am", "have", "has", "had", "can", "could",
+      "will", "would", "shall", "should", "may", "might", "must", "whats", "whos", "hows", "wheres"};
+  return line.find('?') != std::string_view::npos ||
+         (!words.empty() && std::find(kFirst.begin(), kFirst.end(), words.front()) != kFirst.end());
+}
+
 // Whether a line is put to the speaker's own person: it says "you", and one of `words` stands in it, once the phrases of
 // `aside` are taken out. `nothing_named`: the line names no topic, so that "you" is all it speaks of.
 bool of_yourself(std::vector<std::string> line, const std::vector<std::vector<std::string>>& words,
@@ -885,8 +895,10 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   for (const OpenUnit& u : open) {
     if (u.block == UnitBlock::Known && u.mode == UnitMode::Asked && u.certainty) about.push_back(&u);
   }
+  // A line with nothing named in it is about them only when it asks: "You were right." is not (Lore's e563).
   const bool nothing_named =
-      !where && !of_kin && std::none_of(terms.begin(), terms.end(), [](const auto& t) { return t.second.score == kPickNewest; });
+      !where && !of_kin && n > 0 && is_question(talk.player[n - 1], newest.words) &&
+      std::none_of(terms.begin(), terms.end(), [](const auto& t) { return t.second.score == kPickNewest; });
   if (about.empty() || !of_yourself(newest.words, self_words_, self_not_, nothing_named)) return out;
   std::stable_sort(about.begin(), about.end(),
                    [](const OpenUnit* a, const OpenUnit* b) { return a->priority > b->priority; });
