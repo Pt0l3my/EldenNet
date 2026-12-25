@@ -1,7 +1,7 @@
 # Privacy
 
 EldenNet keeps what it needs on this PC, writes nothing personal into its logs and reports, and sends nothing anywhere
-but the model requests that [What is sent to your provider](doc:provider) describes.
+but the requests that [What is sent to your provider](doc:provider) describes, to a model and to your speech server.
 
 ## What EldenNet keeps on this PC
 
@@ -15,6 +15,7 @@ Everything is in `%APPDATA%\EldenNet`, in these folders:
 | crashes | A record of each time the game ended badly: the newest 20 |
 | save-backups | Copies of your saves: the newest 10 |
 | recordings | Recordings of each session's numbers, only if you turn Record sessions on |
+| voices | The recordings you gave characters for their voices, and how you want names said |
 | reports | The bug reports you saved from the menu in game, until you delete them |
 | saves | Each character's memories: what the people you met saw, heard and remember, and your conversations |
 
@@ -66,7 +67,8 @@ they stay on this PC unless you choose to share one.
 Lines are shown on screen: in the chat box and as the character speaks, and afterwards on History › Conversations,
 which reads them from your character's file in saves. No title, notice history or search holds them, and of the logs
 only the two told of below. They go to your provider as
-[What a conversation sends](doc:provider#What a conversation sends) says, and nowhere else.
+[What a conversation sends](doc:provider#What a conversation sends) says, a character's own also to your speech server
+if you turned voices on, and nowhere else.
 
 With Developer views on, Tools › Workshop, in the browser, also shows the newest request as it was sent and its reply
 as the model wrote it, with your keys and your character's name left out. It keeps them in memory alone, until the
@@ -90,6 +92,13 @@ read one before you give it to anyone. Each time you play they begin anew, and t
 there, whose names begin with `dashboard-`. **Pack all logs** on System › Logs puts them into one file with the other
 logs, on this PC and only when you press it. A forget on History › Memories clears the page and deletes these files,
 and a packed one in the same folder. A packed one your browser saved is yours to delete.
+
+## Voices
+
+The recordings you put into the voices folder are yours: EldenNet reads them, and sends one to your own speech server
+with what a character says, when you have turned voices on. No log, report or packed file holds a recording, a file's
+name, a spoken sentence or your speech server's address; the log has counts and times alone. To clear a voice, delete
+its file. Your server may have a copy of its own.
 
 ## Your characters' memories
 

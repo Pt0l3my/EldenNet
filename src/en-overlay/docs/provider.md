@@ -116,6 +116,17 @@ Try every job sends one short request for each job, fixed words of EldenNet's ow
 form the model answers; it reads the answers and keeps nothing of them. A model list asks a provider which models it
 serves. The names it answers with stand on its row on AI › Models and servers.
 
+## What voices send
+
+Only with **Spoken voices** on, under Voice › Text-to-speech, or when you press Try it there. Each sentence of an answer
+goes to your speech server as it is to be said, with the recording that speaks for the character and the words that
+stand beside it. The recording goes along with its first sentence, or with each, as the server asks. Neither a name of
+yours nor anything about this PC goes with them.
+
+A speech server is a server of your own: EldenNet takes an address on this PC or in your home network alone, and sends
+to it unencrypted unless that address begins with `https://`. What it keeps of a sentence or a recording is for its own
+settings to say.
+
 ## Your keys
 
 - A key is sent to its own provider alone, in each request's header, and never anywhere else.
@@ -139,7 +150,7 @@ keeps.
 ## What never leaves this PC
 
 - EldenNet has no telemetry, usage statistics, crash uploads or update checks. Its only traffic is the requests above,
-  to the providers you set up.
+  to the providers and the speech server you set up.
 - Crash records, logs, recordings and save backups stay on this PC.
 - The menu in your browser loads nothing from outside this PC.
 

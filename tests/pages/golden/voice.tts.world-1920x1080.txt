@@ -271,8 +271,8 @@ text    ink.faint    1518, 650  118x25   clip1 glyphs 14 "127.0.0.1:7860"
 text    ink.body      365, 705  422x25   clip1 glyphs 39 "Made in 0.9 s, 4.2 s long: you should hear it now."
 line    rule          365, 740 1490x1    clip1
 text    gold          365, 755   93x25   clip1 glyphs 9 "Advanced  +"
-fill    ground.2      340, 825 1540x311  r5 clip1
-stroke  rule          340, 825 1540x311  r5 w1 clip1
+fill    ground.2      340, 825 1540x359  r5 clip1
+stroke  rule          340, 825 1540x359  r5 w1 clip1
 text    gold          365, 854   96x20   clip1 glyphs 10 "Recordings"
 segment ink.mute     1843, 862    4x4    w2 clip1 ^
 segment ink.mute     1847, 862    4x4    r1 w2 clip1 v
@@ -294,29 +294,30 @@ text    ink.body     1295,1041  186x25   clip1 glyphs 18 "9 s, without its words
 line    rule          365,1076 1490x1    clip1
 text    ink.hi        365,1085  112x28   clip1 glyphs 11 "old take.wav"
 text    ink.body     1295,1086  245x25   clip1 glyphs 24 "Too short: 3 seconds at least"
-fill    ground.2      340,1156 1540x163  r5 clip1
-stroke  rule          340,1156 1540x163  r5 w1 clip1
-text    gold          365,1176   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1206  476x1    clip1
-text    ink.hi        380,1216  112x28   clip1 glyphs 12 "Conversation"
-text    ink.mute      380,1244  447x25   clip1 glyphs 45 "Talking with named characters, and how their replies "
-text    ink.mute      380,1269  160x25   clip1 glyphs 16 "are kept in bounds."
-segment gold          809,1230   14x0    w2 clip1 v
-segment gold          818,1225    5x5    w2 clip1 v
-segment gold          818,1230    5x5    r1 w2 clip1 ^
-line    rule          871,1206  476x1    clip1
-text    ink.hi        886,1216   84x28   clip1 glyphs 9 "Interface"
-text    ink.mute      886,1244  422x25   clip1 glyphs 40 "How EldenNet looks in game: its chat box, and the "
-text    ink.mute      886,1269  219x25   clip1 glyphs 23 "words over people's heads."
-segment gold         1315,1230   14x0    w2 clip1 v
-segment gold         1324,1225    5x5    w2 clip1 v
-segment gold         1324,1230    5x5    r1 w2 clip1 ^
-line    rule         1377,1206  476x1    clip1
-text    ink.hi       1392,1216  169x28   clip1 glyphs 16 "Models and servers"
-text    ink.mute     1392,1244  388x25   clip1 glyphs 37 "Who runs the AI models, and who does each job."
-segment gold         1821,1230   14x0    w2 clip1 v
-segment gold         1830,1225    5x5    w2 clip1 v
-segment gold         1830,1230    5x5    r1 w2 clip1 ^
+text    ink.mute      365,1134  599x25   clip1 glyphs 58 "A name said wrong? Write it into names.txt there: name = how it sounds."
+fill    ground.2      340,1204 1540x163  r5 clip1
+stroke  rule          340,1204 1540x163  r5 w1 clip1
+text    gold          365,1224   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1254  476x1    clip1
+text    ink.hi        380,1264  112x28   clip1 glyphs 12 "Conversation"
+text    ink.mute      380,1292  447x25   clip1 glyphs 45 "Talking with named characters, and how their replies "
+text    ink.mute      380,1317  160x25   clip1 glyphs 16 "are kept in bounds."
+segment gold          809,1278   14x0    w2 clip1 v
+segment gold          818,1273    5x5    w2 clip1 v
+segment gold          818,1278    5x5    r1 w2 clip1 ^
+line    rule          871,1254  476x1    clip1
+text    ink.hi        886,1264   84x28   clip1 glyphs 9 "Interface"
+text    ink.mute      886,1292  422x25   clip1 glyphs 40 "How EldenNet looks in game: its chat box, and the "
+text    ink.mute      886,1317  219x25   clip1 glyphs 23 "words over people's heads."
+segment gold         1315,1278   14x0    w2 clip1 v
+segment gold         1324,1273    5x5    w2 clip1 v
+segment gold         1324,1278    5x5    r1 w2 clip1 ^
+line    rule         1377,1254  476x1    clip1
+text    ink.hi       1392,1264  169x28   clip1 glyphs 16 "Models and servers"
+text    ink.mute     1392,1292  388x25   clip1 glyphs 37 "Who runs the AI models, and who does each job."
+segment gold         1821,1278   14x0    w2 clip1 v
+segment gold         1830,1273    5x5    w2 clip1 v
+segment gold         1830,1278    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1

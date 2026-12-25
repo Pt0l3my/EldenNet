@@ -271,8 +271,8 @@ text    ink.faint    1518, 650  118x25   clip1 glyphs 14 "127.0.0.1:7860"
 text    ink.mute      365, 705  118x25   clip1 glyphs 12 "Not tried yet."
 line    rule          365, 740 1490x1    clip1
 text    gold          365, 755   93x25   clip1 glyphs 9 "Advanced  +"
-fill    ground.2      340, 825 1540x198  r5 clip1
-stroke  rule          340, 825 1540x198  r5 w1 clip1
+fill    ground.2      340, 825 1540x246  r5 clip1
+stroke  rule          340, 825 1540x246  r5 w1 clip1
 text    gold          365, 854   96x20   clip1 glyphs 10 "Recordings"
 segment ink.mute     1843, 862    4x4    w2 clip1 ^
 segment ink.mute     1847, 862    4x4    r1 w2 clip1 v
@@ -282,29 +282,30 @@ text    ink.mute      365, 888 1468x25   clip1 glyphs 139 "One WAV file for each
 text    ink.mute      365, 913  101x25   clip1 glyphs 11 "without one."
 line    rule          365, 948 1490x1    clip1
 text    ink.mute      365, 963  143x25   clip1 glyphs 15 "No recording yet."
-fill    ground.2      340,1043 1540x163  r5 clip1
-stroke  rule          340,1043 1540x163  r5 w1 clip1
-text    gold          365,1063   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1093  476x1    clip1
-text    ink.hi        380,1103  112x28   clip1 glyphs 12 "Conversation"
-text    ink.mute      380,1131  447x25   clip1 glyphs 45 "Talking with named characters, and how their replies "
-text    ink.mute      380,1156  160x25   clip1 glyphs 16 "are kept in bounds."
-segment gold          809,1117   14x0    w2 clip1 v
-segment gold          818,1112    5x5    w2 clip1 v
-segment gold          818,1117    5x5    r1 w2 clip1 ^
-line    rule          871,1093  476x1    clip1
-text    ink.hi        886,1103   84x28   clip1 glyphs 9 "Interface"
-text    ink.mute      886,1131  422x25   clip1 glyphs 40 "How EldenNet looks in game: its chat box, and the "
-text    ink.mute      886,1156  219x25   clip1 glyphs 23 "words over people's heads."
-segment gold         1315,1117   14x0    w2 clip1 v
-segment gold         1324,1112    5x5    w2 clip1 v
-segment gold         1324,1117    5x5    r1 w2 clip1 ^
-line    rule         1377,1093  476x1    clip1
-text    ink.hi       1392,1103  169x28   clip1 glyphs 16 "Models and servers"
-text    ink.mute     1392,1131  388x25   clip1 glyphs 37 "Who runs the AI models, and who does each job."
-segment gold         1821,1117   14x0    w2 clip1 v
-segment gold         1830,1112    5x5    w2 clip1 v
-segment gold         1830,1117    5x5    r1 w2 clip1 ^
+text    ink.mute      365,1021  599x25   clip1 glyphs 58 "A name said wrong? Write it into names.txt there: name = how it sounds."
+fill    ground.2      340,1091 1540x163  r5 clip1
+stroke  rule          340,1091 1540x163  r5 w1 clip1
+text    gold          365,1111   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1141  476x1    clip1
+text    ink.hi        380,1151  112x28   clip1 glyphs 12 "Conversation"
+text    ink.mute      380,1179  447x25   clip1 glyphs 45 "Talking with named characters, and how their replies "
+text    ink.mute      380,1204  160x25   clip1 glyphs 16 "are kept in bounds."
+segment gold          809,1165   14x0    w2 clip1 v
+segment gold          818,1160    5x5    w2 clip1 v
+segment gold          818,1165    5x5    r1 w2 clip1 ^
+line    rule          871,1141  476x1    clip1
+text    ink.hi        886,1151   84x28   clip1 glyphs 9 "Interface"
+text    ink.mute      886,1179  422x25   clip1 glyphs 40 "How EldenNet looks in game: its chat box, and the "
+text    ink.mute      886,1204  219x25   clip1 glyphs 23 "words over people's heads."
+segment gold         1315,1165   14x0    w2 clip1 v
+segment gold         1324,1160    5x5    w2 clip1 v
+segment gold         1324,1165    5x5    r1 w2 clip1 ^
+line    rule         1377,1141  476x1    clip1
+text    ink.hi       1392,1151  169x28   clip1 glyphs 16 "Models and servers"
+text    ink.mute     1392,1179  388x25   clip1 glyphs 37 "Who runs the AI models, and who does each job."
+segment gold         1821,1165   14x0    w2 clip1 v
+segment gold         1830,1160    5x5    w2 clip1 v
+segment gold         1830,1165    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -319,4 +320,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 297 items, 10684 vertices, 33930 indices, 4 commands; check_draw_list: passes
+# 298 items, 10916 vertices, 34278 indices, 4 commands; check_draw_list: passes
