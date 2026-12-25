@@ -786,8 +786,9 @@ The Tarnished told you (their word only, not proof):
   hours of play: "What your last talk left you with, in your own words: "…"", then "Let it show as strongly as it truly
   takes you, even where it breaks your manner." (§2.4).
 - **What the two have talked through** (2026-12-25, WHY§1864): after the summary, "You two have already talked of these:
-  the old bell, eel weirs. Don't bring them up again yourself." At most the four newest titles of §12.7's list, without
-  those this talk has come back to, in the room the block has left within its cap. An unasked line has it too.
+  the old bell, eel weirs. Don't bring them up again yourself unless something new has come of them." At most the four
+  newest titles of §12.7's list, without those this talk has come back to, in the room the block has left within its
+  cap. An unasked line has it too.
 - **Another NPC's word and the others** (built 2026-12-22, WHY§1509, WHY§1513). A fourth group, "Others told you of the
   Tarnished (their word only, not proof):", holds the `heard` keepsakes about the Tarnished, within the 7. Then, under a
   header of its own, "[Others, as you remember them]", at most 4 lines on the NPCs that are near or that the turn's keys
@@ -2454,7 +2455,7 @@ since O181). Prompt and reply come to 4,360 tokens; the server's context is the 
 - *Since 2026-12-25 (WHY§1864):* and `{"talked": [record ids]}`, at most 12, the newest last: the encyclopedia's records
   that a question of the Tarnished's named, that the NPC holds a line on, and that a shown reply answered. Each talk
   writes the list of the talk before with its own added, so the last one's is the journey's. No job reads it; block 8
-  does (§4.3).
+  does (§4.3). A talk that a crash ended has neither: both then come from the newest talk before it that has them.
 - Validation (§3.6 step 6): a keepsake with `about = world` whose refs cite only such world `C` lines is dropped as "kept by the world model", and counted. Keepsakes about what was *said* (the Tarnished's claims, the NPC's own words) remain.
 - The memory prompt carries rule 7 (§3.4): "How things stand in the land is kept for {{ name }} elsewhere; keep what was said about it."
 
