@@ -62,6 +62,6 @@ state = "open"
 npc_lines = 2
 failures = 0
 prompt_has = [
-  "What has passed between you and this Tarnished is told above, and you remember no earlier talk with them.",
+  "You know of this Tarnished only what is told here, and you remember no earlier talk with them.",
 ]
 prompt_lacks = ["You have never spoken"]
