@@ -173,11 +173,11 @@ cmake --build build-cl
   loading screen, and the gate shuts after 5 s (WHY§1820).
 - **The soak** (DESIGN C1, C3; WHY§1824; a probe build): `launcher-eldennet-graceui-soak` plays the same two minutes
   round after round in the real DLL: a loading screen, a fight, a talk of two lines and the memory made of it, the menu
-  paged through, F11's view, and a browser that comes, reads eight pages and goes. After each round it reads what the
-  process holds (the heap in use, handles, threads, and the launcher's own from outside) and says so. In a full run it
-  has four rounds, some nine minutes, and is held to coarse limits, for lists that keep their last few hundred rows
-  still fill in the first hours. `EN_SOAK_ROUNDS=60` and more, by hand (`harness.py run launcher-eldennet-graceui-soak`),
-  hold the second half to 64 KB a round; `EN_SOAK_PARTS` (`menu`, or `storm,fight,talk`: everything the reader reads
+  paged through, F11's view, and a browser that comes, asks for every topic of every page and goes (one that never comes
+  fails the case). After each round it reads what the process holds (the heap in use, handles, threads, and the
+  launcher's own from outside) and says so. In a full run it has four rounds, some nine minutes, and is held to coarse
+  limits, for lists that keep their last few hundred rows still fill in the first hours. `EN_SOAK_ROUNDS=60` and
+  more, by hand (`harness.py run launcher-eldennet-graceui-soak`), hold the second half to 64 KB a round; `EN_SOAK_PARTS` (`menu`, or `storm,fight,talk`: everything the reader reads
   moved each five seconds, stutters, and a loading screen in mid-talk) and `EN_SOAK_KEYS` say which part a growth is of.
 - **A crowd at blows** (S13.4.c; a probe build): `launcher-eldennet-graceui-crowd` has twelve characters and the player
   strike one another four times a second for half a minute while a browser watches every topic of every page, the
