@@ -70,6 +70,9 @@ known topic fact s0 text lore.peoples.homelands.this_land
     The whole of this land, from sea to sea, is called the Lands Between.
 known topic fact s0 text lore.peoples.homelands.this_land#over_sea
     There are other lands over the sea, and whoever comes from them is an outlander here.
+known topic fact s0 text lore.peoples.sorcerers.joined
+    Great balls of stone faces drift about some ruins and lonely towers. They are slow, and cast sorceries from afar. A
+    hammer breaks them best.
 known topic fact s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text lore.places.caelid.rot_country#beasts

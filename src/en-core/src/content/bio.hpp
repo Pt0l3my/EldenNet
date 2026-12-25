@@ -51,6 +51,9 @@ inline constexpr std::array<Field, 2> kCompanion = {text("skills", 60), text("be
 inline constexpr Spec kPublicSpec{kPublic}, kPrivateSpec{kPrivate}, kTagsSpec{kTags}, kVoiceSpec{kVoice},
     kCompanionSpec{kCompanion};
 
+// `tics` of a voice that passed its schema.
+std::vector<Tic> read_tics(const toml::array& tics);
+
 // The shared fields of a file that passed its schema, into the record: the names, the tags and the belongings, the
 // register, the reply length, the address forms, the deflections and the voice; with the checks a schema cannot say
 // (honesty's first word, a tag's form, PL12's provenance on shipped content that is not a test's).

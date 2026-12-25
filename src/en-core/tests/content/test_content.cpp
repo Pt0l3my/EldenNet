@@ -265,7 +265,7 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
   CHECK(blind == std::vector<std::string>{"hyetta", "irina"});
   // The academy's people (tracks.md §13 and §21); the tortoise has no stages.
   CHECK(ids("sellen") == std::vector<std::string>{"in_the_cellar", "first_master", "true_body", "stone_given", "new_body",
-                                                   "at_the_library", "took_academy", "ruined"});
+                                                   "at_the_library", "took_academy", "ruined", "dead"});
   CHECK(ids("thops") == std::vector<std::string>{"in_the_church", "key_given", "dead"});
   // The Manor's people (tracks.md §14).
   CHECK(ids("rya") == std::vector<std::string>{"on_the_lake", "invited", "on_plateau", "at_home", "true_shape",
@@ -742,6 +742,63 @@ TEST_CASE("a persona met under a false name: a stage's own name holds until a la
   const std::string base = with(kWren, "forbid = [\"where the boats went\"]\n",
                                 "forbid = [\"where the boats went\"]\nname = \"Aldis\"\n");
   CHECK(has(errors_of(kIndex, base.c_str()), "stages[0].name: the base stage's is display_name_fallback"));
+}
+
+TEST_CASE("a stage's own self (StageSelf): how the persona looks and speaks from there on, kept by the later stages") {
+  const std::string text = with(kWren, "schema = 1\n", "schema = 1\nreply_words_max = 30\n") +
+                           "[stages.self]\nwhat_they_are = \"A heap of wet nets.\"\ncadence = \"In scraps.\"\n"
+                           "register = \"broken\"\nreply_words_max = 10\nopeners = []\ntics = []\n"
+                           "deflections = [\"Gone.\", \"Can't.\", \"No.\"]\n"
+                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n"
+                           "[[stages]]\nid = \"last\"\nwhen = \"runes >= 4\"\n[stages.self]\ncadence = \"Slow and whole.\"\n";
+  auto pack = load_content(pack_of(kIndex, text.c_str()));
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  using Lines = std::vector<std::string>;
+  // The first stage has the persona's own, and the prompt's record what the file holds.
+  CHECK(p.words_at(0) == 30);
+  CHECK(p.reg_at(0) == p.reg);
+  CHECK(p.openers_at(0) == p.openers);
+  CHECK(p.tics_at(0) == p.tics);
+  CHECK(p.deflections_at(0) == p.deflections);
+  CHECK(p.resolved(0).value("reply_words_max", 0) == 30);
+  // From the stage that sets them on, past one that sets nothing and one that sets another field.
+  for (std::size_t i : {1, 2, 3, 9}) {
+    CAPTURE(i);
+    CHECK(p.words_at(i) == 10);
+    CHECK(p.reg_at(i) == Register::Broken);
+    CHECK(p.openers_at(i).empty());  // an empty list says "none"
+    CHECK(p.tics_at(i).empty());
+    CHECK(p.deflections_at(i) == Lines{"Gone.", "Can't.", "No."});
+    const nlohmann::json r = p.resolved(i);
+    CHECK(r["public"]["what_they_are"] == "A heap of wet nets.");
+    CHECK(r["voice"]["cadence"] == (i < 3 ? "In scraps." : "Slow and whole."));
+    CHECK(r["voice"]["openers"].empty());
+    CHECK(r["register"] == "broken");
+    CHECK(r["reply_words_max"] == 10);
+    CHECK(r.dump().find("Can't.") == std::string::npos);  // the deflections are never in a prompt
+  }
+  CHECK(p.stages[1].shows);
+  CHECK_FALSE(p.stages[2].shows);
+  CHECK(p.stages[3].shows);  // never active on an Unknown `when`
+  // The player's own length and register stand everywhere but where the stage sets them.
+  Persona q = p;
+  q.layer.emplace();
+  q.layer->fields = {{"reply_words_max", 20}, {"register", "colloquial"}};
+  CHECK(q.resolved(0)["reply_words_max"] == 20);
+  CHECK(q.resolved(0)["register"] == "colloquial");
+  CHECK(q.resolved(1)["reply_words_max"] == 10);
+  CHECK(q.resolved(1)["register"] == "broken");
+  // The base stage's is the persona's own; the table is never empty, and holds the caps of the persona's fields.
+  const std::string base = with(kWren, "forbid = [\"where the boats went\"]\n",
+                                "forbid = [\"where the boats went\"]\n[stages.self]\nrole = \"a heap\"\n");
+  CHECK(has(errors_of(kIndex, base.c_str()), "stages[0].self: the base stage's is the persona's own"));
+  CHECK(has(errors_of(kIndex, (std::string(kWren) + "[stages.self]\n").c_str()), "stages[1].self: must set one of its fields"));
+  CHECK(has(errors_of(kIndex, (std::string(kWren) + "[stages.self]\nreply_words_max = 9\n").c_str()),
+            "stages[1].self.reply_words_max"));
+  CHECK(has(errors_of(kIndex, (std::string(kWren) + "[stages.self]\ndeflections = [\"No.\"]\n").c_str()),
+            "stages[1].self.deflections"));
+  CHECK(has(errors_of(kIndex, (std::string(kWren) + "[stages.self]\nseeks = [\"a net\"]\n").c_str()), "stages[1].self"));
 }
 
 TEST_CASE("the names a persona calls others by, and what one who doesn't know it sees, by stage") {

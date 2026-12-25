@@ -83,6 +83,11 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
   constexpr std::array<std::string_view, 9> kStageFacing = {"identity", "where",   "mood",          "gist",
                                                             "road",     "journey", "journey_title", "journey_fell",
                                                             "summary"};
+  // And what a stage makes of the persona itself (`[stages.self]`): in the prompt in the persona's own fields' stead.
+  constexpr std::array<std::string_view, 9> kSelfFacing = {
+      "self.what_they_are", "self.role",    "self.appearance", "self.personality", "self.claims",
+      "self.cadence",       "self.diction", "self.deflection", "self.tics"};
+  constexpr std::array<std::string_view, 4> kSelfNoQuotes = {"self.cadence", "self.diction", "self.deflection", "self.claims"};
   constexpr std::array<std::string_view, 5> kNoQuotes = {"voice.cadence", "voice.diction", "voice.deflection",
                                                          "private.claims", "instructions"};
   constexpr std::array<std::string_view, 7> kEffectFields = {"voice.cadence",      "voice.diction",  "voice.deflection",
@@ -155,6 +160,17 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
         };
         for (const std::string_view field : kStageFacing) {
           for (const std::string& t : texts_at((*rs)[i], field)) check(t, field);
+        }
+        for (const std::string_view field : kSelfFacing) {
+          for (const std::string& t : texts_at((*rs)[i], field)) check(t, field);
+        }
+        for (const std::string_view field : kSelfNoQuotes) {
+          for (const std::string& t : texts_at((*rs)[i], field)) {
+            if (!has_quote(t)) continue;
+            hard.push_back(ContentError{p.file, i < p.stages.size() ? p.stages[i].line : 0,
+                                        "stages[" + std::to_string(i) + "]." + std::string(field) +
+                                            ": a quoted sample line (PL5; NPC §3.3)"});
+          }
         }
         if (const auto in = (*rs)[i].find("where_in"); in != (*rs)[i].end()) {
           for (const nlohmann::json& w : *in) check(w.value("where", std::string()), "where_in");
@@ -241,12 +257,13 @@ void lint_identity_blocks(const ContentPack& pack, const DialoguePrompt& prompt,
                            "comes to about " + std::to_string(*tokens) + " tokens, past its cap of " + std::to_string(cap)};
         (strict ? errors : warnings).push_back(std::move(e));
       }
-      // Block 4, the voice, is never trimmed either (NPC §7.3): held to its cap as block 2 is, once (it has no stage).
-      if (i != 0) continue;
+      // Block 4, the voice, is never trimmed either (NPC §7.3): held to its cap as block 2 is, once, and again at each
+      // stage that sets a self of its own.
+      if (i != 0 && !p.stages[i].self) continue;
       const auto voice = prompt.block_tokens(c, Block::Voice);
       if (voice && *voice > kBlocks[kVoice].cap) {
-        ContentError e{p.file, 0,
-                       "voice: block 4 (the register, the voice fields and the instructions) comes to about " +
+        ContentError e{p.file, i == 0 ? 0 : p.stages[i].line,
+                       (i == 0 ? std::string() : at + ".self: ") + "voice: block 4 (the register, the voice fields and the instructions) comes to about " +
                            std::to_string(*voice) + " tokens, past its cap of " + std::to_string(kBlocks[kVoice].cap)};
         (strict ? errors : warnings).push_back(std::move(e));
       }

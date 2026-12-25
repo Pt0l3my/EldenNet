@@ -523,6 +523,27 @@ TEST_CASE("own lines: a stage's own greeting is the fallback from that stage on;
   CHECK(b.page->text == "A word, traveller.");
 }
 
+TEST_CASE("own lines: a reply is read by the stage's own length and sayings (StageSelf), kept by the later stages") {
+  Persona p;
+  p.id = "keeper_test";
+  p.display_name_fallback = "Keeper";
+  p.reply_words_max = 18;
+  p.tics = {Tic{"By the wick.", 2}};
+  p.stages.resize(3);
+  p.stages[1].self.emplace();
+  p.stages[1].self->reply_words_max = 10;
+  p.stages[1].self->tics.emplace();
+  const OwnReading own = own_reading(p, 0, "Keeper");
+  CHECK(own.words == 18);
+  CHECK(own.tics == std::vector<std::string>{"By the wick."});
+  for (std::size_t i : {1, 2}) {
+    const OwnReading r = own_reading(p, i, "Keeper");
+    CHECK(r.words == 10);
+    CHECK(r.tics.empty());
+    CHECK(r.tic_max.empty());
+  }
+}
+
 TEST_CASE("own lines: a prepared line lives 30 s; unshown, ring entry asks nothing more until a line shows") {
   Road r;
   r.dist = 15.0f;

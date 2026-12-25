@@ -64,7 +64,37 @@ constexpr std::array<Field, 10> kPersonaSeed = {
 constexpr Spec kPersonaSeedSpec{kPersonaSeed};
 constexpr std::array<Field, 2> kWhereIn = {required(region("region")), required(text("where", 20))};
 constexpr Spec kWhereInSpec{kWhereIn};
-constexpr std::array<Field, 33> kStage = {
+// `[stages.self]` (content.hpp's StageSelf): the persona's own fields that a stage may set anew, each held to its cap.
+constexpr std::array<Field, 13> kSelf = {
+    choice("register", kRegisters),
+    text("what_they_are", 30),
+    text("role", 20),
+    text("appearance", 40),
+    text("personality", 80),
+    text("claims", 80),
+    text("cadence", 60),
+    text("diction", 40),
+    text("deflection", 30),
+    words1(list("openers", 0, 4)),
+    tables("tics", 0, 3, &kTicSpec),
+    list("deflections", 3, 5, 20),
+    integer("reply_words_max", 10, 60),
+};
+constexpr Spec kSelfSpec{kSelf};
+// Where each of them stands in the record. The deflections are never in a prompt's.
+constexpr std::array<std::pair<std::string_view, std::string_view>, 12> kSelfAt = {{{"public", "what_they_are"},
+                                                                                    {"public", "role"},
+                                                                                    {"public", "appearance"},
+                                                                                    {"private", "personality"},
+                                                                                    {"private", "claims"},
+                                                                                    {"voice", "cadence"},
+                                                                                    {"voice", "diction"},
+                                                                                    {"voice", "deflection"},
+                                                                                    {"voice", "openers"},
+                                                                                    {"voice", "tics"},
+                                                                                    {"", "register"},
+                                                                                    {"", "reply_words_max"}}};
+constexpr std::array<Field, 34> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 200)),
     text("identity", 40),
@@ -114,6 +144,8 @@ constexpr std::array<Field, 33> kStage = {
     text("summary", 40),
     // What someone who doesn't know its name sees from this stage on, in the persona's own `seen_as`' stead.
     text("seen_as", 10),
+    // What it is, how it looks and how it speaks from this stage on, in the persona's own fields' stead.
+    table("self", &kSelfSpec),
 };
 constexpr Spec kStageSpec{kStage};
 constexpr Spec kAwarenessSpec{kAwareness};
@@ -444,10 +476,10 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     // A stage also shows when the NPC's knowledge file names it (stages_named, below; proposal 0006 §4.4).
     // `journey` and `journey_fell` too (S14.3.d): a stage whose line the Journey would show is never active on an
     // Unknown `when`.
-    constexpr std::array<std::string_view, 16> kShows = {"identity", "beckon", "gist",  "where",   "mood",
+    constexpr std::array<std::string_view, 17> kShows = {"identity", "beckon", "gist",  "where",   "mood",
                                                          "road",     "at",     "hears", "heard",   "short",
                                                          "journey",  "journey_fell", "seed", "summary", "seen_as",
-                                                         "name"};
+                                                         "name",     "self"};
     s.shows = std::any_of(kShows.begin(), kShows.end(), [&](std::string_view k) { return st.contains(k); }) ||
               (s.own_chat && s.chat == ChatMode::Allowed);
     if (i == 0) {
@@ -456,9 +488,19 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       if (st.contains("summary")) errors.add(file.path, s.line, at + ".summary: the base stage's is public.summary");
       if (st.contains("seen_as")) errors.add(file.path, s.line, at + ".seen_as: the base stage's is the persona's own");
       if (st.contains("name")) errors.add(file.path, s.line, at + ".name: the base stage's is display_name_fallback");
+      if (st.contains("self")) errors.add(file.path, s.line, at + ".self: the base stage's is the persona's own");
       for (const std::string_view k : {std::string_view("road"), std::string_view("at"), std::string_view("state")}) {
         if (!st.contains(k)) errors.add(file.path, s.line, at + "." + std::string(k) + ": the base stage must set it");
       }
+    }
+    if (const auto* me = st["self"].as_table()) {
+      if (me->empty()) errors.add(file.path, s.line, at + ".self: must set one of its fields");
+      s.self.emplace();
+      if (const auto v = (*me)["register"].value<std::string>()) s.self->reg = enum_of<Register>(*v, kRegisters, p.reg);
+      if (const auto v = (*me)["reply_words_max"].value<std::int64_t>()) s.self->reply_words_max = static_cast<std::uint8_t>(*v);
+      if (me->contains("deflections")) s.self->deflections = strings_at(*me, "deflections");
+      if (me->contains("openers")) s.self->openers = strings_at(*me, "openers");
+      if (const auto* tics = (*me)["tics"].as_array()) s.self->tics = bio::read_tics(*tics);
     }
     if (st.contains("beckon") != st.contains("beckon_src")) {
       errors.add(file.path, s.line, at + ".beckon: needs beckon_src, and beckon_src needs beckon");
@@ -673,6 +715,15 @@ nlohmann::json Persona::resolved(std::size_t active, bool with_layer, std::strin
       }
     }
     full["stage"] = std::move(stage);
+    // What a stage made of the persona itself (`[stages.self]`), each field from the latest stage that set it.
+    for (const auto& [table, key] : kSelfAt) {
+      for (std::size_t i = last; i > 0; --i) {
+        const auto me = (*rs)[i].find("self");
+        if (me == (*rs)[i].end() || !me->contains(std::string(key))) continue;
+        (table.empty() ? full : full[std::string(table)])[std::string(key)] = me->at(std::string(key));
+        break;
+      }
+    }
   }
   // ...then only the fields the dialogue prompt reads (kRecordFields), so nothing that is never rendered reaches the
   // renderer: the stages' `forbid` (eval-only, O36, O86), `when` and gate fields, the seed, the deflections, awareness.
@@ -714,10 +765,38 @@ const std::string& latest_text(const nlohmann::json& record, std::size_t active,
   }
   return own;
 }
+
+// The latest stage up to `active` whose `[stages.self]` sets `field`; `own` when none does.
+template <typename T>
+const T& latest_self(const std::vector<PersonaStage>& stages, std::size_t active, std::optional<T> StageSelf::*field,
+                     const T& own) noexcept {
+  for (std::size_t i = stages.empty() ? 0 : std::min(active, stages.size() - 1); i > 0; --i) {
+    if (stages[i].self && ((*stages[i].self).*field)) return *((*stages[i].self).*field);
+  }
+  return own;
+}
 }  // namespace
 
 const std::string& Persona::seen_as_at(std::size_t active) const {
   return latest_text(record, active, "seen_as", seen_as);
+}
+
+Register Persona::reg_at(std::size_t active) const noexcept { return latest_self(stages, active, &StageSelf::reg, reg); }
+
+std::uint8_t Persona::words_at(std::size_t active) const noexcept {
+  return latest_self(stages, active, &StageSelf::reply_words_max, reply_words_max);
+}
+
+const std::vector<std::string>& Persona::deflections_at(std::size_t active) const noexcept {
+  return latest_self(stages, active, &StageSelf::deflections, deflections);
+}
+
+const std::vector<std::string>& Persona::openers_at(std::size_t active) const noexcept {
+  return latest_self(stages, active, &StageSelf::openers, openers);
+}
+
+const std::vector<Tic>& Persona::tics_at(std::size_t active) const noexcept {
+  return latest_self(stages, active, &StageSelf::tics, tics);
 }
 
 std::vector<std::string> Persona::names() const {

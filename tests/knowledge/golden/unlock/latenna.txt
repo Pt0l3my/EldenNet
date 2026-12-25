@@ -138,6 +138,9 @@ known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
     at anything.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#cuckoos
     The academy's soldiers are called Cuckoos. In the war they answered to nobody for what they did in Liurnia.
+known topic fact s0 text lore.peoples.sorcerers.joined
+    Great balls of stone faces drift about some ruins and lonely towers. They are slow, and cast sorceries from afar. A
+    hammer breaks them best.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy

@@ -1155,7 +1155,7 @@ struct Conversation::Impl {
     const Persona& p = cast()->persona(conv->persona);
     r.stream = parts.sanitizer.open(SanitizeContext{self_names()});
     open_lint(r);
-    r.pager = parts.pager.open(PageContext{p.reply_words_max});
+    r.pager = parts.pager.open(PageContext{p.words_at(stage_of(conv->persona))});
     r.sentences_done = false;
     r.kept_any = false;
     r.recall_noted = false;
@@ -1168,10 +1168,11 @@ struct Conversation::Impl {
   // once a request's prompt is rendered, before any of its sentences.
   void open_lint(ReplyRun& r) {
     const Persona& p = cast()->persona(conv->persona);
+    const std::size_t stage = stage_of(conv->persona);
     const std::vector<std::string> self = self_names();
     std::vector<std::string> tics;
     std::vector<std::uint8_t> tic_max;
-    for (const Tic& t : p.tics) {
+    for (const Tic& t : p.tics_at(stage)) {
       tics.push_back(t.text);
       tic_max.push_back(t.max_per_conversation);
     }
@@ -1182,8 +1183,8 @@ struct Conversation::Impl {
     LintContext lc;
     lc.regeneration = r.regenerated;
     lc.safety = in->world.safety;
-    lc.archaic = p.reg == Register::ArchaicRegal;
-    lc.openers = p.openers;
+    lc.archaic = p.reg_at(stage) == Register::ArchaicRegal;
+    lc.openers = p.openers_at(stage);
     lc.tics = tics;
     lc.names = names;
     lc.tally = conv->tally;
@@ -1659,16 +1660,17 @@ struct Conversation::Impl {
     // The model's answer is withheld: what shows is the persona's own line (the calls' record reads it not shown).
     out->calls.push_back(CallNote{CallNote::What::Withheld, r.request, conv->id, r.id, {}, {}, {}});
     const Persona& p = cast()->persona(conv->persona);
-    if (p.deflections.empty()) {
+    const std::vector<std::string>& lines = p.deflections_at(stage_of(conv->persona));
+    if (lines.empty()) {
       failure(ToastClass::Provider, proto::ToastLevel::Error, kProviderFailed);
       return;
     }
     // The least recently used line in this session (DeflectionRing; the store keeps its order per journey, v0.3).
     auto ring = rings.find(conv->persona_id);
-    if (ring == rings.end()) ring = rings.emplace(conv->persona_id, DeflectionRing(p.deflections.size())).first;
-    if (ring->second.order().size() != p.deflections.size()) ring->second = DeflectionRing(p.deflections.size());
+    if (ring == rings.end()) ring = rings.emplace(conv->persona_id, DeflectionRing(lines.size())).first;
+    if (ring->second.order().size() != lines.size()) ring->second = DeflectionRing(lines.size());
     Sentence s;
-    s.text = p.deflections[ring->second.next().value_or(0) % p.deflections.size()];
+    s.text = lines[ring->second.next().value_or(0) % lines.size()];
     if (r.pager->push(std::move(s)) != Take::Over) r.kept_any = true;
     end_sentences(r);
   }

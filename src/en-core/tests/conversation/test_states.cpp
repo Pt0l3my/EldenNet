@@ -469,6 +469,31 @@ TEST_CASE("a failed render sends nothing and takes the failed request's path") {
   CHECK(r.of(Commit::Kind::PlayerSaid).size() == 1);
 }
 
+TEST_CASE("a stage's own self (StageSelf): its lines stand in for an answer, however many they are") {
+  Rig r(std::string(kWrenRecord) + "[[stages]]\nid = \"undone\"\nwhen = \"runes_held >= 1\"\n[stages.self]\n"
+                                   "reply_words_max = 10\ndeflections = [\"Gone.\", \"Can't.\", \"No.\", \"Lost.\"]\n");
+  r.knowledge.emplace().personas.resize(8);
+  r.remove(kKeeper);
+  r.add(character(kWren, 4100, 2.0f));
+  r.open_box();
+  const auto deflects = [&] {
+    r.say("Say the word.");
+    r.delta("BANNED word. ");
+    r.delta("BANNED again. ");
+    REQUIRE(r.page().has_value());
+    const std::string shown = r.page()->text;
+    r.wait(4000);
+    return shown;
+  };
+  CHECK(deflects() == "Not today.");  // her own, the file's first
+  for (Grounding& g : r.knowledge->personas) g.stage = 1;
+  // The stage's four, each once: the ring is laid anew when their number changes.
+  std::vector<std::string> four;
+  for (int i = 0; i < 4; ++i) four.push_back(deflects());
+  std::sort(four.begin(), four.end());
+  CHECK(four == std::vector<std::string>{"Can't.", "Gone.", "Lost.", "No."});
+}
+
 TEST_CASE("a hard lint hit regenerates once, then the persona deflects") {
   Rig r;
   r.open_box();
