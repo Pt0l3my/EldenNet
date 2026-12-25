@@ -144,6 +144,13 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#ailing
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
     The Witchbane Ruins stand in the west of the Weeping Peninsula, and the water lying about them is foul with poison.
+known topic rumour s0 text lore.places.weeping_peninsula.landmarks
+    The Tower of Return stands in the south-west of the Weeping Peninsula, and Godrick's soldiers keep watch there.
+known topic rumour s0 text lore.places.weeping_peninsula.landmarks#callu
+    The Callu Baptismal Church is a ruin just south of the Ailing Village, and rats have the run of it.
+known topic rumour s0 text lore.places.weeping_peninsula.landmarks#forest_ruins
+    In the middle of the Weeping Peninsula's northern woods lie old ruins where demi-humans live, with a queen of their
+    own.
 known topic rumour s0 text lore.things.arms.storied
     A few arms have a tale of their own: the sword of Castle Morne, made of a whole clan's blades; the headsman's sword
     of House Marais; one hewn from a ruin that fell out of the sky.
@@ -277,6 +284,8 @@ known topic fact s0 text lore.places.limgrave.east_woods#beasts
     Bears live in the Mistwood, and worse.
 known topic fact s0 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
+known topic fact s0 text lore.places.limgrave.east_woods#ruins
+    The Mistwood Ruins lie deep in the Mistwood, half swallowed by the trees.
 known topic fact s0 text lore.places.limgrave.church
     The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
 known topic fact s0 text lore.places.limgrave.church#anvil

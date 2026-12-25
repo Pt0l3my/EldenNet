@@ -105,4 +105,4 @@ block   = "self"
 when    = ["during('took_academy')"]
 spoiler = 0
 lexicon = ["Marika"]
-text    = "The academy's queen, whose hall this is, and Marika, whose Ring it was, are two women: Marika was never the academy's."
+text    = "The academy's queen, whose hall this is, and Marika, whose Ring it was, are two different women."

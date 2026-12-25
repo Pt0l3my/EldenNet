@@ -130,7 +130,7 @@ greet  = ["Tarnished. Well met.", "Tarnished. You have my thanks.", "Ah. Tarnish
 
 [[stages]]
 id = "bereaved"
-when = "passed('edgar.at_body')" # read in the scripts (en-0076; tracks.md §12)
+when = "flag('edgar.at_body')" # read in the scripts (en-0076; tracks.md §12)
 road = "You stand by your daughter's body at the roadside, sworn to be revenged for her."
 where = "by your daughter's body at the roadside, on the Weeping Peninsula"
 mood = "grief-stricken, cold"

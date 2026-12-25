@@ -153,6 +153,12 @@ bodies = [11100755]
 note = "his balcony at the Roundtable Hold"
 
 [[step]]
+alias = "fia.by_the_body"
+bodies = [11100741]
+likely = true
+note = "the Hold, by the dead hunter"
+
+[[step]]
 alias = "nepheli.at_hold"
 bodies = [11100780]
 note = "the Roundtable Hold, back from the storm castle"

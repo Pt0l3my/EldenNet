@@ -322,3 +322,58 @@ text    = "South of the Grand Lift of Dectus stands the Frenzy-Flaming Tower. A 
   topics  = ["church of inhibition", "church on the hill"]
   lexicon = ["Church", "Inhibition", "Frenzied", "Flame", "Village"]
   text    = "The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village."
+
+# B107: the ruins and towers of the lake country by name; what lies under them is not said.
+[[entry]]
+id      = "lore.places.liurnia.ruins"
+when    = ["true"]
+spoiler = 0
+topics  = ["ruins by the lake", "ruins in the lake", "ruins in the water", "sunken ruins", "drowned ruins", "ruins are those", "old ruins"]
+see     = ["lore.places.liurnia.shallows", "lore.places.liurnia.highways"]
+src     = ["lore-note:places.liurnia.ruins"]
+lexicon = ["Liurnia"]
+content = "base"
+drafted = "assisted"
+review  = "B107-ruins-and-towers-by-name"
+text    = "Old ruins stand in the shallows and along the shores of Liurnia's lake."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "laskyar"
+  topics  = ["laskyar ruins", "laskyar"]
+  lexicon = ["Laskyar", "Ruins"]
+  text    = "The Laskyar Ruins stand in the southern shallows of Liurnia's lake: pillars and broken halls with water about them."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "purified"
+  topics  = ["purified ruins"]
+  lexicon = ["Purified", "Ruins"]
+  text    = "The Purified Ruins stand near the east shore of Liurnia's lake, and soldiers hold them."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "kingsrealm"
+  topics  = ["kingsrealm ruins", "kingsrealm"]
+  lexicon = ["Kingsrealm", "Ruins", "Caria", "Manor"]
+  text    = "The Kingsrealm Ruins lie in the north-west of Liurnia, near the road to Caria Manor."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "converted"
+  topics  = ["converted tower"]
+  lexicon = ["Converted", "Tower"]
+  text    = "The Converted Tower stands past the marsh in the south-west of Liurnia, with its back wall broken down."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "fringe"
+  topics  = ["converted fringe tower", "fringe tower"]
+  lexicon = ["Converted", "Fringe", "Tower"]
+  text    = "The Converted Fringe Tower stands at the edge of the cliffs in the far north-east of Liurnia."
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "lookout"
+  topics  = ["lookout tower", "highway lookout tower", "watchtower"]
+  text    = "A lookout tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and strikes at whoever comes near."

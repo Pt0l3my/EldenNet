@@ -136,7 +136,7 @@ text    = "D is the name of the man in gold and silver armour: a strict and earn
   [[entry.part]]
   id      = "killed"
   called  = "D"
-  when    = ["reached('roundtable') && passed('fia.left_hold')"]
+  when    = ["reached('roundtable') && passed('d.dead')"]
   spoiler = 2
   topics  = ["murder", "killed here", "died here", "found dead"]
   text    = "D has been found dead in the Roundtable Hold, where no blood may be shed."

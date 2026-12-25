@@ -5,6 +5,7 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-25 `pilot_late` fnv1a64:6eba8b79949014c6: the next five lines' change and B107's ruins together.
 - 2026-12-25 `pilot_start` fnv1a64:0cc2bcb5c9a0be10: the ready-made openers and sayings leave block 4, where "may" became
   nearly every reply (the owner's report on the prompts). Block 11 lends one opener on one turn in five and one saying on
   one in eight, by the talk and the turn, and else says "Begin with the matter itself." Block 5 no longer offers a
@@ -24,6 +25,8 @@ golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines 
 - 2026-12-25 `long_talk` fnv1a64:154cfbf28a13eceb: the same.
 - 2026-12-25 `crowded_regen` fnv1a64:136bcf673158c3e0: the same.
 - 2026-12-25 `over_cap` fnv1a64:90bbf59f7de4ce98: the same.
+- 2026-12-25 `pilot_late` fnv1a64:f47c0b5bfd121b9f: asked about the Mistwood, Kalé also has its ruins (Lore's sheet B107). 23
+  tokens more.
 - 2026-12-24 `pilot_late` fnv1a64:97dad485815b232b: Kalé always knows what is not for sale at his fire (Lore's sheet B94).
 - 2026-12-24 `pilot_middle` fnv1a64:1350df72e9d5315d: Kalé always knows what is not for sale at his fire (Lore's sheet B94).
 - 2026-12-24 `pilot_start` fnv1a64:0d19d83e7c3393e8: Kalé always knows what is not for sale at his fire (Lore's sheet B94).
