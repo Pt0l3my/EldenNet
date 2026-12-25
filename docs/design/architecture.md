@@ -256,6 +256,13 @@ The C++ runtime also runs code at detach, outside that branch: the destructors o
 duration. So the DLL holds none with a non-trivial destructor: its long-lived state is made at boot and never destroyed,
 and clang's `-Wexit-time-destructors`, an error in every module the DLL links, keeps such objects out (§10.1).
 
+Nor is the runtime itself called as the process ends (since 2026-12-25, WHY§1906). Windows stops every other thread where
+it stands before it tells the DLLs, and the runtime then closes its files: one that a stopped thread was just opening is
+half made, and the runtime ends the process as if it had crashed (0xC0000409), which the launcher would tell the player.
+So the loader enters the DLL through `en_dll_entry` (en-gal's `src/sys/entry.cpp`, linked with `/ENTRY`), which returns
+at once for a detach with a `reserved` that is not null, and calls the runtime's own entry for everything else. Data must
+therefore be written when it is made, and never left to a stream that the end would flush, as R14 asks anyway.
+
 ---
 
 ## 2. Modules
@@ -2542,7 +2549,7 @@ health); a later anti-cheat hit in a snapshot is L1 with its banner, for the ses
 | R11 Idle while loading | Replay of a recorded loading screen: read counters show the lifecycle subset only |
 | R12 GraceUI's functions are GraceUI's; EldenNet's own hooks are few and approved (GraceUI G15; O65) | In v1 EldenNet links no hook library and installs no hook: the third-party check refuses MinHook, Detours and every other known hook library in EldenNet's project by name (§12.1), the `licence-files` stage fails on any MinHook source, and the release job reads `eldennet.dll`'s import table and symbols for a hook library (`MH_*`, a detours library) and fails on one (GraceUI invariant 16). Once a first hook of EldenNet's own is approved (O65), its one library is allowed in `en-gal`'s `hooks` alone, behind the `hooks` option: the check then names that library as the one exception, and a CI check compares every hook target in the source with GraceUI's published list (GraceUI D102) and fails on a match. The process's overlay and input hooks are GraceUI's, in `graceui.dll`'s `grace-host`, installed once (`std::call_once`) with no uninstall API: it never unhooks or unloads while the game runs (O25), and GraceUI's own checks ban MinHook's disable, remove and uninitialise calls (GraceUI §2.2). EldenNet's own hooks follow the same rules: installed once, after `connect` has answered, chained, never removed. S0-E checks GraceUI's in both load orders, on GraceUI's 0.1 Host |
 | R13 Sanitised, capped strings | `UiModel` accepts only `SafeText`, whose constructor runs the sanitizer and the byte cap. Seeded property tests of our own (C7) |
-| R14 Nothing at detach | CI grep: the `DLL_PROCESS_DETACH` path is empty, and clang's `-Wexit-time-destructors`, an error, keeps destructors out of detach (§1.7). One DB request = one transaction. Hard-kill tests during a reply |
+| R14 Nothing at detach | CI grep: the `DLL_PROCESS_DETACH` path is empty, and clang's `-Wexit-time-destructors`, an error, keeps destructors out of detach (§1.7). The DLL is linked through `en_dll_entry` (`dll_checks.py`), and `launcher-exit-busy-files` closes six games while a thread opens files without a pause. One DB request = one transaction. Hard-kill tests during a reply |
 | R15 Abort-class failures designed out | The caps in §10.2, each with a test. Destructors never throw (a throw out of one ends the process): `bugprone-exception-escape` checks every destructor in the project |
 | R16 Single instance | §1.6; a double-load row in the compatibility matrix |
 

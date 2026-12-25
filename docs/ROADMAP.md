@@ -1830,6 +1830,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     registers no game task, so C3 measures the reader and the overlay.
     Later (2026-12-24, engine ebd92195, WHY§1820, WHY§1821): the forced fail-closed launches are done in the stand-in game, 23
     of them, and with them C2's banner for an unknown build. Left: the three routes and the ten hours in the real game.
+    Later (2026-12-25, WHY§1906): a game closed while a thread of a DLL's opens a file no longer ends as a crash; the
+    stand-in game closes six so in every run (engine 5259379e).
 - b The read-group self-tests, the matrix's v0.1 rows (with S0's third-party rows not yet run), and the patch drill if the JP build's layout is ready
   - refs: ARCH§12.4, O91
 - c Every CI stage but the eval (from v0.2) gating, and signed builds for testers

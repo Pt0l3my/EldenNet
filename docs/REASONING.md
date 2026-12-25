@@ -1879,6 +1879,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1903 | 2026-12-25 | The log says whether the words over a head moved | METHOD | `#overlay` `#testing` `#log` |
 | 1904 | 2026-12-25 | The logs' archive is written by EldenNet itself, and the browser gets it from memory | FACT, DECIDED | `#logs` `#graceui` `#licences` |
 | 1905 | 2026-12-25 | Every stop of every page is within reach of a pad; the check for it is not yet safe to run each time | FACT, METHOD | `#graceui` `#pages` `#tests` |
+| 1906 | 2026-12-25 | A game closed while a thread opens a file could end as a crash: the C++ runtime is left alone at the process's end | FACT, DECIDED | `#engine` `#launcher` `#graceui` `#tests` |
 
 ## Entries
 
@@ -26366,3 +26367,20 @@ ARCH §8.4
   copy's stops still point into the pages of the view it was copied from, which is gone. The game copies no view, so the
   menu is not touched. Told to GraceUI on the same day.
 - (METHOD) So it is run by hand for now, and joins the pages' own tests with the GraceUI that mends it.
+
+### 1906. A game closed while a thread opens a file could end as a crash: the C++ runtime is left alone at the process's end
+
+`2026-12-25` · FACT, DECIDED · `#engine` `#launcher` `#graceui` `#tests` · refs: ARCH§1.7, R14, S10.3.a
+
+- (FACT) In the full check of engine e0e1154c, one game in some hundreds, closed as usual, ended with 0xC0000409. The
+  address is the static runtime's `_invoke_watson`, on the game's main thread, after everything else. As a process ends,
+  Windows stops the other threads where they stand; the runtime then closes its files at the DLL's detach, meets one
+  that a stopped thread was just opening through `std::ofstream`, and takes it for a fault of ours.
+- (FACT) Shown on purpose: with a thread that opens files without a pause, 40 of 60 games ended so; with the runtime not
+  called at the process's end, none of 60. An empty detach branch (R14) isn't enough: the runtime's own code runs behind
+  it.
+- (FACT) Only our test DLL met it. eldennet.dll opens no file through the runtime, only through Win32. GraceUI's DLL
+  does, on threads that live with the game, so a player could meet it there; told to GraceUI with the proof and the
+  mend.
+- (DECIDED) Both of our DLLs are entered through `en_dll_entry`, which returns at once as the process ends, so that a
+  later slip, or a library's, can't bring it back.
