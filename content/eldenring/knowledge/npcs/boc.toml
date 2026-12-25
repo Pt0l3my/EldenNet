@@ -53,7 +53,7 @@ text    = "You went back to the cave for your things and were beaten for it. You
 [[segment]]
 id      = "service"
 block   = "self"
-when    = ["since('attendant')"]
+when    = ["since('attendant') && !since('at_queens_door')"]
 spoiler = 1
 text    = "The Tarnished won your things back, and you have taken service with them as a seamster. You set up wherever they stop to rest, and are glad of the work."
 
@@ -72,3 +72,11 @@ block   = "self"
 when    = ["during('told_beautiful')"]  # P25 §7: his ends exclude one another
 spoiler = 3
 text    = "This Tarnished has told you that you are beautiful as you are. You have put away the thought of being made anew, and serve on gladly."
+
+# Another of his ends (level 3; A4): his wish heard, and nothing come of it.
+[[segment]]
+id      = "at_queens_door"
+block   = "self"
+when    = ["during('at_queens_door')"]
+spoiler = 3
+text    = "You have told this Tarnished that you wish to be made anew, and nothing came of it. So you have gone to the academy's queen by yourself."

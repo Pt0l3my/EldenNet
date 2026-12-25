@@ -151,13 +151,14 @@ TEST_CASE("Boc, a draft (S14.1.b): his persona loads with the shipped content, b
   CHECK(boc->display_name_fallback == "Boc");
   CHECK(boc->title == "the Seamster");  // O196: his title, kept apart from his name
   CHECK(boc->reg == Register::Colloquial);
-  // His track (S14.1.c): the base stage, then the beating, his service and the three later steps.
-  REQUIRE(boc->stages.size() == 6);
+  // His track (S14.1.c): the base stage, then the beating, his service and the four later steps (the last by A4).
+  REQUIRE(boc->stages.size() == 7);
   CHECK(boc->stages[0].when == "true");
   CHECK(boc->state_at(0) == Conscious::Awake);
   std::vector<std::string> ids;
   for (const PersonaStage& st : boc->stages) ids.push_back(st.id);
-  CHECK(ids == std::vector<std::string>{"hiding", "collapsed", "attendant", "gold_needle", "told_beautiful", "reborn"});
+  CHECK(ids == std::vector<std::string>{"hiding", "collapsed", "attendant", "gold_needle", "told_beautiful", "reborn",
+                                        "at_queens_door"});
   CHECK(boc->state_at(1) == Conscious::Unknown);  // whether he can talk in the cave is owed (NPC §3.6)
   CHECK(boc->state_at(2) == Conscious::Awake);    // and his service sets it again
   for (std::size_t i = 1; i < boc->stages.size(); ++i) CHECK_MESSAGE(boc->stages[i].shows, boc->stages[i].id);
@@ -251,7 +252,8 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
   CHECK(ids("gostoc") == std::vector<std::string>{"at_the_gate", "caught", "trading", "lord_dead", "new_court"});
   CHECK(ids("kenneth_haight") == std::vector<std::string>{"atop_the_ruin", "fort_retaken", "at_fort", "new_court"});
   CHECK(ids("irina") == std::vector<std::string>{"by_the_road", "letter_taken"});
-  CHECK(ids("edgar") == std::vector<std::string>{"at_his_post", "letter_read", "released", "bereaved"});
+  CHECK(ids("edgar") == std::vector<std::string>{"at_his_post", "letter_read", "released", "bereaved", "revenger",
+                                                  "dead"});
   CHECK(ids("hyetta") == std::vector<std::string>{"by_the_cliffs", "following", "told", "another_fruit", "at_the_door",
                                                    "maiden"});
   // The two who cannot see, and no other.
@@ -263,7 +265,7 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
   CHECK(blind == std::vector<std::string>{"hyetta", "irina"});
   // The academy's people (tracks.md §13 and §21); the tortoise has no stages.
   CHECK(ids("sellen") == std::vector<std::string>{"in_the_cellar", "first_master", "true_body", "stone_given", "new_body",
-                                                   "took_academy", "ruined"});
+                                                   "at_the_library", "took_academy", "ruined"});
   CHECK(ids("thops") == std::vector<std::string>{"in_the_church", "key_given", "dead"});
   // The Manor's people (tracks.md §14).
   CHECK(ids("rya") == std::vector<std::string>{"on_the_lake", "invited", "on_plateau", "at_home", "true_shape",
@@ -271,7 +273,7 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
   CHECK(ids("diallos") == std::vector<std::string>{"at_the_hold", "found_her", "learned", "joined", "jar_keeper",
                                                     "dying", "dead"});
   CHECK(ids("bernahl") == std::vector<std::string>{"in_the_shack", "at_manor", "hunt_offered", "hunt_done",
-                                                    "lord_fallen"});
+                                                    "lord_fallen", "invades", "dead"});
   // The lake's cook and the rot country's two (tracks.md §15).
   CHECK(ids("boggart") == std::vector<std::string>{"in_the_shack", "prawn_seller", "at_moat", "dying"});
   CHECK(ids("gowry") == std::vector<std::string>{"in_the_shack", "needle_mended", "girl_healed", "back_trading",

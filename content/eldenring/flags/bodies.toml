@@ -148,6 +148,16 @@ clear = [11109279]
 note = "the Roundtable Hold, her third place"
 
 [[step]]
+alias = "rogier.at_hold"
+bodies = [11100755]
+note = "his balcony at the Roundtable Hold"
+
+[[step]]
+alias = "nepheli.at_hold"
+bodies = [11100780]
+note = "the Roundtable Hold, back from the storm castle"
+
+[[step]]
 alias = "nepheli.at_village"
 bodies = [1034420700]
 clear = [1035422160]

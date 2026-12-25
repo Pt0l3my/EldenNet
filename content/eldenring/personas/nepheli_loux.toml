@@ -113,16 +113,16 @@ journey = "She was met in the storm castle, a warrior come to bring down its lor
 
 [[stages]]
 id = "hold_after_castle"
-when = "world('castle_fallen')"     # the castle lord's fall serves (tracks.md §11)
+when = "passed('nepheli.at_hold')"  # after the castle lord's fall, or by the preceptor's draught (y1.118)
 # eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q2), never rendered
 forbid = ["how things stand at last between her and her foster-father", "what seat she comes to hold"]
 at = "roundtable"
-road = "You are back at the Roundtable Hold now that the storm castle's lord is dead, and bound for the lake country next."
+road = "You are back at the Roundtable Hold from the storm castle, and bound for the lake country next."
 where = "at the Roundtable Hold"
 fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "steady, restless"
 journey_title = "At the Hold"                    # true of a first meeting here (P13)
-journey = "With the castle's lord dead she was met in the Roundtable Hold, a warrior."
+journey = "She was met in the Roundtable Hold, a warrior back from the storm castle."
 
 [[stages]]
 id = "village"

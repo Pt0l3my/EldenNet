@@ -65,7 +65,7 @@ failures = 0
 regenerations = 0
 deflections = 0
 prompt_has = [
-  "to free your body from its gaol. The Hold's truce binds you too.",
+  "in a gaol under the capital, you wait for this Tarnished to free it. The Hold's truce binds you.",
   "the one the whole world shrinks from, and count them worth a word after all",
 ]
 

@@ -445,6 +445,7 @@ talk_code = 224                           # metadata only; never used to resolve
 npc_params = [
   { param = 46040000, form = "default", expect_name_id = 122400, verified = true },
   { param = 46040020, form = "default", expect_name_id = 122400, verified = true },
+  { param = 46040120, form = "default", expect_name_id = 122401, verified = true, from_stage = "in_service" },
   { param = 46040220, form = "default", expect_name_id = 122401, verified = true },
 ]
 enabled = true

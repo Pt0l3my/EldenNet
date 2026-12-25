@@ -181,6 +181,17 @@ journey_title = "A new body"
 journey = "She lived again in a puppet's body, in a hidden cellar behind the royal manor of the lake country."
 
 [[stages]]
+id = "at_the_library"
+when = "flag('sellen.at_library')"    # A4 (Quarry, y1.117): the queen fallen, and nobody chosen yet
+at = "raya_lucaria"
+road = "You have come back to the academy in your new body. A hunter bars your way at its great library, and only one of you will leave."
+where = "at the academy's great library, in Raya Lucaria"
+mood = "impatient, resolved"
+journey_on = "event"
+journey_title = "At the library"
+journey = "She came back to the academy, and at its great library a hunter stood in her way."
+
+[[stages]]
 id = "took_academy"
 when = "passed('sellen.took_academy')" # read in the scripts (en-0076; tracks.md §13): the Tarnished fought for her
 at = "raya_lucaria"
