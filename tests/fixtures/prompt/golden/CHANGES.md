@@ -5,6 +5,8 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-25 `pilot_late` fnv1a64:f47c0b5bfd121b9f: asked about the Mistwood, Kalé also has its ruins (Lore's sheet B107). 23
+  tokens more.
 - 2026-12-24 `pilot_late` fnv1a64:97dad485815b232b: Kalé always knows what is not for sale at his fire (Lore's sheet B94).
 - 2026-12-24 `pilot_middle` fnv1a64:1350df72e9d5315d: Kalé always knows what is not for sale at his fire (Lore's sheet B94).
 - 2026-12-24 `pilot_start` fnv1a64:0d19d83e7c3393e8: Kalé always knows what is not for sale at his fire (Lore's sheet B94).

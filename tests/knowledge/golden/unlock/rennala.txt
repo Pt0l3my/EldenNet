@@ -192,6 +192,21 @@ known topic rumour s0 text lore.places.liurnia.frenzy_tower#village
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 known topic rumour s0 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
+known topic rumour s0 text lore.places.liurnia.ruins
+    Old ruins stand in the shallows and along the shores of Liurnia's lake.
+known topic rumour s0 text lore.places.liurnia.ruins#laskyar
+    The Laskyar Ruins stand in the southern shallows of Liurnia's lake: pillars and broken halls with water about them.
+known topic rumour s0 text lore.places.liurnia.ruins#purified
+    The Purified Ruins stand near the east shore of Liurnia's lake, and soldiers hold them.
+known topic rumour s0 text lore.places.liurnia.ruins#kingsrealm
+    The Kingsrealm Ruins lie in the north-west of Liurnia, near the road to Caria Manor.
+known topic rumour s0 text lore.places.liurnia.ruins#converted
+    The Converted Tower stands past the marsh in the south-west of Liurnia, with its back wall broken down.
+known topic rumour s0 text lore.places.liurnia.ruins#fringe
+    The Converted Fringe Tower stands at the edge of the cliffs in the far north-east of Liurnia.
+known topic rumour s0 text lore.places.liurnia.ruins#lookout
+    A lookout tower stands on the cliffs above the road east of Liurnia's lake. A sorcerer sits at the top and strikes
+    at whoever comes near.
 known topic rumour s0 text lore.powers.gods.outer
     There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship
     them.

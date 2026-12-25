@@ -375,7 +375,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     // Sheet B104: the everyday things that fifty more questions asked for.
     const bool b104 = e.id == "lore.figures.road.borealis" || e.id == "lore.things.crafts.thrown" ||
                       e.id == "lore.things.crafts.tailoring";
-    const char* sheet = b104  ? "B104-what-else-one-asks"
+    // Sheet B107: the ruins and towers that the map names.
+    const bool b107 = e.id == "lore.places.liurnia.ruins" || e.id == "lore.places.weeping_peninsula.landmarks";
+    const char* sheet = b107  ? "B107-ruins-and-towers-by-name"
+                        : b104 ? "B104-what-else-one-asks"
                         : b103 ? "B103-things-nobody-could-name"
                         : b99 ? "B99-what-else-walks-the-land"
                         : b75 ? "B75-the-middle-hours"
@@ -537,13 +540,14 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.liurnia.church_of_vows", "lore.places.liurnia.albinauric_village",
                    "lore.places.liurnia.jarburg", "lore.places.liurnia.academy_ways",
                    "lore.places.liurnia.three_sisters",
-                   "lore.places.liurnia.frenzy_tower",
+                   "lore.places.liurnia.frenzy_tower", "lore.places.liurnia.ruins",
                    "lore.places.mountaintops.snows",
                    "lore.places.mountaintops.hidden_field", "lore.places.raya_lucaria.academy",
                    "lore.places.roundtable.hold", "lore.places.roundtable.company", "lore.places.stormhill.hill",
                    "lore.places.stormhill.tower", "lore.places.stormveil.within", "lore.places.underground.rivers",
                    "lore.places.underground.blood_palace", "lore.places.volcano_manor.house",
-                   "lore.places.weeping_peninsula.headland", "lore.powers.blood.mother", "lore.powers.blood.blades",
+                   "lore.places.weeping_peninsula.headland", "lore.places.weeping_peninsula.landmarks",
+                   "lore.powers.blood.mother", "lore.powers.blood.blades",
                    "lore.powers.crucible.knights",
                    "lore.powers.death.deathroot", "lore.powers.death.sealed",
                    "lore.powers.dragons.communion", "lore.powers.dragons.ancient",

@@ -193,6 +193,11 @@ known topic fact s0 text lore.places.mountaintops.snows#castle
 known topic fact s0 text lore.places.mountaintops.snows#zamor
     From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
     hold it yet.
+known topic fact s0 text lore.places.mountaintops.snows#garrison
+    The Guardians' Garrison stands high on the Mountaintops, on the way to the Forge of the Giants, and fire monks hold
+    it.
+known topic fact s0 text lore.places.mountaintops.snows#stargazers
+    The Stargazers' Ruins stand in the middle of the Mountaintops, on high ground that is reached over bridges.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith

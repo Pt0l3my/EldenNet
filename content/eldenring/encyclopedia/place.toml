@@ -426,8 +426,8 @@ regions = ["liurnia"]
 entries = ["lore.places.liurnia.shallows"]
 see = [
   "beast.beasts_of_shore_and_marsh", "place.stormveil_castle", "place.liurnia_of_the_lakes",
-  "place.ways_to_the_academy", "material.blood_roses", "material.crystal_buds", "material.fireflies",
-  "person.boggart", "beast.smarag",
+  "place.ways_to_the_academy", "material.blood_roses", "material.crystal_buds", "material.fireflies", "person.boggart",
+  "beast.smarag", "place.ruins_of_liurnia",
 ]
 opens = "start"
 
@@ -440,7 +440,7 @@ regions = ["liurnia"]
 entries = ["lore.places.liurnia.highways"]
 see = [
   "place.stormveil_castle", "place.liurnia_of_the_lakes", "place.caria_manor", "place.grand_lift_of_dectus",
-  "place.church_of_vows",
+  "place.church_of_vows", "place.ruins_of_liurnia",
 ]
 opens = "start"
 
@@ -638,7 +638,10 @@ title = "The Weeping Peninsula"
 themes = ["nature", "travel"]
 regions = ["weeping_peninsula"]
 entries = ["lore.places.weeping_peninsula.headland"]
-see = ["people.misbegotten", "place.roads_of_limgrave", "person.edgar", "person.irina", "place.limgrave"]
+see = [
+  "people.misbegotten", "place.roads_of_limgrave", "person.edgar", "person.irina", "place.limgrave",
+  "place.ruins_of_the_peninsula",
+]
 opens = "start"
 
 [[record]]
@@ -648,4 +651,24 @@ title = "The Lands Between"
 themes = ["travel"]
 entries = ["lore.peoples.homelands.this_land"]
 see = ["people.land_of_reeds", "people.badlands", "people.eochaid"]
+opens = "start"
+
+[[record]]
+id = "place.ruins_of_liurnia"
+kind = "place"
+title = "The ruins about the lake"
+themes = ["travel"]
+regions = ["liurnia"]
+entries = ["lore.places.liurnia.ruins"]
+see = ["place.lake_of_liurnia", "place.highways_of_liurnia"]
+opens = "start"
+
+[[record]]
+id = "place.ruins_of_the_peninsula"
+kind = "place"
+title = "Ruins of the peninsula"
+themes = ["travel"]
+regions = ["weeping_peninsula"]
+entries = ["lore.places.weeping_peninsula.landmarks"]
+see = ["place.weeping_peninsula"]
 opens = "start"
