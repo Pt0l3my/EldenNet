@@ -166,7 +166,7 @@ SquareCheck check_square(MapId map, const std::vector<Loaded>& pieces, const std
   // Along the borders between two small tiles, each with its own pieces alone.
   std::vector<Ground> tiles;
   const auto tile = [&](int column, int row) -> const Ground& {
-    return tiles[static_cast<std::size_t>(row * side + column)];
+    return tiles[static_cast<std::size_t>(row) * static_cast<std::size_t>(side) + static_cast<std::size_t>(column)];
   };
   out.full = all.full() || behind.full();
   for (int row = 0; row < side; ++row) {

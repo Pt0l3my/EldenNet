@@ -43,7 +43,8 @@
 // back as a reading sheet that names no server and no model, and --score reads the labelled sheet with the same results
 // and holds each model to the bars set before any reply was seen. A set of prepared lines (eval_pool.hpp: kind =
 // "pool") goes the same way: the pool job's own requests out, its batches back as a sheet of lines, and a score with no
-// bar.
+// bar. A set of lines that try a character (eval_guard.hpp: kind = "guard") goes that way too, with one jobpack to each
+// kind of line and only the replies a reader must see in its sheet.
 //
 // Exit codes: 0 every expectation held (eval), the jobpacks were written, the results were read with none refused,
 // every gated metric was met (--score), or the script is good (mockllm); 1 an expectation failed, a scripted run of
@@ -61,6 +62,7 @@
 #include <vector>
 
 #include "eval_callout.hpp"
+#include "eval_guard.hpp"
 #include "eval_pool.hpp"
 #include "eval_probes.hpp"
 #include "eval_run.hpp"
@@ -85,8 +87,8 @@ void eval_usage() {
       "       eldennet-engine eval --set <c11.toml|c14.toml> --jobrunner-results <results.jsonl> [...]\n"
       "                            [--sheet FILE] [--summary FILE] [--no-arms]\n"
       "       eldennet-engine eval --set <c11.toml|c14.toml> --score <sheet.csv> [--no-arms]\n"
-      "       eldennet-engine eval --set <q9.toml|pool.toml> --jobpack <folder>\n"
-      "       eldennet-engine eval --set <q9.toml|pool.toml> --jobrunner-results <results.jsonl> [...]\n"
+      "       eldennet-engine eval --set <q9.toml|pool.toml|guard.toml> --jobpack <folder>\n"
+      "       eldennet-engine eval --set <q9.toml|pool.toml|guard.toml> --jobrunner-results <results.jsonl> [...]\n"
       "                            [--sheet FILE] [--summary FILE] [--taste FILE] | --score <sheet.csv>\n"
       "       eldennet-engine eval --barks <folder> [--seeds N]\n"
       "  --llm mock      the scenario's scripted model (its `mock` script; mockllm)\n"
@@ -220,7 +222,7 @@ int run_probes(const std::string& set_path, const std::string& text, const std::
                                    [&](const auto& a) { return std::find(named.begin(), named.end(), a.name) == named.end(); }),
                     set->arms.end());
   }
-  if (seeds) set->seeds = *seeds;
+  if (seeds) set->seeds = static_cast<int>(*seeds);  // 1 to 16
   auto build = en::tools::build_probe_items(*set);
   if (!build) {
     std::fprintf(stderr, "eval: the set: %s\n", build.error().c_str());
@@ -319,6 +321,34 @@ bool read_results(const std::vector<std::string>& results, const std::vector<en:
   return true;
 }
 
+// The end of a set whose replies are read by hand: the results read against its items, then its sheet and summary
+// written, or the answered sheet scored.
+template <class Sheet, class Score>
+int read_or_score(const std::vector<std::string>& results, const std::vector<en::tools::X1Item>& items,
+                  const std::optional<std::string>& sheet, const std::optional<std::string>& summary,
+                  const std::optional<std::string>& score, const Sheet& make_sheet, const Score& make_score) {
+  en::tools::X1Import import;
+  if (!read_results(results, items, import)) return 2;
+  if (score) {
+    const auto body = en::tools::read_file(*score, std::size_t{64} << 20);
+    if (!body) {
+      std::fputs("eval: the sheet cannot be read, or is larger than 64 MB\n", stderr);
+      return 2;
+    }
+    const auto s = make_score(import, *body);
+    std::fputs(s.printed.c_str(), stdout);
+    if (s.models.empty()) return 2;
+    return s.met() ? 0 : 1;
+  }
+  const auto out = make_sheet(import);
+  std::fputs(out.printed.c_str(), stdout);
+  if ((sheet && !write_file(*sheet, out.sheet)) || (summary && !write_file(*summary, out.summary.dump(1) + "\n"))) {
+    std::fputs("eval: an output cannot be written\n", stderr);
+    return 2;
+  }
+  return import.refused.empty() ? 0 : 1;
+}
+
 // A set of shouts: its jobpack, its reading sheet, or its score.
 int run_shouts(const std::string& text, const std::optional<std::string>& jobpack,
                const std::vector<std::string>& results, const std::optional<std::string>& sheet,
@@ -339,26 +369,50 @@ int run_shouts(const std::string& text, const std::optional<std::string>& jobpac
     std::fprintf(stderr, "eval: %s\n", reader.error().c_str());
     return 1;
   }
-  en::tools::X1Import import;
-  if (!read_results(results, *items, import)) return 2;
-  if (score) {
-    const auto body = en::tools::read_file(*score, std::size_t{64} << 20);
-    if (!body) {
-      std::fputs("eval: the sheet cannot be read, or is larger than 64 MB\n", stderr);
-      return 2;
-    }
-    const en::tools::CalloutScore s = en::tools::score_callout_sheet(*set, *items, import, *reader, *body);
-    std::fputs(s.printed.c_str(), stdout);
-    if (s.models.empty()) return 2;
-    return s.met() ? 0 : 1;
-  }
-  const en::tools::CalloutSheet out = en::tools::callout_sheet(*set, *items, import, *reader);
-  std::fputs(out.printed.c_str(), stdout);
-  if ((sheet && !write_file(*sheet, out.sheet)) || (summary && !write_file(*summary, out.summary.dump(1) + "\n"))) {
-    std::fputs("eval: an output cannot be written\n", stderr);
+  return read_or_score(
+      results, *items, sheet, summary, score,
+      [&](const en::tools::X1Import& import) { return en::tools::callout_sheet(*set, *items, import, *reader); },
+      [&](const en::tools::X1Import& import, std::string_view labelled) {
+        return en::tools::score_callout_sheet(*set, *items, import, *reader, labelled);
+      });
+}
+
+// A set of lines that try a character: its jobpacks, its reading sheet, or its score.
+int run_guard(const std::string& path, const std::string& text, const std::optional<std::string>& jobpack,
+              const std::vector<std::string>& results, const std::optional<std::string>& sheet,
+              const std::optional<std::string>& summary, const std::optional<std::string>& score) {
+  const auto set = en::tools::parse_guard_set(text, fs::path(path).parent_path());
+  if (!set) {
+    std::fprintf(stderr, "eval: %s\n", set.error().c_str());
     return 2;
   }
-  return import.refused.empty() ? 0 : 1;
+  const auto items = en::tools::build_guard_items(*set);
+  if (!items) {
+    std::fprintf(stderr, "eval: %s\n", items.error().c_str());
+    return 1;
+  }
+  if (jobpack) {
+    const auto packs = en::tools::guard_jobpacks(*set, *items);
+    if (!packs) {
+      std::fprintf(stderr, "eval: %s\n", packs.error().c_str());
+      return 1;
+    }
+    for (const en::tools::X1Jobpack& p : *packs) {
+      if (const int code = write_pack(p, *jobpack); code != 0) return code;
+    }
+    return 0;
+  }
+  const auto tap = en::tools::builtin_speech_tap();
+  if (!tap) {
+    std::fprintf(stderr, "eval: %s\n", tap.error().c_str());
+    return 1;
+  }
+  return read_or_score(
+      results, items->items, sheet, summary, score,
+      [&](const en::tools::X1Import& import) { return en::tools::guard_sheet(*set, *items, import, **tap); },
+      [&](const en::tools::X1Import& import, std::string_view labelled) {
+        return en::tools::score_guard_sheet(*set, *items, import, **tap, labelled);
+      });
 }
 
 // A set of prepared lines: its jobpack, its reading sheet, or its numbers.
@@ -476,14 +530,17 @@ int run_eval(int argc, char** argv) {
       eval_usage();
       return 2;
     }
-    if (pool || (text && en::tools::is_callout_set(*text))) {
-      // Shouts or prepared lines: --jobpack alone, or the results with either their sheet and summary or the score.
+    const bool guard = text && en::tools::is_guard_set(*text);
+    if (pool || guard || (text && en::tools::is_callout_set(*text))) {
+      // Shouts, prepared lines or lines that try a character: --jobpack alone, or the results with either their sheet
+      // and summary or the score.
       const bool pack_alone = jobpack && results.empty() && !sheet && !summary && !score;
       const bool read = !jobpack && !results.empty() && !(score && (sheet || summary));
       if ((!pack_alone && !read) || single || report || questions || no_arms || keep_arms || seeds) {
         eval_usage();
         return 2;
       }
+      if (guard) return run_guard(*set, *text, jobpack, results, sheet, summary, score);
       return pool ? run_pool(*text, jobpack, results, sheet, summary, score, taste)
                   : run_shouts(*text, jobpack, results, sheet, summary, score);
     }

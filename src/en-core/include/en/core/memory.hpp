@@ -124,6 +124,7 @@ struct MemoryBundle {
   std::optional<proto::LivedVersion> lived;
   GearSeen gear;  // the Tarnished's, at that conversation
   std::vector<std::string> settled;  // what the two have talked through so far, that conversation included (`settle`)
+  std::vector<std::uint32_t> told;   // the marks of the game's own lines they have told the Tarnished (`told_marks`)
 };
 // The last talk's lines as a prompt shows them (MEM §4.3): none once the journal has taken them in and that talk is
 // kTailFreshMs of play ago or more. The summary and the keepsakes tell of it then, and the same things came three times.
@@ -137,6 +138,13 @@ inline constexpr std::size_t kSettledKept = 12;  // of the list
 inline constexpr std::size_t kSettledShown = 4;  // of the newest, in block 8
 [[nodiscard]] std::vector<std::string> settled_of(std::string_view shown_context);
 void settle(std::vector<std::string>& list, std::span<const std::string> more);  // each once, the newest last
+
+// The game's own lines that the persona has told the Tarnished in their own words (proposal 0017 §5), each by a mark
+// that names no line to anyone without the playthrough's key (StorePath::line_mark). They go from talk to talk as the
+// list above does, so what was told is told once a journey, and is forgotten with the rest.
+inline constexpr std::size_t kToldKept = 120;  // the newest; the game's own talk has moved past older ones
+[[nodiscard]] std::vector<std::uint32_t> told_marks(std::string_view shown_context);
+[[nodiscard]] std::string told_mark_text(std::uint32_t mark);  // as it stands there: eight hexadecimal digits
 
 // Block 8's parts, rendered (MEM §4.3): the told name and the facts in words on one paragraph, the disposition, the
 // summary in the persona's own words, then the three keepsake groups, each in weight order. A keepsake keeps its

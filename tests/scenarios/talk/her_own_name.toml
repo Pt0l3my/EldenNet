@@ -33,7 +33,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["You are Renna.", "answer as Renna"]
+prompt_has = ["You are Renna.", "Answer as Renna"]
 prompt_lacks = ["Ranni"]
 
 [[step]]
@@ -62,5 +62,5 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_has = ["You are Ranni.", "answer as Ranni"]
+prompt_has = ["You are Ranni.", "Answer as Ranni"]
 prompt_lacks = ["Renna ", "Renna.", "Renna,", "Renna:"]   # not her mother's name, which begins with it

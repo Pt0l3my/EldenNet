@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include "en/core/barks.hpp"
+#include "en/core/companions.hpp"
 #include "en/core/next_speaker.hpp"
 #include "en/core/visits.hpp"  // VisitTimes
 
@@ -422,12 +423,7 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
   // The subject the autonomy task offers (NPC §4.6's rotation).
   std::string subject;
   if (m == OwnMotive::Autonomy) {
-    std::vector<std::string> subjects;
-    if (const auto s = p.record.find("subjects"); s != p.record.end() && s->is_array()) {
-      for (const auto& x : *s) {
-        if (x.is_string()) subjects.push_back(x.get<std::string>());
-      }
-    }
+    const std::vector<std::string> subjects = p.subjects_at(in.host.stage ? in.host.stage(a.persona) : 0);
     const auto i = subject_index(subjects.size(), p.id, w.journey, p.hash,
                                  static_cast<std::uint64_t>(std::max<PlayMs>(w.now.play, 0)),
                                  std::uint64_t{a.body == augur::Subject::Body::WithTarnished ? b.autonomy.with_you_s
@@ -804,7 +800,7 @@ void OwnLines::publish(const BarkWorld& w, const BarkContext& ctx) {
     v.count = 1;
     v.last = true;
     v.hold_ms = l.hold_ms;
-    v.body = l.speaker;  // Floating Text (O257)
+    if (!companion_of(l.speaker)) v.body = l.speaker;  // Floating Text (O257): over no one's head without a body
     page_ = std::move(v);
     page_until_ = w.now.mono + kOwnDrawMs + l.hold_ms;
   } else {

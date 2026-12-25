@@ -2823,6 +2823,18 @@ TEST_CASE("space: Logs: every log in one file through the DLL, one at a time, an
   CHECK(s.take_logs_pack());
   s.logs_packed("a.7z", 1, 900);
   CHECK(said()["detail"] == "a.7z holds 1 file, 1 KB packed. It is in the logs folder, which opened on this PC.");
+  // With a test's pictures (O265): how many, and how many had no room.
+  const auto of = [&](std::size_t pictures, std::size_t left) {
+    CHECK(s.command(cmd(json::object(), "logs.pack"), f, 7).empty());
+    CHECK(s.take_logs_pack());
+    s.logs_packed("a.7z", 20, 3 << 20, {}, pictures, left);
+    return said()["detail"].get<std::string>();
+  };
+  CHECK(of(12, 0) == "a.7z holds 20 files, 12 of them pictures from your test, 3.0 MB packed. It is in the logs folder, "
+                     "which opened on this PC.");
+  CHECK(of(1, 1) == "a.7z holds 20 files, 1 of them a picture from your test, 3.0 MB packed. It is in the logs folder, "
+                    "which opened on this PC. 1 older picture had no room, and is in the steps folder, beside the logs "
+                    "folder.");
   CHECK(s.command(cmd(json::object(), "logs.pack"), f, 7).empty());
   CHECK(s.take_logs_pack());
   s.logs_packed({}, 0, 0);
@@ -3281,6 +3293,13 @@ TEST_CASE("space: System › Performance: its tiles, C3's limits beside the figu
   CHECK(b["budgets"]["checks"][0]["detail"] == "0.12 ms, within its 0.15 ms limit");
   CHECK(b["budgets"]["checks"][1]["state"] == "warn");
   CHECK(b["budgets"]["checks"][1]["detail"] == "0.64 ms, over its 0.50 ms limit");
+  // The words over people's heads, in the game's own frame (Floating Text): a limit and a row of their own.
+  REQUIRE(b["budgets"]["checks"].size() == 3);
+  CHECK(b["budgets"]["checks"][2] == json{{"label", "Words over heads: 99 frames in 100"}, {"state", "pass"},
+                                          {"detail", "0.03 ms, within its 0.50 ms limit"}});
+  REQUIRE(b["tasks"]["rows"].size() == 4);
+  CHECK(b["tasks"]["rows"][3] == json{{"task", "Words over heads: each frame"}, {"steps", "5,240"}, {"mean", "0.01 ms"},
+                                      {"p99", "0.03 ms"}, {"longest", "0.18 ms"}});
   // The played character's file by its size, its backups by count and newest time; never a path.
   REQUIRE(b["storage"]["items"].size() == 3);
   CHECK(b["storage"]["items"][0] ==
@@ -3298,13 +3317,16 @@ TEST_CASE("space: System › Performance: its tiles, C3's limits beside the figu
   CHECK(b["budgets"]["checks"].empty());
   REQUIRE(b["tasks"]["rows"].size() == 1);
   CHECK(b["tasks"]["rows"][0]["task"] == "The core: each step");
-  // Before the DLL fills any, nothing; and no figure of a frame's or of memory, which EldenNet has no source for.
+  // Before the DLL fills any, nothing; and no figure of memory or of the frame rate, which EldenNet has no source for,
+  // nor of a frame before words have stood over a head in one.
   SpaceFacts none = facts_of("title");
   none.perf = nullptr;
   CHECK(s.body("system.performance", none) == json::object());
   for (const char* state : kStates) {
-    const std::string text = s.body("system.performance", facts_of(state)).dump();
-    for (const char* never : {"frame", "Frame", "memory use", "FPS"}) {
+    const SpaceFacts f = facts_of(state);
+    const std::string text = s.body("system.performance", f).dump();
+    CHECK((text.find("frame") != std::string::npos) == (f.perf != nullptr && f.perf->frame.steps != 0));
+    for (const char* never : {"frame rate", "Frame rate", "memory use", "FPS"}) {
       CHECK_MESSAGE(text.find(never) == std::string::npos, never);
     }
   }

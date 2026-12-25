@@ -193,14 +193,17 @@ inline constexpr std::uint64_t kPortraitInMs = 240;
 [[nodiscard]] PortraitSide portrait_side(const Display& d, const GraceUiPanelDesc& box) noexcept;
 [[nodiscard]] std::optional<GraceUiPanelDesc> portrait_panel(const Display& d, const GraceUiPanelDesc& box,
                                                              std::optional<PortraitSide> side = {}) noexcept;
-// The portrait's strength over a talk: none until the one it shows first speaks, whole while their words are up, and
-// kPortraitQuiet between them, each change over kPortraitInMs; none at once when it has no place to be (the box closed,
-// no picture), so danger, which closes the box, takes it away with it.
+// Where the words of the lower third stand: the block paint_page wraps them in, centred in page_panel. With the box gone
+// (it leaves with the line sent, O253) the portrait stands beside this, as it does beside the box.
+[[nodiscard]] GraceUiPanelDesc page_block(const Display& d) noexcept;
+// The portrait's strength over a talk: whole while the words of the one it shows are up and `quiet` between them (none
+// before the first of a talk, and none beside words alone), each change over kPortraitInMs; none at once when it has no
+// place to be (the box closed with no words up, no picture), so danger, which closes the box, takes it away with it.
 class PortraitFade {
  public:
-  void update(bool here, bool speaking, std::uint64_t now) noexcept;
+  void update(bool here, bool speaking, float quiet, std::uint64_t now) noexcept;
   [[nodiscard]] float alpha(std::uint64_t now) const noexcept;
-  [[nodiscard]] bool on() const noexcept { return to_ > 0.0f; }
+  [[nodiscard]] bool on(std::uint64_t now) const noexcept { return to_ > 0.0f || alpha(now) > 0.0f; }
 
  private:
   float from_ = 0.0f;

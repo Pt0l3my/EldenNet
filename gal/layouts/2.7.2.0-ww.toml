@@ -578,6 +578,13 @@ chr_type = { off = 0x68, ty = "i32", group = "world", status = "confirmed" }
 team = { off = 0x6C, ty = "u8", group = "world", status = "confirmed" }
 parts = { off = 0x190, ty = "ptr", group = "world", status = "confirmed" }
 on_screen = { off = 0x1C4, ty = "bit", bit = 4, group = "world", status = "confirmed" }
+# A LEAD of round 51: set while the game has the body switched on. The near list also holds bodies that are loaded and
+# not there: a helper who stands beside his sign before he is called, a great foe before his entrance, people of a
+# later stage. On 19 tapes, some 23,000 looks out to 255 m, the bit was clear for those, for some beasts of four kinds,
+# often in the first look after somebody came on the list, and for nobody else. on_screen alone does not tell: it stood
+# for the helper two metres off while the picture showed the sign and nobody. Not seen yet: the bit of one who has been
+# called (`bodies` tells it).
+switched_on = { off = 0x1C4, ty = "bit", bit = 6, group = "world", status = "lead" }
 # The game's mark for the dead, CONFIRMED by round 42 for what it is, which is NOT a death by itself. In rounds 40 to 42
 # it stood on every foe that fell, from the look in which its health reached nothing (round 42: 10,519 characters' looks
 # with both, none with the health alone). But in rounds 41 and 42 it also stood for two seconds at a time on living foes
@@ -1110,15 +1117,19 @@ ash_names = [422, 322, 35]
 leads = ["ash_names"]
 status = "confirmed"
 
-# How a character's handle leads to its body, near or not: the characters' manager keeps sets of slots of sixteen bytes,
-# a body's address first in each. LEADS of round 49's four tapes. The handle's lower half holds the set's number (eight
-# bits from bit 20 on) and, below it, the slot; its upper half the block. Sets 0x6F to 0x72 have a record each (0x6F is
-# player_set, 0x71 summon_list: 80 slots); set n below 0x6F is a place with a block of its own, by the same record at
-# the end of an entry of the manager's (Stormveil's is 0, with 237 slots: every body seen there stood in the slot of its
-# handle, nine of them, for a second). The set of the open field, 0x73, is reached by pairs of a handle and its body's
-# address, in the handles' order: against the near list they gave the same body in 714 looks of 714, on two tapes. The
-# word at pairs_len holds how many there are, and all ones while the world loads; 0x5DC (1,500) is the set's most.
-# Not seen yet: whether a slot still holds one whom the near list has left out (one called to a fight, a foe that fell).
+# How a character's handle leads to its body, near or not: the characters' manager keeps sets of slots of sixteen
+# bytes, a body's address first in each. Leads of round 49's four tapes, CONFIRMED by round 51 (below). The handle's
+# lower half holds the set's number (eight bits from bit 20 on) and, below it, the slot; its upper half the block. Sets
+# 0x6F to 0x72 have a record each (0x6F is player_set, 0x71 summon_list: 80 slots); set n below 0x6F is a place with a
+# block of its own, by the same record at the end of an entry of the manager's (Stormveil's is 0, with 237 slots: every
+# body seen there stood in the slot of its handle, nine of them, for a second). The set of the open field, 0x73, is
+# reached by pairs of a handle and its body's address, in the handles' order: against the near list they gave the same
+# body in 714 looks of 714, on two tapes. The word at pairs_len holds how many there are, and all ones while the world
+# loads; 0x5DC (1,500) is the set's most.
+# Round 51, EldenNet's own reader through this table: a helper called to a great foe's fight, whom the near list never
+# had, found in 426 looks of 426; the guide at a grace, in the summoned set, in 323 of 323; the foe of the bar in all of
+# 337, on the near list too; and of 16,040 near characters asked for by their handles each at the list's own address.
+# Not seen yet: one whom the list leaves out as he falls (nobody fell in that round).
 [chr_sets]
 records = 0x10EE0
 record_step = 0x58
@@ -1135,7 +1146,7 @@ pairs = 0x110B8
 pairs_len = 0x11060
 most = 1500
 summoned = 0x71
-status = "lead"
+status = "confirmed"
 
 # Which place of player_data's gear is what (round 39; the comment there). The numbers that stand where nothing is held
 # or worn are round 39's too: a hand's empty slot, and the bare head, chest, arms and legs, seen at the owner's own

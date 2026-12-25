@@ -4,7 +4,8 @@ The engine is C++20 with CMake and Ninja (O60, ARCH §2.6). It builds four ways:
 tests that need no Windows; for Windows with MinGW-w64, whose test programs run under Wine; for Windows with clang-cl
 and lld-link against Microsoft's CRT and SDK, the release build; and on Linux with Clang's sanitizers and libFuzzer.
 Every build has 0 warnings, and every module the DLL links keeps `en_dll_module`'s rules (no static object with a
-dynamic initialiser or an exit-time destructor; ARCH §3.1, §1.7).
+dynamic initialiser or an exit-time destructor; ARCH §3.1, §1.7; with Clang, no number that loses its upper part without
+a cast, ARCH §2.4).
 
 ## Linux: GCC or Clang
 
@@ -73,8 +74,8 @@ the group table, so the harness checks each of them end to end.
 
 Both Windows builds build en-overlay's connection to GraceUI (part 12) and Dear ImGui 1.93.0's core for its F11 view,
 which the top-level `CMakeLists.txt` downloads at configure time at GraceUI's own pin (tag v1.93.0's commit, each file
-by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 9c852fb (GraceUI 0.2.171, protocol 1.39, ABI 1.24). Its
-`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, 9c852fb (GraceUI 0.2.171, protocol 1.39, ABI 1.24),
+by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 4fafbf7 (GraceUI 0.2.172, protocol 1.39, ABI 1.24). Its
+`graceui-sys` headers are vendored in `third_party/graceui-sys` from the pin, 4fafbf7 (GraceUI 0.2.172, protocol 1.39, ABI 1.24),
 each checked against its SHA-256 when the build is configured: graceui.h for ABI 1.17's pictures (D369), asked behind
 their has_cap, ABI 1.15's set_panel_bounds (D350), 1.19's pointer (D374, the chat box's mouse), 1.20's open_page
 (D375, the chat box's sheet opening its settings' page), 1.21's menu key in a notice (D393, the setup's
@@ -201,7 +202,7 @@ cmake --build build-cl
   launcher's pre-flight checks GraceUI's own version file. Without `EN_GRACEUI_DIR` (or with a folder that holds no
   `graceui.dll` and `graceui.toml`) they are left out, with a line saying so. They need Mesa's lavapipe
   (`mesa-vulkan-drivers`) for Wine's Direct3D 12, as GraceUI's harness does. Build GraceUI at the pinned commit
-  (9c852fb, GraceUI 0.2.171; third_party/graceui-sys holds its ABI 1.24 headers), so the space and the
+  (4fafbf7, GraceUI 0.2.172; third_party/graceui-sys holds its ABI 1.24 headers), so the space and the
   surfaces meet the checks they will meet. The page lint and the preview are pinned to the same commit
   (`tests/pages/lint.py`): the page data is protocol 1.39's since System › Logs hands the browser every log in one file
   (GraceUI D464), after 1.38's, by which a job's model name shows its default title, faint, while it is empty (GraceUI
@@ -281,13 +282,14 @@ cmake --build build-cl
 - **EldenNet's pages** (`src/en-overlay/pages/space.toml`, its JSON beside it and `src/space_data.cpp`, all written by
   `python3 -I tools/pages/build.py`) have four CTest checks of their own: `en_pages_build` (`--check`: the outputs are
   what the source builds), in every build with Python; `en_pages_lint`, GraceUI's own page lint, with
-  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 9c852fb>` (`tests/pages/lint.py` checks the lint's files against their
+  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 4fafbf7>` (`tests/pages/lint.py` checks the lint's files against their
   SHA-256 first); and, in a Linux build, `en_pages_preview` with `-DEN_GRACE_DEV=<grace-dev of a Linux build of GraceUI
-  at 9c852fb>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
+  at 4fafbf7>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
   commands, and each page's in-game structure (`grace-dev --dump`) matches `tests/pages/golden/`. The fixture states'
   `topics.json` are what en_overlay_tests builds (`EN_UPDATE_FIXTURES=1` writes them anew; `EN_UPDATE_GOLDENS=1` the
-  dumps), and no text of any page is cut short in the menu, at its own size and at its largest, on a full HD screen and on the Steam Deck's (`--cut-words`, GraceUI
-  0.2.143, D380). Every dump passes grace-dev's check of a mod's draw list: since GraceUI 0.2.49 (D256) what is out of view
+  dumps), no text of any page is cut short in the menu, at its own size and at its largest, on a full HD screen and on
+  the Steam Deck's (`--cut-words`, GraceUI 0.2.143, D380), and every stop of every page is within reach of a pad's
+  directions (`--reach`, GraceUI 0.2.172, D469). Every dump passes grace-dev's check of a mod's draw list: since GraceUI 0.2.49 (D256) what is out of view
   costs nothing, so Docs' document, drawn whole in game since 0.2.46 (D253), no longer exits 1 there, and the preview
   takes no exit for it. And `en_pages_browser`, in a Linux build with `EN_GRACEUI_SOURCE`, GraceUI's space check (D265,
   GraceUI 0.2.58): the checkout's own browser view, built first in its `web/` (`npm ci --ignore-scripts`, then
@@ -600,10 +602,21 @@ which must build, and once for each forbidden use of the game thread's token (a 
 assignment, a token made without `issue()`, plainly and braced), each of which must fail (`WILL_FAIL`). They take the
 build tree's lock one at a time (`RESOURCE_LOCK`), and run with `ctest -R compile_fail` in the cross builds too.
 
-R1's CI grep (ARCH §10.1, §12.1) is to allow `GameThread::issue` only in `src/en-gal/src/task.cpp` and
-`src/en-tools/src/replay.cpp`, but en-proto's own tests call it too (`src/en-proto/tests/test_thread_backend.cpp` and
-the compile-fail file). When the grep is written, its allowlist needs the token's tests (and later the GAL's `FakeSys`
-tests), or the grep should leave the `tests/` folders out, as R3's leaves `fuzz/` out.
+What a compiler can't hold of ARCH §2.4's and §10.1's rules, `en_source_rules` greps for in every module's sources, the
+tests left out (`tests/source_rules/source_rules.py`, whose first lines name the rules; in every build with Python).
+
+clang-tidy runs by hand, with the checked-in `.clang-tidy`, before a merge that touches much (ARCH §2.4, R9 and R15). Its
+tree is only configured. The clang-cl one holds every source we ship; a Linux one with clang++ adds the Linux sides:
+
+```sh
+cmake -S . -B build-tidy -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/clang-cl-xwin.cmake -DEN_WITH_CURL=OFF \
+  -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+python3 -I tools/tidy/tidy.py --build build-tidy                      # every source: about half an hour on four cores
+python3 -I tools/tidy/tidy.py --build build-tidy --since origin/main  # what a change touched, by its headers too
+python3 -I tools/tidy/tidy.py --build build-tidy --deep PLACE         # the costly checks, whose findings are to be read
+```
+
+No finding of the first two stands. `.clang-tidy` says which checks are left out and why.
 
 Three checks are scripts of their own, each with its test in CTest (`ctest -R 'tools_(bindings|encyclopedia|views)$'`),
 and are run on the shipped content or on a build before a merge:

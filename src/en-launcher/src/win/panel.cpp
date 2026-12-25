@@ -7,6 +7,8 @@
 
 #include <algorithm>
 
+#include "en/proto/ffi_guard.hpp"
+
 namespace en::launcher::win {
 
 namespace {
@@ -30,7 +32,8 @@ constexpr COLORREF kDone = RGB(110, 110, 114);
 constexpr COLORREF kAccent = RGB(255, 204, 102);
 constexpr COLORREF kButton = RGB(70, 96, 150);
 
-LRESULT CALLBACK panel_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+LRESULT on_panel(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+  // SAFETY: the panel itself, as open() put it there; the window goes before it does.
   auto* self = reinterpret_cast<TaskPanel*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
   switch (msg) {
     case WM_MOUSEACTIVATE:
@@ -60,6 +63,10 @@ LRESULT CALLBACK panel_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     default:
       return DefWindowProcW(hwnd, msg, wp, lp);
   }
+}
+
+LRESULT CALLBACK panel_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) noexcept {
+  return proto::ffi_guard(proto::Component::Launcher, LRESULT{0}, [&] { return on_panel(hwnd, msg, wp, lp); });
 }
 
 int text_height(HDC dc, HFONT font, const std::wstring& text, int width) {
@@ -151,7 +158,7 @@ bool TaskPanel::open(HWND beside) {
                           area.top + MulDiv(kTop, dpi_, 96), width, MulDiv(200, dpi_, 96), nullptr, nullptr,
                           GetModuleHandleW(nullptr), nullptr);
   if (hwnd_ == nullptr) return false;
-  SetWindowLongPtrW(hwnd_, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));
+  SetWindowLongPtrW(hwnd_, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));  // SAFETY: on_panel's own
   ShowWindow(hwnd_, SW_SHOWNOACTIVATE);
   return true;
 }

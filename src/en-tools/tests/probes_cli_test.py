@@ -116,24 +116,23 @@ def main():
             check(f.read() == raw, name + ": the same bytes on a second export")
         packs[name] = pack
 
-    # The two arms on the Recall line, every probe in each (S13.2.u); and the whole set, which no jobpack takes.
-    for name, path, seeds, items, runs in (("c11", a.c11, 6, 60, 360), ("c14", a.c14, 5, 120, 600)):
-        out = os.path.join(a.work, name + "-recall")
-        r = run([a.engine, "eval", "--set", path, "--jobpack", out, "--arms", "brief,bare", "--seeds", str(seeds)])
-        check(r.returncode == 0, name + " --arms: the export exits 0: " + r.stderr.strip())
+    # --seeds: fewer runs of each item, and nothing else of the jobpack changed but what it says of itself.
+    for name, path, arm, items, runs in (("c11", a.c11, "known", 40, 80), ("c14", a.c14, "last", 46, 92)):
+        out = os.path.join(a.work, name + "-seeds")
+        r = run([a.engine, "eval", "--set", path, "--jobpack", out, "--arms", arm, "--seeds", "2"])
+        check(r.returncode == 0, name + " --seeds: the export exits 0: " + r.stderr.strip())
         target = os.path.join(out, name + "-kale.jobpack.json")
         if os.path.isfile(target):
             with open(target, "rb") as f:
                 raw = f.read()
             problems = []
             per_server = m.check_jobpack(raw, problems) // m.SERVERS_UP
-            check(not problems, name + " --arms passes Jobrunner's checks: %s" % problems[:3])
-            check(len(json.loads(raw)["items"]) == items and per_server == runs,
-                  name + " --arms: %d items, %d runs" % (len(json.loads(raw)["items"]), per_server))
-        out = os.path.join(a.work, name + "-whole")
-        r = run([a.engine, "eval", "--set", path, "--jobpack", out])
-        check(r.returncode != 0 and " pass" in r.stderr and not (os.path.isdir(out) and os.listdir(out)),
-              name + ": the whole set is refused, and nothing written: " + r.stderr.strip())
+            check(not problems, name + " --seeds passes Jobrunner's checks: %s" % problems[:3])
+            got = json.loads(raw)["items"]
+            check(len(got) == items and per_server == runs, name + " --seeds: %d items, %d runs" % (len(got), per_server))
+            check([dict(i, repeat=6) for i in got] == packs.get(name, {}).get("items"), name + " --seeds: the same items")
+        else:
+            check(False, name + " --seeds: its one jobpack")
 
     # --no-arms: the wording as it ships alone, item for item the full pack's shipped items (O181).
     for name, path, items, runs, arm in (("c11", a.c11, 20, 120, "-known"), ("c14", a.c14, 40, 240, "-last")):

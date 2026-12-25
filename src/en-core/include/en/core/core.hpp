@@ -212,6 +212,12 @@ struct CoreInput {
   // is the account, the saved character to look at, the store's answers, the model client's health, Pause AI and the
   // tick; any other input is let go. Refused once the core has heard of a game.
   struct OffGame {};
+  // The game's own lines ahead of somebody's talk (proposal 0017), as the reader follows its script: whose body, the
+  // lines in order up to where the script waits; none, when it has nothing to say or isn't known. The newest counts.
+  struct GameLines {
+    proto::ChrHandle body;
+    std::vector<GameLine> ahead;
+  };
   // For the tests alone, and a probe build's own switch: the part's next run throws, or the step itself without one.
   struct Break {
     std::optional<Part> part;
@@ -227,7 +233,7 @@ struct CoreInput {
   // forget the pages asked, a picture GraceUI took, and "Write lines now". Last, the two of the dashboard off game.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
-               Forget, Picture, PortraitTaken, Prebake, OffGame, Browse, Break>
+               Forget, Picture, PortraitTaken, Prebake, OffGame, Browse, GameLines, Break>
       payload;
 };
 
@@ -293,6 +299,8 @@ struct Outputs {
     End end = End::Done;
   };
   std::vector<Forgot> forgot;
+  // The game's own lines a reply told on this step (proposal 0017), by the game's numbers: never for a log.
+  std::vector<std::uint32_t> told_lines;
   // The step's commits, already applied to the core's event log (log()): chat text, so never for a log file, a
   // recording or a numbers-only report (PV rules).
   std::vector<Commit> commits;
@@ -618,6 +626,7 @@ class Core {
   // The box while she stays and no talk is open: the strip with her line, holding no input, and her portrait beside it.
   void show_visit(Outputs& out) const;
   void show_portrait(std::size_t persona, Outputs& out) const;  // beside the box, when this journey holds it (O243)
+  void show_own_portrait(Outputs& out) const;  // the same beside a line one with no body says unasked, no box being up
   [[nodiscard]] bool portrait_kept(const std::string& persona) const;  // this journey holds their portrait (O243)
   void run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out);
   void run_met(const proto::WorldSnapshot& s, Mono now);
@@ -724,6 +733,7 @@ class Core {
   std::vector<ContentError> content_warnings_;
   MemoryLog log_;
   StorePath store_;
+  GameTalk game_talk_;  // CoreInput::GameLines, the newest, and what of them was told in this journey
   // PersonaAway's points for Augur (DESIGN §6.5; MEM §2.2), worked out again when the facts, the file's mode or the
   // content change (refresh_away), never per step.
   std::vector<augur::AwayPoint> away_;
@@ -816,11 +826,12 @@ class Core {
   };
   std::map<std::string, SpeakSeen, std::less<>> speak_seen_;
   Heard heard_;      // every NpcSaid of the last heard_ttl_s (heard.hpp)
-  Mono clock_ = 0;     // the newest time a step went by
+  Mono clock_ = 0;     // the newest time a step went by, its own or its snapshot's
   Mono heard_at_ = 0;  // the time the ring was last brought up to date
   Deeds deeds_;        // the kills and the great foes' falls personas saw lately (witnessed.hpp)
   std::optional<JourneyFrame> journey_frame_;
   std::map<std::string, proto::Pt, std::less<>> forgot_;
+  std::optional<PlaythroughId> record_of_;  // whose this session's record is: the last character's, past the title too
 };
 
 }  // namespace en::core

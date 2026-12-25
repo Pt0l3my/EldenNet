@@ -1,5 +1,0 @@
-{# Arm "bare" (roadmap S13.2.u; O181; WHY§1846): block 11 as it ships but with no Recall ask. The run decides; the
-   shipped block is unchanged. #}
-[ user ]
-Your turn:
-Answer as {{ name }}, in {{ possessive }} own voice, in at most {{ words_max }} words.{% if not empty(lent_opener) %} This once, you may begin with {{ quote(lent_opener) }}.{% else if empty(reminder) %} Begin with the matter itself.{% endif %}{% if not empty(lent_saying) %} A saying of yours may fit this once: {{ quote(lent_saying) }}.{% endif %}{% for tic in spent_tics %} {{ quote(tic) }} has had its turn; say the rest in other words.{% endfor %}{% if reminder == "banned" %} Use only words a person of this land would use.{% endif %}{% if reminder == "promise" %} Your part is talk alone; speak of what you think and feel.{% endif %}{% if reminder == "safety" %} Stay within decency, in your own voice.{% endif %}{% if reminder == "light" %} Speak only of what you know now, as the one you are.{% endif %}{{ actions_tail }}

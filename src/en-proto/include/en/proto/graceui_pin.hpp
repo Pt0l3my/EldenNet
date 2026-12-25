@@ -138,12 +138,14 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // drew faded in SDR on an HDR display: the floor and every header stay; and at 0.2.171 (main 9c852fb) for a file given to
 // the browser with a command's answer (D464, protocol 1.39, ABI 1.24) and for that word on the picture heard from the
 // first however fast the game starts (G52, D468): the floor moves with the page data's minor, the headers with the ABI;
+// and at 0.2.172 (main 4fafbf7) for a game that ends as it should, where 0.2.171 could end it as a crash while a file of
+// its own was just being opened (D470): the floor stays, and of the headers only the test build's moves;
 // GraceUI's desktop of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 171};
-inline constexpr std::string_view kCommit = "9c852fb";  // GraceUI's main (D169 to D468), GraceUI 0.2.171
+inline constexpr std::string_view kCommit = "4fafbf7";  // GraceUI's main (D169 to D470), GraceUI 0.2.172
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

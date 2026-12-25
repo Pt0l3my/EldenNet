@@ -854,6 +854,38 @@ TEST_CASE("a stage's own wants, sentence and lines (Lore's B102), and what a new
   CHECK_FALSE(at(3)["voice"].contains("examples"));
 }
 
+TEST_CASE("whom a persona serves and what it likes to talk of, by stage (K852.5)") {
+  const std::string base = with(kWren, "[voice]\n", "[private]\nallegiance = \"the ford's folk\"\n[voice]\n");
+  const std::string text =
+      with(base.c_str(), "schema = 1\n", "schema = 1\nsubjects = [\"nets\", \"the ford\", \"rain\"]\n") +
+      "[stages.self]\nallegiance = \"whoever mends the ford\"\n"
+      "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\nstate = \"awake\"\n[stages.self]\n"
+      "subjects = [\"the new poles\", \"dry feet\", \"the old ford\"]\n"
+      "[[stages]]\nid = \"last\"\nwhen = \"runes >= 4\"\n";
+  auto pack = load_content(pack_of(kIndex, text.c_str()));
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  using Lines = std::vector<std::string>;
+  CHECK(p.resolved(0)["private"]["allegiance"] == "the ford's folk");
+  CHECK(p.subjects_at(0) == Lines{"nets", "the ford", "rain"});
+  CHECK(p.resolved(1)["private"]["allegiance"] == "whoever mends the ford");
+  CHECK(p.subjects_at(1) == Lines{"nets", "the ford", "rain"});
+  for (const std::size_t i : {2, 3}) {
+    CHECK(p.resolved(i)["private"]["allegiance"] == "whoever mends the ford");
+    CHECK(p.subjects_at(i) == Lines{"the new poles", "dry feet", "the old ford"});
+    CHECK_FALSE(p.resolved(i).contains("subjects"));  // no prompt of a talk holds them
+  }
+  CHECK(p.stages[1].shows);  // never active on an Unknown `when`
+  // The player's own list holds at every stage.
+  Persona q = p;
+  q.layer.emplace();
+  q.layer->fields = {{"subjects", {"eels"}}};
+  CHECK(q.subjects_at(0) == Lines{"eels"});
+  CHECK(q.subjects_at(3) == Lines{"eels"});
+  CHECK(has(errors_of(kIndex, (std::string(kWren) + "[stages.self]\nsubjects = [\"one\", \"two\"]\n").c_str()),
+            "stages[1].self.subjects"));
+}
+
 TEST_CASE("a stage's register alone, for a character whose file has no voice of its own") {
   const std::string voice = "[voice]\nopeners = [\"So,\", \"Well,\"]\n"
                             "tics = [ { text = \"Mark my words.\", max_per_conversation = 2 } ]\n";
@@ -1232,4 +1264,23 @@ TEST_CASE("a content file is read up to 64 KB, and the flag catalogue, one table
   CHECK(content_file_cap("personas/wren.toml") == 64 * 1024);
   CHECK(content_file_cap("regions.toml") == 64 * 1024);
   CHECK(content_file_cap(kCataloguePath) == 256 * 1024);
+}
+
+TEST_CASE("a player's own folder is read up to 256 files and 8 MB in all; a file that has no room takes none") {
+  using Room = FolderBudget::Room;
+  FolderBudget many;
+  for (std::size_t i = 0; i < 256; ++i) {
+    REQUIRE(many.room(100) == Room::Yes);
+    many.kept(100);
+  }
+  CHECK(many.room(0) == Room::Files);
+  FolderBudget large;
+  for (std::size_t i = 0; i < 127; ++i) large.kept(64 * 1024);
+  CHECK(large.room(64 * 1024) == Room::Yes);
+  CHECK(large.room(64 * 1024 + 1) == Room::Bytes);
+  CHECK(large.room(256 * 1024) == Room::Bytes);
+  large.kept(64 * 1024);
+  CHECK(large.room(0) == Room::Yes);
+  CHECK(large.room(1) == Room::Bytes);
+  CHECK(large.room(std::size_t{0} - 1) == Room::Bytes);
 }

@@ -1201,17 +1201,19 @@ json performance_body(const SpaceFacts& f) {
   json tiles = json::array();
   if (p.core.steps != 0) tiles.push_back(item("99 in 100 core steps within", step_of(p.core.p99_us)));
   if (p.reader.steps != 0) tiles.push_back(item("99 in 100 game readings within", step_of(p.reader.p99_us)));
-  // Budgets: C3's limits for the reader's step (the task), beside its figures; within passes, over warns.
+  // Budgets: C3's limits for the reader's step and for words in the game's frame, beside their figures; within passes,
+  // over warns.
   json checks = json::array();
+  const auto limit = [&](std::string_view label, std::uint64_t us, std::uint64_t max) {
+    const bool within = us <= max;
+    checks.push_back(check(label, within ? "pass" : "warn",
+                           step_of(us) + (within ? ", within its " : ", over its ") + step_of(max) + " limit"));
+  };
   if (p.reader.steps != 0) {
-    const auto limit = [&](std::string_view label, std::uint64_t us, std::uint64_t max) {
-      const bool within = us <= max;
-      checks.push_back(check(label, within ? "pass" : "warn",
-                             step_of(us) + (within ? ", within its " : ", over its ") + step_of(max) + " limit"));
-    };
     limit("Reading the game: the mean step", p.reader.sum_us / p.reader.steps, proto::kReaderMeanUs);
     limit("Reading the game: 99 steps in 100", p.reader.p99_us, proto::kReaderP99Us);
   }
+  if (p.frame.steps != 0) limit("Words over heads: 99 frames in 100", p.frame.p99_us, proto::kFrameP99Us);
   // Tasks: a row per kind of step that has run.
   json rows = json::array();
   const auto task = [&](std::string_view name, const proto::StepTimes& t) {
@@ -1225,6 +1227,7 @@ json performance_body(const SpaceFacts& f) {
   task("Reading the game: each step", p.reader);
   task("Reading the game: each reading built", p.reading);
   task("The core: each step", p.core);
+  task("Words over heads: each frame", p.frame);
   json columns = json::array({column("task", "Task"), column("steps", "Steps", true), column("mean", "Mean", true),
                               column("p99", "99 in 100 within", true), column("longest", "Longest", true)});
   // Storage, in words: the played character's file and its backups, and the conversations' log, once the core's is
@@ -3239,7 +3242,7 @@ void Space::logs_opened(bool ok) {
 }
 
 void Space::logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes,
-                        std::vector<std::uint8_t> data) {
+                        std::vector<std::uint8_t> data, std::size_t pictures, std::size_t left) {
   if (!logs_packing_) return;
   json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", logs_packing_->second}};
   json failed = r;
@@ -3250,9 +3253,18 @@ void Space::logs_packed(std::string_view file, std::size_t files, std::uint64_t 
     std::string size = std::to_string(tenths / 10) + "." + std::to_string(tenths % 10) + " MB";
     if (tenths == 0) size = std::to_string(std::max<std::uint64_t>(bytes / 1024, 1)) + " KB";
     r["ok"] = true;
-    r["detail"] = std::string(file) + " holds " + std::to_string(files) + (files == 1 ? " file" : " files") + ", " + size +
+    std::string test;  // what of a test's went with them
+    if (pictures != 0) {
+      test = std::to_string(pictures) + (pictures == 1 ? " of them a picture" : " of them pictures") + " from your test, ";
+    }
+    r["detail"] = std::string(file) + " holds " + std::to_string(files) + (files == 1 ? " file" : " files") + ", " + test +
+                  size +
                   (data.empty() ? " packed. It is in the logs folder, which opened on this PC."
-                                : " packed. Your browser saves it with its downloads.");
+                                : " packed. Your browser saves it with its downloads.") +
+                  (left == 0 ? std::string()
+                             : " " + std::to_string(left) + (left == 1 ? " older picture" : " older pictures") +
+                                   " had no room, and " + (left == 1 ? "is" : "are") +
+                                   " in the steps folder, beside the logs folder.");
     if (!data.empty()) {
       file_answer_ = FileAnswer{logs_packing_->first, text_of(r), text_of(failed), std::string(file), std::move(data)};
       logs_packing_.reset();

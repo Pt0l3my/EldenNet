@@ -19,6 +19,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "en/core/game_lines.hpp"
 #include "en/core/memory.hpp"
 #include "en/core/speech.hpp"  // HardList, for the reminder
 #include "en/core/unasked.hpp"
@@ -101,6 +102,8 @@ struct DialogueContext {
   Scene scene;                             // block 9
   std::span<const std::string> recap;      // block 10: the newest three player lines at most since the persona last
                                            // spoke, oldest first; the last is the line just sent
+  // Block 11's matter to be told on this turn, the game's own next lines (game_lines.hpp; proposal 0017); null: none.
+  const Passage* passage = nullptr;
   std::optional<HardList> reminder;        // block 11's note after a hard lint hit (§8.4), never the word that hit
   // Part A's additions, each defaulting to what changes nothing:
   LintTally tally;  // the last reply's: block 11's note for each tic at its max_per_conversation (§3.3)

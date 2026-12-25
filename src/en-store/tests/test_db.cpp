@@ -50,6 +50,33 @@ TEST_CASE("db: a playthrough file opens in WAL with MEM §8.5's pragmas and its 
   CHECK(test::value(*again, "PRAGMA application_id") == "1162760276");
 }
 
+TEST_CASE("db: a file grows to 512 MB and no further; at its limit a write answers Full, and what is there stays") {
+  TempDir dir;
+  for (const FileKind kind : {FileKind::Playthrough, FileKind::Pools}) {
+    auto db = Db::open(dir.path() / (kind == FileKind::Pools ? "p.sqlite" : "t.sqlite"), kind, true);
+    REQUIRE(db);
+    CHECK(test::value(*db, "PRAGMA page_size") == "4096");
+    CHECK(test::value(*db, "PRAGMA max_page_count") == "131072");
+  }
+  Db db = fresh(dir);
+  REQUIRE(exec(db, "CREATE TABLE t (id INTEGER PRIMARY KEY, x BLOB)"));
+  REQUIRE(execute_batch(db, "PRAGMA max_page_count = 40"));
+  int rows = 0;
+  Result<void> r = {};
+  while (rows < 100 && (r = exec(db, "INSERT INTO t (x) VALUES (zeroblob(4000))"))) ++rows;
+  REQUIRE_FALSE(r);
+  CHECK(r.error() == Fault::Full);
+  CHECK(rows > 20);
+  CHECK(test::value(db, "SELECT count(*) FROM t") == std::to_string(rows));
+  // What is forgotten makes room again.
+  REQUIRE(exec(db, "DELETE FROM t WHERE id <= 5"));
+  CHECK(exec(db, "INSERT INTO t (x) VALUES (zeroblob(4000))"));
+  db.close();
+  auto again = Db::open(dir.path() / "t.sqlite", FileKind::Playthrough, false);
+  REQUIRE(again);
+  CHECK(test::value(*again, "PRAGMA integrity_check") == "ok");
+}
+
 TEST_CASE("db: a file that is not ours, or no database at all, is NotADb; a missing one is not created") {
   TempDir dir;
   test::write_file(dir.path() / "junk.sqlite", std::string(4096, 'x'));

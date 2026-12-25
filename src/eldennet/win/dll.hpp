@@ -169,6 +169,8 @@ struct LogsPacked {
   std::string file;          // the archive's name
   std::size_t files = 0;     // in it
   std::size_t unread = 0;    // there, and not to be opened
+  std::size_t pictures = 0;  // of the files, a test's pictures (O265)
+  std::size_t left = 0;      // and those there was no room for
   std::uint64_t bytes = 0;   // the archive's
   std::uint64_t unpacked = 0;
   std::vector<std::uint8_t> data;  // the archive itself, for the browser; empty when it stands in the folder
@@ -408,6 +410,8 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
 // The browser view's port and tabs, for the launcher's block, or, with the game closed, for the program (O76): T6, at
 // most once a second.
 void overlay_served(Shell& s, std::uint64_t now) noexcept;
+// T6: what EldenNet's own work costs this session (System › Performance, and the log's `cost`).
+[[nodiscard]] en::proto::PerfView perf_view(const Shell& s, const en::core::Core& core) noexcept;
 // The dashboard's end with the game closed: what the pages changed handed to T11, then GraceUI's server stopped, its
 // port free. No command comes after it. T6, once.
 void overlay_stop(Shell& s, std::uint64_t now) noexcept;

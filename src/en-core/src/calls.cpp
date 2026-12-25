@@ -185,9 +185,19 @@ void CallRecord::note(const CallNote& n, std::uint64_t at_ms) {
     e->reply = std::make_pair(n.conv, n.reply);
   }
   e->requests.push_back(n.request);  // a regeneration's: its answer is the one that counts now
+  if (!n.text.empty()) e->game_words.emplace_back(n.request, n.text);
   e->ended = false;
   e->end = pr::ErrorClass::None;
   settle(*e);
+}
+
+std::string_view CallRecord::game_words(pr::RequestId request) const {
+  for (const Entry& e : entries_) {
+    for (const auto& [id, words] : e.game_words) {
+      if (id == request) return words;
+    }
+  }
+  return {};
 }
 
 void CallRecord::shown(pr::ConvId conv, pr::ReplyId reply, std::string_view text, std::uint64_t at_ms) {

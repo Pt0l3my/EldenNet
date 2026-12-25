@@ -1,0 +1,46 @@
+# The static checks every source of ours passes (ARCH §2.4, §10.1's R9 and R15). `python3 -I tools/tidy/tidy.py --build
+# <a tree configured with clang++>` runs them; no finding stands. What is left out, and why:
+# - easily-swappable-parameters, implicit-widening, narrowing-conversions, branch-clone, optional-value-conversion: they
+#   ask for a style, not for the mending of a fault.
+# - incorrect-roundings, assignment-in-if-condition, inc-dec-in-conditions: each place was read once (2026-12-25) and is
+#   right as it stands: our rounding by a half is of values that are never negative.
+# - unhandled-exception-at-new: each stands inside an ffi_guard, which the check does not see (en_source_rules does).
+# - multi-level-implicit-pointer-conversion, casting-through-void: how the address of a pointer is given to memcpy and to
+#   Windows, and how a function GetProcAddress found gets its type; each has its SAFETY: note (en_source_rules).
+# - unchecked-optional-access and the analyzer cost minutes a file, and most of what they say is held by a caller:
+#   tidy.py's --deep runs them, to be read by a person.
+Checks: >-
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-narrowing-conversions,
+  -bugprone-branch-clone,
+  -bugprone-optional-value-conversion,
+  -bugprone-incorrect-roundings,
+  -bugprone-assignment-in-if-condition,
+  -bugprone-inc-dec-in-conditions,
+  -bugprone-unhandled-exception-at-new,
+  -bugprone-multi-level-implicit-pointer-conversion,
+  -bugprone-casting-through-void,
+  -bugprone-unchecked-optional-access,
+  concurrency-*,
+  -concurrency-mt-unsafe,
+  performance-move-const-arg,
+  performance-use-after-move,
+  misc-unused-raii,
+  misc-redundant-expression,
+  misc-throw-by-value-catch-by-reference,
+  misc-static-assert
+WarningsAsErrors: ''
+CheckOptions:
+  # Of a std::visit over a variant that always holds a value, and of a container asked for more than memory can count.
+  bugprone-exception-escape.IgnoredExceptions: 'bad_variant_access,std::bad_variant_access,bad_array_new_length,std::bad_array_new_length'
+  # The C++ runtime's own name for its entry.
+  bugprone-reserved-identifier.AllowedIdentifiers: '_DllMainCRTStartup'
+  # A move of a plain struct is a copy, and says that the value is done with.
+  performance-move-const-arg.CheckTriviallyCopyableMove: false
+  # std::int8_t is a small number of ours, never a character.
+  bugprone-signed-char-misuse.CharTypdefsToIgnore: 'int8_t;std::int8_t'
+  # (void) says that a value is left on purpose, as for every [[nodiscard]] of ours.
+  bugprone-unused-return-value.AllowCastToVoid: true

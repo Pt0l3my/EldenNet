@@ -306,6 +306,7 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
   s->on_present_cap_ = api.has_cap(GRACEUI_CAP_ON_PRESENT) && GRACEUI_API1_COVERS(t, set_on_present);
   // ABI 1.19 (D374): the pointer's start, the holder's wants changed in place and the pointer's shape (proposal 0012
   // §3.7); without them the box takes the keyboard and the pad alone, as before.
+  // NOLINTNEXTLINE(misc-redundant-expression): the macro looks for the table each time
   s->pointer_cap_ = api.has_cap(GRACEUI_CAP_POINTER) && GRACEUI_API1_COVERS(t, set_input_wants) &&
                     GRACEUI_API1_COVERS(t, set_pointer_shape);
   // ABI 1.20 (D375): the sheet's last line opens the box's settings' page in GraceUI's menu (§3.6); without it the line
@@ -1172,24 +1173,35 @@ void Surfaces::show_sheet(std::uint64_t now) {
 
 void Surfaces::show_portrait(const proto::UiModel& model, std::uint64_t now) {
   const proto::ChatBox& box = model.chat;
-  const bool place = bounds_cap_ && box_.shown && !box.callout && box.view != proto::BoxView::Closed;
-  if (!place) {
+  const bool by_box = bounds_cap_ && box_.shown && !box.callout && box.view != proto::BoxView::Closed;
+  // The box leaves with the line sent (O253), and the answer is subtitles alone: the portrait then stands beside them.
+  const bool by_words = bounds_cap_ && !box.callout && box.view == proto::BoxView::Closed && !box.portrait.empty();
+  const GraceUiPanelDesc beside = by_box ? box_.desc : surfaces::page_block(display_);
+  if (!by_box && !by_words) {
     portrait_px_ = 0;
-  } else if (drag_ == Drag::None || portrait_px_ == 0) {
-    const auto at = surfaces::portrait_panel(display_, box_.desc);
+  } else if (portrait_px_ == 0 || (by_box && drag_ == Drag::None)) {
+    // Asked at the box's size and kept at it beside the words, so that the picture isn't asked again as the box leaves.
+    const auto at = surfaces::portrait_panel(display_, beside);
     const float pad = std::round(surfaces::kPortraitPadPx * display_.content_scale);
     portrait_px_ = at ? static_cast<std::uint32_t>(std::clamp(std::round(at->width - 2.0f * pad), 16.0f, 512.0f)) : 0;
   }
-  const bool here = portrait_texture_ != 0 && place;
-  portrait_fade_.update(here, here && model.page && model.page->speaker == box.partner, now);
-  if (!portrait_fade_.on()) {
+  const bool speaking = model.page && model.page->speaker == box.partner &&
+                        (by_box || model.page->surface == proto::Surface::LowerThird);
+  // Beside words alone it comes with them and fades as they go; beside the box it stays between them.
+  const bool here = portrait_texture_ != 0 && (by_box || (by_words && (speaking || portrait_by_words_)));
+  if (here && speaking) portrait_spoke_ = box.conv;
+  const bool quiet = by_box && portrait_spoke_ == box.conv;
+  portrait_fade_.update(here, here && speaking, quiet ? surfaces::kPortraitQuiet : 0.0f, now);
+  if (!portrait_fade_.on(now)) {
     hide(portrait_);
     portrait_side_.reset();
+    portrait_by_words_ = false;
     return;
   }
+  portrait_by_words_ = !by_box;
   // The side is chosen where the box stands, and kept while the player drags or resizes it.
-  if (drag_ == Drag::None || !portrait_side_) portrait_side_ = surfaces::portrait_side(display_, box_.desc);
-  const auto want = surfaces::portrait_panel(display_, box_.desc, portrait_side_);
+  if (drag_ == Drag::None || !portrait_side_) portrait_side_ = surfaces::portrait_side(display_, beside);
+  const auto want = surfaces::portrait_panel(display_, beside, portrait_side_);
   if (!want) {
     hide(portrait_);  // no room there now
     return;

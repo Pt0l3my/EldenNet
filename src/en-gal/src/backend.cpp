@@ -81,6 +81,16 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     const GroupWhy why = discovery.report().groups[g];
     if (why != GroupWhy::None) book_.trip(static_cast<Group>(g), why);
   }
+  if (const FieldLayout* kinds = b_.field(Fld::OpenKinds)) {
+    if (const BitsTable* names = discovery.layout().find_bits(kinds->bits_table)) {
+      std::uint32_t status = 0, system = 0;
+      for (const auto& [bit, name] : names->values) {
+        if (name == "status") status = bit;
+        if (name == "system") system = bit;
+      }
+      if (status != 0 && system != 0) name_pages_ = status | system;  // one alone can't say that no name is up
+    }
+  }
   params_.reserve(discovery.layout().params().size());
   for (const ParamLayout& p : discovery.layout().params()) {
     params_.push_back(ParamProof{&p, 0, 0, std::vector<std::uint32_t>(p.rows), 0});
@@ -315,6 +325,7 @@ proto::Capabilities ErBackend::probe(const GameThread&) {
 
 Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto::WorldSnapshot& out) {
   if (inert_) return Unexpected{proto::ReadError::Inert};
+  reading_since_us_ = sys_.now_us();
   reader_.begin_tick();
   book_.begin_tick();
   tick_.fill(kUnread);
@@ -861,6 +872,10 @@ ErBackend::Body ErBackend::read_chr(const GameThread& gt, const ObjView& c, cons
   if (!ch.dead) {
     if (leads.animation) ch.rests = rests_in_a_pose(*leads.animation);
     if (leads.noticed && *leads.noticed >= 1) ch.noticed = *leads.noticed > 1;
+    // Loaded, near and not there: the reader's own answer, which the core's There then leaves alone.
+    if (confirmed(Fld::ChrSwitchedOn)) {
+      if (const auto on = c.bit(b_.field(Fld::ChrSwitchedOn))) ch.off = !*on;
+    }
   }
   ch.recv_dmg_type = recv;
   ch.throw_state = thr;
@@ -985,6 +1000,11 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
       if (const auto p = object(gt, Group::Ui, Cls::Popup, *popup, kPopup)) {
         const auto talk = p->integer(b_.field(Fld::PopupTalk));
         if (talk && *talk >= 0) out.ui.popup_talk_id = static_cast<std::uint32_t>(*talk);
+      }
+    }
+    if (name_pages_ != 0) {
+      if (const auto n = menus->integer(b_.field(Fld::OpenKinds)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
+        out.ui.name_page = (static_cast<std::uint32_t>(*n) & name_pages_) != 0;
       }
     }
     // A subtitle of the game's own on the screen, a talk's or an event's: its place holds this value while one stands,
@@ -1865,6 +1885,7 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
               }
               if (near_leads_ && one.distance >= 0 && one.distance <= opts_.keep_within_m) {
                 // What a job asks of each: as the table has it, lead or not.
+                one.switched_on = c->bit(b_.field(Fld::ChrSwitchedOn));
                 const std::uint64_t parts_at = c->ptr(b_.field(Fld::ChrParts)).value_or(0);
                 const auto parts = parts_at != 0 ? object(gt, Group::World, Cls::Parts, parts_at, kParts, nullptr, false)
                                                  : std::nullopt;

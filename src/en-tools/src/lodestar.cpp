@@ -216,7 +216,7 @@ int run_find(int argc, char** argv) {
               complete ? "complete" : "to read first", found.image.known_build ? "known" : "not known",
               static_cast<unsigned long long>(a.hits), static_cast<unsigned long long>(a.accepted),
               static_cast<unsigned long long>(a.statics_found), a.pattern ? "cut" : "not cut",
-              static_cast<unsigned long long>(a.only_shape + a.only_pattern), found.classes.size(),
+              static_cast<unsigned long long>(a.only_shape) + a.only_pattern, found.classes.size(),
               g::derive::to_string(found.table.status), leads_with_class, found.lead_classes.size());
   // The accessor's other shapes, in one more line: where they stand and what they reach that is new.
   if (!a.variants.empty()) {

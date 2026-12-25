@@ -221,7 +221,7 @@ void tell_reader(const en::gal::TaskStatus& st, ReaderTold& told) {
 // a first session is short.
 constexpr std::uint64_t kReadingsFirstMs = 60'000;
 constexpr std::uint64_t kReadingsEveryMs = 600'000;
-void tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uint64_t now, en::core::Phase phase,
+bool tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uint64_t now, en::core::Phase phase,
                    ReaderTold& told) {
   const bool left = told.played && phase == en::core::Phase::Title;
   if (left) told.played = false;
@@ -230,13 +230,39 @@ void tell_readings(const en::gal::TaskStatus& st, std::uint64_t unread, std::uin
     if (told.readings_next == 0) told.readings_next = now + kReadingsFirstMs;
   }
   const bool due = told.readings_next != 0 && now >= told.readings_next;
-  if (!left && !due) return;
+  if (!left && !due) return false;
   if (due) told.readings_next = now + kReadingsEveryMs;
   const auto of = [](const std::atomic<std::uint64_t>& n) { return n.load(std::memory_order_relaxed); };
   log(Line("readings").num("good", of(st.snapshots)).num("torn", of(st.torn)).num("held", of(st.held))
           .num("lost", of(st.abandoned)).num("no_slot", of(st.no_slot)).num("unread", unread)
           .num("flags", of(st.flag_frames)).num("flags_short", of(st.flags_short))
           .num("odd_slots", of(st.odd_slots)));
+  return true;
+}
+
+// At the same moments, what EldenNet's own steps took and how fast the session's lines came, since the start: the
+// figures of System › Performance and System › Traces, which nobody writes down as they play (DESIGN §1.3's C3 and C5).
+// A real game's are known only from a player's log.
+void tell_measures(const Shell& s, const en::core::Core& core, bool local) {
+  const auto mean = [](const en::proto::StepTimes& t) { return t.steps == 0 ? 0 : t.sum_us / t.steps; };
+  const en::proto::PerfView p = perf_view(s, core);
+  log(Line("cost").num("steps", p.reader.steps).num("mean_us", mean(p.reader)).num("p99_us", p.reader.p99_us)
+          .num("max_us", p.reader.max_us).num("readings", p.reading.steps).num("reading_mean_us", mean(p.reading))
+          .num("reading_p99_us", p.reading.p99_us).num("core_steps", p.core.steps).num("core_mean_us", mean(p.core))
+          .num("core_p99_us", p.core.p99_us).num("core_max_us", p.core.max_us).num("frames", p.frame.steps)
+          .num("frame_mean_us", mean(p.frame)).num("frame_p99_us", p.frame.p99_us)
+          .num("frame_max_us", p.frame.max_us));
+  const en::proto::TraceSummary& t = ai_traces(s).summary;
+  if (t.calls == 0) return;
+  Line answers("answers");
+  answers.num("calls", t.calls).num("shown", t.lines).num("unshown", t.unshown);
+  const auto known = [&answers](std::string_view key, std::int64_t ms) {
+    if (ms >= 0) answers.num(key, static_cast<std::uint64_t>(ms));
+  };
+  known("token_median_ms", t.first_token_median_ms);
+  known("page_median_ms", t.first_page_median_ms);
+  known("page_p90_ms", t.first_page_p90_ms);
+  log(answers.flag("local", local));
 }
 
 // A world has stood for half a minute with a part of it still not read (en-core's State::waits_long): which, once as it
@@ -335,6 +361,9 @@ DWORD core_loop(void* param) noexcept {
     std::uint64_t last_status = 0;
     std::uint64_t last_flush = 0;
     std::uint32_t marks_seen = 0;
+#if EN_PROBE
+    std::uint32_t looks_told = 0;
+#endif
     std::uint64_t stall_snapshots = 0;
     std::uint64_t stall_since = 0;
     bool stalled = false;
@@ -529,6 +558,18 @@ DWORD core_loop(void* param) noexcept {
         latest->session.anticheat = latest->session.anticheat || s.anticheat.load(std::memory_order_relaxed);
         latest->session.ersc_loaded = latest->session.ersc_loaded || s.ersc.load(std::memory_order_relaxed);
         if (rec.on()) rec.put(en::shell::snapshot_line(*latest, latest->mono_ms));
+#if EN_PROBE
+        // For the pictures of a test's panel (O265), which the launcher takes: whether a page that shows the Tarnished's
+        // name is up. Out of the world, where the saves are listed by name, and where it wasn't read, it counts as up. A
+        // round of the reader's has a look of its own.
+        if (block::probe_request() == w::ProbeRequest::None) {
+          const std::optional<bool>& page = latest->ui.name_page;
+          const bool in_world = latest->life.screen == en::proto::Screen::InGame;
+          block::probe_look(++looks_told, !in_world || page.value_or(true)
+                                              ? w::kLookSystem | (in_world && !page ? w::kLookBlind : 0u)
+                                              : 0u);
+        }
+#endif
         step(en::core::CoreInput{std::make_unique<en::proto::WorldSnapshot>(*latest)}, now);
       }
       // The model client: its health when it changes (L3 and L4, ARCH §6.8), then its events (C10).
@@ -590,7 +631,9 @@ DWORD core_loop(void* param) noexcept {
         snapshots = st.snapshots.load(std::memory_order_relaxed);
         tell_reader(st, reader_told);
         tell_waits(st, cs.waits_long, cs.gate_why, reader_told);
-        tell_readings(st, io.snaps.overwritten(), now, cs.phase, reader_told);
+        if (tell_readings(st, io.snaps.overwritten(), now, cs.phase, reader_told)) {
+          tell_measures(s, *core, net.dialogue_local);
+        }
         block::counts(snapshots,
                       reader.faults(en::gal::FaultKind::Copy) + reader.faults(en::gal::FaultKind::Injected),
                       tripped, static_cast<std::uint32_t>(st.task_us.percentile_us(990)));

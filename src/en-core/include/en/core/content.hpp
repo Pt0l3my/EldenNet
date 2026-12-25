@@ -66,6 +66,26 @@ inline constexpr std::size_t kCatalogueMaxBytes = 256 * 1024;
 [[nodiscard]] constexpr std::size_t content_file_cap(std::string_view path) noexcept {
   return path == kCataloguePath ? kCatalogueMaxBytes : kContentFileMaxBytes;
 }
+// What is read of a player's own folder in all (ARCH §10.2): whoever reads it asks before each file, counts what it
+// kept, and leaves out the rest by name.
+inline constexpr std::size_t kFolderMaxFiles = 256;
+inline constexpr std::size_t kFolderMaxBytes = std::size_t{8} << 20;
+class FolderBudget {
+ public:
+  enum class Room : std::uint8_t { Yes, Files, Bytes };
+  [[nodiscard]] Room room(std::size_t bytes) const noexcept {
+    if (files_ >= kFolderMaxFiles) return Room::Files;
+    return bytes > kFolderMaxBytes - bytes_ ? Room::Bytes : Room::Yes;
+  }
+  void kept(std::size_t bytes) noexcept {
+    ++files_;
+    bytes_ += bytes < kFolderMaxBytes - bytes_ ? bytes : kFolderMaxBytes - bytes_;
+  }
+
+ private:
+  std::size_t files_ = 0;
+  std::size_t bytes_ = 0;
+};
 inline constexpr std::string_view kPersonaIndexPath = "identity/personas.toml";
 // The character profiles (NPC §4.5): one bio a file, bound by an index of their own.
 inline constexpr std::string_view kCharacterIndexPath = "identity/characters.toml";
@@ -236,6 +256,7 @@ struct StageSelf {
   std::optional<std::vector<std::string>> deflections;
   std::optional<std::vector<std::string>> openers;
   std::optional<std::vector<Tic>> tics;
+  std::optional<std::vector<std::string>> subjects;
 
   friend bool operator==(const StageSelf&, const StageSelf&) = default;
 };
@@ -477,6 +498,9 @@ struct Persona {
   [[nodiscard]] const std::vector<std::string>& deflections_at(std::size_t active) const noexcept;
   [[nodiscard]] const std::vector<std::string>& openers_at(std::size_t active) const noexcept;
   [[nodiscard]] const std::vector<Tic>& tics_at(std::size_t active) const noexcept;
+  // What it likes to talk of at stage `active` (NPC §4.6's rotation): the player's own list where they wrote one,
+  // which holds at every stage, else the latest stage's that sets one, else the persona's.
+  [[nodiscard]] std::vector<std::string> subjects_at(std::size_t active) const;
   // Every name it goes by on its road: `display_name_fallback` first, then each stage's own.
   [[nodiscard]] std::vector<std::string> names() const;
   // The stage's index whose `forbid` topics the eval asks about (NPC §12.1): its own list, never rendered.

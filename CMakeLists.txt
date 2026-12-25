@@ -105,8 +105,8 @@ endif()
 
 # GraceUI's graceui-sys (its C helper, C++ wrapper and headless Dear ImGui helper), the ABI header it includes, and
 # graceui_test.h, the test build's exports, which the fake game reads in the tests alone: all five vendored unmodified
-# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at 9c852fb (0.2.171;
-# graceui_pin.hpp's kCommit), and the five files are its own (proposal 0012 §3.6). graceui.h is 9c852fb's (its
+# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at 4fafbf7 (0.2.172;
+# graceui_pin.hpp's kCommit), and the five files are its own (proposal 0012 §3.6). graceui.h is 4fafbf7's (its
 # table last changed at 0.2.171, ABI 1.24, D464: a file given with a command's answer, cap "files", which System ›
 # Logs' packed logs take behind has_cap): 1.17's pictures' capture (cap "pictures",
 # D369), which EldenNet asks
@@ -120,11 +120,11 @@ endif()
 # log (D323), 1.15's set_panel_bounds (D350) and 1.16's desktop of windows (G46), which EldenNet does not take, and
 # 1.23's kept picture in a mod's own panel (cap "panel-picture", D434), the portrait beside the box (O243); so
 # EldenNet connects at ABI 1.24, and a space with no maps registers as before.
-# graceui_sys.hpp and graceui_imgui.hpp are 9c852fb's (the first last changed at
+# graceui_sys.hpp and graceui_imgui.hpp are 4fafbf7's (the first last changed at
 # 0.2.154, a poll with pages and no hotkeys, D411; the second at 16d1084, 0.2.129, G46: the windows' wrappers and a
 # window's events, unused; and the ImGui helper's pointer in the layout's units,
 # D351, which a panel at scale 1 reads as before). graceui_sys.h is unchanged since beca859. graceui_test.h is
-# 9c852fb's (last changed at 0.2.168, the hooks beside another mod, D457), taken with each
+# 4fafbf7's (last changed at 0.2.172, a thread that opens files as the process ends, D470), taken with each
 # pin: since 0.2.91 (D315) the test build's sized exports fill
 # as far as the caller's size reaches, so an older one would read every field it knows.
 # Each file is checked against its SHA-256 here, so that an edit is caught when the build is configured.
@@ -134,7 +134,7 @@ foreach(pin IN ITEMS
     "graceui_sys.h|ceb0caa996291b1d60b0e3b5e7f3d61dda0b1b50db6126d4333a9353dfdd1e0e"
     "graceui_sys.hpp|59d87e79237acb253648a966eb197f90e6d1f0980d1d5315f271f7c6b6a95e5a"
     "graceui_imgui.hpp|52180b6cc5348f563c3e17bb8770ca0a007a491d794bce14bf70f1b543e3f4bb"
-    "graceui_test.h|df50eb28bc9cbb79196e0a7a741d11e808dc2e36d0cf2dd139699bed28dcdad7")
+    "graceui_test.h|a9b659482efa4c057cc64049afd3f8a242436a3c8c82118ec1af7399a032541f")
   string(REPLACE "|" ";" pin "${pin}")
   list(GET pin 0 _en_path)
   list(GET pin 1 _en_sha256)
@@ -172,10 +172,12 @@ include(cmake/link_rules.cmake)  # en_link_rule: ARCH §2.3's rules on the link 
 include(cmake/sqlite.cmake)  # SQLite 3.54.1's amalgamation (O146), en-store's alone: the build's one C target
 
 # The modules the DLL links hold no static object with a dynamic initialiser (it would run under the loader lock) or
-# with a destructor that runs at exit (it would run at DLL_PROCESS_DETACH): ARCH §3.1 and §1.7. Clang checks both.
+# with a destructor that runs at exit (it would run at DLL_PROCESS_DETACH): ARCH §3.1 and §1.7. Nor does a number lose
+# its upper part without a cast that says so (ARCH §2.4). Clang checks all of it.
 function(en_dll_module target)
   if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    target_compile_options(${target} PRIVATE -Werror=exit-time-destructors -Werror=global-constructors)
+    target_compile_options(${target} PRIVATE -Werror=exit-time-destructors -Werror=global-constructors
+      -Werror=shorten-64-to-32 -Werror=implicit-int-conversion)
   endif()
 endfunction()
 
@@ -194,6 +196,7 @@ endif()
 add_subdirectory(src/en-prompt)
 add_subdirectory(src/en-proto)
 add_subdirectory(src/en-llm)
+add_subdirectory(src/en-voice)  # the characters' speech: a server's client and the mixer (O260); game-neutral
 add_subdirectory(src/en-augur)  # Augur, the event engine (part 11): below en-core, game-neutral
 add_subdirectory(src/en-core)   # the core's v0.1 slice: the lifecycle, the gate, L1, L2 and Dormant (part 5)
 add_subdirectory(src/en-store)  # the SQLite files, migrations and the store's request loop (v0.3; ARCH §2.2, MEM §8)
@@ -208,7 +211,7 @@ add_subdirectory(src/eldennet)  # eldennet.dll (part 6) and its portable shell, 
 add_subdirectory(devkit)  # the devkit's reader, its trial and its commands (proposal 0013), which en-tools dispatches to
 add_subdirectory(src/en-tools)
 add_subdirectory(src/en-launcher)  # eldennet-launcher and its crash watcher (part 7)
-en_precompile(en_prompt en_proto en_proto_tests en_llm en_llm_tests en_augur en_augur_tests en_core en_core_tests en_store
+en_precompile(en_prompt en_proto en_proto_tests en_llm en_llm_tests en_voice en_voice_tests en_augur en_augur_tests en_core en_core_tests en_store
   en_store_tests en_gal en_gal_tests en_overlay en_overlay_tests en_shell en_shell_tests en_tools_scn eldennet-engine
   en_tools_tests en_launcher_core en_launcher_tests)
 # The Windows headers define `near` and `far` as nothing, and the DLL includes them before ours, so a name of ours so
@@ -263,6 +266,15 @@ add_subdirectory(tests/seam)      # the reader and the core together: a target t
 add_subdirectory(tests/galtest)   # the GAL's test DLL, which the harness loads into the fake game (clang-cl)
 add_subdirectory(tests/fakegame)  # the fake game and its Wine harness (Windows builds with the tests)
 add_subdirectory(tests/vehprobe)  # the vectored-handler DLL the harness loads into it
+
+# ARCH §2.4's and §12.1's greps over every module's sources (tests/source_rules), and each rule on a line that breaks it.
+if(EN_BUILD_TESTS)
+  find_package(Python3 COMPONENTS Interpreter)
+  if(Python3_FOUND)
+    add_test(NAME en_source_rules COMMAND ${Python3_EXECUTABLE} -I
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/source_rules/source_rules.py --root ${CMAKE_CURRENT_SOURCE_DIR} --self-test)
+  endif()
+endif()
 
 # The link rules' own test (tests/linkrules): each case configures a small project of interface targets with the same
 # cmake/link_rules.cmake; `clean` must configure, and each other case must stop with the chain that reaches en-core's

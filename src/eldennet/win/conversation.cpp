@@ -33,7 +33,6 @@ using en::shell::LogLevel;
 
 namespace {
 
-constexpr std::size_t kMaxOverrideFiles = 256;
 constexpr std::size_t kMaxLeftOut = 64;  // the files left out that the Content packs page names; the rest are counted
 constexpr int kMaxDepth = 4;
 
@@ -89,7 +88,8 @@ void leave_out(ContentRead& out, const std::wstring& rel, const char* words) {
   if (out.left_out.size() < kMaxLeftOut) out.left_out.push_back(en::core::ContentError{key_of(rel), 0, words});
 }
 
-void read_folder(const std::wstring& root, const std::wstring& rel, int depth, ContentRead& out) {
+void read_folder(const std::wstring& root, const std::wstring& rel, int depth, en::core::FolderBudget& budget,
+                 ContentRead& out) {
   WIN32_FIND_DATAW f{};
   const std::wstring pattern = root + (rel.empty() ? L"" : L"\\" + rel) + L"\\*";
   HANDLE h = FindFirstFileExW(pattern.c_str(), FindExInfoBasic, &f, FindExSearchNameMatch, nullptr, 0);
@@ -102,12 +102,13 @@ void read_folder(const std::wstring& root, const std::wstring& rel, int depth, C
       leave_out(out, path, "is a link, which is never followed");  // never out of the folder
     } else if ((f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0) {
       if (depth < kMaxDepth) {
-        read_folder(root, path, depth + 1, out);
+        read_folder(root, path, depth + 1, budget, out);
       } else {
         leave_out(out, path, "is a folder nested too deep: four levels are read");
       }
     } else if (content_file(name)) {
-      if (out.overrides.size() >= kMaxOverrideFiles) {
+      using Room = en::core::FolderBudget::Room;
+      if (budget.room(0) == Room::Files) {
         leave_out(out, path, "is past the 256 files read");
         continue;
       }
@@ -117,6 +118,11 @@ void read_folder(const std::wstring& root, const std::wstring& rel, int depth, C
         leave_out(out, path, "could not be read");  // one past its cap is given, at its cap, for the load to refuse
         continue;
       }
+      if (budget.room(text->size()) != Room::Yes) {
+        leave_out(out, path, "is past the 8 MB read in all");
+        continue;
+      }
+      budget.kept(text->size());
       out.overrides.push_back(
           en::core::ContentFile{std::move(key), std::move(*text), en::core::ContentOrigin::Override});
     }
@@ -180,7 +186,8 @@ void read_overrides(const Shell& s, ContentRead& out) {
   if (root.empty()) return;
   const DWORD attributes = GetFileAttributesW(root.c_str());
   out.folder = attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
-  if (out.folder) read_folder(root, L"", 0, out);
+  en::core::FolderBudget budget;
+  if (out.folder) read_folder(root, L"", 0, budget, out);
 }
 
 void read_content(Shell& s) noexcept {

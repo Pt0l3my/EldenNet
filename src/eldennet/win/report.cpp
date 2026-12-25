@@ -74,7 +74,7 @@ void report_tick(const Shell& s, en::overlay::Space& space, const std::wstring& 
     }
     if (LogsPacked packed; take_logs_packed(packed)) {
       space.logs_packed(packed.ok ? std::string_view(packed.file) : std::string_view(), packed.files, packed.bytes,
-                        std::move(packed.data));
+                        std::move(packed.data), packed.pictures, packed.left);
     }
   });
 }

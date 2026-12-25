@@ -227,6 +227,9 @@ struct Options {
   // near_life: fours (second, who, animation, noticed): from then on the who-th character near (from 1) is in the
   // animation of that number and has noticed the player so far (1: not at all).
   std::vector<std::uint32_t> near_life;
+  // near_off: triples (second, who, on): from then on the game has the who-th character near (from 1) switched off (0)
+  // or on again (1): it stays loaded and on the list. Everybody is switched on at first.
+  std::vector<std::uint32_t> near_off;
   // summons_apart (with voice and summon_span): the near list leaves out whoever is summoned, as the game's own does
   // (rounds 30 to 32).
   bool summons_apart = false;

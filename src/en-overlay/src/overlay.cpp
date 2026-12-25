@@ -556,7 +556,7 @@ std::vector<proto::UiEvent> Overlay::show(const proto::UiModel& model, std::uint
   return out;
 }
 
-void Overlay::follow_portrait(const proto::ChatBox& box) noexcept {
+void Overlay::follow_portrait(const proto::ChatBox& box) {
   if (!portraits()) return;
   const std::uint32_t side = box.portrait.empty() ? 0 : surfaces_->portrait_px();  // 0: no place for one now
   const std::string key = side == 0 ? std::string() : Portraits::key(box.portrait_journey, box.portrait);

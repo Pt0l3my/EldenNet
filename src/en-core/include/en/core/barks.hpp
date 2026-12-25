@@ -125,6 +125,8 @@ class Barks {
   // Loading, the title, a content load: every line, request, ring, key (a persona's too: spoke_pt holds its cooldowns
   // across) and remembered squad goes.
   void clear();
+  // Another playthrough begins (Pacer::restart).
+  void start_playthrough();
   // Rest and the Tarnished's death: the generic speakers' keys and the waiting requests.
   void clear_generic();
 

@@ -482,6 +482,8 @@ class Surfaces {
   std::uint32_t portrait_px_ = 0;
   surfaces::PortraitFade portrait_fade_;
   std::optional<surfaces::PortraitSide> portrait_side_;
+  bool portrait_by_words_ = false;                    // it stands beside the subtitles, no box being up
+  std::optional<proto::ConvId> portrait_spoke_;       // the talk its character has spoken in: the box has it from then on
   surfaces::Caret caret_{};
   std::optional<proto::TalkHint> last_hint_;
   std::string last_hint_words_;

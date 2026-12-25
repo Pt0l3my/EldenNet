@@ -1246,6 +1246,31 @@ TEST_CASE("store path (O207): a region stood in is kept for the journey, held wh
   CHECK(p.reached().empty());
 }
 
+TEST_CASE("store path: what waits for the file is bounded (ARCH §10.2): the oldest that is no speech gives way first") {
+  StorePath p;
+  p.attach(kAccount);
+  p.open(the_key(), 600000, 1, 0);
+  const Directory cast;
+  augur::Event death;
+  death.event_class = augur::Class::P;
+  death.kind = augur::PlayerDied{};
+  p.write({death, death}, cast, nullptr, 0);
+  REQUIRE(p.held() == 2);
+  const auto page = [&](std::uint32_t i) {
+    Commit c;
+    c.kind = Commit::Kind::NpcPage;
+    c.conv = c.reply = i;
+    c.text = "Page.";
+    p.commit(c, nullptr, cast, nullptr, 600000 + i);
+  };
+  for (std::uint32_t i = 1; i <= StorePath::kHeldCap; ++i) page(i);
+  CHECK(p.held() == StorePath::kHeldCap);
+  CHECK(p.dropped() == 2);  // the two deaths, before any line
+  for (std::uint32_t i = 0; i < 5; ++i) page(10000 + i);
+  CHECK(p.held() == StorePath::kHeldCap);
+  CHECK(p.dropped() == 7);
+}
+
 TEST_CASE("store path (O234): the encyclopedia's open texts are written when they change, and each journey keeps its own") {
   StorePath p;
   p.attach(kAccount);
@@ -1651,6 +1676,76 @@ TEST_CASE("store path: a Forget the store cannot do changes nothing, and says so
   CHECK(one(*d, "SELECT count(*) FROM forgotten") == "0");
   CHECK(one(*d, "SELECT count(*) FROM conversations") != "0");
   CHECK(one(*d, "SELECT count(*) FROM npc_journal") == "1");
+}
+
+TEST_CASE("store path: the game's own lines told in a talk aren't told again after a start, until forgotten (0017)") {
+  const std::vector<GameLine> ahead = {{41, "The ford at Harrow is drowned."},
+                                       {42, "Take the reeds, and go by day."},
+                                       {43, "Osric keeps the ferry's bell."}};
+  // The lines that the talk's one reply was given to tell, as its call's note says.
+  const auto given = [&ahead](Session& s, const std::string& reply) {
+    s.world(30);
+    (void)s.feed(CoreInput{CoreInput::GameLines{proto::ChrHandle{0x500}, ahead}});
+    (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+    const Outputs o = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"Which way is safe?"}}});
+    REQUIRE(o.requests.size() == 1);
+    REQUIRE(!o.calls.empty());
+    proto::LlmEvent d;
+    d.kind = proto::EventKind::Delta;
+    d.id = o.requests[0].id;
+    d.text = reply;
+    (void)s.feed(CoreInput{d});
+    proto::LlmEvent e;
+    e.kind = proto::EventKind::Ended;
+    e.id = d.id;
+    e.chat = proto::ChatResult{};
+    (void)s.feed(CoreInput{e});
+    s.world(20);
+    s.leave();
+    return o.calls.front().text;
+  };
+  TempDir dir;
+  const std::string all = "The ford at Harrow is drowned. Take the reeds, and go by day. Osric keeps the ferry's bell.";
+  {
+    Session s(dir.path() / "saves");
+    s.boot();
+    CHECK(given(s, "The ford at Harrow is drowned, so take the reeds, and by day. ") == all);
+  }
+  // The file holds two marks, and neither a line's number nor its words.
+  {
+    auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+    REQUIRE(d.has_value());
+    const std::string shown = one(*d, "SELECT shown_context FROM conversations");
+    const std::vector<std::uint32_t> marks = told_marks(shown);
+    REQUIRE(marks.size() == 2);
+    CHECK(marks[0] != 41);
+    CHECK(marks[0] != marks[1]);
+    CHECK(shown.find("Harrow") == std::string::npos);
+  }
+  SUBCASE("a new start: the rest alone, and then nothing") {
+    {
+      Session s(dir.path() / "saves", 700000);
+      s.boot();
+      CHECK(given(s, "Hm. It keeps me as I keep it. ") == "Osric keeps the ferry's bell.");  // and this one wasn't told
+    }
+    {
+      Session s(dir.path() / "saves", 800000);
+      s.boot();
+      CHECK(given(s, "Osric keeps the bell of the ferry. ") == "Osric keeps the ferry's bell.");
+    }
+    Session s(dir.path() / "saves", 900000);
+    s.boot();
+    CHECK(given(s, "Hm. It keeps me as I keep it. ").empty());
+  }
+  SUBCASE("forgotten: all of it again") {
+    Session s(dir.path() / "saves", 700000);
+    s.boot();
+    s.world(30);
+    (void)s.feed(CoreInput{CoreInput::Forget{1, "lantern_keeper", 3}});
+    REQUIRE(s.forgot.size() == 1);
+    REQUIRE(s.forgot[0].end == Outputs::Forgot::End::Done);
+    CHECK(given(s, "Hm. It keeps me as I keep it. ") == all);
+  }
 }
 
 TEST_CASE("store path: a Forget of one character leaves another's memory being written alone") {

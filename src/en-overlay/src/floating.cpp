@@ -338,7 +338,10 @@ std::uint32_t Follower::on_present(void* user, const GraceUiPresentFrame* frame,
   auto& self = *static_cast<Follower*>(user);
   const auto spent = static_cast<std::uint32_t>(std::clamp(frame->spent_us, 0.0f, 1e6f));  // the frame before's
   if (spent > self.spent_us_.load(std::memory_order_relaxed)) self.spent_us_.store(spent, std::memory_order_relaxed);
-  if (self.drew_.load(std::memory_order_relaxed)) self.spent_all_us_.fetch_add(spent, std::memory_order_relaxed);
+  if (self.drew_.load(std::memory_order_relaxed)) {
+    self.spent_all_us_.fetch_add(spent, std::memory_order_relaxed);
+    self.cost_.record(spent);
+  }
   const auto now = static_cast<std::uint64_t>(std::max<std::int64_t>(frame->time_us, 0));
   const bool drew = self.frame(now, *list);
   self.drew_.store(drew, std::memory_order_relaxed);

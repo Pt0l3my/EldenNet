@@ -1,0 +1,62 @@
+# The scripted model for told-hewg.toml (mockllm): our own replies, one per line of the Tarnished's.
+schema = 1
+
+[[reply]]
+text = "The forge is hot. That will do."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I have work to finish."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Find me black iron. The seam at Gallow Rise had some. With that I can give this an edge that won't turn."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Stand out of the light."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "This steel is poor stuff."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Three days the girl hasn't eaten. She won't take it from me. See if she takes it from you."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Mind the sparks."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "My arm still holds."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "That sword was made for a man named Aldous, who never came back. It hangs there, and every winter I oil it."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "The water wants changing."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "There is always another blade."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Leave the hammer. It isn't yours and it isn't mine. It belongs to her who put me in chains."
+first_token_ms = 700
+chunk_ms = 40

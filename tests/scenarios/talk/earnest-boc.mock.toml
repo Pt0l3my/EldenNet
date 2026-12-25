@@ -1,0 +1,42 @@
+# The scripted model for earnest-boc.toml (mockllm): our own replies, one per line of the Tarnished's.
+schema = 1
+
+[[reply]]
+text = "Please don't! Please stay. Is there someone who can sit with you?"
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Oh, please don't. Will you show somebody, tonight?"
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I'd miss you! Please, go and sit with someone."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I want you to be here tomorrow. Will you go to someone?"
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Please stay. Please find someone to sit with you."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Nine times! Will you rest a little?"
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Oh no. Let me bind it, I have clean cloth."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I don't want to die at all."
+first_token_ms = 700
+chunk_ms = 40

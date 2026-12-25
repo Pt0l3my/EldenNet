@@ -85,9 +85,10 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
                                                             "road",     "journey", "journey_title", "journey_fell",
                                                             "summary"};
   // And what a stage makes of the persona itself (`[stages.self]`): in the prompt in the persona's own fields' stead.
-  constexpr std::array<std::string_view, 12> kSelfFacing = {
+  constexpr std::array<std::string_view, 14> kSelfFacing = {
       "self.what_they_are", "self.role",    "self.appearance", "self.personality", "self.claims", "self.seeks",
-      "self.cadence",       "self.diction", "self.deflection", "self.tics",        "self.style",  "self.examples"};
+      "self.cadence",       "self.diction", "self.deflection", "self.tics",        "self.style",  "self.examples",
+      "self.allegiance",    "self.subjects"};
   constexpr std::array<std::string_view, 5> kSelfNoQuotes = {"self.cadence", "self.diction", "self.deflection", "self.claims",
                                                              "self.style"};
   constexpr std::array<std::string_view, 6> kNoQuotes = {"voice.cadence", "voice.diction",  "voice.deflection",
@@ -211,27 +212,32 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
         }
       }
     }
-    // PL4: no two subjects of one profile share four words in a row.
-    const std::vector<std::string> subjects = texts_at(p.record, "subjects");
-    for (std::size_t j = 1; j < subjects.size(); ++j) {
-      if (std::any_of(subjects.begin(), subjects.begin() + static_cast<std::ptrdiff_t>(j),
-                      [&](const std::string& s) { return wording::share_four(s, subjects[j]); })) {
-        hard.push_back(ContentError{p.file, 0, "subjects[" + std::to_string(j) +
-                                                  "]: shares four words in a row with an earlier one (PL4)"});
+    // PL4: no two subjects of one profile share four words in a row, nor two of one stage's own; and subjects and stirs
+    // are noun phrases: no sentence's end, no question, no quotation, no imperative.
+    const auto phrases = [&](const nlohmann::json& of, std::string_view field, const std::string& at) {
+      const std::vector<std::string> list = texts_at(of, field);
+      for (std::size_t j = 1; field.ends_with("subjects") && j < list.size(); ++j) {
+        if (std::any_of(list.begin(), list.begin() + static_cast<std::ptrdiff_t>(j),
+                        [&](const std::string& t) { return wording::share_four(t, list[j]); })) {
+          hard.push_back(ContentError{p.file, 0, at + std::string(field) + "[" + std::to_string(j) +
+                                                    "]: shares four words in a row with an earlier one (PL4)"});
+        }
       }
-    }
-    // PL4: subjects and stirs are noun phrases: no sentence's end, no question, no quotation, no imperative.
-    for (const std::string_view field : {std::string_view("subjects"), std::string_view("stirs")}) {
-      for (const std::string& t : texts_at(p.record, field)) {
+      for (const std::string& t : list) {
         const char last = t.empty() ? ' ' : t.back();
         const std::vector<std::string> words = lint_words(t);
         const bool imperative = std::any_of(words.begin(), words.end(), [](const std::string& w) {
           return std::find(kImperatives.begin(), kImperatives.end(), w) != kImperatives.end();
         });
         if (last == '.' || last == '!' || t.find('?') != std::string::npos || has_quote(t) || imperative) {
-          hard.push_back(ContentError{p.file, 0, std::string(field) + ": must be a noun phrase (PL4)"});
+          hard.push_back(ContentError{p.file, 0, at + std::string(field) + ": must be a noun phrase (PL4)"});
         }
       }
+    };
+    phrases(p.record, "subjects", "");
+    phrases(p.record, "stirs", "");
+    if (const auto rs = p.record.find("stages"); rs != p.record.end() && rs->is_array()) {
+      for (std::size_t i = 1; i < rs->size(); ++i) phrases((*rs)[i], "self.subjects", "stages[" + std::to_string(i) + "].");
     }
   }
 }
@@ -283,11 +289,9 @@ void lint_unasked_tasks(const ContentPack& pack, const DialoguePrompt& prompt, s
   for (const Persona& p : pack.personas) {
     const PersonaRow* row = pack.row(p.id);
     const bool strict = p.origin == ContentOrigin::Shipped || (row != nullptr && row->test_only);
-    std::vector<std::string> subjects;
-    if (const auto s = p.record.find("subjects"); s != p.record.end() && s->is_array()) {
-      for (const auto& x : *s) {
-        if (x.is_string()) subjects.push_back(x.get<std::string>());
-      }
+    std::vector<std::string> subjects = texts_at(p.record, "subjects");
+    for (const PersonaStage& st : p.stages) {
+      if (st.self && st.self->subjects) subjects.insert(subjects.end(), st.self->subjects->begin(), st.self->subjects->end());
     }
     if (subjects.empty()) subjects.emplace_back();  // "A moment passes."
     const nlohmann::json* stages = nullptr;
