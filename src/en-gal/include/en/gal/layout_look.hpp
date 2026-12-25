@@ -95,6 +95,38 @@ struct LayoutNearLead {
   std::optional<std::int64_t> animation, noticed;
 };
 
+// A character by its handle, near or not (the build's [chr_sets]; Engine's K767 and K771), as a job with
+// [seek] bodies = true asks for it ten times a second: the holders of the great foes' bars, the talk's speaker, those on
+// the set of the summoned, and whoever in the slots of the fight's place is called to a fight. The handle keys the tally
+// and is written nowhere.
+struct BodySeen {
+  enum How : std::uint8_t { kBar = 1, kTalk = 2, kSummoned = 3, kCalled = 4 };
+  enum State : std::uint8_t {
+    kUnread = 0,   // the table places no sets, or a copy was refused
+    kNoSet = 1,    // the set its handle names is not there, or is another place's by now
+    kEmpty = 2,    // nobody has its slot
+    kFound = 3,    // a body that carries that very handle (of one near: at the near list's own address)
+    kAnother = 4,  // a body that does not
+  };
+  static constexpr std::uint32_t kNotRead = 0xFFFF'FFFFu;
+  std::uint64_t handle = 0;
+  std::uint8_t how = 0, state = kUnread;
+  bool near_too = false;  // the near list has it as well
+  // kFound: of the body itself. Its health: 0 none, 1 some, 2 all of it, 3 not read.
+  std::uint32_t kind = 0, entity = 0, type = kNotRead, team = 0;
+  bool dead = false;
+  std::uint8_t health = 3;
+};
+
+struct BodiesSeen {
+  static constexpr std::size_t kMost = 4 + 16 + 8, kNearAsked = 8;
+  std::array<BodySeen, kMost> ones{};
+  std::size_t n = 0;
+  // The eight nearest, each asked for by its handle as well: how many ended in each state, those of a place with a set
+  // of its own first, and then those of the open field.
+  std::array<std::array<std::uint32_t, 5>, 2> of_near{};
+};
+
 // EldenNet's own reader on the game's two stores of tables, through the build's table alone (package 52): how far the
 // proof of each has come, which a snapshot makes before its first look-up there, and what refused it.
 struct StoreProofs {
@@ -275,24 +307,33 @@ class StoresWatch {
 // of a character near: which character (from 1, a count of its own), the number of its kind, its entity's, its dead
 // bit, the number of its animation while it rests in a pose (0: it does not; all ones: not read), how far it has
 // noticed the player (all ones: not read), the looks, and milliseconds of the first and the last of them. `leads_more`:
-// readings that found no row.
+// readings that found no row. `bodies`: 13 numbers a state of a character asked for by its handle: which character
+// (from 1, a count of its own), how it came to be asked for (BodySeen::How), the state, 1 where the near list has it
+// too, its kind, its entity's number, its type and its team (all ones: not read), its dead bit, its health, the looks,
+// and milliseconds of the first and the last of them. `bodies_near`: BodiesSeen::of_near, summed over the looks.
+// `bodies_odd`: slots of a fight's place whose body did not carry the slot's own handle.
 struct LayoutFound {
   std::uint32_t looks = 0;
   std::vector<std::uint32_t> looks_by;
   std::vector<std::uint32_t> rows, stands, felled, leads;
   std::uint32_t felled_looks = 0, felled_more = 0, leads_looks = 0, leads_more = 0;
+  std::vector<std::uint32_t> bodies, bodies_near;
+  std::uint32_t bodies_looks = 0, bodies_more = 0, bodies_odd = 0;
+  std::uint64_t bodies_most_us = 0;  // the longest of its looks
   std::uint64_t took_us = 0, most_us = 0;
 };
 
 class LayoutWatch {
  public:
   static constexpr std::size_t kMaxFields = 64, kStandsEach = 512, kMaxStands = 8192, kMaxFelled = 1024,
-                               kMaxLeads = 4096;
+                               kMaxLeads = 4096, kMaxBodies = 2048, kBodyColumns = 13;
   static constexpr std::uint32_t kSpans = 16;
   static constexpr std::uint64_t kEveryUs = 50'000;
   // kMaxFields at most; and by the mark that ends a span (0: the first), how long after it a change still counts for
   // that span too, in milliseconds.
-  explicit LayoutWatch(std::vector<LayoutAsk> asks, const std::array<std::uint32_t, kSpans>& late_ms = {});
+  // `bodies`: the job asks for characters by their handles.
+  explicit LayoutWatch(std::vector<LayoutAsk> asks, const std::array<std::uint32_t, kSpans>& late_ms = {},
+                       bool bodies = false);
   ~LayoutWatch();
   LayoutWatch(const LayoutWatch&) = delete;
   LayoutWatch& operator=(const LayoutWatch&) = delete;
@@ -308,6 +349,10 @@ class LayoutWatch {
   // Likewise whether the job asks animation.number or vitals.noticed, and each frame's characters near.
   [[nodiscard]] bool wants_leads() const noexcept;
   void leads(std::uint64_t now_us, std::span<const LayoutNearLead> ones) noexcept;
+  // Likewise whether the job asks for characters by their handles, and each frame's look for them; `odd`: the reader's
+  // count of slots passed over, since the run's start.
+  [[nodiscard]] bool wants_bodies() const noexcept;
+  void bodies(std::uint64_t now_us, const BodiesSeen& seen, std::uint64_t odd, std::uint64_t took_us) noexcept;
   // The spans in which a field changed, a bit each: another value than the last one read, or the first one where
   // nothing had stood before. A field's first value otherwise is no change.
   [[nodiscard]] std::uint32_t moved(std::size_t field) const noexcept;

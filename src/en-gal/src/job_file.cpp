@@ -185,6 +185,8 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
       }
     }
   }
+  out.bodies = seek.boolean("bodies", false).value_or(false);
+  if (out.bodies && out.fields.empty()) errors.add(seek.where("bodies"), "needs fields");
   seek.done();
 }
 

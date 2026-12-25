@@ -226,6 +226,7 @@ void GalTask::build(const GameThread& gt, const FrameCtx& frame) {
   status_.torn.store(backend_.steady().torn, std::memory_order_relaxed);
   status_.held.store(backend_.steady().held, std::memory_order_relaxed);
   status_.flags_short.store(backend_.flags_short(), std::memory_order_relaxed);
+  status_.odd_slots.store(backend_.odd_slots(), std::memory_order_relaxed);
   status_.unconfirmed_faults.store(backend_.steady().unconfirmed, std::memory_order_relaxed);
   snap->seq = seq_;
   snap->mono_ms = frame.qpc_now_us / 1000;

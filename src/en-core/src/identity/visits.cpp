@@ -68,7 +68,9 @@ void VisitRun::step(const In& in) {
   if (!in.calm || in.cast == nullptr || in.play < again_) return;
   for (std::size_t i = 0; i < in.cast->size(); ++i) {
     if (!may(in, i)) continue;
-    const std::optional<PlayMs> last = in.last ? in.last(i) : std::nullopt;
+    // Assigned, not chosen by `?:`: GCC at -O1 (the check's own tree) warns of the empty one's number otherwise.
+    std::optional<PlayMs> last;
+    if (in.last) last = in.last(i);
     for (const VisitMoment& v : in.cast->persona(i).presence->visits->moments) {
       std::string land;
       if (v.on == VisitMoment::On::Quiet) {

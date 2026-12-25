@@ -56,6 +56,7 @@ set(EN_GAL_GAME_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/discovery.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/backend.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/backend_foes.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/backend_bodies.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/backend_layout.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/readers.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/task.cpp
@@ -104,6 +105,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pe.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_patterns.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_scan.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_bodies.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_builds.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ids.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_place_rows.cpp

@@ -174,6 +174,68 @@ std::uint64_t make_handle(std::uint32_t index, std::uint32_t generation) {
   return (std::uint64_t{0xFA} << 56) | (std::uint64_t{generation} << 24) | index;
 }
 
+// --sets: the lower half's bits 20 to 27 are the set's number, those below them the slot; the upper half is the block.
+constexpr std::uint32_t kSetPlace = 0, kSetSummoned = 0x71, kSetField = 0x73, kSetSlots = 64;
+constexpr std::uint32_t kPlaceBlock = 0x0A00'0000, kFieldBlock = 0x3C2A'2600;
+std::uint64_t set_handle(std::uint32_t index) {
+  const bool summoned = index == 7;
+  const std::uint32_t set = summoned ? kSetSummoned : options().sets == 1 ? kSetPlace : kSetField;
+  const std::uint32_t block = summoned ? 0xFFFF'FFFF : options().sets == 1 ? kPlaceBlock : kFieldBlock;
+  return (std::uint64_t{block} << 32) | (0x1000'0000u | set << 20 | (summoned ? 5 : 3 * index));
+}
+
+// The sets themselves, in the roster's own page past its fields (the harness's table has the same places).
+struct SetHead {  // 0x20 bytes
+  std::uint32_t number, block, len, spare;
+  FG::PlayerSlot* slots;
+  std::uint64_t spare2;
+};
+struct Sets {
+  SetHead with_records[4];  // the sets 0x6F to 0x72
+  SetHead places[1];        // +0x80: the set 0
+  std::uint32_t pairs_len;  // +0xA0: all ones while there is no world
+  std::uint32_t spare[3];
+  struct {
+    std::uint64_t handle;
+    FG::Actor* actor;
+  } pairs[FG::kMaxNear];  // +0xB0
+};
+constexpr std::size_t kSetsAt = 0x200;
+static_assert(sizeof(FG::ActorRosterImp) <= kSetsAt && kSetsAt + sizeof(Sets) <= 0x1000);
+
+void fill_sets(FG::ActorRosterImp* roster, const std::vector<FG::Actor*>& npcs) {
+  // SAFETY: the roster has a page to itself (make), zeroed, and its fields end before kSetsAt.
+  auto* sets = reinterpret_cast<Sets*>(reinterpret_cast<std::uint8_t*>(roster) + kSetsAt);
+  const auto head = [](SetHead& h, std::uint32_t number, std::uint32_t block) {
+    if (h.slots == nullptr) h.slots = static_cast<FG::PlayerSlot*>(alloc_block(sizeof(FG::PlayerSlot) * kSetSlots));
+    h.number = number;
+    h.block = block;
+    h.len = kSetSlots;
+  };
+  for (std::uint32_t i = 0; i < 4; ++i) head(sets->with_records[i], 0x6F + i, 0xFFFF'FFFF);
+  head(sets->places[0], options().sets == 1 ? kSetPlace : 0xFFFF'FFFF, kPlaceBlock);
+  std::uint32_t pairs = 0;
+  // Who stands in which slot is worked out first and written whole: a look between two writes then never finds a slot
+  // empty whose body only stays where it was.
+  FG::Actor* summoned[kSetSlots] = {};
+  FG::Actor* placed[kSetSlots] = {};
+  for (FG::Actor* npc : npcs) {
+    const auto low = static_cast<std::uint32_t>(npc->a.handle);
+    const std::uint32_t set = low >> 20 & 0xFF, slot = low & 0xFFFFF;
+    if (set == kSetField) {
+      sets->pairs[pairs].handle = npc->a.handle;
+      sets->pairs[pairs++].actor = npc;
+    } else {
+      (set == kSetSummoned ? summoned : placed)[slot] = npc;
+    }
+  }
+  for (std::uint32_t i = 0; i < kSetSlots; ++i) {
+    sets->with_records[2].slots[i].actor = summoned[i];
+    sets->places[0].slots[i].actor = placed[i];
+  }
+  sets->pairs_len = npcs.empty() ? 0xFFFF'FFFF : pairs;
+}
+
 FG::ActorParts* make_parts(std::int32_t max_hp, std::int32_t hp) {
   auto* parts = make<FG::ActorParts>();
   parts->vitals = make<FG::VitalsPart>();
@@ -483,7 +545,7 @@ void apply_session() {
 void fill_actor(FG::Actor& a, std::uint32_t index, std::uint32_t generation, FG::ActorParts* parts) {
   a.a.entity_id = 20000 + index;
   a.a.model = 0x1100 + 0x10 * (index % 5);
-  a.a.handle = make_handle(index, generation);
+  a.a.handle = options().sets != 0 && index != 0 ? set_handle(index) : make_handle(index, generation);
   a.a.npc_param_id = index == 0 ? 0 : 81000 + 100 * index;
   a.a.chr_type = index == 0 ? 0 : 2 + static_cast<std::int32_t>(index % 2);
   a.a.block_id = 0x0A1B0000u | (options().one_block ? 0u : index);  // --one-block: the player's (program.hpp)
@@ -510,7 +572,9 @@ void rebuild_near() {
       const float* p = npc->a.parts->motion->pos;
       const float dx = p[0] - pp[0], dy = p[1] - pp[1], dz = p[2] - pp[2];
       const float d = std::sqrt(dx * dx + dy * dy + dz * dz);
-      if (!options().summons_apart || npc->a.chr_type != 19) {
+      const bool fallen = npc == w.npcs[0] && (npc->a.flags & (1u << FG::kActorDeadBit)) != 0;
+      const bool left_out = options().sets != 0 && ((index == 6) || (fallen && !options().bar_span.empty()));
+      if (!left_out && (!options().summons_apart || npc->a.chr_type != 19)) {
         begin[n++] = FG::NearEntry{npc, npc == w.at_hand ? -1.0f : d, 0};  // the game's own way with the one at hand
       }
       const bool on = looking ? (static_cast<std::uint32_t>(w.world_s / 2.0f) + index) % 2 == 0 : d < 30.0f;
@@ -521,6 +585,7 @@ void rebuild_near() {
   }
   std::sort(begin, begin + n, [](const FG::NearEntry& l, const FG::NearEntry& r) { return l.distance < r.distance; });
   roster->f.near_end = begin + n;
+  if (options().sets != 0) fill_sets(roster, w.npcs);
 }
 
 void spawn() {
