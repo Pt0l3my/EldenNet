@@ -281,8 +281,9 @@ cmake --build build-cl
   at dfed84f>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
   commands, and each page's in-game structure (`grace-dev --dump`) matches `tests/pages/golden/`. The fixture states'
   `topics.json` are what en_overlay_tests builds (`EN_UPDATE_FIXTURES=1` writes them anew; `EN_UPDATE_GOLDENS=1` the
-  dumps), and no text of any page is cut short in the menu, at its own size and at its largest, on a full HD screen and on the Steam Deck's (`--cut-words`, GraceUI
-  0.2.143, D380). Every dump passes grace-dev's check of a mod's draw list: since GraceUI 0.2.49 (D256) what is out of view
+  dumps), no text of any page is cut short in the menu, at its own size and at its largest, on a full HD screen and on
+  the Steam Deck's (`--cut-words`, GraceUI 0.2.143, D380), and every stop of every page is within reach of a pad's
+  directions (`--reach`, GraceUI 0.2.170). Every dump passes grace-dev's check of a mod's draw list: since GraceUI 0.2.49 (D256) what is out of view
   costs nothing, so Docs' document, drawn whole in game since 0.2.46 (D253), no longer exits 1 there, and the preview
   takes no exit for it. And `en_pages_browser`, in a Linux build with `EN_GRACEUI_SOURCE`, GraceUI's space check (D265,
   GraceUI 0.2.58): the checkout's own browser view, built first in its `web/` (`npm ci --ignore-scripts`, then
