@@ -30,14 +30,15 @@ Three things in the numbers helped:
 | 41109024 | Boc | default | | `reborn` | his own shape, in the academy |
 | 523420024 | Boc | default | `reborn` | | the shape he asked for: a man's model |
 | 39509038, 39509138 | Rya | default | `true_shape` | | her true shape: another model |
-| 20109110 | Blaidd | default | `imprisoned` | `mad` | in the gaol |
+| 20109110 | Blaidd | default | `after_darriwil` | | a later standing of his, not the gaol (K796.2a) |
 | 20109120 | Blaidd | default | `mad` | | before the tower, a foe |
 | 523010068 | Varré | invader | `maze_fight` | `maze_beaten` | the fight in the palace |
 | 543110020 | Edgar | invader | `bereaved` | | at the shack in Liurnia |
 | 523110112 | Edgar | default | `bereaved` | | beside the girl's body |
 | 543260072 | Bernahl | invader | `lord_fallen` | | in the ruined city |
 | 523240070 | Gideon | boss | `bars_the_way` | | the fight in the ash |
-| 523090010, 523090210 | Patches | boss | | `lake` | the fight in his cave, before he yields |
+| 523090010 | Patches | boss | | `lake` | the fight in his cave, before he yields |
+| 523090210 | Patches | boss | `last_shop` | | the later ambush in the same cave (K796.2a) |
 | 523480156 | Millicent | invader | `at_the_tree` | `after_sisters` | against her, on her sisters' side |
 | 523480256 | Millicent | default | `after_sisters` | | after the fight |
 | 523310033 | Boggart | default | `dying` | | by the moat, wounded? The other row there, 523310133, is his until then |
