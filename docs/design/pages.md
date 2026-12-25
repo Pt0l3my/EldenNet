@@ -1089,6 +1089,8 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   browser (D187).
 - *2026-12-23 (O238's pages job, engine 2d69cc0e):* one list of EldenNet's parts and the read groups: what failed,
   what waits, then "N others pass", with those that pass by name in a folded section, What passes (WHY§1673).
+- *2026-12-25 (engine 1349f4c9):* a part of the core that is off after errors (ARCH §8.9) stands in the core's row, in Home's
+  Problems for as long as the session lasts, and, for conversations, in the lamp ("Conversations off").
 
 **Performance** (`system.performance`; 0.2).
 

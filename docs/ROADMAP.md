@@ -1828,6 +1828,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: DESIGN§16.3, DESIGN§1.3
   - gives: the task's cost is the reader's since O101 (audit of 2026-12-05): v1 reads on EldenNet's own thread and
     registers no game task, so C3 measures the reader and the overlay.
+    Later (2026-12-24, engine ebd92195, WHY§1820, WHY§1821): the forced fail-closed launches are done in the stand-in game, 23
+    of them, and with them C2's banner for an unknown build. Left: the three routes and the ten hours in the real game.
 - b The read-group self-tests, the matrix's v0.1 rows (with S0's third-party rows not yet run), and the patch drill if the JP build's layout is ready
   - refs: ARCH§12.4, O91
 - c Every CI stage but the eval (from v0.2) gating, and signed builds for testers
@@ -5304,6 +5306,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: what the stand-in game can show of it, built early (2026-12-24): a configuration file that can't be written
     or read is told and tried again, and nothing is written over one that can't be read; a memory file that is damaged,
     held, or of a newer EldenNet is told for as long as it holds, and goes on from its newest sound backup at once.
+    Later (2026-12-25, engine 1349f4c9, WHY§1829 to WHY§1832): an error inside the core stays in its part and is told; a model's
+    odd memory answer can neither stop the core nor empty a journal; and three more fuzzers run over a player's content
+    files, the memory answers and a view's commands.
+    Later the same day (WHY§1820, WHY§1821): every way a start can stop is forced and names itself, on the pages and in
+    the log; and readings that stop shut the gate after five seconds.
 - b GraceUI in game: the close matrix, the Steam Deck and HDR, the ABI and handshake tests, pairing
   - needs: S15.2
   - refs: GraceUI:DESIGN§10
@@ -5319,6 +5326,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 
 - S16.1.a The 30-hour soak on three machines
   - gives: planned, not waiting (audit of 2026-12-05): it is not the owner's alone, and there is no build to soak yet.
+    Later (2026-12-25, engine 1349f4c9, WHY§1824, WHY§1825): the real DLL, GraceUI, the launcher and a browser have a soak in
+    the stand-in game, four rounds in every full check and any number by hand; two hours showed nothing that grows from
+    round to round. Left: the thirty hours, on the three machines.
     Later (2026-12-22, engine 4db16c33, WHY§1605): the engine's half has a simulated soak, 30 hours of talk with its
     store and 4 of fights, run in every full check. O230: no machine soaks beside a co-op mod; there it is only checked
     that EldenNet stays off.
@@ -5328,7 +5338,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     again before a release. The player's guides stand in the menu's Docs, and the package carries a README (audit of
     2026-12-22): installing, a loader the player already uses, writing content, and what an AI model writes and where a
     line goes, said in First light, About and the README too. Left: the patching guide, from ARCH §6.10 once the read-only round
-    that names the statics is its last step, and the page for the mirror site (O22).
+    that names the statics is its last step. The page for the mirror site (O22) is drafted for the owner's reading
+    (`docs/ops/mirror-page.md`, 2026-12-25, WHY§1828).
 - c A bio for every named NPC and named boss of the base game, every binding verified or the bio held with its reason
   - needs: S15.1.d
   - refs: DESIGN§7.8, O43
@@ -5349,6 +5360,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: G6
   - gives: the pad-only walkthrough and the Steam Deck's scale run on testers' machines; the owner tests with keyboard
     and mouse only (2026-11-22, WHY§350).
+    Later (2026-12-25, WHY§1826, WHY§1827): the pages walked by the four directions outside the game, every stop reached
+    but one, which GraceUI mends; two texts cut on the Deck's screen are shorter, and every change is held to that screen.
     Later (2026-12-24): GraceUI's own audit of names, roles and contrast went over EldenNet's pages in the browser with
     every tab, fold and member open, in six states of the game and with Developer views on. It found one thing, which is
     GraceUI's and was given to it: two forms of one command on a page share their fields' ids, so a press on the second

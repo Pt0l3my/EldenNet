@@ -1923,6 +1923,11 @@ as hidden. The overlay answers the core's close with the draft, so it is kept wh
 *Since 2026-11-22 (O108):* a banner fails the Menu clause for opening the box only. An open box stays open over a
 banner, its pages held, as §10.2's banner row says; danger still closes it at once.
 
+*2026-12-24 (WHY§1822, engine ebd92195):* a line sent that still waits (§6.3, a pick, a gap in the readings) when the
+conversation ends is part of the draft: the next box with that character opens with it, before what was typed since,
+within the same 60 s, and nothing sends it but the player. A conversation that ends after 10 s without readings says
+"The talk ends here: EldenNet can't read the game just now. Anything you typed is kept for a minute."
+
 *Since 2026-12-22 (engine ca620b5c, WHY§1584):* the danger EldenNet claims to GraceUI, which closes every view, is narrower and is the
 core's own word: the player dead, a boss, locked on, in combat, an engaged hostile within 25 m while not sheltered, or
 health lost in the last 3 s. Riding and a hostile that is only near close the box and leave the menu alone, since the
@@ -2142,6 +2147,7 @@ struct Conversation {
 
   The new reply's page 1 waits for step 1. The NPC was interrupted, and it knows only what it actually said.
 - Only one request is ever in flight per conversation (DESIGN §6.6).
+- A line that still waits when the conversation ends comes back as the draft (§5.4's note of 2026-12-24).
 
 ### 6.4 Warm-up on approach (DESIGN §8.2, §11.1)
 

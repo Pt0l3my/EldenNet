@@ -1842,6 +1842,19 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1817 | 2026-12-25 | Three bodies stood where nobody of ours was, and one stage on the wrong ground | FACT | `#identity` `#content` `#method` |
 | 1818 | 2026-12-25 | The chat box and the subtitles show a reply together, and the box goes with the line sent | DECIDED, FACT | `#overlay` `#conversation` `#ownertest` |
 | 1819 | 2026-12-25 | Every prompt in a character's voice opens with the person, by name | DECIDED, FACT | `#prompt` `#ownertest` |
+| 1820 | 2026-12-24 | Readings that stop shut the gate after five seconds, as a gap does | DECIDED | `#engine` `#core` `#privacy` |
+| 1821 | 2026-12-24 | What a start says when it fails: twenty and more of them forced, and four things that were wrong | FACT | `#engine` `#launcher` `#tests` |
+| 1822 | 2026-12-24 | A line sent that never went comes back in the box | FACT | `#engine` `#conversation` `#chat` |
+| 1823 | 2026-12-24 | The model client hears of the gate in the step that turns it | FACT | `#engine` `#llm` `#conversation` |
+| 1824 | 2026-12-25 | The real DLL played for two hours in the stand-in game: nothing it holds grows from round to round | FACT, METHOD | `#tests` `#engine` `#performance` |
+| 1825 | 2026-12-25 | What of EldenNet's grows with play, and where each stops | FACT | `#engine` `#performance` `#store` |
+| 1826 | 2026-12-25 | The pad's four directions reach every stop of the pages but one | FACT | `#pages` `#graceui` `#accessibility` |
+| 1827 | 2026-12-25 | Two texts of a character's page were cut on the Steam Deck | FACT | `#pages` `#tests` |
+| 1828 | 2026-12-25 | The mirror site's rules on AI since 2026-11-03 | LIKELY | `#release` `#licence` |
+| 1829 | 2026-12-25 | An internal error in the core stays in its part, and is told | FACT, DECIDED | `#engine` `#core` `#graceui` |
+| 1830 | 2026-12-25 | A model's odd memory answer could stop the core for the session, and could empty a journal | FACT, METHOD | `#memory` `#engine` `#fuzz` |
+| 1831 | 2026-12-25 | A page's family member with a quote in its name gave a frame that was no JSON | FACT | `#graceui` `#pages` `#fuzz` |
+| 1832 | 2026-12-25 | Every parser fuzzed again for seven minutes each, and a third new target for the player's own files | FACT, METHOD | `#fuzz` `#tests` `#content` |
 | 1840 | 2026-12-25 | One lost reading shut EldenNet for five seconds, thirty-four times in an evening | FACT, DECIDED | `#gate` `#ownertest` `#conversation` |
 | 1841 | 2026-12-25 | A greeting waited behind fight lines written ahead | FACT, DECIDED | `#barks` `#pools` `#ownertest` |
 
@@ -4909,6 +4922,7 @@ invariant 10, EldenNet ARCH (T3)
   is unwanted, a design change would exempt the hold after a loading screen whose session fields were clean before it.
 - **Left as it was**: the gate changes only on snapshots. When the task stops sending them (a hang), it stays as it
   was; the stall detector (part 6) is the place to act, not the gate.
+- **Later (2026-12-24)**: no longer so. Five seconds without a snapshot shut the gate as a gap does (§1820).
 
 ### 176. The core's slice decides a playthrough from PlaythroughReady, and the store's step is a no-op for now
 
@@ -25805,6 +25819,206 @@ ARCH §8.4
 - (FACT) The cost: about 300 tokens more read afresh when the Tarnished turns from one person to another. Within one talk
   nothing changes: the same head stands before every line of it. On the owner's own servers the reply still began
   after 0.3 to 0.5 s, so nothing was measured that would speak against it.
+
+### 1820. Readings that stop shut the gate after five seconds, as a gap does
+
+`2026-12-24` · DECIDED · `#engine #core #privacy` · refs: ARCH§5.1, DESIGN§3.4, WHY§175, WHY§1352
+
+- **Found**, while C1's starts were forced (§1821): the gate changed on snapshots alone (§175). With it open and no
+  snapshot coming, it stayed open for as long as that lasted, model calls with it, and EldenNet would not have seen the
+  player go online. No cause of such a stop in the real game is known: it was seen through a fault of a test's own
+  making, in which every reading was thrown away (§1821), and then forced with a reader made to stop.
+- **Chosen**, with Engine (the gate's owner): after 5 s without a snapshot, the time at which the log already told a
+  `stall`, the gate shuts with the reason `gap`. It is no reason of its own, so a talk holds through it as through any
+  gap (§1352), and the gate opens again once readings have held their 5 s. The core's tick does it; a replay, which
+  has no tick, does it with the reading that ends the silence.
+- **A gate shut for another reason keeps that reason**, so a loading screen in which no reading comes is told as a
+  loading screen and nothing more. Shown in the stand-in game with a loading screen of 15 s: the gate shuts once and
+  opens once, and with a reader that stops just before it, the same.
+- **A game that stands still is no silence.** EldenNet reads on a thread of its own (O101), so while the game's own
+  thread hangs, readings go on and say the same thing each time. Only the reader's own end stops them.
+- This replaces §175's last point ("Left as it was").
+
+### 1821. What a start says when it fails: twenty and more of them forced, and four things that were wrong
+
+`2026-12-24` · FACT · `#engine #launcher #tests` · refs: DESIGN§1.3, ARCH§10.3, ARCH§4.7, S10.3.a, S15.3.a
+
+- DESIGN C1 asks for 20 forced fail-closed launches. Sixteen are now two cases of the stand-in game (`-stops-files` and
+  `-stops-game`), an unknown build among them, and three more are a reader that stops (§1820). With those there were
+  (the anti-cheat, a co-op mod at the start and one later, others in the world) that makes 23. In each the game went on
+  to its own end with no crash, and the log named the reason.
+- **Four things were wrong, all of them in what the player is told or in how a fault is counted:**
+  - `gal/` missing or damaged was told as "this game build isn't supported yet", with an update to wait for. None would
+    ever have come: it is EldenNet's own files. It now says so and what to do, on the pages, in game and before the
+    start (E14).
+  - When a reading was checked for having held still, each word was read again as the `session` group's. One fault of
+    that group's then made every reading fail for ever, and nothing tripped or was told. Each is read again as its own
+    group's now, and the fault trips the breaker as it should.
+  - A discovery that is not ready gave its reason to the log as a sentence, which the log masks, so it read
+    `detail=redacted`. It is a word now, and each item not found is a line of its own by our label: the first thing a
+    patch day asks of a player's log.
+  - Half a minute without any reading was told nowhere on the pages. It is now, with what to do.
+- Where nothing confirms the game's build (no `builds.toml`, a damaged one, an unknown build), GraceUI serves no pages
+  in the browser, by its own rule (GraceUI DESIGN §7.2 item 1): the words are the launcher's and the notice's in game.
+- **C2's part** (nothing is read of the game under an unknown build): in each start that stops before its reading, no
+  reader starts, nothing is registered with the game, and no model is called.
+- Not forced, as v1 does not do it: `register_faulted` and `inert`, which belong to the game's own task (O101).
+
+### 1822. A line sent that never went comes back in the box
+
+`2026-12-24` · FACT · `#engine #conversation #chat` · refs: NPC§5.4, NPC§6.3, WHY§1352, WHY§1820
+
+- **Engine asked** what becomes of a line sent while readings have stopped (K782). It waits in the box, greyed, and goes
+  as soon as the gate has opened: shown in the stand-in game with a stop of 7 s.
+- **But when a talk ended while a line still waited, the line was gone without a word**: at the end of a gap of 10 s, in
+  danger that lasts, on a journey, or when the player walked off. It had left the input at Enter, and nothing had said
+  it. Only a line waiting for its pick came back, since O97.
+- **Now every such line comes back as the draft** of the next box with the same character, for the draft's 60 s, in the
+  order sent and before what was typed since. It is not sent by itself: by then it may no longer fit.
+- A talk that ends after 10 s without readings also says so: "The talk ends here: EldenNet can't read the game just
+  now. Anything you typed is kept for a minute."
+- Unchanged: a later line replaces the one that waits (NPC §6.3), and the replaced one is not kept.
+
+### 1823. The model client hears of the gate in the step that turns it
+
+`2026-12-24` · FACT · `#engine #llm #conversation` · refs: ARCH§1.3, ARCH§5.1, WHY§1352, WHY§1820, WHY§1822
+
+- **Found** by the stand-in game, once a line was sent while the gate was shut (§1822): the core asked the model in the
+  very step that opened the gate, and the client, which was told of the gate at the next wake only, refused the request
+  as `GateClosed`. The player got "…" and no answer.
+- The same held for a reply asked for again after a gap (§1352), which had been tried in the core's tests alone, where
+  no client stands behind it. So a talk that went on after a gap had lost its answer in every real game.
+- **Now the client is told in the same step**: that it may send before the step's requests go, that it may not once the
+  step's cancels are in. The gate's shutting reaches it sooner by up to 100 ms too.
+- A rule for tests: what the core decides and another thread must allow is tried with both.
+
+### 1824. The real DLL played for two hours in the stand-in game: nothing it holds grows from round to round
+
+`2026-12-25` · FACT, METHOD · `#tests #engine #performance` · refs: S16.1.a, S10.3.a, ARCH§10.2, WHY§1605; engine 7beac141 and what stands beside it
+
+- **How**: `launcher-eldennet-graceui-soak`. The launcher, EldenNet, GraceUI and a browser as a player has them, in the
+  stand-in game at 60 frames a second. A round is two minutes: a loading screen, a fight whose foe falls, a talk of two
+  lines and the memory of it, the menu over a few of its pages, and a browser that comes, watches every topic and
+  leaves. The game's program notes once a
+  round what it holds itself; the harness notes the same from outside. The whole check runs four rounds, the least
+  that shows a slope; EN_SOAK_ROUNDS asks for more, thirty an hour.
+- **Two hours and six minutes, 60 rounds** (engine ebd92195 and what stands beside it): the heap 23.7 MB after the first
+  round, 27.4 MB after half an hour, 28.7 MB at the end; 81 to 84 handles and 14 to 16 threads all along; a frame's mean
+  16.7 to 17.1 ms and its longest 58 ms after the first round. The launcher's 12.1 MB did not move. The browser met no
+  error in 240 visits and 29,471 frames.
+- **What is left to the real game**: the graphics card, a real server's pace, and the ten and the thirty hours.
+
+### 1825. What of EldenNet's grows with play, and where each stops
+
+`2026-12-25` · FACT · `#engine #performance #store` · refs: WHY§1824, ARCH§10.2; S16.1.a
+
+  - `eldennet.log` 1 MB and the older one beside it; `requests.log` and `replies.log` 32 MB each, and one older; the
+  pages'
+  lists 500 rows. In two hours of steady talk they came to 0.9, 1.5 and 0.1 MB.
+  - The heap's slow rise after the first half hour, 0.8 MB an hour, is the journey's own: what was said, the memories
+  and the
+  calls' rows, each with its cap. It is reported, and a limit in the case catches a rise that is steeper.
+- The launcher's log grows by a line a second only when the launcher is told to write to a console.
+
+### 1826. The pad's four directions reach every stop of the pages but one
+
+`2026-12-25` · FACT · `#pages #graceui #accessibility` · refs: S16.2.a, PAGES§4, GraceUI D250
+
+- **Walked** outside the game, with GraceUI 0.2.168's own view (its Linux libraries): from where each page opens, each of
+  the four directions pressed at each stop, over five fixture states (505, 561, 481, 394 and 511 stops at 1920 by 1080).
+- **One stop is out of reach**, in all of them: History › Memories' "Forget this journey". A page's own action above a
+  master list can be clicked only: up from the list's first row goes to a filter bar and to nothing else. Grace mends
+  it for whatever stands above a list, in the version after 0.2.169.
+- Up and down alone send no command anywhere.
+- It is no pad in a hand: B, the tab keys and a held direction, and Steam's keyboard, stay for the walk on a real Deck.
+
+### 1827. Two texts of a character's page were cut on the Steam Deck
+
+`2026-12-25` · FACT · `#pages #tests` · refs: S16.2.a, PAGES§4.6
+
+- The check for words cut short looked at a screen of 1920 by 1080 alone. On the Deck's 1280 by 800, at the menu's
+  largest size, it found two on Named NPCs: a manner of speaking in its choice ("Everyday, with old idiom", now
+  "Everyday, old idiom"), and the sentence on what drafting sends. Both are shorter, and every change is held to both
+  screens.
+
+### 1828. The mirror site's rules on AI since 2026-11-03
+
+`2026-12-25` · LIKELY · `#release #licence` · refs: O22, S16.1.b, docs/ops/mirror-page.md
+
+- Every new upload there must say whether AI was used for its files or its page, and carry one of three tags. Read
+  through a web search's extracts only, for the site takes no automated reader; so the page must be read again by a
+  person on the day of publishing.
+- **Chosen**: the tag "AI-Generated Content", the fullest of the three. "AI Assisted" would ask for less and claim less
+  than is true, for the code was written with an assistant and the lines are a model's.
+- docs/ops/mirror-page.md holds what to choose on the form and the page's text, a draft for the owner's review.
+
+### 1829. An internal error in the core stays in its part, and is told
+
+`2026-12-25` · FACT, DECIDED · `#engine #core #graceui` · refs: ARCH§1.2, ARCH§8.9, ARCH§10.3, S15.3.a; engine 1349f4c9
+
+- **What was wrong**: ARCH had it since the design (R8): the first exception resets a part, the second turns it off, and
+  one outside a part stops the core with a banner. The build had the last of these alone, and without its words: the
+  core's thread ended in silence, the box stayed open over the game with the keys in it, and the pages went on showing
+  the last state. Found because a fuzzer's input threw (WHY§1830).
+  - **Parts**: the conversation; what is said unasked; the memory jobs; the bark pools' job. A part's first error lets
+  go of
+  what it was doing: the talk ends as after any fault, its calls cancelled, what was said kept; a memory being written
+  is
+  put off and tried again. The second turns it off for the session, with a notice and a line in Home's Problems. The
+  talk
+  key then says why it opens nothing.
+- **Outside a part** the core is replaced, for the banner alone: "EldenNet stopped after an internal error. Your game is
+  not affected." The calls stop, the box closes, the game has its keys back, and the game plays on.
+- **Not found by thinking**: the notice for "off" was at first of the same kind as the one for the first error, and a
+  kind is told once a minute, so whoever met two within a minute was told only of the first. It has a kind of its own.
+- The log names an error by its class (`json.302`), never by its message, which can quote what was being read.
+- **Checked** in the stand-in game with errors forced by a probe build's setting, with the chat box open: one in a talk,
+  two in a talk, one in the core.
+
+### 1830. A model's odd memory answer could stop the core for the session, and could empty a journal
+
+`2026-12-25` · FACT, METHOD · `#memory #engine #fuzz` · refs: MEM§3.6, MEM§13.5, S15.3.a; engine d7e561ae
+
+- **How it was found**: a fuzzer written for the two memory answers (the journal's and the lived layer's), and a reading
+  of the checks beside it. What was wrong:
+  - a field of the wrong kind (a number or a list where a word belongs) threw out of the check, and so ended the core's
+  thread. Each field is read for its kind now: null takes the default, a wrong kind of what a keepsake can't do
+  without
+    drops that keepsake, and of anything else counts as missing.
+  - a summary that called an untold Tarnished by name lost those sentences after step 5 had counted, and could so be
+  saved
+    empty over an old journal. It is a failure of its own now, "name", asked for again.
+  - a character called by a common word (Grace, Will, Hope) lost every sentence with the word. Only what is written as a
+    name is taken for one: a capital that doesn't merely open the sentence.
+  - a told name's 16 characters were counted in bytes, so eight letters of another alphabet were the most.
+  - the lived layer's texts went without steps 2 and 3 (the sanitizer and the sentence hygiene), which MEM §13.5 asks
+  for.
+- **What it is worth**: none of these came from a model we tried. They are what a small model under a bad template can
+  send, and what a player's own name can do.
+
+### 1831. A page's family member with a quote in its name gave a frame that was no JSON
+
+`2026-12-25` · FACT · `#graceui #pages #fuzz` · refs: PAGES§4, S15.3.a; engine f80202a7
+
+  - A fuzzer now plays a view: topics watched and left, commands with any name and arguments, over five states of the
+  game.
+  It holds every answer to the protocol, every address to en-proto's check, and every frame to being JSON.
+  - A topic such as `payload/<row>` ends in what the view asked for, and the frame's head was put together as text. A
+  quote or
+  a backslash in it broke the frame, for the view that asked and no other. It is written as JSON now.
+
+### 1832. Every parser fuzzed again for seven minutes each, and a third new target for the player's own files
+
+`2026-12-25` · FACT, METHOD · `#fuzz #tests #content` · refs: S15.3.a, ARCH§12.1, WHY§1830, WHY§1831; engine 7beac141
+
+- **The older targets**, two at a time, 420 s each beside other work: the first 22 of 28 (the devkit's twelve formats, the
+  settings, the JSON caps, the PE parser, the patterns, the pager and others) ended clean, from 5,303 inputs (a map's
+  heights, each a whole tile) to 148 million (DCX headers). The rest follow; a finding would be an entry of its own.
+- **The player's own files**: any file of the overrides folder, whole or with a stretch of the shipped one replaced, through
+  the same load as the game's. It reads nearly all of EldenNet's content each time, two loads a second, so a short run
+  finds little: it is one for a night.
+- **To run them side by side with a soak** they need their own scheduling group at the lowest rank: a plain `nice` left the
+  stand-in game short of time, and its frames then said so.
 
 ### 1840. One lost reading shut EldenNet for five seconds, thirty-four times in an evening
 

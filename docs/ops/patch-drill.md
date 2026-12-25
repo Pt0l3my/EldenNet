@@ -26,6 +26,7 @@ this on a second build yet.
   nearest, and a job is written for them before this drill is run in earnest.
 - **What no longer checks is refused, one by one.** A build that lacks an optional place runs without what needs it;
   one that lacks a required place stays at its banner. Required: characters, session, task hub, save data, game state.
+  A player's `eldennet.log` then names each place that was not found, a `discovery_item` line each, by our label.
 - **`task_add` is marked required in `ids.toml` and is not counted here**: it belongs to the task service, which v1
   does not run.
 - **No function is in the table today**, so there is no digest to compare.

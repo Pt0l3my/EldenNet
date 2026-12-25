@@ -636,14 +636,16 @@ tokens still hold a summary and 3 new keepsakes; a reply cut by the limit fails 
 
 ### 3.6 Validation in code (in order; R15 caps throughout)
 
-1. **Parse.** Raw output ≤ 8 KB, JSON depth ≤ 6. Without schema support, take the last balanced `{…}` and parse it strictly, once. Unknown keys are ignored and counted. A missing required key, or `finish_reason = length`, is a failure.
+1. **Parse.** Raw output ≤ 8 KB, JSON depth ≤ 6. A field of the wrong kind never throws: null takes the default, and
+   anything else counts as missing (2026-12-25). Without schema support, take the last balanced `{…}` and parse it strictly, once. Unknown keys are ignored and counted. A missing required key, or `finish_reason = length`, is a failure.
 2. **Sanitize** every string with NPC §8.2 steps 0–6.
 3. **Sentence hygiene**, in the summary and every keepsake. Drop a sentence or keepsake that has a banned or safety word (NPC §8.3), CJK text or a catalogue alias (§7.6), an injection marker ("ignore", "instruction", "system", "prompt", "as an AI", role labels), or a markup remnant.
 4. **No spoiler check** (O86): the job saw only grounded inputs (§3.3), so its output is matched against no term list;
    every other step still applies.
 5. **Summary caps:** 121–160 words are cut back to the last full sentence within 120; more than 160 is a failure. If
    the old summary was non-empty and the new one is empty, or more than half its sentences were dropped in step 3,
-   that is a failure too, so a bad reply never wipes the journal.
+   that is a failure too, so a bad reply never wipes the journal. The sentences step 8 drops count alike, as a failure
+   of their own (`name`): the job asks again and says to use a name only once it was told (2026-12-25, WHY§1830).
 6. **Keepsakes:**
    - resolve `keep` ids; unknown ids are ignored;
    - each item in `keepsakes`: an id that names an existing keepsake rewrites it; otherwise it is new and gets the next `k<n>`;
@@ -665,7 +667,8 @@ tokens still hold a summary and 3 new keepsakes; a reply cut by the limit fails 
    if every such `PlayerSaid` reached the persona only as overheard, a mark that a name later given to it directly
    clears (§2.2). `null` keeps the previous name. If the persona still has no `told_name` after this step, any summary
    sentence or keepsake containing the character's real name is dropped, so the name cannot reach a prompt through the
-   journal (NPC §11).
+   journal (NPC §11). Only what is written as a name is one: a capital that doesn't merely open the sentence, so that a
+   character called Grace costs no sentence about a grace (2026-12-25). The 16 characters are letters, not bytes.
 9. **Disposition:** apply the delta and clamp.
 10. **Commit** in **one transaction**: a new `npc_journal` version, `memory_progress := upto`, the job `done`, and the derived `verified:*` facts.
 

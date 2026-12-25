@@ -59,7 +59,7 @@ itself, `eldennet-launcher --watch <pid>` beside the DLL (O71; §4.14). The out-
 | T3 | **Present** | The game (D3D12 present path) | GraceUI's render callback on its Present hook, drawn with Dear ImGui's DX12 backend (GraceUI G15, O25); EldenNet's part is `en-overlay`'s `on_present` callback | EldenNet's callback draws `UiModel` and the render feed as panels within GraceUI's budget (0.5 ms p99, GraceUI D71); GraceUI stamps the last render | No | Never | EldenNet's code: none after warm-up | GraceUI suspends a callback over budget for 120 frames; EldenNet's own trip → its panels draw nothing |
 | T4 | **Window procedure** | The game's window thread | GraceUI (its window-procedure filter) | GraceUI pairs characters, places the IME, releases capture on focus loss and hands characters to the holder, EldenNet's chat box among them | No | Never | None | GraceUI's rules |
 | T5 | **Game input** (one or more) | Whichever game thread calls `GetDeviceState` / `XInputGetState` | GraceUI (its DInput and XInput detours) | Zero the keyboard and mouse buffers and neutralise pads while a holder has input; the held-key mask (DESIGN §8.1, applied by GraceUI to every holder) | No | Never | None | GraceUI's rules |
-| T6 | **Core** | T1, after the safety step | `eldennet`'s `shell` running `en-core` | Waits on one wake signal that every producer of C1–C11 and C16 raises, then drains each in a fixed order → `Core::step(input, now)` → effects | No | Only on its wake signal | Bounded (§10.2) | Subsystem reset after the first exception, disabled after the second (R8). An exception outside a subsystem stops the core: capture released, banner "EldenNet stopped after an internal error" |
+| T6 | **Core** | T1, after the safety step | `eldennet`'s `shell` running `en-core` | Waits on one wake signal that every producer of C1–C11 and C16 raises, then drains each in a fixed order → `Core::step(input, now)` → effects | No | Only on its wake signal | Bounded (§10.2) | Subsystem reset after the first exception, disabled after the second (R8). An exception outside a subsystem stops the core: capture released, banner "EldenNet stopped after an internal error" (built 2026-12-25; §8.9) |
 | T7–T8 | **Net**: en-llm's own threads (built), a fixed pool of one more worker than the providers' total concurrency (2 to 8) and one dispatcher; on Windows also each exchange's driver thread (WHY§102) | T6 at Ready | `en-llm` (its `Service`, §2.2) | HTTPS and SSE streams; local probes; the dispatcher keeps the start deadlines and calls the notify callback (C10) | No | Network I/O: each worker waits on its own request | Yes | Caught per request: the request ends as `BadRequest` (built) |
 | T9 | **Store** | T6 at Ready | `en-store` | One SQLite connection per open file, through its C API; migrations; backups | No | Disk I/O | Yes | Store tripped → toast "Memory is off for this session"; P events stay in the RAM ring (§8.9) |
 | T10 | **Watcher** | T6 | `eldennet`'s `watch` (`ReadDirectoryChangesW`) | Hot reload with parse and validation (§11.6); saves the player's profile files sent on C17, after the same validation; every 60 s re-checks loaded modules for anti-cheat and `ersc.dll` (C14) | No | Yes | Yes | Hot reload off for the session, with a toast |
@@ -135,7 +135,7 @@ flowchart LR
 | C12 | Overlay ↔ GraceUI's input | GraceUI's state since its G15: EldenNet asks with `request_input` and `release_input`, and reads "input granted, refused, lost and free" and "input held by" through `poll`; the player-input epoch stays EldenNet's own atomic (`EPOCH`, a `std::atomic<std::uint64_t>`), advanced on those events | — | None |
 | C13 | Task → debug and core | Per-group fault counters and a fixed 64-bucket timing histogram, all atomics | — | None; they saturate |
 | C14 | Init and watcher → task | `ANTICHEAT` and `ERSC_LOADED`, each a `std::atomic<bool>`. *As built (WHY§191):* the core thread joins them to each snapshot's session before the core judges it; the task's own read leaves them false (WHY§169) | — | None |
-| C15 | Core → net | `AI_ALLOWED`: the client's gate, a `std::atomic<bool>` set with `Service::set_gate_open` (built). The net checks it before every send, as a second lock behind the core's own gate (C4 criterion, §5); closing it stops running requests and ends queued ones as `GateClosed` | — | None |
+| C15 | Core → net | `AI_ALLOWED`: the client's gate, a `std::atomic<bool>` set with `Service::set_gate_open` (built), in the core's own step since engine ebd92195 (WHY§1823): opened before the step's requests go out, shut once its cancels are in. The net checks it before every send, as a second lock behind the core's own gate (C4 criterion, §5); closing it stops running requests and ends queued ones as `GateClosed` | — | None |
 | C16 | Clock → core | A 100 ms tick (impl): the core's wait on its wake signal ends at the next tick at the latest, so expiry, page pacing and timers advance with no snapshots (title, loading) | — | Ticks coalesce |
 | C17 | Core → watcher | A bounded queue of our own of `ProfileWrite` (`target`, `rev`, the file's text) from the settings UI's profile editor (DESIGN §7.7) | 8 | Never blocks: when full the save is refused with "busy, try again"; the result returns on C11 as `Reload::ProfileResult { target, rev, outcome }` |
 
@@ -724,7 +724,9 @@ sequenceDiagram
 | E12 | "GraceUI, which shows EldenNet in the game, is missing or damaged: %s. The game starts, and EldenNet runs with nothing shown in the game. Copy the GraceUI folder from EldenNet's download into the game's folder again (see the install guide)." The `%s` names the problem in plain words, a file by its name inside GraceUI's folder and never a path: "there is no GraceUI folder beside the game", "graceui.dll does not match graceui.toml" (added with part 12, 2026-11-20; WHY§219) |
 
 *As built:* when one of E01 to E11 ends the launcher, its exit code is 10 plus the error's number; E12 is told and
-never ends it (WHY§219).
+never ends it (WHY§219). *Later (2026-12-24, WHY§1821):* E14, "EldenNet's own files are incomplete: %s. Replace EldenNet's
+folder with a fresh copy of the download. Launch anyway? EldenNet will stay inactive.", where `gal/builds.toml` is missing
+or damaged; it was told as E05, a build to wait for. Its exit code is 24.
 
 ### 4.8 First-screen notices
 
@@ -957,6 +959,10 @@ clean        = session_ok && anticheat_ok && coop_mod_ok && (solo_world if in_wo
 - *2026-12-19 (WHY§1359):* the gate still closes at once on a `gap` snapshot and reopens only after its 5,000 ms. It
   remembers a closure caused by a gap alone (every other clause clean) until it opens or another clause fails, and
   the conversation holds through it for up to 10 s instead of ending (NPC §5.8); nothing is sent while it is closed.
+- *2026-12-24 (WHY§1820, engine ebd92195):* **snapshots that stop** count as a gap. After 5,000 ms without one the gate goes
+  false, by the core's tick, and opens again once they have come and held as above. A gate that is false for another
+  reason keeps that reason, so a loading screen in which none comes stays a loading screen. The game's own thread
+  hanging is no such stop: readings are taken on EldenNet's thread and go on (O101).
 - *2026-12-25 (WHY§1840):* a `gap` snapshot counts as not clean only when more than 1,000 ms (`kGateMaxGapMs`) went
   unseen before it. One that follows sooner is judged on what it says itself, by every other clause: it is whole, and
   company that came in the moment not seen closes the gate on it. The owner's first long session had lost one reading
@@ -2319,7 +2325,12 @@ an event's audience bounds every reader: a speaker choice offers only candidates
 - The FIFO holds ≤ 256 events. On overflow, T events are dropped first, then K events, and the drop is logged. P events are never dropped.
 - Every event from snapshot *n* is delivered before snapshot *n+1* is processed.
 - **Exceptions:** each subscriber call is wrapped in a catch-all handler. The first exception resets that subsystem;
-  the second disables it for the session (R8).
+  the second disables it for the session (R8). *As built (2026-12-25, WHY§1829, engine 1349f4c9):* four parts, each inside a
+  handler of the core's step: the conversation, what is said unasked, the memory jobs, and the bark pools' job. A reset
+  lets go of what the part was doing: the conversation ends as after any fault, its calls cancelled and what was said
+  kept; a memory being written is put off (its job's error `internal`). Off, the part's calls and hints go, the level is
+  L3, and the talk key says why. An exception outside the four leaves the step: the shell puts a new core in the old
+  one's place for the `core_fault` banner alone, shuts the gate, cancels the calls and gives the game its input back.
 
 ```cpp
 class Subscriber {
@@ -2543,7 +2554,7 @@ running out of memory. The caps keep each of these out of reach.
 | Regex | RE2 (linear time), where a pattern comes from content, with `max_mem` at 2 MB for its compiled program and its DFA together; patterns ≤ 1,024 bytes; `std::regex` never on content or player text |
 | Content files | 64 KB per file, 256 KB for `flags/catalog.toml` alone (WHY§1685), 24 KB per persona (WHY§1713), 16 KB per card or character profile (DESIGN §11.4); the override tree and the player's `profiles\` together ≤ 8 MB and ≤ 2,000 files; `profiles\` ≤ 256 files of ≤ 8 KB |
 | Core memory | Event FIFO 256; RAM ring 4,096; trackers 256; K store 512; text cache 4,096; param cache 2,048; target ≤ 64 MB resident for all of EldenNet |
-| Threads | Core stack 8 MB; the net's workers 2 MB each (built: en-llm's `StackThread` for the handle's workers and dispatcher and WinHTTP's drivers); no recursion on T2–T5 |
+| Threads | Core stack 8 MB (reserved so since 2026-12-25); the net's workers 2 MB each (built: en-llm's `StackThread` for the handle's workers and dispatcher and WinHTTP's drivers); no recursion on T2–T5 |
 | SQLite | `PRAGMA max_page_count` sized to a 512 MB file cap; `diag.sqlite` rotated at 50 MB (DESIGN §10.5) |
 | In-process ML | None (DESIGN §1.2) |
 
@@ -2552,11 +2563,14 @@ running out of memory. The caps keep each of these out of reach.
 | Failure | Ladder | Player sees |
 |---|---|---|
 | Unknown build | L1 | Banner: "EldenNet inactive: game build 2.x.y.z not supported yet" |
-| Discovery or readiness failed | L1 | Banner: "EldenNet inactive: game build 2.x.y.z not supported yet (reason: %s)" |
+| Discovery or readiness failed | L1 | Banner: "EldenNet inactive: it cannot read game build 2.x.y.z yet. Look for an update of EldenNet." The reason is the log's (O114) |
+| EldenNet's own files for the builds (`gal/`) missing or damaged | L1 | Banner: "EldenNet inactive: its files for game build 2.x.y.z are incomplete. Reinstall EldenNet, or look for an update." Before the start, E14 (§4.7; 2026-12-24) |
+| No reading of the game for 5 s; for 30 s | Dormant | The gate shuts (§5.1). After 30 s the pages say it: "EldenNet has had no reading of the game for half a minute, and goes on trying…" (2026-12-24) |
 | Anti-cheat present; `session` failed | L1 | §5.4 texts |
 | Task or structural group tripped | L1 | Banner: "EldenNet stopped reading the game after an error. Your game is not affected." |
 | Optional group tripped | L3 | One toast naming the feature, for example "Floating labels are off for this session." |
-| Core subsystem disabled | L3 | Toast: "Conversations are off for this session after an internal error." |
+| Core subsystem disabled | L3 | Toast: "Conversations are off for this session after an internal error."; "Characters speak only when spoken to for this session, after an internal error."; "Characters form no new memories this session, after an internal error." It is told whatever was told in the minute before, and stands in Home's Problems (2026-12-25). The bark pools' job, whose work nobody sees, says it on its row of AI calls alone |
+| An error in the core outside its subsystems | L1 | Banner: "EldenNet stopped after an internal error. Your game is not affected." (2026-12-25) |
 | Store tripped | L3 | Toast: "Memory is off for this session." It stays in Home's Problems while it holds (2026-12-24) |
 | No healthy provider | L2 | Badge: "AI paused: provider unavailable"; the menu's Home and AI pages lead with the cause (PAGES §4.4) |
 | Slow first token, no reply in 20 s, 401/403, 429, lint twice | — | As in DESIGN §2.7 |
@@ -2936,7 +2950,8 @@ reactions = { saw_kill = false }
 - **v0.1's file, as built** (decided 2026-11-16; WHY§194). The first in-game build reads `schema` (1 or 2), `enabled`,
   `debug.record_sessions` and `debug.log_level`; `overlay = { connect }` (noted, and kept off until GraceUI's part
   lands); `gal = { copy = "seh" | "rpm" }` (§6.5, S0-D); and, in a probe build alone, `probe = { round, register,
-  object_size, settle_s, fault_group, fault_every, fault_after_s }` (R1 and S0-D's fault injection). The tables above
+  object_size, settle_s, fault_group, fault_every, fault_after_s, quiet_from_s, quiet_s }` (R1 and S0-D's fault
+  injection, and since 2026-12-24 a reader that stops). The tables above
   for later increments are accepted as tables and not read yet, so a full file is not refused; any other key, a wrong
   type or a value out of range refuses the whole file, and the defaults are used, with each problem's place (never its
   value) in the log. `probe` in a release build is refused. `ELDENNET_APPDATA` in the environment stands for
@@ -3207,7 +3222,7 @@ the bench runs (WHY§99). Its rule takes the candidate both searches ranked firs
 | `greps` | Linux | `ffi_guard` first statement in every `extern "C"`, `WINAPI` and `CALLBACK` body (R3); `GameThread::issue` allowlist (R1); empty detach branch (R14); `IsEnableOnlineMode` anywhere except its absence test; raw addresses, `reinterpret_cast` and pointer arithmetic outside the files §2.4 allows, or without a `// SAFETY:` note; clocks and `std::unordered_map` in the pure modules; the R12 backstop (since GraceUI's G15: any MinHook (`MH_`), ImGui renderer backend (`ImGui_Impl`) or detour symbol in EldenNet's sources); `patterns.toml` provenance not `own-derivation` |
 | `test` | Linux, with GCC and with Clang: doctest through CTest, under AddressSanitizer and UndefinedBehaviorSanitizer, and ThreadSanitizer for the threaded modules (built for Clang: `cmake/sanitizers.cmake`, `EN_SANITIZE`) | Unit, property, DB, conformance, prompt snapshots (golden files, our own diff), golden replay, scenarios, backpressure; any sanitizer report |
 | `test-win` | Linux: the MinGW-w64 build's Windows tests under Wine (WHY§102) | Any failure |
-| `fuzz` | Linux: a libFuzzer target for every parser (the PE parser, the pattern grammar, SSE frames, TOML content), for a fixed time per change (built: `EN_FUZZ`, `fuzz/` with SSE frames, en-proto's JSON caps and en-prompt's template compile; the others come with their parsers; a target's entry has no `ffi_guard`, so an escaping exception reaches libFuzzer as a finding, and R3's grep leaves `fuzz/` out) | A crash, a sanitizer report or a hang |
+| `fuzz` | Linux: a libFuzzer target for every parser (the PE parser, the pattern grammar, SSE frames, TOML content), for a fixed time per change (built: `EN_FUZZ`, `fuzz/` with SSE frames, en-proto's JSON caps and en-prompt's template compile; the others came with their parsers, 31 by 2026-12-25, a player's content files, a model's two memory answers and a view's commands the newest; a target's entry has no `ffi_guard`, so an escaping exception reaches libFuzzer as a finding, and R3's grep leaves `fuzz/` out) | A crash, a sanitizer report or a hang |
 | `content` | Linux: `eldennet-engine lint` over `content/` and `gal/` | Schemas, caps, predicates, aliases, adjectives, banned words, gender-neutral cards, beckon (W13), positive wording (W15, warn), opponent-neutral combat seeds, and `lead` entries in release layouts; no spoiler lint against term lists (O86: stage texts and bio fields are reviewed when written) |
 | `eval` | Linux: `eldennet-engine eval --preset cloud`, on a change to a persona's content, the world files (`world/stages.toml`, `world/tracks.toml`, `regions.toml`), the flag catalogue (`flags/catalog.toml`, an alias's `verified` included), the KB (`knowledge/`), the lexicon (`lexicon/`), a prompt, the sanitizer or a model default, and on release tags; never on every commit. The provider key is a CI secret (from v0.2, DESIGN §16.3) | A set below its gate (NPC §12.1, §12.5); a failed judge check (DESIGN §14) |
 | `licences` | Linux: the third-party check over `THIRD_PARTY.md` and the build's sources. Every third-party source is vendored with its licence files, or fetched at configure time from its own project and pinned by SHA-256 (`CMakeLists.txt`), and each is listed in `THIRD_PARTY.md` with its version and licence, against an allowlist (MIT, Apache-2.0, Apache-2.0 WITH LLVM-exception, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unicode-3.0, CC0-1.0, BSL-1.0, MPL-2.0, the curl licence, SQLite's public-domain dedication). System libraries are listed apart: WinHTTP, which the Windows binaries load from the system directory, and libcurl, which only the Linux and test builds link. The ban list refuses fromsoftware-rs, `from-singleton`, me3, `dearxan` and libER by name. *Since GraceUI's G15 (2026-11-08):* MinHook and the overlay's renderer backends are GraceUI's, so EldenNet's ban list also refuses, by name, every known hook library (MinHook, Detours, PolyHook, subhook, funchook, Frida, Dobby, kiero) and any ImGui renderer backend (`imgui_impl_*`); Dear ImGui's core stays allowed without a backend, for F11, as one copy at the version GraceUI pins (DESIGN O25). Once a first hook of EldenNet's own is approved (O65), its one hook library is the ban list's single exception, allowed in `en-gal` behind `hooks`, its licence checked when it is chosen. A hook library under another name is caught when it is adopted, by the licence check every new dependency gets (CLAUDE.md) (R12) | A source not listed, unpinned, or fetched from elsewhere than its own project; a hash that differs; any other licence; a listed name |
