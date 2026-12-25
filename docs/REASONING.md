@@ -26411,6 +26411,10 @@ O202, WHY§1149, S13.2.u
   them?" names nothing.
 - An unasked line gets the list too: that is where an old subject would be brought up first.
 - Not measured: whether a model then says too little of a thing when it comes up by itself.
+- Later (2026-12-25, Engine Support's reading): a subject on the list can have news, and block 7 then puts it on the
+  character's mind beside a line that says to leave it be. The line now ends "unless something new has come of them".
+  And a talk that a crash ended has no record of its own to carry the list on, so the list and the gear come from the
+  newest talk that has one.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 
