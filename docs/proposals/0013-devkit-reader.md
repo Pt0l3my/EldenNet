@@ -1311,6 +1311,9 @@ One count on the owner's PC would tell, as DP55's did for the images: of up to 2
 a joint, and the faults by kind. Counts alone, with no number of a character. It would be a new question to the owner's files (the next DP number), and go along with a job that is
 needed anyway.
 
+*Later (2026-12-25):* allowed (DP57) and built: `model_count` in the devkit, `count_models` in DataPiler 0.2.72, job `en-0112`. The reader now takes each piece's joint and the joints'
+places out of a model. The count also tells how many pieces hang on a joint that lies elsewhere than at the model's own origin: only those would be drawn in the wrong place without the joints.
+
 ### 19.5 Bounds
 
 - `ModelLimits` as today (4 million corners, 16 million triangles' numbers), and 256 MiB for a character's binder. One model in memory, gone when another is asked for.
@@ -1461,6 +1464,14 @@ Nothing of the run may be tried on the game's scripts before the calls and quest
 
 No line's number and no text. The talk sheet comes through Smithbox, as every table does, so the job needs one run with Smithbox open; `en-0108` and the sheet's row 20032 go along with it.
 
+*Later (2026-12-25):* allowed (DP58) and built: `talk_count` in the devkit, `count_talks` in DataPiler 0.2.72, job `en-0110`. What it does beyond the table, and what it leaves out:
+
+- **Halts:** each script is run in seven ways: every flag clear, every flag set, four fixed mixtures, and every flag clear once more. Flags 6000 and 6001 keep one value in the first six, which is LIKELY what they are for; the
+  seventh shows what that rule changes. Then the questions that hold most scripts up are answered one after the other, and the runs are followed on.
+- **Rows spoken by a script and an event** aren't looked at: an event's lines are another reading. DP58 allows only the first half.
+- **The sheet's row 20032** isn't asked: DP58 allows no number of a row, and it is worth no question of its own.
+- **Whose rows are whose** has five answers for a talk: no script, no row, a row that somebody else's script speaks, one that only another talk of the same person speaks, and its own.
+
 ## 21. A character's own recordings, for their voice (V5; O260, K864, 2026-12-25)
 
 What V5 has to give is a plain recording of 3 to 30 s in one voice, with its words where they are known (K870). This is the answer on paper: from public sources and a trial on
@@ -1512,6 +1523,9 @@ differ. It belongs to older versions of the engine, and LIKELY isn't needed: the
 | Lengths | How many under 3 s, 3 to 5, 5 to 15, 15 to 30, over 30 |
 | The way from a line | Of the talk sheet's rows: how many find an event, a recording, a file |
 | **Whether each character has enough** | For each of EldenNet's characters: the number of recordings of 5 to 15 s, as "none", "1 to 4", "5 or more" |
+
+*Later (2026-12-25):* allowed (DP59) and built: `sound_bank`, `recording` and `voice_count` in the devkit, `count_voices` in DataPiler 0.2.72, job `en-0111`. A
+recording counts as whole when its set-up is read to the last bit with book numbers below 598 and its packets follow one another to the very end. Whether the books' values are the right ones only the decoder's slice shows.
 
 Numbers alone: no recording, no recording's number, no line. After it V5 is LIKELY two slices: the banks and the way, then the decoder. The second needs Engine's yes for two libraries more (`THIRD_PARTY.md`).
 

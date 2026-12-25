@@ -1894,6 +1894,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1876 | 2026-12-25 | The game's lines in own words, and a player who means it: the wordings that ship, and a count that was wrong | FACT | `#engine` `#prompts` `#talk` |
 | 1877 | 2026-12-25 | Our own sound output on the system's mixer, instead of a sound library | DECIDED | `#engine` |
 | 1878 | 2026-12-25 | The first voice check: a proxy that takes SkyrimNet's calls and says nothing of itself | FACT | `#engine` `#method` |
+| 1879 | 2026-12-25 | How often a person says a thing grows with how many of their standing sentences hold it | FACT | `#lore` `#prompts` `#method` |
+| 1880 | 2026-12-25 | The other side of it: a stage may tell its matter twice | LIKELY | `#lore` `#prompts` |
+| 1881 | 2026-12-25 | A stage's own line names whom it speaks of, and gives the reason with the deed | METHOD | `#lore` `#content` |
+| 1882 | 2026-12-25 | Thirteen family notes read a second time: three claimed more than their person says at that moment | FACT | `#lore` `#content` `#method` |
+| 1883 | 2026-12-25 | A page marked for a later version is never shown, and a case that writes the settings file can't notice | METHOD | `#engine` `#pages` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26682,6 +26687,53 @@ apart among them. SkyrimNet gets on without them, so nobody had missed them.
   and 250 ms a letter: the text stands alone, and the server isn't blamed.
 - **A tool that finds nothing says which nothing:** not reached, reached but this PC isn't let in, or reached but none of
   the calls known. The first version said "is it running?" to all three.
+
+### 1879. How often a person says a thing grows with how many of their standing sentences hold it
+
+`2026-12-25` · FACT · `#lore` `#prompts` `#method` · refs: WHY§1876
+
+Counted by script over 1,678 replies of 12 speakers (Lore's sets V38 to V41): a word that stood in one standing sentence
+of a person came in 2.7 % of the replies, in two 5.8, three 8.0, four 13.9, five 4.0, six 23.6, seven or more 31.2. It is
+a count over finished runs, not a trial: the words of a person's own trade also fit more questions. The set V43 (each
+matter once) is the trial. (Lore, sheet B115, e570 and e573.)
+
+### 1880. The other side of it: a stage may tell its matter twice
+
+`2026-12-25` · LIKELY · `#lore` `#prompts` · refs: WHY§1879
+
+Where a stage told its matter once and not twice, the larger model told of the moment less often when asked (52 against 65
+of 126), the smaller hardly (82 against 86). A second telling helps where the thing is asked for and hurts where it is
+not. So stage lines keep their double telling, and only the standing fields are trimmed, once V43 is read. (Lore, sheets
+B80, B115 and V43, e571 and e573.)
+
+### 1881. A stage's own line names whom it speaks of, and gives the reason with the deed
+
+`2026-12-25` · METHOD · `#lore` `#content` · refs: WHY§1880
+
+Wherever the person says both in the game. A line that says only who somebody is to the place, or a deed without its
+reason, leaves the model to fill the gap. Found by reading every stage of 42 people against what a player asks right
+there: 18 lines of twelve people mended, each read a second time against the people's own lines on the public wiki. Not
+tried on a model. (Lore, sheet B116, e573.)
+
+### 1882. Thirteen family notes read a second time: three claimed more than their person says at that moment
+
+`2026-12-25` · FACT · `#lore` `#content` `#method` · refs: WHY§1881
+
+Ten stood. Of the other three, one ended a tie a stage before the person ends it, one told a tie that its person keeps
+back until a later stage, and one gave a reproach that its person never makes. In all three the fact itself was right and
+its moment or its colour was not, which no lint sees. So a second reading asks of each line not only whether it is true,
+but whether the person would say it at that stage.
+
+### 1883. A page marked for a later version is never shown, and a case that writes the settings file can't notice
+
+`2026-12-25` · METHOD · `#engine` `#pages` · refs: O260, PAGES§4.6.3
+
+The page Text-to-speech was built with the mark of the version it had been planned for. GraceUI shows a page only once its
+increment is reached, so no player would have found it, and the spoken talk of the stand-in game passed all the same, for
+it writes the settings into the file. The page data's own test caught it in the first whole run. Since then a case sets
+the voices up as a player does, through the page alone: the folder made and opened by its button, a recording listed as it
+comes, the address, one sentence tried, the switch. A feature with a page of its own gets one case that goes through that
+page.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 
