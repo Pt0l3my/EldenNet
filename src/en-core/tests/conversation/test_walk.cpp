@@ -195,7 +195,7 @@ class Walk {
   }
 
   std::string act() {
-    switch (pick(roam_ ? 32 : 26)) {
+    switch (pick(roam_ ? 34 : 26)) {
       case 0: case 1: case 2: case 3: case 4: {
         if (!holding_) break;
         const std::string w = "w" + std::to_string(++typed_);
@@ -321,6 +321,25 @@ class Walk {
         r.loading = !r.loading;
         r.snapshot();
         return r.loading ? "load" : "load over";
+      case 32:  // an error inside EldenNet: the talk and the box are let go, and what was typed is not
+        if (pick(4) != 0) break;
+        if (holding_ && !text_.empty() && text_[0] != '@' && pick(2) == 0) {  // as a line is taken
+          const std::string line = std::exchange(text_, {});
+          r.fault(&(event_ = proto::UiEvent{proto::UiEvent::Submit{line}}));
+          return "fault as he sends [" + line + "]";
+        }
+        if (holding_ && pick(2) == 0) {  // as the box is closed
+          holding_ = false;
+          const std::string text = std::exchange(text_, {});
+          r.fault(&(event_ = proto::UiEvent{proto::UiEvent::Close{CloseReason::Escape, text, ""}}));
+          return "fault as he closes [" + text + "]";
+        }
+        r.fault();
+        return "fault";
+      case 33:
+        if (!holding_) break;
+        r.ui(proto::UiEvent{proto::UiEvent::Typing{}});
+        return "typing";
       default: break;
     }
     const Mono ms = 50 * (1 + pick(pick(3) == 0 ? 50 : 12));
@@ -413,6 +432,7 @@ class Walk {
   bool holding_ = false;
   bool key_ = false;  // the talk key was pressed for another, whose box is to come
   std::string text_;
+  proto::UiEvent event_;
   proto::ConvId conv_ = 0;
   std::uint32_t returned_ = 0;
   int typed_ = 0;

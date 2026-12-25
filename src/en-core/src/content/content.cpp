@@ -752,11 +752,10 @@ nlohmann::json Persona::resolved(std::size_t active, bool with_layer, std::strin
         // had belong to the voice it has left.
         const bool dropped = !has && (key == "style" || key == "examples") && me->contains("register");
         if (!has && !dropped) continue;
-        nlohmann::json& in = table.empty() ? full : full[std::string(table)];
         if (has) {
-          in[std::string(key)] = me->at(std::string(key));
-        } else {
-          in.erase(std::string(key));
+          (table.empty() ? full : full[std::string(table)])[std::string(key)] = me->at(std::string(key));
+        } else if (const auto in = full.find(std::string(table)); in != full.end()) {  // it may have no voice to leave
+          in->erase(std::string(key));
         }
         break;
       }

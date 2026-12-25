@@ -295,6 +295,18 @@ TEST_CASE("a line that never went, with the box gone, is said to wait in the box
   CHECK(r.last.ui.chat.draft == "Well?");
 }
 
+TEST_CASE("the box with nobody in it closes after two minutes, and never under the player's hands") {
+  Rig r;
+  alone(r, 30.0f, {});
+  for (int i = 0; i < 3; ++i) {
+    r.wait(100000);
+    REQUIRE(r.conv.box_open());
+    r.ui(proto::UiEvent{proto::UiEvent::Typing{}});
+  }
+  r.wait(121000);
+  CHECK_FALSE(r.conv.box_open());
+}
+
 TEST_CASE("a text left with somebody outlives a line they answer from the box with nobody in it") {
   Rig r;
   r.observer = true;
@@ -328,16 +340,4 @@ TEST_CASE("a text left with somebody outlives a line they answer from the box wi
   r.open();
   REQUIRE(r.conv.partner() == "lantern_keeper");
   CHECK(r.last.ui.chat.draft == (typed ? "About that lantern And who" : "About that lantern"));
-}
-
-TEST_CASE("the box with nobody in it closes after two minutes, and never under the player's hands") {
-  Rig r;
-  alone(r, 30.0f, {});
-  for (int i = 0; i < 3; ++i) {
-    r.wait(100000);
-    REQUIRE(r.conv.box_open());
-    r.ui(proto::UiEvent{proto::UiEvent::Typing{}});
-  }
-  r.wait(121000);
-  CHECK_FALSE(r.conv.box_open());
 }
