@@ -918,7 +918,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                    } else if (const auto* p = std::get_if<proto::UiEvent::PageShown>(&e.event);
                               p != nullptr && p->page.conv == 0) {
                      own_ui = &e;  // an own line's page: no conversation's
-                   } else if (callout_.takes(e, now)) {
+                   } else if (callout_.takes(e, std::max(now, clock_))) {
                      callout_ui = &e;
                    } else {
                      if (std::holds_alternative<proto::UiEvent::OpenChat>(e.event) &&
@@ -998,9 +998,10 @@ Outputs Core::step(CoreInput input, Mono now) {
                  },
              },
              input.payload);
-  // A snapshot is a little older than its step, and what the player did just before it may be newer: the time of the
-  // talk and the lines never goes back, where a moment ahead of it would read as an age gone by.
-  at = clock_ = std::max(at, clock_);
+  // A snapshot is a little older than its step, by whose time what happens in it is noted, and what the player did just
+  // before it may be newer: the talk and the lines go by the newest of them, which never goes back. A moment ahead of
+  // their time would read as an age gone by.
+  at = clock_ = std::max({at, now, clock_});
   store_.set_enabled(behaviour_.features.memory);
   store_.tick(now);
   if (watch_pending_) {  // the watch list of the last load (MEM §6.2): sent once, shared, never copied
@@ -1957,6 +1958,7 @@ void Core::drop_memory_run(std::string_view persona, Outputs& out) {
 void Core::let_go(const std::string& persona, Outputs& out) {
   drop_memory_run(persona, out);
   conversation_.forget(persona);
+  log_.forget(persona);
   const std::optional<std::size_t> index = persona.empty() ? std::nullopt : directory_.find(persona);
   if (!persona.empty() && !index) return;  // the content has them no more: no line of theirs, and nothing seen
   barks_.forget(index);
@@ -2670,6 +2672,15 @@ void Core::start_playthrough(const proto::WorldSnapshot& s, Outputs& out) {
   met_named_ = 0;
   game_talk_ = {};
   conversation_.start_playthrough();
+  // Another life goes by its own play time, and nothing recorded by the last one's is of it.
+  barks_.start_playthrough();
+  if (record_of_ != current_) {
+    log_.forget({});
+    speak_seen_.clear();
+    forgot_.clear();
+    drop_memory_run({}, out);
+    record_of_ = current_;
+  }
   enter(Phase::Playthrough, s.mono_ms, out);
   // ARCH §9: the key, then Open; the world waits for the answer. Without a store (none attached, or memory off) there
   // is no file to open, and the world follows at once.

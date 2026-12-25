@@ -87,20 +87,23 @@ void Barks::set_content(const Triggers* triggers, const Directory* personas) noe
 
 void Barks::clear() {
   own_.clear(pacer_);
-  live_.clear(pacer_);
+  clear_generic();
   approach_.clear();
   pairs_.clear();
   arrivals_.clear();
   answered_.clear();
-  pacer_.clear_generic();
   pacer_.clear_persona();
-  pending_.clear();
   displays_.clear();
   state_.clear();
   engaged_at_.clear();
   squad_of_.clear();
   native_was_ = false;
   native_ended_.reset();
+}
+
+void Barks::start_playthrough() {
+  clear();
+  pacer_.restart();
 }
 
 void Barks::clear_generic() {

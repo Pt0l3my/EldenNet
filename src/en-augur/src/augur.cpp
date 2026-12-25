@@ -120,9 +120,10 @@ void Augur::step(const AugurInput& input, Mono now, const AugurCtx& ctx, EventBa
   next_index_ = 0;
   const std::size_t first = out.size();
   // 1. The world model takes the input. A loading screen first clears what §9 clears: engagements, squads, the K
-  // store (barks and the conversation are the subscribers').
-  const bool loading = std::any_of(input.life.begin(), input.life.end(),
-                                   [](const LifeFact& f) { return f.kind == FactKind::LoadingStarted; });
+  // store (barks and the conversation are the subscribers'). So does the title, where no loading screen was seen before.
+  const bool loading = std::any_of(input.life.begin(), input.life.end(), [](const LifeFact& f) {
+    return f.kind == FactKind::LoadingStarted || f.kind == FactKind::TitleReached;
+  });
   if (loading) {
     world_.loading(rules_ ? rules_->rules() : std::span<const Rule>{});
     kstore_.clear();

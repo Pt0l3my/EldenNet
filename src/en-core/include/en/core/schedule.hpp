@@ -134,6 +134,9 @@ class Pacer {
   void clear_generic();
   // Loading and the title: the persona speakers' keys go too, whose cooldowns `spoke_pt` holds across (slice 4).
   void clear_persona();
+  // Another playthrough, whose play time is a clock of its own: the gap, the groups' gaps and the windows go. By the
+  // last one's they would hold until this one's play time had passed it, for hours where it is the shorter.
+  void restart();
 
   // For the tests, the debug view and the scheduler's own checks.
   [[nodiscard]] std::size_t in_window(LineClass c, PlayMs now) const noexcept;
