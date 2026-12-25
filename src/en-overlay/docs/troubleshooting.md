@@ -243,6 +243,10 @@ Home's Problems keep these for as long as they hold, with what to do.
 
 - **"They have nothing to say to you."** This is not a character who can talk with you yet. If you have met them,
   you can write who they are, on **Characters › Named NPCs**.
+- **"No one is near enough to hear you."** Your line stays in the box. Go closer, within 16 metres of somebody who can
+  talk with you, and press Enter again.
+- **"Not sent: your line waits in the chat box."** The talk ended before your line could go. Open the box again within a
+  minute, and your words are there.
 - **"(‹name› will not speak with you)"**, **"(‹name› is asleep.)"** or **"(‹name› does not stir.)"** The character
   cannot talk to you just now.
 - **"Not now: danger is near."** or **"The moment has passed."** Wait until it is safe.
@@ -275,11 +279,19 @@ When there is no reply to show, "…" stands in its place.
 ## When a character does not answer
 
 - The character must be one of those on Characters › Named NPCs.
-- You must be close: within 8 metres, unless you changed **Talking distance** on Behaviour › Pacing.
+- They must hear you: they do up to 16 metres away. Within 8 metres a hint shows with their name.
 - Nothing dangerous may be near, and no game menu may be open.
 - The lamp at the top of the menu must read Ready to talk, or Ready to talk, in part.
 - **Talk with named characters** must be on, on Behaviour › Conversation.
 - Content packs must show your files as loaded: a refused file of yours can stop all of EldenNet's content loading.
+
+## When words do not stand over somebody's head
+
+- **Floating Text** must be on, on Settings › Interface.
+- Out of your view, or more than 25 metres away, a character's words stand at the foot of the screen instead, and come
+  back over their head by themselves.
+- Too high, too low or too small? Floating Text height and Floating Text size are on the same page.
+- The game's own subtitles stay where the game puts them.
 
 ## When somebody stays quiet
 

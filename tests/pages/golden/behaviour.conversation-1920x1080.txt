@@ -239,8 +239,8 @@ text    ink.hi        340,  86  238x45   clip1 glyphs 12 "Conversation"
 text    ink.mute      340, 136  608x25   clip1 glyphs 61 "Talking with named characters, and how their replies are kept in bounds."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
-fill    ground.2      340, 201 1540x215  r5 clip1
-stroke  rule          340, 201 1540x215  r5 w1 clip1
+fill    ground.2      340, 201 1540x155  r5 clip1
+stroke  rule          340, 201 1540x155  r5 w1 clip1
 text    gold          365, 221   67x20   clip1 glyphs 7 "Talking"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
@@ -249,77 +249,70 @@ text    ink.hi        365, 272  244x28   clip1 glyphs 23 "Talk with named charac
 text    ink.mute      365, 306 1072x25   clip1 glyphs 106 "Off, the talk key does nothing, no hint shows near anybody, and an open conversation closes. Takes effect at once. Default: On."
 fill    gold         1805, 272   50x28   r14 clip1
 circle  on.gold      1831, 276   20x20   clip1
-line    rule          365, 341 1490x1    clip1
-text    ink.hi        365, 357  150x28   clip1 glyphs 15 "Talking distance"
-text    gold         1348, 359  127x25   clip1 glyphs 13 "Lives in Pacing"
-text    ink.body     1796, 359   44x25   clip1 glyphs 4 "8.0 m"
-fill    ground.well  1520, 369  240x5    r2 clip1
-fill    gold         1520, 369   92x5    r2 clip1
-circle  gold.hi      1603, 362   18x18   clip1
-fill    ground.2      340, 436 1540x130  r5 clip1
-stroke  rule          340, 436 1540x130  r5 w1 clip1
-text    gold          365, 456   77x20   clip1 glyphs 8 "Call-out"
-segment ink.mute     1843, 464    4x4    w2 clip1 ^
-segment ink.mute     1847, 464    4x4    r1 w2 clip1 v
-line    rule          365, 491 1490x1    clip1
-text    ink.hi        365, 507  253x28   clip1 glyphs 23 "Call out to common fighters"
-fill    gold         1805, 507   50x28   r14 clip1
-circle  on.gold      1831, 511   20x20   clip1
-fill    ground.2      340, 586 1540x310  r5 clip1
-stroke  rule          340, 586 1540x310  r5 w1 clip1
-text    gold          365, 606   96x20   clip1 glyphs 10 "Companions"
-segment ink.mute     1843, 614    4x4    w2 clip1 ^
-segment ink.mute     1847, 614    4x4    r1 w2 clip1 v
+fill    ground.2      340, 376 1540x130  r5 clip1
+stroke  rule          340, 376 1540x130  r5 w1 clip1
+text    gold          365, 396   77x20   clip1 glyphs 8 "Call-out"
+segment ink.mute     1843, 404    4x4    w2 clip1 ^
+segment ink.mute     1847, 404    4x4    r1 w2 clip1 v
+line    rule          365, 431 1490x1    clip1
+text    ink.hi        365, 447  253x28   clip1 glyphs 23 "Call out to common fighters"
+fill    gold         1805, 447   50x28   r14 clip1
+circle  on.gold      1831, 451   20x20   clip1
+fill    ground.2      340, 526 1540x310  r5 clip1
+stroke  rule          340, 526 1540x310  r5 w1 clip1
+text    gold          365, 546   96x20   clip1 glyphs 10 "Companions"
+segment ink.mute     1843, 554    4x4    w2 clip1 ^
+segment ink.mute     1847, 554    4x4    r1 w2 clip1 v
+line    rule          365, 581 1490x1    clip1
+text    ink.hi        365, 597  216x28   clip1 glyphs 20 "Melina speaks at graces"
+fill    gold         1805, 597   50x28   r14 clip1
+circle  on.gold      1831, 601   20x20   clip1
 line    rule          365, 641 1490x1    clip1
-text    ink.hi        365, 657  216x28   clip1 glyphs 20 "Melina speaks at graces"
+text    ink.hi        365, 657  272x28   clip1 glyphs 25 "Ranni speaks through the doll"
 fill    gold         1805, 657   50x28   r14 clip1
 circle  on.gold      1831, 661   20x20   clip1
 line    rule          365, 701 1490x1    clip1
-text    ink.hi        365, 717  272x28   clip1 glyphs 25 "Ranni speaks through the doll"
+text    ink.hi        365, 717  366x28   clip1 glyphs 33 "Latenna speaks from the ashes you carry"
 fill    gold         1805, 717   50x28   r14 clip1
 circle  on.gold      1831, 721   20x20   clip1
 line    rule          365, 761 1490x1    clip1
-text    ink.hi        365, 777  366x28   clip1 glyphs 33 "Latenna speaks from the ashes you carry"
+text    ink.hi        365, 777  403x28   clip1 glyphs 37 "Sellen speaks from the glintstone you carry"
 fill    gold         1805, 777   50x28   r14 clip1
 circle  on.gold      1831, 781   20x20   clip1
-line    rule          365, 821 1490x1    clip1
-text    ink.hi        365, 837  403x28   clip1 glyphs 37 "Sellen speaks from the glintstone you carry"
-fill    gold         1805, 837   50x28   r14 clip1
-circle  on.gold      1831, 841   20x20   clip1
-fill    ground.2      340, 916 1540x130  r5 clip1
-stroke  rule          340, 916 1540x130  r5 w1 clip1
-text    gold          365, 936  125x20   clip1 glyphs 12 "Their replies"
-segment ink.mute     1843, 944    4x4    w2 clip1 ^
-segment ink.mute     1847, 944    4x4    r1 w2 clip1 v
-line    rule          365, 971 1490x1    clip1
-text    ink.hi        365, 987  356x28   clip1 glyphs 32 "Things a character recalls for a reply"
-text    ink.body     1822, 989   18x25   clip1 glyphs 2 "10"
-fill    ground.well  1520, 999  240x5    r2 clip1
-fill    gold         1520, 999  120x5    r2 clip1
-circle  gold.hi      1631, 992   18x18   clip1
-fill    ground.2      340,1066 1540x188  r5 clip1
-stroke  rule          340,1066 1540x188  r5 w1 clip1
-text    gold          365,1086   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1116  476x1    clip1
-text    ink.hi        380,1126  103x28   clip1 glyphs 10 "Speaking up"
-text    ink.mute      380,1154  430x25   clip1 glyphs 43 "Who speaks without being spoken to, and about what."
-segment gold          809,1140   14x0    w2 clip1 v
-segment gold          818,1135    5x5    w2 clip1 v
-segment gold          818,1140    5x5    r1 w2 clip1 ^
-line    rule          871,1116  476x1    clip1
-text    ink.hi        886,1126   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      886,1154  439x25   clip1 glyphs 42 "You, the named characters who can talk with you and "
-text    ink.mute      886,1179  405x25   clip1 glyphs 38 "the people you have met: how they are, and your "
-text    ink.mute      886,1204  118x25   clip1 glyphs 12 "notes on each."
-segment gold         1315,1140   14x0    w2 clip1 v
-segment gold         1324,1135    5x5    w2 clip1 v
-segment gold         1324,1140    5x5    r1 w2 clip1 ^
-line    rule         1377,1116  476x1    clip1
-text    ink.hi       1392,1126  169x28   clip1 glyphs 16 "Models and servers"
-text    ink.mute     1392,1154  388x25   clip1 glyphs 37 "Who runs the AI models, and who does each job."
-segment gold         1821,1140   14x0    w2 clip1 v
-segment gold         1830,1135    5x5    w2 clip1 v
-segment gold         1830,1140    5x5    r1 w2 clip1 ^
+fill    ground.2      340, 856 1540x130  r5 clip1
+stroke  rule          340, 856 1540x130  r5 w1 clip1
+text    gold          365, 876  125x20   clip1 glyphs 12 "Their replies"
+segment ink.mute     1843, 884    4x4    w2 clip1 ^
+segment ink.mute     1847, 884    4x4    r1 w2 clip1 v
+line    rule          365, 911 1490x1    clip1
+text    ink.hi        365, 927  356x28   clip1 glyphs 32 "Things a character recalls for a reply"
+text    ink.body     1822, 929   18x25   clip1 glyphs 2 "10"
+fill    ground.well  1520, 939  240x5    r2 clip1
+fill    gold         1520, 939  120x5    r2 clip1
+circle  gold.hi      1631, 932   18x18   clip1
+fill    ground.2      340,1006 1540x188  r5 clip1
+stroke  rule          340,1006 1540x188  r5 w1 clip1
+text    gold          365,1026   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1056  476x1    clip1
+text    ink.hi        380,1066  103x28   clip1 glyphs 10 "Speaking up"
+text    ink.mute      380,1094  430x25   clip1 glyphs 43 "Who speaks without being spoken to, and about what."
+segment gold          809,1080   14x0    w2 clip1 v
+segment gold          818,1075    5x5    w2 clip1 v
+segment gold          818,1080    5x5    r1 w2 clip1 ^
+line    rule          871,1056  476x1    clip1
+text    ink.hi        886,1066   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      886,1094  439x25   clip1 glyphs 42 "You, the named characters who can talk with you and "
+text    ink.mute      886,1119  405x25   clip1 glyphs 38 "the people you have met: how they are, and your "
+text    ink.mute      886,1144  118x25   clip1 glyphs 12 "notes on each."
+segment gold         1315,1080   14x0    w2 clip1 v
+segment gold         1324,1075    5x5    w2 clip1 v
+segment gold         1324,1080    5x5    r1 w2 clip1 ^
+line    rule         1377,1056  476x1    clip1
+text    ink.hi       1392,1066  169x28   clip1 glyphs 16 "Models and servers"
+text    ink.mute     1392,1094  388x25   clip1 glyphs 37 "Who runs the AI models, and who does each job."
+segment gold         1821,1080   14x0    w2 clip1 v
+segment gold         1830,1075    5x5    w2 clip1 v
+segment gold         1830,1080    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -334,4 +327,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 312 items, 10080 vertices, 34338 indices, 4 commands; check_draw_list: passes
+# 308 items, 9996 vertices, 34284 indices, 4 commands; check_draw_list: passes

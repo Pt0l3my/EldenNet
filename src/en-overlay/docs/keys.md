@@ -8,7 +8,7 @@ game's menu or in the browser view while the game runs. The keys below are the d
 | Key | Pad | What it does | When |
 |---|---|---|---|
 | F5 | None by default | Opens and closes GraceUI's menu | Whenever it is safe; GraceUI's own key |
-| B | D-pad Up, then View | Talk: opens the chat box with the character you are near | Near one who can talk with you |
+| B | D-pad Up, then View | Talk: opens the chat box, for whoever is near enough to hear you | Whenever it is safe |
 | Tab | None | Skip the page: shows the next page of a reply at once | While a character's reply shows |
 | F11 | None | Opens and closes EldenNet's debug view | Only with Developer views on |
 | Pause | None | Mark (development): marks a moment, for testers | Only in test runs, or with Developer views on |
@@ -31,12 +31,20 @@ For the pad, hold D-pad Up, then press View. The first press of D-pad Up still r
 | Earlier lines, and back | PgUp and PgDn | LB and RB |
 | The box's settings | The gear | Y |
 
+With nobody that close, **B** opens the box all the same, with no name on it. Whoever hears you may answer, up to 16
+metres away. If several do, EldenNet takes your words, whom you look at and whom you last spoke with, and works out whom
+you mean: type **@** and a name to choose for yourself. If nobody hears you, your line stays in the box.
+
 One companion goes where you go, once your story has come to it. With nobody else near, **B** speaks to her, and no hint
 shows.
 
+What a character says stands over their head and moves with them. When they are out of your view, or more than 25 metres
+away, it stands at the foot of the screen instead. Floating Text, on **Settings › Interface**, sets its size and its
+height, shows the speaker's name, or puts everything at the foot of the screen.
+
 While the box is open, your keys, pad and mouse go to the box, not the game. Danger closes the box, and ends the
-conversation if it lasts. A conversation also ends when you walk away, after two minutes without a line from you, on a
-loading screen and when you die.
+conversation if it lasts. A conversation also ends when you walk away, after two minutes in which you write nothing, on
+a loading screen and when you die.
 
 Opened with **B**, the box shows a pointer:
 

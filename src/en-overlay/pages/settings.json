@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "cb1c768cce0cd9c3"
+    "hash": "bd70bef297112f7a"
   },
   "settings": [
     {
@@ -1903,14 +1903,16 @@
       "max": 16,
       "step": 0.5,
       "unit": "m",
-      "label": "Talking distance",
-      "help": "How close you must be to talk with someone, and for them to greet you. Takes effect from the next line.",
+      "label": "Greeting distance",
+      "help": "How close you must be before somebody greets you, or starts talking to you. When you speak, people hear you up to 16 metres away, whatever this says. Takes effect from the next line.",
       "synonyms": [
         "range",
         "distance",
         "talk",
+        "talking distance",
         "near",
-        "reach"
+        "reach",
+        "greet"
       ],
       "home": "behaviour.pacing",
       "effect": "next_moment",
