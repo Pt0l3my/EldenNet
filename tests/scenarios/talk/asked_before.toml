@@ -1,0 +1,118 @@
+# What two have talked through before (MEM §4.3, §12.7; WHY§1864) and what the last talk left one feeling (MEM §2.4;
+# WHY§1862), on the shipped content: the Tarnished asks Kalé of a place he can tell of; the next talk's prompt names it
+# among what the two have talked of, and holds his feeling in its first exchange alone; asked of it again, it is off the
+# list; and after a reload it is back. Our own scenario, invented lines. Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "asked_before"
+persona = "kale"
+mock = "asked_before.mock.toml"
+store = true
+
+[world]
+param = 32000000
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [19, 0]
+subtitles = true
+flags = "fresh"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What do you know of Stormveil Castle?"
+
+[[step]]
+do = "wait"
+ms = 9000
+
+[[step]]
+do = "say"
+text = "You have a kind way with strangers. Thank you."
+
+[[step]]
+do = "wait"
+ms = 9000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_lacks = ["already talked of these", "What your last talk left you with"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait_jobs"
+
+# Some minutes later: he greets them with what the last talk left, and leaves the castle be.
+[[step]]
+do = "wait"
+ms = 60000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Hello again."
+
+[[step]]
+do = "wait"
+ms = 9000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = [
+  "You two have already talked of these: Stormveil Castle. Don't bring them up again yourself unless something new has come of them.",
+  "What your last talk left you with, in your own words: \"I am warmed, for they thanked me and wanted nothing for it.\"",
+]
+prompt_lacks = ["A long while has passed"]
+
+[[step]]
+do = "say"
+text = "Tell me of Stormveil Castle once more."
+
+[[step]]
+do = "wait"
+ms = 9000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+prompt_lacks = ["already talked of these", "What your last talk left you with"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 5000
+
+[[step]]
+do = "reload"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Good evening."
+
+[[step]]
+do = "wait"
+ms = 9000
+
+[[step]]
+do = "expect"
+state = "open"
+failures = 0
+prompt_has = ["You two have already talked of these: Stormveil Castle."]

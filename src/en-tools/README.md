@@ -597,6 +597,9 @@ star (C); D's claim of the general, whose prompt has the since-line naming both 
 `slew:radahn`, proved at the commit (the pilot catalogue's `match` words), and dropping a star keepsake that cites only
 the world's line; E2's cue for the Tarnished's part; F's older save from before the general, whose Forget takes
 `world_seen` back to A's and empties `world_cued`; and G's NG+, with no since-line.
+`asked_before` plays the tester's rows on the shipped content: what one was asked and answered on stands in the next
+talk's prompt as talked of already, off the list once it is asked again and back after a reload; and the feeling the last
+talk left stands in the next one's first exchange alone.
 
 **The speech tap** (`lib/speech_tap.hpp`; WHY§410). The core runs the eval's own speech parts (`Core(SpeechParts)`):
 part A's sanitizer, lint and pager over the content's lexicon, each wrapped, so that every reply attempt the
