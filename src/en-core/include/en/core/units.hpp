@@ -72,9 +72,10 @@ inline constexpr std::string_view kBioKnowsWhen = "bio_knows_when_";
 enum class Certainty : std::uint8_t;  // knowledge.hpp
 
 enum class UnitBlock : std::uint8_t { Known, Self, News };  // a segment's `block`: block 7, block 3, block 5b
-enum class UnitMode : std::uint8_t { Topic, Always };       // a `known` segment's `mode`
+// A `known` segment's `mode`: by its topics, on every turn, or when the Tarnished asks the speaker about themselves.
+enum class UnitMode : std::uint8_t { Topic, Always, Asked };
 [[nodiscard]] const char* to_string(UnitBlock v) noexcept;  // "known", "self", "news"
-[[nodiscard]] const char* to_string(UnitMode v) noexcept;   // "topic", "always"
+[[nodiscard]] const char* to_string(UnitMode v) noexcept;   // "topic", "always", "asked"
 
 // One selector of an entry's audience (proposal 0009 §2.2): who takes the entry, and how surely. Written as `all`,
 // `heard` (all, as rumour), `kind:<word>`, `race:<word>`, `faction:<word>`, `home:<region>` or `tie:<subject>` with an

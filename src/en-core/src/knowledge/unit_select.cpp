@@ -71,6 +71,25 @@ bool phrase_in(std::span<const std::string> phrase, std::span<const std::string>
   return false;
 }
 
+// Whether a line is put to the speaker's own person: it says "you", and one of `words` stands in it, once the phrases of
+// `aside` are taken out. `nothing_named`: the line names no topic, so that "you" is all it speaks of.
+bool of_yourself(std::vector<std::string> line, const std::vector<std::vector<std::string>>& words,
+                 const std::vector<std::vector<std::string>>& aside, bool nothing_named) {
+  for (const std::vector<std::string>& p : aside) {
+    for (std::size_t at = 0; !p.empty() && at + p.size() <= line.size(); ++at) {
+      if (!same_phrase(p, std::span(line).subspan(at, p.size()))) continue;
+      for (std::size_t k = at; k < at + p.size(); ++k) line[k].clear();  // a gap, so that no phrase forms across it
+    }
+  }
+  static constexpr std::array<std::string_view, 8> kYou = {"you", "your", "yours", "yourself",
+                                                           "youre", "youve", "youd", "youll"};
+  if (std::none_of(line.begin(), line.end(),
+                   [](const std::string& w) { return std::find(kYou.begin(), kYou.end(), w) != kYou.end(); })) {
+    return false;
+  }
+  return nothing_named || std::any_of(words.begin(), words.end(), [&](const auto& p) { return phrase_in(p, line); });
+}
+
 // The stems of the words by which a question describes a thing: those of three letters and more, without the ones any
 // question or any talk has; each word once.
 std::vector<std::vector<std::string>> describing_words(std::span<const std::string> words) {
@@ -381,7 +400,7 @@ void Knowledge::index_names() {
     }
     words(a.topic);
   }
-  for (const auto* phrases : {&here_, &here_words_, &kin_, &back_}) {
+  for (const auto* phrases : {&here_, &here_words_, &self_words_, &self_not_, &kin_, &back_}) {
     for (const std::vector<std::string>& p : *phrases) {
       for (const std::string& w : p) spelling_.add_known(w);
     }
@@ -851,10 +870,34 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     }
     topic.erase(std::next(beside_only).base());
   }
-  for (Candidate& c : topic) out.push_back(std::move(c.line));
+  std::vector<std::size_t> aside;  // where in the turn those stand that only stand around, in order
+  for (Candidate& c : topic) {
+    if (!c.found) aside.push_back(out.size());
+    out.push_back(std::move(c.line));
+  }
   for (const Scored* s : described) {
     const OpenUnit& u = *s->unit;
     out.push_back(KnowledgeLine{u.id, *u.certainty, u.text, true, false, u.version, s->met.moment + s->met.around});
+  }
+  // What the speaker says of themselves when asked (Lore's B106), last of all: it takes the room that is left, and the
+  // place of a line that neither the talk nor the moment found, and never of what the line named.
+  std::vector<const OpenUnit*> about;
+  for (const OpenUnit& u : open) {
+    if (u.block == UnitBlock::Known && u.mode == UnitMode::Asked && u.certainty) about.push_back(&u);
+  }
+  const bool nothing_named =
+      !where && !of_kin && std::none_of(terms.begin(), terms.end(), [](const auto& t) { return t.second.score == kPickNewest; });
+  if (about.empty() || !of_yourself(newest.words, self_words_, self_not_, nothing_named)) return out;
+  std::stable_sort(about.begin(), about.end(),
+                   [](const OpenUnit* a, const OpenUnit* b) { return a->priority > b->priority; });
+  if (about.size() > kAskedLinesMax) about.resize(kAskedLinesMax);
+  for (const OpenUnit* u : about) {
+    if (out.size() + taken >= talk.lines) {
+      if (aside.empty()) break;
+      out.erase(out.begin() + static_cast<std::ptrdiff_t>(aside.back()));
+      aside.pop_back();
+    }
+    out.push_back(KnowledgeLine{u->id, *u->certainty, u->text, true, false, u->version, 0});
   }
   return out;
 }
