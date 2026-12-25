@@ -7,7 +7,9 @@
 #include <set>
 
 #include "../content/schema.hpp"     // words_of
+#include "en/core/dialogue_prompt.hpp"  // the block's cap
 #include "en/core/speech_lint.hpp"  // lint_words
+#include "en/prompt/messages.hpp"
 #include "../content/wording.hpp"  // proper_words
 
 namespace en::core {
@@ -760,6 +762,68 @@ std::vector<UnitFinding> lint_calls(std::span<const ContentFile> files) {
       out.push_back({"KN17", LintLevel::Error, f.path, schema::line_of(*row),
                      "calls[" + std::to_string(i) + "].who: names no character of the indexes"});
     }
+  }
+  return out;
+}
+
+namespace {
+
+// Block 3 as 03_private.j2 lays it out, its later truths left out.
+std::string self_block(const nlohmann::json& record) {
+  std::string out = "Within:\n";
+  if (record.value("young", false)) out.append(170, 'x');  // the block's own line for a child
+  const auto own = record.find("private");
+  if (own == record.end() || !own->is_object()) return out;
+  const auto line = [&](const char* label, const char* key) {
+    const auto it = own->find(key);
+    if (it == own->end()) return;
+    std::string words;
+    if (it->is_string()) words = it->get_ref<const std::string&>();
+    if (it->is_array()) {
+      for (const nlohmann::json& one : *it) {
+        if (one.is_string()) words += (words.empty() ? "" : "; ") + one.get_ref<const std::string&>();
+      }
+    }
+    if (!words.empty()) out += label + words + ".\n";
+  };
+  line("", "personality");
+  line("What you tell a stranger of your past: ", "claims");
+  line("Whom you serve: ", "allegiance");
+  line("Your ground: ", "ground");
+  line("What you want: ", "seeks");
+  line("Others in your life: ", "ties");
+  line("How you hold to your account: ", "honesty");
+  return out;
+}
+
+}  // namespace
+
+std::vector<UnitFinding> lint_self_block(std::span<const Persona> people, const Knowledge& k,
+                                         std::span<const LintState> states) {
+  const auto cap = std::find_if(kBlocks.begin(), kBlocks.end(),
+                                [](const auto& b) { return b.block == Block::Private; });
+  std::vector<UnitFinding> out;
+  std::vector<WorldView> views;
+  for (const LintState& s : states) views.push_back(k.derive(s.state));
+  for (std::size_t i = 0; i < people.size(); ++i) {
+    const Persona& p = people[i];
+    // The later truths each stage opens, the longest of any state.
+    std::vector<std::string> later(p.stages.size());
+    for (std::size_t n = 0; n < states.size(); ++n) {
+      std::string lines;
+      for (const std::string& l : k.self_lines(i, states[n].state, views[n], {}, {})) lines += l + "\n";
+      std::string& most = later[std::min(k.active_stage(i, states[n].state), later.size() - 1)];
+      if (lines.size() > most.size()) most = std::move(lines);
+    }
+    std::size_t worst = 0, at = 0;
+    for (std::size_t stage = 0; stage < p.stages.size(); ++stage) {
+      const std::size_t tokens = prompt::estimate_tokens(self_block(p.resolved(stage)) + later[stage]);
+      if (tokens > worst) worst = tokens, at = stage;
+    }
+    if (worst <= cap->cap) continue;
+    out.push_back({"KN19", LintLevel::Error, p.file, p.stages[at].line,
+                   "stages[" + std::to_string(at) + "]: what they are within is about " + std::to_string(worst) +
+                       " tokens there, and block 3 holds " + std::to_string(cap->cap)});
   }
   return out;
 }

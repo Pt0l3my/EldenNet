@@ -467,6 +467,24 @@ TEST_CASE("PL10: a release names the profiles and the great foes that nothing in
   CHECK(lint_reach({}, k).empty());
 }
 
+TEST_CASE("KN19: what a character is within fits its block at every stage, its later truths with it") {
+  UnitsWorld w = units_world();
+  const std::vector<LintState> states = lint_states(w);
+  CHECK(lint_self_block(w.pack.personas, w.knowledge, states).empty());
+  // The block holds 350 tokens, some 1,100 characters. One line of the persona's own that fills most of it still
+  // passes, and one more sentence is an error at the stage where it is longest.
+  Persona& p = w.pack.personas.front();
+  p.record["private"] = {{"personality", std::string(700, 'a')}};
+  CHECK(lint_self_block(w.pack.personas, w.knowledge, states).empty());
+  p.record["private"]["claims"] = std::string(500, 'b');
+  const std::vector<UnitFinding> out = lint_self_block(w.pack.personas, w.knowledge, states);
+  REQUIRE(out.size() == 1);
+  CHECK(out[0].rule == "KN19");
+  CHECK(out[0].level == LintLevel::Error);
+  CHECK(out[0].file == p.file);
+  CHECK(out[0].words.find("block 3 holds 350") != std::string::npos);
+}
+
 TEST_CASE("KN10: a release refuses a review that is still to come, in the library and in an NPC's file") {
   UnitLintOptions release;
   release.release = true;
