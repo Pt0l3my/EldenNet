@@ -162,6 +162,9 @@ TEST_CASE("the game's own lines ahead of a talk: carried by the reply's call, an
     s.world(1);
     hear(s.last);
   }
+  CHECK(heard.empty());  // what came on screen is weighed with the next line, or as the talk ends
+  s.t += 250;
+  hear(s.feed(in(loading(s.t))));
   CHECK(heard == told);
 }
 

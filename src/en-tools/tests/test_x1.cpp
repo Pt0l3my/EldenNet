@@ -345,7 +345,7 @@ TEST_CASE("x1: the replies with lines of the game's own to tell: whole, in part,
   REQUIRE(trader != items->end());
   REQUIRE(trader->passage.size() == 3);
   const std::string whole = "Harrow Ford has lost its bridge to the flood, so cross among the reeds, and in daylight, by day.";
-  const std::string first = "That old bridge at Harrow Ford is down.";
+  const std::string first = "That old bridge at Harrow Ford is down.";  // six of the line's words on end
   const std::string none = "I sleep when the road lets me.";
   const std::string text = *read_file((kX1 / "sample-results.jsonl").string(), kResultsFileMax);
   const nlohmann::json line = nlohmann::json::parse(text.substr(0, text.find('\n')));
@@ -366,7 +366,7 @@ TEST_CASE("x1: the replies with lines of the game's own to tell: whole, in part,
   const X1Outputs out = x1_measure(*set, *items, import, **tap);
   REQUIRE(out.summary["models"].size() == 1);
   CHECK(out.summary["models"][0]["told"] ==
-        nlohmann::json{{"replies", 3}, {"whole", 1}, {"first_lines", 1}, {"none", 1}, {"word_for_word", 0}});
+        nlohmann::json{{"replies", 3}, {"whole", 1}, {"first_lines", 1}, {"none", 1}, {"word_for_word", 1}});
   CHECK(out.report["results"][0]["told_of"] == 3);
   CHECK(out.printed.find("told whole in 1, the first of them in 1 and none in 1 of 3 replies") != std::string::npos);
   CHECK(out.summary.dump().find("Harrow") == std::string::npos);  // no line of a talk in the summary
