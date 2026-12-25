@@ -29,10 +29,24 @@ struct TalkAnswer {
   bool once = false;  // for what the player does, such as the talk's key: when it is asked again, the talk is over
 };
 
+// How the scripts let the player choose: calls put the answers up one by one, and later the script asks which was chosen.
+// A list begun after that question was asked is another choice.
+struct TalkChoice {
+  std::int64_t question = 0;                 // what asks which was chosen
+  std::int32_t offers_bank = 0, offers = 0;  // the call that puts an answer up: its number, then its text's
+  std::int32_t clears = 0;                   // of the same bank, the call that takes them all down; 0: none is known
+  std::vector<std::int64_t> always;          // the answers, where the call is one that asks and names none itself
+};
+
 struct TalkNow {
   std::function<std::optional<bool>(std::uint32_t)> flag;  // whether it is set; none: not known
   std::vector<TalkAnswer> answers;
   std::int32_t says_bank = 0, says_kind = 0;  // the call that speaks: its first number is the line's
+  // The bank whose calls are done only when their first number holds, and are else those of the common bank with the
+  // numbers behind it; 0: none is known.
+  std::int32_t if_bank = 0;
+  std::vector<TalkChoice> choices;
+  std::vector<std::int64_t> chosen;  // what the player answers, one choice after another; the first without one halts it
 };
 
 struct NextLine {
@@ -40,6 +54,14 @@ struct NextLine {
   std::optional<std::int64_t> number;  // for the caller alone, in memory: none where the script reckons it from
                                        // something that isn't known
   friend bool operator==(const NextLine&, const NextLine&) = default;
+};
+
+// An answer that the player may choose, in the order the script puts them up.
+struct TalkOffer {
+  std::int64_t answer = 0;
+  std::uint32_t call = 0;            // in talk.calls()
+  std::optional<std::int64_t> text;  // the number of what it says, as a line's: in memory alone
+  friend bool operator==(const TalkOffer&, const TalkOffer&) = default;
 };
 
 enum class TalkHalt : std::uint8_t {
@@ -52,6 +74,7 @@ enum class TalkHalt : std::uint8_t {
   Unclear,  // the script does what isn't read here: what it does next isn't known
   Odd,      // words that don't come out
   TooLong,
+  Choice,  // it asks which answer was chosen, and none was given: `offered` are those on the list
 };
 
 struct NextLines {
@@ -59,7 +82,9 @@ struct NextLines {
   TalkHalt why = TalkHalt::Over;
   std::uint32_t state = Talk::kNone;  // in talk.states(): where it halts
   std::int64_t asks = 0;
+  std::vector<TalkOffer> offered;           // with Choice alone
   std::uint32_t steps = 0;                  // ways taken from one state to another
+  std::uint64_t work = 0;                   // bytes of words worked out
   std::map<std::uint32_t, bool> set;        // the flags that the script set or cleared on the way
   std::map<std::pair<std::int32_t, std::int32_t>, std::uint32_t> passed;  // calls that aren't read, by bank and kind
 };
@@ -73,5 +98,18 @@ struct NextLineLimits {
 
 // Begins with the first machine that no other calls.
 [[nodiscard]] NextLines next_lines(const Talk& talk, const TalkNow& now, const NextLineLimits& limits = {});
+
+// The same, and behind the choice that it halts at the lines of each answer, up to the next choice or the end.
+struct NextPassages {
+  struct Behind {
+    TalkOffer answer;
+    NextLines then;          // from the talk's beginning
+    std::uint32_t from = 0;  // of `then.lines`, the first behind the answer
+  };
+  NextLines first;
+  std::vector<Behind> behind;  // one for each answer on the list; empty where it halts at anything else
+};
+// The limit on work holds for all of them together.
+[[nodiscard]] NextPassages next_passages(const Talk& talk, const TalkNow& now, const NextLineLimits& limits = {});
 
 }  // namespace en::dk

@@ -43,6 +43,8 @@ class Run {
       }
       if (!moved && changes == changes_) halt(TalkHalt::Waits);
     }
+    if (out_.why == TalkHalt::Choice) out_.offered = std::move(offered_);
+    out_.work = limits_.max_work - left_;
     return std::move(out_);
   }
 
@@ -97,6 +99,9 @@ class Run {
       put(static_cast<std::int64_t>(f.given.size()));
       for (const auto& n : f.given) put_known(n);
     }
+    put(turns_), put(asked_);
+    for (const TalkOffer& o : offered_) put(o.answer);
+    put(static_cast<std::int64_t>(offered_.size()));
     for (const std::int64_t question : used_) put(question);
     put(static_cast<std::int64_t>(used_.size()));
     for (const auto& [flag, on] : out_.set) put(flag), put(on);
@@ -117,6 +122,12 @@ class Run {
       return set;
     };
     k.other = [this](std::int64_t question) -> std::optional<std::int64_t> {
+      if (turns_ != 0 && now_.choices[choice_].question == question) {
+        asked_ = true;
+        if (turns_ <= now_.chosen.size()) return now_.chosen[turns_ - 1];
+        open_ = {TalkHalt::Choice, question};
+        return std::nullopt;
+      }
       for (const TalkAnswer& a : now_.answers) {
         if (a.question != question) continue;
         if (!a.once) return a.with;
@@ -242,24 +253,41 @@ class Run {
   bool do_calls(std::size_t d, const Talk::Range& calls, bool may_call) {
     if (calls.count == 0) return true;
     at_ = d;
+    const auto open = open_;
+    const bool all = do_each(d, calls, may_call);
+    open_ = open;
+    return all;
+  }
+
+  bool do_each(std::size_t d, const Talk::Range& calls, bool may_call) {
     const TalkKnown k = known(d);
     for (std::uint32_t i = 0; i < calls.count; ++i) {
       const std::uint32_t which = calls.first + i;
       const Talk::Call& c = talk_.calls()[which];
+      std::int32_t bank = c.bank;
       Given numbers;
       TalkWords words(out_there_[d].given, &k);
       tell_what_came_back(d, words);
+      open_.reset();
       for (std::uint32_t n = 0; n < c.numbers.count; ++n) {
         const auto its = talk_.numbers()[c.numbers.first + n];
         if (!spend(1 + its.size())) return false;
         numbers.push_back(number(words.work_out(its)));
+        if (n == 0 && now_.if_bank != 0 && c.bank == now_.if_bank && is_read(c.kind)) {
+          if (!numbers[0]) return halt(open_ ? open_->why : TalkHalt::Unclear, open_ ? open_->asks : 0), false;
+          if (*numbers[0] == 0) break;
+          bank = kTalkDoes, numbers.clear();
+        }
       }
       if (!spend(1)) return false;
-      if (now_.says_bank != 0 && c.bank == now_.says_bank && c.kind == now_.says_kind) {
+      if (now_.if_bank != 0 && bank == now_.if_bank && is_read(c.kind)) continue;  // it isn't done
+      if (says(bank, c.kind)) {
         if (out_.lines.size() >= limits_.max_lines) return halt(TalkHalt::TooLong), false;
         out_.lines.push_back({which, numbers.empty() ? std::nullopt : numbers.front()});
-      } else if (sets_flag(c)) {
+      } else if (bank == kTalkDoes && c.kind == kTalkSetFlag && numbers.size() == 2) {
         if (!set_flag(numbers)) return halt(TalkHalt::Unclear), false;
+      } else if (const auto choice = choice_of(bank, c.kind)) {
+        if (!offer(*choice, c.kind, which, numbers)) return false;
       } else if (returns(c)) {
         returned_.emplace(numbers.empty() ? std::nullopt : numbers.front());
       } else if (c.bank == kTalkMachines) {
@@ -270,6 +298,47 @@ class Run {
         ++out_.passed[{c.bank, c.kind}];
       }
     }
+    return true;
+  }
+
+  [[nodiscard]] bool says(std::int32_t bank, std::int32_t kind) const {
+    return now_.says_bank != 0 && bank == now_.says_bank && kind == now_.says_kind;
+  }
+  // Which way to choose a call belongs to, in now_.choices.
+  [[nodiscard]] std::optional<std::size_t> choice_of(std::int32_t bank, std::int32_t kind) const {
+    for (std::size_t c = 0; c < now_.choices.size(); ++c) {
+      const TalkChoice& its = now_.choices[c];
+      if (its.offers_bank != 0 && bank == its.offers_bank && (kind == its.offers || (its.clears != 0 && kind == its.clears))) {
+        return c;
+      }
+    }
+    return std::nullopt;
+  }
+  // Whether a call of this kind, in the common bank, does something that is read here.
+  [[nodiscard]] bool is_read(std::int32_t kind) const {
+    return says(kTalkDoes, kind) || kind == kTalkSetFlag || choice_of(kTalkDoes, kind).has_value();
+  }
+
+  bool offer(std::size_t choice, std::int32_t kind, std::uint32_t call, const Given& numbers) {
+    const TalkChoice& its = now_.choices[choice];
+    if (turns_ == 0 || asked_ || choice != choice_) {
+      if (kind == its.clears && kind != its.offers) return true;  // what was asked about stands until another list begins
+      ++turns_, asked_ = false, choice_ = choice;
+      offered_.clear();
+    }
+    if (kind != its.offers) return offered_.clear(), true;
+    if (!its.always.empty()) {
+      offered_.clear();
+      for (const std::int64_t answer : its.always) offered_.push_back({answer, call, std::nullopt});
+      return true;
+    }
+    // A list with an answer that can't be told is as far as it goes.
+    if (numbers.empty() || !numbers[0]) return halt(TalkHalt::Unclear), false;
+    const TalkOffer o{*numbers[0], call, numbers.size() > 1 ? numbers[1] : std::nullopt};
+    const auto same = std::find_if(offered_.begin(), offered_.end(), [&](const TalkOffer& x) { return x.answer == o.answer; });
+    if (same != offered_.end()) return *same = o, true;
+    if (offered_.size() >= kMostOffered) return halt(TalkHalt::TooLong), false;
+    offered_.push_back(o);
     return true;
   }
 
@@ -284,7 +353,7 @@ class Run {
     return true;
   }
 
-  static constexpr std::size_t kMostPassed = 256;
+  static constexpr std::size_t kMostPassed = 256, kMostOffered = 32;
 
   const Talk& talk_;
   const TalkNow& now_;
@@ -297,6 +366,10 @@ class Run {
   std::optional<std::optional<std::int64_t>> returned_;                // what the machine comes back with after them
   std::optional<Open> open_;
   std::set<std::int64_t> once_, used_;  // what the player does: asked by these words, and done
+  std::vector<TalkOffer> offered_;      // on the list of the choice that was begun last
+  std::uint32_t turns_ = 0;             // choices begun
+  std::size_t choice_ = 0;              // the last one's, in now_.choices
+  bool asked_ = false;                  // what was chosen in it has been asked
   std::map<Sha256::Digest, std::size_t> been_;
   std::uint32_t changes_ = 0;
   bool halted_ = false;
@@ -307,6 +380,24 @@ class Run {
 
 NextLines next_lines(const Talk& talk, const TalkNow& now, const NextLineLimits& limits) {
   return Run(talk, now, limits).all();
+}
+
+NextPassages next_passages(const Talk& talk, const TalkNow& now, const NextLineLimits& limits) {
+  NextPassages out;
+  out.first = next_lines(talk, now, limits);
+  if (out.first.why != TalkHalt::Choice) return out;
+  NextLineLimits left = limits;
+  left.max_work -= std::min(left.max_work, out.first.work);
+  TalkNow then = now;
+  // Its own choice is the first without an answer: one more is all that it takes.
+  then.chosen.push_back(0);
+  for (const TalkOffer& o : out.first.offered) {
+    then.chosen.back() = o.answer;
+    NextPassages::Behind b{o, next_lines(talk, then, left), static_cast<std::uint32_t>(out.first.lines.size())};
+    left.max_work -= std::min(left.max_work, b.then.work);
+    out.behind.push_back(std::move(b));
+  }
+  return out;
 }
 
 }  // namespace en::dk
