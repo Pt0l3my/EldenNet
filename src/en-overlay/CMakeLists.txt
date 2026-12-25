@@ -14,7 +14,7 @@ set(EN_OVERLAY_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/view.cpp ${CMAKE_CURRENT_
   ${CMAKE_CURRENT_SOURCE_DIR}/src/space.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/space_data.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/surfaces.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/choice.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/barks.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/floating.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/setup.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/setup.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/voice.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/characters.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/types_page.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/encyclopedia.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/memory.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/saved.cpp
@@ -77,6 +77,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_floating.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_payloads.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pictures.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_saved.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_devkit.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_voice_page.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/alloc_count.cpp)
   if(WIN32)
     list(APPEND EN_OVERLAY_TESTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/fake_grace.cpp

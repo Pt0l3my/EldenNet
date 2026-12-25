@@ -29,6 +29,7 @@ class Guard final : public en::overlay::ReportGuard {
   explicit Guard(Shell& s) : s_(s) { never_.names = pc_names(); }
   void fresh(const en::core::Core& core) {
     never_.hosts = ai_own_hosts(s_);
+    if (std::string host = voice_own_host(s_); !host.empty()) never_.hosts.push_back(std::move(host));
     never_.tarnished = core.playthrough() ? std::string(core.playthrough()->name.view()) : std::string();
   }
   [[nodiscard]] std::string masked(std::string_view text, bool typed) const override {

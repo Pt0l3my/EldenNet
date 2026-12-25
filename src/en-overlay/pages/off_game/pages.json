@@ -3449,43 +3449,92 @@
       "id": "voice.tts",
       "category": "voice",
       "name": "Text-to-speech",
-      "description": "Characters who speak their lines aloud, in version 1.5.",
+      "description": "Characters heard as well as read, through a speech server of your own.",
       "help": {
-        "purpose": "Read what spoken voices will add.",
+        "purpose": "Let characters say their answers aloud. A speech server of yours makes the sound, on this PC or on another one of your home.",
         "steps": [
-          "Read what version 1.5 adds, and what holds until then.",
-          "Until then, Settings › Interface holds how a line is shown.",
-          "A line you missed is on History › Conversations."
+          "Start your speech server, give its address, and press Try it: you hear one sentence, or read what is in the way.",
+          "Give characters their voices: put a recording for each into the folder, under Recordings.",
+          "Turn Spoken voices on. The next answer is heard from where its speaker stands.",
+          "When the server fails or is too slow, the words show as they do without it."
         ]
       },
       "related": [
         "behaviour.conversation",
-        "settings.interface"
+        "settings.interface",
+        "ai.models"
       ],
-      "tag": "wip",
+      "increment": "1.5",
       "sections": [
         {
-          "id": "later",
-          "title": "In version 1.5",
+          "id": "voices",
+          "title": "Voices",
           "blocks": [
             {
+              "kind": "settings",
+              "keys": [
+                "voice.on",
+                "voice.volume"
+              ]
+            },
+            {
               "kind": "component",
-              "component": "statement",
-              "props": {
-                "text": "Characters will say their lines aloud, each in the voice the game gives them where it has one. The voices will be made on your PC from your own copy of the game, and stay there."
-              }
+              "component": "computed_sentence",
+              "topic": "voice"
             }
           ]
         },
         {
-          "id": "now",
-          "title": "Until then",
+          "id": "server",
+          "title": "Your speech server",
+          "description": "Any server with the OpenAI speech call (/v1/audio/speech), or the Higgs server made for SkyrimNet. The first sentence takes longest, while the server loads.",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "voice.server"
+              ]
+            },
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "voice",
+              "props": {
+                "field": "tried",
+                "empty": "Not tried yet."
+              }
+            }
+          ],
+          "advanced": [
+            {
+              "kind": "settings",
+              "keys": [
+                "voice.everyone",
+                "voice.model"
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "id": "try",
+              "label": "Try it",
+              "command": "voice.try",
+              "tone": "primary"
+            }
+          ]
+        },
+        {
+          "id": "recordings",
+          "title": "Recordings",
+          "description": "In %APPDATA%\\EldenNet\\voices: one WAV file for each character, 3 to 30 seconds of that voice alone, named as the character is. What it says goes into a .txt file of the same name. everyone.wav is for all without one.",
           "blocks": [
             {
               "kind": "component",
-              "component": "statement",
+              "component": "table",
+              "topic": "voice",
               "props": {
-                "text": "Every line is text: in the chat box when you talk with somebody, and over the speaker's head or at the side of the screen when they speak up."
+                "field": "files",
+                "empty": "No recording yet."
               }
             }
           ]
@@ -3673,6 +3722,10 @@
     },
     {
       "id": "selftest",
+      "shape": "state"
+    },
+    {
+      "id": "voice",
       "shape": "state"
     },
     {
@@ -3907,6 +3960,7 @@
     "encyclopedia.whole",
     "logs.open",
     "logs.pack",
+    "voice.try",
     "devkit.agree",
     "devkit.check",
     "devkit.text",
@@ -3930,6 +3984,7 @@
     "report.save",
     "logs.open",
     "logs.pack",
+    "voice.try",
     "devkit.agree",
     "devkit.check",
     "devkit.text",

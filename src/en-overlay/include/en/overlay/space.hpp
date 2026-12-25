@@ -33,6 +33,7 @@
 #include "en/overlay/setup.hpp"
 #include "en/overlay/types_page.hpp"
 #include "en/overlay/workshop.hpp"
+#include "en/overlay/voice.hpp"
 #include "en/proto/calls.hpp"
 #include "en/proto/content_view.hpp"
 #include "en/proto/llm.hpp"
@@ -296,6 +297,8 @@ struct SpaceFacts {
   // System › Traces' (en-proto's traces.hpp): the lines among the calls' record's rows and the session's lines summed
   // up, kept by the same record; null before the DLL keeps one (the topic publishes nothing).
   const proto::TracesView* traces = nullptr;
+  // Voice › Text-to-speech (voice.hpp): how the voices stand; null before the DLL has any (the topic publishes nothing).
+  const VoiceFacts* voice = nullptr;
   // System › Performance's (en-proto's perf.hpp): EldenNet's own steps' times and what it keeps, filled by the DLL each
   // wake; null before it does (the topic publishes nothing).
   const proto::PerfView* perf = nullptr;
@@ -546,6 +549,7 @@ class Space {
   void logs_opened(bool ok);
   // T6: the same for all logs in one file, by its name, how many files it holds and its size; no name: it failed. With
   // the archive itself (`data`) it goes to the browser; without, it stands in the folder.
+  [[nodiscard]] bool take_voice_try() { return std::exchange(voice_try_, false); }  // T6: voice.try, for the DLL to make
   [[nodiscard]] std::optional<LogsTo> take_logs_pack() { return std::exchange(logs_pack_, std::nullopt); }
   // `pictures` of them are a test's (O265), and `left` more had no room.
   void logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes, std::vector<std::uint8_t> data = {},
@@ -694,6 +698,7 @@ class Space {
   std::optional<std::pair<std::uint64_t, nlohmann::json>> report_saving_;  // the save on its way: its reply, its id
   bool logs_open_ = false;                                                 // the logs folder to open, until taken
   std::optional<std::pair<std::uint64_t, nlohmann::json>> logs_opening_;   // on its way: its reply, its id
+  bool voice_try_ = false;                                                 // one sentence to try, until taken
   std::optional<LogsTo> logs_pack_;                                        // the logs to pack, until taken
   std::optional<FileAnswer> file_answer_;                                  // until the Overlay has it
   std::optional<std::pair<std::uint64_t, nlohmann::json>> logs_packing_;   // as logs_opening_

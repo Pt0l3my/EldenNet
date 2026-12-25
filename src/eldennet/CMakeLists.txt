@@ -99,6 +99,7 @@ set(EN_DLL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/win/shell.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/overlay.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/conversation.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/voice.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/store.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/memory.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/ai.cpp
@@ -128,7 +129,7 @@ function(en_dll target gal special)
   target_compile_definitions(${target} PRIVATE EN_DLL_VERSION_LABEL="${EN_VERSION_LABEL}")
   # en_llm: the AI pages' model client (its WinHTTP loaded by its full path, never imported); en_store: T9 and the
   # playthrough files (SQLite); advapi32 for secrets.toml's access list (write_private).
-  target_link_libraries(${target} PRIVATE en_shell ${gal} en_core en_store en_gal en_overlay en_llm en_proto
+  target_link_libraries(${target} PRIVATE en_shell ${gal} en_core en_store en_gal en_overlay en_voice en_llm en_proto
     en_third_party advapi32)
 endfunction()
 en_dll(eldennet en_gal_game OFF)

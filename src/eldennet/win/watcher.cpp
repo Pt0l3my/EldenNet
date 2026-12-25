@@ -13,6 +13,8 @@
 // And the config folder: once a change in it rests, settings.toml, providers.toml and secrets.toml are read again and
 // handed to T6, which takes what the player changed by hand and knows EldenNet's own writes by their values (overlay.cpp,
 // ai.cpp). A file that is not there, or can't be read then, changes nothing.
+//
+// And the voices folder, the player's recordings (O260), read here alone, at the start and after each change (voice.cpp).
 #include <algorithm>
 #include <array>
 #include <memory>
@@ -75,8 +77,8 @@ struct Watched {
   std::wstring root;
   std::unique_ptr<ContentRead> read;
   ec::LastLoaded last;
-  ChangeSignal folder, beside, config;
-  en::shell::Settle settle, config_settle;
+  ChangeSignal folder, beside, config, voices;
+  en::shell::Settle settle, config_settle, voices_settle;
   int tries = 0;
   bool asked = false;  // T6 wants one whatever it holds
   bool config_held = false;  // a configuration file is there and can't be read
@@ -179,6 +181,10 @@ DWORD WINAPI watcher_main(void* param) noexcept {
           w->config.open(s.paths.data + L"\\config", false, kFileChanges);
           if (w->config.up()) w->config_settle.changed(now);
         }
+        if (w && !w->voices.up()) {
+          w->voices.open(voices_folder(s), false, kFileChanges);
+          if (w->voices.up()) w->voices_settle.changed(now);
+        }
       }
       if (std::unique_ptr<ContentRead> from{s.watch_from.exchange(nullptr, std::memory_order_acq_rel)};
           from && !s.paths.data.empty()) {
@@ -186,8 +192,10 @@ DWORD WINAPI watcher_main(void* param) noexcept {
         w->beside.open(s.paths.data, false, FILE_NOTIFY_CHANGE_DIR_NAME);
         w->folder.open(w->root, true, kFileChanges);
         w->config.open(s.paths.data + L"\\config", false, kFileChanges);
+        w->voices.open(voices_folder(s), false, kFileChanges);
         w->settle.changed(now);  // what changed between T1's read and the signals
         w->config_settle.changed(now);
+        w->voices_settle.changed(now);  // read here first (voice.cpp)
       }
       if (w && s.watch_ask.exchange(false, std::memory_order_acq_rel)) {
         w->asked = true;
@@ -208,14 +216,23 @@ DWORD WINAPI watcher_main(void* param) noexcept {
         w->config_held = held;
       }
 
-      std::array<HANDLE, 4> on{};
+      if (w && w->voices_settle.take(now)) {
+        read_voices(s);
+        now = since_ms();
+      }
+
+      std::array<HANDLE, 5> on{};
       DWORD n = 0;
       if (s.watch_wake != nullptr) on[n++] = s.watch_wake;
       if (w && w->folder.up()) on[n++] = w->folder.get();
       if (w && w->beside.up()) on[n++] = w->beside.get();
       if (w && w->config.up()) on[n++] = w->config.get();
+      if (w && w->voices.up()) on[n++] = w->voices.get();
       std::uint64_t until = next_look;
-      if (w) until = std::min({until, w->settle.due().value_or(until), w->config_settle.due().value_or(until)});
+      if (w) {
+        until = std::min({until, w->settle.due().value_or(until), w->config_settle.due().value_or(until),
+                          w->voices_settle.due().value_or(until)});
+      }
       const auto left = static_cast<DWORD>(until > now ? until - now : 0);
       if (n == 0) {
         Sleep(left);
@@ -232,11 +249,16 @@ DWORD WINAPI watcher_main(void* param) noexcept {
         w->beside.again();
         w->folder.open(w->root, true, kFileChanges);
         w->config.open(s.paths.data + L"\\config", false, kFileChanges);
+        w->voices.open(voices_folder(s), false, kFileChanges);
         w->settle.changed(since_ms());
         w->config_settle.changed(since_ms());
+        w->voices_settle.changed(since_ms());
       } else if (w && got < n && on[got] == w->config.get()) {
         w->config.again();
         w->config_settle.changed(since_ms());
+      } else if (w && got < n && on[got] == w->voices.get()) {
+        w->voices.again();
+        w->voices_settle.changed(since_ms());
       }
     }
   });

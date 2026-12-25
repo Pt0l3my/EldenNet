@@ -674,6 +674,14 @@ bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool
     said("now");
     return true;
   }
+  if (e.key.rfind("voice.", 0) == 0) {  // the spoken voices' (O260), likewise
+    if (!voice_change(s, e)) {
+      said("refused", LogLevel::Warn);
+      return false;
+    }
+    said("now");
+    return true;
+  }
   if (e.key.rfind("floating.", 0) == 0) {  // Floating Text's (O257), likewise
     if (!floating_edit(st.floating, e)) {
       said("refused", LogLevel::Warn);
@@ -1071,6 +1079,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       facts.traces = &ai_traces(s);
       perf = perf_view(s, core);
       facts.perf = &perf;
+      facts.voice = voice_facts(s);  // Voice › Text-to-speech (voice.cpp)
       // AI › Models and servers' Combat lines card (PAGES §4.6.2): the pools' state and counts, as the core holds
       // them now.
       pools = core.pools_view();
@@ -1123,6 +1132,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     if (space != nullptr) flush_settings(*space, now);
     if (pages) {
       if (space->space.take_setup_invite()) link->invite = true;
+      if (space->space.take_voice_try()) voice_try(s);
       for (const en::overlay::SpaceNote& n : space->space.take_notes()) {
         Line l("page");
         l.word("what", note_word(n.what)).word(n.what == en::overlay::SpaceNote::What::Command ? "name" : "topic",
