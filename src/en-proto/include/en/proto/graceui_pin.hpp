@@ -11,9 +11,10 @@
 namespace en::proto::graceui_pin {
 
 inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR, which `connect` asks
-// GraceUI 0.2.166 (D448, protocol 1.38), for AI › Models and servers' five model names: a text setting's `example`, faint
-// while its field is empty. register_pages refuses page data of a newer minor (EldenNet's is its floor's, 38). It holds
-// what the floor held before: 0.2.165's section there only while a topic has something for it (`shown_with`), a
+// GraceUI 0.2.171 (D464, protocol 1.39), for System › Logs' Pack all logs: a command answered with a file, which the
+// browser saves (`download_commands`). register_pages refuses page data of a newer minor (EldenNet's is its floor's, 39).
+// It holds what the floor held before: 0.2.166's `example` of a text setting, faint while its field is empty, for AI ›
+// Models and servers' five model names (D448, protocol 1.38); 0.2.165's section there only while a topic has something for it (`shown_with`), a
 // picker on another's row (`with`) and an example in a form's empty field, for the same page and First light (D443 to
 // D445, protocol 1.37); 0.2.159's page of a journey and of a person at once (D429 to D432, protocol 1.36), Named NPCs': a
 // family's `of`, a list while no journey is in view (`master.unscoped`) and a tab there only for whom it has something;
@@ -134,13 +135,15 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // in the making of the game's device (G50, D457), where 0.2.165 could end the game: the floor, the protocol and the ABI
 // stay, and of the headers only the test build's moves; and at 0.2.170 (main 8e16410) for drawing beside an upscaler that
 // makes frames of its own (D459, D460) and for the game's own word on its picture, SDR or HDR (G51, D463), where 0.2.168
-// drew faded in SDR on an HDR display: the floor and every header stay;
+// drew faded in SDR on an HDR display: the floor and every header stay; and at 0.2.171 (main 9c852fb) for a file given to
+// the browser with a command's answer (D464, protocol 1.39, ABI 1.24) and for that word on the picture heard from the
+// first however fast the game starts (G52, D468): the floor moves with the page data's minor, the headers with the ABI;
 // GraceUI's desktop of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
-inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 166};
-inline constexpr std::string_view kCommit = "8e16410";  // GraceUI's main (D169 to D463), GraceUI 0.2.170
+inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 171};
+inline constexpr std::string_view kCommit = "9c852fb";  // GraceUI's main (D169 to D468), GraceUI 0.2.171
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

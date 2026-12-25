@@ -15,6 +15,8 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
   the settings of three batches at once, 92 where there were 88. AI › Models' Combat lines says that a fighter's line
   comes one at a time (O262); Behaviour has the time between a companion's thoughts and the switches for those who speak
   from a stone or from ashes; the guide on providers says what a fight asks for. Drawn by GraceUI 0.2.171's builds.
+- 2026-12-25 the page `system.logs`: what Pack all logs does in the browser, which saves the file, and in game, where its
+  folder opens (O258). Drawn by GraceUI 0.2.171, which moves nothing else.
 - 2026-12-25, tests/pages (topics.json, settings.interface, characters.journey, settings.general, tools.report,
   browser/off_game.txt): Floating Text (O257). Settings › Interface has its section, with the size, the height and the name beside the switch that was
   "Lines above heads"; the pages under it move down; 88 settings where there were 85. Drawn by GraceUI 0.2.170, which

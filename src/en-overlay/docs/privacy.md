@@ -89,7 +89,7 @@ read one before you give it to anyone. Each time you play they begin anew, and t
 `requests.1.log` and `replies.1.log`. What the dashboard asks a model with the game closed goes into files of its own
 there, whose names begin with `dashboard-`. **Pack all logs** on System › Logs puts them into one file with the other
 logs, on this PC and only when you press it. A forget on History › Memories clears the page and deletes these files,
-the packed one too.
+and a packed one in the same folder. A packed one your browser saved is yours to delete.
 
 ## Your characters' memories
 

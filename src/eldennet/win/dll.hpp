@@ -160,8 +160,9 @@ bool take_report_written(ReportWritten& out) noexcept;
 // into the game); false while one waits. And how it went, once: nothing while it is on its way.
 bool post_logs_open() noexcept;
 std::optional<bool> take_logs_opened() noexcept;
-// T6: every log in one .7z beside them (logpack.cpp; O258), packed on a thread of its own, which then opens the folder;
-// `grace` is the folder of GraceUI's own logs, or empty. False while one is under way.
+// T6: every log in one .7z (logpack.cpp; O258), packed on a thread of its own: into memory for the browser (`browser`),
+// which gets it with the answer, or beside the logs, whose folder it then opens. `grace` is the folder of GraceUI's own
+// logs, or empty. False while one is under way.
 struct Shell;
 struct LogsPacked {
   bool ok = false;
@@ -170,8 +171,9 @@ struct LogsPacked {
   std::size_t unread = 0;    // there, and not to be opened
   std::uint64_t bytes = 0;   // the archive's
   std::uint64_t unpacked = 0;
+  std::vector<std::uint8_t> data;  // the archive itself, for the browser; empty when it stands in the folder
 };
-bool start_logs_pack(const Shell& s, std::wstring grace) noexcept;
+bool start_logs_pack(const Shell& s, std::wstring grace, bool browser) noexcept;
 bool take_logs_packed(LogsPacked& out) noexcept;
 // T11, with the calls' files at a forget: the archive that stands in `logs`, and one being made comes to nothing.
 void forget_logs_pack(const std::wstring& logs) noexcept;

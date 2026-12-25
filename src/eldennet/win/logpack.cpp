@@ -1,6 +1,10 @@
 // The logs of the last sessions as one file (System › Logs; O258): every log in %APPDATA%\EldenNet\logs, the crash
 // watcher's records and GraceUI's own log, packed into one .7z by EldenNet's own writer (archive.hpp).
 //
+// - **Where it goes.** For a page in this PC's browser it is made in memory and handed over with the answer (GraceUI's
+//   D464): the browser saves it, and nothing of it is written here. For the menu in the game, which can save nothing, it
+//   is written beside the logs and their folder opens; one past GraceUI's 64 MiB goes there too.
+//
 // - **On a thread of its own**, at the lowest rank and begun by the press alone: the logs' thread goes on writing them
 //   meanwhile, and what it adds stands in the archive as far as it was read. One at a time.
 // - **What goes in** is chosen by name: `*.log` of the logs folder, `*.json` of the crash records (numbers and module
@@ -23,8 +27,11 @@ namespace eldennet {
 
 namespace {
 
+constexpr std::uint64_t kBrowserMax = std::uint64_t{64} << 20;  // GRACEUI_FILE_MAX
+
 struct Ask {
   std::wstring logs, crashes, grace;
+  bool browser = false;
   std::uint32_t forgets = 0;  // as many as had been at the press
 };
 constinit std::atomic<std::uint32_t> g_forgets{0};
@@ -76,7 +83,7 @@ void remove_archives(const std::wstring& logs) {
   }
 }
 
-LogsPacked pack(const Ask& ask) {
+LogsPacked pack(const Ask& ask, bool browser) {
   LogsPacked out;
   SYSTEMTIME t{};
   GetLocalTime(&t);
@@ -116,6 +123,29 @@ LogsPacked pack(const Ask& ask) {
   }
   out.files = files.size();
   if (files.empty()) return out;
+  if (browser) {
+    bool over = false;
+    const auto made = en::shell::write_7z(files, [&](std::uint64_t at, std::span<const std::uint8_t> bytes) {
+      if (at > kBrowserMax || bytes.size() > kBrowserMax - at) {
+        over = true;
+        return false;
+      }
+      const auto from = static_cast<std::size_t>(at);
+      if (out.data.size() < from + bytes.size()) out.data.resize(from + bytes.size());
+      std::copy(bytes.begin(), bytes.end(), out.data.begin() + static_cast<std::ptrdiff_t>(from));
+      return true;
+    }, forgotten);
+    if (over) return pack(ask, false);
+    if (!made || forgotten()) {
+      out.data.clear();
+      return out;
+    }
+    out.ok = true;
+    out.file = std::string(name) + ".7z";
+    out.bytes = made->bytes;
+    out.unpacked = made->unpacked;
+    return out;
+  }
   remove_archives(ask.logs);  // the one before, and what a pack that was cut off left
   const std::wstring stem = ask.logs + L"\\" + std::wstring(name, name + std::strlen(name));  // ASCII
   const std::wstring path = stem + L".7z";
@@ -155,14 +185,16 @@ DWORD WINAPI pack_main(void* param) noexcept {
     const std::uint64_t from = GetTickCount64();
     auto done = std::make_unique<LogsPacked>();
     try {
-      *done = pack(*ask);
+      *done = pack(*ask, ask->browser);
     } catch (...) {  // no memory for it: told as any other failure
       done->ok = false;
     }
-    log(en::shell::Line("logs_pack").flag("ok", done->ok).num("files", done->files).num("unread", done->unread)
+    log(en::shell::Line("logs_pack").flag("ok", done->ok)
+            .word("to", !done->ok ? "none" : done->data.empty() ? "folder" : "browser")
+            .num("files", done->files).num("unread", done->unread)
             .num("bytes", done->unpacked).num("packed", done->bytes).num("ms", GetTickCount64() - from),
         done->ok ? en::shell::LogLevel::Info : en::shell::LogLevel::Warn);
-    if (done->ok) (void)open_folder(ask->logs);
+    if (done->ok && done->data.empty()) (void)open_folder(ask->logs);
     delete g_packed.exchange(done.release(), std::memory_order_acq_rel);
   });
   g_packing.store(false, std::memory_order_release);
@@ -172,13 +204,14 @@ DWORD WINAPI pack_main(void* param) noexcept {
 
 }  // namespace
 
-bool start_logs_pack(const Shell& s, std::wstring grace) noexcept {
+bool start_logs_pack(const Shell& s, std::wstring grace, bool browser) noexcept {
   return en::proto::ffi_guard(en::proto::Component::DllMain, false, [&] {
     if (s.paths.data.empty() || g_packing.exchange(true, std::memory_order_acq_rel)) return false;
     auto ask = std::make_unique<Ask>();
     ask->logs = s.paths.data + L"\\logs";
     ask->crashes = s.paths.data + L"\\crashes";
     ask->grace = std::move(grace);
+    ask->browser = browser;
     ask->forgets = g_forgets.load(std::memory_order_acquire);
     HANDLE t = CreateThread(nullptr, 0, &pack_main, ask.get(), 0, nullptr);
     if (t == nullptr) {

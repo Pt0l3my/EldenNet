@@ -162,6 +162,7 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
     void* event = nullptr;
     if (api.table()->wake_event(o->me_, &event) == GRACEUI_OK) o->wake_ = event;
   }
+  o->caps_files_ = api.has_cap(GRACEUI_CAP_FILES) && GRACEUI_API1_COVERS(api.table(), answer_file);  // D464, ABI 1.24
   o->caps_log_ = api.has_cap(GRACEUI_CAP_LOG) && GRACEUI_API1_COVERS(api.table(), log);  // D323, ABI 1.14
   // The journey's pictures (D369, ABI 1.17): only where step polls, which alone takes a capture's end.
   o->caps_pictures_ = !o->notices_only_ && o->caps_hotkeys_ && api.has_cap(GRACEUI_CAP_PICTURES) &&
@@ -502,6 +503,9 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
   // What the space has for its watched topics (§23 item 3): nothing for a topic no view watches. The answers made since
   // the last step go first, so that a save's answer comes before its member's new state.
   if (serving) {
+    if (const std::optional<FileAnswer> file = space->take_file_answer()) {
+      if (const GraceUiStatus answered = answer_file(*file); answered != GRACEUI_OK) out.page_refused = answered;
+    }
     for (auto& [reply, frame] : space->take_answers()) {
       const GraceUiStatus answered = api_.answer(me_, reply, frame);
       if (answered != GRACEUI_OK) out.page_refused = answered;
@@ -571,8 +575,27 @@ void Overlay::follow_portrait(const proto::ChatBox& box) noexcept {
   if (api_.table()->show_picture(me_, &request, &id) == GRACEUI_OK && id != 0) portrait_id_ = id;
 }
 
+GraceUiStatus Overlay::answer_file(const FileAnswer& a) noexcept {
+  if (caps_files_) {
+    GraceUiFile file{};
+    file.size = sizeof file;
+    file.name = a.name.data();
+    file.name_length = a.name.size();
+    file.bytes = a.bytes.data();
+    file.length = a.bytes.size();
+    const GraceUiStatus given =
+        api_.table()->answer_file(me_, a.reply, a.frame.data(), a.frame.size(), &file);  // it copies the bytes
+    // Refused, the command still waits for a word (D464); any other end means that nobody waits any more.
+    if (given != GRACEUI_REFUSED) return given;
+  }
+  return api_.answer(me_, a.reply, a.refused);
+}
+
 std::uint32_t Overlay::answer_later(Space& space) {
   std::uint32_t n = 0;
+  if (const std::optional<FileAnswer> file = space.take_file_answer(); file && !lost_ && pages_) {
+    if (answer_file(*file) == GRACEUI_OK) ++n;
+  }
   for (auto& [reply, frame] : space.take_answers()) {
     if (lost_ || !pages_) continue;  // GraceUI has gone, or the space was never registered: nobody waits for these
     if (api_.answer(me_, reply, frame) == GRACEUI_OK) ++n;

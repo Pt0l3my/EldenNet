@@ -105,9 +105,10 @@ endif()
 
 # GraceUI's graceui-sys (its C helper, C++ wrapper and headless Dear ImGui helper), the ABI header it includes, and
 # graceui_test.h, the test build's exports, which the fake game reads in the tests alone: all five vendored unmodified
-# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at 8e16410 (0.2.170;
-# graceui_pin.hpp's kCommit), and the five files are its own (proposal 0012 §3.6). graceui.h is 8e16410's (its
-# table last changed at 0.2.161, ABI 1.23, D434): 1.17's pictures' capture (cap "pictures",
+# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at 9c852fb (0.2.171;
+# graceui_pin.hpp's kCommit), and the five files are its own (proposal 0012 §3.6). graceui.h is 9c852fb's (its
+# table last changed at 0.2.171, ABI 1.24, D464: a file given with a command's answer, cap "files", which System ›
+# Logs' packed logs take behind has_cap): 1.17's pictures' capture (cap "pictures",
 # D369), which EldenNet asks
 # behind has_cap, so that an older GraceUI, which has no such slot, gives it no pictures and the floor does not move;
 # 1.18's capture bytes (D373), which EldenNet does not take until the vision work calls them; 1.19's pointer (cap
@@ -117,23 +118,23 @@ endif()
 # invitation, F5 in words without it; and 1.22's browser view with its state and its end (cap "browser-view", D408), for
 # the dashboard with the game closed (O76, O232), whose program asks for GraceUI_ServeOnly by its name. It also declares ABI 1.12's map tiles (D298), 1.13's page keys (D306), 1.14's
 # log (D323), 1.15's set_panel_bounds (D350) and 1.16's desktop of windows (G46), which EldenNet does not take, and
-# 1.23's kept picture in a mod's own panel (cap "panel-picture", D434), which it does not take yet; so
-# EldenNet connects at ABI 1.23, and a space with no maps registers as before.
-# graceui_sys.hpp and graceui_imgui.hpp are 8e16410's (the first last changed at
+# 1.23's kept picture in a mod's own panel (cap "panel-picture", D434), the portrait beside the box (O243); so
+# EldenNet connects at ABI 1.24, and a space with no maps registers as before.
+# graceui_sys.hpp and graceui_imgui.hpp are 9c852fb's (the first last changed at
 # 0.2.154, a poll with pages and no hotkeys, D411; the second at 16d1084, 0.2.129, G46: the windows' wrappers and a
 # window's events, unused; and the ImGui helper's pointer in the layout's units,
 # D351, which a panel at scale 1 reads as before). graceui_sys.h is unchanged since beca859. graceui_test.h is
-# 8e16410's (last changed at 0.2.168, the hooks beside another mod, D457), taken with each
+# 9c852fb's (last changed at 0.2.168, the hooks beside another mod, D457), taken with each
 # pin: since 0.2.91 (D315) the test build's sized exports fill
 # as far as the caller's size reaches, so an older one would read every field it knows.
 # Each file is checked against its SHA-256 here, so that an edit is caught when the build is configured.
 foreach(pin IN ITEMS
     "LICENSE|8cdd091310968c1af65a292fad858fb4a13509d829e4d1e5594f3a391028a4e0"
-    "graceui.h|6a0e00c948c9975b0657597ede5312a622f89502856bb3231c63146bfd1e2d4a"
+    "graceui.h|3babf5ba8b362e002c16c535c44ef91b0db5cc72edb69b9e8e7a816b674c38ae"
     "graceui_sys.h|ceb0caa996291b1d60b0e3b5e7f3d61dda0b1b50db6126d4333a9353dfdd1e0e"
     "graceui_sys.hpp|59d87e79237acb253648a966eb197f90e6d1f0980d1d5315f271f7c6b6a95e5a"
     "graceui_imgui.hpp|52180b6cc5348f563c3e17bb8770ca0a007a491d794bce14bf70f1b543e3f4bb"
-    "graceui_test.h|924c8d70d19aa4b9849f9cbe81898f7a705dd5d63e6da5637ef49d4ab1a54b25")
+    "graceui_test.h|df50eb28bc9cbb79196e0a7a741d11e808dc2e36d0cf2dd139699bed28dcdad7")
   string(REPLACE "|" ";" pin "${pin}")
   list(GET pin 0 _en_path)
   list(GET pin 1 _en_sha256)

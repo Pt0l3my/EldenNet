@@ -12,8 +12,9 @@ value that changes, such as the game's build, it is written ‹build› here.
    below, and on its Compatibility tab the versions and how the game was started.
 3. **System › Logs**: EldenNet's log of this session. Set **Log detail** to Detailed before you try something again
    for a bug report. **Pack all logs** at its top puts every log of EldenNet, its launcher and GraceUI into one `.7z`
-   file and opens its folder. No key is in it, but everything that was said is, so give it only to somebody you trust
-   with that. **Open the logs folder** opens the folder alone.
+   file: your browser saves it with your downloads, and in game the folder it is in opens. No key is in it, but
+   everything that was said is, so give it only to somebody you trust with that. **Open the logs folder** opens the
+   folder alone.
 4. Without the menu, press the Windows key and R, type `%APPDATA%\EldenNet\logs` and press Enter. Send
    `eldennet.log` and `launcher.log`: they hold no key and nothing that was said. Beside them, `requests.log` and
    `replies.log` hold what was asked of a model and what it answered
