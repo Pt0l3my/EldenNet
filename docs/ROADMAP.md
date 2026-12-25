@@ -3964,7 +3964,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     is taken in every frame shown, for replies too. To judge in the game, with frame generation on: words that swim ahead of a person or
     trail them while the camera turns.
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written
-  - refs: O256, O195, O212, WHY§1571
+  - refs: O256, O264, O195, O212, WHY§1571, docs/proposals/0017-the-games-own-lines.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
     flags the player's own game holds; its text, read there and never kept; a block of the prompt that hands on the
     next one's sense; a line the game has spoken itself counted as told. The second step, the game's own talk moved on
@@ -3972,6 +3972,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-25, the owner): two switches, the feature and under it "Hide the game's own subtitles for these
     lines", on with the first. A spike asks first what holds the text back safely, and whether the recorded voice can be
     silenced for them; the way goes to the owner (O256's Later).
+    Later (2026-12-25): proposal 0017 has the engine's side: a passage of the next lines, one a turn, in the task; what
+    counts as told; what is kept nowhere. Its part on invented scripts can be built before the owner has answered O264.
 - u The prompts after the owner's reading of them beside SkyrimNet's [active]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
