@@ -2676,5 +2676,5 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 
 - The voices' banks name an event after the voice's number, so a list of numbers is enough to find every recording. **The texts of the talk tables are such a list,** which the reader opens itself: LIKELY a line's voice has its text's number (9,216 rows of the sheet with a voice, 9,490 with a text).
 - **The banks' 18,464 events are LIKELY 9,232 voices,** each with one event that plays and one that stops, and not twice as many lines as the sheet has (I had told Engine so in QY196). Half of the events is 16 more than the sheet's rows with a voice.
-- **The first three digits of a line's number are LIKELY its speaker's,** as they are a talk's. Four pairs of our people share them, and Melina's talk has the number 1000.
+- **The first three digits of a line's number are LIKELY its speaker's,** as they are a talk's. Four pairs of our people share them, and Melina's talk has the number 1000. A fourth digit parts two of the pairs (Seluvis and Pidia, D and Devin); the other two share even a talk (310006000, 318006000). But one person's talks can differ in it too: Sellen's have 0 to 5 there.
 - A lead that fails leaves somebody without recordings or without a name. It never gives them another's words, for the text and the voice are looked up by the same number.

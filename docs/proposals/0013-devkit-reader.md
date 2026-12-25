@@ -1660,7 +1660,7 @@ A number counts only where the banks have a voice of its name, and a body only w
 
 **Where it can't tell, as it stands:**
 
-- **Four pairs of ours share a key:** Seluvis and Pidia (307), Irina and Hyetta (310), Yura and Shabriri (318), D and Devin (319). They are shown together until a digit more, or their scripts, tell them apart.
+- **Four pairs of ours share a key:** Seluvis and Pidia (307), Irina and Hyetta (310), Yura and Shabriri (318), D and Devin (319). They are shown together for now. A digit more parts two of the pairs: their talks begin 3071 for Pidia and 3070 or 3073 for Seluvis, 3192 for Devin and 3190 for D. **No number parts the other two:** Irina and Hyetta both have the talk 310006000, Yura and Shabriri both 318006000.
 - **Melina** has no body on a map, and her talk's number is 1000. Her recordings are listed without a name until she is tied to them.
 - **Several recordings of one voice** share the words, and none is sure. Engine takes one of these only when a person has none that is sure, and sends no words with it (K926).
 
