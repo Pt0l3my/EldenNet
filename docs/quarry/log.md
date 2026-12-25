@@ -2582,3 +2582,32 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   file tells a person by the place in that list.
 - **A lead that can fail:** where the voices and the models lie. A wrong one is told as an answer of its own, and the job is done all the same.
 - **A pitfall:** two methods of one name in a Python class are no error, and the later one wins. The new step had the name of an old one, and a test of the new step alone found it.
+
+### y1.143 What today's four counts say: which call speaks, how the voices are packed, how large the models are, how big a body is
+
+`2026-12-25` · FACT, counted in the owner's own files (game 2.7.2.0, DataPiler 0.2.72); what a count can't show is marked · `#devkit` `#datapiler` `#dialogue` `#audio` `#models` · refs: y1.142; 0013 §19.4, §20.9, §21.4; jobs `en-0108`, `en-0110`, `en-0111`, `en-0112`
+
+- **Talk scripts:** all 365 read. One kind of call speaks, the one other projects name: its number is a row of the talk sheet in 4,635 of 4,842 cases, and no other kind comes near. The list's calls and its question, the box, and the bank of calls that ask first are borne out as well.
+- **Whose rows are whose:** 4,339 of 10,309 rows are named by more than one script. So a row alone doesn't say who speaks it, and the talk has to be known.
+- **A voice's number in a row is no sign of a voice:** 10,308 rows have one, and 7,347 lead to a recording.
+- **Voices:** 10,059 recordings, every one Vorbis, nearly all of one channel at 48 kHz. 200 of 200 tried read to the last bit with the 598 books of y1.140. 45 of our 52 people have five or more of 5 to 15 s. Azur, ensha, lusat, therolina, twin_maidens and vyke have none by this way, goldmask a few.
+- **Models:** 200 of 426 opened and none failed. No piece hangs on a single joint, so a drawing at rest needs no joints.
+- **How big a body is** (height and radius in metres, as the table of characters has them): iji 7.2 and 1.8; rennala 4.0 and 0.6; gurranq 3.6 and 2.5; sellen's large body 3.2 and 1.6; blaidd 2.7 and 0.4; hewg 2.4 and 0.75; alexander 2.3 and 1.4; miriel 1.1 and 0.5; boc and pidia 0.9 high.
+  A distance measured from the middle of a body puts the player more than two metres off gurranq while they touch.
+
+### y1.144 The run of a talk script stopped at the first wait of every script: they wait a part of a second
+
+`2026-12-25` · FACT for the reader, on invented scripts built the same way; the game's own scripts wait for `en-0113` · `#devkit` `#dialogue` `#tests` · refs: y1.141, y1.143; 0013 §20.9; `test/next-lines` e71dce12
+
+- **What happened:** in `en-0110` no script came further than its first wait, in none of the seven ways. The invented scripts had no such wait, so every test passed.
+- **Why:** a wait asks how long the state has lasted and holds the answer against a number with a part behind the point. The run took such a number for one that isn't known. Time didn't pass in it either.
+- **The mend:** it reckons with such numbers, and lets as much time pass as a waiting branch asks for. It also looks behind each answer of the first choice, and counts why it stops in finer steps.
+- **What it teaches:** a trial on invented scripts shows that the run does what its maker thought of. The first count over the real ones is the test.
+
+### y1.145 The steps that turn a character can be listed, with what is asked before them
+
+`2026-12-25` · DECIDED by the owner (DataPiler DP60, "sure"); METHOD, on invented scripts · `#devkit` `#datapiler` `#dialogue` · refs: O261, Lodestar's 42; 0013 §20.10; `test/next-lines` 4c2fc748, DataPiler S132, job `en-0113`
+
+- A job names up to ten kinds of step. The reader tells whose script each is in, its first four numbers and the kinds of question asked last before it, on every way there.
+- **A state may be reached from many others,** and a machine from many calls. So "asked before" goes back only as far as the nearest state that asks something, on each way. All that lies further back would be nearly every question there is.
+- **What speaks, offers an answer or sets a flag is refused twice,** by DataPiler's check of the job and by the reader. A number that is a row of the talk sheet or a text is held back, and the row says so.

@@ -1314,6 +1314,12 @@ needed anyway.
 *Later (2026-12-25):* allowed (DP57) and built: `model_count` in the devkit, `count_models` in DataPiler 0.2.72, job `en-0112`. The reader now takes each piece's joint and the joints'
 places out of a model. The count also tells how many pieces hang on a joint that lies elsewhere than at the model's own origin: only those would be drawn in the wrong place without the joints.
 
+*Answered (2026-12-25, `en-0112`, game 2.7.2.0, 2.6 s):* 426 characters have a model where the lead says, one in each binder. Of the 200 opened **none failed and no piece was broken**.
+
+- All 2,835 pieces tie each corner to joints, and none hangs on a single joint. So point 2 is settled: the corners stand in the model's own frame, and a drawing at rest needs no joints.
+- Size: 15 models have up to 10,000 triangles, 85 up to 50,000, 87 up to 200,000 and 13 more than that. The largest has 521,337 corners, 429,859 triangles and a binder of 37 MiB, well inside the bounds of 19.5.
+- So nothing technical stands in the viewer's way. It still waits for the owner's yes.
+
 ### 19.5 Bounds
 
 - `ModelLimits` as today (4 million corners, 16 million triangles' numbers), and 256 MiB for a character's binder. One model in memory, gone when another is asked for.
@@ -1365,6 +1371,8 @@ So: which line comes next, no, though most of the way is built. The text, yes, o
    the place of the text's number in it. That place shows itself: it is the field whose values are numbers of the talk table (y1.39). The table is read in memory and not from
    the files, whose container has a key of its own, and a mod's own table is read rightly too.
 4. **A question to the child** (§13.4): `lines`, with a map, a body and the flags that are set. The answer is the lines' numbers in order and why it stopped there.
+   *Built (2026-12-25, `test/next-lines`):* the messages' version 3. The talk is told by its own number, or by a map and the body's number or row. The answer has up to 32 lines before the choice, the answers with their texts' numbers and the lines behind each, and one of a few words for why it
+   stops. The process answers "unsupported" until the leads of 20.9 are settled.
 
 ### 20.3 How far ahead it can tell
 
@@ -1472,6 +1480,28 @@ No line's number and no text. The talk sheet comes through Smithbox, as every ta
 - **The sheet's row 20032** isn't asked: DP58 allows no number of a row, and it is worth no question of its own.
 - **Whose rows are whose** has five answers for a talk: no script, no row, a row that somebody else's script speaks, one that only another talk of the same person speaks, and its own.
 
+*Answered (2026-12-25, `en-0110`, game 2.7.2.0, 2 s):* 365 scripts on 36 maps, **all of them read**, with 64,944 calls of 102 kinds and 82 kinds of question.
+
+- **What speaks (FACT):** one kind of call, the lead's. 314 scripts have it, 683 times; 4,635 of the 4,842 different numbers it names over the scripts are rows of the sheet, and no other kind comes near.
+- **What offers an answer (FACT for the list):** the texts that the list's two calls name are the menus' (639 of 660 different ones and 27 of 27; under a condition 572 of 605 and 37 of 37), and what its question's answer is held against is an answer offered in 617 of 641 cases. The box with a question: 124
+  of 147 texts, 16 of 17 answers.
+- **A bank of calls that ask first** is there: the same kinds with one number more, the condition, in front (FACT).
+- **Runs of rows:** 2,316, of which 362 are one row long, 1,888 two to nine and 66 longer. Two scripts name a row that they reckon from something unknown.
+- **Whose rows:** 1,657 of 10,309 rows are named by no script, and 4,339 by more than one. Of the 137 talks of our 52 people 40 have rows wholly their own, 59 share some with another talk of the same person alone, 12 with somebody else's, 10 name no row, and for 16 there is no script of that number.
+- **The sheet's four fields:** 10,300 rows have a number in each. So "has a voice's number" says nothing about whether there is a voice (21.4).
+- **How far the run gets: not answered.** It stopped at the first wait of every script. The scripts begin by waiting a part of a second, and the run took a number with a part behind the point for one that isn't known. Time didn't pass in it either. Both are mended
+  (`test/next-lines`, interface 18), and `en-0113` counts again. Two questions LIKELY tell the time: one the seconds in a state, one the game's steps, 30 to a second.
+
+### 20.10 Who turns, and what is asked before it (DataPiler's DP60)
+
+Somebody who is spoken to should turn to the player (O261). The count of 20.9 says that few scripts have a step of their own for it: the one that LIKELY turns a character to face somebody is in 18 scripts, 28 times. The one that LIKELY makes them look at somebody is in
+nearly all, 316 of 365, with a condition. A third, LIKELY a plain request for an animation, is in 209 scripts, 841 times.
+
+The owner allowed a list of such steps (DP60, "sure", 2026-12-25). `talk_named` in the devkit and `list_talk_steps` in DataPiler 0.2.73 tell for each step of a named kind: whose script it is, its first four numbers, and which kinds of question the script asked last before
+it, on every way there. A kind that speaks, offers an answer or sets a flag is refused, and a number that is a row of the sheet or a text is held back. At most 500 rows; the job is `en-0113`.
+
+*What it can't tell:* what the numbers mean. That an animation turns somebody is seen in play (Lodestar), and the list says who has it and when.
+
 ## 21. A character's own recordings, for their voice (V5; O260, K864, 2026-12-25)
 
 What V5 has to give is a plain recording of 3 to 30 s in one voice, with its words where they are known (K870). This is the answer on paper: from public sources and a trial on
@@ -1527,7 +1557,26 @@ differ. It belongs to older versions of the engine, and LIKELY isn't needed: the
 *Later (2026-12-25):* allowed (DP59) and built: `sound_bank`, `recording` and `voice_count` in the devkit, `count_voices` in DataPiler 0.2.72, job `en-0111`. A
 recording counts as whole when its set-up is read to the last bit with book numbers below 598 and its packets follow one another to the very end. Whether the books' values are the right ones only the decoder's slice shows.
 
+*Answered (2026-12-25, `en-0111`, game 2.7.2.0, 4 s):*
+
+- **Banks:** 74, all of version 135 and all read, 57 in the game's own archive for sound and 17 in the additions'. 50,552 entries, 18,464 events and 11,577 sounds lead to **10,059 recordings**: 597 lie in a bank, 357 begin in one and go on in a file, and 9,105 are files. 234 aren't in
+  any place the reader knows.
+- **Packing:** Vorbis, every one. 9,427 have one channel at 48 kHz, 349 one at 44.1 kHz, 49 two.
+- **21.1 holds:** 200 of 200 recordings, spread evenly, have a set-up that reads to its last bit with the 598 books, and packets that go to the very end.
+- **Lengths:** 3,233 under 3 s, 4,048 of 3 to 5, 2,537 of 5 to 15, 7 longer.
+- **From a line:** 10,308 rows name a voice, 7,374 find an event and 7,347 (71 %) a recording that reads. LIKELY the others were never recorded.
+- **Whether each character has enough:** 45 of the 52 have five or more of 5 to 15 s, goldmask one to four. Azur, ensha, lusat, therolina, twin_maidens and vyke speak no row of the sheet in a script of their own, so for them there is none by this way.
+
 Numbers alone: no recording, no recording's number, no line. After it V5 is LIKELY two slices: the banks and the way, then the decoder. The second needs Engine's yes for two libraries more (`THIRD_PARTY.md`).
+
+### 21.5 Engine's answers (K878, K887, 2026-12-25)
+
+1. **libvorbis 1.3.7 and libogg 1.3.5: yes** (both BSD-3), pinned by SHA-256, with their licences in `THIRD_PARTY.md` and on the package's page, and the code books made from Xiph's own source as 21.1 has it.
+2. **Where it runs:** in the reader's child process, never in the game's.
+3. **What the child is asked:** a character and the seconds wanted. The answer is 16-bit sound of one channel and its rate, 6 to 10 s, from one recording or several of the same person with a short pause between, and the words said when the table of texts is English; "none" when there is none.
+   The order is the same each time: calm lines first if anything tells them, else those nearest to 8 s.
+4. **The bounds of 21.3 stand.** A copy that is kept, with a button to delete it, is Engine's and later.
+5. **Order:** the count, the banks and the way on invented banks, the decoder.
 
 ## 22. The marks of the great fights at work (K853.6, 2026-12-25)
 
