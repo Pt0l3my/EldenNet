@@ -3463,6 +3463,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     passed with the packed programs themselves (WHY§1684). It was not sent: with the fields that the game's own table
     has, no reply would have shown in the lower third (WHY§1689). The second is built from the head that mends it and
     checked with that table. It went to the owner the same day with the sheet (engine acb47095; WHY§1724).
+    Later (2026-12-25): 0.1.0-play.3 to play.6 followed, each on the owner's word about the one before. play.6 (engine
+    4f2ae47e, GraceUI 0.2.168) went out when the owner asked for a test, with its seven packed cases passed and the last
+    part of its whole check still running. Beside the owner's upscaler the menu no longer ends the game, but it
+    doesn't show there; the mend is GraceUI's, in its next version.
 
 ### S11.6 The owner's first test of the package
 
