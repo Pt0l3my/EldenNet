@@ -425,6 +425,12 @@ def main():
              voice(32, [712_000_010], 2, 1, 4, [seven], 2, 7), voice(33, [712_000_099], 0, 0, 0),
              voice(34, [712_000_010], 0, 1, 1, sheet=[(5_010, 5_010, 0)]),
              voice(35, [500_000_001, 712_000_010], 0, 2, 5, [(5_002, 0, True)], 3, 8)]
+    # Where to look for the rows first: what follows 5000 ends before 5002, which somebody else says.
+    def rows(id_, talks, scripts, *runs):
+        return (message({"t": "rows", "id": id_, "talks": talks}),
+                ({"t": "rows", "id": id_, "scripts": scripts}, b"".join(struct.pack("<iI", *run) for run in runs)))
+
+    heard = [rows(28, [712_000_010], 1, (5_000, 2), (5_010, 1_000)), rows(29, [712_000_099], 0), *heard]
     talk("a voice", start + b"".join(q for q, _ in heard) + questions[1], [ready, *(w for _, w in heard), answers[1]], 0)
     talk("byte by byte", [bytes([b]) for b in start + questions[1]], [ready, answers[1]], 0)
 
@@ -452,7 +458,7 @@ def main():
 
     for what, data in (
             ("a head too long", struct.pack("<II", 16385, 0)), ("no head", struct.pack("<II", 0, 0)),
-            ("a body too long", struct.pack("<II", 18, (256 << 10) + 1)), ("nonsense", b"open the game please"),
+            ("a body too long", struct.pack("<II", 18, (128 << 10) + 1)), ("nonsense", b"open the game please"),
             ("no JSON", struct.pack("<II", 4, 0) + b"open"), ("another version", message({"t": "open", "v": 1}, b"/a")),
             ("no path", message({"t": "open", "v": 4})),
             ("not a full path", message({"t": "open", "v": 4}, b"agame.exe")),

@@ -239,6 +239,78 @@ TEST_CASE("the next lines: branches within a branch, calls on the way, and value
   }
 }
 
+TEST_CASE("the next lines: a value kept stays with its machine") {
+  // Kept by a branch, and fetched by the calls of the state it leads to, and by that state's branches.
+  const TalkState asks_first = waits({to(1, either(kept(0, flag(3)), plain(1)))});
+  const std::vector<TalkState> later = {asks_first, does({only_if(fetched(0), says(1)), only_if(no(fetched(0)), says(2))}, {to(2, fetched(0)), to(3)}),
+                                        does({says(3)}), does({says(4)})};
+  CHECK(lines(next(later, {{3, true}})) == Lines{1, 3});
+  CHECK(lines(next(later, {{3, false}})) == Lines{2, 4});
+  // Nobody knows the flag: what it would tell is asked for by its number, however late the value is used.
+  const NextLines open = next(later);
+  CHECK(open.lines.empty());
+  CHECK(open.why == TalkHalt::Flag);
+  CHECK(open.asks == 3);
+
+  SUBCASE("by the calls while a state lasts, which come after its branches were looked at") {
+    TalkState first = waits({to(1, both(kept(4, flag(3)), flag(5)))});
+    first.lasts = {only_if(fetched(4), set(5))};
+    CHECK(lines(next({first, does({says(1)})}, {{3, true}, {5, false}})) == Lines{1});
+    CHECK(next({first, does({says(1)})}, {{3, false}, {5, false}}).why == TalkHalt::Waits);
+  }
+  SUBCASE("and not with the one it calls, which has places of its own") {
+    const std::vector<TalkMachine> two = {
+        {1, {asks_first, does({call(0)}, {to(2, both(no(still_out()), fetched(0)))}), does({says(1)})}},
+        {called(0), {waits({to(1, either(kept(0, flag(4)), plain(1)))}), does({back(0)})}}};
+    CHECK(lines(next(two, {{3, true}, {4, false}})) == Lines{1});
+    std::vector<TalkMachine> other = two;
+    other[1].states = {waits({to(0, fetched(0))})};
+    const NextLines n = next(other, {{3, true}});
+    CHECK(n.why == TalkHalt::Unclear);
+    CHECK(n.asks == 0xaf);
+  }
+  SUBCASE("a talk that comes to the same state with another value kept hasn't gone round") {
+    // The first time flag 3 is clear, and the way there sets it.
+    TalkState again = waits({to(1, both(kept(0, flag(3)), plain(0))), to(1)});
+    const std::vector<TalkState> states = {again, does({}, {to(2, no(fetched(0))), to(3)}), does({set(3)}, {to(0)}),
+                                           does({says(1)}, {to(0)})};
+    const NextLines n = next(states, {{3, false}});
+    CHECK(lines(n) == Lines{1});
+    CHECK(n.why == TalkHalt::Round);
+  }
+  SUBCASE("what the player does once, kept and used twice, is used up once") {
+    const std::vector<TalkState> states = {waits({to(1, both(kept(0, asks(kTalkKey)), plain(0))), to(1, fetched(0))}),
+                                           does({says(1)}, {to(0)})};
+    const NextLines n = next(states);
+    CHECK(lines(n) == Lines{1});
+    CHECK(n.why == TalkHalt::Again);
+  }
+}
+
+TEST_CASE("the next lines: a machine that is still out has come back with no number") {
+  const auto held = [](std::uint8_t how) {
+    return std::vector<TalkMachine>{{1, {does({call(0)}, {to(1, invented::with(how, came_back(), plain(0)))}), does({says(1)})}},
+                                    {called(0), {waits({to(1, flag(3))}), does({back(1)})}}};
+  };
+  // Not one, not above and not below: of these only "is not" holds while it waits.
+  CHECK(next(held(0x95), {{3, false}}).why == TalkHalt::Waits);
+  CHECK(next(held(0x91), {{3, false}}).why == TalkHalt::Waits);
+  CHECK(next(held(kAbove), {{3, false}}).why == TalkHalt::Waits);
+  CHECK(lines(next(held(0x96), {{3, false}})) == Lines{1});
+  // And once it is back with a 1.
+  CHECK(lines(next(held(kAbove), {{3, true}})) == Lines{1});
+  CHECK(next(held(0x95), {{3, true}}).lines.empty());
+}
+
+TEST_CASE("the next lines: two things that are so or not, held against each other") {
+  const auto same = [](Words a, Words b) {
+    return lines(next({waits({to(1, invented::with(0x95, a, b)), to(2)}), does({says(1)}), does({says(2)})}, {{3, true}, {4, false}}));
+  };
+  CHECK(same(is(flag(3), 1), is(flag(4), 0)) == Lines{1});
+  CHECK(same(is(flag(3), 1), is(flag(4), 1)) == Lines{2});
+  CHECK(same(no(flag(4)), plain(1)) == Lines{1});
+}
+
 TEST_CASE("the next lines: a talk that goes round, and one without an end") {
   const NextLines round = next({does({says(1)}, {to(1)}), does({says(2)}, {to(0)})});
   CHECK(lines(round) == Lines{1, 2});  // each told once
@@ -298,6 +370,19 @@ TEST_CASE("the next lines: time passes while nothing else goes on, up to what is
     CHECK(n.lines.empty());
     CHECK(n.why == TalkHalt::Waits);
   }
+  SUBCASE("what is reckoned with a clock goes on with it") {
+    const auto waited = [](Words w) {
+      const NextLines n = next({waits({to(1, std::move(w))}), does({says(1)})});
+      CHECK(lines(n) == Lines{1});
+      return n.seconds;
+    };
+    const auto near_to = [](double n) { return doctest::Approx(n).epsilon(0.01); };
+    CHECK(waited(invented::with(kAbove, invented::with(0x8c, asks(kLasts), plain(1)), plain(3))) == near_to(2));
+    CHECK(waited(invented::with(kAbove, plain(0), invented::with(0x8e, plain(4), asks(kLasts)))) == near_to(4));
+    CHECK(waited(invented::with(kAbove, invented::with(0x90, asks(kSteps), plain(10)), plain(6))) == near_to(2));
+    CHECK(waited(invented::with(kAbove, invented::with(0x8f, plain(2), asks(kLasts)), plain(6))) == near_to(3));
+    CHECK(waited(invented::with(kAbove, asks(kSteps), invented::with(0x8c, asks(kLasts), plain(58)))) == near_to(2));
+  }
   SUBCASE("a number with a part is a number like others") {
     const auto holds = [&](Words w) { return lines(next({waits({to(1, std::move(w)), to(2)}), does({says(1)}), does({})})) == Lines{1}; };
     CHECK(holds(invented::with(kAbove, asks(kNear), part(0.5f))));
@@ -317,8 +402,8 @@ TEST_CASE("the next lines: why it isn't clear what comes next") {
   };
   const auto code = [](TalkUnclear u) { return static_cast<std::int64_t>(u); };
   const auto one = [](std::vector<TalkState> states) { return std::vector<TalkMachine>{{1, std::move(states)}}; };
-  // What is reckoned from a clock stands for one moment alone.
-  CHECK(why(one({waits({to(1, is(invented::with(0x8c, asks(kLasts), plain(1)), 2))}), does({})})) == code(TalkUnclear::Words));
+  // What a machine comes back with is asked by itself, while it is still out.
+  CHECK(why({{1, {does({call(0)}, {to(0, came_back())})}}, {called(0), {waits({to(0, flag(3))})}}}) == code(TalkUnclear::Out));
   CHECK(why(one({waits({{plain(1), -1, {}, {to(1, plain(0))}}, to(1)}), does({})})) == code(TalkUnclear::Held));
   CHECK(why(one({does({{1, 11, {asks(kShop), plain(1)}}})})) == code(TalkUnclear::Flag));
   CHECK(why(one({does({call(3)})})) == code(TalkUnclear::NoMachine));
@@ -328,6 +413,11 @@ TEST_CASE("the next lines: why it isn't clear what comes next") {
   CHECK(why(one({waits({to(0, handed(4))})})) == 0xb8);
   CHECK(why(one({waits({to(0, still_out())})})) == 0xb9);
   CHECK(why(one({waits({to(0, came_back())})})) == 0xba);
+  // Or the one that couldn't work with what it had; and where a value is fetched that nobody kept.
+  CHECK(why(one({waits({to(0, invented::with(0x90, plain(1), plain(0)))})})) == 0x90);
+  CHECK(why(one({waits({to(0, is(fetched(2), 1))})})) == 0xb1);
+  // A value kept without being known tells the same wherever it is fetched.
+  CHECK(why(one({waits({to(0, both(plain(0), kept(1, handed(4)))), to(0, fetched(1))})})) == 0xb8);
   const NextLines odd = next({waits({{Words{Bytes{std::byte{0x9b}}}, 0}})});
   CHECK(odd.why == TalkHalt::Odd);
   CHECK(odd.asks == 0x9b);

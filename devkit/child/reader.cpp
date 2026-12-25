@@ -426,25 +426,38 @@ messages::Answer Reader::reply(const messages::Lines& question) {
   return lines_of(**script, number, question);
 }
 
-messages::Answer Reader::reply(const messages::Voice& question) {
-  const auto fault = [&](FaultKind why) { return messages::Fault{question.id, word(why)}; };
-  game_.install.keep_rows();
+const std::map<std::uint32_t, std::vector<std::int64_t>>& Reader::named() {
   if (!talks_->named) {
+    game_.install.keep_rows();
     const TalkNow leads = talk_leads();
     talks_->named.emplace();
     talks_->scripts.each(files(), [&](std::uint32_t talk, const Talk& script) {
       talks_->named->emplace(talk, named_rows(script, leads).rows);
     });
   }
+  return *talks_->named;
+}
+
+messages::Answer Reader::reply(const messages::Rows& question) {
+  static_assert(messages::kLongestRun == kLongestTalkRun);
+  const PersonsRuns found = persons_runs(named(), question.talks);
+  messages::RowsFound out{question.id, found.scripts, {}};
+  for (const TalkRun& r : found.runs) {
+    if (out.runs.size() < messages::kMostRuns) out.runs.push_back({r.first, r.most});
+  }
+  return out;
+}
+
+messages::Answer Reader::reply(const messages::Voice& question) {
+  static_assert(messages::kMostSheet <= kMostVoicedRows);
+  const auto fault = [&](FaultKind why) { return messages::Fault{question.id, word(why)}; };
   std::vector<std::int32_t> sheet;
   for (const auto& r : question.sheet) sheet.push_back(r.row);
-  const PersonsRows theirs = persons_rows(*talks_->named, question.talks, sheet);
+  const PersonsRows theirs = persons_rows(named(), question.talks, sheet);
   messages::VoiceFound out;
   out.id = question.id, out.scripts = theirs.scripts, out.rows = static_cast<std::uint32_t>(theirs.rows.size());
   std::vector<VoicedRow> rows;
-  for (const std::size_t i : theirs.rows) {
-    if (rows.size() < kMostVoicedRows) rows.push_back({question.sheet[i].row, question.sheet[i].voices});
-  }
+  for (const std::size_t i : theirs.rows) rows.push_back({question.sheet[i].row, question.sheet[i].voices});
   if (rows.empty()) return out;
   if (!talks_->banks) {
     auto banks = VoiceBanks::open(game_.install);

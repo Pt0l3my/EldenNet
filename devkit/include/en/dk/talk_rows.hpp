@@ -12,7 +12,7 @@
 
 namespace en::dk {
 
-inline constexpr std::size_t kLongestTalkRun = 1'000;       // rows that follow the one a call names
+inline constexpr std::size_t kLongestTalkRun = 1'000;       // rows: the one a call names, and those that follow it
 inline constexpr std::uint32_t kTalksOfOne = 1'000'000;     // talks whose numbers differ below it are of one speaker, LIKELY
 
 struct NamedRows {
@@ -30,5 +30,19 @@ struct PersonsRows {
 // talk names: that one and what follows it there are left out. `named` has every talk there is, `talks` the person's.
 [[nodiscard]] PersonsRows persons_rows(const std::map<std::uint32_t, std::vector<std::int64_t>>& named,
                                        std::span<const std::uint32_t> talks, std::span<const std::int32_t> sheet);
+
+// Where those rows may be, for somebody who can read the sheet row by row alone: from each that a talk of theirs names
+// on, as many as are theirs if the sheet has them. A run ends at the first number that it has no row of.
+struct TalkRun {
+  std::int32_t first = 0;
+  std::uint32_t most = 0;
+  friend bool operator==(const TalkRun&, const TalkRun&) = default;
+};
+struct PersonsRuns {
+  std::uint32_t scripts = 0;
+  std::vector<TalkRun> runs;  // rising, none reaching into the next
+};
+[[nodiscard]] PersonsRuns persons_runs(const std::map<std::uint32_t, std::vector<std::int64_t>>& named,
+                                       std::span<const std::uint32_t> talks);
 
 }  // namespace en::dk

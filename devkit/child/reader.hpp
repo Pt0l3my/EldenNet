@@ -87,7 +87,10 @@ class Reader {
   [[nodiscard]] messages::Answer reply(const messages::Pack& question);
   [[nodiscard]] messages::Answer reply(const messages::Image& question);
   [[nodiscard]] messages::Answer reply(const messages::Lines& question);
+  [[nodiscard]] messages::Answer reply(const messages::Rows& question);
   [[nodiscard]] messages::Answer reply(const messages::Voice& question);
+  // Of the talk sheet, the rows that each talk there is names; read once.
+  [[nodiscard]] const std::map<std::uint32_t, std::vector<std::int64_t>>& named();
 
   PlayerGame game_;
   std::optional<Drawn> drawn_;

@@ -43,6 +43,7 @@ enum Byte : std::uint8_t {
 };
 constexpr std::int64_t kFlag = 15;   // asks whether a flag is set
 constexpr std::int64_t kCount = 47;  // LIKELY asks for the number in so many flags, from this one on: a flag, how many
+static_assert(kFetch - kKeep == std::tuple_size_v<KeptPlaces> && kLeaveOff - kFetch == std::tuple_size_v<KeptPlaces>);
 constexpr std::size_t kMostOnPile = 64;
 constexpr std::size_t kMostOthers = 4096;
 
@@ -68,7 +69,7 @@ Value held_against(std::uint8_t how, const Condition& c, double b) {
 }
 
 Value held_against(std::uint8_t how, const CameBack& back, double b) {
-  if (back.out) return how == kIs ? Value{known(false)} : Value{Unknown{}};
+  if (back.out) return known(how == kIsNot);
   Condition out{back.other, back.other};
   for (const auto& [number, ways] : back.with) (*compare(how, static_cast<double>(number), b) ? out.yes : out.no).join(ways);
   return out;
@@ -84,11 +85,12 @@ std::uint8_t other_way_round(std::uint8_t how) noexcept {
   }
 }
 
-// Of a number of any kind, and of a clock as it stands.
+// Of a number of any kind, of a clock as it stands, and of what is surely so, or surely not: 1 or 0.
 std::optional<double> real(const Value& v) {
   if (const auto* n = std::get_if<std::int64_t>(&v)) return static_cast<double>(*n);
   if (const auto* part = std::get_if<double>(&v)) return *part;
   if (const auto* clock = std::get_if<Clock>(&v)) return clock->now;
+  if (const auto* c = std::get_if<Condition>(&v); c != nullptr && c->yes.any() != c->no.any()) return c->yes.any() ? 1 : 0;
   return std::nullopt;
 }
 
@@ -105,18 +107,35 @@ Value hold(std::uint8_t how, const Value& a, const Value& b) {
 }
 
 // Numbers of the game's are 32 bits long; one that leaves them isn't known.
+constexpr double kMost = 4'294'967'296.0;
 Value within(double v) {
-  constexpr double kMost = 4'294'967'296.0;
   if (!(v > -kMost && v < kMost)) return Unknown{};
   if (v != std::floor(v)) return v;
   return static_cast<std::int64_t>(v);
 }
 
+Value going(double now, double each_second) {
+  if (each_second == 0) return within(now);
+  if (!(std::abs(now) < kMost && std::abs(each_second) < kMost)) return Unknown{};
+  return Clock{now, each_second};
+}
+// How far a value goes in a second: a number stands still.
+double pace(const Value& v) {
+  const auto* clock = std::get_if<Clock>(&v);
+  return clock != nullptr ? clock->each_second : 0;
+}
+
 Value reckon(std::uint8_t how, const Value& a, const Value& b) {
   const auto x = real(a), y = real(b);
-  // What is reckoned from a clock stands for that moment alone.
-  if (!x || !y || std::holds_alternative<Clock>(a) || std::holds_alternative<Clock>(b)) return Unknown{};
+  if (!x || !y) return Unknown{};
   const double p = *x, q = *y;
+  if (std::holds_alternative<Clock>(a) || std::holds_alternative<Clock>(b)) {  // which stays a clock where it can
+    if (how == kPlus) return going(p + q, pace(a) + pace(b));
+    if (how == kMinus) return going(p - q, pace(a) - pace(b));
+    if (how == kTimes && (pace(a) == 0 || pace(b) == 0)) return going(p * q, pace(a) * q + pace(b) * p);
+    if (how == kDivide && pace(b) == 0 && q != 0) return going(p / q, pace(a) / q);
+    return Unknown{};
+  }
   switch (how) {
     case kPlus: return within(p + q);
     case kMinus: return within(p - q);
@@ -161,16 +180,36 @@ struct TalkWords::Pile {
 
 void TalkWords::note(const Value& what, const Value& with) {
   const auto n = real(with);
-  if (!n || std::holds_alternative<Clock>(with) || compared.size() >= kMostOthers || later.size() >= kMostOthers) return;
+  if (!n || std::holds_alternative<Condition>(with) || compared.size() >= kMostOthers || later.size() >= kMostOthers) return;
   if (const auto* clock = std::get_if<Clock>(&what)) {
-    if (*n >= clock->now && clock->each_second > 0) later.push_back((*n - clock->now) / clock->each_second);
+    const double away = *n - clock->now, each = clock->each_second - pace(with);
+    if (each != 0 && away / each >= 0) later.push_back(away / each);
   }
+  if (std::holds_alternative<Clock>(with)) return;
   const auto* asked_for = std::get_if<Unknown>(&what);
   if (asked_for == nullptr || asked_for->question == 0) return;
   compared.emplace_back(asked_for->question, number(with));
 }
 
+void TalkWords::lack(std::uint8_t byte) {
+  if (!lacks || lacks->why == TalkHalt::Unclear) lacks = Lack{TalkHalt::Unclear, byte};
+}
+
+Value TalkWords::cleared(Value v, std::uint8_t byte) {
+  // What it was worked out from is told already where that wasn't known.
+  if (std::holds_alternative<Unknown>(v) && !lacks) lack(byte);
+  return v;
+}
+
+Condition TalkWords::holds(const Value& v) {
+  if (const auto* back = std::get_if<CameBack>(&v); back != nullptr && back->out && !lacks) {
+    lacks = Lack{TalkHalt::Unclear, static_cast<std::int64_t>(TalkUnclear::Out)};
+  }
+  return so(v);
+}
+
 std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
+  lacks.reset(), once.clear();
   Pile pile;
   std::size_t at = 0;
   while (at < words.size()) {
@@ -205,7 +244,8 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
         if (known_ == nullptr) {
           right = pile.put(Condition::of(its, true));
         } else {
-          const auto set = known_->flag(its);
+          const auto set = known_->flag ? known_->flag(its) : std::nullopt;
+          if (!set) lacks = Lack{TalkHalt::Flag, its};
           right = pile.put(set ? Value{std::int64_t{*set}} : Value{Unknown{}});
         }
       } else {
@@ -220,42 +260,54 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
           questions.emplace_back(*its_number, static_cast<std::uint32_t>(given.size()));
         }
         const auto clock = known_ != nullptr && known_->clock && its_number ? known_->clock(*its_number) : std::nullopt;
-        const auto answer = known_ != nullptr && its_number && !clock ? known_->other(*its_number) : std::nullopt;
-        right = pile.put(clock ? Value{*clock} : answer ? Value{*answer} : Value{Unknown{its_number.value_or(0)}});
-        if (!its_number) lacks = byte;
+        const auto answer =
+            known_ != nullptr && known_->other && its_number && !clock ? known_->other(*its_number) : TalkKnown::Answer{};
+        right = pile.put(clock ? Value{*clock} : answer.with ? Value{*answer.with} : Value{Unknown{its_number.value_or(0)}});
+        if (!its_number) {
+          lack(byte);
+        } else if (!clock && !answer.with) {
+          lacks = Lack{answer.lacks, *its_number};
+        } else if (!clock && answer.once) {
+          once.insert(*its_number);
+        }
       }
     } else if ((byte >= kPlus && byte <= kIsNot && byte != kMinusOne) || byte == kAnd || byte == kOr) {
       const auto b = pile.take(), a = pile.take();
       if (!a || !b) return std::nullopt;
       if (byte == kAnd || byte == kOr) {
         Condition both = known(byte == kAnd);
-        both.add(so(*a), byte == kAnd), both.add(so(*b), byte == kAnd);
+        both.add(holds(*a), byte == kAnd), both.add(holds(*b), byte == kAnd);
         right = pile.put(std::move(both));
       } else {
         if (byte >= kAtMost) note(*a, *b), note(*b, *a);
-        right = pile.put(byte < kAtMost ? reckon(byte, *a, *b) : hold(byte, *a, *b));
+        right = pile.put(cleared(byte < kAtMost ? reckon(byte, *a, *b) : hold(byte, *a, *b), byte));
       }
     } else if (byte == kNot || byte == kMinusOne) {
       const auto a = pile.take();
       if (!a) return std::nullopt;
       if (byte == kNot) {
-        right = pile.put(so(*a).turned());
+        right = pile.put(holds(*a).turned());
       } else {
-        const auto n = std::holds_alternative<Clock>(*a) ? std::nullopt : real(*a);
-        right = pile.put(n ? within(-*n) : Value{Unknown{}});
+        right = pile.put(cleared(reckon(kMinus, std::int64_t{0}, *a), byte));
       }
     } else if (byte == kText) {
       while (more(2) && little::u16(words, at) != 0) at += 2;
       if (!more(2)) return std::nullopt;
       at += 2;
       right = pile.put(Unknown{});
-      lacks = byte;
-    } else if (byte >= kKeep && byte < kKeep + kept_.size()) {
+      lack(byte);
+    } else if (byte >= kKeep && byte < kFetch) {
       if (pile.values.empty()) return std::nullopt;
-      kept_[byte - kKeep] = pile.values.back();  // and it stays on the pile
-    } else if (byte >= kFetch && byte < kFetch + kept_.size()) {
-      right = pile.put(kept_[byte - kFetch]);
-      fetched = true;
+      places()[byte - kKeep] = Kept{pile.values.back(), true, lacks, once};  // and it stays on the pile
+    } else if (byte >= kFetch && byte < kLeaveOff) {
+      const Kept& kept = places()[byte - kFetch];
+      right = pile.put(kept.value);
+      once.insert(kept.once.begin(), kept.once.end());
+      if (!kept.there) {
+        lack(byte);
+      } else if (kept.lacks && (!lacks || lacks->why == TalkHalt::Unclear)) {
+        lacks = kept.lacks;
+      }
     } else if (byte == kHanded) {
       const auto turn = pile.take();
       if (!turn) return std::nullopt;
@@ -265,14 +317,14 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
       const auto part = there && !handed && known_ != nullptr && known_->part ? known_->part(static_cast<std::size_t>(*n))
                                                                               : std::nullopt;
       right = pile.put(handed ? Value{*handed} : part ? Value{*part} : Value{Unknown{}});
-      if (!handed && !part) lacks = byte;
+      if (!handed && !part) lack(byte);
     } else if (byte == kStillOut) {
       const bool told = known_ != nullptr && known_->out;
       right = pile.put(told ? Value{std::int64_t{*known_->out}} : Value{Unknown{}});
-      if (!told) lacks = byte;
+      if (!told) lack(byte);
     } else if (byte == kCameBack) {
       right = pile.put(back_ ? Value{*back_} : Value{Unknown{}});
-      if (!back_) lacks = byte;
+      if (!back_) lack(byte);
     } else if (byte == kEnd) {
       break;
     } else if (byte != kGoOn && byte != kLeaveOff) {

@@ -304,7 +304,7 @@ void add_number(std::string& bytes, std::int32_t n) {
   for (unsigned i = 0; i < 4; ++i) bytes += static_cast<char>(static_cast<std::uint32_t>(n) >> (8 * i) & 0xff);
 }
 
-// The talk sheet: each row's number and those of its two voices.
+// Of the talk sheet: each row's number and those of its two voices.
 std::optional<Broken> read_sheet(std::string_view body, std::vector<Voice::Row>& sheet) {
   if (body.empty() || body.size() % kSheetRowBytes != 0 || body.size() / kSheetRowBytes > kMostSheet) return Broken::Body;
   sheet.reserve(body.size() / kSheetRowBytes);
@@ -312,6 +312,20 @@ std::optional<Broken> read_sheet(std::string_view body, std::vector<Voice::Row>&
     const Voice::Row row{number_at(body, at), {number_at(body, at + 4), number_at(body, at + 8)}};
     if (!sheet.empty() && row.row <= sheet.back().row) return Broken::Body;
     sheet.push_back(row);
+  }
+  return std::nullopt;
+}
+
+// None of them reaches into the next.
+std::optional<Broken> read_runs(std::string_view body, std::vector<RowsFound::Run>& runs) {
+  if (body.size() % kRunBytes != 0 || body.size() / kRunBytes > kMostRuns) return Broken::BodyLength;
+  runs.reserve(body.size() / kRunBytes);
+  std::int64_t free = 1;
+  for (std::size_t at = 0; at < body.size(); at += kRunBytes) {
+    const RowsFound::Run run{number_at(body, at), word_at(body, at + 4)};
+    if (run.first < free || run.most == 0 || run.most > kLongestRun) return Broken::Body;
+    free = std::int64_t{run.first} + run.most;
+    runs.push_back(run);
   }
   return std::nullopt;
 }
@@ -428,6 +442,13 @@ proto::Expected<Question, Broken> read_question(std::string_view head, std::stri
   if (word == "lines") {
     Lines q = lines_of(f);
     return finished<Lines, Question>(f, std::move(q), none(body));
+  }
+  if (word == "rows") {
+    Rows q;
+    q.id = f.number("id", 1);
+    q.talks = f.numbers(f.next("talks"), kMostTalks, kMostRow, true);
+    if (q.talks.empty()) f.wrong(Broken::Range);
+    return finished<Rows, Question>(f, std::move(q), none(body));
   }
   if (word == "voice") {
     Voice q;
@@ -559,6 +580,14 @@ proto::Expected<Answer, Broken> read_answer(std::string_view head, std::string_v
     LinesFound a = found_of(f);
     return finished<LinesFound, Answer>(f, std::move(a), none(body));
   }
+  if (word == "rows") {
+    RowsFound a;
+    a.id = f.number("id", 1);
+    a.scripts = f.number("scripts", 0, kMostTalks);
+    auto wrong = read_runs(body, a.runs);
+    if (!wrong && !a.runs.empty() && a.scripts == 0) f.wrong(Broken::Range);
+    return finished<RowsFound, Answer>(f, std::move(a), wrong);
+  }
   if (word == "voice") {
     VoiceFound a = voice_of(f);
     std::optional<Broken> wrong;
@@ -605,6 +634,8 @@ std::string bytes_of(const Question& question) {
           return with_lengths({{"t", "lines"}, {"id", q.id}, {"talk", q.talk}, {"map", q.map}, {"entity", q.entity},
                                {"row", q.row}, {"on", q.on}, {"off", q.off}, {"known", std::move(known)},
                                {"chosen", q.chosen}}, {});
+        } else if constexpr (std::is_same_v<Q, Rows>) {
+          return with_lengths({{"t", "rows"}, {"id", q.id}, {"talks", q.talks}}, {});
         } else if constexpr (std::is_same_v<Q, Voice>) {
           std::string sheet;
           sheet.reserve(q.sheet.size() * kSheetRowBytes);
@@ -668,6 +699,11 @@ std::string bytes_of(const Answer& answer) {
           return with_lengths({{"t", "lines"}, {"id", a.id}, {"of", name_of(kOf, a.of)}, {"talk", a.talk},
                                {"lines", a.lines}, {"why", name_of(kWhy, a.why)}, {"asks", or_null(a.asks)},
                                {"behind", std::move(behind)}, {"needs", a.needs}, {"more", a.more}}, {});
+        } else if constexpr (std::is_same_v<A, RowsFound>) {
+          std::string runs;
+          runs.reserve(a.runs.size() * kRunBytes);
+          for (const auto& r : a.runs) add_number(runs, r.first), add_number(runs, static_cast<std::int32_t>(r.most));
+          return with_lengths({{"t", "rows"}, {"id", a.id}, {"scripts", a.scripts}}, runs);
         } else if constexpr (std::is_same_v<A, VoiceFound>) {
           json parts = json::array();
           for (const auto& p : a.parts) parts.push_back(json::array({p.row, p.which, p.sure}));

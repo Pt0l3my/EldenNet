@@ -123,6 +123,7 @@ TEST_CASE("messages: every question there and back") {
   by_number.id = 1, by_number.talk = 1000;
   asked(by_number,
         R"({"chosen":[],"entity":0,"id":1,"known":[],"map":0,"off":[],"on":[],"row":0,"t":"lines","talk":1000})");
+  asked(Rows{7, {712'000'010, 712'000'011}}, R"({"id":7,"t":"rows","talks":[712000010,712000011]})");
   asked(voice_asked(), kVoiceAsked);
 }
 
@@ -167,6 +168,8 @@ TEST_CASE("messages: every answer there and back") {
   answered(none, R"({"asks":null,"behind":[],"id":4,"lines":[],"more":false,"needs":[],"of":"unknown","t":"lines","talk":0,"why":"over"})");
   answered(ImageDrawn{7, 65'536, std::string(kTileBytes, '\x01')},
            R"({"id":7,"seen":65536,"t":"image"})");
+  answered(RowsFound{7, 2, {{5'000, 3}, {5'010, 1'000}, {2'147'483'647, 1}}}, R"({"id":7,"scripts":2,"t":"rows"})");
+  answered(RowsFound{7, 0, {}}, R"({"id":7,"scripts":0,"t":"rows"})");
   answered(voice_found(), kVoice);
   answered(VoiceFound{8, 2, 0, {}, 0, 0, {}},
            R"({"choices":0,"id":8,"parts":[],"rate":0,"rows":0,"scripts":2,"t":"voice"})");
@@ -276,6 +279,40 @@ TEST_CASE("messages: the longest question of a voice and the longest answer fit"
   CHECK(answering(s.head, s.body) == "range");
 }
 
+TEST_CASE("messages: runs of rows as they lie in the body, and those that can't be right") {
+  using namespace std::string_view_literals;
+  const RowsFound a{7, 2, {{5'000, 3}, {5'003, 1'000}}};
+  const Split s = split(bytes_of(a), kMostAnswered);
+  CHECK(s.body == "\x88\x13\0\0\x03\0\0\0\x8b\x13\0\0\xe8\x03\0\0"sv);
+  const auto runs = [&](std::vector<RowsFound::Run> r) {
+    return answering(s.head, split(bytes_of(RowsFound{7, 2, std::move(r)}), kMostAnswered).body);
+  };
+  REQUIRE(runs(a.runs) == "read");
+  CHECK(runs({{5'000, 4}, {5'003, 1}}) == "body");  // one reaches into the next
+  CHECK(runs({{5'003, 1}, {5'000, 1}}) == "body");
+  CHECK(runs({{5'000, 0}}) == "body");
+  CHECK(runs({{5'000, 1'001}}) == "body");
+  CHECK(runs({{0, 1}}) == "body");
+  CHECK(runs({{-5, 1}}) == "body");
+  CHECK(answering(s.head, s.body.substr(1)) == "body_length");
+  CHECK(answering(with(s.head, R"("scripts":2)", R"("scripts":0)"), s.body) == "range");
+  CHECK(answering(with(s.head, R"("scripts":2)", R"("scripts":65)"), s.body) == "range");
+  const std::string asks = R"({"id":7,"t":"rows","talks":[712000010]})";
+  REQUIRE(asking(asks) == "read");
+  CHECK(asking(asks, "a") == "body_length");
+  CHECK(asking(with(asks, "[712000010]", "[]")) == "range");
+  CHECK(asking(with(asks, "[712000010]", "[5,5]")) == "range");
+
+  RowsFound most{0xffff'ffff, kMostTalks, {}};
+  for (std::int32_t i = 0; i < static_cast<std::int32_t>(kMostRuns); ++i) most.runs.push_back({1 + 1'000 * i, kLongestRun});
+  const Split long_one = split(bytes_of(most), kMostAnswered);
+  const auto read = read_answer(long_one.head, long_one.body);
+  REQUIRE(read);
+  CHECK(*read == Answer(most));
+  most.runs.push_back({2'000'000'000, 1});
+  CHECK(answering(long_one.head, split(bytes_of(most), kMostAnswered).body) == "body_length");
+}
+
 TEST_CASE("messages: a voice's question and answer that can't be right") {
   const std::string head(kVoiceAsked), sheet = split(bytes_of(voice_asked()), kMostAsked).body;
   REQUIRE(asking(head, sheet) == "read");
@@ -298,7 +335,7 @@ TEST_CASE("messages: a voice's question and answer that can't be right") {
   CHECK(answering(with(found, R"("rate":48000)", R"("rate":192001)"), "ab") == "range");
   CHECK(answering(with(found, R"("choices":9)", R"("choices":0)"), "ab") == "range");
   CHECK(answering(with(found, R"("rows":31)", R"("rows":0)"), "ab") == "range");
-  CHECK(answering(with(found, R"("rows":31)", R"("rows":20001)"), "ab") == "range");
+  CHECK(answering(with(found, R"("rows":31)", R"("rows":4097)"), "ab") == "range");
   CHECK(answering(with(found, R"("scripts":2)", R"("scripts":0)"), "ab") == "range");
   CHECK(answering(with(found, R"("scripts":2)", R"("scripts":65)"), "ab") == "range");
   CHECK(answering(with(none, R"("rate":0)", R"("rate":48000)")) == "range");
@@ -322,7 +359,7 @@ TEST_CASE("messages: lengths") {
   REQUIRE(lengths);
   CHECK(lengths->head == 0x0102);
   CHECK(lengths->body == 0x01'0304);
-  CHECK(question_lengths(bytes(16'384, 262'144)));
+  CHECK(question_lengths(bytes(16'384, 131'072)));
   CHECK(question_lengths(bytes(1, 262'145)).error() == Broken::BodyLength);
   CHECK(answer_lengths(bytes(16'384, 1'048'576)));
   CHECK(answer_lengths(bytes(1, 1'048'577)).error() == Broken::BodyLength);

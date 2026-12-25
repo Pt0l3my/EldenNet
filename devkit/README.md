@@ -51,9 +51,9 @@ without keeping a bank open. `voice_pick` chooses among a person's rows: one rec
 `voice_sound` decodes the pick, in memory alone: 16 bits, one channel, at most 60 seconds, written to no file and no log.
 The sound engine leaves the code books and some bits out of its recordings, so the decoder first writes the plain Vorbis
 stream's heads and packets (`vorbis_set_up`), and libvorbis does the rest. It has decoded invented recordings alone so
-far: the tests make them with libvorbis's own encoder and compare every sample. The program `eldennet-devkit.exe` answers with it:
-whoever asks names the person's talks and hands over the talk sheet's numbers, and `talk_rows` finds which rows that person
-says and nobody else does.
+far: the tests make them with libvorbis's own encoder and compare every sample. The program `eldennet-devkit.exe` answers with it in
+two steps, for the talk sheet can only be read in the game: `talk_rows` tells where in it a person's own rows are, from
+what the talks' scripts name, and whoever asks reads the numbers there and asks for the sample with them.
 
 The images that a viewer is to show one day (0013 §18) are only counted so far (`image_forms`, DataPiler DP55): of up to 200
 packs of each kind how many images have which format, size and levels. No number, name or pixel of one is handed over.
