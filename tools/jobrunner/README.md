@@ -1,4 +1,4 @@
-# LLM Jobrunner 1.10
+# LLM Jobrunner 1.11
 
 LLM Jobrunner runs jobpacks of prompts on your llama-servers, and on cloud models at the providers you add, and lets
 you chat with each of them, from a page in your browser. Since 1.5 it also tells a text model from a decision model
@@ -141,9 +141,9 @@ back, so LLM Jobrunner keeps them apart.
 - **Run from one folder:** the tool keeps its settings, port file, logs and update files beside itself. Keep the
   folder in your own user folder (Downloads, Documents...), which other accounts on the PC cannot read.
 
-## Moving from 1.9.2, 1.9.1, 1.9, 1.8, 1.7, 1.6, 1.5.1, 1.5, 1.4, 1.3.1, 1.3 or 1.2
-- **From 1.9.2, 1.9.1 or 1.9:** drop `LLMJobrunner-1.10.zip` on the Update pop-up. Everything carries over as it is. A
-  jobpack that is part way comes back paused, with every reply it has: press Resume.
+## Moving from 1.10, 1.9.2, 1.9.1, 1.9, 1.8, 1.7, 1.6, 1.5.1, 1.5, 1.4, 1.3.1, 1.3 or 1.2
+- **From 1.10, 1.9.2, 1.9.1 or 1.9:** drop `LLMJobrunner-1.11.zip` on the Update pop-up. Everything carries over as it
+  is. A jobpack that is part way comes back paused, with every reply it has: press Resume.
 - **From 1.8:** the same zip, on the Update pop-up. Everything carries over as it is; PandorumLLM's
   server list is blank, and read only once PandorumLLM serves it (above).
 - **From 1.7:** the same zip, on the Update pop-up. The settings, keys and job folders carry over, but
@@ -266,6 +266,9 @@ back, so LLM Jobrunner keeps them apart.
     one (its `"*"` on the servers up now, a folder of its own: `(2)`), with this job's picks, started at once (or in its turn); the old
     job and its results stay as they are. Dropping the file again resumes its newest job.
   - Cloud requests that Retry or Run again would send go through the spending guard first, as Start's.
+  - Each card's border says how far its job is (1.11): **amber** not done yet (ready, queued, running, paused or
+    stopped), **green** done, **blue** done and its zip downloaded. The tool remembers a download over a restart; a
+    Retry's new results make the card green again until you download them.
   - Each card has an **About** block: the jobpack's name and its description.
   - Finished jobs fold to their title row, except those finished since the tool started; click ▸ to unfold, or use
     Fold all and Unfold all. Your choice is kept in the browser.
@@ -541,12 +544,13 @@ header, the file's name is the jobpack's name and each item names its server.
   (`jobrunner-kinds.png`), a retried job's card with its Tasks and Running now from the redo run
   (`jobrunner-tasks.png`, `jobrunner-running.png`), and `sample-two-items-results.zip` from the two-item sample
   against fake servers: its replies are placeholders that show the format, not model output.
-- `LLMJobrunner.exe` is cross-compiled with MinGW-w64 and checked (a GUI x86-64 PE, version 1.10.0.0, asInvoker), but
+- `LLMJobrunner.exe` is cross-compiled with MinGW-w64 and checked (a GUI x86-64 PE, version 1.11.0.0, asInvoker), but
   it has not been started on Windows here.
 - DPAPI has not run here, off Windows. Its calls are checked against stand-ins, and before it keeps a key it must give
   a random probe back from a blob that does not hold it; otherwise no key is kept. `tests/test_keys.py` tests DPAPI
   itself on Windows.
-- The release zip passes 1.9.2's own update checks, and 1.9.2 installs it from its Update pop-up and comes up as 1.10.
+- The release zip passes 1.9.2's and 1.10's own update checks, and each installs it from its Update pop-up and comes
+  up as 1.11.
 - PandorumLLM's server list is read here from a stand-in written to PandorumLLM's answer (format pandorum-fleet/1,
   every value invented): patch60 was not built when 1.9 was, so 1.9 has not read a real one.
 - Not yet run against the real servers or the real providers (NanoGPT, OpenRouter), nor against PandorumLLM's port

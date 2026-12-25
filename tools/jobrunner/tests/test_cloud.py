@@ -422,6 +422,7 @@ class Page(unittest.TestCase):
             self.assertEqual(self.get(path)[0], 200, path)
         st, h, z = self.app.request("POST", "/api/zip", {"id": jid})
         self.answers.append(z)
+        self.assertTrue(next(x for x in self.get("/api/state")[1]["jobs"] if x["id"] == jid)["zipped"])      # 1.11
         with zipfile.ZipFile(io.BytesIO(z)) as zf:
             for n in zf.namelist():
                 self.answers.append(zf.read(n))

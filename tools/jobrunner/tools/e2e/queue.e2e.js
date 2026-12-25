@@ -1,4 +1,4 @@
-// LLM Jobrunner 1.9.2 in Chromium: one jobpack at a time. On the real page, against tools/e2e/serve.py's stand-in
+// LLM Jobrunner in Chromium: one jobpack at a time (1.9.2), and the cards' border colours (1.11). On the real page, against tools/e2e/serve.py's stand-in
 // servers: three jobpacks dropped, Start pressed on each, the queue's chips, lines and buttons read, the queue holding
 // with a paused job, Start now, Leave the queue, and the next one starting by itself. Screenshots go to SHOTS.
 // Not part of a release. Needs Node and Playwright (require("playwright")), and Python 3.10 or newer on PATH.
@@ -52,8 +52,11 @@ const pack = (name, n) => JSON.stringify({ format: "jobpack/1", name: name, serv
     const job = (name) => page.evaluate((f) => ST.jobs.find((j) => j.file === f), name + ".json");
     const until = (name, what) => page.waitForFunction(([f, w]) => { const j = ST.jobs.find((x) => x.file === f); return w === "queued" ? !!j.queue : w === "free" ? !j.queue : j.state === w; }, [name + ".json", what], { timeout: 30000 });
     const chip = (name) => card(name).locator(".hd .chip").first().innerText();
+    const border = (name) => card(name).evaluate((e) => getComputedStyle(e).borderTopColor + " " + getComputedStyle(e).borderTopWidth);
+    const TODO = "rgb(242, 184, 75) 2px", FIN = "rgb(79, 209, 139) 2px", SAVED = "rgb(89, 168, 255) 2px";
     const buttons = (name) => card(name).locator(".acts button").allInnerTexts();
 
+    check("a jobpack not started is amber", await border("mills") === TODO, await border("mills"));
     await press("lamps", "Start"); await until("lamps", "running");
     await press("mills", "Start"); await until("mills", "queued");
     await press("ferries", "Start"); await until("ferries", "queued");
@@ -64,6 +67,7 @@ const pack = (name, n) => JSON.stringify({ format: "jobpack/1", name: name, serv
     check("the one behind it says what runs now", /^Number 2 in the queue: \u201clamps.* runs now\.$/.test(l2), l2);
     const b = await buttons("mills");
     check("a queued card has Leave the queue and no Start", b.includes("Leave the queue") && !b.includes("Start") && !b.includes("Start now"), b.join(" | "));
+    check("a running one and a queued one are amber", await border("lamps") === TODO && await border("mills") === TODO);
     check("nothing of a queued job was sent", (await job("mills")).counts.queued === (await job("mills")).total);
     await page.screenshot({ path: path.join(SHOTS, "queue.png") });
 
@@ -82,6 +86,16 @@ const pack = (name, n) => JSON.stringify({ format: "jobpack/1", name: name, serv
     check("the next one started by itself as the one before it finished", m.started >= f.ended && m.started - f.ended < 0.5, String(m.started - f.ended));
     await until("lamps", "done");
     check("and the last one after it", (await job("lamps")).ended >= m.ended);
+    await page.waitForTimeout(700);
+    check("a done one is green", await border("mills") === FIN && await border("lamps") === FIN, await border("mills"));
+    const got = page.waitForEvent("download");
+    await press("mills", "Download zip"); await got;
+    await page.waitForFunction(() => ST.jobs.find((j) => j.file === "mills.json").zipped, null, { timeout: 8000 });
+    await page.waitForTimeout(300);
+    check("a downloaded one is blue, and says so", await border("mills") === SAVED && (await card("mills").locator(".hd").innerText()).includes("downloaded"), await border("mills"));
+    check("its neighbours stay green", await border("lamps") === FIN && await border("ferries") === FIN);
+    check("the line above says what the colours mean", (await page.locator("#jobKeys").innerText()).replace(/\s+/g, " ").trim() === "not done yet done done and downloaded", await page.locator("#jobKeys").innerText());
+    await page.screenshot({ path: path.join(SHOTS, "borders.png") });
     check("no error in the page", errors.length === 0, errors.join(" / "));
   } finally {
     await browser.close();

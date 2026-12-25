@@ -1,7 +1,17 @@
 # Changelog
 
 All notable changes to LLM Jobrunner. The version is `VERSION` in `llm_jobrunner.py`; the launcher's resources carry
-it as 1.10.0.0.
+it as 1.11.0.0.
+
+## 1.11 - 2026-12-25
+
+What is left to do, seen at a glance.
+
+- Each jobpack's border has the colour of its state: **amber** while it is not done yet (ready, queued, running, paused
+  or stopped), **green** once it is done, **blue** once it is done and you have downloaded its zip. A line above the
+  jobpacks says which is which, and a downloaded one says "downloaded" beside its state too.
+- The tool remembers a download over a restart. A Retry makes the jobpack amber, then green again, since the zip you
+  have lacks its new results. What you downloaded before 1.11 was not noted, so those start out green.
 
 ## 1.10 - 2026-12-25
 

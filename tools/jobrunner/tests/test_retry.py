@@ -43,6 +43,43 @@ class Retry(Base):
         self.assertEqual(sorted(zk), want)
         return lines, json.loads(z["summary.json"])
 
+    def test_a_card_knows_that_its_zip_was_downloaded(self):
+        """1.11: the page's Download zip marks a done job as downloaded, over a restart too; a Retry's new results take
+        the mark off; one downloaded part way is not marked once it is done; a mark that is no time is none."""
+        self.three()
+        self.w.cfg["status"] = 400
+        R = self.start([(self.w, "writer")])
+        view = lambda r, i: next(x for x in r.state()["jobs"] if x["id"] == i)["zipped"]
+        j = self.go(pack([chat(1, "writer")]))
+        self.assertEqual((j["state"], view(R, j["id"])), ("done", False))
+        R.zip_bytes(j["id"])                                  # built for a test or a check: no download
+        self.assertFalse(view(R, j["id"]))
+        ver = j["ver"]
+        R.zipped(j["id"])
+        self.assertTrue(view(R, j["id"]))
+        self.assertGreater(j["ver"], ver)
+        R2 = runner(cfg_with([(self.w.url, "writer")]))
+        R2.load_folder()
+        self.assertTrue(view(R2, j["id"]))
+        R2.quit()
+        self.w.cfg["status"] = 200
+        R.act(j["id"], "retry")
+        self.assertFalse(view(R, j["id"]))
+        self.assertTrue(finish(R, j))
+        self.assertEqual((j["state"], view(R, j["id"])), ("done", False))
+        j["ended"] = time.time() + 5                          # downloaded before its last run ended
+        R.zipped(j["id"])
+        self.assertFalse(view(R, j["id"]))
+        R.zipped("nothing")
+        path = os.path.join(j["dir"], "state.json")
+        st = json.loads(read(path))
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(dict(st, ended=1, zipped="soon"), fh)
+        R3 = runner(cfg_with([(self.w.url, "writer")]))
+        R3.load_folder()
+        self.assertFalse(view(R3, j["id"]))
+        R3.quit()
+
     def test_failed_and_skipped_go_again_and_their_new_results_replace_the_old(self):
         self.three()
         self.w.cfg["status"] = 400                          # the writer refuses at first: its tasks fail

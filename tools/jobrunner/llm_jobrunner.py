@@ -35,6 +35,7 @@ a file you drop or a message you type, and the page answers only this PC (127.0.
     checked and queued as if dropped alone. No member is written to disk, used as a path, or run.
   - A running log (1.10): logs/jobrunner.log beside the tool, a line with its time for all it does, and Download logs,
     every log in one .7z. No prompt, reply, key, address or folder is in either.
+  - A card's border says how far its job is (1.11): not done yet, done, done and its results downloaded.
   - One jobpack at a time (1.9.2): one started while another runs waits in the queue, and starts by itself the moment
     the one before it finishes or is stopped. Check servers goes beside whatever runs.
 
@@ -48,7 +49,7 @@ import argparse, base64, binascii, glob, hashlib, hmac, http.client, http.server
     secrets, shutil, socket, socketserver, ssl, stat, statistics, struct, subprocess, sys, tarfile, threading, time, \
     traceback, unicodedata, urllib.parse, webbrowser, zipfile, zlib
 
-VERSION = "1.10"
+VERSION = "1.11"
 TOOL = "llm_jobrunner"
 NAME = "LLM Jobrunner"
 TOP = "LLMJobrunner"                                          # a release zip's one folder
@@ -4997,7 +4998,7 @@ class Runner:
         try:
             st = {k: j.get(k) for k in ("id", "name", "title", "file", "sha", "state", "removed", "created", "started",
                                         "ended", "description", "kind", "targets", "checked", "picks", "retried",
-                                        "retry_words")}
+                                        "retry_words", "zipped")}
             st["off"] = [[r["item"], r["id"], r["run"], r["server"], r["key"], r["kind"], r["state"], r["error"]]
                          for r in j["runs"] if r.get("off") and r["state"] in ("done", "failed", "skipped")]
             st["cloud"] = {k: j["cloud"][k] for k in ("requests", "usd", "costed")}    # never the go-ahead: asked again
@@ -5978,7 +5979,8 @@ class Runner:
              "kind": "check" if st.get("kind") == "check" else "", "targets": st.get("targets"),
              "checked": st.get("checked") if isinstance(st.get("checked"), list) else None, "cloud": cloud,
              "picks": picks, "retried": [_f(t) for t in rt if _f(t)][-RETRIED_MAX:],
-             "retry_words": said(st.get("retry_words"), 300) if isinstance(st.get("retry_words"), str) else ""}
+             "retry_words": said(st.get("retry_words"), 300) if isinstance(st.get("retry_words"), str) else "",
+             "zipped": _f(st.get("zipped"))}
         if state in ("cancelled", "done"):                # a run it skipped writes no line: skipped still
             for r in runs:
                 if r["state"] == "queued":
@@ -6182,6 +6184,7 @@ class Runner:
                              and not j.get("broken") else 0, "again": j["state"] in ("done", "cancelled")
                              and j.get("kind") != "check", "retried": (j.get("retried") or [0])[-1],
                              "retries": len(j.get("retried") or []), "retryWords": j.get("retry_words") or "",
+                             "zipped": bool(j["state"] == "done" and j.get("zipped") and j["zipped"] >= (j["ended"] or 0)),
                              "off": sum(1 for r in j["runs"] if r.get("off"))})
             chats = {k: {"n": len(c["msgs"]), "state": c["msgs"][-1]["state"] if c["msgs"] else ""}
                      for k, c in self.chats.items() if c["msgs"] or c["pending"]}
@@ -6355,6 +6358,16 @@ class Runner:
                 if L and L.get("id") == r["id"] and L.get("run") == r["run"]:
                     out["response"] = {"reply": L["text"], "reasoning": L["reasoning"], "streaming": True}
             return out
+
+    def zipped(self, jid):
+        """The page's Download zip was pressed (1.11): the card says so by its colour, also after a restart, until a
+        retry gives the job results that zip has not."""
+        with self.lock:
+            j = self.jobs.get(jid)
+            if j:
+                j["zipped"] = time.time()
+                self.touch(j)
+                self.save_state(j)
 
     def zip_bytes(self, jid):
         """The result zip: results.jsonl and summary.json, nothing local in either. Built from a copy taken under the
@@ -8051,6 +8064,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 "Content-Disposition": 'attachment; filename="jobrunner-logs_%s.7z"' % time.strftime("%Y-%m-%d_%H%M")})
         if path == "/api/zip":
             data, name = R.zip_bytes(str(body.get("id", "")))
+            R.zipped(str(body.get("id", "")))
             ascii_name = re.sub(r"[^A-Za-z0-9._ ()-]+", "-", name) or "results"
             return self.send(200, data, "application/zip",
                              {"Content-Disposition": "attachment; filename=\"%s.zip\"; filename*=UTF-8''%s.zip"
@@ -8610,7 +8624,11 @@ h2 .h2acts { margin-left: auto; display: inline-flex; gap: 6px; text-transform: 
 .msgs .msg.ok { border-color: rgba(79,209,139,.35); background: #15211b; color: #c6f2d9; }
 .msgs .msg b { color: var(--text); }
 .msgs .msg button { margin-left: auto; }
-.job { margin-bottom: 12px; }
+.job { margin-bottom: 12px; border-width: 2px; }
+.job.todo { border-color: var(--warn); } .job.fin { border-color: var(--ok); } .job.saved { border-color: var(--run); }   /* 1.11 */
+.keys { display: flex; gap: 16px; flex-wrap: wrap; margin: 0 0 10px; font-size: 12.5px; color: var(--mute); }
+.keys span::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px; border: 2px solid; margin-right: 6px; vertical-align: -1px; }
+.keys .todo::before { border-color: var(--warn); } .keys .fin::before { border-color: var(--ok); } .keys .saved::before { border-color: var(--run); }
 .job .hd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .job .nm { font-weight: 650; font-size: 15px; }
 .job .file { color: var(--mute); font-size: 12.5px; font-family: var(--mono); }
@@ -8877,6 +8895,7 @@ td.prev.err { color: #ff9d9d; }
     <div class="logbar"><span id="liveCount"></span><span class="grow"></span><span id="liveFollow"></span></div>
 
     <h2>Queue and results <span class="hint">newest at the top; one runs at a time, in the order you press Start</span><span class="h2acts"><button class="sm" id="foldAll">Fold all</button><button class="sm" id="unfoldAll">Unfold all</button></span></h2>
+    <div class="keys" id="jobKeys" hidden><span class="todo">not done yet</span><span class="fin">done</span><span class="saved">done and downloaded</span></div>
     <div id="jobs"></div>
   </section>
 
@@ -9285,11 +9304,12 @@ function paintJobs() {
   const el2 = $("jobs");
   const tops = {};                                       // the tables keep their scroll as the cards repaint
   el2.querySelectorAll(".tblwrap[id]").forEach((t) => { tops[t.id] = t.scrollTop; });
+  $("jobKeys").hidden = !ST.jobs.length;
   if (!ST.jobs.length) { el2.innerHTML = '<div class="card empty">No jobpacks yet. Drop one above, or press Check servers.</div>'; return; }
   el2.innerHTML = ST.jobs.map((j) => {
     const c = j.counts, f = folded(j), seg = ["done", "failed", "running", "skipped"].map((k) => '<span class="b-' + k + '" data-w="' + (j.total ? 100 * c[k] / j.total : 0) + '"></span>').join("");
-    return '<div class="card job"><div class="hd"><button class="fold" data-act="fold" data-id="' + esc(j.id) + '" title="' + (f ? "unfold" : "fold") + '">' + (f ? "\u25b8" : "\u25be") + '</button><span class="nm">' + esc(j.title) + '</span><span class="file" title="the file dropped">' + esc(j.file) + "</span>"
-      + (j.queue ? '<span class="chip queued">queued ' + int(j.queue.n) + "</span>" : '<span class="chip ' + esc(j.state) + '">' + esc(j.state === "cancelled" ? "stopped" : j.state) + "</span>") + j.servers.map((s) => '<span class="chip name">' + esc(s) + "</span>").join("")
+    return '<div class="card job ' + (j.state !== "done" ? "todo" : j.zipped ? "saved" : "fin") + '"><div class="hd"><button class="fold" data-act="fold" data-id="' + esc(j.id) + '" title="' + (f ? "unfold" : "fold") + '">' + (f ? "\u25b8" : "\u25be") + '</button><span class="nm">' + esc(j.title) + '</span><span class="file" title="the file dropped">' + esc(j.file) + "</span>"
+      + (j.queue ? '<span class="chip queued">queued ' + int(j.queue.n) + "</span>" : '<span class="chip ' + esc(j.state) + '">' + esc(j.state === "cancelled" ? "stopped" : j.state) + "</span>") + (j.zipped ? '<span class="chip">downloaded</span>' : "") + j.servers.map((s) => '<span class="chip name">' + esc(s) + "</span>").join("")
       + (f ? '<span class="hint">' + c.done + " done" + (c.failed ? ", " + c.failed + " failed" : "") + "</span>" : "")
       + '<div class="acts">' + jobActs(j) + "</div></div>"
       + (f ? "" : '<div class="about"><span class="k">About</span><b>' + esc(j.name) + "</b>" + (j.description ? '<div class="d">' + esc(j.description) + "</div>" : "") + "</div>"
@@ -10235,7 +10255,7 @@ document.addEventListener("click", (e) => {
   if (act === "cstop") { api("/api/chat/stop", { key: CKEY }).catch((e2) => cHint(e2.message, true)); return; }
   if (act === "cexport") { api("/api/chat/export?key=" + encodeURIComponent(CKEY)).then((r) => download(r, "chat.md")).catch((e2) => cHint(e2.message, true)); return; }
   if (act === "cclear") { if (confirm("Clear this conversation? It is not kept anywhere else.")) api("/api/chat/clear", { key: CKEY }).catch((e2) => cHint(e2.message, true)); return; }
-  if (act === "zip") { api("/api/zip", { id: id }).then((r) => download(r, "results.zip")).catch((e2) => note("The zip did not build: " + esc(e2.message))); return; }
+  if (act === "zip") { api("/api/zip", { id: id }).then((r) => { download(r, "results.zip"); LAST = ""; return poll(); }).catch((e2) => note("The zip did not build: " + esc(e2.message))); return; }
   if (act === "folder") { api("/api/open", { id: id }).then((r) => { if (r.error) note(esc(r.error)); }); return; }
   if (act === "cancel" && !confirm("Stop this jobpack? The item running now is cut short, and the rest of its runs are skipped. Its results so far stay.")) return;
   if (act === "remove" && !confirm("Remove this jobpack from the page? Its folder and results stay on disk.")) return;
