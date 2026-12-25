@@ -754,6 +754,28 @@ TEST_CASE("chat: the line keeps NPC §8.5's limit, and the kept draft is typed o
   CHECK(sent->text == "abcde");
 }
 
+TEST_CASE("chat: the box moves to another who hears, and the words being typed stay in it") {
+  Session s;
+  s.open();
+  s.g.type("Is the ford safe?");
+  s.g.key(0x0D, true);
+  s.now += 40;
+  REQUIRE(find<proto::UiEvent::Submit>(s.poll()));
+  s.g.type("And the");  // typed on while the listener is picked and the page up plays out
+  s.now += 40;
+  (void)s.poll();
+  std::string waited;
+  SUBCASE("alone") {}
+  SUBCASE("after a line that waited, which comes back in the box") { waited = "Will you mend my net?"; }
+  CHECK(s.show(open_box(2, waited)).empty());
+  s.g.type(" bridge?");
+  s.g.key(0x0D, true);
+  s.now += 40;
+  const auto sent = find<proto::UiEvent::Submit>(s.poll());
+  REQUIRE(sent);
+  CHECK(sent->text == (waited.empty() ? "" : waited + " ") + "And the bridge?");
+}
+
 TEST_CASE("chat: Esc closes with its draft and gives input back; nothing of the box's input outlives it") {
   Session s;
   s.open();

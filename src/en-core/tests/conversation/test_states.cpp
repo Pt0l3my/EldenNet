@@ -1002,6 +1002,18 @@ TEST_CASE("Esc: at once with nothing pending; with a reply pending it closes the
     CHECK(r.of(Commit::Kind::NpcPage).size() == 1);  // "Two." showed all the same
     CHECK(r.cancels.empty());
   }
+  SUBCASE("and a reply that fails ends it too, once its word has been up") {
+    Rig r;
+    r.open_box();
+    r.say("Go on.");
+    r.close(proto::CloseReason::Escape);
+    r.finish(proto::ErrorClass::Server);
+    r.wait(500);
+    REQUIRE(r.page().has_value());
+    CHECK(r.page()->kind == proto::PageKind::Failure);
+    r.wait(8000);
+    CHECK(r.ended == std::vector<EndReason>{EndReason::Closed});  // not left open, and everyone else held, for 120 s
+  }
   SUBCASE("the box opened again while the reply paces: the conversation goes on after it") {
     Rig r;
     r.open_box();

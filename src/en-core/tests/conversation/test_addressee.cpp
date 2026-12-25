@@ -216,6 +216,48 @@ TEST_CASE("a line sent while a pick runs waits for it, though the page cut off c
   CHECK(said == std::vector<std::string>{"Go on.", "Will you mend my net?", "It is torn."});
 }
 
+TEST_CASE("the box closed before it moved to another stays closed: they answer, and it never opens by itself") {
+  for (const bool named : {true, false}) {
+    for (const proto::CloseReason why : {proto::CloseReason::Escape, proto::CloseReason::FocusLost}) {
+      CAPTURE(named);
+      CAPTURE(why == proto::CloseReason::Escape);
+      Rig r;
+      two(r);
+      r.say("Go on.");
+      r.picked("A");
+      r.delta("One. Two. ");
+      REQUIRE(r.page().has_value());
+      r.ui(proto::UiEvent{proto::UiEvent::Submit{"Will you mend my net?", named ? "wren" : ""}});
+      if (!named) {
+        r.say("It is torn.");  // waits behind the pick, which goes to another
+        r.picked("B");
+      }
+      REQUIRE(r.conv.partner() == "lantern_keeper");  // the page up plays out first
+      r.close(why, "And");
+      r.wait(3500);
+      REQUIRE(r.conv.partner() == "wren");
+      CHECK_FALSE(r.conv.box_open());
+      CHECK(r.of(Commit::Kind::PlayerSaid).back().text == "Will you mend my net?");
+      r.delta("I will. ");
+      r.finish();
+      r.wait(500);
+      REQUIRE(r.page().has_value());
+      CHECK(r.page()->text == "I will.");
+      r.wait(8000);
+      // Esc ends the talk once the answer has had its time, as with one partner; the game behind a window doesn't.
+      CHECK((r.conv.state() == ConvState::Closed) == (why == proto::CloseReason::Escape));
+      CHECK_FALSE(r.conv.box_open());
+      r.remove(kKeeper);
+      r.find(kWren)->dist_m = 2.0f;
+      r.find(kWren)->bearing_deg = 5.0f;
+      r.wait(4000);
+      r.open();  // what waited is in the box that the player opens
+      REQUIRE(r.conv.partner() == "wren");
+      CHECK(r.last.ui.chat.draft == (named ? "" : "It is torn."));
+    }
+  }
+}
+
 TEST_CASE("the picking row is timed at the send, and the picked line keeps that time, moved or not (Grace's GR52)") {
   Rig r;
   two(r);

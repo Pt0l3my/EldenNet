@@ -1991,6 +1991,7 @@ struct Conversation::Impl {
     const std::optional<proto::Clock> line_time = conv->retarget_time;
     std::optional<std::string> draft = std::move(conv->retarget_draft);
     const std::string was = conv->persona_id;
+    const bool shut = !conv->box_open, by_esc = conv->esc_closed;
     conv.reset();
     if (next) {
       if (const Candidate* c2 = candidate_of(*next); c2 != nullptr && would_open(*c2)) {
@@ -1999,6 +2000,17 @@ struct Conversation::Impl {
           // §3.5: the `@` line, the new conversation's first; the line was sent, so no draft comes back with the box.
           keep_draft(conv->persona_id, {});
           conv->box_draft.clear();
+          if (shut) {
+            // The player closed the box, or it was closed for them, before the page up ended: they are answered, as the
+            // old partner would have answered, and no box opens by itself in the middle of the game.
+            conv->box_open = false;
+            conv->esc_closed = by_esc;
+            if (draft) {
+              keep_draft(conv->persona_id, *draft);
+              drafts.back().sent = std::move(*draft);
+              draft.reset();
+            }
+          }
           dispatch(std::move(*line), true, line_time);  // named or picked already: never decided again
           if (draft && conv) conv->box_draft = std::move(*draft);
         }
@@ -2262,7 +2274,11 @@ struct Conversation::Impl {
   }
 
   void pump() {
-    if (conv->failure_until && now >= *conv->failure_until) conv->failure_until.reset();
+    if (conv->failure_until && now >= *conv->failure_until) {
+      conv->failure_until.reset();
+      // Esc closed the box while the reply that failed was on its way: with nothing else to come, it ends here.
+      if (conv->esc_closed && !conv->tail && !conv->reply && !conv->picking) return after_reply();
+    }
     if (conv->tail) {
       Tail& t = *conv->tail;
       const bool gone = t.shown_at ? now >= *t.shown_at + t.stay_ms : now - t.created >= T::kUnackedTailMs;
