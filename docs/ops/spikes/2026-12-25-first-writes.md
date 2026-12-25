@@ -279,5 +279,10 @@ Asked on 2026-12-25 and answered the same day (K855):
    talk, the reader's thread does it. A step in the game's own frame would need a hook and the owner's approval (O65).
 4. The dated note to R2 and R12 is Engine's, once the owner has said yes to a spike.
 5. A line without a voice (K869): measured first. If it has no length, v2 or v3, as 3.3 has it now.
+   *Later, 2026-12-25 (K882.4):* our first sentence comes aloud 1.1 to 1.8 s after its text (WHY 1884). A talk that runs
+   through in a moment would leave it far behind. So the way that keeps a line's length comes first, and v1 only as
+   the quick look.
 6. The loudness way may silence everybody for the length of a talk, but never by the game's option.
 7. One question to the owner, for the look-at and the first row together, and not before package 62's files are read.
+   *Later, 2026-12-25 (K882):* they are read, and Engine asks it as O268: the look for ten seconds on Varre or Kenneth
+   Haight, the save's copy compared, and one talk without its text and voice. The turn is not in it.
