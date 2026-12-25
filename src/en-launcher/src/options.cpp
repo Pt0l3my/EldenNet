@@ -149,6 +149,22 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
         o.check_job = v;
         set_action(Action::CheckJob);
       }
+    } else if (arg == "--steps") {
+      if ((ok = need())) o.steps = v;
+    } else if (arg == "--steps-anew") {
+      if ((ok = flag())) o.steps_anew = true;
+    } else if (arg == "--check-steps") {
+      if ((ok = need())) {
+        o.check_steps = v;
+        set_action(Action::CheckSteps);
+      }
+    } else if (arg == "--steps-pace-s") {
+      if ((ok = need())) {
+        if (const auto n = number(v, 1, 600))
+          o.steps_pace_s = *n;
+        else
+          ok = proto::Unexpected{std::string("--steps-pace-s is 1 to 600 seconds")};
+      }
     } else if (arg == "--read-pace-s") {
       if ((ok = need())) {
         if (const auto n = number(v, 1, 600))
@@ -248,7 +264,8 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
   using proto::watch::Spike;
   if (actions > 1) {
     return proto::Unexpected{
-        std::string("--backup-only, --cleanup, --print-diagnostics, --watch, --check-job and --help go alone")};
+        std::string("--backup-only, --cleanup, --print-diagnostics, --watch, --check-job, --check-steps and --help go "
+                    "alone")};
   }
   if (o.vanilla && (o.dll || !o.also.empty() || o.spike != Spike::None || o.inject_at != InjectAt::Suspended)) {
     return proto::Unexpected{
@@ -290,6 +307,12 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
   } else if (o.read_plan == proto::watch::kPlanJobFile) {
     return proto::Unexpected{std::string("--read-plan 24 is a job file's: give the file with --read-job")};
   }
+  if (o.steps && (o.action != Action::Start || o.read || o.vanilla || o.spike != Spike::None)) {
+    return proto::Unexpected{
+        std::string("--steps goes with a start, and not with --read, --vanilla-offline or --spike")};
+  }
+  if (o.steps_anew && !o.steps) return proto::Unexpected{std::string("--steps-anew goes with --steps")};
+  if (o.steps_pace_s != 0 && !o.steps) return proto::Unexpected{std::string("--steps-pace-s goes with --steps")};
   if (o.allow_sheet && !o.read_job && !o.check_job) {
     return proto::Unexpected{std::string("--allow-sheet goes with --read-job or --check-job")};
   }
@@ -335,6 +358,11 @@ std::string usage_text() {
          "  --read-job FILE      with --read: a focused job from its file, by the hash its package gives\n"
          "                       (--read-job-sha256 HEX); --allow-sheet where the job reads the character's sheet\n"
          "  --check-job FILE     read a job file, say what it asks for or why it is refused, and exit\n"
+         "  --steps FILE         beside a plain start: a package's list of steps for its tester, on the same panel;\n"
+         "                       each start's answers go to steps\\<id>-<n>; a list left with steps to do goes on at\n"
+         "                       the next start, or from its first step with --steps-anew (--steps-pace-s S: the\n"
+         "                       tests' pace)\n"
+         "  --check-steps FILE   read such a list, say its steps or why it is refused, and exit\n"
          "  --spike s0a|s0b|s0c|s0d|s0d-crash  [--runs N] [--run-timeout S]   the S0 spikes: each run's folder\n"
          "                       spikes\\<word>-<n> holds EldenNet's report of it, and a panel beside the game lists\n"
          "                       the tester's tasks (--spike-pace-s S: the tests' pace)\n"

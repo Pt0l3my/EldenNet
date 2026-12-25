@@ -33,6 +33,10 @@ struct Task {
 
 enum class TaskState : std::uint8_t { Later, Now, Done };
 
+// What the tester said of a task of theirs as they ended it (answers.hpp): None for every other kind. A skipped one
+// still stamps its mark, since the round tells the steps apart by the count of the marks.
+enum class Answer : std::uint8_t { None, AsExpected, Wrong, Skipped };
+
 struct TaskRow {
   std::string title;
   std::string detail;
@@ -43,6 +47,8 @@ struct TaskRow {
   std::string button;           // a Do task's word for the panel's button; empty for every other kind
   std::uint32_t mark = 0;       // the mark its end stamps, 1 the first; 0 for a task that stamps none
   std::uint32_t gathered = 0;   // Done, with a mark: what the round said of it (watch.hpp's kGather*)
+  Answer answer = Answer::None;  // Done, a Do task: what the tester said of it
+  bool before = false;           // Done in an earlier start (TaskList::go_on): no time is known of it
 };
 
 class TaskList {
@@ -66,10 +72,14 @@ class TaskList {
     pace_more_ms_ = pace_s != 0 ? more_ms : 0;
   }
 
-  void start(std::uint64_t now_ms) noexcept;         // the first task begins
+  // Before `start`: the first tasks were done in an earlier start of the same list, with these answers. The first task
+  // to do is then the one after them; marks count on from theirs.
+  void go_on(const std::vector<Answer>& before);
+  void start(std::uint64_t now_ms) noexcept;         // the first task to do begins
   Change round_step(std::uint64_t now_ms) noexcept;  // the round reached its next step: a Round task under way is done
   Change tick(std::uint64_t now_ms) noexcept;        // a Wait whose time is up is done (and, paced, a Do)
-  Change confirm(std::uint64_t now_ms) noexcept;     // the tester's key: a Do task under way is done
+  // The tester's key: a Do task under way is done, and this is what they say of it.
+  Change confirm(std::uint64_t now_ms, Answer answer = Answer::AsExpected) noexcept;
   Change end(std::uint64_t now_ms) noexcept;         // the round's watch ended: an End task under way is done
 
   // When the task under way ends by the tests' pace, or 0 where no pace ends it (no pace; the round's own task;
@@ -93,7 +103,9 @@ class TaskList {
 
   std::vector<Task> tasks_;
   std::vector<std::uint32_t> took_s_;  // by task, once done
+  std::vector<Answer> answers_;        // likewise
   std::size_t current_ = 0;
+  std::size_t before_ = 0;             // the tasks done in an earlier start
   std::uint64_t began_ms_ = 0;         // the task under way
   std::uint32_t pace_s_ = 0;
   std::uint32_t pace_more_ms_ = 0;
@@ -115,6 +127,7 @@ class TaskList {
 [[nodiscard]] std::string gathered_text(const TaskRow& row);
 // The line for the run as a whole, once every task with a mark is done and the round has judged them all: that the
 // run is usable, or which tasks were not gathered. Empty until then, and for a round that judges nothing.
+// A task the tester skipped is not counted as missed.
 // `report_failed`: the round says it could not write its report (the word's kGatherReportFailed). That line comes
 // at once, whatever the tasks' verdicts are.
 [[nodiscard]] std::string gathered_footer(const std::vector<TaskRow>& rows, bool report_failed = false);

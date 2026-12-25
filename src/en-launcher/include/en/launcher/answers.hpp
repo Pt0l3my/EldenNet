@@ -1,0 +1,73 @@
+#pragma once
+// What the tester says of each step on the panel (the owner's wish through Engine's K855, 2026-12-25): as expected,
+// something went wrong, or skipped; the keys and small buttons for it; and the file that keeps the answers, a line as
+// each step ends, so that a crash loses none. Pure: no window, no key, no clock.
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "en/gal/job_file.hpp"
+#include "en/launcher/tasks.hpp"
+
+namespace en::launcher {
+
+inline constexpr std::string_view kAnswersFile = "answers.jsonl";
+
+// "expected", "wrong", "skipped"; "none" for a step nobody answers (a wait, the round's own, the end).
+[[nodiscard]] const char* to_string(Answer a) noexcept;
+
+// The file's lines, each one JSON object with its end. A run begins with its own line: the list's id, how many steps,
+// the launcher's log's clock and, of a package's list, the list's sum and the answers of an earlier start that this one
+// goes on from; then one line a step as it ends: `by` is what ended it (key, click, mark, time, round, end). The words
+// of a note are never here (notes.hpp).
+struct ListStart {
+  std::string sum;              // of the list's own bytes; empty: a job's run, which never goes on
+  std::vector<Answer> before;   // the steps already answered, from the first
+};
+[[nodiscard]] std::string answers_begin_line(std::string_view id, std::size_t steps, std::uint64_t ms,
+                                             const ListStart& start = {});
+[[nodiscard]] std::string answer_line(const TaskRow& row, std::size_t n, std::size_t of, std::string_view by,
+                                      std::uint64_t ms);
+// The run's last line: how many steps were done when the game ended, and how it ended (the launcher's word for it).
+[[nodiscard]] std::string answers_end_line(std::size_t done, std::size_t of, bool crashed, std::uint64_t ms);
+
+// Where a package's list goes on (its tester quits, or the game crashes, with steps to do): the answers so far, read
+// from the last start's file. Nothing when that start was of another list (its sum), or all its steps were done, or the
+// file is not one of these: the list then begins at its first step. `steps`: the list's own, its end not counted.
+[[nodiscard]] std::vector<Answer> answers_so_far(std::string_view text, std::string_view sum, std::size_t steps);
+
+// Which of the small buttons under the panel's own the run offers, and whether each one's key is the launcher's.
+struct MoreKeys {
+  bool answers = false;                  // "wrong" and "skip": a job's run and a package's list of steps
+  bool wrong_key = false, skip_key = false;
+  bool picture = false, picture_key = false;
+};
+enum class More : std::uint8_t { Wrong, Skip, Picture };
+struct MoreButton {
+  More what = More::Wrong;
+  std::string text;
+};
+// The buttons as the panel shows them now: "wrong" and "skip" only while a step of the tester's is under way.
+[[nodiscard]] std::vector<MoreButton> more_buttons(const MoreKeys& keys, const std::vector<TaskRow>& rows);
+
+// The panel's first line: "EldenNet: step 3 of 9", or that all of them are done.
+[[nodiscard]] std::string panel_title(const std::vector<TaskRow>& rows);
+// What stands under a row: of the step under way its text; of a done one what was said of it, by the tester or the
+// round; of a later one nothing, since the panel shows one step at a time.
+[[nodiscard]] std::string row_text(const TaskRow& row);
+
+// The tests' hand (ELDENNET_TEST_ANSWERS), which no keyboard reaches under Wine: "2=wrong|3=skip|4=picture", each part
+// once, as its step is under way. Text of another form gives no part.
+struct AnswerHook {
+  std::size_t step = 0;
+  More what = More::Wrong;
+};
+[[nodiscard]] std::vector<AnswerHook> parse_answer_hook(std::string_view text);
+
+// A package's list of steps (en-gal's read_steps) as the panel's tasks: each step's text says where, what to do, what
+// should happen and about how long it takes.
+[[nodiscard]] std::vector<Task> steps_tasks(const en::gal::job::StepsFile& file);
+
+}  // namespace en::launcher

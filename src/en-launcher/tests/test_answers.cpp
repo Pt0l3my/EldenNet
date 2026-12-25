@@ -1,0 +1,221 @@
+// The tester's answers and a package's list of steps (answers.hpp).
+#include <doctest.h>
+
+#include <nlohmann/json.hpp>
+#include <string>
+
+#include "en/launcher/answers.hpp"
+#include "en/launcher/notes.hpp"
+#include "en/proto/watch.hpp"
+
+using namespace en::launcher;
+namespace w = en::proto::watch;
+
+namespace {
+
+constexpr const char* kList =
+    "schema = 1\n"
+    "id = \"play-9\"\n"
+    "what = \"talk of the same thing twice\"\n"
+    "[[step]]\n"
+    "title = \"Ask the smith about his work\"\n"
+    "where = \"the great hall, beside the fire\"\n"
+    "do = \"Ask him twice, a minute apart.\"\n"
+    "should = \"He does not say the same again.\"\n"
+    "minutes = 2\n"
+    "[[step]]\n"
+    "title = \"Wait beside him\"\n"
+    "wait = 30\n"
+    "[[step]]\n"
+    "title = \"Leave\"\n"
+    "do = \"Walk away.\"\n"
+    "button = \"I left\"\n"
+    "minutes = 1\n";
+
+en::gal::job::StepsFile list_of(const char* text) {
+  auto r = en::gal::job::read_steps(text);
+  REQUIRE(r);
+  return std::move(*r);
+}
+
+}  // namespace
+
+TEST_CASE("answers: a package's steps become the panel's: where, what to do, what should happen, how long") {
+  const std::vector<Task> tasks = steps_tasks(list_of(kList));
+  REQUIRE(tasks.size() == 4);
+  CHECK(tasks[0].kind == TaskKind::Do);
+  CHECK(tasks[0].mark);
+  CHECK(tasks[0].button == "As expected");
+  CHECK(tasks[0].detail ==
+        "Where: the great hall, beside the fire\nAsk him twice, a minute apart.\n"
+        "What should happen: He does not say the same again.\nAbout 2 minutes.");
+  CHECK(tasks[1].kind == TaskKind::Wait);
+  CHECK(tasks[1].seconds == 30);
+  CHECK_FALSE(tasks[1].mark);
+  CHECK(tasks[1].detail.empty());
+  CHECK(tasks[2].button == "I left");
+  CHECK(tasks[2].detail == "Walk away.\nAbout 1 minute.");
+  CHECK(tasks[3].kind == TaskKind::End);
+  CHECK(tasks[3].title == "That was all");
+  const auto own = steps_tasks(list_of((std::string(kList) + "[end]\ntitle = \"Quit\"\ndetail = \"Send the logs.\"\n").c_str()));
+  CHECK(own[3].title == "Quit");
+  CHECK(own[3].detail == "Send the logs.");
+}
+
+TEST_CASE("answers: each step ends with the tester's word, and the panel shows one step's text at a time") {
+  TaskList list(steps_tasks(list_of(kList)));
+  list.start(0);
+  auto rows = list.rows(1000);
+  CHECK(panel_title(rows) == "EldenNet: step 1 of 4");
+  CHECK(row_text(rows[0]).rfind("Where: ", 0) == 0);
+  CHECK(row_text(rows[2]).empty());  // a later step has its title alone
+  MoreKeys keys;
+  CHECK(more_buttons(keys, rows).empty());  // a run that takes no answers has none of the small buttons
+  keys.answers = keys.wrong_key = keys.skip_key = true;
+  auto more = more_buttons(keys, rows);
+  REQUIRE(more.size() == 2);
+  CHECK(more[0].text == "Went wrong (F10)");
+  CHECK(more[1].text == "Skip (F8)");
+  keys.skip_key = false;  // another program has the key: the click is left
+  keys.picture = keys.picture_key = true;
+  more = more_buttons(keys, rows);
+  REQUIRE(more.size() == 3);
+  CHECK(more[1].text == "Skip");
+  CHECK(more[2].text == "Picture (F9)");
+
+  CHECK(list.confirm(61'500, Answer::Wrong).changed);
+  rows = list.rows(62'000);
+  CHECK(rows[0].answer == Answer::Wrong);
+  CHECK(row_text(rows[0]) == "Went wrong.");
+  more = more_buttons(keys, rows);  // a wait is nobody's to answer; a picture always is
+  REQUIRE(more.size() == 1);
+  CHECK(more[0].what == More::Picture);
+  CHECK_FALSE(list.confirm(62'000, Answer::Skipped).changed);
+  CHECK(list.tick(91'500).changed);
+  CHECK(list.confirm(92'000, Answer::Skipped).changed);
+  rows = list.rows(93'000);
+  CHECK(rows[1].answer == Answer::None);
+  CHECK(row_text(rows[1]).empty());
+  CHECK(row_text(rows[2]) == "Skipped.");
+  CHECK(panel_title(rows) == "EldenNet: step 4 of 4");
+  CHECK(list.end(94'000).changed);
+  CHECK(panel_title(list.rows(94'000)) == "EldenNet: every step is done");
+  CHECK(panel_title({}) == "EldenNet: the steps");
+}
+
+TEST_CASE("answers: what the round gathered stands beside the tester's word; a skipped step is not asked about") {
+  TaskList list({{TaskKind::Do, "A", "a", 0, true, "Done"},
+                 {TaskKind::Do, "B", "b", 0, true, "Done"},
+                 {TaskKind::Do, "C", "c", 0, true, "Done"}});
+  list.start(0);
+  CHECK(list.confirm(1000, Answer::Wrong).mark);
+  CHECK(list.confirm(2000, Answer::Skipped).mark);  // the round counts its marks: a skipped step leaves its own
+  CHECK(list.confirm(3000).mark);
+  std::uint32_t word = w::with_gathered(0, 1, w::kNotGathered);
+  word = w::with_gathered(word, 2, w::kNotGathered);
+  word = w::with_gathered(word, 3, w::kGathered);
+  list.set_gathered(word);
+  const auto rows = list.rows(4000);
+  CHECK(row_text(rows[0]) == "Went wrong. Not gathered.");
+  CHECK(row_text(rows[1]) == "Skipped.");
+  CHECK(row_text(rows[2]) == "Got it.");
+  CHECK(rows[2].answer == Answer::AsExpected);
+  CHECK(gathered_footer(rows).rfind("Task 1 was not gathered", 0) == 0);
+
+  NoteBook book;
+  CHECK(book.judged(rows));
+  CHECK(book.waiting() == 1);
+  CHECK(book.asking() == 1);
+  // Written about as it went wrong, before the round judged it: never asked about again.
+  NoteBook told;
+  Note note;
+  note.during = note.about = 1;
+  note.words = "he was not there";
+  CHECK(told.keep(note));
+  CHECK_FALSE(told.judged(rows));
+  CHECK(told.waiting() == 0);
+  CHECK(note_heading(3, true).rfind("Step 3 went wrong. ", 0) == 0);
+}
+
+TEST_CASE("answers: the file's lines are one JSON object each, in the order the steps ended") {
+  TaskList list(steps_tasks(list_of(kList)));
+  list.start(0);
+  (void)list.confirm(5'400, Answer::Wrong);
+  const auto rows = list.rows(6000);
+  const std::string text = answers_begin_line("play-9", 4, 12) + answer_line(rows[0], 1, 4, "key", 5412) +
+                           answers_end_line(1, 4, true, 6012);
+  std::vector<nlohmann::json> lines;
+  for (std::size_t at = 0; at < text.size();) {
+    const std::size_t end = text.find('\n', at);
+    REQUIRE(end != std::string::npos);
+    lines.push_back(nlohmann::json::parse(text.substr(at, end - at)));
+    at = end + 1;
+  }
+  REQUIRE(lines.size() == 3);
+  CHECK(lines[0] == nlohmann::json{{"schema", 1}, {"list", "play-9"}, {"steps", 4}, {"t", 12}});
+  CHECK(lines[1] == nlohmann::json{{"step", 1}, {"of", 4}, {"title", "Ask the smith about his work"},
+                                   {"answer", "wrong"}, {"by", "key"}, {"t", 5412}, {"took_s", 5}});
+  CHECK(lines[2] == nlohmann::json{{"end", "crash"}, {"done", 1}, {"of", 4}, {"t", 6012}});
+}
+
+TEST_CASE("answers: a list left with steps to do goes on where its last start stood") {
+  const auto file = list_of(kList);
+  const auto run = [&](const ListStart& start, const std::vector<Answer>& said) {
+    TaskList list(steps_tasks(file));
+    list.go_on(start.before);
+    list.start(0);
+    std::string text = answers_begin_line("play-9", list.size(), 1, start);
+    for (const Answer a : said) {
+      const std::size_t at = list.current();
+      if (list.rows(100)[at].kind == TaskKind::Wait) {
+        REQUIRE(list.tick(40'000).changed);
+      } else {
+        REQUIRE(list.confirm(200, a).changed);
+      }
+      text += answer_line(list.rows(300)[at], at + 1, list.size(), "key", 300);
+    }
+    return text;
+  };
+  const std::vector<Answer> none, first{Answer::Wrong}, two{Answer::Wrong, Answer::None};
+  const std::string one = run({"sum", {}}, {Answer::Wrong});
+  CHECK(answers_so_far(one, "sum", 3) == first);
+  CHECK(answers_so_far(one + answers_end_line(1, 4, true, 9), "sum", 3) == first);
+  CHECK(answers_so_far(one + "{\"step\":2,\"of\":4,\"ti", "sum", 3) == first);  // cut short by the crash
+  CHECK(answers_so_far(one, "other", 3) == none);                                  // the list was changed since
+  // A start that goes on carries what came before it, so the one after needs the last file alone.
+  const std::string next = run({"sum", first}, {Answer::None});
+  CHECK(nlohmann::json::parse(next.substr(0, next.find('\n')))["before"] == nlohmann::json{"wrong"});
+  CHECK(answers_so_far(next, "sum", 3) == two);
+  CHECK(answers_so_far(run({"sum", two}, {}), "sum", 3) == two);
+  CHECK(answers_so_far(run({"sum", two}, {Answer::Skipped}), "sum", 3) == none);  // all done: from the first again
+  for (const char* bad : {"", "\n", "[]", "{}", "{\"sum\":1}", "{\"sum\":\"sum\"}", "{\"sum\":\"sum\",\"before\":[3]}",
+                          "{\"sum\":\"sum\",\"before\":[\"no\"]}"}) {
+    CAPTURE(bad);
+    CHECK(answers_so_far(bad, "sum", 3) == none);
+  }
+  CHECK(answers_so_far(one + "{\"step\":3,\"answer\":\"expected\"}\n", "sum", 3) == first);  // no step is jumped over
+  // The panel of the start that goes on: the earlier steps stand done, with no time of theirs.
+  TaskList list(steps_tasks(file));
+  list.go_on(two);
+  list.start(0);
+  const auto rows = list.rows(500);
+  CHECK(panel_title(rows) == "EldenNet: step 3 of 4");
+  CHECK(row_text(rows[0]) == "Went wrong.");
+  CHECK(timer_text(rows[0]).empty());
+  CHECK(list.confirm(5000).changed);
+  CHECK(timer_text(list.rows(6000)[2]) == "0:05");
+}
+
+TEST_CASE("answers: the tests' hand takes its own form and nothing else") {
+  const auto h = parse_answer_hook("2=wrong|3=skip|12=picture");
+  REQUIRE(h.size() == 3);
+  CHECK(h[0].step == 2);
+  CHECK(h[0].what == More::Wrong);
+  CHECK(h[1].what == More::Skip);
+  CHECK(h[2].step == 12);
+  CHECK(h[2].what == More::Picture);
+  for (const char* bad : {"", "2", "=wrong", "0=wrong", "x=skip", "123=skip", "2=other", "2=wrong|3"}) {
+    CAPTURE(bad);
+    CHECK(parse_answer_hook(bad).empty());
+  }
+}

@@ -16,6 +16,7 @@
 #include <string_view>
 #include <vector>
 
+#include "en/launcher/answers.hpp"
 #include "en/launcher/config.hpp"
 #include "en/launcher/notes.hpp"
 #include "en/launcher/options.hpp"
@@ -222,10 +223,12 @@ class WatchBlock {
 };
 
 // The tester's panel (panel.cpp): a window of the launcher's own that lists a round's tasks, on top of the game's
-// window, never taking the keyboard. A click on its button posts kPanelConfirm to the thread that made it, a click on
-// its line about notes kPanelNote.
+// window, never taking the keyboard: every step's title with its tick, and the text of the one under way alone. A
+// click on its button posts kPanelConfirm to the thread that made it, a click on its line about notes kPanelNote, and
+// one on a small button kPanelMore with which it was (answers.hpp's More).
 inline constexpr UINT kPanelConfirm = WM_APP + 0x45;
 inline constexpr UINT kPanelNote = WM_APP + 0x46;
+inline constexpr UINT kPanelMore = WM_APP + 0x47;
 [[nodiscard]] HFONT panel_font(int points, int dpi, bool bold);  // the panel's and the note box's
 class TaskPanel {
  public:
@@ -240,9 +243,10 @@ class TaskPanel {
   [[nodiscard]] bool is_open() const noexcept { return hwnd_ != nullptr; }
   [[nodiscard]] HWND window() const noexcept { return hwnd_; }
   // What it shows: painted again only when it changes. `key_works`: the Pause key confirms (else only the click).
-  // `note`: the line about notes, or nothing where no note can be written; `asks`: it is a question.
+  // `note`: the line about notes, or nothing where no note can be written; `asks`: it is a question. `more`: the
+  // small buttons under the panel's own.
   void show(const std::vector<TaskRow>& rows, std::string_view footer, bool key_works, std::string_view note = {},
-            bool asks = false);
+            bool asks = false, const std::vector<MoreButton>& more = {});
   void close();
 
   // For the window's own procedure.
@@ -250,6 +254,7 @@ class TaskPanel {
   [[nodiscard]] int header_height() const noexcept;
   [[nodiscard]] bool in_button(int x, int y) const noexcept;
   [[nodiscard]] bool in_note(int x, int y) const noexcept;
+  [[nodiscard]] std::optional<More> in_more(int x, int y) const noexcept;
 
  private:
   int layout(HDC measure, HDC draw);
@@ -266,6 +271,8 @@ class TaskPanel {
   std::wstring note_;
   bool asks_ = false;
   RECT note_at_{0, 0, 0, 0};
+  std::vector<MoreButton> more_;
+  std::vector<RECT> more_at_;  // by its place in more_
 };
 
 #if defined(EN_LAUNCHER_SHOTS)
@@ -316,6 +323,13 @@ struct WatchPlan {
   std::uint32_t read_pace_ms = 0;  // --read-pace-ms: each paced task so much longer
   std::uint32_t read_plan = 0;    // --read-plan: which of the read round's task lists (watch.hpp's kPlan*)
   const gal::job::JobFile* job = nullptr;  // --read-job: the job whose steps the panel shows (plan kPlanJobFile)
+  // --steps: a package's list of steps, which the panel shows beside a start as a player's (answers.hpp).
+  const gal::job::StepsFile* steps = nullptr;
+  std::uint32_t steps_pace_s = 0;  // --steps-pace-s: the tests' pace for them; 0 none
+  ListStart steps_start;           // the list's sum, and what an earlier start of it had answered
+  // Where the tester's answers go, a line as each step ends (kAnswersFile): the job's folder, to which each run adds,
+  // or the start's own of a list of steps.
+  std::optional<fs::path> answers_file;
   proto::watch::Spike spike = proto::watch::Spike::None;
   // A run with a folder of its own (spikes.hpp): the folder, where the launcher says whether the panel was shown. An S0
   // run (s0.hpp): eldennet.dll's report of it there, the S0 kind's tasks for this run of the launcher's runs; a run of
@@ -330,6 +344,7 @@ struct WatchPlan {
   // The foes watch's pictures (plan 19; shots.hpp): the folder they go to. Set only by a launcher that holds the
   // capture (EN_LAUNCHER_SHOTS: the probe option's tree); without it no picture is taken.
   std::optional<fs::path> shots_dir;
+  std::string shots_where;  // the same folder, from EldenNet's own on, for the tester to find
   std::optional<RemoveAfter> remove_appid;  // Window: remove our appid file once the window shows
   std::optional<AppidRecord> appid;
   std::uint32_t appid_value = 0;
