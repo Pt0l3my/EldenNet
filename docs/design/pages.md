@@ -1156,7 +1156,7 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
 - *Since 2026-12-25 (O258; WHY§1904):* Pack all logs (`logs.pack`), before that button: every log of EldenNet, its
   launcher and GraceUI with the crash records, in one `.7z` named by the build's label, the day and the time
   (`EldenNet-logs-0.1.0-prealpha.8-2026-12-25-051500.7z`). In the browser of this PC it is saved as any download, from
-  memory, with GraceUI 0.2.171 (its D464); from the menu in the game, which can save nothing, it stands in the logs'
+  memory, with GraceUI 0.2.171 (its D464), with the game running or closed; from the menu in the game, which can save nothing, it stands in the logs'
   folder, which opens. It holds no recording, no memory and no setting. "What the logs hold" says before the press that
   requests.log and replies.log hold what was said, that no key is in any, and which two files say none of it. Both
   buttons are refused from another device.

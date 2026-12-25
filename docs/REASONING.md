@@ -1873,6 +1873,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
 | 1903 | 2026-12-25 | The log says whether the words over a head moved | METHOD | `#overlay` `#testing` `#log` |
 | 1904 | 2026-12-25 | The logs' archive is written by EldenNet itself, and the browser gets it from memory | FACT, DECIDED | `#logs` `#graceui` `#licences` |
+| 1905 | 2026-12-25 | Every stop of every page is within reach of a pad; the check for it is not yet safe to run each time | FACT, METHOD | `#graceui` `#pages` `#tests` |
 
 ## Entries
 
@@ -26281,3 +26282,18 @@ ARCH §8.4
 - (FACT) GraceUI had no way to give a page a file before 0.2.171 (its D464). There the archive is made in memory and
   handed over with the answer, so nothing of what was said is written a second time on the PC. The menu in the game can
   save nothing: there it stands in the logs' folder, one at a time, and a forget takes it.
+- Later (2026-12-25, GraceUI 0.2.171, METHOD): built. The stand-in game's cases download it as the page does, with the game
+  running and with it closed, read it back and hold every file against the one on the disk, and press the menu's button
+  too. An archive past GraceUI's 64 MiB for one file goes to the folder instead, and the answer says so.
+
+### 1905. Every stop of every page is within reach of a pad; the check for it is not yet safe to run each time
+
+`2026-12-25` · FACT, METHOD · `#graceui` `#pages` `#tests` · refs: S16.2.a, WHY§1904
+
+- (FACT) GraceUI's `grace-dev --reach` (0.2.170) walks a space's pages with the directions and Enter alone. Over our six
+  fixture states, on a full HD screen and on the Steam Deck's, at the menu's own size and its largest, it finds no stop
+  out of reach: 404 to 571 stops a state.
+- (FACT) Once in about 40 runs it ended in `std::bad_alloc`. Valgrind names the cause: the walk copies its view, and the
+  copy's stops still point into the pages of the view it was copied from, which is gone. The game copies no view, so the
+  menu is not touched. Told to GraceUI on the same day.
+- (METHOD) So it is run by hand for now, and joins the pages' own tests with the GraceUI that mends it.

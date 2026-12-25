@@ -3507,12 +3507,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     their loaded model; Try every job, a line each; the player's own servers before a paid service; and a server that
     refuses a title is given a name by itself.
     Later (2026-12-25): the owner's play.6 ran on four providers of their own, one a job, and every job answered.
-- e All logs of a session in one download from System › Logs, as a `.7z` [active]
+- e All logs of a session in one download from System › Logs, as a `.7z` [done]
   - refs: O258, PAGES§4.6.7, WHY§1904
   - gives: the owner's wish of 2026-12-25. GraceUI's server hands the browser a file of a mod's, on this PC only; EldenNet
     writes the archive. The page says first that requests and replies hold what was said, and that no key is in it.
-    Built 2026-12-25: the archive, beside the logs with its folder opened. The browser's download comes with GraceUI
-    0.2.171.
+    Built 2026-12-25: with GraceUI 0.2.171 the browser saves the archive as a download, with the game running or closed,
+    and nothing of it is written on the PC; the menu in the game puts it beside the logs and opens their folder.
 - f The date and the time on every row of every log [done]
   - refs: O259
   - gives: the owner's wish of 2026-12-25, in the package 0.1.0-play.7. graceui.log gets the date with GraceUI 0.2.171.
