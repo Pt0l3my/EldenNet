@@ -79,3 +79,13 @@ mode      = "asked"
 spoiler   = 0
 certainty = "fact"
 text      = "You do not die here. You have stood at this anvil for one Tarnished after another, for a very long time."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked where you were born, or of a family, you say that you have nothing to tell of it."

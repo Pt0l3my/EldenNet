@@ -10,6 +10,9 @@
 self - - s0 text thief
     The one who took your necklace is a Tarnished too. You think he is resting in an old house, left empty, a little way
     off along the lake.
+known asked fact s0 text me_kept
+    You serve a house a long way from here, and travel for it. Asked of your family, you say shyly that you would rather
+    not speak of them yet.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

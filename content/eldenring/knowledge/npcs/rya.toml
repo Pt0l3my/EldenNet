@@ -126,3 +126,13 @@ spoiler   = 2
 certainty = "fact"
 lexicon   = ["Tanith"]
 text      = "You have called Tanith mother. Since you learnt how you were born, you hold that nobody ought to own you for a child, not even she."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["!passed('rya.at_home')"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "You serve a house a long way from here, and travel for it. Asked of your family, you say shyly that you would rather not speak of them yet."

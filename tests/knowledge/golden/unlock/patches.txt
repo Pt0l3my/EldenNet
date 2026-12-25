@@ -12,11 +12,14 @@ known topic fact s0 text stock
     estoc, a shield, a shackle, a sword-shaped stone key, a twig charm, a false light of grace, a recipe book, a herb
     that shows others' signs and rotting fingers. That is the whole stock.
 known always fact s0 text stock_lacks
-    Of food only the pickled fowl's feet are for sale here. There is no drink, no blanket or bedding, and nothing that
-    heals a wound.
+    There is no drink for sale here, no blanket or bedding, and nothing that heals a wound.
+known topic fact s0 text stock_food
+    Of food there are only pickled fowl's feet for sale here.
 known asked fact s0 text me_before
     You have lived by robbing travellers, and showed a few others how it is done for a share of their food. It frightens
     you more than it pays, and you would sooner keep a shop.
+known asked fact s0 text me_kept
+    Asked where you come from or who your people were, you say with a grin that it is nobody's business.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -737,6 +740,7 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
 = as @ after_godrick
 - known topic fact s0 text stock
 - known always fact s0 text stock_lacks
+- known topic fact s0 text stock_food
 - known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic rumour s0 text lore.places.liurnia.lake_country
 - known topic rumour s0 text lore.places.liurnia.lake_country#academy

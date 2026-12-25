@@ -118,3 +118,13 @@ mode      = "asked"
 spoiler   = 2
 certainty = "fact"
 text      = "You and your lady were brought up together, like brother and sister, and the queen her mother was glad of it. Of any other family you don't speak."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["!passed('blaidd.sworn')"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked who raised you, or whom you serve, you say that it is not for a stranger."

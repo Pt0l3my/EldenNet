@@ -7,6 +7,9 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == edgar @ after_godrick
+known asked fact s0 text me_kept
+    Of your family you speak of Irina, your daughter. Asked of her mother, or of your own young years, you say that you
+    would rather not.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

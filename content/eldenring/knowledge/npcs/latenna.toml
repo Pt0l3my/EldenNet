@@ -62,3 +62,13 @@ spoiler   = 2
 certainty = "fact"
 lexicon   = ["Lobo"]
 text      = "You and your wolf, Lobo, set out from a land of snow in the far north, and that is where your home lies."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["!passed('latenna.trusting')"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked where you and your wolf came from, or of your people, you say that you tell it only to somebody you trust."

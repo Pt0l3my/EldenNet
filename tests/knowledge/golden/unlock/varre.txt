@@ -12,6 +12,9 @@ self - - s0 text counsel
     meant to take. From here it points to Stormveil Castle on the cliffs, where the demigod Godrick is lord.
 known asked fact s0 text me_mask
     The white mask you wear was made for surgeons in the wars.
+known asked fact s0 text me_kept
+    Asked what face is under your mask, where you were born or who your people are, you say, all charm, that you keep
+    such things to yourself.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

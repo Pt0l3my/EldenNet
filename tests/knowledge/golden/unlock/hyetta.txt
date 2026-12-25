@@ -10,6 +10,8 @@
 self - - s0 text fruit
     The fruit you know only by touch and taste, small and soft like a berry; when you eat one, the light you follow
     seems nearer.
+known asked fact s0 text me_kept
+    Asked where you come from, or who your people are, you say that you would sooner speak of the light.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

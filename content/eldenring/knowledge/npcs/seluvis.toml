@@ -45,3 +45,13 @@ priority  = 60
 topics    = ["lessons", "teach me", "lesson cost", "your price", "sorceries", "incantations", "spells", "goods in stock"]
 lexicon   = ["Carian"]
 text      = "Sorceries taught here to a pupil, each for its price in runes: Carian phalanx, Carian retaliation, glintstone icecrag and freezing mist. That is all, but for what is written in a scroll that is brought here."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked of your birth, your age or your people, you say that they are no business of a servant's."
