@@ -13,7 +13,7 @@ namespace en::launcher {
 
 struct BackupSpec {
   std::filesystem::path saves_root;    // %APPDATA%\EldenRing
-  std::filesystem::path backups_root;  // %APPDATA%\EldenNet\save-backups
+  std::filesystem::path backups_root;  // Game\EldenNet\user\save-backups
   std::vector<std::string> files;      // the save's file names, in each SteamID's folder
   std::size_t keep = 10;
   std::string stamp;  // YYYYMMDD-HHMMSS, local time, from the caller (no clock here)

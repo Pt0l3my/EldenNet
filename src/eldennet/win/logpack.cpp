@@ -1,4 +1,4 @@
-// The logs of the last sessions as one file (System › Logs; O258): every log in %APPDATA%\EldenNet\logs, the crash
+// The logs of the last sessions as one file (System › Logs; O258): every log in Game\EldenNet\user\logs, the crash
 // watcher's records and GraceUI's own log, packed into one .7z by EldenNet's own writer (archive.hpp).
 //
 // - **Where it goes.** For a page in this PC's browser it is made in memory and handed over with the answer (GraceUI's

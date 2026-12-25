@@ -157,7 +157,7 @@ int run_foes_sheet(int argc, char** argv) {
               c.loose, c.more + unread, sheet.html.size());
   if (by_default) {
     std::printf("The run's pictures, each beside what it was taken for (it stays on your PC; do not pack it):\n"
-                "  %%APPDATA%%\\EldenNet\\probe\\%s%sfoes-sheet.html\n", job.c_str(), job.empty() ? "" : "\\");
+                "  Game\\EldenNet\\user\\probe\\%s%sfoes-sheet.html\n", job.c_str(), job.empty() ? "" : "\\");
   }
   return 0;
 }

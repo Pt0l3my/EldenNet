@@ -156,7 +156,7 @@ cmake --build build-cl
   renderer hung on Xvfb in GraceUI's harness.
 - Since v0.3 it also makes one invented account folder in the prefix's own `%APPDATA%\EldenRing` (a 17-digit name and a
   sparse save file of 10 × 0x280000 bytes, nothing in it), so that every case with a playthrough opens its file as a
-  player's game would (MEM §8.2); each case's playthrough files go to its own `%APPDATA%\EldenNet\saves`. The store's
+  player's game would (MEM §8.2); each case's playthrough files go to its own folder's `EldenNet\saves`. The store's
   cases (`launcher-eldennet-graceui-store*`, a probe build) name a folder of their own instead
   (`ELDENNET_TEST_SAVES`), with two invented accounts. A case may run later sessions in the same folder (`again`),
   each reading its own lines of the DLL's log: `-store-sessions` (the file found again, the first conversation in the
@@ -440,8 +440,8 @@ Its README has the start as built, the threads, the settings, the recorder and t
   F11 debug view; src/eldennet/README.md and src/en-overlay/README.md have what each does.
 - `ctest -R fakegame.launcher-eldennet` runs the DLL under Wine with the real launcher and the fake game: 15 cases, and
   with `EN_GRACEUI_DIR` eight more with GraceUI (counted on 2026-11-22; not timed since R1's eight cases, which were the
-  longest, went). Each installs the DLL in its own folder with gal/ beside it and gives it an %APPDATA% of its own
-  through `ELDENNET_APPDATA`, which the DLL takes in `%APPDATA%`'s place (development and tests).
+  longest, went). Each installs the DLL in its own folder with gal/ beside it and gives it a folder for the player's files
+  through `ELDENNET_APPDATA`, which the DLL takes in place of the `user` beside itself (development and tests).
 - `eldennet-engine lint --recording <file>` checks a recording (`*.ensnap.jsonl`), line by line.
 - Each DLL's version resource is configured from `src/eldennet/win/eldennet.rc.in`: ProductVersion is the build's
   label (`EN_VERSION_LABEL`, by default the project's version), and the probe build's carries SpecialBuild "probe"
@@ -474,12 +474,12 @@ python3 -I tools/spikepkg/build.py s0 --build build-cl-rel --out EldenNet-S0.zip
 The zip's one folder, `EldenNet-S0`, holds those four, gal/ (with `recipes.toml`, `ids.toml` and `builds.toml`, and
 no `patterns.toml`), one `.cmd` file for each run (`build.py`'s `S0_RUNS`: S0A-early, S0A-late, S0B, S0C-file,
 S0C-env, S0D, S0D-veh and S0D-crash, each the launcher with fixed options from the package's own folder, then
-`spike-report` over `%APPDATA%\EldenNet\spikes` and `recordings`, then a pause) and `README-SPIKES.txt`. Before it
+`spike-report` over the package's own `user\spikes` and `user\recordings`, then a pause) and `README-SPIKES.txt`. Before it
 leaves: `sha256sum -c SHA256SUMS`, the launcher's `--help` and `eldennet-engine.exe version` under Wine, the harness's
 `launcher-package-s0-*` with `--set pkg=<the unzipped folder>` (and `engine`, `leads`, `gallayout`): each run's
 options exactly as its `.cmd` file holds them, started from the package's folder with two runs in place of twenty or
 five, on the fake game's table lacking `game_state` as the owner's does today, and S0-B once on the whole table; then
-the package's own engine runs the `.cmd` file's `spike-report` line over the case's %APPDATA%; and the sweep.
+the package's own engine runs the `.cmd` file's `spike-report` line over the case's files; and the sweep.
 
 `build.py` refuses a tree that is not clang-cl and Release with its kind's label and `EN_PROBE` setting, a DLL of the
 wrong build, and a text file holding a path of this PC; the zip is the same for the same inputs. Before a package

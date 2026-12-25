@@ -33,10 +33,10 @@ T1 then runs, each state logged and written to the watch block for the launcher'
    the first while it gates.)
 2. **Gate**: the main module's mapped headers against `gal\builds.toml` beside the DLL (en-gal's `gate_image`).
 3. **Safety**: the anti-cheat check (ARCH §5.3: a module whose file name starts with `EasyAntiCheat`, or a parent
-   `start_protected_game.exe`); the log starts (`%APPDATA%\EldenNet\logs\eldennet.log`); the launcher's watch block is
+   `start_protected_game.exe`); the log starts (`Game\EldenNet\user\logs\eldennet.log`); the launcher's watch block is
    opened, or, under another loader, the watcher is started (`eldennet-launcher.exe --watch <pid>` beside the DLL,
    O71) and its block awaited for 3 s.
-4. **Settings**: `%APPDATA%\EldenNet\config\settings.toml` (below); `enabled = false` ends T1 (Off).
+4. **Settings**: `Game\EldenNet\user\config\settings.toml` (below); `enabled = false` ends T1 (Off).
 5. T6 (the core), T10 (the watcher) and T11 (the log writer) start.
 6. An unknown build or anti-cheat takes the **banner path**: WaitWindow, the crash filter, **ConnectB** (below; with
    anti-cheat GraceUI's own check puts it in the notice-only mode), the banner (L1), end.
@@ -261,7 +261,7 @@ After each wake, once T1 has published the connection:
   verdict=quick … first_token_ms=… tps=…`). en-llm's own log lines are not taken (a server's message could reach
   them).
 - **The first conversation** (`conversation.cpp`, `ai.cpp`, `overlay.cpp`; WHY§364, part C): T1, on the main path,
-  reads the overrides folder (`%APPDATA%\EldenNet\overrides\`, DESIGN §11.4: every `.toml`, `.md` and `.j2`, each
+  reads the overrides folder (`Game\EldenNet\user\overrides\`, DESIGN §11.4: every `.toml`, `.md` and `.j2`, each
   within its cap) and
   the realm, the game's; `ELDENNET_TEST_REALM=eval` in the environment is the tests' switch, which a probe build alone
   takes and the release DLL refuses (`realm asked=eval accepted=0`), so a test persona never resolves in a player's
@@ -383,12 +383,13 @@ as the launcher's `--appdata` does).
 
 ## A saved bug report
 
-A bug report saved in game (Tools › Bug report) is written by T11 to `%APPDATA%\EldenNet\reports\eldennet-report-<day>.txt`
+A bug report saved in game (Tools › Bug report) is written by T11 to
+`Game\EldenNet\user\reports\eldennet-report-<day>.txt`
 (`win/report.cpp`, `logger.cpp`), or under the next free name of the day, never over another.
 
 ## The recorder (ARCH §7.5, numbers only)
 
-With `debug.record_sessions = true`, T6 writes `%APPDATA%\EldenNet\recordings\<date>-<time>-<pid>-<n>.ensnap.jsonl`:
+With `debug.record_sessions = true`, T6 writes `Game\EldenNet\user\recordings\<date>-<time>-<pid>-<n>.ensnap.jsonl`:
 plain JSON Lines (no zstd yet: plan §1.3), rotated past 256 MB, flushed every second. Each line is one report of the kind
 `recording` through en-gal's closed-vocabulary writer on one line: `{"report":"recording","schema":1,"t":<mono ms>,
 "k":"header"|"snap"|"life"|"banner"|"change"|"cmd"|"mark",...}`. `eldennet-engine lint --recording` checks a file, and
@@ -446,7 +447,7 @@ On T1, after Connect and `settle_s` seconds:
    by VirtualQuery; only then is it copied, by ReadProcessMemory on our own process. So a search raises no exception
    in the game and lifts no guard page, whatever a pointer holds (`search_refused` counts what it left alone); the
    trial reads as v1 will.
-4. **Two files in `%APPDATA%\EldenNet\probe`**, every 2 s: `lodestar-found.json` (kind `lodestar`, schema 2: the
+4. **Two files in `Game\EldenNet\user\probe`**, every 2 s: `lodestar-found.json` (kind `lodestar`, schema 2: the
    finder's numbers, `instances` and `trial`), and, when the names change, `lodestar-table.toml` (`draft_table`: the
    build's table as leads, each entry checked against the image; its `tool_sha256` is zeros, which the review
    replaces with the package's own digest of the DLL).

@@ -1,5 +1,5 @@
 // The store in the DLL (dll.hpp; ARCH §1.2's T9, §1.3's C8; MEM §8.2, §8.6): T9 started by T6 on
-// %APPDATA%\EldenNet\saves, the account looked for, the core's requests sent through the spill ring, and T9's answers
+// Game\EldenNet\user\saves, the account looked for, the core's requests sent through the spill ring, and T9's answers
 // handed back to the core in order, each logged as words and numbers.
 //
 // - The account (MEM §8.2, en_shell's steamid.hpp): the 17-digit folders of the game's own %APPDATA%\EldenRing\ (the

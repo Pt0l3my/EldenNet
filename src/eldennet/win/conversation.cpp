@@ -3,7 +3,7 @@
 // en-llm's handle (ai.cpp), its cancels, its commits and its endings, in the log as words and numbers only.
 //
 // - The content: the shipped index and records are built into en-core (builtin_content), and the player's overrides
-//   folder, %APPDATA%\EldenNet\overrides\ (DESIGN §11.4: the same paths, each file there replacing the shipped one
+//   folder, Game\EldenNet\user\overrides\ (DESIGN §11.4: the same paths, each file there replacing the shipped one
 //   whole), is read by T1 on the main path, every .toml, .md and .j2 in it (records, indexes, prompts), each within
 //   its cap. T6 loads them at its next wake. The content's warnings (en-core's, once it keeps them: a player's file past
 //   a cap, and others) are logged by count and shown once as a notice that names the file, the key and the line, never

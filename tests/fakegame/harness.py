@@ -5486,7 +5486,7 @@ case("launcher-eldennet-graceui-callout", LGAME + ["--dll", "{eldennetdll}", "--
 # ---- The store in the DLL (v0.3; MEM §8.2, §8.6, §9.1; ARCH §1.2's T9) -----------------------------------------------
 # The talk case's conversation, with a folder of the case's own standing for %APPDATA%\EldenRing (ELDENNET_TEST_SAVES,
 # a probe build's switch): two invented account folders, the newer save's chosen (MEM §8.2), its playthrough file made
-# under the case's %APPDATA%\EldenNet\saves\<SteamID64>\, the conversation's rows in it, and nothing of the account,
+# under the case's EldenNet\saves\<SteamID64>\, the conversation's rows in it, and nothing of the account,
 # the file or the chat in the log. The prefix's own account folder (setup's) is not read.
 STORE_ACCOUNTS = ("76561190000000021", "76561190000000022")  # invented: the older save's, the newer's
 STORE_PLAY_S = 3600  # the save's play time when it loads: an hour in
@@ -5522,7 +5522,7 @@ def install_store(scripted):
 
 
 def store_files(r, account=STORE_ACCOUNTS[1]):
-    """The playthrough files (MEM §8.1) under an account's folder of the case's %APPDATA%\\EldenNet\\saves."""
+    """The playthrough files (MEM §8.1) under an account's folder of the case's folder, EldenNet\\saves."""
     folder = os.path.join(r.paths["appdata"], "EldenNet", "saves", account)
     if not os.path.isdir(folder):
         return []
@@ -9924,7 +9924,7 @@ case("launcher-package-spikes-other-graceui",
 # run's options exactly as its .cmd file holds them (checked against the file) and the tests' own (no dialogs, the
 # case's %APPDATA%, the fake game, no Steam check, the tasks' pace, and two runs where the file asks for twenty or
 # five). Then the package's own eldennet-engine.exe runs spike-report as the .cmd file's next line does, over the case's
-# %APPDATA% in place of the owner's (and --need 2 for the two runs), and its report must lint and say what the run
+# folder in place of the package's `user` (and --need 2 for the two runs), and its report must lint and say what the run
 # allows: S0-A's table checked, S0-B and S0-C waiting for the layout, S0-D's forced faults caught, every crash recorded.
 PKG_S0_RUNS = {
     "S0A-early": ("s0a", "s0a", ["--console", "--spike", "s0a", "--runs", "20", "--inject-at", "suspended"]),
@@ -9936,8 +9936,8 @@ PKG_S0_RUNS = {
     "S0D-veh": ("s0d", "s0d", ["--console", "--spike", "s0d", "--also", "vehprobe.dll"]),
     "S0D-crash": ("s0d-crash", "s0d", ["--console", "--spike", "s0d-crash", "--runs", "5"]),
 }
-PKG_S0_REPORT = ('eldennet-engine.exe spike-report %s --spikes "%%APPDATA%%\\EldenNet\\spikes" --recordings '
-                 '"%%APPDATA%%\\EldenNet\\recordings" --out "%%APPDATA%%\\EldenNet\\spikes\\report-%s.json"')
+PKG_S0_REPORT = ("eldennet-engine.exe spike-report %s --spikes user\\spikes --recordings user\\recordings "
+                 "--out user\\spikes\\report-%s.json")
 
 
 def install_s0_package(drop):
@@ -9982,7 +9982,7 @@ def check_s0_pkg(run, missing):
             failures += any_line(r, "VEHPROBE", "installed", mode="pass")
             seen = [e for e in r.events("VEHPROBE", "saw") if e.get("code") == "0xC0000005"]
             need(len(seen) >= 20, "vehprobe saw %d of the trial's faults" % len(seen), failures)
-        # The .cmd file's next line, with the package's own engine, over the case's %APPDATA%.
+        # The .cmd file's next line, with the package's own engine, over the case's own folder in place of `user`.
         en = os.path.join(r.paths["appdata"], "EldenNet")
         out = os.path.join(en, "spikes", "report-%s.json" % report_spike)
         argv = [os.path.join(r.paths["pkgdir"], "eldennet-engine.exe"), "spike-report", report_spike, "--spikes",

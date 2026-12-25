@@ -1,8 +1,8 @@
 #pragma once
 // The settings EldenNet's first in-game build reads (ARCH §11.5, as far as v0.1 goes): settings.toml in
-// %APPDATA%\EldenNet\config, read once on T1 in the Settings state (ARCH §3.2). Strict: a key no schema defines, a value of the wrong
-// type or out of its range refuses the whole file, and the defaults are used, with the problems for the log (never a
-// value of the file). `features` and `range` (ARCH §11.5's keys and bounds, en-core's behaviour.hpp) are read since the
+// Game\EldenNet\user\config, read once on T1 in the Settings state (ARCH §3.2). Strict: a key no schema defines, a value
+// of the wrong type or out of its range refuses the whole file, and the defaults are used, with the problems for the log
+// (never a value of the file). `features` and `range` (ARCH §11.5's keys and bounds, en-core's behaviour.hpp) are read since the
 // first conversation's polish and handed to the core (WHY§476), and since v0.4 `pacing`, `reactions`, `autonomy`,
 // `pools`, `knowledge`, `safety` and `allow."<kind|type|slot>"` too, each within the core's bounds; the tables ARCH
 // §11.5 defines for later increments (ui, budget, hotkeys, augur) are accepted as tables and not read yet. Two tables

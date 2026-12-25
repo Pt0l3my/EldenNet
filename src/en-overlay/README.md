@@ -519,7 +519,7 @@ views: a preview, with Copy and Save (GraceUI D263). Two sections:
   After that `report_never` looks at every field that is in for a Steam account's number, a path, an address or a key,
   EldenNet's own words among them: it is there for a mistake of ours, and it refuses, never mends. GraceUI copies in both
   views and downloads in the browser, without a word to EldenNet. In game its Save sends `report.save` (sensitive: never
-  from a paired device): the DLL's log thread writes `%APPDATA%\EldenNet\reports\<file>`, or `-2`, `-3` beside others of
+  from a paired device): the DLL's log thread writes `Game\EldenNet\user\reports\<file>`, or `-2`, `-3` beside others of
   the day, never over one, and the answer's `detail` names the file (`Space::report_saved`).
 
 ## The session's model calls, Home and Pause AI (`home`; PAGES §4.6.1, §4.6.2; S11.4.a; O239)

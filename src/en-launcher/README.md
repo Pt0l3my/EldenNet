@@ -36,25 +36,46 @@ development and tests:
   --appid-method file|env  --remove-after window|exit|never
   --console  --read  --spike s0a|s0b|s0c|s0d|s0d-crash|s0e|s0e_alone|s4 [--runs N] [--run-timeout S]
   [--spike-pace-s S]
-  --no-dialogs [--yes]  --no-steam-check  --gal DIR  --steam DIR  --appdata DIR
+  --no-dialogs [--yes]  --no-steam-check  --gal DIR  --steam DIR  --appdata DIR  --roaming DIR
 ```
 
 `--help` prints the list. Arguments that are no option (Proton's forwarded `%command%`, ARCH §4.9) are set aside and
 counted; everything after `--` goes to the game (the tests' fake game takes its options so). Exit codes: 0 done (the
 game started and ended, whatever its own exit), 1 a spike's runs did not all pass its rule, 2 a usage error, 3 nothing
-could be done (no AppData folder, nothing to watch), and 11 to 21 the errors E01 to E11 (10 + the error's number);
+could be done (nothing to watch), and above 10 the errors that end it (10 + the error's number: 11 is E01, 25 E15);
 E12, GraceUI's pre-flight, is told and never ends the launcher.
 
 The development options are built into every launcher and listed apart: they change nothing unless given. `--also`
 loads a DLL that is not ours (a stand-in for another mod, such as the tests' `vehprobe.dll`), before EldenNet's.
 
+## Where it lies (O269, proposal 0019; `place.hpp`)
+
+The target `eldennet-launcher` ships as `EldenNet.exe`, in the game's own `Game` folder; everything else of ours is in
+`Game\EldenNet`, the player's files in its `user\`, and GraceUI in `Game\GraceUI`. So a player's start (no `--game`,
+`--steam` or `--appdata`, no round of its own) finds the game beside itself and nowhere else:
+
+- **E15**: it doesn't lie in the game's folder. The text names the folder to unpack into where it can tell (one below or
+  one above, or the one Steam names), and nothing is written.
+- **E16**: Windows doesn't let it write in `Game\EldenNet\user`.
+- **E17**, a question asked once: move the files that a version before 0.1.0-prealpha.12 kept in `%APPDATA%\EldenNet`?
+  They are copied into `user.moving`, each checked by its BLAKE3, that folder is renamed to `user`, and only then is the
+  old one removed; the keys' file gets its access list again. **E18** when it can't be done: nothing has changed.
+- Both programs load Windows' libraries from Windows' own folder alone (`/DEPENDENTLOADFLAG:0x800` and
+  `SetDefaultDllDirectories`), since the game's folder is where other mods put DLLs under those names. The packer refuses
+  a program without it.
+
+A development build runs from its build folder with the game's files beside it, as before; `--appdata DIR` puts the
+player's files into `DIR\EldenNet`, and `--roaming DIR` stands for `%APPDATA%` where only the game's saves and our former
+files are looked for (the tests' installed cases).
+
 ## What a start does (ARCH §4.2 to §4.6)
 
 1. **Explains the last session**: a record the watcher kept and no start has explained yet (below) is shown once.
-2. **Finds the game**: `--game` (the executable or a folder holding it, remembered in `launcher.toml`), else the
-   remembered path, else Steam: the registry's Steam folder (`--steam` in its place), `steamapps\libraryfolders.vdf`
-   in either of its forms, each library's `appmanifest_1245620.acf` and its one-folder `installdir`, and
-   `steamapps\common\<installdir>\Game\eldenring.exe`. Nothing found: E01, with "Open eldenring.exe…".
+2. **Finds the game**: beside itself (above); a development start: `--game` (the executable or a folder holding it,
+   remembered in `launcher.toml`), else the remembered path, else Steam: the registry's Steam folder (`--steam` in its
+   place), `steamapps\libraryfolders.vdf` in either of its forms, each library's `appmanifest_1245620.acf` and its
+   one-folder `installdir`, and `steamapps\common\<installdir>\Game\eldenring.exe`. Nothing found: E01, with "Open
+   eldenring.exe…".
 3. **Removes a stale `steam_appid.txt`** its record says it made, if the game is not running (`--cleanup` does only
    this).
 4. **The first-screen notices** (ARCH §4.8), on the first run and when their version changes; "Don't show again" is
@@ -86,16 +107,18 @@ loads a DLL that is not ours (a stand-in for another mod, such as the tests' `ve
    kept_link|failed from=… to=… aside=… at=…`, and the player is told of a change in one sentence. Not in `--read`, a
    spike or a run with `--expect-graceui`.
 7. **Save backups** (ARCH §4.4): each `%APPDATA%\EldenRing\<17 digits>\` folder's `ER0000.sl2` and `.bak`, to
-   `%APPDATA%\EldenNet\save-backups\<id>\<YYYYMMDD-HHMMSS>\` (each copied to `.tmp`, its size and BLAKE3 hash checked
+   `Game\EldenNet\user\save-backups\<id>\<YYYYMMDD-HHMMSS>\` (each copied to `.tmp`, its size and BLAKE3 hash checked
    against the source, then renamed), with a `manifest.toml` of sizes and hashes; no new backup when every file equals
    the newest's; the newest 10 kept, older ones deleted only after a new one was made; nothing under the save folder
    ever written. A failure is E07 (continue without a backup?). BLAKE3 is our own, from the specification, in en-proto
    since v0.3 (`en/proto/blake3.hpp`, which the store's fingerprint uses too), checked there against its published test
    vectors; `blake3.cpp` here holds the digest's hex form and a file's digest.
-8. **Without EAC** (ARCH §4.5), for each run: the file method writes `1245620` into `steam_appid.txt` beside the
+8. **Without EAC** (ARCH §4.5), for each run: the env method, the default since O269, sets `SteamAppId` and `SteamGameId`
+   in the game's environment, and no file of ours lies beside the game. A game that ends by itself within 60 s with no
+   window is taken for one that wants the file: `appid_method = "file"` is kept in `launcher.toml` and the game started
+   once more (`appid method=env held=0 run_ms=…`). The file method writes `1245620` into `steam_appid.txt` beside the
    game if it is absent (recorded in `launcher-state.toml` as ours), uses one that holds the id as it is, and leaves
-   one with anything else alone, starting that run with the environment instead; it cannot write: E06. The env
-   method (`appid_method = "env"`, pending S0-C) sets `SteamAppId` and `SteamGameId` in the game's environment. Ours
+   one with anything else alone, starting that run with the environment instead; it cannot write: E06. Ours
    is removed once the game's window shows (or after 120 s), at the game's exit, or never (`remove_after`), and only
    while it still holds the id.
 9. **Start and inject** (ARCH §4.6): `CreateProcessW` suspended in the game's folder, no handles inherited; the watch
@@ -113,7 +136,7 @@ The launcher makes the **watch block** (en-proto's `watch.hpp`: one page, `Local
 events) before it loads anything, and EldenNet opens it: EldenNet writes T1's state and its status there, and, from
 its crash filter, a crash record (the code, the thread, the faulting module's file name and offset), then wakes the
 watcher and waits at most 2 s. While it waits, the watcher lists the game's modules (by file name) and answers. When
-the game ends, the watcher reads its exit code and keeps a **record** in `%APPDATA%\EldenNet\crashes\` of any end that
+the game ends, the watcher reads its exit code and keeps a **record** in `Game\EldenNet\user\crashes\` of any end that
 was not clean (a crash, or an exit with a code): the kind, the codes, EldenNet's last status and crash record, the
 modules, the session's length, the Marks. Numbers, fixed words and module file names only: no dump, no path, no user
 or account name, nothing of the game's or the player's text (the scrubbed summary O71 allows to be shared; a full dump
@@ -199,14 +222,14 @@ named=<n> of=<m>` (`texts.hpp`'s `ReadStep`, from EldenNet's answer, T1's state 
 round are the managers named, asked for and the naming passes): `asked`, `reading` (the game's image, at the title),
 `load_save` (a first pass is done and a manager is still unnamed: "Now load your save."), `done` (every manager named:
 load the save if it is not loaded yet, and stay about ten minutes in the world), or `refused` and `stopped`. When the
-game ends, the launcher checks the two files in `%APPDATA%\EldenNet\probe\`: `lodestar-found.json` by the lint and the
+game ends, the launcher checks the two files in `Game\EldenNet\user\probe\`: `lodestar-found.json` by the lint and the
 `lodestar` vocabulary, and `lodestar-table.toml` by `table_text_clean` (only `[provenance]`, `[item.<label>]` and known
 keys with numbers, our labels and fixed words: no path, no text), each as `read report=<name>
 lint=clean|refused|missing`, and says `reports_clean`, `reports_refused` or `reports_missing`.
 
 ## The S0 spikes (DESIGN §16.1, the plan's §1.2)
 
-`--spike` tells EldenNet the spike (in the block) and keeps a numbers-only log in `%APPDATA%\EldenNet\spikes\`: a JSON
+`--spike` tells EldenNet the spike (in the block) and keeps a numbers-only log in `Game\EldenNet\user\spikes\`: a JSON
 line per run and the tally.
 
 Since 2026-11-23 (the table-based start, DESIGN §16.1; roadmap S10.1.b; `s0.hpp`) every S0 run has a folder of its own
@@ -257,7 +280,7 @@ with the appid for the env method and the spike folder as above).
 
 ## Files
 
-`%APPDATA%\EldenNet\` (`--appdata` in place of `%APPDATA%`): `config\launcher.toml` (the game's path, `appid_method`,
+`Game\EldenNet\user\` (with `--appdata DIR`: `DIR\EldenNet\`): `config\launcher.toml` (the game's path, `appid_method`,
 `remove_after`, `notices_seen`), `config\launcher-state.toml` (the appid file it made), `logs\launcher.log` (its
 lines; one older log is kept past 1 MiB), `crashes\`, `spikes\`, `save-backups\`. Its lines (`LAUNCHER <event>
 key=value … t=<ms>`, on standard output when there is one, and in the log, where each opens with its date and time)
