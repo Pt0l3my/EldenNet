@@ -6,7 +6,7 @@
 // checks, and a pack whose prompts or lexicon fail is refused as any content error refuses it (the old content stays).
 //
 // Block 2 (identity: `stage.identity`, `public.role`, `.summary` and `.appearance`) is never trimmed and stays at its
-// 120 tokens though its fields at their schema caps come to about 300 (WHY§388): each enabled persona's block 2 is
+// 130 tokens though its fields at their schema caps come to about 300 (WHY§388): each enabled persona's block 2 is
 // rendered alone at each of its stages, under its fallback name, and one past its cap is an error for shipped content
 // and a test persona (`test_only`), and a warning for the player's own files (an override's record), which still
 // render, the hard cap guarding the whole prompt. The words are fixed and name the file, the stage's line and the

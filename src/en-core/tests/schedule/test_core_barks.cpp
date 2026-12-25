@@ -1018,6 +1018,35 @@ TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, it
   CHECK(calls().size() == 2);  // the conversation is still open: nothing new
 }
 
+TEST_CASE("core barks: a batch on a local model gives way to a line somebody means to say (WHY§1841)") {
+  for (const bool local : {true, false}) {
+    CAPTURE(local);
+    TempDir dir;
+    store::StoreCore st(pools_config(dir.path()));
+    Field f;
+    f.store = &st;
+    (void)f.feed(CoreInput{CoreInput::Account{0, "none", true}});
+    f.start(awake_content());
+    (void)f.feed(CoreInput{proto::NetHealth{true, false, 0, local}});
+    f.chars.push_back(idler({18, 0, 0}));
+    const auto batches = [&] {
+      std::vector<proto::RequestId> out;
+      for (const proto::LlmRequest& r : f.requests) {
+        if (r.id >= kPoolRequests) out.push_back(r.id);
+      }
+      return out;
+    };
+    const Mono t0 = f.t;
+    while (batches().empty() && f.t < t0 + 70000) f.snaps(1);
+    REQUIRE(batches().size() == 1);
+    f.keeper = true;  // the Lantern-Keeper comes near, and means to greet
+    f.snaps(1);
+    REQUIRE(f.core.barks().own().busy());
+    CHECK(std::count(f.cancels.begin(), f.cancels.end(), batches()[0]) == (local ? 1 : 0));
+    CHECK(f.core.pools().running().empty() == local);
+  }
+}
+
 TEST_CASE("core barks: Write lines now: every variant read, its batches at rest without the minute's hold") {
   TempDir dir;
   store::StoreCore st(pools_config(dir.path()));

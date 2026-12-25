@@ -127,8 +127,25 @@ struct Candidate {
   Binding binding;
 };
 
+// The letters and marks of a text, its spaces left out: how much of a reply was said, however its pages were cut.
+std::size_t solid(std::string_view text) {
+  return text.size() - static_cast<std::size_t>(std::count(text.begin(), text.end(), ' '));
+}
+
+// The text past its first `n` of those.
+std::string past(std::string_view text, std::size_t n) {
+  std::size_t i = 0;
+  while (i < text.size() && (n > 0 || text[i] == ' ')) {
+    if (text[i] != ' ') --n;
+    ++i;
+  }
+  return std::string(text.substr(i));
+}
+
 struct Tail {
   proto::PageView view;  // a page of a reply that is no longer the current one
+  std::string unsaid;    // what of it is committed once it shows
+  bool first = false;    // the reply's first words: its NpcSaid
   std::optional<Mono> shown_at;
   Mono stay_ms = 0;      // how long it stays from its first visible frame
   Mono created = 0;
@@ -152,7 +169,9 @@ struct ReplyRun {
   std::optional<std::uint8_t> on_screen;
   Mono published_at = 0;
   std::optional<Mono> shown_at;  // the on-screen page's PageShown
-  std::uint8_t acked = 0;        // pages committed
+  std::uint8_t acked = 0;        // pages shown
+  std::size_t said = 0;          // how much of its text is committed (solid): the pages shown, or all an open box shows
+  std::uint8_t commits = 0;
 };
 
 enum class Hold : std::uint8_t { None, Native, Hidden };
@@ -164,6 +183,8 @@ struct Active {
   std::string name;
   proto::ChrHandle handle;
   bool box_open = false;
+  bool gone = false;  // the box went with the line sent from it (chat.stay off), and has not come back since
+  std::optional<proto::ChrHandle> aim;  // whom the talk key would have spoken to as it went, for its next press
   std::string box_draft;
   std::optional<std::string> queued;
   std::optional<ReplyRun> reply;
@@ -240,7 +261,8 @@ struct Grace {
   proto::ReplyId reply = 0;
   std::string persona;
   std::uint8_t index = 0;
-  std::string text;
+  bool first = false;  // the reply's first words: its NpcSaid
+  std::string text;    // what of the page is not committed yet
   Mono until = 0;
   std::string cue;                // the reply's cued item, carried by its NpcSaid
   std::vector<std::string> keys;  // the reply's turn keys, carried by its NpcSaid (O202)
@@ -898,7 +920,9 @@ struct Conversation::Impl {
     const ConversationWorld::Answer* answering = answerable();  // rule 0: the line just addressed to the Tarnished
     if (conv) {
       if (conv->box_open || conv->ending) return note_key(conv->box_open ? "again" : "ending");
-      if (target && *target != conv->handle) {
+      // A box that went with its line comes back on the same talk, one moved by `@` or a pick to a person farther off
+      // too: only an aim that has changed since then speaks to another.
+      if (target && *target != conv->handle && !(conv->gone && target == conv->aim)) {
         if (const Candidate* c = candidate_of(*target); c != nullptr && would_open(*c)) {
           note_key("retarget", c);
           conv->retarget = *target;  // §5.7: end after the current page, then open the new one
@@ -919,6 +943,7 @@ struct Conversation::Impl {
       }
       note_key("again", c);
       conv->box_open = true;
+      conv->gone = false;
       conv->box_draft = draft_for_box(conv->persona_id);
       conv->esc_closed = false;  // opened again while its reply paces: the conversation goes on
       ++epoch;
@@ -1078,21 +1103,39 @@ struct Conversation::Impl {
 
   // ---- A line ----
 
-  void on_submit(const std::string& typed, const std::string& to) {
-    if (!conv || !conv->box_open || conv->ending) return;
-    std::string line = clean_line(typed);
+  void box_goes() {
+    conv->box_open = false;
+    conv->gone = true;
+    conv->aim = near_target();
+  }
+
+  void on_submit(const proto::UiEvent::Submit& e) {
+    const std::string& to = e.to;
+    if (!conv || !conv->box_open) return;
+    std::string line = clean_line(e.text);
     if (line.empty()) return;
+    if (conv->ending) {
+      // Sent while the page up plays out and the box moves to another: whom it is for was not settled as it was typed,
+      // so it waits in their box, as a line does that waited behind the pick.
+      if (e.leaves) box_goes();
+      conv->retarget_draft = clean_line(conv->retarget_draft.value_or(std::string()) + " " + line);
+      return;
+    }
     if (!to.empty() && to != conv->persona_id) {
       // Proposal 0012 §3.5: a line `@` addressed to another who hears: the box moves to them after the page up, and the
       // line is theirs (retarget, NPC §5.7). One who no longer hears gets nothing: the line goes back to the input.
       const Candidate* c = hearer(to);
       if (c == nullptr || !would_open(*c)) return give_back(to, line);
+      if (e.leaves) box_goes();  // the new conversation's box is as this one's
       keep_draft(conv->persona_id, {});
       conv->retarget = snap()->chars[c->chr].handle;
       conv->retarget_line = std::move(line);
       end(EndReason::Retarget, false);
       return;
     }
+    // The line is taken: a box that goes with it is gone from here (the overlay answers Close{Shut}, its input empty),
+    // and the conversation goes on without it, until the talk key brings it back or one of its ends comes.
+    if (e.leaves) box_goes();
     keep_draft(conv->persona_id, {});  // the box held input: its own text, not the store's copy, is the draft now
     const bool addressed = !to.empty();  // `@` the header's target: theirs, with no decision (§9.2)
     // A later line replaces the queued one, never committed (§6.3): behind a reply not yet up, or a pick (§9.2), or
@@ -1139,16 +1182,12 @@ struct Conversation::Impl {
   // NpcSaid is finalised with the pages shown and marked cut off.
   void cut_off() {
     ReplyRun& r = *conv->reply;
+    const bool cut = r.live || !r.sentences_done || r.said < solid(whole(r));  // an open box may have shown it all
     cancel_request(r);
     if (r.on_screen) {
-      Tail t;
-      t.view = page_view(r, *r.on_screen);
-      t.shown_at = r.shown_at;
-      t.stay_ms = std::min<Mono>(T::kCutOffMs, r.pages[*r.on_screen].hold_ms);
-      t.created = now;
-      conv->tail = std::move(t);
+      conv->tail = tail_of(r, std::min<Mono>(T::kCutOffMs, r.pages[*r.on_screen].hold_ms));
     }
-    if (r.acked > 0) {
+    if (r.commits > 0 && cut) {
       Commit c;
       c.kind = Commit::Kind::CutOff;
       c.reply = r.id;
@@ -1157,6 +1196,40 @@ struct Conversation::Impl {
     }
     if (r.lint) conv->tally = r.lint->tally();
     conv->reply.reset();
+  }
+
+  // The reply's text so far: its pages, and what waits for one.
+  [[nodiscard]] static std::string whole(const ReplyRun& r) {
+    std::string out;
+    for (const Page& p : r.pages) out += (out.empty() ? "" : " ") + p.text;
+    if (const std::string rest = r.pager ? r.pager->rest() : std::string(); !rest.empty()) {
+      out += (out.empty() ? "" : " ") + rest;
+    }
+    return out;
+  }
+
+  // What of a page is not committed yet: all of it, or, once an open box showed the words, less or nothing.
+  [[nodiscard]] static std::string unsaid(const ReplyRun& r, std::uint8_t index) {
+    std::size_t before = 0;
+    for (std::uint8_t i = 0; i < index; ++i) before += solid(r.pages[i].text);
+    return past(r.pages[index].text, r.said > before ? r.said - before : 0);
+  }
+
+  void say(ReplyRun& r, const std::string& text) {
+    if (text.empty()) return;
+    commit_text(r.id, r.commits, text);
+    ++r.commits;
+    r.said += solid(text);
+  }
+
+  // An open box shows the reply whole as it comes, with its first page and before the others (the owner, 2026-12-25),
+  // so its words are said there: committed at once, and not again as their pages show. While the game's own talk holds
+  // the pages, the box has them all the same. Not where the box shows the pages themselves (the game's subtitles off).
+  void box_says() {
+    if (!conv || !conv->box_open || !conv->reply || surface() != proto::Surface::LowerThird) return;
+    ReplyRun& r = *conv->reply;
+    if (r.acked == 0 && conv->hold != Hold::Native) return;  // the first page's words, once it is on the screen
+    say(r, past(whole(r), r.said));
   }
 
   [[nodiscard]] proto::Surface surface() const {
@@ -1489,6 +1562,11 @@ struct Conversation::Impl {
       if (k == key) id = persona;
     }
     if (id != conv->persona_id) {
+      if (conv->retarget_line) {
+        // A line with `@` moved the box while the pick ran: that one goes, and this waits before what was sent since.
+        conv->retarget_draft = clean_line(p.line + " " + conv->retarget_draft.value_or(std::string()));
+        return;
+      }
       if (const Candidate* c = hearer(id); c != nullptr && would_open(*c)) {
         conv->retarget = snap()->chars[c->chr].handle;
         conv->retarget_line = std::move(p.line);
@@ -1597,7 +1675,7 @@ struct Conversation::Impl {
         return;
       }
       case proto::EventKind::Reset:
-        if (r.pages.empty() && !r.on_screen) {
+        if (r.pages.empty() && !r.on_screen && r.said == 0) {
           open_parts(r);  // nothing of it is up: start the reply again
         } else {
           r.stream->withdraw();
@@ -1741,7 +1819,7 @@ struct Conversation::Impl {
         ReplyRun& r = *conv->reply;
         if (!r.on_screen || *r.on_screen != e.page.index || r.shown_at) return;  // a duplicate, or not the page up
         r.shown_at = t;
-        commit_page(r.id, e.page.index, r.pages[e.page.index].text);
+        say(r, unsaid(r, e.page.index));
         r.acked = static_cast<std::uint8_t>(e.page.index + 1);
         // §6.3: the queued line goes when the reply's last page starts showing, so generation overlaps the reading.
         if (r.pages[e.page.index].last && conv->queued) {
@@ -1752,7 +1830,9 @@ struct Conversation::Impl {
       }
       if (conv->tail && conv->tail->view.id == e.page && !conv->tail->shown_at) {
         conv->tail->shown_at = t;
-        commit_page(e.page.reply, e.page.index, conv->tail->view.text);
+        const Tail& tail = *conv->tail;
+        const std::uint8_t at = tail.first ? 0 : std::max<std::uint8_t>(e.page.index, 1);
+        if (!tail.unsaid.empty()) commit_text(e.page.reply, at, tail.unsaid);
       }
       return;
     }
@@ -1760,7 +1840,7 @@ struct Conversation::Impl {
     for (auto it = grace.begin(); it != grace.end(); ++it) {
       if (it->conv == e.page.conv && it->reply == e.page.reply && it->index == e.page.index && now <= it->until) {
         Commit c;
-        c.kind = it->index == 0 ? Commit::Kind::NpcSaid : Commit::Kind::NpcPage;
+        c.kind = it->first ? Commit::Kind::NpcSaid : Commit::Kind::NpcPage;
         c.conv = it->conv;
         c.reply = it->reply;
         c.page = it->index;
@@ -1777,7 +1857,8 @@ struct Conversation::Impl {
     }
   }
 
-  void commit_page(proto::ReplyId reply, std::uint8_t index, const std::string& text) {
+  // A reply's words as they show, page by page (`index` 0: its first).
+  void commit_text(proto::ReplyId reply, std::uint8_t index, const std::string& text) {
     Commit c;
     c.kind = index == 0 ? Commit::Kind::NpcSaid : Commit::Kind::NpcPage;
     c.reply = reply;
@@ -1801,7 +1882,11 @@ struct Conversation::Impl {
           break;
         }
       }
-      if (!conv->turns.empty()) conv->turns.back().text += ' ' + text;
+      for (auto it = conv->turns.rbegin(); it != conv->turns.rend(); ++it) {
+        if (it->who != Turn::Who::Persona) continue;  // the Tarnished's line may have followed it here too
+        it->text += ' ' + text;
+        break;
+      }
     }
   }
 
@@ -1843,14 +1928,20 @@ struct Conversation::Impl {
     while (history.size() > kHistoryCap) history.pop_front();
   }
 
-  // The reply's page up becomes the tail, staying `stay` from its first frame; the reply itself is done.
-  void to_tail(ReplyRun& r, Mono stay) {
+  [[nodiscard]] Tail tail_of(const ReplyRun& r, Mono stay) const {
     Tail t;
     t.view = page_view(r, *r.on_screen);
+    t.unsaid = r.shown_at ? std::string() : unsaid(r, *r.on_screen);
+    t.first = r.commits == 0;
     t.shown_at = r.shown_at;
     t.stay_ms = stay;
     t.created = now;
-    conv->tail = std::move(t);
+    return t;
+  }
+
+  // The reply's page up becomes the tail, staying `stay` from its first frame; the reply itself is done.
+  void to_tail(ReplyRun& r, Mono stay) {
+    conv->tail = tail_of(r, stay);
     cancel_request(r);
     if (r.lint) conv->tally = r.lint->tally();
     conv->reply.reset();
@@ -1883,6 +1974,7 @@ struct Conversation::Impl {
     // Esc acts on the box only while it is open (WHY§461): with the box closed the key is the game's, and no press
     // stops a reply that paces.
     if (e.reason == proto::CloseReason::Escape && !conv->box_open) return;
+    if (conv->box_open) conv->gone = false;  // the player's own closing, not the line's
     conv->box_open = false;
     // A box refused at its opening never held input: the store's copy of its draft stays as it was (kept_draft).
     if (e.reason != proto::CloseReason::Refused && e.reason != proto::CloseReason::NotNow) {
@@ -1940,26 +2032,23 @@ struct Conversation::Impl {
     if (conv->reply) {
       ReplyRun& r = *conv->reply;
       cancel_request(r);
-      if (r.on_screen && !r.shown_at) {
+      if (std::string left = r.on_screen && !r.shown_at ? unsaid(r, *r.on_screen) : std::string(); !left.empty()) {
         const auto cue = conv->reply_cue.find(r.id);
         const auto keys = conv->reply_keys.find(r.id);
-        const bool first = *r.on_screen == 0;
-        grace.push_back(Grace{conv->id, r.id, conv->persona_id, *r.on_screen, r.pages[*r.on_screen].text,
+        const bool first = r.commits == 0;
+        grace.push_back(Grace{conv->id, r.id, conv->persona_id, *r.on_screen, first, std::move(left),
                               now + T::kGraceMs, cue != conv->reply_cue.end() && first ? cue->second : std::string(),
                               keys != conv->reply_keys.end() && first ? keys->second : std::vector<std::string>()});
       }
     }
-    if (conv->tail && !conv->tail->shown_at) {
+    if (conv->tail && !conv->tail->shown_at && !conv->tail->unsaid.empty()) {
       const proto::PageId id = conv->tail->view.id;
+      const bool first = conv->tail->first;
       std::string cue;
       std::vector<std::string> keys;
-      if (const auto it = conv->reply_cue.find(id.reply); it != conv->reply_cue.end() && id.index == 0) {
-        cue = it->second;
-      }
-      if (const auto it = conv->reply_keys.find(id.reply); it != conv->reply_keys.end() && id.index == 0) {
-        keys = it->second;
-      }
-      grace.push_back(Grace{id.conv, id.reply, conv->persona_id, id.index, conv->tail->view.text, now + T::kGraceMs,
+      if (const auto it = conv->reply_cue.find(id.reply); it != conv->reply_cue.end() && first) cue = it->second;
+      if (const auto it = conv->reply_keys.find(id.reply); it != conv->reply_keys.end() && first) keys = it->second;
+      grace.push_back(Grace{id.conv, id.reply, conv->persona_id, id.index, first, conv->tail->unsaid, now + T::kGraceMs,
                             std::move(cue), std::move(keys)});
     }
     finish(why);
@@ -1991,7 +2080,7 @@ struct Conversation::Impl {
     const std::optional<proto::Clock> line_time = conv->retarget_time;
     std::optional<std::string> draft = std::move(conv->retarget_draft);
     const std::string was = conv->persona_id;
-    const bool shut = !conv->box_open, by_esc = conv->esc_closed;
+    const bool boxed = conv->box_open, went = conv->gone, by_esc = conv->esc_closed;
     conv.reset();
     if (next) {
       if (const Candidate* c2 = candidate_of(*next); c2 != nullptr && would_open(*c2)) {
@@ -2000,10 +2089,11 @@ struct Conversation::Impl {
           // §3.5: the `@` line, the new conversation's first; the line was sent, so no draft comes back with the box.
           keep_draft(conv->persona_id, {});
           conv->box_draft.clear();
-          if (shut) {
-            // The player closed the box, or it was closed for them, before the page up ended: they are answered, as the
-            // old partner would have answered, and no box opens by itself in the middle of the game.
-            conv->box_open = false;
+          if (!boxed) {
+            // The box went with the line, or the player closed it before the page up ended: it stays so, and they are
+            // answered as the old partner would have answered. The line that waited is their draft, for its next opening.
+            box_goes();
+            conv->gone = went;
             conv->esc_closed = by_esc;
             if (draft) {
               keep_draft(conv->persona_id, *draft);
@@ -2067,8 +2157,9 @@ struct Conversation::Impl {
       // Native talk with the partner: the one the game's record names, or, while it names nobody (and before S3), any
       // native talk while the partner is within 3 m. Another's holds the pages (hold()).
       // A line that nobody asked for, called out while the box holds the keyboard, is no talk begun with them: it holds
-      // the pages as another's does.
-      const bool called = around.native_called && conv->box_open;
+      // the pages as another's does. So does one called out while the reply to a line comes, its box gone with it.
+      const bool called =
+          around.native_called && (conv->box_open || (conv->gone && (conv->picking.has_value() || pacing())));
       if (around.native && !called &&
           (around.native_by ? *around.native_by == conv->handle : f.chr->dist_m <= T::kNativePartnerM)) {
         return end(EndReason::NativeTalk, true);
@@ -2107,6 +2198,7 @@ struct Conversation::Impl {
     if (!conv) return;
     if (conv->hold == Hold::None && now - conv->idle_from >= T::kIdleMs) return end(EndReason::Idle, true);
     if (conv->hold == Hold::None) pump();
+    box_says();
   }
 
   [[nodiscard]] bool pacing() const {
@@ -2397,17 +2489,31 @@ struct Conversation::Impl {
         box.heard_keys.push_back(cast()->persona(p).id);
       }
     }
+    // With the box gone and nothing on its way, the key brings it back: the hint says so, as before a talk. Not for one
+    // who travels with the Tarnished, over whom it would stand for good (key_target).
+    if (const Candidate* c = candidate_of(conv->handle); c != nullptr && !conv->box_open && st == proto::ConvState::Open &&
+        !conv->failure_until && presence_of(*c) != Presence::By::Tarnished && would_open(*c)) {
+      m.hint = proto::TalkHint{proto::HintVerb::Answer, conv->name, conv->handle};
+    }
     box.returned = returned;
     box.returned_text = returned_text;
     box.returned_note = returned_note;
-    // §3.3: committed lines only, and a reply's once its pages end.
+    // §3.3: committed lines, a reply's from its first page on (the owner, 2026-12-25: the box and the subtitles together;
+    // until then it joined when its pages ended). Where the box shows the pages themselves, it still joins after them.
+    const bool lower = surface() == proto::Surface::LowerThird;
     const auto up = [&](const Said& h) {
-      if (h.reply == 0 || h.conv != conv->id) return false;
+      if (lower || h.reply == 0 || h.conv != conv->id) return false;
       return (conv->reply && conv->reply->id == h.reply) || (conv->tail && conv->tail->view.id.reply == h.reply);
     };
     box.history.reserve(history.size() + 1);
     for (const Said& h : history) {
       if (!up(h)) box.history.push_back(h.line);
+    }
+    if (lower && conv->reply && conv->reply->on_screen && conv->reply->commits == 0) {  // with its page's first frame
+      proto::HistoryLine l{proto::HistoryLine::Who::Npc, conv->name, whole(*conv->reply)};
+      l.to = proto::HistoryLine::Who::Tarnished;
+      if (snap() != nullptr) l.time = snap()->clock;
+      box.history.push_back(std::move(l));
     }
     if (conv->picking) {  // O218 (g): "You › " and the dots, until the pick names the listener
       proto::HistoryLine p{proto::HistoryLine::Who::Tarnished, "", conv->picking->line};
@@ -2491,7 +2597,7 @@ struct Conversation::Impl {
             if constexpr (std::is_same_v<E, proto::UiEvent::OpenChat>) {
               on_open_chat();
             } else if constexpr (std::is_same_v<E, proto::UiEvent::Submit>) {
-              on_submit(ev.text, ev.to);
+              on_submit(ev);
             } else if constexpr (std::is_same_v<E, proto::UiEvent::PageShown>) {
               on_page_shown(ev);
             } else if constexpr (std::is_same_v<E, proto::UiEvent::Close>) {

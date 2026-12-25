@@ -139,6 +139,7 @@ struct EvalStep {
   Kind kind = Kind::Wait;
   std::size_t line = 0;
   std::string text;                 // Say
+  bool leaves = false;              // Say: the box goes with the line, as it does in the game (chat.stay off)
   core::Mono ms = 0;                // Wait
   float distance_m = 0;             // Move
   // Expect: each set field is checked.

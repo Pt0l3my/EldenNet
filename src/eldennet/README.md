@@ -164,8 +164,8 @@ spikes.
   or gated (`llm what=submit result=dormant`), and the status line counts the slots' requests sent and refused
   (`bark_sent=`, `bark_refused=`).
 - **T11, the log writer**: any thread pushes a fixed line onto a ring of 512 and never waits (a full ring drops and
-  counts); T11 writes `ELDENNET <event> key=value ... t=<ms since T1's start>` to `logs\eldennet.log`, rotated past
-  1 MiB with one older file kept. A line holds numbers and words only (`[A-Za-z0-9_.+-]`, at most 48 characters):
+  counts); T11 writes `[date time] ELDENNET <event> key=value ... t=<ms since T1's start>` to `logs\eldennet.log`,
+  rotated past 1 MiB with one older file kept. A line holds numbers and words only (`[A-Za-z0-9_.+-]`, at most 48 characters):
   anything else a caller passes is written as `redacted`, so no path, user name or text can reach the log.
   Beside it T11 writes the model calls' two files (O240; en_shell's `callfiles.hpp`), as SkyrimNet keeps them: every
   request as it went out in `requests.log` and every answer as it came in `replies.log` (`dashboard-…` off game), whole,

@@ -248,6 +248,8 @@ class ReplyPager {
   virtual void end() = 0;
   // The next page, which the conversation needs now.
   virtual Sealing next(Mono now) = 0;
+  // The text that waits for a page, which an open chat box shows before its page comes (NPC §6.3).
+  [[nodiscard]] virtual std::string rest() const = 0;
 };
 
 class Pager {

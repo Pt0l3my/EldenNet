@@ -708,6 +708,17 @@ home = "settings.interface"
 effect = "now"
 availability = "live"
 
+[[setting]]
+key = "chat.stay"
+type = "bool"
+default = false
+label = "Keep the box open after sending"
+help = "Off, the chat box goes once you send a line, the answer comes as subtitles, and the talk key brings the box back. On, it stays until you close it. Takes effect at once."
+synonyms = ["chat", "box", "close", "stay", "open", "subtitles", "send"]
+home = "settings.interface"
+effect = "now"
+availability = "live"
+
 # AI › Models and servers' settings, in providers.toml (PAGES §4.6.2): where models run, and each job's provider and model
 # name, its `[slots.<slot>]`. A provider is a picker (GraceUI D193) over those of the side chosen; a job with none of its
 # own shows Default, and its help says whose that is. A model's name is the player's own words, never needed: left empty
@@ -2041,7 +2052,7 @@ tone = "secondary"
 [[page.sections]]
 id = "chat"
 title = "Chat box"
-blocks = [{ kind = "settings", keys = ["chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"] }]
+blocks = [{ kind = "settings", keys = ["chat.stay", "chat.width", "chat.rows", "chat.text_size", "chat.opacity", "chat.times"] }]
 
 [[page.sections]]
 id = "lines"

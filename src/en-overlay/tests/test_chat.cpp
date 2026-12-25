@@ -164,7 +164,7 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   REQUIRE(o != nullptr);
   REQUIRE(o->surfaces() != nullptr);
   CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures faces input holder-events "
-                      "display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page");
+                      "display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page hotkey-pause");
   CHECK(std::string(r.surfaces.state) == "ready");
   CHECK(g.textures.size() == 1);  // the white texture, in the registration window
   CHECK_FALSE(g.window_closed);
@@ -465,6 +465,7 @@ TEST_CASE("chat: typing: the talk key's character swallowed, the caret moves, En
   auto sent = find<proto::UiEvent::Submit>(ev);
   REQUIRE(sent);
   CHECK(sent->text == "Hello the");
+  CHECK(sent->leaves);  // the box goes with it (chat.stay off): the core's word, which the model brings
   // The line emptied: Enter again sends nothing.
   s.g.key(0x0D, false);
   s.g.key(0x0D, true);
@@ -475,6 +476,25 @@ TEST_CASE("chat: typing: the talk key's character swallowed, the caret moves, En
   auto pad = find<proto::UiEvent::Submit>(s.poll());
   REQUIRE(pad);
   CHECK(pad->text == "Yes");
+  CHECK(pad->leaves);
+  // chat.stay on: the box stays.
+  surfaces::BoxStyle stays;
+  stays.stay = true;
+  s.o->surfaces()->style(stays);
+  s.g.type("More");
+  s.g.pad(0x1000, false);
+  s.g.pad(0x1000, true);
+  pad = find<proto::UiEvent::Submit>(s.poll());
+  REQUIRE(pad);
+  CHECK_FALSE(pad->leaves);
+  // Shut by the model: the input goes back to the game at once, with nothing in the line.
+  proto::UiModel gone = open_box();
+  gone.chat.view = proto::BoxView::Closed;
+  s.now += 40;
+  const auto shut = find<proto::UiEvent::Close>(s.show(gone));
+  REQUIRE(shut);
+  CHECK(shut->reason == proto::CloseReason::Shut);
+  CHECK(shut->draft.empty());
 }
 
 TEST_CASE("chat: the history scrolled by PgUp, PgDn, End and the pad, drawn again each time; sending returns to the "
@@ -1139,6 +1159,46 @@ TEST_CASE("chat: what pressed the talk hotkey (ABI 1.7): the chord alone opens b
   CHECK(typed_after(g, o, now, GRACEUI_HOTKEY_BY_CHORD, via).empty());
   CHECK(via == proto::OpenVia::TalkKey);
   CHECK(o->surfaces()->counts().swallowed == 1);
+}
+
+TEST_CASE("chat: the talk and skip keys are paused from connect on, live in a world and the game's again after (D280)") {
+  const auto opened = [](fake::Grace& g, std::unique_ptr<Overlay>& o, std::uint64_t now) {
+    g.press("talk");
+    return find<proto::UiEvent::OpenChat>(o->step(status(), nullptr, nullptr, now).ui).has_value();
+  };
+  fake::Grace g;
+  g.caps.push_back("hotkey-pause");
+  Report r;
+  auto o = connect(g, options(), r);
+  REQUIRE(o != nullptr);
+  REQUIRE(o->surfaces() != nullptr);
+  REQUIRE(g.hotkeys.size() == 2);
+  // Paused before the first step: a name typed at the title gets its B. The bindings stay, and the words of the hint.
+  CHECK_FALSE(g.hotkeys[0].enabled);
+  CHECK_FALSE(g.hotkeys[1].enabled);
+  CHECK(g.hotkeys[0].bound);
+  CHECK(o->surfaces()->key_words() == "B");
+  CHECK(g.pauses_asked == 2);
+  g.warm_up();
+  CHECK_FALSE(opened(g, o, 10'000));
+  // Live once, however often it is said.
+  CHECK(o->surfaces()->keys(true));
+  CHECK_FALSE(o->surfaces()->keys(true));
+  CHECK(g.pauses_asked == 4);
+  CHECK(g.hotkeys[0].enabled);
+  CHECK(g.hotkeys[1].enabled);
+  CHECK(opened(g, o, 10'100));
+  CHECK(o->surfaces()->keys(false));
+  CHECK_FALSE(opened(g, o, 10'200));
+  // A GraceUI without the call: the keys stay EldenNet's throughout, as before.
+  fake::Grace old;
+  auto p = connect(old, options(), r);
+  REQUIRE(p != nullptr);
+  CHECK(old.hotkeys[0].enabled);
+  CHECK_FALSE(p->surfaces()->keys(false));
+  CHECK(old.pauses_asked == 0);
+  old.warm_up();
+  CHECK(opened(old, p, 10'000));
 }
 
 TEST_CASE("chat: the hint's key words from describe_hotkey, again on a change; the swallow follows the new key") {

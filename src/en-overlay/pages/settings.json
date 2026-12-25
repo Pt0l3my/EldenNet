@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "79e999475161527a"
+    "hash": "c54da44ae26fa049"
   },
   "settings": [
     {
@@ -248,6 +248,26 @@
         "time",
         "clock",
         "timestamps"
+      ],
+      "home": "settings.interface",
+      "effect": "now",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "chat.stay",
+      "type": "bool",
+      "default": false,
+      "label": "Keep the box open after sending",
+      "help": "Off, the chat box goes once you send a line, the answer comes as subtitles, and the talk key brings the box back. On, it stays until you close it. Takes effect at once.",
+      "synonyms": [
+        "chat",
+        "box",
+        "close",
+        "stay",
+        "open",
+        "subtitles",
+        "send"
       ],
       "home": "settings.interface",
       "effect": "now",

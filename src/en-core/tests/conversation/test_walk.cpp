@@ -49,7 +49,8 @@ class Walk {
       const std::string did = act();
       trail_ += did + "; ";
       sync();
-      if (!was && holding_ && did != "key") faults_.push_back("the box opened by itself after " + did);
+      if (!was && holding_ && did != "key" && !key_) faults_.push_back("the box opened by itself after " + did);
+      if (holding_) key_ = false;
     }
     settle();
   }
@@ -135,12 +136,13 @@ class Walk {
         const auto& keys = r.last.ui.chat.heard_keys;
         if (!to.empty() && std::find(keys.begin(), keys.end(), to) == keys.end()) to.clear();
         const auto before = r.conv.queued();
-        r.ui(proto::UiEvent{proto::UiEvent::Submit{line, to}});
+        const bool leaves = pick(2) == 0;  // chat.stay off: the box goes with the line
+        r.ui(proto::UiEvent{proto::UiEvent::Submit{line, to, leaves}});
         // A later line replaces the one that waits (NPC §6.3): that one is let go on purpose.
         if (before && r.conv.queued() && r.conv.queued() != before) {
           for (const std::string& w : words(*before)) let_go_.insert(w);
         }
-        return "send [" + line + "]" + (to.empty() ? "" : " to " + to);
+        return "send [" + line + "]" + (to.empty() ? "" : " to " + to) + (leaves ? ", the box gone" : "");
       }
       case 9:
         if (!holding_) break;
@@ -153,6 +155,7 @@ class Walk {
       case 11: case 12: case 13:
         if (holding_) break;
         r.open();
+        key_ = key_ || (r.last.key && r.last.key->what == "retarget");  // it opens once the page up has played out
         return "key";
       case 14: case 15: case 16:
         if (!live()) break;
@@ -222,11 +225,9 @@ class Walk {
     sync();
   }
 
-  // The world quiet again, every reply let through, the box shut: then what each of the two would find in it.
-  void settle() {
-    trail_ += "| ";
-    calm();
-    for (int i = 0; i < 40; ++i) {
+  // Every reply let through and every pick made, a quarter of a second at a time.
+  void play_out(int quarters) {
+    for (int i = 0; i < quarters; ++i) {
       if (r.decision() != nullptr) r.picked("A");
       if (live()) {
         model(proto::EventKind::Delta, "So. ");
@@ -235,16 +236,21 @@ class Walk {
       r.wait(250);
       sync();
     }
+  }
+
+  // The world quiet again, every reply let through, the box shut: then what each of the two would find in it.
+  void settle() {
+    trail_ += "| ";
+    calm();
+    play_out(40);
     if (holding_) release(CloseReason::Escape);
-    r.wait(1000);
-    sync();
+    play_out(4);
     if (r.conv.state() != ConvState::Closed) {
-      // The box closed by its window: open it again, and shut it.
+      // The box closed by its window, or gone with its line: open it again, and shut it.
       r.open();
       sync();
       if (holding_) release(CloseReason::Escape);
-      r.wait(6000);
-      sync();
+      play_out(40);
     }
     if (r.conv.state() != ConvState::Closed) faults_.push_back("never over");
     std::set<std::string> found = let_go_;
@@ -274,6 +280,7 @@ class Walk {
   Rig r;
   std::mt19937 rng_;
   bool holding_ = false;
+  bool key_ = false;  // the talk key was pressed for another, whose box is to come
   std::string text_;
   proto::ConvId conv_ = 0;
   std::uint32_t returned_ = 0;
@@ -288,9 +295,9 @@ class Walk {
 
 TEST_CASE("a player at random: no word typed is lost without a word, and the box never opens by itself") {
   const char* one = std::getenv("EN_WALK");
-  const char* many = std::getenv("EN_WALKS");
+  const char* many = std::getenv("EN_WALKS");  // with EN_WALK the first of so many, and alone that one
   const std::uint32_t from = one != nullptr ? static_cast<std::uint32_t>(std::atoi(one)) : 1;
-  const std::uint32_t n = one != nullptr ? 1 : many != nullptr ? static_cast<std::uint32_t>(std::atoi(many)) : 200;
+  const std::uint32_t n = many != nullptr ? static_cast<std::uint32_t>(std::atoi(many)) : one != nullptr ? 1 : 200;
   std::size_t bad = 0;
   for (std::uint32_t seed = from; seed < from + n; ++seed) {
     Walk w(seed);
