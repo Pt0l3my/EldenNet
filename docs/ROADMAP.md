@@ -3475,6 +3475,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the owner's words gave play.7: the talk key left to the game outside the world (WHY§1816), the box and the
     subtitles together (O253), prompts that open with the person (O254), and a gate that a single lost reading no
     longer shuts (WHY§1840).
+    Later (2026-12-25): play.7 brought six points of the owner's: words above heads that jump, faded colours, a chat box
+    that wants a target, fight lines in bursts, no download of the logs, and a version in every log. 0.1.0-prealpha.8
+    answers all six (engine wip/play8, GraceUI 0.2.171; O255, O257, O258, O262, O263), and from it on the test builds
+    are numbered so. A rare early end of a talk went with it (WHY§1857).
 
 ### S11.6 The owner's first test of the package
 
@@ -3975,6 +3979,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     subjects crossed off; the memory job's scale in words. Measured by script over whole talks of six to eight turns.
     Later (2026-12-25, O262, WHY§1847, WHY§1849; engine f270263c): the first two are built, and a fight's lines are asked
     for one at a time as something happens. A stage may have wants, a style and example lines of its own.
+    Later (2026-12-25, WHY§1855, WHY§1856; engine b3a54a7f, wip/b28): no Recall ask where the Tarnished only greets,
+    thanks or takes leave; a person's notes about themselves given when they are asked about themselves. A shorter ask
+    and none stand as two arms in C11 and C14, for a run on the owner's models.
 - v A line of sight for what is said above a head: nothing shows through a wall
   - refs: O257
   - gives: the owner's word of 2026-12-25 that it may come after Floating Text itself.

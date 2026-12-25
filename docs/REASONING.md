@@ -1872,6 +1872,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1854 | 2026-12-25 | A case that is written and not run keeps its fault to itself | FACT, METHOD | `#testing` `#conversation` |
 | 1855 | 2026-12-25 | No Recall line where the Tarnished only greets, thanks or takes leave | DECIDED, METHOD | `#prompts` `#measuring` |
 | 1856 | 2026-12-25 | What a person says of themselves is given when they are asked about themselves | DECIDED | `#knowledge` `#prompts` |
+| 1857 | 2026-12-25 | A time taken from a snapshot can lie behind the step before it | FACT | `#engine` `#method` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26270,6 +26271,20 @@ ARCH §8.4
   names nothing at all. Phrases that mean something else ("at once") are set aside first. They take the room that is
   left and the place of what merely stands around, never that of what the line named (engine 64029801, 8d85484c).
 - (DECIDED) The second half needs a question, by its mark or its first word: "You were right." asks for nothing.
+
+### 1857. A time taken from a snapshot can lie behind the step before it
+
+`2026-12-25` · FACT · `#engine` `#method` · refs: WHY§364, O255
+
+- The core ran the talk and the lines at a snapshot's own time, and everything else at the step's. A snapshot is a
+  little older than its step, so a key press or a page's end taken in just before it set a timer a moment ahead. The
+  timers are unsigned: the difference read as an age gone by, and a talk that had just begun ended as idle.
+- Seen once, in a stand-in case where the box moved to another person: begun and ended 1 ms apart. In the owner's two
+  newest sessions the three talks that ended as idle had run for minutes, so none of them shows it.
+- Mended in one place (engine a66d5441, wip/play8): the core's time never goes back. A test steps a snapshot read
+  before the press and taken in after it.
+- What it teaches: a case that fails once and passes again is read before it is run again. This one passed on its
+  second run, and the fault was real.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 
