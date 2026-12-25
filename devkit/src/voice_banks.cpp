@@ -40,7 +40,7 @@ proto::Expected<VoiceBanks, Fault> VoiceBanks::open(const Install& game) {
       }
     }
     for (const auto& e : bank->events()) {
-      auto& plays = out.events_[e.number];
+      auto& plays = (*out.events_)[e.number];
       for (const std::uint32_t s : e.sounds) {
         if (bank->sounds()[s].recorded()) plays.push_back(bank->sounds()[s].recording);
       }
@@ -68,7 +68,7 @@ proto::Expected<VoiceBanks, Fault> VoiceBanks::open(const Install& game) {
     places.emplace(number, static_cast<std::uint32_t>(out.recordings_.size()));
     out.recordings_.push_back(r);
   }
-  for (auto& [event, plays] : out.events_) {
+  for (auto& [event, plays] : *out.events_) {
     for (std::uint32_t& r : plays) r = places.at(r);
     std::sort(plays.begin(), plays.end());
     plays.erase(std::unique(plays.begin(), plays.end()), plays.end());
@@ -78,8 +78,8 @@ proto::Expected<VoiceBanks, Fault> VoiceBanks::open(const Install& game) {
 
 std::optional<std::span<const std::uint32_t>> VoiceBanks::played(std::int32_t voice) const {
   if (voice <= 0) return std::nullopt;
-  const auto e = events_.find(sound_name_hash(voice_event_name(static_cast<std::uint32_t>(voice))));
-  if (e == events_.end()) return std::nullopt;
+  const auto e = events_->find(sound_name_hash(voice_event_name(static_cast<std::uint32_t>(voice))));
+  if (e == events_->end()) return std::nullopt;
   return std::span<const std::uint32_t>(e->second);
 }
 

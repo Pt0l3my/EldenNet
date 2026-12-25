@@ -11,6 +11,7 @@
 #include <array>
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <optional>
 #include <span>
 #include <vector>
@@ -66,11 +67,12 @@ class VoiceBanks {
   [[nodiscard]] proto::Expected<Place, Fault> place(const Install& game, const Recording& r) const;
 
  private:
-  VoiceBanks() = default;
+  using Events = std::map<std::uint32_t, std::vector<std::uint32_t>>;  // by the hash of the name
+  VoiceBanks() : events_(std::make_unique<Events>()) {}
 
   std::vector<Bank> banks_;
   std::vector<Recording> recordings_;
-  std::map<std::uint32_t, std::vector<std::uint32_t>> events_;  // by the hash of the name
+  std::unique_ptr<Events> events_;  // never none; a map may throw as it moves, in the standard library of Windows
 };
 
 }  // namespace en::dk
