@@ -314,6 +314,15 @@ known topic fact s0 text lore.things.crafts.smithing#miners
     Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
 known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic fact s0 text lore.things.crafts.wounds
+    Some weapons do more than cut. A cold one chills a body until it weakens, another opens wounds that all at once run
+    with blood, and a few put a foe to sleep.
+known topic fact s0 text lore.things.crafts.wounds#cures
+    There is a remedy to swallow for most such ills, small balls of moss and herb: one sort for poison, others for
+    bleeding, for the cold and for sleep.
+known topic fact s0 text lore.things.crafts.grease
+    Fighters rub grease into a blade before a fight. One kind burns, others hold lightning, poison or holy light, and
+    none of them lasts long.
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
@@ -369,6 +378,14 @@ known topic rumour s0 text lore.figures.as_found.jerren
 known topic rumour s0 text lore.figures.as_found.irina
     A blind young woman has been seen sitting by the road in the rain, just over the long bridge to the Weeping
     Peninsula.
+known topic rumour s0 text lore.figures.carian.loretta
+    Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
+    find a home for the albinaurics.
+known topic rumour s0 text lore.figures.redmane.oneil
+    O'Neil commanded men who had been sent away in punishment, in the war in Caelid. His lord fled and he did not. He
+    was last seen with his standard, in the swamp of Aeonia.
+known topic rumour s0 text lore.figures.road.niall
+    The commander of Castle Sol was one Niall, an old soldier with a blade in place of a leg.
 known topic rumour s0 text lore.history.age_of_the_tree.godfreys_wars#morne
     Long before the Shattering Godfrey fought at Castle Morne. The last man standing against him there fought on alone,
     for revenge, until Godfrey killed him.
@@ -560,6 +577,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s0 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic rumour s0 text lore.powers.spirits.ashes#glovewort
+    What strengthens ashes is glovewort, a pale flower found growing among tombs. Common ashes take the grave kind. The
+    ashes of the renowned need ghost glovewort, and that is rarer.
 known topic rumour s0 text lore.things.arms.storied
     A few arms have a tale of their own: the sword of Castle Morne, made of a whole clan's blades; the headsman's sword
     of House Marais; one hewn from a ruin that fell out of the sky.

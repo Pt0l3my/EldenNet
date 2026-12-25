@@ -162,3 +162,17 @@ content = "base"
 drafted = "assisted"
 review  = "B85-the-old-battles"
 text    = "Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and words on it say who fought there."
+
+# B103
+[[entry]]
+id      = "lore.things.wayside.marker_stones"
+audience = ["kind:traveller", "kind:trader", "kind:robber", "kind:guide", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["rainbow stone", "rainbow stones", "glowing stone", "mark my path", "mark my way", "mark the way", "how deep is the drop", "safe to jump", "survive the fall", "survive a fall"]
+see     = ["lore.things.wayside.map_pillars"]
+src     = ["lore-note:things.wayside.marker_stones"]
+content = "base"
+drafted = "assisted"
+review  = "B103-things-nobody-could-name"
+text    = "Travellers leave glowing stones, called rainbow stones, along a path they mean to find again. One dropped over an edge tells by its sound how deep the fall is."

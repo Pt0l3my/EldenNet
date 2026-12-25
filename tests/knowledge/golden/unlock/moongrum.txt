@@ -69,6 +69,9 @@ known topic fact s0 text lore.figures.carian.rennala#left
     of it.
 known topic fact s0 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
+known topic fact s0 text lore.figures.carian.loretta
+    Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
+    find a home for the albinaurics.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -227,6 +230,21 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.things.crafts.battle_arts#whetblades
+    An art of battle is set into a weapon with a whetstone knife. Finer ones, called whetblades, lie in old strongholds,
+    and give an edge another temper.
+known topic fact s0 text lore.things.crafts.wounds
+    Some weapons do more than cut. A cold one chills a body until it weakens, another opens wounds that all at once run
+    with blood, and a few put a foe to sleep.
+known topic fact s0 text lore.things.crafts.wounds#cures
+    There is a remedy to swallow for most such ills, small balls of moss and herb: one sort for poison, others for
+    bleeding, for the cold and for sleep.
+known topic fact s0 text lore.things.crafts.grease
+    Fighters rub grease into a blade before a fight. One kind burns, others hold lightning, poison or holy light, and
+    none of them lasts long.
+known topic fact s0 text lore.things.keys_and_tokens.memory_stones
+    Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind. Several
+    lie at the top of the lone towers that people call rises.
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
@@ -284,6 +302,9 @@ known topic rumour s0 text lore.peoples.ancients.night_folk
 known topic rumour s0 text lore.peoples.ancients.night_folk#lord
     The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver
     that takes shapes.
+known topic rumour s0 text lore.peoples.ancients.night_folk#larval
+    At the heart of such living silver sits a thing called a larval tear, half matter and half creature. The academy's
+    queen is said to need one to make a person anew.
 known topic rumour s0 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
@@ -405,6 +426,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 known topic rumour s0 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
+known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
+    Memory stones are told to be splinters of a black moon that hung over the city of the night people.
 
 == moongrum @ after_mohg
 = as @ after_godrick

@@ -13,6 +13,9 @@ known topic rumour s0 text lore.beasts.horrors.iron_women
 known topic rumour s0 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
+known topic rumour s0 text lore.figures.carian.loretta
+    Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
+    find a home for the albinaurics.
 known topic rumour s0 text lore.figures.golden_lineage.radagon
     Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
     Godfrey was sent away.

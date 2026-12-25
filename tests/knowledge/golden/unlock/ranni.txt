@@ -171,6 +171,12 @@ known topic fact s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic fact s0 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.powers.spirits.ashes#glovewort
+    What strengthens ashes is glovewort, a pale flower found growing among tombs. Common ashes take the grave kind. The
+    ashes of the renowned need ghost glovewort, and that is rarer.
+known topic fact s0 text lore.things.keys_and_tokens.memory_stones
+    Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind. Several
+    lie at the top of the lone towers that people call rises.
 known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.
@@ -207,6 +213,8 @@ known topic rumour s0 text lore.powers.sorcery.first_masters
     and the academy put them out.
 known topic rumour s0 text lore.powers.sorcery.cast_out
     The academy has put out some of its own masters for what they went looking for in their studies.
+known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
+    Memory stones are told to be splinters of a black moon that hung over the city of the night people.
 
 == ranni @ after_mohg
 = as @ after_godrick
@@ -320,6 +328,9 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
 + known topic fact s2 text lore.peoples.ancients.night_folk#lord
     The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver
     that takes shapes.
++ known topic fact s2 text lore.peoples.ancients.night_folk#larval
+    At the heart of such living silver sits a thing called a larval tear, half matter and half creature. The academy's
+    queen is said to need one to make a person anew.
 + known topic fact s2 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.

@@ -231,6 +231,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
     Ring was broken.
 known topic fact s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
+known topic fact s0 text lore.powers.spirits.ashes#glovewort
+    What strengthens ashes is glovewort, a pale flower found growing among tombs. Common ashes take the grave kind. The
+    ashes of the renowned need ghost glovewort, and that is rarer.
 known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
 known topic fact s0 text lore.things.crafts.smithing#stones
@@ -777,6 +780,9 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 + known topic fact s2 text lore.figures.the_hold.ensha#gone
     Ensha is gone from the Roundtable Hold.
++ known topic fact s0 text lore.figures.the_hold.vyke
+    Vyke sat at the Roundtable once, and is still counted the Tarnished who came nearest to the throne. He left one day
+    and told nobody why.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 
@@ -833,6 +839,9 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     not speak.
 + known topic fact s0 text lore.figures.the_hold.ensha
     Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
++ known topic fact s0 text lore.figures.the_hold.vyke
+    Vyke sat at the Roundtable once, and is still counted the Tarnished who came nearest to the throne. He left one day
+    and told nobody why.
 + known topic fact s1 text lore.places.roundtable.company
     The smith and the finger reader of the Roundtable Hold are always there. Others come and go.
 

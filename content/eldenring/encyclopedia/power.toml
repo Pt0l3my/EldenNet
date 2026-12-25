@@ -194,8 +194,8 @@ regions = ["caelid"]
 entries = ["lore.powers.rot.scarlet_rot"]
 see = [
   "person.malenia", "person.shardbearers", "event.battle_of_caelid", "place.caelid", "place.swamp_of_aeonia",
-  "thing.cures_for_the_rot", "material.blood_red_leaves", "material.butterflies", "person.gowry",
-  "person.millicent", "beast.ekzykes",
+  "thing.cures_for_the_rot", "material.blood_red_leaves", "material.butterflies", "person.gowry", "person.millicent",
+  "beast.ekzykes", "material.unalloyed_gold",
 ]
 opens = "start"
 

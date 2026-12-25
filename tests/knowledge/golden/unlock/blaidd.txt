@@ -451,11 +451,23 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.things.crafts.battle_arts#whetblades
+    An art of battle is set into a weapon with a whetstone knife. Finer ones, called whetblades, lie in old strongholds,
+    and give an edge another temper.
 known topic fact s0 text lore.things.crafts.poison_cure
     Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
 known topic fact s0 text lore.things.crafts.rot_cure
     The first touch of the scarlet rot can still be driven out, with a small remedy one swallows or with a prayer of
     flame.
+known topic fact s0 text lore.things.crafts.wounds
+    Some weapons do more than cut. A cold one chills a body until it weakens, another opens wounds that all at once run
+    with blood, and a few put a foe to sleep.
+known topic fact s0 text lore.things.crafts.wounds#cures
+    There is a remedy to swallow for most such ills, small balls of moss and herb: one sort for poison, others for
+    bleeding, for the cold and for sleep.
+known topic fact s0 text lore.things.crafts.grease
+    Fighters rub grease into a blade before a fight. One kind burns, others hold lightning, poison or holy light, and
+    none of them lasts long.
 known topic fact s0 text lore.things.from_the_land.berries
     Low bushes by almost every road carry red berries. Travellers dry them for the way, and use them to keep meat and
     fowl from spoiling.
@@ -486,6 +498,12 @@ known topic fact s0 text lore.things.from_the_land.fireflies
 known topic fact s0 text lore.things.keys_and_tokens.imp_seals
     Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is spent in the
     opening.
+known topic fact s0 text lore.things.keys_and_tokens.imp_seals#imbued
+    The gates on the hill of the Four Belfries want a stone key of another sort, one with a power set in it. Few of
+    those are left.
+known topic fact s0 text lore.things.keys_and_tokens.memory_stones
+    Sorcerers prize a certain black stone, the memory stone: whoever carries one can hold another spell in mind. Several
+    lie at the top of the lone towers that people call rises.
 known topic fact s0 text lore.things.wayside.map_pillars
     Tall slabs of stone stand by the roads, and at the foot of each a map of the country round about can be had.
 known topic fact s0 text lore.things.wayside.pointing_statues
@@ -514,6 +532,9 @@ known topic fact s0 text lore.things.wayside.sky_stones
 known topic fact s0 text lore.things.wayside.sword_mounds
     Where a great battle was fought, a mound of swords often stands about one far larger than the rest, and words on it
     say who fought there.
+known topic fact s0 text lore.things.wayside.marker_stones
+    Travellers leave glowing stones, called rainbow stones, along a path they mean to find again. One dropped over an
+    edge tells by its sound how deep the fall is.
 known topic rumour s0 text lore.beasts.horrors.basilisks
     Basilisks live in deep, wet places: crawling things with great bulging eyes. Their dark breath kills whoever stays
     in it.
@@ -550,6 +571,9 @@ known topic rumour s0 text lore.figures.as_found.alexander
 known topic rumour s0 text lore.figures.as_found.gowry
     An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
     with a sick girl.
+known topic rumour s0 text lore.figures.carian.loretta
+    Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
+    find a home for the albinaurics.
 known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 known topic rumour s0 text lore.figures.golden_lineage.malenia
@@ -607,6 +631,9 @@ known topic rumour s0 text lore.peoples.ancients.night_folk
 known topic rumour s0 text lore.peoples.ancients.night_folk#lord
     The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver
     that takes shapes.
+known topic rumour s0 text lore.peoples.ancients.night_folk#larval
+    At the heart of such living silver sits a thing called a larval tear, half matter and half creature. The academy's
+    queen is said to need one to make a person anew.
 known topic rumour s0 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
@@ -835,6 +862,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s0 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic rumour s0 text lore.powers.spirits.ashes#glovewort
+    What strengthens ashes is glovewort, a pale flower found growing among tombs. Common ashes take the grave kind. The
+    ashes of the renowned need ghost glovewort, and that is rarer.
+known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
+    Memory stones are told to be splinters of a black moon that hung over the city of the night people.
 
 == blaidd @ after_mohg
 = as @ after_godrick
@@ -888,6 +920,7 @@ known topic rumour s0 text lore.powers.spirits.ashes#tuner
 - self - - s0 text quarry
 - known topic rumour s1 v1 lore.powers.grace.road#on
 - known topic fact s0 v0 lore.powers.moon_and_stars.stars#stilled
+- known topic rumour s0 text lore.figures.carian.loretta
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 text lore.places.caelid.rot_country
 - known topic rumour s0 text lore.places.caelid.rot_country#beasts
@@ -918,6 +951,9 @@ known topic rumour s0 text lore.powers.spirits.ashes#tuner
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic fact s2 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
++ known topic fact s0 text lore.figures.carian.loretta
+    Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
+    find a home for the albinaurics.
 + known topic fact s2 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s2 text lore.peoples.sorcerers.academy_folk#shut
@@ -1110,6 +1146,7 @@ known topic rumour s0 text lore.powers.spirits.ashes#tuner
 = as @ after_godrick
 - self - - s0 text quarry
 - known topic rumour s1 v1 lore.powers.grace.road#on
+- known topic rumour s0 text lore.figures.carian.loretta
 - known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 text lore.places.caelid.rot_country
@@ -1144,6 +1181,9 @@ known topic rumour s0 text lore.powers.spirits.ashes#tuner
 + known topic fact s2 text lore.figures.carian.seluvis
     Seluvis is known as a preceptor in sorcery with a tower of his own at the Three Sisters, and for looking down on the
     others in the same lady's service.
++ known topic fact s0 text lore.figures.carian.loretta
+    Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
+    find a home for the albinaurics.
 + known topic fact s2 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic fact s2 text lore.figures.road.jerren

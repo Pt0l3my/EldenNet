@@ -24,6 +24,12 @@ text    = "A people of the night built the cities under the earth and hung a sky
   topics  = ["ruler of the night people", "living silver", "what the night people wait for", "silver tear", "mimic"]
   text    = "The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver that takes shapes."
 
+  # B103
+  [[entry.part]]
+  id      = "larval"
+  topics  = ["larval tear", "heart of a silver tear", "made anew", "be born anew"]
+  text    = "At the heart of such living silver sits a thing called a larval tear, half matter and half creature. The academy's queen is said to need one to make a person anew."
+
   [[entry.part]]
   id      = "dragonkin"
   topics  = ["dragon soldiers", "dragons born underground", "false dragons", "dragonkin"]

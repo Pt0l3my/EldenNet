@@ -24,3 +24,9 @@ text    = "The ashes of the dead can be called up to fight beside a Tarnished wh
   subjects = ["npc:roderika"]
   topics  = ["spirit tuner", "tuning", "strengthen ashes"]
   text    = "A spirit tuner can strengthen such ashes. The craft is rare."
+
+  # B103: by the names that players use.
+  [[entry.part]]
+  id      = "glovewort"
+  topics  = ["glovewort", "ghost glovewort", "grave glovewort", "grave flower", "strengthen my ashes", "tune my spirit", "tune my ashes", "ashes stronger"]
+  text    = "What strengthens ashes is glovewort, a pale flower found growing among tombs. Common ashes take the grave kind. The ashes of the renowned need ghost glovewort, and that is rarer."

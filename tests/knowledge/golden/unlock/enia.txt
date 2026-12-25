@@ -191,6 +191,9 @@ known topic fact s0 text lore.figures.the_hold.twin_maidens
     not speak.
 known topic fact s0 text lore.figures.the_hold.ensha
     Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
+known topic fact s0 text lore.figures.the_hold.vyke
+    Vyke sat at the Roundtable once, and is still counted the Tarnished who came nearest to the throne. He left one day
+    and told nobody why.
 
 == enia @ after_godrick
 = as @ fresh

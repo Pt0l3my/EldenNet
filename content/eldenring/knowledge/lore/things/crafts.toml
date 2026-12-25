@@ -49,6 +49,12 @@ drafted = "assisted"
 review  = "B14-arts-and-signs"
 text    = "The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon."
 
+  # B103
+  [[entry.part]]
+  id      = "whetblades"
+  topics  = ["whetblade", "whetstone knife", "set an art", "change the art", "temper of a blade"]
+  text    = "An art of battle is set into a weapon with a whetstone knife. Finer ones, called whetblades, lie in old strongholds, and give an edge another temper."
+
 # B40: what helps against poison. The rot is another matter (powers/rot).
 [[entry]]
 id      = "lore.things.crafts.poison_cure"
@@ -76,3 +82,50 @@ content = "base"
 drafted = "assisted"
 review  = "B41-people-powers-and-old-days"
 text    = "The first touch of the scarlet rot can still be driven out, with a small remedy one swallows or with a prayer of flame."
+
+# B103: what arms do beyond the cut, by the words that players use.
+[[entry]]
+id      = "lore.things.crafts.wounds"
+audience = ["kind:warrior", "kind:soldier", "kind:hunter", "kind:crafter", "kind:tarnished", "kind:trader~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["frostbite", "blood loss", "make a foe bleed", "bleed a foe", "blade that bleeds", "put a foe to sleep", "weapon of frost"]
+see     = ["lore.things.crafts.battle_arts"]
+src     = ["lore-note:things.crafts.wounds"]
+content = "base"
+drafted = "assisted"
+review  = "B103-things-nobody-could-name"
+text    = "Some weapons do more than cut. A cold one chills a body until it weakens, another opens wounds that all at once run with blood, and a few put a foe to sleep."
+
+  [[entry.part]]
+  id      = "cures"
+  topics  = ["bolus", "boluses", "stop the bleeding", "cure for the cold", "cure for bleeding"]
+  text    = "There is a remedy to swallow for most such ills, small balls of moss and herb: one sort for poison, others for bleeding, for the cold and for sleep."
+
+# B103
+[[entry]]
+id      = "lore.things.crafts.grease"
+audience = ["kind:warrior", "kind:soldier", "kind:trader", "kind:crafter", "kind:robber", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["grease", "coat my blade", "coat a blade", "put on my blade", "rub on my blade", "blade on fire", "sword on fire"]
+see     = ["lore.things.crafts.smithing"]
+src     = ["lore-note:things.crafts.grease"]
+content = "base"
+drafted = "assisted"
+review  = "B103-things-nobody-could-name"
+text    = "Fighters rub grease into a blade before a fight. One kind burns, others hold lightning, poison or holy light, and none of them lasts long."
+
+# B103: the gold, and no needle: that is a questline's.
+[[entry]]
+id      = "lore.things.crafts.unalloyed_gold"
+audience = ["kind:learned", "kind:faithful~rumour", "kind:crafter~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["unalloyed gold", "unalloyed", "purest gold"]
+see     = ["lore.powers.rot.scarlet_rot"]
+src     = ["lore-note:things.crafts.unalloyed_gold"]
+content = "base"
+drafted = "assisted"
+review  = "B103-things-nobody-could-name"
+text    = "Gold with nothing else mixed into it is called unalloyed, and few have ever known how to make it. What is wrought of it is held to shut out the will of powers from beyond."
