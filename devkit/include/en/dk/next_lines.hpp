@@ -1,7 +1,7 @@
 #pragma once
 // The lines that a talk would say next (proposal 0013 §20; O256): one way through a talk script, with the flags as they
-// stand, somebody near who opens the talk and hears it out. A TRIAL on invented scripts: no command, library or package
-// holds it, and nothing of it has met a script of the game's.
+// stand, somebody near who opens the talk and hears it out. A TRIAL on invented scripts: no program of EldenNet's holds
+// it. The library runs it to count why it stops on the game's own scripts, and for nothing else (en/dk/talk_count.hpp).
 //
 // It says what comes next only while it knows: where a branch asks something that it has no answer to, or a step waits
 // for what only the game or an event does, it halts there and says why. It never takes a way because that is the
@@ -15,6 +15,7 @@
 #include <functional>
 #include <map>
 #include <optional>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -86,6 +87,7 @@ struct NextLines {
   std::uint32_t steps = 0;                  // ways taken from one state to another
   std::uint64_t work = 0;                   // bytes of words worked out
   std::map<std::uint32_t, bool> set;        // the flags that the script set or cleared on the way
+  std::set<std::int64_t> answered;          // the questions that an answer was given to
   std::map<std::pair<std::int32_t, std::int32_t>, std::uint32_t> passed;  // calls that aren't read, by bank and kind
 };
 

@@ -21,6 +21,7 @@
 namespace en::dk {
 
 struct Unknown {
+  std::int64_t question = 0;  // what asked the game for it, by its number, when nothing was reckoned with it since
   friend bool operator==(const Unknown&, const Unknown&) = default;
 };
 // What a machine that was called came back with: the ways to each number, and to one that isn't known.
@@ -61,9 +62,12 @@ class TalkWords {
   // asked for should it be otherwise.
   std::vector<std::pair<std::int64_t, std::int64_t>> others;
   std::vector<std::uint32_t> counted;  // of those, the flags at which a number of so many bits begins: a lead
+  std::vector<std::pair<std::int64_t, std::uint32_t>> questions;    // all else that is asked, and with how many numbers
+  std::vector<std::pair<std::int64_t, std::int64_t>> compared;  // a question, and a number that its answer is held against
 
  private:
   struct Pile;
+  void note(const Value& what, const Value& with);  // for `compared`
 
   const Given& given_;
   const TalkKnown* known_;

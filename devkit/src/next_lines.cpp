@@ -130,6 +130,7 @@ class Run {
       }
       for (const TalkAnswer& a : now_.answers) {
         if (a.question != question) continue;
+        out_.answered.insert(question);
         if (!a.once) return a.with;
         if (used_.contains(question)) return open_ = {TalkHalt::Again, question}, std::nullopt;
         once_.insert(question);

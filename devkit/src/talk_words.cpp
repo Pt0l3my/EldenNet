@@ -148,6 +148,13 @@ struct TalkWords::Pile {
   }
 };
 
+void TalkWords::note(const Value& what, const Value& with) {
+  const auto* asked_for = std::get_if<Unknown>(&what);
+  const auto n = number(with);
+  if (asked_for == nullptr || asked_for->question == 0 || !n || compared.size() >= kMostOthers) return;
+  compared.emplace_back(asked_for->question, *n);
+}
+
 std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
   Pile pile;
   std::size_t at = 0;
@@ -194,8 +201,11 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
         if (its_number && others.size() < kMostOthers) {
           for (const std::int64_t n : given) others.emplace_back(*its_number, n);
         }
+        if (its_number && questions.size() < kMostOthers) {
+          questions.emplace_back(*its_number, static_cast<std::uint32_t>(given.size()));
+        }
         const auto answer = known_ != nullptr && its_number ? known_->other(*its_number) : std::nullopt;
-        right = pile.put(answer ? Value{*answer} : Value{Unknown{}});
+        right = pile.put(answer ? Value{*answer} : Value{Unknown{its_number.value_or(0)}});
       }
     } else if ((byte >= kPlus && byte <= kIsNot && byte != kMinusOne) || byte == kAnd || byte == kOr) {
       const auto b = pile.take(), a = pile.take();
@@ -205,6 +215,7 @@ std::optional<Value> TalkWords::work_out(std::span<const std::byte> words) {
         both.add(so(*a), byte == kAnd), both.add(so(*b), byte == kAnd);
         right = pile.put(std::move(both));
       } else {
+        if (byte >= kAtMost) note(*a, *b), note(*b, *a);
         right = pile.put(byte < kAtMost ? reckon(byte, *a, *b) : hold(byte, *a, *b));
       }
     } else if (byte == kNot || byte == kMinusOne) {

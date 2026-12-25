@@ -42,6 +42,7 @@ en_fuzz_target(dk_heights en_devkit)    # the ground under a sheet of the map, a
 en_fuzz_target(dk_script en_devkit)     # the devkit's event scripts, and the great fights in them
 en_fuzz_target(dk_talk en_devkit)       # the devkit's talk scripts, and the flags they set and clear
 en_fuzz_target(dk_next_lines en_devkit_next_lines)  # the trial that follows a talk script to its next lines
+en_fuzz_target(dk_talk_count en_devkit_counts)      # the counts over talk scripts, and the answers they look for
 en_fuzz_target(dk_messages en_dk_messages)  # what the dashboard and the devkit's reader send each other, both ways
 # The layout's build is gated on an invented image, made by the tests' own FakeImage.
 target_sources(en_fuzz_galtoml PRIVATE ${PROJECT_SOURCE_DIR}/src/en-gal/tests/fake_image.cpp)

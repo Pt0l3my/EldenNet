@@ -3,7 +3,8 @@
 #   executable, a file looked up and read by its path, the packed container and the binder, the player's own Oodle, and
 #   the map's files and the text tables once they are out of their binders.
 # - en_devkit_trial, the key trial: `eldennet-engine devkit keys` alone links it, never the DLL or the launcher.
-# - en_devkit_next_lines, a trial on invented scripts: which lines a talk would say next. No program links it.
+# - en_devkit_next_lines, a trial on invented scripts: which lines a talk would say next. Only the counts link it.
+# - en_devkit_counts, what DataPiler's library counts for research and nothing else needs: no command or program links it.
 # - en_devkit_cmd, the devkit's commands, which eldennet-engine hands `devkit` to.
 # - en_devkit_library, eldennet-devkit.dll: the reader behind a C interface, for DataPiler's helper process (DataPiler
 #   DP39). No other target makes that file: it is left out of the default build, and tools/spikepkg asks for it by name.
@@ -24,12 +25,19 @@ target_include_directories(en_devkit PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(en_devkit PUBLIC en_proto en_gal)
 en_link_rule(en_devkit ALLOW en_proto en_gal en_third_party)
 
-# A trial (0013 §20, O256), on invented scripts alone: the tests and the fuzz target link it, and nothing else may.
+# A trial (0013 §20, O256): the tests, the fuzz targets and the counts link it, and nothing else may.
 add_library(en_devkit_next_lines STATIC src/next_lines.cpp)
 en_dll_module(en_devkit_next_lines)
 target_include_directories(en_devkit_next_lines PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(en_devkit_next_lines PUBLIC en_devkit)
 en_link_rule(en_devkit_next_lines ALLOW en_devkit en_proto en_gal en_third_party)
+
+# Counts over the player's own files, for DataPiler's jobs (its DP57 to DP59): numbers alone, and never what was counted.
+add_library(en_devkit_counts STATIC src/talk_count.cpp)
+en_dll_module(en_devkit_counts)
+target_include_directories(en_devkit_counts PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(en_devkit_counts PUBLIC en_devkit_next_lines en_devkit)
+en_link_rule(en_devkit_counts ALLOW en_devkit_next_lines en_devkit en_proto en_gal en_third_party)
 
 add_library(en_dk_messages STATIC messages/src/messages.cpp)
 en_dll_module(en_dk_messages)
@@ -40,7 +48,7 @@ en_link_rule(en_dk_messages ALLOW en_proto en_third_party)
 # game's files, and that happens in another process than the store's and the game's. The dashboard's program is the
 # store's too while the game is closed.
 foreach(_en_dk_side eldennet eldennet_probe en_shell en_overlay eldennet-dashboard)
-  en_link_never(${_en_dk_side} REACHES en_devkit en_devkit_trial en_devkit_cmd en_devkit_library)
+  en_link_never(${_en_dk_side} REACHES en_devkit en_devkit_trial en_devkit_cmd en_devkit_library en_devkit_next_lines en_devkit_counts)
 endforeach()
 
 add_library(en_devkit_trial STATIC src/trial.cpp)
@@ -78,8 +86,8 @@ function(en_devkit_shared target name)
   set_target_properties(${target} PROPERTIES PREFIX "" OUTPUT_NAME ${name} CXX_VISIBILITY_PRESET hidden)
   target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/library)
   target_compile_definitions(${target} PRIVATE EN_DK_VERSION="${EN_VERSION_LABEL}")
-  target_link_libraries(${target} PRIVATE en_devkit en_gal en_proto)
-  en_link_rule(${target} ALLOW en_devkit en_proto en_gal en_third_party)
+  target_link_libraries(${target} PRIVATE en_devkit_counts en_devkit_next_lines en_devkit en_gal en_proto)
+  en_link_rule(${target} ALLOW en_devkit_counts en_devkit_next_lines en_devkit en_proto en_gal en_third_party)
 endfunction()
 if(WIN32)
   en_devkit_shared(en_devkit_library eldennet-devkit)
@@ -112,7 +120,7 @@ endif()
 if(EN_BUILD_TESTS)
   # The same library for the tests, under a name of its own, and a program that loads it.
   if(NOT WIN32)
-    set_target_properties(en_devkit en_gal en_proto PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    set_target_properties(en_devkit en_devkit_next_lines en_devkit_counts en_gal en_proto PROPERTIES POSITION_INDEPENDENT_CODE ON)
   endif()
   en_devkit_shared(en_devkit_library_tested en-dk-tested)
   add_executable(en_devkit_library_check tests/library_check.cpp)
@@ -127,9 +135,10 @@ if(EN_BUILD_TESTS)
     tests/test_paths.cpp tests/test_looks.cpp tests/test_pixels.cpp tests/test_map_tiles.cpp
     tests/test_map_area.cpp tests/test_installed.cpp tests/test_messages.cpp tests/test_heights.cpp
     tests/test_caves.cpp tests/test_script.cpp tests/test_switches.cpp
-    tests/test_talk.cpp tests/test_next_lines.cpp tests/test_image_forms.cpp tests/test_icons.cpp tests/invented_talk.cpp)
+    tests/test_talk.cpp tests/test_next_lines.cpp tests/test_talk_count.cpp tests/test_image_forms.cpp tests/test_icons.cpp tests/invented_talk.cpp)
   target_include_directories(en_devkit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/tests)
-  target_link_libraries(en_devkit_tests PRIVATE en_devkit_cmd en_devkit_trial en_devkit_next_lines en_devkit en_dk_messages
+  target_link_libraries(en_devkit_tests PRIVATE en_devkit_cmd en_devkit_trial en_devkit_counts en_devkit_next_lines en_devkit
+    en_dk_messages
     en_doctest)
   # Two halves, so that they run side by side: finding the keys, and reading files with them.
   set(_en_devkit_reading "*test_ciphers*,*test_archive*,*test_install*,*test_dcx*,*test_bnd4*,*test_match*")
