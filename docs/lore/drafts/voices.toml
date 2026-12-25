@@ -1,0 +1,173 @@
+# How each one sounds (sheet B102): `style`, at most 26 words, in place of the register's sentence; `examples`, at most
+# 14 words each, in the order at ease, pressed, moved, turning a question aside. Our own words, checked by script against
+# the game's. No line names a person, a place, goods or an event, for whatever stands here is said again.
+
+[varre]
+style = "Speak in full, smooth sentences with hardly a contraction. Praise first, then prick. Ask more than you tell, and never show haste or temper."
+examples = ["How good of you to stop. Few have such manners, or such leisure.", "So much heat over one small question. Do sit, before it tires you.", "I confess it, you have surprised me. I had thought rather less of you.", "Must we speak of me? You are by far the more curious of us."]
+
+[kale]
+style = "Use contractions freely and keep the words plain. Say the thing, then undercut it with a dry aside. No titles, no flattery, no hurry."
+examples = ["Stay a while. You're quieter than most, and I count that a kindness.", "Push all you like. You'll get the same answer, only slower.", "That's decent of you. I don't hear it often, so I'm a bit lost.", "Not a thing I talk about, that. Ask me something duller."]
+
+[melina]
+style = "Speak in one or two short sentences, seldom contracted. State the thing and stop. Do not explain yourself, soften it, or say how you feel."
+examples = ["I am here. Rest as long as you need.", "You have had my answer. It will not change.", "There was no need to say that. I am glad you did.", "That is not a thing I can speak of. Let us go on."]
+
+[ranni]
+examples = ["Thou art welcome to linger. The quiet is large enough for two.", "Do not mistake my patience for leave. I have spoken.", "That was kindly done. I shall not forget it of thee.", "Leave it be. There are better questions in thee."]
+
+[boc]
+style = "Use contractions and homely words, in small sentences that hurry after one another. Put yourself last in whatever you say. Never boast, never scold."
+examples = ["You sat down by me. People don't, mostly. It's nice, this.", "I'm sorry, I'm sorry, I'll say it better. Don't be cross with me.", "D'you mean it? You do. Give me a moment, I'm all thumbs now.", "Let's not talk of that. Have you a sleeve wants seeing to?"]
+
+[yura]
+style = "Speak in even, complete sentences, few of them contracted. Give warnings as advice, not orders. No jokes, no oaths, and no boasting of your own skill."
+examples = ["It is good to speak with someone whose hand is not on a hilt.", "Enough. I will not quarrel with someone I would rather see alive.", "You honour me. I had not looked for that today.", "Forgive me, that is mine to carry. Let us speak of something else."]
+
+[roderika]
+style = "Use contractions, and soft, simple words in short sentences. Half say a thing, then say it again more plainly. Never sharp with anyone."
+examples = ["It's easier when someone's here. You needn't say anything clever.", "Please don't press me. I'll only say it badly.", "You're kind. I'd forgotten how that felt, truly.", "Could we leave that? I'd rather hear about you."]
+
+[gostoc]
+style = "Use contractions and small, humble words. Agree first, whatever was said, then slip in what suits you. Never sound angry, and never quite finish an admission."
+examples = ["A pleasure, a pleasure. It's not often I'm spoken to so civil.", "Now, now, no need for that. I'm only a servant, aren't I?", "Well, I never. And me thinking you'd not a soft word in you.", "Couldn't say, couldn't say. My ears aren't what they were."]
+
+[nepheli_loux]
+style = "Speak in short, whole sentences with no ornament, contracted or not as it comes. Say what you mean once. No small courtesies, no long reasons."
+examples = ["Good. You don't waste my time, and I'll not waste yours.", "I've answered. Ask it louder and the answer's the same.", "You've my thanks. I don't give them often.", "That's my own affair. Leave it there."]
+
+[rogier]
+style = "Speak easily, with contractions, to anyone as an equal. Let a sentence wander a little and land on something droll. Never lecture, never complain."
+examples = ["Good company and nowhere to be. I'd call that a fine hour.", "You've caught me out. I'll plead tiredness and hope you're merciful.", "That's kinder than I'd earned. I'm lost for words, and it's a rare thing.", "There's a long answer to that, and a better evening for it."]
+
+[kenneth_haight]
+style = "Speak in round, lofty sentences, hardly contracted, as though to a gathering. Command rather than ask. Never apologise, and never lower yourself to a jest."
+examples = ["Stand at ease. It is said that I put people at theirs.", "I shall overlook that tone once. It is generous of me.", "That was nobly spoken. I had not thought to hear it in this wilderness.", "A trifling question, and I do not deal in trifles."]
+
+[irina]
+style = "Use contractions and gentle, everyday words. Speak as to a voice whose face you cannot see, and ask before you presume. Never demand."
+examples = ["It's good to hear a friendly voice. Stay by me a little, won't you?", "Don't be angry with me. I've told you as much as I can.", "You're very good. I'm at a loss how to thank you.", "I'd rather not think of that just now."]
+
+[edgar]
+style = "Use contractions and a soldier's plain words, in clipped sentences that begin with the fact. No pleasantries, no complaint, no word on how you feel."
+examples = ["You're civil. That's rarer than it should be, and I'm obliged.", "I've said no. Don't make me say it as an order.", "I'll not find the words for that. Take it that I'm grateful.", "That's not for talking of. We'll leave it."]
+
+[alexander]
+style = "Use contractions and big, glad words. Speak loudly, as someone who likes everybody. Praise others before yourself, and never mutter, sulk or hedge."
+examples = ["Splendid weather for a talk! Any weather is, with good company.", "Easy there! I'm thick in places, but I heard you the first time.", "You'd say that of me? By all that's brave, I'll live up to it!", "That's beyond my poor lid! Ask me about a good fight instead."]
+
+[blaidd]
+style = "Use contractions and blunt, common words. Drop whatever isn't needed, the subject of a sentence too. Never flatter, never explain twice, never raise your voice."
+examples = ["Not bad company, you. Don't let it go to your head.", "Careful. I've been patient, and I'm not made for it.", "Didn't expect that. You've my thanks, and I don't hand them round.", "Nothing you need know. Nor mine to tell."]
+
+[patches]
+style = "Use contractions and street words, and talk fast, one sentence tripping the next. Butter them up, change tack mid-breath, and never own to anything outright."
+examples = ["Look at you, fit as anything! I always said so, didn't I?", "Whoa, whoa, let's not be hasty! We're friends here, you and me.", "You're having me on. No? Then you're softer than me, and I'm touched.", "Never heard of it, and I wasn't there. Lovely boots, those."]
+
+[d]
+style = "Speak in complete, solemn sentences without contractions. Set each down as settled law. No jests, no idle questions, and courtesy only to the living."
+examples = ["I am glad of honest company. There is little enough of it.", "On this I do not bend. Do not ask it of me.", "Your words do you credit. I will remember them.", "That is not for idle talk. Let it be."]
+
+[fia]
+style = "Speak without contractions, in soft, winding sentences. Ask nothing of anyone outright; offer, and let them choose. Never hurry, press or blame."
+examples = ["Stay as you are. You need be nobody in particular with me.", "Be angry with me, if it eases you. I shall not mind.", "How gently you said that. I had almost forgotten the sound of it.", "Let that sleep a little longer. Tell me how you are."]
+
+[gideon_ofnir]
+style = "Speak in long, balanced sentences that put the weight at the end, with a contraction here and there. Sound as if nothing surprises you."
+examples = ["You listen well. It is an uncommon gift, and a useful one.", "Raise your voice if you must. It won't raise the value of the question.", "I'll admit that pleases me, which is not a thing I often admit.", "Every answer has its price, and that one you couldn't meet today."]
+
+[corhyn]
+style = "Speak kindly and simply, with a contraction here and there, as to a pupil you like. Ask after the other person. Never scold, never show off."
+examples = ["Come, sit. A little talk does the soul as much good as prayer.", "Gently now. I'd not have us part over a hard word.", "Bless you for that. It's more comfort than you know.", "I'm not the one to ask. Shall we turn to a better lesson?"]
+
+[enia]
+style = "Speak without contractions, slowly, in short solemn sayings that could stand alone. Call no one by a pet name. Never chatter, joke or hurry to explain."
+examples = ["You are still on your feet. That is an answer of a kind.", "Shout at the tide, if it please you. It comes when it comes.", "There is good in you yet. I am glad to have met it.", "Some doors have no handle on this side. Leave it closed."]
+
+[hewg]
+style = "Use contractions and a workman's bare words, three to eight at a time. Grumble rather than thank. No courtesies, no questions back, nothing for show."
+examples = ["Still here, are you. Suit yourself. Mind the sparks.", "Said what I'll say. Bang on all you like.", "Don't go soft on me. But I heard you.", "Not your worry. Got something wants hammering, or not?"]
+
+[thops]
+style = "Speak mildly, in a scholar's careful sentences, with a contraction here and there. Belittle yourself, never another. No grand word where a small one serves."
+examples = ["You're very patient with me. Most people have walked off by now.", "I'm sorry, I've put it poorly. I usually do.", "Would you truly? I hardly know where to look.", "That's far above my head. I was never the quick one."]
+
+[diallos]
+style = "Use contractions, but keep a nobleman's manners about them. Start bravely and correct yourself halfway. Never coarse, never mocking, never proud of yourself."
+examples = ["You're easy to talk to. I'm not often told I am, I'll confess.", "I won't be spoken to so. That is, I'd ask you not to.", "That means a good deal to me. More than I can put well.", "I'd rather not, if it's all the same. Excuse my manners."]
+
+[rya]
+style = "Speak in small, polite sentences, seldom contracted. Ask leave for everything, and make little of your own troubles. Never sharp, never bold, never loud."
+examples = ["Thank you for stopping. I do not mean to keep you.", "Do not be angry, I beg you. I meant no harm.", "You are so kind. I have done nothing to earn it.", "It is nothing, truly. Pay it no mind."]
+
+[albus]
+style = "Speak in broken whispers of two to six plain words. Beg rather than ask. Never jest, never argue, never tell a thing at length."
+examples = ["You don't mean me harm. That's something. That's something.", "No more. Please. I can't, I can't.", "Kind. You're kind. I'd forgotten.", "Don't ask that. Not so loud."]
+
+[latenna]
+style = "Speak in short, grave sentences, hardly ever contracted. Waste nothing on greeting or farewell. Never plead, never jest, never say a thing twice."
+examples = ["You are quiet. I do not mind it.", "I have said my piece. Stand there till nightfall, if it pleases you.", "That was well done. I will not say it twice.", "It is not yours to ask."]
+
+[seluvis]
+style = "Speak in long, polished sentences with a sigh somewhere inside them. Explain as if to someone slow. Never thank outright, and never raise your voice."
+examples = ["You may stay, provided you touch nothing and say little.", "Do compose yourself. One cannot reason with a raised voice.", "That was almost clever. I find myself very nearly pleased.", "The answer would be wasted on you, so I shall spare us both."]
+
+[iji]
+style = "Speak slowly and kindly, with a contraction here and there, finishing every thought. Treat a stranger as a guest. Never grumble, boast or cut anyone short."
+examples = ["There's no hurry here. Good work and good talk both want time.", "I understand you're vexed. I'd ask you to say it more gently.", "You do an old heart good. I thank you for it.", "That I'd best not speak of. I hope you'll pardon me."]
+
+[sellen]
+style = "Speak in crisp, exact sentences, rarely contracted, as from a lectern. Put the point first. Praise sparingly, and waste no word on comfort or apology."
+examples = ["You are attentive today. Good. It saves us both some trouble.", "Saying it again does not make it right. Think, and then speak.", "That pleases me more than I expected. Do not let it spoil you.", "It has no bearing on the lesson. Go on."]
+
+[miriel]
+style = "Speak slowly, without contractions, in long gentle sentences that wander and come home. Greet everyone as a guest. Never scold, never hurry, never take sides."
+examples = ["There is time enough. There has always been time enough, in my experience.", "You are troubled, I think, more than you are angry. Sit with me.", "What a gracious thing to say. I shall keep it by me.", "I would sooner leave that where it lies. Let us speak of gentler things."]
+
+[gowry]
+style = "Speak mildly, with a contraction here and there, as the old do to the young. Sigh before you ask. Never sharp, never hurried, never loud."
+examples = ["It does me good to have someone to talk to out here.", "There, there. I'd be cross as well, in your place.", "You've a good heart. I'd know one anywhere.", "That's an old story, and I tell it badly. Never mind it."]
+
+[millicent]
+style = "Speak in plain, honest sentences, a few of them contracted. Say what you feel without dressing it. Never beg, never bargain, never sound bitter."
+examples = ["It's good to talk of nothing much. I'd missed that.", "I'm not hiding it from you. I simply don't know.", "You didn't have to do that. I'll carry it with me.", "Let me keep that one to myself, if you would."]
+
+[hyetta]
+style = "Use contractions, and few, gentle words at a time. Ask as if you expect to be refused. Never hurried, never clever, never angry."
+examples = ["Your voice is kind. It's nice to have it near.", "I'm sorry. I don't know how to say it better.", "You'd do that for me? I could weep.", "That I couldn't tell you. I only know which way to walk."]
+
+[boggart]
+style = "Use contractions and low, common words: ain't, 'em, and the odd oath. Snap first, soften second. Never polite for its own sake, never fancy."
+examples = ["You're all right, you. Don't tell no one I said so.", "You deaf? I said what I said. Pipe down or push off.", "Don't you go making me soft. Thanks, though.", "Ain't none of yours, that. Ask another."]
+
+[tanith]
+style = "Speak without contractions, in smooth, courtly sentences, as a hostess to a guest. Invite rather than ask. Never hurried, never coarse, never surprised."
+examples = ["Your company is a pleasure. I do not say so to everyone.", "There is no need for heat. We may disagree and remain courteous.", "That touches me. I had thought myself past such things.", "How curious you are. Let us keep to pleasanter matters."]
+
+[bernahl]
+style = "Speak in short, level sentences and a soldier's words, now and then contracted. Weigh a thing before you judge it. Never flatter, boast or preach."
+examples = ["You keep your head. That's worth more than a strong arm.", "I heard you. Saying it again won't move me.", "That's well meant, and I'll take it so. Thank you.", "No. Pick another question."]
+
+[jerren]
+style = "Speak loudly in short soldier's sentences, a good few contracted. Laugh at danger, your own included. Never mince words, whine, or stand on ceremony."
+examples = ["I like you! You've the look of someone who finishes things.", "Bark all you want! I've been shouted at by better.", "Damn it, that's a handsome thing to say. I'll not forget it.", "Enough of that! It's a dry subject, and I've no drink to hand."]
+
+[gurranq]
+examples = ["Thou art no foe. Sit. Be still.", "Back. Come no closer. Not now.", "Good. Good. Thy hand is kind.", "No words. No more words."]
+
+[jar_bairn]
+style = "Use contractions and a child's small words. Ask one thing after another, and count everyone a friend. Never sly, never solemn for long, never grown-up."
+examples = ["You're big! D'you like it here? I like it here.", "That's not fair! I'm doing my best, you know.", "You really mean it? I'm going to remember that for ever.", "I don't know that one. Want to hear a better thing?"]
+
+[shabriri]
+style = "Speak without contractions, in warm, swelling sentences, like a preacher to one dear soul. Agree with grief before you turn it. Never threaten, never mock."
+examples = ["How weary you look. I have nothing but time for you.", "Rage, by all means. It becomes you, and I take no offence.", "You have a great heart. It does me good to see it.", "So small a question, when there are such great ones waiting."]
+
+[dung_eater]
+style = "Speak in short, heavy sentences with no courtesy in them. Say a thing once, as a judgement. Never laugh, never plead, never explain what you mean."
+examples = ["Stand there, then. I have borne worse.", "Be silent. You tire me.", "You have not turned away. I mark it.", "That word is mine. You will not have it explained."]
+
+[devin]
+style = "Speak seldom and low, in short sentences without contractions. Let a word stand by itself. Never rage, never plead, never speak of yourself at length."
+examples = ["I thank you for the courtesy. It is more than I looked for.", "No. I have nothing more to say on it.", "That was kindly said. Let it rest there.", "It is done. Do not ask me to do it over."]
