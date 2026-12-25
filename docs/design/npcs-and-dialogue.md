@@ -1812,6 +1812,11 @@ without it: the hint shows the talk key once nothing is said or on its way, the 
 and an idle talk ends as before. `chat.stay` (off) keeps the box. A box that goes hands the keyboard and the mouse back to
 the game with the line.
 
+*2026-12-25, O255 (engine 71b10f9f, WHY§1848):* with nobody to speak to and nobody to call out to, the key opens the box
+all the same, with no name in it ("Speak to whoever hears you", or "No one hears you"). Beside a mute person it opens too. The line sent goes to whoever is
+picked then (§5.2); one that nobody can hear comes back into the box with "No one is near enough to hear you.", or beside
+a mute person "They have nothing to say to you.". Danger, a talk of the game's own and a guarded stage hold it shut as before.
+
 *2026-12-24 (engine 2d7b0afb, WHY§1738):* when another window comes in front, the box stays on the screen with its words and
 holds neither keyboard nor mouse; back in the game it has both again. Danger, a loading screen and another holder still
 close it, its draft kept.
@@ -1867,6 +1872,12 @@ hint, which would stand on the screen for good. *2026-12-24 (O245; engine e80945
 key passes it by until its line has been said, and then rule 0 answers it for as long as it stays, with the hint
 "Answer". In a talk with a companion nobody else is listed as hearing (they do not
 hear it, §1.1 of the memory document); from a talk with a person, `@` or the addressee decision can turn to a companion.
+
+*2026-12-25, as built (O255; engine 71b10f9f; WHY§1848):* when none of these gives anybody, the box opens with nobody in it
+and the line itself is given a listener. In earshot (16 m): nobody, the line comes back; one, it is theirs with no call;
+several, the target selector picks by the line, whom the Tarnished looks at, whom they last spoke with and how far each
+stands, in SkyrimNet's order of signs. A name that `@` gives decides at once. Without a usable answer: the one looked at, else
+the one parted from within the idle time, else the nearest. The same signs go to the call when a line is sent in an open talk.
 
 Mute candidates (a persona at a `mute` stage, a resolved mute with `hint = nothing_to_say`, or a persona or card whose `dialogue` allowance is off, §1.4) take part in rules 3–6 only to produce the hint line; one whose allowance is off shows "They have nothing to say to you." (§5.1). While resting (flag 9000, verified) or in the Roundtable (SpEffect 9621), rule 5 accepts targets out to 8 m, the reach rule 4 already has (DESIGN §8.1).
 
@@ -3025,6 +3036,13 @@ second try's reminder says why. `answer`, `status_warn` and `status_plea` speak 
 - **Order:** the seen variant's combat triggers for `vs:tarnished`; `vs:other` once an NPC-pair fight with that card is first seen; an `answer` key once its answered key exists; status keys once S8 passes; then `idle/{region}:-:-`, then the exact current idle context once weather is verified. The limits are unchanged.
 - **Limits:** one `bark_pool` job in flight; `pools.max_jobs_per_session = 60` (0 turns pools off); the wizard's optional pre-bake covers the 6 shipped cards; the wizard warns against `:free` models.
 - **Failure:** retry once, then mark the key `failed` with a 1 h backoff. Seeds keep serving.
+
+*Since 2026-12-25 (O262; engine f270263c; WHY§1847):* nothing is written ahead by itself. `features.fight_lines` (on) has a
+new line written for the fighter something happens to: one call for one line of at most 40 tokens (the slot `bark_fight`,
+ARCH §11.4), one at a time, of the triggers that have written lines. The program chooses the line's shape (a cry, a
+statement, now and then a question), so that questions stay near one in ten. A line that hasn't come in 1.5 s, or that the
+checks refuse, gives way to a written one, and the pacing is that of every line. `pools.max_jobs_per_session` is 0 at
+first; "Write lines now" on AI › Models and servers still writes batches when the player asks.
 
 **Validation, line by line** (a batch is accepted if ≥ 8 of 16 pass; P3 §6.3):
 1. sanitizer steps 0–6;

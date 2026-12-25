@@ -6085,6 +6085,12 @@ is (O217, O249).
 
 **Follows from.** O97, O218, O253; NPC §5.1, §5.2.
 
+**Later (2026-12-25), after the owner's play of 0.1.0-play.7.** "The chatbox is still tied to proximity of a target. can you
+take a look at how target selector for JEV decision model is handled by SN please?" That package did not have it yet. As
+built since (WHY§1848): the key opens the box with no name in it. After Enter the target selector is given the line, whom
+the Tarnished looks at, whom they last spoke with and everybody within 16 m, and picks by SkyrimNet's signs in SkyrimNet's
+order. A line that nobody can hear stays in the box, with a word why, and calls no model.
+
 ## O256
 
 **The game's own lines, in order and in the person's own words** · *2026-12-25 · Decided by the owner; how the game itself
@@ -6233,3 +6239,43 @@ is held in a pose by the game turns the head at most. Never in a fight, never wh
 never one the game is moving.
 
 **Follows from.** O41, O65, R2.
+
+## O262
+
+**Fight lines one at a time, as things happen** · *2026-12-25 · Decided by the owner*
+
+**Question.** What fighters say was written ahead in batches, up to sixty calls a session, so that a line would be there at
+once. In the owner's session the batches came with nobody fighting near (WHY§1847).
+
+**Decision.** One line at a time, for one fighter, when something happens in a fight near the Tarnished, and never in bursts.
+
+**Owner's words.** "I also noticed massive outbursts of combat dialogue in batches, but I couldn't tell where they were
+coming from. I wasn't in combat, and nobody near me or in my sight was fighting. also the combat dialogue has many short
+lines in huge burst without any cooldown. those should be limited to a line or two per NPC, every few seconds at least."
+(2026-12-25)
+
+**What it changes.** The Combat model is asked for one short line, one call at a time. A line that takes longer than a second
+and a half gives way to one of EldenNet's written ones. The pauses between lines stay as set on Behaviour › Pacing: six a
+minute in a fight at first. Nothing is written ahead unless the player presses the button for it. "New lines in a fight" on
+AI › Models and servers turns the calls off.
+
+**Follows from.** O31 to O42; DESIGN §9.3; NPC §9.5.
+
+## O263
+
+**Every test build has a version of its own, and every log says it** · *2026-12-25 · Decided by the owner*
+
+**Question.** The test packages were numbered 0.1.0-play.1 to play.7 on one page, and no log said which one had written it.
+
+**Decision.** Test builds are pre-alphas, `0.1.0-prealpha.8` the first of them (the count goes on), and the version stands
+in every log.
+
+**Owner's words.** "can start adding version for these pre-alpha tests and you also make sure that the version is reflected
+in logs." (2026-12-25)
+
+**What it changes.** The version is in the first line of eldennet.log, launcher.log, dashboard.log and
+dashboard-program.log, and again after a file has started anew; in every entry of requests.log and replies.log; in a line of
+graceui.log, under EldenNet's name; on System › Status, Docs › About and in the bug report; and in the names of the
+package and of the logs' archive.
+
+**Follows from.** O183, O240, O258, O259.

@@ -1627,6 +1627,8 @@ Outside a fight, status lines and answers keep the Autonomous priorities (§9.7)
 - **Generation** (`bark_pool` slot, JSON): lazily on a card's first sighting, at a calm moment (rest, or 60 s without combat). Never in boss fights, and never while a local model is serving dialogue. The wizard offers an optional pre-bake.
   - *Prompt:* a shared bark frame; card fields, variant and lexicon; the trigger in words; for `idle`, the region, time and weather words; the key's last 6 lines.
   - *Validation:* caps; banned words; lexicon-only proper nouns; no naming the player; no amnesia words ("again", "remember", "last time"); no time or place words in combat pools; dedupe. A batch is accepted if ≥ 8 of 16 lines pass (P3 §6.3).
+  - *Since 2026-12-25 (O262):* nothing is written ahead by itself; one new line at a time is asked for as something happens
+    in a fight (NPC §9.5), and batches come only when the player presses the button for them.
 - **Serving:** generated lines (≤ 16 per key), then seeds, through a no-repeat ring of 6 per key. A speaker never repeats a line; once a key is exhausted, the speaker's least recently said line is served (O31). Serving costs no network.
 
 ### 9.4 Scheduler
@@ -2031,6 +2033,7 @@ bookkeeping stays in code; thinking is a last resort (WHY§99).
 | `dialogue` | Persona replies; persona own-initiative lines (cancelled by the input epoch, §8.9) | 140 | 0.8 | 6 s (10 s local) | 20 s | 0, plus 1 lint regeneration (replies only) | Replies: fallback model once, then "…" and a toast. Own-initiative lines: the seed or silence (§8.9) |
 | `bark_live` | Call-out replies; generic autonomy ticks (§9.8) | 32 | 0.9 | 1.5 s | 3 s | 0 | Seed |
 | `bark_pool` | Pool batches | 600 | 1.0 | 15 s | 60 s | 1 | Keep seeds |
+| `bark_fight` | One line of one fighter, as it happens (O262); on Combat's provider | 40 | 1.0 | 1.5 s | 3 s | 0 | Seed |
 | `memory` | Journal job; the lived layer's update (MEM §13.8) | 500 | 0.3 | 20 s | 60 s | 2, then requeue | Keep the journal, or the lived version |
 | `selftest` | Wizard | 32 | 0 | 10 s | 20 s | 0 | Show the error |
 | `draft` | The profile helper: one draft per click (§7.7) | 500 | 0.7 | 20 s | 60 s | 0 | Show the error; nothing is written |
@@ -2968,4 +2971,6 @@ table.
 | [O259](../DECISIONS.md#o259) | The date and the time on every row of every log? | Yes, `[2026-12-25 01:29:10.685]` | Decided 2026-12-25 |
 | [O260](../DECISIONS.md#o260) | When do the characters get voices? | Now, as a try-out, off by default, and v1.0 doesn't wait (recommended); or after v1.0, as O8 has it | Open |
 | [O261](../DECISIONS.md#o261) | Does the one spoken to turn to the Tarnished? | Yes, and is attentive while the talk lasts: the one act v1 makes. How is shown to the owner after a spike | Decided 2026-12-25; the way open |
+| [O262](../DECISIONS.md#o262) | Fight lines written ahead in batches, or one at a time? | One at a time, for one fighter, as something happens near the Tarnished | Decided 2026-12-25 |
+| [O263](../DECISIONS.md#o263) | A version for each test build, and in the logs? | Yes, `0.1.0-prealpha.N` from 8 on, in every log | Decided 2026-12-25 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

@@ -1861,6 +1861,13 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1843 | 2026-12-25 | Example lines come back, as a trial and in a field of their own | DECIDED | `#prompt` `#voice` |
 | 1844 | 2026-12-25 | Lines written ahead for a fight asked questions and never cried out | FACT, DECIDED | `#barks` `#pools` `#ownertest` |
 | 1845 | 2026-12-25 | How SkyrimNet speaks, read for our own voices | FACT, LIKELY | `#tts` `#skyrimnet` |
+| 1846 | 2026-12-25 | R5: the four lines help where they aim, and no frame sentence does more | FACT, LIKELY, DECIDED | `#eval` `#prompts` `#content` |
+| 1847 | 2026-12-25 | Sixty calls in two bursts, for lines of a fight nobody saw | FACT, DECIDED | `#barks` `#llm` `#testing` |
+| 1848 | 2026-12-25 | Whom a line is for: the signs, in SkyrimNet's order | FACT, DECIDED | `#conversation` `#llm` |
+| 1849 | 2026-12-25 | A rule that read a record after it had been moved away | FACT, METHOD | `#prompts` `#testing` |
+| 1850 | 2026-12-25 | A check that no line came from somebody passed because nobody could be named so | FACT, METHOD | `#testing` `#barks` |
+| 1851 | 2026-12-25 | A called body is known for certain, and one that waits by its sign is there before it is called | FACT, LIKELY | `#engine` `#identity` `#research` |
+| 1852 | 2026-12-25 | The game keeps a mark that a great fight is on | FACT, LIKELY | `#research` `#events` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26119,6 +26126,95 @@ ARCH §8.4
   (`/v1/audio/speech`). The model the owner uses with SkyrimNet can sit behind it.
 - (FACT) What our design says of a voice seam is not in the code: no sound output, no sentence on a page, no voice of a
   character's. Those come first, and need nobody's server.
+
+### 1846. R5: the four lines help where they aim, and no frame sentence does more
+
+`2026-12-25` · FACT, LIKELY, DECIDED · `#eval` `#prompts` `#content` · refs: O181, O212, WHY§1845
+
+- (FACT) Five packs from one head, the pack's changes hidden behind letters until every reply was judged: as it was;
+  four lines of content; two of them and a sentence in the prompt's frame; three and a clause at the Recall line;
+  both. 250 replies of the smaller model each, 1,250 in all. Lore sorted the 373 that the counter flagged; 219 were
+  clean.
+- (FACT) Not clean, by pack: 42, 33, 28, 22, 29. Of a tenth of the unflagged ones, drawn at random (98), one was not
+  clean: below the one in fifty the method allows.
+- (FACT) The lines help where they aim: two people each fell from five and four faults to none. The frame's sentence
+  trades one fault for another: fewer denials, more things from outside the world. No pack gave an empty or a cut
+  reply.
+- (LIKELY) The clause at the Recall line did best. 33 against 22 of 250 is no proof by itself.
+- (FACT) Two of the commonest faults were ours: a sentence that could be read the other way round. Both are mended.
+- (DECIDED) The lines stay, the frame's sentence stays out. The next measure is of a shorter Recall line against
+  today's and against none, on both models, with C11 and C14 run again (O181).
+
+### 1847. Sixty calls in two bursts, for lines of a fight nobody saw
+
+`2026-12-25` · FACT, DECIDED · `#barks` `#llm` `#testing` · refs: O262, S13.2.a
+
+- (FACT) The owner's session with 0.1.0-play.7, by its logs: 68 model calls, of which 60 wrote fight lines ahead, 29
+  of them in 53 seconds and 31 in 55. Sixty is the setting's own cap for a session. Twelve fight lines were shown,
+  each alone.
+- (FACT) So what read as "massive outbursts" was the writing ahead, seen on the model server and in the log, with
+  nobody fighting near. It was working as designed. Each call asked for many short lines at once, for kinds of
+  fighters not there.
+- (DECIDED) Turned round (O262): one call for one line, when something happens to a fighter near the Tarnished, one at
+  a time. A line that has not come within a second and a half gives way to a written one. Nothing is written ahead
+  unless the player asks for it. METHOD of WHY§1840 holds: a bound that spends the player's calls gets its count read
+  from the first real log.
+
+### 1848. Whom a line is for: the signs, in SkyrimNet's order
+
+`2026-12-25` · FACT, DECIDED · `#conversation` `#llm` · refs: O97, O255, NPC§5.2
+
+- (FACT) SkyrimNet's text box needs no target. Once the line is sent, one decision call is given the line, whom the
+  player looks at, the last exchange, the place and everybody in earshot with the distance and a word on each, and
+  picks. A name in the line decides; else the one looked at, even when another was just spoken to; else the one the
+  talk was with; else whose part fits; else the nearer.
+- (DECIDED) EldenNet's pick follows the same signs (O255), with its own words. With one person in earshot there is no
+  call. Without a usable answer: the one looked at, else the one last parted from, else the nearest.
+- (DECIDED) What differs, by our own rules: the box refuses in a fight; nobody at a distance is offered who could not
+  hear (16 m); and a line that nobody can hear comes back to the box with a word why, and calls no model.
+
+### 1849. A rule that read a record after it had been moved away
+
+`2026-12-25` · FACT, METHOD · `#prompts` `#testing` · refs: WHY§1840
+
+- (FACT) The program now lends one of a person's openers on one turn in five and one of their sayings on one in eight,
+  in place of the prompt's standing list. The first build lent none, ever: the rule read the person's record after it
+  had been moved into the prompt's data. No error, no warning, and every prompt looked well.
+- (METHOD) Its test counts how often a thing is lent over a run of turns, and fails on none as on too many. A rule
+  whose effect is that something appears now and then is tested by its rate, never by a prompt in which it is absent.
+
+### 1850. A check that no line came from somebody passed because nobody could be named so
+
+`2026-12-25` · FACT, METHOD · `#testing` `#barks` · refs: O252
+
+- (FACT) The scene tool knew the speakers by the bodies a scene puts in the world. One with no body, who speaks from a
+  thing the Tarnished carries, had no name there: "a line of theirs came" could never pass, and "no line of theirs
+  came" could never fail. The second kind had stood in a scene and said nothing.
+- (METHOD) Mended: the tool names everyone who may be present without a body. A check of an absence is written beside
+  one of a presence, in the same scene or the next one, so that a name the tool doesn't know shows.
+
+### 1851. A called body is known for certain, and one that waits by its sign is there before it is called
+
+`2026-12-25` · FACT, LIKELY · `#engine` `#identity` `#research` · refs: S14.1.y, WHY§1817
+
+- (FACT, Lodestar's round 51) The game's set of characters that follow the player was read beside a called ally and
+  the guide at a grace: 426 of 426 looks and 323 of 323, and none of 16,040 bodies wrong in the second reading. It
+  goes to confirmed. The guide never stands in the list of those near, though she speaks from there.
+- (FACT) A hole in our guard: an ally's body stands beside its sign before anyone calls it, with the type of a common
+  character, in the list of those near and marked as drawn. So the check of who is there takes it for present. It says
+  fight lines at most, as every called one does. The same holds for a few great foes before they enter.
+- (LIKELY) The game marks a body as switched on. Once that place is confirmed the reader itself says who is off, and
+  our rule by the drawn mark goes.
+
+### 1852. The game keeps a mark that a great fight is on
+
+`2026-12-25` · FACT, LIKELY · `#research` `#events` · refs: S14.3.f
+
+- (FACT, by Quarry's reading and one fight in the running game) A great fight's mark is set within a second of the bar
+  and cleared by a load. By the scripts 42 of 72 great fights have one, at the same distance from the holder's own
+  number, and 27 have a second one for the turn in the middle.
+- (LIKELY) The same marks work in the other fights. "The fight has turned" can then be an event of its own, read and
+  never guessed from the bar.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 

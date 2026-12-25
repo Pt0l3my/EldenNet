@@ -278,6 +278,9 @@ picker's Default is its row's reset. A reset of the job's provider or model remo
 reset of either fallback row the fallback alone. A job's rows count as changed while its table gives a model, its
 fallback rows while it gives a fallback. On a paired device, `settings.set` and `settings.reset` of these rows join
 the commands to refuse.
+*2026-12-25, as built (O262, O263; engine ff090221):* "New lines in a fight" (`features.fight_lines`, on) is a switch in
+the section Combat lines, beside "Write lines now". System › Status, Docs › About and the bug report give the build's version with
+its label ("0.1.0-prealpha.8") once.
 *2026-12-24, as built (O248; engine 2d7b0afb; WHY§1777):* five jobs have a row: Dialogue (`dialogue`), Combat (`bark_pool`),
 Target selector (`decisions`), Actions (`actions`, which nothing uses yet) and Memory (`memory`). A row is the job's
 provider alone, and a provider is all a job needs. Its model's name stands under Advanced: an optional title, the job's

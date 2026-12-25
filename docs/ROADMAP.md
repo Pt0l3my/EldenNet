@@ -3973,6 +3973,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     speak, and example lines tried on five. Then the Recall line shorter and left out of greetings; facts matched on
     the last lines and kept two turns; the moment in two or three lines; the mood of now beside the usual manner;
     subjects crossed off; the memory job's scale in words. Measured by script over whole talks of six to eight turns.
+    Later (2026-12-25, O262, WHY§1847, WHY§1849; engine f270263c): the first two are built, and a fight's lines are asked
+    for one at a time as something happens. A stage may have wants, a style and example lines of its own.
 - v A line of sight for what is said above a head: nothing shows through a wall
   - refs: O257
   - gives: the owner's word of 2026-12-25 that it may come after Floating Text itself.
@@ -3981,6 +3983,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: the owner's wish of 2026-12-25. First a spike, by a test package of its own on a character of no quest: the
     game's own look-at of its talks, then a standing person's heading; who may turn, who only looks, and that all is as
     before once the talk ends. Then a setting, and the owner's word on the way.
+- x The chat box opens with nobody at hand, and the line itself finds its listener [done]
+  - refs: O255, O97, NPC§5.1, NPC§5.2, WHY§1848
+  - gives: the owner's wish of 2026-12-25, asked for again after 0.1.0-play.7. Built the same day (engine 71b10f9f): the
+    pick after Enter by SkyrimNet's signs; a line nobody can hear comes back to the box.
+- y Fight lines one at a time, as something happens near the Tarnished [done]
+  - refs: O262, NPC§9.5, WHY§1847
+  - gives: the owner's words after 0.1.0-play.7, where sixty calls went out in two bursts. Built on 2026-12-25 (engine
+    f270263c). To judge in the game: whether the lines come in time on the owner's own model.
 
 ### S13.3 GraceUI 0.4
 
@@ -4187,6 +4197,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     to A and asked for a third round of lines on it first (sheet R5). Still to come: R5's five packs on A, read
     blind, a journey that passes a world stage, then each stage verified.
     Later (2026-12-22): R5's packs, ten files with 1,250 runs, are with the owner to run on A.
+    Later (2026-12-25, WHY§1846): R5 read. Replies not clean fell from 42 of 250 to 22 with the third round of lines
+    and a clause at the Recall line; the lines are in the content. Still to come: the shorter Recall line measured, a
+    journey that passes a world stage, then each stage verified.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):
