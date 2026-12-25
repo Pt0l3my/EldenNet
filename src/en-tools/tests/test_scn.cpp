@@ -81,6 +81,40 @@ TEST_CASE("the parser: what v0.1 can say, and each refusal with its line") {
   CHECK_FALSE(simulate(*who));
 }
 
+TEST_CASE("simulate: a place with its land's number, and a lit grace near, until each is taken back") {
+  const auto sc = parse_scn("route r\nstep 250\nend 4000\nat 0 spawn player hp=100/100 pos=1,0,2\n"
+                            "at 1000 place 62000 area=62001\nat 1000 grace 4\nat 2000 place 62004\n"
+                            "at 3000 place none\nat 3000 grace none\n");
+  REQUIRE(sc);
+  const auto sim = simulate(*sc);
+  REQUIRE(sim);
+  std::map<std::uint64_t, proto::Place> at;
+  for (const Step& st : sim->steps) {
+    const auto* s = std::get_if<std::unique_ptr<proto::WorldSnapshot>>(&st.input.payload);
+    if (s != nullptr && *s && (*s)->place) at[st.now] = *(*s)->place;
+  }
+  const auto last_before = [&](std::uint64_t t) { return std::prev(at.lower_bound(t))->second; };
+  REQUIRE(at.size() > 10);
+  CHECK_FALSE(last_before(1000).place_id);
+  CHECK_FALSE(last_before(1000).grace);
+  CHECK(last_before(2000).place_id == std::optional<std::uint32_t>(62000));
+  CHECK(last_before(2000).area_id == std::optional<std::uint32_t>(62001));
+  REQUIRE(last_before(2000).grace);
+  CHECK(last_before(2000).grace->m == 4.0f);
+  CHECK(last_before(2000).grace->pos == std::array<float, 3>{1, 0, 6});
+  CHECK(last_before(3000).place_id == std::optional<std::uint32_t>(62004));
+  CHECK_FALSE(last_before(3000).area_id);  // each place says its own
+  CHECK(last_before(3000).grace);
+  CHECK_FALSE(at.rbegin()->second.place_id);
+  CHECK_FALSE(at.rbegin()->second.grace);
+  for (const char* wrong : {"at 0 grace\n", "at 0 grace -1\n", "at 0 grace 101\n", "at 0 place 62000 area=0\n",
+                            "at 0 place 62000 area=x\n"}) {
+    const auto r = parse_scn(std::string("route r\nat 0 spawn player hp=1/1 pos=0,0,0\n") + wrong);
+    INFO(wrong);
+    CHECK((!r || !simulate(*r)));
+  }
+}
+
 TEST_CASE("simulate: 32 characters at once and no more; one gone again leaves room for a new one, with its own handle") {
   const auto played = [](bool gone) {
     std::string text = "route r\nend 3000\n";

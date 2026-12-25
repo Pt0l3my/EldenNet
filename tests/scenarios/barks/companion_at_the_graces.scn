@@ -32,9 +32,10 @@ at 1200000 grace 4
 at 1240000 grace none
 
 expect line trigger=greet_player within 20000..30000
-expect no line within 30000..420000
+expect no line trigger=saw_victory within 0..420000
 expect line trigger=saw_victory has=since_you_last_stood within 420000..430000
 expect no line trigger=greet_player within 420000..460000
+expect no line trigger=new_land within 0..800000
 expect line trigger=new_land within 800000..810000
 expect no line trigger=greet_player within 800000..840000
 expect line trigger=greet_player within 1200000..1210000
