@@ -337,5 +337,6 @@ steps = [
 id = "yura"
 steps = [
   { on = ["limgrave"] },
+  { step = "yura.near_academy", on = ["liurnia"] },
   { step = "yura.dying", on = ["altus"] },
 ]

@@ -14,4 +14,5 @@ reached = ["limgrave", "stormhill", "stormveil", "liurnia", "roundtable"]    # t
 "rogier.at_hold" = true
 "nepheli.at_hold" = true
 "runes.ge1" = true
+"yura.near_academy" = true
 "yura.at_gate" = true

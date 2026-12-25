@@ -131,6 +131,18 @@ mood = "courteous, grim"
 journey_title = "The invader"
 journey = "A Bloody Finger set on the Tarnished in the river gully; he was found close by afterwards, and said hunting that kind was his business."
 
+# His body stands near the academy from this number on, before his thanks (K796.3): whether the fight there has been
+# won by then isn't told, so his road doesn't say.
+[[stages]]
+id = "near_academy"
+when = "flag('yura.near_academy')"  # LIKELY (Quarry's appearances)
+at = "liurnia"
+road = "You have come to the lake country after a Bloody Finger, and stand near the gate of the academy."
+where = "near the gate of the academy of Raya Lucaria"
+mood = "watchful, grim"
+journey_title = "By the academy"
+journey = "He had followed a Bloody Finger to the lake country, and stood near the academy's gate."
+
 [[stages]]
 id = "at_gate"
 when = "flag('yura.at_gate')"       # LIKELY by its item (B59; tracks.md §17): the fight at the academy's gate won

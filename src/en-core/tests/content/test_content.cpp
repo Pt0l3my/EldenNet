@@ -152,15 +152,15 @@ TEST_CASE("Boc, a draft (S14.1.b): his persona loads with the shipped content, b
   CHECK(boc->title == "the Seamster");  // O196: his title, kept apart from his name
   CHECK(boc->reg == Register::Colloquial);
   // His track (S14.1.c): the base stage, then the beating, his service and the four later steps (the last by A4).
-  REQUIRE(boc->stages.size() == 7);
+  REQUIRE(boc->stages.size() == 8);
   CHECK(boc->stages[0].when == "true");
   CHECK(boc->state_at(0) == Conscious::Awake);
   std::vector<std::string> ids;
   for (const PersonaStage& st : boc->stages) ids.push_back(st.id);
-  CHECK(ids == std::vector<std::string>{"hiding", "collapsed", "attendant", "gold_needle", "told_beautiful", "reborn",
-                                        "at_queens_door"});
+  CHECK(ids == std::vector<std::string>{"hiding", "collapsed", "in_liurnia", "attendant", "gold_needle", "told_beautiful",
+                                        "reborn", "at_queens_door"});
   CHECK(boc->state_at(1) == Conscious::Unknown);  // whether he can talk in the cave is owed (NPC §3.6)
-  CHECK(boc->state_at(2) == Conscious::Awake);    // and his service sets it again
+  CHECK(boc->state_at(2) == Conscious::Awake);    // and his wait by the lake sets it again
   for (std::size_t i = 1; i < boc->stages.size(); ++i) CHECK_MESSAGE(boc->stages[i].shows, boc->stages[i].id);
   // The title reaches the record the renderer reads; the name never does (the game's, or the fallback, is passed).
   const nlohmann::json r = boc->resolved(0);
@@ -288,7 +288,7 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
   // The royal house's smith and the hunter (tracks.md §17); the voice in the hunter's body waits for its own file.
   CHECK(ids("iji") == std::vector<std::string>{"at_the_anvil", "sent_by_wolf", "in_service", "wolf_gaoled",
                                                 "told_of_death"});
-  CHECK(ids("yura") == std::vector<std::string>{"by_the_lake", "dragon_dead", "after_gully", "at_gate", "dying"});
+  CHECK(ids("yura") == std::vector<std::string>{"by_the_lake", "dragon_dead", "after_gully", "near_academy", "at_gate", "dying"});
   // The witch and the guide (tracks.md §26): thirteen stages, the most a file has held (WHY§1230).
   CHECK(ids("ranni") == std::vector<std::string>{"church_by_night", "in_tower", "sent_away", "in_service",
                                                   "star_fallen", "asleep", "drugged", "gone_ahead", "body_seen", "doll",

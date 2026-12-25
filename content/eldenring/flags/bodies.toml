@@ -189,6 +189,11 @@ bodies = [12030710]
 note = "among the great roots"
 
 [[step]]
+alias = "yura.near_academy"
+bodies = [1035460710]
+note = "near the academy's gate"
+
+[[step]]
 alias = "yura.dying"
 bodies = [1039520701]
 note = "a church on the Altus Plateau"

@@ -422,7 +422,7 @@ TEST_CASE("the howl stage: not reached where nothing is read and at every fixtur
   const auto boc = std::find_if(people.begin(), people.end(), [](const auto& p) { return p.id == "boc"; });
   REQUIRE(boc != people.end());
   CHECK(w.knowledge.view(state(w, "fresh")).personas[static_cast<std::size_t>(boc - people.begin())].unread ==
-        std::vector<std::size_t>{3});
+        std::vector<std::size_t>{4});
   CHECK(unread(*not_yet).empty());
   CHECK(unread(*told).empty());
   const nlohmann::json r = w.pack.personas[w.kale].resolved(1);
