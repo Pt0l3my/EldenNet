@@ -4,9 +4,11 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <map>
 #include <numeric>
 #include <optional>
 #include <span>
+#include <utility>
 #include <vector>
 
 #include "en/dk/talk.hpp"
@@ -51,15 +53,19 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
     check(n.place >= 1 && n.place <= 8 && n.rows <= n.known && n.texts <= n.known && n.small <= n.known);
   }
   for (const auto& q : c.questions) check(q.scripts == 2 && q.least <= q.most && q.before <= 2);
-  for (const auto& x : c.compared) check(x.with == TalkCount::kLarger || small(x.with));
+  for (const auto& x : c.compared) check(x.with == TalkCount::kLarger || x.with == TalkCount::kPart || small(x.with));
   for (const auto& f : c.fits) check(f.choice < 2 && f.offered <= f.compared);
   for (const auto& a : c.answers) check(small(a.with) && a.lines <= a.runs && a.on <= a.runs);
-  for (const auto& s : c.stirs) check(small(s.with) && s.scripts <= s.asked && s.followed <= limits.max_followed);
-  std::vector<std::uint32_t> halted(3 * kTalkFlagWays);
+  for (const auto& s : c.stirs) check(small(s.with) && s.scripts <= s.asked && s.on <= s.asked && s.followed <= limits.max_followed);
+  std::map<std::pair<std::uint32_t, std::uint32_t>, std::uint32_t> halted;
   for (const auto& h : c.halts) {
-    check(h.stir <= limits.max_followed && h.flags < kTalkFlagWays && h.spoke <= h.scripts);
-    halted[h.stir * kTalkFlagWays + h.flags] += h.scripts;
+    check((h.stir <= limits.max_followed || h.stir == TalkCount::kBehind) && h.flags < kTalkFlagWays && h.spoke <= h.scripts);
+    halted[{h.stir, h.flags}] += h.scripts;
   }
-  for (const auto& s : c.said) check(s.none + s.one + s.few + s.many == 2 && halted[s.stir * kTalkFlagWays + s.flags] == 2);
+  for (const auto& s : c.said) {
+    const std::uint32_t runs = s.none + s.one + s.few + s.many;
+    check(halted[{s.stir, s.flags}] == runs);
+    check(s.stir == TalkCount::kBehind ? runs % 2 == 0 : runs == 2);  // behind a choice one for each answer, of two alike
+  }
   return 0;
 }
