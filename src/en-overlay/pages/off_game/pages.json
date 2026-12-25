@@ -3487,7 +3487,7 @@
         {
           "id": "server",
           "title": "Your speech server",
-          "description": "Any server with the OpenAI speech call (/v1/audio/speech), or the Higgs server made for SkyrimNet. The first sentence takes longest, while the server loads.",
+          "description": "Any server with the OpenAI speech call (/v1/audio/speech), or one that SkyrimNet speaks through: its Higgs servers, or PandorumLLM's Proxy TTS. The first sentence takes longest, while the server loads.",
           "blocks": [
             {
               "kind": "settings",

@@ -3381,7 +3381,7 @@ blocks = [{ kind = "settings", keys = ["voice.on", "voice.volume"] }, { kind = "
 [[page.sections]]
 id = "server"
 title = "Your speech server"
-description = "Any server with the OpenAI speech call (/v1/audio/speech), or the Higgs server made for SkyrimNet. The first sentence takes longest, while the server loads."
+description = "Any server with the OpenAI speech call (/v1/audio/speech), or one that SkyrimNet speaks through: its Higgs servers, or PandorumLLM's Proxy TTS. The first sentence takes longest, while the server loads."
 blocks = [{ kind = "settings", keys = ["voice.server"] }, { kind = "component", component = "computed_sentence", topic = "voice", props = { field = "tried", empty = "Not tried yet." } }]
 advanced = [{ kind = "settings", keys = ["voice.everyone", "voice.model"] }]
 actions = [{ id = "try", label = "Try it", command = "voice.try", tone = "primary" }]
