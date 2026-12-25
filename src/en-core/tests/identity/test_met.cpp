@@ -51,6 +51,7 @@ struct World {
                   {7, static_cast<std::uint32_t>(kGiantBar), "Giant of the Fen"}};
     if (tables) core.set_name_tables(NameTables{{7}, std::uint8_t{1}});
     feed(test::in(test::data_ready()));
+    feed(CoreInput{proto::NetHealth{true}});
     feed(test::in(test::playthrough_ready()));
   }
   void feed(CoreInput in) { game.take(core.step(std::move(in), t).game); }
@@ -193,7 +194,7 @@ TEST_CASE("met: a line sent beside somebody who is mute comes back saying they h
   constexpr const char* kNobody = "No one is near enough to hear you.";
   World w;
   w.chars = {someone(0x700, kReed, 3)};
-  w.snaps(20);
+  w.snaps(30);  // past the gate's five seconds and the talk's rest
   REQUIRE(w.names() == Names{"Reed Cutter"});
   CHECK(say(w) == kMute);
   w.chars = {someone(0x701, kSoldier, 3)};  // no name of its own in the game: as with no one there
