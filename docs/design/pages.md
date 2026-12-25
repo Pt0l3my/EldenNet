@@ -192,7 +192,8 @@ them, under "Shortcuts on". The two settings that arrange EldenNet's own pages a
 | `features.self_awareness` | NPCs know what they said and how they are | Behaviour › Awareness | Quick switches | Next moment |
 | `features.status_awareness` | NPCs notice statuses | Behaviour › Awareness | Quick switches | Next moment |
 | `features.memory` | Named NPCs remember | Behaviour › Awareness (since 2026-12-22, WHY§1505) | Quick switches | Off: next moment; on: next load |
-| `features.labels` | Floating labels (else the feed) | Settings › Interface until Voice › Text and subtitles is built (WHY§1505) | Combat, Quick switches | Next moment |
+| `features.labels` | Floating Text (else the foot of the screen and the feed) | Settings › Interface until Voice › Text and subtitles is built (WHY§1505) | Combat, Quick switches | Next moment |
+| `floating.size`, `floating.height`, `floating.name` | The text's size; its height above the head; the speaker's name above it (O257) | Settings › Interface, under Floating Text | | At once |
 | `autonomy.enabled`, `autonomy.period_s` | NPCs speak up on their own; how often | Behaviour › Speaking up | Quick switches (enabled) | Next moment |
 | `autonomy.with_you_s` | Time between a companion's thoughts | Behaviour › Speaking up | | Next moment |
 | `range.talk_m` | Speaking-to-you range | Behaviour › Pacing | Conversation | Next moment |
@@ -1149,6 +1150,13 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   own file window on this PC, and says which two files to send; when the folder does not open, the answer names it. The
   section "To send your logs" says what the files hold and where GraceUI's own log lies. Nothing is served or
   downloaded: a browser on another device opens the folder on the PC that runs the game, as the answer says.
+- *Since 2026-12-25 (O258; WHY§1904):* Pack all logs (`logs.pack`), before that button: every log of EldenNet, its
+  launcher and GraceUI with the crash records, in one `.7z` named by the build's label, the day and the time
+  (`EldenNet-logs-0.1.0-prealpha.8-2026-12-25-051500.7z`). In the browser of this PC it is saved as any download, from
+  memory, with GraceUI 0.2.171 (its D464); from the menu in the game, which can save nothing, it stands in the logs'
+  folder, which opens. It holds no recording, no memory and no setting. "What the logs hold" says before the press that
+  requests.log and replies.log hold what was said, that no key is in any, and which two files say none of it. Both
+  buttons are refused from another device.
 
 #### 4.6.8 Tools
 

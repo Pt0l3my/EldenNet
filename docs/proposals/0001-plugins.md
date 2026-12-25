@@ -47,7 +47,8 @@ hook-based event sources of O49 (ARCH §8.11) and the save redirect of DESIGN §
 - **(a) EldenNet's own hook library, for other functions only** (recommended). EldenNet may link one hook library of
   its own and hook game functions, and system functions GraceUI does not hook. Its rules:
   - never a function GraceUI hooks (GraceUI publishes the list: the swap chain's `Present`, `Present1`,
-    `ResizeBuffers` and `ResizeBuffers1`, the command queue's `ExecuteCommandLists`, the game's window procedure,
+    `ResizeBuffers`, `ResizeBuffers1` and `SetColorSpace1`, the DXGI factory's `CreateSwapChain` and
+    `CreateSwapChainForHwnd`, the command queue's `ExecuteCommandLists`, the game's window procedure,
     DirectInput's `GetDeviceState` and XInput's `XInputGetState`; ER02 §7.1, GraceUI D69);
   - each hook installed once, after `connect` has answered (so GraceUI's are in place), chained, and never removed,
     as R12 already says for GraceUI's;

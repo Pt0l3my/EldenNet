@@ -94,7 +94,8 @@ they change (`set_world_state`), `poll` until nothing waits (each hotkey event n
 odd count of F11's toggles the view, and each of the Mark's is stamped), the view's frame while it is open (built on Dear ImGui's core, then `submit`;
 `show_panel` after the first list, `hide_panel` to close), and `register_mark` when the launcher's console asks for
 the Mark later. `poll` answering not connected or inactive ends it: nothing more is called. v0.1 registers no
-`on_present` callback, so none of EldenNet's code runs on T3; GraceUI draws on T3 the lists T6 submitted. The chat
+`on_present` callback, so none of EldenNet's code runs on T3; GraceUI draws on T3 the lists T6 submitted. (Since
+2026-12-25 it registers one, for Floating Text alone: §7.4, O257.) The chat
 box's typing (GraceUI 0.2.1's holder events, D176, ABI 1.1) and the display's scale (0.2.2's display event, D180, ABI
 1.2; O93) will reach EldenNet through the same `poll` on T6 (WHY§241, §245, §252).
 
@@ -1856,6 +1857,13 @@ struct RenderFeed {
   would not fit its 0.03 ms (§7.2). It keeps the addresses the last snapshot's walk found each tracked character at,
   and re-checks them at every read: the character's vtable still in the set and its handle unchanged, or the head is
   not `present`. That is R5's one exception, for the feed alone, and a fault there is no group's fault.
+- **The camera too, in every frame** (2026-12-25, O257; WHY§1900). Until then a feed carried the camera of the last
+  snapshot, a quarter of a second old at the worst. It is read with the heads now, while the core tracks anybody.
+- **Two readers.** T6 takes the feed for what it draws itself and for where a page goes; the present thread has a copy of
+  its own for Floating Text. Each is a triple buffer with one writer and one reader (`en::proto::Latest`), so the game
+  thread never waits for either.
+- **Who is tracked:** a talk's partner from its opening, the speaker of the page that is up, and the speakers of the
+  lines people start; nobody with `features.labels` off.
 
 ### 7.5 Recording format (`*.ensnap.zst`)
 

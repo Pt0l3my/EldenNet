@@ -3365,7 +3365,7 @@ Positions are fractions of the back buffer (W × H). Sizes are pixels at 1080p a
 | **Call-out box** | Same place; height 0.08 H | 0.36 W | As the chat box; caption 16 px | Edge `#9E3B32`; caption `#C98A80` | As the chat box |
 | Target marker | World-projected, 0.25 m above the label anchor | 10 px diamond (drawn as primitives) | — | `#C8B27A` α 0.85 | None |
 | Talk hint | 14 px below the marker. Without camera: (0.50 W, 0.68 H) | 1 line | Noto Sans 18 px; key glyph boxed | `#E8E2D0` α 0.85 | None |
-| **Bark label** | Label anchor (§10.3) | 2 × 32 chars | EB Garamond 24 px × distance step | `#E8E2D0` + shadow | None |
+| **Floating Text** (the bark label until 2026-12-25) | Label anchor (§10.3) | Lines of ≤ 45 chars: 6 of a page, 3 of a line people start | EB Garamond 26 px × the player's size × the distance | `#E8E2D0` + shadow | None |
 | Edge chevron | Screen edge, 3% inset | 1 line | 20 px + "‹"/"›" | As labels | None |
 | **Bark feed** | Bottom-left: left 0.03 W, bottom 0.70 H (above the quick slots) | 0.30 W, 3 lines | EB Garamond 20 px | Name `#C8B27A`, text `#E8E2D0` | None |
 | **Toasts** (GraceUI notices) | Top-right: right 0.98 W, top 0.05 H, stacking down with an 8 px gap | 0.24 W, ≤ 3 lines | Noto Sans 18 px | 3 px accent in GraceUI's notice tones (GraceUI D25, D134): gold for information, ember `#DB9550` for a warning, always with an icon, rot for an error | GraceUI's notice ground |
@@ -3457,9 +3457,27 @@ the banner's row above keeps it open: the two are to be settled.
 - **Despawn:** if a handle leaves the render feed, its label fades out over 200 ms.
 - **No speaker name on on-screen labels** (ER03 §3.2). The chevron and the feed show the name.
 
+*Since 2026-12-25, Floating Text (engine eca8bfff; O257; WHY§1900 to §1903):* labels carry what a person says in a talk too, and the
+steps, the smoothing and the whole pixels above are gone.
+
+- **What stands over a head.** The pages of a reply, the "…" while its speaker thinks, and the lines people start
+  themselves (at most two of those, and none while a page is up, as before). The conversation page of §10.1 is where a
+  page goes when it can't stand there: Floating Text off, a companion with no body, a speaker off the screen or more
+  than 25 m away (23 m to come back), a camera that isn't read. The change is held 150 ms and cross-fades over 200 ms.
+- **In every frame shown**, by GraceUI's callback on the present thread (its D259), the words are put where the head was
+  one game frame ago, between the two camera readings on either side of that moment. T6 only lays them out, ten times a
+  second.
+- **Size.** 26 px at 1080 lines times the player's size (75 to 200 %), the content scale and the distance: 100 % within
+  5 m, then in a straight line through 90 % at 10 m, 80 % at 15 m, 72 % at 20 m and 65 % at 30 m to 60 % at 40 m, with no
+  steps. Lines of at most 45 characters, made as even as their words allow. Full strength within 20 m, 90 % to 30 m and
+  80 % beyond.
+- **Height.** 2.0 m over the speaker's place plus the player's own setting (-1 to 2 m).
+- **At the screen's edges** the words stay whole, 3 % in. Two blocks slide clear of each other and never jump.
+- **The speaker's name** may stand over what they say, by a setting that is off at first.
+
 ### 10.4 Bark feed
 
-- The feed is the surface when the `camera` group is down, or when the player turns floating labels off (`features.labels = false` in `settings.toml`, ARCH §11.5).
+- The feed is the surface when the `camera` group is down, or when the player turns Floating Text off (`features.labels = false` in `settings.toml`, ARCH §11.5).
 - It shows up to 3 lines as "Name: line", with the newest at the bottom.
 - Each line holds 4 s and then fades over 350 ms; older lines move up.
 - Feed lines obey the same deadlines and gates as labels. The same milestone adds labels once `camera` passes (DESIGN §9.5).
@@ -3491,7 +3509,7 @@ went:
 | Reactions | Behaviour › Reactions (§9.1's catalogue) |
 | NPC types | Characters › NPC types: named slots, kinds and types with tags; allowances per row (§1.4); actions and gestures greyed as "later version" |
 | Profiles | Characters › Named NPCs, each slot's Profile tab and the profile editor (PAGES §4.6.4; §4.7): the player's instructions, subjects, register and reply length, or a character profile of their own; the Tarnished's own bio; warnings and refusals by field and line; save, reset per field or slot, restore previous; "Draft with AI" |
-| Display | Voice › Text and subtitles (`features.labels`: labels or the feed) |
+| Display | Voice › Text and subtitles (`features.labels`: Floating Text; on Settings › Interface until that page is built) |
 | Text | Voice › Text and subtitles (following the game's subtitles, HDR and paper white); the text and menu size, `ui.scale`, is GraceUI's, on GraceUI › Menu |
 | Safety | Behaviour › Conversation (`safety.level`: `faithful` or `gentle`, O17) |
 | Hotkeys | GraceUI › Hotkeys: talk, skip page and the debug view as defaults EldenNet registers (G37), and the menu's own key (`hotkeys.menu`, F5), which replaces `hotkeys.settings`; Settings › Hotkeys links there |

@@ -3507,10 +3507,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     their loaded model; Try every job, a line each; the player's own servers before a paid service; and a server that
     refuses a title is given a name by itself.
     Later (2026-12-25): the owner's play.6 ran on four providers of their own, one a job, and every job answered.
-- e All logs of a session in one download from System › Logs, as a `.7z` [next]
-  - refs: O258, PAGES§4.6.7
+- e All logs of a session in one download from System › Logs, as a `.7z` [active]
+  - refs: O258, PAGES§4.6.7, WHY§1904
   - gives: the owner's wish of 2026-12-25. GraceUI's server hands the browser a file of a mod's, on this PC only; EldenNet
     writes the archive. The page says first that requests and replies hold what was said, and that no key is in it.
+    Built 2026-12-25: the archive, beside the logs with its folder opened. The browser's download comes with GraceUI
+    0.2.171.
 - f The date and the time on every row of every log [done]
   - refs: O259
   - gives: the owner's wish of 2026-12-25, in the package 0.1.0-play.7. graceui.log gets the date with GraceUI 0.2.171.
@@ -3949,9 +3951,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 - r The chat box opens with nobody at hand, and the line finds its listener when it is sent [next]
   - refs: O255, O97, NPC§5.1, NPC§5.2
   - gives: the owner's wish of 2026-12-25, for the package after 0.1.0-play.7.
-- s Floating Text: replies and lines people start above the speaker's head, with a size and a height [next]
-  - refs: O257, NPC§10.3
-  - gives: the owner's wish of 2026-12-25; it takes the place of the floating labels of S13.2.a's third slice.
+- s Floating Text: replies and lines people start above the speaker's head, with a size and a height [done]
+  - refs: O257, NPC§10.3, WHY§1900, WHY§1901, WHY§1902, WHY§1903
+  - gives: the owner's wish of 2026-12-25; it takes the place of the floating labels of S13.2.a's third slice. Built the
+    same day (engine eca8bfff) after the owner's play of 0.1.0-play.7, where the labels were faded and choppy: the place
+    is taken in every frame shown, for replies too. To judge in the game, with frame generation on: words that swim ahead of a person or
+    trail them while the camera turns.
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written
   - refs: O256, O195, O212, WHY§1571
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the

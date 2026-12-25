@@ -6143,6 +6143,12 @@ screen, too far off or has no body, the text stands at the foot of the screen as
 
 **Follows from.** NPC §10.3.
 
+**Later (2026-12-25), after the owner's play of 0.1.0-play.7.** "the floating subtitles appear faded and choppy, when the NPC
+moves or I move around or moving the camera"; "floating subtitle doesn't seem to be working for everybody". That package had
+the labels of before alone. As built since (NPC §10.3, WHY§1900 to §1903): replies and the "…" before them stand over the
+head too, the place is taken anew in every frame shown, and nothing fades with distance within 20 m. No line of sight yet
+(S13.2.v).
+
 ## O258
 
 **All logs of a session in one download** · *2026-12-25 · Decided by the owner*
@@ -6159,6 +6165,9 @@ holds a key. On this PC only, as every file the pages hand out. GraceUI's server
 and EldenNet to write the archive.
 
 **Follows from.** O183, O240; GraceUI's D263.
+
+**Later (2026-12-25), as built** (PAGES §4.6.7, WHY§1904). Two steps: Pack all logs writes the archive beside the logs and
+opens their folder, and from GraceUI 0.2.171 on the browser saves it as a download, with nothing written on the PC.
 
 ## O259
 

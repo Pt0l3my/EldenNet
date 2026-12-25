@@ -1861,6 +1861,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1843 | 2026-12-25 | Example lines come back, as a trial and in a field of their own | DECIDED | `#prompt` `#voice` |
 | 1844 | 2026-12-25 | Lines written ahead for a fight asked questions and never cried out | FACT, DECIDED | `#barks` `#pools` `#ownertest` |
 | 1845 | 2026-12-25 | How SkyrimNet speaks, read for our own voices | FACT, LIKELY | `#tts` `#skyrimnet` |
+| 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
+| 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
+| 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
+| 1903 | 2026-12-25 | The log says whether the words over a head moved | METHOD | `#overlay` `#testing` `#log` |
+| 1904 | 2026-12-25 | The logs' archive is written by EldenNet itself, and the browser gets it from memory | FACT, DECIDED | `#logs` `#graceui` `#licences` |
 
 ## Entries
 
@@ -26114,3 +26119,69 @@ ARCH §8.4
   (`/v1/audio/speech`). The model the owner uses with SkyrimNet can sit behind it.
 - (FACT) What our design says of a voice seam is not in the code: no sound output, no sentence on a page, no voice of a
   character's. Those come first, and need nobody's server.
+
+### 1900. Words over a head stood still between two looks at the camera, four a second
+
+`2026-12-25` · FACT, DECIDED · `#overlay` `#barks` `#ownertest` · refs: O257, NPC§10.3, ARCH§7.4, WHY§168
+
+- (FACT, the owner's play of 0.1.0-play.7) "the floating subtitles appear faded and choppy, when the NPC moves or I move
+  around or moving the camera", and none for the replies of a merchant they talked to.
+- (FACT) Three causes, read in our code. The render feed carried the camera of the last snapshot, up to a quarter of a
+  second old, though it read the heads in every frame. The labels were drawn at T6's pace, ten times a second. And the
+  design's steps of distance took the strength down to 90 % from 5 m on. The missing ones had a cause of their own: only
+  a line a person starts had a label, and a reply always stood at the foot of the screen.
+- (DECIDED) The camera is read with the heads, in every frame, while the core tracks anybody. GraceUI's present thread
+  puts the words over the head in every frame shown (`set_on_present`, its D259). Nothing fades with distance within
+  20 m. Replies, and the "…" before them, stand over the head as well (O257).
+
+### 1901. The words stand one game frame behind the newest camera, between two readings
+
+`2026-12-25` · FACT, LIKELY, DECIDED · `#overlay` `#graceui` `#testing` · refs: O257, NPC§10.3, WHY§1900
+
+- (FACT, GraceUI's GS21) With frame generation the callback comes for each frame shown, the made ones included, and the
+  game has no new camera place for those.
+- (FACT) So the newest reading alone gives steps of none and of double length by turns. The same comes about wherever the
+  game's step and the screen's run at rates a little apart: at 61.7 or 58.3 shown frames to 60 of the game's, some frames
+  show the same reading twice, or skip one.
+- (DECIDED) Each frame is drawn for the moment one game frame ago, between the two readings on either side of it. The
+  time between readings is measured as it goes. Tests hold the steps even, within a fifth, at 120 and 240 shown frames,
+  61.7 and 58.3. A head that jumps half the screen between two readings is a camera cut, and is followed at once.
+- (LIKELY) One frame is right because the picture on the screen is drawn from the step before the newest. Only the real
+  game can say: words that swim ahead of a person while the camera turns want more, words that trail them want less
+  (`kBehindFrames`).
+
+### 1902. A page stands over a head only where it can be read there
+
+`2026-12-25` · DECIDED · `#overlay` `#conversation` · refs: O257, NPC§10.1, NPC§10.3, O243
+
+- (DECIDED) A page is over its speaker's head while they are on screen within 25 m, and at the foot of the screen else: a
+  companion with no body, a speaker behind the camera, a camera that isn't read, or a GraceUI without the callback. The
+  change is held 150 ms and cross-fades over 200 ms, so that a quick look aside moves nothing.
+- (DECIDED) A page's first frame waits up to 250 ms for its speaker's head, so that it doesn't flash at the foot first.
+  The partner's head is read from the moment a talk opens, so in practice it is there already.
+- (DECIDED) No line of sight yet: words show through a wall. The owner said on 2026-12-25 that it may come later
+  (S13.2.v).
+
+### 1903. The log says whether the words over a head moved
+
+`2026-12-25` · METHOD · `#overlay` `#testing` `#log` · refs: O257, S13.2.s
+
+- (METHOD) A picture of one frame can't show choppiness, and we can't see the owner's screen. So the present thread counts
+  its frames, and the frames in which some words stood elsewhere than in the frame before. The log's `floating_run` line
+  gives both when the words have gone, with the dearest and the mean cost of a callback and the time between two camera
+  readings. In the stand-in game, under Wine: 312 of 314 frames, 66 µs in the mean, of the 500 a mod has.
+- (METHOD) The stand-in game's case turns the camera round the player while the partner walks: at least 95 frames in 100
+  must have moved, and no page may stand at the foot.
+
+### 1904. The logs' archive is written by EldenNet itself, and the browser gets it from memory
+
+`2026-12-25` · FACT, DECIDED · `#logs` `#graceui` `#licences` · refs: O258, PAGES§4.6.7, S11.6.e
+
+- (DECIDED) The owner asked for 7z. The writer is our own, from the format's public description (LZMA's specification
+  and 7zFormat.txt, both in the public domain), with no library: one stream for all files, about 25 MB of memory while
+  it runs, on a thread of the lowest rank. The tests read it back with a decoder of their own and with Python's.
+- (DECIDED) What goes in is chosen by name: the logs, the crash records and GraceUI's own logs. No recording, no memory,
+  no setting, and never a dump (O71).
+- (FACT) GraceUI had no way to give a page a file before 0.2.171 (its D464). There the archive is made in memory and
+  handed over with the answer, so nothing of what was said is written a second time on the PC. The menu in the game can
+  save nothing: there it stands in the logs' folder, one at a time, and a forget takes it.
