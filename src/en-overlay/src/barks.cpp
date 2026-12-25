@@ -283,7 +283,7 @@ void Stage::follow(Line& l, const Camera& camera, const Display& d, std::uint64_
     gone();
     return;
   }
-  const Projection pr = in_sight(*camera.feed, head->pos, floating::lift(style_), aspect_of(d, camera));
+  const Projection pr = in_sight(*camera.feed, head->pos, lift_of(l.view.speaker), aspect_of(d, camera));
   // The switch between on and off screen holds for 150 ms first; a new place, never a slide across the screen.
   if (pr.on_screen != l.on_screen) {
     if (!l.switch_since) l.switch_since = now;
@@ -369,7 +369,7 @@ void Stage::update(std::span<const proto::BarkView> barks, const Camera& camera,
         } else if (const proto::Head* head = head_of(camera, l.view.speaker); head == nullptr || !head->present) {
           if (now >= l.arrived + kHeadWaitMs) l.mode = Mode::Feed;  // no head came: the feed line alone
         } else {
-          const Projection pr = in_sight(*camera.feed, head->pos, floating::lift(style_), aspect_of(d, camera));
+          const Projection pr = in_sight(*camera.feed, head->pos, lift_of(l.view.speaker), aspect_of(d, camera));
           if (!pr.on_screen && pr.dist_m > kChevronM) {
             drop(i, proto::BarkDrop::Offscreen);  // nobody in sight to say it (NPC §10.3)
             continue;
@@ -481,7 +481,7 @@ void Stage::over_heads(floating::Writer& w, floating::Sheet& sheet, const Faces&
     item.id = std::uint64_t{l.view.id} + 1;  // never 0; a page's have the top bit (chat.cpp)
     item.group = l.view.id + 1;
     item.body = l.view.speaker;
-    item.lift_m = floating::lift(style_);
+    item.lift_m = lift_of(l.view.speaker);
     item.alpha = pl.alpha;
     item.alpha_next = label_alpha(l, now + surfaces::kSubmitEveryMs) *
                       kSteps[std::min(l.step.value_or(0), kSteps.size() - 1)].opacity;

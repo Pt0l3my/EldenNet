@@ -32,6 +32,7 @@
 // - KN17 Names: a library text that says what the one it is about is called (`called`) holds that name in each of its
 //   versions, and whoever a profile calls by a name (`calls`; lint_calls) is a character of the indexes.
 // - KN18 Unheard (warning): a library text that is given to nobody at any fixture state, every character's file read.
+// - KN19 The private self (lint_self_block): what block 3 holds of a character, at each of its stages, fits the block.
 //
 // The library is read through the land's own view (Knowledge::kLand), a personal file through its own NPC. A finding
 // names its file, its line and its key in fixed words, never a value of the file.
@@ -42,6 +43,7 @@
 #include <string_view>
 #include <vector>
 
+#include "en/core/content.hpp"
 #include "en/core/knowledge.hpp"
 
 namespace en::core {
@@ -87,6 +89,13 @@ struct UnitLintOptions {
 // KN17: every `calls.who` of the shipped profiles (content.hpp's Call) is a row of the indexes. The load passes a row it
 // doesn't know, since a player may hold fewer.
 [[nodiscard]] std::vector<UnitFinding> lint_calls(std::span<const ContentFile> files);
+
+// KN19: block 3 of the dialogue prompt (03_private.j2), for every character at every one of its stages: its own words as
+// the stage has them, with the most of its later truths that any fixture state opens there. One finding a character, at
+// its longest stage. Over the block's cap a talk with them is refused (PromptRefusal::OverCap), so it is an error.
+// `people` in the order the knowledge was built from.
+[[nodiscard]] std::vector<UnitFinding> lint_self_block(std::span<const Persona> people, const Knowledge& k,
+                                                       std::span<const LintState> states);
 
 // PL10 (release, report): who of the shipped cast nothing in the game reaches yet, one finding for the profiles with no
 // verified row, placement or bar, and one for the great foes of the journey (knowledge/foes.toml) no bar of ours

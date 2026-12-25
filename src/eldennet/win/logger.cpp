@@ -48,9 +48,9 @@ constinit std::atomic<ProfileDoneRing*> g_profile_done{nullptr};
 // The bug report to save (report.cpp), one at a time, and what T11 made of it.
 constinit std::atomic<ReportWrite*> g_report_write{nullptr};
 constinit std::atomic<ReportWritten*> g_report_done{nullptr};
-// The logs folder to open (System › Logs), and how that went.
-enum class LogsOpen : std::uint8_t { None, Asked, Opened, Failed };
-constinit std::atomic<LogsOpen> g_logs_open{LogsOpen::None};
+// The folder to open (System › Logs, Voice › Text-to-speech), and how that went.
+enum class FolderOpen : std::uint8_t { None, Logs, Voices, Opened, Failed };
+constinit std::atomic<FolderOpen> g_folder{FolderOpen::None};
 // The calls' entries for requests.log and replies.log (callfiles.hpp), posted by T6 like the AI pages' changes and
 // written here in the order posted; a node with no text is a forget: both files go. Bytes waiting are counted.
 struct CallEntryNode {
@@ -477,11 +477,16 @@ DWORD WINAPI writer_main(void*) noexcept {
         delete g_report_done.exchange(new ReportWritten(write_report(*w)), std::memory_order_acq_rel);
         if (Shell* sh = shell(); sh != nullptr && sh->wake != nullptr) SetEvent(sh->wake);  // T6 answers at once
       }
-      if (g_logs_open.load(std::memory_order_acquire) == LogsOpen::Asked) {
+      if (const FolderOpen which = g_folder.load(std::memory_order_acquire);
+          which == FolderOpen::Logs || which == FolderOpen::Voices) {
         const Shell* sh = shell();
-        const bool ok = sh != nullptr && open_folder(sh->paths.data + L"\\logs");
-        log(en::shell::Line("logs_folder").flag("opened", ok), en::shell::LogLevel::Info);
-        g_logs_open.store(ok ? LogsOpen::Opened : LogsOpen::Failed, std::memory_order_release);
+        const bool logs = which == FolderOpen::Logs;
+        const std::wstring folder = sh == nullptr ? std::wstring() : logs ? sh->paths.data + L"\\logs" : voices_folder(*sh);
+        // The recordings' folder is the player's to fill, so nothing has made it before; T10 sees it come.
+        if (!logs && !folder.empty()) CreateDirectoryW(folder.c_str(), nullptr);
+        const bool ok = !folder.empty() && open_folder(folder);
+        log(en::shell::Line("folder").word("which", logs ? "logs" : "voices").flag("opened", ok), en::shell::LogLevel::Info);
+        g_folder.store(ok ? FolderOpen::Opened : FolderOpen::Failed, std::memory_order_release);
         if (sh != nullptr && sh->wake != nullptr) SetEvent(sh->wake);  // T6 answers at once
       }
       g_working.store(false);
@@ -608,16 +613,17 @@ bool take_report_written(ReportWritten& out) noexcept {
   return done != nullptr;
 }
 
-bool post_logs_open() noexcept {
-  LogsOpen none = LogsOpen::None;
-  return g_logs_open.compare_exchange_strong(none, LogsOpen::Asked, std::memory_order_acq_rel);
+bool post_folder(en::overlay::Folder which) noexcept {
+  FolderOpen none = FolderOpen::None;
+  return g_folder.compare_exchange_strong(
+      none, which == en::overlay::Folder::Logs ? FolderOpen::Logs : FolderOpen::Voices, std::memory_order_acq_rel);
 }
 
-std::optional<bool> take_logs_opened() noexcept {
-  for (const LogsOpen end : {LogsOpen::Opened, LogsOpen::Failed}) {
-    LogsOpen seen = end;
-    if (g_logs_open.compare_exchange_strong(seen, LogsOpen::None, std::memory_order_acq_rel)) {
-      return end == LogsOpen::Opened;
+std::optional<bool> take_folder_opened() noexcept {
+  for (const FolderOpen end : {FolderOpen::Opened, FolderOpen::Failed}) {
+    FolderOpen seen = end;
+    if (g_folder.compare_exchange_strong(seen, FolderOpen::None, std::memory_order_acq_rel)) {
+      return end == FolderOpen::Opened;
     }
   }
   return std::nullopt;

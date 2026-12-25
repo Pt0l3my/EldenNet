@@ -18,6 +18,7 @@
 #include "calls_fixture.hpp"
 #include "characters_fixture.hpp"
 #include "types_fixture.hpp"
+#include "voice_fixture.hpp"
 #include "memory_fixture.hpp"
 #include "saved_fixture.hpp"
 #include "content_fixture.hpp"
@@ -407,6 +408,7 @@ SpaceFacts facts_of(std::string_view state) {
     f.content = en::overlay::test::content_fixture("title");
     f.calls = en::overlay::test::calls_fixture("title");
     f.payloads = en::overlay::test::payloads_fixture("title");
+    f.voice = en::overlay::test::voice_fixture("title");
     f.memory = en::overlay::test::saved_memory_fixture();
     f.saved = &en::overlay::test::saved_fixture();
     static const en::overlay::DevkitFacts devkit = en::overlay::test::devkit_fixture();
@@ -429,6 +431,7 @@ SpaceFacts facts_of(std::string_view state) {
   f.workshop = en::overlay::test::workshop_fixture(state);      // Tools › Workshop (workshop_fixture.hpp)
   f.memory = en::overlay::test::memory_fixture(state);          // the memory pages (memory_fixture.hpp)
   f.pools = pools_fixture(state);                               // AI › Models and servers' Combat lines card
+  f.voice = en::overlay::test::voice_fixture(state);            // Voice › Text-to-speech (voice_fixture.hpp)
   return f;
 }
 
@@ -514,7 +517,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
       for (const json& b : sec["blocks"]) CHECK(b.value("component", std::string()) == "statement");
     }
   }
-  CHECK(later == std::vector<std::string>{"ai.director", "voice.tts", "voice.stt", "map", "behaviour.acts"});
+  CHECK(later == std::vector<std::string>{"ai.director", "voice.stt", "map", "behaviour.acts"});
   // The rail holds PAGES §4.2.1's categories in their order, the slice's pages in theirs.
   std::vector<std::string> rail;
   for (const json& c : pages["categories"]) rail.push_back(c["id"].get<std::string>());
@@ -551,7 +554,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "memory.forget_npc", "memory.forget_journey", "chat.reset",
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
-                                          "encyclopedia.whole", "logs.open", "logs.pack"}));
+                                          "encyclopedia.whole", "logs.open", "logs.pack", "voice.try",
+                                          "voice.folder"}));
   // The floor's minor, GraceUI 0.2.171's (D264: register_pages refuses a newer one): 1.39's file for the browser
   // (D464), on 1.38's example in a
   // text setting's empty field (D448), 1.37's section shown with a topic,
@@ -784,7 +788,8 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
                 {"features.fight_lines", true},
                 {"knowledge.lines", 10}, {"features.self_awareness", true}, {"features.status_awareness", true},
                 {"features.memory", true}, {"features.labels", true}, {"floating.size", 100},
-                {"floating.height", 0}, {"floating.name", false}};
+                {"floating.height", 0}, {"floating.name", false}, {"voice.on", false}, {"voice.volume", 80},
+                {"voice.server", ""}, {"voice.everyone", ""}, {"voice.model", ""}};
   // Reactions' forty as described: en_shell_tests holds each to the core's own default and bounds.
   const json described = json::parse(settings_description());
   int forty = 0;
@@ -804,11 +809,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 92);
+  CHECK(s.values().size() == 97);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 92);
+  CHECK(body["description"].size() == 97);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -834,7 +839,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(error_of({{"key", "debug.log_level"}, {"value", "trace"}}) == "invalid_value");  // not one of its choices
   CHECK(error_of({{"key", "debug.panel"}, {"value", 1}}) == "invalid_value");           // not true or false
   CHECK(error_of({{"key", "debug.panel"}}) == "invalid_value");
-  CHECK(error_of({{"key", "voice.volume"}, {"value", 80}}) == "unknown_key");  // a later increment's
+  CHECK(error_of({{"key", "voice.lips"}, {"value", 80}}) == "unknown_key");  // no setting of ours
   CHECK(error_of({{"key", "debug.panel"}, {"value", true}}, "voice.sample") == "unknown_command");
   CHECK(frame(s.command("not json", f))["error"] == "bad_message");
   CHECK(s.take_changes().empty());
@@ -2382,7 +2387,7 @@ TEST_CASE("space: Docs: a master page, its list, and each document bundled withi
   std::vector<std::string> ids;
   for (const json& r : list["rows"]) ids.push_back(r["id"].get<std::string>());
   // PAGES §4.6.9's documents, in its order.
-  CHECK(ids == std::vector<std::string>{"getting-started", "installing", "provider", "privacy", "spoilers", "keys",
+  CHECK(ids == std::vector<std::string>{"getting-started", "installing", "provider", "privacy", "spoilers", "keys", "voices",
                                         "troubleshooting", "writing-character", "writing-content",
                                         "licences", "about"});
   std::map<std::string, std::vector<std::string>> headings;
@@ -2809,7 +2814,7 @@ TEST_CASE("space: Logs: every log in one file through the DLL, one at a time, an
   CHECK(frame(s.command(cmd(json::object(), "logs.pack"), f, 8))["error"] == "busy");
   CHECK(s.take_logs_pack());
   CHECK_FALSE(s.take_logs_pack());
-  CHECK_FALSE(s.take_logs_open());  // the two buttons are two
+  CHECK_FALSE(s.take_folder());  // the two buttons are two
   CHECK(s.take_answers().empty());
   s.logs_packed("EldenNet-logs-0.1.0-2026-12-25-013000.7z", 9, 4'760'000);
   json r = said();
@@ -2890,28 +2895,28 @@ TEST_CASE("space: Logs: a page in the browser gets the archive itself, where Gra
 TEST_CASE("space: Logs: the button opens the folder through the DLL, one at a time, and says what to send") {
   Space s;
   const SpaceFacts f = facts_of("title");
-  CHECK_FALSE(s.take_logs_open());
+  CHECK_FALSE(s.take_folder());
   CHECK(s.command(cmd(json::object(), "logs.open"), f, 7).empty());  // answered later
   const auto notes = s.take_notes();
   REQUIRE(notes.size() == 1);
   CHECK(notes[0].topic == "logs.open");
   CHECK(notes[0].result == "ok");
   CHECK(frame(s.command(cmd(json::object(), "logs.open"), f, 8))["error"] == "busy");
-  CHECK(s.take_logs_open());
-  CHECK_FALSE(s.take_logs_open());
+  CHECK(s.take_folder() == Folder::Logs);
+  CHECK_FALSE(s.take_folder());
   CHECK(s.take_answers().empty());
-  s.logs_opened(true);
+  s.folder_opened(true);
   auto answers = s.take_answers();
   REQUIRE(answers.size() == 1);
   CHECK(answers[0].first == 7);
   CHECK(frame(answers[0].second)["ok"] == true);
   CHECK(frame(answers[0].second)["detail"] == "Opened on this PC. Send eldennet.log and launcher.log.");
-  s.logs_opened(true);  // nothing waits: nothing said
+  s.folder_opened(true);  // nothing waits: nothing said
   CHECK(s.take_answers().empty());
   // One that did not open says where the folder is.
   CHECK(s.command(cmd(json::object(), "logs.open"), f, 9).empty());
-  CHECK(s.take_logs_open());
-  s.logs_opened(false);
+  CHECK(s.take_folder() == Folder::Logs);
+  s.folder_opened(false);
   answers = s.take_answers();
   REQUIRE(answers.size() == 1);
   CHECK(frame(answers[0].second)["error"] == "internal");
@@ -3473,6 +3478,7 @@ json fixture_topics(const char* state) {
   for (const std::string& topic : en::overlay::test::characters_topics(f.characters)) topics[topic] = s.body(topic, f);
   for (const std::string& topic : en::overlay::test::types_topics(f.types)) topics[topic] = s.body(topic, f);
   topics["content"] = s.body("content", f);
+  topics["voice"] = s.body("voice", f);
   // AI › Payloads (calls_fixture.hpp): the master list, and each call's member.
   topics["payloads"] = s.body("payloads", f);
   for (const en::proto::PayloadCall& c : f.payloads->calls) {

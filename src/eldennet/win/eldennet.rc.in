@@ -2,8 +2,8 @@
 // build's label (EN_VERSION_LABEL: a spike package's 0.1.0-spike.N, the plan's part 10). CMake configures it once per
 // DLL; the probe build's says so in SpecialBuild, and sets VS_FF_SPECIALBUILD (0x20).
 1 VERSIONINFO
-FILEVERSION 0,1,0,0
-PRODUCTVERSION 0,1,0,0
+FILEVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+PRODUCTVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
 FILEFLAGSMASK 0x3F
 FILEFLAGS @EN_RC_FLAGS@
 FILEOS 0x40004
@@ -15,8 +15,8 @@ BEGIN
     BLOCK "080904B0"
     BEGIN
       VALUE "CompanyName", "EldenNet"
-      VALUE "FileDescription", "EldenNet: NPC conversations for Elden Ring (first in-game build)"
-      VALUE "FileVersion", "0.1.0.0"
+      VALUE "FileDescription", "EldenNet: NPC conversations for Elden Ring"
+      VALUE "FileVersion", "@PROJECT_VERSION@.0"
       VALUE "InternalName", "eldennet"
       VALUE "LegalCopyright", "MIT licence"
       VALUE "OriginalFilename", "eldennet.dll"

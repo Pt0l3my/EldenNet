@@ -17,8 +17,8 @@ first conversation.
 - Each of them has a profile EldenNet wrote in its own words, and knows what anyone would know on first meeting them.
   [Spoilers: how EldenNet keeps them](doc:spoilers) says more.
 - You can add notes of your own on how a character speaks, on the same page under **Your notes**.
-- Conversation is in text. You write in a box on screen, and what characters say stands over their heads. Characters
-  only talk: they take no other action.
+- You write in a box on screen, and what characters say stands over their heads. Characters only talk: they take no
+  other action.
 - EldenNet reads the game and never changes it. It writes nothing into the game, and it never edits your saves.
 
 ## What it does not do yet
@@ -26,7 +26,8 @@ first conversation.
 - Only characters with a profile hold a conversation. Soldiers and passers-by say short lines of their own, and answer
   when you call out to them.
 - Nobody speaks up about a status such as poison or frost. Their rows on **Behaviour › Reactions** say so.
-- There are no voices: lines are text only.
+- The game's own voices are not used: a character speaks aloud only with a recording and a speech server of your own,
+  as [Voices](doc:voices) tells.
 - Characters speak and read English only, whatever language your game is in. Write to them in English. In a game set to
   a language with letters of its own, such as Russian, Japanese or Arabic, EldenNet shows their English names.
 - Some parts of the menu have no pages yet, and are not shown.

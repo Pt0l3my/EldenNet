@@ -69,6 +69,7 @@ PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title")
          ("ai.models", "world"),
          ("characters.named", "title"), ("characters.named", "world"), ("characters.named", "starting"),
          ("characters.types", "title"), ("characters.types", "world"),
+         ("voice.tts", "title"), ("voice.tts", "world"),
          ("content", "title"), ("content", "world"), ("content", "starting"), ("docs", "title"),
          ("tools.report", "title"), ("tools.report", "world"),
          ("ai.payloads", "title"), ("ai.payloads", "world"),

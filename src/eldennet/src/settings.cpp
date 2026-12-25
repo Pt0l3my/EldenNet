@@ -159,6 +159,11 @@ std::optional<std::uint32_t> whole_of(const SettingsEdit& e) noexcept {
 
 std::string whole(float v) { return std::to_string(static_cast<long long>(v)); }
 
+bool one_line(std::string_view s, std::size_t most) noexcept {
+  return s.size() <= most &&
+         std::none_of(s.begin(), s.end(), [](char c) { return static_cast<unsigned char>(c) < 0x20; });
+}
+
 class Reader {
  public:
   explicit Reader(LoadedSettings& out) : out_(out) {}
@@ -210,6 +215,16 @@ class Reader {
   // A whole number within `b`, both ends included.
   std::optional<std::uint32_t> count(const toml::node& n, const std::string& where, core::WholeBounds b) {
     if (const auto v = integer(n, where, b.lo, b.hi)) return static_cast<std::uint32_t>(*v);
+    return std::nullopt;
+  }
+
+  // A line of the player's own words, of at most `most` bytes.
+  std::optional<std::string> line(const toml::node& n, const std::string& where, std::size_t most) {
+    if (n.is_string()) {
+      const std::string_view s = *n.value<std::string_view>();
+      if (one_line(s, most)) return std::string(s);
+    }
+    problem(where, "must be one line of at most " + std::to_string(most) + " letters");
     return std::nullopt;
   }
 
@@ -298,6 +313,27 @@ void read_floating(Reader& r, const toml::table& t, Settings& s) {
       if (const auto n = r.number(v, where, kFloatingHeight)) s.floating.height = *n;
     } else if (key == "name") {
       if (const auto b = r.boolean(v, where)) s.floating.name = *b;
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
+// voice (O260): the spoken voices.
+void read_voice(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string key(k.str());
+    const std::string where = "voice." + key;
+    if (key == "on") {
+      if (const auto b = r.boolean(v, where)) s.voice.on = *b;
+    } else if (key == "volume") {
+      if (const auto n = r.count(v, where, kVoiceVolume)) s.voice.volume = *n;
+    } else if (key == "server") {
+      if (auto w = r.line(v, where, kVoiceTextMax)) s.voice.server = std::move(*w);
+    } else if (key == "everyone") {
+      if (auto w = r.line(v, where, kVoiceTextMax)) s.voice.everyone = std::move(*w);
+    } else if (key == "model") {
+      if (auto w = r.line(v, where, kVoiceTextMax)) s.voice.model = std::move(*w);
     } else {
       r.problem(where, "is not a key of settings.toml");
     }
@@ -555,6 +591,8 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build) {
           if (const toml::table* t = r.table(v, key)) read_chat(r, *t, s);
         } else if (key == "floating") {
           if (const toml::table* t = r.table(v, key)) read_floating(r, *t, s);
+        } else if (key == "voice") {
+          if (const toml::table* t = r.table(v, key)) read_voice(r, *t, s);
         } else if (key == "encyclopedia") {  // the whole book's switch (en-overlay's encyclopedia.hpp)
           if (const toml::table* t = r.table(v, key)) {
             for (const auto& [ek, ev] : *t) {
@@ -658,6 +696,27 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
   return out;
 }
 
+bool voice_edit(VoiceSettings& v, const SettingsEdit& e) {
+  if (e.key == "voice.on") {
+    if (e.is_text || e.is_number) return false;
+    v.on = e.flag;
+    return true;
+  }
+  if (e.key == "voice.volume") {
+    const std::optional<std::uint32_t> n = whole_of(e);
+    if (!n || *n < kVoiceVolume.lo || *n > kVoiceVolume.hi) return false;
+    v.volume = *n;
+    return true;
+  }
+  std::string* line = e.key == "voice.server"     ? &v.server
+                      : e.key == "voice.everyone" ? &v.everyone
+                      : e.key == "voice.model"    ? &v.model
+                                                  : nullptr;
+  if (line == nullptr || !e.is_text || !one_line(e.text, kVoiceTextMax)) return false;
+  *line = e.text;
+  return true;
+}
+
 std::vector<SettingsEdit> page_values(const Settings& s) {
   std::vector<SettingsEdit> out = behaviour_values(s.behaviour);
   const auto flag = [&](const char* key, bool v) {
@@ -698,6 +757,11 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
   height.number = std::round(static_cast<double>(s.floating.height) * 1e4) / 1e4;  // as the page's steps have it
   out.push_back(std::move(height));
   flag("floating.name", s.floating.name);
+  flag("voice.on", s.voice.on);
+  text("voice.server", s.voice.server);
+  number("voice.volume", s.voice.volume);
+  text("voice.everyone", s.voice.everyone);
+  text("voice.model", s.voice.model);
   for (const auto& [slot, set] : s.behaviour.allow) {
     SettingsEdit e;
     e.key = "allow." + slot;

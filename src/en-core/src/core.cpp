@@ -975,6 +975,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                  },
                  [&](CoreInput::OffGame&) {},  // a game was heard of: too late
                  [&](CoreInput::Browse&) {},   // off game alone
+                 [&](proto::SpeechNow& v) { voice_ = std::move(v); },
                  [&](CoreInput::GameLines& g) {
                    game_talk_.body = g.body;
                    game_talk_.ahead = std::move(g.ahead);
@@ -1023,10 +1024,12 @@ Outputs Core::step(CoreInput input, Mono now) {
   }
   run_conversation(at, snapshot != nullptr, ui, llm, out);
   if (was == Phase::InWorld && state_.phase == Phase::Title) {
-    // Out of the world with no loading screen between: a talk ended just above, and its end is in the file before the
-    // file closes. The game shows one, so a talk ends a step or more before (ARCH §9).
+    // Out of the world with no loading screen between: a talk ended just above, and its end is in the file, with the
+    // stage it was held at, before the file closes and the flags are forgotten. The game shows one, so a talk ends a
+    // step or more before (ARCH §9).
     store_.close();
     store_.pump(at, out.db);
+    forget_flags();
   }
   speak_record(out.events);
   if (std::any_of(out.events.begin(), out.events.end(),
@@ -1055,6 +1058,7 @@ void Core::run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out) {
   if (state_.phase != Phase::InWorld || !content_loaded_) return;
   for (const proto::Chr& c : s.chars) {
     if (companion_of(c.handle)) continue;  // no row and no bar of the game's: by an earlier sighting (run_met)
+    if (names_.heights() && c.dist_m <= NpcNames::kHeightNearM) names_.want_row(c.param);
     if (const auto b = directory_.index().resolve(c); b && b->persona < shown_by_.size()) {
       shown_by_[b->persona].row = c.param;
       names_.want(c.param);
@@ -1509,6 +1513,16 @@ BarkWorld Core::bark_world(Mono at) const {
   return w;
 }
 
+// DESIGN §7.6: what the player lets a persona do.
+bool Core::lets(std::size_t persona, Allow key) const {
+  if (persona >= directory_.size()) return true;
+  const Persona& p = directory_.persona(persona);
+  const AllowSlots who = !p.character       ? persona_slots(p.id)
+                         : p.character->own ? own_slots(p.id)
+                                            : character_slots(p.id);
+  return allowed(identity_.types(), behaviour_.allow, who, key, std::nullopt);
+}
+
 void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* own_ui, const proto::UiEvent* callout_ui,
                      const proto::LlmEvent* own_llm, Outputs& out) {
   BarksIn in;
@@ -1532,6 +1546,12 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   in.own.deeds = &deeds_;  // NPC §9.2: the kills and victories of earlier steps, each a remark's moment
   in.own.safety = behaviour_.safety;
   in.own.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;  // O224
+  in.own.voice = &voice_;  // O260
+  in.own.voiced = [this](std::size_t persona) {
+    if (persona >= directory_.size() || !identity_.loaded() || !lets(persona, Allow::Tts)) return std::string();
+    const std::string& id = directory_.persona(persona).id;
+    return std::find(voice_.voiced.begin(), voice_.voiced.end(), id) != voice_.voiced.end() ? id : std::string();
+  };
   // NPC §9.9: a common fighter's own live line, from the pools' files and held to their rules.
   const PoolJobInput pool = pool_input(false);
   in.live.speech = in.own.speech;
@@ -1576,6 +1596,7 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   for (proto::LlmRequest& r : b.own.requests) out.requests.push_back(std::move(r));
   for (CallNote& n : b.own.calls) out.calls.push_back(std::move(n));
   for (const proto::RequestId id : b.own.cancels) out.cancels.push_back(id);
+  for (proto::SpeechOrder& o : b.own.voice) out.voice.push_back(std::move(o));
   for (proto::LlmRequest& r : b.requests) out.requests.push_back(std::move(r));
   for (CallNote& n : b.calls) out.calls.push_back(std::move(n));
   for (const proto::RequestId id : b.cancels) out.cancels.push_back(id);
@@ -1733,14 +1754,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.self_awareness = behaviour_.features.self_awareness;
   w.safety = behaviour_.safety;
   if (content_loaded_ && identity_.loaded()) {  // DESIGN §7.6: what the player lets each persona do
-    w.allows = [this](std::size_t persona, Allow key) {
-      if (persona >= directory_.size()) return true;
-      const Persona& p = directory_.persona(persona);
-      const AllowSlots who = !p.character ? persona_slots(p.id)
-                             : p.character->own ? own_slots(p.id)
-                                                : character_slots(p.id);
-      return allowed(identity_.types(), behaviour_.allow, who, key, std::nullopt);
-    };
+    w.allows = [this](std::size_t persona, Allow key) { return lets(persona, key); };
   }
   w.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;  // O224
   w.news = behaviour_.reactions.at(Reaction::News).on;  // O30
@@ -1752,6 +1766,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   if (store_.mode() == StorePath::Mode::Open) w.store = &store_;
   w.memory_off = store_.mode() == StorePath::Mode::Off;
   if (!game_talk_.ahead.empty()) w.game_talk = &game_talk_;
+  w.voice = &voice_;
   if (content_loaded_) {
     w.world_model = &knowledge_;
     if (current_) w.player_name = std::string(current_->name.view());
@@ -1805,6 +1820,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   // ARCH §11.8: each decision call's one row, at the play time it ended.
   game_talk_.told.insert(game_talk_.told.end(), co.told.begin(), co.told.end());
   out.told_lines.insert(out.told_lines.end(), co.told.begin(), co.told.end());
+  out.voice.insert(out.voice.end(), std::make_move_iterator(co.voice.begin()), std::make_move_iterator(co.voice.end()));
   if (!co.decided.empty()) {
     const proto::Pt pt = play_at(last_.get(), augur_.world().player());
     for (const proto::DecisionPick& p : co.decided) store_.decision(p, pt);
@@ -2566,7 +2582,9 @@ void Core::enter(Phase to, Mono at, Outputs& out) {
   state_.phase = to;
   // Leaving a world: nothing stays tracked (§9: InWorld → Loading, → Title).
   if (from == Phase::InWorld) track_none(out);
-  if (to == Phase::Title) forget_flags();  // the playthrough's frame is gone with it
+  // The playthrough's frame is gone with it. Straight out of the world a talk may still be open: step() ends it first, by
+  // the stages it was held at, and forgets then.
+  if (to == Phase::Title && from != Phase::InWorld) forget_flags();
 }
 
 void Core::set_level(Level to, Mono at, Outputs& out) {

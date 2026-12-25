@@ -164,15 +164,19 @@ class StubPrompt final : public PromptRenderer {
  public:
   std::optional<PromptRefusal> refuse;  // set it to make every render fail so
   mutable std::vector<Turn> history;     // the last context's `history` (block 6's turns)
+  mutable std::vector<Turn> earlier;     // its `earlier` (the talk before)
   mutable bool left_its_place = false;   // whether it was met away from its stage's place
   mutable Scene scene;                   // its block 9
   mutable std::vector<std::string> settled;  // its block 8's `settled`
+  mutable std::vector<std::string> facts;    // its block 8's `facts`
 
   [[nodiscard]] proto::Expected<RenderedPrompt, PromptError> render(const DialogueContext& context) const override {
     history.assign(context.history.begin(), context.history.end());
+    earlier.assign(context.earlier.begin(), context.earlier.end());
     left_its_place = context.left_its_place;
     scene = context.scene;
     settled = context.tarnished != nullptr ? context.tarnished->settled : std::vector<std::string>();
+    facts = context.tarnished != nullptr ? context.tarnished->facts : std::vector<std::string>();
     if (refuse) return proto::Unexpected{PromptError{*refuse, "the stub was told to refuse"}};
     std::string recap;
     for (const std::string& line : context.recap) {

@@ -403,6 +403,7 @@ DWORD core_loop(void* param) noexcept {
       s.gate_open = false;
       s.dormant = true;
       ai_gate(s, false);  // and every call with it
+      voice_core_gone(s);
       outbox.clear();
       outbox.push_back(en::proto::GameCommand{en::proto::GameCommand::SetTracked{}});
       ui_model = std::move(out.ui);
@@ -584,6 +585,10 @@ DWORD core_loop(void* param) noexcept {
       llm_in.clear();
       ai_pump(s, may_call(s, *core), llm_in);
       for (en::proto::LlmEvent& e : llm_in) step(en::core::CoreInput{std::move(e)}, now);
+      // The voices (O260): how what was ordered stands.
+      if (const en::proto::SpeechNow* v = voice_tick(s, *core, core->state().snapshots > 0 ? latest.get() : nullptr, now)) {
+        step(en::core::CoreInput{*v}, now);
+      }
       // The store's answers (C8), in order, then the spill ring drained and its state, when it changed.
       db_in.clear();
       store_poll(s, db_in);

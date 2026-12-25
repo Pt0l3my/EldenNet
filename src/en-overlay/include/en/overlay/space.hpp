@@ -33,6 +33,7 @@
 #include "en/overlay/setup.hpp"
 #include "en/overlay/types_page.hpp"
 #include "en/overlay/workshop.hpp"
+#include "en/overlay/voice.hpp"
 #include "en/proto/calls.hpp"
 #include "en/proto/content_view.hpp"
 #include "en/proto/llm.hpp"
@@ -296,6 +297,8 @@ struct SpaceFacts {
   // System › Traces' (en-proto's traces.hpp): the lines among the calls' record's rows and the session's lines summed
   // up, kept by the same record; null before the DLL keeps one (the topic publishes nothing).
   const proto::TracesView* traces = nullptr;
+  // Voice › Text-to-speech (voice.hpp): how the voices stand; null before the DLL has any (the topic publishes nothing).
+  const VoiceFacts* voice = nullptr;
   // System › Performance's (en-proto's perf.hpp): EldenNet's own steps' times and what it keeps, filled by the DLL each
   // wake; null before it does (the topic publishes nothing).
   const proto::PerfView* perf = nullptr;
@@ -400,9 +403,11 @@ inline constexpr std::string_view kChatPlace = "chat.place";
 // which goes to the DLL (take_report_save) and is answered once the file is written (report_saved).
 inline constexpr std::string_view kReportTopic = "report";
 inline constexpr std::string_view kReportSave = "report.save";
-// System › Logs' button: the folder the log files are in, opened in the PC's Explorer (from this PC alone). The DLL does
-// it (take_logs_open) and says how it went (logs_opened).
+// The two buttons that open a folder in the PC's Explorer (from this PC alone): System › Logs' for the log files, and
+// Voice › Text-to-speech's for the player's recordings (voice.hpp's kVoiceFolder), made if it isn't there. The DLL does
+// it (take_folder) and says how it went (folder_opened).
 inline constexpr std::string_view kLogsOpen = "logs.open";
+enum class Folder : std::uint8_t { Logs, Voices };
 // And its button before that one (O258): every log in one .7z, which the DLL packs on a thread of its own
 // (take_logs_pack). For a page in the browser of this PC it is handed over with the answer, and the browser saves it as
 // any download: nothing of it is written here. For the menu in the game, which can save nothing, it stands in the logs'
@@ -418,6 +423,7 @@ struct FileAnswer {
   std::vector<std::uint8_t> bytes;
 };
 inline constexpr std::string_view kLogsFolder = "%APPDATA%\\EldenNet\\logs";
+inline constexpr std::string_view kVoicesFolder = "%APPDATA%\\EldenNet\\voices";
 inline constexpr std::size_t kReportWhatMax = 2000;  // characters: the form's prose field's max (D251)
 inline constexpr std::size_t kReportLogLines = 30;   // the log's newest lines in the preview
 inline constexpr std::string_view kReportFolder = "%APPDATA%\\EldenNet\\reports";  // as the answer names it (PV5)
@@ -541,11 +547,12 @@ class Space {
   // (another of the day may stand there), or "" when it could not be written. One at a time.
   [[nodiscard]] std::optional<ReportSave> take_report_save() { return std::exchange(report_save_, std::nullopt); }
   void report_saved(std::string_view file);
-  // The logs folder the player asks to see, for the DLL to open; and its answer. One at a time.
-  [[nodiscard]] bool take_logs_open() { return std::exchange(logs_open_, false); }
-  void logs_opened(bool ok);
+  // The folder the player asks to see, for the DLL to open; and its answer. One at a time, whichever it is.
+  [[nodiscard]] std::optional<Folder> take_folder() { return std::exchange(folder_, std::nullopt); }
+  void folder_opened(bool ok);
   // T6: the same for all logs in one file, by its name, how many files it holds and its size; no name: it failed. With
   // the archive itself (`data`) it goes to the browser; without, it stands in the folder.
+  [[nodiscard]] bool take_voice_try() { return std::exchange(voice_try_, false); }  // T6: voice.try, for the DLL to make
   [[nodiscard]] std::optional<LogsTo> take_logs_pack() { return std::exchange(logs_pack_, std::nullopt); }
   // `pictures` of them are a test's (O265), and `left` more had no room.
   void logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes, std::vector<std::uint8_t> data = {},
@@ -692,11 +699,13 @@ class Space {
   std::set<std::string, std::less<>> report_off_;  // the optional parts of the bug report left out
   std::optional<ReportSave> report_save_;          // the report to save, until the DLL takes it
   std::optional<std::pair<std::uint64_t, nlohmann::json>> report_saving_;  // the save on its way: its reply, its id
-  bool logs_open_ = false;                                                 // the logs folder to open, until taken
-  std::optional<std::pair<std::uint64_t, nlohmann::json>> logs_opening_;   // on its way: its reply, its id
+  std::optional<Folder> folder_;                                           // the folder to open, until taken
+  Folder opening_which_ = Folder::Logs;                                    // the one on its way
+  std::optional<std::pair<std::uint64_t, nlohmann::json>> opening_;        // its reply, its id
+  bool voice_try_ = false;                                                 // one sentence to try, until taken
   std::optional<LogsTo> logs_pack_;                                        // the logs to pack, until taken
   std::optional<FileAnswer> file_answer_;                                  // until the Overlay has it
-  std::optional<std::pair<std::uint64_t, nlohmann::json>> logs_packing_;   // as logs_opening_
+  std::optional<std::pair<std::uint64_t, nlohmann::json>> logs_packing_;   // as opening_
   std::vector<std::pair<std::uint64_t, std::string>> answers_;             // the space's own late answers
   std::map<std::uint64_t, std::pair<std::uint64_t, nlohmann::json>> forgetting_;  // the forgets on their way, by ask
   std::uint64_t forget_seq_ = 0;

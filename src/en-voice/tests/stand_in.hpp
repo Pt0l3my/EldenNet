@@ -44,6 +44,7 @@ struct SpeechStandIn {
   std::atomic<int> fail_first{0};  // answers 500 so many times
   std::atomic<int> status{200};
   std::atomic<int> wait_ms{0};
+  std::atomic<int> sound_ms{500};
   bool raw = false;
   std::mutex mutex;
   std::vector<json> asked;
@@ -91,7 +92,7 @@ struct SpeechStandIn {
         return true;
       }
     }
-    const Sound s = tone(0.5, 24000, 0.3, 0.4);
+    const Sound s = tone(sound_ms / 1000.0, 24000, 0.3, 0.4);
     if (raw) {
       const std::string wav = write_wav(s);
       c.send(answer(200, "audio/pcm", std::string_view(wav).substr(44), "X-Audio-Sample-Rate: 24000\r\n"));
@@ -105,6 +106,7 @@ struct SpeechStandIn {
 // The page of the Higgs servers made for SkyrimNet.
 struct PageStandIn {
   std::string prefix = "/gradio_api";
+  bool bare = false;  // takes SkyrimNet's calls and says nothing of itself
   std::atomic<bool> fails{false};
   std::atomic<bool> forgets{false};  // was started anew: the next call finds no sample
   std::atomic<int> uploads{0};
@@ -117,7 +119,9 @@ struct PageStandIn {
 
   bool serve(Connection& c, const SeenRequest& r) {
     const std::string call = prefix + "/call/generate_audio";
-    if (r.target == "/config") {
+    if (bare && (r.target == "/config" || r.target == prefix + "/info")) {
+      c.send(answer(404, "application/json", R"({"error":"not found"})"));
+    } else if (r.target == "/config") {
       c.send(answer(200, "application/json", json{{"version", "5.9.1"}, {"api_prefix", prefix}}.dump()));
     } else if (r.target == prefix + "/info") {
       json fields = json::array();
@@ -125,6 +129,8 @@ struct PageStandIn {
       json info;
       info["named_endpoints"]["/generate_audio"]["parameters"] = fields;
       c.send(answer(200, "application/json", info.dump()));
+    } else if (r.target == prefix + "/upload" && r.body.find("filename=") == std::string::npos) {
+      c.send(answer(400, "application/json", R"({"error":"no file"})"));
     } else if (r.target == prefix + "/upload") {
       const std::lock_guard lock(mutex);
       last_upload = r.body;

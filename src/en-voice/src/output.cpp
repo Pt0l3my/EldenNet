@@ -67,8 +67,7 @@ void Output::run() noexcept {
     if (ending()) return;
     if (!play()) {
       state_.store(OutputState::NoDevice, std::memory_order_relaxed);
-      pass(static_cast<int>(kAgain.count()));
-      if (mixer_->silent()) state_.store(OutputState::Idle, std::memory_order_relaxed);
+      pass(static_cast<int>(kAgain.count()));  // still "no device" after it, until one has played
     } else {
       state_.store(OutputState::Idle, std::memory_order_relaxed);
     }

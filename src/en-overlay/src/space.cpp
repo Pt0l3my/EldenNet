@@ -1893,6 +1893,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   if (topic == kTracesTopic) return 500;        // a line's first token, its first page and its end come close together
   if (topic == kPayloadsTopic) return 500;      // likewise: the list's rows follow the record's
   if (topic == kPoolsTopic) return 1000;        // its state and counts, filled each wake: at most once a second
+  if (topic == kVoiceTopic) return 250;         // the try's end is waited for
   if (topic == kWorkshopExchange) return 250;   // a reply's pieces stream in
   if (topic == kWorkshopStatus) return 250;     // the header switch's state follows a press at once
   if (topic == kWorkshopWorld || topic == kWorkshopKnown || topic == kWorkshopUnknown || topic == kWorkshopKinds) {
@@ -1901,7 +1902,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 38> kStates = {
+constexpr std::array<std::string_view, 39> kStates = {
     "settings",
     "status",
     "errors",
@@ -1911,6 +1912,7 @@ constexpr std::array<std::string_view, 38> kStates = {
     kWhereKey,
     kBudgets,
     kPoolsTopic,
+    kVoiceTopic,
     kPacingWords,
     kSetupTopic,
     kBookStateTopic,
@@ -2616,15 +2618,39 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
         name == "providers.key" || name == "providers.use" || name == kPrebakeCommand) {
       return ai_command(id, name, args, facts);
     }
-    if (name == kLogsOpen) {
-      if (logs_opening_) {
+    if (name == kLogsOpen || name == kVoiceFolder) {
+      if (opening_) {
         notes_.back().result = "busy";
         return answer(id, "busy", "The folder is still being opened.");
       }
-      logs_open_ = true;
-      logs_opening_.emplace(reply, id.is_number_unsigned() ? id : json(0));
+      folder_ = opening_which_ = name == kLogsOpen ? Folder::Logs : Folder::Voices;
+      opening_.emplace(reply, id.is_number_unsigned() ? id : json(0));
       notes_.back().result = "ok";
       return {};
+    }
+    if (name == kVoiceTry) {
+      // One sentence to the player's own server (O260), under the rules of the AI pages' try-out: no call while the gate
+      // is shut or AI is paused.
+      const auto refuse = [&](const char* code, std::string words) {
+        notes_.back().result = code;
+        return answer(id, code, words);
+      };
+      // With the game closed (`saved`) it is made too, as the AI pages' try-out is.
+      if (facts.voice == nullptr || (facts.level == Level::Starting && facts.saved == nullptr)) {
+        return refuse("not_now", "EldenNet is still starting.");
+      }
+      if (facts.level == Level::Inactive) return refuse("not_now", banner_words(facts));
+      if (facts.voice->address != VoiceFacts::Address::Good) {
+        return refuse("not_now", voice_trouble_words(VoiceTrouble::Address));
+      }
+      if (facts.voice->tried == VoiceFacts::Try::Running) return refuse("busy", "");
+      if (facts.ai_paused) return refuse("not_now", "Pause AI is on: resume it to try your voices.");
+      if (!facts.gate_open) {
+        return refuse("not_now", "The try waits until EldenNet has confirmed that this session is offline and solo.");
+      }
+      voice_try_ = true;
+      notes_.back().result = "ok";
+      return answer(id, "", "");
     }
     if (name == kLogsPack) {
       if (logs_packing_) {
@@ -2911,6 +2937,7 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kWhereKey) return where_body(facts);
   if (topic == kBudgets) return budgets_body(facts);
   if (topic == kPoolsTopic) return pools_body(facts);
+  if (topic == kVoiceTopic) return facts.voice == nullptr ? json::object() : voice_body(*facts.voice);
   if (topic == kPacingWords) return pacing_body();
   if (topic == kSetupTopic) {
     json b = setup_.body(setup_facts(facts));
@@ -3227,18 +3254,20 @@ void Space::forgotten(std::uint64_t ask, Forgot end) {
   forgetting_.erase(it);
 }
 
-void Space::logs_opened(bool ok) {
-  if (!logs_opening_) return;
-  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", logs_opening_->second}};
+void Space::folder_opened(bool ok) {
+  if (!opening_) return;
+  const bool logs = opening_which_ == Folder::Logs;
+  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", opening_->second}};
   if (ok) {
     r["ok"] = true;
-    r["detail"] = "Opened on this PC. Send eldennet.log and launcher.log.";
+    r["detail"] = logs ? "Opened on this PC. Send eldennet.log and launcher.log."
+                       : "Opened on this PC. A recording put there is heard from the next answer on.";
   } else {
     r["error"] = "internal";
-    r["detail"] = "The folder didn't open. It is " + std::string(kLogsFolder) + ".";
+    r["detail"] = "The folder didn't open. It is " + std::string(logs ? kLogsFolder : kVoicesFolder) + ".";
   }
-  answers_.emplace_back(logs_opening_->first, text_of(r));
-  logs_opening_.reset();
+  answers_.emplace_back(opening_->first, text_of(r));
+  opening_.reset();
 }
 
 void Space::logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes,
