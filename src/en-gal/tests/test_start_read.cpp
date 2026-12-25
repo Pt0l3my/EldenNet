@@ -521,6 +521,42 @@ TEST_CASE("start: what the game takes longer to change than three readings is re
   CHECK(r.all_well());
 }
 
+TEST_CASE("start: readings torn and read again are not a slow PC: a step's last reading alone counts for the throttle") {
+  Start r;
+  r.good_world();
+  const std::uint64_t slot = r.w.at("st_characters");
+  const std::uint64_t manager = r.w.instance("characters");
+  int torn_now = 0;
+  bool every = false, tear = true;
+  std::uint64_t readings = 0;
+  r.w.sys->clock_step_us = 100;  // and 400 µs for a reading, within the bound of 500; two of them are past it
+  r.w.sys->fake_copier().before_copy = [&](std::uint64_t address) {
+    if (torn_now == 2) r.w.mem.put<std::uint64_t>(slot, manager);
+    if (torn_now == 2) torn_now = 0;
+    if (torn_now == 1 && address == slot) torn_now = 2;
+    if (torn_now != 0 || address != r.w.near) return;
+    ++readings;
+    for (int i = 0; i < 3; ++i) (void)r.w.sys->now_us();
+    if (every || tear) {
+      torn_now = 1;
+      r.w.mem.put<std::uint64_t>(slot, 0);
+    }
+    tear = !tear;
+  };
+  const std::uint64_t lost = r.task.status().abandoned.load();
+  const std::uint64_t good = r.task.status().snapshots.load();
+  r.seconds(3);  // each step: torn once, then read
+  CHECK(r.task.status().snapshots.load() - good >= 25);
+  CHECK(readings >= 2 * (r.task.status().snapshots.load() - good) - 2);
+  CHECK(r.task.status().abandoned.load() == lost);
+  CHECK(r.task.status().build_us.percentile_us(900) > 500);  // (the start before them took no time at all)
+  CHECK(r.task.status().throttle_entries.load() == 0);
+  every = true;
+  r.seconds(2);  // and torn to the end, step after step: said to be lost, and no reason to read less often
+  CHECK(r.task.status().abandoned.load() > lost);
+  CHECK(r.task.status().throttle_entries.load() == 0);
+}
+
 TEST_CASE("start: a name asked for while a structure changes is answered by the first reading that stands") {
   Start r;
   r.good_world();
