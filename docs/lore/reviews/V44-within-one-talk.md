@@ -31,7 +31,7 @@ after four and the eighth after five.
 | `reply` | "Begin with your reply to what was just said." |
 | `heard` | from the second line on, "The Tarnished has heard what you said before in this talk.", then as `reply` |
 
-Where an opening is lent (23 of 96 prompts in each arm), that last sentence is absent in all three.
+Where an opening is lent (23 of 96 prompts in each arm), none of these sentences stands, in any of the three.
 
 12 people, 8 lines, twice: 192 replies an arm and model. "Small talk" is lines 2, 4, 5, 6 and 8: 120 replies. "Matter"
 is counted by a script, with V43's words.
@@ -72,3 +72,9 @@ questions, four times each, 32 replies a model.
 
 The replies above each line are ours, not the model's own, and the matter stands in five of seven by design. A real
 talk may go another way. Matching words is as rough as in V43.
+
+## Packed
+
+On 2026-12-25, on feat/lore 31f4a845, which holds the mended sentence: 300 items, 620 runs per server. Nothing of the
+plan or its bars has changed since it was written, but for the wording of the line on lent openings, and no reply had
+been seen.
