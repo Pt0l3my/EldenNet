@@ -250,6 +250,60 @@ split, or left out. The package's builder refuses a job with a longer wait; a st
 The dry run is read once more with one question: could someone who has never seen our
 notes walk there from this text alone?
 
+## 6b. The panel, its keys, and a list of steps without a reading (O265, 2026-12-25)
+
+The owner asked for a panel in the game that says what to do, with checks and a screenshot. It is the rounds' own panel,
+made to serve any package.
+
+**What the panel shows.** One step at a time: the step under way with its words, the others by their title alone. A done
+step says how it ended.
+
+| Key | Button | What it does |
+|---|---|---|
+| Pause | the step's own words | the step went as expected |
+| F10 | Went wrong | the step ends, and the note box opens about it (probe builds) |
+| F8 | Skip | the step ends; its mark is stamped all the same, since the round counts marks; nothing is asked about it |
+| F9 | Picture | a picture now (probe builds); the step goes on |
+| Scroll Lock | the panel's last line | a note; the step goes on (probe builds) |
+
+A key that another program holds is left out of the button's text; the button still works.
+
+**The answers** go to `answers.jsonl`, a line as each step ends, so that a crash loses none: the run's own line, a line a
+step (`answer`: expected, wrong, skipped, or none for a wait), and the run's end. A job keeps the file in its folder.
+
+**A list without a reading** is a file of its own form, read by the same reader (`read_steps`): `--steps FILE` beside a
+start as a player's, `--check-steps FILE` to read it and start nothing.
+
+A probe build's launcher also takes a `steps.toml` that lies beside it, without an option, so that a play package starts
+with a double click. If that file cannot be read, the game starts all the same and the panel says so. A minute after the
+last step the panel closes by itself; the keys for a note and a picture stay.
+
+```toml
+schema = 1
+id = "play-9"
+what = "talk that does not repeat itself"
+
+[[step]]
+title = "Ask the smith twice"                  # at most 56 characters
+where = "the way there, from which grace"      # at most 240
+do = "What to do."                             # at most 400
+should = "What should happen."                 # at most 240
+minutes = 2                                    # 1 to 60; said, not measured
+button = "I asked twice"                       # at most 32; left out: "As expected"
+
+[[step]]
+title = "Stand still"
+wait = 20                                      # ends by itself; no button and no minutes
+```
+
+Section 6a holds for these texts too. Each start gets a folder, `%APPDATA%\EldenNet\steps\<id>-<n>`: its answers, and in
+a probe build its notes and pictures. If steps are left when the game ends, the next start goes on at the first of them,
+as long as the file is unchanged; `--steps-anew` begins at the first step.
+
+**Pictures beside a list** go by EldenNet's own looks (`set_look` on the watch block). None is taken at the title, during a
+load, on the status page or the system page, or where no look came or the last is older than two seconds. The test
+picture is deleted at once, because that folder goes out with the tester's logs.
+
 ## 7. How the reader itself is proved, once, by a full verification
 
 - The four jobs of package 50 written as files must give the same steps, marks, folders apart, and roots as the

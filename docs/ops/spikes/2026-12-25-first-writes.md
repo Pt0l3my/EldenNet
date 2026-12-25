@@ -1,16 +1,18 @@
 # Two spikes that would change something in the running game: a design on paper
 
 *Lodestar, 2026-12-25, at Engine's K816, for O261 (the one spoken to turns to the Tarnished) and the second switch of
-O256 (one person's subtitle hidden while they talk). Nothing of it is built. No package carries any of it before the
+O256 (one person's subtitle hidden while they talk). Since the evening of the same day that switch is part of a whole
+feature (O267, proposal 0018): the game's talk runs, and neither its text nor its voice is seen or heard. Section 3 is
+written anew for it, with what the tapes say about a line's length and its start. Nothing of it is built. No package carries any of it before the
 owner has seen the way and its risks. FACT, LIKELY and SPECULATION as in the reasoning log.*
 
 Every round so far has only read. These two would be the first to write. So the paper says what we know, which places
 would be written, what could keep the change, how it is undone, what a crash in the middle leaves, and which steps that
 only read come first. The short version:
 
-| | O261, turning to the player | O256's second switch, the subtitle |
+| | O261, turning to the player | O267, a line's text and voice |
 |---|---|---|
-| Way to try first | the place in the person's own speech part where the game asks, step by step, whom they look at: 8 bytes, found today on a tape we had | the text's number in the person's own rows of the game's talk sheet, 4 bytes a row, its place known |
+| Way to try first | the place in the person's own speech part where the game asks, step by step, whom they look at: 8 bytes, found today on a tape we had | the text's and the voice's number in the person's own rows of the game's talk sheet, 4 bytes each; the text's place is known, the voice's is not |
 | Hook needed | no | no |
 | Can a save keep it | LIKELY not: it is the body's own state in memory | **to be proven first**: a save carries a packed copy of the game's sheets |
 | A crash leaves | nothing on the disk, if that holds | the same |
@@ -31,7 +33,7 @@ only read come first. The short version:
    scene, at a loading screen, at the menu's page for quitting, when the reader stops, and after a minute without a
    reply. The report tells for each write how it ended.
 6. **The save.** The spike is played on a character made for tests. The launcher already copies the saves before a round.
-   What the write could have left is then looked for in the save itself (3.3) and by loading the character again.
+   What the write could have left is then looked for in the save itself (3.4) and by loading the character again.
 7. **Single-player and offline only,** as every round.
 8. **A stop for the owner.** One key puts everything back and ends the job.
 
@@ -115,7 +117,7 @@ the head alone; and where the game keeps the heading a person wants.
   agree with the list.
 - Two of the people are blind. They may turn towards a voice, but nobody's gaze that follows the player should be theirs.
 
-## 3. O256's second switch: one person's subtitle, and their voice
+## 3. O267: a line of the game's talk without its text and its voice
 
 ### 3.1 What we know
 
@@ -127,77 +129,130 @@ the head alone; and where the game keeps the heading a person wants.
   even with the subtitles off (leads, ER03 §3.1).
 - **One row of 10,309 has no text's number** (WHY§24). So the game LIKELY has a way through a line without a text.
 - **The choices of a talk come from another table** (33), so nothing done to a line touches them (Quarry, 0013 §20.7).
-- **We know who is about to speak before they do** (FACT, rounds 31 to 34): the offer to talk names the person at hand
-  while it is on the screen, before the key is pressed.
 - With the subtitles off, the talk record reads the same: the speaker, the lines and their numbers (FACT, rounds 31 to 34).
 
-### 3.2 The ways, and what else passes there
+**Read today from the tapes of rounds 42, 43, 46, 48, 49 and 51** (the counts are in the round notes, 2026-12-25):
 
-| | Where the text is held back | What else passes there | Verdict |
+- **A line ends when its voice ends** (FACT). The game takes a voice's recording into a store of 128 blocks and gives the
+  blocks back as it goes. In 124 of 145 lines the last block of that line's own recording went back within 0.14 s of
+  the line's end, half of them one look before it (some 35 ms), short lines and long ones alike. Asked at 115 moments
+  in the middle of a line, the same sign came once. In the other 21 it may be hidden behind another sound's blocks.
+  Whether a recording ends in a silence of its own is not told by this.
+- **The next line is the next row** (FACT, 102 of 102). Whatever the talk, each line that followed another without a gap
+  was the very next row of the sheet, and 37 of 45 talks and calls began at a row whose number ends in 00.
+- **There is no time after the key** (FACT, 12 of 12 talks opened with the key). The first line stands 0.00 to 0.08 s after
+  the offer to talk is gone, and its voice is loading in that same look. Nor is there a gap between two lines.
+
+### 3.2 What follows for proposal 0018
+
+1. **The first line must be changed while the offer to talk is on the screen,** before the key. So the person's own version
+   must be ready by then, or the first line is shown as it was made (its rule 1). If the player walks on without
+   pressing, the row goes back.
+2. **Every later line is changed while the one before it runs.** That is seconds, and which row it is stands beyond doubt.
+3. **At most two rows are changed at a time,** the line that runs and the next one. Whether a row may go back as soon as its
+   line has begun depends on whether the game reads it once, at the start. The spike asks.
+4. **With no voice a line LIKELY has no length.** It is the voice that carries it. The talk may then run through all its lines
+   in a moment, bring its choice at once, and do its bookkeeping before the person has said a word. Rule 5 of 0018 allows
+   that ("whoever is faster waits for nobody"), but the player would mostly choose before they have heard what it is
+   about. So the way to silence the voice matters more than the way to hide the text.
+
+### 3.3 The ways
+
+**The text**
+
+| | Where it is held back | What else passes there | Verdict |
 |---|---|---|---|
 | a1 | **The person's own rows of the talk sheet:** the text's number set to none, and back | nothing else, if a row belongs to one person | **first** |
 | a2 | The text itself, in the game's store of texts: that number led to an empty one | every use of the same text | second |
 | a3 | The menus' state that shows a talk's subtitle, emptied at each look | every talk; the game writes it too, so it would flicker; and our own reader uses it to know that the game is speaking | no |
 | a4 | A hook on the game's own look-up of a text (O65) | **every text in the game:** menus, items, names, many times a frame | only if a1 and a2 fail |
 | b | The game's subtitle option off for the talk | every subtitle; a save keeps it; lines marked as always shown still come | no |
-| c | The player turns the option off | the same, by their own choice | always there |
 
-**The voice** would go the same way as a1: the row's voice number set to none. It is a second step and never the first.
-A line may end when its voice ends, and how long one without a voice stands is not known (ER03 §3.1). It could rush by or
-hang. A line that hangs holds the player in a talk.
+**The voice**
 
-### 3.3 What could keep it
+| | Way | For | Against | Verdict |
+|---|---|---|---|---|
+| v1 | **The row's voice number set to none,** and back | the same kind of write as a1, on the same row; touches nobody else | the line LIKELY loses its length (3.2, 4). It could also hang until its time limit, and a line that hangs holds the player | **first**, since it is quickly tried |
+| v2 | **The game's own loudness of voices at nothing** for the length of the talk, and back | **the line keeps its length to the look**, and the talk its choices at their time | it silences every voice for that while, a warning cry too; its place is not known; **the game keeps its options on the disk**, so that a crash of the PC in a talk could leave the voices off until the player turns them up | **second**, and LIKELY the one that serves 0018 best |
+| v3 | The row's voice number led to a recording that is silent and of about the same length | keeps a length; touches nobody else | whether the game has such recordings is not known; the lengths would never fit well | a question for Quarry, no more |
+| v4 | The loudness of this one person's voice, in the game's sound engine | the length stays, and nobody else is silenced | the place is not known, and it LIKELY needs a call into the game's sound engine or a hook (O65) | only if v1 and v2 fail |
+
+If v2 is taken, the old loudness is written down on the disk before it is changed, so that EldenNet's next start can put
+it right. That note is our own file and holds one number.
+
+### 3.4 What could keep it
 
 - **A save carries a copy of the game's sheets, packed and sealed** (research ER01, from one other project's tool: a lead).
   LIKELY it is the file as it came, and not the sheets in memory packed anew. That must be proven before a row is written
   on any character that matters: the save's copy before and after a run in which a row was changed and the game has
   saved, compared on the owner's PC. The report says "the same" or "not the same", and nothing else. Reading that part
   of the save file is something of a new kind, so the owner is asked for it.
-- If it is not the same, a1 is dead, and a2 is looked at in the same way.
+- If it is not the same, a1 and v1 are dead, and a2 is looked at in the same way.
 - Whether the game checks its sheets while it runs is not known. Offline we have seen no sign of it, but we have never
   changed one.
+- **When it goes back:** at the end of the talk, when the player leaves, at a danger, a loading screen or a filmed scene, when
+  the switch goes off, and when EldenNet's own process has not answered for two seconds. The part in the game does that by
+  itself. If the game itself stops, a sheet in memory is gone with it.
 
-### 3.4 The steps
+### 3.5 The steps
 
 1. **A reading round, no write.** The places of the voice's number and of the second text and voice in the row, each
-   shown by its own values, as the text's number was. Whose rows are whose: which numbers of rows one person has, with
-   Quarry. That a row reads the same through a whole evening. This can ride on any round with talks.
-2. **The save's copy** (3.3), with a row changed that nobody speaks: the row's old value goes back before the character
+   shown by its own values, as the text's number was. That a row reads the same through a whole evening. Whose rows are
+   whose, with Quarry. And, for v2, the owner moves the slider for voices down and up twice in the game's options, so that
+   its place shows. This can ride on any round with talks.
+2. **The save's copy** (3.4), with a row changed that nobody speaks: the row's old value goes back before the character
    is left.
-3. **The spike for the text.** A person who has nothing new to say and repeats one line, so that no quest moves. Three
-   talks: as it is, with that row's text at none, and as it is again. Seen by: the pictures (is the dark band behind the
-   text gone too?), the record (does the line last as long?), the owner's ears.
-4. **The spike for the voice,** alone, in the same three talks, with the way out ready: the row put back after six
-   seconds whatever happens.
-5. **Both, and a merchant's list** after them, to see that the choices are untouched.
+3. **The spike for the text** (0018's P2). A person who has nothing new to say and repeats a talk of two lines or more, so
+   that no quest moves. Three talks: as it is, with the text at none, and as it is again. Seen by: the pictures (is the
+   dark band behind the text gone too?), the record (does each line last as long, to the look?), the owner's eyes.
+4. **The spike for the voice** (P3), in the same three talks, v1 before v2. Whether a voice played needs nobody's ear: the
+   store of recordings shows for each line if one was taken in and given back. With the way out ready: everything goes
+   back after six seconds, whatever happens.
+5. **Both, with a choice after them** (P5): the choice untouched, and when it comes, against the talk as it was made.
 
-### 3.5 What Engine must know before any of it
+In steps 3 and 4 the row goes back in one of the talks as soon as its line has begun. If the line goes on as before, the
+game reads a row once, and two rows at a time are enough.
 
-- **EldenNet's sign that the game is speaking would weaken.** It holds the talk record and the subtitle together (WHY§1748).
-  Without a text the subtitle's state may never come. For a person whose lines are hidden the record alone would have to
-  do, and the rule that no line of ours falls into the game's rests on it. Step 3 measures it.
+### 3.6 What Engine must know before any of it
+
+- **EldenNet's sign that the game is speaking would weaken** (P6). It holds the talk record and the subtitle together
+  (WHY§1748). Without a text the subtitle's state may never come. The record alone would have to do for a person whose
+  lines are hidden. In every talk on the tapes the speaker and the first line come in the same look, and an end held for
+  a second bridges the short gaps in the name. Step 3 measures it with the text gone.
+- **The next lines are known without a script once a talk has begun:** they are the rows that follow. The script is needed for
+  the first row, and for where the talk stops or waits.
 - **The first step of O256 needs the text we would hide.** The rows' numbers are read before they are changed, and kept in
   memory only.
-- A line that comes without an offer (a call, or a line in passing) isn't known in advance. It would still show, unless
-  the rows are changed as soon as the person is near. My advice: only the talk itself, as O256 says.
+- A line that comes without an offer (a call, or a line in passing) isn't known in advance. It stays as it is, as 0018 §2
+  has it.
 
 ## 4. What it costs, and the order
 
 | Step | What the owner does | New for them to allow |
 |---|---|---|
-| The two reading rounds, as one | three standing people from behind, one round about each; some eight minutes | nothing |
+| The reading round for the turn | three standing people from behind, one round about each; some eight minutes (package 62, with the owner) | nothing |
+| The reading round for the voice | two talks, and the slider for voices moved down and up twice; some four minutes | reading one more of the game's options (round 38 looked for another and did not find it) |
 | The save's copy | one short run on a test character | reading that part of the save file, on their PC |
 | The look-at spike | some five minutes with one person | **the first write** |
-| The subtitle spikes | three talks each with one person | **a write to the game's sheets in memory** |
+| The spikes for text and voice | three talks each with one person | **a write to the game's sheets in memory**, and for v2 **to the game's option for the loudness of voices**, in memory |
 
-I would do the reading round first and take the look-at before the subtitle: its place is one field on one body, it lies
-in no sheet, the game uses it for the same thing, and it empties itself.
+I would do the reading round first and take the look-at before the text and the voice: its place is one field on one
+body, it lies in no sheet, the game uses it for the same thing, and it empties itself.
 
-## 5. Open, for Engine
+## 5. Engine's answers, and what is open
 
-1. The end of a talk: leave them turned, as the game does (my advice), or look for a way back?
-2. Is a look without a turn worth having in the meantime, for those who don't look by themselves?
-3. Who writes in the finished product: a thread that writes about once a millisecond to one place while a talk is open, or
-   a step in the game's own frame, which EldenNet does not have (R2, R12)? The spike would try the first, and count how
-   many of the game's steps it reached.
-4. R2 and R12 of the design would need a dated note before the first write is built, for the probe build alone.
+Asked on 2026-12-25 and answered the same day (K855):
+
+1. The end of a talk: leave them turned, as the game does.
+2. A look without a turn is worth having only for those who don't look by themselves. The reading round for the turn
+   comes first.
+3. Who writes: one write about each millisecond only in the spike. Where a single write is enough, as for the rows of a
+   talk, the reader's thread does it. A step in the game's own frame would need a hook and the owner's approval (O65).
+4. The dated note to R2 and R12 is Engine's, once the owner has said yes to a spike.
+
+Open:
+
+5. If a line without a voice has no length, is a talk that runs through in a moment good enough for 0018, or does it go
+   straight to v2? (3.2, 4). The spike for v1 shows how it feels; my advice is to look for the loudness's place in the next
+   reading round, whatever comes of v1.
+6. May v2 silence everybody for the length of a talk?
