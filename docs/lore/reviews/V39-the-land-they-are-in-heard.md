@@ -1,5 +1,7 @@
 # V39: what the two say of the land they have come to
 
+**Run and read on 2026-12-25:** the results are in `V38-to-V41-what-they-showed.md`.
+
 Written on 2026-12-25, before any answer exists. **On:** `feat/lore`, `tests/v39/`. **For:** the owner's two models, in
 one pack with V38.
 

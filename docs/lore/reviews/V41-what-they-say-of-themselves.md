@@ -1,7 +1,7 @@
 # V41: what they say of themselves
 
-Written on 2026-12-25, by Lore. **State:** plan frozen before any reply; the pack is made (`tests/v41/v41.toml` on
-feat/lore).
+Written on 2026-12-25, by Lore. **State:** run and read on 2026-12-25; the results are in
+`V38-to-V41-what-they-showed.md`. The set is `tests/v41/v41.toml` on feat/lore.
 
 **The question.** Do notes about the speaker (B106) keep a model from making up a past, and does anyone then tell their
 story unasked?
