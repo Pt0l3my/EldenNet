@@ -1,0 +1,43 @@
+# What patches has said in the talk of v44-patches.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Evening, friend! You've the look of someone who knows a bargain."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Never better, friend! An honest trader always sleeps soundly."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A bit of trade, friend, that's all! You've got runes, I've got goods, everyone goes home happy."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Rough, that! Lean on the wall there, I'll keep an eye on your things for you."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A sharp one, I'd say, and sharp folk like a fair deal. Shall we?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "All the time, friend! You should see the faces people pull in here."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Told you, didn't I? I'm a trader, plain and simple, and nobody's ever proved otherwise."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Off already? Mind your head on the way out!"
+first_token_ms = 600
+chunk_ms = 40

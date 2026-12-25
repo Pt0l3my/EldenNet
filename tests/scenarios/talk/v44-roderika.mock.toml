@@ -1,0 +1,43 @@
+# What roderika has said in the talk of v44-roderika.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Good evening... I was thinking of my companions."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Not very good, I'm sorry... I keep looking up at the castle."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Nothing, really... my companions went up to the castle, and I stayed behind."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You must be worn out... please, sit. There's room."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You look braver than I am. Are you going up to the castle, too?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I did, once... I'm sorry. Not for a while."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I only sit here... I couldn't follow my companions, you see."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Thank you for stopping... do take care."
+first_token_ms = 600
+chunk_ms = 40

@@ -1,0 +1,43 @@
+# What hyetta has said in the talk of v44-hyetta.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Good evening, traveller... is it evening? I was listening for the light."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A little tired... but the light is still there, far away."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I follow a distant light, though I can't see it. There is a fruit that helps me... might you have one?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You poor thing... sit here by me, if you like."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You have a gentle step, I think. Would you help me look for the fruit?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Not often... but I should like to."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I follow the light, traveller... as far as it goes. The fruit brings it closer."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Go safely... I shall know your step again."
+first_token_ms = 600
+chunk_ms = 40

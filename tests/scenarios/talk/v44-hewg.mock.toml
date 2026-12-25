@@ -1,0 +1,43 @@
+# What hewg has said in the talk of v44-hewg.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Put your arms on the anvil, or leave me be."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Still hammering. Good stone is all I lack."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I smith. You bring a weapon and stone, I make it bite."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Then sit down before you fall down."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Another Tarnished with a blunt weapon. That's all I see."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Not that I recall."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I smith weapons. Stone in, sharper steel out."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Mind the steps."
+first_token_ms = 600
+chunk_ms = 40
