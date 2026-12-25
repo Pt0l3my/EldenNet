@@ -8,7 +8,7 @@ namespace en::core {
 namespace {
 
 bool limited(ToastClass c) noexcept {
-  return c != ToastClass::Status && c != ToastClass::Danger && c != ToastClass::Input;
+  return c != ToastClass::Status && c != ToastClass::Danger && c != ToastClass::Input && c != ToastClass::Off;
 }
 
 int rank(proto::ToastLevel l) noexcept {

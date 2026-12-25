@@ -2484,12 +2484,42 @@ struct Conversation::Impl {
     out = nullptr;
     return o;
   }
+
+  void let_go(const ConversationInput& input, ConversationOutput& o) {
+    in = &input;
+    out = &o;
+    now = input.now;
+    std::vector<proto::RequestId> calls;
+    if (conv && conv->reply && conv->reply->live) calls.push_back(conv->reply->request);
+    if (conv && conv->picking) calls.push_back(conv->picking->request);
+    try {
+      if (conv) {
+        conv->retarget.reset();
+        conv->retarget_line.reset();
+        finish(EndReason::Fault);
+      }
+    } catch (...) {  // its own record won't be written either: the talk is dropped as it stands
+      o = ConversationOutput{};
+      o.cancels = std::move(calls);
+      o.ended = EndReason::Fault;
+      ++epoch;
+    }
+    conv.reset();
+    grace.clear();
+    candidates.clear();
+    best.reset();
+    stable.reset();
+    in = nullptr;
+    out = nullptr;
+  }
 };
 
 Conversation::Conversation(SpeechParts parts) : parts_(parts), impl_(std::make_unique<Impl>(parts_)) {}
 Conversation::~Conversation() = default;
 
 ConversationOutput Conversation::step(const ConversationInput& in) { return impl_->step(in); }
+
+void Conversation::let_go(const ConversationInput& in, ConversationOutput& out) noexcept { impl_->let_go(in, out); }
 
 void Conversation::notice(ToastClass cls, proto::ToastLevel level, std::string text, Mono now) {
   impl_->toasts.post(cls, level, std::move(text), now);

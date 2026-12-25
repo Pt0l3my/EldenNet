@@ -323,6 +323,7 @@ en::overlay::Stop stop_of(const std::optional<en::core::BannerReason>& r) noexce
     case en::core::BannerReason::SessionFailed: return S::SessionFailed;
     case en::core::BannerReason::TaskTripped: return S::TaskTripped;
     case en::core::BannerReason::SpikeRun: return S::SpikeRun;
+    case en::core::BannerReason::CoreFault: return S::CoreFault;
   }
   return S::None;
 }
@@ -429,6 +430,10 @@ void fill_space(const Shell& s, const en::core::Core& core, const en::proto::Wor
   f.unsaved_settings = left.settings;
   f.unsaved_providers = left.providers;
   f.unsaved_keys = left.secrets;
+  for (en::core::MemoryTrouble& t : core.part_troubles()) {
+    f.part_troubles.push_back({std::move(t.words), std::move(t.fix), t.off});
+  }
+  f.talk_off = core.off(en::core::Part::Conversation);
   for (en::core::MemoryTrouble& t : core.memory_troubles()) {
     f.memory_troubles.push_back({std::move(t.words), std::move(t.fix), t.off});
   }

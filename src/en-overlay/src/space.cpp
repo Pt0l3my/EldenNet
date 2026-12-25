@@ -65,7 +65,8 @@ const char* fix_words(Stop s) noexcept {
     case Stop::Inert: return "Look for an update of EldenNet for this build. The game itself runs as usual.";
     case Stop::SessionFailed:
       return "Start the game offline with the EldenNet launcher. The game itself runs as usual.";
-    case Stop::TaskTripped: return "Restart the game to try again. If it happens again, keep the log for a bug report.";
+    case Stop::TaskTripped:
+    case Stop::CoreFault: return "Restart the game to try again. If it happens again, keep the log for a bug report.";
     case Stop::SpikeRun: return "A test run: there is nothing to do.";
   }
   return "";
@@ -128,7 +129,9 @@ Lamp lamp_of(const SpaceFacts& f) noexcept {
     case Level::Observing:
       if (f.dormant) return dormant_lamp(f);
       return f.ai_paused ? Lamp{"AI paused", "glint"} : Lamp{"Waiting for a model", "ember"};
-    case Level::SpeakingInPart: return f.dormant ? dormant_lamp(f) : Lamp{"Ready to talk, in part", "ember"};
+    case Level::SpeakingInPart:
+      if (f.dormant) return dormant_lamp(f);
+      return f.talk_off ? Lamp{"Conversations off", "rot"} : Lamp{"Ready to talk, in part", "ember"};
     case Level::Speaking: return f.dormant ? dormant_lamp(f) : Lamp{"Ready to talk", "moss"};
   }
   return {nullptr, "glint"};
@@ -159,9 +162,14 @@ std::string reason_of(const SpaceFacts& f) {
       return "EldenNet reads the game. Characters speak once a provider does Dialogue: AI › Models and servers says "
              "what is missing.";
     case Level::SpeakingInPart:
-      return f.dormant ? dormant_words(f)
-                       : "Characters answer when you speak to them, but part of the game EldenNet reads has stopped: "
-                         "System › Status says which.";
+      if (f.dormant) return dormant_words(f);
+      if (f.talk_off) return "Conversations are off for this session after an internal error. Restart the game to try again.";
+      if (!f.part_troubles.empty()) {
+        return "Characters answer when you speak to them, but part of EldenNet is off after an internal error: Problems, "
+               "on Home, says which.";
+      }
+      return "Characters answer when you speak to them, but part of the game EldenNet reads has stopped: "
+             "System › Status says which.";
     case Level::Speaking:
       return f.dormant ? dormant_words(f) : "EldenNet is ready: characters answer when you speak to them.";
   }
@@ -340,6 +348,7 @@ json errors_body(const SpaceFacts& f) {
                                ", or " + (one ? "it is" : "they are") + " read-only. EldenNet keeps trying, and this "
                                "line goes once it has."));
   }
+  for (const SpaceFacts::MemoryTrouble& t : f.part_troubles) checks.push_back(check(t.words, "warn", t.fix));
   for (const SpaceFacts::MemoryTrouble& t : f.memory_troubles) checks.push_back(check(t.words, "warn", t.fix));
   if (f.ai != nullptr && f.ai->files == AiFiles::Refused) {
     checks.push_back(check(f.ai->kept ? "Your providers file has a problem, so EldenNet keeps the providers it had."
@@ -438,7 +447,13 @@ json system_status_body(const SpaceFacts& f) {
       break;
     case Reading::Inert: checks.push_back(check("Reading the game", "fail", "Stopped")); break;
   }
-  checks.push_back(check("The core", "pass", "Running"));
+  if (f.stop == Stop::CoreFault) {
+    checks.push_back(check("The core", "fail", "Stopped after an internal error"));
+  } else if (!f.part_troubles.empty()) {
+    checks.push_back(check("The core", "warn", "Part of it is off after an internal error: Problems, on Home, says which"));
+  } else {
+    checks.push_back(check("The core", "pass", "Running"));
+  }
   // The providers file, once read: refused, in words (its line, never its text); else nothing to say here.
   if (f.ai != nullptr && f.ai->files == AiFiles::Refused) {
     checks.push_back(check("The providers file", "fail", refusal_words(f.ai->refusal, f.ai->refusal_line)));
@@ -729,7 +744,10 @@ std::string ai_cause(const SpaceFacts& f) {
   const bool title = f.where == Where::Title && p != nullptr && p->asked == AiStep::Passed;
   if (f.saved != nullptr || title) return "Dialogue is ready for when you play. Try every job checks every provider now.";
   if (f.level == Level::Starting) return "EldenNet is still starting.";
-  if (f.level >= Level::SpeakingInPart) return "Dialogue is ready: characters answer when you speak to them.";
+  if (f.level >= Level::SpeakingInPart) {
+    return f.talk_off ? "Dialogue is ready, but conversations are off for this session after an internal error."
+                      : "Dialogue is ready: characters answer when you speak to them.";
+  }
   return "Characters speak once Dialogue's provider answers. Try every job checks every provider meanwhile.";
 }
 

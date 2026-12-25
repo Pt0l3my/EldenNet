@@ -1162,6 +1162,42 @@ TEST_CASE("space: L3 and L4 show as ready to talk, in their own words, not as L2
                        "› Status says which.");
   CHECK(s.body("ai.status", f)["sentence"] == "Dialogue is ready: characters answer when you speak to them.");
 
+  // A part of EldenNet's own off after internal errors (ARCH R8): said on Home, and its words among the problems; with
+  // conversations off nobody answers, whatever the lamp would say of the rest.
+  {
+    SpaceFacts p = f;
+    p.part_troubles = {{"Characters form no new memories this session, after an internal error.", "Restart the game.", true}};
+    CHECK(s.body("status", p)["word"] == "Ready to talk, in part");
+    CHECK(s.body("status", p)["reason"] == "Characters answer when you speak to them, but part of EldenNet is off after an "
+                                           "internal error: Problems, on Home, says which.");
+    const auto holds = [&](const char* topic, std::string_view name, std::string_view state) {
+      const json b = s.body(topic, p);  // held, for the range is over its member
+      for (const json& c : b["checks"]) {
+        if (c["label"] == name && c["state"] == state) return true;
+      }
+      return false;
+    };
+    CHECK(holds("errors", p.part_troubles[0].words, "warn"));
+    CHECK(holds("system.status", "The core", "warn"));
+    p.talk_off = true;
+    p.part_troubles = {{"Conversations are off for this session after an internal error.", "Restart the game.", true}};
+    CHECK(s.body("status", p)["word"] == "Conversations off");
+    CHECK(s.body("status", p)["tone"] == "rot");
+    CHECK(s.body("status", p)["reason"] ==
+          "Conversations are off for this session after an internal error. Restart the game to try again.");
+    CHECK(s.body("ai.status", p)["sentence"] ==
+          "Dialogue is ready, but conversations are off for this session after an internal error.");
+    // The core stopped whole: its banner, what to do, and the part's lamp.
+    p = f;
+    p.level = Level::Inactive;
+    p.stop = Stop::CoreFault;
+    p.stop_text = "EldenNet stopped after an internal error. Your game is not affected.";
+    CHECK(s.body("status", p)["word"] == "Inactive");
+    CHECK(s.body("status", p)["reason"] == p.stop_text);
+    CHECK(holds("errors", p.stop_text, "fail"));
+    CHECK(holds("system.status", "The core", "fail"));
+  }
+
   // Dormant over either speaking level, as over L2; the AI pages lead with the gate's cause, not with speech.
   for (const Level l : {Level::SpeakingInPart, Level::Speaking}) {
     SpaceFacts m = multiplayer();

@@ -1374,6 +1374,101 @@ TEST_CASE("store path: a Forget while the character's memory is being written st
   CHECK(one(*d, "SELECT count(*) FROM memory_progress") == "0");
 }
 
+// ---- An exception inside a part of the core (ARCH R8; core.hpp's Part) ----
+
+TEST_CASE("a fault in a conversation closes it, its call cancelled and its lines kept; the second ends them all") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
+  const Outputs asked = s.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"And who lit it?"}}});
+  REQUIRE(asked.requests.size() == 1);
+  Outputs o = s.feed(CoreInput{CoreInput::Break{Part::Conversation}});
+  REQUIRE(o.faults.size() == 1);
+  CHECK(o.faults[0].part == Part::Conversation);
+  CHECK_FALSE(o.faults[0].off);
+  CHECK(o.faults[0].word == "logic_error");  // the class alone, never its words
+  CHECK(std::count(o.cancels.begin(), o.cancels.end(), asked.requests[0].id) == 1);
+  CHECK(o.ui.chat.view == proto::BoxView::Closed);  // so the game has its input back at once
+  CHECK(s.core.conversation().state() == proto::ConvState::Closed);
+  s.world(2);
+  CHECK(s.toasted(kBoxFault));
+  CHECK(s.core.part_troubles().empty());
+  CHECK(s.core.state().level == Level::L4);
+  // The next conversation is as any other, with the first one's lines above it.
+  s.world(20);
+  s.talk("Are you still there?", "I am. I was, and I am.");
+  CHECK(s.core.conversation().state() != proto::ConvState::Closed);
+  CHECK(s.last.ui.chat.history.size() >= 3);
+
+  // The second: none for the rest of the session, said at once, on the pages too, and at the talk key.
+  o = s.feed(CoreInput{CoreInput::Break{Part::Conversation}});
+  REQUIRE(o.faults.size() == 1);
+  CHECK(o.faults[0].off);
+  s.world(2);
+  CHECK(s.toasted(kTalkOff));
+  REQUIRE(s.core.part_troubles().size() == 1);
+  CHECK(s.core.part_troubles()[0].words == kTalkOff);
+  CHECK(s.core.off(Part::Conversation));
+  CHECK(s.core.state().level == Level::L3);
+  (void)s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  CHECK(s.last.ui.chat.view == proto::BoxView::Closed);
+  CHECK(s.core.conversation().state() == proto::ConvState::Closed);
+  // And one more, in what is left of its step: it is run no more, and the core goes on.
+  o = s.feed(CoreInput{CoreInput::Break{Part::Conversation}});
+  CHECK(o.faults.size() == 1);
+  for (int i = 0; i < 8; ++i) {
+    s.world(1);
+    CHECK(s.last.faults.empty());
+  }
+  CHECK(s.core.state().phase == Phase::InWorld);
+  s.leave();
+  auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+  REQUIRE(d.has_value());
+  CHECK(one(*d, "SELECT count(*) FROM conversations WHERE ended_pt IS NULL") == "0");
+}
+
+TEST_CASE("a fault as a memory is written puts it off to the next start; the second ends them for the session") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  proto::RequestId asked = s.memory_asked();
+  Outputs o = s.feed(CoreInput{CoreInput::Break{Part::Memories}});
+  REQUIRE(o.faults.size() == 1);
+  CHECK(o.faults[0].part == Part::Memories);
+  CHECK_FALSE(o.faults[0].off);
+  CHECK(std::count(o.cancels.begin(), o.cancels.end(), asked) == 1);
+  CHECK_FALSE(s.core.memory_busy());
+  s.memory_reply(asked);  // on its way already: nobody's
+  s.world(4);
+  CHECK(s.commits() == 0);
+  CHECK_FALSE(s.toasted(kMemoriesOff));  // nothing of the player's ended: the log has it
+  // The conversations go on, and the next talk's memory is asked as before.
+  s.memory_id.reset();
+  asked = s.memory_asked();
+  o = s.feed(CoreInput{CoreInput::Break{Part::Memories}});
+  REQUIRE(o.faults.size() == 1);
+  CHECK(o.faults[0].off);
+  s.world(2);
+  CHECK(s.toasted(kMemoriesOff));
+  REQUIRE(s.core.part_troubles().size() == 1);
+  CHECK(s.core.part_troubles()[0].words == kMemoriesOff);
+  s.memory_id.reset();
+  s.talk("And now?", "Now the lamp burns.");
+  s.t += 250;
+  (void)s.feed(in(loading(s.t)));
+  s.world(100);
+  CHECK_FALSE(s.memory_id.has_value());
+  CHECK(s.core.conversation().state() == proto::ConvState::Closed);
+  s.leave();
+  auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+  REQUIRE(d.has_value());
+  CHECK(one(*d, "SELECT count(*) FROM memory_jobs WHERE last_error = 'internal'") != "0");
+  CHECK(one(*d, "SELECT count(*) FROM npc_journal") == "0");
+}
+
 TEST_CASE("store path: a Forget the store cannot do changes nothing, and says so") {
   TempDir dir;
   Session s(dir.path() / "saves");

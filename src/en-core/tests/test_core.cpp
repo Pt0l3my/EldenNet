@@ -436,6 +436,41 @@ TEST_CASE("T1's banners: L1, the banner kept, the gate's effects off; the texts"
   CHECK(banner_text(BannerReason::NotStarted, "", "") == "EldenNet inactive: the game did not finish starting");
   CHECK(banner_text(BannerReason::SpikeRun, "2.0.0.1", "s0e") == "EldenNet test run: it makes no call into the game");
   CHECK(std::string(to_string(BannerReason::SpikeRun)) == "spike_run");
+  CHECK(banner_text(BannerReason::CoreFault, "2.0.0.1", "") ==
+        "EldenNet stopped after an internal error. Your game is not affected.");
+  CHECK(std::string(to_string(BannerReason::CoreFault)) == "core_fault");
+}
+
+TEST_CASE("a fault outside every part leaves the step, and is told by its class alone (ARCH R8)") {
+  Core core;
+  CHECK_THROWS_AS((void)core.step(CoreInput{CoreInput::Break{}}, 10), std::logic_error);
+  const auto word_of = [](auto&& f) {
+    try {
+      f();
+    } catch (...) {
+      return fault_word();
+    }
+    return std::string("none");
+  };
+  using nlohmann::json;
+  CHECK(word_of([] { (void)json("words that were typed").get<int>(); }) == "json.302");
+  CHECK(word_of([] { (void)std::stoi("words that were typed"); }) == "invalid_argument");
+  CHECK(word_of([] { (void)std::vector<int>{}.at(1); }) == "out_of_range");
+  CHECK(word_of([] { (void)std::optional<int>{}.value(); }) == "bad_optional");
+  CHECK(word_of([] { throw std::runtime_error("words that were typed"); }) == "runtime_error");
+  CHECK(word_of([] { throw 7; }) == "unknown");
+}
+
+TEST_CASE("the core the shell puts in a stopped one's place: the banner, no input held, no call allowed") {
+  Core core;
+  const auto o = core.step(CoreInput{BootBanner{BannerReason::CoreFault, ""}}, 10);
+  CHECK(o.state.phase == Phase::Banner);
+  CHECK(o.state.level == Level::L1);
+  CHECK(o.state.banner == BannerReason::CoreFault);
+  CHECK_FALSE(o.ai_allowed);
+  CHECK_FALSE(o.state.gate_open);
+  CHECK(o.ui.chat.view == proto::BoxView::Closed);
+  CHECK_FALSE(o.ui.page.has_value());
 }
 
 TEST_CASE("a spike run's banner (S0-E, S4): L1 at once, as any of T1's banners") {

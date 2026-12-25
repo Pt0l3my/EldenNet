@@ -62,7 +62,7 @@ enum class Level : std::uint8_t {
   Starting,
   Inactive,        // L1: a banner says why
   Observing,       // L2: no model is ready for Conversation
-  SpeakingInPart,  // L3: NPCs speak, and an optional read group has stopped
+  SpeakingInPart,  // L3: NPCs speak, and an optional read group, or a part of EldenNet's own, has stopped
   Speaking,        // L4: NPCs speak, every read group up
 };
 enum class Stop : std::uint8_t {  // en-core's BannerReason, or none
@@ -76,6 +76,7 @@ enum class Stop : std::uint8_t {  // en-core's BannerReason, or none
   SessionFailed,
   TaskTripped,
   SpikeRun,
+  CoreFault,
 };
 enum class Where : std::uint8_t { Starting, Title, Loading, World, Stopped };  // en-core's phase, as the player meets it
 // The gate's why.
@@ -266,6 +267,10 @@ struct SpaceFacts {
     bool off = false;  // nothing is kept or read: the memory pages say so
   };
   std::vector<MemoryTrouble> memory_troubles;
+  // The parts of EldenNet's own that are off after internal errors (en-core's part_troubles; ARCH R8), for Problems; and
+  // whether conversations are one of them.
+  std::vector<MemoryTrouble> part_troubles;
+  bool talk_off = false;
   std::uint64_t session_ms = 0;   // since T1's start
   const AiFacts* ai = nullptr;    // the AI pages' facts; null: none yet (their topics publish nothing)
   // The Characters pages' facts (characters.hpp): the profiles of the loaded content and the player's layers; null
