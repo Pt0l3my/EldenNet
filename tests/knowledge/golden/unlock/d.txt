@@ -976,6 +976,8 @@ known topic rumour s0 text lore.places.underground.rivers#uhl
     What is left of the Uhl Palace stands along the Ainsel, in two separate parts.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
+known topic rumour s0 v0 lore.places.volcano_manor.house#judge
+    Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
 known topic rumour s0 text lore.places.weeping_peninsula.headland
     South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
     villages.

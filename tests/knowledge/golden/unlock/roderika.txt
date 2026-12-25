@@ -296,8 +296,17 @@ known topic rumour s0 text lore.figures.as_found.kale
     plain goods to whoever stops there.
 known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes has been seen inside Stormveil Castle, set on bringing down its lord.
+known topic rumour s0 v0 lore.figures.carian.rennala#queen
+    Rennala is the queen who keeps to the great library of the lake's academy.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
+known topic rumour s0 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
+known topic rumour s0 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
+known topic rumour s0 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 known topic rumour s0 text lore.history.shattering.malenias_march#godrick
     Godrick once met Malenia in battle in Limgrave. He lost, and pleaded with her to spare him.
 known topic rumour s0 text lore.history.shattering.sieges
@@ -456,6 +465,10 @@ known topic rumour s0 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
+known topic rumour s0 v0 lore.places.volcano_manor.house#judge
+    Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
+known topic rumour s0 text lore.powers.fingers.two_fingers
+    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic rumour s0 text lore.powers.grace.tarnished#eyes
     Grace once showed as a touch of gold in the eyes of the land's people. When it was taken from the Tarnished's
     forebears, their eyes went dull.
@@ -531,6 +544,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -541,6 +556,10 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -556,6 +575,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -566,6 +587,10 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -581,6 +606,7 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -592,6 +618,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     capital.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
@@ -604,6 +632,7 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -615,6 +644,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     capital.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -629,6 +660,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
 - known topic rumour s0 v0 lore.places.limgrave.roads#dragon
 - known topic rumour s0 v0 lore.places.limgrave.summonwater#boatman
 - known topic rumour s0 v0 lore.places.limgrave.sentinel_road#rider
@@ -646,6 +679,10 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.roads#dragon
     The dragon that used to hunt over Agheel Lake is seen there no more.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -668,6 +705,7 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -679,6 +717,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     capital.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -693,6 +733,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -707,6 +749,10 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -722,6 +768,7 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -733,6 +780,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     capital.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -753,6 +802,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
 + self - - s1 text tuner
     This Tarnished spoke for you to Hewg, the Hold's smith. He teaches you, and you work beside him as the Hold's spirit
     tuner: you strengthen the ashes that Tarnished bring you.
@@ -774,6 +825,10 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 v3 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
+    Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
@@ -843,11 +898,14 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 - self - - s0 text name_unsaid
 - self - - s1 text companions
 - known topic fact s0 v0 lore.powers.grace.road#on
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + self - - s1 text by_the_fire
     You have come to the Roundtable Hold and sit by its fire, with no trade and no notion yet of what you are for.
 + known topic fact s1 v2 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.
@@ -908,6 +966,7 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v0 lore.powers.grace.road#on
 - known topic rumour s0 v0 lore.figures.as_found.nepheli#seen
+- known topic rumour s0 v0 lore.figures.carian.rennala#queen
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -919,6 +978,8 @@ known topic rumour s0 text lore.things.wayside.sword_mounds
     capital.
 + known topic rumour s1 v1 lore.figures.as_found.nepheli#seen
     A warrior woman with a pair of axes was inside Stormveil Castle about the time its lord fell. She has gone on since.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
     graveyard where the dead walk.

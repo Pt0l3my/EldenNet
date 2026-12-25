@@ -6,7 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.places.raya_lucaria.academy"
-audience = ["home:raya_lucaria", "home:liurnia", "kind:sorcery", "kind:folk~rumour", "kind:learned~rumour"]
+audience = ["home:raya_lucaria", "home:liurnia", "kind:sorcery", "heard"]
 subjects = ["region:liurnia", "boss:rennala", "w:queen_fallen"]
 when    = ["true"]
 spoiler = 0
@@ -22,6 +22,7 @@ text    = "The academy on Liurnia's lake is named Raya Lucaria. Its gates have s
   # B105: for one who is inside, where the gates are behind them.
   [[entry.part]]
   id      = "within"
+  audience = ["home:raya_lucaria", "home:liurnia", "kind:sorcery", "kind:folk~rumour", "kind:learned~rumour"]
   subjects = ["region:raya_lucaria"]
   when    = ["reached('raya_lucaria')"]
   topics  = ["inside the academy", "in the academy", "academy like inside", "academy's halls", "lecture room", "classroom"]

@@ -6,7 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.places.volcano_manor.house"
-audience = ["home:volcano_manor", "home:gelmir", "home:altus~rumour", "home:leyndell~rumour", "kind:learned~rumour", "kind:noble~rumour", "kind:tarnished~rumour"]
+audience = ["home:volcano_manor", "home:gelmir", "heard"]
 subjects = ["boss:rykard", "w:manor_lord_fallen", "region:gelmir"]
 when    = ["true"]
 spoiler = 0
@@ -32,6 +32,20 @@ text    = "Volcano Manor stands high on Mount Gelmir, a house long known for tak
     when    = ["world('manor_lord_fallen')"]
     spoiler = 2
     text    = "Rykard, the demigod who was lord of Volcano Manor, is dead."
+
+  # His name, as everybody has heard it (B119): that he is lord of this house is told by the two parts above and below.
+  [[entry.part]]
+  id      = "judge"
+  audience = ["tie:lore.places.volcano_manor.house", "home:volcano_manor", "home:gelmir", "heard"]
+  topics  = ["rykard", "praetor", "the judge"]
+  lexicon = ["Rykard"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "Rykard is counted among the demigods. He was a judge in the old days, and a hard one."
+    [[entry.part.version]]
+    when    = ["world('manor_lord_fallen')"]
+    spoiler = 2
+    text    = "Rykard, the demigod who was a hard judge in the old days, is dead."
 
   # B85: its lord, as the wider land names him once a Great Rune is won, when the Hold does so too.
   [[entry.part]]

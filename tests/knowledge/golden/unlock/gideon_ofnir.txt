@@ -738,6 +738,8 @@ known topic rumour s0 text lore.places.volcano_manor.house
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 known topic rumour s0 v0 lore.places.volcano_manor.house#lord
     The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree.
+known topic rumour s0 v0 lore.places.volcano_manor.house#judge
+    Rykard is counted among the demigods. He was a judge in the old days, and a hard one.
 known topic rumour s0 text lore.places.weeping_peninsula.headland
     South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
     villages.
@@ -1603,6 +1605,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.volcano_manor.house#lord
+- known topic rumour s0 v0 lore.places.volcano_manor.house#judge
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text first_rune
@@ -1630,6 +1633,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     graveyard where the dead walk.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord
     Rykard, the demigod who was lord of Volcano Manor, is dead.
++ known topic rumour s2 v1 lore.places.volcano_manor.house#judge
+    Rykard, the demigod who was a hard judge in the old days, is dead.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord_abroad
     Rykard, the demigod who was lord of Volcano Manor, is said to be dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1672,6 +1677,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.places.limgrave.sentinel_road#rider
 - known topic rumour s0 v0 lore.places.liurnia.academy_ways#key_where
 - known topic rumour s0 v0 lore.places.volcano_manor.house#lord
+- known topic rumour s0 v0 lore.places.volcano_manor.house#judge
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
@@ -1753,6 +1759,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     graveyard where the dead walk.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord
     Rykard, the demigod who was lord of Volcano Manor, is dead.
++ known topic rumour s2 v1 lore.places.volcano_manor.house#judge
+    Rykard, the demigod who was a hard judge in the old days, is dead.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord_abroad
     Rykard, the demigod who was lord of Volcano Manor, is said to be dead.
 + known topic rumour s3 text lore.powers.frenzy.three_fingers
@@ -2041,6 +2049,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic rumour s0 v0 lore.places.volcano_manor.house#lord
+- known topic rumour s0 v0 lore.places.volcano_manor.house#judge
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
@@ -2093,6 +2102,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     graveyard where the dead walk.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord
     Rykard, the demigod who was lord of Volcano Manor, is dead.
++ known topic rumour s2 v1 lore.places.volcano_manor.house#judge
+    Rykard, the demigod who was a hard judge in the old days, is dead.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord_abroad
     Rykard, the demigod who was lord of Volcano Manor, is said to be dead.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
@@ -2155,6 +2166,7 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.volcano_manor.house#lord
+- known topic rumour s0 v0 lore.places.volcano_manor.house#judge
 - known topic fact s0 v0 lore.powers.grace.road#on
 + self - - s1 text first_rune
     This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the
@@ -2178,6 +2190,8 @@ known topic fact s0 text lore.figures.the_hold.nepheli#ward
     graveyard where the dead walk.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord
     Rykard, the demigod who was lord of Volcano Manor, is dead.
++ known topic rumour s2 v1 lore.places.volcano_manor.house#judge
+    Rykard, the demigod who was a hard judge in the old days, is dead.
 + known topic rumour s2 v1 lore.places.volcano_manor.house#lord_abroad
     Rykard, the demigod who was lord of Volcano Manor, is said to be dead.
 + known topic fact s2 text lore.figures.the_hold.corhyn#left
