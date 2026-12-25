@@ -14,6 +14,7 @@ later, plugin authors. The decisions are O73 to O75, O79 and O102; the plan is
 | `en_devkit_library` | `library` | `eldennet-devkit.dll`, the reader behind a plain C interface, for DataPiler's own helper process on the player's PC (DataPiler DP39). It opens an install and hands over texts, each with its table and number, the characters a map places, each with its numbers and its place, the places on the map's sheets with their masks, and one tile's pixels at a time, the map alone unless the whole tile is asked for, the heights of a sheet's ground or of a cave's floor, the great fights' numbers out of a map's event script, where such a script sets a flag that the caller names, which flags it asks before it sets such a flag, and before it switches a character that the caller names on or off, where a map's talk scripts set or clear a named flag and what they ask before, every flag of up to ten talks that the caller names, how many of the icons, or of the characters' images, have which format, size and number of levels, and three counts, over the talk scripts, the voices' recordings and the characters' models; it has no call that gives a file, takes a path within the archives or lists one. `eldennet_devkit.h` is the interface. The default build leaves it out, and no other package may hold it |
 
 | `en_dk_messages` | `messages` | What EldenNet's dashboard and the program below say to each other, written, read and checked by one text of the rules for both sides (0013 §13.3, §13.4). It holds nothing of the reader, and it is all of the devkit that `eldennet.dll` may link: the configuration stops otherwise |
+| `en_devkit_voices`, `en_devkit_sound` | `include/en/dk`, `src`, `vorbis` | People's voices: which recordings make a sample of a voice, and the sample decoded, below. Only the second has libvorbis behind it (`cmake/vorbis.cmake`; THIRD_PARTY.md), and neither can reach `eldennet.dll` or the dashboard |
 | `eldennet-devkit-child` | `child` | `eldennet-devkit.exe`, the reader in a process of its own, for the dashboard's tools while the game is closed (0013 §13; proposal 0014) and for the game's next lines (proposal 0018). It answers through its two pipes: a self-test, which maps there are, one tile of a map, a binder's text tables, one text, how many icons there are, what one icon's pack holds, one tile of an image in it (0013 §18), and the next lines of somebody's talk (0013 §20). It has no command line, writes no file and no log, gives up the right to write before it reads its first message, and ends when its input closes. `eldennet.dll` starts it for the pages under Tools, with the game closed and only once the player has agreed to Safe use there; a talk's next lines are asked for while the game runs, behind a setting of their own (O267) (`src/eldennet`: `devkit.hpp`, `win/reader_process.hpp`) |
 
 The key check and the match passed on the owner's PC on 2026-12-22, on game 2.7.2.0: the keys, the indexes, the paths,
@@ -43,6 +44,15 @@ The dashboard asks for them with the game's flags as they stand (`Lines` in `mes
 the talk sheet, never what it says; they stand in no file and no log. The first count below uses the same code: it stopped
 at the first wait of every script, which is mended, and the next one tells how far this gets (0013 §20.9).
 
+A person's voice is picked out of the player's own files for one use, a sample for the player's own voice server
+(0013 §21, O260). `voice_banks` finds the recordings that a voice number of the talk sheet leads to, and where each lies,
+without keeping a bank open. `voice_pick` chooses among a person's rows: one recording of 6 to 10 seconds, the nearest to
+8 first, or, where there is none, several of one rate with a pause between; the choice for a number is always the same.
+`voice_sound` decodes the pick, in memory alone: 16 bits, one channel, at most 60 seconds, written to no file and no log.
+The sound engine leaves the code books and some bits out of its recordings, so the decoder first writes the plain Vorbis
+stream's heads and packets (`vorbis_set_up`), and libvorbis does the rest. It has decoded invented recordings alone so
+far: the tests make them with libvorbis's own encoder and compare every sample. No program links it yet.
+
 The images that a viewer is to show one day (0013 §18) are only counted so far (`image_forms`, DataPiler DP55): of up to 200
 packs of each kind how many images have which format, size and levels. No number, name or pixel of one is handed over.
 Where their packs lie is a lead, which the same count bears out or not.
@@ -55,7 +65,8 @@ line, a text, a script, a recording or a character.
   what it halts at.
 - `voice_count` (0013 §21.4, DP59): the voices' banks (`sound_bank`) and recordings (`recording`), by packing, rate and
   length, how many rows lead to one, and whether a person has enough of them. A recording is read by its head and by where
-  its packets begin and end. **Nothing is decoded and there is no sound.** What we know of the packing comes from the
+  its packets begin and end. **Nothing is decoded there and there is no sound:** the library that counts can't reach the
+  decoder. What we know of the packing comes from the
   descriptions in ww2ogg (Adam Gashlin, BSD-3) and vgmstream (ISC); the code is our own.
 - `model_count` (0013 §19.4, DP57): of up to 200 characters, spread evenly, how large the models are and what hangs on a
   joint.

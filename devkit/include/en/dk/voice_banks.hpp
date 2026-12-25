@@ -1,0 +1,76 @@
+#pragma once
+// The banks that hold people's voices, read once, and the way from a voice's number to its recordings (0013 §21.2):
+//
+//   auto banks = en::dk::VoiceBanks::open(install);
+//   const auto plays = banks->played(voice);
+//   for (const std::uint32_t r : *plays) {
+//     auto place = banks->place(install, banks->recordings()[r]);  // where its bytes lie
+//   }
+//
+// The numbers of rows, voices and recordings stay in the process that reads them: whoever counts gives counts.
+#include <array>
+#include <cstdint>
+#include <map>
+#include <optional>
+#include <span>
+#include <vector>
+
+#include "en/dk/fault.hpp"
+#include "en/dk/install.hpp"
+#include "en/dk/paths.hpp"
+#include "en/dk/sound_bank.hpp"
+#include "en/proto/expected.hpp"
+
+namespace en::dk {
+
+struct VoicedRow {  // of the talk sheet
+  std::int32_t row = 0;
+  std::array<std::int32_t, 2> voices{};  // as the sheet has them: 0 and below for none
+};
+
+class VoiceBanks {
+ public:
+  struct Bank {
+    std::uint16_t number = 0;  // voice_bank_path's, and its folder
+    std::uint8_t folder = 0;
+    unsigned archive = 0;
+    std::optional<Fault> why = {};  // why it could not be read; the rest is 0 then
+    std::uint32_t version = 0, entries = 0, events = 0, sounds = 0, odd = 0, elsewhere = 0;  // SoundBank's
+    std::uint32_t made = 0;  // sounds that no recording holds
+    bool cut_short = false;
+  };
+  struct Recording {
+    std::uint32_t number = 0;
+    // As its sound has it. One that a sound anywhere has whole in a bank counts as that, and the first part of another
+    // says no more than its file.
+    SoundBank::Lies lies = SoundBank::Lies::InFile;
+    std::optional<std::uint32_t> bank = {};  // the first that does hold all of it
+    std::uint64_t at = 0;                    // within that bank
+    std::uint32_t bytes = 0;
+  };
+  struct Place {
+    Entry entry;
+    std::uint64_t at = 0, bytes = 0;
+    std::optional<std::uint8_t> own = {};  // recording_path's place, for one in a file of its own
+  };
+
+  // Faults: NotFound, when there is no bank at all; TooLarge, for more events than all banks may have together; those of
+  // a look-up in an archive. A bank that can't be read is among banks() with its fault.
+  [[nodiscard]] static proto::Expected<VoiceBanks, Fault> open(const Install& game);
+
+  [[nodiscard]] std::span<const Bank> banks() const noexcept { return banks_; }
+  [[nodiscard]] std::span<const Recording> recordings() const noexcept { return recordings_; }  // lowest number first
+  // Which of recordings() a voice plays, the lowest first. None when no bank has an event of its name.
+  [[nodiscard]] std::optional<std::span<const std::uint32_t>> played(std::int32_t voice) const;
+  // Faults: NotFound, for one that is neither in a bank nor in a file; those of a look-up.
+  [[nodiscard]] proto::Expected<Place, Fault> place(const Install& game, const Recording& r) const;
+
+ private:
+  VoiceBanks() = default;
+
+  std::vector<Bank> banks_;
+  std::vector<Recording> recordings_;
+  std::map<std::uint32_t, std::vector<std::uint32_t>> events_;  // by the hash of the name
+};
+
+}  // namespace en::dk
