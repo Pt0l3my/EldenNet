@@ -3968,6 +3968,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     same day (engine eca8bfff) after the owner's play of 0.1.0-play.7, where the labels were faded and choppy: the place
     is taken in every frame shown, for replies too. To judge in the game, with frame generation on: words that swim ahead of a person or
     trail them while the camera turns.
+    Later (2026-12-25): on wip/b28 the words stand over the head of the very tall too, by the height that the game's own
+    table gives each kind, used only when thirteen known rows read as they should (WHY§1893). To judge in the game: those
+    who sit or lie.
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written
   - refs: O256, O264, O267, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md, docs/proposals/0018-the-games-talk-taken-over.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the

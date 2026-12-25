@@ -1906,6 +1906,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1888 | 2026-12-25 | Goods named in a line that always stands are offered unasked; found by topic, only when asked for | FACT | `#prompt` `#eval` |
 | 1889 | 2026-12-25 | A count that rises only after a talk must be worded so that it is true during it | FACT | `#prompt` `#memory` |
 | 1890 | 2026-12-25 | How a name is said is the player's own file first, and a shipped list comes from what a voice got wrong | DECIDED | `#voices` `#content` |
+| 1891 | 2026-12-25 | A shared sentence that points at other parts of the prompt is checked at every stage, not at one | FACT | `#prompt` `#knowledge` |
+| 1892 | 2026-12-25 | What the player did for somebody gets a second, short line that stands from the next stage on | METHOD | `#knowledge` |
+| 1893 | 2026-12-25 | How tall somebody is comes from the game's table at each start, and thirteen known rows must agree first | DECIDED | `#overlay` `#gal` |
 | 1900 | 2026-12-25 | Words over a head stood still between two looks at the camera, four a second | FACT, DECIDED | `#overlay` `#barks` `#ownertest` |
 | 1901 | 2026-12-25 | The words stand one game frame behind the newest camera, between two readings | FACT, LIKELY, DECIDED | `#overlay` `#graceui` `#testing` |
 | 1902 | 2026-12-25 | A page stands over a head only where it can be read there | DECIDED | `#overlay` `#conversation` |
@@ -26831,6 +26834,40 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
 - **Not built.** Sound signs (IPA): the two engines the owner may use take plain text, so a respelling is what works.
 - **Beside it.** A guide of the Docs page, "Voices", and the pages on privacy and on what is sent, which knew nothing
   of a speech server until then: a feature that sends something new changes those pages in the same commit.
+
+### 1891. A shared sentence that points at other parts of the prompt is checked at every stage, not at one
+
+`2026-12-25` · FACT · `#prompt` `#knowledge` · refs: WHY§1886; feat/lore fda20310
+
+- The prompt told a person at a later stage, met for the first time, that what had passed between the two "is told above".
+  A script over all 188 later stages with talk found 37, in 20 people, where nothing above mentions the Tarnished at all.
+- 23 of the 37 now have a line of their own on what the Tarnished did for them. The other 14 have no deed that the game has
+  surely seen, so nothing was written there, and the sentence itself changes: it says that all they know of this Tarnished is
+  told above, which holds in both cases.
+
+### 1892. What the player did for somebody gets a second, short line that stands from the next stage on
+
+`2026-12-25` · METHOD · `#knowledge` · refs: WHY§1891; feat/lore fda20310
+
+- A line that tells the player's deed at its own stage only is lost with that stage, and the person then thanks nobody for
+  what changed their life. So the deed is told twice: at length while it is new, and in one sentence from the next stage on.
+- The second line waits on the step itself wherever the later stage can be reached without the deed.
+
+### 1893. How tall somebody is comes from the game's table at each start, and thirteen known rows must agree first
+
+`2026-12-25` · DECIDED · `#overlay` `#gal` · refs: O257; O48; WHY§1900
+
+- (FACT) Words over a head stood 2.0 m above the ground for everybody. The table of characters says that some of those with a
+  part in the story are 2.7 m to 7.2 m tall, so their words stood in the middle of the body.
+- The reader copied each kind's row of that table already, for the name's number. It now takes a second field, the height,
+  and the words stand 0.2 m over it. Nobody's stand lower than the 2.0 m of before: a low number belongs to somebody who
+  crouches, or to a beast's back, and not to where a head ends. The player's own setting comes on top.
+- The field's place in the row is LIKELY, from a description outside the game. So the layout file carries thirteen rows with
+  the heights that the owner's file gives them, no two alike, and the core asks for them first. If one reads otherwise, no
+  height is used at all and everything stands as before. The log says how many agreed.
+- Rejected: a list of heights in EldenNet's own content. It would cover the named alone, and a giant among common foes, whose
+  lines stand over their heads too, would be missed.
+- Not known yet: whether the number is the height a player sees, for those who sit or lie. The owner's play tells.
 
 ### 1900. Words over a head stood still between two looks at the camera, four a second
 
