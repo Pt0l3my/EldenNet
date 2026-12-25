@@ -63,7 +63,7 @@ review  = "B10-the-queens-house"
   [[entry.part]]
   id      = "blood"
   audience = ["kind:learned", "kind:noble", "kind:guided~rumour"]
-  topics  = ["godrick's blood", "golden lineage", "least of the demigods"]
+  topics  = ["godrick's blood", "golden lineage", "least of the demigods", "weakest demigod", "weakest of", "is the weakest"]
   lexicon = ["Marika"]
   text    = "Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods."
 
@@ -103,7 +103,7 @@ id      = "lore.figures.golden_lineage.godwyn"
 audience = ["kind:death_wise", "kind:learned"]
 when    = ["true"]
 spoiler = 0
-topics  = ["godwyn", "black knives", "black knife", "first to die"]
+topics  = ["godwyn", "black knives", "black knife", "first to die", "demigod died first", "first demigod"]
 see     = ["lore.history.shattering.war"]
 src     = ["lore-note:figures.golden_lineage.godwyn"]
 lexicon = ["Godwyn", "Night", "Black", "Knives"]
@@ -197,6 +197,14 @@ text    = "Malenia, a demigod and a swordswoman sworn as her twin brother's blad
   lexicon = ["Malenia", "Radahn"]
   text    = "Why Malenia came against Radahn was never made known."
   tales   = ["Some say she wanted his Great Rune.", "Some say she wanted a match for her blade."]   # B68
+
+  # B113: asked who never lost. Told as a tale, so that it holds after her end.
+  [[entry.part]]
+  id      = "unbeaten"
+  audience = ["home:caelid", "kind:warrior~rumour", "kind:soldier~rumour", "kind:learned~rumour"]
+  topics  = ["who never lost", "never lost a", "was never beaten", "nobody has beaten", "best swordsman", "best with a sword", "greatest swordsman"]
+  lexicon = ["Malenia", "Radahn"]
+  text    = "As the tale has it, nobody ever beat Malenia with the sword. Even Radahn only fought her to a draw."
 
 # B32: where those who hold a Great Rune are to be found, as the head of the Hold tells it in the game to a Tarnished who
 # has won one. It is his alone, by a tie that opens at that stage: the other entries still hold the names back until

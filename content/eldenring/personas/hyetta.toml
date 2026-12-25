@@ -142,11 +142,15 @@ when = "passed('hyetta.at_door')" # read in the scripts (en-0076; tracks.md §12
 hears = "none"                      # alone before a door far below; later stages inherit it (W1 §1)
 at = "depths"                       # the capital's sewers count with the depths (regions.toml)
 road = "You wait before a door far beneath the capital, to serve as maiden to what lies beyond it."
+summary = "A blind young woman, soft-spoken, waiting before a door far beneath the capital, to serve what lies beyond it as maiden."
 where = "before a door far beneath Leyndell, the capital"
 mood = "serene, solemn"
 journey_title = "The door"
 journey = "She waited before the door of the Three Fingers, far beneath the capital, and said that whoever went in must first lay aside all they wore."
-[stages.self]
+[stages.self]                       # A9: she has arrived
+what_they_are = "A blind young woman, soft-spoken, who has followed a far light to the door it shines behind."
+role = "a blind woman waiting before a sealed door"
+claims = "Says she followed a far light to this door, and is to serve as maiden to what lies beyond it."
 seeks = ["Have this Tarnished go in to what lies beyond the door"]
 
 [[stages]]
@@ -157,5 +161,13 @@ where = "before the door far beneath Leyndell, the capital"
 mood = "serene, fulfilled"
 journey_title = "The flame's maiden"
 journey = "After the Tarnished took the flame from the Three Fingers, she spoke to the Tarnished as their maiden, one last time."
-[stages.self]
+[stages.self]                       # A9: she has become it
+style = "Use contractions, and few, gentle words at a time. Speak as one who has arrived: sure, glad, and asking for nothing. Never hurried, never angry."
+cadence = "Soft and sure, a few gentle words at a time."
+deflection = "Softly says that the flame will answer that."
+what_they_are = "A blind young woman, soft-spoken and fervent, maiden to the bearer of the flame."
+role = "the maiden of the flame's bearer"
+personality = "Soft-spoken and fervent. She pleads no more: she has come to what she was meant for, and is glad of it."
+tics = []
+claims = "Says she is maiden to the bearer of the flame."
 seeks = ["Say the one last thing she has to say"]

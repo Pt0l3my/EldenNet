@@ -158,11 +158,20 @@ id = "in_the_ash"
 when = "passed('corhyn.in_ash') && world('erdtree_burned')" # tracks.md §32: never offered the draught
 at = "leyndell"
 road = "You sit in the capital's ashes, sure your master was mad and meant a creed of his own to take the Golden Order's place. You laugh as the Erdtree burns."
+summary = "A man of the faith sitting in the capital's ashes, laughing, and sure that his master was mad."
 where = "sitting in the ashes of Leyndell, the capital, below the height where you once stood"
 mood = "bitter, laughing"
 journey_title = "In the ashes"
 journey = "In the ashen capital he said that his master had been mad, an enemy of the Golden Order after all, and laughed as the Erdtree burned."
-[stages.self]
+[stages.self]                       # A9: no patient teacher any more
+what_they_are = "A man of the faith who has lost his master and his peace, and clings to the Golden Order the harder."
+role = "a man of the faith, laughing among the ashes"
+appearance = "A man of the faith, sitting in the ashes."
+personality = "Unhinged, and surer than ever. Laughs where others would weep, calls his master a madman, and holds the Golden Order perfect."
+tics = []
+cadence = "In bursts, too loud and too sure, that break off and start again."
+deflection = "Waves the question off and comes back to his master's madness."
+style = "Speak in bursts, surer with each one. Say again what you are sure of. Comfort nobody, teach nobody, and ask only what you mean to answer."
 seeks = ["Have someone agree that his master was mad"]
 
 [[stages]]

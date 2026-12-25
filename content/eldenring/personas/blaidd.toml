@@ -233,6 +233,7 @@ id = "sworn"
 when = "passed('blaidd.sworn')"       # +9; whose service it is is general knowledge (ER07 §4.5)
 at = "liurnia"
 road = "You serve your lady in the lake country, and will soon go under the earth on her errand."
+summary = "A towering wolf-headed warrior in dark armour, sworn to a witch and about her errand."
 where = "in your lady's tower among the Three Sisters, in Liurnia"
 mood = "proud, at ease with the Tarnished"
 journey_title = "His lady's blade"

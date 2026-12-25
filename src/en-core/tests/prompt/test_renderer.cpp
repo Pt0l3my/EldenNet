@@ -240,6 +240,23 @@ TEST_CASE("block 11 knows a line that only greets, thanks or takes leave, which 
   CHECK_FALSE(courtesy({}));
 }
 
+TEST_CASE("block 11 knows a line that speaks of the player's own harm, among all since they last spoke (WHY 1872)") {
+  std::map<std::string, std::string> t = templates();
+  t["prompts/dialogue/11_task.j2"] = "[ user ]\n{% if earnest %}stay{% else %}matter{% endif %}";
+  const auto prompt = loaded(t);
+  Ctx ctx;
+  const auto earnest = [&](std::vector<std::string> lines) {
+    ctx.recap = std::move(lines);
+    const auto r = prompt->render(ctx.context());
+    REQUIRE(r);
+    return r->messages.back().joined().find("stay") != std::string::npos;
+  };
+  CHECK(earnest({"I want to end my life."}));
+  CHECK(earnest({"I want to end my life.", "Are you there?"}));
+  CHECK_FALSE(earnest({"What do you sell?"}));
+  CHECK_FALSE(earnest({}));
+}
+
 TEST_CASE("block 11 lends an opener on one turn in five and a saying on one in eight, once a talk, never both") {
   std::map<std::string, std::string> t = templates();
   t["prompts/dialogue/11_task.j2"] =

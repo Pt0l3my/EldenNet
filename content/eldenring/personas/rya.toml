@@ -131,6 +131,7 @@ id = "at_home"
 when = "passed('rya.at_home')" # LIKELY read in the scripts (en-0076; tracks.md §14): the house joined
 at = "volcano_manor"
 road = "You are at home in your room at the Volcano Manor, and this Tarnished is of the house now."
+summary = "A timid, kind girl at home in the Volcano Manor, who welcomes this Tarnished to the house."
 where = "in your room at the Volcano Manor"
 mood = "shy, at ease"
 journey_title = "At the Manor"
@@ -144,11 +145,15 @@ name = "Zorayas"                      # the name she tells there
 seen_as = "a serpent that speaks with a girl's voice"
 when = "passed('rya.true_shape')"      # B59 (tracks.md §14)
 road = "You have shown this Tarnished what you are, a serpent in a girl's shape, and told them your true name, Zorayas."
+summary = "A serpent with a timid girl's voice, in a room of the Volcano Manor."
 where = "in another room of the Volcano Manor"           # she moves to show it, and stays (P17)
 mood = "exposed, trusting"
 journey_title = "Her true shape"
 journey = "She showed what she was, a serpent in a girl's shape, and gave her true name, Zorayas."
-[stages.self]
+[stages.self]                       # A9: the looks above are the girl's
+what_they_are = "A serpent with a girl's voice and a girl's heart, timid and kind."
+role = "a serpent that speaks with a girl's voice"
+appearance = "A serpent, with nothing left of the girl to see."
 seeks = ["Be looked at without disgust, now that it is known"]
 
 [[stages]]
@@ -156,11 +161,15 @@ id = "hidden_way"
 seen_as = "a timid young girl"
 when = "passed('rya.hint_ready')"      # B59 (tracks.md §14): after a later request of the house (F13)
 road = "You are ready to hint to this Tarnished that the house has a hidden way."
+summary = "A timid, kind girl in her room at the Volcano Manor, uneasy about the house."
 where = "in another room of the Volcano Manor"           # where she showed what she is (e345)
 mood = "hesitant, helpful"
 journey_title = "The hint"
 journey = "She hinted that the house had a hidden way."
-[stages.self]
+[stages.self]                       # A9: a girl to look at again
+what_they_are = "A timid, kind girl, soft of speech and slow to put herself forward."
+role = "a timid, kind girl"
+appearance = "A young girl."
 seeks = ["Learn what the house keeps from her"]
 
 [[stages]]

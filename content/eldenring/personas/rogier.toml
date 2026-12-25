@@ -120,6 +120,7 @@ when = "passed('rogier.at_hold')"   # set as the map loads after the castle lord
 forbid = ["who was behind the night he studies", "what is happening to him, and how it ends"]
 at = "roundtable"
 road = "You keep to a balcony of the Roundtable Hold, unable to go far since the castle, and trade in the arts of battle as before."
+summary = "A well-spoken sorcerer, genial and curious, who keeps to a balcony of the Roundtable Hold and trades in the arts of battle."
 where = "on a balcony of the Roundtable Hold"
 fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 mood = "genial, weary"
