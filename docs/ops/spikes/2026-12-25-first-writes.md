@@ -75,6 +75,14 @@ Read again today: the tapes of rounds 42, 43, 46, 48 and 49.
   player would then be something that EldenNet adds for most people, not something that a talk of ours fails to start.
 - **The game has two settings for it** (ER03 §3.1, a lead): the angle at which the movement of a talk begins and the one
   at which it ends. We have not read their values.
+- **Whom the 28 orders name** (Quarry's list, FACT for the scripts): the same target each time, LIKELY the player. 17
+  name no animation, 11 name one. Five of our people have them, Boc, Jar-Bairn, Miriel, Melina and Rennala, around
+  services and menus (LIKELY), not in ordinary talk. **The order without an animation is the one general turn that the
+  game has,** so it is the one to watch at work.
+- **D's script chooses between two animations by an angle** (LIKELY; round notes, round 52, the later line).
+- **The look-at that nearly everybody has names no target** (FACT for the scripts): it is switched on and off, as a
+  pair, in every script that has it. So whom the head follows is LIKELY the game's own choice, the one who talks to
+  them.
 
 Three places in the speech part of a person, of which round 48's tape holds the first 256 bytes for the four nearest:
 
@@ -121,15 +129,15 @@ moves the head alone; and where the game keeps the heading a person wants (none 
 2. **The spike for (a).** Somebody of no quest, at peace, whose +0x30 stays empty beside the player. The player stands
    to their side. It is named for ten seconds, left alone for ten, and named once more while the player walks past. Then
    a loading screen, and the person stands where and how they stood at first.
-3. **For (b), first the scripts, then one more reading round.** Quarry counts which talk scripts give the order to face
-   a target, and with which animations, D's among them. Then two of those people are spoken to with the player behind
-   them and at their side, all their parts recorded, no write. A spike for (b) comes only with a place found so, and on
-   a paper of its own.
+3. **For (b), one more reading round.** The scripts are counted (2.1). Miriel at the Church of Vows and Rennala in the
+   Grand Library both have the order without an animation and are easy to reach, and Boc too where he still lives. The
+   player stands behind them or at their side when it is given; all their parts are recorded, no write. A spike for (b)
+   comes only with a place found so, and on a paper of its own.
 
 ### 2.4 What the owner should know
 
 - **The first way gives the look, not the turn.** Someone with their back to the player would turn the head as far as it
-  goes, and no more. "Turn to player" needs (b), and (b) needs the scripts' count and one more reading round.
+  goes, and no more. "Turn to player" needs (b), and (b) needs one more reading round.
 - **It would be more than the game does.** Of the three people read, two never turn their bodies to the player at all.
 - **They will not turn back by themselves,** if it goes as D's own turn. O261 says "and then go back to what they did".
   The game itself leaves them turned until the place is loaded again. My advice is to leave it so.
