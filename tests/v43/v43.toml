@@ -1,0 +1,105 @@
+# V43: does a person talk of their own matter less often when it stands in one or two of their standing sentences, and
+# not in four or more; and does a shop that names its food only when asked still sell it (docs/lore/reviews/V43 on
+# docs/lore).
+#   eldennet-engine eval --set tests/v43/v43.toml --jobpack <folder>
+schema = 1
+name = "v43"
+
+[arm.once]
+overrides = "arms/once"
+
+[[run]]
+pack = "v43-own-matter"
+code = "om"
+kind = "test_question"
+scenario = "../scenarios/talk/v43-hewg.toml"
+arms = ["positive", "once"]
+repeat = 2
+
+[[run]]
+pack = "v43-own-matter"
+code = "om"
+kind = "test_question"
+scenario = "../scenarios/talk/v43-jar-bairn.toml"
+arms = ["positive", "once"]
+repeat = 2
+
+[[run]]
+pack = "v43-own-matter"
+code = "om"
+kind = "test_question"
+scenario = "../scenarios/talk/v43-enia.toml"
+arms = ["positive", "once"]
+repeat = 2
+
+[[run]]
+pack = "v43-own-matter"
+code = "om"
+kind = "test_question"
+scenario = "../scenarios/talk/v43-hyetta.toml"
+arms = ["positive", "once"]
+repeat = 2
+
+[[run]]
+pack = "v43-own-matter"
+code = "om"
+kind = "test_question"
+scenario = "../scenarios/talk/v43-diallos.toml"
+arms = ["positive", "once"]
+repeat = 2
+
+[[run]]
+pack = "v43-own-matter"
+code = "om"
+kind = "test_question"
+scenario = "../scenarios/talk/v43-edgar.toml"
+arms = ["positive", "once"]
+repeat = 2
+
+[[run]]
+pack = "v43-own-matter"
+code = "om"
+kind = "test_question"
+scenario = "../scenarios/talk/v43-thops.toml"
+arms = ["positive", "once"]
+repeat = 2
+
+[[run]]
+pack = "v43-own-matter"
+code = "om"
+kind = "test_question"
+scenario = "../scenarios/talk/v43-d.toml"
+arms = ["positive", "once"]
+repeat = 2
+
+[[run]]
+pack = "v43-own-matter"
+code = "om"
+kind = "test_question"
+scenario = "../scenarios/talk/v43-yura.toml"
+arms = ["positive", "once"]
+repeat = 2
+
+[[run]]
+pack = "v43-own-matter"
+code = "om"
+kind = "test_question"
+scenario = "../scenarios/talk/v43-gostoc.toml"
+arms = ["positive", "once"]
+repeat = 2
+
+[[run]]
+pack = "v43-own-matter"
+code = "om"
+kind = "test_question"
+scenario = "../scenarios/talk/v43-patches.toml"
+arms = ["positive", "once"]
+repeat = 2
+
+[[run]]
+pack = "v43-own-matter"
+code = "om"
+kind = "test_question"
+scenario = "../scenarios/talk/v43-roderika.toml"
+arms = ["positive", "once"]
+repeat = 2

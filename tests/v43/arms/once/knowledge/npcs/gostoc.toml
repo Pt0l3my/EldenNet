@@ -1,0 +1,87 @@
+# Gostoc's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §12), in our own words. The lore he holds is
+# derived from his persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P15.
+schema = 1
+npc    = "gostoc"
+drafted = "assisted"
+# Then B92-what-the-sellers-sell (his stock) and B93-what-they-have-not-got, after P15-the-castle-and-the-headland.
+review  = "B93-what-they-have-not-got"
+
+# ---- Block 3, his own road (tracks.md §12): each opened by a stage of his persona's track ----
+
+# The dark room, sprung and survived (level 1; rule 5). Its own flag beside since(): the lord's fall may follow without it.
+[[segment]]
+id      = "trading"
+block   = "self"
+when    = ["since('trading') && passed('gostoc.key_taken')"]
+spoiler = 1
+text    = "You shut this Tarnished in a dark room with one of the castle's knights, and laughed. They came out with the key, and you are ready to trade with them as if nothing had passed."
+
+# His lord dead (level 1).
+[[segment]]
+id      = "lord_dead"
+block   = "self"
+when    = ["during('lord_dead')"]
+spoiler = 1
+text    = "Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any love, and you need not hide it now."
+
+# The new court (level 3).
+[[segment]]
+id      = "new_court"
+block   = "self"
+when    = ["during('new_court')"]
+spoiler = 3
+text    = "The storm castle has a new lord, and you serve in her hall. You still have things to sell."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "castle_own"
+block     = "news"
+by        = "own"
+when      = ["since('lord_dead')"]
+news      = "w:castle_fallen"
+spoiler   = 2
+
+# ---- Block 7, by topic ----
+
+# His stock (B92): from the day he takes up trading, but not while he stands over his dead lord; one thing more once
+# the castle has its new lord.
+[[segment]]
+id        = "stock"
+when      = ["since('caught') && !during('lord_dead') && !since('new_court')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+topics    = ["trade", "your wares", "stock", "sell", "goods in stock", "for sale", "buy", "buying", "your goods", "arrows", "bolts"]
+text      = "For sale here are pickled fowl's feet, storm hawks' feathers, bits of old ruins, heavy arrows and bolts, a buckler, a studded fist wrap, a bandit's clothes, a herb that shows others' signs and a few rotting fingers. That is the whole stock."
+
+[[segment]]
+id        = "stock_at_court"
+when      = ["since('new_court')"]
+spoiler   = 3
+certainty = "fact"
+priority  = 60
+topics    = ["trade", "your wares", "stock", "sell", "goods in stock", "for sale", "buy", "buying", "your goods", "arrows", "bolts"]
+text      = "For sale here are pickled fowl's feet, storm hawks' feathers, bits of old ruins, heavy arrows and bolts, a buckler, a studded fist wrap, a bandit's clothes, a herb that shows others' signs, one ancient dragon's smithing stone and a few rotting fingers. That is the whole stock."
+
+# What a buyer asks for and the shop has not got (B93, after V33): found by the wants themselves.
+[[segment]]
+# V34: always there, for a buyer's wants are worded in endless ways.
+id        = "stock_lacks"
+mode      = "always"
+when      = ["since('caught') && !during('lord_dead')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+topics    = ["not in the shop", "food", "what people eat", "hungry", "starving", "thirsty", "blanket", "bandage", "wound", "bleeding", "medicine", "heal"]
+text      = "There is no drink for sale here, no blanket or bedding, and nothing that heals a wound."
+
+[[segment]]
+id        = "stock_food"
+when      = ["since('caught') && !during('lord_dead')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 60
+topics    = ["food", "what people eat", "hungry", "starving", "something to eat", "eaten"]
+text      = "Of food there are only pickled fowl's feet for sale here."

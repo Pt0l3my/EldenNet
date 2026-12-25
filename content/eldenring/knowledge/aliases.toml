@@ -39,7 +39,8 @@ self_words = [
   "thing are you", "alive", "your body", "made", "inside you", "in there", "your face", "monster", "wear", "wearing",
   "hat", "hood", "mask", "helm", "cloak", "robe", "dressed", "cover",
 ]
-# The same words where they mean something else, set aside first.
+# The same words where they mean something else, set aside first; and what makes a question about somebody else than the
+# one it is put to ("What do you make of me?").
 self_not = [
   "heard from", "from here", "from me", "from the", "from this", "from that", "from him", "from her", "from them",
   "from whom", "from there", "my home", "my village", "this village", "the village", "my father", "my mother",
@@ -49,7 +50,8 @@ self_not = [
   "my weapon", "my blade", "my axe", "this sword", "this weapon", "this blade", "how long will", "how long until",
   "how long must", "how long is", "my friend", "my companion", "leave me alone", "what are you doing",
   "what are you looking", "what are you waiting", "what are you selling", "what are you after", "what are you up to",
-  "what are you going", "you made", "who made this", "this body",
+  "what are you going", "you made", "who made this", "this body", "of me", "about me", "for me", "to me", "with me",
+  "help me", "hear me",
 ]
 
 # Said of what was just spoken of, which the line itself doesn't name ("Can it be cured?"): the lines of the turn before

@@ -561,6 +561,7 @@ TEST_CASE("B106: what a person says of themselves, when the line is put to their
   const std::string both = bridge.substr(0, beside) + " " + about + bridge.substr(beside);
   CHECK(asked(w, "Were you born near the bridge?") == both);
   // A phrase that means something else is set aside first; another one beside it still asks.
+  CHECK(asked(w, "Will you go at once?") == kPost);  // it is what the line names, and no question about them
   CHECK(asked(w, "Will you mend the bridge at once?") == bridge);
   CHECK(asked(w, "Will you say how long until the bridge opens?") == bridge);
   CHECK(asked(w, "Will you say at once whether you were born near the bridge?") == both);
