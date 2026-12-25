@@ -66,13 +66,14 @@ constexpr Spec kPersonaSeedSpec{kPersonaSeed};
 constexpr std::array<Field, 2> kWhereIn = {required(region("region")), required(text("where", 20))};
 constexpr Spec kWhereInSpec{kWhereIn};
 // `[stages.self]` (content.hpp's StageSelf): the persona's own fields that a stage may set anew, each held to its cap.
-constexpr std::array<Field, 16> kSelf = {
+constexpr std::array<Field, 18> kSelf = {
     choice("register", kRegisters),
     text("what_they_are", 30),
     text("role", 20),
     text("appearance", 40),
     text("personality", 80),
     text("claims", 80),
+    text("allegiance", 20),      // whom it serves from this stage on, as it would say it to a stranger
     list("seeks", 0, 2, 15),     // what it wants from this stage on, a next step in it, in the standing ones' stead
     text("style", 26),           // with `register` alone, the standing two go and the register's own sentence stands
     list("examples", 0, 4, 14),
@@ -82,15 +83,17 @@ constexpr std::array<Field, 16> kSelf = {
     words1(list("openers", 0, 4)),
     tables("tics", 0, 3, &kTicSpec),
     list("deflections", 3, 5, 20),
+    list("subjects", 3, 8, 10, 50),  // what it likes to talk of from here on (Persona::subjects_at)
     integer("reply_words_max", 10, 60),
 };
 constexpr Spec kSelfSpec{kSelf};
-// Where each of them stands in the record. The deflections are never in a prompt's.
-constexpr std::array<std::pair<std::string_view, std::string_view>, 15> kSelfAt = {{{"public", "what_they_are"},
+// Where each of them stands in the record. The deflections and the subjects are never in a prompt's.
+constexpr std::array<std::pair<std::string_view, std::string_view>, 16> kSelfAt = {{{"public", "what_they_are"},
                                                                                     {"public", "role"},
                                                                                     {"public", "appearance"},
                                                                                     {"private", "personality"},
                                                                                     {"private", "claims"},
+                                                                                    {"private", "allegiance"},
                                                                                     {"private", "seeks"},
                                                                                     {"voice", "style"},
                                                                                     {"voice", "examples"},
@@ -519,6 +522,7 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       if (const auto v = (*me)["register"].value<std::string>()) s.self->reg = enum_of<Register>(*v, kRegisters, p.reg);
       if (const auto v = (*me)["reply_words_max"].value<std::int64_t>()) s.self->reply_words_max = static_cast<std::uint8_t>(*v);
       if (me->contains("deflections")) s.self->deflections = strings_at(*me, "deflections");
+      if (me->contains("subjects")) s.self->subjects = strings_at(*me, "subjects");
       if (me->contains("openers")) s.self->openers = strings_at(*me, "openers");
       if (const auto* tics = (*me)["tics"].as_array()) s.self->tics = bio::read_tics(*tics);
     }
@@ -834,6 +838,20 @@ const std::vector<std::string>& Persona::openers_at(std::size_t active) const no
 
 const std::vector<Tic>& Persona::tics_at(std::size_t active) const noexcept {
   return latest_self(stages, active, &StageSelf::tics, tics);
+}
+
+std::vector<std::string> Persona::subjects_at(std::size_t active) const {
+  const auto listed = [](const nlohmann::json& of) {
+    std::vector<std::string> out;
+    if (const auto s = of.find("subjects"); s != of.end() && s->is_array()) {
+      for (const auto& x : *s) {
+        if (x.is_string()) out.push_back(x.get<std::string>());
+      }
+    }
+    return out;
+  };
+  if (layer && layer->fields.contains("subjects")) return listed(layer->fields);
+  return latest_self(stages, active, &StageSelf::subjects, listed(record));
 }
 
 std::vector<std::string> Persona::names() const {

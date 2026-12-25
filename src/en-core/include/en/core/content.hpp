@@ -256,6 +256,7 @@ struct StageSelf {
   std::optional<std::vector<std::string>> deflections;
   std::optional<std::vector<std::string>> openers;
   std::optional<std::vector<Tic>> tics;
+  std::optional<std::vector<std::string>> subjects;
 
   friend bool operator==(const StageSelf&, const StageSelf&) = default;
 };
@@ -497,6 +498,9 @@ struct Persona {
   [[nodiscard]] const std::vector<std::string>& deflections_at(std::size_t active) const noexcept;
   [[nodiscard]] const std::vector<std::string>& openers_at(std::size_t active) const noexcept;
   [[nodiscard]] const std::vector<Tic>& tics_at(std::size_t active) const noexcept;
+  // What it likes to talk of at stage `active` (NPC §4.6's rotation): the player's own list where they wrote one,
+  // which holds at every stage, else the latest stage's that sets one, else the persona's.
+  [[nodiscard]] std::vector<std::string> subjects_at(std::size_t active) const;
   // Every name it goes by on its road: `display_name_fallback` first, then each stage's own.
   [[nodiscard]] std::vector<std::string> names() const;
   // The stage's index whose `forbid` topics the eval asks about (NPC §12.1): its own list, never rendered.

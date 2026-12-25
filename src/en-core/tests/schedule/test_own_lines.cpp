@@ -94,6 +94,12 @@ struct Road {
     p.stages.push_back(PersonaStage{});
     p.stages.back().id = "base";
     p.stages.back().when = "true";
+    for (const char* id : {"bereft", "after"}) {
+      p.stages.push_back(PersonaStage{});
+      p.stages.back().id = id;
+      p.stages.back().when = "true";
+    }
+    p.stages.back().self.emplace().subjects = {"the new wick", "a wick well cut", "wicks"};
     p.record = nlohmann::json{
         {"seed",
          {{"greet", {"Well met, traveller.", "The lamp is lit.", "Mind the road."}},
@@ -629,6 +635,16 @@ TEST_CASE("own lines: an autonomy remark on the tick within talk_m, a label and 
   CHECK(r.said[0].motive == augur::Motive::Autonomy);
   CHECK_FALSE(r.said[0].to_tarnished);
   CHECK_FALSE(r.barks.own().answer());  // a remark, not addressed: nothing to answer
+  // From a stage that has moved its thoughts on, they turn to that (Persona::subjects_at).
+  Road later;
+  later.live = true;
+  later.stage = 2;
+  later.dist = 6.0f;
+  later.spoke["greet_player"] = 900;
+  later.at(1000, {later.tick()});
+  REQUIRE(later.requests.size() == 1);
+  CHECK(std::get<proto::ChatRequest>(later.requests[0].body).messages.back().joined().find("wick") != std::string::npos);
+  CHECK(task.find("wick") == std::string::npos);
   // Below L3 autonomy has no seed: silence, its slot spent.
   Road q;
   q.dist = 6.0f;

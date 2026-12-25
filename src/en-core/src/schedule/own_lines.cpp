@@ -423,12 +423,7 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
   // The subject the autonomy task offers (NPC §4.6's rotation).
   std::string subject;
   if (m == OwnMotive::Autonomy) {
-    std::vector<std::string> subjects;
-    if (const auto s = p.record.find("subjects"); s != p.record.end() && s->is_array()) {
-      for (const auto& x : *s) {
-        if (x.is_string()) subjects.push_back(x.get<std::string>());
-      }
-    }
+    const std::vector<std::string> subjects = p.subjects_at(in.host.stage ? in.host.stage(a.persona) : 0);
     const auto i = subject_index(subjects.size(), p.id, w.journey, p.hash,
                                  static_cast<std::uint64_t>(std::max<PlayMs>(w.now.play, 0)),
                                  std::uint64_t{a.body == augur::Subject::Body::WithTarnished ? b.autonomy.with_you_s
