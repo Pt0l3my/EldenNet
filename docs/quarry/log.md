@@ -2439,3 +2439,41 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **`blaidd` in the gaol:** the body that can be spoken to comes with 1044350715, after the voice's own talk (1044359260) is over. Our `imprisoned` has him shut in still. It is Lore's text, so it was told and not mended. *Later (2026-12-25):* Lore gave him a stage after it, `let_out` (feat/lore 4bb4727b).
 - **Tried** on test/still-there, on top of feat/lore 4bb4727b: the core's 930 cases pass with GCC. With the content as it was, the new case fails with Millicent `on_plateau, away`. The pilot's test catalogue has to know every number that a stage asks for, or 156 other cases fail.
 - **No other stage does so,** of the 16 that move their person to another region on a number that is no step of the quest's own. Those that name another place within the same region weren't looked through.
+  - *Later (2026-12-25, Lore's 58):* both mends and the case are on feat/lore 9a94bd7c.
+
+### y1.132 Three tests that only GCC's suite runs, and one of them had found a fault: near the end of her road Latenna forgets that she joined
+
+`2026-12-25` · FACT (run on 76b1c7aa and 028f1fc0) · `#devkit` `#testing` `#quests` · refs: O209, O252, O254; MEM §7.4; dfb9f442, 767a24b7; branch test/three-fails
+
+- **Clang-cl's suite and Wine's leave out the tests of the tools.** 76b1c7aa passed clang-cl's 185 of 185 and Wine's 95 of 95, and failed 3 of GCC's 122. All three came with the work of 2026-12-25 on `wip/b27` and `wip/keys`, none with a merge.
+- **`en_tools_stages_as_the_game`, a fault of the content.** `latenna`'s stage `in_the_snowfield` asks `passed('latenna.in_the_snowfield') || (passed('latenna.trusting') && reached('snowfield'))`, and the first step has no number.
+  The other half makes the stage begin. But what a character knows of itself from a stage on, at a spoiler of 2 or more, asks that every step named in that stage's condition can be read (MEM §7.4), and this one can't.
+  So with the capital's king fallen and the snowfield reached, her `trusting`, `trusting_bound` and `other_half` shut, and with them that she has joined, what binds her and what her errand is.
+  - The mend: the step without a number stays out of the condition until it has one. No other stage puts such a step beside one that can be read.
+  - Another way, not tried: the core asks only whether the condition holds with every unread step taken as unknown. That would do for every "or" at once.
+- **`en_scn.three_who_travel_along`, a fault of the runner.** It names only those a scene spawns, so whoever speaks with no body was "unnamed", and `speaker=sellen` matched nothing. Its line "no new land from her" held for the same reason and proved nothing.
+  Named by their ids, all four lines hold.
+- **`en_tools_speech_cli`, a test left behind.** O254 moved block 2's cap from 120 to 130 and took away one of the three cache marks.
+- *Later (2026-12-25, K841):* Engine had found the same three and mended them alike on `wip/play8` (ff090221, d1e9099c), so test/three-fails isn't needed.
+- **What to keep:** a head counts as passed only when GCC's suite has run on it too.
+
+### y1.133 The festival in Caelid by number: what says that it is on, the fight's mark, a flag for every sign, and who comes to the dunes when
+
+`2026-12-25` · FACT for the scripts of game 2.7.2.0, LIKELY for the meanings · `#devkit` `#quests` `#combat` `#bodies` · refs: Lodestar's 39, K841; en-0067, en-0070, en-0076, en-0104, en-0106, en-0109; y1.56, y1.114, y1.118, y1.127, y1.129
+
+- **Prepared:** 9410, set by the shared event 3040 and never taken back; what that event waits for was never asked. **Open:** 9411, set by 3040 or by 1051363700 on the castle's map, and taken back by 3040.
+  - `jerren`'s 3366 is set from 3365 with 9410, as a map loads, and goes with 9130. So 3366 says "prepared and not won", and not "open".
+  - `blaidd` tells the two apart at the castle: 3611 while 9411 is clear, 3612 while it stands. One body serves both.
+  - 9413 comes from 3040 too. Tragoth, Okina and Therolina stand in the castle while 9410 stands and 9413 doesn't.
+- **`jerren`'s opening:** his talk asks 9410 and 9411 and sets 1051362702. LIKELY 1051363700 waits for that and sets 9411. It sets 60821 right after, not one of his own numbers. 1051369235 and 1051369236 are his words after the win: 1051369235, or 1051369204, brings 3368.
+- **The fight has begun: 1052382805,** and not 1252382805. It is set on `m60_51_37` once 1052382610 stands, LIKELY the crossing to the dunes, and is taken back as `m60_52_38` starts, while the fight isn't won.
+  - **No script sets a mark for its turn:** 1052382802, 1252382802 and 1252382805 were asked in en-0104, and nothing sets or clears them.
+  - The holder is 1052380800, the bar comes by event 1252382810. The win sets 1252380800, 9130, 61130 and 9412 in one event.
+- **The helpers have one flag for each sign:** 1252382100 + 8 × the place of the sign (0 to 9) + the helper: 0 `jerren`, 1 `blaidd`, 2 `alexander`, 3 Tragoth, 4 Okina, 5 Therolina, 7 `patches`. By the pattern 6 is `lionel`, never asked. The body comes out while such a flag stands and the fight isn't won.
+  - 1252382180 + the helper and 1252382190 + the helper have to be clear for him to come out by another event. LIKELY one says that he is called and the other that he has fallen; which is which isn't known.
+  - Four need one more flag: `blaidd` 1051369359, `alexander` 1051369259, Tragoth 1052389200, `patches` 1052389250. `jerren` needs 1252382890. What sets these five was never asked. Okina and Therolina need none.
+  - Their bodies are 1052380200 + 20 × the helper, and `lionel`'s is 1052380320.
+- **After the win:** 3613 (`blaidd`) and 3668 (`alexander`, from 3667 with 9130) are set as a map loads, and their bodies on the dunes come out as the map starts. So LIKELY neither stands there before the next load.
+  - `alexander`'s talk there sets 1051369265, 1051369266 and 1051369267; 1051369266 brings 3669. `blaidd`'s LIKELY sets 1052389305, or 1052389306 and 1052389307.
+- **`blaidd` by the river, 3610:** 12029155 is his first talk there, 12029156 LIKELY its repeat, and **12029157 says that he was told of the festival.** Before it his talk asks 1034509330 (`seluvis`), 1034499224 (`iji`) and 1044369223 (`sellen`): LIKELY one who told the Tarnished of the stars.
+  - With 12029157 and 9410 the next load brings 3611, and with 9411 then 3612. 1051362739, on the castle's own map, does the same, LIKELY for the player who passed him by.
