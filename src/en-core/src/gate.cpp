@@ -59,17 +59,18 @@ Verdict judge_rest(const proto::WorldSnapshot& s, bool session_failed) noexcept 
 
 }  // namespace
 
-Verdict judge(const proto::WorldSnapshot& s, bool session_failed) noexcept {
-  if (s.gap) return {false, Unclean::Gap};
+Verdict judge(const proto::WorldSnapshot& s, bool session_failed, bool followed) noexcept {
+  if (s.gap && !followed) return {false, Unclean::Gap};
   return judge_rest(s, session_failed);
 }
 
 bool Gate::step(const proto::WorldSnapshot& s) noexcept {
   const bool was = open_;
   if (s.health.of(proto::Group::Session).state == proto::GroupState::Tripped) session_failed_ = true;
-  last_ = judge(s, session_failed_);
-  // A gap between two processed snapshots longer than 1,000 ms, or a clock that went back, starts the hold again.
+  // A gap between two processed snapshots longer than 1,000 ms, or a clock that went back, starts the hold again; and
+  // only so long a one makes a lost reading count.
   const bool continuous = last_ms_ && s.mono_ms >= *last_ms_ && s.mono_ms - *last_ms_ <= kGateMaxGapMs;
+  last_ = judge(s, session_failed_, continuous);
   last_ms_ = s.mono_ms;
   if (!last_.clean) {
     // S14.1.q: a closing caused by a gap alone, or a later gap while it still is; anything else unclean ends that.

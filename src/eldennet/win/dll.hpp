@@ -465,7 +465,10 @@ void read_ai_files(Shell& s, const std::optional<std::string>& settings_text) no
 // T6, each wake before the space's step: the handle's events taken, the runs advanced, the AI pages' facts (null
 // until T1 has read the files, and on the banner path).
 const en::overlay::AiFacts* ai_tick(Shell& s, bool gate_open, en::overlay::Space& space) noexcept;
-// T6, each wake: the handle's gate (C15), its events taken, the self-test's and the model list's runs advanced, and
+// T6, each wake and each step of the core's: whether the handle may send (C15; may_call). A step that opens the gate
+// may ask the model in the same step, so the handle hears of it before the request does (WHY§1823).
+void ai_gate(Shell& s, bool allowed) noexcept;
+// T6, each wake: the handle's gate, its events taken, the self-test's and the model list's runs advanced, and
 // the conversation's events (its ids from en-core's kConversationRequests) appended to `conversation` for the core.
 void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversation) noexcept;
 // T6: a request of the core's to the handle (made at the first that needs it); false if it was not accepted (the

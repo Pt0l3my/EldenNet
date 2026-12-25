@@ -20,7 +20,8 @@ inline constexpr Mono kGateMaxGapMs = 1000;  // a longer wait between two snapsh
 // Why a snapshot is not clean: the first clause of ARCH §5.1's predicate that fails, in this order.
 enum class Unclean : std::uint8_t {
   None,           // clean
-  Gap,            // the snapshot is marked `gap` (an unread one was overwritten, or the budget ran out)
+  Gap,            // the snapshot is marked `gap` (an unread one was overwritten, or a reading was given up) and none
+                  // was processed for more than kGateMaxGapMs before it
   SessionFailed,  // the `session` group failed its self-test or tripped
   AntiCheat,      // an anti-cheat module (C14)
   CoopMod,        // a co-op mod's module (C14; O230)
@@ -42,8 +43,11 @@ struct Verdict {
 
 // ARCH §5.1's predicate on one snapshot. `session_failed` is the gate's sticky memory of a failed or tripped `session`
 // group: once it has failed, session_ok stays false for the rest of the session. A value that was not read, or lies
-// outside its enum's range, is not clean (`Unknown` is never Host, None or Title).
-[[nodiscard]] Verdict judge(const proto::WorldSnapshot& s, bool session_failed) noexcept;
+// outside its enum's range, is not clean (`Unknown` is never Host, None or Title). `followed`: another was processed at
+// most kGateMaxGapMs before it. A reading lost between the two then counts for nothing: this one is complete, and every
+// other clause is asked of it, so company that came in the moment not seen closes the gate here all the same, as early
+// as it would have (WHY§1840).
+[[nodiscard]] Verdict judge(const proto::WorldSnapshot& s, bool session_failed, bool followed = false) noexcept;
 
 // The gate with its hysteresis. Closed at first: it opens only after a clean hold.
 class Gate {
@@ -59,9 +63,9 @@ class Gate {
   [[nodiscard]] bool session_failed() const noexcept { return session_failed_; }
   // Since when the snapshots have been clean (the hold's start), while they are.
   [[nodiscard]] std::optional<Mono> clean_since() const noexcept { return clean_since_; }
-  // Closed by a gap alone (S14.1.q; WHY§1352): the snapshot that closed it was marked `gap` while every other clause
-  // held, and nothing unclean of another kind has come since. A conversation holds through such a closure rather than
-  // ending. False while open, and once any other clause fails.
+  // Closed by a gap alone (S14.1.q; WHY§1352): the snapshot that closed it was marked `gap`, more than kGateMaxGapMs
+  // after the one before, while every other clause held, and nothing unclean of another kind has come since. A
+  // conversation holds through such a closure rather than ending. False while open, and once any other clause fails.
   [[nodiscard]] bool gap_alone() const noexcept { return gap_alone_; }
 
  private:
