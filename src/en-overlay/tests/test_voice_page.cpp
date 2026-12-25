@@ -103,6 +103,29 @@ TEST_CASE("voice page: the try and the recordings") {
   CHECK(rows[3]["state"] == "Not used: another recording is theirs");
 }
 
+TEST_CASE("voice.folder: the recordings' folder through the DLL, one folder at a time with the logs'") {
+  Space s;
+  const SpaceFacts f = title();
+  const auto press = [&](const char* name, std::uint64_t reply) {
+    json c{{"v", 1}, {"t", "cmd"}, {"space", kSpaceId}, {"id", 5}, {"name", name}, {"args", json::object()}};
+    return s.command(c.dump(), f, reply);
+  };
+  CHECK(press("voice.folder", 7).empty());  // answered once the DLL has done it
+  CHECK(json::parse(press("logs.open", 8))["error"] == "busy");
+  CHECK(s.take_folder() == Folder::Voices);
+  CHECK_FALSE(s.take_folder());
+  s.folder_opened(true);
+  auto answers = s.take_answers();
+  REQUIRE(answers.size() == 1);
+  CHECK(json::parse(answers[0].second)["detail"].get<std::string>().find("recording") != std::string::npos);
+  CHECK(press("voice.folder", 9).empty());
+  CHECK(s.take_folder() == Folder::Voices);
+  s.folder_opened(false);
+  answers = s.take_answers();
+  REQUIRE(answers.size() == 1);
+  CHECK(json::parse(answers[0].second)["detail"] == "The folder didn't open. It is %APPDATA%\\EldenNet\\voices.");
+}
+
 TEST_CASE("voice.try: only to a server that may be used, while calls may go out, and one at a time") {
   Space s;
   SpaceFacts f = title();

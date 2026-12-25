@@ -2618,13 +2618,13 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
         name == "providers.key" || name == "providers.use" || name == kPrebakeCommand) {
       return ai_command(id, name, args, facts);
     }
-    if (name == kLogsOpen) {
-      if (logs_opening_) {
+    if (name == kLogsOpen || name == kVoiceFolder) {
+      if (opening_) {
         notes_.back().result = "busy";
         return answer(id, "busy", "The folder is still being opened.");
       }
-      logs_open_ = true;
-      logs_opening_.emplace(reply, id.is_number_unsigned() ? id : json(0));
+      folder_ = opening_which_ = name == kLogsOpen ? Folder::Logs : Folder::Voices;
+      opening_.emplace(reply, id.is_number_unsigned() ? id : json(0));
       notes_.back().result = "ok";
       return {};
     }
@@ -2635,7 +2635,10 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
         notes_.back().result = code;
         return answer(id, code, words);
       };
-      if (facts.voice == nullptr || facts.level == Level::Starting) return refuse("not_now", "EldenNet is still starting.");
+      // With the game closed (`saved`) it is made too, as the AI pages' try-out is.
+      if (facts.voice == nullptr || (facts.level == Level::Starting && facts.saved == nullptr)) {
+        return refuse("not_now", "EldenNet is still starting.");
+      }
       if (facts.level == Level::Inactive) return refuse("not_now", banner_words(facts));
       if (facts.voice->address != VoiceFacts::Address::Good) {
         return refuse("not_now", voice_trouble_words(VoiceTrouble::Address));
@@ -3251,18 +3254,20 @@ void Space::forgotten(std::uint64_t ask, Forgot end) {
   forgetting_.erase(it);
 }
 
-void Space::logs_opened(bool ok) {
-  if (!logs_opening_) return;
-  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", logs_opening_->second}};
+void Space::folder_opened(bool ok) {
+  if (!opening_) return;
+  const bool logs = opening_which_ == Folder::Logs;
+  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", opening_->second}};
   if (ok) {
     r["ok"] = true;
-    r["detail"] = "Opened on this PC. Send eldennet.log and launcher.log.";
+    r["detail"] = logs ? "Opened on this PC. Send eldennet.log and launcher.log."
+                       : "Opened on this PC. A recording put there is heard from the next answer on.";
   } else {
     r["error"] = "internal";
-    r["detail"] = "The folder didn't open. It is " + std::string(kLogsFolder) + ".";
+    r["detail"] = "The folder didn't open. It is " + std::string(logs ? kLogsFolder : kVoicesFolder) + ".";
   }
-  answers_.emplace_back(logs_opening_->first, text_of(r));
-  logs_opening_.reset();
+  answers_.emplace_back(opening_->first, text_of(r));
+  opening_.reset();
 }
 
 void Space::logs_packed(std::string_view file, std::size_t files, std::uint64_t bytes,

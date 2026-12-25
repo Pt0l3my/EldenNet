@@ -4283,6 +4283,92 @@ case("launcher-eldennet-graceui-talk-aloud", LGAME + ["--dll", "{eldennetdll}", 
           "and no word, address or name in the log")
 
 
+# Voices set up through the page alone, as a player does it (O260): Voice › Text-to-speech stands among the pages; its
+# button makes the recordings' folder and opens it, a recording put there while the game runs is listed, the server's
+# address is given, Try it has one sentence made, and the switch turns voices on. The test server takes SkyrimNet's calls alone.
+VOICE_PAGE = "voice.tts"
+
+
+def install_voice_page(paths):
+    install_graceui(paths)
+    VOICE_RUNS[paths["case"]] = fake_voices.FakeVoices()
+
+
+def browse_voice_page(paths, out):
+    port = grace_port(paths, time.monotonic() + 120)
+    if port is None:
+        out["error"] = "no report named the server running"
+        return
+    view = None
+    E = "eldennet"
+    folder = os.path.join(paths["appdata"], "EldenNet", "voices")
+    rows = lambda b: b.get("files", {}).get("rows", [])
+    try:
+        view = browser.Browser(port, timeout=10)
+        for topic in ("pages", "settings", "voice"):
+            view.sub(E, topic)
+        out["pages"] = view.wait(E, "pages", lambda b: bool(b.get("pages")), timeout=20)
+        out["first"] = view.wait(E, "voice", lambda b: "sentence" in b, timeout=20)
+        out["no_address"] = view.command(E, "voice.try", {})
+        out["before"] = os.path.isdir(folder)
+        out["folder"] = view.command(E, "voice.folder", {})
+        out["after"] = os.path.isdir(folder)
+        with open(os.path.join(folder, "everyone.wav"), "wb") as f:
+            f.write(fake_voices.tone(5))
+        out["listed"] = view.wait(E, "voice", lambda b: len(rows(b)) == 1, timeout=20)
+        server = VOICE_RUNS[paths["case"]]
+        out["server"] = view.command(E, "settings.set", {"key": "voice.server", "value": "localhost:%d" % server.port})
+        for _ in range(40):  # the gate opens five clean seconds after the title
+            out["tried"] = view.command(E, "voice.try", {})
+            if out["tried"].get("ok"):
+                break
+            time.sleep(0.5)
+        out["heard"] = view.wait(E, "voice", lambda b: "making" not in b.get("tried", {}).get("sentence", "making"),
+                                timeout=20)
+        out["on"] = view.command(E, "settings.set", {"key": "voice.on", "value": True})
+        out["spoken"] = view.wait(E, "voice", lambda b: "off" not in b.get("sentence", "off"), timeout=20)
+    except (browser.BrowserError, OSError, ValueError, KeyError) as e:
+        out["error"] = repr(e)
+    finally:
+        if view is not None:
+            view.close()
+
+
+def check_voice_page(r):
+    server = VOICE_RUNS.pop(r.paths["case"])
+    server.close()
+    d = r.during
+    failures = ["the browser: %s" % d["error"]] if "error" in d else []
+    page = next((p for p in (d.get("pages") or {}).get("pages", []) if p.get("id") == VOICE_PAGE), {})
+    need("sections" in page and "tag" not in page, "the page as registered: %s" % list(page), failures)
+    need("off" in (d.get("first") or {}).get("sentence", ""), "at first: %s" % d.get("first"), failures)
+    need(d.get("no_address", {}).get("error") == "not_now", "tried without an address: %s" % d.get("no_address"), failures)
+    for step in ("server", "tried", "folder", "on"):
+        need(d.get(step, {}).get("ok") is True, "%s: %s" % (step, d.get(step)), failures)
+    need(len(server.said) == 1, "the sentences asked for: %d" % len(server.said), failures)
+    need(d.get("before") is False and d.get("after") is True, "the folder before and after the button: %s, %s" %
+         (d.get("before"), d.get("after")), failures)
+    print("tried: %s; listed: %s; spoken: %s" % ((d.get("heard") or {}).get("tried"), (d.get("listed") or {}).get("files"),
+                                                 (d.get("spoken") or {}).get("sentence")))
+    # The sentence came back whole; this PC has no sound device to play it on, and the page says so.
+    need("no sound device" in ((d.get("heard") or {}).get("tried") or {}).get("sentence", ""), "the try's word: %s" %
+         d.get("heard"), failures)
+    need(bool(d.get("heard")) and bool(d.get("listed")) and bool(d.get("spoken")), "the page didn't follow: %s" % d, failures)
+    failures += any_line(r, "ELDENNET", "folder", which="voices", opened=1)
+    text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+    for words in ("everyone.wav", "localhost", ":%d" % server.port):
+        need(words not in text, "the log holds %s" % words, failures)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-voice-page", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--stay-title", "--grace-report", PAUSE_REPORTS, frames=PAUSE_FRAMES),
+     program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, then=install_voice_page), during=browse_voice_page, check=check_voice_page,
+     what="Voices set up through Voice › Text-to-speech alone (O260): the recordings' folder made and opened by "
+          "its button, a recording listed as it comes, the address, one sentence tried, and voices turned on")
+
+
 # The same conversation with a table that has only the rows EldenNet's own table of the game has (as_table), as a player
 # meets it: what the reader has no place for must not read as an answer. A talk that asks the game whether its subtitles
 # are on, and takes no answer for no, shows no line in the lower third.

@@ -76,7 +76,7 @@ std::string file_words(const VoiceFile& f) {
     case Is::Good:
       break;
   }
-  if (f.whose.empty()) return "Nobody of this name";
+  if (f.whose.empty() && !f.everyone) return "Nobody of this name";
   if (f.twice) return "Not used: another recording is theirs";
   char text[48];
   std::snprintf(text, sizeof text, "%.0f s, %s", f.seconds, f.words ? "with its words" : "without its words");

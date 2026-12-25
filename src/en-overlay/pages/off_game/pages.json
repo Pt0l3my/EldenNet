@@ -3464,7 +3464,7 @@
         "settings.interface",
         "ai.models"
       ],
-      "increment": "1.5",
+      "increment": "0.4",
       "sections": [
         {
           "id": "voices",
@@ -3536,6 +3536,14 @@
                 "field": "files",
                 "empty": "No recording yet."
               }
+            }
+          ],
+          "actions": [
+            {
+              "id": "folder",
+              "label": "Open the folder",
+              "command": "voice.folder",
+              "tone": "secondary"
             }
           ]
         }
@@ -3961,6 +3969,7 @@
     "logs.open",
     "logs.pack",
     "voice.try",
+    "voice.folder",
     "devkit.agree",
     "devkit.check",
     "devkit.text",
@@ -3985,6 +3994,7 @@
     "logs.open",
     "logs.pack",
     "voice.try",
+    "voice.folder",
     "devkit.agree",
     "devkit.check",
     "devkit.text",
