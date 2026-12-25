@@ -1,4 +1,4 @@
-// The logs of the last sessions as one file (System › Logs; O258): every log in Game\EldenNet\logs, the crash
+// The logs of the last sessions as one file (System › Logs; O258): every log in %APPDATA%\EldenNet\logs, the crash
 // watcher's records and GraceUI's own log, packed into one .7z by EldenNet's own writer (archive.hpp).
 //
 // - **Where it goes.** For a page in this PC's browser it is made in memory and handed over with the answer (GraceUI's
@@ -256,8 +256,8 @@ bool start_logs_pack(const Shell& s, std::wstring grace, bool browser) noexcept 
   return en::proto::ffi_guard(en::proto::Component::DllMain, false, [&] {
     if (s.paths.data.empty() || g_packing.exchange(true, std::memory_order_acq_rel)) return false;
     auto ask = std::make_unique<Ask>();
-    ask->logs = s.paths.logs;
-    ask->crashes = s.paths.logs + L"\\crashes";
+    ask->logs = s.paths.data + L"\\logs";
+    ask->crashes = s.paths.data + L"\\crashes";
     ask->grace = std::move(grace);
     ask->steps = s.paths.data + L"\\steps";
     ask->browser = browser;

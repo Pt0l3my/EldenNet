@@ -247,7 +247,7 @@ int run_dash() {
   Dash d;
   d.o = *options;
   set_dialogs(!d.o.no_dialogs, false);
-  auto paths = find_paths(d.o.appdata, d.o.roaming);
+  auto paths = find_paths(d.o.appdata);
   if (!paths) {
     say("start error=\"no AppData folder\"");
     return kCannot;
@@ -255,11 +255,8 @@ int run_dash() {
   d.p = std::move(*paths);
   // eldennet.dll looks for the same folder by itself (the launcher's --appdata reaches it the same way).
   if (d.o.appdata) SetEnvironmentVariableW(L"ELDENNET_APPDATA", d.p.appdata.c_str());
-  const Ready ready = make_ready(d.p, d.game, in_its_place(d.o.game, d.o.steam, d.o.appdata) && !d.o.quiet,
-                                 running(list_processes(), d.game.exe_name()));
-  if (!ready.failed || *ready.failed == ErrorCode::E18) open_log(d.p.logs);
-  for (const std::string& line : ready.lines) say("%s", line.c_str());
-  if (ready.failed) return kCannot;
+  if (!d.o.quiet && !d.o.game && !d.o.steam && !in_its_place(d.p, d.game)) return kCannot;
+  open_log(d.p.logs);
   say("begin version=%s after_game=%d", EN_LAUNCHER_VERSION, d.o.quiet ? 1 : 0);
   d.cfg = load_config(d.p);
   d.exe_name = game_exe_name(d.o.game, d.cfg, d.game);

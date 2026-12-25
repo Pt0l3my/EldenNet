@@ -16,7 +16,6 @@
 #include "en/launcher/graceui.hpp"
 #include "en/launcher/graceui_install.hpp"
 #include "en/launcher/job_run.hpp"
-#include "en/launcher/place.hpp"
 #include "en/launcher/share_log.hpp"
 #include "en/launcher/spikes.hpp"
 #include "en/launcher/steam.hpp"
@@ -931,24 +930,19 @@ int run_launcher() {
     return kExitDone;
   }
 
-  auto paths = find_paths(c.o.appdata, c.o.roaming);
+  auto paths = find_paths(c.o.appdata);
   if (!paths) {
     say("start error=\"no AppData folder\"");
     return kExitCannot;
   }
   c.p = std::move(*paths);
   if (c.o.gal) c.p.gal = fs::absolute(path_from_utf8(*c.o.gal));
-  lies_in_a_package(c.p.home == c.p.exe_dir);
-  Ready ready;
-  if (c.o.action == Action::Start) {
-    const bool research = c.o.read || c.o.spike != w::Spike::None;  // a package of its own, wherever it was unpacked
-    ready = make_ready(c.p, c.game, !research && in_its_place(c.o.game, c.o.steam, c.o.appdata),
-                       running(list_processes(), c.game.exe_name()));
+  // A research package is one of its own, wherever it was unpacked. Out of its place, a start leaves no file.
+  const bool research = c.o.read || c.o.spike != w::Spike::None;
+  if (c.o.action == Action::Start && !research && !c.o.game && !c.o.steam && !in_its_place(c.p, c.game)) {
+    return exit_code(ErrorCode::E15);
   }
-  // Out of its place, or in a folder it can't write to, it leaves no file.
-  if (!ready.failed || *ready.failed == ErrorCode::E18) open_log(c.p.logs);
-  for (const std::string& line : ready.lines) say("%s", line.c_str());
-  if (ready.failed) return exit_code(*ready.failed);
+  open_log(c.p.logs);
   static constexpr const char* kActions[] = {"start", "backup_only", "cleanup", "diagnostics", "watch", "help",
                                            "check_job", "check_steps"};
   say("begin version=%s action=%s spike=%s runs=%u console=%d ignored_args=%zu", EN_LAUNCHER_VERSION,

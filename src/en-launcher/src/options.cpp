@@ -102,8 +102,6 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
       if ((ok = need())) o.steam = v;
     } else if (arg == "--appdata") {
       if ((ok = need())) o.appdata = v;
-    } else if (arg == "--roaming") {
-      if ((ok = need())) o.roaming = v;
     } else if (arg == "--no-backup") {
       if ((ok = flag())) o.no_backup = true;
     } else if (arg == "--vanilla-offline") {
@@ -372,8 +370,8 @@ std::string usage_text() {
          "                       and s0e_alone loads only the --also DLLs; its report goes to spikes\\<word>-<n>;\n"
          "                       the panel lists the run's steps too\n"
          "  --no-dialogs [--yes] lines instead of dialogs; questions answered no (or yes)\n"
-         "  --no-steam-check     --gal DIR   --steam DIR   --appdata DIR   --roaming DIR\n"
-         "exit codes: 0 done; 1 a spike's runs did not all pass; 2 usage; 11 to 28 the errors E01 to E18\n";
+         "  --no-steam-check     --gal DIR   --steam DIR   --appdata DIR\n"
+         "exit codes: 0 done; 1 a spike's runs did not all pass; 2 usage; 11 to 25 the errors E01 to E15\n";
 }
 
 }  // namespace en::launcher

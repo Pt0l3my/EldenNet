@@ -245,10 +245,10 @@ TEST_CASE("shots: a picture of one colour throughout is blank, and one with anyt
 
 TEST_CASE("shots: the tester is told where the test picture is by the system's own name for the folder") {
   const std::string text = shot_test_text(false, "probe\\shots");
-  CHECK(text.find("Game\\EldenNet\\user\\probe\\shots\\shot-000000000-test.jpg") != std::string::npos);
+  CHECK(text.find("%APPDATA%\\EldenNet\\probe\\shots\\shot-000000000-test.jpg") != std::string::npos);
   CHECK(text.find("Open it before you play") != std::string::npos);
   CHECK(text.find("overlay") == std::string::npos);
-  CHECK(shot_ready_text("steps\\play-9-1\\shots").find("Game\\EldenNet\\user\\steps\\play-9-1\\shots ;") != std::string::npos);
+  CHECK(shot_ready_text("steps\\play-9-1\\shots").find("%APPDATA%\\EldenNet\\steps\\play-9-1\\shots ;") != std::string::npos);
   CHECK(shot_test_text(true, "probe\\shots").find("overlay") != std::string::npos);
   CHECK(shot_none_text().find("without pictures") != std::string::npos);
   CHECK(shot_covered_text().find("no picture is taken while it does") != std::string::npos);

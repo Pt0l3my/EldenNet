@@ -132,7 +132,7 @@ TEST_CASE("voice.folder: the recordings' folder through the DLL, one folder at a
   s.folder_opened(false);
   answers = s.take_answers();
   REQUIRE(answers.size() == 1);
-  CHECK(json::parse(answers[0].second)["detail"] == "The folder didn't open. It is Game\\EldenNet\\user\\voices.");
+  CHECK(json::parse(answers[0].second)["detail"] == "The folder didn't open. It is %APPDATA%\\EldenNet\\voices.");
 }
 
 TEST_CASE("voice.try: only to a server that may be used, while calls may go out, and one at a time") {

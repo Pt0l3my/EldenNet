@@ -57,14 +57,14 @@ Before you start
     this package's, every run says so before the game starts; close that message, copy the folder again, and start
     the run again.
   - Turn on EldenNet's F11 view, which is off unless its settings say otherwise; runs A1 to A4 use it. In PowerShell
-    (Windows Terminal's default), opened in this folder, run these two lines:
+    (Windows Terminal's default), run these two lines:
 
-      New-Item -ItemType Directory -Force user\config
-      Set-Content -Encoding ascii user\config\settings.toml "schema = 2", "debug = { panel = true }"
+      New-Item -ItemType Directory -Force "$env:APPDATA\EldenNet\config"
+      Set-Content -Encoding ascii "$env:APPDATA\EldenNet\config\settings.toml" "schema = 2", "debug = { panel = true }"
 
-    If user\config\settings.toml exists already, run only the first line, open the file in Notepad, and put panel = true
-    into its debug line instead (for example debug = { panel = true }), keeping what else it holds.
-  - The launcher backs up your saves before it starts the game (in user\save-backups, in this folder). If you want a
+    If %APPDATA%\EldenNet\config\settings.toml exists already, run only the first line, open the file in Notepad, and
+    put panel = true into its debug line instead (for example debug = { panel = true }), keeping what else it holds.
+  - The launcher backs up your saves before it starts the game (in %APPDATA%\EldenNet\save-backups). If you want a
     copy of your own as well, copy the folder %APPDATA%\EldenRing somewhere first.
   - The game will run offline, without Easy Anti-Cheat. Use a save you are happy to play offline, and never take a save
     played with mods into online play.
@@ -172,12 +172,12 @@ If you have them, the Steam floating keyboard and Proton are rows of their own: 
 What to send back
 -----------------
 
-  user\spikes\                   the whole folder: required
-  user\logs\eldennet.log         helpful
-  logs\launcher.log              helpful
-  logs\crashes\                  the newest file there, only if the game crashed
+  %APPDATA%\EldenNet\spikes\                   the whole folder: required
+  %APPDATA%\EldenNet\logs\eldennet.log         helpful
+  %APPDATA%\EldenNet\logs\launcher.log         helpful
+  %APPDATA%\EldenNet\crashes\                  the newest file there, only if the game crashed
 
-(The folder user is in this package's folder from the first run on.) The spikes folder holds one folder for each
+(Type %APPDATA%\EldenNet into Explorer's address bar to open the folder.) The spikes folder holds one folder for each
 run, each with its graceui-spike.jsonl and GraceUI's own log (graceui-log.txt): s0e_alone-1 for A5, s0e-1 to s0e-4 for
 A1 to A4 and s4-1 for B when you ran them once each in order (each run takes the next free number), and the launcher's
 own short log of each, with the names of the game's modules (no folders) so that we know which other overlays ran.
@@ -199,7 +199,7 @@ What it does
     tell us: the game has been updated since R0c.
   - Starts the game offline without Easy Anti-Cheat, by writing the game's Steam app id into steam_appid.txt beside
     the game while it starts, and removing it again (eldennet-launcher.exe --cleanup removes it if a crash left it).
-  - Before the game starts, makes the run's folder in user\spikes and tells the observer its name.
+  - Before the game starts, makes the run's folder in %APPDATA%\EldenNet\spikes and tells the observer its name.
   - Loads the run's DLLs into the game, in the order its file gives: GraceUI and its observer, and EldenNet (not in run
     A5). In runs A3, A4 and B, EldenNet loads GraceUI from the game's folder itself.
   - EldenNet reads the game's code and data as they are loaded, read-only and through guarded copies, to check that
@@ -233,7 +233,7 @@ What it never does
 If the game crashes or freezes
 ------------------------------
 
-  - Your saves were backed up before the game started: each backup is a folder in user\save-backups,
+  - Your saves were backed up before the game started: each backup is a folder in %APPDATA%\EldenNet\save-backups,
     named by date and time, with a manifest of the files' sizes and hashes. The game's own save is not touched by
     EldenNet; only if the game itself reports a damaged save, copy ER0000.sl2 (and ER0000.sl2.bak) from the newest
     backup back into %APPDATA%\EldenRing\<the same number>\, with the game closed.

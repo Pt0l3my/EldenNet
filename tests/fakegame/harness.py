@@ -499,7 +499,7 @@ def no_appid_file(result):
 
 
 def crash_records(result):
-    folder = os.path.join(result.paths["appdata"], "EldenNet", "logs", "crashes")
+    folder = os.path.join(result.paths["appdata"], "EldenNet", "crashes")
     if not os.path.isdir(folder):
         return []
     out = []
@@ -576,7 +576,7 @@ def with_foreign_appid(paths):
 
 def with_old_crash(paths):
     # The watcher's record of a crash in an earlier session, not explained yet: the next start explains it.
-    folder = os.path.join(paths["appdata"], "EldenNet", "logs", "crashes")
+    folder = os.path.join(paths["appdata"], "EldenNet", "crashes")
     os.makedirs(folder)
     with open(os.path.join(folder, "crash-20261116-090000-77.json"), "w") as f:
         json.dump({"record": 1, "kind": "crash", "exit_code": 3221225477, "crash": {"module": "fakegame.exe"},
@@ -1347,13 +1347,18 @@ case("launcher-eldennet", LGAME + ["--dll", "{eldennetdll}", "--console"] + game
 
 # ---- EldenNet as a player has it (O269; proposal 0019): in the game's own folder, one program beside the game ----
 
-FORMER_SETTINGS = "schema = 2\n[setup]\ndone = true\n"
+PLAYERS_FILES = (("config/settings.toml", "schema = 2\n[setup]\ndone = true\n"),
+                 ("config/secrets.toml", "schema = 1\n"),
+                 ("overrides/notes.txt", "a note of the player's own"),
+                 ("recordings/one.txt", "an earlier session\n"),
+                 # Written by every launcher until O269: its word on the way to start is not the player's.
+                 ("config/launcher.toml", 'schema = 1\nappid_method = "file"\nnotices_seen = 1\n'))
 
 
-def as_installed(former=False, place="", program=True, then=None):
-    """A case's prepare: the package's form in a folder Game, with the fake game as eldenring.exe in it. `former`: the
-    player's files of a version before this one, in the Windows user's folder. `place`: the package's files lie in this
-    folder below Game (or, "..", beside it) instead."""
+def as_installed(place=""):
+    """A case's prepare: the package's form in a folder Game, with the fake game as eldenring.exe in it, and the player's
+    files of an earlier version in the Windows user's folder. `place`: the package's files lie in this folder below Game
+    (or, "..", beside it) instead."""
     def prepare(paths):
         game_dir = os.path.join(paths["case"], "Library", "Game")
         os.makedirs(game_dir)
@@ -1369,73 +1374,40 @@ def as_installed(former=False, place="", program=True, then=None):
         with open(os.path.join(paths["case"], "gal-leads.toml")) as f, \
                 open(os.path.join(ours, "gal", "leads.toml"), "w") as g:
             g.write(f.read())
-        old = os.path.join(paths["appdata"], "EldenNet")
-        if former:
-            for name, text in (("config/settings.toml", FORMER_SETTINGS),
-                               ("config/secrets.toml", "schema = 1\n"),
-                               ("config/launcher.toml", 'schema = 1\nappid_method = "file"\nnotices_seen = 1\n'),
-                               ("overrides/notes.txt", "a note of the player's own"),
-                               ("logs/eldennet.1.log", "an older session\n"),
-                               ("crashes/crash-20261220-101010-7.json", "{}\n"),
-                               ("recordings/one.txt", "an earlier session\n")):
-                path = os.path.join(old, *name.split("/"))
-                os.makedirs(os.path.dirname(path), exist_ok=True)
-                with open(path, "w") as f:
-                    f.write(text)
+        for name, text in PLAYERS_FILES:
+            path = os.path.join(paths["appdata"], "EldenNet", *name.split("/"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w") as f:
+                f.write(text)
         with_saves(paths)
-        paths.update(top=top, installed=os.path.join(top, "EldenNet.exe"), user=os.path.join(ours, "user"),
-                     gamedir=game_dir, before=files_under(paths["case"]))
-        if then is not None:
-            then(paths)
+        paths.update(top=top, installed=os.path.join(top, "EldenNet.exe"), gamedir=game_dir,
+                     before=files_under(paths["case"]))
     return prepare
 
 
-IGAME = ["--no-dialogs", "--yes", "--console", "--roaming", "{appdata}", "--no-steam-check"]
+IGAME = ["--no-dialogs", "--yes", "--console", "--appdata", "{appdata}", "--no-steam-check"]
 
 
-def nothing_outside(r):
-    """What a session leaves lies in the two folders, and the game's own files, its saves among them, are as they were."""
-    failures = []
-    ours = os.path.relpath(os.path.dirname(r.paths["user"]), r.paths["case"]).replace(os.sep, "/")
-    user = (ours + "/user/", ours + "/logs/")
+def check_installed(r):
+    """The game found beside the program, the player's files used where they are, and the game's folder, its saves and
+    everything else left as they were."""
+    failures = check_en_ready("world")(r)
+    own = os.path.relpath(os.path.join(r.paths["appdata"], "EldenNet"), r.paths["case"]).replace(os.sep, "/") + "/"
     after = files_under(r.paths["case"])
-    new = [n for n in after if n not in r.paths["before"] and not n.startswith(user)]
-    need(not [n for n in new if os.path.basename(n) != "status.txt"], "files outside the folder: %s" % new[:8], failures)
-    changed = [n for n, d in r.paths["before"].items() if n in after and after[n] != d and not n.startswith(user)]
-    need(not changed, "changed: %s" % changed[:8], failures)
+    new = [n for n in after if n not in r.paths["before"] and not n.startswith(own)]
+    need(not [n for n in new if os.path.basename(n) != "status.txt"], "files elsewhere: %s" % new[:8], failures)
+    changed = [n for n, d in r.paths["before"].items() if after.get(n) != d and n != own + "config/launcher.toml"]
+    need(not changed, "changed or gone: %s" % changed[:8], failures)
     top = sorted(os.listdir(r.paths["gamedir"]))
     need(top == ["EldenNet", "EldenNet.exe", "eldenring.exe", "regulation.bin"], "Game holds: %s" % top, failures)
-    return failures
-
-
-def check_installed(former):
-    def check(r):
-        first = r.runs[0]
-        failures = check_en_ready("world")(r)
-        user = r.paths["user"]
-        old = os.path.join(r.paths["appdata"], "EldenNet")
-        moved = [e.get("step") for e in first.events("LAUNCHER", "move") if e.get("step")]
-        need(moved == (["moved"] if former else []), "the move: %s" % moved, failures)
-        need(not r.events("LAUNCHER", "move"), "a second start moves files again", failures)
-        if former:
-            failures += any_line(first, "LAUNCHER", "move", private=1)
-            for name, text in (("config/settings.toml", FORMER_SETTINGS), ("overrides/notes.txt",
-                                                                          "a note of the player's own")):
-                path = os.path.join(user, *name.split("/"))
-                need(os.path.exists(path) and open(path).read() == text, "%s did not come along" % name, failures)
-            for name in ("logs/eldennet.1.log", "logs/crashes/crash-20261220-101010-7.json"):
-                need(os.path.exists(os.path.join(os.path.dirname(user), *name.split("/"))), "no EldenNet/%s" % name,
-                     failures)
-        need(not os.path.exists(os.path.join(user, "logs")), "logs among the player's own files", failures)
-        need(not os.path.exists(old), "the former folder is there", failures)
-        for name in ("logs/eldennet.log", "logs/launcher.log"):
-            need(os.path.exists(os.path.join(os.path.dirname(user), *name.split("/"))), "no EldenNet/%s" % name, failures)
-        need(len(os.listdir(os.path.join(user, "save-backups"))) == 2, "the saves were not copied", failures)
-        for run in r.runs:
-            failures += any_line(run, "LAUNCHER", "appid", method="env")
-            failures += any_line(run, "LAUNCHER", "started", ok=1, inject=1, eldennet=1)
-        return failures + nothing_outside(r) + no_appid_file(r)
-    return check
+    for name in ("logs/eldennet.log", "logs/launcher.log"):
+        need(own + name in after, "no %s" % name, failures)
+    need(len(os.listdir(os.path.join(r.paths["appdata"], "EldenNet", "save-backups"))) == 2, "the saves were not copied",
+         failures)
+    for run in r.runs:
+        failures += any_line(run, "LAUNCHER", "appid", method="env")
+        failures += any_line(run, "LAUNCHER", "started", ok=1, inject=1, eldennet=1)
+    return failures + no_appid_file(r)
 
 
 def check_refused(code, **line):
@@ -1451,30 +1423,16 @@ def check_refused(code, **line):
     return check
 
 
-def user_is_a_file(paths):
-    with open(paths["user"], "w") as f:
-        f.write("in the way")
-    paths["before"] = files_under(paths["case"])
-
-
 case("launcher-installed", IGAME + game(frames=600), program="{installed}", needs=EN_NEEDS, toolchains=("clang-cl",),
-     timeout=240, prepare=as_installed(), again=[IGAME + game(frames=600)], check=check_installed(False),
-     what="EldenNet in the game's own folder, twice: the game found beside it, everything of the player's in "
-          "EldenNet/user, the logs in EldenNet/logs, and nothing written anywhere else")
-case("launcher-installed-former", IGAME + game(frames=600), program="{installed}", needs=EN_NEEDS,
-     toolchains=("clang-cl",), timeout=240, prepare=as_installed(former=True), again=[IGAME + game(frames=600)],
-     check=check_installed(True),
-     what="the first start after an earlier version: the player's files moved from the Windows user's folder, checked, "
-          "the old folder gone, the old default of a start with a file gone with it; the second start asks nothing")
+     timeout=240, prepare=as_installed(), again=[IGAME + game(frames=600)], check=check_installed,
+     what="EldenNet in the game's own folder, twice: the game found beside it, the player's files of an earlier version "
+          "used where they are, and nothing written into the game's folder")
 case("launcher-installed-beside", IGAME, program="{installed}", needs=EN_NEEDS, toolchains=("clang-cl",), exit=25,
-     prepare=as_installed(former=True, place=".."), check=check_refused("E15", game=0, one_up=0),
-     what="EldenNet.exe one folder too high, above the game's: refused with E15, and nothing moved or written")
+     prepare=as_installed(place=".."), check=check_refused("E15", game=0, one_up=0),
+     what="EldenNet.exe one folder too high, above the game's: refused with E15, and nothing written")
 case("launcher-installed-deep", IGAME, program="{installed}", needs=EN_NEEDS, toolchains=("clang-cl",), exit=25,
-     prepare=as_installed(former=True, place="EldenNet-0.1.0"), check=check_refused("E15", game=0, one_up=1),
+     prepare=as_installed(place="EldenNet-0.1.0"), check=check_refused("E15", game=0, one_up=1),
      what="a download unpacked into a folder of its own in the game's: refused, one level too deep, nothing written")
-case("launcher-installed-closed", IGAME, program="{installed}", needs=EN_NEEDS, toolchains=("clang-cl",), exit=26,
-     prepare=as_installed(then=user_is_a_file), check=check_refused("E16", writable=0),
-     what="a folder EldenNet can't write to: E16 before the game starts")
 
 
 def chr_sets_confirmed(gal):
@@ -9931,7 +9889,7 @@ case("launcher-package-spikes-other-graceui",
 # run's options exactly as its .cmd file holds them (checked against the file) and the tests' own (no dialogs, the
 # case's %APPDATA%, the fake game, no Steam check, the tasks' pace, and two runs where the file asks for twenty or
 # five). Then the package's own eldennet-engine.exe runs spike-report as the .cmd file's next line does, over the case's
-# folder in place of the package's `user` (and --need 2 for the two runs), and its report must lint and say what the run
+# %APPDATA% in place of the owner's (and --need 2 for the two runs), and its report must lint and say what the run
 # allows: S0-A's table checked, S0-B and S0-C waiting for the layout, S0-D's forced faults caught, every crash recorded.
 PKG_S0_RUNS = {
     "S0A-early": ("s0a", "s0a", ["--console", "--spike", "s0a", "--runs", "20", "--inject-at", "suspended"]),
@@ -9943,8 +9901,8 @@ PKG_S0_RUNS = {
     "S0D-veh": ("s0d", "s0d", ["--console", "--spike", "s0d", "--also", "vehprobe.dll"]),
     "S0D-crash": ("s0d-crash", "s0d", ["--console", "--spike", "s0d-crash", "--runs", "5"]),
 }
-PKG_S0_REPORT = ("eldennet-engine.exe spike-report %s --spikes user\\spikes --recordings user\\recordings "
-                 "--out user\\spikes\\report-%s.json")
+PKG_S0_REPORT = ('eldennet-engine.exe spike-report %s --spikes "%%APPDATA%%\\EldenNet\\spikes" --recordings '
+                 '"%%APPDATA%%\\EldenNet\\recordings" --out "%%APPDATA%%\\EldenNet\\spikes\\report-%s.json"')
 
 
 def install_s0_package(drop):
@@ -9989,7 +9947,7 @@ def check_s0_pkg(run, missing):
             failures += any_line(r, "VEHPROBE", "installed", mode="pass")
             seen = [e for e in r.events("VEHPROBE", "saw") if e.get("code") == "0xC0000005"]
             need(len(seen) >= 20, "vehprobe saw %d of the trial's faults" % len(seen), failures)
-        # The .cmd file's next line, with the package's own engine, over the case's own folder in place of `user`.
+        # The .cmd file's next line, with the package's own engine, over the case's %APPDATA%.
         en = os.path.join(r.paths["appdata"], "EldenNet")
         out = os.path.join(en, "spikes", "report-%s.json" % report_spike)
         argv = [os.path.join(r.paths["pkgdir"], "eldennet-engine.exe"), "spike-report", report_spike, "--spikes",
@@ -15671,12 +15629,11 @@ def cmd_run(args, rerun=False):
             with open(paths["status"], encoding="utf-8", errors="replace") as f:
                 status_text = f.read()
         if "case" in paths:  # a watcher started by the case writes its lines to its log only
-            logs = os.path.join(os.path.dirname(paths["user"]) if "user" in paths else
-                                os.path.join(paths["appdata"], "EldenNet"), "logs")
+            log = os.path.join(paths["appdata"], "EldenNet", "logs", "launcher.log")
             if c.settle:
-                status_text += read_from(os.path.join(logs, "launcher.log"))
+                status_text += read_from(log)
             # eldennet.dll's (part 6)
-            status_text += read_from(os.path.join(logs, "eldennet.log"))
+            status_text += read_from(os.path.join(paths["appdata"], "EldenNet", "logs", "eldennet.log"))
         r_n = Result(code_n, out_n, err_n, killed_n, status_text)
         r_n.during = during
         r_n.truth = truth

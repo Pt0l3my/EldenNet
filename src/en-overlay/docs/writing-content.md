@@ -6,8 +6,8 @@ page gives the file names, keys and limits this version reads. Its examples are 
 
 ## Where your files go
 
-Your files go in the overrides folder, `EldenNet\user\overrides` in the game's folder. Make it if it is not there.
-Inside it, a file takes the same path as EldenNet's own file of the same kind:
+Your files go in the overrides folder, `%APPDATA%\EldenNet\overrides`. Make it if it is not there. Inside it, a file
+takes the same path as EldenNet's own file of the same kind:
 
 - a file of yours replaces EldenNet's file of the same path whole: nothing of EldenNet's version is kept, so a
   replacement must be complete;

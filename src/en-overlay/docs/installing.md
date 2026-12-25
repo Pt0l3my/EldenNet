@@ -8,7 +8,7 @@ GraceUI, the menu and on-screen layer it draws through.
 One program and two folders, which all go into the game's own folder:
 
 - `EldenNet.exe`: the launcher, which starts the game offline and loads EldenNet into it.
-- The `EldenNet` folder: everything else of EldenNet's, and later your own settings and memories.
+- The `EldenNet` folder: everything else of EldenNet's.
 - The `GraceUI` folder: the GraceUI release this version of EldenNet was built with.
 
 In the `EldenNet` folder:
@@ -25,24 +25,23 @@ In the `EldenNet` folder:
    game, choose Manage, then Browse local files, and open its `Game` folder.
 2. Unpack the download into it, so that `EldenNet.exe` and the folders `EldenNet` and `GraceUI` lie beside
    `eldenring.exe`.
-3. That is all. EldenNet keeps your settings, keys, memories and save backups in `<game folder>\EldenNet\user`, and its
-   logs in `<game folder>\EldenNet\logs`. It makes both the first time it runs, and puts nothing anywhere else.
+3. That is all. EldenNet keeps your settings, keys, memories, logs and save backups in `%APPDATA%\EldenNet`, which it
+   makes itself the first time it runs. They stay there when you update EldenNet or remove the game.
 
 If the launcher says that it isn't in the game's folder, it names the right one. Windows' own **Extract all** often
 makes a folder named like the download: move what is in it one level up.
 
 ### Coming from an earlier version
 
-Versions before 0.1.0-prealpha.12 kept your files in `%APPDATA%\EldenNet`. At the first start, the launcher asks whether
-to move them. It copies them, checks each one, and removes the old folder only once all of them are in place. If
-something goes wrong, the old folder stays as it was. You can delete the folder you had unpacked EldenNet into.
+Versions before 0.1.0-prealpha.12 were unpacked into a folder of your own. Your settings and memories are not in that
+folder, and EldenNet finds them again by itself, so you can delete it.
 
 ## Starting the game
 
 Run `EldenNet.exe`. Steam must be running, and the game must not be. The launcher has no window of its own: it
 asks its questions and reports problems in small dialogs. In order, it:
 
-1. checks that it lies in the game's folder and may write into its own;
+1. checks that it lies in the game's folder;
 2. shows its notices the first time (tick **Don't show again** once you have read them);
 3. checks that it knows the game's build, and asks before it goes on if it does not;
 4. checks that Steam runs, that Easy Anti-Cheat and the game do not, and that `eldennet.dll` is EldenNet's;
@@ -92,15 +91,14 @@ EldenNet needs no loader, but you may load `eldennet.dll` from one you already u
 - start the game offline without Easy Anti-Cheat yourself: with anti-cheat running, EldenNet stays inactive;
 - unpack the whole download into `<game folder>` as above, and have your loader load `EldenNet\eldennet.dll` from there:
   EldenNet starts `EldenNet.exe` as its crash watcher, and reads the `gal` folder beside itself;
-- back up your saves yourself before you play, with `EldenNet.exe --backup-only`;
-- coming from an earlier version, start the game once with `EldenNet.exe`, which moves your files.
+- back up your saves yourself before you play, with `EldenNet.exe --backup-only`.
 
 System › Status › Compatibility then reads "Started by another loader; EldenNet started its crash watch itself".
 
 ## Updating EldenNet
 
 Close the game, then unpack the new download into `<game folder>`, replacing the files there. Your settings, keys,
-memories, notes, overrides and backups are in `EldenNet\user`, which no download holds, so they stay as they are.
+memories, notes, overrides and backups are in `%APPDATA%\EldenNet`, which no download holds, so they stay as they are.
 
 When the game is patched, EldenNet may not know the new build yet. The launcher asks before it starts the game, and
 EldenNet then stays inactive until an update adds that build. The game itself runs as usual. Such an update may be new
@@ -129,13 +127,12 @@ browser.
 ## Removing EldenNet
 
 1. Close the game.
-2. `EldenNet\user` in `<game folder>` holds your settings, keys, memories, notes and save backups. Copy out what you
-   want to keep.
-3. Delete `EldenNet.exe` and the `EldenNet` folder from `<game folder>`, and the `GraceUI` folder unless another mod
+2. Delete `EldenNet.exe` and the `EldenNet` folder from `<game folder>`, and the `GraceUI` folder unless another mod
    uses it.
+3. `%APPDATA%\EldenNet` holds your settings, keys, memories, notes, logs, crash records and save backups. Copy out any
+   save backup you want to keep, then delete it too to remove everything.
 
-> **Note.** Whoever deletes the game's folder deletes `EldenNet\user` with it, memories and save backups too. Steam
-> leaves files that are not its own when it removes or repairs a game, but keep a copy of that folder all the same.
+> **Note.** Removing the game leaves `%APPDATA%\EldenNet` as it is: whoever installs it again goes on where they were.
 
 ## See also
 

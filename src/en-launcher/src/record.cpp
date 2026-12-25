@@ -4,8 +4,6 @@
 #include <algorithm>
 #include <cstdio>
 
-#include "en/launcher/place.hpp"
-
 namespace en::launcher {
 
 namespace w = proto::watch;
@@ -155,13 +153,13 @@ std::optional<std::string> explanation(const nlohmann::json& record) {
     std::string text = "The game stopped with an error during the last session (" + hex32(code) +
                        (where.empty() ? std::string{} : ", in " + where) + ").";
     text +=
-        " The launcher kept a short record of it in " + in_logs("crashes") + ": numbers and module names only, "
+        " The launcher kept a short record of it in %APPDATA%\\EldenNet\\crashes: numbers and module names only, "
         "no save, chat or key. Include it if you report the problem.";
     return text;
   }
   if (kind == "exit") {
     return "The game ended with exit code " + std::to_string(code) +
-           " during the last session. The launcher kept a short record of it in " + in_logs("crashes") + ".";
+           " during the last session. The launcher kept a short record of it in %APPDATA%\\EldenNet\\crashes.";
   }
   return std::nullopt;
 }
