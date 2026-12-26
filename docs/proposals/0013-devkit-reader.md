@@ -4,8 +4,10 @@
 The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2); the first
 version (§12) ran there too, and the second run confirmed the rest of it (§12.3). §13 is agreed by Engine (K440), and the
 reader's side of it is built. §14 is built (Engine's go-ahead: K452) and ran on the owner's PC (§14.7), and so did §15
-(§15.5), §16 (§16.7) and §17 (§17.6). Of §18, agreed by Engine (K655), the reader's side is built (§18.8).
-§19, answered by Engine (K688), is built later; nothing of it is built yet.**
+(§15.5), §16 (§16.7) and §17 (§17.6). §18, icons, is built with its page (§18.8, §18.9), and so is §19, characters' models,
+in the game's own colours (§19.7, §19.8); both wait for a first look at the real game's. Of §20 the reader follows the
+game's own talk as it goes on (§20.13, §20.14). §21, voices, is in use since prealpha.12 (§21.7 to §21.10). §22 is built as
+far as it was worth having (§22.5), and §23 waits on `test/own-words` for the package after prealpha.14.**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
 and of §12 are confirmed.
