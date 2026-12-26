@@ -1998,6 +1998,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1989 | 2026-12-26 | The guide at the graces and eight great foes had no voice: one file of talks was never read, and a foe known by its bar has no body | FACT for the reader's list and for the index, LIKELY for each great foe's rows until a player's log names them voiced | `#eldennet` `#devkit` `#voices` |
 | 1990 | 2026-12-26 | The dashboard's program ends with the launcher: a thing without a window must not outlive every window | DECIDED by the owner, FACT for the code | `#eldennet` `#launcher` `#dashboard` |
 | 1991 | 2026-12-26 | A reply was lost beside an announcer: a line called out from afar holds no answer any more | FACT for the code and the log, LIKELY that the announcer's call was what held it (the picture shows his subtitle) | `#eldennet` `#conversation` `#playtest` |
+| 1992 | 2026-12-26 | A bare word such as "castle" belongs to the land that was written first | FACT | `#library` `#talk` |
+| 1993 | 2026-12-26 | A lookup that writes to a shared table changes what others read from it | FACT | `#library` `#method` |
+| 1994 | 2026-12-26 | Search words hold a creature's name, and a player who has just met it doesn't know the name | METHOD | `#library` `#talk` |
+| 1995 | 2026-12-26 | Count the wrong finds, not only the right ones | METHOD | `#library` `#talk` |
+| 1996 | 2026-12-26 | Draw a test's turns from those that a change touches | METHOD | `#method` |
 
 ## Entries
 
@@ -28199,3 +28204,52 @@ WHY§1491
   whose line keeps the talk key. The words stand over the speaker's head, so the two don't cover each other; with
   Floating Text off they may.
 - **Left as it was:** what an NPC says of their own accord still gives way to any line of the game's within 20 m.
+
+### 1992. A bare word such as "castle" belongs to the land that was written first
+
+`2026-12-26` · FACT · `#library` `#talk` · refs: B140, unit_select.cpp
+
+- The first lands' places answer to one plain word ("castle", "storm", "soldiers"), because nothing else stood in the
+  library when they were written. In a later land the same question then gave the first land's line, and the right
+  line, though it was there, stayed away. A check that counts "a line was found" doesn't see it: of 139 talks in the
+  later lands, 37 held another land's place and 27 a place of the land at hand. Count whether the line is of the right
+  place.
+
+### 1993. A lookup that writes to a shared table changes what others read from it
+
+`2026-12-26` · FACT · `#library` `#method` · refs: B140, unit_select.cpp
+
+- The pick keeps the search words it has matched, and reads from the same table whether the question names a thing.
+  When the rule for the land at hand looked its own words up there, a smith asked "Did you ever have knights of your
+  own?" lost his notes on himself, since "knights" was now a thing named. The counts by land didn't show it; reading
+  every turn that had lost a line did. The rule keeps a table of its own.
+
+### 1994. Search words hold a creature's name, and a player who has just met it doesn't know the name
+
+`2026-12-26` · METHOD · `#library` `#talk` · refs: B141
+
+- A player asks after "the dolls that fight with many arms", not after a puppet. Of 34 questions by looks alone, 12
+  reached nobody with the creature's own line. Words for looks, movement and deeds mended 11 of them. That count is
+  flattering, since I had written the questions too. Sixty-six came from a reader who had my short description of each
+  creature: 37 found it before, 51 after. That is still flattering, since questions and words came from the same
+  descriptions. Sixty-six from a reader who had the names alone: 34 before, 46 after. Give a question writer nothing
+  of one's own, not even what the thing looks like.
+
+### 1995. Count the wrong finds, not only the right ones
+
+`2026-12-26` · METHOD · `#library` `#talk` · refs: B142, unit_select.cpp
+
+- Words for how people look let a question find somebody it describes and doesn't name. Four counts in a row showed
+  only gains, because each asked "does the right line come?". Fifty changed turns drawn by lot for a test pack, and
+  read, showed the other half: in 28 of them only a line on somebody else had come. Counted over 4,107 turns, the
+  right line had come newly to 432 and only a wrong one to 309. With a stricter bar it was 310 and 46. A look is an
+  everyday word and fits many people, so it needs a higher bar than a word of the text. A line on the wrong person is
+  worse than none.
+
+### 1996. Draw a test's turns from those that a change touches
+
+`2026-12-26` · METHOD · `#method` · refs: B142, V70
+
+- Fifty questions drawn from the whole set would have compared a prompt with itself in 39 cases. Drawn by lot from the
+  turns whose prompt the change alters, all of them tell something, the bad ones too, and nobody has chosen among
+  them.
