@@ -3467,7 +3467,7 @@
       "id": "voice.samples",
       "category": "voice",
       "name": "Voice samples",
-      "description": "The recordings your own game holds of each character, and the one their voice is made from.",
+      "description": "The voice each character has: a recording of your own game, or a file you add.",
       "help": {
         "purpose": "See and hear what your game holds of each character's voice, choose what their answers are made from, and give them, or yourself, a voice of your own.",
         "steps": [
