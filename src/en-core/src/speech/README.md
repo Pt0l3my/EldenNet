@@ -32,7 +32,8 @@ const en::core::SpeechPager pager;
 - **Flow**: `IntentOnly` after a trailer (keep reading for `intent()`, no sentence follows), `Stop` after a run-on or
   the cap (cancel). Feeds after `Stop` are ignored.
 - **The Recall line** (O181, step 1): a reply's first line beginning `Recall:` is dropped to its line break, and
-  nothing after it is given out until the break comes. `recall_line()` gives its text once the break came (`closed`)
+  nothing after it is given out until the break comes. When the label stands before the answer as well, right after that
+  line, the label alone goes and the answer is speech (e590). `recall_line()` gives its text once the break came (`closed`)
   or the stream ended inside it (not closed, and no sentence follows): for the reply's trace alone, never shown or
   stored. A closed line with no sentence after it is a hard hit of the first sentence for the conversation (regenerate
   once with no reminder, then deflect); one never closed is a reply with no sentence, the provider's path.

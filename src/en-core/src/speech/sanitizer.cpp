@@ -160,7 +160,7 @@ class Analyser {
   // The reply's first line, when it begins (after white space, '*' and '_') with "Recall" in any case, '*' or '_'
   // again and a colon, is dropped to its line break: never shown or stored, its text after the colon kept for the
   // trace. Until the break comes nothing after it is known, so nothing goes on; a stream that ends inside it is all
-  // Recall line. "Recall:" anywhere else is speech.
+  // Recall line. "Recall:" anywhere else is speech, save right after that line (`labelled`).
   std::vector<Cp> recall(std::vector<Cp> c) {
     const std::size_t n = c.size();
     std::vector<Cp> none;
@@ -191,6 +191,33 @@ class Analyser {
     found_.push_back({Removed::RecallLine, c[0].at, bytes_of(std::span(c).subspan(0, end))});
     out_.recall = RecallLine{recall_text(std::span(c).subspan(colon + 1, brk - colon - 1)), brk < n};
     c.erase(c.begin(), c.begin() + static_cast<std::ptrdiff_t>(end));
+    return labelled(std::move(c));
+  }
+
+  static bool blank_or_mark(char32_t c) {
+    return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '*' || c == '_';
+  }
+
+  // After the Recall line a model may put the label before the answer too (e590; 5 of some 7,500 replies, each of them
+  // the answer itself). That label alone goes, and what follows is speech and begins as a sentence does.
+  std::vector<Cp> labelled(std::vector<Cp> c) {
+    const std::size_t n = c.size();
+    std::vector<Cp> none;
+    std::size_t k = 0;
+    while (k < n && blank_or_mark(c[k].cp)) ++k;
+    const Match m = match_ci(c, k, "recall");
+    if (m == Match::No) return c;
+    if (m == Match::Short) return open_ ? stop(none) : std::move(c);
+    k += 6;
+    while (k < n && (c[k].cp == '*' || c[k].cp == '_')) ++k;
+    if (k >= n) return open_ ? stop(none) : std::move(c);
+    if (c[k].cp != ':') return c;
+    ++k;
+    while (k < n && blank_or_mark(c[k].cp)) ++k;
+    if (k >= n && open_) return stop(none);
+    found_.push_back({Removed::RecallLine, c[0].at, bytes_of(std::span(c).subspan(0, k))});
+    c.erase(c.begin(), c.begin() + static_cast<std::ptrdiff_t>(k));
+    if (!c.empty() && c[0].cp >= 'a' && c[0].cp <= 'z') c[0].cp -= 'a' - 'A';
     return c;
   }
 
