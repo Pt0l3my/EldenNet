@@ -239,7 +239,7 @@ TEST_CASE("a zip file's names stay below its folder, and Windows can have them")
     CHECK(zip::plain_name(name));
   }
   for (const char* name : {"", "/a", "a/", "a//b", "../a", "a/../b", "a/..", ".", "a/.", "a.", "a /b", "x:y", "a\\b", "nul",
-                           "a/CON.txt", "Com1", "lpt9.log", "a?b", "a\x01", "a\xC3\xA9", "a|b"}) {
+                           "nul .txt", "a/CON.txt", "Com1", "lpt9.log", "a?b", "a\x01", "a\xC3\xA9", "a|b"}) {
     CAPTURE(name);
     CHECK_FALSE(zip::plain_name(name));
     CHECK(fault_of(dir, zip_of({{name, "text"}})) == (std::string_view(name) == "a/" ? Fault::Damaged : Fault::Names));

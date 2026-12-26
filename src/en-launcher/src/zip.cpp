@@ -70,7 +70,8 @@ std::string lower(std::string_view s) {
 }
 
 bool device(std::string_view part) {
-  const std::string stem = lower(part.substr(0, part.find('.')));
+  std::string stem = lower(part.substr(0, part.find('.')));
+  while (stem.ends_with(' ')) stem.pop_back();  // "nul .txt" is the device to an older Windows
   static constexpr auto kNames = std::to_array<std::string_view>({"con", "prn", "aux", "nul", "conin$", "conout$"});
   if (std::find(kNames.begin(), kNames.end(), stem) != kNames.end()) return true;
   return stem.size() == 4 && (stem.starts_with("com") || stem.starts_with("lpt")) && stem[3] >= '0' && stem[3] <= '9';

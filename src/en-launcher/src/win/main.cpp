@@ -1217,6 +1217,16 @@ class Updating {
       return stay("no_download", "This EldenNet.exe has no download around it to replace. Unpack the file into a folder "
                                  "of its own, and start the EldenNet.exe in it.");
     }
+    if (!is_ours(home_ / kProgramFile)) {  // renamed: the new one would find nothing to take the place of
+      return stay("renamed", "This program isn't called EldenNet.exe any more. Close it, give it that name again, then "
+                             "start it and give the file once more.");
+    }
+    if (!fs::exists(given_->top / kProgramFile, ec)) {  // another window of this program has cleared the folder away
+      given_.reset();
+      w_.change([](home::Look& l) { l.updates.go.clear(); });
+      return stay("gone", "What was unpacked from the file is gone: another window of EldenNet may have cleared it away. "
+                          "Give the file once more.");
+    }
     const auto processes = list_processes();
     for (const CopyFacts& f : copies.all()) {
       if (!running(processes, narrow(f.exe.filename().wstring()))) continue;

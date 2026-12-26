@@ -247,7 +247,9 @@ std::string text(const Given& g, std::string_view running, const std::vector<Rel
       return "The file couldn't be unpacked beside EldenNet.exe. Check that there is room on the disk and that the "
              "folder can be written, then try again.";
   }
-  if (list == nullptr) return out;
+  if (list == nullptr) {
+    return out + " To see whether it is the file published on GitHub, press Look for a new version.";
+  }
   const bool published = std::any_of(list->begin(), list->end(), [&](const Release& r) {
     return std::find(r.sums.begin(), r.sums.end(), g.sha256) != r.sums.end();
   });

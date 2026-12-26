@@ -130,7 +130,9 @@ TEST_CASE("a file the player gave: newer, the same, older") {
   CHECK(g.top == pc.home / "EldenNet.update" / "EldenNet");
   CHECK(read_file(g.top / "EldenNet" / "gal" / "builds.toml") == "builds of 0.3.0");
   CHECK(read_file(pc.home / "EldenNet.exe") == "0.2.0 program");  // nothing of the one that runs is touched
-  CHECK(update::text(g, "0.2.0", nullptr) == "EldenNet 0.3.0, newer than yours.");
+  CHECK(update::text(g, "0.2.0", nullptr) ==
+        "EldenNet 0.3.0, newer than yours. To see whether it is the file published on GitHub, press Look for a new "
+        "version.");
   // What it is to GitHub is said only with GitHub's list at hand.
   std::vector<update::Release> list{{.version = "0.3.0", .day = {}, .test = false, .sums = {g.sha256}, .tag = "v0.3.0"}};
   CHECK(update::text(g, "0.2.0", &list).ends_with("It is the file published on GitHub."));
