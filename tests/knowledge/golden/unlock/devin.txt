@@ -107,7 +107,7 @@ known topic fact s0 text lore.customs.war.arenas
 known topic fact s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
 known topic fact s0 text lore.figures.golden_lineage.marika
-    Marika is the name of the queen who bore the Elden Ring.
+    The Elden Ring had a queen for its bearer, and her name is Marika.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
     The children of Marika's house, and their line, are called demigods.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
@@ -128,7 +128,7 @@ known topic fact s0 text lore.history.shattering.war#wake
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic fact s0 text lore.history.shattering.war#queen
-    Of Marika, the queen whose Ring it was, folk say only that she is gone.
+    Ask anybody after Marika, who was queen and held the Ring, and all they say is that she is gone.
 known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame an enemy from outside the land.
 known topic fact s0 text lore.history.shattering.war#since_the_war
@@ -221,10 +221,11 @@ known topic fact s0 text lore.powers.golden_order.order#school
     A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
     single source, and that nothing is without its cause.
 known topic fact s0 text lore.powers.grace.tarnished
-    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+    Long ago some were sent away from here. The Tarnished are of their blood, strangers from abroad who have returned of
+    late.
 known topic fact s0 text lore.powers.grace.tarnished#claim
-    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
-    never heard of again.
+    Something that no one else can see calls each Tarnished here, to win the Elden Ring and rule as lord. Few are ever
+    heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
 known topic fact s0 text lore.powers.grace.tarnished#hunters
@@ -241,13 +242,13 @@ known topic fact s0 text lore.powers.grace.road
     The Tarnished say that grace shows them their road: from each place of rest, rays of gold lean the way they are
     meant to go.
 known topic fact s0 v0 lore.powers.grace.road#on
-    From Limgrave the rays are said to lead a newcomer north, by the Stormgate, to Stormveil Castle, whose lord holds a
-    Great Rune.
+    Newcomers are said to see the rays lean north from Limgrave, through the Stormgate and up to Stormveil Castle. Its
+    lord holds a Great Rune.
 known topic fact s0 text lore.powers.grace.road#how
     Whoever would be Elden Lord must win two Great Runes at the least from the demigods who hold them, and bring them to
     the Erdtree.
 known topic fact s0 text lore.powers.ring_and_runes.ring
-    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+    What held the world in order was the Elden Ring, borne by the queen. Now it is in pieces.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
     The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
     Ring was broken.
@@ -565,7 +566,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic rumour s1 v1 lore.powers.grace.road#on
++ known topic rumour s1 v2 lore.powers.grace.road#on
     With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
@@ -588,7 +589,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
@@ -635,7 +636,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
@@ -670,7 +671,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
@@ -698,7 +699,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
@@ -727,7 +728,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
@@ -773,7 +774,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
@@ -802,7 +803,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
@@ -847,7 +848,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
@@ -865,9 +866,12 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 
 == devin @ lake_no_rune
 = as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
 + known topic fact s1 text lore.places.liurnia.rays
-    Stormveil Castle lies behind, to the south. In the lake country the rays are said to lean on to the Academy of Raya
-    Lucaria, whose queen holds a Great Rune.
+    Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
+    Raya Lucaria, whose queen holds a Great Rune.
++ known topic fact s1 v1 lore.powers.grace.road#on
+    Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake.
 
 == devin @ late_on
 = as @ fresh
@@ -884,7 +888,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks
     Godrick's Great Rune is woken in the Divine Tower of Limgrave, east of Stormveil Castle.
@@ -918,7 +922,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -933,7 +937,7 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#godricks

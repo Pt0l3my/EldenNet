@@ -116,6 +116,7 @@ seeks = ["See this Tarnished come to her mistress's house"]
 
 [[stages]]
 id = "on_plateau"
+summary = "A timid, kind girl who means to bring a passing Tarnished to the Volcano Manor."   # B125: for whom a line is
 when = "passed('rya.on_plateau')" # read in the scripts (en-0076; tracks.md §14)
 at = "altus"
 road = "You wait on the Altus Plateau, ready to carry this Tarnished to the Volcano Manor if they will come."

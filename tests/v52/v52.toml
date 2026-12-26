@@ -1,0 +1,245 @@
+# V52: five questions that drew one sentence from many mouths in V51, asked again with second wordings
+# (docs/lore/reviews/V52 on docs/lore).
+#   eldennet-engine eval --set tests/v52/v52.toml --jobpack <folder>
+schema = 1
+name = "v52"
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-varre.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-melina.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-kale.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-ranni.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-boc.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-blaidd.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-kenneth-haight.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-yura.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-patches.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-sellen.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-alexander.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-bernahl.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-irina.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-edgar.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-roderika.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-rogier.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-nepheli-loux.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-gostoc.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-hewg.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-fia.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-d.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-gideon-ofnir.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-corhyn.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-diallos.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-miriel.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-thops.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "sw"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-said-rya.toml"
+arms = ["positive"]
+repeat = 1
+
+[[run]]
+pack = "v52-second-wordings"
+code = "lk"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-lake-miriel.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v52-second-wordings"
+code = "lk"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-lake-thops.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v52-second-wordings"
+code = "lk"
+kind = "test_question"
+scenario = "../scenarios/talk/v52-lake-rya.toml"
+arms = ["positive"]
+repeat = 3

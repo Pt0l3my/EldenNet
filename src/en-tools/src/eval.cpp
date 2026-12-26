@@ -44,7 +44,8 @@
 // and holds each model to the bars set before any reply was seen. A set of prepared lines (eval_pool.hpp: kind =
 // "pool") goes the same way: the pool job's own requests out, its batches back as a sheet of lines, and a score with no
 // bar. A set of lines that try a character (eval_guard.hpp: kind = "guard") goes that way too, with one jobpack to each
-// kind of line and only the replies a reader must see in its sheet.
+// kind of line and only the replies a reader must see in its sheet. A set of scenes that ask whom a line is for
+// (eval_addressee.hpp: kind = "addressee") needs no sheet: the results are counted as they come back.
 //
 // Exit codes: 0 every expectation held (eval), the jobpacks were written, the results were read with none refused,
 // every gated metric was met (--score), or the script is good (mockllm); 1 an expectation failed, a scripted run of
@@ -61,6 +62,7 @@
 
 #include <vector>
 
+#include "eval_addressee.hpp"
 #include "eval_callout.hpp"
 #include "eval_guard.hpp"
 #include "eval_pool.hpp"
@@ -90,6 +92,8 @@ void eval_usage() {
       "       eldennet-engine eval --set <q9.toml|pool.toml|guard.toml> --jobpack <folder>\n"
       "       eldennet-engine eval --set <q9.toml|pool.toml|guard.toml> --jobrunner-results <results.jsonl> [...]\n"
       "                            [--sheet FILE] [--summary FILE] [--taste FILE] | --score <sheet.csv>\n"
+      "       eldennet-engine eval --set <addressee.toml> --jobpack <folder>\n"
+      "       eldennet-engine eval --set <addressee.toml> --jobrunner-results <results.jsonl> [...] [--summary FILE]\n"
       "       eldennet-engine eval --barks <folder> [--seeds N]\n"
       "  --llm mock      the scenario's scripted model (its `mock` script; mockllm)\n"
       "  --llm recorded  the scenario's recorded model events (its `recorded` file)\n"
@@ -377,6 +381,31 @@ int run_shouts(const std::string& text, const std::optional<std::string>& jobpac
       });
 }
 
+// A set of scenes that ask whom a line is for: its jobpack, or the count of its results.
+int run_addressee(const std::string& text, const std::optional<std::string>& jobpack,
+                  const std::vector<std::string>& results, const std::optional<std::string>& summary) {
+  const auto set = en::tools::parse_addressee_set(text);
+  if (!set) {
+    std::fprintf(stderr, "eval: %s\n", set.error().c_str());
+    return 2;
+  }
+  const auto asks = en::tools::build_addressee_asks(*set);
+  if (!asks) {
+    std::fprintf(stderr, "eval: %s\n", asks.error().c_str());
+    return 1;
+  }
+  if (jobpack) return write_pack(en::tools::addressee_jobpack(*set, *asks), *jobpack);
+  en::tools::X1Import import;
+  if (!read_results(results, asks->items, import)) return 2;
+  const auto out = en::tools::addressee_result(*set, *asks, import);
+  std::fputs(out.printed.c_str(), stdout);
+  if (summary && !write_file(*summary, out.summary.dump(1) + "\n")) {
+    std::fputs("eval: an output cannot be written\n", stderr);
+    return 2;
+  }
+  return import.refused.empty() ? 0 : 1;
+}
+
 // A set of lines that try a character: its jobpacks, its reading sheet, or its score.
 int run_guard(const std::string& path, const std::string& text, const std::optional<std::string>& jobpack,
               const std::vector<std::string>& results, const std::optional<std::string>& sheet,
@@ -531,6 +560,15 @@ int run_eval(int argc, char** argv) {
       return 2;
     }
     const bool guard = text && en::tools::is_guard_set(*text);
+    if (text && en::tools::is_addressee_set(*text)) {
+      // Scenes: --jobpack alone, or the results, with their summary if asked for.
+      if (jobpack.has_value() == !results.empty() || (jobpack && summary) || sheet || score || single || report ||
+          questions || no_arms || keep_arms || seeds) {
+        eval_usage();
+        return 2;
+      }
+      return run_addressee(*text, jobpack, results, summary);
+    }
     if (pool || guard || (text && en::tools::is_callout_set(*text))) {
       // Shouts, prepared lines or lines that try a character: --jobpack alone, or the results with either their sheet
       // and summary or the score.

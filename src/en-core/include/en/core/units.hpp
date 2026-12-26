@@ -7,7 +7,7 @@
 //
 // - **The library** (0006 §3). An entry's id is its reference, `lore.<category>.<subcategory>.<slug>`, and agrees with
 //   its file; a part is `<id>#<part>`. The eight categories are closed (O174), and a place's subcategory is a region
-//   key. An entry's own `text` is its first part, `base`. A part holds one text, or up to four versions, of which the
+//   key. An entry's own `text` is its first part, `base`. A part holds one text, or up to five versions, of which the
 //   last in file order whose criteria hold is the one given (O172); with none holding the part is silent.
 // - **A personal file** (0006 §4). Segments of three kinds: `known` (block 7: its own text and parts, and links to
 //   library entries or parts), `self` (block 3: later truths of its own) and `news` (block 5b, through known(P): its
@@ -44,7 +44,7 @@ inline constexpr std::string_view kBookThemesFile = "encyclopedia/themes.toml";
 inline constexpr std::size_t kNpcKnowledgeMaxBytes = 16 * 1024;  // 0006 §4.1
 inline constexpr std::size_t kSegmentsMax = 48;
 inline constexpr std::size_t kPartsMax = 8;      // 0006 §3.2: to an entry or a segment, its own text among them
-inline constexpr std::size_t kVersionsMax = 4;
+inline constexpr std::size_t kVersionsMax = 5;
 inline constexpr std::size_t kLinkedUnitsMax = 128;  // 0006 §5, O192: what one NPC's file links by hand
 // Proposal 0009: what the deriver gives one character. A guard against a slip in an audience, not a budget: by O201 the
 // count is not the question, since the pick alone decides what a turn shows. 512 until B85.
@@ -103,6 +103,10 @@ struct KnVersion {
   // A library text only (O246): what some say of it, for a thing no one knows. Each who holds the text holds one of
   // them, always the same one, so that two who are asked may differ (told_to).
   std::vector<std::string> tales;
+  // A library text only (B123): the same said in other words. Each who holds the text tells it in its own words or in
+  // one of these, always the same (told_to), so that two who are asked don't answer in one sentence. The page and
+  // whoever has no teller of theirs have the text.
+  std::vector<std::string> said;
   std::vector<std::string> lexicon;
   std::size_t line = 0;
   std::string at;  // its key in its file ("entry[0].part[1].version[2]"), for errors
@@ -188,7 +192,8 @@ struct Segment {
   std::string at;                  // "segment[i]", its key in its file
 };
 
-// A library text as `npc` tells it: with the one of its tales that is theirs, by the character's id and the unit's.
+// A library text as `npc` tells it: in the one of its wordings, or with the one of its tales, that is theirs, by the
+// character's id and the unit's.
 [[nodiscard]] std::string told_to(const KnVersion& v, std::string_view npc, std::string_view unit);
 
 inline constexpr std::size_t kNoPart = static_cast<std::size_t>(-1);

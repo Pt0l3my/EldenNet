@@ -97,6 +97,7 @@ journey = "She sat alone in a shack on the storm hill, her companions gone ahead
 
 [[stages]]
 id = "hold_idle"
+summary = "A young noblewoman by the fire in the Roundtable Hold, grieving for her companions, with no trade yet."   # B125: for whom a line is
 when = "passed('roderika.in_hold')" # read in the scripts (en-0076; tracks.md §11)
 at = "roundtable"
 road = "You sit by the fire in the Roundtable Hold, with no trade yet and no notion of what you are for."

@@ -34,6 +34,8 @@ text    = "Long ago the Elden Ring was shattered, and the children of its queen 
   topics  = ["queen", "the queen"]
   lexicon = ["Marika"]
   text    = "Of Marika, the queen whose Ring it was, folk say only that she is gone."
+  said    = ["The Ring was Marika's when she was queen. She is gone, folk say, and they say no more.",
+             "Ask anybody after Marika, who was queen and held the Ring, and all they say is that she is gone."]
 
   # B54: what the game leaves open is said to be open, so that a guess is told as a guess (O237).
   [[entry.part]]

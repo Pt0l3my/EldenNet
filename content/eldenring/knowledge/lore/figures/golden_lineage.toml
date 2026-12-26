@@ -19,6 +19,8 @@ content = "base"
 drafted = "assisted"
 review  = "A1-the-late-state-audit"
 text    = "Marika is the name of the queen who bore the Elden Ring."
+said    = ["The queen who carried the Elden Ring is called Marika.",   # B123
+           "The Elden Ring had a queen for its bearer, and her name is Marika."]
 
   [[entry.part]]
   id      = "children"
