@@ -68,6 +68,7 @@ struct SampleRun {
   std::optional<std::uint32_t> asked;  // the reader's number for it
   Ask ask;
   std::uint64_t rest_until = 0;     // after a question that the reader failed at
+  bool again = false;               // the player asks to look again
   std::unique_ptr<SamplesOut> out;  // for T10, which has not taken the last yet
   std::uint64_t shown = ~std::uint64_t{0};
   std::uint64_t given = 0;
@@ -160,6 +161,10 @@ bool samples_tick(Shell& s, en::core::Core& core, const SamplesWanted& wanted, s
 
   using en::shell::Recordings;
   Recordings& reader = recordings(s);
+  if (std::exchange(r.again, false)) {
+    reader.again();
+    r.rest_until = 0;
+  }
   std::vector<Recordings::Heard> heard;  // taken only while an answer is owed here: else it is somebody else's
   if (r.asked) heard = reader.take_heard();
   for (Recordings::Heard& h : heard) {
@@ -312,6 +317,7 @@ void samples_asked(ov::Space& space) {
         break;
       case What::Again:
         b.look_again();
+        run().again = true;
         break;
     }
   }

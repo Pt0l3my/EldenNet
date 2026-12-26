@@ -354,6 +354,16 @@ TEST_CASE("recordings: a reader that stops answers all that waits with why, and 
   CHECK(r.why(after) == "broken");
   r.step(10 * Recordings::kAgainMs);
   CHECK(r.process.starts == static_cast<int>(Recordings::kMostStarts));
+  // The player's button: as at the start, and with no wait.
+  r.recordings.again();
+  const std::uint32_t anew = r.recordings.says(1, When::Soon);
+  r.open();
+  CHECK(r.process.starts == static_cast<int>(Recordings::kMostStarts) + 1);
+  r.process.say(says(r.last<msg::Says>().id, 0, 1, 1));
+  r.step();
+  const auto heard = r.recordings.take_heard();
+  REQUIRE(heard.size() == 1);
+  CHECK(heard[0].ref == anew);
 }
 
 TEST_CASE("recordings: a reader that has answered may be started as often as it is asked") {
