@@ -273,7 +273,7 @@ std::string models_words(const DevkitModels& m) {
   if (m.shown) return model_words(m);
   return "Your game has " + std::to_string(m.count) +
          (m.count == 1 ? " character with a model." : " characters with a model.") +
-         " Type a number, or press Next to see the first.";
+         " Choose somebody under By name, type a number, or press Next to see the first.";
 }
 
 std::string metres(std::uint32_t millimetres) {
@@ -308,7 +308,7 @@ constexpr std::array<Way, 6> kWays = {{{"turn/left", "To the left", "15 degrees"
                                        {"turn/higher", "Seen from higher up", "15 degrees"},
                                        {"turn/lower", "Seen from lower down", "15 degrees"},
                                        {"turn/first", "Back to how it stood first", "As the file has it"}}};
-constexpr std::string_view kWhole = "piece/all", kPiece = "piece/";
+constexpr std::string_view kWhole = "piece/all", kPiece = "piece/", kPerson = "person/";
 
 // The view after one of them; none for a height there isn't.
 std::optional<DevkitModelAsk> turned(DevkitModelAsk ask, std::string_view way) noexcept {
@@ -475,13 +475,31 @@ const DevkitModelAsk* devkit_model(const DevkitModels& m) noexcept {
   return nullptr;
 }
 
-json devkit_models_body(const DevkitFacts& f, bool agreed) {
+std::optional<std::int32_t> devkit_model_of(std::uint32_t row) noexcept {
+  constexpr std::uint32_t kNobodySeen = 1000;  // 10000000 and its like
+  const std::uint32_t model = row / 10'000;
+  if (row >= 100'000'000 || model == 0 || model == kNobodySeen) return std::nullopt;
+  return static_cast<std::int32_t>(model);
+}
+
+json devkit_models_body(const DevkitFacts& f, bool agreed, const CharacterFacts* people) {
   std::string sentence = standing(f, agreed, "Open my game again");
   json out{{"agreed", agreed}, {"sentence", sentence.empty() ? models_words(f.models) : std::move(sentence)}};
-  json items = json::array(), ways = json::array(), pieces = json::array();
+  json items = json::array(), ways = json::array(), named = json::array(), pieces = json::array();
   const auto& shown = f.models.shown;
+  std::string whose;  // of EldenNet's people, who has the model shown
+  if (agreed && f.state == State::Open && people != nullptr) {
+    for (const ProfileRow& r : people->rows) {
+      for (const std::int32_t n : r.models) {
+        named.push_back(json{{"id", std::string(kPerson) + std::to_string(n) + "/" + r.key},
+                             {"name", r.name}, {"number", std::to_string(n)}});
+        if (shown && shown->ask.number == n) whose += (whose.empty() ? "" : ", ") + r.name;
+      }
+    }
+  }
   if (agreed && f.state == State::Open && shown &&
       (shown->why == DevkitFault::None || shown->before || shown->after)) {  // the way on from one that can't be read
+    if (!whose.empty()) items.push_back(item("Whose it is", whose));
     if (shown->has && shown->why == DevkitFault::None) {
       items.push_back(item("Size of the whole", metres(shown->size[0]) + " across, " + metres(shown->size[1]) +
                                                     " high, " + metres(shown->size[2]) + " from front to back"));
@@ -512,6 +530,8 @@ json devkit_models_body(const DevkitFacts& f, bool agreed) {
   const auto column = [](std::string_view id, std::string_view label) { return json{{"id", id}, {"label", label}}; };
   out["items"] = std::move(items);
   out["ways"] = json{{"columns", json::array({column("way", "Turn it"), column("by", "By")})}, {"rows", std::move(ways)}};
+  out["people"] = json{{"columns", json::array({column("name", "Name"), column("number", "Number")})},
+                       {"rows", std::move(named)}};
   out["pieces"] = json{{"columns", json::array({column("piece", "Piece"), column("triangles", "Triangles"),
                                                      column("drawn", "Drawn")})},
                        {"rows", std::move(pieces)}};
@@ -626,6 +646,12 @@ DevkitModelAsked devkit_model_ask(std::string_view command, const json& args, co
                 from.tilt > 0 ? "It is seen from straight above already." : "It is seen from straight below already."};
       }
       return {ask, {}, {}};
+    }
+    if (id.starts_with(kPerson)) {  // "person/2010/persona.blaidd": two people may have one model
+      const std::string_view rest = id.substr(kPerson.size());
+      const auto of = whole_number(rest.substr(0, rest.find('/')));
+      if (!of || *of < 0) return {std::nullopt, "invalid_value", "That name is not in the list any more."};
+      return {number(*of), {}, {}};
     }
     // A piece is of the model shown: not of one that is on its way.
     const auto piece = id.starts_with(kPiece) ? whole_number(id.substr(kPiece.size())) : std::nullopt;

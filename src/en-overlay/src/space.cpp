@@ -3027,7 +3027,9 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
                                                     : json::object();
   }
   if (topic == kDevkitModels) {
-    return facts.devkit != nullptr && workshop_on() ? devkit_models_body(*facts.devkit, devkit_agreed_) : json::object();
+    return facts.devkit != nullptr && workshop_on()
+               ? devkit_models_body(*facts.devkit, devkit_agreed_, facts.characters)
+               : json::object();
   }
   if (topic == kDocsList) return docs_list_body();
   if (topic.rfind(std::string(kDocsFamily) + "/", 0) == 0) {

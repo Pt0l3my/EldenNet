@@ -6405,7 +6405,7 @@ until devkit.pictures Nothing has been read
 
 # Tools › Game models on the same game: the first model with its tiles, turned by half, a tile of the view gone by, one piece
 # alone, the piece that can't be read, the three models after it, one that lies in no file, one no reader knows and one
-# without a shape; a number the game hasn't; and none without the agreement.
+# without a shape; a number the game hasn't; the first again by its name; and none without the agreement.
 MODELS_PLAY = """watch devkit.models
 watch devkit.model
 until devkit.models Nothing has been read
@@ -6445,6 +6445,8 @@ until devkit.models Number 9999, the whole model
 cmd devkit.model.after {}
 cmd devkit.model {"number":"3001"}
 until devkit.models no character's model under number 3001
+cmd devkit.model {"id":"person/2010/persona.blaidd"}
+until devkit.models "label":"Whose it is","value":"Blaidd"
 cmd devkit.model {"number":"a word"}
 cmd devkit.model {"id":"piece/7"}
 cmd devkit.agree {"on":false}
@@ -6617,17 +6619,24 @@ def check_devkit_page(r):
     need([(n[len("devkit."):], a.get("error", "ok")) for n, a in answers] ==
          [("model", "not_now"), ("agree", "ok"), ("model.before", "not_now"), ("model.after", "ok")] +
          [("model", "ok")] * 4 + [("model", "not_now")] + [("model.after", "ok")] * 3 +
-         [("model.after", "not_now"), ("model", "ok"), ("model", "invalid_value"), ("model", "invalid_value"),
-          ("agree", "ok")], "the models' commands: %s" % answers, failures)
-    need(all(bodies[at]["items"] == [] and bodies[at][k]["rows"] == [] for at in (0, -1) for k in ("ways", "pieces")),
-         "without the agreement: %s" % bodies[-1:], failures)
+         [("model.after", "not_now"), ("model", "ok"), ("model", "ok"), ("model", "invalid_value"),
+          ("model", "invalid_value"), ("agree", "ok")], "the models' commands: %s" % answers, failures)
+    need(all(bodies[at]["items"] == [] and bodies[at][k]["rows"] == [] for at in (0, -1)
+             for k in ("ways", "people", "pieces")), "without the agreement: %s" % bodies[-1:], failures)
+    named = max((b["people"]["rows"] for b in bodies), key=len)  # EldenNet's own, from the content it ships
+    # A stage gives Renna another name: she stands here as on Characters › Named NPCs, by the one of a first meeting.
+    need({"id": "person/2050/persona.ranni", "name": "Renna", "number": "2050"} in named and
+         "Ranni" not in {x["name"] for x in named}, "somebody whose name a stage changes: %s" % named, failures)
+    need({"id": "person/2010/persona.blaidd", "name": "Blaidd", "number": "2010"} in named and len(named) > 20 and
+         len({x["id"] for x in named}) == len(named) and [x["name"] for x in named] == sorted(x["name"] for x in named),
+         "the people by name: %s" % named, failures)
     lists = [[(x["piece"], x["triangles"], x["drawn"]) for x in b["pieces"]["rows"]]
              for b in bodies if "Number 2010" in b["sentence"]]
     need(lists and all(x == [("The whole model", "4", "Partly as grey clay"), ("1", "2", "In its colours"),
                              ("2", "Could not be read", "Not drawn"), ("3", "2", "As grey clay")] for x in lists),
          "the model's pieces: %s" % lists[:1], failures)
     facts = [{i["label"]: i["value"] for i in b["items"]} for b in bodies if "Number 2010, the whole" in b["sentence"]]
-    need(facts and facts[0] == {"Size of the whole": "2.00 m across, 2.00 m high, 1.25 m from front to back",
+    need(facts and facts[0] == {"Whose it is": "Blaidd", "Size of the whole": "2.00 m across, 2.00 m high, 1.25 m from front to back",
                                 "Triangles": "4", "Pieces": "3", "Turned": "As the file has it",
                                 "Seen from": "The height of its middle", "Number before": "None",
                                 "Number after": "3000"}, "what is said of the model: %s" % facts[:1], failures)
@@ -6644,7 +6653,7 @@ def check_devkit_page(r):
     asked = [(e.get("what"), e.get("result", e.get("why"))) for e in result.events("ELDENNET", "devkit")]
     need([a for a in asked if a[0] != "tiles"] ==
          [("start", None), ("open", "ok"), ("models", "ok"), ("model", "ok"), ("model", "not_found"),
-          ("model", "malformed"), ("model", "ok"), ("model", "ok"), ("closed", None)] and
+          ("model", "malformed"), ("model", "ok"), ("model", "ok"), ("model", "ok"), ("closed", None)] and
          {a[1] for a in asked if a[0] == "tiles"} == {"ok"}, "the models' log lines: %s" % asked, failures)
 
     agreed = "watch devkit\ncmd devkit.agree {\"on\":true}\n"
@@ -6667,7 +6676,8 @@ case("launcher-eldennet-devkit-page", ["--dll", "{eldennetdll}", "--version", "1
           "beside it, none of them in the log; Game map answers each tile once, to the byte, and has none left without "
           "the agreement; Game pictures steps from icon to icon over one that can't be read, shows a pack's images one by "
           "one, each tile to the byte, and names none of them in the log; Game models draws an invented model from two "
-          "sides and one piece of it alone, each tile to the byte, and goes on over the ones that can't be read; and "
+          "sides and one piece of it alone, each tile to the byte, goes on over the ones that can't be read, and has "
+          "EldenNet's own people by name; and "
           "what is said of a faulty game, of none and of a reader that is not there")
 
 

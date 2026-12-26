@@ -38,6 +38,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "en/overlay/characters.hpp"
+
 namespace en::overlay {
 
 inline constexpr std::string_view kDevkitTopic = "devkit";  // members agreed, sentence, checks, items
@@ -68,10 +70,10 @@ inline constexpr std::string_view kDevkitPicture = "devkit.picture";
 inline constexpr std::string_view kDevkitPictureBefore = "devkit.picture.before";  // sensitive
 inline constexpr std::string_view kDevkitPictureAfter = "devkit.picture.after";    // the first, if none is shown; sensitive
 
-// members agreed, sentence, items, ways and pieces, each of the two with columns and rows
+// members agreed, sentence, items, ways, people and pieces, each of the three with columns and rows
 inline constexpr std::string_view kDevkitModels = "devkit.models";
-// {"number": "1000"}; or {"id": a row's}, a piece of the model shown, or a way to turn it: one command for the three, as
-// GraceUI takes 24 sensitive ones at most from a space; sensitive.
+// {"number": "1000"}; or {"id": a row's}, a person's model, a piece of the model shown, or a way to turn it: one command
+// for the four, as GraceUI takes 24 sensitive ones at most from a space; sensitive.
 inline constexpr std::string_view kDevkitModel = "devkit.model";
 inline constexpr std::string_view kDevkitModelBefore = "devkit.model.before";  // sensitive
 inline constexpr std::string_view kDevkitModelAfter = "devkit.model.after";    // the first, if none is shown; sensitive
@@ -263,7 +265,14 @@ struct DevkitFacts {
 [[nodiscard]] nlohmann::json devkit_texts_body(const DevkitFacts& f, bool agreed);
 [[nodiscard]] nlohmann::json devkit_map_body(const DevkitFacts& f, bool agreed);
 [[nodiscard]] nlohmann::json devkit_pictures_body(const DevkitFacts& f, bool agreed);
-[[nodiscard]] nlohmann::json devkit_models_body(const DevkitFacts& f, bool agreed);
+// `people` are EldenNet's own, for the list by name; null: none are loaded.
+[[nodiscard]] nlohmann::json devkit_models_body(const DevkitFacts& f, bool agreed,
+                                                const CharacterFacts* people = nullptr);
+
+// The model of a character's row of parameters, where the row's number tells it: below 100 million its first digits do,
+// without the last four (y1.169; 224 rows of the player's game bore it out and none went against it but four of bodies
+// that nobody sees). The rows above stand on the shared human body, which tells nobody apart: none.
+[[nodiscard]] std::optional<std::int32_t> devkit_model_of(std::uint32_t row) noexcept;
 
 // Whose tiles a map has now: a number for the opening of the game, or for the picture or the view shown; 0: it has none.
 [[nodiscard]] std::uint32_t devkit_shows(const DevkitFacts& f, DevkitSheet sheet) noexcept;

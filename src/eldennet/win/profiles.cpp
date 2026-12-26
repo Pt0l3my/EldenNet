@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "dll.hpp"
+#include "en/overlay/devkit.hpp"
 #include "en/core/content_view.hpp"
 #include "en/core/own_list.hpp"
 #include "en/core/profile.hpp"
@@ -278,6 +279,13 @@ void work_out_rows(ProfilesState& st, const ec::Core& core) {
     r.reply_words_max = p.record.value("reply_words_max", 40);
     r.news = string_at(p.record, {"awareness", "news"});
     r.boss = index != nullptr && index->boss;  // the "Boss" tag (D67); the name stays the first-meeting one (SP3)
+    if (index != nullptr) {
+      for (const ec::NpcParamRow& body : index->npc_params) {
+        const auto model = body.verified ? ov::devkit_model_of(body.param) : std::nullopt;
+        if (model && std::find(r.models.begin(), r.models.end(), *model) == r.models.end()) r.models.push_back(*model);
+      }
+      std::sort(r.models.begin(), r.models.end());
+    }
     own_layer(r, st, {p.id, kind_of(p)}, p.hash);
     rows.push_back(std::move(r));
   }
