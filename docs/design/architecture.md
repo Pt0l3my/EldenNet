@@ -3136,6 +3136,12 @@ be written stays in use and is tried again every five seconds, each file by itse
 older than what is in use and are not taken, and Home's Problems name the file.
 *Since 2026-12-25 (O260):* `voices/` is watched too, the player's own recordings: T10 reads and measures them whole (WAV
 of 3 to 30 seconds, up to 256 MB together), and T6 takes the newest reading.
+*Since 2026-12-26 (O277; proposal 0022):* `voices/custom/` holds the voice files the player gives a character or
+themself, a folder each, with `files.json` for what is in use. EldenNet writes it, so it isn't watched. A file is added
+on the character's page, or by hand into the folder, which is looked at every two seconds while that page is open
+(WHY§2031). The devkit's reader reads each file in its own program, T10 judges and writes, and the request to the
+speech server is the only way out of the PC. Nothing there is written over: a number that is taken gets another name, a
+list that can't be read now is asked again, and a broken one is kept beside (WHY§2030, WHY§2032).
 
 When each change takes effect:
 

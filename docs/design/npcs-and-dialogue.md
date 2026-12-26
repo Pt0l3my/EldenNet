@@ -1885,6 +1885,11 @@ stands, in SkyrimNet's order of signs. A name that `@` gives decides at once. Wi
 the one parted from within the idle time, else the nearest. The same signs go to the call when a line is sent in an open talk.
 This box closes after 120 s without a line or any typing, as a talk's does (WHY§1907).
 
+*2026-12-26, as built (WHY§1988, WHY§2013):* the talking range is 25 m (`range.talk_m`, 3 to 30), beyond 8 m only for
+those in view. Rules 0 to 6 keep their distances. After them, and before the one who travels along, the key takes the
+one the Tarnished looks at who would hear a typed line now (within 16 m, or in view and within `range.talk_m`): with a
+companion there was always somebody, so the box with nobody in it, which finds everyone who hears, was never reached.
+
 Mute candidates (a persona at a `mute` stage, a resolved mute with `hint = nothing_to_say`, or a persona or card whose `dialogue` allowance is off, §1.4) take part in rules 3–6 only to produce the hint line; one whose allowance is off shows "They have nothing to say to you." (§5.1). While resting (flag 9000, verified) or in the Roundtable (SpEffect 9621), rule 5 accepts targets out to 8 m, the reach rule 4 already has (DESIGN §8.1).
 
 ### 5.3 Conversable predicate
@@ -2170,6 +2175,10 @@ struct Conversation {
 | Arm | 10 s after native talk ends | Disarm |
 | Draft keep | 60 s per target | Restored on reopen |
 | Quiet barks | 3 s after the end | Scheduler gate |
+
+*2026-12-26, as built (O277; WHY§2022):* where the Tarnished has a voice of their own, a line sent is said aloud, and
+the answer's first page waits until it has ended. The 20 s of the total start again at that moment, so an answer that
+came in time behind a long line isn't late. In combat nothing waits for it.
 
 ### 6.3 Queue, don't cancel (DESIGN §8.2)
 
@@ -2660,7 +2669,8 @@ if (hit_in_sentence == 1 && !reply.regen_used) {
 - **Timing:**
   - hold = `clamp(1200 + 55 × chars, 2000, 6500)` ms, plus 400 ms if the page ends in "..." (DESIGN §8.5);
   - a 120 ms fade-in (inside the hold); the next page cross-fades in 120 ms; the last page fades out over 350 ms;
-  - Tab ends the current hold (at least 300 ms after it showed).
+  - Tab ends the current hold (at least 300 ms after it showed);
+  - since O277, Tab also ends the wait for the Tarnished's own line, and the answer comes at once (WHY§2022).
 - **Subtitles off** (`subtitles_on` read, and `false`, with "follow game subtitles" on; not read counts as on,
   WHY§1689): pages render into the chat box's history strip. The strip stays drawn, unfocused, while the conversation is
   not `Closed`, even when the box is hidden by danger.
