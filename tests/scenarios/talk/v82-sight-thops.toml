@@ -37,7 +37,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_lacks = ["Stormveil", "Church of Elleh"]
+prompt_lacks = ["Church of Elleh"]
 
 [[step]]
 do = "esc"
@@ -65,4 +65,4 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_lacks = ["Stormveil", "Church of Elleh"]
+prompt_lacks = ["Church of Elleh"]

@@ -338,8 +338,8 @@ known topic fact s0 text lore.places.limgrave.caves#groveside
     Wolves den in Groveside Cave, among the trees just north of the Church of Elleh. A beastman with a blade keeps the
     back of it.
 known topic fact s0 text lore.places.limgrave.caves#mine
-    The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners dig smithing stones there, and
-    a troll holds the deepest chamber.
+    The Limgrave Tunnels are a mine in the rock on the north side of Agheel Lake. Miners still dig smithing stones
+    there, plain and somber, and a troll holds the deepest chamber.
 known topic fact s0 text lore.places.limgrave.caves#highroad
     Highroad Cave opens low in the gorge at Limgrave's northern end. Wolves and great bats live in it, and a golem of
     stone guards the last chamber.
@@ -809,7 +809,8 @@ known topic rumour s0 v0 lore.places.limgrave.roads#dragon
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+    The Academy of Raya Lucaria, a school of sorcerers, stands on a rock in the middle of Liurnia's lake, and its gates
+    are shut.
 known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path

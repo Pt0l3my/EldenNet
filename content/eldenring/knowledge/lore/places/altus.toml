@@ -115,6 +115,13 @@ drafted = "assisted"
 review  = "B140-what-is-that-castle"
 text    = "Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls, and knights in gilded armour lead them."
 
+  # B159: the bridge that everybody who goes to the capital crosses.
+  [[entry.part]]
+  id      = "bridge"
+  topics  = ["bridge to the capital", "bridge on the plateau"]
+  near    = ["bridge"]
+  text    = "In the east of the Altus Plateau the highway to Leyndell, the capital, runs over a great bridge."
+
 # B154: the caves, mines and lesser ruins that the map names. The entry has no text of its own: a part inherits its topics.
 [[entry]]
 id      = "lore.places.altus.caves"
@@ -142,16 +149,16 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "altus_tunnel"
   topics  = ["altus tunnel"]
-  near    = ["mine", "tunnel"]
+  near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones"]
   lexicon = ["Altus", "Tunnel", "Erdtree", "Plateau"]
-  text    = "The Altus Tunnel is a mine south of the lesser Erdtree on the Altus Plateau. Miners dig glintstone there, and two warriors made of crystal guard the end."
+  text    = "The Altus Tunnel is a mine south of the lesser Erdtree on the Altus Plateau. Miners still dig glintstone and smithing stones there, and two warriors made of crystal guard the end."
 
   [[entry.part]]
   id      = "old_tunnel"
   topics  = ["old altus tunnel"]
   near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones"]
   lexicon = ["Old", "Altus", "Tunnel"]
-  text    = "The Old Altus Tunnel is an old mine in the west of Altus, behind an imp's seal. Miners dig smithing stones there, and a troll holds the deepest chamber."
+  text    = "The Old Altus Tunnel is an old mine in the west of Altus, behind an imp's seal. Miners still dig smithing stones there, plain and somber, and a troll holds the deepest chamber."
 
   [[entry.part]]
   id      = "sealed_tunnel"
