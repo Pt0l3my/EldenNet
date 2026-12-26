@@ -619,7 +619,7 @@ found the game.
 | `--dll <path>` | Inject this DLL instead of `eldennet.dll` next to the launcher (DESIGN §3.2) |
 | `--no-backup` | Skip the save backup (DESIGN §3.2) |
 | `--vanilla-offline` | Start the game offline without EAC and **without** injecting anything (DESIGN §3.2) |
-| `--backup-only` | Back up saves and exit. Meant for players who start through their own loader (§4.11) |
+| `--backup-only` | Back up saves and exit, for a copy at any time |
 | `--cleanup` | Remove a `steam_appid.txt` that this launcher created, if the game is not running, and exit |
 | `--print-diagnostics` | Write the discovery and pre-flight results to the console and to `launcher.log`, and exit |
 | `--no-plugins` | Start with every plugin off, for support (§4.12; the first screen's Start without plugins) |
@@ -784,7 +784,7 @@ The page is written by us and lives only in our repository and release zip. It n
 3. **Do not also use the EldenNet launcher for the same session.** If both load it, the second copy stays idle.
 4. **Co-op:** EldenNet goes dormant in any multiplayer session and wakes 5 s after you are alone again. While Seamless
    Co-op is loaded it stays off, even when you are alone (O230): start the game without it to talk to NPCs.
-5. **Saves and online play:** your profile's own save and online settings are yours to manage. EldenNet never writes your save, and it enforces its own offline check whatever the profile says. Back up first with `eldennet-launcher.exe --backup-only`.
+5. **Saves and online play:** your profile's own save and online settings are yours to manage. EldenNet never writes your save, and it enforces its own offline check whatever the profile says. The watcher that EldenNet starts copies the saves as the game begins, as a start does (since 2026-12-26; until then the player was told to use `--backup-only` first).
 6. **If something fails,** EldenNet shows a banner with the reason. Send the bug-report bundle from the menu (F5, Tools › Bug report).
 
 ---
