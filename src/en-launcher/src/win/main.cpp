@@ -501,6 +501,7 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   if (c.job) {
     plan.job = &c.job->job;
     plan.answers_file = read_folder(c) / widen(kAnswersFile);
+    if (c.o.allow_write) plan.compare_saves = c.p.saves;
   }
   if (c.steps) {
     plan.steps = &c.steps->file;

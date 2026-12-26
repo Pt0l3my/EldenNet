@@ -16,6 +16,8 @@
 #include <string_view>
 #include <vector>
 
+#include "en/gal/job_file.hpp"
+
 namespace en::launcher {
 
 inline constexpr std::size_t kSealedBlock = 4096;            // looked at as a whole
@@ -67,6 +69,26 @@ class SaveWatch {
   std::vector<std::byte> first_, last_;
   std::uint64_t next_ms_ = 0;
   bool open_ = false, saved_ = false, have_ = false;
+};
+
+// The same by a job's steps, as the launcher's list has them: the wait at the title is its first task, so the job's
+// step n is task n + 1.
+class StepSaves {
+ public:
+  StepSaves(std::filesystem::path saves_root, const gal::job::JobFile& job);
+
+  // Task `task` is the current one from now on (told again for the same one, it changes nothing).
+  void now(std::size_t task, std::uint64_t now_ms);
+  void poll(std::uint64_t now_ms) { watch_.poll(now_ms); }
+  // It ends: the word for the answers, or none where the step asks for no save.
+  [[nodiscard]] std::string_view ends(std::size_t task);
+
+ private:
+  [[nodiscard]] gal::job::SaveLook asked(std::size_t task) const noexcept;
+
+  SaveWatch watch_;
+  std::vector<gal::job::SaveLook> steps_;
+  std::size_t task_ = SIZE_MAX;
 };
 
 }  // namespace en::launcher

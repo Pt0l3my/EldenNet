@@ -330,6 +330,8 @@ struct WatchPlan {
   // Where the tester's answers go, a line as each step ends (kAnswersFile): the job's folder, to which each run adds,
   // or the start's own of a list of steps.
   std::optional<fs::path> answers_file;
+  // Where the game's saves are, for a job of the trials whose steps compare them (save_compare.hpp): read there alone.
+  std::optional<fs::path> compare_saves;
   proto::watch::Spike spike = proto::watch::Spike::None;
   // A run with a folder of its own (spikes.hpp): the folder, where the launcher says whether the panel was shown. An S0
   // run (s0.hpp): eldennet.dll's report of it there, the S0 kind's tasks for this run of the launcher's runs; a run of

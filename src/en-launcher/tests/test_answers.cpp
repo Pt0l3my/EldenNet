@@ -170,6 +170,9 @@ TEST_CASE("answers: the file's lines are one JSON object each, in the order the 
   CHECK(lines[1] == nlohmann::json{{"step", 1}, {"of", 4}, {"title", "Ask the smith about his work"},
                                    {"answer", "wrong"}, {"by", "key"}, {"t", 5412}, {"took_s", 5}});
   CHECK(lines[2] == nlohmann::json{{"end", "crash"}, {"done", 1}, {"of", 4}, {"t", 6012}});
+  // A step of the trials says what became of its save (O268), and no other step says a word of one.
+  CHECK_FALSE(lines[1].contains("save"));
+  CHECK(nlohmann::json::parse(answer_line(rows[0], 1, 4, "key", 1, "not the same"))["save"] == "not the same");
 }
 
 TEST_CASE("answers: a list left with steps to do goes on where its last start stood") {

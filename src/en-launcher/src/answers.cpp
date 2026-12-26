@@ -78,14 +78,17 @@ std::vector<Answer> answers_so_far(std::string_view text, std::string_view sum, 
   return out;
 }
 
-std::string answer_line(const TaskRow& row, std::size_t n, std::size_t of, std::string_view by, std::uint64_t ms) {
-  return line_of({{"step", n},
-                  {"of", of},
-                  {"title", row.title},
-                  {"answer", to_string(row.answer)},
-                  {"by", std::string(by)},
-                  {"t", ms},
-                  {"took_s", row.elapsed_s}});
+std::string answer_line(const TaskRow& row, std::size_t n, std::size_t of, std::string_view by, std::uint64_t ms,
+                        std::string_view save) {
+  nlohmann::json line = {{"step", n},
+                         {"of", of},
+                         {"title", row.title},
+                         {"answer", to_string(row.answer)},
+                         {"by", std::string(by)},
+                         {"t", ms},
+                         {"took_s", row.elapsed_s}};
+  if (!save.empty()) line["save"] = std::string(save);
+  return line_of(line);
 }
 
 std::string answers_end_line(std::size_t done, std::size_t of, bool crashed, std::uint64_t ms) {

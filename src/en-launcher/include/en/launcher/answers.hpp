@@ -29,7 +29,7 @@ struct ListStart {
 [[nodiscard]] std::string answers_begin_line(std::string_view id, std::size_t steps, std::uint64_t ms,
                                              const ListStart& start = {});
 [[nodiscard]] std::string answer_line(const TaskRow& row, std::size_t n, std::size_t of, std::string_view by,
-                                      std::uint64_t ms);
+                                      std::uint64_t ms, std::string_view save = {});
 // The run's last line: how many steps were done when the game ended, and how it ended (the launcher's word for it).
 [[nodiscard]] std::string answers_end_line(std::size_t done, std::size_t of, bool crashed, std::uint64_t ms);
 

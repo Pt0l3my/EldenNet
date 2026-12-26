@@ -162,4 +162,24 @@ SavesTold SaveWatch::end(bool first) {
   return told;
 }
 
+StepSaves::StepSaves(std::filesystem::path saves_root, const gal::job::JobFile& job) : watch_(std::move(saves_root)) {
+  steps_.reserve(job.steps.size());
+  for (const gal::job::Step& step : job.steps) steps_.push_back(step.save);
+}
+
+gal::job::SaveLook StepSaves::asked(std::size_t task) const noexcept {
+  return task >= 1 && task <= steps_.size() ? steps_[task - 1] : gal::job::SaveLook::None;
+}
+
+void StepSaves::now(std::size_t task, std::uint64_t now_ms) {
+  if (task == task_) return;
+  task_ = task;
+  if (asked(task) != gal::job::SaveLook::None) watch_.begin(now_ms);
+}
+
+std::string_view StepSaves::ends(std::size_t task) {
+  const gal::job::SaveLook look = asked(task);
+  return look == gal::job::SaveLook::None ? std::string_view{} : said(watch_.end(look == gal::job::SaveLook::First));
+}
+
 }  // namespace en::launcher

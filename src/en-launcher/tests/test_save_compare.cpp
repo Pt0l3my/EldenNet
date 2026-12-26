@@ -127,6 +127,30 @@ TEST_CASE("a step's save is the last one the game writes in it, and the first st
   CHECK(watch.end(false) == SavesTold::NotTold);
 }
 
+TEST_CASE("a job's steps say which saves count, the wait at the title being the list's first task") {
+  Saves saves;
+  en::gal::job::JobFile job;
+  job.steps.resize(4);
+  job.steps[1].save = en::gal::job::SaveLook::First;
+  job.steps[3].save = en::gal::job::SaveLook::Changed;
+  StepSaves steps(saves.root, job);
+  std::uint64_t now = 0;
+  const auto step = [&](std::size_t task, const Bytes* save) {
+    steps.now(task, now);
+    steps.now(task, now);
+    if (save != nullptr) saves.write(*save);
+    for (int i = 0; i < 20; ++i) steps.poll(now += 50);
+    return std::string(steps.ends(task));
+  };
+  const Bytes one = a_save(), other = a_save(5);
+  CHECK(step(0, &other).empty());
+  CHECK(step(1, &other).empty());
+  CHECK(step(2, &one) == "the same");
+  CHECK(step(3, &other).empty());
+  CHECK(step(4, &one) == "the same");
+  CHECK(step(5, &one).empty());
+}
+
 TEST_CASE("three words are all that is ever said of it") {
   CHECK(said(SavesTold::Same) == "the same");
   CHECK(said(SavesTold::NotTheSame) == "not the same");
