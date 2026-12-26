@@ -129,6 +129,19 @@ class PlayTest(unittest.TestCase):
         self.assertIn("An error inside EldenNet at 46.0 s, in talks (out_of_range).", a)
         self.assertIn("at 47.0 s, in talks (out_of_range): switched off for the rest of the run.", a)
 
+    def test_answers_held_back_and_dropped(self):
+        a = answer(PLAYED + "ELDENNET answer_held what=began by=talk ms=0 t=40000\n"
+                   "ELDENNET answer_held what=went_on by=talk ms=4200 t=44200\n"
+                   "ELDENNET answer_held what=began by=hidden ms=0 t=50000\n"
+                   "ELDENNET answer_held what=dropped by=talk ms=10000 t=60000\n")
+        self.assertIn("Answers held back: 2 (1 while a menu or the like stood over them, 1 while the game itself was "
+                      "talking); dropped so, 1.", a)
+        self.assertNotIn("held back", answer(PLAYED))
+
+    def test_every_word_of_an_answer_held_back_is_one_the_story_knows(self):
+        source = (HERE.parents[1] / "src/en-core/src/conversation/conversation.cpp").read_text(encoding="utf-8")
+        self.assertEqual(set(re.findall(r'note_held\("([a-z_]+)"', source)), {"began", "went_on", "dropped"})
+
     def test_words_that_hung_from_the_head_and_the_looks_that_found_none(self):
         run = ("ELDENNET floating_run frames=600 moved=580 on_head=410 spent_us=9000 mean_us=15 gap_us=33400 t=43000\n"
                "ELDENNET joints good=%d other_body=90 no_table=0 no_turn=0 neck=%d height=0 aside=0 t=%d\n")

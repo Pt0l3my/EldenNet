@@ -332,6 +332,7 @@ struct Outputs {
   std::vector<Commit> commits;
   std::optional<EndReason> ended;  // a conversation ended on this step
   std::optional<KeyNote> key;      // the talk key went down on this step, and what came of it: for the log
+  std::optional<HeldNote> answer_held;  // an answer held back, going on or dropped on this step: for the log
   std::optional<bool> filmed;      // a filmed scene of the game's began or ended on this step (scene.hpp): for the log
   std::vector<CalledNote> called;  // who was called to a fight on this step, and who has gone again: for the log
   std::optional<std::uint32_t> spoke;  // the row of a body recorded as silent that the game's record named: for the log

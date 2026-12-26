@@ -551,6 +551,7 @@ TEST_CASE("Held: native talk nearby holds what is not shown, resumes 1.5 s after
   r.wait(10250);
   CHECK(r.conv.state() == ConvState::Open);
   for (const Commit& c : r.commits) CHECK(c.text.find("Three") == std::string::npos);
+  CHECK(r.held == std::vector<std::string>{"began talk", "went_on talk", "began talk", "dropped talk"});
 }
 
 TEST_CASE("Held: a line that waits behind a reply dropped at 10 s, or at 30 s, is not lost with it") {
@@ -1021,6 +1022,7 @@ TEST_CASE("Held: the overlay hidden holds the pages until it shows again, and dr
   CHECK(r.conv.state() == ConvState::Held);
   r.wait(750);
   CHECK(r.conv.state() == ConvState::Open);
+  CHECK(r.held == std::vector<std::string>{"began hidden", "went_on hidden", "began hidden", "dropped hidden"});
 }
 
 TEST_CASE("a filmed scene: the box closes without a word, and none comes when it is over") {
