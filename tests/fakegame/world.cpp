@@ -612,7 +612,7 @@ void apply_session() {
 
 void fill_actor(FG::Actor& a, std::uint32_t index, std::uint32_t generation, FG::ActorParts* parts) {
   a.a.entity_id = 20000 + index;
-  a.a.model = 0x1100 + 0x10 * (index % 5);
+  a.a.model = options().joints.empty() ? 0x1100 + 0x10 * (index % 5) : 0;  // --joints: the common human body
   a.a.handle = options().sets != 0 && index != 0 ? set_handle(index) : make_handle(index, generation);
   a.a.npc_param_id = index == 0 ? 0 : 81000 + 100 * index;
   if (index == 3 && !options().near_rig.empty()) a.a.npc_param_id = 523'990'000;  // --near-rig: of a kind that can speak
@@ -675,6 +675,25 @@ void pose_rig(FG::Actor& actor, bool sits) {
   const float* pos = actor.a.parts->motion->pos;
   float* at = actor.a.rig->mark->at;
   at[0] = pos[0] + 0.05f, at[1] = pos[1] + head + 0.1f, at[2] = pos[2] + 0.02f, at[3] = 1.0f;
+}
+
+// --joints: where a body's joints are in the world now, the table made at the first call.
+void place_joints(FG::Actor& actor, bool sits, float turn) {
+  if (actor.a.figure == nullptr) {
+    actor.a.figure = make<FG::Figure>();
+    actor.a.figure->stance = make<FG::Stance>();
+    actor.a.figure->stance->joints = static_cast<FG::StanceJoint*>(
+        static_cast<void*>(make<std::array<FG::StanceJoint, FG::kStanceJoints>>()));
+  }
+  const float* pos = actor.a.parts->motion->pos;
+  const float head = sits ? 0.65f : 1.48f, c = std::cos(turn), s = std::sin(turn);
+  for (std::uint32_t k = 0; k < FG::kStanceJoints; ++k) {
+    const float up = k == FG::kStanceHead   ? head
+                     : k == FG::kStanceNeck ? head - 0.105f
+                                            : 0.01f * static_cast<float>(k);
+    actor.a.figure->stance->joints[k] = {{{c, 0.0f, s, pos[0] + 0.03f}, {0.0f, 1.0f, 0.0f, pos[1] + up},
+                                          {-s, 0.0f, c, pos[2] + 0.02f}}};
+  }
 }
 
 void spawn() {
@@ -1840,6 +1859,12 @@ void FG::MotionTask::run(const FrameInfo* frame) {
       p[0] = pp[0] + off * fx / len;
       p[2] = pp[2] + off * fz / len;
     }
+  }
+  // --joints S,E: where everybody's joints are now.
+  if (!o.joints.empty()) {
+    const bool sits = w.world_s >= static_cast<float>(o.joints[0]) && w.world_s < static_cast<float>(o.joints[1]);
+    fakegame::place_joints(*w.player, false, w.world_s);
+    for (std::size_t i = 0; i < w.npcs.size(); ++i) fakegame::place_joints(*w.npcs[i], sits && i == 0, w.world_s);
   }
   // --lock-on-at F[,G]: the player locked on to the foe (--foe-actor), or to the first NPC, from frame F, until frame G;
   // a line at each change.

@@ -257,6 +257,10 @@ struct Options {
   // its joints in the body's own axes and a mark over its head in the world. Between the two seconds the player sits;
   // the first character near sits all the time. The third is of a kind that can speak.
   std::vector<std::uint32_t> near_rig;
+  // joints: two seconds of the world: everybody is of the common human body (model 0) and has a table of joints, each
+  // with its turn and its place in the world, the neck 0.105 m from the head. Between the two seconds the first
+  // character near sits, with the head 0.65 m over its feet instead of 1.48.
+  std::vector<std::uint32_t> joints;
   // summons_apart (with voice and summon_span): the near list leaves out whoever is summoned, as the game's own does
   // (rounds 30 to 32).
   bool summons_apart = false;
