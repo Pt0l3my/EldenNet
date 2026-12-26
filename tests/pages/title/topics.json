@@ -526,7 +526,7 @@
           ],
           [
             {
-              "text": "The game's own voices are not used: a character speaks aloud only with a recording and a speech server of your own, as "
+              "text": "Nobody speaks aloud until you give EldenNet a speech server of your own. Then they do, each with the voice your game gave them, as "
             },
             {
               "doc": "voices",
@@ -543,7 +543,7 @@
           ],
           [
             {
-              "text": "Some parts of the menu have no pages yet, and are not shown."
+              "text": "A page marked WIP is for a later version. It says what is to come, and nothing on it can be changed yet."
             }
           ],
           [
