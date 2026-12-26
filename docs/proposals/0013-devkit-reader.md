@@ -1894,6 +1894,28 @@ known: what no script names stays out.
 - **Their words aren't known to the reader.** Such a recording goes out without words and as not `sure`, so EldenNet picks one with its words before it.
 - No question and no version changes.
 
+### 21.12 Sounds that nobody hears (DataPiler's DP65; `test/silent-count`, 2026-12-26)
+
+Proposal 0018 wants one person's recorded voice silent while they say the line in their own words. A line lasts as long as its sound (Lodestar's package 67, y1.188), so a line
+can be held up without its voice only by a sound that is there, is silent and is long enough. The count asks whether the game has such sounds. It is built and waits for the
+owner's yes and for the next run they make anyway.
+
+| What | Told as |
+|---|---|
+| Sounds that are made as they play | How many by the number of what makes them, by how many bytes it is told and by length in six steps |
+| Recordings | How many by bytes a second, largest packet and length, each in steps |
+| Silent ones of both | How many of any length told, and of 3, 5, 15 and 30 s or more |
+| Of use? | For each of these: in how many banks an event plays one, and how many rows of the talk sheet lead there. For the silent ones also how many of EldenNet's people have one in a bank with a voice of theirs, and whether the one bank that goes by no number has one: LIKELY that one is loaded everywhere, so its sounds would do for everybody |
+
+- **Nothing is decoded.** A recording's head tells its bytes and its largest packet, and libvorbis packs a stretch without any sound in packets of one byte (tried with its own
+  encoder: 141 bytes a second at 48 kHz, against 4,500 and more as soon as there is a faint noise). A recording counts as silent when no packet of it is above 4 bytes.
+- **A lead, not a fact:** that the maker with the number 101 makes silence, and that its first setting is the length. Sounds of 101 whose lengths make sense would bear it out.
+- **Why the rows matter.** The game finds a sound by a name made of the row's number for a voice, and the banks hold only that name's sum. A silent sound that some row leads to
+  has a number that can be put into another row. One that no row leads to has none that we know.
+- **What it wouldn't settle:** whether that sound's bank is loaded where the speaker stands. LIKELY only the speaker's own is and the one that goes by no number, hence the count by people and by that one. In play the reader would
+  look in the bank of the one who speaks, and hand over a number or say that there is none.
+- If there is none, what is left is the voices' loudness (Lodestar's first way), which quietens everybody who speaks just then.
+
 ## 22. The marks of the great fights at work (K853.6, 2026-12-25)
 
 `leads/great-marks.json` has 44 fights with a mark of the game's own: `began` for 43, `turned` for 27 (y1.134). Seen in play: Margit's two. The rest stand in the scripts alone.
