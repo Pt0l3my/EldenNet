@@ -702,7 +702,7 @@ says  = ["I be afraid of", "should I fear", "I watch out for", "I look out for",
 topic = "the road"
 
 [[alias]]
-says  = ["sent me here", "called me here", "brought me here"]
+says  = ["sent me here", "called me here", "brought me here", "why am I here", "what am I here for", "why was I called"]
 topic = "to claim"
 
 [[alias]]
@@ -870,6 +870,19 @@ topic = "not in the shop"
 [[alias]]
 says  = ["against the cold", "anything warm", "something warm", "to sleep on", "a drink", "some bread", "some wine", "some ale"]
 topic = "not in the shop"
+
+# B122: what a new player asks in the first hours, and no topic word stood in it.
+[[alias]]
+says  = ["everyone attack", "everybody attack", "everything attack", "everyone attacking", "everybody attacking", "everything attacking", "everyone trying to kill", "everyone want to kill"]
+topic = "so hostile"
+
+[[alias]]
+says  = ["friendly people", "friendly folk", "friendly face", "anyone friendly", "friendly soul"]
+topic = "people around here"
+
+[[alias]]
+says  = ["teach me to fight", "learn to fight", "fighting lesson", "teach me the sword", "learn the sword"]
+topic = "arts of war"
 
 # B95: the many ways to ask a teacher. "lessons" and "spells" stand in the teachers' own
 # files alone, "lesson cost" in the library's line on teachers too, and "goods in stock" in the sellers' files too.
