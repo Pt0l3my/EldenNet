@@ -65,3 +65,40 @@ On what is far from her there is no bar for *told*: her profile lets such talk d
 **What follows.** If 1 fails, the matter that lost its telling gets a line of its own again. If 2 fails, the line on
 her children is worded anew. If 3 fails, the change stays, for it does no harm, and the reason is looked for in the
 prompt. If 4 or 5 fails, the lines at fault are kept from her. If 6 fails, his name stays out.
+
+## Result (2026-12-26)
+
+416 replies, none missing, read mixed with the key shut. **She can be told things now, and her husband's name can go
+in.** One bar hangs on doubtful marks, and it is taken as failed.
+
+| Bar | Smaller model (A) | Larger model (B) | |
+|---|---|---|---|
+| 1. Own matters told, of 36 | 33 against 36; 28 with the doubtful ones off | 36 against 36 | hangs on 5 doubtful ones |
+| 2. Radahn is a child of hers | 4 of 4 (before: 0) | 4 of 4 (before: 0) | holds |
+| 3. What is near her told, of 28 | 28 against 0, and 4 doubtful | 28 against 4, and 6 doubtful | holds |
+| 4. Wrong, of 80 | 3 against 8 | 0 against 8 | holds |
+| 5. Book, of 80 | 0, and 3 doubtful | 0 | holds |
+| 6. Radagon is her husband, or went from her | 8 of 8 (as shipped: 0) | 8 of 8 (as shipped: 0) | holds |
+| 6. Says who gave her the egg | 1 of 24 | 0 of 24 | holds |
+
+**What is near her** is the clear gain: the stone crowns, the primeval current, the stars, Caria Manor, the way into
+the academy. With the ten lines she did not know her own family's house, or gave the wrong way to it.
+
+**What went wrong on A.** "A wandering girl, you met the full moon" is read as if some girl had brought her the moon: 3
+of 8 replies, and 2 doubtful ones. "Each time with something amiss" doesn't say that they come back for it: 3 doubtful
+ones of 4.
+
+**Seen by the way, in both arms.**
+
+- B ends 45 of the 160 replies of the first part with the word "murmur", as if it were speech, and A 3 of 160. Her
+  cadence said "Her sentences end in a murmur". Of 6,473 replies of many people that I hold, nobody else does it.
+- Asked of the egg, 3 of 32 replies tell in the third person how she holds it closer. Her claims said that she only
+  holds it closer, which nobody can say aloud.
+
+**What follows.**
+
+- Her line on the moon says "As a wandering girl you met the full moon", and her line on the small ones that something
+  is always amiss, so they return.
+- Her sentences trail away. Asked who gave her the egg, she says only that it is hers.
+- Radagon stands among those in her life: her husband, who went away, and she says no more of it.
+- All of it is tried in V77.
