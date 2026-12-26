@@ -1917,7 +1917,9 @@ case("launcher-window-looks-beside", PRESSER + ["500,tab,tab,enter,5000,up,enter
      check=all_of(window_case(put=(1,), lines=(("LAUNCHER", "eldennet", {"step": "installed"}),
                                                ("LAUNCHER", "launch", {"by": "window", "has": "same"}),
                                                ("LAUNCHER", "started", {"ok": 1, "inject": 1}),
-                                               ("LAUNCHER", "end", {"kind": "clean"}))), check_asked(1)),
+                                               ("LAUNCHER", "end", {"kind": "clean"})),
+                                # Had anything waited for GitHub, its answer (none) would stand before the start.
+                                none=(("LAUNCHER", "releases"),)), check_asked(1)),
      what="GitHub takes the launcher's question and doesn't answer: a copy is installed and the game started meanwhile",
      **updating())
 case("launcher-window-update", PRESSER + [CHECKED + ",tab,tab,enter,next,3000,escape,2000"] + HOMEARGS + UPDATEARGS +
