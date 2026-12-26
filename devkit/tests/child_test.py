@@ -86,6 +86,12 @@ PIECES = [upright(1, 0, 0), ([(0, 0, 0)] * 3, [0, 1, 3]), upright(0.5, 0.25, 1.2
 SIDE = 256
 
 
+def walls():
+    """The two pieces that are drawn, as view() takes them. The wall faces the eye: its colours as they are. The other is
+    clay and leans by 45 degrees: 45 + 185 / sqrt(2)."""
+    return [(1, helpers("library_test").pixels_of([COAT])[:3]), (0.5, (176,) * 3)]
+
+
 def view(across, column, row, walls, reach):
     """The tile of a model's picture that the reader has to draw: how many pixels are seen, and all of them. `walls` are
     seen from the front, each by half its side and its colour, the nearest last; `reach` is half the way through the whole
@@ -479,10 +485,8 @@ def main():
         return {"t": "view", "id": id_, "number": number, "piece": piece, "turn": turn, "tilt": tilt, "level": level,
                 "column": column, "row": row}, answer
 
-    # The wall faces the eye: its colours as they are. The other is clay and leans by 45 degrees: 45 + 185 / sqrt(2). From
-    # behind the wall hides it.
-    coat, clay = helpers("library_test").pixels_of([COAT])[:3], (176,) * 3
-    reach, both, lone = math.sqrt(1 + 1 + 0.625 ** 2), [(1, coat), (0.5, clay)], math.sqrt(0.75)
+    # From behind the wall hides the other piece.
+    reach, both, lone = math.sqrt(1 + 1 + 0.625 ** 2), walls(), math.sqrt(0.75)
     people = [
         ({"t": "models", "id": 80}, {"t": "models", "id": 80, "models": 4, "first": 2010}),
         person(81, 2010, None, 3000, size=(2000, 2000, 1250), pieces=[("ok", 4, 2, True), ("malformed", 0, 0, False), ("ok", 4, 2, False)]),
@@ -492,11 +496,11 @@ def main():
         seen(88, 2010, 4, 0, 0, view(1, 0, 0, both, reach)), seen(89, 2010, 3, 1, 0, view(2, 1, 0, both, reach)),
         seen(90, 2010, 2, 1, 2, view(4, 1, 2, both, reach)), seen(91, 2010, 0, 0, 0, (0, b"")),
         seen(92, 2010, 4, 0, 0, view(1, 0, 0, both[:1], reach), turn=12),
-        seen(93, 2010, 4, 0, 0, view(1, 0, 0, [(0.5, clay)], lone), piece=2),
+        seen(93, 2010, 4, 0, 0, view(1, 0, 0, both[1:], lone), piece=2),
         seen(94, 2010, 4, 0, 0, (0, b""), piece=1), seen(95, 2010, 4, 0, 0, "not_found", piece=3),
         seen(96, 9999, 4, 0, 0, (0, b"")), seen(97, 3000, 4, 0, 0, "not_found"), seen(98, 3251, 4, 0, 0, "malformed"),
         seen(99, 3001, 4, 0, 0, "not_found"),
-        seen(100, 2010, 4, 0, 0, view(1, 0, 0, [(1, coat)], math.sqrt(2)), piece=0),
+        seen(100, 2010, 4, 0, 0, view(1, 0, 0, both[:1], math.sqrt(2)), piece=0),
         seen(101, 2010, 4, 0, 0, (0, b""), piece=0, tilt=-6),
     ]
 
