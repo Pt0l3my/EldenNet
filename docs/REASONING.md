@@ -2056,6 +2056,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2038 | 2026-12-26 | An answer that stands still says why in the log | FACT | `#dialogue` `#logs` |
 | 2039 | 2026-12-26 | A figure held to a bar quotes the bar from the design, never from memory | METHOD | `#roadmap` |
 | 2040 | 2026-12-26 | After a power cut in the middle of a save, a file of zeros is no file of the player's | LIKELY for the power cut, FACT for what our readers did | `#shell` `#launcher` `#data` |
+| 2042 | 2026-12-26 | The custom voices are one collection, and a voice is given from it | DECIDED | `#voice` `#pages` |
+| 2043 | 2026-12-26 | One voice is in use, and the page names that one alone | FACT for the page and the lines, SPECULATION for what was heard | `#voice` `#pages` |
+| 2044 | 2026-12-26 | A button that would do nothing isn't there | DECIDED | `#pages` `#ui` |
+| 2045 | 2026-12-26 | A window that is out of use is taken down, not hidden | FACT for the mend, SPECULATION for the cause | `#launcher` `#steps` |
+| 2046 | 2026-12-26 | A drop is shown before it falls, and only where it can be taken | FACT | `#launcher` `#ui` |
 
 ## Entries
 
@@ -28903,6 +28908,7 @@ still names the person or the place.
 - (FACT) The Updates page put its GraceUI by the rule of the launcher's own folder, "whatever lies there", also where
   EldenNet.exe lies in the game's own folder. There another mod's newer GraceUI would have gone. It asks now whether the
   game's program lies in that folder.
+
 ### 2037. A name said wrong is heard and mended on the page, not in a check outside the game
 
 `2026-12-26` · DECIDED · `#voice` `#pages` · refs: O260, O270, WHY§1890, WHY§1954, PAGES§4.6
@@ -28952,3 +28958,66 @@ still names the person or the place.
   would have been written over, so the length is asked first (Quarry's catch, with a test).
 - (FACT) MinGW's library copies over no file, even when it is told to. A copy that is to replace another is laid beside
   it and renamed, which also keeps the old one when the copy stops half way.
+
+### 2042. The custom voices are one collection, and a voice is given from it
+
+`2026-12-26` · DECIDED · `#voice` `#pages` · refs: O277, WHY§2031, GraceUI:DESIGN§7.2
+
+- (FACT) The owner's wish spoke of "the custom voice folder". I read it as a folder for each character, and prealpha.16
+  had one drop zone and one list on each character's page. With it in hand the owner drew it anew: a page of its own
+  for all custom voices, and on a character's page a button that opens a window to pick one from.
+- (DECIDED) A voice belongs to nobody. It is called by its file's name, made ready once, and can be given to several
+  characters and to the player. What a character has is a number, and whether it is on.
+- (DECIDED) A list of the former kind is read over. Its files stay where they lie, each called by the character it was
+  added for, so nothing has to be moved and nothing can be lost by a move that stops half way.
+- (METHOD) A sketch of the page, shown to the owner before the building, would have taken minutes, and saved building it
+  twice.
+
+### 2043. One voice is in use, and the page names that one alone
+
+`2026-12-26` · FACT for the page and the lines, SPECULATION for what was heard · `#voice` `#pages` · refs: O277, O270
+
+- (FACT) With a custom voice chosen, the page showed two rows under In use: the custom one, and the recording that
+  would have spoken without it. The owner asked how to take the normal one away. Only the custom one was used.
+- (FACT) The owner heard no change in play. EldenNet's log has every line of that character in those minutes made from
+  the custom voice. The speech proxy's log, which came later, has the same sample by its length and its words, and its
+  own measure finds the lines as near to that sample as lines usually are to theirs (0.66 to 0.74, where the middle of
+  all is 0.66). No talk of the game's own is in the log then.
+- (SPECULATION) So what the owner heard as the old voice isn't known. The proxy keeps each line as a sound file, and
+  the ear can settle it.
+- (DECIDED) The page has one row under In use. A recording is marked only when it is the one that speaks.
+
+### 2044. A button that would do nothing isn't there
+
+`2026-12-26` · DECIDED · `#pages` `#ui` · refs: O277, GraceUI:DESIGN§7.2
+
+- (FACT) In the owner's session Use was pressed five times in two seconds on a voice that was in use, and Another part
+  eight times on a file that has one part. Each press was answered, and nothing on the page showed it.
+- (DECIDED) Two mends, one on each side. GraceUI's buttons show that they are pointed at, pressed, at work and done.
+  EldenNet draws a row's button only where it does something: Use not on the voice in use nor on a recording too short
+  or too long, Back only where the player chose, Another part only where there is another.
+- (METHOD) A row's button takes its argument from a member of the row, and is missing where the member is. So the
+  page's data says which buttons there are, and a test can read it.
+
+### 2045. A window that is out of use is taken down, not hidden
+
+`2026-12-26` · FACT for the mend, SPECULATION for the cause · `#launcher` `#steps` · refs: WHY§2014, ARCH§4.15
+
+- (FACT) The steps' own window rests while the game's picture has the list. The owner saw it as a blank block over
+  that list, in a session whose log says that it was hidden. Hiding it had been the mend before (2014).
+- (SPECULATION) A hidden window whose display setting is changed may be put back on the screen by Windows. It doesn't
+  happen under Wine, and nothing here can show it.
+- (DECIDED) The window is destroyed while it rests, with its place kept, and made anew when it is needed. A test counts
+  the windows of its kind, and fails when the window is only hidden.
+
+### 2046. A drop is shown before it falls, and only where it can be taken
+
+`2026-12-26` · FACT · `#launcher` `#ui` · refs: O274
+
+- (FACT) The older way of taking a dropped file tells a program only once the file has fallen. To show the zone while a
+  file is held over it, the window takes part in the drag itself, as a drop target.
+- (DECIDED) Over the zone it glows and says to let go; for a file that is no zip, or while EldenNet is at work, it says
+  so before the drop.
+- (FACT) A window with administrator rights gets no drag from the desktop, which has none. There the older way is
+  opened instead. Wine counts every program as one with those rights, so the test asks how the window stands towards
+  the desktop, not whether it has the rights.

@@ -5738,6 +5738,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (WHY§2032, WHY§2033): built whole. No file of the player's is written over or lost when it can't
     be read or copied in just then (Quarry), GraceUI 0.2.184 is on its main branch and pinned, and prealpha.16 carries
     it all to the owner, with a step for each part. Left: what the owner finds, a real XWM or FUZ first of all.
+    Later the same day (WHY§2042, WHY§2043): the owner played it. A real XWM is read, the folder works, and the player's
+    own line is said and waited for. By the owner's word the files become one collection with a page of its own, from
+    which a character is given a voice, with a switch and a Remove. Left: GraceUI 0.2.185's window to choose in and its
+    file names, OGG files (Quarry), and a real FUZ.
 
 ### S17.3 Later [idea]
 
