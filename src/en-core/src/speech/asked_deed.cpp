@@ -232,7 +232,7 @@ std::optional<std::size_t> match(std::string_view sign, std::span<const std::str
       if (from == words.size()) return match(rest, words, from);
       continue;
     }
-    const auto* list = std::find_if(kLists.begin(), kLists.end(), [&](const auto& l) { return l.first == choice; });
+    const auto list = std::find_if(kLists.begin(), kLists.end(), [&](const auto& l) { return l.first == choice; });
     std::string_view items = list != kLists.end() ? list->second : choice;
     while (!items.empty()) {
       const auto at = after(cut(items, '|'), words, from);
@@ -281,7 +281,7 @@ void read(std::string_view text, Words& out) {
   while (!text.empty()) {
     const std::string_view word = cut(text, ' ');
     if (word.empty()) continue;
-    const auto* in = std::find_if(kShort.begin(), kShort.end(), [&](const auto& s) { return s.first == word; });
+    const auto in = std::find_if(kShort.begin(), kShort.end(), [&](const auto& s) { return s.first == word; });
     if (in == kShort.end()) {
       out.push_back(word);
       continue;
