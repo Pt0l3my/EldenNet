@@ -27,7 +27,8 @@ class Run {
       halt(TalkHalt::Over);
     }
     for (bool waited = false; !halted_;) {
-      const auto told = waited ? std::nullopt : here_before();
+      decltype(here_before()) told;
+      if (!waited) told = here_before();
       waited = false, later_.reset();
       if (told) {
         // The lines on the way into the state it came back to were said a second time.

@@ -596,7 +596,8 @@ std::optional<std::string> apply(World& w, const Action& a, std::uint64_t t, con
     if (!n || *n == 0 || *n > (a.verb == "banner" ? 0xFFFFull : 0xFFFFFFFFull)) return a.verb + " takes an id or none";
     if (a.verb == "place") {
       const auto area = opt(a.args, "area");
-      const auto of = area ? to_u64(*area) : std::nullopt;
+      decltype(to_u64(*area)) of;
+      if (area) of = to_u64(*area);
       if (area && (!of || *of == 0 || *of > 0xFFFFFFFFull)) return "area is a number of regions.toml's";
       w.map = {60, 40};
       if (const auto map = opt(a.args, "map")) {  // as regions.toml writes a map: m10_00
@@ -606,7 +607,8 @@ std::optional<std::string> apply(World& w, const Action& a, std::uint64_t t, con
         w.map = {static_cast<std::uint8_t>(*aa), static_cast<std::uint8_t>(*bb)};
       }
       w.place = static_cast<std::uint32_t>(*n);
-      w.area = of ? std::optional<std::uint32_t>(static_cast<std::uint32_t>(*of)) : std::nullopt;
+      w.area.reset();
+      if (of) w.area = static_cast<std::uint32_t>(*of);
     } else w.banner = static_cast<std::uint16_t>(*n);
     return std::nullopt;
   }

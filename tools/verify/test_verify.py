@@ -60,7 +60,20 @@ class Verdict(unittest.TestCase):
     def test_the_two_builds_never_sent_come_last(self):
         sends = [st.sends for st in verify.STAGES]
         self.assertEqual(sends, sorted(sends, reverse=True))
-        self.assertEqual([st.name for st in verify.STAGES if st.keep], ["rel"])
+        self.assertEqual([st.name for st in verify.STAGES if st.keep], ["rel", "trial"])
+
+    def test_the_trials_package_waits_for_its_own_stage_and_no_other_does(self):
+        r = verify.Record(self.path, dict(KEY, trial_label="y"))
+        passed(r, "trial")
+        self.assertFalse(verify.trials_may_go(r))
+        passed(r, "gcc", "rel", "clang", "asan", "dbg", "off", "mingw")
+        self.assertTrue(verify.trials_may_go(r))
+        r.set_step("trial", "cases", False, 1, "")
+        self.assertEqual((verify.verdict(r)[:2], verify.trials_may_go(r)), ((True, False), False))
+        without = verify.Record(self.path.with_name("other.json"), KEY)
+        passed(without)
+        self.assertTrue(verify.verdict(without)[1])
+        self.assertFalse(verify.trials_may_go(without))
 
     def test_the_record_outlives_the_run_and_ends_with_the_commit(self):
         r = verify.Record(self.path, KEY)
@@ -97,9 +110,9 @@ class Readers(unittest.TestCase):
 class Steps(unittest.TestCase):
     """A run with its steps stood in for."""
 
-    def run_with(self, work, fail=(), stages="", changes=False):
-        args = argparse.Namespace(work=work, dirty=False, label="x", stages=stages, wine="w", xvfb="x", lanes=2,
-                                  jobs=2, ccache=False, clang="c", clangxx="c++")
+    def run_with(self, work, fail=(), stages="", changes=False, trial=""):
+        args = argparse.Namespace(work=work, dirty=False, label="x", trial_label=trial, stages=stages, wine="w",
+                                  xvfb="x", lanes=2, jobs=2, ccache=False, clang="c", clangxx="c++")
         done = []
 
         def step(name):
@@ -131,8 +144,9 @@ class Steps(unittest.TestCase):
                 mock.patch.multiple(verify.Run, call=call, text=lambda run, log: ""), \
                 contextlib.redirect_stdout(io.StringIO()):
             (pathlib.Path(d) / "tree").mkdir()
-            run = verify.Run(argparse.Namespace(work=d + "/work", dirty=False, label="x", stages="", wine="w", xvfb="x",
-                                                lanes=2, jobs=2, ccache=ccache, clang="c", clangxx="c++"))
+            run = verify.Run(argparse.Namespace(work=d + "/work", dirty=False, label="x", trial_label="t", stages="",
+                                                wine="w", xvfb="x", lanes=2, jobs=2, ccache=ccache, clang="c",
+                                                clangxx="c++"))
             for st in verify.STAGES:
                 verify.Run.build(run, st)
         return seen
@@ -142,6 +156,30 @@ class Steps(unittest.TestCase):
         self.assertEqual(sorted(n for n, cmd in seen.items() if "-DEN_PCH=ON" in cmd), ["dbg", "off"])
         self.assertEqual(len(seen), len(verify.STAGES))
         self.assertFalse([n for n, cmd in self.configured(ccache=True).items() if "-DEN_PCH=ON" in cmd])
+
+    def test_the_trials_tree_alone_writes_and_has_its_own_label(self):
+        seen = self.configured(ccache=True)
+        self.assertEqual([n for n, cmd in seen.items() if "-DEN_TRIAL=ON" in cmd], ["trial"])
+        self.assertEqual([n for n, cmd in seen.items() if "-DEN_VERSION_LABEL=t" in cmd], ["trial"])
+        self.assertEqual(sorted(n for n, cmd in seen.items() if "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache" not in cmd),
+                         ["rel", "trial"])
+
+    def test_the_trials_stage_runs_where_its_label_is_given(self):
+        with tempfile.TemporaryDirectory() as d:
+            _, done, out = self.run_with(d)
+        self.assertFalse([x for x in done if x.startswith("trial.")])
+        self.assertIn("the trials' package is not checked", out)
+        self.assertNotIn("TRIALS-MAY-GO", out)
+        with tempfile.TemporaryDirectory() as d:
+            code, done, out = self.run_with(d, trial="y")
+        self.assertEqual((code, done[-1]), (0, "trial.cases"))
+        self.assertLess(out.index("PACKAGE-MAY-GO"), out.index("TRIALS-MAY-GO"))
+        self.assertIn("ALL-PASSED", out)
+        with tempfile.TemporaryDirectory() as d:
+            code, _, out = self.run_with(d, trial="y", fail=("trial.cases",))
+        self.assertEqual(code, 1)
+        self.assertNotIn("TRIALS-MAY-GO", out)
+        self.assertNotIn("ALL-PASSED", out)
 
     def test_a_package_may_go_before_the_last_two(self):
         with tempfile.TemporaryDirectory() as d:
