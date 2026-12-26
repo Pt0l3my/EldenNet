@@ -3570,6 +3570,10 @@ A change goes through EldenNet's one command path (GraceUI invariant 3), is writ
 
 ### 10.8 v1.5 seam: TTS and STT (DESIGN §12, §13; O8)
 
+*Later (2026-12-25, O260):* TTS is built as a try-out, in `src/en-voice`, by proposal 0013: a reply's sentences go to
+the player's speech server as they are taken, and a page waits up to 2 s for its first sentence's sound. The seam below
+is how it was planned.
+
 ```cpp
 struct Page {
     std::uint8_t idx; std::shared_ptr<const std::string> text; std::uint16_t chars; bool ends_with_ellipsis;

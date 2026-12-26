@@ -42,7 +42,7 @@
 
 | Process | Lifetime | Contains |
 |---|---|---|
-| `eldennet-launcher.exe` | A launch, then, since O71, the whole session in the background as the crash watcher; it exits when the game does (§4) | Discovery, pre-flight, backups, `steam_appid.txt`, injection; plugins (§4.12); the crash watcher and the watch block it shares with EldenNet ([proposal 0001](../proposals/0001-plugins.md) §13.7; §4.14); in development, the dev console, the Mark and R1 (O89, O90); before it touches the game's files it asks `eldennet-dashboard.exe` to end, and starts it after a session in which a dashboard tab was open (O232) |
+| `EldenNet.exe` (`eldennet-launcher.exe` in a build; O269) | A launch, then, since O71, the whole session in the background as the crash watcher; it exits when the game does (§4) | Discovery, pre-flight, backups, `steam_appid.txt`, injection; plugins (§4.12); the crash watcher and the watch block it shares with EldenNet ([proposal 0001](../proposals/0001-plugins.md) §13.7; §4.14); in development, the dev console, the Mark and R1 (O89, O90); before it touches the game's files it asks `eldennet-dashboard.exe` to end, and starts it after a session in which a dashboard tab was open (O232) |
 | `eldennet-dashboard.exe` | While the game is closed: started by the player or by the launcher; it ends when the game starts, ten minutes after the last tab closed, or when it is asked ([proposal 0014](../proposals/0014-dashboard-off-game.md) §5; built 2026-12-23, engine 2f650c6d) | `graceui.dll` serving alone and `eldennet.dll` without the game: the store, the settings and the pages; no hook, no overlay, no window but an error's |
 | `eldenring.exe` | The game session | `eldennet.dll`: GAL, core, store, net, overlay. All ML is reached over HTTP (DESIGN §2.1) |
 
@@ -755,7 +755,7 @@ The notices show on the first run, and again whenever their version number chang
 ### 4.9 Proton (placeholder, pending S0-C)
 
 S0-C settles the recipe. The candidate, SPECULATION until then:
-1. In the game's Steam properties, set the launch options to `"<path>/eldennet-launcher.exe" %command%`. Proton then starts our launcher inside the game's prefix (`compatdata/1245620`). The launcher ignores the forwarded arguments and starts `eldenring.exe` itself.
+1. In the game's Steam properties, set the launch options to `"<path>/EldenNet.exe" %command%`. Proton then starts our launcher inside the game's prefix (`compatdata/1245620`). The launcher ignores the forwarded arguments and starts `eldenring.exe` itself.
 2. `%APPDATA%` and the save path resolve inside the prefix.
 3. Steam discovery reads the prefix registry; `--game "Z:\…\Game"` is the fallback.
 
