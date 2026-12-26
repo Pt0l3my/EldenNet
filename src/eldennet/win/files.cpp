@@ -22,11 +22,20 @@ bool missing(const std::wstring& path) {
   return why == ERROR_FILE_NOT_FOUND || why == ERROR_PATH_NOT_FOUND;
 }
 
+// Written, and asked to be on the disk before the file gets its name: Windows keeps what a file holds back for some
+// seconds, so a PC that loses its power just after the rename may have the new file with nothing in it, and the one
+// before it is gone. A disk that can't be asked keeps the file as it always did.
+bool written(HANDLE f, std::string_view text) {
+  DWORD put = 0;
+  if (!WriteFile(f, text.data(), static_cast<DWORD>(text.size()), &put, nullptr) || put != text.size()) return false;
+  (void)FlushFileBuffers(f);
+  return true;
+}
+
 bool write_part(const std::wstring& part, std::string_view text) {
   HANDLE f = CreateFileW(part.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
   if (f == INVALID_HANDLE_VALUE) return false;
-  DWORD put = 0;
-  const bool ok = WriteFile(f, text.data(), static_cast<DWORD>(text.size()), &put, nullptr) && put == text.size();
+  const bool ok = written(f, text);
   CloseHandle(f);
   return ok;
 }
@@ -155,8 +164,7 @@ bool write_private(const std::wstring& path, std::string_view text) {
   (void)DeleteFileW(part.c_str());  // CREATE_ALWAYS keeps an old file's access list: the part is always made anew
   HANDLE f = CreateFileW(part.c_str(), GENERIC_WRITE, 0, &sa, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
   if (f == INVALID_HANDLE_VALUE) return false;
-  DWORD put = 0;
-  const bool ok = WriteFile(f, text.data(), static_cast<DWORD>(text.size()), &put, nullptr) && put == text.size();
+  const bool ok = written(f, text);
   CloseHandle(f);
   // A rename keeps the part's own access list.
   if (ok && MoveFileExW(part.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING) != FALSE) return true;
