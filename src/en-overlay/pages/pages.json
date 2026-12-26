@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 40,
+  "minor": 41,
   "categories": [
     {
       "id": "home",
@@ -3576,6 +3576,20 @@
             "topic": "voice.person",
             "field": "custom"
           },
+          "actions": [
+            {
+              "id": "choose",
+              "label": "Choose a voice",
+              "command": "voice.choose",
+              "key": "id",
+              "choices_from": "voice.library",
+              "chosen": {
+                "topic": "voice.person",
+                "member": "file"
+              },
+              "tone": "primary"
+            }
+          ],
           "blocks": [
             {
               "kind": "component",
@@ -3783,6 +3797,7 @@
             {
               "kind": "upload",
               "command": "voice.add",
+              "file_name": "name",
               "several": true,
               "submit": "Add file",
               "accept": ".wav, .mp3, .xwm, .fuz"

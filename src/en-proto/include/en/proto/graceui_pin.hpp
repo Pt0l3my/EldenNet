@@ -11,10 +11,11 @@
 namespace en::proto::graceui_pin {
 
 inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR, which `connect` asks
-// GraceUI 0.2.184 (D499, D500, protocol 1.40), for Voice › Voice samples: the chosen character's id with a form and with
-// each file of a drop zone (`key`), several files one after another (`several`), and a file command that may be slow
-// (O277). register_pages refuses page data of a newer minor (EldenNet's is its floor's, 40).
-// It holds what the floor held before: 0.2.171's command answered with a file, which the browser saves
+// GraceUI 0.2.185 (D501 to D504, protocol 1.41), for the player's custom voices (O277): a window to choose one from with a
+// character's id (`choices_from`, `chosen` and `key` on an action), and the file's own name with each file of a drop zone
+// (`file_name`). register_pages refuses page data of a newer minor (EldenNet's is its floor's, 41).
+// It holds what the floor held before: 0.2.184's chosen character's id with a form, several files one after another
+// (`several`), and a file command that may be slow (D499, D500, protocol 1.40); 0.2.171's command answered with a file, which the browser saves
 // (`download_commands`, D464, protocol 1.39), for System › Logs' Pack all logs; 0.2.166's `example` of a text setting, faint while its field is empty, for AI ›
 // Models and servers' five model names (D448, protocol 1.38); 0.2.165's section there only while a topic has something for it (`shown_with`), a
 // picker on another's row (`with`) and an example in a form's empty field, for the same page and First light (D443 to
@@ -160,8 +161,8 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
-inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 184};
-inline constexpr std::string_view kCommit = "84acff4";  // GraceUI's main (D169 to D500), GraceUI 0.2.184
+inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 185};
+inline constexpr std::string_view kCommit = "ff1a002";  // GraceUI's main (D169 to D504), GraceUI 0.2.185
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

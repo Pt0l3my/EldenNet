@@ -39,7 +39,8 @@ SETTINGS_JSON = ROOT / "src" / "en-overlay" / "pages" / "settings.json"
 OFF_GAME_JSON = ROOT / "src" / "en-overlay" / "pages" / "off_game" / "pages.json"
 SPACE_CPP = ROOT / "src" / "en-overlay" / "src" / "space_data.cpp"
 
-PROTOCOL_MINOR = 40  # the floor's (GraceUI refuses page data of a newer minor, D264): 1.40's chosen row in a form and in a
+PROTOCOL_MINOR = 41  # the floor's (GraceUI refuses page data of a newer minor, D264): 1.41's window to choose from, chosen row
+#                     with an action and file's name (D502 to D504; GraceUI 0.2.185); 1.40's chosen row in a form and in a
 #                     drop zone, and several files there (D499, D500; GraceUI 0.2.184); 1.39's file for the browser and
 #                     24 sensitive commands a space (D464, D467; GraceUI 0.2.171); 1.38's example in a text
 #                     setting's empty field (D448; GraceUI 0.2.166); 1.37's section shown with a
