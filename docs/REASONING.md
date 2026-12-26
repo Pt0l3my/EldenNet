@@ -1953,6 +1953,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1935 | 2026-12-26 | A writer that leaves out a sign it can't write makes one thing of two | FACT, METHOD | `#code` `#launcher` |
 | 1936 | 2026-12-26 | A test that fills a queue has to know first that the worker holds its line | METHOD | `#tests` `#voices` |
 | 1937 | 2026-12-26 | A line that is moved to somebody else is sent twice, and only one of the two may sound | FACT, METHOD | `#engine` `#voices` |
+| 1938 | 2026-12-26 | A kept file that can't be read just now is not one that isn't there | FACT, METHOD | `#launcher` `#voices` `#code` |
 | 1940 | 2026-12-25 | Where a mod's files lie: the program goes with the game, what the player made does not | DECIDED, METHOD | `#launcher` `#release` `#privacy` |
 | 1941 | 2026-12-26 | Whoever cannot tell must not say none: a reader's failure had nearly become a character without a voice | METHOD | `#voice` `#devkit` |
 | 1942 | 2026-12-26 | The owner's second hour with voices: nine steps as they should be, and where the rest of the time goes | FACT | `#voice` `#testing` |
@@ -27698,6 +27699,21 @@ it has seen, not from one that time has probably brought about.
 - (METHOD) What does something in the world (a sound, a call that costs, a file) goes beside the event that causes it,
   not into a function that several ways lead through. To find the like, ask of every such function who calls it twice
   for one event.
+
+### 1938. A kept file that can't be read just now is not one that isn't there
+
+`2026-12-26` · FACT, METHOD · `#launcher` `#voices` `#code` · refs: O270, O271, O277, WHY§1941
+
+- (FACT) Two places read a file of the player's once, took "could not be read" for "is not there", began with the
+  defaults, and wrote these in its place at the next change: the launcher's `launcher.toml`, with the copies the player
+  had added, and the list of the recordings chosen out of the game. A guard against malware that looks at a file as it is
+  opened is enough, and so is an editor. Settings, providers, keys and the player's own voice files had it right.
+- (METHOD) A reader of such a file has three answers, not two: it is there and read, it isn't there, or it is there
+  and nothing is known of it. In the third case nothing is written until it is known. A file that was read and refused
+  (cut off, or a later version's) is moved aside or copied before anything takes its place, and the player is told.
+- (METHOD) To find the like: list every call that reads a whole file, and ask of each what is written there later, and
+  by whom. A folder that stands at the file's name is refused by Windows as a held file is, so a test needs no second
+  program.
 
 ### 1940. Where a mod's files lie: the program goes with the game, what the player made does not
 
