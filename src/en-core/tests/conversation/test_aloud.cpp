@@ -191,3 +191,126 @@ TEST_CASE("aloud: an error inside ends the voice with the talk") {
   r.fault();
   CHECK(r.voice->lines.empty());
 }
+
+namespace {
+// The player has a voice too.
+Rig& both_spoken(Rig& r) {
+  spoken(r).voiced = {"lantern_keeper", "you"};
+  return r;
+}
+}  // namespace
+
+TEST_CASE("aloud: the player's own line is said first, and the answer's first page waits for its end") {
+  Rig r;
+  both_spoken(r).open_box();
+  r.voice->ms_a_letter = 100;
+  r.say("Where does the road go?");
+  CHECK(r.voice->made == Lines{"Where does the road go?"});  // before anything of the answer is there
+  CHECK(r.voice->who == Lines{"you"});
+  r.delta("The road runs east of here. ");
+  r.finish();
+  CHECK(r.voice->who == Lines{"you", "lantern_keeper"});  // made while the player still speaks
+  r.wait(1900);                                           // 200 to make and 19 letters of 100 ms
+  CHECK(r.voice->played == Lines{"Where does the road go?"});
+  CHECK_FALSE((r.page() && r.page()->kind == proto::PageKind::Speech));
+  CHECK(r.of(Commit::Kind::NpcSaid).empty());
+  r.wait(600);
+  REQUIRE(r.page().has_value());
+  CHECK(r.page()->text == "The road runs east of here.");
+  CHECK(r.voice->played == Lines{"Where does the road go?", "The road runs east of here."});
+  r.wait(6000);
+  CHECK(r.conv.state() == ConvState::Open);
+  CHECK_FALSE(r.voice->cut_short);
+  CHECK(r.voice->lines.empty());
+}
+
+TEST_CASE("aloud: an answer that comes after the player's line has ended comes at once") {
+  Rig r;
+  both_spoken(r).open_box();
+  r.say("Go on.");
+  r.wait(3000);
+  CHECK(r.voice->played == Lines{"Go on."});
+  r.wait(50);
+  r.delta("It burns here all the night. ");
+  r.finish();
+  r.wait(250);  // its own sound alone
+  REQUIRE(r.page().has_value());
+  CHECK(r.page()->kind == proto::PageKind::Speech);
+}
+
+TEST_CASE("aloud: a long line of the player's is said sentence by sentence, and no answer is given up behind it") {
+  Rig r;
+  both_spoken(r).open_box();
+  r.voice->ms_a_letter = 400;
+  r.say("I have walked the whole of the marsh road. Nobody was there. Where have they gone, all of them?");
+  CHECK(r.voice->made == Lines{"I have walked the whole of the marsh road.", "Nobody was there.",
+                               "Where have they gone, all of them?"});
+  r.delta("The road runs east of here. ");
+  r.finish();
+  r.wait(25'000);  // past the 20 s an answer has to come
+  CHECK(r.of(Commit::Kind::NpcSaid).empty());
+  CHECK(r.conv.state() == ConvState::Awaiting);
+  r.wait(8'000);
+  REQUIRE(r.page().has_value());
+  CHECK(r.page()->text == "The road runs east of here.");
+}
+
+TEST_CASE("aloud: a voice that fails for the player's line, a fight, and the skip key let the answer come at once") {
+  Rig failing;
+  both_spoken(failing).open_box();
+  failing.voice->fails = true;
+  failing.say("Where does the road go?");
+  failing.delta("The road runs east of here. ");
+  failing.finish();
+  failing.wait(400);
+  REQUIRE(failing.page().has_value());
+  CHECK(failing.page()->kind == proto::PageKind::Speech);
+
+  Rig fight;
+  both_spoken(fight).open_box();
+  fight.voice->ms_a_letter = 200;
+  fight.say("Where does the road go?");
+  fight.combat = true;
+  fight.delta("The road runs east of here. ");
+  fight.finish();
+  fight.wait(400);
+  REQUIRE(fight.page().has_value());
+  CHECK(fight.page()->kind == proto::PageKind::Speech);
+
+  Rig skipped;
+  both_spoken(skipped).open_box();
+  skipped.voice->ms_a_letter = 200;
+  skipped.say("Where does the road go?");
+  skipped.delta("The road runs east of here. ");
+  skipped.finish();
+  skipped.wait(400);
+  REQUIRE(skipped.page().has_value());
+  CHECK(skipped.page()->kind == proto::PageKind::Card);
+  skipped.skip(skipped.page()->id);
+  CHECK(skipped.voice->cut_short);
+  skipped.wait(100);
+  CHECK(skipped.page()->kind == proto::PageKind::Speech);
+}
+
+TEST_CASE("aloud: the player's line waits for the partner's last sentence, and the game's own talk silences it") {
+  Rig r;
+  both_spoken(r).open_box();
+  r.voice->ms_a_letter = 100;
+  r.say("Tell me of the lamp.");
+  r.delta("It burns here all the night. It burns when nobody comes. ");
+  r.wait(2500);
+  CHECK(r.voice->played == Lines{"Tell me of the lamp.", "It burns here all the night."});
+  r.say("Enough of the lamp.");
+  r.wait(500);
+  CHECK(r.voice->who == Lines{"you", "lantern_keeper", "lantern_keeper", "you"});
+  CHECK(r.voice->played.size() == 2);  // the keeper still speaks
+  r.wait(2500);
+  CHECK(r.voice->played == Lines{"Tell me of the lamp.", "It burns here all the night.", "Enough of the lamp."});
+  CHECK_FALSE(r.voice->cut_short);
+  r.keeper(4.0f);
+  r.snap.ui.talk_cam = true;  // the game's own talk, with somebody else
+  r.wait(250);
+  CHECK(r.conv.state() == ConvState::Held);
+  CHECK(r.voice->cut_short);
+  CHECK(r.voice->lines.empty());
+}

@@ -302,3 +302,15 @@ TEST_CASE("voices: the player's own try says one sentence and tells how it went"
   CHECK_FALSE(s.voices.mixer().silent());
   CHECK(s.voices.now().lines.empty());
 }
+
+TEST_CASE("voices: the player has the voice they chose for themself, never the one that is everybody's") {
+  Stage s;
+  Cast c = s.cast();
+  c.people.emplace_back(proto::kPlayerVoice);
+  c.everyone_voice = "harbour";
+  s.voices.use(c);
+  CHECK(s.voices.now().voiced == std::vector<std::string>{"wren", "miller"});
+  c.samples.emplace(std::string(proto::kPlayerVoice), c.samples.at("wren"));  // another's
+  s.voices.use(c);
+  CHECK(s.voices.now().voiced == std::vector<std::string>{"wren", "miller", "you"});
+}

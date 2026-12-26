@@ -12,11 +12,12 @@
 #include <utility>
 #include <vector>
 
+#include "en/proto/speech.hpp"
 #include "en/voice/files.hpp"
 
 namespace en::voice {
 
-inline constexpr std::string_view kPlayerVoice = "you";  // the Tarnished among those who speak; no persona's id
+inline constexpr std::string_view kPlayerVoice = proto::kPlayerVoice;  // no persona's id
 
 class OwnVoices {
  public:

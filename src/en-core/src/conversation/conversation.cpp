@@ -147,6 +147,7 @@ struct ReplyRun {
   proto::RequestId request = 0;
   bool live = false;
   Mono submitted = 0;  // the line's Submit: the 20 s total, shared with the regeneration
+  Mono waited_to = 0;  // its first page was there and waited for the player's own line to end, last so then
   bool regenerated = false;
   std::optional<HardList> reminder;
   std::shared_ptr<const LightKeys> light;  // the light check's keys this request's prompt left (O224); none: unchecked
@@ -347,6 +348,15 @@ struct Conversation::Impl {
     std::size_t of = 0;
   };
   Chosen chosen;
+  // The player's own line said aloud (O277, proposal 0022 §5): from the moment it is sent, whoever is to answer. It is a
+  // page of its own that nobody sees; the answer's first page waits for its end.
+  struct Mine {
+    std::string line;
+    Mono since = 0;
+    Voiced::Share share;
+    std::unique_ptr<Voiced> voiced;
+  };
+  std::optional<Mine> mine;
   // Proposal 0012 §3.5: the last line given back to the box, its addressee no longer hearing, by serial.
   std::uint32_t returned = 0;
   std::string returned_text, returned_note;
@@ -1466,8 +1476,40 @@ struct Conversation::Impl {
     if (r.voiced) r.voiced->text(whole(r), r.sentences_done);
   }
 
+  // The player's line, in their voice if they have one. Sentence by sentence, so that a long one begins early.
+  void say_mine(const std::string& line) {
+    mine.reset();
+    if (in->world.voice == nullptr) return;
+    const std::vector<std::string>& voiced = in->world.voice->voiced;
+    if (std::find(voiced.begin(), voiced.end(), proto::kPlayerVoice) == voiced.end()) return;
+    Mine m;
+    m.line = line;
+    m.since = now;
+    m.share.to = solid(line);
+    m.voiced = std::make_unique<Voiced>(voices.last(), std::string(proto::kPlayerVoice), proto::ChrHandle{});
+    for (std::size_t i = 1; i < line.size(); ++i) {
+      if (line[i] == ' ' && std::string_view(".!?").find(line[i - 1]) != std::string_view::npos) {
+        m.voiced->text(std::string_view(line).substr(0, i), false);
+      }
+    }
+    m.voiced->text(line, true);
+    mine = std::move(m);
+  }
+
+  // Whether the answer's first page waits for the player's own line to end. In a fight nothing waits for it.
+  [[nodiscard]] bool mine_sounds() {
+    if (!mine || in->world.combat) return false;
+    if (!mine->voiced->over(mine->share, mine->since, 0, now)) return true;
+    mine.reset();
+    return false;
+  }
+
   // Whether the page may take the screen: a voiced one waits a moment for its sound.
-  [[nodiscard]] bool may_show(ReplyRun& r, std::uint8_t index) const {
+  [[nodiscard]] bool may_show(ReplyRun& r, std::uint8_t index) {
+    if (index == 0 && mine_sounds()) {
+      r.waited_to = now;
+      return false;
+    }
     return !r.voiced || r.voiced->ready(share(r, index), now);
   }
 
@@ -1479,7 +1521,10 @@ struct Conversation::Impl {
 
   // What the voices of this step are to do, and an end to those whose reply is gone.
   void order_voices() {
-    const std::array<Voiced*, 2> speaking{conv && conv->tail ? conv->tail->voiced.get() : nullptr,
+    // Not over the partner's last sentence, which the player's line made the last (§6.3).
+    if (mine && !(conv && conv->tail && conv->tail->voiced)) mine->voiced->up(mine->share, now);
+    const std::array<Voiced*, 3> speaking{mine ? mine->voiced.get() : nullptr,
+                                          conv && conv->tail ? conv->tail->voiced.get() : nullptr,
                                           conv && conv->reply ? conv->reply->voiced.get() : nullptr};
     voices.orders(speaking, out->voice);
   }
@@ -1778,6 +1823,7 @@ struct Conversation::Impl {
   // NPC §9.2 (O97): a line sent with no one named, which two or more may answer, waits for the addressee decision;
   // any other goes to the header's target at once.
   void dispatch(std::string line, bool addressed, std::optional<proto::Clock> time = {}) {
+    say_mine(line);
     if (addressed) {
       if (chosen.how.empty()) chosen = {"named", 0};  // else picked already, and moved here
     } else if (pick(line)) {
@@ -1951,6 +1997,7 @@ struct Conversation::Impl {
   }
 
   void answer(std::string line, std::optional<Mono> sent = std::nullopt, std::optional<proto::Clock> time = {}) {
+    if (!mine || mine->line != line) say_mine(line);  // else said as it was sent, while a pick ran
     Commit c;
     c.kind = Commit::Kind::PlayerSaid;
     c.persona = conv->persona_id;
@@ -2346,6 +2393,7 @@ struct Conversation::Impl {
 
   void on_skip(const proto::UiEvent::Skip& e) {
     if (!conv) return;
+    if (mine && conv->reply && !conv->reply->on_screen && !conv->tail) return mine.reset();  // the answer comes at once
     if (conv->reply && conv->reply->on_screen && conv->reply->shown_at &&
         e.page == proto::PageId{conv->id, conv->reply->id, *conv->reply->on_screen}) {
       ReplyRun& r = *conv->reply;
@@ -2462,6 +2510,7 @@ struct Conversation::Impl {
   }
 
   void finish(EndReason why) {
+    if (why != EndReason::Retarget) mine.reset();
     if (conv->reply) cancel_request(*conv->reply);
     told();
     keep_waiting(true);
@@ -2623,6 +2672,7 @@ struct Conversation::Impl {
 
   // What is said falls silent for now, as its page leaves the screen: the page that comes back is said again.
   void quieten() {
+    mine.reset();
     if (conv->reply && conv->reply->voiced) conv->reply->voiced->hold();
     if (conv->tail && conv->tail->voiced) conv->tail->voiced->hold();
   }
@@ -2815,7 +2865,7 @@ struct Conversation::Impl {
     if (!conv->reply) return;
     ReplyRun& r = *conv->reply;
     // 20 s from Submit with nothing shown: the "…" page and a toast (§6.2).
-    if (r.acked == 0 && !r.shown_at && now - r.submitted >= T::kTotalMs) {
+    if (r.acked == 0 && !r.shown_at && now - std::max(r.submitted, r.waited_to) >= T::kTotalMs) {
       return failure(ToastClass::Timeout, proto::ToastLevel::Error, kTimedOut);
     }
     if (r.on_screen) {
@@ -3049,6 +3099,7 @@ struct Conversation::Impl {
     }
     if (input.world.snapshot != nullptr && input.world.fresh) observe(*input.world.snapshot);
     refresh_flags();
+    if (mine && input.world.voice != nullptr) mine->voiced->told(input.world.voice->lines);
     if (conv && input.world.voice != nullptr) {
       if (conv->reply && conv->reply->voiced) conv->reply->voiced->told(input.world.voice->lines);
       if (conv->tail && conv->tail->voiced) conv->tail->voiced->told(input.world.voice->lines);
@@ -3126,6 +3177,7 @@ struct Conversation::Impl {
     conv.reset();
     shut_free();  // the box with nobody in it goes as a talk does, its text kept as the overlay gives it back
     if (input.ui != nullptr) keep_words(*input.ui, whose);
+    mine.reset();
     grace.clear();
     candidates.clear();
     best.reset();
