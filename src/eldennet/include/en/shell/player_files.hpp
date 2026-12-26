@@ -5,7 +5,8 @@
 //
 // - One file at a time, in the order they came; each is answered once, with what was read of it or with a word for why
 //   nothing could be. One that was dropped, not at all.
-// - A process that stops takes with it the file it had, and no other: the next has a new one.
+// - A process that stops takes with it the file it had, and no other: the next has a new one. One that never came up
+//   takes the first that waits, or it would be tried for ever.
 // - Our copy of a file goes as soon as its last piece is given. In memory alone, and in no log but its kind, how it went
 //   and how long its sound lasts.
 #include <cstdint>
@@ -63,6 +64,8 @@ class PlayerFiles {
 
   [[nodiscard]] bool runs() const noexcept { return reader_.runs(); }
   [[nodiscard]] bool idle() const noexcept { return waiting_.empty(); }
+  // Pieces go to and fro, each with its answer at once: a step soon is worth it. While the file is being read it isn't.
+  [[nodiscard]] bool quick() const noexcept { return begun_ && (whole_ || sent_ != total_); }
 
  private:
   struct Waiting {
@@ -86,6 +89,7 @@ class PlayerFiles {
   PlayerFile file_;
   std::uint32_t samples_ = 0;    // that its sound has
   std::uint64_t told_ms_ = 0;
+  bool served_ = false;          // this process has answered for a file
   std::vector<Told> told_;
 };
 

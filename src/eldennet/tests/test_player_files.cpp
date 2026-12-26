@@ -313,6 +313,60 @@ TEST_CASE("player files: a process that stops takes its file with it, and no oth
   CHECK(r.only().ref == b);
 }
 
+TEST_CASE("player files: a process that goes while it has none takes nothing with it") {
+  Rig r;
+  const std::uint32_t a = r.recordings.file("the first");
+  r.open();
+  r.whole(Kind::Wav, Why::Ok, 24);
+  r.sound(24, 24);
+  CHECK(r.only().ref == a);
+  // It stays for the next one, ends by itself, and only then the next one comes.
+  r.files.open = false;
+  r.files.code = 4;
+  const std::uint32_t b = r.recordings.file("the second");
+  r.open();  // a new process, in the same step
+  CHECK(r.recordings.take_heard().empty());
+  SUBCASE("and the new one reads it") {
+    r.whole(Kind::Mp3, Why::Ok, 24);
+    r.sound(24, 24);
+    CHECK(r.only().ref == b);
+  }
+  SUBCASE("a new one that goes too takes it") {
+    r.files.open = false;
+    r.step();
+    CHECK(r.why(b) == "ended");
+  }
+  CHECK(r.recordings.idle());
+}
+
+TEST_CASE("player files: one that goes as soon as it is up isn't started for ever") {
+  Rig r;
+  const std::uint32_t a = r.recordings.file("the first");
+  r.step();
+  r.files.ready("9.9.9");
+  r.files.open = false;
+  r.step();
+  r.step();
+  CHECK(r.why(a) == "ended");
+  CHECK(r.files.starts == 1);
+}
+
+TEST_CASE("player files: a step soon is asked for while pieces go to and fro, and no longer") {
+  Rig r;
+  CHECK_FALSE(r.recordings.quick());
+  (void)r.recordings.file(bytes(2 * kPiece));
+  CHECK_FALSE(r.recordings.quick());
+  r.open();
+  CHECK(r.recordings.quick());
+  r.took();
+  CHECK_FALSE(r.recordings.quick());  // it has all of it, and reads
+  r.whole(Kind::Wav, Why::Ok, 24);
+  CHECK(r.recordings.quick());
+  r.sound(24, 24);
+  CHECK_FALSE(r.recordings.quick());
+  CHECK(r.recordings.idle());
+}
+
 TEST_CASE("player files: with no program each one is told so, and too many are too") {
   Rig r;
   SUBCASE("no program") {
