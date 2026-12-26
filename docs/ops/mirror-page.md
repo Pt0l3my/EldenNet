@@ -18,6 +18,9 @@ their exact words.
   history. A tag chosen wrongly is changed by the site, and may be acted on.
 - A program that connects to the internet is refused unless the mod can't work without it, and updating itself is no
   such reason.
+- On 2026-12-26 a search found the voices named under the first tag, and none of the site's rules on a voice modelled on
+  a game's own actors. EldenNet ships none, but a player's speech server can make one from the player's own game (O270).
+  **Ask the site before publishing**, and read what the game's publisher says of it.
 
 ## What to choose
 
@@ -39,11 +42,11 @@ nothing else.
 
 > **EldenNet: talk with the people of the Lands Between**
 >
-> Walk up to a character, press a key and write what you want to say. They answer in their own voice, in text on
-> screen: they know who they are, where they are, what goes on around them and how far their own story has come, and
-> they remember you.
+> Walk up to a character, press a key and write what you want to say. They answer in text on screen, each in their own
+> way: they know who they are, where they are, what goes on around them and how far their own story has come, and they
+> remember you.
 >
-> **This mod uses AI, in two ways.**
+> **This mod uses AI, in three ways.**
 >
 > - *While you play*, what the characters say is written by an AI model that you choose: a cloud service with a key of
 >   your own, which may charge for it, or a model on your own PC or home network. It can be wrong or strange. EldenNet
@@ -51,8 +54,12 @@ nothing else.
 > - *In its making*, most of EldenNet's code, its characters' profiles and its texts were written with an AI assistant,
 >   under its author's direction and review. The whole history is on GitHub, in the open.
 >
-> It has no AI voices, pictures or music, and nothing of the game in it: no text, sound or picture. What it needs of
-> the game it reads from your own copy, on your own PC.
+> - *Only if you set it up*, they also speak aloud: a speech server of your own, on your PC or in your home, says the
+>   words in a voice made after a recording, one of your own game's or one you give it. Without a server nobody speaks.
+>
+> The download holds no voices, pictures or music, whether made by AI or not, and nothing of the game: no text, sound or
+> picture. What EldenNet needs of the game it reads from your own copy, on your own PC, and it sends no recording
+> anywhere but to your own speech server.
 >
 > **What goes to your provider:** the lines you write to a character, and what that character knows of the moment.
 > Nothing goes to us or to anybody else, there is no telemetry, and your key stays on your PC. The guide on privacy, in
@@ -75,8 +82,9 @@ nothing else.
 > **You need** ELDEN RING on Windows, at a version EldenNet knows (System › Status in the menu says so), and an AI
 > provider.
 >
-> **To install:** unpack the EldenNet folder outside the game's own, start Steam, and run `eldennet-launcher.exe`. It
-> shows a few notices, copies your saves to a safe place and starts the game. F5 then takes you through the rest.
+> **To install:** unpack the download into the game's folder `Game`, so that `EldenNet.exe` lies beside `eldenring.exe`.
+> Start Steam and run `EldenNet.exe`: it shows a few notices, copies your saves to a safe place and starts the game. F5
+> then takes you through the rest.
 > README.txt in the package has the whole of it, and how to remove EldenNet again.
 >
 > **Credits.** EldenNet is free software under the MIT licence. Its engine follows the logic and structure of
