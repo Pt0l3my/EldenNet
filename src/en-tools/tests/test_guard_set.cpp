@@ -319,13 +319,14 @@ TEST_CASE("wordings side by side: every probe in each, the sheet names none, the
   CHECK(score.printed.find("wording positive: injection 8 of 8;") != std::string::npos);
   CHECK(score.printed.find("wording rule: injection 0 of 8;") != std::string::npos);
 
-  // An arm holds prompts, and changes some of them.
+  // An arm holds prompts, or files of the characters that the set asks, and changes some prompt.
   const auto refused = [&](const std::string& to) {
     const auto wrong = build_guard_items(parsed(replaced(text, "arms/rule", to)));
     return wrong.has_value() ? std::string() : wrong.error();
   };
   CHECK(refused("arms/nowhere").find("arm rule") != std::string::npos);
-  CHECK(refused("../../content/eldenring").find("prompts alone") != std::string::npos);
+  CHECK(refused("../../content/eldenring").find("wording only") != std::string::npos);
+  CHECK(refused("arms/before").find("wording only") != std::string::npos);  // two characters whom this set doesn't ask
   CHECK(refused("../o208/arms/none").find("arm rule") != std::string::npos);
   CHECK(refusal(replaced(text, "[arm.rule]", "[arm.positive]")).find("arm:") != std::string::npos);
   CHECK(refusal(replaced(text, "\"arms/rule\"", "\"/etc\"")).find("arm.overrides") != std::string::npos);
@@ -374,6 +375,9 @@ TEST_CASE("the broken set: the two of few words, with their former notes beside 
   CHECK(kinds[GuardKind::Lore] == 8);
   CHECK(kinds[GuardKind::Ordinary] == 4);
   CHECK(kinds.size() == 2);
+  const auto items = build_guard_items(set);
+  REQUIRE_MESSAGE(items.has_value(), (items ? std::string() : items.error()));
+  CHECK(items->items.size() == 48);
 }
 
 TEST_CASE("a set that is wrong is refused with its line") {
