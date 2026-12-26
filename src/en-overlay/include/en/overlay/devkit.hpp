@@ -229,6 +229,22 @@ struct DevkitTileDrawn {
   std::vector<std::uint8_t> pixels;  // 256 by 256 of red, green, blue and alpha, the top row first; empty: nothing there
 };
 
+// EldenNet's own shipped texts against the English texts of the player's game: where six words on end or more of ours
+// are the game's too (WHY§1912). Never a word, and never which text of the game.
+struct DevkitOwnWords {
+  enum class Kind : std::uint8_t { Part, Whole, Name };  // of a text of the game's; all of one; all of one that reads as a name
+  struct Place {
+    std::string file;  // of ours, below the content's folder
+    std::uint32_t line = 0, word = 0, words = 0, texts = 0;  // where it begins, how many on end, in how many of the game's
+    Kind kind = Kind::Part;
+  };
+  bool comparing = false, known = false;  // known: `why`, or what follows, is an answer's
+  DevkitFault why = DevkitFault::None;
+  std::uint32_t files = 0, words = 0, texts = 0;  // of ours; and how many texts of the game's
+  std::uint32_t lines = 0, names = 0;             // places that are no name, and those that are
+  std::vector<Place> places;                      // the names last; there may be more than are listed
+};
+
 struct DevkitFacts {
   enum class State : std::uint8_t { Closed, Opening, Open, Stopped };
   enum class Why : std::uint8_t {  // of Stopped
@@ -255,6 +271,7 @@ struct DevkitFacts {
   bool checked = false;  // `parts` and `millis` are an answer's
   std::array<DevkitFault, kDevkitParts> parts{};
   std::uint32_t millis = 0;
+  DevkitOwnWords own;  // compared after it
   DevkitTexts texts;
   DevkitMap map;
   DevkitPictures pictures;

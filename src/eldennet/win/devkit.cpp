@@ -1,7 +1,8 @@
 // Tools › Devkit in the DLL (en-overlay's devkit.hpp, en-shell's devkit.hpp; proposal 0013 §13): the devkit's reader,
 // run for the dashboard with the game closed and never in the game. T6 alone. The log has what was asked, how long it
-// took and how it went; never a path, a name or anything the reader said.
+// took and how it went, and where EldenNet's own texts have words of the game's; never a path, a name or a text.
 #include <algorithm>
+#include <array>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -39,9 +40,30 @@ std::string utf8_path(const wchar_t* path) {
   return out;
 }
 
+// A file of ours as a word of the log's: its folders divided by dots, its end if it is too long.
+std::string log_word(std::string file) {
+  std::replace(file.begin(), file.end(), '/', '.');
+  return file.size() > en::shell::kMaxWord ? file.substr(file.size() - en::shell::kMaxWord) : file;
+}
+
+void write_own_words(const en::overlay::DevkitOwnWords& own, std::uint64_t ms) {
+  constexpr std::array<std::string_view, 3> kKinds = {"part", "whole", "name"};
+  log(Line("devkit").word("what", "own_words").num("files", own.files).num("words", own.words).num("texts", own.texts)
+          .num("lines", own.lines).num("names", own.names).num("ms", ms), LogLevel::Info);
+  for (const auto& p : own.places) {
+    log(Line("devkit").word("what", "same_words").word("file", log_word(p.file)).num("line", p.line).num("word", p.word)
+            .num("words", p.words).num("texts", p.texts).word("kind", kKinds[static_cast<std::size_t>(p.kind)]),
+        LogLevel::Info);
+  }
+}
+
 void write_notes(Devkit& devkit) {
   using What = Devkit::Note::What;
   for (const Devkit::Note& n : devkit.take_notes()) {
+    if (n.own) {
+      write_own_words(*n.own, n.ms);
+      continue;
+    }
     Line l("devkit");
     switch (n.what) {
       case What::Started: l.word("what", "start"); break;
@@ -52,6 +74,7 @@ void write_notes(Devkit& devkit) {
         break;
       case What::Stopped: l.word("what", "stopped").word("why", n.how).num("ms", n.ms); break;
       case What::Closed: l.word("what", "closed").num("ms", n.ms); break;
+      case What::Own: break;
     }
     if (n.exit) l.hex("exit", *n.exit);
     log(l, n.what == What::Stopped ? LogLevel::Warn : LogLevel::Info);

@@ -9,6 +9,7 @@ import json
 import math
 import os
 import random
+import re
 import shutil
 import signal
 import struct
@@ -20,6 +21,7 @@ COLOURS = [(i * 2654435761 >> 16) & 0xFFFF for i in range(4096)]  # a tile's 64 
 WORDS = ["Quillonberry", "Westfennel", "Härrow", "Marrow", "agame", "folder", "MapTile", "AEG"]
 PARTS = ("masks", "tiles", "tile", "items", "menus", "placement", "model")
 WIDE = 64
+CONTENT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "content", "eldenring")
 
 
 def helpers(name):
@@ -28,6 +30,32 @@ def helpers(name):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def shipped():
+    """EldenNet's shipped content: each file's name below its folder, and its text."""
+    out = {}
+    for folder, _, names in os.walk(CONTENT):
+        for name in names:
+            if name.endswith((".toml", ".md", ".j2")) and name != "README.md":
+                with open(os.path.join(folder, name), encoding="utf-8") as f:
+                    out[os.path.relpath(os.path.join(folder, name), CONTENT).replace(os.sep, "/")] = f.read()
+    return out
+
+
+def own_place(texts):
+    """Six words on end that stand in one place of all the content: the file, the line, the word, and the six."""
+    name = "prompts/dialogue/01_world_frame.md"
+    for number, line in enumerate(texts[name].splitlines(), 1):
+        words = line.split()
+        for i in range(1, len(words) - 6):
+            six = [w.strip(".,:;").lower() for w in words[i:i + 6]]
+            if not all(re.fullmatch("[a-z]+", w) for w in [words[j].strip(".,:;").lower() for j in range(i + 7)]):
+                continue
+            ours = re.compile(r"\b" + r"[^a-z0-9]+".join(six) + r"\b", re.I)
+            if sum(len(ours.findall(t)) for t in texts.values()) == 1:
+                return name, number, i + 1, six
+    raise ValueError("no six words of " + name + " stand there alone")
 
 
 def head_of(fields):
@@ -220,7 +248,7 @@ def games(work, oodle, bodies=(12, 13), heard=None, rest=0):
              ("M01_L0_03_07_00000000", plain)]
     whole = {"/msg/engus/item.msgbnd.dcx": b"never read, as a newer layer stands beside it",
              "/msg/engus/item_dlc01.msgbnd.dcx": h.binder(
-                 [("A.fmg", bytes(bare)), ("B.fmg", h.text_table(["Marrow"] * 30))]),
+                 [("A.fmg", bytes(bare)), ("B.fmg", h.text_table(["Marrow"] * 29 + [" ".join(own_place(shipped())[3]).capitalize() + "."]))]),
              # The second is the table of what people say: 712000001 to 712000005, and the third of these has no voice.
              "/msg/engus/menu.msgbnd.dcx": h.binder([("A.fmg", h.text_table(first)),
                                                      ("B.fmg", h.text_table(SPOKEN, 712_000_001))]),
@@ -359,7 +387,7 @@ def main():
         return ("Z:" + exe.replace("/", "\\") if a.wine else exe).encode()
 
     def opening(exe):
-        return message({"t": "open", "v": 9}, path_of(exe))
+        return message({"t": "open", "v": 10}, path_of(exe))
 
     def talk(what, data, wants, code, close=True):
         """Sends all of `data` at once, and expects these answers, then its end with `code` once the input closes."""
@@ -397,7 +425,7 @@ def main():
         rest = dict(fields)
         label, lowered = rest.pop("label"), rest.pop("lowered")
         return (label.startswith("0.") and isinstance(lowered, bool) and (a.wine or not lowered) and not body and
-                rest == {"t": "ready", "v": 9, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
+                rest == {"t": "ready", "v": 10, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
 
     def checked(id_, **parts):
         def look(fields, body):
@@ -430,6 +458,18 @@ def main():
          {"t": "tables", "id": 12, "refused": 0, "tables": [[0, 4, 3], [1, 30, 30]]}),
         ({"t": "tables", "id": 13, "binder": "menus"}, {"t": "tables", "id": 13, "refused": 0, "tables": [[0, 4, 4], [1, 5, 5]]}),
     ]
+    content = shipped()
+    place = own_place(content)
+
+    def alike(id_):
+        def look(fields, body):
+            millis, words = fields.pop("millis"), fields.pop("words")
+            # Of the game's: the items' two and thirty, and the menus' three and four, for an empty text is none.
+            return (0 <= millis < 60000 and words > 100_000 and not body and
+                    fields == {"t": "words", "id": id_, "files": len(content), "texts": 2 + 30 + 3 + 4, "lines": 1,
+                               "names": 0, "places": [[*place[:3], 6, 1, "whole"]]})
+        return look
+
     texts = [(0, 100, "text", None, 101, first[0]), (0, 101, "text", 100, 103, ""), (0, 102, "no_text", 101, 103, ""),
              (0, 103, "text", 101, None, first[3]), (0, 104, "no_number", 103, None, ""),
              (0, -2147483648, "no_number", None, 100, ""), (1, 110, "text", 109, 111, "Marrow")]
@@ -438,6 +478,7 @@ def main():
                       ({"t": "text", "id": 20 + i, "has": has, "before": prev, "after": after}, text.encode())))
     asked.append(({"t": "text", "id": 40, "binder": "items", "table": 2, "number": 100},
                   {"t": "fault", "id": 40, "why": "not_found"}))
+    asked.append(({"t": "words", "id": 41}, alike(41)))
 
     wide, small = (tile for _, tile in icon_pictures())
 
@@ -583,12 +624,12 @@ def main():
          message({"t": "tile", "id": 4, "map": "base", "level": 0, "column": 1, "row": 39}) +
          message({"t": "maps", "id": 5}) + message({"t": "packs", "id": 6, "kind": "icons"}) +
          message({"t": "pack", "id": 7, "kind": "icons", "number": 3}) + message({"t": "models", "id": 8}) +
-         message({"t": "model", "id": 9, "number": 7}),
+         message({"t": "model", "id": 9, "number": 7}) + message({"t": "words", "id": 10}),
          [ready, checked(1, tile="unsupported", items=not_oodle, menus="unsupported", model="not_found"), items,
           {"t": "tables", "id": 3, "refused": 1, "tables": [[0, 4, 4]]}, {"t": "fault", "id": 4, "why": "unsupported"},
           {"t": "maps", "id": 5, "base": 1, "under": 0, "expansion": 0}, {"t": "fault", "id": 6, "why": "not_found"},
           {"t": "fault", "id": 7, "why": "not_found"}, {"t": "models", "id": 8, "models": 0, "first": None},
-          person(9, 7, None, None, has=False)[1]], 0)
+          person(9, 7, None, None, has=False)[1], {"t": "fault", "id": 10, "why": "unsupported"}], 0)
 
     gone = os.path.join(os.path.dirname(whole), "no such.exe")
     talk("no such program", opening(gone), [{"t": "fault", "id": 0, "why": "not_found"}], 1, close=False)
@@ -603,8 +644,8 @@ def main():
             ("a head too long", struct.pack("<II", 16385, 0)), ("no head", struct.pack("<II", 0, 0)),
             ("a body too long", struct.pack("<II", 18, (128 << 10) + 1)), ("nonsense", b"open the game please"),
             ("no JSON", struct.pack("<II", 4, 0) + b"open"), ("another version", message({"t": "open", "v": 1}, b"/a")),
-            ("no path", message({"t": "open", "v": 9})),
-            ("not a full path", message({"t": "open", "v": 9}, b"agame.exe")),
+            ("no path", message({"t": "open", "v": 10})),
+            ("not a full path", message({"t": "open", "v": 10}, b"agame.exe")),
             ("not opened first", message({"t": "check", "id": 1})),
             ("an answer", message({"t": "fault", "id": 1, "why": "io"}))):
         talk(what, data, [], 3, close=False)

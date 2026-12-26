@@ -23,7 +23,7 @@ add_library(en_devkit STATIC src/fault.cpp src/rsa.cpp src/keys.cpp src/index.cp
   src/caves.cpp src/script.cpp src/fights.cpp src/flags.cpp src/ways.cpp src/hearing.cpp src/event_flow.cpp src/switches.cpp
   src/image_forms.cpp src/icons.cpp src/characters.cpp src/model_view.cpp src/material.cpp src/picture_packs.cpp
   src/skin.cpp src/model_colours.cpp src/flag_asks.cpp src/talk.cpp src/talk_calls.cpp src/talk_words.cpp
-  src/talk_flags.cpp)
+  src/talk_flags.cpp src/own_words.cpp)
 en_dll_module(en_devkit)
 target_include_directories(en_devkit PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(en_devkit PUBLIC en_proto en_gal)
@@ -121,7 +121,17 @@ endif()
 
 # The dashboard's reader. A program without a window or a console: a console would be a second process beside it, and the
 # job it runs in allows one.
-add_executable(eldennet-devkit-child WIN32 child/main.cpp child/reader.cpp child/next.cpp child/system.cpp)
+# EldenNet's shipped content is built in, for the check of our own text against the game's (WHY§1912): the reader opens no
+# file but the game's, and the page's program would have to send it all.
+file(GLOB_RECURSE _en_shipped CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/content/eldenring/*.toml
+  ${PROJECT_SOURCE_DIR}/content/eldenring/*.md ${PROJECT_SOURCE_DIR}/content/eldenring/*.j2)
+list(FILTER _en_shipped EXCLUDE REGEX "/README\\.md$")
+list(SORT _en_shipped)
+en_embed_files(${CMAKE_CURRENT_BINARY_DIR}/shipped_texts.cpp INCLUDE shipped_texts.hpp NAMESPACE en::dk::child
+  TYPE ShippedText FUNCTION shipped_texts BASE ${PROJECT_SOURCE_DIR}/content/eldenring FILES ${_en_shipped})
+add_executable(eldennet-devkit-child WIN32 child/main.cpp child/reader.cpp child/next.cpp child/system.cpp
+  ${CMAKE_CURRENT_BINARY_DIR}/shipped_texts.cpp)
+target_include_directories(eldennet-devkit-child PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/child)
 set_target_properties(eldennet-devkit-child PROPERTIES OUTPUT_NAME eldennet-devkit)
 target_compile_definitions(eldennet-devkit-child PRIVATE EN_DK_VERSION="${EN_VERSION_LABEL}")
 target_link_libraries(eldennet-devkit-child PRIVATE en_dk_messages en_devkit_next_lines en_devkit_sound en_devkit_voices

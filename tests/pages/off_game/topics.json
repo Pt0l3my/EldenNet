@@ -278,6 +278,37 @@
         "detail": "Read.",
         "label": "A model",
         "state": "pass"
+      },
+      {
+        "detail": "1 place has six words on end, or more, that a text of your game has too. See Same words.",
+        "label": "EldenNet's own texts",
+        "state": "warn"
+      }
+    ],
+    "columns": [
+      {
+        "id": "file",
+        "label": "EldenNet's file"
+      },
+      {
+        "id": "line",
+        "label": "Line"
+      },
+      {
+        "id": "word",
+        "label": "From word"
+      },
+      {
+        "id": "words",
+        "label": "Words on end"
+      },
+      {
+        "id": "texts",
+        "label": "In texts of the game"
+      },
+      {
+        "id": "kind",
+        "label": "They are"
       }
     ],
     "items": [
@@ -292,6 +323,26 @@
       {
         "label": "Can the devkit change a file?",
         "value": "No: it gave up the right to before it read anything."
+      }
+    ],
+    "rows": [
+      {
+        "file": "personas/an_invented_one.toml",
+        "id": "0",
+        "kind": "Part of a text",
+        "line": "40",
+        "texts": "2",
+        "word": "12",
+        "words": "7"
+      },
+      {
+        "file": "encyclopedia/an_invented_place.toml",
+        "id": "1",
+        "kind": "A name",
+        "line": "3",
+        "texts": "1",
+        "word": "1",
+        "words": "6"
       }
     ],
     "sentence": "The devkit can read your copy of the game."
@@ -620,7 +671,7 @@
       },
       {
         "about": "What EldenNet keeps on this PC, and how to clear it",
-        "headings": "What EldenNet keeps on this PC · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Voices · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
+        "headings": "What EldenNet keeps on this PC · Looking for a new version · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Voices · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
         "id": "privacy",
         "title": "Privacy"
       },
