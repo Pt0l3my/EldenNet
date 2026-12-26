@@ -121,9 +121,9 @@ always  fact    stock_lacks
 =7      fact    lore.places.roundtable.hold#peace
 =4      fact    lore.figures.the_hold.hewg
 =4      fact    lore.figures.the_hold.hewg#chain
+=4      rumour  lore.peoples.misbegotten.servants
 =4      fact    lore.things.crafts.smithing
 =4      fact    lore.things.crafts.smithing#making
-=4      fact    lore.things.crafts.smithing#miners
 
 == melina_follow_up: melina at after_godrick
 =5      fact    lore.powers.grace.guidance
