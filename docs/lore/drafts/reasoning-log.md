@@ -31,3 +31,20 @@ flattering, since I had written the questions too. Sixty-six came from a reader 
 creature: 37 found it before, 51 after. That is still flattering, since questions and words came from the same
 descriptions. Sixty-six from a reader who had the names alone: 34 before, 46 after. Give a question writer nothing of
 one's own, not even what the thing looks like.
+
+### Count the wrong finds, not only the right ones
+
+`2026-12-26` · METHOD · `#library` `#talk` · refs: B142, unit_select.cpp
+
+Words for how people look let a question find somebody it describes and doesn't name. Four counts in a row showed only
+gains, because each asked "does the right line come?". Fifty changed turns drawn by lot for a test pack, and read,
+showed the other half: in 28 of them only a line on somebody else had come. Counted over 4,107 turns, the right line had
+come newly to 432 and only a wrong one to 309. With a stricter bar it was 310 and 46. A look is an everyday word and
+fits many people, so it needs a higher bar than a word of the text. A line on the wrong person is worse than none.
+
+### Draw a test's turns from those that a change touches
+
+`2026-12-26` · METHOD · `#method` · refs: B142, V70
+
+Fifty questions drawn from the whole set would have compared a prompt with itself in 39 cases. Drawn by lot from the
+turns whose prompt the change alters, all of them tell something, the bad ones too, and nobody has chosen among them.
