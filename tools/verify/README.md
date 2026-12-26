@@ -25,7 +25,13 @@ python3 -I tools/verify/verify.py run --work <a folder outside the checkout> --l
   check the trials: the fake game's cases of theirs need the DLLs that no other tree has.
 - **It goes on where it was.** Each step's result is recorded as it ends, by commit and label, and the fake game's
   cases one by one: after a stop, or a machine that went away, the same command runs only what has not passed. Another
-  commit or label begins anew, and a tree is never carried over from one to the other.
+  commit or label begins anew, but for the next point.
+- **A mended test costs its cases, not the builds** (the owner, 2026-12-26: a small thing is no reason to wait half a day).
+  Where the new commit differs from the one a step passed on in the fake game's harness, a package's sheet or the packer
+  alone (`UNBUILT` in verify.py, a closed list), the builds, the unit suites and the checks run from their
+  trees are kept, and the run says from which commit. `gcc` runs again on every commit, since its checks read those files
+  too. The fake game's cases run again where the harness or the packer changed. Anything else that changed, a job's file
+  or verify.py included, keeps nothing. A tree is used again only where its own mark names the commit its build passed on.
 - **It counts for a commit only.** A checkout with changes is refused (`--dirty` runs it all the same, and never says
   that a package may go), and a change made while a step runs voids that stage.
 - **A case that fails** among others is run once more alone, and both results are told: that tells load from a fault.

@@ -7,6 +7,7 @@ Nothing is built here: the steps are stood in for by functions of the test's own
 import argparse
 import contextlib
 import io
+import json
 import pathlib
 import re
 import sys
@@ -86,6 +87,76 @@ class Verdict(unittest.TestCase):
             new = verify.Record(self.path, other)
             self.assertTrue(new.anew)
             self.assertIsNone(new.step("gcc", "tests"))
+
+
+class Kept(unittest.TestCase):
+    """What a record keeps for another commit."""
+
+    def next_one(self, names, key=None, first=KEY):
+        """The record of commit b, after all has passed on commit a; `names` is what git says lies between them."""
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d) / "record.json"
+            r = verify.Record(path, first)
+            passed(r)
+            r.set_case("rel", "one", {"ok": True, "s": 1, "failed": 0})
+            r.set_case("rel", "two", {"ok": False, "s": 1, "failed": 1})
+            r.set_step("off", "wine", False, 1, "")
+            return verify.Record(path, key or dict(KEY, commit="b" * 40), lambda old, new: names)
+
+    def test_a_mended_harness_runs_the_cases_and_the_first_stage_again(self):
+        r = self.next_one(["tests/fakegame/harness.py", "tools/spikepkg/README-READ.txt.in"])
+        for stage, step in (("rel", "build"), ("rel", "wine"), ("rel", "tests"), ("asan", "tests"), ("mingw", "wine")):
+            self.assertEqual(r.step(stage, step)["on"], "a" * 40)
+        for stage, step in (("gcc", "build"), ("gcc", "tests"), ("rel", "cases"), ("dbg", "cases"), ("off", "wine")):
+            self.assertIsNone(r.step(stage, step), stage + "." + step)
+        self.assertIsNone(r.case("rel", "one"))
+        self.assertFalse(verify.verdict(r)[0])
+
+    def test_another_sheet_keeps_the_cases_that_passed(self):
+        r = self.next_one(["tools/spikepkg/README-S0E-S4.txt.in", "tools/verify/README.md"])
+        self.assertTrue(r.step("dbg", "cases")["ok"])
+        self.assertTrue(r.case("rel", "one")["ok"])
+        self.assertIsNone(r.case("rel", "two"))
+        self.assertEqual({m[0] for m in verify.verdict(r)[2]}, {"gcc.build", "gcc.tests", "gcc.lint", "off.wine"})
+
+    def test_anything_built_and_anything_unknown_keeps_nothing(self):
+        for names in (["src/en-gal/src/reader.cpp"], ["tests/fakegame/harness.py", "tests/fakegame/world.cpp"],
+                      ["tools/spikepkg/jobs/p64-head.toml"], ["gal/ids.toml"], ["tests/fakegame/CMakeLists.txt"],
+                      ["tools/verify/verify.py"], None):
+            r = self.next_one(names)
+            self.assertEqual((r.kept, r.data["steps"], r.data["cases"], r.anew), ({}, {}, {}, True), names)
+        for key in (dict(KEY, commit="b" * 40, label="y"), dict(KEY, commit="b" * 40, dirty="c")):
+            self.assertEqual(self.next_one([], key).data["steps"], {})
+        changes = dict(KEY, dirty="c")
+        self.assertEqual(self.next_one([], dict(changes, commit="b" * 40), changes).data["steps"], {})
+
+    def test_what_is_kept_twice_is_compared_with_where_it_passed(self):
+        with tempfile.TemporaryDirectory() as d:
+            path, asked = pathlib.Path(d) / "record.json", []
+
+            def changed(old, new):
+                asked.append((old[0], new[0]))
+                return ["tests/fakegame/harness.py"]
+            passed(verify.Record(path, KEY))
+            r = verify.Record(path, dict(KEY, commit="b" * 40), changed)
+            r.set_step("gcc", "build", True, 1, "")
+            r.set_step("rel", "tests", True, 1, "")
+            r = verify.Record(path, dict(KEY, commit="c" * 40), changed)
+            self.assertEqual({k: len(v) > 0 for k, v in r.kept.items()}, {"a" * 40: True, "b" * 40: True})
+            self.assertEqual(r.step("rel", "tests")["on"], "b" * 40)
+            self.assertEqual(set(asked), {("a", "b"), ("a", "c"), ("b", "c")})
+
+    def test_git_tells_the_files_or_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            def git(*args):
+                return verify.git("-c", "user.name=t", "-c", "user.email=t@example.invalid", *args, cwd=d)
+            git("init", "-q")
+            for name in ("one", "two"):
+                (pathlib.Path(d) / name).write_text(name)
+                git("add", name)
+                git("commit", "-q", "-m", name)
+            self.assertEqual(verify.changed_between("HEAD~1", "HEAD", cwd=d), ["two"])
+            self.assertIsNone(verify.changed_between("f" * 40, "HEAD", cwd=d))
 
 
 class Readers(unittest.TestCase):
@@ -201,6 +272,16 @@ class Steps(unittest.TestCase):
             # The tree is gone in this test (nothing was built), so it is built again first.
             self.assertEqual(done, ["rel.build", "rel.cases"])
             self.assertIn("PACKAGE-MAY-GO", out)
+
+    def test_a_tree_of_another_commit_is_not_run_from(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(verify, "ROOT", pathlib.Path(d) / "tree"):
+            self.run_with(d + "/work", fail=("rel.cases",), stages="rel")
+            tree = pathlib.Path(d) / "tree" / "build-v-rel"
+            tree.mkdir(parents=True)
+            for commit, again in (("a", ["rel.cases"]), ("b", ["rel.build", "rel.cases"])):
+                (tree / "verify-key.json").write_text(json.dumps(dict(KEY, commit=commit * 40)))
+                _, done, _ = self.run_with(d + "/work", fail=("rel.cases",), stages="rel")
+                self.assertEqual(done, again)
 
     def test_a_build_that_fails_runs_nothing_from_it(self):
         with tempfile.TemporaryDirectory() as d:

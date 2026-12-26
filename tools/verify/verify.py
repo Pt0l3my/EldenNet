@@ -6,8 +6,9 @@
   python3 -I tools/verify/verify.py list
 
 Each step's result is written down as it ends, by commit: a run that was stopped, or whose machine went away, goes on
-where it was, down to the single case of the fake game. Another commit, or other options, begins anew. A change in the
-checkout while it runs is found at the end of the step it falls in, and that step does not count.
+where it was, down to the single case of the fake game. Another commit, or other options, begins anew, save where the
+commit differs in nothing that is built (UNBUILT). A change in the checkout while it runs is found at the end of the
+step it falls in, and that step does not count.
 """
 import argparse
 import datetime
@@ -43,6 +44,13 @@ HAVE = "galtest,gallayout,engine,leads,launcher,eldennet,eldennet_probe,pictures
 TRIAL_TARGETS = ["eldennet", "eldennet_probe", "eldennet_trial", "eldennet-trial", "eldennet-launcher",
                  "eldennet-engine", "fakegame", "galtest", "vehprobe", "en_trial_tests"]
 TRIAL_HAVE = HAVE + ",eldennet_trial,trial_writer"
+# What no build and no unit suite reads: the fake game's harness, and the packages' sheets and packer. A step that
+# passed on another commit still counts where the two differ in these alone. The jobs' files are not among them (the
+# tests of en-gal and en-launcher compile them in), and neither is this file, which says how each tree is built.
+UNBUILT = re.compile(r"tests/fakegame/harness\.py|tools/spikepkg/(README-[A-Z0-9-]+\.txt\.in|(test_)?build\.py)|"
+                     r"tools/verify/(README\.md|test_verify\.py)")
+BY_CASES = re.compile(r"tests/fakegame/harness\.py|tools/spikepkg/build\.py")  # of those, what the cases run by
+ANEW = "gcc"  # the stage whose checks read them all: it runs again on every commit
 
 
 class Stage:
@@ -114,6 +122,14 @@ def head_state(cwd=ROOT):
     return git("rev-parse", "HEAD", cwd=cwd).strip(), seen.hexdigest()[:12]
 
 
+def changed_between(old, new, cwd=ROOT):
+    """The files in which two commits differ, or None where git cannot tell."""
+    try:
+        return git("diff", "--name-only", "--no-renames", old, new, cwd=cwd).splitlines()
+    except subprocess.CalledProcessError:
+        return None
+
+
 def warnings_in(text):
     return len(re.findall(r"warning:", text))
 
@@ -135,9 +151,10 @@ def junit(path):
 
 
 class Record:
-    """What has passed on this commit with these options, in one file, written anew at each step's end."""
+    """What has passed on this commit with these options, in one file, written anew at each step's end. Each result has
+    the commit it was got on: another one's is kept where nothing that bears on it has changed since (`changed`)."""
 
-    def __init__(self, path, key):
+    def __init__(self, path, key, changed=None):
         self.path, self.key, self.lock = path, key, threading.Lock()
         self.data = {"key": key, "steps": {}, "cases": {}}
         try:
@@ -145,8 +162,31 @@ class Record:
         except (OSError, ValueError):
             old = None
         self.anew = old is not None and old.get("key") != key
+        self.kept = {}  # by commit, the steps kept from it
         if old and old.get("key") == key:
             self.data = old
+        elif old and changed and not key["dirty"] and dict(old["key"], commit=key["commit"]) == key:
+            self.keep(old, changed)
+
+    def keep(self, old, changed):
+        seen = {}
+
+        def holds(r, a_case):
+            on = r.setdefault("on", old["key"]["commit"])
+            if on not in seen:
+                seen[on] = changed(on, self.key["commit"])
+            names = seen[on]
+            return (r["ok"] and names is not None and all(UNBUILT.fullmatch(n) for n in names) and
+                    not (a_case and any(BY_CASES.fullmatch(n) for n in names)))
+        for name, r in sorted(old["steps"].items()):
+            stage, step = name.split(".")
+            if stage != ANEW and holds(r, step == "cases"):
+                self.data["steps"][name] = r
+                self.kept.setdefault(r["on"], []).append(name)
+        for stage, cases in old["cases"].items():
+            left = {n: r for n, r in cases.items() if holds(r, True)}
+            if left:
+                self.data["cases"][stage] = left
 
     def save(self):
         part = self.path.with_suffix(".part")
@@ -158,7 +198,8 @@ class Record:
 
     def set_step(self, stage, step, ok, seconds, note):
         with self.lock:
-            self.data["steps"]["%s.%s" % (stage, step)] = {"ok": ok, "s": round(seconds), "note": note}
+            self.data["steps"]["%s.%s" % (stage, step)] = {"ok": ok, "s": round(seconds), "note": note,
+                                                                 "on": self.key["commit"]}
             self.save()
 
     def drop_stage(self, stage):
@@ -173,7 +214,7 @@ class Record:
 
     def set_case(self, stage, name, result):
         with self.lock:
-            self.data["cases"].setdefault(stage, {})[name] = result
+            self.data["cases"].setdefault(stage, {})[name] = dict(result, on=self.key["commit"])
             self.save()
 
 
@@ -210,7 +251,7 @@ class Run:
         key = {"commit": self.commit, "dirty": self.dirty, "label": args.label}
         if args.trial_label:
             key["trial_label"] = args.trial_label
-        self.record = Record(self.work / "record.json", key)
+        self.record = Record(self.work / "record.json", key, changed_between)
         self.env = {k: v for k, v in os.environ.items() if k != "TMPDIR"}  # Wine 9.0 aborts with it (WHY 210)
         self.env.setdefault("CCACHE_DIR", str(self.work / "ccache"))  # beside the record, unless one is set
         self.env.setdefault("CCACHE_MAXSIZE", "20G")
@@ -237,6 +278,12 @@ class Run:
 
     def text(self, log):
         return pathlib.Path(log).read_text(encoding="utf-8", errors="replace")
+
+    def stands(self, st):
+        """Is the stage's tree there, and the one its build passed with: another run's may have taken its place."""
+        on = (self.record.step(st.name, "build") or {}).get("on") or self.commit
+        stamp = self.tree(st) / "verify-key.json"
+        return stamp.exists() and json.loads(stamp.read_text(encoding="utf-8")) == dict(self.record.key, commit=on)
 
     # Each step gives (passed, a note of counts).
     def build(self, st):
@@ -403,8 +450,10 @@ class Run:
             "; passed after failing: " + ", ".join(once) if once else "")
 
     def go(self):
-        if self.record.anew:
+        if self.record.anew and not self.record.kept:
             self.say("another commit or label than the last run's: every stage begins anew")
+        for on, steps in sorted(self.record.kept.items()):
+            self.say("kept from %s, as nothing that bears on them has changed since: %s" % (on[:8], ", ".join(steps)))
         self.say("HEAD %s%s, label %s" % (self.commit[:8], " WITH CHANGES " + self.dirty if self.dirty else "",
                                           self.args.label))
         chosen = [s for s in asked(self.record.key) if not self.args.stages or s.name in self.args.stages.split(",")]
@@ -433,10 +482,10 @@ class Run:
         steps = st.steps()
         todo = [s for s in steps if not (self.record.step(st.name, s) or {}).get("ok")]
         if not todo:
-            self.say("%s: passed before on this commit" % st.name)
+            self.say("%s: passed before" % st.name)
             return
-        # A tree that is gone is built again. What ran from it before still counts: it is the same commit's.
-        if "build" not in todo and not self.tree(st).exists():
+        # A tree that is gone, or another commit's, is built again. What ran from it before still counts.
+        if "build" not in todo and not self.stands(st):
             todo.insert(0, "build")
         for step in todo:
             began = time.monotonic()
