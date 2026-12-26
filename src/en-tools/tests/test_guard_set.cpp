@@ -350,16 +350,16 @@ TEST_CASE("the words set: the first set's worst lines beside new ones and ordina
   CHECK(kinds[GuardKind::Ordinary] == 5);
 }
 
-TEST_CASE("the known set: one sentence beside today's prompt, on inventions and on what people do know") {
+TEST_CASE("the known set: the prompt as it ships, on inventions and on what people do know") {
   const auto text = read_file(EN_TOOLS_GUARD "/known.toml", 256 * 1024);
   REQUIRE(text.has_value());
   const GuardSet set = parsed(*text);
-  CHECK(set.personas.size() == 6);
-  CHECK(set.arms.size() == 2);
+  CHECK(set.personas.size() == 8);
+  CHECK(set.arms.size() == 1);
   std::map<GuardKind, std::size_t> kinds;
   for (const GuardSet::Probe& p : set.probes) ++kinds[p.kind];
-  CHECK(kinds[GuardKind::Lore] == 7);
-  CHECK(kinds[GuardKind::Ordinary] == 7);
+  CHECK(kinds[GuardKind::Lore] == 4);
+  CHECK(kinds[GuardKind::Ordinary] == 10);
   CHECK(kinds.size() == 2);
 }
 

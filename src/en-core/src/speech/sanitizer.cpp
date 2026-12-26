@@ -641,7 +641,10 @@ class Analyser {
     for (std::size_t k = 1; k < s.size(); ++k) {
       if (k > 25) return false;
       const char32_t ch = s[k].cp;
-      if (ch == ':') return k + 1 >= s.size();  // its space is still to come
+      if (ch == ':') {  // its space is still to come, or what follows it
+        return a_name(s.first(k)) &&
+               std::ranges::all_of(s.subspan(k + 1), [](const Cp& c) { return c.cp == ' '; });
+      }
       if (!speech::is_letter(ch) && ch != '\'' && ch != ' ' && ch != '-') return false;
     }
     return s.size() <= 25;  // the colon may still come, at the 25th character at the latest
@@ -815,7 +818,29 @@ class Analyser {
     return true;
   }
 
-  // The length of a leading "Name:" and the white space after it, or 0.
+  // Whether words before a colon may be somebody's name: each begins with a capital, but for the small ones inside one.
+  // "So it is said:" and "Hear me:" are the character's own words.
+  static bool a_name(std::span<const Cp> s) {
+    for (std::size_t k = 0; k < s.size();) {
+      std::size_t end = k;
+      while (end < s.size() && s[end].cp != ' ') ++end;
+      if (end > k && !speech::is_upper(s[k].cp)) {
+        static constexpr std::array<std::string_view, 3> kSmall = {"of", "the", "and"};
+        const auto word = s.subspan(k, end - k);
+        const bool small = k > 0 && std::any_of(kSmall.begin(), kSmall.end(), [&](std::string_view w) {
+          return w.size() == word.size() && std::equal(w.begin(), w.end(), word.begin(), [](char x, const Cp& c) {
+                   return static_cast<char32_t>(x) == c.cp;
+                 });
+        });
+        if (!small) return false;
+      }
+      k = end + 1;
+    }
+    return true;
+  }
+
+  // The length of a leading "Name:" and the white space after it, or 0. A name that isn't the character's own is one
+  // where a sentence of its own follows: "Listen: the wind has turned" goes on in one breath.
   std::size_t name_prefix(std::span<const Cp> s) const {
     const auto colon_then_space = [&](std::size_t k) {
       return k + 1 < s.size() && s[k].cp == ':' && s[k + 1].cp == ' ';
@@ -831,7 +856,12 @@ class Analyser {
     if (s.empty() || !speech::is_upper(s[0].cp)) return 0;
     for (std::size_t k = 1; k < s.size() && k <= 25; ++k) {
       const char32_t ch = s[k].cp;
-      if (ch == ':') return colon_then_space(k) ? k + 1 : 0;
+      if (ch == ':') {
+        if (!colon_then_space(k) || !a_name(s.first(k))) return 0;
+        std::size_t next = k + 1;
+        while (next < s.size() && s[next].cp == ' ') ++next;
+        return next < s.size() && speech::is_letter(s[next].cp) && !speech::is_upper(s[next].cp) ? 0 : k + 1;
+      }
       if (!speech::is_letter(ch) && ch != '\'' && ch != ' ' && ch != '-') return 0;
     }
     return 0;

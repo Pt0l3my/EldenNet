@@ -7483,7 +7483,9 @@ def check_soak(r):
 
 case("launcher-eldennet-graceui-soak", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--move-mode", "free", "--play-time-s", str(STORE_PLAY_S), "--repeat-every", str(SOAK_ROUND),
-          "--grace-report", "600", "--usage-every", str(SOAK_ROUND), *soak_script(), frames=SOAK_ROUND * SOAK_ROUNDS + 1200),
+          "--grace-report", "600", "--usage-every", str(SOAK_ROUND), *soak_script(),
+          *(("--blocks", os.environ["EN_SOAK_BLOCKS"]) if "EN_SOAK_BLOCKS" in os.environ else ()),
+          frames=SOAK_ROUND * SOAK_ROUNDS + 1200),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",), env=STORE_ENV,
      timeout=180 + SOAK_ROUNDS * 200, prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_soak),
      during=during_soak, check=check_soak,

@@ -7,7 +7,7 @@ endif()
 enable_language(RC)
 
 add_executable(fakegame WIN32
-  asm.cpp describe.cpp faults.cpp hub.cpp main.cpp present.cpp selftest.cpp usage.cpp world.cpp fakegame.rc)
+  asm.cpp blocks.cpp describe.cpp faults.cpp hub.cpp main.cpp present.cpp selftest.cpp usage.cpp world.cpp fakegame.rc)
 # d3d12.dll and dxgi.dll are loaded by name with --d3d12 alone (present.cpp), so every other case runs without them;
 # graceui_test.h (third_party/graceui-sys) for GraceUI's test exports, read through GetProcAddress, never linked.
 target_link_libraries(fakegame PRIVATE en_third_party en_graceui_sys user32 gdi32 shell32 winmm version)
