@@ -1,0 +1,13 @@
+# The replies of v86-castle-gostoc.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Ask the wind, it knows more."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Mind your feet on the stair."
+first_token_ms = 600
+chunk_ms = 40
