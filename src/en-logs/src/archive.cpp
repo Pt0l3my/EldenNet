@@ -1,4 +1,4 @@
-#include "en/shell/archive.hpp"
+#include "en/logs/archive.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -7,7 +7,7 @@
 #include <string_view>
 #include <utility>
 
-namespace en::shell {
+namespace en::logs {
 
 namespace {
 
@@ -659,4 +659,4 @@ std::vector<bool> newest_within(std::span<const Weighed> files, std::uint64_t mo
   return taken;
 }
 
-}  // namespace en::shell
+}  // namespace en::logs

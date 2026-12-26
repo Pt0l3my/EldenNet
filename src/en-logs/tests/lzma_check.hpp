@@ -7,7 +7,7 @@
 #include <span>
 #include <vector>
 
-namespace en::shell::check {
+namespace en::logs::check {
 
 struct Lzma {
   using Prob = std::uint16_t;
@@ -190,4 +190,4 @@ inline std::optional<std::vector<std::uint8_t>> unlzma(std::span<const std::uint
   return out;
 }
 
-}  // namespace en::shell::check
+}  // namespace en::logs::check

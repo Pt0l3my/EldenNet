@@ -1,7 +1,7 @@
 """EldenNet's logs wherever they stand: its `logs` folder, a copy of it, one file, or the `.7z` that System › Logs'
 Pack all logs makes (O258), read without unpacking it to the disk.
 
-The archive is read as src/eldennet/src/archive.cpp writes it, one LZMA stream behind a plain header, by 7-Zip's own
+The archive is read as src/en-logs/src/archive.cpp writes it, one LZMA stream behind a plain header, by 7-Zip's own
 description of the format; any other `.7z` is refused with a word, never guessed at.
 """
 import lzma

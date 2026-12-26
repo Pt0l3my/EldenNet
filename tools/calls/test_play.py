@@ -45,7 +45,7 @@ def answer(text, i=-1):
 
 
 def packed_as_eldennet_does(files):
-    """A `.7z` in the one form src/eldennet/src/archive.cpp writes: one LZMA stream, a plain header behind it."""
+    """A `.7z` in the one form src/en-logs/src/archive.cpp writes: one LZMA stream, a plain header behind it."""
     def number(n):
         if n < 0x80:
             return bytes([n])

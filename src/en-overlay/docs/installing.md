@@ -59,8 +59,10 @@ Run `EldenNet.exe`. Steam must be running, and the game must not be. Its window 
 - **Start it with**: EldenNet, or a mod loader you already use and EldenNet. A mod that the game takes in by itself
   comes along in either case, and the window says so:
   [With a mod loader you already use](doc:installing#With a mod loader you already use).
-- **Dashboard**, **Saves**, **Logs** and **Help** open the menu in your browser, the folders of your save copies and of
-  EldenNet's logs, and the note that came with the download.
+- **Dashboard**, **Saves** and **Help** open the menu in your browser, the folder of your save copies and the note that
+  came with the download.
+- **Logs**: how much EldenNet's logs hold, their folder, and **Pack all logs**, which puts them into one file to send
+  with the game closed: [Where to look first](doc:troubleshooting#Where to look first).
 - **Next time, start this copy at once**: tick it to skip the window. Hold **Shift** as you run `EldenNet.exe` to see it
   again.
 - **Launch**, or the **Enter** key: **Update and launch** where the copy holds an older EldenNet. The window goes when

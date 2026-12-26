@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <atomic>
 #include <fstream>
+#include <new>
 #include <system_error>
 #include <thread>
 
@@ -28,6 +29,7 @@
 #include "home_window.hpp"
 #include "en/gal/lodestar.hpp"
 #include "en/gal/report.hpp"
+#include "en/logs/pack.hpp"
 #include "en/proto/ffi_guard.hpp"
 
 #ifndef EN_LAUNCHER_VERSION
@@ -1119,6 +1121,82 @@ void open_place(HWND owner, const fs::path& at, const char* what) {
   say("open what=%s ok=%d", what, r > 32 ? 1 : 0);
 }
 
+// ---- The Logs page (proposal 0020 §9) ----
+
+// The folders a pack takes from: GraceUI's own logs lie in the copy that was started last, else in the chosen one.
+en::logs::Places log_places(const Ctx& c, const Copies& copies, std::size_t at) {
+  fs::path exe;
+  if (c.cfg.game) {
+    exe = *c.cfg.game;
+  } else if (at < copies.all().size()) {
+    exe = copies.all()[at].exe;
+  }
+  return {c.p.logs.wstring(), c.p.crashes.wstring(), (c.p.en / L"steps").wstring(),
+          exe.empty() ? std::wstring{} : (exe.parent_path() / L"GraceUI" / L"user").wstring()};
+}
+
+void show_logs(HomeWindow& w, const en::logs::Places& places) {
+  const en::logs::There there = en::logs::look(places);
+  w.change([&](home::Look& l) { l.logs.there = home::logs_there(there.files, there.bytes); });
+}
+
+// The folder with the file chosen in it; the folder alone where Windows can't do that.
+void show_file(HWND owner, const fs::path& file) {
+  if (!show_in_folder(file)) return open_place(owner, file.parent_path(), "logs");
+  say("open what=packed ok=1");
+}
+
+void do_pack(HomeWindow& w, const en::logs::Places& places) {
+  const auto going = [&](float part) {
+    w.change([&](home::Look& l) {
+      l.starting = true;
+      l.doing = "Packing the logs\u2026";
+      l.part = part;
+      l.can_cancel = true;
+      l.logs.said.clear();
+    });
+  };
+  going(0);
+  home::LogsPacked said;
+  en::logs::Packed done;
+  int shown = 0;  // in hundredths: the window is drawn anew for each
+  const ULONGLONG from = GetTickCount64();
+  try {
+    en::logs::Ask ask;
+    ask.places = places;
+    ask.label = EN_LAUNCHER_VERSION;
+    ask.stop = [&] {
+      said.stopped = said.stopped || !w.is_open() || w.asked_for(home::Kind::Cancel);
+      return said.stopped;
+    };
+    ask.tell = [&](std::uint64_t at, std::uint64_t whole) {
+      const int now = whole == 0 ? 0 : static_cast<int>(at * 100 / whole);
+      if (now != shown) going(static_cast<float>(shown = now) / 100.0f);
+    };
+    done = en::logs::pack(ask);
+  } catch (const std::bad_alloc&) {  // told as any other failure
+    done.ok = false;
+  }
+  said.ok = done.ok;
+  said.file = done.file;
+  said.files = done.files;
+  said.unread = done.unread;
+  said.left = done.left;
+  said.bytes = done.bytes;
+  say("logs_pack ok=%d stopped=%d files=%zu unread=%zu pictures=%zu left=%zu bytes=%llu packed=%llu ms=%llu",
+      done.ok ? 1 : 0, !done.ok && said.stopped ? 1 : 0, done.files, done.unread, done.pictures, done.left,
+      static_cast<unsigned long long>(done.unpacked), static_cast<unsigned long long>(done.bytes),
+      static_cast<unsigned long long>(GetTickCount64() - from));
+  if (!w.is_open()) return;
+  w.change([&](home::Look& l) {
+    l.starting = false;
+    l.can_cancel = false;
+    l.logs.said = home::logs_said(said);
+    l.logs.tone = said.ok ? home::Tone::Good : said.stopped ? home::Tone::Plain : home::Tone::Attention;
+  });
+  if (done.ok) show_file(w.window(), fs::path(places.logs) / widen(done.file));
+}
+
 // The button on a copy's card: EldenNet put there with the GraceUI it carries, or taken out again. Nothing of it while
 // that copy's game runs, for Windows holds the files then.
 void do_act(const fs::path& top, HomeWindow& w, Copies& copies, std::size_t i) {
@@ -1286,7 +1364,7 @@ class Updating {
 
   void take(const fs::path& file) {
     w_.change([](home::Look& l) {
-      l.updates.open = true;
+      l.page = home::Page::Updates;
       l.updates.file.clear();
       l.updates.go.clear();
       l.starting = true;
@@ -1574,7 +1652,15 @@ int do_home(Ctx& c, std::string note) {
           break;
         }
         case home::Kind::Saves: open_place(window.window(), c.p.backups, "saves"); break;
-        case home::Kind::Logs: open_place(window.window(), c.p.logs, "logs"); break;
+        case home::Kind::Logs: show_logs(window, log_places(c, copies, l.at)); break;
+        case home::Kind::LogsFolder: open_place(window.window(), c.p.logs, "logs"); break;
+        case home::Kind::PackLogs: {
+          const en::logs::Places places = log_places(c, copies, l.at);
+          do_pack(window, places);
+          if (!window.is_open()) return kExitDone;
+          show_logs(window, places);
+          break;
+        }
         case home::Kind::Help: {
           std::error_code ec;
           const fs::path readme = own.home / L"README.txt";

@@ -51,7 +51,6 @@ struct Card {  // a copy of the game
 
 // The Updates page, which stands where the copies do (O274; proposal 0021).
 struct Updates {
-  bool open = false;
   std::string grace;  // the GraceUI this EldenNet carries, "0.2.180"
   // What GitHub has, as far as it was asked.
   std::string there = "Not looked yet";
@@ -66,9 +65,21 @@ struct Updates {
   std::string go;  // what the button at the foot does with it: "Update", "Repair"; empty where nothing can be done
 };
 
+// The Logs page, which stands there too (proposal 0020 §9): the folder, and all of it in one file to send.
+struct Logs {
+  std::string there;  // "23 files, 12.4 MB"
+  std::string said;   // how the last packing went
+  Tone tone = Tone::Plain;
+};
+
+// What stands in the window's middle.
+enum class Page : std::uint8_t { Copies, Updates, Logs };
+
 struct Look {
   std::string version;
+  Page page = Page::Copies;
   Updates updates;
+  Logs logs;
   std::vector<Card> cards;
   std::size_t at = 0;  // the chosen copy
   std::string note;    // a sentence over the list: what the search found, what went wrong
@@ -104,13 +115,16 @@ enum class Kind : std::uint8_t {
   Cancel,
   // The Updates page.
   Updates,
-  Copies,  // back to them
+  Copies,  // back to them, from any page
   LookNow,
   Daily,
   OpenRelease,
   AddFile,
   PutInPlace,
   Dropped,  // no control: a file let go over the window
+  // The Logs page.
+  LogsFolder,
+  PackLogs,
 };
 struct Control {
   Kind kind = Kind::Launch;
@@ -194,6 +208,21 @@ inline constexpr float kCaption = 34;     // the caption's height: the part that
 inline constexpr float kListLeast = 408;  // the middle part's height with few copies
 inline constexpr float kListMost = 560;
 inline constexpr float kHeightMost = kCaption + 78 + kListMost + 108;  // the head, the list and the foot
+
+// ---- What the Logs page says ----
+
+// "23 files, 12.4 MB"; of nothing, that there is nothing.
+[[nodiscard]] std::string logs_there(std::size_t files, std::uint64_t bytes);
+struct LogsPacked {  // how a packing went (en-logs' Packed, which this library doesn't link)
+  bool ok = false;
+  bool stopped = false;  // the player pressed Cancel
+  std::string file;
+  std::size_t files = 0;
+  std::size_t unread = 0;  // that another program holds for itself
+  std::size_t left = 0;    // a test's pictures there was no room for
+  std::uint64_t bytes = 0;
+};
+[[nodiscard]] std::string logs_said(const LogsPacked& p);
 
 // ---- The window's own sense ----
 

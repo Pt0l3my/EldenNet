@@ -21,9 +21,10 @@ It is built in two parts (the first in-game build, part 7):
 It depends on en-gal's offline part (the PE reader, `builds.toml`'s gate and the read-only round's report vocabulary,
 `lodestar.hpp`'s; ARCH §2.3's dotted edge), and through it on en-proto, whose watch block (`watch.hpp`) it
 shares with EldenNet in the game, and whose `ffi_guard` starts its entries (R3: `wWinMain` and its window-enumeration
-callback, component `Launcher`). Never on en-core or eldennet's en_shell: `en_link_rule` (`cmake/link_rules.cmake`)
-stops the configuration if `en_launcher_core` or `eldennet-launcher` reaches any target of the build but en-gal's
-offline part, en-proto and the header-only libraries, and names the chain that reaches it.
+callback, component `Launcher`). The launcher's program also links en-logs, which packs the logs for its window's Logs
+page as it does for the menu's (proposal 0020 §9). Never on en-core or eldennet's en_shell: `en_link_rule`
+(`cmake/link_rules.cmake`) stops the configuration if `en_launcher_core` or `eldennet-launcher` reaches any target of the
+build but these and the header-only libraries, and names the chain that reaches it.
 
 ## The command line
 
