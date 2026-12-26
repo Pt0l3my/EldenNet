@@ -2732,3 +2732,12 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **No script comes to the talk's key in a run from the files,** with answers tried alone or together, in seven ways of the flags. 342 of 365 stay in a state that asks for a flag.
 - **An answer found by "the scripts ask on after it" can be the wrong one.** 27 got the 1 because more was asked after it; what was asked was how to get back from it. An answer is idle when the work goes on under it, and a machine's caller tells that: it leaves when the answer changes.
 - **Rejected: a search for each script's own flags,** and one more count on the owner's PC. It would tell that a way exists, not that the game goes it. The trial in play tells that, and costs no run of its own.
+
+### y1.160 The great fights' turn costs the reader 42 copies a reading, and showed that a remembered node can lose its place
+
+`2026-12-26` · FACT (measured in `tests/seam`, a tree as large as the game's); LIKELY for 26 of the 27 marks · `#devkit` `#combat` `#speed` · refs: K875.3, y1.134; 0013 §22.5; `test/turned` a92293a5d
+
+- **27 flags in 21 new groups** (a group is a thousand numbers): 68 groups before, 89 now. A reading with the flags takes 309 copies where it took 267. The first after a load takes 1,319 where it took 1,041, or 1,527 with 48 characters near.
+- **The reader remembered a group's node in one of four places, and two of the 89 found all four taken.** Each pushed another out and was looked for from the root in every reading, at some twelve copies: 333 where 309 are enough. Nothing failed but the test's own measure of the cost. It tries sixteen places now, which costs no copy.
+- **What to watch when content adds flags: the number of groups, not of flags.** A flag in a group that is read already costs nothing. In a trial with invented groups beside ours, sixteen tries missed none at 114 groups, and one or more in three trials of ten at 168. A miss costs copies, never a wrong flag.
+- **The pilots' test catalogue has no `turn.` entry,** so the test through the core runs on the shipped content. The overrides replace the file whole, and 12 other aliases were missing there before.

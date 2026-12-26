@@ -1791,3 +1791,10 @@ Quietly: without the mark everything is as today. It counts only when all of the
 the owner's ordinary play confirms them one after another, with no run made for it.
 
 **Asked of Engine:** whether `turned` alone is right, and when. The numbers and the tests can be mine; `foe_turned` is Engine's and Lore's.
+
+### 22.5 Built: the 27 entries (K875; `test/turned`, 2026-12-26)
+
+- **`turned` alone, and seen to rise in play only** (Engine's K875.3). The group `turn.` stands at the end of the flags' catalogue, each entry named like its foe's `boss.` entry and with the same spoiler level. Margit's is verified (round 51), the other 26 are leads.
+- **They are of the kind `state`,** for the game takes the mark back before the next try. The step watch therefore tells each one's first rise in a journey, by its number, and that is the evidence: beside the log's lines of the fight it needs no code of its own.
+- **What a turn changes today: nothing** that a player sees. No stage and no lore asks for it. `foe_turned` can read it as the falls are read, from clear to set in play.
+- **What it costs the reader:** the list goes from 68 groups to 89, and a reading with the flags from 267 copies to 309. The first after a load goes from 1,041 to 1,319, or 1,527 with 48 characters near, of the 4,096 there are (`tests/seam`, a tree as large as the game's). The test keeps half of them free, so there is room for some 40 more groups.
