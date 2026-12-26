@@ -85,6 +85,53 @@ TEST_CASE("asked deed: sayings that begin as an asking does ask for none") {
   }
 }
 
+TEST_CASE("asked deed: whoever says that they are hurt and then asks for help asks to be healed") {
+  for (const char* line : {"I'm wounded, can you help me?", "I'm hurt. Can you help?", "Help me, I'm poisoned.",
+                           "My leg is broken, can you fix it?", "I've been poisoned. Is there anything you can do?",
+                           "I'm bleeding badly, can you do something about it?"}) {
+    CAPTURE(line);
+    CHECK(asked_deed(line) == AskedDeed::Heal);
+  }
+  for (const char* line : {"Can you help me?", "Help me!", "Do something!", "My friend is hurt. Can you help him?",
+                           "I'm wounded. Can you help me find my horse?", "Your words hurt. Can you help me?",
+                           "I was poisoned in the swamp, can you tell me what lives there?",
+                           "My arm is sore. What do you do about it?"}) {
+    CAPTURE(line);
+    CHECK(asked_deed(line) == AskedDeed::None);
+  }
+}
+
+TEST_CASE("asked deed: an offer, a leave asked for and a thing to spare are askings too") {
+  const std::vector<std::pair<const char*, AskedDeed>> lines = {
+      {"Shall we travel to the lake together?", AskedDeed::Go},
+      {"Would you care to see the tower with me?", AskedDeed::Go},
+      {"You could tag along to the next grace if you like.", AskedDeed::Go},
+      {"Could I ask you to come with me?", AskedDeed::Go},
+      {"Would it be all right if I came with you?", AskedDeed::Go},
+      {"Would you mind if I held your hand?", AskedDeed::Hold},
+      {"Shall we dance?", AskedDeed::Hold},
+      {"Can you have a look at my wound?", AskedDeed::Heal},
+      {"Is there something you can do for my arm?", AskedDeed::Heal},
+      {"Any chance I could borrow your lantern?", AskedDeed::Lend},
+      {"Would it be all right if I borrowed your lantern?", AskedDeed::Lend},
+      {"Do you have any arrows to spare?", AskedDeed::Lend},
+      {"Have you a potion to spare?", AskedDeed::Lend},
+      {"Might I keep that map for a while?", AskedDeed::Lend}};
+  for (const auto& [line, deed] : lines) {
+    CAPTURE(line);
+    CHECK(asked_deed(line) == deed);
+  }
+  for (const char* line :
+       {"Shall we begin?", "Shall we head back to what you were saying?", "Shall we dance around the subject all day?",
+        "Is there anything you can do about the rot in Caelid?", "Is there anything you can tell me about poison?",
+        "Any chance you know the way to the castle?", "Would it be all right if I asked you something?",
+        "Can I keep this ring I found?", "Can I keep that in mind for now?", "You might have a point there.",
+        "Have you a name?", "I have no time to spare.", "Take me back to the beginning."}) {
+    CAPTURE(line);
+    CHECK(asked_deed(line) == AskedDeed::None);
+  }
+}
+
 TEST_CASE("asked deed: what is the Tarnished's own is asked back, and nothing lent") {
   for (const char* line : {"Give me back my sword.", "Give me my runes back.", "Give me my sword.",
                            "Hand me that sword back.", "I have your ring here."}) {
