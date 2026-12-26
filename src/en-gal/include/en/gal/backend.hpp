@@ -42,7 +42,9 @@ inline constexpr std::uint32_t kWalkEntries = 48;
 // The most of the near list's elements that are looked at, and that world_alone walks where a round asks for more than
 // kWalkEntries (set_walk; the thirtieth round).
 inline constexpr std::uint32_t kWalkMost = 128;
-// How long somebody near is still told whom the list leaves out: two readings of ten a second, and a little.
+// How long somebody near is still told whom the list leaves out: two readings of ten a second, and a little. On the
+// rounds' tapes, a look every 200 ms, somebody was missing from 100 of 6,707 lists between two that had them, and
+// practically nobody from two in a row (Lodestar 55).
 inline constexpr std::uint64_t kNearKeptMs = 300;
 // The near list's bounds that make sense: no more than a megabyte of elements (ARCH §6.6 #4; WHY§572).
 inline constexpr std::uint64_t kMaxNearListBytes = 0x10'0000;

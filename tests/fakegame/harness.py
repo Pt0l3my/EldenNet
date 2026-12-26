@@ -2290,6 +2290,47 @@ case("launcher-eldennet-online", LGAME + ["--dll", "{eldennetdll}"] + game("--on
                       want(r, "LAUNCHER", "end", kind="clean")),
      what="the gate: open in a solo world, closed with the badge up when the session turns online")
 
+# Whoever stands at hand is told in every look, also in one that catches the game's list of who is near between two of
+# its states (K1150, K1155): for a second the farthest stands first, 90 m off, so that a walk that ends at the first one
+# out of reach would find nobody; and five times the list is empty for a moment. The recording's snapshots say who was
+# told, the log what the reader met.
+NEAR_MOMENTS = "900,960,1," + ",".join("%d,%d,2" % (f, f + 8) for f in range(1000, 1100, 20))
+
+
+def near_moments(r, how):
+    """The spans of --near-list with that number, in milliseconds."""
+    lines = [(int(e.get("how", "-1")), int(e.get("qpc_ms", "0"))) for e in r.events("FAKEGAME", "near_list")]
+    return [later[1] - e[1] for e, later in zip(lines, lines[1:]) if e[0] == how]
+
+
+def check_near_list(r):
+    failures = check_en_ready("world")(r) + check_recordings(20)(r)
+    far_first, empty = near_moments(r, 1), near_moments(r, 2)
+    need(len(far_first) == 1 and len(empty) == 5, "the list's moments: %s %s" % (far_first, empty), failures)
+    told = []
+    for path in en_recordings(r):
+        if path.endswith(".jsonl"):
+            with open(path, encoding="utf-8") as f:
+                told += [len(d.get("chars") or []) for d in (json.loads(l) for l in f if l.strip()) if d["k"] == "snap"]
+    while told and told[0] == 0:
+        told.pop(0)  # before the world
+    print("people told: %s; the list empty for %s ms" % ({n: told.count(n) for n in sorted(set(told))}, empty))
+    need(told and max(told) == 6 and told.count(5) >= 3, "the farthest was 90 m off in %d looks" % told.count(5), failures)
+    # A computer so slow that its eight frames last longer than the reader waits for somebody shows nothing either way.
+    if empty and max(empty) < 250:
+        need(told and min(told) >= 5, "somebody at hand was missing in %d looks of %d" % (sum(n < 5 for n in told),
+             len(told)), failures)
+    failures += want(r, "ELDENNET", "reads", soft_world=(3, 1e9), kept_world=(1, 1e9))
+    return failures
+
+
+case("launcher-eldennet-near-list", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--calm", "--near-list", NEAR_MOMENTS, "--press-pause-at", "300", frames=1500),
+     program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=180,
+     prepare=install_eldennet(EN_RECORD), check=check_near_list,
+     what="Whoever stands at hand is told in every look, also while the game's list of who is near has the farthest "
+          "first, or nobody on it for a moment")
+
 def check_coopmod(at_start):
     """A co-op mod's module in a solo world (O230): seen, and the gate never opens, though the player is alone."""
     def check(r):
@@ -5327,6 +5368,25 @@ case("launcher-eldennet-graceui-talk", LGAME + ["--dll", "{eldennetdll}", "--con
           "swallowed, a scripted reply from a local model server shown in the lower third, acknowledged on its first "
           "frame and committed on display, and Esc closing the box; no chat text in the log; the request says the hour "
           "and how the Tarnished looks")
+
+# The talk key pressed while the game's list of who is near has the farthest first (K1155): the box opens on the one who
+# stands there, not with nobody in it.
+def check_talk_near_list(r):
+    failures = check_talk(r)
+    failures += want(r, "FAKEGAME", "near_list", which="first", how=1)
+    failures += want(r, "ELDENNET", "key", which="first", what="opened", who="lantern_keeper")
+    return failures
+
+
+case("launcher-eldennet-graceui-talk-near-list", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--items", "--near-list", "1440,1530,1", "--press-keys", TALK_KEYS,
+          "--type-at", "1560:" + TALK_TYPED, "--grace-report", TALK_REPORTS, "--grace-probe", TALK_PAGE_PROBE,
+          "--grace-probe", TALK_BOX_PROBE, frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_talk_near_list,
+     what="The talk key pressed while the game's list of who is near has the farthest first: the box opens on the one "
+          "who stands there, and the talk goes on as ever")
 
 
 # Floating Text (O257): the same conversation with the camera behind the player, turning round them, and the partner
