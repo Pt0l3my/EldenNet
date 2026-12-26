@@ -47,7 +47,9 @@
 # SetNamedPipeHandleState), those two handles and no other for it to inherit (SetHandleInformation and the
 # *ProcThreadAttribute* functions), a job object that bounds it and ends it with this process (CreateJobObjectW,
 # SetInformationJobObject, AssignProcessToJobObject), and its exit code (GetExitCodeProcess). TerminateProcess ends that
-# process of ours and no other.
+# process of ours and no other. Since O267 it also reads the talk scripts and the recordings while the game runs, and the
+# log says what it costs: the memory and the time that one process has used (K32GetProcessMemoryInfo, GetProcessTimes, by
+# the handle CreateProcessW gave; no process is opened).
 [advapi32.dll]
 AddAccessAllowedAce
 GetLengthSid
@@ -193,6 +195,7 @@ IsDebuggerPresent
 IsProcessorFeaturePresent
 IsValidCodePage
 IsValidLocale
+K32GetProcessMemoryInfo
 LCMapStringEx
 LCMapStringW
 LeaveCriticalSection
