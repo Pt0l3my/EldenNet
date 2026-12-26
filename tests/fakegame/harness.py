@@ -5088,6 +5088,14 @@ def check_voice_samples(r):
     told = [(e.get("what"), e.get("result")) for e in r.events("ELDENNET", "recordings")]
     print("the reader: %s" % told)
     need(all((what, "ok") in told for what in ("who", "says", "sound")), "the reader: %s" % told, failures)
+    # What was found, in numbers; by our ids whoever has no voice there, and whose recording is spoken from.
+    found = r.events("ELDENNET", "samples_found")
+    none = [e.get("who") for e in r.events("ELDENNET", "samples_none")]
+    use = [(e.get("who"), e.get("length_ms"), e.get("by")) for e in r.events("ELDENNET", "samples_use")]
+    print("found: %s; none: %d; in use: %s" % (found, len(none), use))
+    need(len(found) == 1 and found[0].get("recordings") == "3" and found[0].get("voiced") == "1" and
+         int(found[0].get("ours", 0)) == len(none) + 1, "what was found: %s, none: %d" % (found, len(none)), failures)
+    need(use[:1] and use[0][1:] == ("7000", "eldennet") and use[0][0] not in none, "in use: %s" % use, failures)
     return failures + en_log_is_clean(r)
 
 

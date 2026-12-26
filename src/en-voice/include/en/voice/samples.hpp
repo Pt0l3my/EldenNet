@@ -71,6 +71,7 @@ struct SamplePerson {
   std::string name;
   std::vector<std::uint32_t> rows;
   std::uint32_t talk_code = 0;  // 0: none known
+  bool own = false;             // the player wrote them: no log names them
 };
 
 class SampleBook {
@@ -104,6 +105,7 @@ class SampleBook {
     std::shared_ptr<const Sample> sample;  // the one they speak from: of `made`, until that of `use` has come
     std::optional<GameRecording> made;
     bool none = false;  // no recording of theirs makes a sample
+    bool own = false;   // SamplePerson's
     std::size_t unnamed = 0;  // so many of the rows, from the first, the game has no name for
   };
 

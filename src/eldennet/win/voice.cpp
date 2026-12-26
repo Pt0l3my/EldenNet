@@ -85,6 +85,7 @@ void people_of(VoiceRun& v, const Shell& s, const en::core::Core& core) {
     ev::SamplePerson p{d.persona(i).id, core.shown_name(i), {}, 0};
     if (const en::core::PersonaRow* row = d.pack().row(p.id)) {
       p.talk_code = row->talk_code.value_or(0);
+      p.own = row->own;
       for (const en::core::NpcParamRow& r : row->npc_params) p.rows.push_back(r.param);
     }
     known.push_back(std::move(p));
