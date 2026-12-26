@@ -460,6 +460,8 @@ def main():
     ]
     content = shipped()
     place = own_place(content)
+    odd = [name for name in content if not re.fullmatch("[A-Za-z0-9_./-]{1,64}", name)]
+    check("names the messages don't take: %s" % odd, not odd)
 
     def alike(id_):
         def look(fields, body):

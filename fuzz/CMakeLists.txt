@@ -46,6 +46,7 @@ en_fuzz_target(dk_texture en_devkit)    # the devkit's texture packs, and the im
 en_fuzz_target(dk_pixels en_devkit)     # the devkit's packed pixels, BC1 and BC7, of any size
 en_fuzz_target(dk_tile_mask en_devkit)  # the devkit's masks of the map's tiles
 en_fuzz_target(dk_text en_devkit)       # the devkit's text tables: every number asked for, its text read
+en_fuzz_target(dk_own_words en_devkit)  # our own text against the game's, held against the plain way
 en_fuzz_target(dk_heights en_devkit)    # the ground under a sheet of the map, and the caves' floors, over any triangles
 en_fuzz_target(dk_script en_devkit)     # the devkit's event scripts, and the great fights in them
 en_fuzz_target(dk_talk en_devkit)       # the devkit's talk scripts, and the flags they set and clear

@@ -6493,7 +6493,7 @@ def check_reader(r):
     for what, reader, game, wants in (
             ("the whole game", "devkit_child", r.paths["whole_game"],
              {"state": "2", "archives": "1", "usable": "1", "oodle": "no_oodle", "checked": "1", "parts": good,
-              "own": "none 1 0 1", "notes": "0::ok 1:open:ok 1:check:ok 1:words:ok 5::ok 3::ok "}),
+              "own": "none 1 0 1", "notes": "0::ok 1:open:ok 1:check:ok 1:words:ok 5:: 3::ok "}),
             ("the faulty game", "devkit_child", r.paths["faulty_game"],
              {"state": "2", "checked": "1", "parts": "none none unsupported no_oodle unsupported none not_found ",
               "own": "unsupported 0 0 0"}),
@@ -6910,7 +6910,8 @@ def check_devkit_page(r):
          {a[1] for a in asked if a[0] == "tiles"} == {"ok"}, "the models' log lines: %s" % asked, failures)
 
     agreed = "watch devkit\ncmd devkit.agree {\"on\":true}\n"
-    faulty = look("the faulty game", agreed + "until devkit only a part\n", "--game", r.as_win(r.paths["faulty_game"]))[1]
+    faulty = look("the faulty game", agreed + "until devkit only a part\n"
+                  "until devkit \"label\":\"EldenNet's own texts\",\"state\":\"fail\"\n", "--game", r.as_win(r.paths["faulty_game"]))[1]
     need(faulty and [c["state"] for c in faulty[-1]["checks"]].count("fail") > 3, "the faulty game: %s" % faulty[-1:],
          failures)
     look("no game", agreed + "until devkit no copy of Elden Ring\n")

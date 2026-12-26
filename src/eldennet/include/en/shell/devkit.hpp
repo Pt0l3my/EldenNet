@@ -106,7 +106,7 @@ class Devkit {
     std::optional<std::uint32_t> exit;   // of a process that had ended by itself
     std::uint32_t tiles = 0;             // of Tiles: how many were answered since the last such note
     std::uint32_t failed = 0;            // and how many of them could not be read, `how` being the last one's word
-    std::optional<overlay::DevkitOwnWords> own;  // of Own: what the comparison found
+    std::optional<overlay::DevkitOwnWords> own = std::nullopt;  // of Own: what the comparison found
   };
   [[nodiscard]] std::vector<Note> take_notes();
 
