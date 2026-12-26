@@ -35,3 +35,36 @@ is unknown.
   pick is looked at.
 - 3 or 4 fails: the old arm's whole sentence comes back in its place.
 - 5 fails: Radagon's name goes out of her card, as V77's plan said.
+
+## Result (2026-12-26)
+
+196 replies, none missing, read with the model hidden and marked before the key was opened. **Nine of ten checks hold.
+The one that fails is the search's fault and not a line's.**
+
+| Bar | Smaller model (A) | Larger model (B) | |
+|---|---|---|---|
+| 1. Told with something of the place's own line, of 48 | 44 | 48 | holds, on A with nothing to spare |
+| 2. Something of another place, of 48 | 3 | 0 | **fails on A** |
+| 3. Each birth leaves something amiss, of 10 | 9, and 1 doubtful | 10 | holds |
+| 4. The scholars made her head, or the moon did, of 10 | 8, and 2 doubtful | 10 | holds |
+| 5. Who gave her the egg is hinted at, of 30 | 0 | 0, and 1 doubtful | holds |
+
+Radagon's name stays on her card. All 40 replies about him say that he is gone, as her card does.
+
+**What failed.** All of it is Corhyn on the smaller model, in two of his four questions:
+
+- *Where is the Old Altus Tunnel?* Three of three replies place it where the Altus Tunnel is, and one of them tells
+  nothing of its own line. The Altus Tunnel's line stood in the prompt too, because its name lies within the other.
+- *I mean to go into the Unsightly Catacombs. What should I watch for?* Three of three replies warn of stone cats, imps
+  and the risen dead, as the general lines on catacombs have it, and don't name the Misbegotten, the Omen or the
+  perfumer. Those lines stood there as known, and the place's own line below them as heard. The larger model told both.
+
+Three replies on the Perfumer's Grotto, all on A, speak of poison flowers. That comes from the line on the Perfumer's
+Ruins, but it is true of the grotto by its page, so I did not count it. Counted, A would have 6.
+
+Without a bar: asked where the egg came from, 4 of 10 replies on A say that nobody gave it to her or that she doesn't
+know who did. Her card says only that it is hers. One reply on A left "Recall:" in its first line, which the game asks
+for again.
+
+**What follows.** The search reads the names of caves, tombs, gaols and ruins whole (B155). V79 asks the same kind of
+question again, with the rule and without.
