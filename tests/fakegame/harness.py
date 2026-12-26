@@ -5816,6 +5816,7 @@ def check_voice_samples(r):
     d = r.during
     failures = ["the browser: %s" % d["error"]] if "error" in d else []
     people = {x["name"]: (x["count"], x["group"]) for x in (d.get("people") or {}).get("rows", [])}
+    need(people.pop("You", None) == ("No voice chosen", "Yourself"), "the player isn't in the list", failures)
     voiced = {k: v for k, v in people.items() if v[0] != "None"}
     print("whom the page lists: %d; with a recording: %s" % (len(people), voiced))
     print("the sample: %s; the files: %s, then %s" % (d.get("sample"), d.get("files"), d.get("gone")))
