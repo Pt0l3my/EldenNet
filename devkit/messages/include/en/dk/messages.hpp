@@ -20,7 +20,7 @@
 
 namespace en::dk::messages {
 
-inline constexpr std::uint32_t kVersion = 5;                 // raised with every change to what stands below
+inline constexpr std::uint32_t kVersion = 6;                 // raised with every change to what stands below
 inline constexpr std::size_t kMostHead = std::size_t{16} << 10;
 inline constexpr std::size_t kMostAsked = std::size_t{128} << 10;  // the body of a question
 inline constexpr std::size_t kMostAnswered = std::size_t{1} << 20;  // the body of an answer
@@ -56,6 +56,7 @@ inline constexpr std::uint32_t kMostSamples = kMostRate * (kMostMillis / 1'000);
 inline constexpr std::uint32_t kMostSamplesAtOnce = 480'000;  // in one answer: 10 s at the usual 48,000 a second
 static_assert(std::size_t{kMostSamplesAtOnce} * 2 <= kMostAnswered);
 static_assert(kMostSpeakers * (16 + 2 * kMostBodies * 4) <= kMostAnswered);
+static_assert(kMostSayings * kMostBodies * 4 <= kMostAnswered / 2);
 static_assert(kMostSheet * kSheetRowBytes <= kMostAsked);
 
 // An image's levels, as both sides reckon them: the first is the image itself, each has sides half as long as the one
@@ -337,12 +338,13 @@ struct SpeakersFound {
     std::uint32_t recordings = 0;        // from 1 to kMostSayingsOfOne
     std::uint32_t fitting = 0;           // of them, longer than 3 s and shorter than 10
     std::vector<std::int32_t> rows;      // of the table of characters, of their bodies on the maps: rising, kMostBodies at most
-    std::vector<std::uint32_t> talks;    // of those bodies, likewise; two people who share a speaker's key share all of it
+    std::vector<std::uint32_t> talks;    // of those bodies, likewise, and those that no body has and whose script says lines
+                                         // of theirs; two people who share a speaker's key share all of it
     friend bool operator==(const Speaker&, const Speaker&) = default;
   };
   std::uint32_t id = 0;
   std::vector<Speaker> speakers;  // by rising key, kMostSpeakers at most
-  std::uint32_t unread = 0;       // banks and maps that could not be read: somebody or something may be missing
+  std::uint32_t unread = 0;       // banks, maps and talks that could not be read: somebody or something may be missing
   bool more = false;              // something was left out for a limit above
   friend bool operator==(const SpeakersFound&, const SpeakersFound&) = default;
 };
@@ -354,6 +356,9 @@ struct SaysFound {
     std::uint32_t millis = 0;  // from 1 to kMostMillis
     bool sure = true;          // that the words are this recording's: its line has no other
     std::string words;         // UTF-8, empty where there is no text
+    // Of the table of characters, the rows of the bodies whose talk's script says this line: rising, kMostBodies at most.
+    // Empty when no script is known to, when the talk that does has no body on a map, or when there are more.
+    std::vector<std::int32_t> rows = {};
     friend bool operator==(const Saying&, const Saying&) = default;
   };
   std::uint32_t id = 0;

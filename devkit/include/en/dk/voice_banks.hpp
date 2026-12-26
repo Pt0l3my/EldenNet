@@ -64,13 +64,23 @@ class VoiceBanks {
   [[nodiscard]] std::span<const Recording> recordings() const noexcept { return recordings_; }  // lowest number first
   // Which of recordings() a voice plays, the lowest first. None when no bank has an event of its name.
   [[nodiscard]] std::optional<std::span<const std::uint32_t>> played(std::int32_t voice) const;
+  struct Event {
+    std::uint32_t name = 0;  // its hash
+    std::uint32_t bank = 0;  // which of banks(): the first that has it
+  };
+  // The events that play a recording, by rising hash.
+  [[nodiscard]] std::vector<Event> events() const;
   // Faults: NotFound, for one that is neither in a bank nor in a file; those of a look-up.
   [[nodiscard]] proto::Expected<Place, Fault> place(const Install& game, const Recording& r) const;
   // A recording's head, by its first kilobyte: none when that can't be read.
   [[nodiscard]] static std::optional<dk::Recording> head(const Install& game, const Place& place);
 
  private:
-  using Events = std::map<std::uint32_t, std::vector<std::uint32_t>>;  // by the hash of the name
+  struct Plays {
+    std::vector<std::uint32_t> recordings;
+    std::uint32_t bank = 0;
+  };
+  using Events = std::map<std::uint32_t, Plays>;  // by the hash of the name
   VoiceBanks() : events_(std::make_unique<Events>()) {}
 
   std::vector<Bank> banks_;

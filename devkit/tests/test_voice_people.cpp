@@ -105,4 +105,32 @@ TEST_CASE("voice people: whose bodies they are, by what their talks begin with")
   CHECK(all.find(712)->talks == std::vector<std::uint32_t>{712'000'000, 712'005'000, 712'999'999});
   CHECK(all.find(713)->rows.empty());
   CHECK(all.find(713)->talks.empty());
+  CHECK(all.rows_saying(712'000'001).empty());
+}
+
+TEST_CASE("voice people: whose line it is, by the scripts that say it") {
+  Voices v;
+  v.recording(1, {.seconds = 4});
+  const std::vector<std::int32_t> voices = {712'000'000, 712'000'010, 712'000'020, 712'000'030, 713'000'000, 713'000'010};
+  for (const std::int32_t voice : voices) v.bank.line(voice, 1);
+  VoicePeople all = v.open(voices);
+  CHECK(all.voices() == voices);
+  // Two who share a beginning; somebody whose talk begins like nobody's voices; a talk without a body, which says more of
+  // the second speaker's lines; and one that says nothing.
+  const std::vector<TalkingBody> bodies = {{712'000'100, 1}, {712'000'100, 2}, {712'100'100, 3}, {5, 4}, {6, 7}, {712'000'100, 0}};
+  const TalksOfVoices talks = {{712'000'000, {712'000'100}}, {712'000'010, {712'000'100, 712'100'100}},
+                               {712'000'020, {1'000}},       {713'000'000, {5, 1'000}},
+                               {713'000'010, {1'000}},       {900'000'000, {8}}};
+  for (int twice = 0; twice < 2; ++twice) {
+    all.stand(bodies, talks);
+    CHECK(all.rows_saying(712'000'000) == std::vector<std::int32_t>{1, 2});
+    CHECK(all.rows_saying(712'000'010) == std::vector<std::int32_t>{1, 2, 3});
+    CHECK(all.rows_saying(712'000'020).empty());  // no body has that talk
+    CHECK(all.rows_saying(712'000'030).empty());  // no script says it
+    CHECK(all.rows_saying(713'000'000) == std::vector<std::int32_t>{4});
+    CHECK(all.find(712)->rows == std::vector<std::int32_t>{1, 2, 3});
+    CHECK(all.find(712)->talks == std::vector<std::uint32_t>{712'000'100, 712'100'100});
+    CHECK(all.find(713)->rows == std::vector<std::int32_t>{4});
+    CHECK(all.find(713)->talks == std::vector<std::uint32_t>{5, 1'000});
+  }
 }

@@ -330,6 +330,66 @@ TEST_CASE("the talks' count: people made of machines, as the game's are, are hea
   }
 }
 
+TEST_CASE("the talks' count: two answers that lead on only together are found, and what a script stays at is told") {
+  constexpr std::int64_t kThere = 301, kElse = 302, kAsleep = 303, kGone = 304;
+  Scripts s;
+  std::vector<std::int32_t> rows;
+  for (std::uint32_t n = 1; n <= 6; ++n) {
+    const auto row = static_cast<std::int32_t>(100 * n);
+    // The key is asked for only where the first two are both 0; with a 1 it asks on, and stays there for good.
+    s.add(n, {{1, {waits({to(1, both(not_so(kThere), not_so(kAsleep))), to(2, is_so(kThere))}),
+                   waits({to(3, asks(kTalkKeyAsked))}),
+                   waits({to(4, is(asks(kElse), 40)), to(0, both(is_so(kThere), above(asks(kGone), plain(500))))}),
+                   does({says(row)}), waits({})}}});
+    rows.push_back(row);
+  }
+  TalkCountAsk a = ask(rows);
+  a.leads.answers = {{kTalkKeyAsked, 0}, {kAsleep, 1}};
+  const TalkCount c = count_talks(s.all, a);
+  CHECK_FALSE(c.cut_short);
+  const auto settled = [&](std::int64_t question) {
+    const auto at = std::find_if(c.settled.begin(), c.settled.end(), [&](const auto& x) { return x.question == question; });
+    REQUIRE(at != c.settled.end());
+    return *at;
+  };
+  CHECK(settled(kThere).with == 0);
+  CHECK(settled(kAsleep).with == 0);
+  CHECK(settled(kAsleep).changed);
+  CHECK(settled(kTalkKeyAsked).with == 0);
+  CHECK(settled(kTalkKeyAsked).scripts == 6);
+  CHECK_FALSE(settled(kTalkKeyAsked).changed);
+  REQUIRE(stir(c, kTalkKeyAsked, 1) != nullptr);
+  CHECK(stir(c, kTalkKeyAsked, 1)->scripts == 6);
+  // Those who came to the key are where they should be: nothing is told of them.
+  CHECK(std::none_of(c.stays.begin(), c.stays.end(), [](const auto& x) { return x.stir == 0; }));
+
+  // Without a way to the key, what is asked where they stay tells why.
+  Scripts lost;
+  for (std::uint32_t n = 1; n <= 3; ++n) {
+    lost.add(n, {{1, {does({call(0)}, {to(1, done()), to(1, both(is_so(kGone), flag(4000)))}), waits({to(2, asks(kTalkKeyAsked))}), waits({})}},
+                 {kTop, {waits({to(1, both(not_so(kThere), is(asks(kElse), 7))), to(1, above(asks(kGone), plain(500)))}), does({back(0)})}}});
+  }
+  TalkCountAsk b = ask(rows);
+  b.leads.answers = {{kTalkKeyAsked, 0}, {kThere, 0}, {kElse, 6}, {kGone, 0}};
+  const TalkCount none = count_talks(lost.all, b, {.max_together = 1});
+  const auto stays = [&](std::uint32_t calling, std::int64_t question, std::int32_t with, std::size_t column) {
+    for (const auto& x : none.stays) {
+      if (x.stir == 0 && x.calling == calling && x.question == question && x.with == with) return x.scripts[column];
+    }
+    return std::uint32_t{0};
+  };
+  CHECK(stays(0, kThere, 0, 0) == 3);
+  CHECK(stays(0, kElse, 7, 0) == 3);
+  CHECK(stays(0, kGone, TalkCount::kLarger, 2) == 3);
+  CHECK(stays(1, kGone, 1, 0) == 3);
+  CHECK(stays(1, 15, TalkCount::kOther, 4) == 3);
+  CHECK(std::none_of(none.stays.begin(), none.stays.end(), [](const auto& x) { return x.question == kTalkKeyAsked; }));
+  // And with all of them tried together they find it.
+  const TalkCount found = count_talks(lost.all, b);
+  CHECK(std::any_of(found.settled.begin(), found.settled.end(),
+                    [](const auto& x) { return x.question == kTalkKeyAsked && x.scripts == 3; }));
+}
+
 TEST_CASE("the talks' count: a script that begins by waiting a part of a second") {
   constexpr std::int64_t kLasts = 103;
   Scripts s;

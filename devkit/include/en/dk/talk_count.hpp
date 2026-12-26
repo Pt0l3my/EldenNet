@@ -7,7 +7,8 @@
 // The run needs answers to questions that aren't about a flag, and which these are isn't known. So they are looked for:
 //
 //   idle   each question gets the answer after which the scripts go on asking and say nothing new, and where none asks
-//          on the one after which they say the least
+//          on the one after which they say the least; then, for scripts that don't come to where the talk's key is asked
+//          for, the answers that they were given are tried with one another
 //   stirs  from there one answer at a time is changed: what makes a script speak, or ask something else, is what the
 //          player does, or what is done to somebody
 //   talks  with one such change the questions behind it get the answers after which most is said
@@ -101,6 +102,22 @@ struct TalkCount {
   // The stir's number for what lies behind the first choice, once the talk's key is pressed (or else after the stir that
   // most scripts answer to): one run for each answer, and only the lines behind it count.
   static constexpr std::uint32_t kBehind = 100;
+  struct Settled {  // the answer that a question has while idle
+    std::int64_t question = 0;
+    std::int32_t with = 0;
+    std::uint32_t scripts = 0;  // that ask it then
+    bool changed = false;       // it is another one than it had alone
+  };
+  // What the scripts ask where they stay: the states of those that wait or go round and never came to the talk's key
+  // while idle, or say no line after a stir. Every way of the flags together.
+  struct Stays {
+    std::uint32_t stir = 0;
+    std::uint32_t calling = 0;    // 0 in the machine that was called last, 1 in one that waits for another
+    std::int64_t question = 0;
+    std::int32_t with = 0;        // as in Compared; kOther: a number that isn't known, or none
+    std::array<std::uint32_t, 5> scripts{};  // held to be the same, another, above or at least, below or at most, else
+  };
+  static constexpr std::int32_t kOther = -3;
   struct Halt {
     std::uint32_t stir = 0, flags = 0;
     TalkHalt why = TalkHalt::Over;
@@ -127,6 +144,8 @@ struct TalkCount {
   std::vector<Own> people;     // as they were asked after
   std::vector<Answer> answers;
   std::vector<Stir> stirs;
+  std::vector<Settled> settled;
+  std::vector<Stays> stays;
   std::vector<Halt> halts;
   std::vector<Said> said;
   std::uint64_t work = 0;
@@ -140,6 +159,7 @@ inline constexpr std::uint32_t kTalkFlagWays = 7;
 struct TalkCountLimits {
   std::uint32_t max_questions = 100;       // that an answer is looked for, each time
   std::uint32_t max_followed = 5;          // stirs
+  std::uint32_t max_together = 4'000;      // answers tried with one another, each time
   std::uint64_t max_run = 2'000'000;       // bytes of words that one run works out
   std::uint64_t max_work = 6'000'000'000;  // and all runs together: at most a minute
 };

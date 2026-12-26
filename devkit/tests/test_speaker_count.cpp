@@ -100,6 +100,35 @@ TEST_CASE("speaker count: whether a person's voices begin as their talks do") {
   CHECK((s.maps == 1 && s.unread == 0 && s.bodies == 3 && s.theirs == 2 && s.standing == 1));
 }
 
+TEST_CASE("speaker count: whose line the scripts say it is, by the numbers alone and by the sheet") {
+  Counted c;
+  c.bank = {};
+  // Ten times their rows' numbers: 71200000 to 71200002, 71300000. The last is of a row that no script comes to.
+  c.bank.line(712'000'000, 1), c.bank.line(712'000'010, 2), c.bank.line(712'000'020, 3), c.bank.line(713'000'000, 4);
+  c.bank.line(714'000'000, 4);
+  c.texts(TextLayer::Base, {{1, invented::text_table({{712'000'000, {u"a"}}, {712'000'010, {u"b"}}, {712'000'020, {u"c"}},
+                                                      {713'000'000, {u"d"}}, {714'000'000, {u"e"}}})}});
+  // The sheet gives the third voice to another row, and has the fourth's row not at all.
+  const std::vector<VoicedRow> rows = {{5'000, {712'000'020, 0}}, {71'200'000, {712'000'000, 0}}, {71'200'001, {712'000'010, 0}}};
+  const std::vector<SpeakerCountAsk::Person> people = {{{712'000'100}, {}}, {{712'600'100}, {}}, {{1'000}, {}}, {{9}, {}}};
+  const auto read = c.count({.rows = rows, .people = people,
+                             .named = {{1'000, {5'000, 71'300'000}}, {712'000'100, {71'200'000}}, {712'600'100, {71'200'000, 71'200'002}}}});
+  INFO((read ? std::string() : describe(read.error())));
+  REQUIRE(read);
+  const auto& t = read->told;
+  CHECK((t.none == 1 && t.one == 2 && t.several == 2));
+  CHECK((t.both == 4 && t.numbers == 2 && t.sheet == 1));
+  REQUIRE(read->theirs.size() == 4);
+  const auto is = [&](std::size_t i, SpeakerCount::Theirs w) {
+    const SpeakerCount::Theirs& p = read->theirs[i];
+    return p.voices == w.voices && p.both == w.both && p.shared == w.shared && p.beginnings == w.beginnings && p.alike == w.alike;
+  };
+  CHECK(is(0, {2, 2, 2, 1, 2}));
+  CHECK(is(1, {3, 2, 2, 1, 3}));
+  CHECK(is(2, {1, 0, 0, 1, 0}));
+  CHECK(is(3, {}));
+}
+
 TEST_CASE("speaker count: nothing to count") {
   Counted no_text;
   no_text.texts(TextLayer::Base, {{2, spoken()}});

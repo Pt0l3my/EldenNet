@@ -3,9 +3,11 @@
 #include <algorithm>
 #include <deque>
 #include <limits>
+#include <map>
 #include <optional>
 #include <set>
 #include <span>
+#include <utility>
 #include <vector>
 
 #include "en/dk/bnd4.hpp"
@@ -14,6 +16,7 @@
 #include "en/dk/talk.hpp"
 #include "en/dk/talk_count.hpp"
 #include "en/dk/talk_named.hpp"
+#include "en/dk/talk_rows.hpp"
 #include "en/dk/talk_ways.hpp"
 #include "en/dk/voice_count.hpp"
 
@@ -125,13 +128,16 @@ std::vector<VoicedRow> voiced_rows(const en_dk_count_ask& ask) {
 struct Speaking {
   std::vector<std::uint32_t> persons;
   std::vector<SpeakerCountAsk::Person> people;
+  std::map<std::uint32_t, std::vector<std::int64_t>> named;  // the rows that each talk's script names
 };
 Speaking speaking_of(const GameFiles& files, const en_dk_count_ask& ask) {
   Speaking out;
   if (ask.people_count == 0) return out;
   Talks talks;
   talks.read(files, std::span(ask.maps, ask.map_count));
-  const SpokenRows spoken = spoken_rows(talks.all, rows_of(ask), talk_leads());
+  const TalkNow leads = talk_leads();
+  const SpokenRows spoken = spoken_rows(talks.all, rows_of(ask), leads);
+  for (const TalkToCount& t : talks.all) out.named.emplace(t.number, named_rows(*t.talk, leads).rows);
   for (const en_dk_person_talk& p : std::span(ask.people, ask.people_count)) {
     const auto at = std::find(out.persons.begin(), out.persons.end(), p.person);
     const auto which = static_cast<std::size_t>(at - out.persons.begin());
@@ -217,6 +223,11 @@ std::int32_t count_talks_for(const GameFiles& files, const en_dk_count_ask& ask,
     give({EN_DK_TALLY_SAID, {named(x.stir), named(x.flags)}, {x.none, x.one, x.few, x.many}});
   }
   give({EN_DK_TALLY_WORK, {}, {told(c.work / 1'000'000), c.cut_short}});
+  for (const auto& x : c.settled) give({EN_DK_TALLY_SETTLED, {named(x.question), x.with}, {x.scripts, x.changed}});
+  for (const auto& x : c.stays) {
+    const auto& n = x.scripts;
+    give({EN_DK_TALLY_STAYS, {named(x.stir), named(x.calling), named(x.question), x.with}, {n[0], n[1], n[2], n[3], n[4]}});
+  }
   return give.done();
 }
 
@@ -353,11 +364,37 @@ std::int32_t count_voices_for(const Install& game, const GameFiles& files, const
   return give.done();
 }
 
+namespace {
+void names_told(const VoiceNameCount& c, Giver& give) {
+  const auto small = [](std::uint32_t n) { return static_cast<std::int32_t>(n); };
+  for (const VoiceNameCount::Numbers& n : c.numbers) {
+    give({EN_DK_TALLY_DIGITS, {n.set, small(n.digits), small(n.first)}, {n.with, n.without}});
+  }
+  for (const VoiceNameCount::Archive& a : c.archives) {
+    give({EN_DK_TALLY_HELD, {small(a.archive)}, {a.banks, a.events, a.reached, a.of_reached, a.of_missing}});
+  }
+  for (const VoiceNameCount::Rows& r : c.rows) {
+    give({EN_DK_TALLY_STANDS, {static_cast<std::int32_t>(r.row)}, {r.with, r.without}});
+  }
+  for (const VoiceNameCount::Beginning& b : c.beginnings) {
+    give({EN_DK_TALLY_NAMED, {1, b.set, small(b.rest)}, {b.tried, b.most, b.second, b.guessed}});
+  }
+  for (const VoiceNameCount::Ending& e : c.endings) {
+    give({EN_DK_TALLY_NAMED, {2, e.set, small(e.letter)}, {e.tried, e.most, e.second, e.length}});
+  }
+  for (const VoiceNameCount::Every& e : c.every) {
+    give({EN_DK_TALLY_NAMED, {3, small(e.digits)}, {e.beginnings, e.hits, e.chance, e.dense, e.inside}});
+    give({EN_DK_TALLY_NAMED, {4, small(e.digits)}, {e.inside, e.near[0], e.near[1], e.near[2], e.near[3]}});
+  }
+}
+}  // namespace
+
 std::int32_t count_speakers_for(const Install& game, const GameFiles& files, const en_dk_count_ask& ask,
                                 en_dk_take_tally take, void* context) {
   const std::vector<VoicedRow> rows = voiced_rows(ask);
-  const Speaking speaking = speaking_of(files, ask);
-  const auto read = count_speakers(game, files, {.rows = rows, .people = speaking.people});
+  Speaking speaking = speaking_of(files, ask);
+  const auto read =
+      count_speakers(game, files, {.rows = rows, .people = speaking.people, .named = std::move(speaking.named)});
   if (!read) return number_of(read.error().kind);
   const SpeakerCount& c = *read;
 
@@ -374,7 +411,16 @@ std::int32_t count_speakers_for(const Install& game, const GameFiles& files, con
     const SpeakerCount::Person& p = c.people[i];
     give({EN_DK_TALLY_ALIKE, {named(speaking.persons[i])}, {p.voices, p.alike, p.closer, p.beginnings, p.speakers, p.fitting}});
   }
-  give({EN_DK_TALLY_TOOK, {}, {c.took[0], c.took[1], c.took[2], c.took[3]}});
+  if (!c.theirs.empty()) {
+    const SpeakerCount::Told& t = c.told;
+    give({EN_DK_TALLY_TOLD, {}, {t.none, t.one, t.several, t.both, t.numbers, t.sheet}});
+  }
+  for (std::size_t i = 0; i < c.theirs.size(); ++i) {
+    const SpeakerCount::Theirs& p = c.theirs[i];
+    give({EN_DK_TALLY_THEIRS, {named(speaking.persons[i])}, {p.voices, p.both, p.shared, p.beginnings, p.alike}});
+  }
+  give({EN_DK_TALLY_TOOK, {}, {c.took[0], c.took[1], c.took[2], c.took[3], c.took[4]}});
+  names_told(c.names, give);
   return give.done();
 }
 

@@ -32,9 +32,11 @@ class Run {
       waited = false, later_.reset();
       if (told) {
         // The lines on the way into the state it came back to were said a second time.
-        for (std::size_t n = *told; n > 0 && out_.lines.size() > *told && out_.lines[n - 1] == out_.lines.back(); --n) {
+        for (std::size_t n = told->lines; n > 0 && out_.lines.size() > told->lines && out_.lines[n - 1] == out_.lines.back(); --n) {
           out_.lines.pop_back();
         }
+        const std::set<std::uint32_t> round(entered_.begin() + static_cast<std::ptrdiff_t>(told->entered), entered_.end());
+        out_.round.assign(round.begin(), round.end());
         halt(TalkHalt::Round);
         break;
       }
@@ -83,6 +85,8 @@ class Run {
     halted_ = true;
     out_.why = why, out_.asks = asks;
     if (!out_there_.empty()) out_.state = out_there_[std::min(at_, out_there_.size() - 1)].state;
+    if (why != TalkHalt::Waits && why != TalkHalt::Round) return;
+    for (const Frame& f : out_there_) out_.out.push_back(f.state);
   }
   bool spend(std::uint64_t work) {
     if (work > left_) return halt(TalkHalt::TooLong), false;
@@ -102,8 +106,11 @@ class Run {
     return all.empty() || all[0].states.count == 0 ? std::nullopt : std::optional<std::uint32_t>(0);
   }
 
-  // Whether the run has been here before, with the same flags and the same machines out: how many lines it had by then.
-  std::optional<std::size_t> here_before() {
+  struct Been {
+    std::size_t lines = 0, entered = 0;  // that it had said by then, and the states it had come to
+  };
+  // Whether the run has been here before, with the same flags and the same machines out.
+  std::optional<Been> here_before() {
     std::vector<std::byte> here;
     const auto put = [&](std::int64_t n) {
       for (int i = 0; i < 8; ++i) here.push_back(static_cast<std::byte>(static_cast<std::uint64_t>(n) >> (8 * i)));
@@ -138,7 +145,7 @@ class Run {
     if (!spend(here.size())) return std::nullopt;
     Sha256 digest;
     digest.add(here);
-    const auto [at, first] = been_.emplace(digest.finish(), out_.lines.size());
+    const auto [at, first] = been_.emplace(digest.finish(), Been{out_.lines.size(), entered_.size()});
     return first ? std::nullopt : std::optional(at->second);
   }
 
@@ -244,6 +251,7 @@ class Run {
     at_ = d;
     out_there_[d].state = state, out_there_[d].called = Frame::Called::None, out_there_[d].with.reset();
     out_there_[d].since = time_;
+    entered_.push_back(state);
     if (!do_calls(d, talk_.states()[state].begins, true)) return false;
     if (comes_back(d)) return true;
     if (!calls_) return true;
@@ -405,7 +413,8 @@ class Run {
   std::uint32_t turns_ = 0;             // choices begun
   std::size_t choice_ = 0;              // the last one's, in now_.choices
   bool asked_ = false;                  // what was chosen in it has been asked
-  std::map<Sha256::Digest, std::size_t> been_;
+  std::map<Sha256::Digest, Been> been_;
+  std::vector<std::uint32_t> entered_;  // the states, in order: no more than the steps and the machines called
   std::uint32_t changes_ = 0;
   bool halted_ = false;
   NextLines out_;

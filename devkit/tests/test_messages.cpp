@@ -63,7 +63,7 @@ std::string with(std::string text, std::string_view from, std::string_view to) {
 
 constexpr std::string_view kTileAsked = R"({"column":40,"id":7,"level":0,"map":"base","row":0,"t":"tile"})";
 constexpr std::string_view kReady =
-    R"({"archives":6,"game":[1,2,3,4],"label":"0.1.0-devkit.9","lowered":true,"oodle":"ok","t":"ready","usable":5,"v":5})";
+    R"({"archives":6,"game":[1,2,3,4],"label":"0.1.0-devkit.9","lowered":true,"oodle":"ok","t":"ready","usable":5,"v":6})";
 constexpr std::string_view kChecked =
     R"({"id":1,"millis":812,"parts":{"items":"ok","masks":"ok","menus":"busy","model":"not_found","placement":"ok","tile":"ok","tiles":"no_oodle"},"t":"check"})";
 constexpr std::string_view kImageAsked =
@@ -109,16 +109,17 @@ SpeakersFound speakers_found() {
   return {9, {{0, 1, 0, {}, {}}, {712, 300, 41, {5, 523'000'010}, {712'000'010}}}, 2, true};
 }
 constexpr std::string_view kSays =
-    R"({"id":10,"language":"engus","sayings":[[712000001,0,7012,true,9],[712000002,0,900,false,0],[712000002,3,60000,false,3]],"t":"says","total":300})";
+    R"({"id":10,"language":"engus","sayings":[[712000001,0,7012,true,9,2],[712000002,0,900,false,0,0],[712000002,3,60000,false,3,1]],"t":"says","total":300})";
 SaysFound says_found() {
   return {10, 300, "engus",
-          {{712'000'001, 0, 7'012, true, "H\xc3\xa4rrow,\n"}, {712'000'002, 0, 900, false, ""}, {712'000'002, 3, 60'000, false, "fen"}}};
+          {{712'000'001, 0, 7'012, true, "H\xc3\xa4rrow,\n", {5, 523'000'010}}, {712'000'002, 0, 900, false, ""},
+           {712'000'002, 3, 60'000, false, "fen", {40}}}};
 }
 
 }  // namespace
 
 TEST_CASE("messages: every question there and back") {
-  asked(Open{"/games/a g\xc3\xa4me/agame.exe"}, R"({"t":"open","v":5})");
+  asked(Open{"/games/a g\xc3\xa4me/agame.exe"}, R"({"t":"open","v":6})");
   asked(Check{1}, R"({"id":1,"t":"check"})");
   asked(Maps{0xffff'ffff}, R"({"id":4294967295,"t":"maps"})");
   asked(Tile{7, Map::Base, 0, 40, 0}, kTileAsked);
@@ -150,7 +151,7 @@ TEST_CASE("messages: a sheet's rows as they lie in the body") {
 TEST_CASE("messages: every answer there and back") {
   answered(Ready{"0.1.0-devkit.9", std::array<std::uint32_t, 4>{1, 2, 3, 4}, 6, 5, Outcome::Ok, true}, kReady);
   answered(Ready{"0.1.0", std::nullopt, 1, 0, Outcome::NoOodle, false},
-           R"({"archives":1,"game":null,"label":"0.1.0","lowered":false,"oodle":"no_oodle","t":"ready","usable":0,"v":5})");
+           R"({"archives":1,"game":null,"label":"0.1.0","lowered":false,"oodle":"no_oodle","t":"ready","usable":0,"v":6})");
   Checked checked{1, {}, 812};
   checked.parts = {Outcome::Ok,   Outcome::NoOodle, Outcome::Ok,      Outcome::Ok,
                    Outcome::Busy, Outcome::Ok,      Outcome::NotFound};
@@ -451,7 +452,7 @@ TEST_CASE("messages: a field left out, added or of another kind") {
   CHECK(asking("{}") == "word");
   CHECK(asking(R"({"t":"ready"})") == "word");
   CHECK(asking(R"({"t":7})") == "word");
-  CHECK(answering(R"({"t":"open","v":5})") == "word");
+  CHECK(answering(R"({"t":"open","v":6})") == "word");
   CHECK(answering(with(std::string(kChecked), R"("items":"ok",)", "")) != "read");
   CHECK(answering(with(std::string(kChecked), R"("items":"ok",)", R"("items":"ok","keys":"ok",)")) == "fields");
 }
@@ -476,7 +477,7 @@ TEST_CASE("messages: a number out of its range") {
   CHECK(asking(with(text, ":1}", ":2147483648}")) == "range");
   CHECK(asking(R"({"t":"open","v":1})", "/a") == "range");
   const std::string ready(kReady);
-  CHECK(answering(with(ready, R"("v":5)", R"("v":0)")) == "range");
+  CHECK(answering(with(ready, R"("v":6)", R"("v":0)")) == "range");
   CHECK(answering(with(ready, R"("usable":5)", R"("usable":7)")) == "range");
   CHECK(answering(with(ready, "[1,2,3,4]", "[1,2,3,65536]")) == "range");
   CHECK(answering(with(ready, "[1,2,3,4]", "[1,2,3]")) == "fields");
@@ -577,7 +578,7 @@ TEST_CASE("messages: a talk's numbers out of their range") {
 }
 
 TEST_CASE("messages: bodies") {
-  const std::string open = R"({"t":"open","v":5})";
+  const std::string open = R"({"t":"open","v":6})";
   CHECK(asking(open, std::string(kMostAsked, 'a')) == "read");
   CHECK(asking(open, std::string(kMostAsked + 1, 'a')) == "body_length");
   CHECK(asking(open, "") == "body");
@@ -666,25 +667,31 @@ TEST_CASE("messages: what somebody says, and what can't be right in it") {
   const Split s = split(bytes_of(says_found()), kMostAnswered);
   REQUIRE(answering(s.head, s.body) == "read");
   const auto as = [&](std::string_view from, std::string_view to) { return answering(with(s.head, from, to), s.body); };
-  CHECK(answering(s.head, s.body.substr(1)) == "body_length");
+  CHECK(answering(s.head, s.body.substr(0, s.body.size() - 1)) == "body_length");
   CHECK(answering(s.head, s.body + "a") == "body_length");
-  CHECK(answering(s.head, "\xff" + s.body.substr(1)) == "body");
-  CHECK(as("900,false,0]", "900,false,4]") == "body_length");
-  CHECK(as("true,9],[712000002,0,900,false,0]", "true,2],[712000002,0,900,false,7]") == "body");  // cut within a letter
+  CHECK(answering(s.head, s.body.substr(0, 8) + "\xff" + s.body.substr(9)) == "body");
+  CHECK(as("900,false,0,0]", "900,false,8,0]") == "body_length");
+  CHECK(as("true,9,2],[712000002,0,900,false,0,0]", "true,2,2],[712000002,0,900,false,7,0]") == "body");  // cut within a letter
+  // Its rows rise from above 0, and are all there.
+  CHECK(answering(s.head, s.body.substr(4, 4) + s.body.substr(0, 4) + s.body.substr(8)) == "body");
+  CHECK(answering(s.head, std::string(4, '\0') + s.body.substr(4)) == "body");
+  CHECK(as("false,3,1]", "false,3,2]") == "body");
   CHECK(as("[712000002,0,", "[712000001,0,") == "range");  // they rise
   CHECK(as("[712000001,0,", "[0,0,") == "range");
   CHECK(as("712000002,3,", "712000002,1000,") == "range");
   CHECK(as("7012", "0") == "range");
   CHECK(as("60000", "60001") == "range");
   CHECK(as("7012,true", "7012,1") == "fields");
-  CHECK(as("7012,true,9]", "7012,true]") == "fields");
+  CHECK(as("7012,true,9,2]", "7012,true,9]") == "fields");
+  CHECK(as("7012,true,9,2]", "7012,true,9,65]") == "range");
   CHECK(as(R"("total":300)", R"("total":2)") == "range");
   CHECK(as("engus", "enGus") == "word");
   CHECK(as("engus", "eng") == "word");
 
   SaysFound most{0xffff'ffff, kMostSayingsOfOne, "engus", {}};
   for (std::uint32_t i = 0; i < kMostSayings; ++i) most.sayings.push_back({2'147'483'647, 900 + i, kMostMillis, false, {}});
-  most.sayings[7].words = std::string(kMostAnswered, 'a');
+  for (std::int32_t row = 1; row <= std::int32_t{kMostBodies}; ++row) most.sayings[3].rows.push_back(row);
+  most.sayings[7].words = std::string(kMostAnswered - kMostBodies * 4, 'a');
   Split long_one = split(bytes_of(most), kMostAnswered);
   const auto back = read_answer(long_one.head, long_one.body);
   REQUIRE(back);
