@@ -599,7 +599,10 @@ Reader::Read<VoicePeople*> Reader::people() {
   if (!talks_->people) {
     const auto known = named_banks();
     if (!known) return Unexpected{known.error()};
-    auto found = VoicePeople::open(game_.install, **known, *talks_->spoken);
+    std::vector<std::int32_t> numbers = *talks_->spoken;
+    const auto more = numbered_voices(named(), [&](std::int32_t voice) { return (*known)->played(voice).has_value(); });
+    numbers.insert(numbers.end(), more.begin(), more.end());
+    auto found = VoicePeople::open(game_.install, **known, std::move(numbers));
     if (!found) return no(found.error());
     const std::vector<std::int32_t> voices = found->voices();
     const TalkingBodies all = talking_bodies(files());
@@ -656,7 +659,8 @@ messages::Answer Reader::reply(const messages::Says& question) {
     const std::size_t more = words.size() + rows.size() * 4;
     if (bytes + more > messages::kMostAnswered) break;
     bytes += more;
-    out.sayings.push_back({s.voice, s.which, s.millis, s.sure, std::move(words), std::move(rows)});
+    const bool sure = s.sure && !words.empty();  // a voice whose text has another number has no words here
+    out.sayings.push_back({s.voice, s.which, s.millis, sure, std::move(words), std::move(rows)});
   }
   return out;
 }

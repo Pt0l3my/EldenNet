@@ -350,7 +350,7 @@ struct SaysFound {
     std::int32_t voice = 0;    // its number, above 0: with `which` it names the recording
     std::uint32_t which = 0;   // below kMostWhich
     std::uint32_t millis = 0;  // from 1 to kMostMillis
-    bool sure = true;          // that the words are this recording's: its line has no other
+    bool sure = true;          // that the words are this recording's: there are some, and its line has no other
     std::string words;         // UTF-8, empty where there is no text
     // Of the table of characters, the rows of the bodies whose talk's script says this line: rising, kMostBodies at most.
     // Empty when no script is known to, when the talk that does has no body on a map, or when there are more.

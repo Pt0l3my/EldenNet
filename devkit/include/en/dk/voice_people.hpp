@@ -1,10 +1,10 @@
 #pragma once
 // Everybody whose voice the game has, and what each of their recordings says (0013 §21.7; O270):
 //
-//   auto people = en::dk::VoicePeople::open(install, banks, numbers);  // of the texts that somebody speaks
+//   auto people = en::dk::VoicePeople::open(install, banks, numbers);  // of the texts, and by the scripts (below)
 //   people->stand(en::dk::talking_bodies(files).bodies, talks);        // en/dk/talk_scripts.hpp, talk_rows.hpp
 //   for (const auto& p : people->people()) {
-//     for (const auto& s : people->sayings(p)) ...                     // s.voice is its text's number too
+//     for (const auto& s : people->sayings(p)) ...                     // s.voice is LIKELY its text's number too
 //   }
 //
 // It needs none of the game's data tables, and rests on two leads instead. A line's voice LIKELY has the number of the
@@ -12,6 +12,10 @@
 // 44). And a line's number LIKELY begins like its speaker's talks do: 326 of 326001110. Neither is taken for granted: a
 // number counts only where the banks have a voice of its name, and a body only where its talk's beginning has recordings
 // or its script says some. Two people may share a beginning: then the scripts tell which of them says a line.
+//
+// The first lead fails for a voice whose text has another number: of the talk sheet's 6,924 voices with a recording the
+// texts lead to 6,796 (en-0116). So `numbers` are the texts' and those that the scripts' own rows lead to (talk_rows.hpp's
+// numbered_voices), whose words this reader doesn't know.
 #include <array>
 #include <cstdint>
 #include <optional>
@@ -40,7 +44,7 @@ inline constexpr std::array<std::int32_t, 3> kSpokenTables = {1, 360, 460};
 class VoicePeople {
  public:
   struct Saying {
-    std::int32_t voice = 0;       // its number, and its text's
+    std::int32_t voice = 0;       // its number, and LIKELY its text's
     std::uint32_t which = 0;      // of the voice's recordings, by VoiceBanks::played's order
     std::uint32_t recording = 0;  // which of VoiceBanks::recordings()
     std::uint32_t millis = 0;     // from its head: nothing is decoded
@@ -54,7 +58,7 @@ class VoicePeople {
     std::vector<std::uint32_t> talks;    // of those bodies, and those without a body whose lines are theirs, rising
   };
 
-  // `numbers` are the talk texts', in any order; one that no voice has is passed over, and so is a recording that this
+  // `numbers` in any order, also twice; one that no voice has is passed over, and so is a recording that this
   // reader can't decode or tell the length of. Faults: those of a look-up.
   [[nodiscard]] static proto::Expected<VoicePeople, Fault> open(const Install& game, const VoiceBanks& banks,
                                                                 std::vector<std::int32_t> numbers);
