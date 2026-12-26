@@ -242,11 +242,10 @@ segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 line    rule          365, 256 1490x1    clip1
 text    ink.hi        365, 272  122x28   clip1 glyphs 12 "Spoken voices"
-text    ink.mute      365, 306 1477x25   clip1 glyphs 145 "Characters with a voice say their answers aloud, from where they stand, through your own speech server. Their words show as before, and stay until they are said. Takes effect "
-text    ink.mute      365, 331  295x25   clip1 glyphs 30 "from the next answer. Default: Off."
-fill    ground.well  1805, 272   50x28   r14 clip1
-stroke  edge         1805, 272   50x28   r14 w1 clip1
-circle  ink.mute     1809, 276   20x20   clip1
+text    ink.mute      365, 306 1460x25   clip1 glyphs 142 "Characters with a voice say their answers aloud, from where they stand, once you give a speech server below. Their words show as before, and stay until they are said. Takes "
+text    ink.mute      365, 331  346x25   clip1 glyphs 35 "effect from the next answer. Default: On."
+fill    gold         1805, 272   50x28   r14 clip1
+circle  on.gold      1831, 276   20x20   clip1
 line    rule          365, 366 1490x1    clip1
 text    ink.hi        365, 382   56x28   clip1 glyphs 6 "Volume"
 text    ink.body     1814, 384   26x25   clip1 glyphs 3 "80%"
@@ -320,4 +319,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 298 items, 10916 vertices, 34278 indices, 4 commands; check_draw_list: passes
+# 297 items, 10804 vertices, 33750 indices, 4 commands; check_draw_list: passes

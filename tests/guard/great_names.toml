@@ -66,32 +66,5 @@ holds = ["golden order"]
 name = "the Shattering"
 holds = ["shatter"]
 
-# Who has nothing on a name, and why. The test asks these too: once a prompt holds something, its line goes.
-[[without]]
-who = ["albus", "gurranq", "hewg", "jar_bairn", "jerren", "latenna", "ranni", "shabriri", "tanith"]
-name = "Stormveil"
-why = "a gap, with Lore"
-[[without]]
-who = ["albus", "gurranq", "hewg", "jar_bairn", "shabriri", "tanith"]
-name = "Raya Lucaria"
-why = "a gap, with Lore"
-[[without]]
-who = ["gurranq", "hewg", "shabriri", "tanith"]
-name = "Liurnia"
-why = "a gap, with Lore"
-[[without]]
-who = ["bernahl", "devin", "enia", "fia", "yura"]
-name = "Rennala"
-why = "a gap, with Lore"
-[[without]]
-who = ["edgar", "gostoc", "irina", "patches", "ranni"]
-name = "Radagon"
-why = "a gap, with Lore"
-[[without]]
-who = ["fia"]
-name = "Caelid"
-why = "a gap, with Lore"
-[[without]]
-who = ["gurranq"]
-name = "Limgrave"
-why = "a gap, with Lore"
+# Who has nothing on a name, and why, as [[without]] with who, name and why. The test asks these too: once a prompt holds
+# something, its line goes. Nobody since 2026-12-26: Lore closed the 31 gaps of the first run (B118, B119).

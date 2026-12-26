@@ -538,6 +538,9 @@ class Core {
   // How somebody near is where they are found, by the content's row for their body; whoever fights, was called to a fight
   // or is not one of the content's people stands.
   [[nodiscard]] Pose pose_of(const proto::Chr& c) const;
+  // How tall somebody is in metres, by the game's table (names.hpp's height_of); empty for the people of the common body,
+  // whom the table has at more than two metres though they are built like the Tarnished (Lodestar 374).
+  [[nodiscard]] std::optional<float> height_of(const proto::Chr& c) const noexcept;
   // A bar's name id the Tarnished saw before (a foe felled on the journey), whose name a page shows: read in a world.
   void want_name(std::uint32_t name_id) { names_.want_id(name_id); }
   // A character's row whose name a page shows (Voice samples), whether or not the Tarnished has met them.
