@@ -24,7 +24,7 @@
 
 ```mermaid
 flowchart LR
-  LCH["eldennet-launcher.exe<br/>(or the player's own loader)"] -->|"start suspended, no EAC,<br/>LoadLibraryW"| INIT
+  LCH["EldenNet.exe, the launcher<br/>(or the player's own loader)"] -->|"start suspended, no EAC,<br/>LoadLibraryW"| INIT
   subgraph GP["eldenring.exe (offline)"]
     INIT["eldennet.dll<br/>DllMain → init thread:<br/>gate, readiness, discovery, self-tests"]
     subgraph GT["Game thread"]
@@ -81,7 +81,7 @@ flowchart LR
     over chat completions or, on a provider set to it, System One (O96).
     Cloud and local presets are data (§11).
 13. **Offline and multiplayer gating in our own code.** EldenNet is active only for a solo host in their own world with no anti-cheat present; otherwise it is dormant (§3.4).
-14. **Text first.** TTS and STT come in v1.5 behind seams. The action seams are frozen and empty; the action and gesture allowances show as later-version seams (§13, O41).
+14. **Text first.** Voices (TTS) are in as a try-out since O260 (2026-12-25), over the text and never in its way; STT comes in v1.5 behind its seam. The action seams are frozen and empty; the action and gesture allowances show as later-version seams (§13, O41).
 15. **Spikes first, then chat with one pilot persona before barks.** v1.0 ships 6 personas, 6 cards plus the fallback,
     and a bio for every named NPC and named boss of the base game, about 140 named profiles, the six personas included;
     the DLC's follow in v1.1 (O46; §7.8, §16).
@@ -111,7 +111,7 @@ flowchart LR
 | Conversation | Typed one-to-one chat with every NPC that has a profile, when conversable (O45), each line answered by the one it addresses, which a decision picks when two or more may answer (§8.1; O97); Steam floating keyboard if S4 passes; personas speak up unasked: greetings, quest business, news on a greeting (§8.9), and other profiled NPCs greet, remark and answer within pacing (§7.8) | Pad intent list (v1.1), STT (v1.5), `@name` addressing | Any online use |
 | Barks | Combat lines for every combatant, either side (boss fights as S3 allows), status reactions in words (after S8), sparse idle lines, NPC-to-NPC exchanges, autonomy on subjects each NPC likes, seeds plus pools, one-line call-out replies; pacing only (O31) | Live combat lines, taunt key, user triggers, NPC acts (O41), a director that breaks silences (§13) | — |
 | Memory | Event log, facts, claims and a journal for every profiled NPC, with memories of the Tarnished and of other NPCs (O45), each witness writing its own; a lived layer per journey for every NPC that speaks (O46); rollback, NG+ partition; quest and world awareness from verified flags (§10.6) | Scene memories, FTS or vector recall and its recall gate (§10.1), diaries; news that travels with play time; shared circles of acquaintance; what the design of our own engine settles (O84, §7.8) | Telemetry upload |
-| Presentation | Text panels and notices drawn through GraceUI's overlay (GraceUI G15) | TTS (v1.5), in the cast's own voices, made from the player's install on the player's PC (O62); native subtitles and mouth movement (v2) | Shipping game fonts, text or audio |
+| Presentation | Text panels and notices drawn through GraceUI's overlay (GraceUI G15) | Voices in the cast's own, made from the player's install on the player's PC (O62; a try-out since O260, with the recordings listed and chosen on Voice › Voice samples, O270); native subtitles and mouth movement (v2) | Shipping game fonts, text or audio |
 | ML | Out of process, over HTTP | Bundled out-of-process TTS binaries | LLM, TTS or STT inside the game process |
 
 ### 1.3 Success criteria ("minimal and stable", measured)
@@ -156,7 +156,7 @@ Where each stands today, and what is still missing, is kept on one page: [docs/o
 
 ### 2.1 Runtime shape
 
-There are two processes: `eldennet-launcher.exe` (§3.2), which since O71 stays in the background as the crash watcher,
+There are two processes: the launcher, `EldenNet.exe` in a package (§3.2; O269), which since O71 stays in the background as the crash watcher,
 and the game; code plugins, after v1.0, add their plugin hosts outside the game (O70). With the game closed a third,
 `eldennet-dashboard.exe`, holds the same DLL and serves the dashboard alone (O76, O232; since 2026-12-23), and it ends
 before the game starts. All of EldenNet runs in the game
@@ -1322,7 +1322,7 @@ it is noted where it applies:
   character reads; its lived layer renders in block 8, as a persona's does (MEM §13.6);
 - the prompt templates themselves (the template engine is built: en-prompt on inja, with its rules in §8.3 and NPC
   §7.1; roadmap S8.1.a and S8.1.j);
-- the TTS and STT seams (v1.5, §13); the LLM client, its job slots and the decision calls are built (§11; ARCH
+- the STT seam (v1.5, §13; TTS is built since O260); the LLM client, its job slots and the decision calls are built (§11; ARCH
   §11.8; roadmap S8.1.a, S8.1.g and S8.1.j);
 - the bio's file format (its fields are O46's, above).
 
@@ -2084,11 +2084,11 @@ stay in `%APPDATA%\EldenNet`, as below (the owner, the same evening).
 
 | Path | Contents |
 |---|---|
-| `<install>/` | `eldennet.dll`, `eldennet-launcher.exe`, `eldennet-dashboard.exe` (O232); `gal/` (builds, patterns, layouts, read at boot only); `GraceUI\` (the release EldenNet carries). The shipped content is built into the DLL, `models.toml` with it since 2026-12-22; a `content/eldenring/models.toml` beside the DLL takes the built-in one's place (WHY§1567) |
+| `<install>/` | `<game>\Game\EldenNet\` since O269, with the launcher beside the game's own program as `<game>\Game\EldenNet.exe`. `eldennet.dll`, `eldennet-dashboard.exe` (O232), `eldennet-devkit.exe`; `gal/` (builds, patterns, layouts, read at boot only). The shipped content is built into the DLL, `models.toml` with it since 2026-12-22; a `content/eldenring/models.toml` beside the DLL takes the built-in one's place (WHY§1567) |
 | `%APPDATA%\EldenNet\config\` | `settings.toml`, `providers.toml`, `secrets.toml` (keys, never logged or bundled) |
 | `<install>/plugins/` | From 1.1 (O66, O67): content plugins, each a folder with its `plugin.toml`, in the player's order (kept in `config\plugins.toml`), loaded after the shipped content and before the overrides; and, after v1.0, code plugins (O68). [Proposal 0001](../proposals/0001-plugins.md) §5 to §7 |
 | `%APPDATA%\EldenNet\overrides\` | Same paths as `content/`: whole-file replacement, plus `disable.toml` (P3 §8.4) |
-| `<game>\Game\GraceUI\` | GraceUI's own folder (`graceui.dll`, `graceui.toml`, `web\`, `fonts\` and its licence and notice files, GraceUI D51; GraceUI's own settings in `user\`, D84). EldenNet's DLL only reads it; the launcher installs the GraceUI release EldenNet carries where there is none or an older one (§3.2; GraceUI D83) |
+| `<game>\Game\GraceUI\` | GraceUI's own folder (`graceui.dll`, `graceui.toml`, `web\`, `fonts\` and its licence and notice files, GraceUI D51; GraceUI's own settings in `user\`, D84). EldenNet's DLL only reads it. Since O269 it comes in EldenNet's own download, unpacked beside `EldenNet\` |
 | `%APPDATA%\EldenNet\profiles\` | The player's own profiles: `layers\` over shipped profiles, `characters\` of their own and an optional bio of the Tarnished (§7.7); never shipped, bundled or uploaded |
 
 `settings.toml` (schema 2) also holds pacing, ranges, autonomy, reactions and allowances (ARCH §11.5). A watcher
@@ -2150,7 +2150,9 @@ The self-test also runs silently at every start, and `eldennet-engine selftest` 
   and talk); ranges; autonomy; reactions per event type (on, cooldown); NPC types and allowances; profiles (the
   player's own instructions, subjects, character profiles and bio of the Tarnished, §7.7); floating labels; follow the
   game's subtitles; scale; safety level; hotkeys; provider; "forget" actions; latency toasts.
-- **TTS and STT: v1.5** (O8). Text first gets cadence and content right; lip movement is unavailable (ER03 §5); every
+- **TTS and STT: v1.5** (O8). *Later (2026-12-25, O260, O270; proposal 0013):* the characters have voices now, as a
+  try-out: the player's own speech server makes them, from each one's recordings in the player's own game or a file of
+  the player's, and the text never waits long for them. STT stays v1.5. The older text: Text first gets cadence and content right; lip movement is unavailable (ER03 §5); every
   v1 budget is met without audio. The seam is the `SpeechSink` interface (`begin`; `page`, which takes a `const Page&`
   and returns a `PageTiming`; `cancel`), so a later `TtsSink` supplies timing from audio length without touching the
   pacing code (J2 G22). STT enters through `InputSource::Stt`.
@@ -2732,7 +2734,7 @@ table.
 | [O5](../DECISIONS.md#o5) | How EldenNet starts | Own launcher; me3-native documented; no proxy | Decided 2026-11-06 |
 | [O6](../DECISIONS.md#o6) | Save separation | None in v1, with rotating backups; redirect hook spiked in v1.x | Decided 2026-11-06 |
 | [O7](../DECISIONS.md#o7) | Default LLM provider | Offer both; suggest cloud under 12 GB of VRAM | Decided 2026-11-06 |
-| [O8](../DECISIONS.md#o8) | TTS | v1.5 | Decided 2026-11-06 |
+| [O8](../DECISIONS.md#o8) | TTS | v1.5 | Decided 2026-11-06; changed by O260: now, as a try-out |
 | [O9](../DECISIONS.md#o9) | Typing safety | Gating only | Decided 2026-11-06 |
 | [O10](../DECISIONS.md#o10) | First content pack | Six early personas, a pilot first | Decided 2026-11-06 |
 | [O11](../DECISIONS.md#o11) | Gamepad support | Keyboard + Steam floating keyboard if S4 passes; intent list in v1.1 | Decided 2026-11-06 |

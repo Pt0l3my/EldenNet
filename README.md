@@ -28,9 +28,9 @@ offline, without Easy Anti-Cheat, with you alone in your world.
 
 ## The way to a first conversation
 
-1. Unpack the download anywhere outside the game's folder, and keep its files together.
-2. Start Steam, but not the game. Run `eldennet-launcher.exe`: it finds the game, keeps a copy of your saves, puts the
-   menu (GraceUI) into the game's folder and starts the game offline.
+1. Unpack the download into the game's `Game` folder, the one with `eldenring.exe`. It adds one program, `EldenNet.exe`,
+   and two folders, `EldenNet` and `GraceUI` (the menu), and nothing else.
+2. Start Steam, but not the game. Run `EldenNet.exe`: it keeps a copy of your saves and starts the game offline.
 3. Press **F5** in the game. A short set-up asks where your model runs, and tries it.
 4. Load your character, walk up to somebody and press **B**.
 
