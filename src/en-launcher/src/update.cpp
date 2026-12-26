@@ -264,18 +264,45 @@ Done put(const fs::path& top, const fs::path& home, const VersionOf& version_of)
   return d;
 }
 
+namespace {
+// Why the GraceUI that came with it isn't there; nothing where it is, or where none came.
+const char* grace_missing(GraceStep s) noexcept {
+  switch (s) {
+    case GraceStep::Failed:
+    case GraceStep::CarriedBad:
+      return "could not be put in place";
+    case GraceStep::KeptMajor:
+      return "was not put in place, because another mod may still need the older one there";
+    case GraceStep::KeptNewer:
+      return "was not put in place, because the one there is newer, and too new for this EldenNet";
+    case GraceStep::KeptUnknown:
+      return "was not put in place, because the folder GraceUI there isn't one it can tell the version of";
+    case GraceStep::KeptLink:
+      return "was not put in place, because the folder GraceUI there is a link to somewhere else";
+    default:
+      return nullptr;
+  }
+}
+}  // namespace
+
+bool Done::whole() const noexcept { return ok() && grace_missing(graceui.step) == nullptr; }
+
 std::string text(const Done& d) {
   if (d.ok()) {
     std::string out = "EldenNet is now " + d.eldennet.to + ".";
-    if (d.graceui.step == GraceStep::Failed || d.graceui.step == GraceStep::CarriedBad) {
-      out += " Its GraceUI could not be put in place: unpack the download by hand into a new folder.";
+    if (const char* const why = grace_missing(d.graceui.step)) {
+      out += " Its GraceUI " + std::string(why) + ": unpack the download by hand into a new folder.";
     }
     if (!d.eldennet.aside.empty()) {
       out += " The old folder held files that are not EldenNet's: they are in " + d.eldennet.aside + ", beside it.";
     }
     return out;
   }
-  if (d.eldennet.step == HomeStep::Failed && std::string_view(d.eldennet.failed_at) == "program") {
+  if (d.eldennet.step != HomeStep::Failed) {
+    return "The new version could not be put in place, and the one you had is unchanged. Unpack the download by hand into "
+           "a new folder.";
+  }
+  if (const std::string_view at = d.eldennet.failed_at; at == "program" || at == "in_use") {
     return "EldenNet.exe could not be replaced, because it is still running. Close the game and every EldenNet window, "
            "then try the update again.";
   }

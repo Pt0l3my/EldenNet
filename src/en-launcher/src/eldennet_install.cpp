@@ -3,12 +3,15 @@
 
 #include <algorithm>
 #include <charconv>
+#include <chrono>
 #include <fstream>
 #include <string_view>
 #include <system_error>
+#include <thread>
 
 #include "en/launcher/exe.hpp"
 #include "en/launcher/graceui.hpp"
+#include "en/launcher/graceui_install.hpp"
 #include "en/launcher/place.hpp"
 #include "en/launcher/release_folder.hpp"
 #include "en/launcher/sha256.hpp"
@@ -125,17 +128,36 @@ ReleaseFolder home_folder(const fs::path& folder) {
   return r;
 }
 
+bool is_it(const fs::path& file, const SumLine& want) {
+  const auto have = sha256_file(file);
+  return have && have->sha256 == want.sha256;
+}
+
+const SumLine* program_line(const std::vector<SumLine>& all) {
+  const auto at = std::find_if(all.begin(), all.end(), [](const SumLine& l) { return l.name == kProgramFile; });
+  return at == all.end() ? nullptr : &*at;
+}
+
+fs::path half_program(const fs::path& exe) { return exe.parent_path() / (std::string(kProgramFile) + ".eldennet-new"); }
+
+// A program that runs can't be opened for writing.
+bool can_write(const fs::path& exe) { return static_cast<bool>(std::ofstream(exe, std::ios::binary | std::ios::app)); }
+
+// The same, waited for as a renaming is (move_patiently): the program may be on its way out.
+bool let_go(const fs::path& exe) {
+  for (int i = 0; i < 20; ++i) {
+    if (can_write(exe)) return true;
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+  }
+  return can_write(exe);
+}
+
 // EldenNet.exe beside the folder: copied under a name of its own, checked, then renamed over the old one.
 bool put_program(const fs::path& from, const fs::path& to, const SumLine& want) {
-  const auto right = [&](const fs::path& p) {
-    const auto have = sha256_file(p);
-    return have && have->sha256 == want.sha256;
-  };
-  if (right(to)) return true;
-  const fs::path half = to.parent_path() / (std::string(kProgramFile) + ".eldennet-new");
+  const fs::path half = half_program(to);
   std::error_code ec;
   fs::copy_file(from, half, fs::copy_options::overwrite_existing, ec);
-  if (!ec && right(half) && move_patiently(half, to)) return true;
+  if (!ec && is_it(half, want) && move_patiently(half, to)) return true;
   fs::remove(half, ec);
   return false;
 }
@@ -223,9 +245,9 @@ HomeInstall install_eldennet(const fs::path& top, const fs::path& game_dir, cons
   const auto all = sums_of(carried);
   if (!all) return r;
   const std::vector<SumLine> files = in_home(*all);
-  const auto program = std::find_if(all->begin(), all->end(), [](const SumLine& l) { return l.name == kProgramFile; });
+  const SumLine* const program = program_line(*all);
   const auto to = version_of(carried / "eldennet.dll");
-  if (files.empty() || program == all->end() || !to) {
+  if (files.empty() || program == nullptr || !to) {
     r.step = HomeStep::CarriedBad;
     return r;
   }
@@ -264,6 +286,18 @@ HomeInstall install_eldennet(const fs::path& top, const fs::path& game_dir, cons
     r.step = HomeStep::Installed;
   }
 
+  // Both asked before anything is changed, so that no copy is left with a folder and a program of two versions: the
+  // program is the download's own, and the one in its place isn't running (which can't be opened for writing).
+  const bool has_program = is_it(exe, *program);
+  if (!has_program && !is_it(top / kProgramFile, *program)) {
+    r.step = HomeStep::CarriedBad;
+    return r;
+  }
+  if (!has_program && is_there(exe) && !let_go(exe)) {
+    r.step = HomeStep::Failed;
+    r.failed_at = "in_use";
+    return r;
+  }
   if (r.step != HomeStep::Kept) {
     if (!sound(carried, files)) {
       r.step = HomeStep::CarriedBad;
@@ -279,11 +313,34 @@ HomeInstall install_eldennet(const fs::path& top, const fs::path& game_dir, cons
     }
     r.aside = done.aside;
   }
-  if (!put_program(top / kProgramFile, exe, *program)) {
+  if (!has_program && !put_program(top / kProgramFile, exe, *program)) {
     r.step = HomeStep::Failed;
     r.failed_at = "program";
   }
   return r;
+}
+
+bool left_part_way(const fs::path& top) {
+  std::error_code ec;
+  if (is_there(half_program(top / kProgramFile))) return true;
+  for (fs::directory_iterator it(top, ec), end; !ec && it != end; it.increment(ec)) {
+    const std::string name = path_to_utf8(it->path().filename());
+    if (name.starts_with(kHomeAside) || name == kHomeIncoming) return true;
+    if (name.starts_with(kGraceAside) || name == kGraceIncoming) return true;
+  }
+  return false;
+}
+
+bool recover_eldennet(const fs::path& top) {
+  std::error_code ec;
+  const bool half = fs::remove(half_program(top / kProgramFile), ec) && !ec;
+  return recover(home_folder(top / kHomeName)) || half;
+}
+
+bool of_two_versions(const fs::path& top) {
+  const auto all = sums_of(top / kHomeName);
+  const SumLine* const program = all ? program_line(*all) : nullptr;
+  return program != nullptr && !is_it(top / kProgramFile, *program);
 }
 
 std::string eldennet_install_text(const HomeInstall& r) {
@@ -309,6 +366,10 @@ std::string eldennet_install_text(const HomeInstall& r) {
     case HomeStep::KeptLink:
       return "The folder EldenNet in this copy of the game is a link to somewhere else, so nothing was changed there.";
     case HomeStep::Failed:
+      if (r.failed_at == std::string_view("in_use")) {
+        return "EldenNet still runs in this copy of the game, so nothing was changed there. If that copy was played just "
+               "now, wait a moment, then try again.";
+      }
       if (r.failed_at == std::string_view("program")) {
         return "EldenNet's folder in this copy of the game is the new one, but the EldenNet.exe beside it could not be "
                "replaced. If that copy was played just now, wait until its EldenNet has ended, then press Launch.";
@@ -351,8 +412,8 @@ HomeLeave remove_eldennet(const fs::path& top, const fs::path& game_dir, const V
   const bool has_program = is_there(exe);
   if (!has_folder && !has_program) return HomeLeave::NotThere;
   if ((has_folder && !is_real_folder(folder.folder)) || (has_program && !version_of(exe))) return HomeLeave::Kept;
-  // Asked first, so that nothing is half taken away: a program that runs can't be opened for writing.
-  if (has_program && !std::ofstream(exe, std::ios::binary | std::ios::app)) return HomeLeave::InUse;
+  // Asked first, so that nothing is half taken away.
+  if (has_program && !can_write(exe)) return HomeLeave::InUse;
   bool left = false;
   if (has_folder) {
     switch (take_away(folder)) {

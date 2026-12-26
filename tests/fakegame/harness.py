@@ -1893,6 +1893,50 @@ case("launcher-window-update-older", PRESSER + ["4000,escape,500,escape"] + HOME
      what="an older download's zip: the page says so, and nothing of it stays", **updating())
 
 
+def stopped_part_way(paths):
+    """The download's own folder as an update leaves it that is stopped between its two renames: the old folder EldenNet
+    aside, the player's plugins in it, and the new one beside, half copied."""
+    as_downloaded()(paths)
+    ours = os.path.join(paths["top"], "EldenNet")
+    os.makedirs(os.path.join(ours, "plugins"))
+    with open(os.path.join(ours, "plugins", "mine.toml"), "w") as f:
+        f.write("mine")
+    paths["before"] = files_under(paths["case"])
+    os.rename(ours, ours + ".eldennet-old")
+    os.makedirs(ours + ".eldennet-new")
+    with open(os.path.join(ours + ".eldennet-new", "eldennet.dll"), "wb") as f:
+        f.write(b"half of it")
+
+
+def of_two_versions(paths):
+    """The folder EldenNet of a newer version with the EldenNet.exe of this one: a zip unpacked over the old folder while
+    its program ran, and that one file skipped."""
+    as_downloaded_with(newer_version)(paths)
+    with zipfile.ZipFile(paths["zip"]) as z:
+        for name in z.namelist():
+            if name == "EldenNet/EldenNet.exe":
+                continue
+            with open(os.path.join(paths["top"], *name.split("/")[1:]), "wb") as f:
+                f.write(z.read(name))
+    paths["before"] = files_under(paths["case"])
+
+
+case("launcher-window-update-cut-short", PRESSER + ["3000,escape"] + HOMEARGS + ["--steam", "{steam}"],
+     prepare=stopped_part_way,
+     check=all_of(window_case(lines=(("LAUNCHER", "recover", {"eldennet": 1, "graceui": 0, "busy": 0}),
+                                     ("LAUNCHER", "window", {"closed": 1, "at": "player"}))), check_download_is("own")),
+     what="the first start after an update that was stopped between its two renames: the folder EldenNet is back beside "
+          "EldenNet.exe, whole, with the player's plugins, and nothing lies beside it", **updating())
+case("launcher-window-two-versions", PRESSER + ["500,tab,tab,enter,3000,escape"] + HOMEARGS + ["--steam", "{steam}"],
+     prepare=of_two_versions,
+     check=all_of(window_case(lines=(("LAUNCHER", "update", {"left": "two_versions"}),
+                                     ("LAUNCHER", "eldennet", {"step": "carried_bad"}),
+                                     ("LAUNCHER", "window", {"closed": 1, "at": "player"}))),
+                  check_asked(0), check_download_is("own")),
+     what="a folder EldenNet of another version than the EldenNet.exe beside it: the window says so, and the button on a "
+          "copy's card puts nothing there", **updating())
+
+
 def menu_ended_first(r):
     """The menu in the browser runs from the copy's own folder: it was told to end, and had ended, before EldenNet was
     taken out. (Windows moves no folder that a program runs in. Wine does, so the order is what there is to see.)"""

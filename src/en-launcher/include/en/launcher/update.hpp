@@ -86,6 +86,7 @@ struct Done {
   HomeInstall eldennet;
   GraceInstall graceui;
   [[nodiscard]] bool ok() const noexcept { return in_place(eldennet.step); }
+  [[nodiscard]] bool whole() const noexcept;  // and the GraceUI that came with it, or none came
 };
 // `top`: the unpacked download, which this program lies in. `home`: the folder of the one that is replaced.
 [[nodiscard]] Done put(const std::filesystem::path& top, const std::filesystem::path& home,
