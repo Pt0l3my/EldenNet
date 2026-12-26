@@ -1,0 +1,75 @@
+# What to test in 0.1.0-prealpha.16, drawn in the game's own picture (O265): voice files of the player's own for a
+# character, and a voice for the player (O277, proposal 0022). A real XWM or FUZ has never been read by us, for Windows'
+# own decoder does it: that step is the one that only play can answer. In a copy of the game without other mods alone
+# (O272). Every step says where, who and the nearest grace, and none takes more than two minutes. ASCII alone.
+schema = 1
+id = "prealpha-16"
+what = "voice files of your own"
+
+[[step]]
+title = "Give Kale a voice of your own"
+where = "Anywhere. Have a WAV or MP3 at hand in which one person speaks for ten seconds or more, without music."
+do = "Press F5, then Open in browser at the top. There: Voice, Voice samples, Merchant Kale. Drop the file under Your own voice files, or choose it with Add file."
+should = "The page says that File 1 is his voice from now on. Hear plays its best few seconds, on this PC."
+button = "It was taken"
+minutes = 2
+
+[[step]]
+title = "He speaks with it"
+where = "Limgrave, the grace The First Step. The ruined church where Merchant Kale sits is straight ahead, a short walk."
+do = "Look at Kale, press B, type: What do you sell today? Then press Enter."
+should = "He answers in the voice of your file, and no longer in his own."
+button = "It was that voice"
+minutes = 2
+
+[[step]]
+title = "A file from another game"
+where = "The browser page again, Merchant Kale."
+do = "Drop an XWM or a FUZ file there, a spoken line of three seconds or more. Press Hear at the new file. No such file at hand? Skip this step."
+should = "It is taken as File 2, and Hear plays it as it should sound. If not, write in the note what the page says."
+button = "It sounds right"
+minutes = 2
+
+[[step]]
+title = "A voice for yourself"
+where = "The same page. You stand at the top of the list."
+do = "Choose You. Drop a file as before, or press Use beside somebody under Another's voice. Then press Try it."
+should = "You hear a sentence in the voice you chose."
+button = "I have a voice"
+minutes = 2
+
+[[step]]
+title = "Your line, then the answer"
+where = "Beside Kale."
+do = "Ask him: Have you been here for long? Do it twice. The second time press Tab while your own line is spoken."
+should = "Your line is said aloud first, and his answer begins when it has ended. Tab ends your line, and his answer comes at once."
+button = "Mine first, then his"
+minutes = 2
+
+[[step]]
+title = "Another part of the file"
+where = "The browser page, Merchant Kale, The part in use."
+do = "Press Another part, then Hear. If you know what is said there, write it under What it says and press Save the words. Then press Try it."
+should = "Hear plays other seconds of the same file, and Try it speaks with them."
+button = "Another part"
+minutes = 2
+
+[[step]]
+title = "Back to his own voice"
+where = "The same page."
+do = "Press Back to EldenNet's choice. Then press Remove at one of your files, and confirm."
+should = "His voice is his own again, from the game. The file you removed is gone from the list, and the others are still there."
+button = "His own again"
+minutes = 1
+
+[[step]]
+title = "A cave by its name"
+where = "Beside Kale."
+do = "Ask him: What do you know of Groveside Cave?"
+should = "He tells of wolves in it, just north of his church. Wrong is: he knows no such place, or tells of another cave."
+button = "He knew the place"
+minutes = 1
+
+[end]
+title = "That was all. Thank you!"
+detail = "Press F5, then System, Logs, Pack all logs. Send me that one file. No voice file of yours is in it, nor its name."
