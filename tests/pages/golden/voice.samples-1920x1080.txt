@@ -67,6 +67,8 @@ fill    tint.select     0, 275  300x40
 fill    gold            0, 275    3x40  
 text    gold.hi        68, 283  110x25   glyphs 12 "Voice samples"
 text    ink.mute       68, 323  118x25   glyphs 14 "Speech-to-text"
+stroke  edge          196, 324   39x23   r3 w1
+text    ink.mute      202, 325   29x20   glyphs 3 "WIP"
 line    rule           30, 355  240x1   
 segment ink.faint      33, 387    0x1    w2 ^
 segment ink.faint      33, 386    1x1    r1 w2 ^
@@ -308,4 +310,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 336  510x76   r5 w3 clip1
-# 309 items, 9798 vertices, 32163 indices, 4 commands; check_draw_list: passes
+# 311 items, 9858 vertices, 32397 indices, 4 commands; check_draw_list: passes

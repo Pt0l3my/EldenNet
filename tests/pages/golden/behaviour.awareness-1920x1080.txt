@@ -166,6 +166,8 @@ text    gold.hi        68, 573   76x25   glyphs 9 "Awareness"
 text    ink.mute       68, 613   76x25   glyphs 9 "Reactions"
 text    ink.mute       68, 653   51x25   glyphs 6 "Pacing"
 text    ink.mute       68, 693   34x25   glyphs 4 "Acts"
+stroke  edge          112, 694   39x23   r3 w1
+text    ink.mute      118, 695   29x20   glyphs 3 "WIP"
 line    rule           30, 725  240x1   
 segment ink.faint      33, 750    4x0    w2 v
 segment ink.faint      37, 744    3x6    r1 w2 ^
@@ -345,4 +347,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 345 items, 11696 vertices, 37524 indices, 4 commands; check_draw_list: passes
+# 347 items, 11756 vertices, 37758 indices, 4 commands; check_draw_list: passes

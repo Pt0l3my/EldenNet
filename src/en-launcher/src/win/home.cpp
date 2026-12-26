@@ -241,7 +241,7 @@ struct HomeWindow::Canvas {
       if (cut) target->PopAxisAlignedClip();
     }
     // The card behind the screen may have gone (a driver's update, a remote session): made again at the next drawing.
-    if (target->EndDraw() == D2DERR_RECREATE_TARGET) {
+    if (target->EndDraw() == static_cast<HRESULT>(D2DERR_RECREATE_TARGET)) {
       target.reset();
       InvalidateRect(hwnd, nullptr, FALSE);
     }
