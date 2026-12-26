@@ -1420,6 +1420,90 @@ class SmallWatch {
   std::unique_ptr<Impl> impl_;
 };
 
+// The points that move with a body (lodestar.hpp's PointsFound; the head's job, Engine's K915). For the main player and
+// the characters nearest, one after another, a walk from the character's object through its pointers, `kDepth` steps
+// deep at most: of each object it copies, only the places are kept where three numbers are a point within a body's
+// reach of the character's feet, or a joint's place in the body's own axes (then with the joint's turn beside it, as
+// a quaternion or as the rows of a matrix). From then on about ten times a second each of those places is read again
+// and written when it has moved. It decides nothing: which of the points is the head is told afterwards, by how each
+// moved as the player sat, stood, crouched and jumped, and by the same way on others.
+//
+// Nothing can be written but this: numbers of steps and offsets, a shape's number, millimetres from the feet (or in
+// the body's axes), the character's place, its turn and its animation's number, its kind and its entity number. No byte
+// of an object goes to the file as it stands, so no text can. The save data's object and the character's sheet are not
+// entered, nor any other character's object. Read-only, through the guarded reader.
+//
+// The file (lodestar-points.bin), little-endian. A head: the eight bytes "ENPTS\0\0\1", u32 schema (1), u32 the head's
+// size (16). Then records, each a u8 type and its payload:
+//   1 look     u32 ms since the first look, u8 the marks passed
+//   2 subject  u8 subject, u8 slot (0 the player), u32 kind, u32 entity number
+//   3 node     u8 subject, u32 node, u32 parent node, u16 the parent's word (of eight bytes) that leads to it, u8 the steps
+//              from the body. Node 0 is the body and has no record. A node may come again with another parent.
+//   4 points   u8 subject, u32 node, u16 n, then n of: u16 the offset / 4, u8 shape (kWorld and one of the forms).
+//              A subject's points are numbered from 0 in the order they come.
+//   5 pose     u8 subject, 3 f32 the feet, 4 f32 the turn (zero: not read), i32 the animation's number (-1: not read)
+//   6 moves    u8 subject, u16 n, then n of: u16 the point, 3 i16 its place in millimetres (kGone in all: no number)
+//   7 broken   u8 subject, u32 node, u32 parent, u16 word: that word leads elsewhere now
+//   8 walked   u8 subject, u32 objects, u32 refused, u8 1 whole or 0 stopped at the cap, u32 points beyond the cap
+//   9 slot     u8 slot, u8 the subject in it (0xFF: none), whenever it changes
+//  10 also     u8 subject, u16 the point, u32 node, u16 the offset / 4: the same point from the object that begins next
+//              before the one it is told of. Whose a point is, is a guess by nearness: a copy does not tell where an
+//              object ends.
+class PointsSeek {
+ public:
+  // Objects a walk reads at most: from the player's body, and from another's.
+  static constexpr std::size_t kMaxObjects = std::size_t{1} << 19, kMaxObjectsNear = std::size_t{1} << 18;
+  static constexpr std::size_t kSlots = 5, kMaxSubjects = 24, kMaxPoints = 16384,
+                               kMaxBytes = std::size_t{384} << 20, kMaxNear = 128, kMaxClasses = 32, kMaxOthers = 3;
+  static constexpr std::uint32_t kDepth = 6, kSpan = 0x1000, kMaxSpan = 0x4000, kLeastSpan = 0x40, kStepMm = 3,
+                                 kStillLooks = 5, kStepObjects = 4096, kLinkChecks = 256;
+  static constexpr std::uint64_t kEveryUs = 100'000;
+  static constexpr float kReach = 1.0f, kLowest = 0.25f, kHighest = 2.6f, kNearTo = 8.0f, kLeaveAt = 14.0f;
+  static constexpr std::int16_t kGone = 32767;
+  // A point's shape: the space it is in, and what stands beside it.
+  enum : std::uint8_t {
+    kPlain = 0,   // three numbers alone (in the world only)
+    kTurnAfter = 1, kTurnBefore = 2,  // a quaternion in the four numbers after its four, or before
+    kRows = 3,    // the last row of four of a matrix whose first three are a turn, of any one scale
+    kColumn = 4,  // the last column of three rows of four; its three numbers stand 16 bytes apart
+    kWorld = 8,   // in the world; without it in the body's own axes
+  };
+  struct Near {
+    std::uint64_t handle = 0, at = 0;
+    std::uint32_t entity = 0, param = 0;
+    float distance = -1.0f;
+    bool dead = false;
+  };
+  static constexpr std::uint32_t kNotRead = 0xFFFF'FFFFu;
+  struct Options {
+    const ByteSource* image = nullptr;
+    std::uint64_t image_base = 0, image_size = 0;
+    std::uint32_t manager_slot = 0, main_player_word = 0;  // the characters manager's static; in its object
+    std::uint32_t parts_at = 0;                            // in a character: the holder of its parts
+    std::uint32_t motion_at = 0, pos_at = 0, turn_at = kNotRead;  // in the holder; in that part
+    std::uint32_t animation_at = 0, number_at = kNotRead;         // likewise
+    std::uint32_t save_slot = 0, sheet_word = 0;           // what is not entered: the save data's object, and the sheet
+    std::uint32_t walk_us = 70'000, follow_us = 40'000;    // what a look may take for each, by `clock`
+    std::uint64_t (*clock)(void*) = nullptr;               // null: by kStepObjects a look, and every kept object
+    void* clock_self = nullptr;
+  };
+  explicit PointsSeek(Options options);
+  ~PointsSeek();
+  PointsSeek(const PointsSeek&) = delete;
+  PointsSeek& operator=(const PointsSeek&) = delete;
+
+  void mark() noexcept;                                         // the next span begins; any thread
+  void nearby(std::span<const Near> now_near);                  // the stepping thread's
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
+  void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  [[nodiscard]] PointsFound found() const;
+  [[nodiscard]] std::vector<std::byte> drain();  // what the file gained since the last call; any thread, one at a time
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
 // The survey of the game's two stores of tables (lodestar.hpp's TablesFound; plan 20, the first focused job;
 // Engine's K303). A walker of the probe's own, which shares no code with EldenNet's reader of text and params: it
 // assumes no shape and finds one by strict checks of the numbers themselves, so that what it finds is a second
