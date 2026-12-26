@@ -46,6 +46,7 @@
 #include "en/shell/callfiles.hpp"
 #include "en/shell/logline.hpp"
 #include "en/shell/payloads.hpp"
+#include "en/shell/recordings.hpp"
 #include "en/shell/rings.hpp"
 #include "en/shell/settings.hpp"
 #include "en/shell/spikerun.hpp"
@@ -502,6 +503,10 @@ void report_facts(Shell& s, const en::core::Core& core, en::overlay::SpaceFacts&
 // `grace_logs`: the folder of GraceUI's logs, for the archive of all of them.
 void report_tick(const Shell& s, en::overlay::Space& space, const std::wstring& grace_logs) noexcept;
 
+// The game's own executable as UTF-8, which every reader is asked to open first: this process's, or the one that the
+// dashboard was started for. Empty when it isn't known, or no UTF-8 can write it.
+[[nodiscard]] std::string game_path(const Shell& s);
+
 // ---- Tools › Devkit (devkit.cpp; proposal 0013 §13): the devkit's reader, for the dashboard with the game closed ----
 // T6, each wake before the space's step: the reader started, asked or ended as the page and the player's agreement say
 // (en-shell's devkit.hpp), and its facts; null in the game, where it never runs.
@@ -626,6 +631,15 @@ void lines_want(Shell& s, const std::optional<en::core::TalkWant>& want) noexcep
 [[nodiscard]] std::optional<en::core::CoreInput::GameLines> lines_tick(Shell& s, const en::core::Core& core,
                                                                        const en::proto::WorldSnapshot* snapshot,
                                                                        std::uint64_t now) noexcept;
+
+// ---- The recordings of the game's people (recordings.cpp; en-shell's recordings.hpp; O270) ----
+// T6 alone: who has some, what each says and the sound of one, asked for in the background. With the game closed too,
+// of the game the dashboard was started for.
+[[nodiscard]] en::shell::Recordings& recordings(const Shell& s);
+// Each wake, once everybody who asks has asked. While somebody is spoken to, or there is danger, only what somebody
+// waits for is asked.
+void recordings_tick(const Shell& s, const en::core::Core& core, std::uint64_t now) noexcept;
+void recordings_stop(std::uint64_t now) noexcept;  // the dashboard ends
 
 // ---- The store (store.cpp; ARCH §1.2's T9, §1.3's C8; MEM §8.2, §8.6) ----
 // T6 at its start: T9 started on <data>\saves (kept for the process, R14), and the account looked for (store_account).

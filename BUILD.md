@@ -26,9 +26,11 @@ an include still builds with it, so build once without before a push; `tools/ver
 libraries.
 
 The configure step downloads SQLite 3.54.1's amalgamation from www.sqlite.org into the build tree (`_deps/`), checked
-by the SHA3-256 SQLite publishes and our SHA-256, and builds it as the build's one C target (`en_sqlite`, its warnings
-off; `cmake/sqlite.cmake`, THIRD_PARTY.md). Every toolchain below compiles it: GCC and Clang, MinGW-w64's gcc and
-clang-cl. en-store alone links it.
+by the SHA3-256 SQLite publishes and our SHA-256, and builds it as a C target (`en_sqlite`, its warnings off;
+`cmake/sqlite.cmake`, THIRD_PARTY.md). Every toolchain below compiles it: GCC and Clang, MinGW-w64's gcc and clang-cl.
+en-store alone links it. The build's other C target is `en_vorbis`, libogg 1.3.5 and libvorbis 1.3.7 from Xiph.Org's
+releases, each checked by its SHA-256 (`cmake/vorbis.cmake`): it decodes a voice's recordings for the devkit's own
+program, `eldennet-devkit.exe`, and nothing else may link it.
 
 CTest also runs en-gal's decoder against LLVM's disassembler (`en_gal_x86_objects`: every instruction of the build's own
 `eldennet-engine` and `en_gal_tests`; `en_gal_x86_random`: 20,000 seeded random byte strings, assembled by the build's

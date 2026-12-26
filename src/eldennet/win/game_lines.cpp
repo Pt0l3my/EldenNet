@@ -64,15 +64,8 @@ struct Talk {
 };
 constinit Talk* g_talk = nullptr;  // T6's alone: made when the setting is first on, never destroyed
 
-// The game's own executable, for the reader's first question; empty for none.
-std::string game_path() {
-  std::wstring room(32'768, L'\0');
-  const DWORD n = GetModuleFileNameW(nullptr, room.data(), static_cast<DWORD>(room.size()));
-  return n > 0 && n < room.size() ? utf8_of(std::wstring_view(room.data(), n)) : std::string();
-}
-
 Talk& talk(const Shell& s) {
-  if (g_talk == nullptr) g_talk = new Talk(s.paths.dll_dir + L"\\eldennet-devkit.exe", game_path());
+  if (g_talk == nullptr) g_talk = new Talk(s.paths.dll_dir + L"\\eldennet-devkit.exe", game_path(s));
   return *g_talk;
 }
 

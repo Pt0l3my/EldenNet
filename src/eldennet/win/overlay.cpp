@@ -1402,6 +1402,7 @@ void overlay_served(Shell& s, std::uint64_t now) noexcept {
 
 void overlay_stop(Shell& s, std::uint64_t now) noexcept {
   devkit_stop(now);
+  recordings_stop(now);
   // Two guards: whatever becomes of the last write, GraceUI is told that nothing is served any more.
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     if (g_space == nullptr || !g_space->unwritten) return;

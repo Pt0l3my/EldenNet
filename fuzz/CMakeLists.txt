@@ -52,6 +52,7 @@ target_sources(en_fuzz_dk_next_answer PRIVATE ${PROJECT_SOURCE_DIR}/devkit/child
 target_include_directories(en_fuzz_dk_next_answer PRIVATE ${PROJECT_SOURCE_DIR}/devkit/child)
 en_fuzz_target(dk_talk_count en_devkit_counts)      # the counts over talk scripts, and the answers they look for
 en_fuzz_target(dk_sounds en_devkit_counts)          # the sound engine's banks, and its recordings' heads and packets
+en_fuzz_target(dk_voice_sound en_devkit_sound)      # the voices' decoder, with libvorbis behind it
 en_fuzz_target(dk_messages en_dk_messages)  # what the dashboard and the devkit's reader send each other, both ways
 # The layout's build is gated on an invented image, made by the tests' own FakeImage.
 target_sources(en_fuzz_galtoml PRIVATE ${PROJECT_SOURCE_DIR}/src/en-gal/tests/fake_image.cpp)

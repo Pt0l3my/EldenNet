@@ -29,13 +29,30 @@ checked against its SHA-256 when the build is configured.
   time from SQLite's own site (`https://www.sqlite.org/2026/`), checked by the SHA3-256 its download page publishes
   (`92281c86e2957f9b9305890f9ac04204caa7b677cc868dc326d942689df28e30`) and our SHA-256 of the verified file
   (`0a9c8e34352dad46006aa82836d5383bff9dc6bc9ce5a60553c05aa30e6ad1f9`), into the build tree; only `sqlite3.c` and
-  `sqlite3.h` are kept (`cmake/sqlite.cmake`). Compiled as the build's one C target, its warnings off, with FTS5 and
+  `sqlite3.h` are kept (`cmake/sqlite.cmake`). Compiled as a C target of its own, its warnings off, with FTS5 and
   the options `cmake/sqlite.cmake` lists. en-store alone links it, through its C API (ARCH §2.3), and since v0.3 it
   ships inside eldennet.dll with en-store (T9), its Windows VFS's imports reviewed in
   `src/eldennet/tests/imports.allow`.
 - Licence: public domain. Its authors dedicated the code to the public domain (https://www.sqlite.org/copyright.html,
   and the blessing in the source's header in place of a legal notice), read on 2026-11-27, with no clause on AI use.
   It needs no notice; it is credited here.
+
+## libogg and libvorbis
+
+- **libogg 1.3.5 and libvorbis 1.3.7** (proposal 0013 §21), by the Xiph.Org Foundation: the sources of their own releases
+  (`https://github.com/xiph/ogg` and `https://github.com/xiph/vorbis`), downloaded at configure time into the build tree
+  and checked by SHA-256: `libogg-1.3.5.tar.xz` `c4d91be36fc8e54deae7575241e03f4211eb102afb3fc0775fbbc1b740016705`,
+  `libvorbis-1.3.7.tar.xz` `b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b` (`cmake/vorbis.cmake`).
+  Compiled unmodified as a C target of their own, their warnings off: of libogg its reader and writer of bits alone, of
+  libvorbis all but the encoder's set-up, which only the tests' programs link, to make recordings of their own.
+- Use: the devkit's decoder of the voices in the player's own game (`en_devkit_sound`, `devkit/vorbis`), for the
+  devkit's own process. `eldennet.dll`, the dashboard and DataPiler's library never link them: the configuration stops
+  otherwise.
+- Licence: BSD with three clauses, each archive's `COPYING`, read on 2026-12-25, with no clause on AI use. A program that
+  holds them comes with both texts.
+- How the game's sound engine packs a Vorbis recording is known from the descriptions in
+  [ww2ogg](https://github.com/hcs64/ww2ogg) (Adam Gashlin, BSD-3) and
+  [vgmstream](https://github.com/vgmstream/vgmstream) (ISC). None of their code is here.
 
 ## System libraries (not vendored)
 

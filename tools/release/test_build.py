@@ -92,6 +92,8 @@ class Package(unittest.TestCase):
         write(os.path.join(self.tree, "src", "eldennet", "probe", "eldennet.dll"), body + build.SPECIAL_BUILD)
         for lib in ("nlohmann/LICENSE.MIT", "tomlplusplus/LICENSE", "imgui-1.93.0/LICENSE.txt"):
             write(os.path.join(self.tree, "_deps", *lib.split("/")), "A licence.\n")
+        for lib in ("libogg-1.3.5", "libvorbis-1.3.7"):
+            write(os.path.join(self.tree, "_deps", lib, "COPYING"), "The licence of %s.\n" % lib)
 
     def graceui(self, version=VERSION, dll=b"MZ grace", listed=None, more=None, **options):
         cache(self.grace, **options)
@@ -140,6 +142,8 @@ class Package(unittest.TestCase):
         self.assertEqual(set(sums), set(files) - {"EldenNet/SHA256SUMS"})
         for name, digest in sums.items():
             self.assertEqual(hashlib.sha256(files[name]).hexdigest(), digest, name)
+        for lib in ("libogg-1.3.5", "libvorbis-1.3.7"):  # the voices' decoder in eldennet-devkit.exe
+            self.assertIn("The licence of %s.\r\n" % lib, files["EldenNet/THIRD-PARTY-NOTICES.txt"].decode())
         text = files["EldenNet/README.txt"].decode()
         self.assertTrue(text.startswith("EldenNet 0.1.0\r\n==============\r\n"))
         self.assertNotIn("TEST BUILD", text)

@@ -1,9 +1,7 @@
 #include "en/dk/recording.hpp"
 
-#include <algorithm>
-#include <bit>
-
 #include "little.hpp"
+#include "recording_packets.hpp"
 
 namespace en::dk {
 namespace {
@@ -13,95 +11,6 @@ constexpr std::uint32_t kVorbisHead = 0x42;  // bytes of the "fmt " part that is
 
 proto::Unexpected<Fault> malformed(std::uint64_t at, std::uint64_t value = 0, std::uint64_t bound = 0) {
   return proto::Unexpected{Fault{FaultKind::Malformed, at, value, bound}};
-}
-
-// The bits of a Vorbis packet, the lowest of each byte first. Past the end every bit is 0 and `right` is false.
-struct Bits {
-  little::Bytes bytes;
-  std::uint64_t at = 0;
-  bool right = true;
-
-  std::uint32_t take(unsigned count) {
-    if (at + count > std::uint64_t{bytes.size()} * 8) right = false;
-    if (!right) return 0;
-    std::uint32_t out = 0;
-    for (unsigned i = 0; i < count; ++i, ++at) {
-      const auto b = std::to_integer<std::uint32_t>(bytes[static_cast<std::size_t>(at / 8)]);
-      out |= (b >> (at % 8) & 1u) << i;
-    }
-    return out;
-  }
-  void pass(std::uint64_t count) {
-    right = right && at + count <= std::uint64_t{bytes.size()} * 8;
-    if (right) at += count;
-  }
-  // A number that has to be below `bound`.
-  std::uint32_t below(unsigned count, std::uint32_t bound) {
-    const std::uint32_t n = take(count);
-    right = right && n < bound;
-    return n;
-  }
-};
-
-void floors(Bits& in, std::uint32_t books) {
-  const std::uint32_t parts = in.take(5);
-  std::uint32_t classes[32] = {}, wide[16] = {}, count = 0;
-  for (std::uint32_t p = 0; p < parts; ++p) classes[p] = in.take(4), count = std::max(count, classes[p] + 1);
-  for (std::uint32_t c = 0; c < count; ++c) {
-    wide[c] = in.take(3) + 1;
-    const std::uint32_t sub = in.take(2);
-    if (sub != 0) in.below(8, books);
-    for (std::uint32_t k = 0; k < 1u << sub; ++k) in.below(8, books + 1);  // 0 for none, else a book's number and 1
-  }
-  in.take(2);
-  const std::uint32_t range = in.take(4);
-  for (std::uint32_t p = 0; p < parts; ++p) in.pass(std::uint64_t{wide[classes[p]]} * range);
-}
-
-void residues(Bits& in, std::uint32_t books) {
-  in.below(2, 3);
-  in.pass(24 + 24 + 24);
-  const std::uint32_t classes = in.take(6) + 1;
-  in.below(8, books);
-  std::uint32_t used = 0;
-  for (std::uint32_t c = 0; c < classes; ++c) {
-    const std::uint32_t low = in.take(3), high = in.take(1) != 0 ? in.take(5) : 0;
-    used += static_cast<std::uint32_t>(std::popcount(high * 8 + low));
-  }
-  for (std::uint32_t k = 0; in.right && k < used; ++k) in.below(8, books);
-}
-
-void mappings(Bits& in, std::uint32_t channels, std::uint32_t floor_count, std::uint32_t residue_count) {
-  const std::uint32_t submaps = in.take(1) != 0 ? in.take(4) + 1 : 1;
-  if (in.take(1) != 0) {
-    const std::uint32_t steps = in.take(8) + 1;
-    const auto each = static_cast<unsigned>(std::bit_width(channels - 1));
-    for (std::uint32_t s = 0; in.right && s < steps; ++s) {
-      const std::uint32_t a = in.below(each, channels), b = in.below(each, channels);
-      in.right = in.right && a != b;
-    }
-  }
-  in.below(2, 1);
-  if (submaps > 1) {
-    for (std::uint32_t c = 0; in.right && c < channels; ++c) in.below(4, submaps);
-  }
-  for (std::uint32_t s = 0; s < submaps; ++s) in.take(8), in.below(8, floor_count), in.below(8, residue_count);
-}
-
-// The books' packet, to its last bit.
-bool books_read(little::Bytes packet, std::uint32_t channels) {
-  Bits in{packet};
-  const std::uint32_t books = in.take(8) + 1;
-  for (std::uint32_t b = 0; b < books; ++b) in.below(10, kVorbisBooks);
-  const std::uint32_t floor_count = in.take(6) + 1;
-  for (std::uint32_t f = 0; in.right && f < floor_count; ++f) floors(in, books);
-  const std::uint32_t residue_count = in.take(6) + 1;
-  for (std::uint32_t r = 0; in.right && r < residue_count; ++r) residues(in, books);
-  const std::uint32_t mapping_count = in.take(6) + 1;
-  for (std::uint32_t m = 0; in.right && m < mapping_count; ++m) mappings(in, channels, floor_count, residue_count);
-  const std::uint32_t modes = in.take(6) + 1;
-  for (std::uint32_t m = 0; in.right && m < modes; ++m) in.take(1), in.below(8, mapping_count);
-  return in.right && (in.at + 7) / 8 == packet.size();
 }
 
 }  // namespace
@@ -145,7 +54,7 @@ proto::Expected<Recording, Fault> read_recording(std::span<const std::byte> star
   return out;
 }
 
-proto::Expected<std::uint32_t, Fault> check_recording(std::span<const std::byte> whole, const Recording& r) {
+proto::Expected<RecordingPackets, Fault> split_recording(std::span<const std::byte> whole, const Recording& r) {
   if (!r.vorbis) return proto::Unexpected{Fault{FaultKind::Unsupported, 0, r.packing, kVorbisPacking}};
   if (whole.size() > kLargest) return proto::Unexpected{Fault{FaultKind::TooLarge, 0, whole.size(), kLargest}};
   if (!little::fits(whole, r.data_at, r.data_bytes)) return malformed(r.data_at, r.data_bytes, whole.size());
@@ -160,17 +69,25 @@ proto::Expected<std::uint32_t, Fault> check_recording(std::span<const std::byte>
   if (books + books_bytes != v.first_at || !little::fits(data, books, books_bytes)) {
     return malformed(r.data_at + v.books_at, books_bytes, v.first_at);
   }
-  if (!books_read(data.subspan(static_cast<std::size_t>(books), books_bytes), r.channels)) {
+  RecordingPackets out;
+  out.books = data.subspan(static_cast<std::size_t>(books), books_bytes);
+  if (!read_set_up(out.books, r.channels, out.set_up)) {
     return malformed(r.data_at + books, books_bytes);
   }
-  std::uint32_t packets = 0;
-  for (std::uint64_t at = v.first_at; at < data.size(); ++packets) {
+  for (std::uint64_t at = v.first_at; at < data.size();) {
     if (!little::fits(data, at, 2)) return malformed(r.data_at + at, data.size() - at, 2);
     const std::uint32_t bytes = little::u16(data, at);
     if (bytes > v.largest || !little::fits(data, at + 2, bytes)) return malformed(r.data_at + at, bytes, v.largest);
+    out.sound.push_back(data.subspan(static_cast<std::size_t>(at) + 2, bytes));
     at += 2 + std::uint64_t{bytes};
   }
-  return packets;
+  return out;
+}
+
+proto::Expected<std::uint32_t, Fault> check_recording(std::span<const std::byte> whole, const Recording& r) {
+  const auto packets = split_recording(whole, r);
+  if (!packets) return proto::Unexpected{packets.error()};
+  return static_cast<std::uint32_t>(packets->sound.size());
 }
 
 }  // namespace en::dk
