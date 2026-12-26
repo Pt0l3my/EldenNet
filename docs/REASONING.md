@@ -1950,6 +1950,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1932 | 2026-12-26 | The TOML library casts a number like 4e62 to a whole one unchecked | FACT | `#code` `#security` |
 | 1933 | 2026-12-26 | What a server says of its own address can name another port or another PC | FACT, METHOD | `#security` `#voice` |
 | 1934 | 2026-12-26 | An exception that is caught still takes the second try with it | FACT, METHOD | `#code` `#models` |
+| 1935 | 2026-12-26 | A writer that leaves out a sign it can't write makes one thing of two | FACT, METHOD | `#code` `#launcher` |
+| 1936 | 2026-12-26 | A test that fills a queue has to know first that the worker holds its line | METHOD | `#tests` `#voices` |
 | 1940 | 2026-12-25 | Where a mod's files lie: the program goes with the game, what the player made does not | DECIDED, METHOD | `#launcher` `#release` `#privacy` |
 | 1941 | 2026-12-26 | Whoever cannot tell must not say none: a reader's failure had nearly become a character without a voice | METHOD | `#voice` `#devkit` |
 | 1942 | 2026-12-26 | The owner's second hour with voices: nine steps as they should be, and where the rest of the time goes | FACT | `#voice` `#testing` |
@@ -27648,6 +27650,27 @@ A decision's answer whose `type` was no text threw while it was read. The guard 
 should, so no test and no log showed more than a trip; but the request ended there, without the chat's second try and
 without the pick by rules that stand behind every decision. Whoever looks at a guard's trips should ask what the request
 would have had otherwise. An answer of any shape is now either read or refused.
+
+### 1935. A writer that leaves out a sign it can't write makes one thing of two
+
+`2026-12-26` · FACT, METHOD · `#code` `#launcher` · refs: S15.3.a, ARCH§4.8, WHY§1932
+
+launcher.toml's writer dropped control signs from a path, "for a path holds none". Two copies of the game whose paths
+differed by one alone were one copy after the next save, and the sign 0x7F went out bare, which TOML refuses, so that
+the whole file would have fallen back to its defaults. TOML names every such sign by its number (`\u0009`), so nothing
+need be left out. Random input found the first, and the second was seen in the same lines. The check that finds this
+kind is one question: is what was written, read and written again, the same? It found the like in settings.toml, where
+an empty list of allowances read as a change made by hand.
+
+### 1936. A test that fills a queue has to know first that the worker holds its line
+
+`2026-12-26` · METHOD · `#tests` `#voices` · refs: S15.3.a, WHY§1931
+
+The test asked for two lines more than the speech queue holds and then for one that must be refused. On a busy machine
+the worker had not yet taken its first line when the queue was full; it took it a moment later, a place came free, and
+the refused one was accepted. Seen once at Lore's in some thirteen runs. The test now has the server hold a line, waits
+until it has it, and counts that exactly as many go in as the queue holds. A test about a full queue starts from a state
+it has seen, not from one that time has probably brought about.
 
 ### 1940. Where a mod's files lie: the program goes with the game, what the player made does not
 
