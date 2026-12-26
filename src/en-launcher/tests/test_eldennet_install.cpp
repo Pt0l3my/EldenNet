@@ -171,7 +171,7 @@ TEST_CASE("a newer EldenNet, a stranger's folder or program and a link are left 
   std::error_code ec;
   fs::create_directories(link.dir.path() / "Elsewhere");
   fs::create_directory_symlink(link.dir.path() / "Elsewhere", link.home, ec);
-  if (!ec) {
+  if (!ec && fs::is_symlink(link.home)) {  // Wine answers that it made one, and makes nothing
     CHECK(link.run().step == HomeStep::KeptLink);
     CHECK(fs::is_empty(link.dir.path() / "Elsewhere"));
   }
