@@ -38,6 +38,14 @@ std::string text(const json& o, const char* key) {
   return it != o.end() && it->is_string() ? it->get<std::string>() : std::string();
 }
 
+// At most kNameMost bytes of it, and no letter cut in two.
+std::string name_of(std::string_view name) {
+  if (name.size() <= kNameMost) return std::string(name);
+  std::size_t n = kNameMost;
+  while (n > 0 && (static_cast<unsigned char>(name[n]) & 0xC0u) == 0x80u) --n;
+  return std::string(name.substr(0, n));
+}
+
 }  // namespace
 
 Sound half_rate(const Sound& sound) {
@@ -226,7 +234,7 @@ void SampleBook::read_kept(std::string_view file, std::string_view game) {
       }
       const auto none = v.find("none");
       k.none = same && none != v.end() && none->is_boolean() && none->get<bool>();
-      k.name = text(v, "name").substr(0, kNameMost);
+      k.name = name_of(text(v, "name"));
       kept_.insert_or_assign(id, std::move(k));
     }
   }
@@ -560,7 +568,7 @@ void SampleBook::told_name(std::uint32_t row, std::string_view name) {
   if (name.empty()) return;
   for (Entry& e : entries_) {
     if (e.ours || !e.name.empty() || e.rows.empty() || e.rows.front() != row) continue;
-    e.name = std::string(name.substr(0, kNameMost));
+    e.name = name_of(name);
     kept_[e.id].name = e.name;
     kept_changed_ = true;
     ++change_;
