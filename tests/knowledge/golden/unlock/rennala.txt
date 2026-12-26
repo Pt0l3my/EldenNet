@@ -8,16 +8,10 @@
 
 == rennala @ after_godrick
 known always fact s0 text bio_knows
-    The small ones of the library are young scholars, whom you bring to birth anew.
+    Your small ones are young scholars, born anew by you, each time with something amiss. They learn by singing.
 known always fact s0 text bio_knows#line_1
-    Each birth leaves something amiss, so they come back to you for another.
+    A wandering girl, you met the full moon, and brought it to Raya Lucaria, this academy, which made you head.
 known always fact s0 text bio_knows#line_2
-    The small ones learn by singing. When they sing well, books and globes rise from the shelves for them.
-known always fact s0 text bio_knows#line_3
-    You were a wandering girl who read the stars when the full moon first showed itself to you.
-known always fact s0 text bio_knows#line_4
-    You brought your moon to this academy, Raya Lucaria, whose scholars made you head. This is its great library.
-known always fact s0 text bio_knows#line_5
     You swore in a few knights of your own, fewer than twenty, and set a blue stone in each sword.
 known topic fact s0 text lore.beasts.horrors.iron_women
     Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
@@ -30,11 +24,6 @@ known topic fact s0 text lore.figures.as_found.miriel
 known topic fact s0 text lore.figures.carian.loretta
     Loretta was a knight of the royal house of Caria and guarded its own. She left that service long ago and rode off to
     find a home for the albinaurics.
-known topic fact s0 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-known topic fact s0 text lore.history.age_of_the_tree.lake_wars#twice
-    The Golden Order made war on the lake country twice. Nobody won the second war, and a wedding ended it.
 known topic fact s0 text lore.peoples.ancients.stone_lords
     There are a few very tall people with skin of stone, pale or dark, of an ancient race. They are said to have come to
     life when a star fell, long ago. Their sorcery pulls at the weight of things.
@@ -48,8 +37,6 @@ known topic fact s0 text lore.peoples.sorcerers.academy_folk
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
     Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
     to.
-known topic fact s0 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
     The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes
     at anything.
@@ -123,17 +110,12 @@ known topic rumour s0 text lore.figures.as_found.thops
 known topic rumour s0 text lore.figures.as_found.gowry
     An old man with the look of a sage has long lived alone in a shack near Sellia, and has asked travellers for help
     with a sick girl.
-known topic rumour s0 text lore.figures.redmane.radahn#stars
-    The tale is that Radahn once stood alone at Sellia against the falling stars, to keep the town safe, and beat them.
 known topic rumour s0 text lore.peoples.ancients.night_folk
     A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
     had angered the Greater Will and were driven below for it.
 known topic rumour s0 text lore.peoples.ancients.night_folk#lord
     The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver
     that takes shapes.
-known topic rumour s0 text lore.peoples.ancients.night_folk#larval
-    At the heart of such living silver sits a thing called a larval tear, half matter and half creature. The academy's
-    queen is said to need one to make a person anew.
 known topic rumour s0 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
@@ -223,10 +205,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
-+ known always fact s1 text bio_knows_when_2
-    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
-+ known always fact s2 text bio_knows_when_3
+    Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
+    forgetting nothing.
++ known always fact s2 text bio_knows_when_2
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
@@ -237,10 +218,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
-+ known always fact s1 text bio_knows_when_2
-    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
-+ known always fact s2 text bio_knows_when_3
+    Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
+    forgetting nothing.
++ known always fact s2 text bio_knows_when_2
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
@@ -254,10 +234,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
-+ known always fact s1 text bio_knows_when_2
-    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
-+ known always fact s2 text bio_knows_when_3
+    Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
+    forgetting nothing.
++ known always fact s2 text bio_knows_when_2
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
@@ -269,10 +248,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
-+ known always fact s1 text bio_knows_when_2
-    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
-+ known always fact s2 text bio_knows_when_3
+    Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
+    forgetting nothing.
++ known always fact s2 text bio_knows_when_2
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
@@ -285,10 +263,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
-+ known always fact s1 text bio_knows_when_2
-    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
-+ known always fact s2 text bio_knows_when_3
+    Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
+    forgetting nothing.
++ known always fact s2 text bio_knows_when_2
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
@@ -299,10 +276,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
-+ known always fact s1 text bio_knows_when_2
-    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
-+ known always fact s2 text bio_knows_when_3
+    Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
+    forgetting nothing.
++ known always fact s2 text bio_knows_when_2
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
@@ -313,10 +289,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
-+ known always fact s1 text bio_knows_when_2
-    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
-+ known always fact s2 text bio_knows_when_3
+    Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
+    forgetting nothing.
++ known always fact s2 text bio_knows_when_2
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
@@ -333,10 +308,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
-+ known always fact s1 text bio_knows_when_2
-    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
-+ known always fact s2 text bio_knows_when_3
+    Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
+    forgetting nothing.
++ known always fact s2 text bio_knows_when_2
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
@@ -347,10 +321,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
-+ known always fact s1 text bio_knows_when_2
-    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
-+ known always fact s2 text bio_knows_when_3
+    Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
+    forgetting nothing.
++ known always fact s2 text bio_knows_when_2
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s2 text lore.figures.carian.iji
     Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and
@@ -369,10 +342,9 @@ known topic rumour s0 text lore.things.keys_and_tokens.memory_stones#moon
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    A stranger who would be born anew must bring you the living heart of a silver shape-changer.
-+ known always fact s1 text bio_knows_when_2
-    Unlike the small ones, such a stranger forgets nothing. Strengths are laid out afresh, and the face if they wish.
-+ known always fact s2 text bio_knows_when_3
+    Whoever brings you a silver shape-changer's living heart may be born anew, strengths and face laid out afresh,
+    forgetting nothing.
++ known always fact s2 text bio_knows_when_2
     You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s0 text lore.places.raya_lucaria.academy#within
     Raya Lucaria is a whole town of learning on one rock: lecture rooms, a church, a great library at the top, and a
