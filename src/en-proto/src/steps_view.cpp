@@ -1,0 +1,123 @@
+// The steps' words between the launcher and EldenNet: see steps_view.hpp.
+#include "en/proto/steps_view.hpp"
+
+#include <algorithm>
+#include <cstring>
+
+namespace en::proto::steps {
+
+namespace {
+
+constexpr char kSigns[] = {'l', 'n', 'd', 'w', 's'};
+constexpr char kTab = '\t';
+
+void part(std::string& out, char letter, std::string_view text) {
+  if (text.empty()) return;
+  std::string line(1, letter);
+  for (const char c : text) line += c == '\n' || c == '\r' || c == kTab || c == '\0' ? ' ' : c;
+  line += '\n';
+  if (out.size() + line.size() <= kTextMax) out += line;
+}
+
+}  // namespace
+
+std::string to_text(const View& v) {
+  std::string out;
+  part(out, 'H', v.heading);
+  part(out, 'W', v.words);
+  part(out, 'K', v.keys);
+  part(out, 'F', v.foot);
+  part(out, 'N', v.note);
+  for (const Row& r : v.rows) {
+    std::string line(1, 'R');
+    line += kSigns[static_cast<std::size_t>(r.sign)];
+    const auto add = [&](std::string_view text) {
+      for (const char c : text) line += c == '\n' || c == '\r' || c == kTab || c == '\0' ? ' ' : c;
+    };
+    add(r.timer);
+    line += kTab;
+    add(r.title);
+    line += '\n';
+    if (out.size() + line.size() > kTextMax) break;
+    out += line;
+  }
+  return out;
+}
+
+View from_text(std::string_view text) {
+  View v;
+  while (!text.empty()) {
+    const std::size_t end = std::min(text.find('\n'), text.size());
+    const std::string_view line = text.substr(0, end);
+    text.remove_prefix(std::min(text.size(), end + 1));
+    if (line.size() < 2) continue;
+    const std::string_view rest = line.substr(1);
+    switch (line.front()) {
+      case 'H': v.heading = rest; break;
+      case 'W': v.words = rest; break;
+      case 'K': v.keys = rest; break;
+      case 'F': v.foot = rest; break;
+      case 'N': v.note = rest; break;
+      case 'R': {
+        const auto* const sign = std::find(std::begin(kSigns), std::end(kSigns), rest.front());
+        const std::size_t tab = rest.find(kTab);
+        if (sign == std::end(kSigns) || tab == std::string_view::npos) break;
+        Row r;
+        r.sign = static_cast<Sign>(sign - std::begin(kSigns));
+        r.timer = rest.substr(1, tab - 1);
+        r.title = rest.substr(tab + 1);
+        v.rows.push_back(std::move(r));
+        break;
+      }
+      default: break;
+    }
+  }
+  return v;
+}
+
+void prepare(Share& s, std::uint32_t game_pid) noexcept {
+  s.version = kVersion;
+  s.size = static_cast<std::uint32_t>(kShareSize);
+  s.game_pid = game_pid;
+  s.magic.store(kMagic, std::memory_order_release);
+}
+
+bool valid(const Share& s) noexcept {
+  return s.magic.load(std::memory_order_acquire) == kMagic && s.version == kVersion && s.size == kShareSize;
+}
+
+void put(Share& s, std::string_view text) noexcept {
+  text = text.substr(0, kTextMax);
+  const std::uint32_t turn = s.turn.load(std::memory_order_relaxed) & ~1u;
+  s.turn.store(turn + 1, std::memory_order_relaxed);
+  std::atomic_thread_fence(std::memory_order_release);
+  for (std::size_t i = 0; i * 4 < text.size(); ++i) {
+    std::uint32_t word = 0;
+    std::memcpy(&word, text.data() + i * 4, std::min<std::size_t>(4, text.size() - i * 4));
+    s.words[i].store(word, std::memory_order_relaxed);
+  }
+  s.length.store(static_cast<std::uint32_t>(text.size()), std::memory_order_relaxed);
+  s.turn.store(turn + 2, std::memory_order_release);
+}
+
+std::optional<std::string> take(const Share& s, std::uint32_t& seen) {
+  const std::uint32_t turn = s.turn.load(std::memory_order_acquire);
+  if (turn == seen || (turn & 1u) != 0) return std::nullopt;
+  const std::size_t length = std::min<std::size_t>(s.length.load(std::memory_order_relaxed), kTextMax);
+  std::string out(length, '\0');
+  for (std::size_t i = 0; i * 4 < length; ++i) {
+    const std::uint32_t word = s.words[i].load(std::memory_order_relaxed);
+    std::memcpy(out.data() + i * 4, &word, std::min<std::size_t>(4, length - i * 4));
+  }
+  std::atomic_thread_fence(std::memory_order_acquire);
+  if (s.turn.load(std::memory_order_relaxed) != turn) return std::nullopt;  // written meanwhile: the next look has it
+  seen = turn;
+  return out;
+}
+
+bool in_picture(const Share& s, std::uint64_t now_ms) noexcept {
+  const std::uint64_t at = s.drawn_ms.load(std::memory_order_relaxed);
+  return at != 0 && now_ms <= at + kFreshMs;
+}
+
+}  // namespace en::proto::steps
