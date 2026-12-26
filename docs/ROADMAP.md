@@ -5709,6 +5709,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     use, for a character and for the player. Left: a file that can't be opened for a moment is never lost (Quarry), the
     guide (Support), GraceUI 0.2.184 on its main branch, and Windows' own decoder with a real XWM or FUZ, which only
     play can show.
+    Later the same day (WHY§2031): each character has the button Open the folder, as the owner had asked, and a sound
+    file put there by hand is taken while their page is open. The guide's first form is in, and a player's line is said
+    once whoever answers it (Support).
 
 ### S17.3 Later [idea]
 

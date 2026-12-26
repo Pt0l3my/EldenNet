@@ -679,8 +679,10 @@ shorter than 10, nearest to 8, one that is theirs alone before one shared with a
   and the recordings: **Your own voice files** (Hear, Use, Remove, and a drop zone with Add file, `voice.add`, in the
   browser view on this PC) and **The part in use** (which seconds of the file, Another part, `voice.part`, and what is
   said there, `voice.words`). For the player alone, **Another's voice** follows. Everybody EldenNet speaks for is
-  listed, whether the game's recordings could be read or not. No file's name is ever known to EldenNet: they are File 1,
-  File 2 and so on.
+  listed, whether the game's recordings could be read or not. The page's files are File 1, File 2 and so on: the name
+  of an added file never reaches EldenNet. **Open the folder** (`voice.folder` with the character's id) opens that
+  character's own folder on this PC, in both views; a sound file put there is taken while their page is open, and the
+  row beside the button says what came of it. The name of such a file is in no log and on no page.
 
 **Speech-to-text** (`voice.stt`; v1.5, a statement page in v1). Talking aloud to named NPCs arrives in v1.5
 (`InputSource::Stt`); typing stays. Push-to-talk will live in Settings › Hotkeys. No controls in v1. *(Since G37 every

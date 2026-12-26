@@ -2044,6 +2044,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2028 | 2026-12-26 | New lines weaken old ones that share a rare word | FACT | `#retrieval` `#method` |
 | 2029 | 2026-12-26 | One person's subtitle can be taken away by the line's own row, and the line keeps its length | FACT | `#takeover` `#voice` |
 | 2030 | 2026-12-26 | A voice file of the player's own must not wait for the game's recordings | METHOD | `#voice` `#pages` |
+| 2031 | 2026-12-26 | The owner's own sentence, read again at the end, held a button nobody had built | METHOD | `#engine` `#voices` |
 
 ## Entries
 
@@ -28780,3 +28781,20 @@ still names the person or the place.
   can't be opened for a moment was taken for gone and deleted, and a list that can't be read counted as empty and was
   written over. Neither shows in a test that only does what the page offers. A file of the player's is deleted by their
   own Remove alone.
+
+### 2031. The owner's own sentence, read again at the end, held a button nobody had built
+
+`2026-12-26` · METHOD · `#engine` `#voices` · refs: O277, S17.2.b, WHY§2030
+
+- The proposal for the player's voice files (0022) had been written from the owner's message, agreed, built, tested and
+  documented by three sessions. Read once more beside the finished page, the message has the words "each NPC will have a
+  custom voice sample button that will access the custom voice folder". The page had a drop zone and no such button, and
+  the proposal said that files put in by hand go elsewhere. Nobody had left it out on purpose.
+- Built then: Open the folder for each character, and a sound file put there is taken while their page is open. It turned
+  out to be the only way in the game's own menu, which takes no files.
+- The rule: before a feature of the owner's is called ready, their message is read again sentence by sentence beside the
+  finished thing, not beside the proposal. A proposal is our reading of it, and what the reading missed is missed by all
+  that is checked against it.
+- What makes taking files from a folder safe: a file counts only when two looks two seconds apart find it the same, for
+  one still being copied grows; EldenNet's own files there are plain numbers, so it never takes what it wrote; the
+  original is moved aside and never deleted; and one that can't be used is said once and left alone until it changes.

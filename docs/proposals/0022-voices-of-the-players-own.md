@@ -47,6 +47,11 @@ at all: O217 and O249 stand, so nobody of whom the game has no voice starts to s
   moving a mark along a sound that can't be seen. What a stretch says is kept with that stretch.*
 - *Of a long file the minute around its best stretches is kept, not the whole: as much as six stretches need.*
 - *A file put into the folder by hand goes where it always did, `voices\<character>.wav`, and still counts.*
+- *Later the same day: each character also has the button **Open the folder**, which opens `voices\custom\<character>`
+  on this PC. While their page is open, the folder is looked at every two seconds. A sound file there that has stopped
+  growing is taken as one from the drop zone is, and once it is their voice the original is moved into the folder
+  `taken` beside it. Nothing of the player's is deleted, and a file that can't be used stays where it is and is not
+  tried again until it changes. This is the way for the menu in the game, which takes no files.*
 
 ## 4. What a file is turned into
 
