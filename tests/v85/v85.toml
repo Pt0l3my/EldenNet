@@ -1,0 +1,32 @@
+# V85, the talk: two mines of the Altus Plateau bear nearly the same name, and the smaller model gives the one the
+# other's place. The arm "place" names the place before the mine (docs/lore/reviews/V85 on docs/lore).
+#   eldennet-engine eval --set tests/v85/v85.toml --jobpack <folder>
+schema = 1
+name = "v85"
+
+[arm.place]
+overrides = "arms/place"
+
+[[run]]
+pack = "v85-two-mines"
+code = "mine"
+kind = "test_question"
+scenario = "../scenarios/talk/v81-mine-corhyn.toml"
+arms = ["positive", "place"]
+repeat = 10
+
+[[run]]
+pack = "v85-two-mines"
+code = "somber"
+kind = "test_question"
+scenario = "../scenarios/talk/v84-somber-corhyn.toml"
+arms = ["positive", "place"]
+repeat = 10
+
+[[run]]
+pack = "v85-two-mines"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v85-mines-corhyn.toml"
+arms = ["positive", "place"]
+repeat = 10
