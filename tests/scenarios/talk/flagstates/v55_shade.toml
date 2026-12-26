@@ -1,0 +1,17 @@
+# o208_capital with the Hold's spirit tuner at her trade: the prisoner's shade sits in its room (V55).
+schema = 1
+state = "v55_shade"
+journey = 1
+region = "roundtable"
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_lucaria", "altus", "leyndell"]
+
+[flags]
+"boss.margit" = true                 # the castle's gate (O207)
+"story.hub_open" = true              # the Hold's gate (O207)
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"boss.rennala" = true
+"runes.ge1" = true
+"runes.ge2" = true
+"roderika.tuner" = true
