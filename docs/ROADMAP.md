@@ -5594,6 +5594,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (WHY§1949, WHY§1950): 0.1.0-prealpha.12, with GraceUI 0.2.176, is with the owner: everybody's
     voice out of the owner's own game, chosen on the tab. The reader has run on invented files alone so far; this
     session is its first on the real ones.
+    After it (WHY§1954): V6 is begun: Lore read all stored replies for what sounds badly, and the rules are built. A
+    word or two are said with the next sentence, dots stand only where they pause, and no growl is spelled. "Try it"
+    speaks in a character's own voice. Left of V6: the names an ear finds wrong.
 
 ### S17.3 Later [idea]
 

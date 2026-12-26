@@ -1955,6 +1955,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1951 | 2026-12-26 | Beside an upscaler that a loader starts: EldenNet goes into that copy of the game, as a second entry | FACT, LIKELY | `#launcher` `#graceui` `#testing` |
 | 1952 | 2026-12-26 | A page that keeps its place by a thing in sight jumps when a log inside it drops its oldest lines | FACT, METHOD | `#jobrunner` `#pages` |
 | 1953 | 2026-12-26 | A list of test programs written by hand leaves the newest one out | METHOD | `#tests` `#voice` |
+| 1954 | 2026-12-26 | What reads well and sounds badly in a reply: words alone, dots, and a direction said aloud | FACT, DECIDED | `#voice` `#speech` |
 
 ## Entries
 
@@ -27608,3 +27609,22 @@ voice gets, never on the screen. It is read again as it is saved, so a spelling 
   program as if it were one of Linux, and failed. Run by hand in both Windows builds, all 49 cases pass.
 - The stage now looks at what the build made, and stops when a suite is not on its list.
 - METHOD: a list that has to grow with the code is compared with the code by the stage that uses it.
+
+### 1954. What reads well and sounds badly in a reply: words alone, dots, and a direction said aloud
+
+`2026-12-26` · FACT, DECIDED · `#voice` `#speech` · refs: WHY§1884, WHY§1894; O260
+
+- FACT (Lore's sheet B128): of 19,792 stored replies and 15,639 fight lines, each through the sanitizer and the lint
+  first, 13 in 100 replies hold a sentence of one or two words, 53 in 100 have dots, 3 in 100 "Hm". Digits, signs,
+  brackets and broken sentences are not there. A direction written as a sentence ("Growl.") stood in 10 replies and was
+  in the subtitle as well.
+- DECIDED: for speech alone, dots go where they are no pause (at the start, beside another mark), "Hm" is written
+  "Hmm", and a growl without a vowel or a word in capitals isn't spelled. The subtitle keeps all of it. A direction
+  that is a whole sentence goes from both, by a closed list; "Bow!" and "Pause!" are orders and stay.
+- A sentence of fewer than three words, or of fewer than 12 letters, is said with the next one. That rule stood already
+  for the letters, but the first page asked for its sound at once, and then a word alone went out after all. Such a page
+  now waits half a second for the next sentence, within the two seconds it has.
+- A line whose end is known (a fight line, one of their own) was one request from the start.
+- METHOD: the 40 pairs are checked on the whole way from the model's text to the server's request, in the shell's tests,
+  the one place that knows both the core and the voices.
+- Left to an ear: whether a comma sounds better than dots inside a sentence.
