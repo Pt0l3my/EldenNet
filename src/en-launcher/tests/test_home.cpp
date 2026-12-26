@@ -9,6 +9,7 @@
 
 #include "en/launcher/copies.hpp"
 #include "en/launcher/home.hpp"
+#include "en/launcher/update.hpp"
 #include "support.hpp"
 
 namespace fs = std::filesystem;
@@ -248,6 +249,10 @@ TEST_CASE("the Updates page: what is here, what GitHub has, a file dropped or ad
   h.look.updates.go = "Update";
   s.now();
   picture(h, "updates-file");
+  update::Given same;  // the longest that is said before GitHub was asked
+  same.verdict = update::Verdict::Same;
+  same.version = "0.1.0-prealpha.14";
+  CHECK(wide(Face::Small, update::text(same, same.version, nullptr)) <= 2 * (kWidth - 2 * 32 - 80));
   CHECK(s.click(Kind::OpenRelease) == Control{Kind::OpenRelease, 0});
   CHECK(s.click(Kind::PutInPlace) == Control{Kind::PutInPlace, 0});
 

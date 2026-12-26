@@ -269,16 +269,17 @@ namespace {
 const char* grace_missing(GraceStep s) noexcept {
   switch (s) {
     case GraceStep::Failed:
+      return "Windows still uses the one there";
     case GraceStep::CarriedBad:
-      return "could not be put in place";
+      return "it is damaged";
     case GraceStep::KeptMajor:
-      return "was not put in place, because another mod may still need the older one there";
+      return "another mod may need the older one";
     case GraceStep::KeptNewer:
-      return "was not put in place, because the one there is newer, and too new for this EldenNet";
+      return "a newer one is there";
     case GraceStep::KeptUnknown:
-      return "was not put in place, because the folder GraceUI there isn't one it can tell the version of";
+      return "something else is in its folder";
     case GraceStep::KeptLink:
-      return "was not put in place, because the folder GraceUI there is a link to somewhere else";
+      return "its folder is a link";
     default:
       return nullptr;
   }
@@ -291,7 +292,7 @@ std::string text(const Done& d) {
   if (d.ok()) {
     std::string out = "EldenNet is now " + d.eldennet.to + ".";
     if (const char* const why = grace_missing(d.graceui.step)) {
-      out += " Its GraceUI " + std::string(why) + ": unpack the download by hand into a new folder.";
+      out += " Its GraceUI isn't in place (" + std::string(why) + "): unpack the download into a new folder.";
     }
     if (!d.eldennet.aside.empty()) {
       out += " The old folder held files that are not EldenNet's: they are in " + d.eldennet.aside + ", beside it.";

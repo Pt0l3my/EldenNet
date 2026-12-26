@@ -224,6 +224,7 @@ TEST_CASE("the new version takes the old one's place, and what isn't EldenNet's 
 }
 
 TEST_CASE("what is said after an update: never less than what stayed as it was") {
+  constexpr std::size_t kNoteRoom = 247;  // the two lines of the window's note, by test_home's measure of a letter
   update::Done d;
   d.eldennet.step = HomeStep::Updated;
   d.eldennet.to = "0.3.0";
@@ -237,7 +238,11 @@ TEST_CASE("what is said after an update: never less than what stayed as it was")
     d.graceui.step = s;
     CHECK(d.ok());
     CHECK_FALSE(d.whole());
-    CHECK(update::text(d).starts_with("EldenNet is now 0.3.0. Its GraceUI "));
+    CHECK(update::text(d).starts_with("EldenNet is now 0.3.0. Its GraceUI isn't in place ("));
+    update::Done longest = d;
+    longest.eldennet.to = "0.1.0-prealpha.14";
+    longest.eldennet.aside = kHomeAside;
+    CHECK(update::text(longest).size() <= kNoteRoom);
   }
   d.eldennet.step = HomeStep::Failed;
   for (const char* const at : {"in_use", "program"}) {
