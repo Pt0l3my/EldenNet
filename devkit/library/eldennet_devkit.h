@@ -514,6 +514,14 @@ enum {
                                words stop; n: scripts, those of them that said a line */
   EN_DK_TALLY_SAID = 13,    /* of: the stir, the way of the flags; n: scripts that say no line, 1, 2 to 5, more */
   EN_DK_TALLY_WORK = 14,    /* n: millions of bytes worked out, 1 when the search was cut short */
+  EN_DK_TALLY_SETTLED = 15, /* of: a question, the answer that it has where nothing happens; n: scripts that ask it then, 1 when
+                               it is another one than it had alone */
+  EN_DK_TALLY_STAYS = 16,   /* What is asked where scripts stay: those that wait or come round and never came to the talk's
+                               key where nothing happens, or say no line after a stir; of: the stir, 0 in the machine called last
+                               and 1 in one that waits for another, the question, a number up to 100 that its answer is held
+                               against, -1 and -2 as in EN_DK_TALLY_COMPARED, or -3 for one that isn't known, for none and for
+                               a flag; n: scripts where it is to be the same, another, above or at least, below or at most, or
+                               is held against nothing */
 
   /* en_dk_count_voices */
   EN_DK_TALLY_BANKS = 20,       /* n: banks, those that can't be read, those cut short, sounds that no recording holds;

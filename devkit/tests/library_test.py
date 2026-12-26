@@ -1068,7 +1068,7 @@ def tallies(lib, game, which, maps=(SPEAK_MAP,), lines=LINES, texts=TEXTS, peopl
 
 # How many tallies library_check has to be given for its own ask, which is tallies' own, and the sum over them: what
 # counts() below finds, so that the other builds' library is held against the one that is looked at here.
-COUNTED = {"talks": (89, "511955f8373d6e28"), "voices": (14, "e9bad1a4d171b212"), "speakers": (122, "757936e0fd4a3910"),
+COUNTED = {"talks": (100, "192d3ea5cbda827e"), "voices": (14, "e9bad1a4d171b212"), "speakers": (122, "757936e0fd4a3910"),
            "models": (6, "9b8f93e215c05691")}
 
 
@@ -1176,6 +1176,8 @@ def counts(lib, game, check):
     check("behind the choice, a line after each of its two answers: %s" % of[13], ((100,), (1, 1)) in of[13] and
           ((1, 0, 9, 23), (1, 1)) in of[12] and ((100,), (2, 1)) in of[12])
     check("said, and done: %s %s" % (of[13][:1], of[14]), len(of[13]) >= 7 and len(of[14]) == 1 and of[14][0][1][1:] == ())
+    check("what scripts ask where nothing happens: %s" % of[15], ((56,), (1,)) in of[15] and len(of[15]) >= 9)
+    check("and where they stay: %s" % of[16], all(w[0] != 0 or w[2:3] != (56,) for w, n in of[16]))
     check("no number of a line, a text or a script: %s" % rows, not [
         r for r in rows for n in r[1] if n in {*range(5_000, 5_020), 777, *TEXTS} or n >= 712_000_000])
 

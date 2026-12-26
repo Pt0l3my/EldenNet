@@ -217,6 +217,11 @@ std::int32_t count_talks_for(const GameFiles& files, const en_dk_count_ask& ask,
     give({EN_DK_TALLY_SAID, {named(x.stir), named(x.flags)}, {x.none, x.one, x.few, x.many}});
   }
   give({EN_DK_TALLY_WORK, {}, {told(c.work / 1'000'000), c.cut_short}});
+  for (const auto& x : c.settled) give({EN_DK_TALLY_SETTLED, {named(x.question), x.with}, {x.scripts, x.changed}});
+  for (const auto& x : c.stays) {
+    const auto& n = x.scripts;
+    give({EN_DK_TALLY_STAYS, {named(x.stir), named(x.calling), named(x.question), x.with}, {n[0], n[1], n[2], n[3], n[4]}});
+  }
   return give.done();
 }
 

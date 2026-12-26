@@ -28,6 +28,7 @@ struct TalkAnswer {
   std::int64_t question = 0;
   std::int64_t with = 0;
   bool once = false;  // for what the player does, such as the talk's key: when it is asked again, the talk is over
+  friend bool operator==(const TalkAnswer&, const TalkAnswer&) = default;
 };
 
 // Something a script asks that goes on by itself: how long it has been in the state it is in. When nothing else goes on,
@@ -103,6 +104,8 @@ struct NextLines {
   std::vector<NextLine> lines;  // in order, as far as they are known
   TalkHalt why = TalkHalt::Over;
   std::uint32_t state = Talk::kNone;  // in talk.states(): where it halts
+  std::vector<std::uint32_t> out;     // with Waits and Round, the states of all machines that are out, the first one's first
+  std::vector<std::uint32_t> round;   // with Round alone: the states that it goes round in, each once
   std::int64_t asks = 0;
   double seconds = 0;  // that passed while nothing else went on
   std::vector<TalkOffer> offered;           // with Choice alone
