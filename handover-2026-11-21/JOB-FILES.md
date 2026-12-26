@@ -144,6 +144,10 @@ end the steps that were not gathered by number, with a second run of the job, wh
   ends after 25 seconds at the latest, of another's after 15, with what it has by then, the nearest objects first; those
   who can speak come before beasts. Give a step's wait the time for it, and do the poses after it. (Package 64's walks
   had no such end, and none ended: round 54.)
+- `points_from = 0x3B0`, in `[seek]` (from the next head on, 6574b5bf1; it needs `points`): of a body's own pointers the
+  walk enters this one alone, and goes four steps deep. A walk of everything meets more points three steps deep than it
+  keeps, so what it did not tell proves nothing (round 55, Kale). With a first step that is known, such a walk is short,
+  and any job that takes the player to somebody of another model can carry it to find the head of that model.
 - `talk_words = true`, in `[seek]` (since package 65): from the first press on, EldenNet's own reader proves the sheet of
   the talk's lines and the tables of their texts by the layout's `[talk_words]`, and looks up each line spoken once. The
   report has counts alone (`talk_words`): the state and the test that failed, if one did; how many lines were heard; and
