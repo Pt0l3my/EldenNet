@@ -33,8 +33,8 @@ constexpr std::array<std::string_view, 3> kHas = {"no_number", "no_text", "text"
 constexpr std::array<std::string_view, kParts> kPartNames = {"masks", "tiles",     "tile", "items",
                                                              "menus", "placement", "model"};
 constexpr std::array<std::string_view, 3> kOf = {"unknown", "silent", "talk"};
-constexpr std::array<std::string_view, 10> kWhy = {"over", "again",   "round", "waits",    "asks",
-                                                   "flag", "unclear", "odd",   "too_long", "choice"};
+constexpr std::array<std::string_view, 11> kWhy = {"over",    "again", "round",    "waits",  "asks",     "flag",
+                                                   "unclear", "odd",   "too_long", "choice", "elsewhere"};
 constexpr std::array<std::string_view, 8> kHow = {"otherwise", "same",  "not",     "above",
                                                   "at_least",  "below", "at_most", "bare"};
 constexpr std::array<std::string_view, 7> kBroken = {"head_length", "body_length", "not_ours", "word",

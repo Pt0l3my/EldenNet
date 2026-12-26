@@ -63,7 +63,8 @@ TEST_CASE("what the game said: another of the named first, one that nobody named
   CHECK(n.first_ms == 50);
   CHECK(n.known_ms == 900);
 
-  t.named(rows({41, 42}), 3'100);
+  t.named(rows({31, 32}), 3'050);
+  t.named(rows({41, 42}), 3'100);  // a flag changed, and another run holds
   t.line(41, 3'200);
   t.line(77, 4'200);
   t.want(wants(3), 5'000);

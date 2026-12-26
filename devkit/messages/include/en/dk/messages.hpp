@@ -160,6 +160,8 @@ struct View {  // one tile of a picture of a model's shape
 // What somebody's talk would say next, with the game's flags as they stand and the talk's key pressed now (0013 §20). Of
 // whom: a talk by its number, or else a body, by the map, the entity's number and the character's row. A body without an
 // entity's number is found by its row, where the map has only one such.
+// The script is run from the talk's beginning, also when `chosen` has answers. The flags are then those that stood as
+// the talk began: what it has set since would lead it another way.
 struct Lines {
   struct Known {  // what the talk may ask that is no flag, by the question's number
     std::uint32_t question = 0;
@@ -283,8 +285,9 @@ struct ImageDrawn {
 // stand in no file and no log.
 struct LinesFound {
   enum class Of : std::uint8_t { Unknown, Silent, Talk };  // no such body or talk, or more than one; a body without one
-  // Why the run stopped: en/dk/next_lines.hpp's TalkHalt, in its order.
-  enum class Why : std::uint8_t { Over, Again, Round, Waits, Asks, Flag, Unclear, Odd, TooLong, Choice };
+  // Why the run stopped: en/dk/next_lines.hpp's TalkHalt, in its order. Elsewhere: it came to an end, or to where it
+  // stays, without coming to every choice that the question has an answer to. So it isn't the talk that the player is in.
+  enum class Why : std::uint8_t { Over, Again, Round, Waits, Asks, Flag, Unclear, Odd, TooLong, Choice, Elsewhere };
   struct Offer {  // one answer that the player may give, and what is said behind it, up to the next choice or halt
     std::int32_t answer = 0;
     std::optional<std::int32_t> text;  // its text's number in the menus' tables
@@ -307,7 +310,8 @@ struct LinesFound {
   std::uint32_t id = 0;
   Of of = Of::Unknown;
   std::uint32_t talk = 0;            // its number; 0 unless there is one
-  std::vector<std::uint32_t> lines;  // in order, kMostLines at most
+  // In order, kMostLines at most: from the talk's beginning, or else behind the last of the answers in `chosen`.
+  std::vector<std::uint32_t> lines;
   Why why = Why::Over;
   std::optional<std::uint32_t> asks;  // with Asks the question's number, with Flag the flag's; none with another
   std::vector<Offer> behind;          // with Choice alone, kMostOffers at most

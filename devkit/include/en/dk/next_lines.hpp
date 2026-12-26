@@ -57,7 +57,9 @@ struct TalkNow {
   // numbers behind it; 0: none is known.
   std::int32_t if_bank = 0;
   std::vector<TalkChoice> choices;
-  std::vector<std::int64_t> chosen;  // what the player answers, one choice after another; the first without one halts it
+  // What the player answers, one choice after another; the first without one halts it. The run begins with the talk all
+  // the same, so `flag` has to say what stood then: the talk may have changed some of them since.
+  std::vector<std::int64_t> chosen;
 };
 
 struct NextLine {
@@ -110,6 +112,8 @@ struct NextLines {
   std::int64_t asks = 0;
   double seconds = 0;  // that passed while nothing else went on
   std::vector<TalkOffer> offered;           // with Choice alone
+  std::uint32_t choices = 0;                // how many of the answers given it came to
+  std::uint32_t since = 0;                  // of `lines`, the first said after the last of these
   std::uint32_t steps = 0;                  // ways taken from one state to another
   std::uint64_t work = 0;                   // bytes of words worked out
   std::map<std::uint32_t, bool> set;        // the flags that the script set or cleared on the way

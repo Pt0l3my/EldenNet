@@ -62,6 +62,7 @@ std::string_view word_of(const msg::LinesFound& f) noexcept {
     case Why::Odd: return "odd";
     case Why::TooLong: return "too_long";
     case Why::Choice: return "choice";
+    case Why::Elsewhere: return "elsewhere";
   }
   return "odd";
 }

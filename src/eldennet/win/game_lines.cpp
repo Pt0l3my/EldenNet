@@ -200,6 +200,10 @@ std::optional<en::core::CoreInput::GameLines> read_talk(Shell& s, const en::prot
     proofs.kind = en::proto::TalkAsk::Kind::Lines;
     (void)s.talk_asks.try_push(proofs);
   }
+  // The offer goes with the talk's key, before the script has done anything: so this comes first, and then what was read.
+  const bool offered = snapshot != nullptr && want && snapshot->ui.offer_kind &&
+                       snapshot->ui.offer_shown.value_or(true) && snapshot->ui.offer_at_hand == want->body;
+  t.reading.tick(now, offered);
   en::proto::TalkTold told;
   while (s.talk_tolds.try_pop(told)) {
     count(t, told);
@@ -213,7 +217,6 @@ std::optional<en::core::CoreInput::GameLines> read_talk(Shell& s, const en::prot
     if (!ask) break;
     (void)s.talk_asks.try_push(*ask);
   }
-  t.reading.tick(now);
   std::optional<en::core::CoreInput::GameLines> lines = t.reading.lines();
   if (lines) t.said.named(lines->ahead, now);
   write_notes(t);
