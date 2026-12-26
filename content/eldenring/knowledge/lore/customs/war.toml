@@ -66,7 +66,7 @@ text    = "Many quick cuts will not move someone braced in armour. A heavy strok
 
   [[entry.part]]
   id      = "shield"
-  topics  = ["good shield", "better shield", "my shield", "use a shield", "need a shield", "kind of shield", "blocking", "block a blow", "block his", "parry"]
+  topics  = ["good shield", "better shield", "my shield", "use a shield", "need a shield", "kind of shield", "blocking blows", "how to block", "block a blow", "block his", "parry"]
   text    = "A good metal shield stops a blade outright, while one of wood or hide lets some of the blow through. Either way each blow tires the arm behind it."
 
   [[entry.part]]

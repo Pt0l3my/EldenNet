@@ -885,7 +885,7 @@ says  = ["everyone attack", "everybody attack", "everything attack", "everyone a
 topic = "so hostile"
 
 [[alias]]
-says  = ["friendly people", "friendly folk", "friendly face", "anyone friendly", "friendly soul"]
+says  = ["friendly people", "friendly folk", "any friendly face", "anyone friendly", "any friendly soul"]
 topic = "people around here"
 
 [[alias]]
