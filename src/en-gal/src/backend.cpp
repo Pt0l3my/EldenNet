@@ -959,8 +959,9 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
   const std::uint32_t keep = throttled_ ? opts_.throttled_keep : opts_.keep;
   const float within = throttled_ ? opts_.throttled_within_m : opts_.keep_within_m;
   const bool combat = book_.live(Group::Combat);
-  // Those within reach, nearest first by our own sorting. The game fills its list anew and then sorts it, and this
-  // reader runs beside the game: caught between the two, the list has somebody far before those at hand (K1150).
+  // Those within reach, nearest first by our own sorting. This reader runs beside the game, and the list has been seen
+  // out of order (Lodestar's fifth round), LIKELY caught between being filled anew and being sorted: with somebody far
+  // before those at hand, a walk that ended there would lose them all (K1150).
   struct Near {
     float dist = 0;
     std::uint32_t place = 0;  // in the list, for two as far

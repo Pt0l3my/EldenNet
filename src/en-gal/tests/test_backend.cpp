@@ -1060,8 +1060,8 @@ struct OwnThread : Running {
 
 }  // namespace
 
-// The reader runs beside the game, which fills its list of who is near and then sorts it: a reading may fall between
-// the two (K1150: a giant gone for a moment, and the words over him in his lap).
+// The reader runs beside the game, which LIKELY fills its list of who is near and then sorts it: a reading may fall
+// between the two (K1150: a giant gone for a moment, and the words over him in his lap).
 TEST_CASE("backend: a near list caught before it is sorted hides nobody") {
   OwnThread r;
   NearList list(r);
