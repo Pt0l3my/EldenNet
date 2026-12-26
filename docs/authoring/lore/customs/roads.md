@@ -29,3 +29,7 @@ For `knowledge/lore/customs/roads.toml` (B8). General knowledge of the first roa
     golem at the end of some.
 - **Who would know it, and from when:** everybody, from the start.
 - **Leaves out:** which cave holds what, but for the two that Limgrave's own lines name; who led the robbers.
+
+**B144 (2026-12-26), `perils#mist`:** a wall of pale gold mist stands across the way into the ground of a great foe,
+and whoever goes in stays until one of the two is dead. Known by sight in the game. Told by everybody; it names no foe
+and no place.
