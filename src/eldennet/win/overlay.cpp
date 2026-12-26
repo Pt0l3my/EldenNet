@@ -961,7 +961,7 @@ std::vector<en::overlay::floating::Tall> tall_ones(const en::core::Core& core, c
   std::vector<fl::Tall> out;
   if (w == nullptr) return out;
   for (const en::proto::Chr& c : w->chars) {
-    fl::Stature is{core.names().height_of(c.param).value_or(0.0f), 1.0f};
+    fl::Stature is{core.height_of(c).value_or(0.0f), 1.0f};
     switch (core.pose_of(c)) {
       case en::core::Pose::Stands: break;
       case en::core::Pose::Ground: is.share = fl::kGround; break;
