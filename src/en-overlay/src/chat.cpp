@@ -225,6 +225,7 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
   s->plain_now_ = s->type_ == surfaces::Type::Plain;
   report.plain_cap = s->plain_cap_;
   report.type = s->type_;
+  s->edges_ = api.has_cap(GRACEUI_CAP_FACE_EDGES);
   std::string_view last_file;
   std::string bytes;  // the last file read: Plain text's Noto Sans Regular serves the text and the ui
   for (const surfaces::FaceFile& f : surfaces::faces_of(s->type_)) {
@@ -247,10 +248,15 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
     d.pixel_height = static_cast<std::uint32_t>(f.px);
     d.data = bytes.data();
     d.data_length = bytes.size();
-    d.flags = GRACEUI_FACE_SCALED;
+    // What stands over people's heads is baked with a soft edge too, where GraceUI has them (D491).
+    const bool edge = s->edges_ && (f.role == surfaces::Role::Text || f.role == surfaces::Role::Name ||
+                                    f.role == surfaces::Role::Large || f.role == surfaces::Role::Bold ||
+                                    f.role == surfaces::Role::BoldLarge);
+    d.flags = GRACEUI_FACE_SCALED | (edge ? GRACEUI_FACE_EDGE : 0u);
     report.face_status = api.register_face(me, d, id);
     if (report.face_status == GRACEUI_OK && id != 0) {
       ++report.faces;
+      if (edge) ++report.edges;
     } else {
       id = 0;
     }
@@ -1597,12 +1603,24 @@ bool Surfaces::faces() {
     return id != 0 && api_.glyph_table(me_, id, t) == GRACEUI_OK && t.glyph_count != 0 ? surfaces::Face::of(t)
                                                                                        : surfaces::Face{};
   };
+  // The soft edges of what stands over people's heads: refused where GraceUI's atlas had no room for a face's.
+  const auto with_edges = [&](std::uint32_t id, surfaces::Face& face) {
+    GraceUiGlyphTable t{};
+    if (edges_ && id != 0 && face.id == id && api_.glyph_table(me_, GRACEUI_FACE_EDGES_OF(id), t) == GRACEUI_OK) {
+      face = face.edged(t);
+    }
+  };
   faces_.italic = own(italic_face_);
   faces_.name = own(name_face_);
   faces_.label = own(label_face_);
   faces_.large = own(large_face_);
   faces_.bold = own(bold_face_);
   faces_.bold_large = own(bold_large_face_);
+  with_edges(text_face_, faces_.text);
+  with_edges(name_face_, faces_.name);
+  with_edges(large_face_, faces_.large);
+  with_edges(bold_face_, faces_.bold);
+  with_edges(bold_large_face_, faces_.bold_large);
   return text && ui && faces_.usable();
 }
 
@@ -1814,6 +1832,7 @@ void Surfaces::show_over(std::uint64_t now) {
                   d.page.id.index;
         item.body = d.page.body;
         item.lift_m = floating::lift(floating_, floating::tall_of(tall_, d.page.body));
+        item.lift_joint_m = floating::lift_over_joint(floating_);
         item.alpha = d.alpha * head;
         for (const surfaces::LowerThird::Drawn& n : next) {
           if (n.page.id == d.page.id && n.page.kind == d.page.kind) item.alpha_next = n.alpha * head_later;

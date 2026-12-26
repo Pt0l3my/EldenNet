@@ -17,6 +17,13 @@ drafted = "assisted"
 review  = "B8-ways-and-works"
 text    = "Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins."
 
+  # B144
+  [[entry.part]]
+  id      = "likeness"
+  topics  = ["statue of a woman", "statue of the woman", "statue in the church", "big statue", "great statue", "stone woman", "statue of marika"]
+  lexicon = ["Marika"]
+  text    = "In many of the churches stands a great stone likeness of Marika. Tarnished look for sacred tears at its foot."
+
   [[entry.part]]
   id      = "priests"
   topics  = ["priest", "clergy", "preacher"]
@@ -42,7 +49,8 @@ id      = "lore.customs.faith.oracle_envoys"
 audience = ["home:leyndell", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["oracle envoy", "envoys", "pipers", "trumpets", "horn players", "wrapped heads", "bubble", "long pipes"]
+topics  = ["oracle envoy", "envoys", "pipers", "trumpets", "horn players", "wrapped heads", "bubble", "long pipes", "blowing horns", "blow horns", "blowing bubbles"]
+looks   = ["small", "little", "pale", "white", "figures", "bandaged", "wrapped", "heads", "blowing", "flutes", "bubbles", "trumpets", "floating", "singing"]
 src     = ["lore-note:customs.faith.oracle_envoys"]
 content = "base"
 drafted = "assisted"

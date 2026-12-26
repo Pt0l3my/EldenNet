@@ -1,36 +1,38 @@
 EldenNet, the read-only round: package @PACKAGE@
 @UNDERLINE@
 
-PREALPHA.12 COMES FIRST. This package is next after it: it is short, has no fight, and changes nothing for a character.
-Package 63 (Radahn's festival) stays as it is and can wait. Delete the folders of packages before 63.
+WHAT MAKES PEOPLE TURN THEIR WHOLE BODY TO YOU. No fight, and nothing changes for a character: EldenNet only reads.
+Package 64 V2 comes first; this one can wait for another evening. Delete the folders of packages before 64 V2.
 
-THE TWO DO NOT MIX. You play EldenNet itself with EldenNet.exe in the game's folder. This package has A FOLDER OF ITS
-OWN and is started there, with 1-head.cmd. Unzip it anywhere else, on the desktop for example, never into the game's
-folder and never over the folder EldenNet in it. It changes no file there, so prealpha.12 stays as you unpacked it, and
-you do not have to unpack it again afterwards. (While the game starts, a small file, steam_appid.txt, stands beside it
-for a moment; the launcher takes it away again.) Send back the folder of step 5.
+IT DOES NOT MIX WITH ELDENNET ITSELF, which you start with EldenNet.exe in the game's folder. This package has A FOLDER
+OF ITS OWN and is started there, with a .cmd file. Unzip it anywhere else, on the desktop for example, never into the
+game's folder and never over the folder EldenNet in it. It changes no file there. (While the game starts, a small file,
+steam_appid.txt, stands beside it for a moment; the launcher takes it away again.) Send back the folder of step 5.
 
-TWO JOBS, AND THE SECOND CAN WAIT. Each starts the game, asks a few things of you, and ends when you quit the game.
-EldenNet only reads.
+THREE JOBS, EACH FOR ONE PERSON. Run those for which you have a character, in any order; one alone already helps. Each
+starts the game, asks a few things of you, and ends when you quit the game.
 
-What for: you told us that the words over a merchant who sits by his fire float far too high, and that they do not
-follow the head when somebody sits or jumps. EldenNet knows where a character's feet are, and not yet where the head
-is. Your own character's poses can tell it: sitting takes the head down by about half, a crouch a little, a jump lifts
-it with the body.
+What for: you asked whether we can tell what makes people turn, and then make them turn to you. Package 62 showed that
+in ordinary talks only the head follows, and that D's half turn belongs to his own scene. The game's talks also have a
+plain order, "turn to face", and by our reading of them these three people get it: one who stands, one who sits and
+one who kneels. When we know how it works, we can build it in: people would turn round to you when you speak to them.
+
 
 Which character
 ---------------
 
-  1-head.cmd: a character for whom WHITE MASK VARRE still stands at the start of Limgrave, beside the grace The First
-  Step. The one with whom you ran package 62's first job will do. The grace Church of Elleh must be lit.
-  2-hold.cmd: any character who can travel to the Roundtable Hold.
+  1-miriel.cmd: any character with the grace Church of Vows, in the east of Liurnia.
+  2-rennala.cmd: a character who has BEATEN Rennala, so that the grace Raya Lucaria Grand Library is lit.
+  3-boc.cmd: a character who gave Boc his sewing needle, and for whom he kneels beside one of the graces named below.
 
 
 The jobs
 --------
 
-  1-head.cmd    your own poses, Kale who sits, Varre who stands     about 7 minutes, no fight, no talk
-  2-hold.cmd    Hewg the smith and Gideon, two other builds         about 5 minutes, no fight, no talk
+  about 6 minutes   1-miriel.cmd    Miriel, the tortoise: spoken to from behind and from the side
+  about 5 minutes   2-rennala.cmd   Rennala: two entries of her list, opened and left again
+  about 4 minutes   3-boc.cmd       Boc: spoken to from behind and from the side
+  No fight in any of them.
 
 
 Before you start
@@ -71,32 +73,31 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-   1-head.cmd (your own poses, then two people):
+   IN ALL THREE: go to the person's back, stand still for a while without talking, then press the talk key and KEEP
+   YOUR FEET STILL. Watch two things and tell me in the chat: does the whole body turn to you, or only the head? And
+   does the person turn back afterwards?
 
-     WHERE: the grace Church of Elleh in Limgrave, inside the ruined church. (From The First Step, the first grace in
-     the open, it is straight ahead to the north.) Load the character there, stand beside the grace, and press.
-     THE WAITS ARE THE WORK of this job. While you stand still, the program goes through what your character's body
-     leads to, and keeps the places where a head could be. Hands off then: no step, no camera, no menu.
-     SIT: use the grace, leave its menu open, press when your character sits, and stay seated for fifteen seconds.
-     Then close the menu, press when it stands, and stand for fifteen more.
-     CROUCH as for sneaking, press, and stay down without a step. Then get up and JUMP five times straight up,
-     without touching the direction keys, about one jump every two seconds, and press after the last.
-     KALE, the merchant, sits by his fire in the same church, with his donkey beside him. Stand one step from him,
-     press, and stay for a minute. Do not talk to him: a talk would move his head for other reasons.
-     VARRE, in white robes and a smooth white mask, stands beside the grace The First Step. Travel there by the MAP,
-     not on foot: the loading in between shows which of the places found are really the body's. Stand one step from
-     him, press, and stay for a minute and a half. At the end one more crouch of five seconds.
-     He is not there? Press Pause for his row and do the rest by the grace: it still counts. Tell me.
+   1-miriel.cmd (Miriel, who stands):
 
-   2-hold.cmd (two more heads):
+     WHERE: the grace Church of Vows, in the ruined church on the heights in the east of Liurnia of the Lakes. MIRIEL,
+     PASTOR OF VOWS, the giant tortoise with a bishop's hat, is inside the church, a few steps from the grace.
+     Not lit? Follow the road north along the eastern heights of Liurnia to the church.
+     Talk to him from behind; wait twenty seconds; talk from his side, and let him tell you something from his list.
+     Then travel by the map to this same grace, so that he is set up anew, and talk from behind once more.
 
-     WHERE: the Roundtable Hold, the grace Table of Lost Grace. Stand beside the round table, press, and stand still.
-     SMITHING MASTER HEWG, who hammers at his anvil, down the passage from the round table. Stand one step in front of
-     him, press, and stay for a minute. He is large and bent, and his head moves while his feet do not.
-     SIR GIDEON OFNIR, in full armour, in his study with the many books. The same: one step in front of him, press, and
-     stay for a minute.
-     One of them is not there any more? Press Pause for the row, or take anybody else who stands in the Hold, and tell
-     me who it was.
+   2-rennala.cmd (Rennala, who sits):
+
+     WHERE: the grace Raya Lucaria Grand Library, in the Academy of Raya Lucaria in the middle of Liurnia. RENNALA, the
+     queen with the tall hat and the amber egg, sits in the middle of the round room.
+     Open the SECOND entry of her list, change nothing and leave it; then, from her side, the FIRST. If a question
+     comes whether you want to be born anew, say NO. Nothing of your character is to change, and no Larval Tear is used.
+
+   3-boc.cmd (Boc, who kneels):
+
+     WHERE: BOC, the small demi-human tailor, kneels beside ONE of these graces, the furthest you have rested at:
+     Lake-Facing Cliffs or East Raya Lucaria Gate in Liurnia, Altus Highway Junction on the Altus Plateau, or East
+     Capital Rampart in Leyndell. Rest there once if you don't see him.
+     Choose the FIRST entry of his list; if it opens the work on your clothes, change nothing and go back.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -128,14 +129,13 @@ The steps
 
      %APPDATA%\EldenNet\probe
 
-   the same place as package 63's (type %APPDATA%\EldenNet into Explorer's address bar), with the folders
-   job-p64-head and, if you ran it, job-p64-hold in it. The older jobs' folders can stay out.
+   the same place as last time (type %APPDATA%\EldenNet into Explorer's address bar), with the folders of the jobs
+   you ran in it: job-p65-miriel, job-p65-rennala, job-p65-boc. The older jobs' folders can stay out.
 
    In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures,
    answers.jsonl (how each row ended: as expected, went wrong or skipped), notes.txt (your notes, and the steps you
-   were asked about: open it, and change or remove any line you like), lodestar-tape.bin (the tape) and
-   lodestar-points.bin (the places near a body, in millimetres).
+   were asked about: open it, and change or remove any line you like) and lodestar-tape.bin (the tape).
    LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks nothing. You can leave out
    foes-sheet.html. Of the files that lie in the probe folder itself, send start-files.log and launcher-last.log. Pack
    with 7-Zip.
@@ -144,8 +144,8 @@ The steps
    Doing a job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
    then again-2), and the first run's stay as they are. Send both.
 
-6. TELL ME IN THE CHAT, in a line or two: whether the game stuttered, and anything that went otherwise than the steps
-   say.
+6. TELL ME IN THE CHAT, in a line or two for each person: did the whole body turn, or the head alone, and did it turn
+   back? And whether the game stuttered.
 
 If anything else happens (the console says the build is not supported, or that the round stopped, or the game closes),
 do not try that job again, and send its folder as it is. You never need to copy a line
@@ -157,13 +157,11 @@ that has a path, an address, or the name your PC knows you or itself by.
 What the jobs are after
 -----------------------
 
-  WHERE THE HEAD IS (both). From a character's own object pointers lead on to its body's joints, a few steps away. The
-  program follows them all, for you and for the people nearest, and keeps every place that could be a joint or a mark
-  over the body. The one that goes down when you sit, a little when you crouch, and up with a jump is the head's; and it
-  has to lie the same way for Kale, for Varre, for Hewg, and after a loading. Then the words can hang over the head
-  itself and go with it.
-  THE POSE OF ONE WHO SITS (1-head). Which of the game's numbers says that Kale sits. Until the head is found, the next
-  EldenNet gives those who sit or kneel a height of their own.
+  WHAT TURNS A BODY (all three). Which of a person's numbers changes before the first stride of the turn, and where the
+  direction is kept that they are to take. Compared are the seconds before the talk, the talk, and the time after it.
+  THE WORDS OF A LINE (all three). For the talks in which people are to answer you in their own words, EldenNet has to
+  find the text of the line that is spoken. Its reader proves the game's list of lines and the lists of their texts,
+  and looks up each line it hears once. The report has counts alone: how many lines, and how many had their words.
 
 
 What it reads, and what goes into the files
@@ -171,7 +169,7 @@ What it reads, and what goes into the files
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). Neither of the two reads the sheet or the save data.
+data on 22 December ("Allow from now on"). None of the three reads the sheet or the save data.
 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects; your character
 and the characters near you, five times a second (health, distance, and the game's own two numbers for each; how many
@@ -185,16 +183,14 @@ that name a character; and the numbers that say which menu is up.
   another. Your character's name is not on any list and cannot be: the program refuses a job file that asks for it.
   A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about thirty times
   a second, from the moment your save is loaded until two seconds after the last press. In it is, of the four characters
-  nearest to you, what drives them and how large their bodies are.
+  nearest to you, what drives them, and the game's record of the talk.
   Each tape also has the camera and the objects of the older tapes. Before anything reaches a tape, text is blanked,
   and so are your character's name and your account's number. The name is read for that at every look; where it cannot
   be read, that look is not kept. A tape is 512 MB at the very most.
 
-  THE POINTS (lodestar-points.bin), new in this package. For your character and up to four near you: by which steps from
-  the body a place is reached (places in objects, by number), where that place is in millimetres from the feet, about
-  ten times a second, and with it where the body stands, how it is turned and the number of its animation. Nothing
-  else can be written there: no value of the game's as it stands, so no text and no name. The save data and your
-  character's sheet are not entered. 384 MB at the very most.
+  THE WORDS of the lines you hear are read for the count above, and stay in memory: no word of a line goes into any
+  file, and no number of one into the report or a log. (The tape has the game's record of the talk, and with it the
+  number of the line that is spoken.)
 
   The pictures: at each press while a save is loaded, when a watched flag or a menu changes, when a bar comes or
   goes, every ten seconds of a fight, two seconds after some of these, one each half minute otherwise, and one for each
@@ -227,8 +223,8 @@ What it never does
   - When the game's window closes, EldenNet writes its last files and touches nothing of the game after that.
 
 Built from EldenNet's engine branch at commit @COMMIT@ with clang-cl (Release). Never shared: a test build for you
-alone. The programs are labelled @LABEL@: a package that changes only its jobs keeps the programs, and the label, of
-the one before.
+alone. The programs are labelled @LABEL@: that is their own number, and not the package's. They are the same as in
+package 64 V2.
 
 
 What is in it

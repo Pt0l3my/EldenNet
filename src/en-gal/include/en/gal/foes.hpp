@@ -82,6 +82,7 @@ struct FoesLook {
   std::uint32_t children = 0;    // objects behind the head's words that were read
   std::uint32_t children_more = 0;  // words of the head that looked like an object's address beyond kChildren
   std::uint32_t self_hits = 0;   // words that name the main player: counted, not kept
+  std::uint32_t bars = 0;        // great foes' bars that are up, by the table's place for them: their holders near or not
   std::uint32_t more = 0;        // hits beyond kHits
   // The text rule over the hits' words (the tape's own, TapeSeek::scrub): text, the main player's name and the
   // account's number are taken out before a word leaves the look. It needs the name, read for the look alone:

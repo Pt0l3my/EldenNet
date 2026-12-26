@@ -60,6 +60,7 @@ set(EN_GAL_GAME_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/backend_layout.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/readers.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talk_words.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/line_places.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/task.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/lodestar_trial.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/lodestar_chars.cpp
@@ -72,6 +73,7 @@ set(EN_GAL_GAME_SOURCES
   src/lodestar_layout.cpp
   src/lodestar_small.cpp
   src/lodestar_points.cpp
+  src/lodestar_words.cpp
   src/lodestar_phase.cpp
   src/lodestar_fields.cpp
   src/lodestar_seek.cpp

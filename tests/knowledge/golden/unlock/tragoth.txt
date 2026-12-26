@@ -23,12 +23,19 @@ known topic fact s0 text lore.beasts.horrors.tree_wardens
 known topic fact s0 text lore.beasts.horrors.poison_flowers
     Great flowers that feed on flesh grow in ruins and wet woods, with small ones creeping about them. They scatter a
     poison dust, and fire is the best thing against them.
+known topic fact s0 text lore.beasts.horrors.imps
+    Small imps with skins like stone keep watch in old tombs. They stand as still as statues, or cling to the walls,
+    until someone comes near.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows
     Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
     Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#tubes
     Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow.
+known topic fact s0 text lore.beasts.spirit_beasts.spirits
+    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
+known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
+    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
 known topic fact s0 text lore.beasts.the_dead.risen
     In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
     stir.
@@ -67,6 +74,8 @@ known topic fact s0 text lore.customs.daily.getting_by#healing
     A healer is hard to find since the war. The hurt and the sick make do with moss from the caves, herbs and prayer.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#likeness
+    In many of the churches stands a great stone likeness of Marika. Tarnished look for sacred tears at its foot.
 known topic fact s0 text lore.customs.faith.churches#priests
     Most churches have no priest now, and stand open to whoever passes.
 known topic fact s0 text lore.customs.oaths.signs
@@ -83,6 +92,15 @@ known topic fact s0 text lore.customs.roads.night_roads#riders
     Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
 known topic fact s0 text lore.customs.roads.night_roads#cellars
     Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.customs.roads.perils
+    Folk are afraid of the roads after dark, of soldiers who know no friend, and of what stirs among the graves.
+known topic fact s0 text lore.customs.roads.perils#robbers
+    There are robbers about. Some were soldiers once, and they like to wait in the dark for one who walks alone.
+known topic fact s0 text lore.customs.roads.perils#caves
+    Caves are seldom empty. Wolves, rats and bats den in them, demi-humans too, and now and then something far bigger.
+known topic fact s0 text lore.customs.roads.perils#mist
+    Where a wall of pale gold mist stands across a way, something terrible waits beyond. Whoever goes in is not let out
+    until one of the two is dead.
 known topic fact s0 text lore.customs.trade.runes_as_coin
     Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
@@ -101,6 +119,23 @@ known topic fact s0 text lore.customs.war.arenas
     A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
 known topic fact s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
+known topic fact s0 text lore.customs.war.fighting
+    Many quick cuts will not move someone braced in armour. A heavy stroke, or one struck from a leap, can knock them
+    off balance, and then they stand open for a moment.
+known topic fact s0 text lore.customs.war.fighting#shield
+    A good metal shield stops a blade outright, while one of wood or hide lets some of the blow through. Either way each
+    blow tires the arm behind it.
+known topic fact s0 text lore.customs.war.fighting#weight
+    Heavy plate turns blows, and slows whoever wears it. Those who mean to leap out of a blow's way go in light armour
+    or none.
+known topic fact s0 text lore.customs.war.fighting#heft
+    A great blade wants a strong arm. Held in both hands, even one too heavy for its bearer can be swung.
+known topic fact s0 text lore.customs.war.fighting#saddle
+    A rider can strike and be gone before a slow foe turns. The danger is the fall: whoever loses their steed in a fight
+    lies open to the next blow.
+known topic fact s0 text lore.customs.war.fighting#unseen
+    Sentries watch what is before them. Someone who goes low through tall grass, from behind or after dark, often passes
+    unseen, and one stroke in the back does the work of many.
 known topic fact s0 text lore.figures.as_found.bernahl
     A veteran knight with no lord, beasts worked on his silver helm, has long kept the Warmaster's Shack on Stormhill,
     teaching the arts of battle to anyone who can pay in runes.
@@ -151,6 +186,11 @@ known topic fact s0 text lore.history.shattering.war#since_the_war
 known topic fact s0 text lore.peoples.albinaurics.made_folk#archers
     The older kind of albinauric are feared as archers, who strike from very far off. Some of the women among them ride
     great wolves.
+known topic fact s0 text lore.peoples.commoners.folk#weddings
+    The weddings people still tell of are those of queens and lords, from before the war.
+known topic fact s0 text lore.peoples.commoners.miners
+    There are still miners at work in the old tunnels under the hills, and they fight whoever comes in. Where they dig
+    for glintstone, crystal has grown over them.
 known topic fact s0 text lore.peoples.giants.trolls
     Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
     carriages.
@@ -166,10 +206,16 @@ known topic fact s0 text lore.peoples.homelands.this_land#lie
     the capital. Caelid lies east.
 known topic fact s0 text lore.peoples.homelands.this_land#over_sea
     There are other lands over the sea, and whoever comes from them is an outlander here.
+known topic fact s0 text lore.peoples.nobles.wandering#gates
+    The great houses look to their own walls. Since the war most of their gates are shut, and the folk outside must fend
+    for themselves.
 known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.soldiery.up_again
+    Soldiers struck down by the road are back at their posts a while later. Folk put it down to death itself, which has
+    not worked as it should since the Ring broke.
 known topic fact s0 text lore.peoples.soldiery.kaiden
     The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
     riders.
@@ -462,6 +508,12 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 known topic fact s0 text lore.things.wayside.marker_stones
     Travellers leave glowing stones, called rainbow stones, along a path they mean to find again. One dropped over an
     edge tells by its sound how deep the fall is.
+known topic fact s0 text lore.things.wayside.lights
+    Most caves and tunnels are pitch dark. Travellers take a torch in there, or hang a little lantern from the belt and
+    keep both hands for a fight.
+known topic fact s0 text lore.things.wayside.stakes
+    Small stone likenesses of Marika stand near the most dangerous places. A Tarnished who falls close to one may wake
+    beside it, and not at a grace far off.
 known topic rumour s0 text lore.beasts.horrors.basilisks
     Basilisks live in deep, wet places: crawling things with great bulging eyes. Their dark breath kills whoever stays
     in it.
@@ -589,6 +641,15 @@ known topic rumour s0 text lore.peoples.ancients.stone_lords
     life when a star fell, long ago. Their sorcery pulls at the weight of things.
 known topic rumour s0 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
+known topic rumour s0 text lore.peoples.commoners.folk#few
+    Few folk are left along the roads since the war, and most of those no longer know themselves.
+known topic rumour s0 text lore.peoples.commoners.folk#children
+    Children are hardly ever seen on the roads: few folk of any age are left there since the war.
+known topic rumour s0 text lore.peoples.commoners.folk#looks
+    What ails most folk on the roads is age: the old don't die of it any more. They wither, and go on walking.
+known topic rumour s0 text lore.peoples.commoners.folk#boards
+    Many common folk wear a wooden board about the neck, carved with the Erdtree. Nobody forced it on them: they put it
+    on to show their faith.
 known topic rumour s0 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 known topic rumour s0 text lore.peoples.homelands.land_of_reeds
@@ -662,6 +723,9 @@ known topic rumour s0 text lore.places.altus.plateau#stormcaller
     The Stormcaller Church stands on the Altus Plateau, in country where lightning strikes again and again.
 known topic rumour s0 text lore.places.altus.plateau#woodfolk
     The Woodfolk Ruins stand near the lesser Erdtree of the Altus Plateau, and things with worms for a face roam them.
+known topic rumour s0 text lore.places.altus.guard
+    Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls, and knights in gilded armour
+    lead them.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts

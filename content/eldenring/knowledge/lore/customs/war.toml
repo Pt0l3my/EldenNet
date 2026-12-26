@@ -49,3 +49,42 @@ text    = "A great round arena stands in the north of Limgrave, and there are ot
   id      = "rite"
   topics  = ["rite of battle", "fights in the arena", "gladiator", "duelist"]
   text    = "The fights once held in the great arenas were a rite as much as a contest."
+
+# B144: what a stranger asks of anyone who has fought.
+[[entry]]
+id      = "lore.customs.war.fighting"
+audience = ["kind:warrior", "kind:soldier", "kind:hunter", "kind:crafter", "kind:tarnished", "kind:trader", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["stance", "how to fight", "how do I fight", "learn to fight", "fight better", "beat a knight", "fight a knight", "heavy plate", "heavy blow", "strike harder", "break his guard", "break their guard"]
+see     = ["lore.customs.war.arenas", "lore.things.crafts.battle_arts"]
+src     = ["lore-note:customs.war.fighting"]
+content = "base"
+drafted = "assisted"
+review  = "B144-what-a-stranger-asks"
+text    = "Many quick cuts will not move someone braced in armour. A heavy stroke, or one struck from a leap, can knock them off balance, and then they stand open for a moment."
+
+  [[entry.part]]
+  id      = "shield"
+  topics  = ["good shield", "better shield", "my shield", "use a shield", "need a shield", "kind of shield", "blocking blows", "how to block", "block a blow", "block his", "parry"]
+  text    = "A good metal shield stops a blade outright, while one of wood or hide lets some of the blow through. Either way each blow tires the arm behind it."
+
+  [[entry.part]]
+  id      = "weight"
+  topics  = ["heavy armour", "heavy armor", "light armour", "light armor", "good armour", "good armor", "better armour", "better armor", "armour that", "armor that", "dodge", "my rolling"]
+  text    = "Heavy plate turns blows, and slows whoever wears it. Those who mean to leap out of a blow's way go in light armour or none."
+
+  [[entry.part]]
+  id      = "heft"
+  topics  = ["my greatsword", "this greatsword", "heavy greatsword", "heavy sword", "heavy weapon", "big sword", "too heavy for me", "strong enough", "both hands", "two hands"]
+  text    = "A great blade wants a strong arm. Held in both hands, even one too heavy for its bearer can be swung."
+
+  [[entry.part]]
+  id      = "saddle"
+  topics  = ["on horseback", "from the saddle", "fight mounted", "fight while riding", "ride past"]
+  text    = "A rider can strike and be gone before a slow foe turns. The danger is the fall: whoever loses their steed in a fight lies open to the next blow."
+
+  [[entry.part]]
+  id      = "unseen"
+  topics  = ["sneak", "unseen", "without being seen", "get past", "slip past", "past the soldiers", "avoid the soldiers", "avoid them", "get behind", "stab in the back", "from behind"]
+  text    = "Sentries watch what is before them. Someone who goes low through tall grass, from behind or after dark, often passes unseen, and one stroke in the back does the work of many."

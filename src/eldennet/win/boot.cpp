@@ -606,8 +606,13 @@ void run(HMODULE module) {
     return stop_at(s, BannerReason::SpikeRun, w::to_string(block::spike()));
   }
   const en::gal::TaskOptions task_options = en::gal::own_thread_options();
+  en::gal::BackendOptions reading;
+#if EN_PROBE
+  // Where heads are, by places in the table that no round has confirmed yet: test builds alone, which find out.
+  reading.joint_leads = true;
+#endif
   auto* task = new en::gal::GalTask(*s.sys, *d, task_io(*s.io), task_options,
-                                    en::gal::own_thread_backend({}));  // lives for the process
+                                    en::gal::own_thread_backend(reading));  // lives for the process
   auto* body = new Body(*task, s);
   auto* start = new ReaderStart{s.sys, body};
   // Made suspended, so that the stack table is made again before it reads: with the reader's own stack in it, and

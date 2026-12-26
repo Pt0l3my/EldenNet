@@ -9,7 +9,8 @@ schema = 1
 id      = "lore.places.weeping_peninsula.headland"
 when    = ["true"]
 spoiler = 0
-topics  = ["weeping peninsula", "peninsula", "headland", "raining", "rainy", "this rain", "rain here", "so much rain", "always rain", "it rain", "rain stop", "the rain"]
+topics  = ["weeping peninsula", "peninsula", "headland", "always rain", "rains the most"]
+near    = ["raining", "rainy", "this rain", "rain here", "so much rain", "it rain", "rain stop", "the rain"]
 see     = ["lore.places.limgrave.roads", "lore.peoples.misbegotten.servants"]
 src     = ["lore-note:places.weeping_peninsula.headland"]
 lexicon = ["Castle", "Morne"]
@@ -21,6 +22,7 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   [[entry.part]]
   id      = "bridge"
   topics  = ["long bridge", "road south"]
+  near    = ["bridge"]
   text    = "The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it."
 
   [[entry.part]]
@@ -37,13 +39,14 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   # Under way before the Tarnished arrives, and told on the road at once, so it is open from the start.
   [[entry.part]]
   id      = "rising"
-  topics  = ["risen", "uprising", "servants"]
+  topics  = ["risen", "uprising", "servants", "rebel", "rise against", "rose against", "rise up"]
   text    = "The misbegotten servants of Castle Morne rose against their masters and took it."
 
   # B28: a landmark.
   [[entry.part]]
   id      = "pilgrimage"
   topics  = ["church of pilgrimage", "pilgrims", "church on the cliff"]
+  near    = ["church"]
   lexicon = ["Church", "Pilgrimage"]
   text    = "On the cliffs at the north end of the Weeping Peninsula stands the Church of Pilgrimage, open to the rain."
 
@@ -51,6 +54,7 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   [[entry.part]]
   id      = "ailing"
   topics  = ["ailing village", "sick village", "mad villagers"]
+  near    = ["village"]
   lexicon = ["Ailing", "Village"]
   text    = "North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes."
 
@@ -58,6 +62,7 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   [[entry.part]]
   id      = "witchbane"
   topics  = ["witchbane ruins", "witchbane"]
+  near    = ["ruins"]
   lexicon = ["Witchbane", "Ruins"]
   text    = "The Witchbane Ruins stand in the west of the Weeping Peninsula, and the water lying about them is foul with poison."
 

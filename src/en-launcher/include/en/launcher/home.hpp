@@ -58,6 +58,8 @@ struct Updates {
   std::string there_detail;
   bool looking = false;
   bool can_open = false;  // a version there has a page of its own
+  bool fresh = false;     // one there is newer than this: a mark beside the page's name
+  bool daily = true;      // the tick: the launcher looks by itself, once a day at most
   // The file the player gave.
   std::string file;
   Tone file_tone = Tone::Plain;
@@ -104,6 +106,7 @@ enum class Kind : std::uint8_t {
   Updates,
   Copies,  // back to them
   LookNow,
+  Daily,
   OpenRelease,
   AddFile,
   PutInPlace,

@@ -100,7 +100,10 @@ class Package(unittest.TestCase):
         folder = os.path.join(self.grace, "GraceUI")
         shutil.rmtree(folder, ignore_errors=True)
         files = {"graceui.dll": dll, "LICENSE.txt": b"A licence.\n",
-                 "web/index.html": b'<!doctype html><script src="/assets/index-Ab1.js"></script>\n',
+                 "web/index.html": b'<!doctype html><script src="/assets/index-Ab1.js"></script>\n'
+                                   b'<link rel="stylesheet" href="/assets/style-Ef3.css">\n',
+                 "web/assets/style-Ef3.css": b"".join(b"url(/assets/face-%d.woff2)\n" % i for i in range(9)),
+                 **{"web/assets/face-%d.woff2" % i: b"wOF2%d" % i for i in range(9)},
                  "web/assets/index-Ab1.js": b'import("./map-Cd2.js")\n', "web/assets/map-Cd2.js": b"0\n", **(more or {})}
         for name, data in files.items():
             write(os.path.join(folder, *name.split("/")), data)
@@ -264,6 +267,8 @@ class Package(unittest.TestCase):
         self.graceui()
         write(os.path.join(self.grace, "GraceUI", "web", "index.html"), b"changed")
         self.refused("is not the file")
+        self.graceui(more={"web/assets/face-4.woff2": b"<!doctype html>"})
+        self.refused("GraceUI's folder holds 8 of the nine fonts of its browser view")
         self.graceui(more={"web/assets/index-Zz9.js": b"an older page\n"})
         self.refused("earlier build, which its page never asks for: ['GraceUI/web/assets/index-Zz9.js']")
         self.graceui()

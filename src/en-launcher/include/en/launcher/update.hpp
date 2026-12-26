@@ -47,6 +47,18 @@ struct Found {
 [[nodiscard]] Found text(const std::optional<std::vector<Release>>& list, std::string_view running,
                          std::uint32_t status = 0);
 
+// ---- The launcher's own look, once a day at most (the owner, 2026-12-26) ----
+
+[[nodiscard]] bool is_day(std::string_view text) noexcept;                // "2026-12-26"
+[[nodiscard]] std::string day_of(std::string_view stamp);                 // of "20261226-131500"; empty of anything else
+// The day decides, not the hours: a clock put back asks once more, never every time.
+[[nodiscard]] bool look_is_due(bool daily, std::string_view looked_on, std::string_view today) noexcept;
+// What the page says before anybody asks today, of the version an earlier look found; an empty title where that is none,
+// or no newer than the one that runs.
+[[nodiscard]] Found seen(std::string_view version, std::string_view running, const std::string& day);
+// The sentence over the copies: a newer version is there.
+[[nodiscard]] std::string is_out(std::string_view version);
+
 // ---- A file the player gave ----
 
 enum class Verdict : std::uint8_t {

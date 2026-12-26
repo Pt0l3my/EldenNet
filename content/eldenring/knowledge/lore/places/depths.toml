@@ -13,6 +13,7 @@ audience = ["kind:learned~rumour", "kind:death_wise~rumour"]
 when    = ["reached('depths') && flag('story.star_fell')"]
 spoiler = 2
 topics  = ["deeproot depths", "roots of the erdtree", "under the capital"]
+near    = ["roots"]
 see     = ["lore.powers.death.deathroot"]
 src     = ["lore-note:places.depths.roots"]
 lexicon = ["Deeproot", "Depths"]
@@ -24,12 +25,14 @@ text    = "The Deeproot Depths are the hollow among the Erdtree's great roots, f
   [[entry.part]]
   id      = "city"
   topics  = ["city among the roots", "nameless city", "third city"]
+  near    = ["city"]
   text    = "A third old city, nameless, stands among the Erdtree's roots."
 
   # Who is met there (B118): read on the wiki's page of the place.
   [[entry.part]]
   id      = "dwellers"
   topics  = ["who lives in the depths", "who lives among the roots", "ants in the depths"]
+  near    = ["ants"]
   text    = "Giant ants and basilisks have the run of the Deeproot Depths. In the north of it a great tomb walks on legs of its own, with headless soldiers and knights about it."
 
   # Level 3 (O207: the capital's king fallen and the depths reached, and the star fallen). It names no one who tends
@@ -39,5 +42,6 @@ text    = "The Deeproot Depths are the hollow among the Erdtree's great roots, f
   when    = ["flag('boss.morgott') && reached('depths') && flag('story.star_fell')"]
   spoiler = 3
   topics  = ["prince of death", "godwyn's body", "who lies among the roots"]
+  near    = ["body", "corpse"]
   lexicon = ["Godwyn"]
   text    = "Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their prince."

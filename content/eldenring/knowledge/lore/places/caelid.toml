@@ -10,6 +10,7 @@ audience = ["home:caelid", "home:dragonbarrow", "heard"]
 when    = ["true"]
 spoiler = 0
 topics  = ["caelid", "red sky", "sky so red", "sky is red", "rot"]
+near    = ["sky", "these trees"]
 see     = ["lore.places.limgrave.east_woods"]
 src     = ["lore-note:places.caelid.rot_country"]
 lexicon = ["Mistwood"]
@@ -21,11 +22,13 @@ text    = "East beyond the Mistwood lies Caelid, where the sky is red and the la
   [[entry.part]]
   id      = "beasts"
   topics  = ["swollen", "crows", "swamp", "giant dogs", "huge dogs", "big dogs", "giant crows", "huge birds", "big birds", "animals here"]
+  near    = ["dogs", "birds", "beasts", "creatures"]
   text    = "What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp."
 
   [[entry.part]]
   id      = "fire"
   topics  = ["red soldiers", "soldiers in red", "burn the", "burn it", "burning the rot", "why do they burn"]
+  near    = ["the soldiers", "these soldiers", "those soldiers"]
   text    = "Soldiers in red hold the roads of Caelid, and burn the rot back with fire."
 
 # B17 (the rot country from within): the ground its own people stand on, reviewed by Lore as the owner delegated
@@ -37,6 +40,7 @@ audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour", "
 when    = ["true"]
 spoiler = 0
 topics  = ["swamp of aeonia", "great swamp", "lake of rot", "heart of caelid"]
+near    = ["swamp", "mire"]
 see     = ["lore.places.caelid.rot_country", "lore.powers.rot.scarlet_rot"]
 src     = ["lore-note:places.caelid.swamp"]
 lexicon = ["Swamp", "Aeonia"]
@@ -50,6 +54,7 @@ text    = "The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, 
   id      = "sages"
   audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour"]
   topics  = ["street of sages", "sages", "ruins in the swamp"]
+  near    = ["ruins"]
   lexicon = ["Street", "Sages", "Ruins", "Aeonia"]
   text    = "The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms among the stones."
 
@@ -59,6 +64,7 @@ audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour", "
 when    = ["true"]
 spoiler = 0
 topics  = ["sellia", "town of sorcery", "sealed town", "riddle"]
+near    = ["town"]
 see     = ["lore.places.caelid.swamp", "lore.powers.sorcery.glintstone"]
 src     = ["lore-note:places.caelid.sellia"]
 lexicon = ["Sellia", "Town", "Sorcery", "Church", "Plague"]
@@ -71,6 +77,7 @@ text    = "Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. I
   id      = "church"
   audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour"]
   topics  = ["church of the plague", "church above the town"]
+  near    = ["church"]
   text    = "The Church of the Plague stands on the heights behind Sellia."
 
 [[entry]]
@@ -78,6 +85,7 @@ id      = "lore.places.caelid.highway"
 when    = ["true"]
 spoiler = 0
 topics  = ["highway", "south road", "road east", "great bridge"]
+near    = ["this road", "bridge"]
 see     = ["lore.places.caelid.rot_country", "lore.places.caelid.redmane_castle"]
 src     = ["lore-note:places.caelid.highway"]
 lexicon = ["Impassable", "Greatbridge"]
@@ -90,6 +98,7 @@ text    = "A highway runs east through the south of Caelid, along the southern e
   [[entry.part]]
   id      = "church"
   topics  = ["smoldering church", "church on the border"]
+  near    = ["church"]
   lexicon = ["Smoldering", "Church", "Limgrave"]
   text    = "The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave."
 
@@ -97,6 +106,7 @@ text    = "A highway runs east through the south of Caelid, along the southern e
   [[entry.part]]
   id      = "fort"
   topics  = ["fort gael", "fort in the west"]
+  near    = ["fort"]
   lexicon = ["Fort", "Gael", "Redmanes", "Limgrave"]
   text    = "Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it."
 
@@ -104,6 +114,7 @@ text    = "A highway runs east through the south of Caelid, along the southern e
   [[entry.part]]
   id      = "tunnel"
   topics  = ["gael tunnel", "old mine", "mine on the border"]
+  near    = ["mine", "tunnel"]
   lexicon = ["Gael", "Tunnel"]
   text    = "The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens only from within."
 
@@ -113,6 +124,7 @@ subjects = ["boss:radahn", "w:general_fallen"]
 when    = ["true"]
 spoiler = 0
 topics  = ["redmane castle", "castle on the coast", "soldiers' castle"]
+near    = ["castle"]
 see     = ["lore.places.caelid.highway", "lore.figures.redmane.radahn"]
 src     = ["lore-note:places.caelid.redmane_castle"]
 lexicon = ["Redmane", "Castle", "Impassable", "Greatbridge"]
@@ -125,6 +137,7 @@ text    = "Redmane Castle stands at the south-east end of Caelid, beyond the Imp
   id      = "host"
   audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour", "kind:warrior~rumour", "kind:soldier~rumour", "kind:learned~rumour"]
   topics  = ["redmanes", "soldiers in red", "the general's host", "radahn's soldiers"]
+  near    = ["the soldiers", "these soldiers", "those soldiers", "the knights", "these knights", "those knights", "army"]
   lexicon = ["Redmanes", "Radahn"]
   text    = "The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since his battle there."
 
@@ -150,6 +163,7 @@ text    = "Redmane Castle stands at the south-east end of Caelid, beyond the Imp
   [[entry.part]]
   id      = "dunes"
   topics  = ["wailing dunes", "dunes", "old battlefield"]
+  near    = ["battlefield", "beach", "shore"]
   lexicon = ["Wailing", "Dunes", "Radahn", "Malenia"]
   text    = "Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought."
 
@@ -158,6 +172,7 @@ id      = "lore.places.caelid.cathedral"
 when    = ["true"]
 spoiler = 0
 topics  = ["cathedral of dragon communion", "dragon cathedral", "south coast"]
+near    = ["cathedral"]
 see     = ["lore.powers.dragons.communion"]
 src     = ["lore-note:places.caelid.cathedral"]
 lexicon = ["Cathedral", "Dragon", "Communion"]
@@ -173,6 +188,7 @@ audience = ["home:caelid", "home:dragonbarrow~rumour", "kind:warrior~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["great jar", "huge jar", "arena in caelid", "colosseum"]
+near    = ["arena", "big jar", "giant jar"]
 see     = ["lore.customs.war.arenas"]
 src     = ["lore-note:places.caelid.arena"]
 content = "base"

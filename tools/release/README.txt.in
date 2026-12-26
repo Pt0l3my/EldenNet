@@ -53,6 +53,9 @@ GOOD TO KNOW
 
 - What you type to a character, and what EldenNet knows of the moment, goes to
   the provider you choose and to nobody else. The menu's Docs say exactly what.
+- Once a day at most, as its window opens, EldenNet.exe asks GitHub whether
+  there is a new version, and says nothing of you or this PC. A tick on its
+  Updates page turns that off.
 - What the characters say is written by an AI model. It can be wrong or strange.
 - Never take a save you played with mods into online play. To play online again,
   start the game from Steam as usual.

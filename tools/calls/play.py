@@ -38,7 +38,7 @@ TOLD = {
     "conversation", "llm", "bark", "ai_config", "content_load", "store_open", "store_failed", "store_tripped",
     "banner", "second_copy", "overlay", "stall", "anticheat", "ersc", "crash", "object", "change", "reader",
     "discovery", "settings_problem", "connect", "part_fault", "core_fault", "core_ended", "bark_note", "floating",
-    "floating_run", "pools_off", "logs_pack", "cost", "answers", "game_talk", "game_lines",
+    "floating_run", "joints", "pools_off", "logs_pack", "cost", "answers", "game_talk", "game_lines",
 }
 # A part of the core that an error of its own can stop (core.hpp's Part), in words.
 PARTS = {"conversation": "talks", "remarks": "what is said unasked", "memories": "the memories",
@@ -297,6 +297,7 @@ def answer(run):
     """What a player would ask first, in words, worked out from the run's lines."""
     said, world, opened, shut, last_why = [], None, None, 0, None
     faults, unasked, dropped, heads, feet, off_why, drawn = [], {}, {}, 0, 0, None, []
+    joints = {}  # the last line's: its counts run on
     asked = came = 0
     groups, waits, failed, keys = {}, [], {}, {}
     waiting = False
@@ -345,6 +346,8 @@ def answer(run):
             off_why = f.get("state") if f.get("state") != "on" else off_why
         elif kind == "floating_run":
             drawn.append({k: int(v) for k, v in f.items() if v.isdigit()})
+        elif kind == "joints":
+            joints = {k: int(v) for k, v in f.items() if v.isdigit() and k != "t"}
         elif kind == "first_reading" and f.get("state") not in ("running", None):
             said.append(f"The reader never began: {f['state']}" + (f" ({f['why']})." if "why" in f else "."))
     if world is None:
@@ -385,6 +388,12 @@ def answer(run):
                                   max(r.get("gap_us", 0) for r in drawn))
             s += (f"; {frames} frames drawn, {moved} of them moved, the camera's readings {gap / 1000:.1f} ms apart "
                   "at most")
+            if any("on_head" in r for r in drawn):
+                s += f"; in {sum(r.get('on_head', 0) for r in drawn)} the words hung from the head's own place"
+            refused = {k: n for k, n in joints.items() if k != "good" and n}
+            if refused:
+                s += ("; looks for that place that found none: " +
+                      ", ".join(f"{k} {n}" for k, n in sorted(refused.items(), key=lambda at: -at[1])))
         said.append(s + (f"; it was {off_why}" if off_why else "") + ".")
     said += taken(run)
     said += faults

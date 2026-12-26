@@ -95,7 +95,7 @@ audience = ["home:stormhill", "home:stormveil", "heard"]
 subjects = ["region:stormveil", "boss:godrick", "w:castle_fallen"]
 when    = ["true"]
 spoiler = 0
-topics  = ["castle", "cliffs", "storm"]
+topics  = ["castle", "castle on the cliffs", "storm"]
 src     = ["lore-note:places.limgrave.castle"]
 lexicon = ["Castle", "Stormgate"]
 content = "base"
@@ -143,7 +143,7 @@ text    = "The Church of Elleh stands in ruins beside the coast road, the first 
 
   [[entry.part]]
   id      = "anvil"
-  topics  = ["anvil", "smith", "inn", "place to sleep", "place to rest", "bed for the night", "people sleep"]
+  topics  = ["anvil", "a smith", "inn", "place to sleep", "place to rest", "bed for the night", "people sleep"]
   text    = "Travellers rest at the Church of Elleh, and its anvil still serves."
 
 # ---- B3: the river and the shore, reviewed by the owner on 2026-12-04 (docs/lore/reviews/B3-first-meetings.md). ----
@@ -270,7 +270,8 @@ review  = "B37-the-ground-they-stand-on"
 
   [[entry.part]]
   id      = "rider"
-  topics  = ["tree sentinel", "golden knight", "knight in gold", "golden horseman", "golden rider", "road to the church"]
+  topics  = ["tree sentinel", "golden knight", "knight in gold", "golden horseman", "golden rider", "road to the church", "knight on a horse", "rider in gold", "horseman in gold", "golden armour"]
+  looks   = ["gold", "golden", "shining", "armoured", "armour", "knight", "rider", "big", "great", "halberd", "shield", "road", "path", "start", "beginning", "patrolling"]
     [[entry.part.version]]
     when    = ["true"]
     text    = "A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and has never been a friend to Tarnished."

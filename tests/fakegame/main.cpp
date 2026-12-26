@@ -461,12 +461,20 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--far-lists") o.far_lists = true;
     else if (n == L"--voice") o.voice = true;
     else if (n == L"--summons-apart") o.summons_apart = true;
+    else if (n == L"--near-apart") ok = p.number(o.near_apart);
     else if (n == L"--sets") ok = p.number(o.sets) && o.sets >= 1 && o.sets <= 2;
     else if (n == L"--tape") o.tape = true;
     else if (n == L"--tape-page") o.tape_page = true;
     else if (n == L"--prompt") o.prompt = true;
     else if (n == L"--talk-record") o.talk_record = true;
     else if (n == L"--offer") o.offer = true;
+    else if (n == L"--look-emptied") o.look_emptied = true;
+    else if (n == L"--line-sheet") o.line_sheet = true;
+    else if (n == L"--end-on-change") ok = p.number(o.end_on_change);
+    else if (n == L"--save-keeps") o.save_keeps = true;
+    else if (n == L"--save-drifts") o.save_drifts = true;
+    else if (n == L"--save-rests") ok = p.numbers(o.save_rests);
+    else if (n == L"--save-file") ok = p.value(o.save_file);
     else if (n == L"--families") ok = p.numbers(o.families) && o.families.size() % 3 == 0;
     else if (n == L"--paint-window") o.paint_window = true;
     else if (n == L"--window-under") ok = p.numbers(o.window_under) && o.window_under.size() % 2 == 0;
@@ -773,7 +781,7 @@ void print_usage() {
       "  --needs-appid-file  --steam-after-ms N  --as-steam-ms N  --stay-ms N",
       "  --frames N  --forever  --fps N  --no-window  --boot-delay-ms N  --statics-delay-ms N  --field-mirror  --pass-time  --flag-set  --clock-rate N  --day-book  --slot-by-state  --slot-copy  --screen-from-s N  --screen-to-s N  --kill-at-s N  --live-at-s N  --strip-spans A,B,S,..  --block-at-s N  --die-at-s N  --wide-sheet  --items  --big-tree N  --full-tree  --tour-noise  --menu-from-s N  --menu-to-s N  --exert-from-s N  --exert-to-s N  --mount-from-s N  --mount-to-s N  --lock-from-s N  --lock-to-s N  --travel-at-s N  --travel-back-at-s N  --menu-spans A,B,..  --mount-spans A,B,..  --lock-spans A,B,..  --exert-spans A,B,..  --travels A,B,..  --level-at-s N  --first-slot N  --play-time-s N  --retitle-at-s N  --retitle-for-s N",
       "  --walk-from-s N  --walk-to-s N  --hit-at-s N  --hit-at-frame F  --heal-at-s N  --slot-spans F,T,H[,...]  --struck-at S,N[,...]",
-      "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --near-life S,WHO,ANIM,NOTICED[,...]  --near-off S,WHO,ON[,...]  --near-rig S,E  --summons-apart  --bag T1,T2  --hands S,V[,...]",
+      "  --throw-spans F,T[,...]  --near-blows S,BY,ON[,...]  --near-life S,WHO,ANIM,NOTICED[,...]  --near-off S,WHO,ON[,...]  --near-rig S,E  --look-emptied  --line-sheet  --end-on-change N  --save-file FILE  --save-rests S[,...]  --save-keeps|--save-drifts  --summons-apart  --bag T1,T2  --hands S,V[,...]",
       "  --title-frames N  --load-frames N  --stay-title  --late-statics N  --reload-every N  --reload-at F,F...  --actors N  --online  --online-at F",
       "  --repeat-every P  --usage-every N  --blocks NAME.dll,...",
       "  --hitch-every N  --hitch-ms M  --stall-at F  --stall-ms M  --move-every N  --move-mode poison|free|keep",
@@ -788,7 +796,7 @@ void print_usage() {
       "  --grace-take-pause  --grace-lan  --press-keys F:f5|next|prior|up|down|left|right|return|escape|t|tab|f11,...",
       "  --calm  --type-at F:TEXT,...  --grace-copy-at F,...  --pad-chord-at F,...  --lock-on-at F[,G]",
       "  --foe-actor I  --hit-foe-at F  --fell-foe-at F  --foe-ahead M  --comes-near M,F,V  --no-camera",
-      "  --one-block  --near-ring  --ring-from M  --block-at-frame F",
+      "  --one-block  --near-ring  --ring-from M  --block-at-frame F  --near-apart WHO",
       "  --bar-span FROM,TO,I[,FROM,TO,I...]  --foe-flag ID,SET_AT_S[,CLEAR_AT_S]  --wide-hud N  --own-menu F,F[,F,F...]",
       "  --backdrop  --swap-size WxH  --swap-format 28|24  --shot-at F,F...  --shot-dir DIR  --behind F,F  --cursor-once",
       "  --describe  --verbose"};
@@ -847,6 +855,7 @@ int run(HINSTANCE instance) {
   std::uint64_t frame = 0;
   bool saw_title = false;
   bool saw_world = false;
+  std::uint64_t change_frame = 0;  // --end-on-change: the frame that first saw the sheet changed
   bool by_hand = false;  // the frame before pressed or typed something: its time is the presses' own waits
   while (!g_quit && (o.forever || frame < o.frames)) {
     ++frame;
@@ -896,6 +905,10 @@ int run(HINSTANCE instance) {
       if (k.frame != scripted || window == nullptr) continue;
       press_key_into(window, k.vk, k.scan, k.hold);
       by_hand = true;
+    }
+    if (o.end_on_change != 0 && change_frame == 0 && fakegame::sheet_changed()) change_frame = frame;
+    if (change_frame != 0 && frame == change_frame + o.end_on_change && window != nullptr) {
+      press_key_into(window, VK_END, 0x4F, 0);
     }
     if (!o.pointer.empty() && window != nullptr) pointer_frame(frame, window);
     if (!o.pad_at.empty()) pad_frame(frame);

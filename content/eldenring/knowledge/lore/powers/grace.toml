@@ -62,7 +62,7 @@ text    = "The Tarnished follow a gold light that others cannot see, and call it
 
   [[entry.part]]
   id      = "rest"
-  topics  = ["to rest", "can rest", "site of grace", "i rest", "place to rest", "resting place"]
+  topics  = ["to rest", "can rest", "site of grace", "i rest", "place to rest", "resting place", "a bed", "i sleep", "to sleep", "lie down", "place to sleep", "sleep tonight"]
   text    = "Grace gathers at certain places, where a Tarnished can rest, and points onward from them."
 
   [[entry.part]]
@@ -77,7 +77,7 @@ id      = "lore.powers.grace.road"
 audience = ["all"]
 when    = ["true"]
 spoiler = 0
-topics  = ["where should i go", "where do i go", "where to go", "what should i do", "what do i do now", "what are we meant to do", "which way"]
+topics  = ["where should i go", "where do i go", "where to go", "what should i do", "what do i do now", "what are we meant to do", "which way", "head first", "go first", "where do i start", "where to start"]
 src     = ["lore-note:powers.grace.guidance"]
 content = "base"
 drafted = "assisted"

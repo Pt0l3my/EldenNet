@@ -707,7 +707,11 @@ void FakeWorld::build_image(const WorldOptions& options) {
     layout.insert(layout.find("[fmg]\n"),
                   "[talk_words]\nlines = [9, 8]\nanswers = [10]\nstatus = \"confirmed\"\n"
                   "[talk_words.sheet]\nslot = 7\nrows = 6\nrow_size = 0x30\nstatus = \"confirmed\"\n"
-                  "fields = { text = { off = 0x4, ty = \"i32\" } }\n\n");
+                  "fields = { text = { off = 0x4, ty = \"i32\" }" +
+                      std::string(options.talk_voices ? ", voice = { off = 0x8, ty = \"i32\" }, text_f = { off = 0x28, ty "
+                                                        "= \"i32\" }, voice_f = { off = 0x2C, ty = \"i32\" }"
+                                                      : "") +
+                      " }\n\n");
   }
   if (options.param_rows != 3) {
     constexpr std::string_view rows = "rows = 3\n";
@@ -721,6 +725,23 @@ void FakeWorld::build_image(const WorldOptions& options) {
       layout.replace(at, bytes.size(),
                      "fields = { hour = { off = 0x10, ty = \"bits\", word = 8, shift = 34, width = 5, group = \"place\" }, "
                      "minute = { off = 0x10, ty = \"bits\", word = 8, shift = 39, width = 6, group = \"place\" } }");
+    }
+  }
+  if (options.joints) {
+    const std::string parts = "parts = { off = 0x30, ty = \"ptr\", group = \"world\" }\n";
+    const std::size_t at = layout.find("[class.character.fields]\n");
+    const std::size_t after = at != std::string::npos ? layout.find(parts, at) : at;
+    if (after != std::string::npos) {
+      layout.insert(after + parts.size(),
+                    "figure = { off = 0x70, ty = \"ptr\", far = true, group = \"world\", status = \"lead\" }\n");
+      layout +=
+          "\n[class.figure]\ncopy_size = 0x20\nstatus = \"lead\"\n"
+          "fields = { pose = { off = 0x18, ty = \"ptr\", group = \"world\" } }\n"
+          "\n[class.figure_pose]\ncopy_size = 0x30\nstatus = \"lead\"\n"
+          "fields = { joints = { off = 0x28, ty = \"ptr\", group = \"world\" } }\n"
+          "\n[class.joints]\ncopy_size = 0\nstatus = \"lead\"\n[class.joints.fields]\n"
+          "neck = { off = 0x60, ty = \"mat4f\", far = true, group = \"world\" }\n"
+          "head = { off = 0x90, ty = \"mat4f\", far = true, group = \"world\" }\n";
     }
   }
   clock_bits_ = options.clock_bits;

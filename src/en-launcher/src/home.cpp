@@ -177,6 +177,7 @@ View Home::view(float height, const Measure& measure) const {
            : links[i].kind == Kind::Updates && look.updates.open ? kGold
                                                                  : kMute,
            links[i].text);
+    if (links[i].kind == Kind::Updates && look.updates.fresh) d.add(Shape::Disc, {b.right() - 3, b.y + 1, 7, 7}, kGoldHi);
     if (here(links[i].kind)) focus_ring(d, b, 3);
     nav.push_back({{links[i].kind, 0}, b});
     x -= 26;
@@ -220,6 +221,15 @@ View Home::view(float height, const Measure& measure) const {
     }
     d.text({kSide + 22, at, 560, 22}, Face::Small, good ? kMute : kEmber, text);
   };
+  const Box tick_row{kSide - 4, foot_top + 66, 370, 28};
+  const auto tick = [&](Kind k, bool on, const std::string& text) {
+    const Box b{kSide, foot_top + 72, 16, 16};
+    d.fill(b, kWell, 3);
+    d.frame(b, over(k) ? kGoldHi : kEdge, 3);
+    if (on) d.add(Shape::Tick, {b.x + 2, b.y + 2, 12, 12}, kGoldHi).width = 2;
+    d.text({kSide + 25, foot_top + 69, 341, 22}, Face::Small, kBody, text);
+    if (here(k)) focus_ring(d, tick_row, 3);
+  };
   const auto doing = [&] {
     const float bar = go.x - kSide - 30;
     d.text({kSide, foot_top + 28, bar, 24}, Face::Strong, kBody, look.doing);
@@ -241,7 +251,8 @@ View Home::view(float height, const Measure& measure) const {
 
   if (look.updates.open) {
     const Updates& u = look.updates;
-    const bool calm = !busy && !u.looking;
+    const bool calm = !busy;
+    const bool may_look = calm && !u.looking;  // GitHub is asked beside the window, and the rest goes on meanwhile
     d.text({kSide, kListHead + 8, 420, 16}, Face::Eyebrow, kFaint, "UPDATES");
     const std::string back = "Back to your copies";
     const float back_w = d.wide(Face::Button, back) + 30;
@@ -266,7 +277,7 @@ View Home::view(float height, const Measure& measure) const {
     d.text({there.x + 20, there.y + 64, half - 40, 20}, Face::Small, kMute, u.there_detail);
     const std::string look_now = u.looking ? "Looking\u2026" : "Look for a new version";
     const Box look_box{there.x + 20, there.y + 94, d.wide(Face::Button, look_now) + 30, 30};
-    button(Kind::LookNow, look_box, look_now, calm);
+    button(Kind::LookNow, look_box, look_now, may_look);
     const std::string page = "Open its page";
     const Box page_box{look_box.right() + 10, look_box.y, d.wide(Face::Button, page) + 30, 30};
     if (u.can_open) button(Kind::OpenRelease, page_box, page, calm);
@@ -296,15 +307,17 @@ View Home::view(float height, const Measure& measure) const {
       doing();
       if (look.can_cancel) d.place(Kind::Cancel, go);
     } else {
-      fact(foot_top + 29, true, "Your settings, memories and saves stay as they are");
-      fact(foot_top + 53, true, "Each copy of the game gets the new version when you next launch it");
+      fact(foot_top + 18, true, "Your settings, memories and saves stay as they are");
+      fact(foot_top + 40, true, "Each copy of the game gets the new version when you next launch it");
+      tick(Kind::Daily, u.daily, "Look for a new version by itself, once a day");
       const bool can = calm && !u.go.empty();
       go_button(Kind::PutInPlace, can, u.go.empty() ? "Update" : u.go);
       if (calm) {
         d.place(Kind::AddFile, add_box);
         if (can) d.place(Kind::PutInPlace, go);
-        d.place(Kind::LookNow, look_box);
+        if (may_look) d.place(Kind::LookNow, look_box);
         if (u.can_open) d.place(Kind::OpenRelease, page_box);
+        d.place(Kind::Daily, tick_row);
         d.place(Kind::Copies, back_box);
       }
     }
@@ -436,19 +449,13 @@ View Home::view(float height, const Measure& measure) const {
 
   // The foot.
   foot();
-  const Box once{kSide - 4, foot_top + 66, 330, 28};
   const bool can = !busy && look.at < look.cards.size() && look.cards[look.at].can_start;
   if (busy) {
     doing();
   } else {
     fact(foot_top + 18, look.steam, look.steam ? "Steam is running" : "Steam isn't running: start it first");
     fact(foot_top + 40, true, "Your saves are copied before every start");
-    const Box tick{kSide, foot_top + 72, 16, 16};
-    d.fill(tick, kWell, 3);
-    d.frame(tick, over(Kind::AtOnce) ? kGoldHi : kEdge, 3);
-    if (look.at_once) d.add(Shape::Tick, {tick.x + 2, tick.y + 2, 12, 12}, kGoldHi).width = 2;
-    d.text({kSide + 25, foot_top + 69, 320, 22}, Face::Small, kBody, "Next time, start this copy at once");
-    if (here(Kind::AtOnce)) focus_ring(d, once, 3);
+    tick(Kind::AtOnce, look.at_once, "Next time, start this copy at once");
     go_button(Kind::Launch, can, look.at < look.cards.size() ? look.cards[look.at].go : std::string("Launch"));
   }
 
@@ -459,7 +466,7 @@ View Home::view(float height, const Measure& measure) const {
   } else {
     d.place(Kind::Search, search_box);
     if (!look.searching) d.place(Kind::Add, add_box);
-    d.place(Kind::AtOnce, once);
+    d.place(Kind::AtOnce, tick_row);
     if (can) d.place(Kind::Launch, go);
   }
   close_up();
@@ -488,6 +495,9 @@ std::optional<Control> Home::press(const Control& c) {
       return c;
     case Kind::AtOnce:
       look.at_once = !look.at_once;
+      return c;
+    case Kind::Daily:
+      look.updates.daily = !look.updates.daily;
       return c;
     case Kind::Updates:
       if (look.updates.open || look.searching || look.starting) return std::nullopt;
@@ -554,7 +564,7 @@ std::optional<Control> Home::key(Key k, const View& v) {
     case Key::Escape:
       if (look.starting) return look.can_cancel ? std::optional<Control>({Kind::Cancel, 0}) : std::nullopt;
       if (look.searching) return Control{Kind::Search, 0};
-      if (look.updates.open) return look.updates.looking ? std::nullopt : press({Kind::Copies, 0});
+      if (look.updates.open) return press({Kind::Copies, 0});
       return Control{Kind::Close, 0};
     case Key::PageUp:
       scroll(-0.8f * v.list.h, v);

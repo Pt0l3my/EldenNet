@@ -132,9 +132,9 @@ struct Paths {
 // Whether the program lies in the game's folder, where a player's start belongs (O269; place.hpp). False: E15 was told,
 // nothing goes on and no file is left. A start whose --game or --steam points it elsewhere isn't asked.
 [[nodiscard]] bool in_its_place(const Paths& p, const GameSpec& game);
-void write_text(const fs::path& file, const std::string& text);  // beside it first, then renamed over it
+bool write_text(const fs::path& file, const std::string& text);  // beside it first, then renamed over it
 [[nodiscard]] LauncherConfig load_config(const Paths& p);
-void save_config(const Paths& p, const LauncherConfig& c);
+bool save_config(const Paths& p, const LauncherConfig& c);  // false: it isn't kept
 
 struct GameAsk {
   std::optional<std::string> game;   // --game: the executable, or a folder holding it
@@ -413,6 +413,8 @@ struct WatchPlan {
   // Where the tester's answers go, a line as each step ends (kAnswersFile): the job's folder, to which each run adds,
   // or the start's own of a list of steps.
   std::optional<fs::path> answers_file;
+  // Where the game's saves are, for a job of the trials whose steps compare them (save_compare.hpp): read there alone.
+  std::optional<fs::path> compare_saves;
   proto::watch::Spike spike = proto::watch::Spike::None;
   // A run with a folder of its own (spikes.hpp): the folder, where the launcher says whether the panel was shown. An S0
   // run (s0.hpp): eldennet.dll's report of it there, the S0 kind's tasks for this run of the launcher's runs; a run of

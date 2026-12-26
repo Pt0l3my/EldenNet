@@ -8,7 +8,7 @@ id      = "lore.beasts.bears.bears"
 audience = ["kind:folk", "kind:wild", "kind:hunter"]
 when    = ["true"]
 spoiler = 0
-topics  = ["deep woods", "a bear", "the bear", "any bears", "there bears", "big bear", "huge bear", "those bears"]
+topics  = ["deep woods", "a bear", "the bear", "any bears", "there bears", "big bear", "huge bear", "those bears", "giant bear", "enormous bear", "monstrous bear"]
 src     = ["lore-note:beasts.bears.bears"]
 content = "base"
 drafted = "assisted"
@@ -18,4 +18,5 @@ text    = "Bears keep to the deep woods; a grown one can kill a horse with a blo
   [[entry.part]]
   id      = "great"
   topics  = ["great bear", "monstrous bear", "giant bear", "runebear"]
+  looks   = ["enormous", "giant", "huge", "monstrous", "shaggy", "furry", "bear", "claws", "scratching", "tree", "forest", "roaring"]
   text    = "A few bears grow to a monstrous size, and nothing else in the woods will face one."

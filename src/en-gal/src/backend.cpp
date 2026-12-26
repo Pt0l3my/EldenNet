@@ -21,6 +21,11 @@ using roles::Enum;
 using roles::Fld;
 using roles::Item;
 
+const char* to_string(JointLook l) noexcept {
+  static constexpr const char* k[kJointLooks] = {"good", "other_body", "no_table", "no_turn", "neck", "height", "aside"};
+  return static_cast<std::size_t>(l) < kJointLooks ? k[static_cast<std::size_t>(l)] : "none";
+}
+
 const char* to_string(ReadMode m) noexcept {
   switch (m) {
     case ReadMode::Full: return "full";
@@ -251,6 +256,11 @@ std::optional<ObjView> ErBackend::object(const GameThread& gt, Group g, Cls c, s
                       &f == b_.field(Fld::SummonCount))) {
       // The leads of the summoned are read only where the caller asked (set_summons): otherwise their bytes read
       // nothing, and no read is spent on them.
+      std::fill_n(dst.begin() + f.far_at, f.size, std::byte{0});
+      continue;
+    }
+    if (slot != kRenderChr && &f == b_.field(Fld::ChrFigure)) {
+      // The way to a body's joints is asked for by the render feed alone.
       std::fill_n(dst.begin() + f.far_at, f.size, std::byte{0});
       continue;
     }
@@ -1903,7 +1913,7 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
                 one.felled = WorldAlone::NearOne::kByAnother;  // (told apart below, once every handle is known)
                 felled[done.near_one_n - 1] = *by;
               }
-              if (near_leads_ && one.distance >= 0 && one.distance <= opts_.keep_within_m) {
+              if (near_leads_ && one.distance <= opts_.keep_within_m) {  // (below zero: the one at hand)
                 // What a job asks of each: as the table has it, lead or not.
                 one.switched_on = c->bit(b_.field(Fld::ChrSwitchedOn));
                 const std::uint64_t parts_at = c->ptr(b_.field(Fld::ChrParts)).value_or(0);
@@ -2152,6 +2162,68 @@ bool ErBackend::camera_now(const GameThread& gt, proto::RenderFeed& out) {
   return view && view_of(b_, *view, out.view, out.fov_rad, out.aspect);
 }
 
+namespace {
+
+// The common human body: the player, and most people one can talk to. Another body's joints are counted another way.
+constexpr std::int64_t kCommonBody = 0;
+// How far its neck's joint is from its head's, whoever wears it: 103 to 108 mm in 2,192 looks (Lodestar's round 55).
+constexpr float kNeckFromM = 0.095f, kNeckToM = 0.115f;
+// Where the head can be over the feet: 0.65 m for one who sat on the ground, 1.54 for the tallest who stood.
+constexpr float kHeadLowM = 0.25f, kHeadHighM = 2.2f, kHeadAsideM = 1.0f;
+
+// One row of the table: three times four floats, the last of each its place, the others a turn. Nothing where the turn
+// is none (three equal lengths at right angles).
+std::optional<std::array<float, 3>> joint_of(const ObjView& row, const FieldLayout* f) {
+  std::array<std::array<float, 3>, 3> a{};
+  std::array<float, 3> at{};
+  for (std::size_t r = 0; r < 3; ++r) {
+    for (std::size_t i = 0; i < 3; ++i) a[r][i] = row.f32(f, 4 * r + i).value_or(NAN);
+    at[r] = row.f32(f, 4 * r + 3).value_or(NAN);
+  }
+  const auto dot = [&](std::size_t p, std::size_t q) { return a[p][0] * a[q][0] + a[p][1] * a[q][1] + a[p][2] * a[q][2]; };
+  const float size = dot(0, 0);
+  if (!(size > 0.1f && size < 25.0f) || !finite3(at)) return std::nullopt;
+  for (std::size_t p = 0; p < 3; ++p) {
+    for (std::size_t q = p; q < 3; ++q) {
+      if (!(std::fabs(dot(p, q) - (p == q ? size : 0.0f)) < 0.02f * size)) return std::nullopt;
+    }
+  }
+  return at;
+}
+
+}  // namespace
+
+std::optional<std::array<float, 3>> ErBackend::head_joint(const GameThread& gt, const ObjView& chr,
+                                                          const std::array<float, 3>& feet) {
+  for (const Fld f : {Fld::ChrFigure, Fld::FigurePoseAt, Fld::PoseJoints, Fld::JointNeck, Fld::JointHead}) {
+    if (b_.field(f) == nullptr || (!opts_.joint_leads && !confirmed(f))) return std::nullopt;
+  }
+  const auto none = [&](JointLook why) {
+    ++joint_looks_[static_cast<std::size_t>(why)];
+    return std::nullopt;
+  };
+  if (chr.integer(b_.field(Fld::ChrModel)) != kCommonBody) return none(JointLook::OtherBody);
+  const auto next = [&](const std::optional<ObjView>& of, Fld by, Cls c, std::size_t slot) -> std::optional<ObjView> {
+    const auto at = of ? of->ptr(b_.field(by)) : std::nullopt;
+    if (!at || *at == 0 || *at % 8 != 0) return std::nullopt;
+    return object(gt, Group::World, c, *at, slot, nullptr, false);
+  };
+  const auto figure = next(chr, Fld::ChrFigure, Cls::Figure, kRenderFigure);
+  const auto pose = next(figure, Fld::FigurePoseAt, Cls::FigurePose, kRenderPose);
+  const auto joints = next(pose, Fld::PoseJoints, Cls::Joints, kRenderJoints);
+  if (!joints) return none(JointLook::NoTable);
+  const auto neck = joint_of(*joints, b_.field(Fld::JointNeck)), head = joint_of(*joints, b_.field(Fld::JointHead));
+  if (!neck || !head) return none(JointLook::NoTurn);
+  const auto length = [](float x, float y, float z) { return std::sqrt(x * x + y * y + z * z); };
+  const std::array<float, 3>&h = *head, &n = *neck;
+  const float long_m = length(h[0] - n[0], h[1] - n[1], h[2] - n[2]), up = h[1] - feet[1];
+  if (!(long_m >= kNeckFromM && long_m <= kNeckToM)) return none(JointLook::Neck);
+  if (!(up >= kHeadLowM && up <= kHeadHighM)) return none(JointLook::Height);
+  if (!(length(h[0] - feet[0], 0.0f, h[2] - feet[2]) <= kHeadAsideM)) return none(JointLook::Aside);
+  ++joint_looks_[static_cast<std::size_t>(JointLook::Good)];
+  return head;
+}
+
 Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, std::span<const proto::ChrHandle> want,
                                                         proto::RenderFeed& out) {
   if (inert_) return Unexpected{proto::ReadError::Inert};
@@ -2163,7 +2235,7 @@ Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, st
   out.camera_ok = camera_now(gt, out);
   out.heads.clear();
   for (const proto::ChrHandle h : want) {
-    proto::Head head{h, {}, false};
+    proto::Head head{h};
     for (std::size_t k = 0; k < seen_count_; ++k) {
       if (seen_[k].handle != h.raw) continue;
       bool mismatch = false;
@@ -2179,6 +2251,10 @@ Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, st
         if (mot) {
           for (std::size_t i = 0; i < 3; ++i) head.pos[i] = mot->f32(b_.field(Fld::Pos), i).value_or(NAN);
           head.present = finite3(head.pos);
+          if (const auto joint = head.present ? head_joint(gt, *c, head.pos) : std::nullopt) {
+            head.joint = *joint;
+            head.joint_known = true;
+          }
         }
       }
       break;

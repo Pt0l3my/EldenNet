@@ -131,6 +131,15 @@ known topic rumour s0 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
 known topic rumour s0 text lore.peoples.clergy.pale_skins
     Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
+known topic rumour s0 text lore.peoples.commoners.folk#few
+    Few folk are left along the roads since the war, and most of those no longer know themselves.
+known topic rumour s0 text lore.peoples.commoners.folk#children
+    Children are hardly ever seen on the roads: few folk of any age are left there since the war.
+known topic rumour s0 text lore.peoples.commoners.folk#looks
+    What ails most folk on the roads is age: the old don't die of it any more. They wither, and go on walking.
+known topic rumour s0 text lore.peoples.commoners.miners
+    There are still miners at work in the old tunnels under the hills, and they fight whoever comes in. Where they dig
+    for glintstone, crystal has grown over them.
 known topic rumour s0 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 known topic rumour s0 text lore.peoples.giants.trolls#lord
@@ -217,6 +226,9 @@ known topic rumour s0 text lore.places.altus.shaded_castle
     The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
 known topic rumour s0 text lore.places.altus.shaded_castle#lords
     The Shaded Castle was long the seat of House Marais, headsmen from father to son.
+known topic rumour s0 text lore.places.altus.guard
+    Leyndell's soldiers keep the roads of the Altus Plateau, up to the capital's walls, and knights in gilded armour
+    lead them.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
@@ -299,7 +311,8 @@ known topic rumour s0 text lore.places.mountaintops.snows#forge
 known topic rumour s0 text lore.places.mountaintops.snows#lake
     A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge.
 known topic rumour s0 text lore.places.mountaintops.snows#castle
-    Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
+    Castle Sol stands in the north of the Mountaintops, past great chains that serve as bridges. The shades of banished
+    knights hold it, each gone from one spot and at once standing in another.
 known topic rumour s0 text lore.places.mountaintops.snows#zamor
     From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
     hold it yet.
@@ -439,6 +452,9 @@ known topic fact s0 text lore.beasts.horrors.tree_wardens#why
 known topic fact s0 text lore.beasts.horrors.poison_flowers
     Great flowers that feed on flesh grow in ruins and wet woods, with small ones creeping about them. They scatter a
     poison dust, and fire is the best thing against them.
+known topic fact s0 text lore.beasts.horrors.imps
+    Small imps with skins like stone keep watch in old tombs. They stand as still as statues, or cling to the walls,
+    until someone comes near.
 known topic fact s0 text lore.beasts.spirit_beasts.spirits
     Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
 known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
@@ -481,6 +497,8 @@ known topic fact s0 text lore.customs.daily.painters
     and a castle there.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#likeness
+    In many of the churches stands a great stone likeness of Marika. Tarnished look for sacred tears at its foot.
 known topic fact s0 text lore.customs.faith.churches#priests
     Most churches have no priest now, and stand open to whoever passes.
 known topic fact s0 text lore.customs.oaths.signs
@@ -497,12 +515,38 @@ known topic fact s0 text lore.customs.roads.night_roads#riders
     Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
 known topic fact s0 text lore.customs.roads.night_roads#cellars
     Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.customs.roads.perils
+    Folk are afraid of the roads after dark, of soldiers who know no friend, and of what stirs among the graves.
+known topic fact s0 text lore.customs.roads.perils#robbers
+    There are robbers about. Some were soldiers once, and they like to wait in the dark for one who walks alone.
+known topic fact s0 text lore.customs.roads.perils#caves
+    Caves are seldom empty. Wolves, rats and bats den in them, demi-humans too, and now and then something far bigger.
+known topic fact s0 text lore.customs.roads.perils#mist
+    Where a wall of pale gold mist stands across a way, something terrible waits beyond. Whoever goes in is not let out
+    until one of the two is dead.
 known topic fact s0 text lore.customs.trade.runes_as_coin
     Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
 known topic fact s0 text lore.customs.trade.runes_as_coin#carried
     Everything living carries runes, and they pass to whoever fells it.
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.customs.war.fighting
+    Many quick cuts will not move someone braced in armour. A heavy stroke, or one struck from a leap, can knock them
+    off balance, and then they stand open for a moment.
+known topic fact s0 text lore.customs.war.fighting#shield
+    A good metal shield stops a blade outright, while one of wood or hide lets some of the blow through. Either way each
+    blow tires the arm behind it.
+known topic fact s0 text lore.customs.war.fighting#weight
+    Heavy plate turns blows, and slows whoever wears it. Those who mean to leap out of a blow's way go in light armour
+    or none.
+known topic fact s0 text lore.customs.war.fighting#heft
+    A great blade wants a strong arm. Held in both hands, even one too heavy for its bearer can be swung.
+known topic fact s0 text lore.customs.war.fighting#saddle
+    A rider can strike and be gone before a slow foe turns. The danger is the fall: whoever loses their steed in a fight
+    lies open to the next blow.
+known topic fact s0 text lore.customs.war.fighting#unseen
+    Sentries watch what is before them. Someone who goes low through tall grass, from behind or after dark, often passes
+    unseen, and one stroke in the back does the work of many.
 known topic fact s0 text lore.figures.golden_lineage.marika
     The queen who carried the Elden Ring is called Marika.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -589,6 +633,11 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#archers
 known topic fact s0 text lore.peoples.ancients.stone_lords
     There are a few very tall people with skin of stone, pale or dark, of an ancient race. They are said to have come to
     life when a star fell, long ago. Their sorcery pulls at the weight of things.
+known topic fact s0 text lore.peoples.commoners.folk#weddings
+    The weddings people still tell of are those of queens and lords, from before the war.
+known topic fact s0 text lore.peoples.commoners.folk#boards
+    Many common folk wear a wooden board about the neck, carved with the Erdtree. Nobody forced it on them: they put it
+    on to show their faith.
 known topic fact s0 text lore.peoples.homelands.this_land
     The whole of this land, from sea to sea, is called the Lands Between.
 known topic fact s0 text lore.peoples.homelands.this_land#lie
@@ -599,6 +648,12 @@ known topic fact s0 text lore.peoples.homelands.this_land#over_sea
 known topic fact s0 text lore.peoples.homelands.eochaid
     Eochaid was a small realm that is long gone. Its swords are told of still: they left the hand, and fought by their
     owner's will alone.
+known topic fact s0 text lore.peoples.nobles.wandering#gates
+    The great houses look to their own walls. Since the war most of their gates are shut, and the folk outside must fend
+    for themselves.
+known topic fact s0 text lore.peoples.soldiery.up_again
+    Soldiers struck down by the road are back at their posts a while later. Folk put it down to death itself, which has
+    not worked as it should since the Ring broke.
 known topic fact s0 text lore.peoples.soldiery.kaiden
     The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
     riders.
@@ -809,6 +864,12 @@ known topic fact s0 text lore.things.wayside.sword_mounds
 known topic fact s0 text lore.things.wayside.marker_stones
     Travellers leave glowing stones, called rainbow stones, along a path they mean to find again. One dropped over an
     edge tells by its sound how deep the fall is.
+known topic fact s0 text lore.things.wayside.lights
+    Most caves and tunnels are pitch dark. Travellers take a torch in there, or hang a little lantern from the belt and
+    keep both hands for a fight.
+known topic fact s0 text lore.things.wayside.stakes
+    Small stone likenesses of Marika stand near the most dangerous places. A Tarnished who falls close to one may wake
+    beside it, and not at a grace far off.
 known topic fact s0 text lore.places.haligtree.tale
     There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 known topic fact s0 text lore.places.haligtree.tale#maker
@@ -1003,6 +1064,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
 - self - - s0 text first_manner
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 text lore.peoples.commoners.folk#few
 - known topic rumour s0 text lore.places.altus.plateau
 - known topic rumour s0 text lore.places.altus.plateau#dominula
 - known topic rumour s0 text lore.places.caelid.rot_country
@@ -1206,6 +1268,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
 - self - - s0 text first_manner
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 text lore.peoples.commoners.folk#few
 - known topic rumour s0 text lore.places.altus.plateau
 - known topic rumour s0 text lore.places.altus.plateau#dominula
 - known topic rumour s0 text lore.places.caelid.rot_country
@@ -1401,6 +1464,7 @@ known topic fact s0 text lore.places.haligtree.tale#raiser
 - self - - s0 text first_manner
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 text lore.peoples.commoners.folk#few
 - known topic rumour s0 text lore.places.altus.plateau
 - known topic rumour s0 text lore.places.altus.plateau#dominula
 - known topic rumour s0 text lore.places.caelid.rot_country

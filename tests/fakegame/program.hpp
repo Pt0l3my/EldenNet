@@ -170,6 +170,21 @@ struct Options {
   // each have a part of their own at the parts' 0x50, whose word at 0x28 is the main player's handle while that
   // character speaks and all ones otherwise; and the record's line number reads all ones while no line is spoken.
   bool offer = false;
+  // look_emptied (with offer): the word beside it at 0x30, whom the character is asked to look at, is read by the game in
+  // every frame and emptied after it (all ones), so that it holds only what is written there again. Without it the
+  // game reads it and leaves it alone. Either way a line tells when a character begins and ends to look at the player.
+  bool look_emptied = false;
+  // The trials' list of lines (O268), with talk_record. line_sheet: the rows of the lines' sheet have the number of a
+  // voice too (at 0x8), and both numbers for the other body (at 0x0 and 0xC); the game reads the row of each line as it
+  // begins and tells whether it had a text and a voice, and tells each time the sheet differs from what it was at the
+  // start or is as it was again, and in how many words. save_rests: at each of these seconds the game writes its save
+  // to save_file: some plain bytes that change every time, a copy sealed as noise, and zeros. The noise is the same
+  // each time; with save_keeps it is the sheet's as it stands then, and with save_drifts it is new in every save.
+  // end_on_change: the End key is struck so many frames after the sheet was first changed.
+  bool line_sheet = false, save_keeps = false, save_drifts = false;
+  std::uint64_t end_on_change = 0;
+  std::vector<std::uint32_t> save_rests;
+  std::wstring save_file;
   // The menus by family (the thirty-fifth round), with wide_leads; with prompt and offer besides, no talk is
   // offered while one is open (the offer's kind reads all ones and nothing is on screen). families: triples
   // (family, from, to; seconds of the world): 1 an NPC's own menu, 2 a page of it, 3 a shop, 4 the main menu, 5 the
@@ -240,11 +255,14 @@ struct Options {
   std::vector<std::uint32_t> near_off;
   // near_rig: two seconds of the world (package 64): everybody stands still and has a rig behind the actor's spare word,
   // its joints in the body's own axes and a mark over its head in the world. Between the two seconds the player sits;
-  // the first character near sits all the time.
+  // the first character near sits all the time. The third is of a kind that can speak.
   std::vector<std::uint32_t> near_rig;
   // summons_apart (with voice and summon_span): the near list leaves out whoever is summoned, as the game's own does
   // (rounds 30 to 32).
   bool summons_apart = false;
+  // near_apart: the near list never has this one of the characters (from 1; 0: nobody), as the game's own never had the
+  // great foe of the open field (round 53). With sets, so that the character is found by its handle.
+  std::uint32_t near_apart = 0;
   // sets: the roster keeps its characters in sets, as the game's own does (round 49), and a handle says where its body
   // stands: 1, all in the slots of one place's set; 2, all in the open field, by the pairs. The seventh character near
   // stands on the set of the summoned instead. The near list leaves that one out, and the first character near once it
@@ -495,6 +513,7 @@ void status_open(const std::wstring& file);
 void status(const char* fmt, ...);
 void status_raw(const char* text, std::size_t size);  // a line already formatted, newline included
 void status_flush();
+bool sheet_changed();  // --line-sheet: the lines' sheet differs from what it was made as, at the frame before
 
 // --- The task hub ---------------------------------------------------------------------------------------------------------
 inline constexpr std::uint32_t kBaseGroups = 10;

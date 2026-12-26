@@ -64,15 +64,18 @@ bool in_its_place(const Paths& p, const GameSpec& game) {
   return false;
 }
 
-void write_text(const fs::path& file, const std::string& text) {
+bool write_text(const fs::path& file, const std::string& text) {
   std::error_code ec;
   fs::create_directories(file.parent_path(), ec);
   const fs::path tmp = file.wstring() + L".tmp";
   {
     std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
     out << text;
+    out.close();
+    if (!out) return false;
   }
   fs::rename(tmp, file, ec);
+  return !ec;
 }
 
 LauncherConfig load_config(const Paths& p) {
@@ -83,7 +86,9 @@ LauncherConfig load_config(const Paths& p) {
   return r.config;
 }
 
-void save_config(const Paths& p, const LauncherConfig& c) { write_text(p.config / "launcher.toml", config_text(c)); }
+bool save_config(const Paths& p, const LauncherConfig& c) {
+  return write_text(p.config / "launcher.toml", config_text(c));
+}
 
 std::string game_exe_name(const std::optional<std::string>& game_option, const LauncherConfig& cfg,
                           const GameSpec& game) {

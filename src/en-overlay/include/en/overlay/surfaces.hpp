@@ -40,6 +40,7 @@ namespace en::overlay::surfaces {
 inline constexpr std::uint32_t kNameGold = rgba(0xC8, 0xB2, 0x7A, 0xFF);
 inline constexpr std::uint32_t kTextInk = rgba(0xE8, 0xE2, 0xD0, 0xFF);
 inline constexpr std::uint32_t kShadow = rgba(0x00, 0x00, 0x00, 0xB3);      // #000 at 0.7
+inline constexpr std::uint32_t kSoftEdge = rgba(0x00, 0x00, 0x00, 0xCC);    // #000 at 0.8: the soft edge (D491)
 inline constexpr std::uint32_t kBoxGround = rgba(0x00, 0x00, 0x00, 0xB3);   // #000 at 0.70
 inline constexpr std::uint32_t kBoxEdge = rgba(0xC8, 0xB2, 0x7A, 0x80);     // #C8B27A at 0.5
 inline constexpr std::uint32_t kPlayerLine = rgba(0xA8, 0xA3, 0x98, 0xFF);  // the Tarnished's lines, in italic
@@ -243,11 +244,22 @@ struct Face {
   float ascent = 0;
   float descent = 0;
   std::span<const GraceUiGlyph> glyphs;  // sorted by code point
+  // The same glyphs' soft dark edge (GraceUI's D491, ABI 1.25; for the words over people's heads: the owner,
+  // 2026-12-26), in the same atlas with the same advances and pens. Empty where GraceUI has none for this face.
+  std::span<const GraceUiGlyph> edges;
+  // The pairs of characters whose ink would touch by their advances alone, with the room each needs, and the glyph a
+  // font has for both (fi, fl); by GraceUI's measure (D493, ABI 1.26), sorted by first, then second. None with an older one.
+  std::span<const GraceUiPair> pairs;
 
   [[nodiscard]] static Face of(const GraceUiGlyphTable& table) noexcept;
+  // This face with `edge`'s glyphs as its edges, if they are of its size, atlas and generation.
+  [[nodiscard]] Face edged(const GraceUiGlyphTable& edge) const noexcept;
+  // What the edges are drawn with: this face, its glyphs the edges.
+  [[nodiscard]] Face edge() const noexcept;
   [[nodiscard]] bool usable() const noexcept { return !glyphs.empty() && pixel_height > 0; }
   // The glyph for a code point; a missing one is U+FFFD's, else '?''s, else null (nothing drawn, no advance).
   [[nodiscard]] const GraceUiGlyph* find(char32_t cp) const noexcept;
+  [[nodiscard]] const GraceUiPair* pair(char32_t first, char32_t second) const noexcept;  // null for the most
 };
 
 // The surfaces' faces, by role: the text's (the page, the history and the input) and the ui's (the box's header, the
@@ -324,7 +336,8 @@ inline constexpr float kLargeFacePx = 52.0f;  // Floating Text's at 200 % (float
 // notice whose text is not UTF-8, which a cut inside a character would leave (Grace's ABI review, point 4).
 [[nodiscard]] std::size_t utf8_fit(std::string_view utf8, std::size_t max) noexcept;
 
-// The width of `text` in `face` at `px` pixels, with `tracking` em added to each glyph's advance.
+// The width of `text` in `face` at `px` pixels, with `tracking` em added to each glyph's advance, and the room between
+// two characters that would touch without it (Face::pairs).
 [[nodiscard]] float measure(const Face& face, float px, std::u32string_view text, float tracking = 0) noexcept;
 // `text` broken into at most `max_lines` lines of at most `width`, at spaces; a word wider than a line is cut where it
 // must be. What does not fit the last line is cut, ending in "…".

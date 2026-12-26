@@ -960,7 +960,7 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     if (o == nullptr) return;  // headless: nothing can be drawn this session (ARCH §10.3)
     if (options.surfaces) {
       const en::overlay::SurfacesReport& sr = r.surfaces;
-      log(Line("surfaces").word("state", sr.state).num("faces", sr.faces).num("face_status", sr.face_status)
+      log(Line("surfaces").word("state", sr.state).num("faces", sr.faces).num("edges", sr.edges).num("face_status", sr.face_status)
               .flag("fonts", sr.files != 0).flag("italic", sr.italic).word("talk", sr.talk)
               .word("chord", sr.chord).flag("wake", sr.wake),
           std::string_view(sr.state) == "ready" ? LogLevel::Info : LogLevel::Warn);
@@ -1399,7 +1399,7 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
     if (en::overlay::Surfaces* sf = o.surfaces()) {
       // ... and once nothing stands over a head any more, how many frames drew it and in how many it moved.
       if (const auto run = sf->take_floating_run()) {
-        log(Line("floating_run").num("frames", run->frames).num("moved", run->moved).num("spent_us", run->spent_us)
+        log(Line("floating_run").num("frames", run->frames).num("moved", run->moved).num("on_head", run->on_head).num("spent_us", run->spent_us)
                 .num("mean_us", run->mean_us).num("gap_us", run->gap_us));
       }
     }

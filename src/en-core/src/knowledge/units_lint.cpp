@@ -11,6 +11,7 @@
 #include "en/core/speech_lint.hpp"  // lint_words
 #include "en/prompt/messages.hpp"
 #include "../content/wording.hpp"  // proper_words
+#include "word_forms.hpp"          // same_word
 
 namespace en::core {
 
@@ -554,6 +555,41 @@ struct UnitLint {
     }
   }
 
+  // KN20: a line's looks are what one sees or hears, never a name nor what another entry is found by: the talk that names
+  // the one would bring the other. The second is a warning, for the entry that took the word may be the later one; what
+  // a player's own entry is found by is theirs to choose.
+  void looks() {
+    struct Word {
+      std::string word;
+      const LoreEntry* of = nullptr;
+    };
+    std::vector<Word> topics;  // each search word that is one word alone, with its entry
+    for (const LoreEntry& e : k.knowledge_files().entries) {
+      const auto take = [&](const std::vector<std::string>& phrases) {
+        for (const std::string& t : phrases) {
+          if (std::vector<std::string> w = topic_words(t); w.size() == 1) topics.push_back({std::move(w.front()), &e});
+        }
+      };
+      if (!e.shipped) continue;
+      take(e.topics);
+      for (const KnPart& p : e.parts) take(p.topics);
+    }
+    for (const LoreEntry& e : k.knowledge_files().entries) {
+      for (const KnPart& p : e.parts) {
+        for (std::size_t i = 0; i < p.looks.size(); ++i) {
+          const std::string& w = p.looks[i];
+          const std::string at = p.at + ".looks[" + std::to_string(i) + "]: ";
+          if (k.spelling().is_name(w)) add("KN20", LintLevel::Error, e.file, p.line, at + "is one of the names of aliases.toml");
+          const auto other = std::find_if(topics.begin(), topics.end(), [&](const Word& t) {
+            return t.of != &e && same_word(t.word, w);
+          });
+          if (other == topics.end()) continue;
+          add("KN20", LintLevel::Warn, e.file, p.line, at + "is a search word of " + other->of->id);
+        }
+      }
+    }
+  }
+
   void run() {
     for (const LintState& s : states) views.push_back(k.derive(s.state));
     // KN1: what the build accepted and says so: a tie to a persona the player turned off (a report), a file or an
@@ -566,6 +602,7 @@ struct UnitLint {
       if (options.npcs.empty() || std::find(options.npcs.begin(), options.npcs.end(), n.npc) != options.npcs.end()) npc(n);
     }
     unheld();
+    looks();
     // KN9: profiles with no knowledge file.
     for (std::size_t s = 0; s < k.subjects(); ++s) {
       const std::string id(k.subject_id(s));

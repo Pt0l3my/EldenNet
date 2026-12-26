@@ -13,6 +13,7 @@ namespace {
 
 using surfaces::faded;
 using surfaces::kNameGold;
+using surfaces::kSoftEdge;
 using surfaces::kShadow;
 using surfaces::kTextInk;
 using surfaces::measure;
@@ -59,6 +60,12 @@ Stature tall_of(const std::vector<Tall>& all, proto::ChrHandle body) noexcept {
   return it == all.end() ? Stature{} : it->is;
 }
 
+float lift_over_joint(const Style& s) noexcept { return kOverJointM + s.height_m; }
+
+Hung hung(const proto::Head& h, const Style& s, Stature of) noexcept {
+  return h.joint_known ? Hung{h.joint, lift_over_joint(s)} : Hung{h.pos, lift(s, of)};
+}
+
 std::vector<std::u32string> even_lines(std::u32string_view text, std::size_t chars, std::size_t lines) {
   std::vector<std::u32string> rows = barks::wrap_chars(text, chars, lines);
   if (rows.size() < 2 || !whole(rows, text)) return rows;
@@ -100,26 +107,36 @@ bool Writer::add(Sheet& sheet, const Faces& f, const Item& item, const std::vect
   }
   width = std::ceil(width);
   const float height = std::ceil((name.empty() ? 0.0f : lh(name_px)) + static_cast<float>(n) * lh(px));
-  // The shadow and a glyph's overhang lie outside the text's own rectangle: painted with room, then moved back.
-  const float room = std::ceil(px / 4.0f);
+  // The edge or the shadow, and a glyph's overhang, lie outside the text's own rectangle: painted with room, then moved
+  // back. A soft edge reaches 0.16 of the text's height out, and an eighth more at the most (D491).
+  const float room = std::ceil(px * 0.29f);
   painter_.reset(width + 2.0f * room, height + 2.0f * room, 0, 0.0f, 0.0f);
   const float drop = std::max(1.0f, std::round(px * 0.06f));
   const float halo = std::max(1.0f, std::round(px * 0.03f));
-  float y = room;
-  const auto centred = [&](const surfaces::Face& with, float size, float w, std::u32string_view t, std::uint32_t ink,
-                           float tracking) {
+  // The whole block's edges come first, or one line's would darken the letters of the line above it. A face with no edges
+  // (an older GraceUI, or no room in its atlas) has a drop shadow, and a fainter one the other way: the text is read
+  // over a bright sky and over snow.
+  const auto line = [&](bool ink, const surfaces::Face& with, float size, float w, std::u32string_view t, float y,
+                        std::uint32_t colour, float tracking) {
     const float x = room + std::floor((width - w) / 2.0f);
-    // A drop shadow, and a fainter one the other way: the text is read over a bright sky and over snow.
-    painter_.text(with, size, x + drop, y + drop, t, kShadow, tracking);
-    painter_.text(with, size, x - halo, y - halo, t, faded(kShadow, 0.6f), tracking);
-    painter_.text(with, size, x, y, t, ink, tracking);
-    y += lh(size);
+    if (ink) {
+      painter_.text(with, size, x, y, t, colour, tracking);
+    } else if (const surfaces::Face edge = with.edge(); edge.usable()) {
+      painter_.text(edge, size, x, y, t, kSoftEdge, tracking);
+    } else {
+      painter_.text(with, size, x + drop, y + drop, t, kShadow, tracking);
+      painter_.text(with, size, x - halo, y - halo, t, faded(kShadow, 0.6f), tracking);
+    }
   };
-  if (!name.empty()) {
-    centred(name_face, name_px, measure(name_face, name_px, name, surfaces::kNameTracking), name, kNameGold,
-            surfaces::kNameTracking);
+  for (const bool ink : {false, true}) {
+    float y = room;
+    if (!name.empty()) {
+      line(ink, name_face, name_px, measure(name_face, name_px, name, surfaces::kNameTracking), name, y, kNameGold,
+           surfaces::kNameTracking);
+      y += lh(name_px);
+    }
+    for (std::size_t i = 0; i < n; ++i, y += lh(px)) line(ink, face, px, widths[i], rows[i], y, kTextInk, 0.0f);
   }
-  for (std::size_t i = 0; i < n; ++i) centred(face, px, widths[i], rows[i], kTextInk, 0.0f);
 
   const std::vector<GraceUiDrawVert>& v = painter_.vertices();
   const std::vector<std::uint16_t>& idx = painter_.indices();
@@ -171,6 +188,7 @@ Drawn Follower::take_counts() noexcept {
   Drawn out;
   out.frames = frames_.exchange(0, std::memory_order_relaxed);
   out.moved = moved_.exchange(0, std::memory_order_relaxed);
+  out.on_head = on_head_.exchange(0, std::memory_order_relaxed);
   out.spent_us = spent_us_.exchange(0, std::memory_order_relaxed);
   const std::uint64_t all = spent_all_us_.exchange(0, std::memory_order_relaxed);
   if (out.frames != 0) out.mean_us = static_cast<std::uint32_t>(all / out.frames);
@@ -232,12 +250,22 @@ bool Follower::frame(std::uint64_t now_us, GraceUiDrawList& list) noexcept {
     places[i].id = it.id;
     if (!camera) continue;
     if (const proto::Head* h = barks::head_of(*feed, it.body); h != nullptr && h->present) {
-      places[i].pos = h->pos;
-      places[i].known = true;
+      Place& at = places[i];
+      at.pos = h->pos;
+      at.known = true;
+      if (h->joint_known) {
+        const float follow = at.joint_known ? 1.0f - std::exp(-dt_ms / kHeadTauMs) : 1.0f;
+        for (std::size_t k = 0; k < 3; ++k) at.joint[k] += (h->joint[k] - h->pos[k] - at.joint[k]) * follow;
+        at.joint_at = now_us;
+        at.joint_known = true;
+      } else if (at.joint_known && now_us > at.joint_at + kJointKeptUs) {
+        at.joint_known = false;
+        at.joint = {};
+      }
     }
   }
   places_ = places;
-  bool moved = false;
+  bool moved = false, on_head = false;
   if (camera && now_us <= s->at_us + kStaleUs && s->width > 0.0f && s->height > 0.0f) {
     const Display d{s->width, s->height, s->scale};
     const float edge_x = std::floor(kEdge * d.width);
@@ -260,7 +288,9 @@ bool Follower::frame(std::uint64_t now_us, GraceUiDrawList& list) noexcept {
       const auto seen = [&](const proto::RenderFeed& f) {
         const proto::Head* h = barks::head_of(f, it.body);
         const std::array<float, 3>& pos = h != nullptr && h->present ? h->pos : at.pos;
-        return barks::project(f, {pos[0], pos[1] + it.lift_m, pos[2]}, d.width / d.height);
+        const float up = at.joint_known ? it.lift_joint_m : it.lift_m;
+        return barks::project(f, {pos[0] + at.joint[0], pos[1] + at.joint[1] + up, pos[2] + at.joint[2]},
+                              d.width / d.height);
       };
       barks::Projection pr = seen(*feed);
       if (when.from != when.to) {
@@ -300,6 +330,7 @@ bool Follower::frame(std::uint64_t now_us, GraceUiDrawList& list) noexcept {
       at.push = at.placed ? at.push + (push - at.push) * ease : push;
       y1 = std::max(edge_y + height, y1 - at.push);
       const float top = y1 - height;
+      on_head = on_head || at.joint_known;
       moved = moved || (at.placed && (std::abs(at.x - p[0]) > 0.05f || std::abs(at.y - y1) > 0.05f));
       at.placed = true;
       at.x = p[0];
@@ -326,6 +357,7 @@ bool Follower::frame(std::uint64_t now_us, GraceUiDrawList& list) noexcept {
   if (out_.indices == 0) return false;
   frames_.fetch_add(1, std::memory_order_relaxed);
   if (moved) moved_.fetch_add(1, std::memory_order_relaxed);
+  if (on_head) on_head_.fetch_add(1, std::memory_order_relaxed);
   command_ = GraceUiDrawCommand{};
   command_.clip_x1 = s->width;
   command_.clip_y1 = s->height;
@@ -378,7 +410,8 @@ void PagePlace::update(const proto::PageView* page, const barks::Camera& camera,
     } else if (const proto::Head* h = barks::head_of(*camera.feed, page->body); h == nullptr) {
       unread = true;
     } else if (h->present) {
-      const barks::Projection pr = barks::in_sight(*camera.feed, h->pos, lift(style, of), d.width / d.height);
+      const Hung at = hung(*h, style, of);
+      const barks::Projection pr = barks::in_sight(*camera.feed, at.from, at.lift_m, d.width / d.height);
       sees = pr.on_screen && pr.dist_m <= (over_ ? kPageFarM : kPageNearM);
     }
   }

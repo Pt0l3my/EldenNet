@@ -11,7 +11,7 @@ audience = ["kind:sorcery", "kind:learned~rumour", "kind:folk~rumour"]
 subjects = ["region:raya_lucaria", "npc:sellen"]
 when    = ["true"]
 spoiler = 0
-topics  = ["sorcery", "sorcerer", "glintstone"]
+topics  = ["sorcery", "sorcerer", "glintstone", "blue crystal", "glowing crystal"]
 see     = ["lore.places.liurnia.lake_country"]
 src     = ["lore-note:powers.sorcery.glintstone"]
 lexicon = ["Academy", "Raya", "Lucaria"]
@@ -23,7 +23,7 @@ text    = "Sorcery is the study of glintstone, a blue stone said to come from th
   [[entry.part]]
   id      = "incantations"
   audience = ["kind:sorcery", "kind:faithful", "kind:learned"]
-  topics  = ["incantation", "sacred seal", "miracle", "staff"]
+  topics  = ["incantation", "sacred seal", "miracle", "staff", "find a staff", "need a staff", "get a staff", "buy a staff"]
   text    = "Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff."
 
   # B50: how the art is held to have begun; what the old masters found in it is `first_masters`.

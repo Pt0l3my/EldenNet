@@ -281,6 +281,26 @@ TEST_CASE("what the page says of GitHub's list, for the version that runs") {
             .detail.empty());
 }
 
+TEST_CASE("the launcher's own look: once a day at most, and what it found is said until it is had") {
+  CHECK(update::day_of("20261226-131500") == "2026-12-26");
+  CHECK(update::day_of("2026").empty());
+  CHECK(update::day_of("pigeons-131500").empty());
+  CHECK(update::look_is_due(true, "", "2026-12-26"));
+  CHECK(update::look_is_due(true, "2026-12-25", "2026-12-26"));
+  CHECK_FALSE(update::look_is_due(true, "2026-12-26", "2026-12-26"));
+  CHECK_FALSE(update::look_is_due(false, "2026-12-25", "2026-12-26"));  // the tick taken away
+  CHECK_FALSE(update::look_is_due(true, "", ""));                       // no day to write down
+  CHECK(update::look_is_due(true, "2027-01-01", "2026-12-26"));         // a clock put back: once more, then not again that day
+
+  const update::Found f = update::seen("0.1.0-prealpha.15", "0.1.0-prealpha.14", "2026-12-26");
+  CHECK(f.title == "New: 0.1.0-prealpha.15");
+  CHECK(f.detail == "EldenNet found it on 26 December 2026.");
+  CHECK(f.page == update::kPage);
+  CHECK(update::seen("0.1.0-prealpha.15", "0.1.0-prealpha.14", "").detail.empty());
+  CHECK(update::seen("0.1.0-prealpha.15", "0.1.0-prealpha.15", "2026-12-26").title.empty());  // had since
+  CHECK(update::seen("", "0.1.0-prealpha.15", "2026-12-26").title.empty());
+}
+
 TEST_CASE("the new program's word for the window it starts") {
   const TempDir dir;
   CHECK_FALSE(update::told(dir.path()).has_value());

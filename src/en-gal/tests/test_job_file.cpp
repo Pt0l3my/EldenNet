@@ -17,6 +17,7 @@ using namespace en::gal::job;
 namespace {
 
 constexpr ReadOptions kWord{true};
+constexpr ReadOptions kBothWords{true, true};  // for the trials' jobs (O268)
 
 constexpr std::string_view kSmall =
     "schema = 1\n"
@@ -113,26 +114,55 @@ TEST_CASE("job file: package 50's four jobs, each with its marks, its watches an
   check_limits(*settings, true);
 }
 
-TEST_CASE("job file: package 64's two jobs look for the points that move with a body, beside a tape") {
+TEST_CASE("job file: package 64's two jobs, and 67's, look for the points that move with a body, beside a tape") {
   std::uint32_t seen = 0;
+  // The steps of a job that ask whether a body's points were followed.
+  const auto asks = [](const JobFile& j, Expect what) {
+    return std::ranges::count_if(j.steps, [&](const Step& s) {
+      return std::ranges::any_of(s.expect, [&](const Ask& a) { return a.what == what; });
+    });
+  };
   for (const auto& [name, text] : kAllJobs) {
-    const auto job = read_job(text, kWord);
+    const auto job = read_job(text, kBothWords);
     REQUIRE(job);
-    const bool points = name == "p64-head" || name == "p64-hold";
-    CHECK(job->points == points);
-    if (!points) continue;
+    const bool points = name == "p64-head" || name == "p64-hold", again = name == "p64-head-v2";
+    CHECK(job->points == (points || again));
+    CHECK(asks(*job, Expect::Player) == (again ? 7 : 0));
+    CHECK(asks(*job, Expect::Talker) == (again ? 3 : 0));
+    if (!points && !again) continue;
     ++seen;
     CHECK(job->bodies);
     CHECK_FALSE(job->needs_word());
-    CHECK(job->watches == std::vector<Watch>{{Object::Near, 0, 0x1000}, {Object::NearParts, 0, 0x400, false, 13}});
-    CHECK(job->marks() == (name == "p64-head" ? 8 : 3));
+    std::vector<Watch> watches{{Object::Near, 0, 0x1000}, {Object::NearParts, 0, 0x400, false, 13}};
+    if (again) watches.push_back({Object::Parts, 0, 0x400, true});
+    CHECK(job->watches == watches);
+    CHECK(job->marks() == (name == "p64-hold" ? 3 : 8));
     check_limits(*job, false);
   }
-  CHECK(seen == 2);
+  CHECK(seen == 3);
   // Without a watch there is no tape, and nothing says that a step was looked at.
   std::string alone(kP50Tables);
   alone.replace(alone.find("[seek]\n"), 7, "[seek]\npoints = true\n");
   CHECK(refusal(alone).find("seek.points: needs a [[watch]]") != std::string::npos);
+}
+
+TEST_CASE("job file: package 65's three jobs copy those near with their parts, and prove the talk's words") {
+  std::uint32_t seen = 0;
+  for (const auto& [name, text] : kAllJobs) {
+    const auto job = read_job(text, kBothWords);
+    REQUIRE(job);
+    const bool turns = name.starts_with("p65-");
+    CHECK(job->talk_words == turns);
+    if (!turns) continue;
+    ++seen;
+    CHECK_FALSE(job->needs_word());
+    CHECK_FALSE(job->writes());
+    CHECK(job->watches ==
+          std::vector<Watch>{{Object::Near, 0, 0x1000}, {Object::NearParts, 0, 0x400, true}, {Object::TalkRecord, 0, 0x800}});
+    CHECK(job->marks() == (name == "p65-miriel" ? 6 : 4));
+    check_limits(*job, false);
+  }
+  CHECK(seen == 3);
 }
 
 TEST_CASE("job file: package 51's three jobs: which field each step waits for, and what needs the owner's word") {
@@ -209,6 +239,46 @@ TEST_CASE("job file: the sheet and the save data need the owner's word") {
   }
 }
 
+TEST_CASE("job file: the trials' steps need a word of their own, and each its kind of step (O268)") {
+  constexpr ReadOptions kWrite{false, true};
+  const auto job = [](std::string_view steps) {
+    return std::string(kSmall).substr(0, kSmall.find("[[step]]")) +
+           "[[step]]\ndo = \"Go\"\ndetail = \"x\"\nbutton = \"Here\"\nsave = \"first\"\n" + std::string(steps);
+  };
+  const auto press = [](std::string_view more) {
+    return "[[step]]\ndo = \"Do\"\ndetail = \"x\"\nbutton = \"Done\"\n" + std::string(more);
+  };
+  const std::string all = job("[[step]]\nwait = 10\ntitle = \"Look\"\ntrial = \"look\"\n" + press("save = \"again\"\n") +
+                              press("trial = \"row\"\nsave = \"changed\"\n") + press("save = \"back\"\n") +
+                              press("trial = \"learn\"\n") + press("trial = \"text\"\n") + press("trial = \"both\"\n"));
+  const auto r = read_job(all, kWrite);
+  CHECK_MESSAGE(r, refusal(all, kWrite));
+  REQUIRE(r);
+  CHECK(r->writes());
+  CHECK(r->steps[1].trial == Trial::Look);
+  CHECK(r->steps[3].trial == Trial::Row);
+  CHECK(r->steps[3].save == SaveLook::Changed);
+  CHECK(refusal(all, kWord).find("trial: needs the owner's word: the start file does not carry --allow-write") !=
+        std::string::npos);
+  CHECK_FALSE(read_job(kSmall)->writes());
+  const auto says = [&](const std::string& text, std::string_view what) {
+    const std::string said = refusal(text, kWrite);
+    CAPTURE(said);
+    CHECK(said.find(what) != std::string::npos);
+    CHECK(said.find(" | ") == std::string::npos);  // that one problem alone
+  };
+  says(job("[[step]]\nwait = 11\ntitle = \"Look\"\ntrial = \"look\"\n"), "look is only for a wait of at most 10 seconds");
+  says(job(press("trial = \"look\"\n")), "look is only for a wait of at most 10 seconds");
+  says(job("[[step]]\nwait = 9\ntitle = \"Learn\"\ntrial = \"learn\"\n"), "is only for a step of the tester's, but for look");
+  says(job(press("trial = \"voice\"\n")), "needs an earlier step that learns the talk");
+  says(job(press("trial = \"row\"\n")), "row and the save \"changed\" go together");
+  says(job(press("save = \"changed\"\n")), "row and the save \"changed\" go together");
+  says(job(press("save = \"first\"\n")), "has a first one already");
+  says(job(press("trial = \"0x1234\"\n")), "must be look, row, learn, text, voice or both");
+  says(with("button = \"Here\"\n", "button = \"Here\"\nsave = \"back\"\n"), "needs an earlier step with the first one");
+  says(with("button = \"Here\"\n", "button = \"Here\"\ntrial = \"learn\"\n"), "is only for a step after the first press");
+}
+
 TEST_CASE("job file: each rule has a file that breaks it, refused with its line and the rule") {
   struct Broken {
     const char *from, *to, *problem;
@@ -282,6 +352,7 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\nfields = [\"hud.0x78\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
       {"[[watch]]", "[seek]\nbodies = true\n[[watch]]", "seek.bodies: needs fields"},
       {"[[watch]]", "[seek]\npoints = 1\n[[watch]]", "seek.points"},
+      {"[[watch]]", "[seek]\ntalk_words = 1\n[[watch]]", "seek.talk_words"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.name\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
       {"[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
       {"[[watch]]", "[seek]\nfields = [\"item_id.id[2]\"]\n[[watch]]", "seek.fields[0]: needs the owner's word"},
@@ -339,16 +410,45 @@ TEST_CASE("job file: the items' tables by kind and the sheet's list of goods, by
   REQUIRE(fewer.has_value());
   CHECK(std::ranges::any_of(fewer->steps, [](const Step& s) { return s.expect == std::vector<Ask>{{Expect::Fewer, 0}}; }));
   CHECK(refusal(with("[\"looks\", \"changed:1\"]", "[\"fewer\"]")).find("[seek.items] gives none") != std::string::npos);
+  // A question about a body's points, in a job that looks for none.
+  CHECK(refusal(with("[\"looks\", \"changed:1\"]", "[\"points:talker\"]")).find("seek.points is not set") != std::string::npos);
 }
 
 TEST_CASE("job file: every file in the repository is one the program takes") {
   CHECK(std::size(kAllJobs) >= 17);
   for (const JobText& job : kAllJobs) {
     CAPTURE(job.name);
-    const auto r = read_job(job.text, kWord);
-    CHECK_MESSAGE(r, refusal(std::string(job.text), kWord));
+    const auto r = read_job(job.text, kBothWords);
+    CHECK_MESSAGE(r, refusal(std::string(job.text), kBothWords));
     if (r) CHECK(r->id == job.name);
   }
+}
+
+TEST_CASE("job file: the trials' three jobs, and no other, need the word for a change; the compare comes before the talk") {
+  std::vector<std::string> trials;
+  for (const JobText& job : kAllJobs) {
+    CAPTURE(job.name);
+    const bool writes = read_job(job.text, kBothWords)->writes();
+    CHECK(read_job(job.text, kWord).has_value() != writes);
+    if (writes) trials.emplace_back(job.name);
+  }
+  std::ranges::sort(trials);
+  CHECK(trials == std::vector<std::string>{"p66-look", "p66-save", "p66-talk"});
+  const auto of = [&](std::string_view name) {
+    std::vector<Trial> out;
+    for (const JobText& job : kAllJobs) {
+      if (job.name != name) continue;
+      const auto read = read_job(job.text, kBothWords);
+      REQUIRE(read);
+      for (const Step& s : read->steps) {
+        if (s.trial != Trial::None) out.push_back(s.trial);
+      }
+    }
+    return out;
+  };
+  CHECK(of("p66-look") == std::vector{Trial::Look, Trial::Look});
+  CHECK(of("p66-save") == std::vector{Trial::Row});
+  CHECK(of("p66-talk") == std::vector{Trial::Learn, Trial::Text, Trial::Voice, Trial::Both, Trial::Learn});
 }
 
 TEST_CASE("job file: event flags of its own, by ranges") {

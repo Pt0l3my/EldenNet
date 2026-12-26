@@ -6,8 +6,10 @@
 #include <shellapi.h>
 
 #include <algorithm>
+#include <atomic>
 #include <fstream>
 #include <system_error>
+#include <thread>
 
 #include "en/launcher/appid.hpp"
 #include "en/launcher/backup.hpp"
@@ -260,9 +262,9 @@ void check_read_reports(const fs::path& folder) {
 
 // The file read, held to the hash its package gave and to the reader's rules. A refusal is told on the console, a line
 // a problem, and in the log; nothing is started.
-std::optional<CheckedJob> load_job(const std::string& file, const std::string& want, bool allow_sheet) {
+std::optional<CheckedJob> load_job(const std::string& file, const std::string& want, const Options& o) {
   const auto text = read_text(path_from_utf8(file), gal::job::kMaxFileBytes);
-  auto checked = text ? check_job(*text, want, allow_sheet)
+  auto checked = text ? check_job(*text, want, gal::job::ReadOptions{o.allow_sheet, o.allow_write})
                       : proto::Expected<CheckedJob, std::string>(proto::Unexpected{
                             std::string("the job file cannot be read, or is larger than a job file may be")});
   if (checked) {
@@ -500,6 +502,7 @@ Run run_once(Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe,
         job.id = c.job->job.id;
         job.again = c.job_run->again;
         job.sheet = c.o.allow_sheet;
+        job.write = c.o.allow_write;
         job.sum = w::job_sum(c.job->text);
         job.sha256 = c.job->sha256_bytes;
         w::set_job(wb->block(), job);
@@ -602,6 +605,7 @@ Run run_once(Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe,
   if (c.job) {
     plan.job = &c.job->job;
     plan.answers_file = read_folder(c) / widen(kAnswersFile);
+    if (c.o.allow_write) plan.compare_saves = c.p.saves;
   }
   if (c.steps) {
     plan.steps = &c.steps->file;
@@ -719,7 +723,7 @@ std::optional<ErrorCode> steam_started(const std::string& game_exe) {
 
 int do_start(Ctx& c) {
   if (c.o.read_job) {
-    c.job = load_job(*c.o.read_job, c.o.read_job_sha256, c.o.allow_sheet);
+    c.job = load_job(*c.o.read_job, c.o.read_job_sha256, c.o);
     if (!c.job) return kExitUsage;
   }
   if (c.o.steps) {
@@ -1157,7 +1161,7 @@ void put_right(Ctx& c) {
 
 class Updating {
  public:
-  Updating(const Ctx& c, HomeWindow& w, fs::path home)
+  Updating(Ctx& c, HomeWindow& w, fs::path home)
       : c_(c), w_(w), home_(std::move(home)), put_right_(c.put_right) {}
 
   // What the last update came to, told once, and what it left cleared away: its program may still be on its way out.
@@ -1185,23 +1189,67 @@ class Updating {
              home::Tone::Good);
   }
 
+  // The window has opened: what an earlier look found is said again, and today's look begins where none has been yet and
+  // the player lets the launcher look by itself. The day is written down before anybody is asked: where it can't be kept,
+  // nobody is, or every window would ask.
+  void opened() {
+    const update::Found known = update::seen(c_.cfg.newest_seen, EN_LAUNCHER_VERSION, c_.cfg.looked_on);
+    if (!known.title.empty()) {
+      page_ = known.page;
+      w_.change([&](home::Look& l) {
+        show(l, known);
+        say_newer(l, c_.cfg.newest_seen);
+      });
+    }
+    if (update::look_is_due(c_.cfg.look_daily, c_.cfg.looked_on, update::day_of(local_stamp())) && note_day()) ask(true);
+  }
+
+  // The page's button. It counts as the day's look too.
   void look_now() {
-    w_.change([](home::Look& l) { l.updates.looking = true; });
-    const std::uint64_t t0 = mono_ms();
-    const Answer a = ask_releases(c_.o.releases_port);
-    list_ = a.status == 200 ? update::read_releases(a.body) : std::nullopt;
-    const update::Found f = update::text(list_, EN_LAUNCHER_VERSION, a.status);
-    const update::Release* const r = list_ ? update::newest(*list_) : nullptr;
-    say("releases status=%lu listed=%d newest=%s ms=%llu", a.status, list_ ? static_cast<int>(list_->size()) : -1,
-        r != nullptr ? r->version.c_str() : "none", static_cast<unsigned long long>(mono_ms() - t0));
-    page_ = f.page;
+    if (asking_) return;
+    (void)note_day();
+    ask(false);
+  }
+  [[nodiscard]] bool asking() const { return asking_ != nullptr; }
+
+  // The answer, once it is there.
+  void answered() {
+    if (!asking_ || !asking_->there.load(std::memory_order_acquire)) return;
+    const std::shared_ptr<Asking> was = std::exchange(asking_, nullptr);
+    const Answer& a = was->answer;
+    auto list = a.status == 200 ? update::read_releases(a.body) : std::nullopt;
+    const update::Release* const r = list ? update::newest(*list) : nullptr;
+    say("releases by=%s status=%lu listed=%d newest=%s ms=%llu", was->daily ? "day" : "player", a.status,
+        list ? static_cast<int>(list->size()) : -1, r != nullptr ? r->version.c_str() : "none",
+        static_cast<unsigned long long>(was->ms));
+    const update::Found f = update::text(list, EN_LAUNCHER_VERSION, a.status);
+    const bool newer = r != nullptr && compare_versions(r->version, EN_LAUNCHER_VERSION).value_or(0) > 0;
+    std::string gone;  // said of a version that isn't the newest any more
+    if (list) {
+      list_ = std::move(list);
+      const std::string seen = newer ? r->version : std::string{};
+      if (seen != c_.cfg.newest_seen) {
+        gone = update::is_out(c_.cfg.newest_seen);
+        c_.cfg.newest_seen = seen;
+        (void)save_config(c_.p, c_.cfg);
+      }
+    }
+    // The launcher's own look that came to nothing says nothing: the player asked for none, and what is known stands.
+    const bool quiet = was->daily && !list_;
+    if (!quiet) page_ = f.page;
     w_.change([&](home::Look& l) {
       l.updates.looking = false;
-      l.updates.there = f.title;
-      l.updates.there_detail = f.detail;
-      l.updates.can_open = !page_.empty();
+      if (!quiet) show(l, f);
+      if (list_) l.updates.fresh = newer;
+      if (!gone.empty() && l.note == gone) l.note.clear();
+      if (newer && was->daily) say_newer(l, c_.cfg.newest_seen);
       if (given_) show_given(l);  // whether that file is one of GitHub's can be said now
     });
+  }
+
+  void daily(bool on) {
+    c_.cfg.look_daily = on;
+    say("updates daily=%d kept=%d", on ? 1 : 0, save_config(c_.p, c_.cfg) ? 1 : 0);
   }
 
   void open_page() const {
@@ -1287,6 +1335,41 @@ class Updating {
   }
 
  private:
+  // One question to GitHub, on a thread of its own, which touches nothing but this. The program may end before it does.
+  struct Asking {
+    bool daily = false;
+    Answer answer;
+    std::uint64_t ms = 0;
+    std::atomic<bool> there{false};
+  };
+  void ask(bool daily) {
+    auto a = std::make_shared<Asking>();
+    a->daily = daily;
+    asking_ = a;
+    w_.change([](home::Look& l) { l.updates.looking = true; });
+    std::thread([a = std::move(a), port = c_.o.releases_port] {
+      const std::uint64_t t0 = mono_ms();
+      a->answer = ask_releases(port);
+      a->ms = mono_ms() - t0;
+      a->there.store(true, std::memory_order_release);
+    }).detach();
+  }
+  bool note_day() {
+    c_.cfg.looked_on = update::day_of(local_stamp());
+    return save_config(c_.p, c_.cfg);
+  }
+  static void show(home::Look& l, const update::Found& f) {
+    l.updates.there = f.title;
+    l.updates.there_detail = f.detail;
+    l.updates.can_open = !f.page.empty();
+  }
+  // The mark at the page's name, and a sentence over the copies where nothing else is said there.
+  static void say_newer(home::Look& l, const std::string& version) {
+    l.updates.fresh = true;
+    if (!l.note.empty()) return;
+    l.note = update::is_out(version);
+    l.note_tone = home::Tone::Good;
+  }
   void show_given(home::Look& l) const {
     const std::vector<update::Release>* const list = list_ ? &*list_ : nullptr;
     l.updates.file = update::text(*given_, EN_LAUNCHER_VERSION, list);
@@ -1296,9 +1379,10 @@ class Updating {
                                                               : "";
   }
 
-  const Ctx& c_;
+  Ctx& c_;
   HomeWindow& w_;
   fs::path home_;  // the folder this EldenNet.exe lies in
+  std::shared_ptr<Asking> asking_;  // while GitHub is asked
   std::optional<std::vector<update::Release>> list_;
   std::string page_;
   std::optional<update::Given> given_;
@@ -1359,6 +1443,8 @@ int do_home(Ctx& c, std::string note) {
     if (carried) look.updates.grace = to_text(carried->version);
     look.steam = c.o.no_steam_check || steam_running(list_processes());
     look.at_once = c.cfg.at_once;
+    look.updates.daily = c.cfg.look_daily;
+    look.updates.looking = updates.asking();
     look.note = note;
     look.note_tone = home::Tone::Attention;
     look.at = first_choice(copies.all(), c.cfg);
@@ -1373,11 +1459,13 @@ int do_home(Ctx& c, std::string note) {
     explain_last_crash(c.p);
     updates.after_one(copies);
     if (const auto file = std::exchange(c.o.file, std::nullopt)) updates.take(path_from_utf8(*file));
+    updates.opened();
 
     bool again = false;
     while (!again) {
-      const auto asked = window.next(1000);
+      const auto asked = window.next(updates.asking() ? 100 : 1000);
       if (!window.is_open()) return kExitDone;
+      updates.answered();
       const home::Look l = window.look();
       if (!asked) {
         const bool steam = c.o.no_steam_check || steam_running(list_processes());
@@ -1404,6 +1492,7 @@ int do_home(Ctx& c, std::string note) {
           break;
         case home::Kind::Copies: copies.show(); break;
         case home::Kind::LookNow: updates.look_now(); break;
+        case home::Kind::Daily: updates.daily(l.updates.daily); break;
         case home::Kind::OpenRelease: updates.open_page(); break;
         case home::Kind::AddFile:
           if (const auto file = pick_zip(window.window())) updates.take(*file);
@@ -1562,10 +1651,10 @@ int do_watch(const Ctx& c) {
   return kExitDone;
 }
 
-// --check-job: the same reading a round's start does, and nothing else. Without --allow-sheet a job that needs the
-// owner's word is refused here as it would be there.
+// --check-job: the same reading a round's start does, and nothing else. Without --allow-sheet or --allow-write a job that
+// needs the owner's word is refused here as it would be there.
 int do_check_job(const Ctx& c) {
-  const auto job = load_job(*c.o.check_job, "", c.o.allow_sheet);
+  const auto job = load_job(*c.o.check_job, "", c.o);
   if (!job) return kExitUsage;
   console_line(job_line(*job), "EldenNet job: ");
   std::size_t n = 0;

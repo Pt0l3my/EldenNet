@@ -3407,6 +3407,8 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       }
       append(o.topics, entry.topics);
       append(o.topics, part.topics);
+      append(o.at_hand, entry.at_hand);
+      append(o.at_hand, part.at_hand);
       append(o.lexicon, entry.lexicon);
       append(o.lexicon, part.lexicon);
       append(o.lexicon, part.versions[p->version].lexicon);

@@ -11,6 +11,7 @@ subjects = ["npc:hewg", "region:weeping_peninsula"]
 when    = ["true"]
 spoiler = 0
 topics  = ["misbegotten", "beast-featured", "slaves"]
+looks   = ["winged", "furry", "scaly", "tail", "lizard", "monkey", "creature", "jumping", "savage", "claws", "mane", "hunched", "scales"]
 see     = ["lore.places.weeping_peninsula.headland"]
 src     = ["lore-note:peoples.misbegotten.servants"]
 content = "base"

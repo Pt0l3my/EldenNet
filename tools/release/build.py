@@ -181,6 +181,9 @@ def graceui_files(tree, repo=REPO):
     if old:
         raise Refused("GraceUI's folder holds web files of an earlier build, which its page never asks for: %s. Empty the "
                       "folder and build GraceUI again" % old)
+    fonts = [n for n, d in files if n.endswith(".woff2") and d[:4] == b"wOF2"]
+    if len(fonts) < 9:  # its list is made of what its build left there, so a build without them lists none (WHY 1998)
+        raise Refused("GraceUI's folder holds %d of the nine fonts of its browser view (web/assets/*.woff2)" % len(fonts))
     if b"GraceUI_Test_" in dict(files).get("GraceUI/graceui.dll", b"GraceUI_Test_"):
         raise Refused("GraceUI\\graceui.dll is missing or is a test build")
     version, commit = pin(repo)

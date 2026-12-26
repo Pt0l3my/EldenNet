@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <span>
 #include <string>
 #include <vector>
@@ -21,6 +22,10 @@
 #include "en/gal/health.hpp"
 #include "en/gal/lodestar.hpp"
 #include "en/gal/sys.hpp"
+
+namespace en::gal {
+class ErBackend;
+}
 
 namespace en::gal::lodestar {
 
@@ -1433,6 +1438,10 @@ class SmallWatch {
 // of an object goes to the file as it stands, so no text can. The save data's object and the character's sheet are not
 // entered, nor any other character's object. Read-only, through the guarded reader.
 //
+// A walk ends by its time at the latest, with what it has found by then, the nearest objects first. Round 54 had none:
+// the player's never ended (its table of addresses clogged near its cap), and everybody else waited behind it. Those
+// who can speak are walked before the others near.
+//
 // The file (lodestar-points.bin), little-endian. A head: the eight bytes "ENPTS\0\0\1", u32 schema (1), u32 the head's
 // size (16). Then records, each a u8 type and its payload:
 //   1 look     u32 ms since the first look, u8 the marks passed
@@ -1444,7 +1453,8 @@ class SmallWatch {
 //   5 pose     u8 subject, 3 f32 the feet, 4 f32 the turn (zero: not read), i32 the animation's number (-1: not read)
 //   6 moves    u8 subject, u16 n, then n of: u16 the point, 3 i16 its place in millimetres (kGone in all: no number)
 //   7 broken   u8 subject, u32 node, u32 parent, u16 word: that word leads elsewhere now
-//   8 walked   u8 subject, u32 objects, u32 refused, u8 1 whole or 0 stopped at the cap, u32 points beyond the cap
+//   8 walked   u8 subject, u32 objects, u32 refused, u8 1 whole, 0 its room for objects was full or 2 its time was up,
+//              u32 points beyond the cap
 //   9 slot     u8 slot, u8 the subject in it (0xFF: none), whenever it changes
 //  10 also     u8 subject, u16 the point, u32 node, u16 the offset / 4: the same point from the object that begins next
 //              before the one it is told of. Whose a point is, is a guess by nearness: a copy does not tell where an
@@ -1458,6 +1468,7 @@ class PointsSeek {
   static constexpr std::uint32_t kDepth = 6, kSpan = 0x1000, kMaxSpan = 0x4000, kLeastSpan = 0x40, kStepMm = 3,
                                  kStillLooks = 5, kStepObjects = 4096, kLinkChecks = 256;
   static constexpr std::uint64_t kEveryUs = 100'000;
+  static constexpr std::uint32_t kPeople = 500'000'000;  // the kinds of those who can speak begin here (rounds 41 to 54)
   static constexpr float kReach = 1.0f, kLowest = 0.25f, kHighest = 2.6f, kNearTo = 8.0f, kLeaveAt = 14.0f;
   static constexpr std::int16_t kGone = 32767;
   // A point's shape: the space it is in, and what stands beside it.
@@ -1471,7 +1482,7 @@ class PointsSeek {
   struct Near {
     std::uint64_t handle = 0, at = 0;
     std::uint32_t entity = 0, param = 0;
-    float distance = -1.0f;
+    float distance = -1.0f;  // below zero: the one at hand, whom the game offers a talk with
     bool dead = false;
   };
   static constexpr std::uint32_t kNotRead = 0xFFFF'FFFFu;
@@ -1483,7 +1494,9 @@ class PointsSeek {
     std::uint32_t motion_at = 0, pos_at = 0, turn_at = kNotRead;  // in the holder; in that part
     std::uint32_t animation_at = 0, number_at = kNotRead;         // likewise
     std::uint32_t save_slot = 0, sheet_word = 0;           // what is not entered: the save data's object, and the sheet
-    std::uint32_t walk_us = 70'000, follow_us = 40'000;    // what a look may take for each, by `clock`
+    std::uint32_t walk_us = 140'000, follow_us = 40'000;   // what a look may take for each, by `clock` (an animal's walk: the latter)
+    std::uint64_t walk_most_us = 25'000'000, near_most_us = 15'000'000;  // a walk ends after this, the player's and another's
+    std::size_t objects = kMaxObjects, objects_near = kMaxObjectsNear;   // and at this many objects met
     std::uint64_t (*clock)(void*) = nullptr;               // null: by kStepObjects a look, and every kept object
     void* clock_self = nullptr;
   };
@@ -1496,6 +1509,11 @@ class PointsSeek {
   void nearby(std::span<const Near> now_near);                  // the stepping thread's
   [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
   void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  // Whether the last step followed points of the player's body, and of somebody near who can speak; the stepping thread's.
+  struct Held {
+    bool player = false, talker = false;
+  };
+  [[nodiscard]] Held held() const noexcept;
   [[nodiscard]] PointsFound found() const;
   [[nodiscard]] std::vector<std::byte> drain();  // what the file gained since the last call; any thread, one at a time
 
@@ -1572,6 +1590,26 @@ class TablesSeek {
  private:
   struct Impl;
   std::unique_ptr<Impl> impl_;
+};
+
+// The proof of the talk's words by EldenNet's own reader (a job's `talk_words`; Engine's K934): the sheet of the talk's
+// lines and the tables of their texts by the layout's [talk_words], and then every line spoken meanwhile looked up
+// once. The words and the numbers stay in memory; WordsFound holds counts.
+class WordsProof {
+ public:
+  WordsProof();
+  // The reader's thread, a frame of the world read a moment ago and not before the first press (until then the game may
+  // still be filling its tables). `line`: the talk record's, 0 or all ones while none is spoken.
+  void look(const proto::GameThread& gt, ErBackend& backend, std::uint32_t line);
+  [[nodiscard]] WordsFound found() const;  // any thread
+
+ private:
+  static constexpr std::size_t kLines = 256, kTables = 8;
+  std::vector<std::uint32_t> lines_;
+  std::size_t at_ = 0;  // the lines asked for so far
+  bool asked_ = false, ready_ = false;
+  mutable std::mutex mutex_;  // the reader's thread only ever tries it
+  WordsFound mine_, shared_;
 };
 
 }  // namespace en::gal::lodestar

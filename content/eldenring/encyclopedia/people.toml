@@ -72,7 +72,16 @@ kind = "people"
 title = "Common folk"
 themes = ["outcasts"]
 entries = ["lore.peoples.commoners.folk"]
-see = ["event.shattering", "people.helmed_madmen", "power.flame_of_frenzy"]
+see = ["event.shattering", "people.helmed_madmen", "power.flame_of_frenzy", "custom.what_folk_fear", "people.miners"]
+opens = "start"
+
+[[record]]
+id = "people.miners"
+kind = "people"
+title = "Miners"
+themes = ["danger", "sorcery"]
+entries = ["lore.peoples.commoners.miners"]
+see = ["people.common_folk", "power.glintstone_sorcery"]
 opens = "start"
 
 [[record]]
@@ -206,7 +215,7 @@ id = "people.soldiers_of_the_hosts"
 kind = "people"
 title = "Soldiers of the hosts"
 themes = ["war"]
-entries = ["lore.peoples.soldiery.hosts"]
+entries = ["lore.peoples.soldiery.hosts", "lore.peoples.soldiery.up_again"]
 see = [
   "custom.hosts_and_their_camps", "event.shattering", "people.trolls", "people.kaiden",
   "power.crucible_and_its_knights",

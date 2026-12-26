@@ -1,5 +1,5 @@
-// GitHub's list of EldenNet's releases, for the Updates page (O274; proposal 0021 §3). Asked by the launcher's own thread
-// while its window goes on by itself, so that the plain, waiting way of WinHTTP serves. What leaves the PC is this one
+// GitHub's list of EldenNet's releases, for the Updates page (O274; proposal 0021 §3). Asked on a thread
+// of its own beside the window (win/main.cpp), so that the plain, waiting way of WinHTTP serves. What leaves the PC is this one
 // question: no version, no number of the PC, no cookie, nothing that is kept afterwards.
 #include "win.hpp"  // windows.h first
 

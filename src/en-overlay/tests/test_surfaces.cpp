@@ -299,6 +299,58 @@ TEST_CASE("surfaces: text, decoded, upper-cased and wrapped") {
   CHECK(wrap(f, 20, U"", 100, 2).empty());
 }
 
+TEST_CASE("surfaces: two characters whose ink would touch stand apart, or are the font's one glyph for both") {
+  // The owner, 2026-12-26: "I noticed that the exclamation mark overlaps into letters". GraceUI's measure (D493): at the
+  // 20 px of the bake, "f!" needs 4 px more, "fl" has a glyph of its own and 1 px of room without it, that glyph and "e"
+  // need 2.
+  FakeFace face;
+  GraceUiGlyph both = face.glyphs.front();
+  both.code_point = 0xFB02;
+  both.advance = 16.0f;
+  both.x0 = 1;
+  both.x1 = 15;
+  both.y0 = 2;
+  both.y1 = 18;
+  both.u0 = 0.7f;
+  both.u1 = 0.8f;
+  const auto at = std::lower_bound(face.glyphs.begin(), face.glyphs.end(), 0xFB02u,
+                                   [](const GraceUiGlyph& g, std::uint32_t c) { return g.code_point < c; });
+  face.glyphs.insert(at, both);
+  const std::vector<GraceUiPair> pairs = {{U'f', U'!', 4.0f, 0}, {U'f', U'l', 1.0f, 0xFB02}, {0xFB02, U'e', 2.0f, 0}};
+  face.table.glyphs = face.glyphs.data();
+  face.table.glyph_count = static_cast<std::uint32_t>(face.glyphs.size());
+  Face f = Face::of(face.table);
+  CHECK(measure(f, 20.0f, U"if!") == 30.0f);  // a GraceUI without the pairs: by the advances alone, as before
+  face.table.pairs = pairs.data();
+  face.table.pair_count = static_cast<std::uint32_t>(pairs.size());
+  f = Face::of(face.table);
+  CHECK(measure(f, 20.0f, U"if!") == 34.0f);
+  CHECK(measure(f, 40.0f, U"if!") == 68.0f);             // with the text's size
+  CHECK(measure(f, 20.0f, U"if!", 0.1f) == 38.0f);       // three times 2 px of tracking, and 2 of the 4 px still wanting
+  CHECK(measure(f, 20.0f, U"if!", 0.5f) == 60.0f);       // tracking enough of itself: nothing added, nothing taken
+  CHECK(measure(f, 20.0f, U"f f!") == 44.0f);            // only beside each other
+  CHECK(measure(f, 20.0f, U"fle") == 28.0f);             // the one glyph, its 2 px before the e, and the e
+  CHECK(measure(f, 20.0f, U"fle", 0.05f) == 33.0f);      // with tracking the two by themselves
+  // Drawn where they are measured: the same pens, and the one glyph for two characters.
+  Painter p;
+  p.reset(200, 40, kWhite, 0.5f, 0.5f);
+  CHECK(p.text(f, 20.0f, 5.0f, 0.0f, U"if!", kTextInk) == 39.0f);
+  REQUIRE(p.vertices().size() == 12);
+  CHECK(p.vertices()[8].x == 5.0f + 24.0f + 1.0f);  // the "!": its pen after the f's advance and the room
+  p.reset(200, 40, kWhite, 0.5f, 0.5f);
+  CHECK(p.text(f, 20.0f, 0.0f, 0.0f, U"fle", kTextInk) == 28.0f);
+  REQUIRE(p.vertices().size() == 8);
+  CHECK(p.vertices()[0].u == doctest::Approx(0.7f));
+  // A line is broken by the same measure: "if! a" is 54 px wide, and 50 without the room.
+  CHECK(wrap(f, 20.0f, U"if! a", 52.0f, 3).size() == 2);
+  CHECK(wrap(f, 20.0f, U"if! a", 54.0f, 3).size() == 1);
+  // The glyph for both missing from the table: the two, with their room.
+  const std::vector<GraceUiPair> gone = {{U'f', U'l', 1.0f, 0xFB04}};
+  face.table.pairs = gone.data();
+  face.table.pair_count = 1;
+  CHECK(measure(Face::of(face.table), 20.0f, U"fl") == 21.0f);
+}
+
 TEST_CASE("surfaces: a page's draw list, in GraceUI's form, from the glyph table") {
   const FakeFace ff;
   const Faces faces = ff.faces();

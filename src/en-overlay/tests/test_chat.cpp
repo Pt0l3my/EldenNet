@@ -238,7 +238,7 @@ TEST_CASE("chat: faces after warm-up are too late, and the surfaces draw GraceUI
   CHECK(r.surfaces.faces == 0);
   CHECK_FALSE(r.surfaces.italic);
   CHECK(r.surfaces.face_status == GRACEUI_TOO_LATE);
-  CHECK(g.faces_too_late == 5);
+  CHECK(g.faces_too_late == 7);
   g.display();
   (void)o->step(status(), nullptr, nullptr, 1000);
   proto::UiModel m;
@@ -1137,6 +1137,41 @@ float middle_x(const fake::Panel& p) {
     hi = std::max(hi, v.x);
   }
   return (lo + hi) / 2.0f;
+}
+
+TEST_CASE("chat: what stands over people's heads is baked with soft edges where GraceUI has them, and read with them") {
+  for (const bool room : {true, false}) {
+    CAPTURE(room);
+    Session s(Session::Extra{{GRACEUI_CAP_FACE_EDGES}});
+    s.g.edges_fit = room;
+    REQUIRE(s.g.faces.size() == 7);
+    CHECK(s.r.surfaces.edges == 4);
+    for (std::size_t i = 0; i < 7; ++i) {
+      CAPTURE(i);
+      const bool over = i == 0 || i == 1 || i == 5 || i == 6;  // the text's and its SemiBold, at both sizes
+      CHECK(s.g.faces[i].flags == (over ? GRACEUI_FACE_SCALED | GRACEUI_FACE_EDGE : GRACEUI_FACE_SCALED));
+    }
+    // A page over its speaker's head: two quads a glyph with the edges, and without room for them the three as before.
+    proto::Latest<proto::RenderFeed> heads;
+    s.o->surfaces()->heads(&heads);
+    constexpr proto::ChrHandle kWho{0xC1};
+    proto::UiModel m;
+    m.page = speech(0);
+    m.page->body = kWho;
+    proto::RenderFeed feed = sees(kWho, 0, 6, s.now);
+    heads.publish(feed);
+    (void)s.o->show(m, s.now, barks::Camera{&feed, s.now});
+    const fake::Panel* over = over_heads(s.g);
+    REQUIRE(over != nullptr);
+    s.now += 100;
+    feed.qpc_us = s.now * 1000;
+    heads.publish(feed);
+    s.g.frame(s.now * 1000);
+    std::size_t black = 0;
+    for (const GraceUiDrawVert& v : over->drawn) black += (v.colour & 0xFFFFFFu) == 0 ? 1u : 0u;
+    REQUIRE(!over->drawn.empty());
+    CHECK(black * (room ? 2u : 3u) == over->drawn.size() * (room ? 1u : 2u));
+  }
 }
 
 TEST_CASE("chat: Floating Text: a page over its speaker's head, drawn in every frame, and at the foot out of sight") {

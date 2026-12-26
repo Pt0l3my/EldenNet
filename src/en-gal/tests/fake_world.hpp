@@ -25,10 +25,12 @@ struct WorldOptions {
   bool far_roster = false;  // the roster is a large object with its fields 0x10000 bytes in (the layout's far fields)
   bool clock_bits = false;  // the clock is one 64-bit word: the hour 5 bits from bit 34, the minute 6 from bit 39
   bool strikers = true;     // the layout has a place for last_hit_by
+  bool joints = false;      // and one for the way to a body's joints, all of it leads
   bool role = true, my_world = true, lobby = true;  // and for the three that say whether play is solo (O230)
   bool place_id = true;     // and for the area's own number of the place's name
   bool place_rows = false;  // and for the two tables of places, which the param store then holds beside the other
   std::uint32_t place_points = 3, place_graces = 2;  // and how many rows its layout gives each of their tables
+  bool talk_voices = false;  // with talk_words: the sheet's row has its other three numbers too
   bool talk_words = false;  // and for the talk's sheet of six rows (entry 7) and its texts (tables 9 and 8, answers 10)
   std::uint32_t param_rows = 3;  // the rows of the one it holds, and the layout's word of them
   std::uint32_t text_groups = 1;  // the groups of text table 5 (two ids each, from 7001 on, ten apart)

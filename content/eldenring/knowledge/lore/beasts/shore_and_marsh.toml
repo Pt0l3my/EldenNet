@@ -9,7 +9,8 @@ id      = "lore.beasts.shore_and_marsh.shallows"
 audience = ["home:liurnia", "kind:lowly", "kind:wild", "kind:folk~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["crab", "shallows", "wading"]
+topics  = ["crab", "shallows", "wading", "giant crab"]
+looks   = ["giant", "huge", "enormous", "shell", "claws", "pincers", "scuttling", "armoured", "water", "pinching"]
 see     = ["lore.places.limgrave.shore"]
 src     = ["lore-note:beasts.shore_and_marsh.shallows"]
 content = "base"
@@ -19,11 +20,13 @@ text    = "Great crabs keep to the shallows of lakes and shores, and go for whoe
 
   [[entry.part]]
   id      = "octopus"
-  topics  = ["octopus", "beach", "sea cave"]
+  topics  = ["octopus", "beach", "sea cave", "tentacles", "squid"]
+  looks   = ["fat", "squishy", "blob", "tentacles", "limbs", "arms", "sprawled", "lying"]
   text    = "Fat land octopuses lie on the beaches and in sea caves, slow until something comes near."
 
   # B85: the rooted things.
   [[entry.part]]
   id      = "tubes"
   topics  = ["fleshy tube", "spits poison", "spit poison", "sprayed poison", "poison cloud", "rooted in the mud", "spat poison", "spat green", "spat at me"]
+  looks   = ["fat", "fleshy", "bulbous", "slug", "sack", "plant", "exploding", "spitting", "pink"]
   text    = "Soft, fleshy tubes stand rooted in wet ground, and spray poison at whatever comes too near. They cannot follow."

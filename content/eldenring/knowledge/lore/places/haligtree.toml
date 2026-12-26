@@ -11,6 +11,7 @@ audience = ["home:haligtree", "kind:learned~rumour"]
 when    = ["flag('boss.morgott') && reached('haligtree')"]
 spoiler = 3
 topics  = ["haligtree", "miquella's haligtree", "tree in the north", "haven"]
+near    = ["this tree", "white tree", "giant tree", "branches"]
 see     = ["lore.peoples.albinaurics.made_folk"]
 src     = ["lore-note:places.haligtree.tree"]
 lexicon = ["Miquella", "Haligtree"]
@@ -22,11 +23,13 @@ text    = "The demigod Miquella raised the Haligtree in the far north as a refug
   [[entry.part]]
   id      = "state"
   topics  = ["rotting tree", "lord gone", "haligtree's soldiers"]
+  near    = ["rot", "rotting", "the soldiers", "these soldiers", "those soldiers"]
   text    = "The Haligtree is rotting and its lord is gone from it; its soldiers hold their posts for him still."
 
   [[entry.part]]
   id      = "knights"
   topics  = ["knights of the haligtree", "rotting knights", "city under the tree", "elphael"]
+  near    = ["the knights", "these knights", "those knights", "city", "town"]
   lexicon = ["Haligtree", "Caelid"]
   text    = "The knights of the city under the Haligtree are veterans of the war in Caelid; they carry its rot, and serve on."
 
