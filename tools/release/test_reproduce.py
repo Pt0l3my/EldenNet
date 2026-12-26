@@ -94,8 +94,11 @@ class Place(unittest.TestCase):
             self.assertEqual(os.listdir(place), [reproduce.MARK])
             with open(os.path.join(place, "old"), "w", encoding="utf-8"):
                 pass
+            reproduce.say_commit("ab" * 20, place)
+            with open(os.path.join(place, "COMMIT"), encoding="ascii") as f:
+                self.assertEqual(f.read(), "ab" * 20 + "\n")
             reproduce.make_place(place)
-            self.assertEqual(os.listdir(place), [reproduce.MARK])
+            self.assertEqual(os.listdir(place), [reproduce.MARK])  # and no word of a commit that isn't built any more
             other = os.path.join(held, "other")
             os.makedirs(other)
             with open(os.path.join(other, "theirs"), "w", encoding="utf-8"):

@@ -153,6 +153,9 @@ void of_the_game(bool on, std::string_view file) {
   SampleBook b;
   b.people({{"wrenna", "Wrenna", {1, 2}, 7}, {"old_tam", "Old Tam", {3}, 8, true}});
   b.read_kept(file, "1.16.1");
+  if (!SampleBook::is_kept(file) && std::ranges::any_of(b.entries(), [](const auto& e) { return e.use.has_value(); })) {
+    fail("read, and said to be no list");
+  }
   (void)b.take_kept();
   b.allow(on);
   (void)b.next(true, true, {});
@@ -160,6 +163,7 @@ void of_the_game(bool on, std::string_view file) {
   for (const SampleBook::File& f : b.take_files()) folder_name(f.id);
   b.look_again();
   if (const auto kept = b.take_kept()) {
+    if (!SampleBook::is_kept(*kept)) fail("a list written that is none");
     SampleBook again;
     again.people({{"wrenna", "Wrenna", {1, 2}, 7}, {"old_tam", "Old Tam", {3}, 8, true}});
     again.read_kept(*kept, "1.16.1");

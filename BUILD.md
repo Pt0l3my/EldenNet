@@ -600,7 +600,8 @@ commit: it clones the commit into `/tmp/eldennet-release`, builds it there and p
 is always the same one because a program holds a trace of where its sources lay. `twice` builds two times and holds the
 two against each other; `compare` tells where two builds differ. The tree it leaves, `src/build-release`, goes to
 `build.py player --build`. A test package is built the same way: `--probe` builds the test build's DLL in the release's
-place, prints it as `probe/eldennet.dll`, and the tree goes to `build.py play --build`.
+place, prints it as `probe/eldennet.dll`, and the tree goes to `build.py play --build`. Once a build is through, the file
+`COMMIT` beside `src` names the commit that its programs are of.
 
 ```sh
 python3 -I tools/release/reproduce.py build --label 0.1.0-rc.1

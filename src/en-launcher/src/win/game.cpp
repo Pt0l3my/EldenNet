@@ -5,6 +5,7 @@
 #include <fstream>
 #include <system_error>
 
+#include "en/launcher/disk.hpp"
 #include "en/launcher/graceui_install.hpp"
 #include "en/launcher/place.hpp"
 #include "en/launcher/steam.hpp"
@@ -74,6 +75,7 @@ bool write_text(const fs::path& file, const std::string& text) {
     out.close();
     if (!out) return false;
   }
+  put_on_disk(tmp);  // or a loss of power leaves an empty one
   fs::rename(tmp, file, ec);
   return !ec;
 }

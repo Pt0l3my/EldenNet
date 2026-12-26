@@ -5,6 +5,7 @@
 
 #include <algorithm>
 
+#include "en/launcher/disk.hpp"
 #include "en/launcher/steam.hpp"
 #include "en/launcher/update.hpp"
 #include "en/proto/toml_check.hpp"
@@ -196,7 +197,10 @@ bool may_write_config(const std::filesystem::path& file, const LauncherConfig& c
   std::error_code ec;
   std::filesystem::remove(part, ec);
   std::filesystem::copy_file(file, part, ec);
-  if (!ec) std::filesystem::rename(part, old, ec);
+  if (!ec) {
+    put_on_disk(part);
+    std::filesystem::rename(part, old, ec);
+  }
   return !ec || std::filesystem::status(file, ec).type() == std::filesystem::file_type::not_found;
 }
 
