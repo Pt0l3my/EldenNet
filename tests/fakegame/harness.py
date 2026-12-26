@@ -2815,6 +2815,14 @@ wait = 3
 """
 
 
+def one_list(r):
+    """The steps are there once: in the launcher's window, or in the game's picture and no window exists, hidden ones
+    neither (one hidden alone stood blank over the picture's list on the owner's screen, 2026-12-26)."""
+    told = [(e["in_game"], e.get("windows")) for e in r.events("LAUNCHER", "panel") if "in_game" in e]
+    print("in the picture, windows: %s" % told)
+    return bool(told) and all(n == ("0" if there == "1" else "1") for there, n in told)
+
+
 def check_steps_in_picture(r):
     """A list of steps beside GraceUI: EldenNet draws it in the game's own picture and the launcher's window rests; with
     the menu open Pause still ends a step, the launcher's own key all along; a picture asked for has the list out of it;
@@ -2823,6 +2831,7 @@ def check_steps_in_picture(r):
     need(not [e for e in r.events("LAUNCHER", "mark") if e.get("released")], "EldenNet took the Pause key", failures)
     seen = [e["in_game"] for e in r.events("LAUNCHER", "panel") if "in_game" in e]
     need(seen[:1] == ["0"] and "1" in seen, "the list in the picture: %s" % seen, failures)
+    need(one_list(r), "the launcher's window beside the list in the picture", failures)
     answers = steps_answers(r, label="harness-menu")
     need([l["answer"] for l in answers if "step" in l] == ["expected"] * 3 + ["none", "none"], "the answers: %s" % answers, failures)
     return failures + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)
@@ -11107,6 +11116,7 @@ def check_steps_behind(r):
     seen = [e["in_game"] for e in r.events("LAUNCHER", "panel") if "in_game" in e]
     print("the list in the picture: %s" % seen)
     need(seen == ["0", "1"], "the launcher's window came back: %s" % seen, failures)
+    need(one_list(r), "the launcher's window beside the list in the picture", failures)
     answers = steps_answers(r, label="harness-menu")
     need([l["answer"] for l in answers if "step" in l] == ["expected"] * 3 + ["none", "none"], "the answers: %s" % answers, failures)
     return failures + check_lines(("LAUNCHER", "end", {"kind": "clean"}))(r)

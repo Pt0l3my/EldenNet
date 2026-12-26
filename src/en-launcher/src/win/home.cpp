@@ -672,9 +672,9 @@ void HomeWindow::run() {
   DwmSetWindowAttribute(hwnd, kCorners, &round, sizeof round);
   hwnd_.store(hwnd);
   // A file can be let go anywhere on it, and is seen while it is held over it. Started as administrator the window gets
-  // nothing that way from the desktop, which isn't one: then the older way is left, which tells of a file only as it is
-  // let go, by these messages.
-  const bool ole = !is_admin() && SUCCEEDED(OleInitialize(nullptr));
+  // nothing that way from a desktop that isn't one: then the older way is left, which tells of a file only as it is let
+  // go, by these messages.
+  const bool ole = !above_desktop() && SUCCEEDED(OleInitialize(nullptr));
   Taker* taker = ole ? new Taker(*this) : nullptr;
   if (taker != nullptr && FAILED(RegisterDragDrop(hwnd, taker))) {
     taker->Release();
