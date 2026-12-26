@@ -164,11 +164,8 @@ def check_binary(objdump, dll, allowed):
 
 # The file that writes into the game (O268) and its one export: only the DLL of the package of the trials may know them.
 WRITER_WORDS = [w for name in ("eldennet-trial", "EldenNetTrial_Open") for w in (name.encode(), name.encode("utf-16-le"))]
-# What that file itself may import: itself to look at and write to, its clock, its thread, its lock and the tester's key.
-WRITER_IMPORTS = {
-    "kernel32.dll": None,  # the C runtime's own needs differ by build; what must not be there is below
-    "user32.dll": {"GetAsyncKeyState"},
-}
+# What that file itself may import has a list of its own, src/en-trial/tests/imports.allow; and whatever that list may
+# come to say, never these:
 WRITER_NEVER = re.compile(r"^(OpenProcess|CreateRemoteThread\w*|VirtualProtect\w*|VirtualAlloc\w*Ex|"
                           r"SetWindowsHook\w*|WinHttp\w*|FlushInstructionCache|MapViewOfFile\w*|DeleteFile\w*)$")
 # The static C runtime brings LoadLibraryExW (its look for Windows' newer calls) and CreateFileW (its console) into any
@@ -212,15 +209,15 @@ def check_writer_sources(src):
     return failures
 
 
-def check_writer(objdump, dll):
+def check_writer(objdump, dll, allowed):
     exports, imports = exports_and_imports(objdump, dll)
     failures = [] if exports == ["EldenNetTrial_Open"] else ["the writer exports %s" % exports]
     for name, funcs in sorted(imports.items()):
-        if name not in WRITER_IMPORTS:
+        if name not in allowed:
             failures.append("the writer imports %s" % name)
             continue
-        if WRITER_IMPORTS[name] is not None and funcs - WRITER_IMPORTS[name]:
-            failures.append("the writer imports %s from %s" % (sorted(funcs - WRITER_IMPORTS[name]), name))
+        if funcs - allowed[name]:
+            failures.append("the writer imports %s from %s" % (sorted(funcs - allowed[name]), name))
         bad = sorted(f for f in funcs if WRITER_NEVER.match(f))
         if bad:
             failures.append("the writer imports %s" % bad)
@@ -246,8 +243,13 @@ def main():
             failures.append("%s knows the file that writes into the game (O268)" % dll)
     if args.trial_dll and not knows_the_writer(args.trial_dll):
         failures.append("the trials' eldennet.dll does not know its file: the check above would see nothing")
+    if "WriteProcessMemory" in set().union(*allowed.values()):
+        failures.append("imports.allow lists WriteProcessMemory, which the trials' own file alone may import (O268)")
+    if args.writer and not args.writer_source:
+        parser.error("--writer needs --writer-source, whose tests/ hold its import list")
     if args.writer:
-        failures += check_writer(args.objdump, args.writer)
+        failures += check_writer(args.objdump, args.writer, read_allowlist(
+            os.path.join(args.writer_source, "tests", "imports.allow")))
     if args.writer_source:
         failures += check_writer_sources(args.writer_source)
     for dll in args.dll + ([args.trial_dll] if args.trial_dll else []):
