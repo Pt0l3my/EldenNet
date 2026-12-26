@@ -9647,6 +9647,29 @@ case("launcher-eldennet-graceui", LGAME + ["--dll", "{eldennetdll}", "--console"
           "pre-flight, the connect on T1, the F11 view on Dear ImGui's core shown and hidden through GraceUI's hotkey "
           "and drawn on the game's frame, the world-state provider, and the Mark on GraceUI's hotkey once the "
           "launcher's console hands its ring over")
+
+
+def check_graceui_by_loader(r):
+    version, abi = graceui_version(r)
+    return (check_lines(("FAKEGAME", "load", {"which": "first", "moment": "boot", "ok": 1}),
+                        ("ELDENNET", "safety", {"watched": 1, "watcher_started": 1}),
+                        ("LAUNCHER", "watch", {"ok": 1, "block_created": 1}),
+                        ("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "how": "path", "graceui": version}),
+                        ("ELDENNET", "init", {"state": "ready"}),
+                        ("LAUNCHER", "end", {"kind": "clean"}))(r) +
+            want_grace(r, 480, shown=1, submitted=(2, 1e9), refused=0, probe=(VIEW_AREA // 2, VIEW_AREA)) +
+            want_grace(r, 660, shown=0, refused=0) + en_log_is_clean(r))
+
+
+case("launcher-eldennet-graceui-loader",
+     game("--d3d12", "--press-f11-at", "420,600", "--grace-report", "360,480,660,900", "--grace-probe", VIEW_PROBE,
+          "--load", "boot:{eldennetdll}", frames=960)[1:],
+     program="{game}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, settle=True, timeout=200,
+     prepare=install_eldennet(EN_PANEL, copies=(("EldenNet.exe", "launcher"),), then=install_graceui),
+     check=check_graceui_by_loader,
+     what="a loader of the player's own loads EldenNet as the game begins, as one that also loads an upscaler does, and "
+          "no launcher starts it: EldenNet starts EldenNet.exe, a folder above its own, as the watcher, loads GraceUI out "
+          "of the game's folder, and its view opens and closes on the game's frame")
 case("launcher-eldennet-graceui-carried", LGAME + ["--dll", "{eldennetdll}", "--carried", "{carried}"] +
      game("--d3d12", frames=420),
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=200,

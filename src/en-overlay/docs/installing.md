@@ -93,6 +93,15 @@ EldenNet needs no loader, but you may load `eldennet.dll` from one you already u
   EldenNet starts `EldenNet.exe` as its crash watcher, and reads the `gal` folder beside itself;
 - back up your saves yourself before you play, with `EldenNet.exe --backup-only`.
 
+ModEngine2 loads what its configuration file lists under `external_dlls`. Add the file there, in single quotes, after
+what is there already, and start the game as you do today:
+
+```
+external_dlls = ['<what you have there>', '<game folder>\EldenNet\eldennet.dll']
+```
+
+If you play a copy of the game that such a loader starts, `<game folder>` is that copy's, not Steam's.
+
 System › Status › Compatibility then reads "Started by another loader; EldenNet started its crash watch itself".
 
 ## Updating EldenNet
