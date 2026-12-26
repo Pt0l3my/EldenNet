@@ -40,7 +40,7 @@ std::vector<json> frames_of(Space& s, const SpaceFacts& f, std::uint64_t now, st
   std::vector<std::string> frames;
   s.collect(f, now, frames);
   for (const std::string& frame : frames) {
-    if (json j = json::parse(frame); j["topic"] == topic) out.push_back(std::move(j));
+    if (json j = json::parse(frame); j["topic"].get<std::string>() == topic) out.push_back(std::move(j));
   }
   return out;
 }

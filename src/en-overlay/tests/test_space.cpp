@@ -625,8 +625,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(pages["quick"] == quick);
   CHECK(std::find(pages["sensitive_commands"].begin(), pages["sensitive_commands"].end(), "ai.pause") ==
         pages["sensitive_commands"].end());
-  // Home, Performance, Traces, Requests, Payloads, Event monitor, Workshop and the memory pages are live (D252): their
-  // topics move by themselves; no other page is.
+  // Home, Performance, Traces, Requests, Payloads, Event monitor, Workshop, the memory pages and Voice samples are live
+  // (D252): their topics move by themselves; no other page is.
   std::vector<std::string> live;
   for (const json& p : pages["pages"]) {
     if (p.value("live", false)) live.push_back(p["id"].get<std::string>());
@@ -634,7 +634,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(live == std::vector<std::string>{"home", "system.performance", "system.traces", "ai.payloads",
                                          "characters.journey", "characters.named", "history.events",
                                          "history.conversations", "history.memories", "history.world",
-                                         "encyclopedia", "tools.monitor", "tools.workshop"});
+                                         "encyclopedia", "voice.samples", "tools.monitor", "tools.workshop"});
   // System's pages in PAGES §4.2.1's order, Performance and Traces after Status.
   for (const json& c : pages["categories"]) {
     if (c["id"] == "system") {
@@ -657,9 +657,9 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
           ++row_actions;
           const std::string command = a["command"].get<std::string>();
           CHECK((command == "providers.remove" || command == "providers.use" || command == "models.list" ||
-                 command == "memory.forget_npc"));
+                 command == "memory.forget_npc" || command.starts_with("voice.")));
           CHECK((a["tone"] == "destructive") == (command == "providers.remove" || command == "memory.forget_npc"));
-          CHECK(a.value("confirm", std::string()).empty() == (command == "models.list"));
+          CHECK(a.value("confirm", std::string()).empty() == (command == "models.list" || command.starts_with("voice.")));
         }
         if (b.contains("row_secret")) CHECK(b["row_secret"] == json{{"column", "key"}, {"command", "providers.key"},
                                                                     {"key", "id"}});
@@ -670,7 +670,9 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
       }
     }
   }
-  CHECK(row_actions == 7);  // three on each of the two tables of Models and servers, Memories' Forget this character
+  // Three on each of the two tables of Models and servers, Memories' Forget this character, Voice samples' Hear, Use and
+  // Back.
+  CHECK(row_actions == 10);
   CHECK(forms == 3);
   // Home's and System's blocks on GraceUI 0.2.7's props (D185 to D187): one topic for System › Status, its own words
   // for an empty list, the log newest first.
