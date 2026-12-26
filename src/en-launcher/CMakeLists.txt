@@ -17,6 +17,7 @@ set(EN_LAUNCHER_CORE_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/graceui_install.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/vdf.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/steam.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/installs.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/backup.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/appid.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/config.cpp
