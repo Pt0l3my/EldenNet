@@ -1414,7 +1414,21 @@ step is wrong. Characters' pictures are BC7, BC1 and BC4 but for 25 of 2,928 (`e
 
 What only the owner's look can tell: whether the cut-out is right, whether the first picture of several is the one to draw, and whether pieces that the game never shows together make the whole hard to read.
 
-**Not in it:** the armour of named people. Who wears what stands in the game's data tables, which the reader doesn't read (§12.1); it is a job of its own after this one.
+**Not in it:** the armour of named people (§19.9).
+
+### 19.9 People in what they wear: what it would take (a design, not decided)
+
+A named person of human form LIKELY shares one bare body with all the others. What makes them themselves lies in four other models (head, chest, arms, legs), and in a face and hair that the game shapes from numbers. The first four are models like any other, in binders of their own, so the drawing is there already. What is missing is who wears what, and that stands in the game's data tables.
+
+| Way | What it is | For and against |
+|---|---|---|
+| (a) The reader reads the data tables from the player's own file | One file, encrypted with a key that the game's own program holds. The reader would find that key as it finds the archives' keys: it tries what the program holds, and keeps it no longer than the reading | Works with the game closed, for everybody, and follows a game update by itself. It is a new kind of reading, which §12.1 left out until someone needed it: the owner decides |
+| (b) A count and a pick in DataPiler, and the numbers in EldenNet | Four numbers for each of EldenNet's people | Quick. But they are the game's numbers in our repository, they grow old with an update, and nobody else gets their clothes |
+| (c) EldenNet in the game writes down what somebody near wears | From the tables it reads in memory already | Only for whom the player has met, and a new file of the game's facts on the PC |
+
+**Recommended: (a),** and only after the owner has seen a model with its colours: whether a bare body is what the page shows for such people is LIKELY, not known. The first step would be a count again: does the key turn up, how many tables open, and of how many of EldenNet's people the four numbers lead to a model.
+
+**Face and hair are another matter.** The game bends one face by some hundreds of numbers. Leaving that out gives everybody the same face, under their own helmet or hood; hair is a model of its own and may do without. So a person whose head is bare would not look like themselves, and the page should say so.
 
 ## 20. The game's own lines, in order: what the reader can tell, and what is missing (O256)
 
