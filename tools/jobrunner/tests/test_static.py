@@ -84,7 +84,7 @@ class Page(unittest.TestCase):
             self.assertIn('store.set("jr.fold." + j.id', line)
             self.assertIn('store.set("jr.tasks." + j.id', line)
         css = p[p.index(".runlog {"):p.index(".runlog .ln")]
-        self.assertIn("height: 280px", css)
+        self.assertIn("height: 460px", css)
         self.assertIn("overflow: auto", css)
         self.assertIn('<div class="runlog" id="live"', p)
         live = p[p.index("let RLOG = "):p.index("function paintFollow()")]

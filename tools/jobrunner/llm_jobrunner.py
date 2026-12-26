@@ -29,10 +29,14 @@ a file you drop or a message you type, and the page answers only this PC (127.0.
   - Redo and follow (1.5.1): a job's Tasks section shows each task's server and state, its servers change at any time
     but its last moments; a stopped or finished job's failed and skipped runs go again (Retry), or the whole file runs
     again as a new job (Run again); "*" leaves a server of the wrong kind out once its kind is known; Running now is a
-    log of recent runs, kept in memory only.
+    log of the last 2,000 runs, each with its reply under it (1.12), kept in memory only.
   - Folders and archives (1.6): a folder dropped or chosen is walked in the browser; a zip, 7z or tar archive (or one
     job file compressed alone) is opened here in memory, by its first bytes, under caps, and each job file in it is
     checked and queued as if dropped alone. No member is written to disk, used as a path, or run.
+  - A running log (1.10): logs/jobrunner.log beside the tool, a line with its time for all it does, and Download logs,
+    every log in one .7z. No prompt, reply, key, address or folder is in either.
+  - A card's border says how far its job is (1.11): not done yet, done, done and its results downloaded. A running
+    job's tables follow its newest done task until you scroll one yourself (1.12).
   - One jobpack at a time (1.9.2): one started while another runs waits in the queue, and starts by itself the moment
     the one before it finishes or is stopped. Check servers goes beside whatever runs.
 
@@ -44,9 +48,9 @@ Standard library only, Python 3.10 or newer. Not part of PandorumLLM.
 """
 import argparse, base64, binascii, glob, hashlib, hmac, http.client, http.server, io, ipaddress, json, math, os, re, \
     secrets, shutil, socket, socketserver, ssl, stat, statistics, struct, subprocess, sys, tarfile, threading, time, \
-    unicodedata, urllib.parse, webbrowser, zipfile, zlib
+    traceback, unicodedata, urllib.parse, webbrowser, zipfile, zlib
 
-VERSION = "1.9.2"
+VERSION = "1.12.1"
 TOOL = "llm_jobrunner"
 NAME = "LLM Jobrunner"
 TOP = "LLMJobrunner"                                          # a release zip's one folder
@@ -56,13 +60,14 @@ MANIFEST = "manifest.sha256.txt"
 
 def set_home(d):
     """The folder the tool keeps its settings, keys, port file, start log and update files in: its own."""
-    global HERE, CONFIG, KEYFILE, PORTFILE, STARTLOG, UPDATES
+    global HERE, CONFIG, KEYFILE, PORTFILE, STARTLOG, UPDATES, LOGDIR
     HERE = os.path.abspath(d)
     CONFIG = os.path.join(HERE, "llm_jobrunner.config.json")
     KEYFILE = os.path.join(HERE, "llm_jobrunner.keys.json")  # the providers' keys, each protected by DPAPI: never plain
     PORTFILE = os.path.join(HERE, "llm_jobrunner.port")      # where the page is, and its ticket: the exe reads it
     STARTLOG = os.path.join(HERE, "llm_jobrunner-start.log")  # why a start failed: no console under pythonw
     UPDATES = os.path.join(HERE, "update")
+    LOGDIR = os.path.join(HERE, "logs")                       # the running log (1.10): JLog, and Download logs
 
 
 set_home(os.path.dirname(os.path.abspath(__file__)))
@@ -103,8 +108,12 @@ IMG_MAX, IMG_SIDE = 8 << 20, 4096
 CUT_RX = re.compile(r"(?:(?<![A-Za-z])[A-Za-z]:[\\/]|\\\\|//|https?:|\[[0-9A-Fa-f:.%]+\]|[0-9A-Fa-f]*::[0-9A-Fa-f:]*"
                     r"|\b(?:localhost|\d{1,3}(?:\.\d{1,3}){3})\b).*", re.S)
 LOG_FIRST = 256 << 10                                         # a terminal opens on a log's last 256 KB
+LOG_FILE, LOG_KEEP = 4 << 20, 6                               # the running log: a file's size, how many are kept (1.10)
 FEED_MAX = 2000                                               # the Payloads tab's rows
-RUNLOG_MAX = 400                                              # Running now's lines: in memory only
+RUNLOG_MAX = 2000                                             # Running now's runs: in memory only
+RUNLOG_TEXT = 4000                                            # and the characters of a reply it shows (1.12)
+NEWEST_S = 20                                                 # a table follows the servers that ended a run this lately
+ZIPS_NOTED = 1798222080                                       # 1.11, 25 December 2026: downloads are noted from here on
 RETRIED_MAX = 50                                              # a job's retries kept (their times stay on this PC)
 JOB_ID_RX = re.compile(r"[0-9a-f]{12}(?:-[0-9]{1,4})?")       # a job: its file's sha256, and -2, -3... for Run again
 DESC_MAX = 600                                                # a jobpack's description
@@ -112,6 +121,7 @@ DESC_MAX = 600                                                # a jobpack's desc
 # Timings, in seconds (the tests make them shorter)
 CONNECT_S = 5                                                 # a connection to a server
 PROBE_S = 3                                                   # a look at a server: /slots, /props, /v1/models
+LOG_BEAT_S = 60                                               # a running job's line in the running log
 TICK_S = 2                                                    # the monitor's round
 RETRY_S = (2, 5, 15)                                          # a network fault's waits
 BUSY_S = 2                                                    # a busy server is asked again after
@@ -196,7 +206,88 @@ def write_atomic(path, data):
                 pass
 
 
-def start_log(text):
+def stamp(t=None):
+    """A log line's time: the PC's own clock to the millisecond, with its distance from UTC."""
+    t = time.time() if t is None else t
+    z = time.strftime("%z", time.localtime(t))
+    return "%s.%03d %s:%s" % (time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(t)), int(t * 1000) % 1000, z[:3], z[3:])
+
+
+class JLog:
+    """The running log (1.10): logs/jobrunner.log beside the tool, every line with its time, its level and its part -
+    the tool, the page, the servers, the jobs and each of their runs, Chat, the cloud and updates. Each line goes
+    through said(): no address, no path and no key. No prompt, reply, chat text or typed name of a file's folder is
+    given to it at all. A file is LOG_FILE long at most, and the last LOG_KEEP are kept (jobrunner.1.log is the one
+    before this). A log that does not write stops nothing."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.last = {}                                        # said_once: a line's words -> when
+
+    def path(self, n=0):
+        return os.path.join(LOGDIR, "jobrunner%s.log" % (".%d" % n if n else ""))
+
+    def __call__(self, part, text, level="info"):
+        words = said(text, 600) or "-"
+        line = "%s %-5s %-7s %s\n" % (stamp(), level.upper(), part, words)
+        with self.lock:
+            try:
+                os.makedirs(LOGDIR, exist_ok=True)
+                try:
+                    full = os.path.getsize(self.path()) + len(line) > LOG_FILE
+                except OSError:
+                    full = False
+                if full:
+                    for n in range(LOG_KEEP - 1, 0, -1):
+                        if os.path.exists(self.path(n - 1)):
+                            os.replace(self.path(n - 1), self.path(n))
+                with open(self.path(), "a", encoding="utf-8", errors="replace", newline="\n") as fh:
+                    fh.write(line)
+            except OSError:
+                pass
+
+    def warn(self, part, text):
+        self(part, text, "warn")
+
+    def error(self, part, text):
+        self(part, text, "error")
+
+    def once(self, part, text, every=60.0):
+        """A line that would come again and again (a page of another program knocking): once in every seconds."""
+        now = time.monotonic()
+        if now - self.last.get((part, text), -1e9) >= every:
+            if len(self.last) > 500:
+                self.last.clear()
+            self.last[(part, text)] = now
+            self.warn(part, text)
+
+    def fault(self, part, what, e):
+        """A fault with where it came from, the deepest last: file names, lines and functions, never a folder."""
+        self.error(part, "%s: %s: %s" % (what, type(e).__name__, said(e, 300)))
+        try:
+            for f in traceback.extract_tb(e.__traceback__)[-12:]:
+                self.error(part, "  at %s line %s in %s" % (os.path.basename(f.filename), f.lineno, f.name))
+        except Exception:
+            pass
+
+    def files(self):
+        """The log's files there are, the oldest first: (name, bytes)."""
+        out = []
+        with self.lock:
+            for n in range(LOG_KEEP - 1, -1, -1):
+                try:
+                    with open(self.path(n), "rb") as fh:
+                        out.append((os.path.basename(self.path(n)), fh.read(LOG_FILE + 4096)))
+                except OSError:
+                    pass
+        return out
+
+
+LOG = JLog()
+
+
+def start_log(text, level="warn"):
+    LOG("tool", text, level)
     try:
         with open(STARTLOG, "a", encoding="utf-8", errors="replace") as fh:
             fh.write("%s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), text))
@@ -3544,6 +3635,34 @@ def fenced(name, text, lang):
 
 
 # ---------------------------------------------------------------------------------------------------------- the runner
+def _own_lines(runs, got, names):
+    """The result lines of a job's "*" runs that went out under another name than their server had as the file was
+    dropped (1.10): a model read late, or one loaded meanwhile. -> {(item, id, run, server's key): the name its line
+    carries}. Whose a name is, state.json says (names); one from before 1.10 is told by the lines: two servers never
+    answered the same run under one name, so a name belongs to no server whose own name stands beside it on a run."""
+    mine, by, out = {}, {}, {}
+    for r in runs:
+        if r.get("star") and r["key"] and r["server"] and not r.get("want") and not r.get("off"):
+            mine.setdefault(r["key"], r["server"])
+    for item, rid, srv, run in got:
+        if item is not None and isinstance(srv, str):
+            by.setdefault((item, rid, run), []).append(srv)
+    said_by = {s for x in by.values() for s in x}
+    names = names if isinstance(names, dict) else {}
+    for n in sorted(said_by - {r["server"] for r in runs}):
+        key = names.get(n)
+        if key not in mine:
+            beside = {s for x in by.values() if n in x for s in x if s != n}
+            free = [k for k, own in mine.items() if own not in beside and not any(
+                out.get(w + (k,)) not in (None, n) for w, x in by.items() if n in x)]
+            key = next((k for k in free if mine[k] not in said_by), free[0] if free else None)
+        if key is not None:
+            for w, x in by.items():
+                if n in x and mine[key] not in x:
+                    out[w + (key,)] = n
+    return out
+
+
 def _targets(lst):
     """A job's kept servers (its "*" snapshot, or the owner's picks for a kind) as parse_jobpack takes them: (key,
     vision, the name its runs carry, kind), each field type-checked, a kind not said being Text."""
@@ -3571,17 +3690,26 @@ class Runner:
         self.chats = {}                # key -> one conversation, in memory only
         self.chat_seq = 0
         self.scan = Scan(self)
+        self.syncing = threading.Lock()   # sync_servers, one at a time; never taken under self.lock
         self.providers = {}            # id -> a cloud provider as its lanes need it (never its key)
         self.key_bad = set()           # providers whose key did not read on this Windows account
         self.lives = {}                # a cloud lane ("id#n") -> the request it streams now
         self.flying = set()            # the cloud requests under way, for Quit
         self.model_lists = {}          # provider id -> (when, its /models list), read when Settings asks
         self.spend = {"requests": 0, "usd": 0.0, "costed": 0, "by": {}}     # this session's cloud requests and costs
+        self.logged, self.beat = {}, 0.0                          # log_servers: each card as last logged (1.10)
         self.runlog, self.runlog_n, self.runlog_v = [], 0, 0      # Running now's lines (1.5.1): in memory only
+        self.runlog_r = {}                                        # and each line's run, for its payloads (1.12)
         self.sync_servers()
 
     # -- servers: the ones Settings lists, and PandorumLLM's when its folder is on this PC
     def sync_servers(self):
+        """The servers read again: on every save of Settings, and by monitor every 10 s. One at a time (1.12.1): a read
+        that began before a save would else end after it, and put a server just taken out back for ten seconds."""
+        with self.syncing:
+            self._sync_servers()
+
+    def _sync_servers(self):
         # Never: this PC's PandorumLLM folder is not read, as 1.2 did for servers on another PC (they are not its)
         d = panel_find(self.cfg) if self.cfg["panel_servers"] != "never" else ""
         slots, ld = [], ""
@@ -3799,6 +3927,14 @@ class Runner:
                 return n
         return ""
 
+    def nth(self, key):
+        """A server's name while its model is not read (1.10): "server 3" for the third card on the page. It was
+        "server" for the first such one and "server (2)" for the next, which read as the page's second server."""
+        with self.lock:
+            off = self.folded()
+            keys = [k for k, s in sorted(self.srv.items(), key=lambda x: x[1].get("order", 0)) if k not in off or k == key]
+            return "server %d" % (keys.index(key) + 1) if key in keys else "server"
+
     def star_name(self, j, r, key):
         """A "*" run's server name as it is sent (1.7): its card's title now, the model it has loaded, with (2),
         (3)... when another server of this job already carries that name. So a model loaded while a job runs gives
@@ -3810,18 +3946,45 @@ class Runner:
             for x in j["runs"]:
                 if x.get("star") and x.get("key") and x.get("server"):
                     used.setdefault(x["server"], x["key"])
-        base = self.title_of(key, "server")
+        base = self.title_of(key, self.nth(key))
         name, k = base, 1
         while used.get(name, key) != key:
             k += 1
             name = "%s (%d)" % (base, k)
         used[name] = key
         r["server"] = name
+        self._name_target(j, key, name)
+
+    def _name_target(self, j, key, name):
+        """The job's kept "*" server (its targets, and the ones the owner picked) by the name its runs carry now
+        (1.10), so that a restart gives its runs the same names. Kept while a run that was sent carries the old one."""
+        lists = [j.get("targets") or []] + list((j.get("picks") or {}).values())
+        for t in [t for x in lists for t in x if isinstance(t, dict) and t.get("key") == key and t.get("server") != name]:
+            if not any(r["key"] == key and r["server"] == t.get("server") and r["state"] != "queued" for r in j["runs"]):
+                t["server"] = name
+
+    def name_waiting(self, j):
+        """A "*" job's runs not sent yet by their servers' titles now (1.10). A file dropped before a server's model was
+        read gave its runs a name in its place (nth), which stood on the card until each was sent. A server that is
+        down, or whose model is not read, changes no name."""
+        names = {}
+        for r in j["runs"]:
+            key = r.get("key")
+            if not r.get("star") or r["state"] != "queued" or not key or r.get("want"):
+                continue
+            if key not in names:
+                s = self.srv.get(key) or {}
+                names[key] = None
+                if s.get("up") is True and s.get("model") and not s.get("cloud"):
+                    self.star_name(j, r, key)
+                    names[key] = r["server"]
+            elif names[key]:
+                r["server"] = names[key]
 
     def run_name(self, key, used):
         """The name a "*" run's result line and Check servers' row carry: the server's title, never its address or
-        port ("server" in its place), with (2), (3)... for a second server of the same name."""
-        base = self.title_of(key, "server")
+        port (its number among the cards in its place: nth), with (2), (3)... for a second server of the same name."""
+        base = self.title_of(key, self.nth(key))
         name, k = base, 1
         while name in used:
             k += 1
@@ -3897,7 +4060,7 @@ class Runner:
         if s.get("kind_said") != (k, by):
             s["kind_said"] = (k, by)                      # a job not started yet follows it (refresh_jobs)
             if by != "none":
-                start_log("%s: a %s model (signal: %s)" % (self.title_of(key), k, KIND_WORDS[by]))
+                start_log("%s: a %s model (signal: %s)" % (self.title_of(key), k, KIND_WORDS[by]), "info")
             self.drop_wrong(key)
 
     def body_of(self, key, msgs, p):
@@ -4041,11 +4204,56 @@ class Runner:
                 self.refresh_jobs()                        # kinds found since a file was dropped; tasks waiting for a kind
             except Exception as e:
                 start_log("the jobs' servers did not refresh: %s" % said(e, 120))
+            try:
+                self.log_servers()
+            except Exception as e:
+                LOG.fault("server", "the servers' lines did not write", e)
             n += 1
             for _ in range(int(TICK_S * 10)):
                 if self.stop:
                     return
                 time.sleep(0.1)
+
+    def log_servers(self):
+        """The running log's lines on the servers (1.10): each card as it changes - there, up or down and why, the
+        model it has loaded, its kind, its slots, what holds its queue - and, every LOG_BEAT_S while a job runs, how
+        far it is and what each server has left."""
+        with self.lock:
+            now, lines = {}, []
+            for key, s in sorted(self.srv.items(), key=lambda x: x[1].get("order", 0)):
+                hold = re.sub(r" until .*", "", self.gate(key))
+                now[key] = {"up": s.get("up"), "model": s.get("model") or s.get("mid") or "", "kind": self.kind_of(key)[0],
+                            "vision": bool(s.get("vision")), "hold": hold, "why": said(s.get("error") or "", 160)}
+                was, x = self.logged.get(key), now[key]
+                name = "%s%s" % (self.nth(key), " (cloud)" if s.get("cloud") else "")
+                if was is None:
+                    lines.append("%s is on the page" % name)
+                    was = {}
+                if was.get("up") != x["up"] and x["up"] is not None:
+                    lines.append("%s is %s" % (name, "up" if x["up"] else "down" + (": " + x["why"] if x["why"] else "")))
+                if was.get("model", "") != x["model"]:
+                    lines.append("%s has %s loaded%s" % (name, x["model"] or "no model it names",
+                                                         " (before: %s)" % was["model"] if was.get("model") else ""))
+                if x["model"] and (was.get("kind"), was.get("vision")) != (x["kind"], x["vision"]):
+                    lines.append("%s is a %s model%s" % (name, x["kind"], ", reads pictures" if x["vision"] else ""))
+                if was.get("hold", "") != x["hold"] and x["hold"] != "down":
+                    lines.append("%s: %s" % (name, "its queue waits: " + x["hold"] if x["hold"] else "its queue goes on"))
+            lines += ["%s left the page" % (self.logged[k].get("model") or "a server") for k in self.logged if k not in now]
+            self.logged = now
+            run = next((j for j in self.jobs.values() if j["state"] == "running"), None)
+            beat = None
+            if run and time.monotonic() - self.beat >= LOG_BEAT_S:
+                self.beat, c, left = time.monotonic(), self.counts(run), {}
+                for r in run["runs"]:
+                    if r["state"] in ("queued", "running"):
+                        left[r["server"] or "no server yet"] = left.get(r["server"] or "no server yet", 0) + 1
+                beat = "%s: %d done, %d failed, %d running, %d queued; left: %s" % (
+                    run["title"], c["done"], c["failed"], c["running"], c["queued"],
+                    ", ".join("%s %d" % x for x in sorted(left.items())) or "nothing")
+        for x in lines:
+            LOG("server", x)
+        if beat:
+            LOG("job", beat)
 
     def game_until(self, key):
         """Until when a server the game used waits: its last sight busy and the minutes set - so a change of the
@@ -4166,6 +4374,7 @@ class Runner:
                         self.wake.notify_all()
             except Exception as e:                          # a fault of any kind never ends the worker
                 start_log("a server's worker met %s: %s" % (type(e).__name__, said(e, 120)))
+                LOG.fault("run", "a server's worker", e)
                 try:
                     with self.lock:
                         if task and task[0] == "job" and task[2]["state"] == "running":
@@ -4277,6 +4486,7 @@ class Runner:
                         self.wake.notify_all()
             except Exception as e:                          # a fault of any kind never ends the lane
                 start_log("a cloud provider's lane met %s: %s" % (type(e).__name__, said(e, 120)))
+                LOG.fault("run", "a cloud provider's lane", e)
                 try:
                     with self.lock:
                         if task and task[0] == "job" and task[2]["state"] == "running":
@@ -4321,19 +4531,28 @@ class Runner:
         self.runlog_add(j, r)
         return True
 
-    # -- Running now (1.5.1): a log of recent runs, a line each, kept in memory only and never written anywhere
+    # -- Running now (1.5.1): a log of recent runs, kept in memory only and never written anywhere
     def runlog_add(self, j, r):
         """A run's line as it starts (or as it ends without being sent): its server by the name its card shows, its
-        job, item, kind and time. Nothing else: no address, no prompt, no reply (the page streams a running reply from
-        live(), and drops it when the run ends)."""
+        job, item, kind and time. While it runs the page streams its reply from live(); once it has ended the reply
+        stands under it (1.12). No address and no prompt."""
         self.runlog_n += 1
         self.runlog_v += 1
         e = {"n": self.runlog_n, "v": self.runlog_v, "at": r.get("started") or time.time(), "job": j["id"],
              "jname": j["title"], "item": r["item"], "id": r["id"], "run": r["run"], "kind": r.get("kind") or "chat",
              "server": self.title_of(r["key"], r["server"] or "a server") if r["key"] else (r["server"] or "a server"),
-             "cloud": self.is_cloud(r["key"]), "state": r["state"], "why": "", "total": None, "tps": None}
+             "cloud": self.is_cloud(r["key"]), "state": r["state"], "why": "", "total": None, "tps": None,
+             "end": None, "read": None, "wrote": None, "ptps": None, "cached": None, "of": None, "text": "", "cut": False}
         self.runlog.append(e)
+        self.runlog_r[e["n"]] = r
+        for x in self.runlog[:-RUNLOG_MAX]:
+            self.runlog_r.pop(x["n"], None)
         del self.runlog[:-RUNLOG_MAX]
+        if r["state"] == "running":
+            LOG("run", "%s: %s#%d sent to %s, %s%s%s, try %d" % (
+                e["jname"], r["id"], r["run"], self.nth(r["key"]) if not e["cloud"] else "the cloud", r["server"],
+                " (%s)" % r["sent_model"] if r.get("sent_model") and not r["sent_model"].startswith(r["server"]) else "",
+                ", a decision task" if e["kind"] == "systemone" else "", r["attempts"]))
         r["logn"] = e["n"]
         if r["state"] != "running":
             self.runlog_end(r)
@@ -4356,14 +4575,66 @@ class Runner:
             e["total"] = res.get("total_s") if isinstance(res.get("total_s"), (int, float)) else None
             tps = (res.get("timings") or {}).get("predicted_per_second", res.get("tokens_per_s"))
             e["tps"] = round(tps, 1) if isinstance(tps, (int, float)) and not isinstance(tps, bool) else None
+            self.runlog_reply(e, r, res)
+        e["end"] = time.time()
         self.runlog_v += 1
         e["v"] = self.runlog_v
+        self.run_words(e, r, res)
+
+    @staticmethod
+    def runlog_reply(e, r, res):
+        """What a run's line shows of its answer (1.12): the tokens its server read anew and wrote, how fast it read,
+        how many it had kept from the prompt before, and the reply (a decision task's answers) on one line. The kept
+        ones are the prompt's less those read, so they are known only where the server reported both."""
+        use, t = res.get("usage") or {}, res.get("timings") or {}
+        whole, anew = use.get("prompt_tokens"), t.get("prompt_n")
+        e["read"] = anew if _int(anew, 0, 1 << 40) else whole if _int(whole, 0, 1 << 40) else None
+        e["wrote"] = use.get("completion_tokens") if _int(use.get("completion_tokens"), 0, 1 << 40) else None
+        fast = t.get("prompt_per_second")
+        e["ptps"] = round(fast) if isinstance(fast, (int, float)) and not isinstance(fast, bool) and 0 <= fast < 1e9 else None
+        if _int(whole, 1, 1 << 40) and _int(anew, 0, whole) and _int(use.get("total_tokens"), 1, 1 << 40):
+            e["cached"], e["of"] = whole - anew, whole
+        text = so_words(res.get("answers")) if r.get("kind") == "systemone" else res.get("reply") or ""
+        text = " ".join(text[:RUNLOG_TEXT * 2].split())
+        e["text"], e["cut"] = text[:RUNLOG_TEXT], len(text) > RUNLOG_TEXT
+
+    def run_words(self, e, r, res):
+        """The running log's line for a run that ended: how, how long, how much it read and wrote, and why it failed."""
+        use, bits = res.get("usage") or {}, []
+        if r["state"] in ("done", "failed"):
+            for k, word in (("first_token_s", "first token %.2f s"), ("total_s", "whole %.2f s")):
+                if isinstance(res.get(k), (int, float)):
+                    bits.append(word % res[k])
+            for k, word in (("prompt_tokens", "%d tokens in"), ("completion_tokens", "%d out")):
+                if _int(use.get(k), 0, 1 << 40):
+                    bits.append(word % use[k])
+            if e["tps"] is not None:
+                bits.append("%.1f a second" % e["tps"])
+            if isinstance(res.get("finish_reason"), str):
+                bits.append("ended by " + said(res["finish_reason"], 40))
+        word = {"again": "back in the queue"}.get(e["state"], e["state"])
+        LOG("run", "%s: %s#%d %s on %s%s%s" % (e["jname"], r["id"], r["run"], word, r["server"] or "no server",
+                                              ", " + ", ".join(bits) if bits else "",
+                                              ": " + e["why"] if e["why"] and e["state"] != "again" else ""),
+            "warn" if e["state"] == "failed" else "info")
 
     def runlog_view(self, since):
         """Running now's lines changed since the page's last read (all of them for since 0), the oldest kept, and the
         version now."""
         return {"log": [dict(e) for e in self.runlog if e["v"] > since], "first": self.runlog[0]["n"] if self.runlog else
                 self.runlog_n + 1, "v": self.runlog_v}
+
+    def runlog_run(self, n):
+        """The job and the row of a line's run (1.12): its payloads open from the line, as from the job's table."""
+        with self.lock:
+            e = next((x for x in self.runlog if x["n"] == n), None)
+            if not e:                                           # a page that is read further up still shows it (1.12.1)
+                raise Bad("that run is no longer among the last 2,000; its jobpack's Items table still has it")
+            j, r = self.jobs.get(e["job"]), self.runlog_r.get(n)
+            i = next((i for i, x in enumerate(j["runs"]) if x is r), None) if j else None
+            if i is None:
+                raise Bad("that run has left its jobpack")
+            return {"id": j["id"], "n": i}
 
     def feed_add(self, j, r):
         """A row in the Payloads tab: each request as it starts, its outcome once it ends (the same run's row)."""
@@ -4702,13 +4973,17 @@ class Runner:
             r["res"] = dict(res or {}, total_s=total, model=r.get("sent_model") or s.get("model", ""))
             if s.get("cloud"):                            # a cloud item names its provider, by the owner's name
                 r["res"]["provider"] = s.get("pname") or ""
+            j.setdefault("fins", {})[r["key"]] = (time.time(), r)      # what each server ended last (newest_done)
             self.write_result(j, r)
-            self.log(j, "%s#%d %s %s %.1fs" % (r["id"], r["run"], r["server"], "ok" if ok else "failed", total))
+            self.log(j, "%s#%d %s %s %.1fs" % (r["id"], r["run"], r["server"], "ok" if ok else "failed", total), False)
             if s.get("cloud"):
                 self.save_state(j)                        # its cloud requests and costs, kept for a restart
 
     # -- files
-    def log(self, j, line):
+    def log(self, j, line, both=True):
+        """A line in the job's own run.log, and in the running log as well (both), where a run's end has a fuller one."""
+        if both:
+            LOG("job", "%s: %s" % (j["title"], line))
         try:
             with open(os.path.join(j["dir"], "run.log"), "a", encoding="utf-8", errors="replace") as fh:
                 fh.write("%s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), line))
@@ -4771,10 +5046,12 @@ class Runner:
         try:
             st = {k: j.get(k) for k in ("id", "name", "title", "file", "sha", "state", "removed", "created", "started",
                                         "ended", "description", "kind", "targets", "checked", "picks", "retried",
-                                        "retry_words")}
+                                        "retry_words", "zipped")}
             st["off"] = [[r["item"], r["id"], r["run"], r["server"], r["key"], r["kind"], r["state"], r["error"]]
                          for r in j["runs"] if r.get("off") and r["state"] in ("done", "failed", "skipped")]
             st["cloud"] = {k: j["cloud"][k] for k in ("requests", "usd", "costed")}    # never the go-ahead: asked again
+            st["names"] = {r["server"]: r["key"] for r in j["runs"]           # 1.10: each "*" run's name, whose it is
+                           if r.get("star") and r["key"] and r["server"] and not r.get("want")}
             write_atomic(os.path.join(j["dir"], "state.json"), jbytes(st))
         except OSError:
             pass
@@ -4786,7 +5063,8 @@ class Runner:
         if j["state"] == "running" or (j["state"] == "paused" and j["id"] == self.q_held):   # its last run, after Pause
             if not any(r["state"] in ("queued", "running") for r in j["runs"]):
                 j["state"], j["ended"] = "done", time.time()
-                self.log(j, "finished")
+                c = self.counts(j)
+                self.log(j, "finished: %s" % ", ".join("%d %s" % (c[k], k) for k in ("done", "failed", "skipped")))
                 self.touch(j)
                 self.save_state(j)
                 self.leaves(j)
@@ -4816,6 +5094,7 @@ class Runner:
             return False
         j["queue"], j["cloud"]["allowed"] = 0, True
         j["state"], j["started"] = "running", j["started"] or time.time()
+        j.pop("fins", None)                               # its tables follow what ends from here on (1.12)
         for r in j["runs"]:
             if r["state"] == "queued":
                 r["attempts"] = 0
@@ -5113,6 +5392,11 @@ class Runner:
                 j = self.jobs.get(jid)
                 if not j or j.get("broken") or j["removed"] or j["state"] in ("done", "cancelled") or j["kind"] == "check":
                     continue
+                was = [r["server"] for r in j["runs"]]
+                self.name_waiting(j)
+                if was != [r["server"] for r in j["runs"]]:
+                    self.touch(j)
+                    self.save_state(j)
                 picks = j.get("picks") or {}
                 waiting = {r["want"] for r in j["runs"] if r["state"] == "queued" and r.get("want")} - set(picks)
                 tg = [dict(t) for t in (j.get("targets") or []) if isinstance(t, dict)]
@@ -5702,7 +5986,9 @@ class Runner:
                                  star=True, picked=False, hold="", attempts=0, body=None))
                 offs[-1].pop("want", None)
         runs = sorted(runs + offs, key=lambda r: r["item"])
+        moved = _own_lines(runs, got, st.get("names"))
         for r in runs:
+            r["server"] = moved.get((r["item"], r["id"], r["run"], r["key"]), r["server"]) if r.get("star") else r["server"]
             o = got.get((r["item"], r["id"], r["server"], r["run"]))
             if o is None and not v13:
                 o = got.get((None, r["id"], None, r["run"]))
@@ -5742,7 +6028,8 @@ class Runner:
              "kind": "check" if st.get("kind") == "check" else "", "targets": st.get("targets"),
              "checked": st.get("checked") if isinstance(st.get("checked"), list) else None, "cloud": cloud,
              "picks": picks, "retried": [_f(t) for t in rt if _f(t)][-RETRIED_MAX:],
-             "retry_words": said(st.get("retry_words"), 300) if isinstance(st.get("retry_words"), str) else ""}
+             "retry_words": said(st.get("retry_words"), 300) if isinstance(st.get("retry_words"), str) else "",
+             "zipped": _f(st.get("zipped"))}
         if state in ("cancelled", "done"):                # a run it skipped writes no line: skipped still
             for r in runs:
                 if r["state"] == "queued":
@@ -5946,6 +6233,7 @@ class Runner:
                              and not j.get("broken") else 0, "again": j["state"] in ("done", "cancelled")
                              and j.get("kind") != "check", "retried": (j.get("retried") or [0])[-1],
                              "retries": len(j.get("retried") or []), "retryWords": j.get("retry_words") or "",
+                             "zipped": self.saved(j),
                              "off": sum(1 for r in j["runs"] if r.get("off"))})
             chats = {k: {"n": len(c["msgs"]), "state": c["msgs"][-1]["state"] if c["msgs"] else ""}
                      for k, c in self.chats.items() if c["msgs"] or c["pending"]}
@@ -6043,7 +6331,17 @@ class Runner:
                              (r["error"] or r["hold"] or r.get("note") or "")[:200], r["item"],
                              res.get("cost_usd") if _money(res.get("cost_usd")) else None, r.get("kind") or "chat",
                              bool(r.get("off"))])
-            return {"ver": j["ver"], "rows": rows}
+            return {"ver": j["ver"], "rows": rows, "last": self.newest_done(j)}
+
+    @staticmethod
+    def newest_done(j):
+        """The row a running job's tables follow (1.12): of the runs its servers ended last, the one furthest down.
+        Two servers work through the list at their own pace, so following whichever ended a run last would throw the
+        table up and down; a server that has ended nothing for a while no longer counts. None: nothing to follow."""
+        fins = (j.get("fins") or {}).values() if j["state"] == "running" else ()
+        late = max((t for t, _ in fins), default=0) - NEWEST_S
+        runs = [r for t, r in fins if t >= late]
+        return max((n for n, r in enumerate(j["runs"]) if any(r is x for x in runs)), default=None) if runs else None
 
     def feed_rows(self, ver):
         """The Payloads tab: every job request this session sent, newest first - its server, its jobpack and item,
@@ -6119,6 +6417,23 @@ class Runner:
                 if L and L.get("id") == r["id"] and L.get("run") == r["run"]:
                     out["response"] = {"reply": L["text"], "reasoning": L["reasoning"], "streaming": True}
             return out
+
+    @staticmethod
+    def saved(j):
+        """Whether a done job's zip was downloaded since its last run ended. One done before 1.11, which first noted
+        the downloads, counts as downloaded (owner, 2026-12-25): nothing says which of those were."""
+        ended = j["ended"] or 0
+        return j["state"] == "done" and (ended < ZIPS_NOTED or bool(j.get("zipped") and j["zipped"] >= ended))
+
+    def zipped(self, jid):
+        """The page's Download zip was pressed (1.11): the card says so by its colour, also after a restart, until a
+        retry gives the job results that zip has not."""
+        with self.lock:
+            j = self.jobs.get(jid)
+            if j:
+                j["zipped"] = time.time()
+                self.touch(j)
+                self.save_state(j)
 
     def zip_bytes(self, jid):
         """The result zip: results.jsonl and summary.json, nothing local in either. Built from a copy taken under the
@@ -6315,6 +6630,7 @@ class Runner:
         m.update(state="streaming", started=time.time(), model=s.get("model") or m["model"], name=self.title_of(key))
         m.pop("not_before", None)
         m.pop("note", None)
+        LOG("chat", "a message goes to %s" % m["name"])
         live = {"chat": True, "t0": time.time(), "key": key}
         if lane:
             m["tries"] = m.get("tries", 0) + 1
@@ -6486,6 +6802,10 @@ class Runner:
         m.update(state=state, error=err)
         m.pop("held", None)
         self._bump(c, m)
+        if state not in ("waiting", "streaming"):
+            LOG("chat", "a reply from %s: %s%s%s" % (
+                m.get("name") or "a server", state, " after %.1f s" % (time.time() - m["started"]) if m.get("started") else "",
+                ": " + said(err, 200) if err else ""), "warn" if state == "failed" else "info")
 
     def chat_stop(self, key):
         """Stop: a reply on its way is cut upstream (the server stops generating; what came is kept); a message still
@@ -6750,7 +7070,7 @@ UPDATE_MAX = 32 << 20                                         # a release zip
 UNPACKED_MAX = 96 << 20
 MEMBERS_MAX = 500
 NEVER = ("llm_jobrunner.config.json", "llm_jobrunner.keys.json", "llm_jobrunner.port", "llm_jobrunner-start.log",
-         "update", "jobrunner-out")
+         "update", "jobrunner-out", "logs")
 TOOL_RX = re.compile(r'^TOOL = "([A-Za-z0-9_]+)"[ \t]*$', re.M)
 VERSION_RX = re.compile(r'^VERSION = "(\d{1,4}(?:\.\d{1,4}){1,3})"[ \t]*$', re.M)
 LINE_RX = re.compile(r"([0-9a-f]{64})  (.+)")
@@ -6771,7 +7091,7 @@ def safe_rel(path):
 
 
 def never_touched(rel):
-    """A file an update never writes: the settings, the port file, the start log, the update folder, the default
+    """A file an update never writes: the settings, the port file, the logs, the update folder, the default
     output folder, and the output folder Settings names when it lies inside the tool's folder."""
     low = rel.casefold()
     keep = list(NEVER)
@@ -7008,6 +7328,7 @@ def start_self(args):
 
 
 def _ulog(text):
+    LOG("update", text)
     try:
         os.makedirs(UPDATES, exist_ok=True)
         with open(os.path.join(UPDATES, "update.log"), "a", encoding="utf-8", errors="replace") as fh:
@@ -7270,6 +7591,8 @@ def save_settings(s):
     with App.cfg_lock:
         os.makedirs(s["output_dir"], exist_ok=True)
         write_atomic(CONFIG, jbytes(s, indent=1))
+        new = sorted(k for k in s if s[k] != (App.cfg or {}).get(k))
+        LOG("tool", "settings saved: %s" % (", ".join(new) or "nothing changed"))
         R = App.runner
         with R.lock:
             R.cfg = App.cfg = s
@@ -7606,6 +7929,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return ""
 
     def refuse(self, why, code=403):
+        LOG.once("page", "refused %s %s: %s" % (self.command, self.path.split("?")[0][:80], why))
         self._will_not_read()
         self.send(code, {"error": why})
 
@@ -7649,6 +7973,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 with R.lock:
                     log = R.runlog_view(int(args.get("since", "0") or 0))
                 return self.send(200, dict(log, live=R.live()))
+            if path == "/api/line":                       # a line of Running now: its run's place in its jobpack
+                return self.send(200, R.runlog_run(int(args.get("n", "0") or 0)))
             if path == "/api/job":
                 return self.send(200, R.detail(args.get("id", ""), int(args.get("ver", "0") or 0)))
             if path == "/api/payload":
@@ -7722,9 +8048,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if path == "/api/chat/attach":
                     return self.send(200, R.chat_attach(args.get("key", ""), fname, raw))
                 if path == "/api/drop/archive":        # 1.6: an archive's job files, each as a dropped file is
+                    LOG("page", "drop: an archive, %s" % clean_name(fname or "archive", 120))
                     room = args.get("room", "")
                     room = int(room) if re.fullmatch(r"[0-9]{1,4}", room) else ARC_JOBS
                     return self.send(200, dict(R.add_archive(fname or "archive", raw, room), ok=True))
+                LOG("page", "update: a file, %s" % clean_name(fname, 120))
                 return self.send(200, update_take(fname, raw))
             try:
                 body = json.loads(raw.decode("utf-8") or "{}")
@@ -7732,14 +8060,33 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 raise Bad("a request is a JSON object")
             if not isinstance(body, dict):
                 raise Bad("a request is a JSON object")
+            self.pressed(R, path, body)
             return self.post(R, path, body)
         except Guard as e:                                # the page shows this, asks, and sends allow_cloud
             return self.send(409, {"error": str(e), "guard": e.info})
         except (Bad, ValueError, TypeError, binascii.Error, RecursionError, KeyError) as e:
+            LOG.warn("page", "%s was refused: %s" % (path, said(e, 300) if isinstance(e, Bad) else type(e).__name__))
             return self.send(400, {"error": str(e) if isinstance(e, Bad) else "the request was not understood",
                                    "field": getattr(e, "field", "")})
         except OSError as e:
             return self.send(500, {"error": said(e, 200)})
+
+    def pressed(self, R, path, body):
+        """What was pressed on the page, in the running log: the button, and the job or the server it was for. Never
+        what was typed (a prompt, a message, an address, a key)."""
+        if path.startswith("/api/chat/") and path != "/api/chat/send":
+            return                                            # a word typed in a box saves itself: not worth a line
+        j = R.jobs.get(str(body.get("id", ""))) if path in ("/api/act", "/api/route", "/api/zip", "/api/open") else None
+        what = str(body.get("what", "")) if path == "/api/act" else ""
+        bits = [x for x in (re.sub(r"[^a-z]", "", what)[:20], j["title"] if j else "") if x]
+        if path == "/api/drop":
+            bits.append(clean_name(body.get("name") or "a file", 120))
+        elif path == "/api/play":
+            bits.append("on" if body.get("on") is True else "off")
+        elif path in ("/api/kind", "/api/nowait") and str(body.get("key", "")) in R.srv:
+            bits.append(R.nth(str(body.get("key", ""))) + (" " + re.sub(r"[^a-z]", "", str(body.get("kind", "")))[:20]
+                                                           if path == "/api/kind" else ""))
+        LOG("page", "%s%s" % (path[5:], ": " + ", ".join(bits) if bits else ""))
 
     def post(self, R, path, body):
         allow = body.get("allow_cloud", 0)                # how many cloud requests the owner let go, in the guard
@@ -7778,8 +8125,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 s["game_seen"] = 0
                 R.wake.notify_all()
             return self.send(200, {"ok": True})
+        if path == "/api/logs":                          # 1.10: every log in one archive
+            data = log_pack(R)
+            LOG("page", "the logs were packed: %d KB" % (len(data) >> 10))
+            return self.send(200, data, "application/x-7z-compressed", {
+                "Content-Disposition": 'attachment; filename="jobrunner-logs_%s.7z"' % time.strftime("%Y-%m-%d_%H%M")})
         if path == "/api/zip":
             data, name = R.zip_bytes(str(body.get("id", "")))
+            R.zipped(str(body.get("id", "")))
             ascii_name = re.sub(r"[^A-Za-z0-9._ ()-]+", "-", name) or "results"
             return self.send(200, data, "application/zip",
                              {"Content-Disposition": "attachment; filename=\"%s.zip\"; filename*=UTF-8''%s.zip"
@@ -7914,6 +8267,132 @@ def update_view():
     return v
 
 
+def settings_words(cfg):
+    """The settings the running log and the packed logs name: switches and numbers, and how many of the rest. No
+    address, folder, provider's name or key."""
+    out = []
+    for k, v in sorted(cfg.items()):
+        if isinstance(v, bool) or (isinstance(v, (int, float)) and k != "version"):
+            out.append("%s %s" % (k, str(v).lower() if isinstance(v, bool) else v))
+        elif isinstance(v, (list, dict)) and k in ("servers", "providers", "cloud_models", "kinds"):
+            out.append("%d %s" % (len(v), k))
+        elif isinstance(v, dict) and all(isinstance(x, (int, float)) for x in v.values()):
+            out += ["%s.%s %s" % (k, n, x) for n, x in sorted(v.items())]
+    return out
+
+
+def log_faults():
+    """A fault no part of the tool caught, in any thread: into the running log with where it came from."""
+    old = threading.excepthook
+
+    def met(a):
+        if a.exc_value is not None and not issubclass(a.exc_type, SystemExit):
+            LOG.fault("tool", "the thread %s ended" % (a.thread.name if a.thread else "of the tool"), a.exc_value)
+        old(a)
+    threading.excepthook = met
+
+
+def _7n(n):
+    """A number as a 7z header writes it: the first byte says how many follow, the low bytes first."""
+    for k in range(8):
+        if n < 1 << (7 * (k + 1)):
+            return bytes([(0xFF00 >> k) & 0xFF | n >> (8 * k)]) + (n & ((1 << 8 * k) - 1)).to_bytes(k, "little")
+    return b"\xff" + n.to_bytes(8, "little")
+
+
+def make_7z(files, at=None):
+    """A 7z archive of files [(name, bytes)], made here with the standard library alone: one LZMA2 stream, a plain
+    list of files. Empty files are left out."""
+    files = [(n, d) for n, d in files if d]
+    if not files:
+        raise Bad("there is nothing to pack")
+    data = b"".join(d for _, d in files)
+    packed, coder = data, b"\x01\x00"                             # as they are, where this Python has no lzma
+    if lzma is not None:
+        packed = lzma.compress(data, format=lzma.FORMAT_RAW, filters=[
+            {"id": lzma.FILTER_LZMA2, "preset": 6, "dict_size": 1 << 24}])
+        coder = b"\x21\x21" + _7n(1) + b"\x18"                       # LZMA2, 16 MB
+    names = b"".join(n.encode("utf-16-le") + b"\0\0" for n, _ in files)
+    when = struct.pack("<Q", int((time.time() if at is None else at) * 10 ** 7) + 116444736000000000)
+    h = b"\x01\x04\x06" + _7n(0) + _7n(1) + b"\x09" + _7n(len(packed)) + b"\x00"               # one packed stream
+    h += b"\x07\x0b" + _7n(1) + b"\x00" + _7n(1) + coder
+    h += b"\x0c" + _7n(len(data)) + b"\x00"
+    h += b"\x08\x0d" + _7n(len(files))
+    if len(files) > 1:
+        h += b"\x09" + b"".join(_7n(len(d)) for _, d in files[:-1])
+    h += b"\x0a\x01" + b"".join(struct.pack("<I", zlib.crc32(d)) for _, d in files) + b"\x00\x00"
+    h += b"\x05" + _7n(len(files)) + b"\x11" + _7n(len(names) + 1) + b"\x00" + names
+    h += b"\x14" + _7n(2 + 8 * len(files)) + b"\x01\x00" + when * len(files) + b"\x00\x00"
+    first = struct.pack("<QQI", len(packed), len(h), zlib.crc32(h))
+    return b"7z\xbc\xaf\x27\x1c\x00\x04" + struct.pack("<I", zlib.crc32(first)) + first + packed + h
+
+
+LOG_JOBS, LOG_JOB = 60, 2 << 20                               # the packed logs: the newest jobs, a run.log's last part
+
+
+def _tail(path, n):
+    """A text file's last n bytes, from a whole line on, or b""."""
+    try:
+        with open(path, "rb") as fh:
+            size = fh.seek(0, os.SEEK_END)
+            fh.seek(max(0, size - n))
+            b = fh.read(n)
+        return b if size <= n else b[b.find(b"\n") + 1:]
+    except OSError:
+        return b""
+
+
+def log_pack(R):
+    """Download logs (1.10): the running log, the start log, the update's log, each of the newest jobs' run.log with
+    what the job is and how far, and how the tool stands now, in one .7z. No prompt, no reply, no chat, no key, and
+    every line through said() again: no address and no path."""
+    with R.lock:
+        cards = []
+        for key, s in sorted(R.srv.items(), key=lambda x: x[1].get("order", 0)):
+            cards.append({"server": R.nth(key), "name": R.title_of(key), "cloud": bool(s.get("cloud")), "up": s.get("up"),
+                          "model": s.get("model") or s.get("mid") or "", "kind": R.kind_of(key)[0],
+                          "vision": s.get("vision"), "busy": s.get("busy"), "waits": said(R.gate(key), 160),
+                          "said": said(s.get("error") or "", 200)})
+        jobs = sorted(R.jobs.values(), key=lambda j: j.get("created") or 0)[-LOG_JOBS:]
+        heads = []
+        for j in jobs:
+            per = {}
+            for r in j["runs"]:
+                p = per.setdefault(r["server"] or "no server yet", {})
+                p[r["state"]] = p.get(r["state"], 0) + 1
+            heads.append({"title": j["title"], "file": said(j["file"], 200), "state": j["state"],
+                          "queued": bool(j.get("queue")), "runs": len(j["runs"]), "by_server": per,
+                          "added": stamp(j["created"]) if j.get("created") else "",
+                          "started": stamp(j["started"]) if j.get("started") else "",
+                          "ended": stamp(j["ended"]) if j.get("ended") else "",
+                          "warnings": [said(w, 300) for w in j.get("warnings") or []][:20], "dir": j["dir"]})
+        now = {"tool": NAME, "version": VERSION, "at": stamp(), "started": stamp(App.started), "python": sys.version.split()[0],
+               "system": sys.platform, "install": App.install, "pause_while_i_play": bool(R.play_pause),
+               "settings": settings_words(R.cfg), "servers": cards}
+
+    def lines(b):
+        return "".join(said(x, 700) + "\n" for x in b.decode("utf-8", "replace").splitlines()).encode("utf-8")
+    out = [("README.txt", ("%s %s: its logs, packed %s.\n\nnow.json holds how the tool stood as they were packed; "
+                           "logs/ what it did, a line each with its time; jobs/ each job's own lines and how far it was."
+                           "\nNo prompt, reply, chat, key, address or folder is in here. The names of your models and of "
+                           "your jobs are.\n" % (NAME, VERSION, stamp())).encode("utf-8")),
+           ("now.json", jbytes(now, indent=1))]
+    out += [("logs/" + n, b) for n, b in LOG.files()]
+    out.append(("logs/start.log", lines(_tail(STARTLOG, LOG_JOB))))
+    out.append(("logs/update.log", lines(_tail(os.path.join(UPDATES, "update.log"), LOG_JOB))))
+    used = set()
+    for h in reversed(heads):
+        d, name, k = h.pop("dir"), re.sub(r"[^A-Za-z0-9._ -]+", "-", h["title"]).strip(". ")[:80] or "job", 1
+        base = name
+        while name.casefold() in used:
+            k += 1
+            name = "%s (%d)" % (base, k)
+        used.add(name.casefold())
+        out.append(("jobs/%s/job.json" % name, jbytes(h, indent=1)))
+        out.append(("jobs/%s/run.log" % name, lines(_tail(os.path.join(d, "run.log"), LOG_JOB))))
+    return make_7z(out)
+
+
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
     # Never SO_REUSEADDR on Windows, where it would let another program bind the page's port beside this one.
@@ -7927,6 +8406,7 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
         if e is None or isinstance(e, (ConnectionError, TimeoutError, socket.timeout, BrokenPipeError)):
             return
         start_log("a request failed: %s" % type(e).__name__)
+        LOG.fault("page", "a request", e)
 
 
 def running_port():
@@ -8059,8 +8539,14 @@ def main(argv=None):
     App.update_result = update_at_start("after" if a.after_update else "failed" if a.update_failed else "",
                                         a.after_update or a.update_failed)
     App.install = install_check()
+    LOG("tool", "%s %s started: Python %s, %s, page's port %d%s" % (
+        NAME, VERSION, sys.version.split()[0], sys.platform, port,
+        ", after an update" if a.after_update else ", after an update that did not come up" if a.update_failed else ""))
+    LOG("tool", "settings: " + ", ".join(settings_words(cfg)))
+    log_faults()
     App.runner = R = Runner(cfg)
     R.load_folder()
+    LOG("tool", "%d jobs read from their folders" % len(R.jobs))
     threading.Thread(target=R.monitor, daemon=True, name="monitor").start()
     write_portfile()
     url = "http://127.0.0.1:%d/" % port
@@ -8088,6 +8574,7 @@ def main(argv=None):
                     fh.write("stopped\n")
             except OSError:
                 pass
+        LOG("tool", "stopped%s" % (" for an update" if App.stopping else ""))
         print("stopped")
     return 0
 
@@ -8150,6 +8637,8 @@ h2 .h2acts { margin-left: auto; display: inline-flex; gap: 6px; text-transform: 
 .servers { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
 .card { background: var(--card); border: 1px solid var(--edge); border-radius: 12px; padding: 12px 14px; }
 .srv .nm { font-weight: 650; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+/* as wide idle as at work, or a long name would take one line more with every request and move the page (1.12.1) */
+.srv .nm .st { flex: none; min-width: 7em; text-align: right; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--skip); flex: none; }
 .dot.ok { background: var(--ok); } .dot.busy { background: var(--warn); } .dot.run { background: var(--run); }
 .dot.err { background: var(--err); } .dot.game { background: var(--warn); box-shadow: 0 0 0 3px rgba(242,184,75,.18); }
@@ -8205,7 +8694,11 @@ h2 .h2acts { margin-left: auto; display: inline-flex; gap: 6px; text-transform: 
 .msgs .msg.ok { border-color: rgba(79,209,139,.35); background: #15211b; color: #c6f2d9; }
 .msgs .msg b { color: var(--text); }
 .msgs .msg button { margin-left: auto; }
-.job { margin-bottom: 12px; }
+.job { margin-bottom: 12px; border-width: 2px; }
+.job.todo { border-color: var(--warn); } .job.fin { border-color: var(--ok); } .job.saved { border-color: var(--run); }   /* 1.11 */
+.keys { display: flex; gap: 16px; flex-wrap: wrap; margin: 0 0 10px; font-size: 12.5px; color: var(--mute); }
+.keys span::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px; border: 2px solid; margin-right: 6px; vertical-align: -1px; }
+.keys .todo::before { border-color: var(--warn); } .keys .fin::before { border-color: var(--ok); } .keys .saved::before { border-color: var(--run); }
 .job .hd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .job .nm { font-weight: 650; font-size: 15px; }
 .job .file { color: var(--mute); font-size: 12.5px; font-family: var(--mono); }
@@ -8229,6 +8722,8 @@ th { position: sticky; top: 0; background: var(--card2); text-align: left; font-
   padding: 7px 9px; border-bottom: 1px solid var(--edge); white-space: nowrap; }
 td { padding: 6px 9px; border-bottom: 1px solid #22262e; vertical-align: top; }
 tr.row { cursor: pointer; }
+tr.newest td { background: rgba(79,209,139,.09); }          /* a running job's newest done task: its tables follow it (1.12) */
+.logbar.tf { margin-top: 4px; }
 tr.row:hover td { background: #1c2028; }
 td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 td.mono, .mono { font-family: var(--mono); white-space: nowrap; }
@@ -8240,18 +8735,29 @@ td.prev.err { color: #ff9d9d; }
 .ck.wait, .ck.run { color: var(--run); } .ck.na { color: var(--skip); }
 .empty { color: var(--mute); padding: 14px 4px; }
 .card.empty { padding: 14px; }
-/* Running now (1.5.1): one box of fixed height, a terminal's log of recent runs; it never moves the page */
-.runlog { background: #0b0d10; border: 1px solid #343a46; border-radius: 10px; height: 280px; min-height: 120px;
-  max-height: 85vh; resize: vertical; overflow: auto; padding: 8px 12px; font: 12.5px/1.65 var(--mono); color: #cfd5de; }
-.runlog .ln { display: flex; gap: 9px; align-items: baseline; white-space: nowrap; overflow: hidden; }
+/* Running now (1.5.1): one box of fixed height, a terminal's log of recent runs; it never moves the page. Each run is a
+   small box of its own (1.12): its figures on the first line, its reply under them. The browser keeps a page in place
+   by a thing in sight; .hold leaves the log's boxes out of that, or the page went up by as much as the log dropped of
+   its oldest (1.12.1). The log still keeps its own place by them. */
+.hold { overflow-anchor: none; }
+.runlog { background: #1f2024; border: 1px solid #343a46; border-radius: 10px; height: 460px; min-height: 120px;
+  max-height: 85vh; resize: vertical; overflow: auto; padding: 8px; font: 12.5px/1.6 var(--mono); color: #e6e8ec; }
+.runlog .en { width: fit-content; max-width: 100%; margin: 0 0 9px; padding: 4px 10px; border: 1px solid #a9afba;
+  border-radius: 8px; background: #2a2b30; contain: content; }
+.runlog .en:last-child { margin-bottom: 0; }
+.runlog .en.o-running { border-color: var(--run); } .runlog .en.o-failed { border-color: var(--err); }
+.runlog .en.o-again, .runlog .en.o-skipped { border-color: #565d69; }
+.runlog .ln { display: flex; gap: 9px; align-items: baseline; white-space: pre; }
 .runlog .ln > * { flex: none; }
-.runlog .t { color: var(--mute); } .runlog .sv { color: #cfe7ff; } .runlog .jb { color: #e6e8ec; }
-.runlog .kd { color: var(--mute); } .runlog .fig { color: var(--acc); font-variant-numeric: tabular-nums; }
-.runlog .o-done { color: var(--ok); } .runlog .o-failed { color: var(--err); } .runlog .o-skipped { color: #9aa1ad; }
-.runlog .o-running { color: var(--run); } .runlog .o-again { color: var(--warn); }
-.runlog .why { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #c3c8d1; }
-.runlog .stream { flex: 1 1 auto; min-width: 0; display: flex; justify-content: flex-end; overflow: hidden; color: #eef1f5; }
-.runlog .stream span { white-space: pre; } .runlog .stream .think { color: var(--mute); }
+.runlog .t { color: #62d3e8; } .runlog .ln.re .t { color: #cfd5de; }
+.runlog .sv { min-width: var(--svw, 0); } .runlog .f { color: #cfd5de; } .runlog .f b { color: var(--ok); font-weight: 400; }
+.runlog .jb { color: var(--mute); } .runlog .jb button { background: none; border: none; padding: 0; font: inherit;
+  color: #8fb4dd; cursor: pointer; } .runlog .jb button:hover { text-decoration: underline; }
+.runlog .st-failed { color: var(--err); } .runlog .st-skipped { color: #9aa1ad; } .runlog .st-running { color: var(--run); }
+.runlog .st-again { color: var(--warn); }
+.runlog .el { color: #a9d84f; padding-left: 9px; }
+.runlog .ln > .tx { flex: 0 1 auto; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.runlog .tx.off { color: var(--mute); } .runlog .tx.bad { color: #ff9d9d; }
 .runlog .none { color: var(--mute); white-space: normal; }
 .logbar { display: flex; gap: 12px; align-items: center; margin-top: 6px; font-size: 12.5px; color: var(--mute); height: 26px; }
 .logbar .grow { flex: 1; } .logbar .nf { color: var(--warn); }
@@ -8439,6 +8945,7 @@ td.prev.err { color: #ff9d9d; }
     <div class="switch" id="play" role="switch" aria-checked="false" tabindex="0" title="Holds jobs and chat; whatever runs now is cut and waits, so the game has its servers"><i></i><span>Pause while I play</span></div>
     <button id="openUpd">Update</button>
     <button id="openOut">Open output folder</button>
+    <button id="getLogs" title="Every log in one .7z: what the tool, its servers and its jobs did, with times. No prompt, reply, key or address is in it">Download logs</button>
     <button id="openSet">Settings</button>
     <button id="quit" class="dng">Quit</button>
   </header>
@@ -8467,10 +8974,11 @@ td.prev.err { color: #ff9d9d; }
     <div class="msgs" id="msgs"></div>
 
     <h2>Running now</h2>
-    <div class="runlog" id="live" tabindex="0" aria-label="Running now: recent runs, newest at the bottom"></div>
+    <div class="hold"><div class="runlog" id="live" tabindex="0" aria-label="Running now: the last runs and their replies, newest at the bottom"></div></div>
     <div class="logbar"><span id="liveCount"></span><span class="grow"></span><span id="liveFollow"></span></div>
 
     <h2>Queue and results <span class="hint">newest at the top; one runs at a time, in the order you press Start</span><span class="h2acts"><button class="sm" id="foldAll">Fold all</button><button class="sm" id="unfoldAll">Unfold all</button></span></h2>
+    <div class="keys" id="jobKeys" hidden><span class="todo">not done yet</span><span class="fin">done</span><span class="saved">done and downloaded</span></div>
     <div id="jobs"></div>
   </section>
 
@@ -8631,6 +9139,12 @@ function fileName(cd) {
   if (m) { try { return decodeURIComponent(m[1]); } catch (e) { /* the plain one below */ } }
   const n = cd.match(/filename="([^"]+)"/);
   return n ? n[1] : "";
+}
+function getLogs() {
+  const b = $("getLogs");
+  b.disabled = true; b.textContent = "Packing...";
+  api("/api/logs", {}).then((r) => download(r, "jobrunner-logs.7z")).catch((e) => note("The logs did not pack: " + esc(e.message)))
+    .then(() => { b.disabled = false; b.textContent = "Download logs"; });
 }
 function download(r, fallback) {
   const a = document.createElement("a");
@@ -8840,7 +9354,7 @@ function tasksHtml(j) {
   return '<div class="tasks"><button class="ttog" data-act="tasks" data-id="' + esc(j.id) + '" aria-expanded="' + open + '" title="' + (open ? "fold" : "unfold") + ' its tasks"><span class="ar">' + (open ? "\u25be" : "\u25b8")
     + '</span><span class="k">Tasks</span><span class="sum">' + esc(tasksSummary(j)) + "</span></button>"
     + (open ? '<div class="tbody">' + routesHtml(j) + (j.lock && j.kind !== "check" ? '<div class="hint">' + esc(j.lock.charAt(0).toUpperCase() + j.lock.slice(1)) + ".</div>" : "")
-      + '<div class="tblwrap grid" id="grid-' + esc(j.id) + '">' + gridHtml(j.id) + "</div></div>" : "") + "</div>";
+      + '<div class="tblwrap grid" id="grid-' + esc(j.id) + '">' + gridHtml(j.id) + "</div>" + followHtml("grid-" + j.id) + "</div>" : "") + "</div>";
 }
 function gridHtml(id) {
   // each task, its kind and, for each server, its runs' states there (a run with no server yet: waits)
@@ -8854,15 +9368,16 @@ function gridHtml(id) {
     (items[r[11]].by[sv] = items[r[11]].by[sv] || []).push(r);
   });
   order.sort((a, b) => a - b);
+  const newest = d.rows[d.last] ? d.rows[d.last][11] : null;
   const cell = (rs) => {
     if (!rs) return '<td class="st"></td>';
     const n = {}, off = rs.every((r) => r[14]);
     rs.forEach((r) => { n[r[4]] = (n[r[4]] || 0) + 1; });
     return '<td class="st' + (off ? " off" : "") + '"' + (off ? ' title="out of the plan: its runs there stay as they were"' : "") + ">"
-      + ["running", "queued", "done", "failed", "skipped"].filter((k) => n[k]).map((k) => '<span class="chip ' + k + '">' + k + (n[k] > 1 ? " \u00d7" + int(n[k]) : "") + "</span>").join("") + "</td>";
+      + ["done", "failed", "running", "queued", "skipped"].filter((k) => n[k]).map((k) => '<span class="chip ' + k + '">' + k + (n[k] > 1 ? " \u00d7" + int(n[k]) : "") + "</span>").join("") + "</td>";
   };
   return "<table><thead><tr><th>#</th><th>task</th><th>kind</th>" + cols.map((c) => "<th>" + esc(c) + "</th>").join("") + "</tr></thead><tbody>"
-    + order.map((k) => { const it = items[k]; return '<tr><td class="num">' + int(k) + '</td><td class="mono">' + esc(it.id) + "</td><td>" + (it.kind === "systemone" ? "decision" : "chat") + "</td>" + cols.map((c) => cell(it.by[c])).join("") + "</tr>"; }).join("")
+    + order.map((k) => { const it = items[k]; return "<tr" + (k === newest ? ' class="newest"' : "") + '><td class="num">' + int(k) + '</td><td class="mono">' + esc(it.id) + "</td><td>" + (it.kind === "systemone" ? "decision" : "chat") + "</td>" + cols.map((c) => cell(it.by[c])).join("") + "</tr>"; }).join("")
     + "</tbody></table>";
 }
 function retriedHtml(j) {
@@ -8873,11 +9388,12 @@ function paintJobs() {
   const el2 = $("jobs");
   const tops = {};                                       // the tables keep their scroll as the cards repaint
   el2.querySelectorAll(".tblwrap[id]").forEach((t) => { tops[t.id] = t.scrollTop; });
+  $("jobKeys").hidden = !ST.jobs.length;
   if (!ST.jobs.length) { el2.innerHTML = '<div class="card empty">No jobpacks yet. Drop one above, or press Check servers.</div>'; return; }
   el2.innerHTML = ST.jobs.map((j) => {
     const c = j.counts, f = folded(j), seg = ["done", "failed", "running", "skipped"].map((k) => '<span class="b-' + k + '" data-w="' + (j.total ? 100 * c[k] / j.total : 0) + '"></span>').join("");
-    return '<div class="card job"><div class="hd"><button class="fold" data-act="fold" data-id="' + esc(j.id) + '" title="' + (f ? "unfold" : "fold") + '">' + (f ? "\u25b8" : "\u25be") + '</button><span class="nm">' + esc(j.title) + '</span><span class="file" title="the file dropped">' + esc(j.file) + "</span>"
-      + (j.queue ? '<span class="chip queued">queued ' + int(j.queue.n) + "</span>" : '<span class="chip ' + esc(j.state) + '">' + esc(j.state === "cancelled" ? "stopped" : j.state) + "</span>") + j.servers.map((s) => '<span class="chip name">' + esc(s) + "</span>").join("")
+    return '<div class="card job ' + (j.state !== "done" ? "todo" : j.zipped ? "saved" : "fin") + '"><div class="hd"><button class="fold" data-act="fold" data-id="' + esc(j.id) + '" title="' + (f ? "unfold" : "fold") + '">' + (f ? "\u25b8" : "\u25be") + '</button><span class="nm">' + esc(j.title) + '</span><span class="file" title="the file dropped">' + esc(j.file) + "</span>"
+      + (j.queue ? '<span class="chip queued">queued ' + int(j.queue.n) + "</span>" : '<span class="chip ' + esc(j.state) + '">' + esc(j.state === "cancelled" ? "stopped" : j.state) + "</span>") + (j.zipped ? '<span class="chip">downloaded</span>' : "") + j.servers.map((s) => '<span class="chip name">' + esc(s) + "</span>").join("")
       + (f ? '<span class="hint">' + c.done + " done" + (c.failed ? ", " + c.failed + " failed" : "") + "</span>" : "")
       + '<div class="acts">' + jobActs(j) + "</div></div>"
       + (f ? "" : '<div class="about"><span class="k">About</span><b>' + esc(j.name) + "</b>" + (j.description ? '<div class="d">' + esc(j.description) + "</div>" : "") + "</div>"
@@ -8890,18 +9406,50 @@ function paintJobs() {
         + (j.warnings.length ? '<details class="warn"><summary>' + j.warnings.length + " note" + (j.warnings.length === 1 ? "" : "s") + " on the file</summary><ul>"
           + j.warnings.map((w) => "<li>" + esc(w) + "</li>").join("") + "</ul></details>" : "")
         + checkHtml(j)
-        + (OPEN[j.id] ? '<div class="tblwrap" id="tbl-' + esc(j.id) + '">' + tableHtml(j.id) + "</div>" : "")) + "</div>";
+        + (OPEN[j.id] ? '<div class="tblwrap" id="tbl-' + esc(j.id) + '">' + tableHtml(j.id) + "</div>" + followHtml("tbl-" + j.id) : "")) + "</div>";
   }).join("");
   el2.querySelectorAll(".bar span").forEach((s) => { s.style.width = s.getAttribute("data-w") + "%"; });
-  Object.keys(tops).forEach((k) => { const t = $(k); if (t) t.scrollTop = tops[k]; });
+  el2.querySelectorAll(".tblwrap[id]").forEach((t) => placeTable(t, tops[t.id] || 0));
 }
+// ---- a running job's tables follow its newest done task (1.12), until you scroll one yourself; the button under it, or
+// the job's next start, makes it follow again
+const TFOL = {}, TSET = {};             // a table's id -> false once you scrolled it; where this page itself last put it
+function tableJob(tid) { return tid.slice(tid.indexOf("-") + 1); }
+function jobRuns(id) { const j = ST && ST.jobs.find((x) => x.id === id); return !!j && j.state === "running"; }
+function followHtml(tid) { return '<div class="logbar tf" id="f-' + esc(tid) + '" hidden></div>'; }
+function placeTable(t, top) {
+  // after its rows were drawn again: where it stood, or, while it follows, its newest done row with three more under it
+  const row = t.querySelector("tr.newest"), on = jobRuns(tableJob(t.id));
+  if (!on) delete TFOL[t.id];
+  t.scrollTop = on && row && TFOL[t.id] !== false
+    ? Math.max(0, t.scrollTop + row.getBoundingClientRect().bottom - t.getBoundingClientRect().top + 3 * row.offsetHeight - t.clientHeight) : top;
+  TSET[t.id] = t.scrollTop;
+  paintTableFollow(t);
+}
+function paintTableFollow(t) {
+  const f = $("f-" + t.id);
+  if (!f) return;
+  f.hidden = !jobRuns(tableJob(t.id)) || !t.querySelector("tr.newest") || (TFOL[t.id] !== false && t.scrollHeight <= t.clientHeight);
+  f.innerHTML = TFOL[t.id] !== false ? "following the newest done task" : '<span class="nf">not following: you scrolled</span> <button class="sm" data-act="tfollow" data-id="' + esc(t.id) + '">Follow the newest done</button>';
+}
+function byHand(t) { if (jobRuns(tableJob(t.id)) && TFOL[t.id] !== false) { TFOL[t.id] = false; paintTableFollow(t); } }
+$("jobs").addEventListener("scroll", (e) => {                 // scroll events don't bubble: caught on their way down
+  const t = e.target;
+  if (!t.classList || !t.classList.contains("tblwrap") || !t.id || Math.abs(t.scrollTop - (TSET[t.id] || 0)) < 2) return;
+  TSET[t.id] = t.scrollTop;
+  byHand(t);
+}, true);
+$("jobs").addEventListener("wheel", (e) => {                  // at once: its rows may be drawn again before it has moved
+  const t = e.target.closest(".tblwrap[id]");
+  if (t && e.deltaY && t.scrollHeight > t.clientHeight) byHand(t);
+}, { passive: true });
 function tableHtml(id) {
   const d = DETAIL[id];
   if (!d) return '<div class="empty">reading...</div>';
   const cost = d.rows.some((r) => isNum(r[12]));        // a column for costs, when a provider reported any
   const kinds = d.rows.some((r) => r[13] === "systemone");   // and for the kind, when it has decision tasks
   return "<table><thead><tr><th>#</th><th>id</th>" + (kinds ? "<th>kind</th>" : "") + "<th>run</th><th>server</th><th>status</th><th>first token s</th><th>total s</th><th>tokens</th><th>t/s</th>" + (cost ? '<th title="as its provider reported it">US$</th>' : "") + "<th>" + (kinds ? "reply or answers" : "reply") + "</th></tr></thead><tbody>"
-    + d.rows.map((r) => '<tr class="row" data-pay="' + esc(id) + '" data-n="' + int(r[0]) + '"><td class="num">' + int(r[11]) + '</td><td class="mono">' + esc(r[1]) + (kinds ? "</td><td>" + (r[13] === "systemone" ? "decision" : "chat") : "") + '</td><td class="num">' + int(r[2])
+    + d.rows.map((r) => '<tr class="row' + (r[0] === d.last ? " newest" : "") + '" data-pay="' + esc(id) + '" data-n="' + int(r[0]) + '"><td class="num">' + int(r[11]) + '</td><td class="mono">' + esc(r[1]) + (kinds ? "</td><td>" + (r[13] === "systemone" ? "decision" : "chat") : "") + '</td><td class="num">' + int(r[2])
       + "</td><td>" + esc(r[3]) + '</td><td><span class="chip ' + esc(r[4]) + '">' + esc(r[4]) + '</span></td><td class="num">' + num(r[5], 2) + '</td><td class="num">' + num(r[6], 2)
       + '</td><td class="num">' + int(r[7]) + '</td><td class="num">' + num(r[8], 1) + (cost ? '</td><td class="num">' + num(r[12], 6) : "") + '</td><td class="prev' + (r[10] ? " err" : "") + '">' + esc(r[10] || r[9]) + "</td></tr>").join("")
     + "</tbody></table>";
@@ -8909,56 +9457,82 @@ function tableHtml(id) {
 function loadDetail(id) {
   const ver = DETAIL[id] ? DETAIL[id].ver : 0;
   return api("/api/job?id=" + encodeURIComponent(id) + "&ver=" + ver).then((d) => {
-    if (d.same) return;
+    if (d.same || pressed()) return;
     DETAIL[id] = d;
     const t = $("tbl-" + id), g = $("grid-" + id);
-    if (t) { const top = t.scrollTop; t.innerHTML = tableHtml(id); t.scrollTop = top; }
-    if (g) { const top = g.scrollTop; g.innerHTML = gridHtml(id); g.scrollTop = top; }
+    if (t) { const top = t.scrollTop; t.innerHTML = tableHtml(id); placeTable(t, top); }
+    if (g) { const top = g.scrollTop; g.innerHTML = gridHtml(id); placeTable(g, top); }
   }).catch(() => {});
 }
 
 // ---- Running now (1.5.1): a terminal's log of recent runs in a box of fixed height, newest at the bottom; it follows
-// the newest line unless you scroll up. Its lines come from the tool's memory (the last 400) and are never written.
-let RLOG = { v: 0, rows: [] }, RFOLLOW = true;
+// the newest one unless you scroll up. Each run keeps a box of its own (1.12): when it was sent, its server, the tokens
+// read anew and written, how fast each went, how long it took and what the server had kept of its prompt; under it when
+// the answer was there, and the answer. They come from the tool's memory (the last 2,000) and are never written. Only a
+// box that changed is drawn again, so that a full log costs the page no more than a short one. While you read further up,
+// the page holds on to up to 2,000 older ones too, so that nothing slides away under your eyes (1.12.1).
+let RLOG = { v: 0, by: {}, box: {}, chat: null, svw: 0 }, RFOLLOW = true;
 const RWORD = { running: "running", done: "done", failed: "failed", skipped: "skipped", again: "again" };
-function tail(t, n) { const x = String(t || "").replace(/\s+/g, " "); return x.length > n ? x.slice(-n) : x; }
+function tail(t, n) { const x = String(t || "").replace(/\s+/g, " "); return x.length > n ? "\u2026" + x.slice(-n) : x; }
+function stamp(at) {
+  const d = new Date(at * 1000), two = (x) => String(x).padStart(2, "0");
+  return "[" + two(d.getHours()) + ":" + two(d.getMinutes()) + ":" + two(d.getSeconds()) + "." + two(Math.floor(d.getMilliseconds() / 10)) + "]";
+}
+function wide(x, n) { return (isNum(x) ? String(Math.round(x)) : "-").padStart(n); }
 function logLine(e, x) {
-  let end = "";
-  if (e.state === "running") {
-    const f = x ? '<span class="fig">' + num(x.elapsed, 1) + " s" + (isNum(x.tps) ? " \u00b7 " + num(x.tps, 1) + " t/s" : "") + "</span>" : "";
-    const st = !x ? "" : x.text ? "<span>" + esc(tail(x.text, 400)) + "</span>" : x.reasoning ? '<span class="think">' + esc(tail(x.reasoning, 400)) + "</span>"
-      : '<span class="think">' + (isNum(x.so) ? "a decision task: " + int(x.so) + " question" + (x.so === 1 ? "" : "s") + ", answered whole" : "waiting for the first token...") + "</span>";
-    end = f + '<span class="stream">' + st + "</span>";
-  } else if (e.state === "done") {
-    end = '<span class="fig">' + (isNum(e.total) ? num(e.total, 1) + " s" : "") + (isNum(e.tps) ? " \u00b7 " + num(e.tps, 1) + " t/s" : "") + "</span>";
-  } else {
-    end = (isNum(e.total) ? '<span class="fig">' + num(e.total, 1) + " s</span>" : "") + '<span class="why">' + esc(e.why) + "</span>";
-  }
-  return '<div class="ln" data-n="' + int(e.n) + '"><span class="t">' + esc(new Date(e.at * 1000).toLocaleTimeString()) + "</span>"
-    + '<span class="chip name sv">' + (e.cloud ? "&#9729; " : "") + esc(e.server) + '</span><span class="jb">' + esc(e.jname) + "</span>"
-    + "<span>" + esc(e.id) + (e.run > 1 ? " #" + int(e.run) : "") + '</span><span class="kd">' + (e.kind === "systemone" ? "decision" : "chat") + "</span>"
-    + '<span class="o-' + esc(e.state) + '">' + esc(RWORD[e.state] || e.state) + "</span>" + end + "</div>";
+  // the run e; x: what streams of it now, while it runs
+  const run = e.state === "running", live = x || {}, fig = [], secs = run ? live.elapsed : e.total;
+  let text = "", cls = "";
+  if (e.state === "done" || (e.state === "failed" && isNum(e.wrote)))
+    fig.push("<b>" + wide(e.read, 5) + "</b> / <b>" + wide(e.wrote, 4) + "</b> tok", "<b>" + wide(e.ptps, 5) + "</b> / <b>" + wide(e.tps, 4) + "</b> tps");
+  else if (run)
+    fig.push("<b>" + wide(null, 5) + "</b> / <b>" + wide(live.tokens, 4) + "</b> tok", "<b>" + wide(null, 5) + "</b> / <b>" + wide(live.tps, 4) + "</b> tps");
+  if (isNum(secs)) fig.push("<b>" + secs.toFixed(run ? 1 : 3).padStart(7) + "</b> sec");
+  if (isNum(e.cached)) fig.push("cache <b>" + int(e.cached) + "</b>/<b>" + int(e.of) + "</b> <b>" + Math.round(100 * e.cached / e.of) + "</b>%");
+  if (run) {
+    text = live.text ? tail(live.text, 400) : live.reasoning ? tail(live.reasoning, 400) : isNum(live.so) ? "a decision task: " + int(live.so) + " question" + (live.so === 1 ? "" : "s") + ", answered whole" : "waiting for the first token...";
+    cls = live.text ? "" : " off";
+  } else if (e.state === "done") { text = e.text ? e.text + (e.cut ? " \u2026 (the whole reply is in its payloads)" : "") : "(an empty reply)"; cls = e.text ? "" : " off"; }
+  else { text = e.why + (e.text ? " \u00b7 " + e.text : ""); cls = e.state === "failed" ? " bad" : " off"; }
+  return '<div class="ln"><span class="t">' + stamp(e.at) + "</span><span>\u21c4</span>"
+    + '<span class="sv">' + (e.cloud ? "&#9729; " : "") + esc(e.server) + "</span>" + (e.state === "done" ? "" : '<span class="st-' + esc(e.state) + '">' + esc(RWORD[e.state] || e.state) + "</span>")
+    + fig.map((f) => '<span class="f">' + f + "</span>").join("")
+    + '<span class="jb"><button data-act="logpay" data-id="' + int(e.n) + '" title="' + esc(e.jname) + ": what was sent and what came back" + '">' + esc(e.id) + (e.run > 1 ? " #" + int(e.run) : "") + "</button>" + (e.kind === "systemone" ? " decision" : "") + "</span></div>"
+    + '<div class="ln re"><span class="t">' + stamp(run ? Date.now() / 1000 : e.end || e.at) + '</span><span class="el">\u2514</span><span class="tx' + cls + '">' + esc(text) + "</span></div>";
+}
+function logBox(e, x) {
+  // a run's box, made once and drawn again only when what it says has changed
+  let b = RLOG.box[e.n];
+  if (!b) { b = RLOG.box[e.n] = el("div", "en"); $("live").insertBefore(b, RLOG.chat); }
+  const html = logLine(e, x);
+  if (b.__h !== html) { b.__h = html; b.className = "en o-" + e.state; b.innerHTML = html; }
 }
 function paintLive(d) {
   if (!d || !Array.isArray(d.log)) return;
-  if (d.v < RLOG.v) RLOG = { v: 0, rows: [] };            // the tool started again: its log starts again
-  const by = {};
-  RLOG.rows.concat(d.log).forEach((e) => { if (e && e.n >= d.first) by[e.n] = e; });
-  RLOG.rows = Object.keys(by).map(Number).sort((a, b) => a - b).slice(-400).map((n) => by[n]);
-  RLOG.v = d.v;
+  const box = $("live");
+  if (d.v < RLOG.v || !RLOG.chat) {                       // the tool started again: its log starts again
+    box.textContent = "";
+    RLOG = { v: 0, by: {}, box: {}, chat: el("div"), svw: 0 };
+    box.appendChild(RLOG.chat);
+  }
   const L = d.live || {}, run = {}, chats = [];
   Object.keys(L).forEach((k) => { const x = L[k]; if (x.chat) chats.push(x); else run[x.job + "|" + x.id + "|" + x.run] = x; });
-  const html = RLOG.rows.map((e) => logLine(e, e.state === "running" ? run[e.job + "|" + e.id + "|" + e.run] : null)).join("")
-    + chats.map((x) => '<div class="ln"><span class="t">' + esc(new Date().toLocaleTimeString()) + '</span><span class="chip name sv">' + (x.cloud ? "&#9729; " : "") + esc(x.label)
-      + '</span><span class="o-running">answering in Chat</span><span class="fig">' + num(x.elapsed, 1) + " s</span></div>").join("");
-  const box = $("live");
-  if (html !== box.__html) {
-    const top = box.scrollTop;
-    box.innerHTML = html || '<div class="none">Nothing has run yet. Each run gets a line here as it starts, and keeps it with its outcome: done, failed and why, or skipped and why.</div>';
-    box.__html = html;
-    box.scrollTop = RFOLLOW ? box.scrollHeight : top;
-  }
-  $("liveCount").textContent = RLOG.rows.length ? RLOG.rows.length + " line" + (RLOG.rows.length === 1 ? "" : "s") + " (the last 400 are kept, in this tool's memory only)" : "";
+  const from = RFOLLOW ? d.first : d.first - 2000;
+  Object.keys(RLOG.box).forEach((n) => {
+    if (+n < from || (+n < d.first && RLOG.by[n].state === "running")) { RLOG.box[n].remove(); delete RLOG.box[n]; delete RLOG.by[n]; }
+  });
+  d.log.forEach((e) => { if (e && e.n >= d.first) { RLOG.by[e.n] = e; if (e.state !== "running") logBox(e, null); } });
+  const under = Object.keys(RLOG.by).filter((n) => RLOG.by[n].state === "running");
+  under.forEach((n) => { const e = RLOG.by[n]; logBox(e, run[e.job + "|" + e.id + "|" + e.run]); });
+  RLOG.v = d.v;
+  const count = Object.keys(RLOG.box).length, svw = d.log.reduce((w, e) => Math.max(w, Math.min(60, String(e.server).length + (e.cloud ? 3 : 0))), RLOG.svw);
+  if (svw !== RLOG.svw) { RLOG.svw = svw; box.style.setProperty("--svw", svw + "ch"); }
+  const said = chats.map((x) => '<div class="en o-running"><div class="ln"><span class="t">' + stamp(Date.now() / 1000) + "</span><span>\u21c4</span><span>" + (x.cloud ? "&#9729; " : "") + esc(x.label)
+    + '</span><span class="st-running">answering in Chat</span><span class="f"><b>' + num(x.elapsed, 1) + "</b> sec</span></div></div>").join("")
+    || (count ? "" : '<div class="none">Nothing has run yet. Each run gets a box here as it starts, and keeps it with its figures and its reply, or why it failed or was skipped.</div>');
+  if (RLOG.chat.__h !== said) { RLOG.chat.__h = said; RLOG.chat.innerHTML = said; }
+  if (RFOLLOW) box.scrollTop = box.scrollHeight;
+  $("liveCount").textContent = count ? count.toLocaleString("en-GB") + " run" + (count === 1 ? "" : "s") + " (the last 2,000 are kept, in this tool's memory only" + (count > 2000 ? "; the older ones stay here until you jump to the newest" : "") + ")" : "";
   paintFollow();
 }
 function paintFollow() {
@@ -9768,7 +10342,7 @@ function poll() {
     if (TAB === "chat") paintChat();
     const key = JSON.stringify(s.jobs) + JSON.stringify(OPEN) + ST.jobs.map((j) => store.get("jr.fold." + j.id) + "/" + store.get("jr.tasks." + j.id)).join()
       + (s.jobs.some((j) => j.editable) ? s.servers.map((v) => [v.key, v.label, v.mkind, v.up, v.fold].join("|")).join() : "");   // the pickers' lists
-    if (key !== LAST) { LAST = key; paintJobs(); }
+    if (key !== LAST && !pressed()) { LAST = key; paintJobs(); }
     s.jobs.forEach((j) => { if ((OPEN[j.id] || tasksOpen(j)) && !folded(j)) loadDetail(j.id); });
     pollFeed(false);
   }).catch(() => {
@@ -9788,6 +10362,13 @@ function pollLive() {
 function closeTab() { setTimeout(() => { try { window.close(); } catch (e) { /* the browser refused */ } }, 400); }
 
 // ---- events
+// 1.12: while a mouse button is down no card is drawn again, so a press on a running job's button is never lost, nor its
+// table's scrollbar let go. A release on a scrollbar may not be told: the next move without a button ends it too.
+let PRESS = 0;
+function pressed() { return Date.now() < PRESS; }
+document.addEventListener("pointerdown", () => { PRESS = Date.now() + 15000; }, true);
+["pointerup", "pointercancel"].forEach((n) => document.addEventListener(n, () => { setTimeout(() => { PRESS = 0; }, 0); }, true));
+document.addEventListener("pointermove", (e) => { if (PRESS && !e.buttons) PRESS = 0; }, true);
 document.addEventListener("click", (e) => {
   const gq = e.target.closest("[data-guard]");
   if (gq) { guardAnswer(gq.getAttribute("data-guard") === "yes"); return; }
@@ -9812,6 +10393,8 @@ document.addEventListener("click", (e) => {
   const id = b.getAttribute("data-id"), act = b.getAttribute("data-act");
   if (act === "items") { OPEN[id] = !OPEN[id]; LAST = ""; poll(); return; }
   if (act === "tasks") { const j = ST.jobs.find((x) => x.id === id); if (j) store.set("jr.tasks." + id, tasksOpen(j) ? "1" : "0"); LAST = ""; poll(); return; }
+  if (act === "tfollow") { const t = $(id); delete TFOL[id]; if (t) placeTable(t, t.scrollTop); return; }
+  if (act === "logpay") { api("/api/line?n=" + parseInt(id, 10)).then((x) => openPay(x.id, x.n)).catch((e2) => note(esc(e2.message))); return; }
   if (act === "livejump") { RFOLLOW = true; const lv = $("live"); lv.scrollTop = lv.scrollHeight; paintFollow(); return; }
   if (act === "fold") { const j = ST.jobs.find((x) => x.id === id); if (j) store.set("jr.fold." + id, folded(j) ? "0" : "1"); LAST = ""; poll(); return; }
   if (act === "nowait") { api("/api/nowait", { key: id }).then(poll).catch((e2) => note(esc(e2.message))); return; }
@@ -9823,7 +10406,7 @@ document.addEventListener("click", (e) => {
   if (act === "cstop") { api("/api/chat/stop", { key: CKEY }).catch((e2) => cHint(e2.message, true)); return; }
   if (act === "cexport") { api("/api/chat/export?key=" + encodeURIComponent(CKEY)).then((r) => download(r, "chat.md")).catch((e2) => cHint(e2.message, true)); return; }
   if (act === "cclear") { if (confirm("Clear this conversation? It is not kept anywhere else.")) api("/api/chat/clear", { key: CKEY }).catch((e2) => cHint(e2.message, true)); return; }
-  if (act === "zip") { api("/api/zip", { id: id }).then((r) => download(r, "results.zip")).catch((e2) => note("The zip did not build: " + esc(e2.message))); return; }
+  if (act === "zip") { api("/api/zip", { id: id }).then((r) => { download(r, "results.zip"); LAST = ""; return poll(); }).catch((e2) => note("The zip did not build: " + esc(e2.message))); return; }
   if (act === "folder") { api("/api/open", { id: id }).then((r) => { if (r.error) note(esc(r.error)); }); return; }
   if (act === "cancel" && !confirm("Stop this jobpack? The item running now is cut short, and the rest of its runs are skipped. Its results so far stay.")) return;
   if (act === "remove" && !confirm("Remove this jobpack from the page? Its folder and results stay on disk.")) return;
@@ -9914,6 +10497,7 @@ $("cMax").addEventListener("change", () => chatSet({ max_tokens: parseInt($("cMa
 $("cThink").addEventListener("click", () => chatSet({ thinking: !$("cThink").classList.contains("on") }));
 $("cThink").addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); $("cThink").click(); } });
 // the Update pop-up: a file dropped anywhere on it counts
+$("getLogs").addEventListener("click", getLogs);
 $("updAdd").addEventListener("click", () => $("updFile").click());
 $("updFile").addEventListener("change", (e) => { updGive(e.target.files && e.target.files[0]); e.target.value = ""; });
 ["dragenter", "dragover"].forEach((t) => $("updModal").addEventListener(t, (e) => { e.preventDefault(); e.stopPropagation(); $("updDrop").classList.add("over"); }));
@@ -9939,6 +10523,5 @@ if __name__ == "__main__":
     except SystemExit:
         raise
     except BaseException:                       # a crash at start: under pythonw there is no console to show it
-        import traceback
         start_log(scrub(traceback.format_exc()))
         raise

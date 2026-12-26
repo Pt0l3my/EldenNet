@@ -244,7 +244,7 @@ meeting.
 
 | Key | Type | Source event (`how`) | Update rule | Words in block 8 (original) |
 |---|---|---|---|---|
-| `met_count` | `uint32_t` | meeting (direct) | +1 per merged meeting | 0: "You have never spoken with this Tarnished." · 1: "You have spoken with the Tarnished once before." · 2–4: "…a few times." · ≥ 5: "…many times." |
+| `met_count` | `uint32_t` | meeting (direct) | +1 per merged meeting | 0: "Until now you had never spoken with this Tarnished." (the line stands through the whole first talk, WHY§1889) · 1: "You have spoken with the Tarnished once before." · 2–4: "…a few times." · ≥ 5: "…many times." |
 | `first_met_pt`, `first_met_place` | pt, place id | first meeting | set once | "You first met at {place}." only if it is not the current place |
 | `last_met_pt`, `last_met_place` | pt, place id | each meeting | overwrite | absence words (DESIGN §5.5): nothing under 1 h of play; "Some time has passed since you two last talked." up to 6 h; "…a long while…" beyond |
 | `last_seen_pos`, `last_seen_block` | position, block | each meeting and each `PersonaSeen` (direct) | overwrite | not rendered. The point `PersonaAway` watches (DESIGN §6.5; DATA §3.1 gap 2) |
@@ -343,6 +343,11 @@ one answer may draw one keepsake from it for each person it is about, where any 
 
 **Weights.** Clamped to 0..1 and rounded to 0.05. A new keepsake starts at ≤ 0.9. An existing one moves by at most ±0.2 per job, so importance changes gradually and one bad job cannot erase a memory's standing.
 
+*Since 2026-12-25 (WHY§1858):* the model no longer writes a number. It reads and answers one of three words: `passing`
+(0.3), `kept` (0.6) and `never forgotten` (0.9, a weight the protected keepsake can have). A stored weight under 0.45
+is shown as the first, one of 0.7 or more as the last. A keepsake answered with the word it was shown under keeps its
+weight; another word moves it by the 0.2 above. The store, the pages and every rule here keep the number.
+
 **Eviction**, when more than 8 remain: first, new keepsakes beyond 3 per job are dropped, lowest weight first; then unprotected keepsakes are dropped by `(weight ascending, updated_pt ascending)` until 8 remain. The protected keepsake is never evicted.
 
 ### 2.4 Disposition
@@ -356,6 +361,12 @@ An integer −2..+2, stored in the journal version. The memory job returns `disp
 | 0 | "You have not made up your mind about the Tarnished." (only if `met_count ≥ 1`) |
 | +1 | "You have come to think fairly well of the Tarnished." |
 | +2 | "You trust the Tarnished, as far as you trust anyone." |
+
+*Since 2026-12-25 (the owner's reading of the prompts; WHY§1862):* the disposition moves slowly and says nothing of the
+last talk. So the job also returns `feeling`: one sentence of the NPC's own on what this talk left it feeling and what
+in it did that, or null when nothing. It is stored with the version, cleaned as the summary's sentences are, and dropped
+over 32 words or where it calls an untold Tarnished by name. The next talk replaces it, or clears it with a null; a job
+in which the Tarnished said nothing leaves it as it was. Block 8 shows it (§4.3).
 
 ### 2.5 Claims
 
@@ -429,8 +440,8 @@ assertions `fact`, `journal`, `prompt contains|lacks` (§11).
 | **E** 3:20 | Wren strikes Kalé by accident | Kalé direct; Lantern-Keeper witnessed | `times_attacked = 1`; pending note "struck"; chat refused for 30 s (NPC §5.3). The Lantern-Keeper's "saw attack" note starts its witness job: journal v2 adds k2 `seen`, 0.6: "I saw the Tarnished strike Kalé in his own shop." | "The Tarnished struck you once, only a short while ago." |
 | **F** 3:22 | Chat with Kalé | Kalé direct | Journal v3: new k3 `seen` (cites the "struck" note), 0.75: "The Tarnished struck me in my own shop and called it an accident." k3 is now **protected**. `disposition = −1` | "You are wary of the Tarnished." k3 under "You saw for yourself". Block 7 opens with the since-line "Since you last spoke with the Tarnished, you have learned of the death of the castle's lord.", then the cue for the Tarnished's part (k2 is proved): "On your mind: the death of the castle's lord, because of what the Tarnished told you of it." (§12.13) |
 | **F2** 3:24 | A quiet moment after F's job: Kalé's lived update is due (his disposition moved and k3 is newly protected, §13.2) | — | Lived v1: `towards` the Tarnished, `wary`, citing k3: "I keep an eye on them since they struck me in my own shop." | Kalé's block 8, after the disposition: "Since then, in your own words:" and the entry, under "the Tarnished" (§13.6) |
-| **G** 3:30 | First chat with the Lantern-Keeper | Lantern-Keeper direct | **During** the chat: its block 8 opens "You heard them give their name as Wren. You have never spoken with this Tarnished.", then its witness memories k1 and k2 (steps A and E); the name came only through its own memory jobs (overheard counts as "in its hearing", DESIGN §8.8). **After** it: `met_count = 1` | It may use the name once (DESIGN §8.8); the name stays "heard" until the Tarnished gives it in a conversation with it |
-| **H** 40:00 | NG+: `ng_lvl` 0 → 1 | — | Journey 2 epoch; journey-1 rows unchanged (table hash) | Kalé's journey-2 prompt: "You have never spoken with this Tarnished." It lacks "Wren", k1–k3, his lived entry and any news line: block 5b shows his base road only (the boss flag reset with NG+) |
+| **G** 3:30 | First chat with the Lantern-Keeper | Lantern-Keeper direct | **During** the chat: its block 8 opens "You heard them give their name as Wren. Until now you had never spoken with this Tarnished.", then its witness memories k1 and k2 (steps A and E); the name came only through its own memory jobs (overheard counts as "in its hearing", DESIGN §8.8). **After** it: `met_count = 1` | It may use the name once (DESIGN §8.8); the name stays "heard" until the Tarnished gives it in a conversation with it |
+| **H** 40:00 | NG+: `ng_lvl` 0 → 1 | — | Journey 2 epoch; journey-1 rows unchanged (table hash) | Kalé's journey-2 prompt: "Until now you had never spoken with this Tarnished." It lacks "Wren", k1–k3, his lived entry and any news line: block 5b shows his base road only (the boss flag reset with NG+) |
 
 **Assertions beyond the table:**
 - `event_audience` holds no rows for any card handle.
@@ -509,7 +520,7 @@ The store answers `LoadJobInput{job}` with the evidence for `(watermark, upto]`,
 | Part | Content | Cap |
 |---|---|---|
 | Profile brief | `brief`, `public.summary` and `private.honesty`, from the first-meeting layer as its dialogue prompt shows it now (NPC §7.6; DESIGN §7.8) | 150 |
-| Stage and world | the active stage `gist` and `road` (a character has none), `stage_seen` at the last job, and the `short` of each item new in this conversation's `known` against `world_seen` before it (≤ 3, with its certainty word; §12.7) | 250 |
+| Stage and world | the active stage `gist` and `road` (a character has none), and the `short` of each item new in this conversation's `known` against `world_seen` before it (≤ 3, with its certainty word; §12.7) | 250 |
 | Current journal | summary, keepsakes with id, basis, weight, about and a "keep" mark on the protected one; disposition in words and number; `told_name` | 450 |
 | Talk `L1…` | committed `PlayerSaid`/`NpcSaid` of this persona's conversations, in order, each `pt`-ordered | 60 lines; oldest dropped first, with a line saying so |
 | Notes `N1…` | pending notes (§2.6) | 10 |
@@ -601,6 +612,12 @@ Block-5b items, since-line items, world topic offers of block 7 and the cued ite
 
 `ck.meaning` paraphrases the player's own words ("the Tarnished says they killed the one they called Godrick"), so no other boss name enters the prompt.
 
+*Since 2026-12-25 (the owner's reading of the prompts; WHY§1858):* the task shows two answers, one for a
+meeting that left something and one for a meeting that left nothing, since models copied the values of the single one.
+It asks to keep only what would change how the NPC greets the Tarnished or deals with them next time, and says that
+greetings, thanks and passing talk leave nothing. Rule 4 asks a keepsake to tell what the summary leaves out. The
+weights in `keepsakes` are §2.3's words.
+
 ### 3.5 Output schema
 
 Sent as `response_format: json_schema` where the provider supports it, `json_object` otherwise, or as plain text with a strict parse (provider data, ARCH §11.1). The `keep` list is what makes the 500-token `max_tokens` of the memory slot enough (DESIGN §11.2): unchanged keepsakes cost an id, not a copy.
@@ -630,20 +647,26 @@ Sent as `response_format: json_schema` where the provider supports it, `json_obj
     "disposition_delta": { "enum": [-1, 0, 1] } } }
 ```
 
+*Since 2026-12-25 (WHY§1862):* one more required key, `"feeling": { "type": ["string", "null"], "maxLength": 200 }`
+(§2.4). An answer without it is still read, as null, and so is one of fewer than three words: a model that is held to
+no schema may write "null" or "None." as text.
+
 `type`, `actors` and `place` are not in the schema: code sets them from the evidence each keepsake cites (§2.3), so
 the model picks only what needs judgement. `emotion` and `tags` add about 12 tokens a keepsake (EST), so the slot's 500
 tokens still hold a summary and 3 new keepsakes; a reply cut by the limit fails (§3.6 step 1) and is retried.
 
 ### 3.6 Validation in code (in order; R15 caps throughout)
 
-1. **Parse.** Raw output ≤ 8 KB, JSON depth ≤ 6. Without schema support, take the last balanced `{…}` and parse it strictly, once. Unknown keys are ignored and counted. A missing required key, or `finish_reason = length`, is a failure.
+1. **Parse.** Raw output ≤ 8 KB, JSON depth ≤ 6. A field of the wrong kind never throws: null takes the default, and
+   anything else counts as missing (2026-12-25). Without schema support, take the last balanced `{…}` and parse it strictly, once. Unknown keys are ignored and counted. A missing required key, or `finish_reason = length`, is a failure.
 2. **Sanitize** every string with NPC §8.2 steps 0–6.
 3. **Sentence hygiene**, in the summary and every keepsake. Drop a sentence or keepsake that has a banned or safety word (NPC §8.3), CJK text or a catalogue alias (§7.6), an injection marker ("ignore", "instruction", "system", "prompt", "as an AI", role labels), or a markup remnant.
 4. **No spoiler check** (O86): the job saw only grounded inputs (§3.3), so its output is matched against no term list;
    every other step still applies.
 5. **Summary caps:** 121–160 words are cut back to the last full sentence within 120; more than 160 is a failure. If
    the old summary was non-empty and the new one is empty, or more than half its sentences were dropped in step 3,
-   that is a failure too, so a bad reply never wipes the journal.
+   that is a failure too, so a bad reply never wipes the journal. The sentences step 8 drops count alike, as a failure
+   of their own (`name`): the job asks again and says to use a name only once it was told (2026-12-25, WHY§1830).
 6. **Keepsakes:**
    - resolve `keep` ids; unknown ids are ignored;
    - each item in `keepsakes`: an id that names an existing keepsake rewrites it; otherwise it is new and gets the next `k<n>`;
@@ -665,7 +688,8 @@ tokens still hold a summary and 3 new keepsakes; a reply cut by the limit fails 
    if every such `PlayerSaid` reached the persona only as overheard, a mark that a name later given to it directly
    clears (§2.2). `null` keeps the previous name. If the persona still has no `told_name` after this step, any summary
    sentence or keepsake containing the character's real name is dropped, so the name cannot reach a prompt through the
-   journal (NPC §11).
+   journal (NPC §11). Only what is written as a name is one: a capital that doesn't merely open the sentence, so that a
+   character called Grace costs no sentence about a grace (2026-12-25). The 16 characters are letters, not bytes.
 9. **Disposition:** apply the delta and clamp.
 10. **Commit** in **one transaction**: a new `npc_journal` version, `memory_progress := upto`, the job `done`, and the derived `verified:*` facts.
 
@@ -758,12 +782,24 @@ The Tarnished told you (their word only, not proof):
 - **Order:** name, facts, disposition, the lived layer (§13.6), summary, then the three keepsake groups: *seen*,
   *said and verified*, *said*. Inside a group: weight descending, then the newer `updated_pt` first. Empty groups are
   omitted.
+- **What the last talk left** (2026-12-25, WHY§1862): after the lived lines, in a talk's first exchange and within six
+  hours of play: "What your last talk left you with, in your own words: "…"", then "Let it show as strongly as it truly
+  takes you, even where it breaks your manner." (§2.4).
+- **What the two have talked through** (2026-12-25, WHY§1864): after the summary, "You two have already talked of these:
+  the old bell, eel weirs. Don't bring them up again yourself unless something new has come of them." At most the four
+  newest titles of §12.7's list, without those this talk has come back to, in the room the block has left within its
+  cap. An unasked line has it too.
+- **The game's own lines they have told** (2026-12-25, proposal 0017, WHY§1866): no words of block 8, but kept as the
+  list above is, in the talk's `shown_context` and carried from talk to talk: `{"told": ["1f0c93ab", …]}`, the newest
+  120. Each is a keyed hash of the line's number, under a key made of the playthrough's own (`StorePath::line_mark`),
+  so the file names no line. The next talk leaves those lines out of what there is to tell. An older save, a new journey
+  and a forget take them back with the talks they stand in.
 - **Another NPC's word and the others** (built 2026-12-22, WHY§1509, WHY§1513). A fourth group, "Others told you of the
   Tarnished (their word only, not proof):", holds the `heard` keepsakes about the Tarnished, within the 7. Then, under a
   header of its own, "[Others, as you remember them]", at most 4 lines on the NPCs that are near or that the turn's keys
   name (`npc:<id>`): how the keeper has come to see each (§13.6), then its keepsakes of them, heaviest first, only in
   the room the block has left within its cap.
-- **No journal and no meeting:** block 8 is the single line "You have never spoken with this Tarnished." (plus the `seen_count` line if it applies).
+- **No journal and no meeting:** block 8 is the single line "Until now you had never spoken with this Tarnished." (plus the `seen_count` line if it applies).
   With memory turned off it says the same until the two have talked in this session. While the store is opening, waits
   for a choice or is down it says nothing, for then nobody knows (2026-12-23, WHY§1653).
 - **A witness's journal and no meeting:** the name line, if any, and that line, then the journal in the order above
@@ -773,6 +809,10 @@ The Tarnished told you (their word only, not proof):
 - **Own recent lines** (block 6c, O35): under the fixed `user` header "Lately you said, unasked:", up to 3 of the
   persona's own unprompted lines from the last 10 minutes of play outside any conversation, as `assistant` turns, as
   they were shown; trimmed with part (a).
+
+*Since 2026-12-25 (WHY§1858):* block 6 (a) leaves the last talk's lines out once the journal has taken that talk in and
+half an hour of play has gone by since: the summary and the keepsakes tell of it then. Before that, or while nothing
+has written it down, they stand as they did.
 
 ### 4.4 Trimming
 
@@ -888,7 +928,7 @@ review  = "pending"
 [[segment]]
 id        = "trade"
 when      = ["true"]
-mode      = "always"                          # always | topic (the default); `known` segments only
+mode      = "always"                          # always | topic (the default) | asked (§5.4); `known` segments only
 certainty = "fact"                            # fact | rumour | belief
 text      = "A lone trader lives by knowing which roads are watched, which are washed out, and who pays."
 
@@ -947,6 +987,8 @@ happened. There is no fallback to a unit that does not pass.
 
 SN04 §9.1 shows that a quest-gated fact must say whether it holds *while* a state lasts or *for ever after*. The catalogue marks every flag `kind = outcome` (latches within a journey: boss kills, Great Runes held, story beats) or `kind = state` (can clear: resting, an NPC's current location bit, weather; ER04 §4.4). **Lint:** if a criterion uses a `state` flag positively and `ephemeral = false`, the entry or segment is rejected with "this entry vanishes when the state clears: use an outcome flag or set ephemeral = true". Example: "the festival is being held" depends on a state flag (`ephemeral = true`); "the general has fallen" depends on an outcome flag.
 
+*As built (2026-12-24, WHY§1790):* the check reads every criterion of the library, of an NPC's own file, of the news and of the encyclopedia. `passed()`, which asks whether a step has ever been read as set, is the way to say "for ever after" of a state flag; only `flag()` on one, under an even number of `!`, is refused. A segment may say `ephemeral = true` instead; the library, the news and the encyclopedia have no such key and use `passed()`. A character's stages are not checked: a stage is meant to follow what holds now.
+
 ### 5.4 Selection per turn
 
 ```text
@@ -1000,6 +1042,11 @@ text or its topics, without those any question has. They choose nothing and give
 - **Asked of their own people (since 2026-12-23; engine 2d69cc0e, WHY§1666):** `kin` lists the phrases that ask after
   the speaker's own people, as "your folk". The lines that people tell of themselves count then: theirs by race or
   faction and what they know from inside, and no line that others hold of the same people.
+- **Asked of themselves (since 2026-12-25; engine 64029801 and 8d85484c, Lore's sheet B106, WHY§1856):** "Where were you
+  born?" names nothing either. A segment of `mode = "asked"` is a person's note about themselves; up to four, by
+  priority, are given when the newest line is put to them (you, your, yours, yourself) and holds a word or phrase of
+  `self_words`, once the phrases of `self_not` are set aside, or when it asks something and names nothing. They take
+  the room that is left, or the place of a line that neither the talk nor the moment found. No other line opens them.
 - **Pointing back (since 2026-12-24; engine 2d7b0afb, Lore's sheet B79):** "Does it hurt?" names nothing. `back` lists such
   words and phrases; where the newest line holds one, names nothing before it and gives nothing to any line of the turn
   before, those lines stay chosen, with the 2 of an older line. They bring no neighbours and make no line strong.
@@ -1014,6 +1061,12 @@ text or its topics, without those any question has. They choose nothing and give
   also walked as the active one at each state (WHY§1242): the flags its own `when` names are tried both ways so that
   it holds, those of earlier stages are set and those only later stages name are clear, and a flag the NPC's `self`
   units name under `!`, of an earlier stage or of none, is tried both ways too.
+- **What only stands around (since 2026-12-25, WHY§1859):** a line that neither the talk nor the moment found (it is
+  beside another one, or about the place or somebody near) fills a turn up to six lines and no further. The rest of
+  `knowledge.lines` is for what was found. One that holds a rare word of the question (one that at most twelve
+  library lines hold) stays, and nothing is cut where the Tarnished asks of the place or of who is there ("Who else
+  lives here?"). The lines a question describes, and a person's own notes about themselves, go behind the lines on what
+  the question names and before all the others.
 - **What the NPC remembers** (§6.5's memory terms) is read once, when the conversation opens, and held to its last
   line, so the open set does not move within a talk for that reason.
 - Selection is deterministic: the same inputs give the same lines.
@@ -1045,6 +1098,11 @@ is measured again on the C11 and C14 packs once proposal 0010's pick scores (its
 pilot's packs it is 177 tokens on average and 416 at most in C11, 274 and 503 in C14; no topic line is trimmed, and
 C14 keeps all 5.5 lines chosen on average (3.4 under 280). Trimming it back waits until EldenNet has an alpha.
 
+*Since 2026-12-25 (the owner's reading of the prompts; WHY§1859):* the line that meets the talk best stands last, next
+to what the Tarnished says. In each group the `always` lines come first, then the others from the least to the best, and
+the group that holds the best of all is printed last. The pick's own order and the trim are as before, best first and
+the last trimmed first. `kb.groups` gives a template the three groups in this order.
+
 ### 5.6 Authoring scale and the drafting aid
 
 - **v1.0 scale:** the library grows by subcategory, from our own research notes (`docs/authoring/lore/`); the state of the land is in `world/stages.toml` (§12.4). An NPC's own file holds a few segments of its own and its links; a file expands to at most 128 linked units (O192; 64 before 2026-12-04).
@@ -1068,6 +1126,9 @@ C14 keeps all 5.5 lines chosen on average (3.4 under 280). Trimming it back wait
   condition, or that of the stage it stands on, names one with no proof row either, even on a branch it doesn't need
   (§7.4). Each level of a chain is read at the deepest level below it. A line whose own step has no number, or whose
   stage's step has none, waits for that number (KN6) and is not named.
+  *Since 2026-12-24 (WHY§1756; engine 46266572):* KN18 warns of a library text, or of one version of it, that no character is
+  given at any fixture state: a line whose news reaches nobody, a link that was forgotten, or a state the fixtures lack.
+  It needs every character's file, so `--npc` leaves it out.
 - **`eldennet-engine kb-draft --persona boc --export <the player's own FMG export>`** (an addition to DESIGN §2.2's
   tool list) is offline and deterministic:
   1. it reads the persona's catalogue block and the aliases' `note`s, the persona file, and the **author's own local export** through `fmg-import`'s database (ARCH §12.3);
@@ -1082,6 +1143,14 @@ C14 keeps all 5.5 lines chosen on average (3.4 under 280). Trimming it back wait
   and checked by `kb-draft --check` before it ships (DESIGN §7.8). The player's profile helper (NPC §4.7) is a
   different thing: it drafts only the player's own local profiles, on a click and for the player's review, and never
   feeds shipped content.
+  *Since 2026-12-25 (WHY§1912; engine 28d60b43):* the check is built, as `eldennet-engine devkit words --ours <file or
+  folder>...`: the devkit reads the English text tables of the install itself, so no export is needed, and each file of
+  ours is read as a plain run of words, its comments and Markdown too, so the research notes can be asked about as well.
+  Its report says where six words on end or more of ours stand in a text of the game: our file, the line, the word it
+  begins at, how many, in how many texts, whether it is one of them from end to end, and whether that one reads as a name
+  (one line of ten words at most, with no mark at its end); a copy of a short line that somebody says is no name. It
+  holds no word of either, nor which text of the game it was. The skeletons of steps 1 to 3 were never built: Lore's notes and sheets
+  took their place (O194).
 
 ---
 
@@ -1548,6 +1617,12 @@ WAL with `NORMAL` keeps every committed transaction through a hard kill of the g
 - **Spill ring:** when `try_send` on C8 fails, the shell keeps the request in a 4,096-entry FIFO with 256 entries reserved for speech, and drains it before new requests on every step. Diagnostics are never spilled; they drop. When the non-speech part is full, non-speech P persistence pauses, with the toast "Memory is behind; recent events are not being saved", until C8 drains below 512. When the speech reserve is full, chat holds new pages, so a shown line is never lost (ARCH §8.9).
 - **Breaker:** 3 failed transactions (any error other than BUSY) within 60 s of `mono`, or one `CORRUPT`, `NOTADB` or `IOERR`, trips the store for that file for the session. Memory jobs stop, prompts fall back to RAM state for the session, and one toast names the cause. On `CORRUPT` the file is closed and renamed `*.corrupt-<utc>`; the next session restores the newest backup and says so in a toast.
 - **Free disk** under 200 MB at open gives a warning toast and nothing else.
+- *Since 2026-12-24 (WHY§1798):* the start backup reads the file whole, so damage that the open passed over is found
+  there: the file is set aside at once and the newest sound backup opened in the same session. Each backup is checked
+  before it is used, the newest first. With none, a new file is started, and a toast says so. A file that only did not
+  open (held, no room) is opened again at the character's next load, and the words say so; a tripped one waits for the
+  next session. What is wrong stands in Home's Problems, with what to do, for as long as it holds, and the memory pages
+  say it in place of "Load a character to see this."
 
 ### 8.7 Schema: playthrough file, migration `0001_init.sql` (original)
 
@@ -1687,6 +1762,9 @@ CREATE INDEX intents_pj     ON npc_intents (persona, journey);
 ```
 
 `events.payload` of a `ConversationEnded` carries `known` (≤ 24 pairs, ≤ 900 bytes, §12.7), and that of an `NpcSaid` its `cue` (≤ 40 bytes, §12.13); `npc_facts` holds `world_seen`, `world_cued` and `spoke_pt` as JSON under their keys, and `world_seen_pt` as a pt. No table is added for world awareness.
+
+**The feeling** (an additive migration, 2026-12-25): `npc_journal` gains `feeling TEXT`, null when a talk left nothing
+(§2.4).
 
 **Sightings** (an additive migration): `sightings(journey, param, entity, name_id, bar, first_pt)`, numbers only: one row per named NPC that was the best talk candidate, per boss-bar holder once its bar showed and per invader once it engaged, the first time in this journey (NPC §4.7). It feeds the named slots' "once seen" rule and the profile editor's list of people met. The trim deletes rows after the cut, NG+ starts a new partition, and "Forget this journey" clears it. *As built (2026-12-22, WHY§1494):* migration 0004, with one column more, whether the meeting was in a fight alone; "the best talk candidate" became two seconds in the talk key's reach.
 
@@ -2385,10 +2463,16 @@ since O181). Prompt and reply come to 4,360 tokens; the server's context is the 
 
 **The journal never copies the world model.**
 - `shown_context` records block-5b items, since-line items, world topic offers of block 7 and the cued item (with a `cue` mark, §12.13) by id, not by text (NPC §7.6); together these are the **world `C` lines**. The job renders them as `C` lines with the item's `short` and its certainty word: "C3 (heard) the fall of the red general" (§3.4).
+- *Since 2026-12-25 (WHY§1861):* it also holds `{"gear": [armour, weapon]}`, the game's numbers of what the Tarnished
+  had on them as the NPC last saw it. No job reads it; block 9 of the next talk with that NPC does (NPC §7.3).
+- *Since 2026-12-25 (WHY§1864):* and `{"talked": [record ids]}`, at most 12, the newest last: the encyclopedia's records
+  that a question of the Tarnished's named, that the NPC holds a line on, and that a shown reply answered. Each talk
+  writes the list of the talk before with its own added, so the last one's is the journey's. No job reads it; block 8
+  does (§4.3). A talk that a crash ended has neither: both then come from the newest talk before it that has them.
 - Validation (§3.6 step 6): a keepsake with `about = world` whose refs cite only such world `C` lines is dropped as "kept by the world model", and counted. Keepsakes about what was *said* (the Tarnished's claims, the NPC's own words) remain.
 - The memory prompt carries rule 7 (§3.4): "How things stand in the land is kept for {{ name }} elsewhere; keep what was said about it."
 
-**Job input** (§3.3): the Stage part becomes **Stage and world**, with its cap raised from 80 to 250 (at the field caps: `gist` ≈ 107, `road` ≈ 54, three shorts with their certainty words ≈ 55, and the part's fixed text with the runtime name ≈ 25–30): the active `gist` and `road`, `stage_seen` at the last job, and the `short` of each item in this conversation's `known` payload that was absent from `world_seen` before it (≤ 3), each with its certainty word.
+**Job input** (§3.3): the Stage part becomes **Stage and world**, with its cap raised from 80 to 250 (at the field caps: `gist` ≈ 107, `road` ≈ 54, three shorts with their certainty words ≈ 55, and the part's fixed text with the runtime name ≈ 25–30): the active `gist` and `road`, and the `short` of each item in this conversation's `known` payload that was absent from `world_seen` before it (≤ 3), each with its certainty word.
 
 **Claims against known news** (§2.5): `slew:<boss>` is promoted only when `boss('<boss>')` is T **and** P knows the world stage whose `boss = "<boss>"`. A boss with no world stage never promotes: the claim stays the Tarnished's word, because no record lets the persona check it. `name` and `great_runes>=n` are unchanged: the Great Rune is the Tarnished's own state, which vanilla NPCs react to. In §2.8 step D nothing changes: Kalé knows `castle_fallen` by Near at the flag edge, so k2 is promoted then. Any certainty is deliberately enough (DESIGN §18): the promoted group says only that the Tarnished's word fits what the persona holds; the persona weighs hearsay by its own character; the no-doer rule (§12.5) governs world lines, not the Tarnished's own claims; and a stricter rule would rewrite the verified §2.8 worked example for no gain in v1. A proved `slew:<boss>` claim carries its stage's `fallen` to block 8's template (`TarnishedBlock::Line::fallen`; WHY§806).
 
@@ -2886,6 +2970,11 @@ The job sees what the NPC's own dialogue prompt would show it now, and nothing m
 | Its memories | the current journal: the summary, and each keepsake with its id, `type`, `emotion`, weight, basis (with "proved" for a claim proved true, §2.5), actors (as people letters) and the protected mark | 450 |
 | Facts and feeling | the facts in words (§2.2) and the disposition in words (§2.4) | 80 |
 | People | the Tarnished and each profiled NPC its keepsakes are about, each with a letter (`P1`…) and its name | 60 |
+
+*Since 2026-12-25 (WHY§1858):* also the last talk's own lines, at most six, each with who said it. The memories were the
+job's only evidence, and a small error of the first job's grew: two remarks became one claim. They are there to read
+the memories by; what an entry cites stays a keepsake. The light check reads the Tarnished's lines as it does
+everywhere, as their words and nothing the NPC was told.
 
 Input target ≤ 1,300 tokens, hard cap 1,800. It never holds a revealed entry that does not hold, `stages.forbid`,
 another NPC's private fields, raw evidence (its memories are its evidence) or anything of an earlier journey; and

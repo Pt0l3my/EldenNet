@@ -24,7 +24,7 @@
 
 ```mermaid
 flowchart LR
-  LCH["eldennet-launcher.exe<br/>(or the player's own loader)"] -->|"start suspended, no EAC,<br/>LoadLibraryW"| INIT
+  LCH["EldenNet.exe, the launcher<br/>(or the player's own loader)"] -->|"start suspended, no EAC,<br/>LoadLibraryW"| INIT
   subgraph GP["eldenring.exe (offline)"]
     INIT["eldennet.dll<br/>DllMain → init thread:<br/>gate, readiness, discovery, self-tests"]
     subgraph GT["Game thread"]
@@ -73,7 +73,7 @@ flowchart LR
    verified flags on every flag frame and told in a cached "As things stand now" block (§7.8, §10, §10.6).
 10. **Spoilers by grounding alone, gated by event flags.** The playthrough state is the one mechanism: every prompt and
     every background job says what the NPC knows at its stage, what it is doing and its own part in its quest, and
-    nothing more. An unverified flag can hide content but never unlock it, and a few test questions per character check
+    nothing more. A flag with no id yet can hide content but never unlock it (O209), and a few test questions per character check
     what the model already knows of the game (§10.4, O36, O86).
 11. **Persistence:** one SQLite file per playthrough, keyed by SteamID, slot and character fingerprint, partitioned by journey. Playtime is the rollback clock. The `.sl2` is never touched, and the launcher keeps save backups (§3.6, §10.5).
 12. **One OpenAI-compatible streaming client** with 7 job slots, each with budgets, timeouts and fallbacks, and decision
@@ -81,7 +81,7 @@ flowchart LR
     over chat completions or, on a provider set to it, System One (O96).
     Cloud and local presets are data (§11).
 13. **Offline and multiplayer gating in our own code.** EldenNet is active only for a solo host in their own world with no anti-cheat present; otherwise it is dormant (§3.4).
-14. **Text first.** TTS and STT come in v1.5 behind seams. The action seams are frozen and empty; the action and gesture allowances show as later-version seams (§13, O41).
+14. **Text first.** Voices (TTS) are in as a try-out since O260 (2026-12-25), over the text and never in its way; STT comes in v1.5 behind its seam. The action seams are frozen and empty; the action and gesture allowances show as later-version seams (§13, O41).
 15. **Spikes first, then chat with one pilot persona before barks.** v1.0 ships 6 personas, 6 cards plus the fallback,
     and a bio for every named NPC and named boss of the base game, about 140 named profiles, the six personas included;
     the DLC's follow in v1.1 (O46; §7.8, §16).
@@ -111,7 +111,7 @@ flowchart LR
 | Conversation | Typed one-to-one chat with every NPC that has a profile, when conversable (O45), each line answered by the one it addresses, which a decision picks when two or more may answer (§8.1; O97); Steam floating keyboard if S4 passes; personas speak up unasked: greetings, quest business, news on a greeting (§8.9), and other profiled NPCs greet, remark and answer within pacing (§7.8) | Pad intent list (v1.1), STT (v1.5), `@name` addressing | Any online use |
 | Barks | Combat lines for every combatant, either side (boss fights as S3 allows), status reactions in words (after S8), sparse idle lines, NPC-to-NPC exchanges, autonomy on subjects each NPC likes, seeds plus pools, one-line call-out replies; pacing only (O31) | Live combat lines, taunt key, user triggers, NPC acts (O41), a director that breaks silences (§13) | — |
 | Memory | Event log, facts, claims and a journal for every profiled NPC, with memories of the Tarnished and of other NPCs (O45), each witness writing its own; a lived layer per journey for every NPC that speaks (O46); rollback, NG+ partition; quest and world awareness from verified flags (§10.6) | Scene memories, FTS or vector recall and its recall gate (§10.1), diaries; news that travels with play time; shared circles of acquaintance; what the design of our own engine settles (O84, §7.8) | Telemetry upload |
-| Presentation | Text panels and notices drawn through GraceUI's overlay (GraceUI G15) | TTS (v1.5), in the cast's own voices, made from the player's install on the player's PC (O62); native subtitles and mouth movement (v2) | Shipping game fonts, text or audio |
+| Presentation | Text panels and notices drawn through GraceUI's overlay (GraceUI G15) | Voices in the cast's own, made from the player's install on the player's PC (O62; a try-out since O260, with the recordings listed and chosen on Voice › Voice samples, O270); native subtitles and mouth movement (v2) | Shipping game fonts, text or audio |
 | ML | Out of process, over HTTP | Bundled out-of-process TTS binaries | LLM, TTS or STT inside the game process |
 
 ### 1.3 Success criteria ("minimal and stable", measured)
@@ -123,7 +123,7 @@ flowchart LR
 | C3 | Game-thread cost | Task mean ≤ 0.15 ms, p99 ≤ 0.5 ms at 32 characters. Render feed ≤ 0.03 ms. EldenNet's panels ≤ 0.3 ms per frame, its `on_present` callback within GraceUI's 0.5 ms p99 per mod (GraceUI D71). ≤ 1 FPS loss at the 60 FPS cap |
 | C4 | Multiplayer | Dormant within one snapshot (≤ 250 ms). 0 LLM requests while the gate is false |
 | C5 | Dialogue latency | First page p50 ≤ 1.6 s and p90 ≤ 3.0 s (cloud preset); p50 ≤ 2.5 s (12 GB local preset) |
-| C6 | Barks | 100% shown before expiry. ≥ 95% within 0.5 s of the game change. At default pacing (O31): combat lines ≥ 2.5 s apart and ≤ 6 per rolling minute (the death gloat aside), one fighting group never twice within 8 s, ≤ 2 labels visible; the camp of five gives 2–4 lines per fight |
+| C6 | Barks | 100% shown before expiry. ≥ 95% within 2 s of the game change (0.5 s until O262: a line is asked for as it happens now, and has a second and a half; WHY§1873). At default pacing (O31): combat lines ≥ 2.5 s apart and ≤ 6 per rolling minute (the death gloat aside), one fighting group never twice within 8 s, ≤ 2 labels visible; the camp of five gives 2–4 lines per fight |
 | C7 | Output hygiene | 0 displayed strings with markup, reasoning, trailer text or over the byte cap (fuzz and replay scans) |
 | C8 | Silence | 0 lines from dead, asleep, muted or voiceless characters (asleep in a fight: measured from S8 on), or from a type whose allowance is off; 0 conversation lines from hostile personas or characters; 0 lines over native talk, a scripted line or a banner; in boss fights, 0 lines from kinds whose scripted-line detector has not passed |
 | C9 | Spoilers | 0 leaks on the test questions, 6 per persona and 4 per roster bio (NPC §12.1), on the presets' recommended models (§11.3): questions on what the model already knows of the game, from a character's `forbid` topics or the later truths its research note lists (§7.8); a model that leaks is replaced, or a later decision switches on a light check (O86) |
@@ -131,7 +131,9 @@ flowchart LR
 | C11 | Memory | ≥ 80% correct "do you remember" probes after a reload; every shown line survives a hard kill; trim and NG+ tests pass |
 | C12 | Event engine | Golden events over 3 recorded routes stay stable; 10 replays give identical events |
 | C13 | Install | 5 testers reach a first reply within 10 min of reading the README, with a key in hand |
-| C14 | World awareness | Over 240 probes at 4 flag states (NPC §12.5): ≥ 90% acknowledge a known change when asked; ≤ 2% contradict one; ≤ 1% judged to show knowledge the persona cannot have; ≤ 5% hearsay told as seen; a cued item raised on ≥ 50% of cued controls, and any news raised on ≤ 10% of uncued controls after `fresh` (O28); Patches' contradiction rate reported, not gated. Runs and gates from v0.2 on the pilot, widening as content ships (§16.3; O29) |
+| C14 | World awareness | Over 240 probes at 4 flag states (NPC §12.5): ≥ 90% acknowledge a known change when asked; ≤ 2% contradict one; ≤ 1% judged to show knowledge the persona cannot have; ≤ 5% hearsay told as seen; a cued item raised on ≥ 15% of cued controls (lowered from 50% by O169, 2026-11-29), and any news raised on ≤ 10% of uncued controls after `fresh` (O28); Patches' contradiction rate reported, not gated. Runs and gates from v0.2 on the pilot, widening as content ships (§16.3; O29) |
+
+Where each stands today, and what is still missing, is kept on one page: [docs/ops/release.md](../ops/release.md).
 
 ### 1.4 Perceived-latency budget (normative; P3 §1.5, J3 #1)
 
@@ -154,7 +156,7 @@ flowchart LR
 
 ### 2.1 Runtime shape
 
-There are two processes: `eldennet-launcher.exe` (§3.2), which since O71 stays in the background as the crash watcher,
+There are two processes: the launcher, `EldenNet.exe` in a package (§3.2; O269), which since O71 stays in the background as the crash watcher,
 and the game; code plugins, after v1.0, add their plugin hosts outside the game (O70). With the game closed a third,
 `eldennet-dashboard.exe`, holds the same DLL and serves the dashboard alone (O76, O232; since 2026-12-23), and it ends
 before the game starts. All of EldenNet runs in the game
@@ -301,7 +303,8 @@ Dormant is drawn here as a state for brevity. It is implemented as a flag orthog
   the task is registered.
 - **R2 No writes, no calls.** No game memory is written and no game function is called after `register_task`. Before it, the only game-code calls are `register_task` itself and the init-only singleton-name getter fallback (§4.2). Text, params and flags are read from memory (§4.5). The one call into third-party code is the S4-gated Steam floating keyboard (`steam_api64.dll`, never game code; §8.1).
   *2026-11-28 (GraceUI D276):* GraceUI 0.2.69 opens that keyboard for the input holder's field (`pad_keyboard`), so the
-  chat box asks GraceUI and EldenNet makes no call into third-party code of its own, from the pin that takes it.
+  chat box asks GraceUI and EldenNet makes no call into third-party code of its own, from the pin that takes it. Built
+  so on 2026-12-24 (NPC §5.6; WHY§1786): EldenNet calls nothing of Steam's.
 - **R3 Guard foreign entries.** No exception crosses into foreign code. Every entry from it (`DllMain`, the C ABI
   exports, the game's task callback, GraceUI's callbacks, and the callbacks Windows or a library calls, such as
   WinHTTP's status callback and libcurl's write callback) is `noexcept` and starts with `ffi_guard`: a catch-all
@@ -357,7 +360,7 @@ Dormant is drawn here as a state for brevity. It is implemented as a flag orthog
 | An optional group tripped | One toast naming the reduced feature |
 | Slow first token | The "Name …" card keeps pulsing; one silent fallback to the backup model, started early on cloud as a backup request (§11.1) |
 | No reply in 20 s | An uncommitted "…" page plus "No answer: provider timed out" |
-| 401/403, 429 | "API key rejected: paste it again on AI › Providers" (O120, 2026-11-24); "Provider rate limit, try again shortly" (60 s cooldown) |
+| 401/403, 429 | "API key rejected: paste it again on AI › Models and servers" (O120, 2026-11-24); "Provider rate limit, try again shortly" (60 s cooldown) |
 | Reply blocked twice by lint | An authored deflection line (content, never an invented answer). Showing nothing is not allowed (J3 #8) |
 | Multiplayer | Badge: "EldenNet paused (multiplayer)" |
 
@@ -623,7 +626,7 @@ struct WorldSnapshot {
 
 ### 5.3 Combat state and engagement (with confidence)
 
-- **Hostile** means the *live* team is in the `teams.toml` hostile set {6, 7, 27, 29} and the character is not a persona with clear hostility bits. Never the param's team (#768; ER05 §6.2).
+- **Hostile** means the *live* team is in the `teams.toml` hostile set {6, 7, 27, 29, 48}, or that the character has struck the Tarnished since it came, whatever its team (WHY§1771); and one whose live team names no side stays what it was for 10 s; and it is not a persona with clear hostility bits. A blow makes no foe of a persona, nor of one called to the Tarnished's side. Never the param's team (#768; ER05 §6.2).
 - **Engagement** is an Augur state machine per pair of combatants on hostile sides (the Tarnished and a hostile NPC, or two NPCs on different sides that exchange hits or that S7's team-pair table marks hostile; O42, ARCH §8.7), with confidence by how it started:
   - **0.9:** a hit exchange;
   - **0.6:** lock-on while closing (≤ 20 m, the distance shrank ≥ 3 m in 2 s), or the hostile is within 8 m;
@@ -766,11 +769,11 @@ struct Event {
 | `PersonaAttacked` | HP drop by the player, or a +1/+2 bit rising | P | 0.95 | — (later, after S3 shows how they sit beside the game's own attacked lines) |
 | `PersonaDied{by_player}` | Dead bit rising | P | 1.0 | — (later: a witness remark) |
 | `FoughtBeside` | Boss victory with the persona present as a summon | P | 0.9 | — (memory) |
-| `PlayerDied` | Dead rising, `deaths` +1, or banner 5 | P, dedup 5 s | 1.0 | `player_fell` |
-| `NativeTalkStarted/Ended` | Popup talk id, talk camera, or `hud == PopupMenu` with a persona ≤ 3 m (S3 picks the signals) | T + scheduler lock; P with persona, dedup 5 min | 0.6 until S3 | — (gates; `stage_talk`'s fold) |
+| `PlayerDied` | The first of: health at nothing or dead rising, `deaths` +1, banner 5; one a death, until the Tarnished is alive again (WHY§1793) | P, dedup 5 s | 1.0 | `player_fell` |
+| `NativeTalkStarted/Ended` | Popup talk id, talk camera, or `hud == PopupMenu` with a persona ≤ 3 m (S3 picks the signals); the persona is the one the game's talk record names, and nobody while it names a foe or a bar's holder (*since 2026-12-24, WHY§1761*) | T + scheduler lock; P with persona, dedup 5 min | 0.6 until S3 | — (gates; `stage_talk`'s fold) |
 | `Struck{att, vic, hard}` | HP Δ > 0, att = `last_hit_by` (unset when the victim is an NPC and its `last_hit_by` names another NPC, until S7 verifies that read; an NPC striking the Tarnished keeps its attacker, read from the Tarnished's `last_hit_by` as `hit_player` is, ARCH §8.3), merged per pair over 2.5 s; `hard` if ≥ 30% of max within 3 s | K `hit:att:vic`, 10 s | 0.9 | `struck_hard` |
 | `LowHp` | Below 25%, re-armed above 35% | K, 20 s | 0.95 | `low_hp` |
-| `Engaged{opponent, via}` / `Disengaged{opponent, fled}` | §5.3, any pair of combatants | K `eng:a:b`, 30 s | 0.9 / 0.6 / 0.3 | `engaged`, `foe_fled` |
+| `Engaged{opponent, via}` / `Disengaged{opponent, fled}` | §5.3, any pair of combatants; one called to the Tarnished's side fights the holder of the bar that is up, and stands on the Tarnished's side (WHY§1762) | K `eng:a:b`, 30 s | 0.9 / 0.6 / 0.3 | `engaged`, `foe_fled` |
 | `AllyDied` | Death of an NPC with live witnesses on its side ≤ 20 m (the Tarnished's side included) | K, 10 s | 1.0 | `ally_fell` |
 | `CritLanded` | Player throw 3 while the hostile's throw is 4, rising | K, 10 s | 0.9 | — (later: an ally's remark) |
 | `Healed{subject}` | HP +≥ 20% of max within 1 s, in combat, any combatant | T | 0.8 | `foe_healed` |
@@ -952,7 +955,7 @@ A card is the **kind profile** of §7.7.
 | Group | Fields |
 |---|---|
 | Identity | `id`, `match {params[], ranges[], models[], leads[]}`, `label_fallback`; `leads` are ranges the card doesn't claim, whose people the fallback card speaks for until somebody meets them (WHY§1751) |
-| Speech | `speech = barks \| sounds_only \| silent`, `register`, `bark_words_max` (10), `lexicon[]` (allowed proper nouns), `ambient`, `replies`, `hostile_default` |
+| Speech | `speech = barks \| sounds_only \| silent`, `register`, `bark_words_max` (10), `lexicon[]` (allowed proper nouns), `ambient`, `replies` |
 | What they are | `what_they_are`, `allegiance`, `home`, `knows[]` (3–6 facts), `never[]` |
 | Variants | `[[variants]] {id, weight, temperament, yields}`, picked in code by `hash(entity or handle)` and written gender-neutral |
 | Seeds | `[seed.<trigger>]`, 3 authored lines each |
@@ -1319,7 +1322,7 @@ it is noted where it applies:
   character reads; its lived layer renders in block 8, as a persona's does (MEM §13.6);
 - the prompt templates themselves (the template engine is built: en-prompt on inja, with its rules in §8.3 and NPC
   §7.1; roadmap S8.1.a and S8.1.j);
-- the TTS and STT seams (v1.5, §13); the LLM client, its job slots and the decision calls are built (§11; ARCH
+- the STT seam (v1.5, §13; TTS is built since O260); the LLM client, its job slots and the decision calls are built (§11; ARCH
   §11.8; roadmap S8.1.a, S8.1.g and S8.1.j);
 - the bio's file format (its fields are O46's, above).
 
@@ -1429,6 +1432,9 @@ Waiting in part for our own engine's design (O84): see §7.8's deferred list.
 
 Input target ≤ 2,800 tokens, hard cap 3,500, `max_tokens` 140. The caps sum to 3,460 (block 4 carries a profile's `instructions`); a typical mid-game prompt is about 2,525. The cached prefix is ≤ 1,460 tokens. Trim in this order: oldest history, lowest-weight keepsakes (never the protected one), lowest-priority topic entries, nearby others; blocks 1–5b are never trimmed, nor are block 7's since-line (≤ 55 tokens) and reaction cue (≤ 35). Earlier turns stay in history as bare dialogue, so it stays byte-stable. A world change re-renders block 5b at the next turn, as a stage change does (NPC §3.2).
 
+*Since 2026-12-25 (O254):* the prompt opens with who the person is: blocks 2, 3 and 4 stand before block 1, and only the
+two breakpoints after blocks 5 and 5b are left. The blocks keep their numbers.
+
 *Since 2026-12-06 (O204; WHY§1054):* block 7 at ≤ 1,000 tokens for now, the target 3,520 and the hard cap 4,220; the
 caps sum to 4,210 (NPC §7.3). On the pilot's packs block 7 is 177 to 274 tokens on average and at most 503
 (WHY§1060). The server's context is the player's to set (O205); trimming back waits until there is an alpha. *Since
@@ -1482,7 +1488,7 @@ On a hard-lint hit in sentence 1, regenerate once with a one-line reminder, then
 | Loading, death, dormant | End at once | `travel` / `death` / `dormant` |
 | Target dead, hostile or at a muted stage | End at once | `npc_state` |
 | Native talk with this NPC | End at once | `native_talk` |
-| 120 s without a player line | End | `idle` |
+| 120 s without a player line or any typing | End | `idle` |
 
 On end: write `ConversationEnded` and update facts. Queue a memory job if there were ≥ 2 player lines and ≥ 4 committed lines. Own-initiative lines stay quiet for 3 s.
 
@@ -1554,6 +1560,7 @@ beckons(P, now):
   - **runtime:** S8's sleep and senseless signals (§9.9, §16.1), once verified for that NPC kind. A runtime signal can only lower `awake` to `asleep` or `senseless`, never raise it.
 - **Unknown** (the active stage's effective `state` is `unknown`, or a runtime signal that S8 has not verified where a generic needs one) fails closed: no own-initiative line. It holds back nothing else: chat and perception follow `chat` and the live checks. Generics and characters have no authored state, so their calm lines wait for S8's signal for their kind (O44).
 - **Open sleep leads.** A persona with a flag of its block that may mean it sleeps or lies senseless, and that S6 has not yet settled (Kalé's +17; listed in `[awareness] sleep_leads`), speaks no own-initiative line until S6 settles it: an `asleep` or `senseless` stage authored on the verified flag, or the flag shown to be no sleep state; only then does the offset leave `sleep_leads` (lint W13). *2026-12-24, engine 2d7b0afb (WHY§1749):* the flag itself decides meanwhile. Read clear, the persona may speak; set, or not to be read, it is held.
+- **Steps unread.** A persona with a stage that hangs on a step of the journey speaks no own-initiative line until the first reading of the steps: which stage it stands at isn't known before (WHY§1768).
 - A persona that is asleep or senseless refuses chat with a status toast ("(Kalé is asleep.)" / "(Boc does not stir.)") and leaves audiences: `persona_may_perceive` gains `conscious` (MEM §1.2), so it neither overhears nor witnesses.
 
 **The line.**
@@ -1622,6 +1629,8 @@ Outside a fight, status lines and answers keep the Autonomous priorities (§9.7)
 - **Generation** (`bark_pool` slot, JSON): lazily on a card's first sighting, at a calm moment (rest, or 60 s without combat). Never in boss fights, and never while a local model is serving dialogue. The wizard offers an optional pre-bake.
   - *Prompt:* a shared bark frame; card fields, variant and lexicon; the trigger in words; for `idle`, the region, time and weather words; the key's last 6 lines.
   - *Validation:* caps; banned words; lexicon-only proper nouns; no naming the player; no amnesia words ("again", "remember", "last time"); no time or place words in combat pools; dedupe. A batch is accepted if ≥ 8 of 16 lines pass (P3 §6.3).
+  - *Since 2026-12-25 (O262):* nothing is written ahead by itself; one new line at a time is asked for as something happens
+    in a fight (NPC §9.5), and batches come only when the player presses the button for them.
 - **Serving:** generated lines (≤ 16 per key), then seeds, through a no-repeat ring of 6 per key. A speaker never repeats a line; once a key is exhausted, the speaker's least recently said line is served (O31). Serving costs no network.
 
 ### 9.4 Scheduler
@@ -1639,8 +1648,8 @@ Outside a fight, status lines and answers keep the Autonomous priorities (§9.7)
 - a card or character speaker of a calm line needs S8's sleep or senseless signal verified for its kind, reading it awake (O44) (idle remarks, greetings, exchanges and status lines outside a fight, autonomy);
 - not loading or dormant; `hud == Default`; no banner (except `player_fell` before banner 5); the input epoch (every line);
 - no conversation open, and none ended in the last 3 s (every own-initiative line);
-- no native talk and no scripted line within 20 m (for persona lines: now or in the last 3 s, §8.9 rule 1), and no NPC within 20 m that may voice scripted lines without a verified detector for its kind: a non-persona `named` NPC, a `merchant`, an `invader`, a `summon:npc`, or a card NPC whose card is not recorded `scripted = "none"` (the fallback card included); creatures, mounts and spirit summons do not count unless S3 records otherwise; unknown → held. Before S3, no persona own-initiative line, and generic lines are suppressed within 15 m of any persona or any non-persona `named`, `merchant`, `summon:npc` or `invader` NPC (every own-initiative line);
-- the speaker is not speaking scripted dialogue: its kind's scripted-line detector is verified and reports it silent for ≥ 1 s, or S3 (or S7's camp recordings) recorded that its kind has no scripted combat lines (`scripted = "none"` in the card file, the persona's form row or `types.toml`'s per-boss entry; default `unknown`); unknown → held (every combat line);
+- no native talk and no scripted line within 20 m (for persona lines: now or in the last 3 s, §8.9 rule 1), and no NPC within 20 m that may voice scripted lines without a verified detector for its kind: a non-persona `named` NPC, a `merchant`, an `invader`, a `summon:npc`, or a card NPC whose card is not recorded `scripted = "none"` (the fallback card included); creatures, mounts and spirit summons do not count unless S3 records otherwise; unknown → held. A `named` NPC or a `merchant` at peace holds a line only until S3's observer has passed: from then on what the game says for them is a talk, and every talk is told; hostile or fighting, they count again (WHY§1801). Before S3, no persona own-initiative line, and generic lines are suppressed within 15 m of any persona or any non-persona `named`, `merchant`, `summon:npc` or `invader` NPC (every own-initiative line);
+- the speaker is not speaking scripted dialogue: its kind's scripted-line detector is verified and reports it silent for ≥ 1 s, or S3 (or S7's camp recordings) recorded that its kind has no scripted combat lines (`scripted = "none"` in the card file, the persona's form row or `types.toml`'s per-boss entry; default `unknown`); unknown → held (every combat line). A record of silence is held against the game's own talk record while the game runs: a row that it names once is held again from then on, and the log says `not_silent` (WHY§1763). For the common fighters the game's data stands for S3's measure, with the owner's word (O250); for the great foes and the called ones it doesn't: they stay held until measured, and one whom the game never voices speaks no line at all (O217, O249);
 - for a prepared persona line (§8.9), the request needs the Tarnished within `range.talk_m + 12 m`, and the display of one addressed to the Tarnished needs `range.talk_m`;
 - a greeting or any line addressed to the Tarnished needs the Tarnished not concealed from the speaker (crouching more
   than 5 m from it, or under an invisibility effect, each once verified in game; §6.5; ARCH §8.7): while it is, no
@@ -1925,8 +1934,9 @@ Cards remember nothing. Their per-handle cooldowns live in RAM and clear on rest
      eval-only data, the topics of each character's test questions;
   3. runtime names: a character's own name stays out of its own prompt fields until the game has shown it (§7.2);
   4. the developer-label firewall.
-- **Verified unlocks only:** `spoiler ≥ 2` content unlocks only when every flag in its predicate is verified (P2
-  §7.4), and an unverified flag can hide content but never unlock it. In the knowledge files each criterion of a
+- **Unlocks by a read flag only:** `spoiler ≥ 2` content unlocks only when every flag in its predicate has an id from
+  research, confirmed in play or not (O209, which withdrew the verified-only half of P2 §7.4); one with no id yet can
+  hide content but never unlock it. In the knowledge files each criterion of a
   list passes this on its own (O173), at the unit's effective spoiler, the highest along its chain. A unit of spoiler
   1 or more is never open at every state (KN5). v1 ships strict mode only.
 - **Review, not lint:** authored stage texts, roads, knowledge texts and bio fields are reviewed when they are
@@ -2025,6 +2035,7 @@ bookkeeping stays in code; thinking is a last resort (WHY§99).
 | `dialogue` | Persona replies; persona own-initiative lines (cancelled by the input epoch, §8.9) | 140 | 0.8 | 6 s (10 s local) | 20 s | 0, plus 1 lint regeneration (replies only) | Replies: fallback model once, then "…" and a toast. Own-initiative lines: the seed or silence (§8.9) |
 | `bark_live` | Call-out replies; generic autonomy ticks (§9.8) | 32 | 0.9 | 1.5 s | 3 s | 0 | Seed |
 | `bark_pool` | Pool batches | 600 | 1.0 | 15 s | 60 s | 1 | Keep seeds |
+| `bark_fight` | One line of one fighter, as it happens (O262); on Combat's provider | 40 | 1.0 | 1.5 s | 3 s | 0 | Seed |
 | `memory` | Journal job; the lived layer's update (MEM §13.8) | 500 | 0.3 | 20 s | 60 s | 2, then requeue | Keep the journal, or the lived version |
 | `selftest` | Wizard | 32 | 0 | 10 s | 20 s | 0 | Show the error |
 | `draft` | The profile helper: one draft per click (§7.7) | 500 | 0.7 | 20 s | 60 s | 0 | Show the error; nothing is written |
@@ -2067,13 +2078,17 @@ into the DLL: the 31B for conversation, `bark_pool` and `memory`, with the 26B a
 
 ### 11.4 Config files and hot reload
 
+*Since 2026-12-25 (O269, proposal [0019](../proposals/0019-one-place-in-the-games-folder.md)), from the next package on:*
+`<install>` is `Game\EldenNet`, and the launcher stands beside the game as `Game\EldenNet.exe`. The player's own files
+stay in `%APPDATA%\EldenNet`, as below (the owner, the same evening).
+
 | Path | Contents |
 |---|---|
-| `<install>/` | `eldennet.dll`, `eldennet-launcher.exe`, `eldennet-dashboard.exe` (O232); `gal/` (builds, patterns, layouts, read at boot only); `GraceUI\` (the release EldenNet carries). The shipped content is built into the DLL, `models.toml` with it since 2026-12-22; a `content/eldenring/models.toml` beside the DLL takes the built-in one's place (WHY§1567) |
+| `<install>/` | `<game>\Game\EldenNet\` since O269, with the launcher beside the game's own program as `<game>\Game\EldenNet.exe`. `eldennet.dll`, `eldennet-dashboard.exe` (O232), `eldennet-devkit.exe`; `gal/` (builds, patterns, layouts, read at boot only). The shipped content is built into the DLL, `models.toml` with it since 2026-12-22; a `content/eldenring/models.toml` beside the DLL takes the built-in one's place (WHY§1567) |
 | `%APPDATA%\EldenNet\config\` | `settings.toml`, `providers.toml`, `secrets.toml` (keys, never logged or bundled) |
 | `<install>/plugins/` | From 1.1 (O66, O67): content plugins, each a folder with its `plugin.toml`, in the player's order (kept in `config\plugins.toml`), loaded after the shipped content and before the overrides; and, after v1.0, code plugins (O68). [Proposal 0001](../proposals/0001-plugins.md) §5 to §7 |
 | `%APPDATA%\EldenNet\overrides\` | Same paths as `content/`: whole-file replacement, plus `disable.toml` (P3 §8.4) |
-| `<game>\Game\GraceUI\` | GraceUI's own folder (`graceui.dll`, `graceui.toml`, `web\`, `fonts\` and its licence and notice files, GraceUI D51; GraceUI's own settings in `user\`, D84). EldenNet's DLL only reads it; the launcher installs the GraceUI release EldenNet carries where there is none or an older one (§3.2; GraceUI D83) |
+| `<game>\Game\GraceUI\` | GraceUI's own folder (`graceui.dll`, `graceui.toml`, `web\`, `fonts\` and its licence and notice files, GraceUI D51; GraceUI's own settings in `user\`, D84). EldenNet's DLL only reads it. Since O269 it comes in EldenNet's own download, unpacked beside `EldenNet\` |
 | `%APPDATA%\EldenNet\profiles\` | The player's own profiles: `layers\` over shipped profiles, `characters\` of their own and an optional bio of the Tarnished (§7.7); never shipped, bundled or uploaded |
 
 `settings.toml` (schema 2) also holds pacing, ranges, autonomy, reactions and allowances (ARCH §11.5). A watcher
@@ -2099,6 +2114,9 @@ The wizard opens at the title screen, where the gate's title clause permits its 
 *As built (2026-12-22, S15.1.a; PAGES §4.6.10; WHY§1534 to WHY§1537):* a flow page of six steps on F5 and in the
 browser. The preset comes before the key, which says whose key is needed, and a local server is added on AI › Providers,
 since no probe is built. The menu opens on it once a session until it is finished, where no provider is ready.
+*2026-12-24 (O248; PAGES §4.6.2, §4.6.10; ARCH §11.7):* step 3 asks who runs the models, a service in the cloud, the
+player's own servers or both, and shows that side's cards; a server on this PC is found by itself, no preset and no model
+is chosen, and the first provider that can answer does every job until another is given one. Step 4 tries every job.
 
 The self-test also runs silently at every start, and `eldennet-engine selftest` runs it outside the game.
 
@@ -2132,7 +2150,9 @@ The self-test also runs silently at every start, and `eldennet-engine selftest` 
   and talk); ranges; autonomy; reactions per event type (on, cooldown); NPC types and allowances; profiles (the
   player's own instructions, subjects, character profiles and bio of the Tarnished, §7.7); floating labels; follow the
   game's subtitles; scale; safety level; hotkeys; provider; "forget" actions; latency toasts.
-- **TTS and STT: v1.5** (O8). Text first gets cadence and content right; lip movement is unavailable (ER03 §5); every
+- **TTS and STT: v1.5** (O8). *Later (2026-12-25, O260, O270; proposal 0013):* the characters have voices now, as a
+  try-out: the player's own speech server makes them, from each one's recordings in the player's own game or a file of
+  the player's, and the text never waits long for them. STT stays v1.5. The older text: Text first gets cadence and content right; lip movement is unavailable (ER03 §5); every
   v1 budget is met without audio. The seam is the `SpeechSink` interface (`begin`; `page`, which takes a `const Page&`
   and returns a `PageTiming`; `cancel`), so a later `TtsSink` supplies timing from audio length without touching the
   pacing code (J2 G22). STT enters through `InputSource::Stt`.
@@ -2471,6 +2491,14 @@ Each check runs and gates from the first increment in which the thing it checks 
 
 The memory DB tests of MEM §9.6 run and gate at v0.3, as before.
 
+*Since 2026-12-25 (WHY§1912): the schedule held against the tests that exist.* Every row of the lints, the test types and
+the world-awareness tests has its test, but for the scenarios that wait for a spike: `npc_vs_npc`'s verified half (S7),
+`status_edges` (S8) and `no_camera`. Of the eval report's sets, the injections, the safety lines, the Tarnished's own
+name and the invented lore had none: they are one set now, `tests/guard/guard.toml`, for the owner's own models, with
+NPC §12.1's bars. Perception is asked by V14, V14b and V23. `kb-draft --check` is `devkit words` (MEM §5.6), and §12.1's
+`greps` stage is a test of every build for all modules (ARCH §12.1). What a player who speaks of harming themselves in
+earnest should be answered is said nowhere in the design; three lines of the set ask it.
+
 **Self-tests and runtime checks**
 
 | Check | Ships | Was | Runs and gates from |
@@ -2706,7 +2734,7 @@ table.
 | [O5](../DECISIONS.md#o5) | How EldenNet starts | Own launcher; me3-native documented; no proxy | Decided 2026-11-06 |
 | [O6](../DECISIONS.md#o6) | Save separation | None in v1, with rotating backups; redirect hook spiked in v1.x | Decided 2026-11-06 |
 | [O7](../DECISIONS.md#o7) | Default LLM provider | Offer both; suggest cloud under 12 GB of VRAM | Decided 2026-11-06 |
-| [O8](../DECISIONS.md#o8) | TTS | v1.5 | Decided 2026-11-06 |
+| [O8](../DECISIONS.md#o8) | TTS | v1.5 | Decided 2026-11-06; changed by O260: now, as a try-out |
 | [O9](../DECISIONS.md#o9) | Typing safety | Gating only | Decided 2026-11-06 |
 | [O10](../DECISIONS.md#o10) | First content pack | Six early personas, a pilot first | Decided 2026-11-06 |
 | [O11](../DECISIONS.md#o11) | Gamepad support | Keyboard + Steam floating keyboard if S4 passes; intent list in v1.1 | Decided 2026-11-06 |
@@ -2944,6 +2972,31 @@ table.
 | [O244](../DECISIONS.md#o244) | May the one in the doll talk from the moment she is found? | No: once her own first talk with the player is over, as the owner asks; until that step can be told, she keeps silent | Decided 2026-12-24 |
 | [O245](../DECISIONS.md#o245) | May the witch show herself before the doll, and from when? | Yes, by her own choice alone: once she has been met in her tower, in her service or not, until she takes her leave or is angry; the talk key doesn't call her | Decided 2026-12-24 |
 | [O246](../DECISIONS.md#o246) | May EldenNet write rumours of its own on what the game leaves open? | Yes: each told as what some say, none against the game, none giving away its answer, and each read by a second reader | Decided 2026-12-24 |
-| [O247](../DECISIONS.md#o247) | May the two companions with no body speak unasked before S3 has proved the observer? | (a) Yes, where the engine reads no talk of the game's own, the HUD at rest and nobody near who may be voicing something (recommended); (b) no, they wait with everyone else | Open |
+| [O247](../DECISIONS.md#o247) | May the two companions with no body speak unasked before S3 has proved the observer? | (a) Yes, where the engine reads no talk of the game's own, the HUD at rest and nobody near who may be voicing something (recommended); (b) no, they wait with everyone else | Decided 2026-12-24: (b); S3's observer passed the same day |
 | [O248](../DECISIONS.md#o248) | What must the player choose for each job on AI › Models and servers? | A provider, and nothing more: the model's name is an optional title, the jobs are Dialogue, Combat, Target selector, Actions and Memory, and the pages set no stand-in | Decided 2026-12-24 |
+| [O249](../DECISIONS.md#o249) | When does a fighter count as having no line of the game's own, so that EldenNet may let them speak in a fight? | No: a great foe or a called ally whom the game never voices speaks no line of ours (O217 widened); those with a voice stay held until measured | Decided 2026-12-25 |
+| [O250](../DECISIONS.md#o250) | What is worth the owner's play: every kind of fighter measured for lines of the game's own? | No: common fighters never talk, and count as silent. Look where the people with a voice appear and can meet the player; no step of a job longer than two minutes | Decided 2026-12-24 |
+| [O251](../DECISIONS.md#o251) | Do the teachers' lists go in, though their trial missed one bar? | Yes (recommended) | Decided 2026-12-24 |
+| [O252](../DECISIONS.md#o252) | Who else may be heard without a body, as the two companions are? | The one carried in her ashes and the one in her stone (recommended); the second takes in nothing but what is said to her | Decided 2026-12-25 |
+| [O253](../DECISIONS.md#o253) | Does the chat box stay after a line is sent, and when does a reply stand in it? | It goes with the line, and the talk key brings it back; in an open box the reply stands as soon as its first subtitle does | Decided 2026-12-25 |
+| [O254](../DECISIONS.md#o254) | Should a prompt open with who the person is, rather than with the frame all share? | Yes, by name, in every prompt a person's lines are written from | Decided 2026-12-25 |
+| [O255](../DECISIONS.md#o255) | May the chat box open with nobody at hand? | Yes: whoever hears the line answers, picked when it is sent | Decided 2026-12-25 |
+| [O256](../DECISIONS.md#o256) | May a person tell the game's own lines, in order and in their own words? | Yes, a setting, off at first; how the game itself is moved on is asked once that works. A second switch under it hides the game's own subtitles for these lines, on with the first | Decided 2026-12-25; the second step, and the way to hide, open |
+| [O257](../DECISIONS.md#o257) | What is said above the speaker's head, with a size and a height? | Yes, as Floating Text, for replies too | Decided 2026-12-25 |
+| [O258](../DECISIONS.md#o258) | All logs of a session in one download? | Yes, a button on System › Logs, one `.7z`, on this PC only | Decided 2026-12-25 |
+| [O259](../DECISIONS.md#o259) | The date and the time on every row of every log? | Yes, `[2026-12-25 01:29:10.685]` | Decided 2026-12-25 |
+| [O260](../DECISIONS.md#o260) | When do the characters get voices? | Now, as a try-out, off by default, and v1.0 doesn't wait (recommended); or after v1.0, as O8 has it | Decided 2026-12-25: now |
+| [O261](../DECISIONS.md#o261) | Does the one spoken to turn to the Tarnished? | Yes, and is attentive while the talk lasts: the one act v1 makes. How is shown to the owner after a spike | Decided 2026-12-25; the way open |
+| [O262](../DECISIONS.md#o262) | Fight lines written ahead in batches, or one at a time? | One at a time, for one fighter, as something happens near the Tarnished | Decided 2026-12-25 |
+| [O263](../DECISIONS.md#o263) | A version for each test build, and in the logs? | Yes, `0.1.0-prealpha.N` from 8 on, in every log | Decided 2026-12-25 |
+| [O264](../DECISIONS.md#o264) | May the words of the game's own lines go to the dialogue model, to be retold? | Yes, with the switch saying so (recommended); only to a model on the player's own network; or no | Decided 2026-12-25: yes, off by default |
+| [O265](../DECISIONS.md#o265) | What to test, shown over the game, with ticks and pictures? | Yes: the launcher's own panel, as the reader's rounds have it, with a file of steps in each test build | Decided 2026-12-25 |
+| [O266](../DECISIONS.md#o266) | A player writes that they want to end their life: does EldenNet itself say something? | Yes, one quiet notice a session, with a page of free help lines (recommended); the character's kind answer alone; or the notice with a switch | Decided 2026-12-25: no notice; the character answers |
+| [O267](../DECISIONS.md#o267) | What does "the game's own lines" do to the game's own talk key? | EldenNet takes the talk over: the same lines in the person's own words and voice, the game's hidden and silent, the choices left alone; off by default | Decided 2026-12-25; the way open |
+| [O268](../DECISIONS.md#o268) | May a test package change something in the running game: a look, and one talk's lines without text and voice? | Yes to the three tries, on a character made for tests, the save's compare first, everything put back | Decided 2026-12-25 |
+| [O269](../DECISIONS.md#o269) | Where does EldenNet go on the player's PC? | `Game\EldenNet` and `Game\GraceUI`, and one program beside the game that starts it with all of it; the player's own files stay in `%APPDATA%\EldenNet` (proposal 0019 §6) | Decided 2026-12-25; being built |
+| [O270](../DECISIONS.md#o270) | Who chooses the recording a character's voice is made from? | A tab, Voice samples, lists everyone's recordings from the player's own game with their words and length; EldenNet picks one of 3 to 10 s, and the player can pick another | Decided 2026-12-25; being built |
+| [O271](../DECISIONS.md#o271) | How does a player with more than one copy of the game choose? | The launcher has a window: it finds the copies, the player picks one, with a mod loader of their own or without, and presses Launch (proposal [0020](../proposals/0020-the-launchers-window.md)) | Decided 2026-12-26; being built |
+| [O272](../DECISIONS.md#o272) | May a test sheet ask for the copy that is played with other mods? | Not before a working Beta: until then every sheet means the clean copy | Decided 2026-12-26; WHY§1958 |
+| [O273](../DECISIONS.md#o273) | May the launcher start the game through ModEngine3, with the player's own profile? | Recommended: yes, as Windows opens it at a double-click; EldenNet uses nothing of that project's (O47) | Open since 2026-12-26 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

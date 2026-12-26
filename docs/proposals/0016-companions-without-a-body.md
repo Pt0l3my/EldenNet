@@ -264,5 +264,10 @@ the first talk may have no step at all (SPECULATION); then she stays away, which
 They say that she chose it and not why, and nothing of the way it is done: no source we have tells that, and a prompt
 must not ask for an invention (O237).
 
+*As built, 2026-12-24 (engine e809458f):* as written, with four points settled on the way. Her line stands in the strip of
+the box's history, with her picture beside it, and holds no input; the talk key answers it. The pacing is the autonomy
+setting's: ten of its periods since the two last spoke, twenty for a quiet stretch. An attack keeps her away until the two
+have spoken since, or a later stage has begun. And she stays away while the step of her sleep can't be read.
+
 **In her tower, where she stands in person, the player can begin a talk, as with anyone** (O45). The owner's words are
 read as being about the visits; the owner has been told of it.

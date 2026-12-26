@@ -1,0 +1,380 @@
+# Two spikes that would change something in the running game: a design on paper
+
+*Lodestar, 2026-12-25, at Engine's K816, for O261 (the one spoken to turns to the Tarnished) and the second switch of
+O256 (one person's subtitle hidden while they talk). Since the evening of the same day that switch is part of a whole
+feature (O267, proposal 0018): the game's talk runs, and neither its text nor its voice is seen or heard. Section 3 is
+written anew for it, with what the tapes say about a line's length and its start. Nothing of it is built. No package carries any of it before the
+owner has seen the way and its risks. FACT, LIKELY and SPECULATION as in the reasoning log.*
+
+Every round so far has only read. These two would be the first to write. So the paper says what we know, which places
+would be written, what could keep the change, how it is undone, what a crash in the middle leaves, and which steps that
+only read come first. The short version:
+
+| | O261, turning to the player | O267, a line's text and voice |
+|---|---|---|
+| Way to try first | the place in the person's own speech part where the game asks, step by step, whom they look at: 8 bytes, found today on a tape we had | the text's and the voice's number in the person's own rows of the game's talk sheet, 4 bytes each; the text's place is proven, the voice's likely |
+| Hook needed | no | no |
+| Can a save keep it | LIKELY not: it is the body's own state in memory | **to be proven first**: a save carries a packed copy of the game's sheets |
+| A crash leaves | nothing on the disk, if that holds | the same |
+| First step | a reading round, no write (package 62) | the save's copy (3.5) |
+
+## 1. What holds for both
+
+1. **Never in the player's build.** The code that writes is compiled into the probe build alone, in a file of its own,
+   and the check of the finished programs refuses a release that holds it. The reader stays as it is.
+2. **A closed list.** The code names each kind of place it may write, with its greatest size. It takes no address and no
+   place from a job file, a setting or a message.
+3. **Proven again at each write.** The body is found by its handle in the same step, carries that very handle, is alive,
+   at peace, near and among the characters loaded; the row is the one whose number was asked for. In doubt, no write.
+4. **Only over what we expect.** A place is written only if it holds its value at rest or our own. If the game has put
+   anything else there, we let go at once and don't try again in that talk.
+5. **A ledger.** Each place, its old value and ours stand in EldenNet's own memory until the old value is back. It goes
+   back at the end of the talk, when the player goes out of reach, at a fight, at the game's own talk, at a filmed
+   scene, at a loading screen, at the menu's page for quitting, when the reader stops, and after a minute without a
+   reply. The report tells for each write how it ended.
+6. **The save.** The spike is played on a character made for tests. The launcher already copies the saves before a round.
+   What the write could have left is then looked for in the save itself (3.4) and by loading the character again.
+7. **Single-player and offline only,** as every round.
+8. **A stop for the owner.** One key puts everything back and ends the job.
+
+One thing is unlike any reading. EldenNet reads from a thread of its own, some ten times a second. A write from that
+thread lands anywhere in the game's own step. A single aligned value of 4 or 8 bytes is never seen half written, but the
+game may put its own value back before anyone has used ours. Each spike therefore counts how often the place still held
+our value at the next look, and what was seen of it in the game.
+
+## 2. O261: the one spoken to turns to the player
+
+### 2.1 What the tapes we have show
+
+Read again today: the tapes of rounds 42, 43, 46, 48 and 49.
+
+- **The game turns a person who stands** (FACT, one case, round 49). D stood with his back to the player, 165° off. The
+  talk was opened with the key, at 2.2 m. 0.4 s after his first line began he started to turn, and 4.1 s later he stood
+  11° off, having gone past the player by a little.
+- **It is a fixed turning step of the animation** (LIKELY). His heading moved by 180.0°, in uneven strides. So the game
+  picks a turn that comes near and doesn't fit it to the player.
+- **He did not turn back** (FACT for what the tape holds). For 17 s after the talk, until the player travelled away, he
+  stood as he had ended.
+- **A call doesn't turn him** (FACT, two cases, round 48). The same man called out twice with his back to the player,
+  from 8 m, and kept his heading.
+- **Those who sit or are stuck don't turn** (FACT). A great pot stuck in the ground stayed 111° off through two talks at
+  2.6 m. Nobody seated moved.
+- **Being spoken to from behind turns nobody by itself** (FACT, round 52: one turn in six talks). Varre and Kenneth
+  Haight kept their bodies still in both talks each, with the player behind them and walking round them. Their heads
+  followed, to about 60° each side (seen by the owner), Kenneth's chest a little with it. D turned in his first talk and
+  not in his second.
+- **What turned D is an animation of his own** (FACT, round 52): 7.0 s long, begun in the look of the key press, with
+  the half turn built in. It belongs to his first scene (LIKELY). So his turn is no general way of facing the player.
+- **The game's talk scripts have an order for it** (a lead, from our own notes, ER01 and ER03): one that turns a
+  character to face a target, with an animation; and one that sets whom a speaker looks at. Neither has been seen at
+  work by us.
+- **Few people have the first, nearly everybody the second** (Quarry's count over the game's 365 talk scripts, FACT as
+  counts, the meanings leads): 28 orders to face a target, in 18 scripts; the look-at in 316 scripts under a condition
+  and in 10 without one; an order "turn to face the player" in none. So the head that Varre and Kenneth turned is
+  LIKELY the rule of the game's talks and the body the exception, told for each person by their script. Turning to the
+  player would then be something that EldenNet adds for most people, not something that a talk of ours fails to start.
+- **The game has two settings for it** (ER03 §3.1, a lead): the angle at which the movement of a talk begins and the one
+  at which it ends. We have not read their values.
+- **Whom the 28 orders name** (Quarry's list, FACT for the scripts): the same target each time, LIKELY the player. 17
+  name no animation, 11 name one. Five of our people have them, Boc, Jar-Bairn, Miriel, Melina and Rennala, around
+  services and menus (LIKELY), not in ordinary talk. **The order without an animation is the one general turn that the
+  game has,** so it is the one to watch at work.
+- **D's script chooses between two animations by an angle** (LIKELY; round notes, round 52, the later line).
+- **The look-at that nearly everybody has names no target** (FACT for the scripts): it is switched on and off, as a
+  pair, in every script that has it. So whom the head follows is LIKELY the game's own choice, the one who talks to
+  them.
+
+Three places in the speech part of a person, of which round 48's tape holds the first 256 bytes for the four nearest:
+
+| Place | What it does | How sure |
+|---|---|---|
+| +0x28, our `spoken_to` | names the player for exactly as long as a line lasts, **in calls as in talks**: four calls of the pot, two of D, and two talks. D did not turn by it. So it follows the line and **is not what turns anybody** | FACT |
+| **+0x30** | names the player, is emptied and names them again many times a second: filled in 87 of 363 looks through the pot's talks and in 39 of 143 looks between them, with the player at 2.6 m. In none of 534 looks through calls, from 7.9 m on. In none of the looks at the fighters of that tape and of the camp's | FACT for the counts; that it is **the game's own look-at, asked for afresh at each step** while the player is near, is LIKELY |
+| +0x18, a few single bytes | the first is set while a line lasts. The second is set in a talk opened with the key and for a moment after it, and not in a call | FACT for this tape |
+
+So the first way that K816 names, the look-at of the game's own talks, has a place now. Two things follow from how it
+behaves. **A person who has a talk of the game's own, and whose player stands near, LIKELY looks at them already,**
+without us. And a value written there lasts for a part of one step only, a quarter of it by the counts.
+
+Round 52 on +0x30: for all three it names the player in talks opened with the key and next to never outside them (0 of
+7,595 silent looks beside Varre and Kenneth). It stays for up to about a second and is empty for up to twelve, while the
+head follows all along: **it asks for the look and does not hold it** (LIKELY). So these three do not look at the player
+by themselves while silent (LIKELY). How long a write there would last is open again.
+
+What we still don't know: how the order to face a target is carried out, and what it leaves on the body; whether +0x30
+moves the head alone; and where the game keeps the heading a person wants (none was found in round 52).
+
+### 2.2 The ways
+
+| | Way | What is written | For | Against |
+|---|---|---|---|---|
+| a | **The look-at at +0x30,** named again and again while our talk is open | 8 bytes on the person's own speech part | the game's own movement; it lets go by itself within one step, so that **nothing has to be put back**, even if EldenNet stops in the middle | ten writes a second are too few for a value that lives for some milliseconds: it takes about one write a millisecond for this one place, or a step in the game's own frame. LIKELY the head alone |
+| b | **The game's own order to face a target** (person, target, animation) | what the order leaves on the body for the game to carry out: unknown | the game's own turn, with feet that step, towards the player or anybody else | must be found first, on somebody whose script uses it. If it leaves nothing that can be written, the game's own function would have to be called in the game's frame: a new kind of step, a hook, the owner's approval (O65) |
+| c | The heading a person wants | unknown | works without a talk | must be found first. What keeps an idling person still may put it back |
+| d | The body's heading itself | the body's rotation | certain to show | the feet slide, and the ground and the animation disagree: **not proposed** |
+
+`spoken_to`, which looked like the way at first sight, is out: the calls show that nobody turns by it.
+
+### 2.3 The steps
+
+1. **A reading round, no write.** Three standing people, each spoken to from behind and then walked round while they
+   speak. Their speech part and all their other parts are recorded through the turn. Today's program can do that from a
+   job file alone (`near_parts`, as round 48's camp had it). Its tape gives up a word only after 24 changes on end, so a
+   wanted heading that jumps as the turn begins is kept, where one that never rests is not. (That is why no tape has the
+   player's own: I searched three for a direction that runs ahead of their turning, and there is none left in them.) The
+   questions: is +0x30 filled for each of them, from which distance, and does the head follow it (pictures); which word
+   changes before the body's first stride; does the turn come again when the player walks round. One of the three is
+   somebody with nothing to say, if there is one: do they look as well?
+   *Done for the three who stand (round 52): see 2.1. What it could not show is a turn made by the general order.*
+2. **The spike for (a).** Somebody of no quest, at peace, whose +0x30 stays empty beside the player. The player stands
+   to their side. It is named for ten seconds, left alone for ten, and named once more while the player walks past. Then
+   a loading screen, and the person stands where and how they stood at first.
+3. **For (b), one more reading round.** The scripts are counted (2.1). Miriel at the Church of Vows and Rennala in the
+   Grand Library both have the order without an animation and are easy to reach, and Boc too where he still lives. The
+   player stands behind them or at their side when it is given; all their parts are recorded, no write. A spike for (b)
+   comes only with a place found so, and on a paper of its own.
+   *Package 65 is this round, a job for each of the three. By the counts of their scripts the order comes with an entry of
+   Rennala's list and after the first entry of Boc's, so their steps open those entries and leave them again.*
+
+### 2.4 What the owner should know
+
+- **The first way gives the look, not the turn.** Someone with their back to the player would turn the head as far as it
+  goes, and no more. "Turn to player" needs (b), and (b) needs one more reading round.
+- **It would be more than the game does.** Of the three people read, two never turn their bodies to the player at all.
+- **They will not turn back by themselves,** if it goes as D's own turn. O261 says "and then go back to what they did".
+  The game itself leaves them turned until the place is loaded again. My advice is to leave it so.
+- They will often stand a little off, some 10° to 20°, as in the game's own talks.
+- Those who sit, lie, lean or are stuck get the head at most.
+- **Who may turn at all** starts from Lore's list by person and stage (docs/lore, reviews/A5, none of it read in the
+  game). A surer source is in our table already: the number of the animation a body is in, where 700 to 799 is a rest in
+  a pose (confirmed by round 50). Anybody in one gets the head at most, whatever the list says. D's turn and the pot's
+  stillness agree with the list.
+- Two of the people are blind. They may turn towards a voice, but nobody's gaze that follows the player should be
+  theirs.
+
+## 3. O267: a line of the game's talk without its text and its voice
+
+### 3.1 What we know
+
+- **From a line to its text** (FACT, round 41): the line's number in the talk record is a row of the game's talk sheet,
+  and the text's number stands at +0x4 of that row, in text table 1. (This answers Quarry's point 6 of 2026-12-25: that
+  place needs no search.)
+- **The voice's number LIKELY stands at +0x8,** right after the text's, and for a female Tarnished the text's at +0x28 and the
+  voice's at +0x2C. Round 41's search of this sheet (10,309 rows of 96 bytes) found four fields that hold a number in
+  nearly every row, in two pairs: +0x4 and +0x8 lack one in a single row each, +0x28 and +0x2C in eight rows each. In
+  either pair the first is a text's number more often than the second (9,490 rows against 9,216, and 9,487 against
+  9,215), and the second is numbered in much the same way. That is the order of the definitions (ER03 §3.1): text and
+  voice, and further on text and voice for a female Tarnished. The spike proves it: with that number at none the store
+  of recordings takes nothing in.
+- **The rest of the row** by the definitions: the mouth's movement, a time limit, and a mark for lines shown even with the
+  subtitles off (leads).
+- **No line of the game but one is without a number for its voice** (FACT for the counts, if +0x8 is its place): one row
+  of 10,309 has none at +0x4, and one has none at +0x8. If it is the same row, it is LIKELY an empty one. So it says
+  nothing of how the game takes a line without a text or a voice, as I had thought before. Only the spike does.
+- **The choices of a talk come from another table** (33), so nothing done to a line touches them (Quarry, 0013 §20.7).
+- With the subtitles off, the talk record reads the same: the speaker, the lines and their numbers (FACT, rounds 31 to 34).
+
+**Read today from the tapes of rounds 42, 43, 46, 48, 49 and 51** (the counts are in the round notes, 2026-12-25):
+
+- **A line ends when its voice ends** (FACT). The game takes a voice's recording into a store of 128 blocks and gives the
+  blocks back as it goes. In 124 of 145 lines the last block of that line's own recording went back within 0.14 s of
+  the line's end, half of them one look before it (some 35 ms), short lines and long ones alike. Asked at 115 moments
+  in the middle of a line, the same sign came once. In the other 21 it may be hidden behind another sound's blocks.
+  Whether a recording ends in a silence of its own is not told by this.
+- **The next line is the next row** (FACT, 102 of 102). Whatever the talk, each line that followed another without a gap
+  was the very next row of the sheet, and 37 of 45 talks and calls began at a row whose number ends in 00.
+- **There is no time after the key** (FACT, 12 of 12 talks opened with the key). The first line stands 0.00 to 0.08 s after
+  the offer to talk is gone, and its voice is loading in that same look. Nor is there a gap between two lines.
+
+### 3.2 What follows for proposal 0018
+
+1. **The first line must be changed while the offer to talk is on the screen,** before the key. So the person's own version
+   must be ready by then, or the first line is shown as it was made (its rule 1). If the player walks on without
+   pressing, the row goes back.
+2. **Every later line is changed while the one before it runs.** That is seconds, and which row it is stands beyond doubt.
+3. **At most two rows are changed at a time,** the line that runs and the next one. Whether a row may go back as soon as its
+   line has begun depends on whether the game reads it once, at the start. The spike asks.
+4. **With no voice a line LIKELY has no length.** It is the voice that carries it. The talk may then run through all its lines
+   in a moment, bring its choice at once, and do its bookkeeping before the person has said a word. Rule 5 of 0018 allows
+   that ("whoever is faster waits for nobody"), but the player would mostly choose before they have heard what it is
+   about. So the way to silence the voice matters more than the way to hide the text.
+
+### 3.3 The ways
+
+**The text**
+
+| | Where it is held back | What else passes there | Verdict |
+|---|---|---|---|
+| a1 | **The person's own rows of the talk sheet:** the text's number set to none, and back | nothing else, if a row belongs to one person | **first** |
+| a2 | The text itself, in the game's store of texts: that number led to an empty one | every use of the same text | second |
+| a3 | The menus' state that shows a talk's subtitle, emptied at each look | every talk; the game writes it too, so it would flicker; and our own reader uses it to know that the game is speaking | no |
+| a4 | A hook on the game's own look-up of a text (O65) | **every text in the game:** menus, items, names, many times a frame | only if a1 and a2 fail |
+| b | The game's subtitle option off for the talk | every subtitle; a save keeps it; lines marked as always shown still come | no |
+
+**The voice**
+
+| | Way | For | Against | Verdict |
+|---|---|---|---|---|
+| v1 | **The row's voice number set to none,** and back | the same kind of write as a1, on the same row; touches nobody else | the line LIKELY loses its length (3.2, 4). It could also hang until its time limit, and a line that hangs holds the player | **measured first:** it is the smallest write. Kept if the line keeps its length |
+| v2 | **The running loudness of voices** in the game's sound at nothing for the length of the talk, and back | **the line keeps its length to the look**, and the talk its choices at their time | it silences every voice for that while, which Engine finds all right (K869); its place is not known, nor whether there is one | second, beside v3 |
+| v3 | The row's voice number led to a recording that is silent and long enough | keeps a length; touches nobody else | whether the game has such recordings is not known | second, beside v2; a question for Quarry |
+| v4 | The loudness of this one person's voice, in the game's sound engine | the length stays, and nobody else is silenced | the place is not known, and it LIKELY needs a call into the game's sound engine or a hook (O65) | only if v1 to v3 fail |
+| no | The game's own option for the loudness of voices | its place would be found easily | the game keeps its options on the disk. A game that closes or saves in the middle of a talk leaves the player's own setting at nothing | **out** (K869) |
+
+One of v2 and v3 is built, not both. As the end state a talk that runs to its choice in a moment is not good enough (K869):
+the choice would stand before the question was heard.
+
+### 3.4 What could keep it
+
+- **A save carries a copy of the game's sheets, packed and sealed** (research ER01, from one other project's tool: a lead).
+  LIKELY it is the file as it came, and not the sheets in memory packed anew. That must be proven before a row is written
+  on any character that matters: the save's copy before and after a run in which a row was changed and the game has
+  saved, compared on the owner's PC. The report says "the same" or "not the same", and nothing else. Reading that part
+  of the save file is something of a new kind, so the owner is asked for it.
+- If it is not the same, a1 and v1 are dead, and a2 is looked at in the same way.
+- Whether the game checks its sheets while it runs is not known. Offline we have seen no sign of it, but we have never
+  changed one.
+- **When it goes back:** at the end of the talk, when the player leaves, at a danger, a loading screen or a filmed scene, when
+  the switch goes off, and when EldenNet's own process has not answered for two seconds. The part in the game does that by
+  itself. If the game itself stops, a sheet in memory is gone with it.
+
+### 3.5 The steps
+
+1. **No reading round before the rows** (since the four places are known from round 41). Whose rows are whose comes from
+   Quarry. Only if v1 fails is there one, for v2: the owner moves the slider for voices down and up twice in the game's
+   options. The option's own place shows, and with it any other value that follows it, the running loudness among them.
+2. **The save's copy** (3.4), with a row changed that nobody speaks: the row's old value goes back before the character
+   is left.
+3. **The spike for the text** (0018's P2). A person who has nothing new to say and repeats a talk of two lines or more, so
+   that no quest moves. Three talks: as it is, with the text at none, and as it is again. Seen by: the pictures (is the
+   dark band behind the text gone too?), the record (does each line last as long, to the look?), the owner's eyes.
+4. **The spike for the voice** (P3), in the same three talks, v1 before the others. Whether a voice played needs nobody's ear: the
+   store of recordings shows for each line if one was taken in and given back. With the way out ready: everything goes
+   back after six seconds, whatever happens.
+5. **Both, with a choice after them** (P5): the choice untouched, and when it comes, against the talk as it was made.
+
+In steps 3 and 4 the row goes back in one of the talks as soon as its line has begun. If the line goes on as before, the
+game reads a row once, and two rows at a time are enough.
+
+### 3.6 What Engine must know before any of it
+
+- **EldenNet's sign that the game is speaking would weaken** (P6). It holds the talk record and the subtitle together
+  (WHY§1748). Without a text the subtitle's state may never come. The record alone would have to do for a person whose
+  lines are hidden. In every talk on the tapes the speaker and the first line come in the same look, and an end held for
+  a second bridges the short gaps in the name. Step 3 measures it with the text gone.
+- **The next lines are known without a script once a talk has begun:** they are the rows that follow. The script is needed for
+  the first row, and for where the talk stops or waits.
+- **The first step of O256 needs the text we would hide.** The rows' numbers are read before they are changed, and kept in
+  memory only.
+- A line that comes without an offer (a call, or a line in passing) isn't known in advance. It stays as it is, as 0018 §2
+  has it.
+
+## 4. What it costs, and the order
+
+| Step | What the owner does | New for them to allow |
+|---|---|---|
+| The reading round for the turn | three standing people from behind, one round about each; some eight minutes (package 62: **done**, round 52) | nothing |
+| One more, for the order to face a target | two people whose scripts use it, from behind and from the side; some five minutes | nothing |
+| The reading round for the voices' loudness, only if the row's way fails | two talks, and the slider for voices moved down and up twice; some four minutes | reading one more of the game's options (round 38 looked for another and did not find it) |
+| The save's copy | one short run on a test character | reading that part of the save file, on their PC |
+| The look-at spike | some five minutes with one person | **the first write** |
+| The spikes for text and voice | three talks each with one person | **a write to the game's sheets in memory**, and for v2 **to the running loudness of voices** |
+
+I would read package 62's files first and take the look-at before the text and the voice: its place is one field on one
+body, it lies in no sheet, the game uses it for the same thing, and it empties itself.
+
+## 5. Engine's answers, and what is open
+
+Asked on 2026-12-25 and answered the same day (K855):
+
+1. The end of a talk: leave them turned, as the game does.
+2. A look without a turn is worth having only for those who don't look by themselves. The reading round for the turn
+   comes first.
+3. Who writes: one write about each millisecond only in the spike. Where a single write is enough, as for the rows of a
+   talk, the reader's thread does it. A step in the game's own frame would need a hook and the owner's approval (O65).
+4. The dated note to R2 and R12 is Engine's, once the owner has said yes to a spike.
+5. A line without a voice (K869): measured first. If it has no length, v2 or v3, as 3.3 has it now.
+   *Later, 2026-12-25 (K882.4):* our first sentence comes aloud 1.1 to 1.8 s after its text (WHY 1884). A talk that runs
+   through in a moment would leave it far behind. So the way that keeps a line's length comes first, and v1 only as
+   the quick look.
+6. The loudness way may silence everybody for the length of a talk, but never by the game's option.
+7. One question to the owner, for the look-at and the first row together, and not before package 62's files are read.
+   *Later, 2026-12-25 (K882):* they are read, and Engine asks it as O268: the look for ten seconds on Varre or Kenneth
+   Haight, the save's copy compared, and one talk without its text and voice. The turn is not in it.
+
+## 6. How it is built (O268: the owner said yes on 2026-12-25)
+
+The yes covers three changes and nothing beside them (K918): one standing person's head turned to the player for ten
+seconds; the compare whether a save keeps the game's list of lines, answered with "the same" or "not the same" only; and
+one talk already heard, with the subtitle and the voice of its lines gone, then put back. The compare comes before the
+talk. All three go into a package of their own, whose texts Engine reads first.
+
+1. **The code that writes is a file of its own, `eldennet-trial.dll`.** `eldennet.dll` holds none of it, in no build: neither
+   the player's, nor the owner's plays, nor the packages that read. Only the package of the trials carries the file, and
+   only a job whose start file says `--allow-write` loads it. The packers of every other package refuse it. This is
+   stricter than section 1, point 1: the probe build alone would have brought the code into the plays too. The loading
+   is as narrow (K935): only the `eldennet.dll` built with `EN_TRIAL` for this package knows the file's name. The other
+   two builds' import lists and words are checked for it, and the packers refuse a DLL that holds it.
+   The checks hold it there (K959). The source rules allow one call of WriteProcessMemory, in that file, on its own
+   process, and refuse it anywhere else, on another process, or a second time. The file has an import list of its own,
+   function by function; and EldenNet's own list fails its check if it ever names that call. The whole verification has a
+   stage for this package alone (`tools/verify`, `--trial-label`): it goes to the owner after the line `TRIALS-MAY-GO`,
+   and a run that did not look at it says so.
+2. **It knows five places and no other:** the look on a person's speech part (8 bytes), and in a row of the game's list of
+   lines the numbers of the text and of the voice, for either body (4 bytes each). A caller names the place's kind, never
+   a size.
+3. **Before each write it looks for itself:** the memory is the game's own data (private, writable, not the program's code),
+   the number that says whose place it is still stands beside it (the person's handle; the row's own number in the
+   list), and the place holds what it held at rest or what we wrote. Otherwise it writes nothing and gives the place up.
+4. **It puts back by itself:** at the caller's word, when a place's time is over (12 s for the look, 110 s for a row),
+   when the caller has not been heard for two seconds, and at the owner's key (End). A quick tap counts too: the key is
+   looked at forty times a second, and a stroke between two looks is not lost. After the key it takes no order until the
+   game is started anew.
+5. **Two threads.** The rows are written once each. Only the look is written again and again, about once a millisecond,
+   by the file's own thread.
+6. **The compare is made by the launcher** while the game runs, from the game's save as it lies on the disk, on the
+   owner's PC. It finds the sealed copy of the sheets by the bytes alone (the longest stretch in which every value
+   comes equally often), and says one of three things: the same, not the same, not told.
+
+**The order of the compare.** A changed row that is back before the save is looked at would prove nothing, and a copy that
+is sealed anew at every save would look changed without us. So:
+
+| Step | The row | What is compared |
+|---|---|---|
+| Rest at a grace: the game saves | as it is | kept as the first |
+| Rest again | as it is | with the first: does it stay the same without us? |
+| The number of the last row in the list is set to none | changed | |
+| Rest again | changed | with the first: **the question** |
+| The number goes back; rest again | as it is | with the first |
+
+It is the last row of the list, a line that nobody near the grace speaks. If the second save already differs from the
+first, or the game wrote none, the compare can tell nothing this way: the two after it are "not told", and the talk is not
+tried until another way is found. The same where the sealed copy begins at another place in the file (K952). The play
+time, the place and all else that changes by itself lie outside the copy, so no noise has to be taken out; and none could
+be, since in a sealed copy one bit changes all that follows it.
+
+A save written while nothing was changed is the same as well, and proves nothing. So the launcher doesn't take the step's
+word for the change: `eldennet.dll` tells it at each look whether the changed number really stands in the game, and the
+third compare counts only where it stood from a second before the save was seen until two seconds after it, or to the
+press. If the tester pressed End, if the row's time was over or if it never took, the word is "not told". (Found
+2026-12-26, before the package went out: the stand-in's run with End said "the same" there, which would have let the talk
+begin with nothing shown.)
+
+**The talk learns its own rows.** The owner opens a talk that the person repeats, once as it is. The program keeps in memory
+which rows were spoken, and no number of them goes anywhere. Then the same talk with the text at none, with the voice at
+none, with both, and once more as it is. If other rows come than the ones learned, it stays as it is and the report says so.
+Two rows are open at a time, the one that is spoken and the one after it. The first is opened with the step, before the
+talk begins, and each is back a fifth of a second into the next line at the latest, the last a second after the talk.
+
+**How long each line stands** (K952) is counted in all five hearings, at each of the reader's steps: a row a line in the
+report, by the press before it, 1, 2, 3, its place in the talk learned, when it began after the first, and its
+milliseconds. No number of a line is in it. So we see whether a line without a voice holds its time, takes a fixed
+one or none; the takeover (section 3.3) rests on that.
+
+**On the stand-in game (2026-12-26)** all three jobs run from their own start files. Its lines read their row from the
+list as they begin, so the game itself says which line had a text and which had a voice: with both changed, neither of
+the two learned lines had either, and every line before and after had both. Its saves come in three kinds: one that does
+not keep the list (the same four times), one that keeps it (not the same while the row is changed, the same after), and one
+that is sealed anew every time (the second save already says that this way tells nothing). With End a second into the
+change the number was back before the rest: the word is then "not told". None of this says what Elden Ring does: it says
+that the package would tell us.
