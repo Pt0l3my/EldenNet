@@ -16591,6 +16591,12 @@ def job_bodies(d, family):
     return failures, {how: [r for r in rows if r["how"] == how] for how in (1, 2, 4, 5)}
 
 
+def called_of(by):
+    """The rows of those called to a fight. The stand-in gives them their type early in a frame and leaves them out of its
+    near list at the frame's end: a single look that fell between the two still has them near, and is left out here."""
+    return [r for r in by[4] if r["type"] == 19 and not (r["near"] and r["looks"] == 1)]
+
+
 def job_fall(name, family):
     def judged(result, d, foes, pictured, folder):
         failures, stands = job_fields(d, PACKAGE.read_job(name)[0].decode())
@@ -16614,7 +16620,7 @@ def job_called(result, d, foes, pictured, folder):
     through the slots of the fight's place finds them by their type and follows them; the job's own flags are watched."""
     failures, _ = job_fields(d, PACKAGE.read_job("p61-rogier")[0].decode())
     more, by = job_bodies(d, 0)
-    called = [r for r in by[4] if r["type"] == 19]
+    called = called_of(by)
     need(called and {(r["who"], r["near"], r["kind"], r["dead"]) for r in called} == {(called[0]["who"], 0, 81600, 0)} and
          sum(r["looks"] for r in called) > 50, "who was called: %s" % by[4], failures)
     own = [r["flag"] for r in foes.get("flag_rows") or [] if r.get("flag_kind") == "job"]
@@ -16717,7 +16723,7 @@ def job_festival(result, d, foes, pictured, folder):
     states = [(r["near"], r["dead"], r["health"]) for r in by[1]]
     need(len({r["who"] for r in by[1]}) == 1 and states[:1] == [(0, 0, 2)] and states[-1:] == [(0, 1, 0)] and
          by[1][-1]["looks"] > 60, "the foe, whose bar goes three seconds after its fall: %s" % by[1], failures)
-    called = [r for r in by[4] if r["type"] == 19]
+    called = called_of(by)
     need(len({r["who"] for r in called}) == 2 and {(r["near"], r["dead"]) for r in called} == {(0, 0)} and
          sum(r["looks"] for r in called) > 200 and not by[5], "who was called: %s, elsewhere %s" % (by[4], by[5]), failures)
     off = {r[0] for r in rows_by(d["layout_reads"]["leads_rows"], 10) if r[6] == 0}
@@ -16796,9 +16802,10 @@ def job_points(name, presses, sits):
     return judged
 
 
-# (Every row takes a pace, a wait's too: the talks lie in the rows that ask for one.)
+# (Every row takes a pace, a wait's too: the talks lie in the rows that ask for one. The reader hears of a press up to
+# half a second late, and the fifth falls at 33.7 to 34.3 s of the game: no talk begins there.)
 JOB_CASES = {
-    "p65-miriel": ("5", ["--talk-spans", "14,17,24,27,34,37", "--talk-lines", "--talk-who", "0,0,0", "--voice", "--prompt"],
+    "p65-miriel": ("5", ["--talk-spans", "14,17,24,27,35,38", "--talk-lines", "--talk-who", "0,0,0", "--voice", "--prompt"],
                    4300, job_turned("p65-miriel", [2, 3, 5], 6)),
     "p65-rennala": ("5", ["--talk-spans", "14,17,24,27", "--talk-lines", "--talk-who", "0,0", "--voice", "--prompt"], 3700,
                     job_turned("p65-rennala", [2, 3], 4)),
