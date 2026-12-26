@@ -4010,6 +4010,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     or standing; the letters have a soft dark edge, and room where two would touch. Built for 0.1.0-prealpha.15. To judge
     in the game: the log's line of how the looks for the joint ended, and the words at the heads. Everybody else keeps
     the height by the table and the pose.
+    Later the same day (WHY§2052): the owner played it: well enough for people, not for a giant who sits bent over. His
+    words also fell into his lap for a moment, so a height once read is kept for some seconds now. Next, a row for each
+    body with a skeleton of its own, from a reading round: which joint is the head, and the bounds that tell a right one.
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written
   - refs: O256, O264, O267, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md, docs/proposals/0018-the-games-talk-taken-over.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
@@ -4049,6 +4052,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     is tried next, once the owner has said yes to it.
     The sheet of the game's lines is confirmed the same day for the layout: 20 lines met, 20 read by EldenNet's own
     reader, and the two numbers of a line shown by what the game did without them. Nobody has read a list's answer yet.
+    Later the same day (WHY§2053): a number that no sound has makes the game pass over the line too: a line lives as
+    long as the sound its number leads to. Next, whether the game has a silent sound that is long enough, by a count
+    in the player's own files; the one loudness of all voices only without it, and with the owner's word.
 - u The prompts after the owner's reading of them beside SkyrimNet's [active]
   - refs: WHY§1842, WHY§1843, WHY§1844, NPC§3.3, NPC§7.3, NPC§9.5
   - gives: openers, sayings and the trailing dots out of the standing prompt, lent by the program one turn at a time;
@@ -5745,6 +5751,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     own line is said and waited for. By the owner's word the files become one collection with a page of its own, from
     which a character is given a voice, with a switch and a Remove. Left: GraceUI 0.2.185's window to choose in and its
     file names, OGG files (Quarry), and a real FUZ.
+    Later the same day: OGG files are read, and the window to choose in is wired in; a list that an older EldenNet moved
+    aside is taken again, and no file's name can use up the numbers (Quarry). Left: GraceUI 0.2.185 on its main branch,
+    the package, and what the owner finds.
 
 ### S17.3 Later [idea]
 

@@ -172,6 +172,7 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
   that carry one off.
 - **Later (B159, 2026-12-26):** [WIKI s0] the page of the Limgrave Tunnels lists plain and somber smithing stones, and
   miners at work: both are told, with "still".
+- **Later (B160, 2026-12-26):** "plain and somber" reads "both kinds of smithing stone" now; what is told is the same.
 
 ### tombs: tombs and stone gaols by name (B154)
 - **Held to be so:**

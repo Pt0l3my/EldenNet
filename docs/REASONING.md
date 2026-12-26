@@ -2065,6 +2065,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2047 | 2026-12-26 | A card that names one kind of foe makes every foe one of them | FACT | `#content` `#combat` |
 | 2048 | 2026-12-26 | With nothing to tell of a thing in sight, one model says so and the other tells a tale | FACT | `#prompt` `#knowledge` |
 | 2049 | 2026-12-26 | A title in the encyclopedia counts as a name | FACT | `#retrieval` |
+| 2050 | 2026-12-26 | A describing word set after its thing goes to whatever stands nearer | METHOD | `#content` |
+| 2051 | 2026-12-26 | A second note is told from an answer by the line after it | FACT | `#speech` `#prompt` |
+| 2052 | 2026-12-26 | What was read once about a body stays with it for some seconds | FACT | `#floating` `#gal` |
+| 2053 | 2026-12-26 | A line of the game's lives exactly as long as the sound its number leads to | FACT | `#takeover` `#game` |
 
 ## Entries
 
@@ -29048,6 +29052,9 @@ still names the person or the place.
   them stood with the two whose card tells whom they hunt: one took the living foe for one of the dead, the other
   accused the foe of killing their own kind. The six without such a sentence had none.
 - (METHOD) V83 tries one sentence more on how the two meet anybody else, before their cards change.
+- Later (2026-12-26, V83): the sentence changed nothing. The larger model still had the fault in 38 of 192 lines of the
+  one and 22 of 96 of the other, the smaller in 22 and 13. The prompt says that the speaker "is closing in to fight", as
+  a hunter does, and not that the foe struck first. V84 tries that; the cards stay as they are.
 
 ### 2048. With nothing to tell of a thing in sight, one model says so and the other tells a tale
 
@@ -29066,3 +29073,46 @@ still names the person or the place.
   bears the bare word as its title. So "was it named?" can't tell a name from a common word.
 - (DECIDED) The rule on things pointed at asks what is left of a line's score without the word pointed at, and a test
   holds a page with such a title.
+
+### 2050. A describing word set after its thing goes to whatever stands nearer
+
+`2026-12-26` · METHOD · `#content` · refs: B160, V83
+
+- (FACT) A line of the form "X is still dug there, plain and somber" was told as a somber place or as plain, somber folk
+  in 12 of 96 replies, on both models.
+- (METHOD) A line for a prompt keeps the describing word before its thing, or tells the kinds in a line of their own.
+
+### 2051. A second note is told from an answer by the line after it
+
+`2026-12-26` · FACT · `#speech` `#prompt` · refs: O181, WHY§2048
+
+- (FACT) In 14 of 33,644 saved replies the note's line is followed by a second one with the same label. In nine of them
+  that line is the answer itself, and it is the last line. In the other five it is a note again, and the answer stands
+  on a line after it: with the label alone taken off, the note was spoken.
+- (DECIDED) A labelled line right after the note is speech only where nothing follows it, else it goes whole. It waits
+  until that is known, which costs time in those few replies alone.
+
+### 2052. What was read once about a body stays with it for some seconds
+
+`2026-12-26` · FACT · `#floating` `#gal` · refs: S13.2.s, O257
+
+- (FACT) Two pictures of the owner's test, two seconds apart, have the same answer of a giant once over his back and once
+  in his lap, some six metres lower: where an ordinary person's words would stand. So his height was missing for a
+  while, though the log has him in each of its looks. Why it was missing isn't known.
+- (DECIDED) A height read once stays with its body for five seconds, and the log tells each time a page's words stand
+  at another height, and whether the newest look had the speaker: the next test then tells more than two pictures did.
+- (METHOD) A value that can drop out for a moment needs a rule for that moment. The fallback for "never known" is the
+  wrong one for "not known just now".
+
+### 2053. A line of the game's lives exactly as long as the sound its number leads to
+
+`2026-12-26` · FACT · `#takeover` `#game` · refs: O267, O268, WHY§2023, WHY§2029
+
+- (FACT) Package 67, by Lodestar's reading: a voice's number that no sound has makes the game pass over the line within
+  40 ms, as no number at all does. A number that led to a sound of another kind held every line for that sound's length,
+  7.81 s. The loudness of the voices is one number for all of them, and at none the lines stood as long as ever.
+- (LIKELY) So a silent sound of the game's own, long enough, would keep one person's line standing and unheard, and
+  nobody else's voice would change. The banks hold 72 sounds that are made as they play, and silence is one such kind.
+  Whether one of them is silent isn't counted yet.
+- (DECIDED) The count comes first. The one number for all voices is touched only if there is no silent sound, and then
+  only with the owner's word, for it would quiet everybody near for as long as the line stands.

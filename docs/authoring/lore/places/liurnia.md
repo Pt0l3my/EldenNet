@@ -22,6 +22,8 @@ not been there. What is found inside it waits for its own batch. Places are name
 - **Test questions:** who rules the academy; how the academy's gates are opened; what lies north of the lake.
 - **Lexicon:** Liurnia, Stormveil (public); Castle (the entry's own, in "Stormveil Castle").
 - **Later (B159, 2026-12-26):** the academy goes by its full name, as the map has it (O191).
+- **Later (B160, 2026-12-26):** the academy "looks like a castle". LIKELY: no page calls it one; it is told as what
+  anyone sees of its walls and towers on the rock.
 
 ### manor: the manor in the north-west (B11)
 - **Held to be so:**
@@ -197,6 +199,8 @@ What stays behind progress alone, standing by the lake or not: the queen's name 
 - **Leaves out:** the way behind the Lakeside Crystal Cave, whose secret is Latenna's, and the gaols and graves on
   Ranni's road.
 - **Later (B159, 2026-12-26):** the miners of the Raya Lucaria Crystal Tunnel "still" dig, as at the other mines (V81).
+- **Later (B160, 2026-12-26):** [WIKI s0] the page of the Raya Lucaria Crystal Tunnel lists both kinds of smithing
+  stone, and the line says so.
 
 ### tombs: tombs and stone gaols by name (B154)
 - **Held to be so:**
