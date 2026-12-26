@@ -246,7 +246,7 @@ TEST_CASE("samples page: the custom voices' folder is opened by its button, and 
   auto told = s.take_answers();
   REQUIRE(told.size() == 1);
   CHECK(json::parse(told[0].second)["detail"] ==
-        "Opened on this PC. A WAV, MP3, XWM or FUZ file put there is taken while this page is open.");
+        "Opened on this PC. A WAV, MP3, OGG, XWM or FUZ file put there is taken while this page is open.");
   CHECK(s.command(c.dump(), facts(f), 10).empty());
   s.folder_opened(false);
   told = s.take_answers();

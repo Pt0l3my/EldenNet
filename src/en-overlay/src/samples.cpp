@@ -410,7 +410,7 @@ std::string file_end_words(const FileEnded& how) {
       return "Added as " + quoted(how.name) +
              ", but it couldn't be saved on this PC yet. EldenNet tries again while the game runs.";
     case FileEnd::NotSound:
-      return "This is no sound file that EldenNet can read. WAV, MP3, XWM and FUZ files are.";
+      return "This is no sound file that EldenNet can read. WAV, MP3, OGG, XWM and FUZ files are.";
     case FileEnd::NoDecoder:
       return "Windows on this PC has nothing to read this kind of sound with. The same sound as an MP3 or a WAV works.";
     case FileEnd::OtherWav:

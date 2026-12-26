@@ -14,7 +14,7 @@ wchar_t small(wchar_t c) noexcept { return c >= L'A' && c <= L'Z' ? static_cast<
 }  // namespace
 
 bool PutIn::sound(std::wstring_view name) noexcept {
-  static constexpr auto kEnds = std::to_array<std::wstring_view>({L".wav", L".mp3", L".xwm", L".fuz"});
+  static constexpr auto kEnds = std::to_array<std::wstring_view>({L".wav", L".mp3", L".ogg", L".xwm", L".fuz"});
   if (name.size() < 5) return false;
   const std::wstring_view end = name.substr(name.size() - 4);
   return std::ranges::any_of(kEnds, [&](std::wstring_view e) { return std::ranges::equal(end, e, {}, small); });

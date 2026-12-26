@@ -15,10 +15,12 @@ using File = PutIn::File;
 }  // namespace
 
 TEST_CASE("put in: a sound file by its ending") {
-  for (const wchar_t* good : {L"a line.wav", L"A LINE.WAV", L"x.mp3", L"x.xwm", L"x.Fuz", L"12.mp3", L"1.wav"}) {
+  for (const wchar_t* good : {L"a line.wav", L"A LINE.WAV", L"x.mp3", L"x.OGG", L"x.xwm", L"x.Fuz",
+                              L"12.mp3", L"1.wav"}) {
     CHECK(PutIn::sound(good));
   }
-  for (const wchar_t* bad : {L".wav", L"", L"wav", L"x.txt", L"x.wav.part", L"1.wav.part", L"x.lip", L"files.json"}) {
+  for (const wchar_t* bad : {L".wav", L"", L"wav", L"x.txt", L"x.wav.part", L"1.wav.part", L"x.lip",
+                             L"x.opus", L"x.oga", L"files.json"}) {
     CHECK_FALSE(PutIn::sound(bad));
   }
 }
