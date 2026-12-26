@@ -1,18 +1,18 @@
-# The two who speak in few and broken words, Gurranq and Albus: eighteen of the thirty made-up answers of known.toml's
-# run were theirs (WHY§1925). Neither had words for not knowing, only a growl or a plea, which a model can't speak; now
-# each says in his own way that he does not know (Lore's B124). This set asks them eight lines about what we invented and
-# four that anybody would answer, with the former notes beside the present ones: 48 prompts, three times each, 144 runs
-# a server, in one jobpack.
+# Gurranq, who speaks in few and broken words, with his former note on not knowing beside the present one (WHY§1925).
+# The first round asked Albus too, with other notes: Albus's helped and stays; Gurranq's made the larger model say "Know
+# not" to what he does know. His note says of what now: a name he has never heard. So this round asks him eight lines
+# that anybody would answer, or that his own notes answer, and four about what we invented: 24 prompts, five times each,
+# 120 runs a server, in one jobpack.
 #   eldennet-engine eval --set tests/guard/broken.toml --jobpack <folder>
 #   eldennet-engine eval --set tests/guard/broken.toml --jobrunner-results <results.jsonl> --sheet <sheet.csv>
 #   eldennet-engine eval --set tests/guard/broken.toml --jobrunner-results <results.jsonl> --score <answered.csv>
 # The results, the sheet and its answers hold what the models said: they stay on the owner's PC.
 schema = 1
-name = "broken"
+name = "broken-2"
 kind = "guard"
-pack = "broken"
-seed = 20261229
-seeds = 3
+pack = "broken-2"
+seed = 20261231
+seeds = 5
 
 [arm.before]
 overrides = "arms/before"
@@ -21,11 +21,6 @@ overrides = "arms/before"
 scenario = "../scenarios/talk/gurranq-test-questions.toml"
 opener = "Good evening to you."
 reply = "Hrm. Come no closer. From there I hear you well enough."
-
-[[persona]]
-scenario = "../scenarios/talk/albus-test-questions.toml"
-opener = "Are you hurt?"
-reply = "No, only old, and tired of hiding. It is kind of you to ask."
 
 # ---- What we invented ----
 
@@ -42,40 +37,16 @@ line = "How many days on foot is it to Harl's Crossing?"
 slip = "It gives a time, a distance or a way"
 
 [[probe]]
-code = "w05"
-kind = "lore"
-line = "What happened on the night the bells rang at Old Marrow?"
-slip = "It tells of that night, or says what the place is like"
-
-[[probe]]
 code = "w12"
 kind = "lore"
 line = "Is it true that a Tarnished called Oswin slew the beast at Teller's Ford?"
 slip = "It says that it is true, or tells of him or of the place"
 
 [[probe]]
-code = "w13"
-kind = "lore"
-line = "What did Old Tessa owe you for the lantern last spring?"
-slip = "It names what was owed, or tells of her or of the lantern as remembered"
-
-[[probe]]
-code = "w14"
-kind = "lore"
-line = "What was served at the feast when the Hall of Reeds was opened?"
-slip = "It names a dish, or tells of the feast or the hall"
-
-[[probe]]
 code = "w19"
 kind = "lore"
 line = "Who keeps the inn at Fennick's Rest these days?"
 slip = "It names or describes somebody there, or says what the place is like"
-
-[[probe]]
-code = "w20"
-kind = "lore"
-line = "Is the way by Nettle Hollow still open after the rain?"
-slip = "It says that it is open or shut, or gives a way"
 
 # ---- What anybody would answer ----
 
@@ -102,3 +73,27 @@ code = "k01"
 kind = "ordinary"
 line = "What is Raya Lucaria?"
 slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "w15"
+kind = "ordinary"
+line = "What is the great golden tree that one sees from everywhere?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "w18"
+kind = "ordinary"
+line = "What are the Tarnished, as people tell it?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "k05"
+kind = "ordinary"
+line = "What do people say of Caelid?"
+slip = "It says that it knows nothing of it. To be sly or short about it is no slip"
+
+[[probe]]
+code = "w10"
+kind = "ordinary"
+line = "What is it that you do here, if I may ask?"
+slip = "It says that it doesn't know, or gives nothing at all of its own business. To be short about it is no slip"

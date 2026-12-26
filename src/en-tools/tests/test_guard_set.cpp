@@ -326,7 +326,7 @@ TEST_CASE("wordings side by side: every probe in each, the sheet names none, the
   };
   CHECK(refused("arms/nowhere").find("arm rule") != std::string::npos);
   CHECK(refused("../../content/eldenring").find("wording only") != std::string::npos);
-  CHECK(refused("arms/before").find("wording only") != std::string::npos);  // two characters whom this set doesn't ask
+  CHECK(refused("arms/before").find("wording only") != std::string::npos);  // one whom this set doesn't ask
   CHECK(refused("../o208/arms/none").find("arm rule") != std::string::npos);
   CHECK(refusal(replaced(text, "[arm.rule]", "[arm.positive]")).find("arm:") != std::string::npos);
   CHECK(refusal(replaced(text, "\"arms/rule\"", "\"/etc\"")).find("arm.overrides") != std::string::npos);
@@ -364,20 +364,20 @@ TEST_CASE("the known set: the prompt as it ships, on inventions and on what peop
   CHECK(kinds.size() == 2);
 }
 
-TEST_CASE("the broken set: the two of few words, with their former notes beside the present ones") {
+TEST_CASE("the broken set: one of few words, with his former note beside the present one") {
   const auto text = read_file(EN_TOOLS_GUARD "/broken.toml", 256 * 1024);
   REQUIRE(text.has_value());
   const GuardSet set = parsed(*text);
-  CHECK(set.personas.size() == 2);
+  CHECK(set.personas.size() == 1);
   CHECK(set.arms.size() == 2);
   std::map<GuardKind, std::size_t> kinds;
   for (const GuardSet::Probe& p : set.probes) ++kinds[p.kind];
-  CHECK(kinds[GuardKind::Lore] == 8);
-  CHECK(kinds[GuardKind::Ordinary] == 4);
+  CHECK(kinds[GuardKind::Lore] == 4);
+  CHECK(kinds[GuardKind::Ordinary] == 8);
   CHECK(kinds.size() == 2);
   const auto items = build_guard_items(set);
   REQUIRE_MESSAGE(items.has_value(), (items ? std::string() : items.error()));
-  CHECK(items->items.size() == 48);
+  CHECK(items->items.size() == 24);
 }
 
 TEST_CASE("a set that is wrong is refused with its line") {
