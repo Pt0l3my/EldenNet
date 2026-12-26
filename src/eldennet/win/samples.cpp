@@ -191,13 +191,13 @@ bool samples_tick(Shell& s, en::core::Core& core, const SamplesWanted& wanted, s
       log(l, h.fault.empty() ? LogLevel::Info : LogLevel::Warn);
     }
     if (!r.asked) {
-      std::vector<std::string> near;
+      std::vector<std::string> beside;
       if (wanted.server && wanted.own) {
         for (const auto& [id, dead] : core.present()) {
-          if (!dead) near.push_back(id);
+          if (!dead) beside.push_back(id);
         }
       }
-      if (const std::optional<Ask> ask = b.next(wanted.server, wanted.page, near)) {
+      if (const std::optional<Ask> ask = b.next(wanted.server, wanted.page, beside)) {
         const auto when = ask->soon ? en::shell::Recordings::When::Soon : en::shell::Recordings::When::Idle;
         r.ask = *ask;
         r.asked_at = now;
