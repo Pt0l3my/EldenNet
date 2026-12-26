@@ -599,7 +599,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
                                           "encyclopedia.whole", "logs.open", "logs.pack", "voice.try",
-                                          "voice.folder", "voice.hear", "voice.use", "voice.back", "voice.again"}));
+                                          "voice.folder", "voice.hear", "voice.use", "voice.back", "voice.again", "voice.part",
+                                          "voice.words", "voice.remove"}));
   // The floor's minor, GraceUI 0.2.171's (D264: register_pages refuses a newer one): 1.39's file for the browser
   // (D464), on 1.38's example in a
   // text setting's empty field (D448), 1.37's section shown with a topic,
@@ -658,8 +659,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
           const std::string command = a["command"].get<std::string>();
           CHECK((command == "providers.remove" || command == "providers.use" || command == "models.list" ||
                  command == "memory.forget_npc" || command.starts_with("voice.")));
-          CHECK((a["tone"] == "destructive") == (command == "providers.remove" || command == "memory.forget_npc"));
-          CHECK(a.value("confirm", std::string()).empty() == (command == "models.list" || command.starts_with("voice.")));
+          CHECK((a["tone"] == "destructive") == (command == "providers.remove" || command == "memory.forget_npc" || command == "voice.remove"));
+          CHECK(a.value("confirm", std::string()).empty() == (command == "models.list" || (command.starts_with("voice.") && command != "voice.remove")));
         }
         if (b.contains("row_secret")) CHECK(b["row_secret"] == json{{"column", "key"}, {"command", "providers.key"},
                                                                     {"key", "id"}});
@@ -672,7 +673,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   }
   // Three on each of the two tables of Models and servers, Memories' Forget this character, Voice samples' Try it,
   // Back, Hear and Use.
-  CHECK(row_actions == 11);
+  CHECK(row_actions == 16);
   CHECK(forms == 3);
   // Home's and System's blocks on GraceUI 0.2.7's props (D185 to D187): one topic for System › Status, its own words
   // for an empty list, the log newest first.

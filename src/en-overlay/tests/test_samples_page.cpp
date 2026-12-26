@@ -11,6 +11,7 @@
 #include "samples_fixture.hpp"
 
 using namespace en::overlay;
+using en::overlay::test::files_world;
 using en::overlay::test::samples_world;
 using nlohmann::json;
 
@@ -33,6 +34,11 @@ SpaceFacts facts(const SampleFacts& s) {
 json press(Space& s, const SpaceFacts& f, std::string_view name, const json& args = json::object()) {
   const json cmd{{"v", 1}, {"t", "cmd"}, {"space", "eldennet"}, {"id", 4}, {"name", name}, {"args", args}};
   return json::parse(s.command(cmd.dump(), f));
+}
+SampleRequest of(SampleRequest::What what, std::string person, std::uint32_t voice = 0, std::uint32_t which = 0) {
+  SampleRequest r;
+  r.what = what, r.person = std::move(person), r.voice = voice, r.which = which;
+  return r;
 }
 std::string watch(std::string_view topic) {
   return json{{"v", 1}, {"t", "sub"}, {"space", "eldennet"}, {"topic", topic}}.dump();
@@ -116,8 +122,7 @@ TEST_CASE("samples page: one person's recordings with their words and length, th
   f.open = "mute_miller";
   f.lines.clear();
   CHECK(says() ==
-        "Your game holds no recording of theirs. Give them a voice with a file of your own in the recordings' "
-        "folder.");
+        "Your game holds no recording of theirs. A file of your own gives them a voice.");
   f = samples_world();
   f.open = "speaker-70";
   CHECK(says() == "You can listen to them. EldenNet doesn't speak for Bellwether.");
@@ -125,7 +130,7 @@ TEST_CASE("samples page: one person's recordings with their words and length, th
 
 TEST_CASE("samples page: a recording's id names its person too, whatever is in their name") {
   CHECK(sample_id("a.b", 12, 3) == "a.b.12.3");
-  CHECK(read_sample_id("a.b.12.3") == SampleRequest{SampleRequest::What::Hear, "a.b", 12, 3});
+  CHECK(read_sample_id("a.b.12.3") == of(SampleRequest::What::Hear, "a.b", 12, 3));
   for (const char* bad : {"", "a", "a.1", ".1.2", "a..2", "a.1.", "a.x.2", "a.1.-2", "a.1.99999999999"}) {
     CAPTURE(bad);
     CHECK_FALSE(read_sample_id(bad).has_value());
@@ -141,10 +146,10 @@ TEST_CASE("samples page: Hear, Use, Back and Look again reach the DLL, and what 
   CHECK(press(s, facts(f), "voice.use", {{"id", "lantern_keeper.302.0"}})["ok"] == true);
   CHECK(press(s, facts(f), "voice.back", {{"id", "lantern_keeper"}})["ok"] == true);
   CHECK(press(s, facts(f), "voice.again")["ok"] == true);
-  CHECK(s.take_sample_requests() == std::vector<SampleRequest>{{What::Hear, "lantern_keeper", 301, 0},
-                                                               {What::Use, "lantern_keeper", 302, 0},
-                                                               {What::Back, "lantern_keeper", 0, 0},
-                                                               {What::Again, "", 0, 0}});
+  CHECK(s.take_sample_requests() == std::vector<SampleRequest>{of(What::Hear, "lantern_keeper", 301),
+                                                               of(What::Use, "lantern_keeper", 302),
+                                                               of(What::Back, "lantern_keeper"),
+                                                               of(What::Again, "")});
   CHECK(s.take_sample_requests().empty());
 
   const auto refused = [&](std::string_view name, const json& args) {
@@ -160,7 +165,7 @@ TEST_CASE("samples page: Hear, Use, Back and Look again reach the DLL, and what 
   (void)refused("voice.use", json::object());
   f.hearing = true;
   CHECK(refused("voice.hear", {{"id", "lantern_keeper.302.0"}}) ==
-        "The last one is still being taken out of your game.");
+        "The last one is still being read.");
   f.open = "speaker-70";
   CHECK(refused("voice.use", {{"id", "speaker-70.302.0"}}) == "EldenNet doesn't speak for them.");
   f.reader = SampleFacts::Reader::Reading;
@@ -248,7 +253,8 @@ TEST_CASE("samples page: Try it has a sentence said in one character's voice, an
   CHECK(refused({{"id", "mute_miller"}}) == "They have no recording to speak from yet.");
   (void)refused({{"id", 7}});
   (void)refused({{"id", ""}});
-  const auto keeper = std::find_if(f.people.begin(), f.people.end(), [](const auto& p) { return p.id == "lantern_keeper"; });
+  const auto keeper =
+      std::find_if(f.people.begin(), f.people.end(), [](const auto& p) { return p.id == "lantern_keeper"; });
   REQUIRE(keeper != f.people.end());
   keeper->ready = false;
   CHECK(refused(mine) == "It is still being taken out of your game.");
@@ -271,4 +277,135 @@ TEST_CASE("samples page: Try it has a sentence said in one character's voice, an
   CHECK(tried("lantern_keeper")["sentence"] == "Made in 1.6 s, 3.1 s long: you should hear it now.");
   v.tried_as = "ferry_warden";
   CHECK(tried("lantern_keeper").empty());
+}
+
+TEST_CASE("samples page: a file's id and another's voice name their person too") {
+  using What = SampleRequest::What;
+  CHECK(voice_file_id("fia", 12) == "fia.file.12");
+  CHECK(voice_like_id("you", "fia") == "you.like.fia");
+  const auto file = read_sample_id("fia.file.12");
+  REQUIRE(file);
+  CHECK(file->person == "fia");
+  CHECK(file->file == 12);
+  CHECK(file->voice == 0);
+  const auto like = read_sample_id("you.like.fia");
+  REQUIRE(like);
+  CHECK(like->what == What::Like);
+  CHECK(like->person == "you");
+  CHECK(like->text == "fia");
+  for (const char* bad :
+       {"fia.file.", "fia.file.0", "fia.file.x", "fia.file.1.2", ".file.1", "you.like.", ".like.fia"}) {
+    CAPTURE(bad);
+    CHECK_FALSE(read_sample_id(bad).has_value());
+  }
+}
+
+namespace {
+
+std::vector<std::string> rows_of(const json& table, std::initializer_list<const char*> keys) {
+  std::vector<std::string> out;
+  for (const json& r : table["rows"]) {
+    std::string line;
+    for (const char* k : keys) line += (line.empty() ? "" : " | ") + r.value(k, std::string("-"));
+    out.push_back(std::move(line));
+  }
+  return out;
+}
+
+}  // namespace
+
+TEST_CASE("samples page: the player stands first, and somebody's own files are told in the list") {
+  const auto rows = rows_of(samples_people_body(files_world()), {"name", "count", "group"});
+  REQUIRE(rows.size() == 8);
+  CHECK(rows[0] == "You | No voice chosen | Yourself");
+  CHECK(rows[1] == "Lantern-Keeper | 46 recordings · 2 files of yours · 7.9 s in use | Your own file");
+}
+
+TEST_CASE("samples page: somebody's own files, the part in use of the one in use, and what it says") {
+  SampleFacts f = files_world();
+  const json b = samples_person_body(f, "lantern_keeper");
+  CHECK(b["sentence"] == "Their answers are made with the voice of your file in use.");
+  CHECK(rows_of(b["now"], {"id", "words", "length", "by"}) ==
+        std::vector<std::string>{"lantern_keeper | File 2: Come in out of the rain. | 7.9 s | You"});
+  CHECK(rows_of(b["files"], {"id", "file", "length", "words", "mark"}) ==
+        std::vector<std::string>{"lantern_keeper.file.1 | File 1 | 0:21 |  | -",
+                                 "lantern_keeper.file.2 | File 2 | 1:00 | Come in out of the rain. | In use"});
+  CHECK(rows_of(b["part"], {"id", "part", "which", "words"}) ==
+        std::vector<std::string>{"lantern_keeper.file.2 | 0:12 to 0:20 | 2 of 4 | Come in out of the rain."});
+  CHECK(b["samples"]["rows"].size() == 4);  // their recordings stay to choose from
+  CHECK_FALSE(b.contains("others"));
+  f.people[2].ready = false;
+  CHECK(samples_person_body(f, "lantern_keeper")["sentence"] == "Your file is being read.");
+  // Nobody EldenNet doesn't speak for can be given one.
+  f.open = "speaker-70", f.files.clear();
+  CHECK_FALSE(samples_person_body(f, "speaker-70").contains("files"));
+}
+
+TEST_CASE("samples page: the player's own voice is a file, or that of anybody who has one") {
+  SampleFacts f = files_world();
+  f.open = "you", f.lines.clear(), f.files.clear();
+  json b = samples_person_body(f, "you");
+  CHECK(
+      b["sentence"] ==
+      "Your lines aren't spoken. Give yourself a voice with a file of your own, or take another's, and they will be.");
+  CHECK_FALSE(b.contains("samples"));
+  CHECK_FALSE(b.contains("part"));
+  CHECK(b["files"]["rows"].empty());
+  CHECK(rows_of(b["others"], {"id", "name", "mark"}) ==
+        std::vector<std::string>{"you.like.ferry_warden | Ferry-Warden | -",
+                                 "you.like.lantern_keeper | Lantern-Keeper | -",
+                                 "you.like.weir_ghost | Weir-Ghost | -"});
+  CHECK(sample_try_refusal(f, "you") == "You have no voice yet: add a file of your own, or take another's.");
+  f.people[0].choice = SampleFacts::Choice::Other;
+  f.people[0].other = "weir_ghost";
+  b = samples_person_body(f, "you");
+  CHECK(b["sentence"] == "Your lines are spoken with this voice.");
+  CHECK(rows_of(b["now"], {"id", "words", "by"}) == std::vector<std::string>{"you | The voice of Weir-Ghost | You"});
+  CHECK(rows_of(b["others"], {"name", "mark"})[2] == "Weir-Ghost | In use");
+  CHECK(rows_of(samples_people_body(f), {"count"})[0] == "The voice of Weir-Ghost");
+  CHECK(sample_try_refusal(f, "you").empty());
+}
+
+TEST_CASE("samples page: what the player does with a file reaches the DLL, and what can't be done is said") {
+  Space s;
+  SampleFacts f = files_world();
+  using What = SampleRequest::What;
+  CHECK(press(s, facts(f), "voice.hear", {{"id", "lantern_keeper.file.1"}})["ok"] == true);
+  CHECK(press(s, facts(f), "voice.use", {{"id", "lantern_keeper.file.1"}})["ok"] == true);
+  CHECK(press(s, facts(f), "voice.part", {{"id", "lantern_keeper.file.2"}})["ok"] == true);
+  CHECK(press(s, facts(f), "voice.words", {{"id", "lantern_keeper"}, {"words", "Come in."}})["ok"] == true);
+  CHECK(press(s, facts(f), "voice.remove", {{"id", "lantern_keeper.file.2"}})["ok"] == true);
+  const auto got = s.take_sample_requests();
+  REQUIRE(got.size() == 5);
+  const What what[] = {What::Hear, What::Use, What::Part, What::Words, What::Remove};
+  for (std::size_t i = 0; i < got.size(); ++i) {
+    CHECK(got[i].what == what[i]);
+    CHECK(got[i].person == "lantern_keeper");
+  }
+  CHECK(got[1].file == 1);
+  CHECK(got[3].text == "Come in.");
+
+  const auto refused = [&](std::string_view name, const json& args) {
+    const json r = press(s, facts(f), name, args);
+    CHECK_FALSE(r.contains("ok"));
+    return r.value("detail", std::string());
+  };
+  CHECK(refused("voice.use", {{"id", "lantern_keeper.file.9"}}) == "This file isn't there any more.");
+  (void)refused("voice.remove", {{"id", "lantern_keeper.302.0"}});  // a recording of the game's is nobody's to remove
+  (void)refused("voice.part", {{"id", "lantern_keeper.302.0"}});
+  (void)refused("voice.words", {{"id", "lantern_keeper"}});
+  (void)refused("voice.hear", {{"id", "you.like.weir_ghost"}});
+  CHECK(refused("voice.use", {{"id", "lantern_keeper.like.weir_ghost"}}) ==
+        "Only your own lines can have another's voice.");
+  f.files[1].parts = 1;
+  CHECK(refused("voice.part", {{"id", "lantern_keeper.file.2"}}) ==
+        "It has only this part that a voice can be made from.");
+  f.files[1].in_use = false;
+  CHECK(refused("voice.words", {{"id", "lantern_keeper"}, {"words", "x"}}) ==
+        "None of your files is in use: choose one first.");
+  f.open = "you", f.files.clear();
+  CHECK(refused("voice.use", {{"id", "you.like.mute_miller"}}) == "They have no voice to give yet.");
+  CHECK(s.take_sample_requests().empty());
+  CHECK(press(s, facts(f), "voice.use", {{"id", "you.like.weir_ghost"}})["ok"] == true);
+  CHECK(s.take_sample_requests().front().what == What::Like);
 }

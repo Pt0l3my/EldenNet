@@ -2664,7 +2664,8 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       notes_.back().result = "ok";
       return answer(id, "", "");
     }
-    if (name == kSampleHear || name == kSampleUse || name == kSampleBack || name == kSampleAgain) {
+    if (name == kSampleHear || name == kSampleUse || name == kSampleBack || name == kSampleAgain ||
+        name == kFilePart || name == kFileWords || name == kFileRemove) {
       const auto refuse = [&](const char* code, const std::string& words) {
         notes_.back().result = code;
         return answer(id, code, words);
@@ -2675,11 +2676,23 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
                                                                                              : std::string();
       SampleRequest r;
       using What = SampleRequest::What;
-      if (name == kSampleHear || name == kSampleUse) {
+      if (name == kSampleHear || name == kSampleUse || name == kFilePart || name == kFileRemove) {
         const auto read = read_sample_id(which);
-        if (!read) return refuse("invalid_value", "");
+        const bool of_file = name == kFilePart || name == kFileRemove, like = read && read->what == What::Like;
+        if (!read || (of_file && read->file == 0) || (like && name != kSampleUse)) return refuse("invalid_value", "");
         r = *read;
-        r.what = name == kSampleHear ? What::Hear : What::Use;
+        if (!like) {
+          r.what = name == kSampleHear ? What::Hear
+                   : name == kSampleUse ? What::Use
+                   : name == kFilePart  ? What::Part
+                                        : What::Remove;
+        }
+      } else if (name == kFileWords) {
+        const auto words = args.is_object() ? args.find("words") : args.end();
+        if (!args.is_object() || words == args.end() || !words->is_string()) return refuse("invalid_value", "");
+        r.what = What::Words;
+        r.person = which;
+        r.text = words->get<std::string>();
       } else {
         r.what = name == kSampleBack ? What::Back : What::Again;
         if (r.what == What::Back) r.person = which;

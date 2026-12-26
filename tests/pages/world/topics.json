@@ -7460,6 +7460,27 @@
     ]
   },
   "voice.person/lantern_keeper": {
+    "files": {
+      "columns": [
+        {
+          "id": "file",
+          "label": "File",
+          "tag": "mark",
+          "tag_tone": "tone"
+        },
+        {
+          "id": "length",
+          "label": "Length",
+          "numeric": true
+        },
+        {
+          "id": "words",
+          "label": "What it says"
+        }
+      ],
+      "rows": []
+    },
+    "id": "lantern_keeper",
     "now": {
       "columns": [
         {

@@ -33,12 +33,32 @@ const SampleFacts::Person* person_of(const SampleFacts& f, std::string_view id) 
 
 // Where a row stands in the list, and what its group is called.
 int rank_of(const SampleFacts::Person& p) {
-  if (!p.ours) return 4;
-  if (p.own_file) return 0;
-  return p.choice == SampleFacts::Choice::Player ? 1 : p.recordings == 0 ? 3 : 2;
+  using Choice = SampleFacts::Choice;
+  if (p.id == kVoiceYou) return 0;
+  if (!p.ours) return 5;
+  if (p.own_file || p.choice == Choice::File) return 1;
+  if (p.choice == Choice::Player || p.choice == Choice::Other) return 2;
+  return p.recordings == 0 ? 4 : 3;
 }
-constexpr const char* kGroups[] = {"Your own file", "Chosen by you", "Chosen by EldenNet", "No recording in your game",
-                                   "Not among those who talk with you"};
+constexpr const char* kGroups[] = {"Yourself", "Your own file", "Chosen by you", "Chosen by EldenNet",
+                                   "No recording in your game", "Not among those who talk with you"};
+
+// Whether somebody speaks with a voice of their own now, so that another may have it.
+bool voiced(const SampleFacts::Person& p) {
+  return p.ours && p.id != kVoiceYou && p.choice != SampleFacts::Choice::Other && (p.own_file || p.ready);
+}
+
+std::string name_of(const SampleFacts& f, std::string_view id) {
+  const auto it = std::find_if(f.people.begin(), f.people.end(), [&](const auto& p) { return p.id == id; });
+  return it == f.people.end() || it->name.empty() ? std::string("somebody else") : it->name;
+}
+
+// "0:12": where in a file something stands.
+std::string clock(std::uint32_t ms) {
+  char text[32];
+  std::snprintf(text, sizeof text, "%u:%02u", ms / 60'000, ms / 1'000 % 60);
+  return text;
+}
 
 std::optional<std::uint32_t> number(std::string_view text) {
   std::uint32_t n = 0;
@@ -58,20 +78,45 @@ std::string sample_id(std::string_view person, std::uint32_t voice, std::uint32_
   return std::string(person) + "." + std::to_string(voice) + "." + std::to_string(which);
 }
 
+std::string voice_file_id(std::string_view person, std::uint32_t number) {
+  return std::string(person) + ".file." + std::to_string(number);
+}
+
+std::string voice_like_id(std::string_view person, std::string_view other) {
+  return std::string(person) + ".like." + std::string(other);
+}
+
 std::optional<SampleRequest> read_sample_id(std::string_view id) {
+  if (const std::size_t at = id.find(".file."); at != id.npos && at != 0) {
+    const auto file = number(id.substr(at + 6));
+    if (!file || *file == 0) return std::nullopt;
+    SampleRequest r;
+    r.person = std::string(id.substr(0, at)), r.file = *file;
+    return r;
+  }
+  if (const std::size_t at = id.find(".like."); at != id.npos && at != 0) {
+    SampleRequest r;
+    r.what = SampleRequest::What::Like;
+    r.person = std::string(id.substr(0, at)), r.text = std::string(id.substr(at + 6));
+    return r.text.empty() ? std::nullopt : std::optional(r);
+  }
   const std::size_t last = id.rfind('.');
   if (last == id.npos || last == 0) return std::nullopt;
   const std::size_t mid = id.rfind('.', last - 1);
   if (mid == id.npos || mid == 0) return std::nullopt;
   const auto voice = number(id.substr(mid + 1, last - mid - 1)), which = number(id.substr(last + 1));
   if (!voice || !which) return std::nullopt;
-  return SampleRequest{SampleRequest::What::Hear, std::string(id.substr(0, mid)), *voice, *which};
+  SampleRequest r;
+  r.person = std::string(id.substr(0, mid)), r.voice = *voice, r.which = *which;
+  return r;
 }
 
 json samples_people_body(const SampleFacts& f) {
   std::vector<const SampleFacts::Person*> all;
   for (const SampleFacts::Person& p : f.people) {
-    if (p.recordings != 0 || p.own_file || (p.ours && f.reader == SampleFacts::Reader::Here)) all.push_back(&p);
+    if (p.id == kVoiceYou || p.recordings != 0 || p.own_file || p.files != 0 ||
+        (p.ours && f.reader == SampleFacts::Reader::Here))
+      all.push_back(&p);
   }
   std::stable_sort(all.begin(), all.end(), [](const auto* a, const auto* b) {
     if (rank_of(*a) != rank_of(*b)) return rank_of(*a) < rank_of(*b);
@@ -80,9 +125,18 @@ json samples_people_body(const SampleFacts& f) {
   });
   json rows = json::array();
   for (const SampleFacts::Person* p : all) {
-    std::string count = counted(p->recordings);
-    if (p->ours && !p->own_file && p->choice != SampleFacts::Choice::None)
+    using Choice = SampleFacts::Choice;
+    std::string count = p->id == kVoiceYou ? std::string() : counted(p->recordings);
+    if (p->files != 0) {
+      count += (count.empty() ? "" : " · ") + std::to_string(p->files) +
+               (p->files == 1 ? " file of yours" : " files of yours");
+    }
+    if (p->choice == Choice::Other) {
+      count += (count.empty() ? "" : " · ") + std::string("The voice of ") + name_of(f, p->other);
+    } else if (p->ours && !p->own_file && p->choice != Choice::None) {
       count += " · " + seconds(p->use_ms) + " in use";
+    }
+    if (count.empty()) count = "No voice chosen";
     rows.push_back(
         json{{"id", p->id}, {"name", named(*p)}, {"count", std::move(count)}, {"group", kGroups[rank_of(*p)]}});
   }
@@ -113,13 +167,58 @@ json samples_person_body(const SampleFacts& f, std::string_view id, std::string 
     }
     rows.push_back(std::move(row));
   }
+  json files = json::array(), part = json::array(), others = json::array();
+  for (const SampleFacts::File& x : f.files) {
+    json row{{"id", voice_file_id(id, x.number)},
+             {"file", "File " + std::to_string(x.number)},
+             {"length", clock(x.length_ms)},
+             {"words", x.words}};
+    if (x.in_use) {
+      row["mark"] = "In use";
+      row["tone"] = "gold";
+      now.push_back(json{{"id", std::string(id)},
+                         {"words", "File " + std::to_string(x.number) + (x.words.empty() ? "" : ": " + x.words)},
+                         {"length", seconds(x.to_ms - x.from_ms)},
+                         {"by", "You"}});
+      part.push_back(json{{"id", voice_file_id(id, x.number)},
+                          {"part", clock(x.from_ms) + " to " + clock(x.to_ms)},
+                          {"which", std::to_string(x.part + 1) + " of " + std::to_string(x.parts)},
+                          {"words", x.words.empty() ? std::string("(Not written yet)") : x.words}});
+    }
+    files.push_back(std::move(row));
+  }
+  const bool you = id == kVoiceYou;
+  if (p->choice == Choice::Other) {
+    now = json::array({json{{"id", std::string(id)}, {"words", "The voice of " + name_of(f, p->other)}, {"length", ""},
+                            {"by", "You"}}});
+  }
+  if (you) {
+    std::vector<const SampleFacts::Person*> all;
+    for (const SampleFacts::Person& o : f.people) {
+      if (voiced(o)) all.push_back(&o);
+    }
+    std::stable_sort(all.begin(), all.end(), [](const auto* a, const auto* b) { return a->name < b->name; });
+    for (const SampleFacts::Person* o : all) {
+      json row{{"id", voice_like_id(id, o->id)}, {"name", named(*o)}};
+      if (p->choice == Choice::Other && p->other == o->id) row["mark"] = "In use", row["tone"] = "gold";
+      others.push_back(std::move(row));
+    }
+  }
   std::string s;
-  if (!p->ours) {
+  if (you && now.empty()) {
+    s = "Your lines aren't spoken. Give yourself a voice with a file of your own, or take another's, and they will be.";
+  } else if (p->choice == Choice::File) {
+    s = you ? "Your lines are spoken with the voice of the file in use."
+            : "Their answers are made with the voice of your file in use.";
+    if (!p->ready) s = "Your file is being read.";
+  } else if (p->choice == Choice::Other) {
+    s = "Your lines are spoken with this voice.";
+  } else if (!p->ours) {
     s = "You can listen to them. EldenNet doesn't speak for " + (p->name.empty() ? std::string("them") : p->name) + ".";
   } else if (p->own_file) {
     s = "Your own file in the recordings' folder goes before these. Take it out there to have one of them.";
   } else if (p->recordings == 0) {
-    s = "Your game holds no recording of theirs. Give them a voice with a file of your own in the recordings' folder.";
+    s = "Your game holds no recording of theirs. A file of your own gives them a voice.";
   } else if (!f.on) {
     s = "Voices from your game are off, under Text-to-speech: nobody speaks from these.";
   } else if (now.empty()) {
@@ -131,10 +230,11 @@ json samples_person_body(const SampleFacts& f, std::string_view id, std::string 
     s = "Their answers are made with the voice of the recording in use.";
   }
   // Said of nobody else: that somebody shares a voice with them is the story's to tell, never the page's.
-  if (p->ours && !p->own_file && p->unsure && p->recordings != 0) {
+  if (p->ours && !p->own_file && p->unsure && p->recordings != 0 && p->choice != Choice::File) {
     s += " EldenNet isn't sure that all of these are theirs. Listen, and choose another if the voice is wrong.";
   }
-  return json{
+  json b{
+      {"id", std::string(id)},
       {"sentence", std::move(s)},
       {"now", json{{"columns", json::array({column("words", "Words"), column("length", "Length", {{"numeric", true}}),
                                             column("by", "Chosen by")})},
@@ -143,6 +243,23 @@ json samples_person_body(const SampleFacts& f, std::string_view id, std::string 
       {"samples", json{{"columns", json::array({column("words", "Words", {{"tag", "mark"}, {"tag_tone", "tone"}}),
                                                 column("length", "Length", {{"numeric", true}})})},
                        {"rows", std::move(rows)}}}};
+  if (you) b.erase("samples");
+  if (p->ours) {
+    b["files"] = json{{"columns", json::array({column("file", "File", {{"tag", "mark"}, {"tag_tone", "tone"}}),
+                                               column("length", "Length", {{"numeric", true}}),
+                                               column("words", "What it says")})},
+                      {"rows", std::move(files)}};
+  }
+  if (!part.empty()) {
+    b["part"] = json{{"columns", json::array({column("part", "From, to"), column("which", "Part"),
+                                              column("words", "What it says")})},
+                     {"rows", std::move(part)}};
+  }
+  if (!others.empty()) {
+    b["others"] = json{{"columns", json::array({column("name", "Name", {{"tag", "mark"}, {"tag_tone", "tone"}})})},
+                       {"rows", std::move(others)}};
+  }
+  return b;
 }
 
 std::string samples_words(const SampleFacts& f) {
@@ -169,9 +286,13 @@ std::string samples_words(const SampleFacts& f) {
 std::string sample_try_refusal(const SampleFacts& f, std::string_view person) {
   const SampleFacts::Person* p = person_of(f, person);
   if (p == nullptr || !p->ours) return "EldenNet doesn't speak for them.";
+  using Choice = SampleFacts::Choice;
+  if (p->choice == Choice::File) return p->ready ? "" : "Your file is still being read.";
+  if (p->choice == Choice::Other) return {};
+  if (p->id == kVoiceYou) return "You have no voice yet: add a file of your own, or take another's.";
   if (p->own_file) return {};
   if (!f.on) return "Voices from your game are off, under Text-to-speech.";
-  if (p->recordings == 0 || p->choice == SampleFacts::Choice::None) return "They have no recording to speak from yet.";
+  if (p->recordings == 0 || p->choice == Choice::None) return "They have no recording to speak from yet.";
   return p->ready ? "" : "It is still being taken out of your game.";
 }
 
@@ -180,9 +301,24 @@ std::string sample_refusal(const SampleFacts& f, const SampleRequest& r) {
   if (r.what == What::Again) return f.reader == SampleFacts::Reader::Reading ? "They are being read already." : "";
   const SampleFacts::Person* p = person_of(f, r.person);
   if (p == nullptr || f.open != r.person || !f.lines_there) return "Their recordings are still being read.";
-  if (r.what == What::Hear && f.hearing) return "The last one is still being taken out of your game.";
+  if (r.what == What::Hear && f.hearing) return "The last one is still being read.";
   if (r.what != What::Hear && !p->ours) return "EldenNet doesn't speak for them.";
   if (r.what == What::Back) return {};
+  if (r.what == What::Like) {
+    const SampleFacts::Person* const other = person_of(f, r.text);
+    if (r.person != kVoiceYou) return "Only your own lines can have another's voice.";
+    return other != nullptr && voiced(*other) ? "" : "They have no voice to give yet.";
+  }
+  if (r.what == What::Words || r.file != 0) {
+    const auto file = std::find_if(f.files.begin(), f.files.end(), [&](const auto& x) {
+      return r.what == What::Words ? x.in_use : x.number == r.file;
+    });
+    if (file == f.files.end()) {
+      return r.what == What::Words ? "None of your files is in use: choose one first."
+                                   : "This file isn't there any more.";
+    }
+    return r.what == What::Part && file->parts < 2 ? "It has only this part that a voice can be made from." : "";
+  }
   const auto line = std::find_if(f.lines.begin(), f.lines.end(),
                                  [&](const auto& l) { return l.voice == r.voice && l.which == r.which; });
   if (line == f.lines.end()) return "This recording isn't there any more.";

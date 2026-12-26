@@ -18,6 +18,7 @@
 #include "en/proto/ffi_guard.hpp"
 #include "en/shell/recordings.hpp"
 #include "en/voice/recordings.hpp"
+#include "own_voices.hpp"
 #include "samples.hpp"
 
 namespace eldennet {
@@ -300,7 +301,9 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
   ov::SampleFacts& f = r.facts;
   using Who = ev::SampleBook::Who;
   using Reader = ov::SampleFacts::Reader;
-  const std::uint64_t mark = b.change() * 8 + (wanted.own ? 1 : 0) + (wanted.server ? 2 : 0) + own_files.size() * 1024;
+  const ev::OwnVoices& own = own_voices();
+  const std::uint64_t mark =
+      (b.change() + own.change()) * 8 + (wanted.own ? 1 : 0) + (wanted.server ? 2 : 0) + own_files.size() * 1024;
   if (mark == r.shown) return f;
   r.shown = mark;
   f.reader = b.who() == Who::NotAsked ? Reader::Waiting
@@ -310,6 +313,27 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
   f.on = wanted.own;
   f.server = wanted.server;
   f.people.clear();
+  // What the player gave somebody here goes before all else.
+  const auto given = [&](ov::SampleFacts::Person& p) {
+    const ev::OwnVoices::Person* const o = own.person(p.id);
+    if (o == nullptr) return;
+    p.files = static_cast<std::uint32_t>(o->files.size());
+    if (const ev::OwnVoices::File* const x = own.file(p.id, o->use)) {
+      const ev::Stretch at = x->parts[x->part].at;
+      p.choice = ov::SampleFacts::Choice::File;
+      p.use_ms = at.to_ms - at.from_ms;
+      p.ready = o->sample != nullptr;
+    } else if (!o->like.empty()) {
+      p.choice = ov::SampleFacts::Choice::Other;
+      p.other = o->like;
+    }
+  };
+  ov::SampleFacts::Person you;
+  you.id = ov::kVoiceYou;
+  you.name = "You";
+  you.ours = true;
+  given(you);
+  f.people.push_back(std::move(you));
   for (const ev::SampleBook::Entry& e : b.entries()) {
     ov::SampleFacts::Person p;
     p.id = e.id;
@@ -324,13 +348,22 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
       p.ready = e.sample != nullptr && e.made == e.use->recording;
     }
     p.own_file = std::find(own_files.begin(), own_files.end(), e.id) != own_files.end();
+    given(p);
     f.people.push_back(std::move(p));
   }
   f.open = b.opened();
   f.lines.clear();
+  f.files.clear();
+  if (const ev::OwnVoices::Person* const o = own.person(f.open)) {
+    for (const ev::OwnVoices::File& x : o->files) {
+      const ev::OwnVoices::Part& q = x.parts[x.part];
+      f.files.push_back({x.number, x.length_ms, q.at.from_ms, q.at.to_ms, x.part,
+                         static_cast<std::uint32_t>(x.parts.size()), q.words, x.number == o->use});
+    }
+  }
   const std::vector<ev::GameLine>* lines = f.open.empty() ? nullptr : b.lines(f.open);
   const ev::SampleBook::Entry* shown = f.open.empty() ? nullptr : b.entry(f.open);
-  f.lines_there = lines != nullptr || (shown != nullptr && shown->keys.empty());  // the game has none of theirs
+  f.lines_there = lines != nullptr || f.open == ov::kVoiceYou || (shown != nullptr && shown->keys.empty());  // the game has none of theirs
   if (lines != nullptr) {
     for (const ev::GameLine& l : *lines) {
       const bool in_use = shown != nullptr && shown->use && shown->use->recording == l.recording;
@@ -345,18 +378,41 @@ const ov::SampleFacts& samples_facts(const SamplesWanted& wanted, const std::vec
 void samples_asked(ov::Space& space) {
   ev::SampleBook& b = run().book;
   b.open(space.sample_person());
+  ev::OwnVoices& own = own_voices();
   using What = ov::SampleRequest::What;
   for (const ov::SampleRequest& q : space.take_sample_requests()) {
     const ev::GameRecording recording{q.voice, q.which};
     switch (q.what) {
       case What::Hear:
-        b.hear(recording);
+        if (q.file != 0) {
+          (void)own.hear(q.person, q.file);
+        } else {
+          b.hear(recording);
+        }
         break;
       case What::Use:
-        b.choose(q.person, recording);
+        if (q.file != 0) {
+          (void)own.use(q.person, q.file);
+        } else {
+          (void)own.none(q.person);
+          b.choose(q.person, recording);
+        }
         break;
       case What::Back:
+        (void)own.none(q.person);
         b.choose_own(q.person);
+        break;
+      case What::Part:
+        (void)own.next_part(q.person, q.file);
+        break;
+      case What::Remove:
+        (void)own.remove(q.person, q.file);
+        break;
+      case What::Like:
+        (void)own.like(q.person, q.text);
+        break;
+      case What::Words:
+        if (const ev::OwnVoices::Person* const p = own.person(q.person)) (void)own.say(q.person, p->use, q.text);
         break;
       case What::Again:
         b.look_again();

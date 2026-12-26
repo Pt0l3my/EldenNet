@@ -8,6 +8,9 @@
 // - voice.hear plays one on this PC; voice.use has a character speak from it, and voice.try with their id has the
 //   player's server say a sentence as they would; voice.back is EldenNet's choice again;
 //   voice.again reads the list anew.
+// - The player's own files (O277; proposal 0022), for each of ours and for the Tarnished, "You", who stands first:
+//   voice.hear and voice.use take one by its id too, voice.part has another stretch of it, voice.words says what it
+//   says, voice.remove takes it off this PC. "You" may also have any other's voice, by voice.use with their id.
 //
 // Every word a player reads here is a draft for the owner's review.
 #include <cstdint>
@@ -26,6 +29,10 @@ inline constexpr std::string_view kSampleHear = "voice.hear";    // {id: a recor
 inline constexpr std::string_view kSampleUse = "voice.use";      // {id: a recording's}
 inline constexpr std::string_view kSampleBack = "voice.back";    // {id: a person's}
 inline constexpr std::string_view kSampleAgain = "voice.again";  // no args
+inline constexpr std::string_view kFilePart = "voice.part";      // {id: a file's}
+inline constexpr std::string_view kFileWords = "voice.words";    // {id: a person's, words}: of their file in use
+inline constexpr std::string_view kFileRemove = "voice.remove";  // {id: a file's}; sensitive: it goes from this PC
+inline constexpr std::string_view kVoiceYou = "you";             // the Tarnished among them (en-voice's kPlayerVoice)
 
 struct SampleFacts {
   enum class Reader : std::uint8_t {
@@ -34,7 +41,13 @@ struct SampleFacts {
     Here,
     None,  // nobody told of, or the files can't be read
   };
-  enum class Choice : std::uint8_t { None, EldenNet, Player };
+  enum class Choice : std::uint8_t {
+    None,
+    EldenNet,
+    Player,
+    File,   // one of the files the player gave them here
+    Other,  // somebody else's voice
+  };
   struct Person {
     std::string id;
     std::string name;  // empty: the game hasn't told it yet
@@ -44,7 +57,9 @@ struct SampleFacts {
     std::uint32_t use_ms = 0;  // the one in use, with a choice
     Choice choice = Choice::None;
     bool ready = false;     // its sound is there
-    bool own_file = false;  // a file of the player's goes before it
+    bool own_file = false;  // a file of the player's in the recordings' folder goes before it
+    std::string other = {};  // with Choice::Other: whose voice
+    std::uint32_t files = 0;
     bool unsure = false;    // some of the recordings may be another's
   };
   struct Line {
@@ -60,21 +75,36 @@ struct SampleFacts {
   std::string open;  // whose lines these are
   bool lines_there = false;
   std::vector<Line> lines;
+  struct File {
+    std::uint32_t number = 0;
+    std::uint32_t length_ms = 0;               // all of it
+    std::uint32_t from_ms = 0, to_ms = 0;      // the stretch in use,
+    std::uint32_t part = 0, parts = 1;         // which one of how many,
+    std::string words;                         // and what it says, where the player wrote it
+    bool in_use = false;
+  };
+  std::vector<File> files;  // of `open`
   bool hearing = false;  // one is being taken out of the game
   std::uint64_t change = 0;
 };
 
 // What the player asked for, for the DLL to do.
 struct SampleRequest {
-  enum class What : std::uint8_t { Hear, Use, Back, Again };
+  enum class What : std::uint8_t { Hear, Use, Back, Again, Part, Words, Remove, Like };
   What what = What::Hear;
   std::string person;
   std::uint32_t voice = 0, which = 0;
+  std::uint32_t file = 0;  // Hear, Use, Part and Remove: a file's number, and no recording's
+  std::string text;        // Words: them; Like: the other's id
   bool operator==(const SampleRequest&) const = default;
 };
 
 // A recording's id on the page: `<person>.<voice>.<which>`.
 [[nodiscard]] std::string sample_id(std::string_view person, std::uint32_t voice, std::uint32_t which);
+// A file's: `<person>.file.<number>`; and somebody else's voice for them: `<person>.like.<the other's id>`.
+[[nodiscard]] std::string voice_file_id(std::string_view person, std::uint32_t number);
+[[nodiscard]] std::string voice_like_id(std::string_view person, std::string_view other);
+// Whichever of the three it is, as something to hear; Like for the last.
 [[nodiscard]] std::optional<SampleRequest> read_sample_id(std::string_view id);
 
 [[nodiscard]] nlohmann::json samples_people_body(const SampleFacts& f);

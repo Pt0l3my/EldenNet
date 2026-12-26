@@ -168,6 +168,7 @@ void give(Shell& s, VoiceRun& v) {
   cast.everyone = v.given.everyone;
   cast.everyone_voice = v.settings.everyone;
   for (const ev::Person& p : v.people) cast.people.push_back(p.id);
+  cast.people.emplace_back(ev::kPlayerVoice);
   if (v.read) cast.names = v.read->names;
   v.voices->use(std::move(cast));
   v.tell = true;
