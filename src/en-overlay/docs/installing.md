@@ -110,8 +110,8 @@ header whose you look at.
 With Developer views on (Settings › Developer), it also has EldenNet's tools for making and checking mods: Tools ›
 Devkit checks that they can read your copy of the game, Tools › Game texts shows what it says under a number, Tools ›
 Game map shows its whole map, Tools › Game pictures shows an item's icon by its number, and Tools › Game models shows
-the shape of a character by its number. They never change the game, and start only once you have agreed to their safe
-use.
+a character by name or number, in the game's own colours. They never change the game, and start only once you have
+agreed to their safe use.
 
 ## With a mod loader you already use
 

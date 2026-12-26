@@ -318,6 +318,10 @@
     "agreed": true,
     "items": [
       {
+        "label": "Whose it is",
+        "value": "Old Bram"
+      },
+      {
         "label": "Size of the whole",
         "value": "1.20 m across, 2.05 m high, 0.80 m from front to back"
       },
@@ -346,6 +350,35 @@
         "value": "60"
       }
     ],
+    "people": {
+      "columns": [
+        {
+          "id": "name",
+          "label": "Name"
+        },
+        {
+          "id": "number",
+          "label": "Number"
+        }
+      ],
+      "rows": [
+        {
+          "id": "person/50/persona.ferryman",
+          "name": "Old Bram",
+          "number": "50"
+        },
+        {
+          "id": "person/61/persona.weaver",
+          "name": "Ysolde",
+          "number": "61"
+        },
+        {
+          "id": "person/62/persona.weaver",
+          "name": "Ysolde",
+          "number": "62"
+        }
+      ]
+    },
     "pieces": {
       "columns": [
         {

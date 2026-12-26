@@ -13,6 +13,8 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 
 - 2026-12-26, tests/pages (topics.json of all six states, docs-1920x1080.txt): the guide on troubleshooting has one section on
   a menu that does not open or looks wrong, made of the two that came together here.
+- 2026-12-26 `tests/pages/browser/off_game.txt` and `tests/pages/off_game/topics.json`: Tools › Game models lists
+  EldenNet's characters by name (WHY§1930), and says whose the model shown is.
 - 2026-12-26 `tests/pages/off_game/topics.json` and `tests/pages/browser/off_game.txt`: Tools › Game models draws a model
   in the game's own colours, and its pieces' table says which piece is drawn in them and which as grey clay (O78).
 - 2026-12-26 `tests/pages/golden/*`, `tests/pages/browser/*` and topics.json of all six states: GraceUI 0.2.178, whose
