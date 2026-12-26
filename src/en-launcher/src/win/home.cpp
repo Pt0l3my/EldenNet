@@ -16,6 +16,9 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstring>
+#include <utility>
+#include <vector>
 
 #include "en/proto/ffi_guard.hpp"
 #include "home_window.hpp"
@@ -247,6 +250,43 @@ struct HomeWindow::Canvas {
     }
   }
 
+  // The program's own icon, in the size nearest to `px` pixels: its picture as the program holds it, a 32-bit bitmap up
+  // to 64 pixels (icon/make.py).
+  bool sign(int px, Com<ID2D1Bitmap>& out) {
+    px = std::min(px, 64);
+    const HINSTANCE self = GetModuleHandleW(nullptr);
+    const auto held = [&](LPCWSTR name, LPCWSTR type) -> std::pair<BYTE*, DWORD> {
+      const HRSRC at = FindResourceW(self, name, type);
+      const HGLOBAL all = at != nullptr ? LoadResource(self, at) : nullptr;
+      return {all != nullptr ? static_cast<BYTE*>(LockResource(all)) : nullptr, SizeofResource(self, at)};
+    };
+    const auto [sizes, sizes_len] = held(MAKEINTRESOURCEW(1), RT_GROUP_ICON);
+    const int which = sizes != nullptr ? LookupIconIdFromDirectoryEx(sizes, TRUE, px, px, LR_DEFAULTCOLOR) : 0;
+    if (which == 0) return false;
+    const auto [data, len] = held(MAKEINTRESOURCEW(which), RT_ICON);
+    BITMAPINFOHEADER head{};
+    if (data == nullptr || len < sizeof head) return false;
+    std::memcpy(&head, data, sizeof head);
+    const auto wide = static_cast<UINT32>(head.biWidth);
+    if (head.biSize != sizeof head || head.biBitCount != 32 || wide == 0 || wide > 64 ||
+        len < sizeof head + std::size_t{wide} * wide * 4) {
+      return false;
+    }
+    // From the bottom line up, and its colours not yet weighed by how much of them is there.
+    std::vector<BYTE> bits(std::size_t{wide} * wide * 4);
+    for (std::size_t y = 0; y < wide; ++y) {
+      const BYTE* const from = data + sizeof head + (wide - 1 - y) * wide * 4;
+      for (std::size_t x = 0; x < std::size_t{wide} * 4; x += 4) {
+        const unsigned there = from[x + 3];
+        for (std::size_t c = 0; c < 3; ++c) bits[y * wide * 4 + x + c] = static_cast<BYTE>(from[x + c] * there / 255);
+        bits[y * wide * 4 + x + 3] = static_cast<BYTE>(there);
+      }
+    }
+    const auto how =
+        D2D1::BitmapProperties(D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED));
+    return SUCCEEDED(target->CreateBitmap(D2D1::SizeU(wide, wide), bits.data(), wide * 4, how, out.put()));
+  }
+
   void paint(const Paint& p, ID2D1SolidColorBrush* brush) {
     brush->SetColor(colour(p.ink));
     const Box& b = p.box;
@@ -314,18 +354,11 @@ struct HomeWindow::Canvas {
       case Shape::Dash:
         line(b.x, b.y + b.h / 2, b.right(), b.y + b.h / 2, p.width);
         break;
-      case Shape::Lozenge: {
-        const float cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-        line(cx, b.y, b.right(), cy, 1.3f);
-        line(b.right(), cy, cx, b.bottom(), 1.3f);
-        line(cx, b.bottom(), b.x, cy, 1.3f);
-        line(b.x, cy, cx, b.y, 1.3f);
-        const float half = b.w * 0.16f;
-        D2D1_MATRIX_3X2_F was{};
-        target->GetTransform(&was);
-        target->SetTransform(D2D1::Matrix3x2F::Rotation(45, D2D1::Point2F(cx, cy)));
-        target->FillRectangle(D2D1::RectF(cx - half, cy - half, cx + half, cy + half), brush);
-        target->SetTransform(was);
+      case Shape::Sign: {
+        Com<ID2D1Bitmap> picture;
+        float dots = 96, across = 96;
+        target->GetDpi(&across, &dots);
+        if (sign(static_cast<int>(std::lround(b.w * dots / 96)), picture)) target->DrawBitmap(picture.get(), rect(b));
         break;
       }
       case Shape::Text: {

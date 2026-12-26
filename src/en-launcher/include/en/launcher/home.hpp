@@ -149,7 +149,7 @@ enum class Shape : std::uint8_t {
   Tick,
   Cross,
   Dash,
-  Lozenge,  // EldenNet's sign
+  Sign,  // EldenNet's own: the program's icon
 };
 struct Paint {
   Shape shape = Shape::Fill;

@@ -2,7 +2,9 @@
 #include "en/launcher/home.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstdio>
+#include <initializer_list>
 #include <utility>
 
 namespace en::launcher::home {
@@ -139,8 +141,8 @@ View Home::view(float height, const Measure& measure) const {
   // The caption.
   d.fill({0, 0, kWidth, height}, kGround1);
   d.fill({0, 0, kWidth, kCaption}, kGround0);
-  d.add(Shape::Lozenge, {14, 11, 12, 12}, kGold);
-  d.text({35, 0, 300, kCaption}, Face::Caption, kMute, "EldenNet");
+  d.add(Shape::Sign, {12, 9, 16, 16}, kGold);
+  d.text({36, 0, 300, kCaption}, Face::Caption, kMute, "EldenNet");
   const Box minimise{kWidth - 92, 0, 46, kCaption};
   const Box close{kWidth - 46, 0, 46, kCaption};
   if (over(Kind::Minimise)) d.fill(minimise, kGround4);
@@ -750,11 +752,16 @@ std::string to_svg(const View& v) {
         put("<path d=\"M%g %gL%g %g\" stroke=\"%s\" stroke-width=\"%g\"/>", x, y + h / 2, x + w, y + h / 2, ink.c_str(),
             double(p.width));
         break;
-      case Shape::Lozenge:
-        put("<path d=\"M%g %gL%g %gL%g %gL%g %gZ\" fill=\"none\" stroke=\"%s\" stroke-width=\"1.3\"/>", x + w / 2, y,
-            x + w, y + h / 2, x + w / 2, y + h, x, y + h / 2, ink.c_str());
-        put("<path d=\"M%g %gL%g %gL%g %gL%g %gZ\" fill=\"%s\"/>", x + w / 2, y + h * 0.28, x + w * 0.72, y + h / 2,
-            x + w / 2, y + h * 0.72, x + w * 0.28, y + h / 2, ink.c_str());
+      case Shape::Sign:  // its strokes alone (icon/draw.js)
+        for (const auto& [x1, y1, x2, y2] : std::initializer_list<std::array<double, 4>>{{0, -1, 0, 1},
+                                                                                         {0, -0.8, 0.94, 0.8},
+                                                                                         {0.94, -1, 0.94, 1},
+                                                                                         {-0.98, -0.62, 0, -0.86},
+                                                                                         {-0.9, 0.14, 0, -0.07},
+                                                                                         {-0.98, 0.92, 0, 0.7}}) {
+          put("<path d=\"M%g %gL%g %g\" stroke=\"%s\"/>", x + w * (0.5 + 0.365 * x1), y + h * (0.5 + 0.365 * y1),
+              x + w * (0.5 + 0.365 * x2), y + h * (0.5 + 0.365 * y2), ink.c_str());
+        }
         break;
       case Shape::Text: {
         const FaceLook f = svg_face(p.face);
