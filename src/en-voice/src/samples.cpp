@@ -152,12 +152,12 @@ void SampleBook::rebuild() {
     return std::any_of(p.rows.begin(), p.rows.end(),
                        [&](std::uint32_t r) { return std::find(s.rows.begin(), s.rows.end(), r) != s.rows.end(); });
   };
-  // Whoever has no body on any map is known by the number their talks begin with. A row says it better, so this counts
-  // for a speaker that no row of ours names; and where strangers' bodies stand beside that voice, only for somebody who
-  // would have none otherwise, and not for sure.
+  // Whoever has no body on any map is known by the number that their lines begin with (ER04 §1's talk code), which is the
+  // speaker's key. The talks that say the lines tell nothing: their own numbers follow another count, by which one's
+  // lines went to somebody else (WHY 2012). A row says it better, so this counts for a speaker that no row of ours names;
+  // and where strangers' bodies stand beside that voice, only for somebody who would have none otherwise, and not for sure.
   const auto by_code = [](const SamplePerson& p, const GameSpeaker& s) {
-    return p.talk_code != 0 &&
-           std::any_of(s.talks.begin(), s.talks.end(), [&](std::uint32_t t) { return t / 10 == p.talk_code; });
+    return p.talk_code != 0 && s.key == p.talk_code;
   };
   std::vector<bool> rowed(speakers_.size(), false);
   for (std::size_t i = 0; i < speakers_.size(); ++i) {

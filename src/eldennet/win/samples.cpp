@@ -111,6 +111,15 @@ void say_found(const ev::SampleBook& b) {
   for (const ev::SampleBook::Entry& e : b.entries()) {
     if (e.ours && e.recordings == 0) log(Line("samples_none").word("who", e.own ? std::string_view("own") : e.id));
   }
+  // The voices that nobody of ours has, by the number that all of one's lines begin with: whose they may be shows there.
+  for (const ev::GameSpeaker& g : b.speakers()) {
+    const bool taken = std::any_of(b.entries().begin(), b.entries().end(), [&](const ev::SampleBook::Entry& e) {
+      return e.ours && std::find(e.keys.begin(), e.keys.end(), g.key) != e.keys.end();
+    });
+    if (taken) continue;
+    log(Line("samples_left").num("key", g.key).num("recordings", g.recordings).num("fitting", g.fitting)
+            .num("talks", g.talks.size()).num("bodies", g.rows.size()));
+  }
 }
 
 // The recording somebody speaks from now, by its length: which one it is, their words and their sound stay out.

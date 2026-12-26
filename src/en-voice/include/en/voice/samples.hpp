@@ -62,10 +62,10 @@ inline constexpr std::uint32_t kPickOverMs = 3'000, kPickUnderMs = 10'000, kPick
 // of `without` are left out.
 [[nodiscard]] const GameLine* pick_line(std::span<const GameLine> lines, std::span<const GameRecording> without = {});
 
-// Those EldenNet speaks for: the persona's id, the name they are shown by, their bodies' rows, and their talks' code: a
-// talk's number is ten times that and a digit. The rows say whose a voice is, for two of ours may share a code. The
-// code finds a speaker who has no body on any map, and, for somebody who would have none otherwise, one with
-// strangers' bodies.
+// Those EldenNet speaks for: the persona's id, the name they are shown by, their bodies' rows, and their talk code: the
+// number that their lines begin with, which is the key of the speaker who says them. The rows say whose a voice is, for
+// two of ours may share a code. The code finds a speaker who has no body on any map, and, for somebody who would have
+// none otherwise, one with strangers' bodies.
 struct SamplePerson {
   std::string id;
   std::string name;
