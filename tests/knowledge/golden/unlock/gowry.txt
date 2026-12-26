@@ -175,7 +175,7 @@ known topic fact s0 text lore.history.shattering.war#wake
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic fact s0 text lore.history.shattering.war#queen
-    Of Marika, the queen whose Ring it was, folk say only that she is gone.
+    Ask anybody after Marika, who was queen and held the Ring, and all they say is that she is gone.
 known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame an enemy from outside the land.
 known topic fact s0 text lore.history.shattering.war#since_the_war

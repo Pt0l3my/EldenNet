@@ -235,7 +235,7 @@ known topic fact s0 text lore.history.shattering.war#wake
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic fact s0 text lore.history.shattering.war#queen
-    Of Marika, the queen whose Ring it was, folk say only that she is gone.
+    The Ring was Marika's when she was queen. She is gone, folk say, and they say no more.
 known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame one of the queen's own children.
 known topic fact s0 text lore.history.shattering.war#since_the_war
@@ -356,7 +356,7 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic rumour s1 v1 lore.powers.grace.road#on
++ known topic rumour s1 v2 lore.powers.grace.road#on
     With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 
 == maleigh_marais @ after_mohg
@@ -382,7 +382,7 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 
 == maleigh_marais @ after_morgott
@@ -408,7 +408,7 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 
 == maleigh_marais @ after_radahn
@@ -428,7 +428,7 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 
@@ -449,7 +449,7 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 
@@ -483,7 +483,7 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 
 == maleigh_marais @ capital_reached
@@ -503,7 +503,7 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 
@@ -535,7 +535,7 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 
 == maleigh_marais @ festival
@@ -555,15 +555,18 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 
 == maleigh_marais @ lake_no_rune
 = as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
 + known topic fact s1 text lore.places.liurnia.rays
     Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
     Raya Lucaria, whose queen holds a Great Rune.
++ known topic fact s1 v1 lore.powers.grace.road#on
+    Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake.
 
 == maleigh_marais @ late_on
 = as @ fresh
@@ -595,7 +598,7 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 
 == maleigh_marais @ midway
@@ -606,7 +609,7 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v0 lore.places.volcano_manor.house#lord_abroad
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 
@@ -627,6 +630,6 @@ known topic fact s0 text lore.things.crafts.tailoring#soap
     The lord of Volcano Manor is said to be a demigod, Rykard, who has turned against the Erdtree.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.

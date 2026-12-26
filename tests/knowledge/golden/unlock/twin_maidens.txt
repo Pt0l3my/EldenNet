@@ -122,7 +122,7 @@ known topic fact s0 text lore.history.shattering.war#wake
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic fact s0 text lore.history.shattering.war#queen
-    Of Marika, the queen whose Ring it was, folk say only that she is gone.
+    Ask anybody after Marika, who was queen and held the Ring, and all they say is that she is gone.
 known topic fact s0 text lore.history.shattering.war#breaker
     No one on the road can say who broke the Elden Ring, or why. Some blame one of the queen's own children.
 known topic fact s0 text lore.history.shattering.war#since_the_war
@@ -359,7 +359,7 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
-+ known topic rumour s1 v1 lore.powers.grace.road#on
++ known topic rumour s1 v2 lore.powers.grace.road#on
     With the lord of Stormveil dead, the road goes on north past the castle, to Liurnia and its lake.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
@@ -383,7 +383,7 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
@@ -411,7 +411,7 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
@@ -433,7 +433,7 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -454,7 +454,7 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -488,7 +488,7 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
@@ -510,7 +510,7 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -542,7 +542,7 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
@@ -564,7 +564,7 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -578,9 +578,12 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
 
 == twin_maidens @ lake_no_rune
 = as @ fresh
+- known topic fact s0 v0 lore.powers.grace.road#on
 + known topic fact s1 text lore.places.liurnia.rays
     Stormveil Castle lies behind, to the south. In the lake country the rays are said to bend towards the Academy of
     Raya Lucaria, whose queen holds a Great Rune.
++ known topic fact s1 v1 lore.powers.grace.road#on
+    Past Stormveil Castle, whose lord holds a Great Rune, the road goes on north to Liurnia and its lake.
 
 == twin_maidens @ late_on
 = as @ fresh
@@ -619,7 +622,7 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
-+ known topic fact s2 v3 lore.powers.grace.road#on
++ known topic fact s2 v4 lore.powers.grace.road#on
     Where the rays lead beyond the capital, no one on the road can say.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
@@ -649,7 +652,7 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
     apart there, grieving.
 + known topic fact s1 text lore.places.roundtable.company
     The smith and the finger reader of the Roundtable Hold are always there. Others come and go.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -664,7 +667,7 @@ known topic rumour s0 text lore.things.crafts.wounds#cures
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 text lore.figures.the_hold.rogier#balcony
     Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
-+ known topic fact s1 v2 lore.powers.grace.road#on
++ known topic fact s1 v3 lore.powers.grace.road#on
     The rays are said to lead whoever holds two Great Runes up on to the Altus Plateau, to the gates of Leyndell, the
     capital.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen

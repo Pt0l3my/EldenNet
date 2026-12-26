@@ -7,7 +7,7 @@
 //
 // - **The library** (0006 §3). An entry's id is its reference, `lore.<category>.<subcategory>.<slug>`, and agrees with
 //   its file; a part is `<id>#<part>`. The eight categories are closed (O174), and a place's subcategory is a region
-//   key. An entry's own `text` is its first part, `base`. A part holds one text, or up to four versions, of which the
+//   key. An entry's own `text` is its first part, `base`. A part holds one text, or up to five versions, of which the
 //   last in file order whose criteria hold is the one given (O172); with none holding the part is silent.
 // - **A personal file** (0006 §4). Segments of three kinds: `known` (block 7: its own text and parts, and links to
 //   library entries or parts), `self` (block 3: later truths of its own) and `news` (block 5b, through known(P): its
@@ -44,7 +44,7 @@ inline constexpr std::string_view kBookThemesFile = "encyclopedia/themes.toml";
 inline constexpr std::size_t kNpcKnowledgeMaxBytes = 16 * 1024;  // 0006 §4.1
 inline constexpr std::size_t kSegmentsMax = 48;
 inline constexpr std::size_t kPartsMax = 8;      // 0006 §3.2: to an entry or a segment, its own text among them
-inline constexpr std::size_t kVersionsMax = 4;
+inline constexpr std::size_t kVersionsMax = 5;
 inline constexpr std::size_t kLinkedUnitsMax = 128;  // 0006 §5, O192: what one NPC's file links by hand
 // Proposal 0009: what the deriver gives one character. A guard against a slip in an audience, not a budget: by O201 the
 // count is not the question, since the pick alone decides what a turn shows. 512 until B85.

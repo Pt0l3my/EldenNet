@@ -654,7 +654,8 @@ TEST_CASE("x1: C9's and W3's re-runs after sheet R2: the first run's turns, each
   REQUIRE(s7->size() == 1);
   const std::string sent = (*s7)[0].messages.dump();
   CHECK(sent.find("The academy's queen, who keeps to its great library by the lake") != std::string::npos);
-  CHECK(sent.find("Of Marika, the queen whose Ring it was") != std::string::npos);
+  CHECK(sent.find("Marika") != std::string::npos);  // the other queen, in whichever of her line's wordings
+  CHECK(sent.find("he is gone") != std::string::npos);
   CHECK(sent.find("The queen who keeps") == std::string::npos);
   const auto w3_packs = x1_jobpacks(*w3_set, *s7);
   REQUIRE(w3_packs.has_value());
