@@ -2477,6 +2477,10 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
   - `alexander`'s talk there sets 1051369265, 1051369266 and 1051369267; 1051369266 brings 3669. `blaidd`'s LIKELY sets 1052389305, or 1052389306 and 1052389307.
 - **`blaidd` by the river, 3610:** 12029155 is his first talk there, 12029156 LIKELY its repeat, and **12029157 says that he was told of the festival.** Before it his talk asks 1034509330 (`seluvis`), 1034499224 (`iji`) and 1044369223 (`sellen`): LIKELY one who told the Tarnished of the stars.
   - With 12029157 and 9410 the next load brings 3611, and with 9411 then 3612. 1051362739, on the castle's own map, does the same, LIKELY for the player who passed him by.
+- *Later (2026-12-26, seen in play by Lodestar, round 53, one character):* the fight's mark, 1052382805, stands while the bar is up, and the sign flags are right for all six who were called: FACT. 1051362739 does the work of 12029157, as
+  reckoned. 1051369359 comes at the end of the festival's opening film, for which 3618 stands; 1052389200 and 1052389250 come with the load before the fight.
+  - 1252382190 + the helper says "called": it stands while he fights and some 40 s after his fall, until the sign is back. 1252382180 + the helper isn't "fallen": for two it stood for the six seconds between the sign and the arrival,
+    for `patches` as he went home. 1252382895 came six seconds before `jerren`'s 1252382890; nothing I have read asks it. `en-0118` asks for all of them, with the next run that is needed anyway.
 
 ### y1.134 The two marks of a great fight as data: on for 43 of the 72, turned for 27
 
