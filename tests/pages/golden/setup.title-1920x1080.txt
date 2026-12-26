@@ -337,6 +337,7 @@ fill    gold         1802,1304   78x45   r3 clip1
 text    on.gold      1822,1313   38x28   clip1 glyphs 4 "Next"
 stroke  edge         1710,1304   78x45   r3 w1 clip1
 text    ink.hi       1730,1313   38x28   clip1 glyphs 4 "Skip"
+fill    edge         1912,  61    4x701  r2 clip1
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -350,4 +351,4 @@ stroke  edge          477,1044   42x28   r3 w1
 text    ink.body      485,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     527,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1423, 348  435x44   r5 w3 clip1
-# 321 items, 13424 vertices, 39570 indices, 4 commands; check_draw_list: passes
+# 322 items, 13444 vertices, 39654 indices, 4 commands; check_draw_list: passes

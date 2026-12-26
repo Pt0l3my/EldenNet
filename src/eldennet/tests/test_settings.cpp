@@ -810,6 +810,10 @@ TEST_CASE("settings: what changed by hand between two readings of the file, each
   };
   const Settings before = read("schema = 2\n[chat]\nrows = 8\n[debug]\nlog_level = \"info\"\n");
   CHECK(changed_by_hand(before, before).empty());
+  // A list of allowances with nothing in it says nothing, and the pages write none back.
+  CHECK(changed_by_hand(before, read("schema = 2\n[chat]\nrows = 8\n[debug]\nlog_level = \"info\"\n"
+                                     "[allow.\"card:reed_cutter\"]\n"))
+            .empty());
   const Settings now = read("schema = 2\n[chat]\nrows = 10\n[debug]\nlog_level = \"debug\"\n[journey]\npictures = 120\n"
                             "[features]\ncallout = false\n");
   std::vector<std::string> keys;

@@ -13,6 +13,9 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 
 - 2026-12-26 `tests/pages/world/topics.json`: Voice › Voice samples has the player first, under Yourself, and one
   character with two files of the player's own, one of them in use (O277).
+- 2026-12-26 `tests/pages/golden/*` (35 pages): GraceUI 0.2.183. A page longer than the display has a scroll bar at its right
+  edge, and a Related link to a page of GraceUI's own shows only where that page is there, by its name (Interface, First
+  light): the preview has EldenNet's pages alone.
 - 2026-12-26 `tests/pages/browser/off_game.txt`, `tests/pages/golden/docs-1920x1080.txt` and topics.json of all six states:
   Tools › Devkit says where EldenNet's own texts share six words on end with the player's game (Same words, by our file
   and line alone), and the first guide names Open in browser, GraceUI's button at the top of the menu (its D492).

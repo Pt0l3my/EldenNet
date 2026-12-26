@@ -16,8 +16,15 @@ namespace {
 std::string toml_quoted(std::string_view s) {
   std::string out = "\"";
   for (const char c : s) {
+    const auto byte = static_cast<unsigned char>(c);
+    if (byte < 0x20 || byte == 0x7F) {  // TOML takes these only by their number, and a file by hand may name one
+      constexpr std::string_view kHex = "0123456789ABCDEF";
+      out += "\\u00";
+      out.push_back(kHex[byte >> 4U]);
+      out.push_back(kHex[byte & 0xFU]);
+      continue;
+    }
     if (c == '"' || c == '\\') out.push_back('\\');
-    if (static_cast<unsigned char>(c) < 0x20) continue;  // a path holds no control character
     out.push_back(c);
   }
   out.push_back('"');

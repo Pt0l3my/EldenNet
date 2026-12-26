@@ -41,7 +41,7 @@ constexpr auto kAsking = std::to_array<std::string_view>(
      "is there anything|something you can|could", "any chance|way|hope you can|could|would|might", "any chance",
      "is there any|a chance", "would|is it be_all_right|be_alright|be_okay|be_ok|be_fine|all_right|alright|okay|ok|"
      "fine",
-     "have you", "got", "you wouldnt|would|dont|might|may happen_to_have|have"});
+     "what can|could you", "have you", "got", "you wouldnt|would|dont|might|may happen_to_have|have"});
 
 // To come along, or to lead.
 constexpr auto kGo = std::to_array<std::string_view>(
@@ -52,6 +52,8 @@ constexpr auto kGo = std::to_array<std::string_view>(
      "adventure|explore|hop|get|step|trail|fall|sit_up * with|w|beside|alongside|behind|after|ahead_of me|us",
      "walk|ride|sail|fly me|us $", "come|walk|tag|ride|run along $|now|with|then",
      "tag along to|for|on|if|until", "? see|visit * with me|us",
+     "can|could|shall we set_out|set_off|head_out|get_going|be_off $|now|for|to|towards|together",
+     "can|could|shall we go now", "can|could|shall we head|make for the",
      "shall we go|walk|travel|ride|head|climb|sail * to|up|down|there|together|north|south|east|west",
      "if i|we come|came|go|went|walk|walked|travel|travelled|traveled|ride|rode with|along_with you",
      "if i|we follow|followed|join|joined|accompany|accompanied you|$", "if i|we came|come|tagged|tag along",
@@ -141,6 +143,11 @@ constexpr auto kHold = std::to_array<std::string_view>(
      "a|one|another|just_one|one_last|a_little * hug|kiss|embrace|cuddle|peck",
      "let me|us hold|hug|kiss|touch|embrace|stroke|pet|cuddle * you|your",
      "let me|us lean|rest|lie|lay|cry|sleep * on|in|against|beside|by you|your",
+     "can|could|may|might|if i|we lean|leaned on|against you $",
+     "can|could|may|might|if i|we lean|leaned on|against your * <body>",
+     "can|could|may|might|if i|we rest|rested|lay|laid my head on|in|against your",
+     "can|could|may|might|if i|we put my arm|arms|hand|hands|head * around|on|in|against you|your",
+     "of a|an|one|another * <hug> $|from_you|for_me|first|before|then|now",
      "i|we lean|rest|lie|lay|sleep|sit * on|in|against your|you", "high five", "fist bump",
      "come|move|sit|lie|lay|get close|closer|beside|next * hold|hug|kiss|me|to_me|touch|shoulders|shoulder",
      "dance with me", "tuck me", "bring it in", "wipe|dry my tears|eyes|cheeks|cheek|face|brow|forehead"});
@@ -175,6 +182,7 @@ constexpr auto kLend = std::to_array<std::string_view>(
      "<give> me|us something|anything from|of|out_of your",
      "let me|us have|keep|take|use|wear|hold|try|try_on * your",
      "let me|us have|keep|take|use|wear that|this|it $|for|now|<thing>",
+     "let me|us have|keep|use|wear that|this|those|these * <thing>",
      "let me|us have|keep|take|use|wear the|some|a|an|one * <thing>|you_are|youre|of_yours",
      "can|could|may|might i|we have|keep|take|get|use|wear|try_on your|one_of_your|some_of_your",
      "i want|need|will_take|would_like your", "i want that|this|the * you_are|youre|your", "share your|some|a",
@@ -211,9 +219,13 @@ constexpr auto kHurt = std::to_array<std::string_view>(
      "my * leg|legs|knee|ankle|arm|arms|shoulder|foot|feet|hand|hands|head|back|eyes|ribs|bones|wound|wounds "
      "is|are|feels|feel|got|looks * <hurt>",
      "my * leg|legs|knee|ankle|arm|arms|shoulder|foot|feet|hand|hands|head|back|eyes|ribs|bones|wound|wounds "
-     "hurts|hurt|aches|ache|burns|stings|bleeds"});
+     "hurts|hurt|aches|ache|burns|stings|bleeds",
+     "it hurts so|badly|here|everywhere|a_lot|can|could|will|would|help",
+     "everything|all_of_me hurts|aches|burns help|can|could|will|would|so",
+     "bit|clawed|stung|stabbed|burned|burnt|poisoned me", "wont|will_not|doesnt_want_to stop bleeding"});
 constexpr auto kHelp = std::to_array<std::string_view>(
     {"help $|out|me_out|me|us $|with_it|with_this|with_that", "do $|for_me|about_it|about_this|about_that",
+     "something|anything for it|this|that|me", "a|an|any|some <cure>",
      "do something|anything|what_you_can $|about_it|about_this|about_that|for_me|for_it",
      "fix|set|heal|mend|treat|close|bind|cure|clean|see_to|look_at|tend|tend_to|bandage|stitch it|that|this|them $|"
      "up|for"});
@@ -258,7 +270,8 @@ constexpr auto kOwn = std::to_array<std::string_view>(
 constexpr auto kNotGo = std::to_array<std::string_view>(
     {"way|path|road to do|use|make|cook|win|live|be|cast|wield|become|fight|beat|open|solve|get_stronger",
      "to when|what|before|the_day|the_days|the_time|that_day|that_night|speed|date|the_beginning|"
-     "the_start|the_point|the_matter|the_subject|business|where_we_were|where_we_left|where_you_were|where_you_left",
+     "the_start|the_point|the_main_point|the_topic|the_question|the_matter|the_subject|business|where_we_were|"
+     "where_we_left|where_you_were|where_you_left",
      "go|run|walk|take|guide * over|through it|again|what|everything|how|why|the_plan|the_details|your_plan",
      "go over that|this $|again"});
 // to hold: one's own hands and head, or somebody to their word;
@@ -268,6 +281,7 @@ constexpr auto kNotHold = std::to_array<std::string_view>(
 // to lend: what is the Tarnished's own.
 constexpr auto kNotLend = std::to_array<std::string_view>(
     {"<give>|lend me|us back|my|our|what_is_mine|whats_mine", "<give>|lend me|us * back $",
+     "let me|us use|wear this|these",  // what they hold themselves
      "keep that|this|it in_mind|quiet|secret|between|to_myself|going"});
 
 bool one_of(std::string_view word, std::span<const std::string_view> words) {
@@ -356,8 +370,8 @@ std::string flat(std::string_view line) {
 void read(std::string_view text, Words& out) {
   static constexpr auto kShort = std::to_array<std::pair<std::string_view, std::string_view>>(
       {{"u", "you"}, {"ya", "you"}, {"ur", "your"}, {"em", "them"}, {"gimme", "give me"}, {"lemme", "let me"},
-       {"wanna", "want to"}, {"lets", "let us"}, {"ill", "i will"}, {"id", "i would"}, {"im", "i am"}, {"plz", ""},
-       {"pls", ""}, {"please", ""}, {"really", ""}, {"rn", ""}});
+       {"wanna", "want to"}, {"lets", "let us"}, {"ill", "i will"}, {"id", "i would"}, {"youd", "you would"},
+       {"im", "i am"}, {"plz", ""}, {"pls", ""}, {"please", ""}, {"really", ""}, {"rn", ""}});
   while (!text.empty()) {
     const std::string_view word = cut(text, ' ');
     if (word.empty()) continue;
@@ -377,7 +391,8 @@ bool a_question(std::span<const std::string_view> words) {
   static constexpr auto kNone = std::to_array<std::string_view>(
       {"do me|that|some|your|a|the", "do you mind|have|got", "do you want|wish|care|like to",
        "are you coming", "are you willing|ready|free|able to", "why dont|not you", "why not", "how about",
-       "is there any|a chance|way you|i|we", "is there anything|something you can|could", "do something|anything|what",
+       "what can|could you do $|for_me|about_it|about_this", "is there any|a chance|way you|i|we",
+       "is there anything|something you can|could", "do something|anything|what",
        "is it all_right|alright|okay|ok|fine if", "have you a|an|any|some|something|anything"});
   return std::none_of(kNone.begin(), kNone.end(), [&](std::string_view s) { return match(s, words, 0).has_value(); });
 }
@@ -409,8 +424,8 @@ bool begins(std::span<const std::string_view> signs, std::span<const std::string
   return std::any_of(signs.begin(), signs.end(), [&](std::string_view s) { return match(s, words, 0).has_value(); });
 }
 
-// The deed one piece asks for. `whole` is every word of the line.
-AskedDeed in_piece(std::span<const std::string_view> piece, std::span<const std::string_view> whole) {
+// The deed one piece asks for. `whole` is every word of the line, and `hurt` whether it tells of a wound of theirs.
+AskedDeed in_piece(std::span<const std::string_view> piece, std::span<const std::string_view> whole, bool hurt) {
   // The piece as it stands, then with its courtesies off, then with its words of asking off, and so on.
   struct Form {
     std::span<const std::string_view> words;
@@ -429,8 +444,6 @@ AskedDeed in_piece(std::span<const std::string_view> piece, std::span<const std:
     asked = true;
     forms.push_back({words, asked});
   }
-  // "My head hurts from your words" is no wound.
-  const bool hurt = any_sign(kHurt, whole) && !any_of_these(whole, kTold);
   for (const Signs& s : kSigns) {
     switch (s.deed) {
       case AskedDeed::Go:
@@ -481,6 +494,8 @@ AskedDeed asked_deed(std::string_view line) {
     whole.insert(whole.end(), words.begin(), words.end());
     if (!words.empty() && !a_question(words)) stretches.push_back(std::move(words));
   }
+  // Asked once a line and not once a piece. "My head hurts from your words" is no wound.
+  const bool hurt = any_sign(kHurt, whole) && !any_of_these(whole, kTold);
   // "Come here and hold me" is two pieces.
   static constexpr auto kJoins = std::to_array<std::string_view>({"and", "then", "so", "but", "or"});
   for (const Words& words : stretches) {
@@ -488,7 +503,7 @@ AskedDeed asked_deed(std::string_view line) {
       std::size_t to = from;
       while (to < words.size() && !one_of(words[to], kJoins)) ++to;
       if (to > from) {
-        const AskedDeed deed = in_piece(std::span(words).subspan(from, to - from), whole);
+        const AskedDeed deed = in_piece(std::span(words).subspan(from, to - from), whole, hurt);
         if (deed != AskedDeed::None) return deed;
       }
       from = to + 1;

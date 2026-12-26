@@ -21,6 +21,7 @@ text    = "Churches of the Erdtree's faith stand along the roads in every provin
   [[entry.part]]
   id      = "likeness"
   topics  = ["statue of a woman", "statue of the woman", "statue in the church", "big statue", "great statue", "stone woman", "statue of marika"]
+  looks   = ["statue", "woman", "arms", "outstretched", "stretched", "hair", "holding", "altar"]
   lexicon = ["Marika"]
   text    = "In many of the churches stands a great stone likeness of Marika. Tarnished look for sacred tears at its foot."
 
