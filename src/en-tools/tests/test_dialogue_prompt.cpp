@@ -48,11 +48,21 @@ tools::PromptFixture fixture(const char* name) {
   return std::move(*f);
 }
 
-// The system message up to its second breakpoint: blocks 1 to 5.
+// The system message up to its first breakpoint: blocks 1 to 5, who the persona is (2 to 4) before the frame (1).
 std::string blocks_1_to_5(const RenderedPrompt& p) {
   REQUIRE(!p.messages.empty());
   REQUIRE(p.messages[0].parts.size() >= 2);
-  return p.messages[0].parts[0].text + p.messages[0].parts[1].text;
+  return p.messages[0].parts[0].text;
+}
+// Block 1 on its own, from its heading to block 5's.
+std::string frame(const RenderedPrompt& p) {
+  const std::string text = blocks_1_to_5(p);
+  const std::size_t from = text.find("\n\nHow people speak here:\n");
+  const std::size_t to = text.find("\n\nHow you answer:\n");
+  REQUIRE(from != std::string::npos);
+  REQUIRE(to != std::string::npos);
+  REQUIRE(from < to);
+  return text.substr(from, to - from);
 }
 
 }  // namespace
@@ -90,8 +100,8 @@ TEST_CASE("T5: blocks 1 to 5 are the same whatever the turn holds; 5b moves with
   REQUIRE(c);
   CHECK(blocks_1_to_5(*a) == blocks_1_to_5(*b));
   CHECK(blocks_1_to_5(*a) == blocks_1_to_5(*c));
-  CHECK(a->messages[0].parts[2] == c->messages[0].parts[2]);  // the same stage, no lines
-  CHECK(a->messages[0].parts[2] != b->messages[0].parts[2]);  // the same stage, with lines
+  CHECK(a->messages[0].parts[1] == c->messages[0].parts[1]);  // the same stage, no lines
+  CHECK(a->messages[0].parts[1] != b->messages[0].parts[1]);  // the same stage, with lines
   // Block 1 is byte-identical for every persona: another record, the same frame.
   tools::PromptFixture other = fixture("first_meeting");
   other.record["register"] = "formal";
@@ -99,8 +109,22 @@ TEST_CASE("T5: blocks 1 to 5 are the same whatever the turn holds; 5b moves with
   other.name = "An Invented Stranger";
   auto d = prompt->render(other.context());
   REQUIRE(d);
-  CHECK(d->messages[0].parts[0] == a->messages[0].parts[0]);
+  CHECK(frame(*d) == frame(*a));
   CHECK(blocks_1_to_5(*d) != blocks_1_to_5(*a));
+}
+
+TEST_CASE("the prompt opens with who the persona is, by name, and the frame comes after (the owner, 2026-12-25)") {
+  const auto prompt = shipped();
+  for (const char* name : {"first_meeting", "long_talk", "crowded_regen"}) {
+    CAPTURE(name);
+    auto r = prompt->render(fixture(name).context());
+    REQUIRE(r);
+    const std::string text = r->messages[0].joined();
+    CHECK(text.rfind("You are Ysolde of the Weir. ", 0) == 0);
+    CHECK(text.find("\n\nWithin:\n") < text.find("\n\nYour voice:\n"));
+    CHECK(text.find("\n\nYour voice:\n") < text.find("\n\nHow people speak here:\n"));
+    CHECK(text.find("\n\nHow people speak here:\n") < text.find("\n\nHow you answer:\n"));
+  }
 }
 
 TEST_CASE("every fixture renders as its golden file says, byte for byte") {
@@ -120,7 +144,7 @@ TEST_CASE("O196: block 2 tells the model a title is no part of the name, and onl
   REQUIRE_FALSE(plain.record.contains("title"));
   auto a = prompt->render(plain.context());
   REQUIRE(a);
-  CHECK(a->messages[0].joined().find("Who you are:\nYou are Ysolde of the Weir. Others see you as") !=
+  CHECK(a->messages[0].joined().find("You are Ysolde of the Weir. Others see you as") !=
         std::string::npos);
   CHECK(a->messages[0].joined().find("title") == std::string::npos);
   // With an invented title, and the name alone: the clause follows the name, before the role.
@@ -129,12 +153,12 @@ TEST_CASE("O196: block 2 tells the model a title is no part of the name, and onl
   titled.name = "Ysolde";
   auto b = prompt->render(titled.context());
   REQUIRE(b);
-  CHECK(b->messages[0].joined().find("Who you are:\nYou are Ysolde. Your title, the Weir-Warden, is not part of your "
+  CHECK(b->messages[0].joined().find("You are Ysolde. Your title, the Weir-Warden, is not part of your "
                                      "name: use it or just give your name. Others see you as") != std::string::npos);
   // Blocks 1, 3, 4 and 5 do not move with it.
-  CHECK(b->messages[0].parts[0] == a->messages[0].parts[0]);
-  const std::string after_a = a->messages[0].parts[1].text.substr(a->messages[0].parts[1].text.find("\n\n", 2));
-  const std::string after_b = b->messages[0].parts[1].text.substr(b->messages[0].parts[1].text.find("\n\n", 2));
+  CHECK(frame(*b) == frame(*a));
+  const std::string after_a = a->messages[0].parts[0].text.substr(a->messages[0].parts[0].text.find("\n\n"));
+  const std::string after_b = b->messages[0].parts[0].text.substr(b->messages[0].parts[0].text.find("\n\n"));
   CHECK(after_a == after_b);
   // The game's name may carry the title: block 2 gives the name alone and the title once, in its clause; block 11
   // keeps the name as the game shows it.
@@ -142,7 +166,7 @@ TEST_CASE("O196: block 2 tells the model a title is no part of the name, and onl
   auto r = prompt->render(titled.context());
   REQUIRE(r);
   const std::string sys = r->messages[0].joined();
-  CHECK(sys.find("Who you are:\nYou are Ysolde. Your title, the Weir-Warden, is not part of your name: use it or just "
+  CHECK(sys.find("You are Ysolde. Your title, the Weir-Warden, is not part of your name: use it or just "
                  "give your name. Others see you as") != std::string::npos);
   CHECK(sys.find("Weir-Warden") == sys.rfind("Weir-Warden"));  // once
   CHECK(r->messages.back().joined().find("Ysolde the Weir-Warden") != std::string::npos);
@@ -150,14 +174,14 @@ TEST_CASE("O196: block 2 tells the model a title is no part of the name, and onl
   titled.name = "The Weir-Warden";
   r = prompt->render(titled.context());
   REQUIRE(r);
-  CHECK(r->messages[0].joined().find("Who you are:\nYou are The Weir-Warden. Your title, the Weir-Warden,") !=
+  CHECK(r->messages[0].joined().find("You are The Weir-Warden. Your title, the Weir-Warden,") !=
         std::string::npos);
   // An untitled persona's name is untouched, though it ends with the same words.
   tools::PromptFixture untitled = fixture("first_meeting");
   untitled.name = "Ysolde the Weir-Warden";
   r = prompt->render(untitled.context());
   REQUIRE(r);
-  CHECK(r->messages[0].joined().find("Who you are:\nYou are Ysolde the Weir-Warden. Others see you as") !=
+  CHECK(r->messages[0].joined().find("You are Ysolde the Weir-Warden. Others see you as") !=
         std::string::npos);
   // An empty title is none.
   titled.name = "Ysolde";

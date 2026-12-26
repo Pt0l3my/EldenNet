@@ -2,6 +2,8 @@
 #include "en/core/names.hpp"
 
 #include <algorithm>
+#include <bit>
+#include <cmath>
 #include <utility>
 
 #include "../speech/text.hpp"
@@ -18,6 +20,7 @@ void NpcNames::set_tables(NameTables t) {
     row.named = named;
   }
   texts_.clear();
+  proof_.reset();
 }
 
 void NpcNames::want_row(std::uint32_t param) {
@@ -62,8 +65,24 @@ void NpcNames::step(const proto::WorldSnapshot& s, Mono now, std::vector<proto::
       if (f.index == *tables_.npc_name_id && f.value > 0 && f.value <= 0xFFFFFFFF) {
         it->second.name_id = static_cast<std::uint32_t>(f.value);
       }
+      if (f.index == tables_.npc_height && f.value > 0 && f.value <= 0xFFFFFFFF) {
+        const auto m = std::bit_cast<float>(static_cast<std::uint32_t>(f.value));
+        if (m >= kHeightLeastM && m <= kHeightMostM) it->second.height = m;  // never of a number that isn't one
+      }
     }
     if (it->second.named && it->second.name_id != 0) texts_.try_emplace(it->second.name_id);
+  }
+  if (heights() && !proof_) {
+    Proof p;
+    bool all = true;
+    for (const auto& [param, cm] : tables_.known_heights) {
+      want_row(param);
+      const auto it = rows_.find(param);
+      all = all && it != rows_.end() && it->second.done;
+      ++p.of;
+      p.agree += it != rows_.end() && std::lround(it->second.height * 100.0f) == static_cast<long>(cm) ? 1 : 0;
+    }
+    if (all) proof_ = p;
   }
   for (const proto::TextEntry& e : s.new_text) {
     const auto it = texts_.find(e.id);
@@ -115,6 +134,13 @@ std::optional<std::uint32_t> NpcNames::name_id_of(std::uint32_t param) const noe
   const auto row = rows_.find(param);
   if (row == rows_.end() || row->second.name_id == 0) return std::nullopt;
   return row->second.name_id;
+}
+
+std::optional<float> NpcNames::height_of(std::uint32_t param) const noexcept {
+  if (!proof_ || !proof_->holds()) return std::nullopt;
+  const auto row = rows_.find(param);
+  if (row == rows_.end() || row->second.height == 0.0f) return std::nullopt;
+  return row->second.height;
 }
 
 NpcNames::Known NpcNames::known(std::uint32_t param) const noexcept {

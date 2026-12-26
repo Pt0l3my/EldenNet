@@ -1,0 +1,53 @@
+# The replies of v38-ball-fresh.toml: our own.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "Cold... here."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Cold... still."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Cold... again."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Cold... inside."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Cold... now."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Cold... always."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Cold... tonight."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Cold... here again."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Cold... still here."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Cold... so cold."
+first_token_ms = 600
+chunk_ms = 40

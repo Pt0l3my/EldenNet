@@ -1,0 +1,23 @@
+# A flag state of V46's talks (docs/lore/reviews/V46 on docs/lore): two people at the end of their roads, helped before.
+# Invented test data, our own; an alias not listed reads false.
+schema = 1
+state = "v46_deeds"
+journey = 1
+reached = ["limgrave", "stormhill", "weeping_peninsula", "stormveil", "roundtable", "liurnia", "altus"]
+
+[flags]
+"story.hub_open" = true
+"boss.margit" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true
+"irina.letter_taken" = true
+"edgar.letter_read" = true
+"edgar.released" = true
+"edgar.at_body" = true
+"yura.dragon_dead" = true
+"yura.after_gully" = true
+"yura.near_academy" = true
+"yura.at_gate" = true
+"yura.dying" = true

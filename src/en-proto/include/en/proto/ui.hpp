@@ -82,6 +82,9 @@ struct PageView {
   std::uint8_t count = 1;     // the reply's pages sealed so far: id.index < count
   bool last = false;          // the reply is complete and no page follows this one: it fades out after its hold
   std::uint32_t hold_ms = 0;  // how long it holds from its first visible frame (NPC §8.6); 0 for a card
+  // Whose head it may stand over (Floating Text, O257); none (0) keeps it at the foot of the screen: the player has it
+  // off, or the speaker has no body.
+  ChrHandle body;
 
   bool operator==(const PageView&) const = default;
 };
@@ -122,7 +125,9 @@ struct ChatBox {
   BoxView view = BoxView::Closed;
   ConvId conv = 0;
   ConvState state = ConvState::Closed;
-  std::string partner;                // the header's target, as the game shows the name ("Speak to …", O97)
+  // The header's target, as the game shows the name ("Speak to …", O97). Empty: nobody has been addressed yet, and whom
+  // the line is for is settled once it is sent (O255).
+  std::string partner;
   std::vector<std::string> heard_by;  // the personas in the speech audience ("… heard by: …", NPC §5.1)
   // Proposal 0012 §3.5: each name in `heard_by`, in its order, as its persona's id: the `@` list's and a sent line's
   // addressee.
@@ -289,6 +294,9 @@ struct UiEvent {
     // the rules' pick (O97). `text` holds the line without the `@Name` that named it. Its `{}` lets `Submit{text}` name
     // no addressee without a missing-initializer warning (clang-cl builds with /WX).
     std::string to{};
+    // The box goes once the line is sent (chat.stay off, the default; the owner, 2026-12-25): the reply is read as
+    // subtitles, and the talk key brings the box back. A line given back keeps it.
+    bool leaves = false;
 
     friend bool operator==(const Submit&, const Submit&) = default;
   };
@@ -349,8 +357,14 @@ struct UiEvent {
     friend bool operator==(const BarkDropped&, const BarkDropped&) = default;
   };
 
+  // The line in the box changed under the player's hands: the overlay says so at most every 10 s, with nothing of what
+  // was typed, so that a box being written in never closes as an idle one (NPC §5.7).
+  struct Typing {
+    friend bool operator==(const Typing&, const Typing&) = default;
+  };
+
   // A default UiEvent is an OpenChat by the talk key, as a default Lifecycle is a DataReady.
-  std::variant<OpenChat, Submit, PageShown, Close, Skip, Choose, ChoiceClosed, BarkShown, BarkDropped> event;
+  std::variant<OpenChat, Submit, PageShown, Close, Skip, Choose, ChoiceClosed, BarkShown, BarkDropped, Typing> event;
 
   bool operator==(const UiEvent&) const = default;
 };
@@ -376,8 +390,8 @@ const char* to_string(BarkDrop v);      // late, offscreen
 // As the model client's messages (llm.hpp): every field under its own name, an absent optional as null; read strictly,
 // with a field left out keeping its default and anything else refused with ProtoError, naming the path and the
 // problem. A UiModel and a UiEvent also carry "version", which must be there and be kUiVersion; a UiEvent holds
-// exactly one of "open_chat", "submit", "page_shown", "close", "skip", "choose", "choice_closed", "bark_shown" and
-// "bark_dropped". A handle is an integer.
+// exactly one of "open_chat", "submit", "page_shown", "close", "skip", "choose", "choice_closed", "bark_shown",
+// "bark_dropped" and "typing". A handle is an integer.
 //
 //   {"version": 1, "page_shown": {"page": {"conv": 3, "reply": 2, "index": 0}, "t_ms": 81234}}
 
@@ -446,6 +460,8 @@ void to_json(nlohmann::json& j, const UiEvent::BarkShown& v);
 void from_json(const nlohmann::json& j, UiEvent::BarkShown& v);
 void to_json(nlohmann::json& j, const UiEvent::BarkDropped& v);
 void from_json(const nlohmann::json& j, UiEvent::BarkDropped& v);
+void to_json(nlohmann::json& j, const UiEvent::Typing& v);
+void from_json(const nlohmann::json& j, UiEvent::Typing& v);
 void to_json(nlohmann::json& j, const UiEvent& v);
 void from_json(const nlohmann::json& j, UiEvent& v);
 

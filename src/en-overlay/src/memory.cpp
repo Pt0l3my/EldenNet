@@ -17,6 +17,15 @@ using nlohmann::json;
 
 namespace {
 
+const char* stays_word(Stays s) noexcept {
+  switch (s) {
+    case Stays::Passing: return "Passing";
+    case Stays::Long: return "A long while";
+    case Stays::Always: return "Never forgotten";
+  }
+  return "";
+}
+
 const char* learned_word(Learned how) noexcept {
   return how == Learned::Told ? "You told them" : how == Learned::Heard ? "Heard from others" : "Seen";
 }
@@ -1288,6 +1297,7 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
       if (!value.empty()) card.push_back(json{{"label", label}, {"value", std::move(value)}});
     };
     if (m->journal) item("How they feel", std::string(disposition_word(m->disposition)));
+    item("What your last talk left", m->feeling);
     if (!m->told_name.empty()) {
       item(m->told_name_heard ? "The name they overheard" : "The name you told them", m->told_name);
     }
@@ -1298,9 +1308,8 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     json keepsakes = json::array();
     std::size_t i = 0;
     for (const KeepsakeFacts& k : m->keepsakes) {
-      const int w = static_cast<int>(k.weight * 10 + 0.5);
       keepsakes.push_back(json{{"id", std::to_string(++i)}, {"when", play_clock(k.pt)}, {"keepsake", k.text},
-                               {"weight", std::to_string(w / 10) + "." + std::to_string(w % 10)},
+                               {"stays", stays_word(k.stays)},
                                {"basis", learned_word(k.how)}, {"about", about_word(k, *f->journey(k_of->first))},
                                {"kept", k.kept ? "Kept" : ""}});
     }
@@ -1319,7 +1328,7 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     return json{{"sentence", m->journal ? m->summary : std::string("Nothing written yet.")},
                 {"card", json{{"items", std::move(card)}}},
                 {"keepsakes", table(json::array({column("when", "When"), column("keepsake", "Keepsake"),
-                                                 column("weight", "Weight"), column("basis", "Basis"),
+                                                 column("stays", "How long it stays"), column("basis", "Basis"),
                                                  column("about", "About"), column("kept", "Protected")}),
                                     std::move(keepsakes))},
                 {"forget", table(json::array({column("what", "What goes")}), std::move(forget))}};

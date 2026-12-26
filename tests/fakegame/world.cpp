@@ -485,6 +485,7 @@ FG::TableVaultImp* make_table_vault() {
     auto* row = new (npcs + sizeof(FG::ParamSheet) + kRows * sizeof(FG::ParamRowRef) + i * sizeof(FG::NpcRow)) FG::NpcRow{};
     row->name_id = static_cast<std::int32_t>(i < 6 ? 1100 + (i + 1) % 3 : 8000 + i);  // (8008, 8015, 8022: no string)
     row->team = static_cast<std::uint8_t>(10 + (i + 1) % 3);
+    row->height = i == 0 ? 2.1f : 1.75f + 0.05f * static_cast<float>(i);  // the first is taller than most
   }
   put(FG::kNpcSheetSlot, npcs);
   // Two that a job's sheets are searched in. The resting places: a flag's number (the first six are of a group the
@@ -637,7 +638,7 @@ void spawn() {
     w.npcs.push_back(npc);
     w.parts.push_back(parts);
     const float ring = options().near_ring ? 2.0f + 2.0f * static_cast<float>(i)   // --near-ring (program.hpp)
-                                           : 4.0f + 3.0f * static_cast<float>(i);
+                                           : static_cast<float>(options().ring_from) + 3.0f * static_cast<float>(i);
     w.motion.push_back(NpcMotion{ring, 0.7f * static_cast<float>(i), 0.3f + 0.05f * static_cast<float>(i)});
   }
   auto* roster = get<FG::ActorRosterImp>(fg_get_roster);
@@ -919,7 +920,8 @@ void world_frame_begin(std::uint64_t frame) {
       } else if (w.died && !w.reborn && w.world_s >= static_cast<float>(o.die_at_s) + 3.0f) {
         w.reborn = true;  // the dead player's world goes, and a new one loads with a new player
         enter(Phase::Loading, frame);
-      } else if (o.reload_every != 0 && w.world_frames % o.reload_every == 0) {
+      } else if ((o.reload_every != 0 && w.world_frames % o.reload_every == 0) ||
+                 std::find(o.reload_at.begin(), o.reload_at.end(), script_frame(frame)) != o.reload_at.end()) {
         enter(Phase::Loading, frame);
       } else if (o.move_every != 0 && w.world_frames % o.move_every == 0) {
         world_move_all();
@@ -1091,12 +1093,13 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         w.player != nullptr && o.foe_actor != 0 && o.foe_actor <= w.npcs.size()) {
       FG::ActorFields& foe = w.npcs[o.foe_actor - 1]->a;
       const auto now = static_cast<unsigned long long>(frame->frame);
-      if (o.hit_foe_at != 0 && frame->frame == o.hit_foe_at) {
+      const std::uint64_t scripted = fakegame::script_frame(frame->frame);
+      if (o.hit_foe_at != 0 && scripted == o.hit_foe_at) {
         foe.parts->vitals->hp -= foe.parts->vitals->max_hp / 10;
         foe.last_hit_by = w.player->a.handle;
         fakegame::status("foe_hit frame=%llu actor=%u", now, o.foe_actor);
       }
-      if (o.fell_foe_at != 0 && frame->frame == o.fell_foe_at) {
+      if (o.fell_foe_at != 0 && scripted == o.fell_foe_at) {
         foe.parts->vitals->hp = 0;
         foe.flags = static_cast<std::uint8_t>(foe.flags | (1u << FG::kActorDeadBit));
         foe.last_hit_by = foe.felled_by = w.player->a.handle;
@@ -1440,7 +1443,15 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         // And --voice: nothing is spoken for two seconds between a talk's two lines.
         const float mid = (talk_from + talk_to - 2.0f) / 2.0f;
         const bool pause = t.voice && w.world_s >= mid - 1.0f && w.world_s < mid + 1.0f;
-        const bool line = t.talk_lines && talking && !pause && w.world_s < talk_to - (t.voice ? 0.5f : 2.0f);
+        // --talk-script: the lines as they are given, each with its number, and nothing said between them.
+        std::uint32_t scripted = 0;
+        for (std::size_t i = 0; i + 2 < t.talk_script.size(); i += 3) {
+          if (w.world_s >= static_cast<float>(t.talk_script[i]) && w.world_s < static_cast<float>(t.talk_script[i + 1])) {
+            scripted = t.talk_script[i + 2];
+          }
+        }
+        const bool line = t.talk_lines && talking &&
+                          (t.talk_script.empty() ? !pause && w.world_s < talk_to - (t.voice ? 0.5f : 2.0f) : scripted != 0);
         const bool muted = talk_n != 0 && (talk_n == t.talk_mute ||
                                            std::find(t.talk_mutes.begin(), t.talk_mutes.end(), talk_n) != t.talk_mutes.end());
         if (line && !(t.voice && muted)) kind |= 0x200;
@@ -1454,7 +1465,8 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           auto* book = static_cast<FG::PhraseBookImp*>(fg_get_phrases());
           const auto& struck = t.struck_at;
           if (record == nullptr && (talking || !struck.empty()) && book != nullptr) {
-            record = static_cast<char*>(fakegame::alloc_block(struck.empty() ? 0x500 : 0x800));
+            // Its last field, who struck the player, is past the block that the read-only rounds' cases were made with.
+            record = static_cast<char*>(fakegame::alloc_block(struck.empty() && t.talk_script.empty() ? 0x500 : 0x800));
             const std::uint64_t none = ~std::uint64_t{0};
             std::memcpy(record + 0x4C0, &none, sizeof none);
             std::memcpy(record + 0x4C8, &none, sizeof none);
@@ -1467,8 +1479,8 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             if (talking) speaker = now_speaker;
             std::memcpy(record + 0x4C0, &now_speaker, sizeof now_speaker);
             if (was_talking && !talking) std::memcpy(record + 0x4C8, &speaker, sizeof speaker);
-            if (line && !was_line) {
-              ++line_number;
+            if (line && (!was_line || (scripted != 0 && scripted != line_number))) {
+              line_number = scripted != 0 ? scripted : line_number + 1;
               std::memcpy(record + 0x4D0, &line_number, sizeof line_number);
             }
             if (t.offer && !line) {
@@ -1739,8 +1751,9 @@ void FG::MotionTask::run(const FrameInfo* frame) {
   // --lock-on-at F[,G]: the player locked on to the foe (--foe-actor), or to the first NPC, from frame F, until frame G;
   // a line at each change.
   if (!o.lock_on_at.empty()) {
-    const bool on = !w.npcs.empty() && frame->frame >= o.lock_on_at[0] &&
-                    (o.lock_on_at.size() < 2 || frame->frame < o.lock_on_at[1]);
+    const std::uint64_t scripted = fakegame::script_frame(frame->frame);
+    const bool on = !w.npcs.empty() && scripted >= o.lock_on_at[0] &&
+                    (o.lock_on_at.size() < 2 || scripted < o.lock_on_at[1]);
     const std::size_t whom = o.foe_actor != 0 && o.foe_actor <= w.npcs.size() ? o.foe_actor - 1 : 0;
     const std::uint64_t target = on ? w.npcs[whom]->a.handle : 0;
     if (w.player->p.locked_on != target) {
@@ -1776,7 +1789,13 @@ void FG::SettleTask::run(const FrameInfo* frame) {
 
 void FG::MenuTask::run(const FrameInfo* frame) {
   auto& w = fakegame::state();
-  if (auto* gauges = static_cast<GaugeBoardImp*>(fg_get_gauges())) gauges->hud_state = w.phase == Phase::World ? 3 : 0;
+  if (auto* gauges = static_cast<GaugeBoardImp*>(fg_get_gauges())) {
+    gauges->hud_state = w.phase == Phase::World ? 3 : 0;
+    const auto& up = fakegame::options().own_menu;  // --own-menu
+    for (std::size_t i = 0; i + 1 < up.size(); i += 2) {
+      if (w.phase == Phase::World && frame->frame >= up[i] && frame->frame < up[i + 1]) gauges->hud_state = 1;
+    }
+  }
   if (auto* menu = static_cast<MenuDeskImp*>(fg_get_menu_popup_site()); menu != nullptr && menu->popup != nullptr) {
     menu->popup->talk_id = w.phase == Phase::World && !fakegame::options().calm && frame->frame % 600 < 60 ? 7100 : -1;
   }

@@ -792,13 +792,14 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
       lodestar::TrialsFound trials;
       trials.looks = 1200;
       trials.stopped = true;
+      trials.sheet = 2;
       trials.spans = {0, 1, 1, 1, 0, 0, 1, 0, 0, 15'040};
       trials.places = {0, 1, 3, 10'001, 9'400, 9'990, 12, 9'978, 40};
       with.trials = trials;
       const auto tried = lodestar::write_report(with);
       REQUIRE(tried.has_value());
       for (const std::string_view word :
-           {"\"trials\"", "\"trial_looks\": 1200", "\"trial_stopped\": true",
+           {"\"trials\"", "\"trial_looks\": 1200", "\"trial_stopped\": true", "\"trial_sheet\": 2",
             "\"trial_spans\": [0, 1, 1, 1, 0, 0, 1, 0, 0, 15040]",
             "\"trial_places\": [0, 1, 3, 10001, 9400, 9990, 12, 9978, 40]"}) {
         CAPTURE(word);

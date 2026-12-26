@@ -29,13 +29,21 @@ struct AddresseeOption {
   std::string key;      // its neutral label: A, B, …
   std::string name;     // as the header shows it; never sent, only replaced by the key in the quoted lines
   std::string summary;  // who its persona is at its stage (Persona::summary_at)
+  int metres = 0;       // how far off they stand; 0: not told
+  bool companion = false;  // travels along with no body (O242)
 };
 
 struct AddresseeInput {
   std::string line;                    // the Tarnished's line, as sent
   std::vector<AddresseeOption> options;  // 2 to 12, in the order of their labels
   std::string target;                  // the header's target's key: the rule
-  std::optional<std::string> last;     // the last line shown to the Tarnished in this conversation, the target's
+  std::optional<std::string> last;     // the last line shown to the Tarnished: the target's, or `parted`'s when open
+  // The other signs a line's addressee is read by, as SkyrimNet's selector gives them (O255): a line sent from a box
+  // with nobody in it (`target` is the likeliest then, and nobody has been addressed), whom the Tarnished looks at, and
+  // whom they spoke with a moment ago, each by key or empty.
+  bool open = false;
+  std::string looked;
+  std::string parted;
 };
 
 // The call: task "player_addressee", the line and the last line with names put to labels, each option's summary, the

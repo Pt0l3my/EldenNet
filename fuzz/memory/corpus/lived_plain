@@ -1,0 +1,1 @@
+{"towards": [{"who": "P1", "feeling": "grateful", "trust_delta": 1, "replaces": "v1", "text": "They ask before they take.", "refs": ["k1"]}], "aims": [{"replaces": "a net that holds", "text": "To finish the long net.", "refs": ["k1"]}], "learned": [{"text": "The wolf is dead.", "refs": ["k3"]}], "self": {"text": "I speak more than I did.", "refs": ["k1", "k2"]}, "manner": null}

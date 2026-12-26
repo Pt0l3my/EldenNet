@@ -421,6 +421,7 @@ int run_lint_knowledge(int argc, char** argv) {
   core::UnitLintOptions options;
   options.release = args->release;
   std::size_t errors = 0, warnings = 0, reports = 0;
+  std::vector<core::UnitFinding> self_block;
   // The rest of the content's rules, by the core's own load: the wording lints, the cards' and the profiles' seed
   // lines, the indexes. A folder that passes here loads in the game, so a profile is checked with no build.
   {
@@ -434,8 +435,10 @@ int run_lint_knowledge(int argc, char** argv) {
       std::printf("warning %s\n", core::describe(e).c_str());
       ++warnings;
     }
+    if (errors == 0) self_block = core::lint_self_block(core.directory().pack().personas, core.knowledge(), world->states);
   }
   std::vector<core::UnitFinding> findings = core::lint_units(world->knowledge, world->states, options);
+  for (core::UnitFinding& f : self_block) findings.push_back(std::move(f));
   for (core::UnitFinding& f : core::lint_calls(world->files)) findings.push_back(std::move(f));
   if (args->release) {
     for (core::UnitFinding& f : core::lint_reviews(world->files)) findings.push_back(std::move(f));

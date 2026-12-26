@@ -1,0 +1,33 @@
+# The replies of v38-ball-talk.toml: our own.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "Cold... here."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Cold... still."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Cold... again."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Cold... inside."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Cold... now."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Cold... always."
+first_token_ms = 600
+chunk_ms = 40

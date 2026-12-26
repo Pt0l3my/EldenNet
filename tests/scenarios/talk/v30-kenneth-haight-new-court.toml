@@ -38,7 +38,7 @@ ms = 20000
 # The stage meant: words that both arms hold.
 [[step]]
 do = "expect"
-prompt_has = ["in the storm castle", "lord you were looking for, and you"]
+prompt_has = ["in the storm castle", "Nepheli Loux, whom you chose yourself"]
 
 [[step]]
 do = "say"

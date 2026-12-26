@@ -1,0 +1,16 @@
+# A flag state of V42's talks (docs/lore/reviews/V42 on docs/lore): a first meeting in dragonbarrow.
+# Invented test data, our own; an alias not listed reads false.
+schema = 1
+state = "v42_sanctum"
+journey = 1
+region = "dragonbarrow"
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "caelid", "dragonbarrow"]
+
+[flags]
+"story.hub_open" = true
+"boss.margit" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true
+"gurranq.fed" = true

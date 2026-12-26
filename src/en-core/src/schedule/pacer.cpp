@@ -266,4 +266,12 @@ void Pacer::clear_generic() {
 
 void Pacer::clear_persona() { std::erase_if(cooling_, [](const auto& c) { return !c.second.generic; }); }
 
+void Pacer::restart() {
+  clear_generic();
+  clear_persona();
+  last_line_.reset();
+  groups_.clear();
+  for (auto& entries : window_) std::erase_if(entries, [](const Entry& e) { return e.reservation == 0; });
+}
+
 }  // namespace en::core

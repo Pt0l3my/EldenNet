@@ -8,6 +8,8 @@ journey = 1
 
 [flags]
 "boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
 "boss.radahn" = true
 "runes.ge1" = true
 "runes.ge2" = true

@@ -47,7 +47,8 @@ TEST_CASE("saved: the last game's log is its newest lines since its start, and n
   const std::string log =
       "ELDENNET boot pid=1 t=2\nELDENNET gate result=passed game=1.1.1.0 ms=9 t=9\nELDENNET old t=99\n"
       "something else\n"
-      "ELDENNET boot pid=2 t=3\r\nELDENNET gate result=passed game=2.0.0.1 ms=8 t=8\r\nELDENNET a k=v t=10\r\n"
+      "[2026-03-09 01:02:05.040] ELDENNET boot pid=2 t=3\r\n"
+      "[2026-03-09 01:02:05.045] ELDENNET gate result=passed game=2.0.0.1 ms=8 t=8\r\nELDENNET a k=v t=10\r\n"
       "ELDENNET b t=x\r\nELDENNET c t=12";
   LastGame g = last_game(log, 30);
   CHECK(g.build == "2.0.0.1");

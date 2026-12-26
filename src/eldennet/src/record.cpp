@@ -39,12 +39,13 @@ constexpr std::array<std::string_view, 7> kStatuses = {"Frostbite", "Poison",  "
 constexpr std::array<std::string_view, 4> kParams = {"NpcParam", "BonfireWarpParam", "WorldMapPlaceNameParam",
                                                      "SpEffectParam"};
 constexpr std::array<std::string_view, 3> kLife = {"data_ready", "playthrough_ready", "group_tripped"};
-constexpr std::array<std::string_view, 9> kBanners = {"unknown_build",     "anticheat",        "not_started",
+constexpr std::array<std::string_view, 10> kBanners = {"unknown_build",     "anticheat",        "not_started",
                                                       "discovery_failed",  "register_faulted", "inert",
-                                                      "session_failed",    "task_tripped",     "spike_run"};
+                                                      "session_failed",    "task_tripped",     "spike_run",
+                                                      "core_fault"};
 // In en-proto's and en-core's order: the header's spike is the watch block's word, a banner's reason the core's.
 static_assert(kSpikes.size() == proto::watch::kSpikeCount);
-static_assert(kBanners.size() == static_cast<std::size_t>(core::BannerReason::SpikeRun) + 1);
+static_assert(kBanners.size() == static_cast<std::size_t>(core::BannerReason::CoreFault) + 1);
 constexpr std::array<std::string_view, 6> kChanges = {"phase", "gate_opened", "gate_closed", "level", "banner", "badge"};
 constexpr std::array<std::string_view, 5> kCommands = {"noop", "set_watch_flags", "set_tracked", "resolve_text",
                                                        "resolve_params"};

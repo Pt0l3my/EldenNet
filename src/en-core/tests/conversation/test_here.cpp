@@ -92,6 +92,21 @@ TEST_CASE("here: the Tarnished as one who stands there sees them") {
   CHECK(tarnished_look(t) == "she");
 }
 
+TEST_CASE("here: what was otherwise at the last meeting is said where both names are known") {
+  TarnishedLook t;
+  t.worn = "Ferryman's Coat";
+  t.held = "Reed-cutter";
+  CHECK(look_before(t, "Ferryman's Coat (Altered)", "Reed-cutter").empty());  // the same, let out at the seams
+  CHECK(look_before(t, "Weir Mail", "Reed-cutter") == "in other armour");
+  CHECK(look_before(t, "Ferryman's Coat", "Eel Spear") == "carrying another weapon");
+  CHECK(look_before(t, "Weir Mail", "Eel Spear") == "in other armour, carrying another weapon");
+  CHECK(look_before(t, {}, {}).empty());  // none worn then, or its name not read
+  t.held = {};
+  CHECK(look_before(t, "Weir Mail", "Eel Spear") == "in other armour");
+  t.seen = false;  // told by the voice alone
+  CHECK(look_before(t, "Weir Mail", "Eel Spear").empty());
+}
+
 TEST_CASE("here: the weapon carried is the right hand's, else the left's") {
   proto::Gear g;
   CHECK(weapon_shown(g) == 0);

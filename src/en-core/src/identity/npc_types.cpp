@@ -150,13 +150,18 @@ std::vector<ScriptedRecord> read_scripted(const toml::node& n, const std::string
   return out;
 }
 
-Scripted scripted_in(const std::vector<ScriptedRecord>& records, std::uint32_t param) {
+const ScriptedRecord* record_of(const std::vector<ScriptedRecord>& records, std::uint32_t param) {
   // The narrowest record that holds the row.
   const ScriptedRecord* best = nullptr;
   for (const ScriptedRecord& r : records) {
     if (param < r.lo || param > r.hi) continue;
     if (best == nullptr || std::uint64_t{r.hi} - r.lo < std::uint64_t{best->hi} - best->lo) best = &r;
   }
+  return best;
+}
+
+Scripted scripted_in(const std::vector<ScriptedRecord>& records, std::uint32_t param) {
+  const ScriptedRecord* best = record_of(records, param);
   return best != nullptr ? best->scripted : Scripted::Unknown;
 }
 
@@ -474,6 +479,10 @@ const AllowSet* TypeTable::shipped(std::string_view kind_or_type) const noexcept
 
 Scripted TypeTable::boss_scripted(std::uint32_t param) const noexcept { return scripted_in(bosses_, param); }
 Scripted TypeTable::named_scripted(std::uint32_t param) const noexcept { return scripted_in(named_, param); }
+Scripted TypeTable::card_scripted(std::uint32_t param, Scripted card) const noexcept {
+  const ScriptedRecord* own = record_of(named_, param);
+  return own != nullptr ? own->scripted : card;
+}
 
 std::uint32_t TypeTable::boss_family(std::uint32_t param) const noexcept {
   for (const ScriptedRecord& r : bosses_) {

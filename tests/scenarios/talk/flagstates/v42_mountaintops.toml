@@ -1,0 +1,17 @@
+# A flag state of V42's talks (docs/lore/reviews/V42 on docs/lore): a first meeting in mountaintops.
+# Invented test data, our own; an alias not listed reads false.
+schema = 1
+state = "v42_mountaintops"
+journey = 1
+region = "mountaintops"
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "altus", "leyndell", "mountaintops"]
+
+[flags]
+"story.hub_open" = true
+"boss.margit" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"runes.ge1" = true
+"runes.ge2" = true
+"boss.morgott" = true

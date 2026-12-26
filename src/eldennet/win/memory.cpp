@@ -174,6 +174,7 @@ ov::MemberFacts member_of(const en::core::Core& core, const db::MemoryCard& c) {
       m.journal = true;
       m.summary = j->summary;
       m.disposition = j->disposition;
+      m.feeling = j->feeling;
       m.written_pt = c.journal->as_of_pt;
       if (c.journal->told_name) m.told_name = *c.journal->told_name;
       m.told_name_heard = c.journal->told_name_heard;
@@ -182,7 +183,10 @@ ov::MemberFacts member_of(const en::core::Core& core, const db::MemoryCard& c) {
         const en::core::Keepsake& k = j->keepsakes[i];
         ov::KeepsakeFacts out;
         out.text = k.text;
-        out.weight = k.weight;
+        const std::string_view word = en::core::weight_word(k.weight);
+        out.stays = word == en::core::kWeightWords[2].word   ? ov::Stays::Always
+                    : word == en::core::kWeightWords[1].word ? ov::Stays::Long
+                                                             : ov::Stays::Passing;
         out.how = k.basis == en::core::Keepsake::Basis::Said    ? ov::Learned::Told
                   : k.basis == en::core::Keepsake::Basis::Heard ? ov::Learned::Heard
                                                                 : ov::Learned::Seen;

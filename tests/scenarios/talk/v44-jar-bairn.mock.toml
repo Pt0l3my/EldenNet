@@ -1,0 +1,43 @@
+# What jar_bairn has said in the talk of v44-jar-bairn.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Hello, kin! Have you come to see the jars?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I'm grand, kin! I've been round all the great jars this morning."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I live here, with the others! I'm looking out for someone with the right hands, to tend us jars."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You can lie down in the grass here, kin. It's nice and soft."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You look kind, kin. Can I see your hands? They might be the right ones!"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I do! I laughed ever so much when a butterfly sat on me."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I live here, silly! And I wait for someone with good hands to look after the jars."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Come back soon, kin! Promise?"
+first_token_ms = 600
+chunk_ms = 40

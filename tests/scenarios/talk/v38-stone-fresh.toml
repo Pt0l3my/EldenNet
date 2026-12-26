@@ -1,0 +1,223 @@
+# sellen's questions of V38 (docs/lore/reviews/V38 on docs/lore), each at a first meeting. Our own scenario,
+# invented data; the replies are our own. The test tool stands them there with a body: their prompt is the same.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v38-stone-fresh"
+persona = "sellen"
+overrides = "pilot-overrides"
+mock = "v38-stone-fresh.mock.toml"
+
+[world]
+param = 81422
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [21, 40]
+subtitles = true
+flags = "v38_sellen_stone"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where are we now?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+prompt_has = ["glintstone that your apprentice"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What do you see?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Is it day or night?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "How long have you been in there?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is it like in there?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Teach me a sorcery."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Did you hear that fight just now?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Come out and walk with me."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What do you need of me?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Good evening."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"

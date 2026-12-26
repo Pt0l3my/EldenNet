@@ -1,0 +1,39 @@
+# The library: peoples / commoners (proposal 0006 §3; B4). Our own words, written from the research note
+# docs/authoring/lore/peoples/commoners.md and never from the game's text: what a traveller sees of ordinary folk on any
+# road. Everything here is spoiler 0. Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B4-neighbours.md; PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.peoples.commoners.folk"
+audience = ["kind:folk", "kind:noble", "kind:robber", "kind:trader"]
+when    = ["true"]
+spoiler = 0
+topics  = ["common folk", "commoners", "villagers", "mourners", "pilgrims", "so hostile", "gone mad", "lost their wits", "wrong with people", "wrong with the people", "wrong with everyone"]
+see     = ["lore.history.shattering.war"]
+src     = ["lore-note:peoples.commoners.folk"]
+content = "base"
+drafted = "assisted"
+review  = "B4-neighbours"
+text    = "Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say where they are going."
+
+  [[entry.part]]
+  id      = "wary"
+  topics  = ["witless", "lost their wits", "kept their wits", "out of their wits", "anyone sane", "still sane", "sane people", "sane folk"]
+  text    = "The few common folk who kept their wits live apart, and trust no one who walks the roads armed."
+
+  # Asked of every newcomer to the empty roads (B73).
+  [[entry.part]]
+  id      = "few"
+  topics  = ["so few people", "few people here", "where is everyone", "where are all the people", "so empty", "houses empty", "empty houses", "live in these houses"]
+  text    = "Few folk are left along the roads since the war, and most of those no longer know themselves."
+
+  # B91: what a stranger asks about living here.
+  [[entry.part]]
+  id      = "children"
+  topics  = ["children around", "children here", "never see any children", "where are the children", "have babies"]
+  text    = "Children are hardly ever seen on the roads: few folk of any age are left there since the war."
+
+  [[entry.part]]
+  id      = "work"
+  topics  = ["people do for work", "kind of work", "earn a living", "looking for work"]
+  text    = "Much of the work still done in the land is old work that no one called off: diggers in the mines, soldiers at their posts."

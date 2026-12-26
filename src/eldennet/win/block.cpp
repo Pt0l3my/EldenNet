@@ -118,7 +118,10 @@ bool attach() noexcept {
 bool start_watcher(const Paths& paths) noexcept {
   return en::proto::ffi_guard(en::proto::Component::DllMain, false, [&] {
     const DWORD pid = GetCurrentProcessId();
-    const std::wstring exe = paths.dll_dir + L"\\eldennet-launcher.exe";
+    // Installed, the launcher is EldenNet.exe beside the folder eldennet.dll lies in; in a build's folder it lies beside
+    // the DLL (en-launcher's place.hpp).
+    std::wstring exe = paths.dll_dir.substr(0, paths.dll_dir.find_last_of(L"\\/")) + L"\\EldenNet.exe";
+    if (GetFileAttributesW(exe.c_str()) == INVALID_FILE_ATTRIBUTES) exe = paths.dll_dir + L"\\eldennet-launcher.exe";
     if (GetFileAttributesW(exe.c_str()) == INVALID_FILE_ATTRIBUTES) return false;
     std::wstring cmd = L"\"" + exe + L"\" --watch " + std::to_wstring(pid) + L" --no-dialogs";
     if (paths.data_overridden) cmd += L" --appdata \"" + paths.data_root + L"\"";

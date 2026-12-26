@@ -38,7 +38,7 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_has = ["Bernahl is a veteran"]
+prompt_has = ["is a veteran knight who joined"]
 
 [[step]]
 do = "esc"
@@ -70,4 +70,4 @@ npc_lines = 2
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_has = ["Bernahl is a veteran"]
+prompt_has = ["is a veteran knight who joined"]

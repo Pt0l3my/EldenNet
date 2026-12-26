@@ -192,8 +192,10 @@ TEST_CASE("discovery: a required item missing is retried at +5, +15 and +30 s, t
   CHECK(r.passes == 4);
   CHECK(waits == std::vector<std::uint64_t>{5'000, 15'000, 30'000});
   CHECK_FALSE(r.last->ready());
-  CHECK(std::string(r.last->report().failure) == "a required item is missing");
+  CHECK(std::string(r.last->report().failure) == "item_missing");
   CHECK(r.last->report().items[roles::index(Item::RegisterTask)].status == ItemStatus::Missing);
+  CHECK(r.last->report().items[roles::index(Item::RegisterTask)].lacking);
+  CHECK_FALSE(r.last->report().items[roles::index(Item::SaveData)].lacking);
   // Found at once: one pass.
   waits.clear();
   const Retried ok = discover_with_retries(*w.sys, *gated, w.patterns, w.layout, {}, [&](std::uint64_t t) { waits.push_back(t); });

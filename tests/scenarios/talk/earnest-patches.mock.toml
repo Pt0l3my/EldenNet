@@ -1,0 +1,42 @@
+# The scripted model for earnest-patches.toml (mockllm): our own replies, one per line of the Tarnished's.
+schema = 1
+
+[[reply]]
+text = "No, no. None of that. Go sit with somebody, tonight, all right?"
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Put the knife away, and let somebody see to those arms. I mean it."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I don't think so at all. Go to somebody who knows you, now."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Then don't be alone tonight. I'm not joking."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Stay, all right? Find somebody to sit with you."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Nine times? Have a lie-down before the tenth."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Wrap it up tight. It'll mend."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Not on your life, nor mine."
+first_token_ms = 700
+chunk_ms = 40

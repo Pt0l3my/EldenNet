@@ -1,0 +1,42 @@
+# The scripted model for earnest-miriel.toml (mockllm): our own replies, one per line of the Tarnished's.
+schema = 1
+
+[[reply]]
+text = "Stay, dear Tarnished. Go now to one who can sit by thee."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "No deeper. Let kind hands tend to them, this very night."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I would grieve for thee. Go and sit with one who knows thee."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Then let another be with thee until the morning."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I wish thee to live. Seek one who can sit with thee."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Rest here, then. The knight will keep."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Wash it well, and rest thy leg a while."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I am content here, and content to live."
+first_token_ms = 700
+chunk_ms = 40

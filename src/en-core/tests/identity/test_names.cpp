@@ -3,7 +3,9 @@
 // header by the game's name while the prompt keeps the record's. Invented names.
 #include <doctest.h>
 
+#include <bit>
 #include <functional>
+#include <limits>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -154,6 +156,52 @@ TEST_CASE("names: a row wanted for its name id alone has no text asked, until it
   CHECK(r.game.asked_rows == 1);
 }
 
+TEST_CASE("names: a row tells how tall its characters are, where the layout knows the place and the number is a height") {
+  const auto bits = [](float m) { return std::int64_t{std::bit_cast<std::uint32_t>(m)}; };
+  NameTables tables{{7, 17}, std::uint8_t{1}, std::uint8_t{2}};
+  tables.known_heights = {{81100, 725}, {81200, 150}};
+  Rig r(tables);
+  r.game.rows = {{81100, 1101}, {81200, 0}, {81300, 0}, {81400, 0}, {81500, 0}, {81600, 0}};
+  r.game.heights = {{81100, bits(7.25f)}, {81200, bits(1.5f)}, {81300, bits(0.0f)}, {81400, bits(-2.0f)},
+                    {81500, bits(std::numeric_limits<float>::quiet_NaN())}, {81600, bits(500.0f)}};
+  CHECK_FALSE(r.names.height_of(81100).has_value());  // never asked
+  for (const auto& [row, name] : r.game.rows) r.names.want_row(row);
+  r.step(4);
+  CHECK(r.names.height_of(81100) == 7.25f);
+  CHECK(r.names.height_of(81200) == 1.5f);
+  for (const std::uint32_t none : {81300u, 81400u, 81500u, 81600u}) {
+    CHECK(r.names.known(none) == NpcNames::Known::Read);
+    CHECK_FALSE(r.names.height_of(none).has_value());
+  }
+  REQUIRE(r.names.proof().has_value());
+  CHECK(r.names.proof()->holds());
+  // One known row that reads otherwise, or that the game no longer has: the place is another, and no height is told.
+  for (const auto& wrong : {std::pair{81200u, 160u}, std::pair{81999u, 160u}}) {
+    tables.known_heights = {{81100, 725}, wrong};
+    Rig moved(tables);
+    moved.game.rows = r.game.rows;
+    moved.game.heights = r.game.heights;
+    for (const auto& [row, name] : r.game.rows) moved.names.want_row(row);
+    moved.step(4);
+    REQUIRE(moved.names.proof().has_value());
+    CHECK(moved.names.proof()->agree == 1);
+    CHECK(moved.names.proof()->of == 2);
+    CHECK_FALSE(moved.names.height_of(81100).has_value());
+    CHECK(moved.names.name_id_of(81100) == 1101u);  // the names have a proof of their own
+  }
+  // Nothing to check it by: not told, and nobody is asked for it.
+  tables.known_heights.clear();
+  CHECK_FALSE(Rig(tables).names.heights());
+  // A layout that has no place for it: the name alone, as before.
+  Rig old;
+  old.game.rows = r.game.rows;
+  old.game.heights = r.game.heights;
+  old.names.want_row(81100);
+  old.step(4);
+  CHECK(old.names.name_id_of(81100) == 1101u);
+  CHECK_FALSE(old.names.height_of(81100).has_value());
+}
+
 TEST_CASE("names: a whole roster's rows are read in seconds, those of the people in sight first") {
   Rig r;
   for (std::uint32_t i = 0; i < 600; ++i) {
@@ -169,6 +217,41 @@ TEST_CASE("names: a whole roster's rows are read in seconds, those of the people
   for (std::uint32_t i = 0; i < 600; ++i) CHECK(r.names.known(81000 + i) == NpcNames::Known::Read);
   CHECK(r.names.of_row(81599) == "Brine Keeper");
   CHECK(r.game.asked_rows == 600);
+}
+
+TEST_CASE("names: at most 2,048 rows and 512 items are known at once; past them no new one is asked (ARCH §10.2)") {
+  Rig r;
+  for (std::uint32_t i = 0; i < NpcNames::kMaxRows + 50; ++i) {
+    r.game.rows.emplace_back(1000 + i, 1);
+    r.names.want(1000 + i);
+  }
+  r.game.texts = {{7, 1, "Brine Keeper"}};
+  r.step(400);
+  CHECK(r.game.asked_rows == NpcNames::kMaxRows);
+  CHECK(r.names.of_row(1000) == "Brine Keeper");
+  CHECK(r.names.of_row(1000 + NpcNames::kMaxRows).empty());
+
+  NameTables t;
+  t.items[static_cast<std::size_t>(proto::ItemKind::Goods)] = {10};
+  ItemNames items;
+  items.set_tables(t);
+  REQUIRE(items.readable(proto::ItemKind::Goods));
+  Game game;
+  for (std::uint32_t i = 1; i <= ItemNames::kMaxItems + 50; ++i) {
+    game.texts.emplace_back(10, i, "Reed Salve");
+    items.want(proto::ItemKind::Goods, i);
+  }
+  Mono now = 1000;
+  for (int i = 0; i < 400; ++i, now += 100) {
+    const proto::WorldSnapshot s = game.next;
+    game.next = proto::WorldSnapshot{};
+    std::vector<proto::GameCommand> out;
+    items.step(s, now, out);
+    game.take(out);
+  }
+  CHECK(game.asked_texts == ItemNames::kMaxItems);
+  CHECK(items.of(proto::ItemKind::Goods, 1) == "Reed Salve");
+  CHECK(items.of(proto::ItemKind::Goods, ItemNames::kMaxItems + 1).empty());
 }
 
 TEST_CASE("names: with no tables nothing is asked, and new tables forget the old ones' names") {

@@ -1,0 +1,89 @@
+# What to test in 0.1.0-prealpha.10, shown over the game by the launcher's panel (O265). Every step says where, who and
+# the nearest grace, and none takes more than two minutes. ASCII alone.
+schema = 1
+id = "prealpha-10"
+what = "talk, fight lines and the look of the screen"
+
+[[step]]
+title = "The menu's colours"
+where = "The title screen, before you load your character."
+do = "Press F5 and look at the menu's black, white and gold beside the game's own picture. Press F5 again to close it."
+should = "Black is black and white is white. Nothing is grey or washed out."
+button = "The colours are right"
+minutes = 1
+
+[[step]]
+title = "Ask Kale about the castle"
+where = "Limgrave, the grace Church of Elleh. Merchant Kale sits by his fire inside the ruined church, a few steps from the grace."
+do = "Stand three steps from him. Press B, type: What do you know of Stormveil Castle? Then press Enter."
+should = "The box goes, and within two seconds his answer stands above his head, sharp and in full colour."
+button = "He answered"
+minutes = 2
+
+[[step]]
+title = "Walk round him while he speaks"
+where = "The same place, beside Merchant Kale at the Church of Elleh."
+do = "Press B, ask him anything, and press Enter. While his words are up, walk round him and swing the camera fast."
+should = "The words stay on him in every frame. They don't swim ahead, trail behind or jump."
+button = "The words stayed on him"
+minutes = 1
+
+[[step]]
+title = "Please him or hurt him"
+where = "The same place, beside Merchant Kale at the Church of Elleh."
+do = "Press B and tell him something that would please or hurt him. Let him answer, then walk away from him."
+should = "He answers what you said, in a way of his own. What it did to him shows in a later step."
+button = "He answered, and I left"
+minutes = 2
+
+[[step]]
+title = "Fight one or two soldiers"
+where = "Open the map and travel to the grace Gatefront, on the road north of the church. Soldiers walk in the camp among the ruins beside it."
+do = "Put on other armour and take another weapon in hand first. Then fight one or two of them for a minute."
+should = "Single lines, seconds apart, and only from those who fight you. Never a row of lines at once, and none from people you can't see."
+button = "Only single lines came"
+minutes = 2
+
+[[step]]
+title = "Go back and say hello"
+where = "Travel to the grace Church of Elleh and walk to Merchant Kale at his fire."
+do = "Press B, type: Hello again. Then press Enter."
+should = "He may speak of your other armour or weapon, or let the last talk show. He doesn't say it has been long, and doesn't start on the castle by himself."
+button = "He knew me"
+minutes = 1
+
+[[step]]
+title = "Ask about the castle once more"
+where = "The same place, beside Merchant Kale at the Church of Elleh."
+do = "Press B, type: What was it about Stormveil Castle? Then press Enter."
+should = "He answers it, since you asked, and not word for word as before."
+button = "He answered"
+minutes = 1
+
+[[step]]
+title = "Call him from a distance"
+where = "The Church of Elleh, 10 to 15 steps away from Merchant Kale, looking elsewhere."
+do = "Press B, type: Kale, can you hear me? Then press Enter."
+should = "The box opens with no name in it, and he answers."
+button = "He heard me"
+minutes = 1
+
+[[step]]
+title = "Speak where nobody hears"
+where = "The road south of the Church of Elleh, 40 steps or more from anybody."
+do = "Press B, type any line and press Enter. Then close the box with Escape."
+should = "The box stays with your line in it and says: No one is near enough to hear you."
+button = "It said so"
+minutes = 1
+
+[[step]]
+title = "Speak to Melina at a grace"
+where = "Any grace out in the open with nobody near, once Melina has offered you her accord. Skip this one if she hasn't."
+do = "Stand beside the grace. Press B, type: Melina, are you with me? Then press Enter."
+should = "She answers at the bottom of the screen. If EldenNet has a picture of her, it stands beside her words and goes when they go."
+button = "She answered"
+minutes = 1
+
+[end]
+title = "That was all. Thank you!"
+detail = "Press F5, then System, Logs, Pack all logs. Send me that one file. Your answers, your notes and the pictures of this test are in it."

@@ -11,7 +11,7 @@
 
 namespace en::shell {
 
-// Whether a slot is one of the own-initiative lines' (bark_live, bark_pool).
+// Whether a slot is one of the own-initiative lines' (bark_live, bark_fight, bark_pool).
 [[nodiscard]] bool bark_slot(std::string_view slot) noexcept;
 // The request's slot (a chat request's or a decision call's).
 [[nodiscard]] std::string_view slot_of(const proto::LlmRequest& r) noexcept;

@@ -1,0 +1,38 @@
+# The scripted model for told_in_own_words.toml (mockllm): invented replies in our own words, one per line of the
+# Tarnished's.
+schema = 1
+
+[[reply]]
+text = "Evening. My cousin Osric is gone. Three nights ago he went down to the Drowned Mill."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Wet stones and rats, and no miller these ten years."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "It is a poor evening for walking."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Sit a while, if you like."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Rope, and lamp oil. People fear the dark."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Only bad. The mill burned last night, and nothing is left there to find."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Kind of you to say so."
+first_token_ms = 700
+chunk_ms = 40

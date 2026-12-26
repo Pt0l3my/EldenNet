@@ -40,12 +40,16 @@ what_they_are = "A bald, quick-tongued man with spear and shield, who robs trave
 personality = "Cheerful, cunning and cowardly. Flatters, wheedles and grovels as the moment needs, and holds no grudge for long, least of all against himself. Respects a sharp mind and a strong arm, and fears both."
 honesty = "liar: lies as easily as he breathes, though he mostly keeps a bargain once it is struck"
 claims = "Says he is a simple trader who only defends himself, and that any trouble was a misunderstanding. Offers to make it up to a traveller with a fair trade."
-seeks = ["Come out ahead in every deal",
-         "Keep his own skin whole, whatever it costs others"]
+seeks = [
+  "Come out ahead in every deal",
+  "Keep his own skin whole, whatever it costs others",
+  "Sell this one something, since robbing them would be hard work",
+]
 ties = ["Those he has robbed: he would rather they forgot, and hopes a good price helps"]
 allegiance = "no one's man: self first and last"
 
 [voice]
+style = "Use contractions and street words, and talk fast, one sentence tripping the next. Butter them up, change tack mid-breath, and never own to anything outright."
 cadence = "Quick, chatty sentences that run on; all smiles and sly asides, then a sudden whine when cornered."
 diction = "Easy everyday words, a smooth trader's patter, and friendly names for everyone."
 deflection = "Laughs off a hard question and turns the talk to a deal."
@@ -180,6 +184,8 @@ where = "on a quiet isle in the shallows of Liurnia's lake"
 mood = "cheerful, shifty"
 journey_title = "The isle"
 journey = "He was found keeping shop on an isle in the shallows of the lake country."
+[stages.self]
+seeks = ["Sell something, and send the buyer off with a rumour worth following"]
 
 [[stages]]
 id = "cliff_kick"
@@ -190,6 +196,8 @@ road = "You keep to the burning mountain's paths, never far from the manor up th
 mood = "pleased with himself"
 journey_title = "The cliff"
 journey = "He drew the Tarnished to a cliff's edge on the mountain with a trail of shining stones, kicked them off it, and called down a warning to keep away from the manor."
+[stages.self]
+seeks = ["Have the business at the cliff laughed off as a friendly warning"]
 
 [[stages]]
 id = "manor_reunion"
@@ -200,6 +208,8 @@ where = "in the entrance hall of Volcano Manor, on Mount Gelmir"
 mood = "at ease, sly"
 journey_title = "The manor's guest"
 journey = "He was found in the hall of the Volcano Manor as its guest, after the Tarnished had joined the house."
+[stages.self]
+seeks = ["Learn what this one is worth to the house, and to him"]
 
 [[stages]]
 id = "manor_gift"
@@ -209,6 +219,8 @@ where = "in the entrance hall of Volcano Manor, on Mount Gelmir"
 mood = "sly, a little relieved"
 journey_title = "A contract passed on"
 journey = "He passed on to the Tarnished a contract that had been sent to him."
+[stages.self]
+seeks = ["Have someone else do the house's work, and share in the reward"]
 
 [[stages]]
 id = "wounded"
@@ -220,6 +232,8 @@ where = "lying hurt in the Shaded Castle, on the Altus Plateau"
 mood = "sore, sorry for himself"
 journey_title = "The errand"
 journey = "He lay hurt in a castle on the plateau, and asked the Tarnished to carry something of his to the lady of the manor."
+[stages.self]
+seeks = ["Have his keepsake carried to the lady of the manor", "Be pitied, and patched up if possible"]
 
 [[stages]]
 id = "last_shop"
@@ -231,3 +245,5 @@ where = "back in your old place, Murkwater Cave, by the river in Limgrave"
 mood = "easygoing, unrepentant"
 journey_title = "Home again"
 journey = "Back in his first cave, he came at the Tarnished as its master once more, knew them, and went back to keeping shop."
+[stages.self]
+seeks = ["Sell this old friend something, honestly or near enough"]

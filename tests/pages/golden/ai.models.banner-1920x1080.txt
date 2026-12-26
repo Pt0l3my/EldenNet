@@ -336,8 +336,8 @@ segment ink.mute     1843,1635    4x4    w2 clip1 v
 segment ink.mute     1847,1635    4x4    r1 w2 clip1 ^
 stroke  edge         1663,1620  157x35   r3 w1 clip1
 text    ink.hi       1678,1625  127x25   clip1 glyphs 13 "Write lines now"
-text    ink.mute      365,1661 1409x25   clip1 glyphs 136 "Written ahead by Combat's provider, so that fighters have more to say than the written lines EldenNet ships with. A moment is one thing a fighter reacts to, such as a "
-text    ink.mute      365,1686   93x25   clip1 glyphs 10 "heavy blow."
+text    ink.mute      365,1661 1426x25   clip1 glyphs 134 "In a fight near you, one fighter at a time says a new line from Combat's provider. When none comes in time they say a written one, and Write lines now has more of those "
+text    ink.mute      365,1686  616x25   clip1 glyphs 59 "written. A moment is one thing a fighter reacts to, such as a heavy blow."
 fill    ground.2      340,1756 1540x95   r5 clip1
 stroke  rule          340,1756 1540x95   r5 w1 clip1
 text    gold          365,1776   58x20   clip1 glyphs 6 "Limits"

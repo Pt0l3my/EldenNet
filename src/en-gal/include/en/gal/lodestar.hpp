@@ -1637,6 +1637,7 @@ struct TrialsFound {
   static constexpr std::size_t kSpanColumns = 10, kPlaceColumns = 9;
   std::uint32_t looks = 0;
   bool stopped = false;  // the tester's key
+  std::uint32_t sheet = 0;  // the sheet of lines: 0 not asked for, 1 its proof still ran, 2 proved, 3 refused
   std::vector<std::uint32_t> spans, places;
 };
 

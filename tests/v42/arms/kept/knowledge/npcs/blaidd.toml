@@ -1,0 +1,130 @@
+# Blaidd's knowledge (proposal 0006 §4; MEM §12.2): what his stage track opens beyond his bio. Our own words throughout,
+# from docs/authoring/lore/tracks.md §4 and §9 (Lore's drafts) and NPC §3.6's two stakes. The lore he holds is derived
+# from his persona's `[belongs]` (proposal 0009); this file holds only his own road (block 3) and his own stakes in the
+# general's fall and the star's (block 5b), each opened by a stage of his persona's track (S14.1.c). His lady is never
+# named here (tracks.md rule 8). His last stage refuses talk, and what a shadow is may never be a line of his.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
+schema = 1
+npc    = "blaidd"
+drafted = "assisted"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P11-the-first-stage-tracks.
+# Then B64-the-middle-of-the-game, after B33-what-they-offer-to-tell.
+review  = "B64-the-middle-of-the-game"
+
+# ---- Block 5b: his own stakes (NPC §3.6) ----
+
+# His road waited on the general's fall: his own to know from the bridging stage on.
+[[segment]]
+id      = "general"
+block   = "news"
+by      = "own"
+when    = ["since('general_fallen')"]
+news    = "w:general_fallen"
+spoiler = 2
+
+# The star, as his own, with his own line.
+[[segment]]
+id      = "star"
+block   = "news"
+by      = "own"
+when    = ["since('after_star')"]
+news    = "w:star_fallen"
+spoiler = 2
+lexicon = []
+text    = "A star came down when the general fell, and with that your lady's errand could move at last."
+
+# ---- Block 3, his own road ----
+
+# The quarry he cannot reach (level 0: he tells it at the first meeting).
+[[segment]]
+id      = "quarry"
+block   = "self"
+when    = ["during('mistwood')"]
+spoiler = 0
+lexicon = ["Darriwil"]
+text    = "The man you hunt is Darriwil, a traitor, and you ask every traveller after him. He is thought to have run to these parts; where he is now, you do not know."
+
+# The debt, while it is his road.
+[[segment]]
+id      = "debt"
+block   = "self"
+when    = ["during('after_darriwil')"]
+spoiler = 1
+lexicon = ["Darriwil"]
+text    = "Darriwil, the traitor, is dead, and this Tarnished stood with you against him. You owe them for it, and you pay what you owe."
+
+# The hidden loyalty opens once, at its stage (tracks.md rule 6).
+[[segment]]
+id      = "sworn"
+block   = "self"
+when    = ["since('sworn') && passed('blaidd.sworn')"]  # P25 §7: the festival can be reached past his service
+spoiler = 2
+lexicon = ["Ranni"]
+text    = "This Tarnished has entered your lady's service too, so you speak her name to them: your lady is Ranni, of the lake country's royal house, and you are her sworn blade."
+
+[[segment]]
+id      = "searching"
+block   = "self"
+when    = ["during('searching')"]
+spoiler = 2
+lexicon = ["Nokron", "Eternal", "City"]
+text    = "Your lady wants a thing that lies in Nokron, the Eternal City, and has sent you under the earth to find the way in. You have found none, though you can see the city above you. You wait by the river below for word."
+
+[[segment]]
+id      = "festival"
+block   = "self"
+when    = ["during('awaiting_festival')"]
+spoiler = 2
+text    = "The way you seek stays shut until the general in the east is brought down, so you have come to his castle to see it done in the festival's fight."
+
+[[segment]]
+id      = "way_open"
+block   = "self"
+when    = ["during('after_star')"]
+spoiler = 2
+lexicon = ["Nokron", "Eternal", "City"]
+text    = "The general has fallen and a star with him, and where the star struck, the way into Nokron, the Eternal City, lies open. You are going there on your lady's business."
+
+[[segment]]
+id      = "gaoled"
+block   = "self"
+when    = ["during('imprisoned')"]
+spoiler = 3
+text    = "Your old comrade the smith has shut you in a stone gaol, saying you would bring your lady only harm. You do not understand it, and want only to be let out and go back to her side."
+
+[[segment]]
+id      = "let_out"
+block   = "self"
+when    = ["during('let_out')"]
+spoiler = 3
+text    = "The smith held that you would bring your lady only harm, and so he shut you in. You cannot make sense of it. What matters to you now is that she is safe."
+
+# What he is about at that meeting (B64).
+[[segment]]
+id      = "nokron"
+block   = "self"
+when    = ["during('sworn')"]
+spoiler = 2
+lexicon = ["Nokron", "Eternal", "City", "Limgrave", "Mistwood"]
+over    = ["lore.powers.grace.road#on"]   # B75: this errand, not the common road
+text    = "The two of you are to find Nokron, the Eternal City, for your lady. It lies somewhere under Limgrave. You mean to go down by the well in the Mistwood and look for the road from there."
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_family"
+when      = ["passed('blaidd.sworn')"]
+mode      = "asked"
+spoiler   = 2
+certainty = "fact"
+text      = "You and your lady were brought up together, like brother and sister, and the queen her mother was glad of it. Of any other family you don't speak."
+
+# V42: what they keep to themselves.
+
+[[segment]]
+id        = "me_kept"
+when      = ["!passed('blaidd.sworn')"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked who raised you, or whom you serve, you say that it is not for a stranger."

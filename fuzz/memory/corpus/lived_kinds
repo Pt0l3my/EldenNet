@@ -1,0 +1,1 @@
+{"towards": [7, {"who": 3, "text": null, "refs": "k1", "trust_delta": 1.5}], "aims": {"text": "x"}, "learned": [{"text": "", "refs": ["k9"]}, {"text": "banned words", "refs": ["k1"]}], "self": [], "manner": "slow"}

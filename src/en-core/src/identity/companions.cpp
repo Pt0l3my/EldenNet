@@ -6,8 +6,14 @@
 
 namespace en::core {
 
-bool companion_on(Presence::By by, const Features& f) noexcept {
-  return by == Presence::By::Grace ? f.at_graces : f.in_doll;
+bool companion_on(const Presence& p, const Features& f) noexcept {
+  switch (p.off_by) {
+    case Presence::Switch::AtGraces: return f.at_graces;
+    case Presence::Switch::InDoll: return f.in_doll;
+    case Presence::Switch::InAshes: return f.in_ashes;
+    case Presence::Switch::InStone: return f.in_stone;
+  }
+  return false;
 }
 
 std::vector<augur::PersonaId> travelling(const Directory& cast, const StageOf& stage_of, std::string_view region,
@@ -15,7 +21,7 @@ std::vector<augur::PersonaId> travelling(const Directory& cast, const StageOf& s
   std::vector<augur::PersonaId> out;
   for (std::size_t i = 0; i < cast.size(); ++i) {
     const Persona& p = cast.persona(i);
-    if (!p.presence || !companion_on(p.presence->by, f) || !p.presence->at(p, stage_of(i))) continue;
+    if (!p.presence || !companion_on(*p.presence, f) || !p.presence->at(p, stage_of(i))) continue;
     const std::vector<std::string>& out_of = p.presence->not_in;
     if (!region.empty() && std::find(out_of.begin(), out_of.end(), region) != out_of.end()) continue;
     out.push_back(augur::PersonaId{static_cast<std::uint32_t>(i)});

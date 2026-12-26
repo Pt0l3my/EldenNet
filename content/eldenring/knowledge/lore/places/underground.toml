@@ -9,7 +9,7 @@ id      = "lore.places.underground.rivers"
 audience = ["kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["siofra", "ainsel", "underground river", "river under the land", "underground", "under the ground"]
+topics  = ["siofra", "ainsel", "underground river", "river under the land", "underground", "under the ground", "rivers under the earth"]
 see     = ["lore.places.limgrave.river"]
 src     = ["lore-note:places.underground.rivers"]
 lexicon = ["Siofra", "Ainsel"]
@@ -51,13 +51,21 @@ text    = "Two rivers, the Siofra and the Ainsel, run deep under the land, and o
   # B37: the waterfall under the earth. As the city is.
   [[entry.part]]
   id      = "aqueduct"
-  topics  = ["siofra aqueduct", "aqueduct", "waterfall"]
+  topics  = ["siofra aqueduct", "aqueduct", "waterfall", "water falling", "falls from the roof", "falling from the roof"]
   lexicon = ["Aqueduct", "Nokron"]
   text    = "The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below."
 
 # B25: the palace by the lake of blood (O207: its lord fallen, which is its own event seen; the underground reached
 # would open it at the first well). Level 3: it bears no name, since the palace's name holds its lord's. Hearsay to
 # hunters only.
+
+  # B107: a landmark.
+  [[entry.part]]
+  id      = "uhl"
+  topics  = ["uhl palace ruins", "uhl palace", "uhl"]
+  lexicon = ["Uhl", "Palace", "Ruins"]
+  text    = "What is left of the Uhl Palace stands along the Ainsel, in two separate parts."
+
 [[entry]]
 id      = "lore.places.underground.blood_palace"
 audience = ["kind:hunter~rumour"]

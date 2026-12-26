@@ -1,0 +1,183 @@
+# V49: "Does anyone live around here?" with the general line's topics as they are and without the four that are this very
+# question, asked of the doll and of people who live there; and what the Tarnished did for Nepheli, with her line as it
+# stands, in front of her own lines, and as a note that a question brings out (docs/lore/reviews/V49 on docs/lore).
+#   eldennet-engine eval --set tests/v49/v49.toml --jobpack <folder>
+schema = 1
+name = "v49"
+
+[arm.land]
+overrides = "arms/land"
+
+[arm.front]
+overrides = "arms/front"
+
+[arm.asked]
+overrides = "arms/asked"
+
+[[run]]
+pack = "v49-anyone-here"
+code = "rh0"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-ranni-stormhill.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "rh1"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-ranni-limgrave.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "rh2"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-ranni-liurnia.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "rh3"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-ranni-raya-lucaria.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "rh4"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-ranni-altus.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "rh5"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-ranni-mountaintops.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "rh6"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-ranni-farum-azula.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "rh7"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-ranni-gelmir.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "rh8"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-ranni-depths.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "rh9"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-ranni-weeping-peninsula.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "rh10"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-ranni-stormveil.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "rh11"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-ranni-caelid.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "rh12"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-ranni-leyndell.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "ph"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-kale.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "ph"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-thops.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "ph"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-irina.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "ph"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-boc.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "ph"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-gowry.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "ph"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-boggart.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "ph"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-edgar.toml"
+arms = ["positive", "land"]
+repeat = 3
+
+[[run]]
+pack = "v49-anyone-here"
+code = "ne"
+kind = "test_question"
+scenario = "../scenarios/talk/v49-nepheli-loux.toml"
+arms = ["positive", "front", "asked"]
+repeat = 4

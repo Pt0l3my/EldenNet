@@ -9,6 +9,8 @@
 //                       service's own-thread provider, as EldenNet v1 starts (proposal 0005 §9.4; O101): a reader
 //                       thread, no registration, no call into the game
 //   EN_GALTEST_STATUS   a file the lines are appended to as well (a run with no console, on Windows)
+//   EN_GALTEST_BUSY_FILES  1: a thread that opens and closes a file beside the status file without a pause, so that
+//                       the game ends in the middle of one (the C++ runtime at the process's end: ARCH §1.7)
 //   EN_GALTEST_COPY     seh (default) or rpm: the copy primitive (ARCH §6.5, S0-D)
 //   EN_GALTEST_FAULT    <group>:<every>: the probe's fault injection, from EN_GALTEST_FAULT_AFTER s in the world
 //   EN_GALTEST_FAULT_AFTER  seconds (default 2)
@@ -177,6 +179,7 @@ struct Summary {
       boss_bars{-1}, subtitles{-1}, player_set{-1}, play_ms{-1}, gap{0};
   std::atomic<std::uint64_t> flag_frames{0}, flag_bits{0}, flag_valid{0}, flag_version{0};
   std::atomic<std::uint64_t> texts{0}, text_named{0}, text_empty{0}, params{0}, param_name_id{0};
+  std::uint8_t name_field = 0xFF;  // the name id's place among an NpcParam row's fields; set before the first reading
   std::atomic<std::uint64_t> renders{0}, render_present{0};
   std::atomic<std::uint64_t> data_ready{0}, playthroughs{0}, trips{0}, trip_groups{0}, name_len{0};
   std::atomic<std::uint64_t> published{0}, dropped{0}, full{0};
@@ -286,7 +289,9 @@ class Io final : public TaskIo {
     }
     for (const auto& p : w.new_params) {
       s_.params.fetch_add(1, std::memory_order_relaxed);
-      if (!p.fields.empty()) s_.param_name_id.store(static_cast<std::uint64_t>(p.fields[0].value));
+      for (const auto& f : p.fields) {
+        if (f.index == s_.name_field) s_.param_name_id.store(static_cast<std::uint64_t>(f.value));
+      }
     }
   }
   bool push_lifecycle(const en::proto::Lifecycle& l) noexcept override {
@@ -428,12 +433,29 @@ DWORD WINAPI reader_main(void* arg) noexcept {
   });
 }
 
+// EN_GALTEST_BUSY_FILES=1: a file opened and closed for the life of the process, so that wherever the game ends, the C++
+// runtime was most likely opening one (en-gal's src/sys/entry.cpp).
+DWORD WINAPI busy_files(void*) noexcept {
+  return en::proto::ffi_guard(en::proto::Component::DllMain, DWORD{1}, [] {
+    const std::string path = std::string(g_status_file) + ".busy";
+    for (;;) {
+      std::ofstream f(path, std::ios::app | std::ios::binary);
+      f.put('.');
+    }
+    return DWORD{0};
+  });
+}
+
 DWORD WINAPI t1(void*) noexcept {
   return en::proto::ffi_guard(en::proto::Component::DllMain, DWORD{1}, [] {
     const std::string status_file = env("EN_GALTEST_STATUS");
     if (status_file.size() < sizeof g_status_file) std::memcpy(g_status_file, status_file.c_str(), status_file.size() + 1);
     const std::string dir = env("EN_GALTEST_DIR");
     const bool rpm = env("EN_GALTEST_COPY") == "rpm";
+    if (g_status_file[0] != '\0' && env("EN_GALTEST_BUSY_FILES") == "1") {
+      const HANDLE busy = CreateThread(nullptr, 0, busy_files, nullptr, 0, nullptr);
+      if (busy != nullptr) CloseHandle(busy);
+    }
     line("boot pid=%lu copy=%s", GetCurrentProcessId(), rpm ? "rpm" : "seh");
     using IS = en::proto::watch::InitState;
     if (const std::string watcher = env("EN_GALTEST_WATCHER"); !watcher.empty()) {
@@ -524,6 +546,11 @@ DWORD WINAPI t1(void*) noexcept {
       for (; polls < 300 && !set(item); ++polls) Sleep(100);
     }
     static Summary summary;  // constant-initialised atomics; lives for the process
+    if (const auto* npc = d->layout().find_param("NpcParam")) {
+      for (std::size_t i = 0; i < npc->fields.size() && i < 8; ++i) {
+        if (npc->fields[i].name == "name_id") summary.name_field = static_cast<std::uint8_t>(i);
+      }
+    }
     auto* io = new Io(summary);
     auto* task = own ? new GalTask(*sys, *d, *io, own_thread_options(), own_thread_backend({}))
                      : new GalTask(*sys, *d, *io);

@@ -22,6 +22,13 @@ text    = "Nobles in faded finery walk the roads in slow files, as lost as the c
   topics  = ["noble house", "houses", "heir"]
   text    = "A few noble houses still keep a name and a claim to land. Most keep only the claim."
 
+  # B99: those who serve them.
+  [[entry.part]]
+  id      = "pages"
+  audience = ["kind:noble", "kind:soldier", "kind:folk~rumour", "kind:traveller~rumour"]
+  topics  = ["noble's page", "page with a crossbow", "hooded servant", "servant of the nobles"]
+  text    = "Pages serve the nobles, hooded and plain so that nobody looks at them twice. They keep danger from their masters with a thin sword and a crossbow."
+
 # B27: one house by name, as other nobles know it, and from inside for its son.
 [[entry]]
 id      = "lore.peoples.nobles.hoslow"

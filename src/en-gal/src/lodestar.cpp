@@ -264,6 +264,7 @@ namespace {
 std::uint32_t count_text(const ImageBytes& img, const std::string& needle) {
   std::uint32_t n = 0;
   for (const SectionCopy& c : img.sections()) {
+    // SAFETY: a byte vector's storage seen as characters, its own length.
     const auto* begin = reinterpret_cast<const char*>(c.bytes.data());
     const std::string_view hay(begin, c.bytes.size());
     for (std::size_t at = hay.find(needle); at != std::string_view::npos; at = hay.find(needle, at + 1)) ++n;
@@ -1206,7 +1207,7 @@ constexpr auto kKeys = std::to_array<Key>({
     U("point_refused"), U("points_kept"), U("points_held"), U("points_more"), U("point_changes"), U("point_bytes"),
     U("point_breaks"), U("point_turns_cut"), B("point_full"), AU("point_walks"),
     // Since schema 52 (O268): the trials that change something for a moment (lodestar.hpp's TrialsFound).
-    O("trials"), U("trial_looks"), B("trial_stopped"), AU("trial_spans"), AU("trial_places"),
+    O("trials"), U("trial_looks"), B("trial_stopped"), U("trial_sheet"), AU("trial_spans"), AU("trial_places"),
     // Since package 51 (schema 41): the ids of the text tables a job names, by group (never a text); and a job's readings
     // through the build's table, rows of numbers (layout_look.hpp's LayoutFound names each row's columns): a value, or
     // whether a pointer is there, or whom a handle names by the number of a kind; no address and no handle.
@@ -2988,6 +2989,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.begin_object("trials");
     w.number("trial_looks", f.looks);
     w.boolean("trial_stopped", f.stopped);
+    w.number("trial_sheet", f.sheet);
     numbers(w, "trial_spans", f.spans);
     numbers(w, "trial_places", f.places);
     w.end_object();

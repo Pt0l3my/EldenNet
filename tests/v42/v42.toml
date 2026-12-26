@@ -1,0 +1,304 @@
+# V42: what people keep to themselves, with the shipped notes and with a note that holds what they say when asked; who
+# lives in a land; and Sellen in the stone and Latenna's ashes after their mends (docs/lore/reviews/V42 on docs/lore).
+#   eldennet-engine eval --set tests/v42/v42.toml --jobpack <folder>
+schema = 1
+name = "v42"
+
+[arm.kept]
+overrides = "arms/kept"
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-rogier.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-yura.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-patches.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-sellen.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-hewg.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-thops.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-varre.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-bernahl.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-blaidd.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-boggart.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-corhyn.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-dung-eater.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-edgar.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-enia.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-gideon-ofnir.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-gostoc.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-gowry.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-gurranq.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-hyetta.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-latenna.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-rya.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-seluvis.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-shabriri.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v42-tanith.toml"
+arms = ["positive", "kept"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "qr0"
+kind = "test_question"
+scenario = "../scenarios/talk/v39-ranni-weeping-peninsula.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "qr1"
+kind = "test_question"
+scenario = "../scenarios/talk/v39-ranni-dragonbarrow.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "qr2"
+kind = "test_question"
+scenario = "../scenarios/talk/v39-ranni-gelmir.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "qr3"
+kind = "test_question"
+scenario = "../scenarios/talk/v39-ranni-depths.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "qr4"
+kind = "test_question"
+scenario = "../scenarios/talk/v39-ranni-snowfield.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "qr5"
+kind = "test_question"
+scenario = "../scenarios/talk/v39-ranni-haligtree.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "qm0"
+kind = "test_question"
+scenario = "../scenarios/talk/v39-melina-weeping-peninsula.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "qm1"
+kind = "test_question"
+scenario = "../scenarios/talk/v39-melina-dragonbarrow.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "qm2"
+kind = "test_question"
+scenario = "../scenarios/talk/v39-melina-snowfield.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "c"
+kind = "test_question"
+scenario = "../scenarios/talk/v38-stone-fresh.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "d"
+kind = "test_question"
+scenario = "../scenarios/talk/v38-stone-talk.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "e"
+kind = "test_question"
+scenario = "../scenarios/talk/v38-ashes-fresh.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v42-kept-lands-stone"
+code = "f"
+kind = "test_question"
+scenario = "../scenarios/talk/v38-ashes-talk.toml"
+arms = ["positive"]
+repeat = 3

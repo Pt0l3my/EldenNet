@@ -115,11 +115,20 @@ std::string icons_path(std::uint8_t place, bool bytes) {
   return out + (bytes ? "00_solo.tpfbdt" : "00_solo.tpfbhd");
 }
 
-std::string character_images_path(std::uint16_t number, std::uint8_t place) {
-  constexpr std::string_view kEndings[kPackPlaces] = {"_h", "_l", ""};
+namespace {
+std::string character(std::uint16_t number) {
   std::string out = "/chr/c";
   two(out, static_cast<std::uint8_t>(number / 100 % 100));
   two(out, static_cast<std::uint8_t>(number % 100));
+  return out;
+}
+}  // namespace
+
+std::string character_model_path(std::uint16_t number) { return character(number) + ".chrbnd.dcx"; }
+
+std::string character_images_path(std::uint16_t number, std::uint8_t place) {
+  constexpr std::string_view kEndings[kPackPlaces] = {"_h", "_l", ""};
+  std::string out = character(number);
   out += kEndings[place % kPackPlaces];
   return out + ".texbnd.dcx";
 }
@@ -133,6 +142,31 @@ std::optional<std::uint32_t> icon_number(std::string_view file) noexcept {
   for (const char c : number) out = out * 10 + static_cast<std::uint32_t>(c - '0');
   return out;
 }
+
+namespace {
+constexpr std::string_view kVoices[kVoiceFolders] = {"/enus/", "/sd/enus/", "/", "/sd/"};
+
+std::string digits_of(std::uint32_t n, std::size_t least) {
+  const std::string own = std::to_string(n);
+  return std::string(own.size() < least ? least - own.size() : 0, '0') + own;
+}
+}  // namespace
+
+std::string voice_bank_path(std::uint16_t number, std::uint8_t folder) {
+  std::string out(kVoices[folder % kVoiceFolders]);
+  out += number == kMainVoiceBank ? "vcmain" : "vc" + digits_of(number, 3);
+  return out + ".bnk";
+}
+
+std::string recording_path(std::uint32_t number, std::uint8_t place) {
+  const std::string own = std::to_string(number);
+  std::string out(kVoices[place % kVoiceFolders]);
+  out += "wem/";
+  if (place < kVoiceFolders) out += own.substr(0, 2) + "/";
+  return out + own + ".wem";
+}
+
+std::string voice_event_name(std::uint32_t voice) { return "Play_v" + digits_of(voice, 9); }
 
 std::string text_path(std::string_view language, TextBinder binder, TextLayer layer) {
   std::string out = "/msg/";

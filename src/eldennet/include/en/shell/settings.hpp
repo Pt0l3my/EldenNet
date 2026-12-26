@@ -1,8 +1,8 @@
 #pragma once
 // The settings EldenNet's first in-game build reads (ARCH §11.5, as far as v0.1 goes): settings.toml in
-// %APPDATA%\EldenNet\config, read once on T1 in the Settings state (ARCH §3.2). Strict: a key no schema defines, a value of the wrong
-// type or out of its range refuses the whole file, and the defaults are used, with the problems for the log (never a
-// value of the file). `features` and `range` (ARCH §11.5's keys and bounds, en-core's behaviour.hpp) are read since the
+// %APPDATA%\EldenNet\config, read once on T1 in the Settings state (ARCH §3.2). Strict: a key no schema defines, a value
+// of the wrong type or out of its range refuses the whole file, and the defaults are used, with the problems for the log
+// (never a value of the file). `features` and `range` (ARCH §11.5's keys and bounds, en-core's behaviour.hpp) are read since the
 // first conversation's polish and handed to the core (WHY§476), and since v0.4 `pacing`, `reactions`, `autonomy`,
 // `pools`, `knowledge`, `safety` and `allow."<kind|type|slot>"` too, each within the core's bounds; the tables ARCH
 // §11.5 defines for later increments (ui, budget, hotkeys, augur) are accepted as tables and not read yet. Two tables
@@ -26,6 +26,8 @@ enum class CopyMode : std::uint8_t { Seh, Rpm };
 // them and calls nothing. (R1, the round with one call into the game, was retired 2026-11-22, O106: its word and its
 // keys are refused like any unknown one.)
 enum class ProbeRound : std::uint8_t { None, Read };
+// Where the probe's internal errors come up: a part of the core (en-core's Part, in its order), or the core whole.
+enum class ProbeThrow : std::uint8_t { None, Conversation, Remarks, Memories, Lines, Core };
 
 [[nodiscard]] const char* to_string(LogLevel l) noexcept;
 [[nodiscard]] const char* to_string(CopyMode c) noexcept;
@@ -39,6 +41,15 @@ struct ProbeSettings {
   proto::Group fault_group = proto::Group::Camera;
   std::uint32_t fault_every = 0;
   std::uint32_t fault_after_s = 2;
+  // A reader that stops, for the gate and the pages: from `quiet_from_s` seconds after the first world snapshot, no
+  // snapshot is built for `quiet_s` seconds. 0: off.
+  std::uint32_t quiet_from_s = 0;
+  std::uint32_t quiet_s = 0;
+  // Internal errors, for what contains them (ARCH R8): `throw_times` of them in `throw_in`, a second apart, from
+  // `throw_after_s` seconds after the first conversation opened.
+  ProbeThrow throw_in = ProbeThrow::None;
+  std::uint32_t throw_after_s = 0;
+  std::uint32_t throw_times = 1;
 };
 
 // The chat box's settings (proposal 0012 §3.6; PAGES §4.5's chat.*), settings.toml's `[chat]`, as en-overlay's
@@ -49,6 +60,7 @@ struct ChatBoxSettings {
   std::uint8_t text_size = 1;  // chat.text_size: 0 small, 1 medium, 2 large
   std::uint32_t opacity = 80;  // chat.opacity: per cent, the ground's
   bool times = true;           // chat.times: each line's time
+  bool stay = false;           // chat.stay: open after a line is sent
   // Where the player left the box (proposal 0012 §3.9): its centre's fractions of the screen, used on a free axis, and
   // the edge or centre line it is attached to on each axis (kChatAttachX's and kChatAttachY's indices, BoxStyle's
   // AttachX and AttachY). Kept, not shown on the page; Reset place and size puts them back.
@@ -67,6 +79,34 @@ inline constexpr std::array<std::string_view, 4> kChatAttachX = {"free", "left",
 inline constexpr std::array<std::string_view, 3> kChatAttachY = {"free", "top", "bottom"};
 inline constexpr core::Bounds kChatFraction{0.0f, 1.0f};
 
+// Floating Text's settings (O257; Settings › Interface), settings.toml's `[floating]`, as en-overlay's floating::Style
+// takes them; whether it is on is `features.labels`, the core's (it tells the surfaces whose head a page is for). Their
+// bounds are en-overlay's (the DLL checks that they agree).
+struct FloatingSettings {
+  std::uint32_t size = 100;  // floating.size: per cent
+  float height = 0.0f;       // floating.height: metres above or below the usual place
+  bool name = false;         // floating.name: the speaker's name over what they say
+
+  friend bool operator==(const FloatingSettings&, const FloatingSettings&) = default;
+};
+inline constexpr core::WholeBounds kFloatingSize{75, 200};
+inline constexpr core::Bounds kFloatingHeight{-1.0f, 2.0f};
+
+// The spoken voices (O260; Voice › Text-to-speech), settings.toml's `[voice]`: the player's own speech server. Its address
+// is theirs, for no log. The address is what turns voices on: without one nothing is sent and nothing sounds, and whoever
+// gives one wants to hear them (the owner's test of prealpha.11: address, recording and try right, the switch overlooked).
+struct VoiceSettings {
+  bool on = true;             // voice.on
+  std::string server;         // voice.server: as typed; en-voice's check_server says whether it can be used
+  std::uint32_t volume = 80;  // voice.volume: per cent
+  std::string everyone;       // voice.everyone: the server's voice, by its name, for those without a recording
+  std::string model;          // voice.model: the server's model, "" for the first it names
+
+  friend bool operator==(const VoiceSettings&, const VoiceSettings&) = default;
+};
+inline constexpr core::WholeBounds kVoiceVolume{0, 100};
+inline constexpr std::size_t kVoiceTextMax = 200;  // bytes, as a page's typed value
+
 struct Settings {
   bool enabled = true;            // false: Off (T1 exits at once)
   bool record_sessions = false;   // debug.record_sessions: the recorder (ARCH §7.5)
@@ -76,6 +116,8 @@ struct Settings {
   CopyMode copy = CopyMode::Seh;  // gal.copy
   std::uint32_t journey_pictures = 300;  // journey.pictures: kept per journey (en-overlay's pictures.hpp, WHY§1129)
   ChatBoxSettings chat;           // chat.*: the chat box's width, rows, text size, ground and times
+  FloatingSettings floating;      // floating.*: Floating Text's size, height and names
+  VoiceSettings voice;            // voice.*: the spoken voices' switch, server, volume and fallbacks
   bool book_whole = false;        // encyclopedia.whole: the whole book shows (encyclopedia.hpp), by its page's switch
   bool setup_done = false;        // setup.done: First light was finished (setup.hpp); a mark, on no page
   core::Behaviour behaviour;      // features, range, pacing, reactions, autonomy, pools and allow, for set_behaviour
@@ -99,8 +141,13 @@ struct LoadedSettings {
 
 inline constexpr std::size_t kMaxSettingsBytes = 64u << 10;
 
-// The file's text; `probe_build` says whether the `probe` table is allowed (EN_PROBE).
-[[nodiscard]] LoadedSettings parse_settings(std::string_view text, bool probe_build);
+// The file's text; `probe_build` says whether the `probe` table is allowed (EN_PROBE), and `game_talk` what stands for
+// debug.game_talk where the file doesn't say, or is refused: a test build's own (EN_GAME_TALK), and Off in a release.
+[[nodiscard]] LoadedSettings parse_settings(std::string_view text, bool probe_build,
+                                            core::TakenWay game_talk = core::TakenWay::Off);
+// EN_GAME_TALK's word; Off for any other.
+[[nodiscard]] core::TakenWay game_talk_of(std::string_view word) noexcept;
+[[nodiscard]] std::string_view word_of(core::TakenWay way) noexcept;
 
 // One setting changed from EldenNet's pages (its space's one command path, en-overlay's space.hpp), to be written to
 // settings.toml: a key of a table, `debug.log_level`, and its new value, a boolean, a word or a number.
@@ -115,6 +162,9 @@ struct SettingsEdit {
 
   friend bool operator==(const SettingsEdit&, const SettingsEdit&) = default;
 };
+
+// One of the voices' settings changed: `v` with it applied, or false for a key or a value outside its bounds.
+[[nodiscard]] bool voice_edit(VoiceSettings& v, const SettingsEdit& e);
 
 // The Combat lines card's setting (PAGES §4.5, §4.6.2): the bark pools' batches per session, a behaviour key.
 inline constexpr std::string_view kPoolJobsKey = "pools.max_jobs_per_session";

@@ -31,6 +31,9 @@ using proto::Unexpected;
 // The pragmas and application id of one kind of file (MEM §8.5's table): a playthrough, or the bark pools.
 enum class FileKind : std::uint8_t { Playthrough, Pools };
 
+// What a file may grow to (ARCH §10.2): a write past it answers Full, as on a full disk, and leaves the file as it was.
+inline constexpr std::int64_t kMaxFileBytes = std::int64_t{512} << 20;
+
 class Db {
  public:
   Db() = default;

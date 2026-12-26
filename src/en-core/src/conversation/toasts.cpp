@@ -8,7 +8,7 @@ namespace en::core {
 namespace {
 
 bool limited(ToastClass c) noexcept {
-  return c != ToastClass::Status && c != ToastClass::Danger && c != ToastClass::Input;
+  return c != ToastClass::Status && c != ToastClass::Danger && c != ToastClass::Input && c != ToastClass::Off;
 }
 
 int rank(proto::ToastLevel l) noexcept {
@@ -24,7 +24,7 @@ int rank(proto::ToastLevel l) noexcept {
 
 bool Toasts::post(ToastClass cls, proto::ToastLevel level, std::string text, Mono now, Mono hold_ms) {
   const auto c = static_cast<std::size_t>(cls);
-  if (limited(cls) && posted_[c] && now - last_[c] < kRateMs) return false;
+  if (limited(cls) && posted_[c] && now < last_[c] + kRateMs) return false;
   const auto same = [&](const Entry& e) { return e.toast.text == text; };
   if (std::any_of(up_.begin(), up_.end(), same) || std::any_of(queue_.begin(), queue_.end(), same)) return false;
   if (text.size() > proto::kToastMaxBytes) {

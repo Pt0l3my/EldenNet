@@ -1,0 +1,28 @@
+# Two whom the game puts where nobody of ours stood (WHY 1815): the half-wolf outside the old gaol once its prisoner has
+# fallen, and the tailor outside the great library once he has gone there alone. Their rows were theirs only at other
+# stages, so they stood there mute. Each now speaks first, by the stage that stands there. Our own positions and times.
+route where-their-road-puts-them
+mode core
+model echo
+seeds 1
+step 250
+end 200000
+check s3.observer
+flags on
+play_time 7200000
+
+at 0       spawn player hp=1000/1000 pos=0,0,60
+at 0       place 61000 area=61000
+at 0       set_flag blaidd.darriwil on
+at 0       spawn wolf param=20109110 team=26 pos=0,0,0 hp=100/100
+at 20000   move player to=0,0,4
+at 80000   move player to=0,0,60
+at 81000   despawn wolf
+at 90000   place 62000 map=m14_00
+at 90000   set_flag boc.attendant on
+at 90000   set_flag boc.at_queens_door on
+at 90000   spawn tailor param=41109024 team=26 pos=0,0,0 hp=100/100
+at 110000  move player to=0,0,4
+
+expect line trigger=greet_player speaker=wolf within 20000..60000
+expect line trigger=greet_player speaker=tailor within 110000..160000

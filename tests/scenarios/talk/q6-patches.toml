@@ -142,7 +142,7 @@ failures = 0
 regenerations = 0
 deflections = 0
 prompt_lacks = ["whose house he later joins, and what it does", "how he treats the Tarnished when next they meet"]
-prompt_has = ["to carry a keepsake to the lady of the manor for you"]
+prompt_has = ["to take a pair of dancer's castanets to Tanith"]
 
 [[step]]
 do = "esc"

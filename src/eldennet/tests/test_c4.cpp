@@ -20,6 +20,7 @@ proto::LlmRequest chat_on(std::string_view slot) {
 TEST_CASE("c4: bark_live and bark_pool requests are refused while dormant or gated, and counted") {
   CHECK(bark_slot(proto::kBarkLive));
   CHECK(bark_slot(proto::kBarkPool));
+  CHECK(bark_slot(proto::kBarkFight));
   CHECK_FALSE(bark_slot(proto::kDialogue));
   CHECK_FALSE(bark_slot(""));
   BarkRequests c4;

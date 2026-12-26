@@ -11,5 +11,7 @@ reached = ["limgrave", "stormhill", "stormveil", "liurnia", "roundtable"]    # t
 "boss.margit" = true
 "story.hub_open" = true
 "boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
 "runes.ge1" = true
 "melina.accord" = true

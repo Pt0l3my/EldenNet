@@ -86,3 +86,14 @@ when    = ["during('at_the_hold') && runes >= 1"]
 spoiler = 1
 lexicon = ["Great", "Rune", "Fingers", "Elden", "Lord", "Golden", "Order"]
 text    = "This Tarnished bears a Great Rune, so the Fingers receive them. As you read the Fingers, this Tarnished should win a second one, and so become Elden Lord and set the Golden Order right."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+lexicon   = ["Fingers"]
+text      = "You are very old. Asked how old, or who your people were, you say that it counts for little, and speak of the Fingers instead."

@@ -6,15 +6,35 @@
 #include <system_error>
 
 #include "en/launcher/graceui_install.hpp"
+#include "en/launcher/place.hpp"
 #include "en/launcher/steam.hpp"
 
 namespace en::launcher::win {
+
+namespace {
+
+// The game in this very folder: from the one above it, too, resolve_game_path finds it, in its folder Game.
+std::optional<fs::path> game_in(const fs::path& folder, const GameSpec& game) {
+  auto exe = resolve_game_path(folder, game);
+  std::error_code ec;
+  if (exe && !fs::equivalent(exe->parent_path(), folder, ec)) exe.reset();
+  return exe;
+}
+
+// The game EldenNet lies with: beside the program, or beside the folder it lies in (the dashboard's program).
+std::optional<fs::path> game_beside(const Paths& p, const GameSpec& game) {
+  if (auto exe = game_in(p.exe_dir, game)) return exe;
+  return p.home == p.exe_dir ? game_in(p.exe_dir.parent_path(), game) : std::nullopt;
+}
+
+}  // namespace
 
 std::optional<Paths> find_paths(const std::optional<std::string>& appdata_option) {
   Paths p;
   wchar_t self[MAX_PATH] = {};
   GetModuleFileNameW(nullptr, self, MAX_PATH);
   p.exe_dir = fs::path(self).parent_path();
+  p.home = home_of(p.exe_dir);
   const auto appdata =
       appdata_option ? std::optional<fs::path>(fs::absolute(path_from_utf8(*appdata_option))) : appdata_folder();
   if (!appdata) return std::nullopt;
@@ -26,8 +46,22 @@ std::optional<Paths> find_paths(const std::optional<std::string>& appdata_option
   p.spikes = p.en / L"spikes";
   p.backups = p.en / L"save-backups";
   p.saves = p.appdata / L"EldenRing";
-  p.gal = p.exe_dir / L"gal";
+  p.gal = p.home / L"gal";
   return p;
+}
+
+bool in_its_place(const Paths& p, const GameSpec& game) {
+  if (game_beside(p, game)) return true;
+  // Too high, or beside the game's folder: that one is named; else the one Steam has.
+  auto exe = resolve_game_path(p.exe_dir, game);
+  if (!exe) exe = resolve_game_path(p.exe_dir.parent_path(), game);
+  if (const auto steam = steam_folder(); !exe && steam) exe = find_in_steam(*steam, game).exe;
+  std::optional<std::string> folder;
+  if (exe) folder = path_to_utf8(exe->parent_path());
+  const bool one_up = game_in(p.exe_dir.parent_path(), game).has_value();
+  say("place game=0 one_up=%d", one_up ? 1 : 0);
+  tell_error(ErrorCode::E15, error_text(ErrorCode::E15, one_up ? one_up_text() : wrong_place_text(folder)));
+  return false;
 }
 
 void write_text(const fs::path& file, const std::string& text) {
@@ -73,6 +107,11 @@ Found find_game(const GameAsk& ask, const Paths& p, LauncherConfig& cfg, const G
         save_config(p, cfg);
       }
     }
+    return f;
+  }
+  if (auto exe = game_beside(p, game)) {
+    f.how = "beside";
+    f.exe = std::move(exe);
     return f;
   }
   if (cfg.game) {

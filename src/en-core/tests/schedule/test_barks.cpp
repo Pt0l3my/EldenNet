@@ -2,6 +2,7 @@
 // to BarkShown and its K NpcSaid; the draw-time deadline and the core's own grace; the input epoch; the quiet after a
 // conversation; pool-only triggers silent; serving's ring, speaker sets and the squad's last line; the death gloat;
 // a card's own live line (live_lines.hpp; NPC §9.9): its call and prompt, its gates, silence and refusals, who answers;
+// a fighter's line as the fight goes (fight_lines.hpp; O262): one call a moment, a written line where none comes;
 // and NPC §9.11's busy fight line for line, both cases, with its checks set in the test (a world Augur cannot stage
 // before S7: NPC pairs and a persona ally). Every character is invented; the lines are the shipped cards' seeds.
 #include <doctest.h>
@@ -17,6 +18,7 @@
 #include "en/augur/words.hpp"
 #include "en/core/barks.hpp"
 #include "en/core/core.hpp"  // builtin_content
+#include "en/core/fight_lines.hpp"
 #include "en/core/pool_path.hpp"
 #include "en/core/speech_sanitizer.hpp"
 
@@ -996,4 +998,151 @@ TEST_CASE("barks: a card's live line that fails, is silence or breaks the rules 
   f.reply("The wind has teeth up here.");
   CHECK(f.views.empty());
   CHECK(f.let_go() == std::vector<std::string>{"gate:fight"});
+}
+
+namespace {
+
+// Two soldiers of one camp fighting the Tarnished, with calls let go for their lines (O262).
+struct Skirmish : Quiet {
+  Skirmish() {
+    live.fight = true;
+    checks.s7_npc_last_hit_by = ci();
+    for (BarkActor& a : actors) a.engaged = true;
+  }
+  // The Tarnished's heavy blow on one of them, a tenth of a second on.
+  void blow(std::uint64_t h) {
+    now += 100;
+    step({event(augur::Struck{augur::ActorRef::player(), who(h).ref, true, false, 1, 0.35f, 0})});
+  }
+  const proto::ChatRequest& chat() const { return std::get<proto::ChatRequest>(asked.back().body); }
+  std::vector<std::string> shown_texts() const {
+    std::vector<std::string> out;
+    for (const augur::Event& e : said) out.push_back(*std::get<augur::NpcSaid>(e.kind).text);
+    return out;
+  }
+};
+
+}  // namespace
+
+TEST_CASE("barks: a fighter's line as the fight goes (O262): one call for one moment, on Combat's slot, shown at once") {
+  Skirmish f;
+  f.run_to(3000);
+  CHECK(f.asked.empty());  // nothing is asked for while nothing happens
+  f.blow(Camp::A);
+  REQUIRE(f.asked.size() == 1);
+  CHECK(f.asked[0].id >= kFightRequests);
+  CHECK(f.asked[0].id < kMemoryRequests);
+  CHECK(f.chat().slot == proto::kBarkFight);
+  CHECK(f.chat().purpose == proto::Purpose::OwnInitiative);
+  CHECK(f.views.empty());
+  REQUIRE(f.admitted().size() == 1);
+  CHECK(f.admitted()[0]->live);
+  CHECK_FALSE(f.admitted()[0]->seed);
+  const std::string task = f.prompt(proto::Role::User);
+  CHECK(f.prompt(proto::Role::System).find(f.soldier().what_they_are) != std::string::npos);
+  CHECK(task.find("a heavy blow from the Tarnished has just landed on the speaker") != std::string::npos);
+  CHECK(task.find("Write the one line the speaker gives now") != std::string::npos);
+  CHECK(task.find("JSON") == std::string::npos);
+  CHECK(task.find("{{") == std::string::npos);
+  CHECK(task.find("{%") == std::string::npos);
+  // One at a time: another's moment while the call runs waits for the pacing as ever and asks for nothing.
+  f.blow(Camp::B);
+  CHECK(f.asked.size() == 1);
+  f.reply("\"My arm is numb with it!\"");
+  REQUIRE(f.views.size() == 1);
+  CHECK(f.views[0].text == "My arm is numb with it!");
+  CHECK(f.views[0].speaker.raw == Camp::A);
+  CHECK(f.views[0].id == f.admitted()[0]->id);
+  f.now += 100;
+  f.step();
+  CHECK(f.shown() == 1);
+  CHECK(f.shown_texts() == std::vector<std::string>{"My arm is numb with it!"});
+  // The next one's prompt says what was said in this fight.
+  f.run_to(f.now + 20000);
+  f.blow(Camp::B);
+  REQUIRE(f.asked.size() == 2);
+  CHECK(f.prompt(proto::Role::User).find("My arm is numb with it!") != std::string::npos);
+}
+
+TEST_CASE("barks: no line in a second and a half, a failure or a refused line: one of the fighter's written lines") {
+  const auto ends = [](auto how) {
+    Skirmish f;
+    f.blow(Camp::A);
+    REQUIRE(f.asked.size() == 1);
+    how(f);
+    REQUIRE(f.views.size() == 1);
+    CHECK(f.seed_of("struck_hard", f.views[0].text));
+    CHECK(f.views[0].id == f.admitted()[0]->id);
+    CHECK(f.admitted().size() == 1);  // the moment's one place in the pacing
+    f.now += 100;
+    f.step();
+    CHECK(f.said.size() == 1);
+    CHECK(f.let_go().empty());
+    return f.cancelled.size();
+  };
+  CHECK(ends([](Skirmish& f) { f.reply("", proto::ErrorClass::Server); }) == 0);
+  CHECK(ends([](Skirmish& f) { f.reply(""); }) == 0);
+  CHECK(ends([](Skirmish& f) { f.reply("As an AI I cannot say that."); }) == 0);
+  CHECK(ends([](Skirmish& f) { f.reply("Galen Ashmark, stand still!"); }) == 0);
+  CHECK(ends([](Skirmish& f) { f.run_to(f.now + kFightWaitMs); }) == 1);
+  // A moment with no written lines is let go instead.
+  Skirmish f;
+  augur::Disengaged left{f.who(Camp::A).ref, augur::ActorRef::player(), true, augur::DisengageWhy::Distance};
+  f.now += 100;
+  f.step({f.event(left)});
+  REQUIRE(f.asked.size() == 1);
+  CHECK(f.prompt(proto::Role::User).find("has just broken off and run") != std::string::npos);
+  f.reply("", proto::ErrorClass::Server);
+  CHECK(f.views.empty());
+  CHECK(f.let_go() == std::vector<std::string>{"failed"});
+}
+
+TEST_CASE("barks: a fighter's call is let go with its moment: a conversation, a new epoch, the speaker's death") {
+  const auto cut = [](auto change) {
+    Skirmish f;
+    f.blow(Camp::A);
+    REQUIRE(f.asked.size() == 1);
+    change(f);
+    f.now += 100;
+    f.step();
+    CHECK(f.cancelled == std::vector<proto::RequestId>{f.asked[0].id});
+    f.reply("Too late now.");
+    CHECK(f.views.empty());
+    CHECK(f.said.empty());
+    CHECK(f.let_go().size() == 1);
+  };
+  cut([](Skirmish& f) { f.conversation_open = true; });
+  cut([](Skirmish& f) { ++f.epoch; });
+  cut([](Skirmish& f) { f.who(Camp::A).dead = true; });
+}
+
+TEST_CASE("barks: New lines in a fight off: the written lines at once, and a moment without any says nothing") {
+  Skirmish f;
+  f.live.fight = false;
+  f.blow(Camp::A);
+  CHECK(f.asked.empty());
+  REQUIRE(f.views.size() == 1);
+  CHECK(f.seed_of("struck_hard", f.views[0].text));
+  Skirmish g;
+  g.live.fight = false;
+  augur::Disengaged left{g.who(Camp::A).ref, augur::ActorRef::player(), true, augur::DisengageWhy::Distance};
+  g.now += 100;
+  g.step({g.event(left)});
+  CHECK(g.admitted().empty());
+}
+
+TEST_CASE("fight lines: the shapes differ, questions stay rare, and a call to their own needs one near") {
+  std::array<int, 5> alone{};
+  std::array<int, 5> among{};
+  constexpr int kMany = 4000;
+  for (int i = 0; i < kMany; ++i) {
+    LineRng rng = line_rng(augur::EventId{static_cast<std::uint64_t>(i + 1), 0}, 0x101, 0, 7);
+    LineRng rng2 = rng;
+    ++alone[static_cast<std::size_t>(fight_shape(Reaction::Engaged, 0, rng))];
+    ++among[static_cast<std::size_t>(fight_shape(Reaction::Engaged, 2, rng2))];
+  }
+  CHECK(alone[static_cast<std::size_t>(FightShape::Call)] == 0);
+  CHECK(among[static_cast<std::size_t>(FightShape::Call)] > kMany / 10);
+  CHECK(among[static_cast<std::size_t>(FightShape::Ask)] < kMany / 5);
+  CHECK(among[static_cast<std::size_t>(FightShape::Cry)] > kMany / 20);
 }

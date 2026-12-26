@@ -8,6 +8,7 @@ void ApproachWatch::hear(const BarkWorld& w) {
   const Mono now = w.now.mono;
   std::erase_if(calls_, [&](const auto& c) { return !c.second.speaking && now >= c.second.ended + kGameAgainMs; });
   // Between two lines of one talk the record names nobody: the talk goes on until it is over, or another speaks.
+  // (In any order: none looks at another's.)
   for (auto& [who, c] : calls_) {
     if (c.speaking && (!w.native_talk || (w.native_speaker && w.native_speaker->raw != who))) {
       c.speaking = false;

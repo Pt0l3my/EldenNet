@@ -75,6 +75,7 @@ std::optional<std::string> check_behaviour(const Behaviour& b) {
     }
   }
   if (whole_out(b.autonomy.period_s, Autonomy::kPeriod)) return std::string("autonomy.period_s");
+  if (whole_out(b.autonomy.with_you_s, Autonomy::kWithYou)) return std::string("autonomy.with_you_s");
   if (whole_out(b.pools.max_jobs_per_session, Pools::kMaxJobs)) return std::string("pools.max_jobs_per_session");
   if (whole_out(b.knowledge.lines, KnowledgeLimits::kLines)) return std::string("knowledge.lines");
   for (const auto& [key, set] : b.allow) {

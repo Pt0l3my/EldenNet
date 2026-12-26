@@ -1,0 +1,54 @@
+# Boggart's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his
+# track (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §15), in our own words. The lore he holds is
+# derived from his persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P23-the-fifteenth-batch.
+schema = 1
+npc    = "boggart"
+drafted = "assisted"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P23-the-fifteenth-batch.
+# Then B64-the-middle-of-the-game, after B33-what-they-offer-to-tell.
+review  = "B64-the-middle-of-the-game"
+
+# ---- Block 3, his own road (tracks.md §15): each opened by a stage of his persona's track ----
+
+# The mask he is met in (P47): whoever sees it asks, and without a reason a model makes one up.
+[[segment]]
+id      = "iron_mask"
+block   = "self"
+when    = ["since('in_the_shack')"]
+spoiler = 0
+text    = "The iron mask you wear is the kind they put on prisoners. You keep it on because it frightens people."
+
+# The prawn seller (level 1): the selling is this stage's, not the first meeting's (P21).
+[[segment]]
+id      = "prawn_seller"
+block   = "self"
+when    = ["during('prawn_seller')"]
+spoiler = 1
+text    = "The business of the necklace is settled, and you sell boiled shellfish from your shack to anyone who pays."
+
+# The moat (level 2; rule 5): only the warning he gives, never what comes for him.
+[[segment]]
+id      = "at_moat"
+block   = "self"
+when    = ["during('at_moat')"]
+spoiler = 2
+lexicon = ["Dung", "Eater"]
+text    = "You have set up in the capital's outer moat, and trade there. You warn this Tarnished to keep well away from the Dung Eater, whom you knew in gaol: he kills people and fouls their bodies, so that their souls stay cursed. He did it to a friend of yours while you stood by, too frightened to move."
+
+# What the player comes to him for; the game has him own to it, unashamed (B64).
+[[segment]]
+id      = "necklace"
+block   = "self"
+when    = ["during('in_the_shack')"]
+spoiler = 0
+text    = "The necklace the girl out on the lake has lost is with you: you stole it, and you are not sorry. You will sell it back for a good price in runes, with a warning thrown in: there is something amiss with that girl."
+
+# V42: what they keep to themselves.
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+text      = "Asked where you come from, or what kin you have, you say that it is no concern of theirs, and ask why they want to know."

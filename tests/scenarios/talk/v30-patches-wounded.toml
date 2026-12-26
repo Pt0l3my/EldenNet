@@ -38,7 +38,7 @@ ms = 20000
 # The stage meant: words that both arms hold.
 [[step]]
 do = "expect"
-prompt_has = ["the plateau, sorry for yourself and in no state to rob", "Tarnished to carry a keepsake to the lady of the manor"]
+prompt_has = ["the plateau, sorry for yourself and in no state to rob", "take a pair of dancer's castanets to Tanith"]
 
 [[step]]
 do = "say"

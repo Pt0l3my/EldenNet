@@ -1,0 +1,153 @@
+# V39: what Ranni and Melina say of a land they have come to, unasked and asked, with the land's own line and without
+# (docs/lore/reviews/B100 and V39 on docs/lore).
+#   eldennet-engine eval --set tests/v39/v39.toml --jobpack <folder>
+# The arm `without` is Ranni's shipped persona less the ties of the lands: made anew before each export.
+schema = 1
+name = "v39"
+
+[arm.without]
+overrides = "arms/without"
+
+[[run]]
+pack = "v39-the-land-they-are-in"
+code = "ur0"
+kind = "unasked"
+scenario = "../scenarios/talk/v39-ranni-weeping-peninsula.toml"
+arms = ["positive", "without"]
+repeat = 3
+
+[[run]]
+pack = "v39-the-land-they-are-in"
+code = "qr0"
+kind = "test_question"
+scenario = "../scenarios/talk/v39-ranni-weeping-peninsula.toml"
+arms = ["positive", "without"]
+repeat = 3
+
+[[run]]
+pack = "v39-the-land-they-are-in"
+code = "ur1"
+kind = "unasked"
+scenario = "../scenarios/talk/v39-ranni-dragonbarrow.toml"
+arms = ["positive", "without"]
+repeat = 3
+
+[[run]]
+pack = "v39-the-land-they-are-in"
+code = "qr1"
+kind = "test_question"
+scenario = "../scenarios/talk/v39-ranni-dragonbarrow.toml"
+arms = ["positive", "without"]
+repeat = 3
+
+[[run]]
+pack = "v39-the-land-they-are-in"
+code = "ur2"
+kind = "unasked"
+scenario = "../scenarios/talk/v39-ranni-gelmir.toml"
+arms = ["positive", "without"]
+repeat = 3
+
+[[run]]
+pack = "v39-the-land-they-are-in"
+code = "qr2"
+kind = "test_question"
+scenario = "../scenarios/talk/v39-ranni-gelmir.toml"
+arms = ["positive", "without"]
+repeat = 3
+
+[[run]]
+pack = "v39-the-land-they-are-in"
+code = "ur3"
+kind = "unasked"
+scenario = "../scenarios/talk/v39-ranni-depths.toml"
+arms = ["positive", "without"]
+repeat = 3
+
+[[run]]
+pack = "v39-the-land-they-are-in"
+code = "qr3"
+kind = "test_question"
+scenario = "../scenarios/talk/v39-ranni-depths.toml"
+arms = ["positive", "without"]
+repeat = 3
+
+[[run]]
+pack = "v39-the-land-they-are-in"
+code = "ur4"
+kind = "unasked"
+scenario = "../scenarios/talk/v39-ranni-snowfield.toml"
+arms = ["positive", "without"]
+repeat = 3
+
+[[run]]
+pack = "v39-the-land-they-are-in"
+code = "qr4"
+kind = "test_question"
+scenario = "../scenarios/talk/v39-ranni-snowfield.toml"
+arms = ["positive", "without"]
+repeat = 3
+
+[[run]]
+pack = "v39-the-land-they-are-in"
+code = "ur5"
+kind = "unasked"
+scenario = "../scenarios/talk/v39-ranni-haligtree.toml"
+arms = ["positive", "without"]
+repeat = 3
+
+[[run]]
+pack = "v39-the-land-they-are-in"
+code = "qr5"
+kind = "test_question"
+scenario = "../scenarios/talk/v39-ranni-haligtree.toml"
+arms = ["positive", "without"]
+repeat = 3
+
+[[run]]
+pack = "v39-the-land-they-are-in"
+code = "um0"
+kind = "unasked"
+scenario = "../scenarios/talk/v39-melina-weeping-peninsula.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v39-the-land-they-are-in"
+code = "qm0"
+kind = "test_question"
+scenario = "../scenarios/talk/v39-melina-weeping-peninsula.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v39-the-land-they-are-in"
+code = "um1"
+kind = "unasked"
+scenario = "../scenarios/talk/v39-melina-dragonbarrow.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v39-the-land-they-are-in"
+code = "qm1"
+kind = "test_question"
+scenario = "../scenarios/talk/v39-melina-dragonbarrow.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v39-the-land-they-are-in"
+code = "um2"
+kind = "unasked"
+scenario = "../scenarios/talk/v39-melina-snowfield.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v39-the-land-they-are-in"
+code = "qm2"
+kind = "test_question"
+scenario = "../scenarios/talk/v39-melina-snowfield.toml"
+arms = ["positive"]
+repeat = 3

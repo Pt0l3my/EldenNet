@@ -1,0 +1,53 @@
+# The mock model of the v41-*.toml scenarios: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "That is a long story."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Ask me another time."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "There is little to tell."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Why do you want to know?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I have not thought of it lately."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A fair question, that."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Some things are better left."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "We could speak of the weather."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It is a long day."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Let us leave it there."
+first_token_ms = 600
+chunk_ms = 40

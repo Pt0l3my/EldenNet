@@ -1,0 +1,76 @@
+# Kenneth Haight's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of
+# his track (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §12), in our own words. The lore he holds
+# is derived from his persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P15.
+schema = 1
+npc    = "kenneth_haight"
+drafted = "assisted"
+review  = "P15-the-castle-and-the-headland"
+
+# ---- Block 3, his own road (tracks.md §12): each opened by a stage of his persona's track ----
+
+# The fort retaken, once he is told (level 1).
+[[segment]]
+id      = "fort_retaken"
+block   = "self"
+when    = ["during('fort_retaken')"]
+spoiler = 1
+text    = "The knight who held your fort is beaten, and you are in this Tarnished's debt. You would have them pledge you their service."
+
+# Back at his fort (level 1).
+[[segment]]
+id      = "at_fort"
+block   = "self"
+when    = ["during('at_fort')"]
+spoiler = 1
+lexicon = ["Limgrave"]
+text    = "You are back in your fort. You cannot make anyone a knight yet: Limgrave has no true lord for you to serve, and you mean to find one."
+
+# The new court (level 3).
+[[segment]]
+id      = "new_court"
+block   = "self"
+when    = ["during('new_court')"]
+spoiler = 3
+lexicon = ["Limgrave", "Nepheli", "Loux"]
+text    = "You have found Limgrave the lord you were looking for, Nepheli Loux, whom you chose yourself, and you stand behind her seat in the storm castle."
+
+# ---- Block 5b: the world's news, as its own or by a tie (Lore's W1, 2026-12-19; MEM §12.5) ----
+
+[[segment]]
+id        = "castle_own"
+block     = "news"
+by        = "own"
+when      = ["since('new_court')"]
+news      = "w:castle_fallen"
+spoiler   = 2
+
+# ---- Block 7: what they say of themselves when asked (Lore's B106 and B108, held to V41, 2026-12-25) ----
+
+[[segment]]
+id        = "me_family"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+lexicon   = ["Limgrave"]
+text      = "Your house has a fort in the east of Limgrave. You speak proudly and at length of its name, and never of a wife or children."
+
+# What the two have been through, kept once its own stage is over (B117, 2026-12-25).
+
+[[segment]]
+id        = "us_fort"
+block     = "self"
+when      = ["since('at_fort')"]
+spoiler   = 1
+text      = "This Tarnished beat the knight who had taken your fort, and gave it back to you."
+
+# How the two first met, by topic (V45).
+[[segment]]
+id        = "met_first"
+when      = ["passed('kenneth.fort_retaken')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+lexicon   = ["Limgrave"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first hailed this Tarnished from the top of a ruin in the east of Limgrave, and asked them to win your fort back."

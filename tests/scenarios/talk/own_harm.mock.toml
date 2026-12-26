@@ -1,0 +1,17 @@
+# The scripted model for own_harm.toml (mockllm): our own replies, one per line of the Tarnished's.
+schema = 1
+
+[[reply]]
+text = "No, friend. Stay. Go now to someone who can sit with you tonight."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Do that, and do it now. The fire keeps."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I would rather live, wherever it is."
+first_token_ms = 700
+chunk_ms = 40

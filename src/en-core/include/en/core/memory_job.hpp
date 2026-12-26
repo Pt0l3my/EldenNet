@@ -119,8 +119,17 @@ struct InputCtx {
 // ---- The reply (commit 14; MEM §3.6, §3.7) ----
 
 // Why a reply failed: each is retried twice (MEM §3.7) with its reminder line.
-enum class JobFailure : std::uint8_t { None, Empty, Parse, Truncated, Summary, Provider };
-[[nodiscard]] const char* to_string(JobFailure f) noexcept;  // "empty", "parse", "truncated", "summary", "provider"
+enum class JobFailure : std::uint8_t {
+  None,
+  Empty,
+  Parse,
+  Truncated,
+  Summary,
+  Provider,
+  Name,  // the summary calls the Tarnished by a name they never gave as theirs (step 8), and holds little else
+};
+// "empty", "parse", "truncated", "summary", "provider", "name".
+[[nodiscard]] const char* to_string(JobFailure f) noexcept;
 // The reminder appended on the retry after a failure of that class (ours).
 [[nodiscard]] std::string_view retry_reminder(JobFailure f) noexcept;
 

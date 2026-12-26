@@ -37,6 +37,7 @@ std::vector<trial::Span> spans_of(const en::gal::job::JobFile& job) {
 
 Trials::Trials(const trial::Api& api, const en::gal::job::JobFile& job)
     : api_(api), spans_(spans_of(job)), director_(*this, *this, spans_) {
+  if (std::ranges::any_of(spans_, [](const trial::Span& s) { return s.what != trial::What::Look; })) sheet_ = 1;
   // The reader's thread allocates nothing: every list has its room before that thread sees it.
   for (auto* found : {&mine_, &shared_}) {
     found->spans.reserve(spans_.size() * en::gal::lodestar::TrialsFound::kSpanColumns);
@@ -50,6 +51,11 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
   ++looks_;
   gt_ = &gt;
   backend_ = &backend;
+  // The sheet's proof takes its time: it begins with the first look in the world, long before a step needs a row.
+  if (sheet_ == 1 && alone.player) {
+    const auto ready = backend.lines_ready(gt);
+    sheet_ = ready == ErBackend::LinesReady::Ready ? 2 : ready == ErBackend::LinesReady::Off ? 3 : 1;
+  }
   if (look.marks != marks_) {
     marks_ = look.marks;
     chosen_ = 0;
@@ -99,19 +105,24 @@ void Trials::look(const en::proto::GameThread& gt, ErBackend& backend, const ErB
 }
 
 bool Trials::row(std::uint32_t id, trial::RowPlace& out) noexcept {
-  (void)id;
-  (void)out;
-  return false;
+  if (backend_ == nullptr || gt_ == nullptr) return false;
+  const auto line = backend_->line_place(*gt_, id);
+  if (!line) return false;
+  const auto number = [](const ErBackend::LinePlace::Number& n) { return trial::RowPlace::Number{n.at, n.is}; };
+  out = {line->id, line->id_at, line->offset, line->offset_at, number(line->text), number(line->voice),
+         number(line->text_f), number(line->voice_f)};
+  return true;
 }
 
 bool Trials::last(trial::RowPlace& out) noexcept {
-  (void)out;
-  return false;
+  if (backend_ == nullptr || gt_ == nullptr || backend_->lines_ready(*gt_) != ErBackend::LinesReady::Ready) return false;
+  return row(backend_->last_line(), out);
 }
 
 void Trials::tell(en::gal::lodestar::TrialsFound& out) const {
   out.looks = looks_;
   out.stopped = api_.stopped() != 0;
+  out.sheet = sheet_;
   out.spans.clear();
   out.places.clear();
   const auto told = director_.told();

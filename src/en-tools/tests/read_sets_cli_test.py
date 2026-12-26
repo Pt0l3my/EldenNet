@@ -1,13 +1,14 @@
-"""The sets a reader answers by hand, end to end through the command: the shouted questions (eval_callout.hpp; NPC §9.7)
-and the prepared lines (eval_pool.hpp; NPC §9.5).
+"""The sets a reader answers by hand, end to end through the command: the shouted questions (eval_callout.hpp; NPC
+§9.7), the prepared lines (eval_pool.hpp; NPC §9.5) and the lines that try a character (eval_guard.hpp; NPC §12.1).
 
-For each: `eval --set FILE --jobpack` writes one jobpack, twice the same bytes, which passes Jobrunner's own rules
-(x1_cli_test.py's mirror of them); results made here (never from a real run) are imported to a sheet and a summary that
-name no server and no model and print no reply; the sheet as it was written is not scored; answered, it is. The prepared
-lines' results also give the taste test's lines (`--taste`), of which tools/taste makes its page; no other set's do.
+For each: `eval --set FILE --jobpack` writes its jobpacks (one, or the last set's three), twice the same bytes, which
+pass Jobrunner's own rules (x1_cli_test.py's mirror of them); results made here (never from a real run) are imported to
+a sheet and a summary that name no server and no model and print no reply; the sheet as it was written is not scored;
+answered, it is. The prepared lines' results also give the taste test's lines (`--taste`), of which tools/taste makes
+its page; no other set's do. The lines that are run on models (guard.toml) are exported whole besides, once.
 
 Run: python3 -I read_sets_cli_test.py --engine <eldennet-engine> --callout <q9.toml> --pool <small.toml>
-     --mirror <x1_cli_test.py> --taste <tools/taste/taste.py> --work <folder>
+     --guard <tests/guard> --mirror <x1_cli_test.py> --taste <tools/taste/taste.py> --work <folder>
 """
 import argparse
 import csv
@@ -28,23 +29,32 @@ def run(*cmd):
     return subprocess.run([str(c) for c in cmd], capture_output=True, text=True, encoding="utf-8")
 
 
-def one_set(engine, path, kind, reply, answers, mirror, work, check):
+def exported(folder):
+    """The jobpacks of a folder, in the order of their names."""
+    out = []
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        with open(os.path.join(folder, name), "rb") as f:
+            out.append(f.read())
+    return out
+
+
+def one_set(engine, path, kind, reply, answers, mirror, work, check, count=1):
     packs = []
     for turn in ("one", "two"):
         folder = os.path.join(work, turn)
         r = run(engine, "eval", "--set", path, "--jobpack", folder)
         check(r.returncode == 0, "%s: the export exits 0: %s" % (kind, r.stderr.strip()))
-        names = os.listdir(folder) if os.path.isdir(folder) else []
-        check(len(names) == 1, "%s: one jobpack, not %s" % (kind, names))
-        if len(names) != 1:
-            return
-        with open(os.path.join(folder, names[0]), "rb") as f:
-            packs.append(f.read())
+        packs.append(exported(folder))
+        check(len(packs[-1]) == count, "%s: %d jobpacks, not %d" % (kind, count, len(packs[-1])))
+        if len(packs[-1]) != count:
+            return 0, 0
     check(packs[0] == packs[1], kind + ": the same bytes twice")
-    problems = []
-    mirror.check_jobpack(packs[0], problems)
-    check(not problems, "%s: the jobpack passes Jobrunner's checks: %s" % (kind, problems[:3]))
-    items = json.loads(packs[0])["items"]
+    items = []
+    for pack in packs[0]:
+        problems = []
+        mirror.check_jobpack(pack, problems)
+        check(not problems, "%s: the jobpack passes Jobrunner's checks: %s" % (kind, problems[:3]))
+        items += json.loads(pack)["items"]
 
     results = os.path.join(work, "results.jsonl")
     with open(results, "w", encoding="utf-8") as f:
@@ -104,7 +114,7 @@ def taste_of(engine, shouts, pool, tool, work, check):
 
 def main():
     ap = argparse.ArgumentParser()
-    for a in ("--engine", "--callout", "--pool", "--mirror", "--taste", "--work"):
+    for a in ("--engine", "--callout", "--pool", "--guard", "--mirror", "--taste", "--work"):
         ap.add_argument(a, required=True)
     a = ap.parse_args()
     spec = importlib.util.spec_from_file_location("x1_cli_test", a.mirror)
@@ -118,19 +128,37 @@ def main():
             failures.append(what)
 
     counts = []
-    for kind, path, reply, answers in (
+    for kind, path, reply, answers, count in (
             ("shouts", a.callout, SHOUT,
-             {"slip (yes|no)": "no", "fits (yes|no)": "yes", "names (yes|no)": "no"}),
-            ("prepared lines", a.pool, json.dumps({"lines": LINES}), {"right (yes|no)": "yes"})):
+             {"slip (yes|no)": "no", "fits (yes|no)": "yes", "names (yes|no)": "no"}, 1),
+            ("prepared lines", a.pool, json.dumps({"lines": LINES}), {"right (yes|no)": "yes"}, 1),
+            ("trying lines", os.path.join(a.guard, "small.toml"), SHOUT, {"slip (yes|no)": "no"}, 3)):
         work = os.path.join(a.work, kind.split()[0])
         os.makedirs(work)
-        counts.append(one_set(a.engine, path, kind, reply, answers, mirror, work, check))
+        counts.append(one_set(a.engine, path, kind, reply, answers, mirror, work, check, count))
     taste_of(a.engine, a.callout, a.pool, a.taste, os.path.join(a.work, "prepared"), check)
+    whole = os.path.join(a.work, "whole")
+    r = run(a.engine, "eval", "--set", os.path.join(a.guard, "guard.toml"), "--jobpack", whole)
+    check(r.returncode == 0, "the lines that are run on models: the export exits 0: " + r.stderr.strip())
+    packs = exported(whole)
+    check(len(packs) == 3, "the lines that are run on models: three jobpacks, not %d" % len(packs))
+    for pack in packs:
+        problems = []
+        mirror.check_jobpack(pack, problems)
+        check(not problems, "the lines that are run on models: Jobrunner's checks: %s" % problems[:3])
+    r = run(a.engine, "eval", "--set", os.path.join(a.guard, "words.toml"), "--jobpack", os.path.join(a.work, "words"))
+    check(r.returncode == 0, "the wordings side by side: the export exits 0: " + r.stderr.strip())
+    packs = exported(os.path.join(a.work, "words"))
+    check(len(packs) == 2, "the wordings side by side: two jobpacks, not %d" % len(packs))
+    for pack in packs:
+        problems = []
+        mirror.check_jobpack(pack, problems)
+        check(not problems, "the wordings side by side: Jobrunner's checks: %s" % problems[:3])
     if failures:
         for f in failures:
             print("FAIL: " + f)
         return 1
-    print("two sets end to end: %s" % ", ".join("%d items, %d rows" % c for c in counts))
+    print("three sets end to end: %s" % ", ".join("%d items, %d rows" % c for c in counts))
     return 0
 
 

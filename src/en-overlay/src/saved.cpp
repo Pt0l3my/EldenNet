@@ -3,6 +3,8 @@
 
 #include <charconv>
 
+#include "en/proto/log_stamp.hpp"
+
 namespace en::overlay {
 namespace {
 
@@ -51,6 +53,7 @@ LastGame last_game(std::string_view log, std::size_t most) {
     std::string_view line = log.substr(0, end);
     log.remove_prefix(end == std::string_view::npos ? log.size() : end + 1);
     if (!line.empty() && line.back() == '\r') line.remove_suffix(1);
+    line = proto::without_stamp(line);
     if (!line.starts_with(kSource)) continue;
     line.remove_prefix(kSource.size());
     std::uint64_t t = 0;

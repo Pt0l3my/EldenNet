@@ -1,7 +1,7 @@
 // The version resource of eldennet-devkit.dll, with the build's label (EN_VERSION_LABEL). CMake configures it.
 1 VERSIONINFO
-FILEVERSION 0,1,0,0
-PRODUCTVERSION 0,1,0,0
+FILEVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+PRODUCTVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
 FILEFLAGSMASK 0x3F
 FILEFLAGS 0x0
 FILEOS 0x40004
@@ -14,7 +14,7 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "EldenNet"
       VALUE "FileDescription", "EldenNet's devkit: a read-only reader of your own game's files, for DataPiler"
-      VALUE "FileVersion", "0.1.0.0"
+      VALUE "FileVersion", "@PROJECT_VERSION@.0"
       VALUE "InternalName", "@EN_DK_FILE@"
       VALUE "LegalCopyright", "MIT licence"
       VALUE "OriginalFilename", "@EN_DK_FILE@.dll"

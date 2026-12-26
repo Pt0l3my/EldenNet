@@ -254,8 +254,8 @@ proto::Expected<PromptFixture, std::string> parse_prompt_fixture(const std::stri
   if (const auto s = j.find("scene"); s != j.end() && !s->is_null()) {
     if (!s->is_object()) return proto::Unexpected{std::string("\"scene\" is not an object")};
     for (const auto& [k, v] : s->items()) {
-      static constexpr std::array<std::string_view, 7> kScene = {"place",     "time_word", "weather_word", "nearby",
-                                                                 "tarnished", "just_now",  "you_now"};
+      static constexpr std::array<std::string_view, 8> kScene = {
+          "place", "time_word", "weather_word", "nearby", "tarnished", "before", "just_now", "you_now"};
       if (std::find(kScene.begin(), kScene.end(), k) == kScene.end()) {
         return proto::Unexpected{"\"scene\" has an unknown key \"" + k + "\""};
       }
@@ -269,6 +269,8 @@ proto::Expected<PromptFixture, std::string> parse_prompt_fixture(const std::stri
     f.scene.weather_word = *t;
     if (!(t = text_of(*s, "tarnished", problem))) return proto::Unexpected{problem};
     f.scene.tarnished = *t;
+    if (!(t = text_of(*s, "before", problem))) return proto::Unexpected{problem};
+    f.scene.before = *t;
     if (!(t = text_of(*s, "you_now", problem))) return proto::Unexpected{problem};
     f.scene.you_now = *t;
     if (!texts_of(*s, "nearby", f.scene.nearby, problem) || !texts_of(*s, "just_now", f.scene.just_now, problem)) {

@@ -36,9 +36,9 @@ bodies = [1052380726]
 note = "the dunes, on the field of the festival's fight"
 
 [[step]]
-alias = "blaidd.imprisoned"
+alias = "blaidd.let_out"
 bodies = [1044350700]
-note = "inside the old gaol in Limgrave"
+note = "inside the old gaol in Limgrave, once his talk through the seal is over"
 
 [[step]]
 alias = "blaidd.mad"
@@ -148,6 +148,21 @@ clear = [11109279]
 note = "the Roundtable Hold, her third place"
 
 [[step]]
+alias = "rogier.at_hold"
+bodies = [11100755]
+note = "his balcony at the Roundtable Hold"
+
+[[step]]
+alias = "fia.by_the_body"
+bodies = [11100741]
+note = "the Hold, by the dead hunter"
+
+[[step]]
+alias = "nepheli.at_hold"
+bodies = [11100780]
+note = "the Roundtable Hold, back from the storm castle"
+
+[[step]]
 alias = "nepheli.at_village"
 bodies = [1034420700]
 clear = [1035422160]
@@ -177,6 +192,11 @@ note = "before the door far beneath the capital"
 alias = "devin.avenged"
 bodies = [12030710]
 note = "among the great roots"
+
+[[step]]
+alias = "yura.near_academy"
+bodies = [1035460710]
+note = "near the academy's gate"
 
 [[step]]
 alias = "yura.dying"
@@ -252,10 +272,15 @@ note = "a room of the Roundtable Hold"
 
 [[step]]
 alias = "boc.reborn"
-bodies = [14000720, 14000721]
-set = [3948]
+bodies = [14000720]
 likely = true
-note = "the academy's great library"
+note = "the academy's great library, near the queen"
+
+[[step]]
+alias = "boc.at_queens_door"
+bodies = [14000721]
+likely = true
+note = "outside the academy's great library"
 
 [[step]]
 alias = "gostoc.in_court"

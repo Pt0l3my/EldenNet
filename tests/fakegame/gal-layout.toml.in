@@ -313,7 +313,7 @@ rows = 24
 row_size = 0x10
 type_mark = 0x0006A373
 status = "confirmed"
-fields = { name_id = { off = 0x0, ty = "i32" }, team = { off = 0x4, ty = "u8" } }
+fields = { name_id = { off = 0x0, ty = "i32" }, team = { off = 0x4, ty = "u8" }, height = { off = 0x8, ty = "u32" } }
 
 [fmg]
 indexing = "loaded"
@@ -342,3 +342,4 @@ status = "confirmed"
 npc_name_ids = [1100]
 place_name_ids = [6100100]
 npc_param_ids = [81100]
+npc_heights = [81100, 210, 81200, 180, 81300, 185]

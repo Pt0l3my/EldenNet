@@ -22,6 +22,7 @@ namespace en::proto {
 inline constexpr std::string_view kDialogue = "dialogue";
 inline constexpr std::string_view kBarkLive = "bark_live";
 inline constexpr std::string_view kBarkPool = "bark_pool";
+inline constexpr std::string_view kBarkFight = "bark_fight";  // a fighter's one line as the fight goes (O262): Combat's
 inline constexpr std::string_view kMemory = "memory";
 inline constexpr std::string_view kSelftest = "selftest";
 inline constexpr std::string_view kDraft = "draft";

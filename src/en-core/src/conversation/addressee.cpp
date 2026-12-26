@@ -63,6 +63,21 @@ bool word(std::uint32_t cp) {
   return (cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z') || (cp >= '0' && cp <= '9') || cp >= 0x80;
 }
 
+// What speaks for an option besides who they are, in the order it counts.
+std::string signs(const AddresseeInput& in, const AddresseeOption& o) {
+  std::string out;
+  const auto add = [&](std::string_view s) {
+    if (!out.empty()) out += "; ";
+    out += s;
+  };
+  if (!in.open && o.key == in.target) add("the one the Tarnished is speaking with");
+  if (o.key == in.looked) add("the one the Tarnished looks at");
+  if (o.key == in.parted) add("the one the Tarnished spoke with a moment ago");
+  if (o.companion) add("travels with the Tarnished, unseen");
+  if (!o.companion && o.metres > 0) add(std::to_string(o.metres) + " m away");
+  return out;
+}
+
 std::vector<proto::Message> render(const AddresseeInput& in, std::span<const ContentFile> files,
                                    const std::string& line, const std::optional<std::string>& last) {
   std::map<std::string, std::string> mine;
@@ -73,11 +88,16 @@ std::vector<proto::Message> render(const AddresseeInput& in, std::span<const Con
   json options = json::array();
   json keys = json::array();
   for (const AddresseeOption& o : in.options) {
-    options.push_back({{"key", o.key}, {"summary", o.summary}, {"target", o.key == in.target}});
+    options.push_back({{"key", o.key},
+                       {"summary", o.summary},
+                       {"target", !in.open && o.key == in.target},
+                       {"signs", signs(in, o)}});
     keys.push_back(o.key);
   }
   const json context = {{"line", line},
                         {"target", in.target},
+                        {"open", in.open},
+                        {"last_of", in.open ? in.parted : in.target},
                         {"has_last", last.has_value()},
                         {"last", last.value_or(std::string())},
                         {"options", options},
@@ -145,10 +165,21 @@ proto::DecisionCall addressee_call(const AddresseeInput& in, std::span<const Con
   call.kind = proto::DecisionKind::Choice;
   call.question = std::string(kAddresseeQuestion);
   call.state.push_back(proto::DecisionRecord{"the Tarnished's line", line});
-  call.state.push_back(proto::DecisionRecord{"the Tarnished is speaking with", in.target});
-  if (last) call.state.push_back(proto::DecisionRecord{"the last line " + in.target + " said to the Tarnished", *last});
+  if (in.open) {
+    call.state.push_back(proto::DecisionRecord{"the Tarnished is speaking with", "no one yet"});
+  } else {
+    call.state.push_back(proto::DecisionRecord{"the Tarnished is speaking with", in.target});
+  }
+  if (!in.looked.empty()) call.state.push_back(proto::DecisionRecord{"the Tarnished looks at", in.looked});
+  if (!in.parted.empty()) call.state.push_back(proto::DecisionRecord{"the Tarnished spoke a moment ago with", in.parted});
+  if (last) {
+    call.state.push_back(
+        proto::DecisionRecord{"the last line " + (in.open ? in.parted : in.target) + " said to the Tarnished", *last});
+  }
   for (const AddresseeOption& o : in.options) {
-    call.options.push_back(proto::DecisionOption{o.key, o.summary.empty() ? std::string("(no summary)") : o.summary});
+    std::string text = o.summary.empty() ? std::string("(no summary)") : o.summary;
+    if (const std::string s = signs(in, o); !s.empty()) text += " (" + s + ")";
+    call.options.push_back(proto::DecisionOption{o.key, std::move(text)});
   }
   call.rule = in.target;
   call.messages = render(in, files, line, last);

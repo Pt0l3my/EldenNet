@@ -30,4 +30,10 @@ struct WorldInputs {
 // The claims, as GRACEUI_WORLD_* flags.
 [[nodiscard]] std::uint32_t world_flags(const WorldInputs& in) noexcept;
 
+// Whether EldenNet's own hotkeys (talk, skip) are its own now, or the game's (WHY§706, WHY§1816): its own only in a
+// world played alone with the HUD up, where a talk can be. At the title, where a character is named, over a loading
+// screen and in the game's own menus, the map and a shop, the player types or steers with the same keys, so there they
+// are paused (GraceUI's set_hotkey_enabled, D280) and reach the game.
+[[nodiscard]] bool keys_live(const WorldInputs& in) noexcept;
+
 }  // namespace en::overlay

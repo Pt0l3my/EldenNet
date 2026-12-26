@@ -1,20 +1,33 @@
 #!/usr/bin/env python3
-"""Builds EldenNet's own package, the one a player unpacks (DESIGN §3.2; ARCH §2.5, §12.1; the in-game page Installing):
-eldennet-launcher.exe, eldennet-dashboard.exe, eldennet-devkit.exe, eldennet.dll, gal/, the GraceUI folder this EldenNet
-is pinned to, the licences, README.txt and SHA256SUMS, zipped. Run it with `python3 -I`, from anywhere:
+"""Builds EldenNet's own package, the one a player unpacks into the game's folder (O269, proposal 0019; DESIGN §3.2; ARCH
+§2.5, §12.1; the in-game page Installing): EldenNet.exe, which is eldennet-launcher.exe under its installed name; the
+folder EldenNet with eldennet.dll, eldennet-dashboard.exe, eldennet-devkit.exe, gal/, the licences, README.txt and
+SHA256SUMS; and the folder GraceUI this EldenNet is pinned to. Nothing else lies at the top. Run it with `python3 -I`, from anywhere:
 
     build.py player --build build-cl-rel --graceui <graceui>/build-cl-rel --engine build/src/en-tools/eldennet-engine
                     --out EldenNet-0.1.0.zip
     build.py play   --build build-cl-play --graceui <graceui>/build-cl-rel --engine build/src/en-tools/eldennet-engine
-                    --out EldenNet-Play.zip
+                    --out EldenNet-0.1.0-prealpha.8.zip
+    build.py debug  --build build-cl-rel --out EldenNet-0.1.0-debug.zip
+    build.py tables --release v0.1.0 --engine <that release's own eldennet-engine> --out EldenNet-tables-0.1.0.zip
 
 `player` is a release: the release eldennet.dll (EN_PROBE off), labelled X.Y.Z or X.Y.Z-rc.N, from a clean checkout. It is
 refused while a release build could not hold a conversation on gal/'s own proved entries (lint --gal --release --for
 talk), and while any text it carries still waits for its review (lint --knowledge --release), whatever else is ready.
 
 `play` is the owner's first play of the whole before a release: the probe build of eldennet.dll (EN_PROBE on), labelled
-0.1.0-play.N, which may also rest on gal/'s leads (lint --gal --for talk). It is for the owner's PC alone, and its
-README.txt says so.
+X.Y.Z-prealpha.N (0.1.0-play.N until the seventh), which may also rest on gal/'s leads (lint --gal --for talk). It is
+for the owner's PC alone, and its README.txt says so. With it goes steps.toml, what to test, which the launcher's panel
+shows over the game (O265): tools/release/steps/prealpha-N.toml, refused where there is none for its label.
+
+`debug` is what stays beside a release and is no part of it (DESIGN §2.6): the debug files of its programs, each held to
+its program by the mark the linker wrote in both. With them the places that a player's crash report names, which are
+numbers alone, are read as source lines.
+
+`tables` is a patch day's release (docs/ops/patch-drill.md, step 7): the folder gal/ alone, for the players of a release
+that is out, where the new build of the game needs no change of the programs. The engine is the one of that release, so
+that its own reader says whether it can hold a conversation on the new tables; every build the release knew must still be
+in them; and what changes nothing is refused.
 
 Both build trees must be clang-cl Release ones. GraceUI's must be the pinned version at the pinned commit
 (graceui_pin.hpp, THIRD_PARTY.md), without GRACEUI_TEST_EXPORTS: every file of its GraceUI folder is held to its own
@@ -36,7 +49,13 @@ import tomllib  # Python 3.11 and later
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 PLAYER_LABEL = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?")
-PLAY_LABEL = re.compile(r"0\.1\.0-play\.[0-9]+")
+PLAY_LABEL = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+-prealpha\.[0-9]+")
+STEPS = os.path.join(HERE, "steps")
+HOME = "EldenNet/"  # the folder everything of ours but the one program goes into
+PROGRAM = "EldenNet.exe"
+TOPS = (PROGRAM, HOME, "GraceUI/")
+# The longest text a step's panel shows of each, as the launcher holds it (`--check-steps` is the whole check).
+STEP_LIMITS = {"title": 56, "do": 400, "where": 240, "should": 240, "button": 32}
 SPECIAL_BUILD = "SpecialBuild".encode("utf-16-le")  # the probe build's version resource
 
 
@@ -75,16 +94,20 @@ def check_tree(cache, kind):
     if kind == "player" and (probe or not PLAYER_LABEL.fullmatch(label)):
         raise Refused("a player's package takes EN_PROBE off and EN_VERSION_LABEL=X.Y.Z or X.Y.Z-rc.N")
     if kind == "play" and not (probe and PLAY_LABEL.fullmatch(label)):
-        raise Refused("a play package takes EN_PROBE on and EN_VERSION_LABEL=0.1.0-play.N")
+        raise Refused("a play package takes EN_PROBE on and EN_VERSION_LABEL=X.Y.Z-prealpha.N")
     for option in ("EN_HOOKS", "EN_ACTIONS", "EN_FREEZE"):
         if cache.get(option, "OFF") == "ON":
             raise Refused("%s must be off" % option)
+    if kind == "player" and cache.get("EN_GAME_TALK", "off") != "off":  # O267: a player's own choice, off by itself
+        raise Refused("EN_GAME_TALK must be off")
     return label
 
 
 def check_program(name, data, label, kind):
     """One program of ours: its label, its manifest, the right build of the DLL, and nothing linked that may not be."""
     shared.launcher_checks(name, data, label)
+    if name in ("eldennet-launcher.exe", "eldennet-dashboard.exe", "eldennet-devkit.exe") and load_flags(data) != 0x800:
+        raise Refused("%s would take Windows' libraries from the folder it lies in" % name)
     if name != "eldennet.dll":
         return
     if (SPECIAL_BUILD in data) != (kind == "play"):
@@ -92,8 +115,24 @@ def check_program(name, data, label, kind):
     for word in (b"MH_CreateHook", b"ImGui_ImplDX12", b"ImGui_ImplWin32"):  # GraceUI's alone (its G15)
         if word in data:
             raise Refused("eldennet.dll holds %s, which is GraceUI's alone" % word.decode())
+    if b"eldennet-trial" in data:  # what writes to the running game is a test package's of its own, and no play's (O268)
+        raise Refused("eldennet.dll knows the trial that writes to the game (O268)")
     if b"cloud-budget" not in data:
         raise Refused("eldennet.dll holds no presets (content/eldenring/models.toml)")
+
+
+def load_flags(data):
+    """The program's own rule for where the libraries it is linked to are looked for (/DEPENDENTLOADFLAG, in its load
+    configuration): 0x800 is Windows' folder alone. Beside the game lie other mods' libraries under Windows' names."""
+    pe = int.from_bytes(data[60:64], "little")
+    sections, optional = int.from_bytes(data[pe + 6:pe + 8], "little"), int.from_bytes(data[pe + 20:pe + 22], "little")
+    at = int.from_bytes(data[pe + 24 + 112 + 10 * 8:pe + 24 + 112 + 10 * 8 + 4], "little")
+    for n in range(sections):
+        s = pe + 24 + optional + n * 40
+        size, rva, raw, off = (int.from_bytes(data[s + k:s + k + 4], "little") for k in (8, 12, 16, 20))
+        if at and rva <= at < rva + max(size, raw):
+            return int.from_bytes(data[off + at - rva + 0x4E:off + at - rva + 0x50], "little")
+    return None
 
 
 def unreached(web):
@@ -164,7 +203,7 @@ def notices(build):
             ("GraceUI's graceui-sys and ABI headers (GraceUI, MIT)",
              os.path.join(REPO, "third_party", "graceui-sys", "LICENSE"))]
     out = ["Third-party notices for EldenNet's programs", "============================================", "",
-           "eldennet-launcher.exe and eldennet-dashboard.exe hold nlohmann/json and toml++. eldennet.dll holds",
+           "EldenNet.exe and eldennet-dashboard.exe hold nlohmann/json and toml++. eldennet.dll holds",
            "nlohmann/json, toml++, inja, Dear ImGui's core (with no backend) and GraceUI's graceui-sys headers, each",
            "under the MIT licence, and SQLite 3.54.1, which its authors gave to the public domain",
            "(https://www.sqlite.org/copyright.html). The licence texts follow, unchanged. Dear ImGui's",
@@ -181,11 +220,13 @@ def notices(build):
     return "\n".join(out) + "\n"
 
 
-def readme(kind, label, grace_version, commit):
-    """README.txt from its template: `{{#play}}` ... `{{/play}}` stand in a play package alone."""
+def readme(kind, label, grace_version, commit, talk="off"):
+    """README.txt from its template: `{{#play}}` ... `{{/play}}` stand in a play package alone, and `{{#dry}}` ... in one
+    that makes its versions of the game's own talk and only logs them (EN_GAME_TALK, O267)."""
     with open(os.path.join(HERE, "README.txt.in"), encoding="utf-8") as f:
         text = f.read()
-    text = re.sub(r"\{\{#play\}\}\n(.*?)\{\{/play\}\}\n", r"\1" if kind == "play" else "", text, flags=re.S)
+    for part, stands in (("play", kind == "play"), ("dry", talk == "dry")):
+        text = re.sub(r"\{\{#%s\}\}\n(.*?)\{\{/%s\}\}\n" % (part, part), r"\1" if stands else "", text, flags=re.S)
     title = "EldenNet %s" % label
     text = (text.replace("@TITLE@", title).replace("@UNDERLINE@", "=" * len(title)).replace("@COMMIT@", commit)
             .replace("@GRACE_VERSION@", grace_version))
@@ -212,8 +253,30 @@ def text_ready(engine):
         raise Refused("the content is not ready for a release:\n" + "\n".join(errors or [r.stderr.strip()]))
 
 
+def steps(label):
+    """A play package's steps.toml: the list written for its label, no step over two minutes (the owner, 2026-12-25)."""
+    name = label.split("-", 1)[1].replace(".", "-")  # prealpha.10: prealpha-10
+    path = os.path.join(STEPS, name + ".toml")
+    if not os.path.exists(path):
+        raise Refused("no steps to test: %s.toml is not in tools/release/steps" % name)
+    with open(path, "rb") as f:
+        data = f.read()
+    held = tomllib.loads(data.decode("ascii"))
+    if held.get("schema") != 1 or held.get("id") != name or not held.get("step"):
+        raise Refused("%s.toml is not the list of this build" % name)
+    for n, step in enumerate(held["step"], 1):
+        long = [k for k, most in STEP_LIMITS.items() if len(step.get(k, "")) > most]
+        if long or not step.get("title") or ("wait" not in step and not (step.get("do") and step.get("where"))):
+            raise Refused("step %d of %s.toml: %s" % (n, name, "too long: " + ", ".join(long) if long else
+                                                      "it needs a title, a place and what to do"))
+        if step.get("minutes", 1) > 2:
+            raise Refused("step %d of %s.toml takes more than two minutes" % (n, name))
+    return shared.crlf(data.decode("ascii"))
+
+
 def package(kind, build, graceui, engine, out):
     label = check_tree(shared.cache(build), kind)
+    talk = shared.cache(build).get("EN_GAME_TALK", "off")
     commit = shared.git_commit()
     if kind == "player" and commit.endswith("+changes"):
         raise Refused("a player's package is built from a clean checkout")
@@ -224,7 +287,7 @@ def package(kind, build, graceui, engine, out):
     if kind == "player":
         text_ready(engine)
     dll = ("probe", "eldennet.dll") if kind == "play" else ("eldennet.dll",)
-    files = []
+    files = []  # what goes into the folder EldenNet
     programs = os.path.join(build, "src", "en-launcher")
     for name, path in (("eldennet-launcher.exe", os.path.join(programs, "eldennet-launcher.exe")),
                        ("eldennet-dashboard.exe", os.path.join(programs, "eldennet-dashboard.exe")),
@@ -237,27 +300,142 @@ def package(kind, build, graceui, engine, out):
     files += shared.gal_files()
     grace, version = graceui_files(graceui)
     files += grace
-    files.append(("README.txt", shared.crlf(readme(kind, label, version, commit))))
+    files.append(("README.txt", shared.crlf(readme(kind, label, version, commit, talk))))
+    if kind == "play":
+        files.append(("steps.toml", steps(label)))
     for name, source in (("LICENSE.txt", "LICENSE"), ("THIRD_PARTY.md", "THIRD_PARTY.md")):
         with open(os.path.join(REPO, source), encoding="utf-8") as f:
             files.append((name, shared.crlf(f.read())))
     files.append(("THIRD-PARTY-NOTICES.txt", shared.crlf(notices(build))))
+    files = [(PROGRAM if name == "eldennet-launcher.exe" else name if name.startswith("GraceUI/") else HOME + name, data)
+             for name, data in files]
     for name, data in files:
+        if not name.startswith(TOPS) or name.startswith("GraceUI/user/"):
+            raise Refused("%s has no place in the game's folder" % name)
         if name.endswith((".txt", ".md", ".toml", ".html", ".css", ".js", ".json")) and \
                 shared.PERSONAL.search(data.decode("utf-8")):
             raise Refused("%s holds a path of this PC" % name)
-    return shared.pack(files, "EldenNet", out, label)
+    return shared.pack(files, None, out, label, sums_in=HOME)
+
+
+def released_tables(release):
+    """gal/ as the release had it: {path in gal/: its bytes}."""
+    if release.startswith("-"):
+        raise Refused("this checkout holds no release %s" % release)
+    listed = subprocess.run(["git", "-C", REPO, "ls-tree", "-r", "-z", "--name-only", release, "--", "gal"],
+                            capture_output=True, text=True)
+    if listed.returncode != 0 or not listed.stdout:
+        raise Refused("this checkout holds no release %s" % release)
+    return {n[len("gal/"):]: subprocess.run(["git", "-C", REPO, "show", "%s:%s" % (release, n)], capture_output=True,
+                                            check=True).stdout for n in listed.stdout.split("\0") if n}
+
+
+def builds_of(data):
+    """The game's builds that a builds.toml holds: key -> the game's own version number, as players know it."""
+    return {b["key"]: b["app"] for b in tomllib.loads(data.decode("utf-8"))["build"]}
+
+
+DEBUGGED = (("src", "eldennet", "eldennet.dll"), ("src", "en-launcher", "eldennet-launcher.exe"),
+            ("src", "en-launcher", "eldennet-dashboard.exe"), ("devkit", "eldennet-devkit.exe"))
+
+
+def debug_file(name, data, folder):
+    """A program's debug file, by the name and the mark its debug directory holds: (its name, its bytes)."""
+    at = data.find(b"RSDS")
+    if at < 0:
+        raise Refused("%s names no debug file" % name)
+    mark, path = data[at + 4:at + 20], data[at + 24:data.index(b"\0", at + 24)].decode("utf-8")
+    if "/" in path or "\\" in path:
+        raise Refused("%s names its debug file by a whole path" % name)
+    with open(os.path.join(folder, path), "rb") as f:
+        found = f.read()
+    if mark not in found:
+        raise Refused("%s is not the debug file of this %s" % (path, name))
+    return path, found
+
+
+def debug(build, out):
+    cache = shared.cache(build)
+    label = check_tree(cache, "play" if cache.get("EN_PROBE") == "ON" else "player")
+    files = {}
+    for parts in DEBUGGED:
+        if parts[-1] == "eldennet.dll" and cache.get("EN_PROBE") == "ON":
+            parts = (*parts[:-1], "probe", parts[-1])
+        with open(os.path.join(build, *parts), "rb") as f:
+            data = f.read()
+        name, held = debug_file(parts[-1], data, os.path.join(build, *parts[:-1]))
+        if name in files:
+            raise Refused("two programs share the debug file %s" % name)
+        files[name] = held
+        files[parts[-1] + ".sha256"] = (hashlib.sha256(data).hexdigest() + "\n").encode()
+    return shared.pack(list(files.items()), "EldenNet-debug", out, label)
+
+
+UPDATE = """EldenNet %(label)s: new tables for the game
+%(line)s
+
+These files tell EldenNet %(label)s where to read in the game. They are for
+that version of EldenNet alone; its programs stay as they are.
+
+The game's versions EldenNet knows with them: %(apps)s.
+
+1. Close the game.
+2. In the game's folder, open EldenNet and delete the folder gal in it.
+3. Put this folder gal in its place.
+
+Your settings, keys and the characters' memories are not touched.
+(Made from the source at %(commit)s.)
+"""
+
+
+def tables(release, engine, out):
+    commit = shared.git_commit()
+    if commit.endswith("+changes"):
+        raise Refused("a release's tables are packed from a clean checkout")
+    said = subprocess.run([engine, "version"], capture_output=True, text=True).stdout.split()
+    label = said[1] if len(said) > 1 else ""
+    if not re.fullmatch(PLAYER_LABEL, label):
+        raise Refused("--engine is not a release's own: it calls itself %s" % (label or "nothing"))
+    if release.lstrip("v") != label:
+        raise Refused("--engine is the one of %s, not of %s" % (label, release))
+    if os.path.exists(os.path.join(REPO, "gal", "patterns.toml")):
+        raise Refused("gal/ must hold no patterns.toml (O102)")
+    files = [(name[len("gal/"):], data) for name, data in shared.gal_files()]
+    old, new = released_tables(release), dict(files)
+    if old == new:
+        raise Refused("gal/ is what %s holds already" % release)
+    had, has = builds_of(old["builds.toml"]), builds_of(new["builds.toml"])
+    gone = sorted(set(had) - set(has))
+    if gone:
+        raise Refused("a build that %s knew is gone: %s" % (release, ", ".join(gone)))
+    talk_ready(engine, os.path.join(REPO, "gal"), "player")
+    title = "EldenNet %s: new tables for the game" % label
+    files.append(("UPDATE.txt", shared.crlf(UPDATE % {"label": label, "line": "=" * len(title), "commit": commit,
+                                                      "apps": ", ".join(sorted(set(has.values())))})))
+    for name, data in files:
+        if shared.PERSONAL.search(data.decode("utf-8")):
+            raise Refused("%s holds a path of this PC" % name)
+    return shared.pack(files, "gal", out, label)
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("kind", choices=["player", "play"])
-    p.add_argument("--build", required=True, help="EldenNet's clang-cl Release tree, with its label set")
-    p.add_argument("--graceui", required=True, help="GraceUI's clang-cl Release tree at the pin, without test exports")
-    p.add_argument("--engine", required=True, help="a Linux eldennet-engine of the same commit, for its lints")
+    p.add_argument("kind", choices=["player", "play", "debug", "tables"])
+    p.add_argument("--build", help="EldenNet's clang-cl Release tree, with its label set")
+    p.add_argument("--graceui", help="GraceUI's clang-cl Release tree at the pin, without test exports")
+    p.add_argument("--release", help="for tables: the release they are for, by its tag")
+    p.add_argument("--engine", help="a Linux eldennet-engine of the same commit, for its lints; for "
+                                                   "tables, of the release they are for")
     p.add_argument("--out", required=True, help="the zip to write")
     a = p.parse_args(argv)
+    takes = {"debug": {"build"}, "tables": {"release", "engine"}}.get(a.kind, {"build", "graceui", "engine"})
+    if {n for n in ("build", "graceui", "release", "engine") if getattr(a, n)} != takes:
+        p.error("%s takes --%s and --out" % (a.kind, ", --".join(sorted(takes))))
     try:
+        if a.kind == "debug":
+            return debug(a.build, a.out)
+        if a.kind == "tables":
+            return tables(a.release, a.engine, a.out)
         return package(a.kind, a.build, a.graceui, a.engine, a.out)
     except (Refused, OSError) as e:
         print("release: %s" % e, file=sys.stderr)

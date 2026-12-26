@@ -46,6 +46,7 @@ class Trials final : private en::trial::Hands, private en::trial::Rows {
   const en::proto::GameThread* gt_ = nullptr;  // of the look under way
   en::gal::ErBackend* backend_ = nullptr;
   std::uint32_t looks_ = 0;
+  std::uint32_t sheet_ = 0;       // TrialsFound's word for the sheet of lines; 0 where no step needs it
   std::int32_t hp_ = 0;           // the Tarnished's health at the look before
   std::uint32_t marks_ = 0;
   std::uint64_t chosen_ = 0;      // whom the game offered to talk with, for as long as the press lasts

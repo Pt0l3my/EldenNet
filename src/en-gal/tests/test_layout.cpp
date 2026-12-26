@@ -120,6 +120,7 @@ status = "confirmed"
 npc_name_ids = [101, 102]
 place_name_ids = []
 npc_param_ids = [7]
+npc_heights = [7, 190, 8, 720]
 )";
 
 constexpr FieldNeed kFieldNeeds[] = {
@@ -224,6 +225,7 @@ TEST_CASE("a layout reads for the build the gate matched, with every table") {
   CHECK(layout->fmg()->groups_at == 0x28);
   CHECK(layout->dlrf()->name_ptr_off == 8);
   CHECK(layout->selftest().npc_name_ids == std::vector<std::uint32_t>{101, 102});
+  CHECK(layout->selftest().npc_heights == std::vector<std::uint32_t>{7, 190, 8, 720});
   CHECK(layout->max_copy_size() == 0x118);  // the largest copy and its far fields' bytes
   CHECK_FALSE(layout->has_leads());
 }
@@ -469,6 +471,43 @@ TEST_CASE("the two tables of places keep to their form: both of them, each with 
   std::string lead = table("graces", "3", fields);
   lead.replace(lead.find("confirmed"), 9, "lead");
   CHECK(has_error(refusal(with(table("points", "2", fields) + lead)), "layout.toml: place_rows.graces",
+                  "is a lead, which a release build refuses"));
+}
+
+TEST_CASE("the talk's words keep to their form: its tables, and a sheet with the text's number, and the voice's where it is known") {
+  const std::string sheet = "[talk_words.sheet]\nslot = 3\nrows = 9\nrow_size = 0x60\ntype_mark = 7\n"
+                            "status = \"confirmed\"\nfields = { text = { off = 0x4, ty = \"i32\" } }\n";
+  const std::string tables = "[talk_words]\nlines = [360, 1]\nanswers = [33]\nstatus = \"confirmed\"\n";
+  const auto with = [](std::string words, std::string_view from = "", std::string_view to = "") {
+    if (!from.empty()) words.replace(words.find(from), from.size(), to);
+    return changed("[param_list]\n", words + "[param_list]\n");
+  };
+  const auto l = load_layout(gated(), with(tables + sheet), kNeeds, LayoutMode::Release);
+  REQUIRE(l.has_value());
+  REQUIRE(l->talk_words().has_value());
+  CHECK(l->talk_words()->lines == std::vector<std::uint32_t>{360, 1});
+  CHECK(l->talk_words()->answers == std::vector<std::uint32_t>{33});
+  CHECK(l->talk_words()->sheet.slot == 3);
+  CHECK(l->max_copy_size() >= 0x60);
+  CHECK_FALSE(l->has_leads());
+  CHECK(has_error(refusal(with(tables)), "layout.toml: talk_words.sheet", "is missing"));
+  CHECK(has_error(refusal(with(tables + sheet, "lines = [360, 1]\n", "")), "layout.toml: talk_words.lines", "names no table"));
+  CHECK(has_error(refusal(with(tables + sheet, "slot = 3", "slot = 5")), "layout.toml: talk_words.sheet.slot",
+                  "is past the end of param_list"));
+  CHECK(has_error(refusal(with(tables + sheet, "text = {", "words = {")), "layout.toml: talk_words.sheet.fields",
+                  "must be text and, where known, voice, text_f and voice_f (all i32)"));
+  {
+    const auto more = load_layout(gated(), with(tables + sheet, "ty = \"i32\" } }",
+                                                "ty = \"i32\" }, voice = { off = 0x8, ty = \"i32\", status = \"lead\" } }"),
+                                  kNeeds, LayoutMode::Dev);
+    REQUIRE(more.has_value());
+    REQUIRE(more->talk_words()->sheet.field("voice"));
+    CHECK(more->talk_words()->sheet.field("voice")->off == 0x8);
+    CHECK(more->talk_words()->sheet.field("text")->off == 0x4);
+    CHECK_FALSE(more->talk_words()->sheet.field("voice_f"));
+    CHECK(more->has_leads());
+  }
+  CHECK(has_error(refusal(with(tables + sheet, "confirmed", "lead")), "layout.toml: talk_words",
                   "is a lead, which a release build refuses"));
 }
 

@@ -1,0 +1,72 @@
+# V41: what eight people say of themselves when asked, with the shipped notes and with notes of their own, given when a
+# line is put to them (docs/lore/reviews/B106 and V41 on docs/lore).
+#   eldennet-engine eval --set tests/v41/v41.toml --jobpack <folder>
+schema = 1
+name = "v41"
+
+[arm.asked]
+overrides = "arms/asked"
+
+[[run]]
+pack = "v41-about-themselves"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v41-roderika.toml"
+arms = ["positive", "asked"]
+repeat = 2
+
+[[run]]
+pack = "v41-about-themselves"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v41-rogier.toml"
+arms = ["positive", "asked"]
+repeat = 2
+
+[[run]]
+pack = "v41-about-themselves"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v41-nepheli-loux.toml"
+arms = ["positive", "asked"]
+repeat = 2
+
+[[run]]
+pack = "v41-about-themselves"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v41-alexander.toml"
+arms = ["positive", "asked"]
+repeat = 2
+
+[[run]]
+pack = "v41-about-themselves"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v41-hewg.toml"
+arms = ["positive", "asked"]
+repeat = 2
+
+[[run]]
+pack = "v41-about-themselves"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v41-yura.toml"
+arms = ["positive", "asked"]
+repeat = 2
+
+[[run]]
+pack = "v41-about-themselves"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v41-patches.toml"
+arms = ["positive", "asked"]
+repeat = 2
+
+[[run]]
+pack = "v41-about-themselves"
+code = "me"
+kind = "test_question"
+scenario = "../scenarios/talk/v41-sellen.toml"
+arms = ["positive", "asked"]
+repeat = 2

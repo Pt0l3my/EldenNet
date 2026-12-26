@@ -36,6 +36,10 @@ namespace en::core {
 struct NameTables {
   std::vector<std::uint16_t> npc;            // the text tables of NPC names, in the order they are searched (ARCH §6.9)
   std::optional<std::uint8_t> npc_name_id;  // the name id's index among the fields the layout reads of an NpcParam row
+  std::optional<std::uint8_t> npc_height{};  // likewise its height's: a float's 32 bits, in metres
+  // Rows whose height we know from the game's own file, in whole centimetres. The place above is a lead until every one
+  // of them reads so in the running game; with none, or with one that differs, no height is ever told.
+  std::vector<std::pair<std::uint32_t, std::uint32_t>> known_heights{};
   std::array<std::vector<std::uint16_t>, proto::kItemKinds> items{};  // the items' tables, by proto::ItemKind, likewise
 
   [[nodiscard]] bool any() const noexcept { return !npc.empty() && npc_name_id.has_value(); }
@@ -46,6 +50,7 @@ class NpcNames {
  public:
   static constexpr Mono kAgainMs = 5000;
   static constexpr int kTries = 3;
+  static constexpr float kHeightLeastM = 0.3f, kHeightMostM = 30.0f;
   static constexpr std::size_t kMaxChars = 48;
   static constexpr std::size_t kMaxRows = 2048;  // rows known at once; past them no new one is asked. The identity
                                                  // check alone asks for every bound row of the roster, some hundreds
@@ -64,9 +69,23 @@ class NpcNames {
   [[nodiscard]] std::string_view of_id(std::uint32_t name_id) const noexcept;
   // The row's name id; empty while unknown.
   [[nodiscard]] std::optional<std::uint32_t> name_id_of(std::uint32_t param) const noexcept;
+  // How tall the row's characters are, in metres; empty while unknown, where the number is no height, and until the
+  // known rows have read as they should.
+  [[nodiscard]] std::optional<float> height_of(std::uint32_t param) const noexcept;
   // What is known of a row: never asked or not answered yet, given up, missing from the game's table, or read.
   enum class Known : std::uint8_t { Waiting, NoAnswer, Missing, Read };
   [[nodiscard]] Known known(std::uint32_t param) const noexcept;
+  // Whether the layout says where a row's height is: those near are asked for it then, ahead of their first words.
+  [[nodiscard]] bool heights() const noexcept {
+    return tables_.any() && tables_.npc_height.has_value() && !tables_.known_heights.empty();
+  }
+  // What the known rows came to: how many read as they should, of how many, once all have answered or were given up.
+  struct Proof {
+    std::size_t agree = 0, of = 0;
+    [[nodiscard]] bool holds() const noexcept { return of != 0 && agree == of; }
+  };
+  [[nodiscard]] const std::optional<Proof>& proof() const noexcept { return proof_; }
+  static constexpr float kHeightNearM = 40;
   // Whether the layout knows where the names are: else nothing is ever asked.
   [[nodiscard]] bool readable() const noexcept { return tables_.any(); }
 
@@ -89,6 +108,7 @@ class NpcNames {
     bool answered = false;
     bool missing = false;       // the game's table has no such row
     std::uint32_t name_id = 0;  // 0: the game gives it none
+    float height = 0;           // metres; 0: not known
   };
   struct Text {
     Ask ask;
@@ -100,6 +120,7 @@ class NpcNames {
   [[nodiscard]] static bool due(Ask& a, Mono now, bool& gave_up) noexcept;
 
   NameTables tables_;
+  std::optional<Proof> proof_;           // of the heights
   std::map<std::uint32_t, Row> rows_;    // ordered: a replay asks in the same order (ARCH §2.4)
   std::map<std::uint32_t, Text> texts_;  // by name id
 };

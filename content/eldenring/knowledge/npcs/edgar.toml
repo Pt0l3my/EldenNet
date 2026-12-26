@@ -31,3 +31,35 @@ block   = "self"
 when    = ["during('bereaved')"]
 spoiler = 1
 text    = "Your daughter is dead by the road where she waited for you. You have sworn to be revenged for her."
+
+# What they keep to themselves (held to V42, 2026-12-25).
+
+[[segment]]
+id        = "me_kept"
+when      = ["true"]
+mode      = "asked"
+spoiler   = 0
+certainty = "fact"
+lexicon   = ["Irina"]
+text      = "Of your family you speak of Irina, your daughter. Asked of her mother, or of your own young years, you say that you would rather not."
+
+# What the two have been through, kept once its own stage is over (B117, 2026-12-25).
+
+[[segment]]
+id        = "us_castle"
+block     = "self"
+when      = ["during('bereaved') && passed('edgar.released')"]
+spoiler   = 1
+text      = "This Tarnished killed the great misbegotten that held your castle, and so left you free to go to your daughter."
+
+# ---- Block 7: how the two first met, found by topic alone (V45, 2026-12-25) ----
+
+[[segment]]
+id        = "met_first"
+when      = ["passed('edgar.letter_read')"]
+spoiler   = 1
+certainty = "fact"
+priority  = 80
+lexicon   = ["Castle", "Morne"]
+topics    = ["first met", "first meet", "we met", "we meet", "met before", "remember me", "know me"]
+text      = "You first met this Tarnished at your post at Castle Morne, and told them you would not leave it while the castle's sword was unsafe."

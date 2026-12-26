@@ -175,6 +175,12 @@ def games(work, oodle):
                          ("low", [("Knowledge_00030", low), ("Knowledge_00007", low)])):
         whole["/menu/%s/00_solo.tpfbhd" % place], whole["/menu/%s/00_solo.tpfbdt" % place] = lib.split_binder(
             [("x\\MENU_%s.tpf.dcx" % name, content) for name, content in icons])
+    # Somebody with a talk, one whose talk has no script, and one without a talk; the script lies with another map.
+    whole["/map/mapstudio/m12_01_00_00.msb.dcx"] = lib.placement(
+        ["c0000"], [(2, 0, entity, (row, talk), (0, 0, 0), (0, 0, 0)) for entity, row, talk in
+                    ((77, 12, 712_000_010), (78, 13, 712_000_099), (0, 14, 0))])
+    whole["/script/talk/m12_09_00_00.talkesdbnd.dcx"] = h.binder(
+        [("x\\t712000010.esd", lib.talk_script(lib.SPEAKS)), ("x\\t712000011.esd", lib.talk_script(lib.SPEAKS_TOO))])
     faulty = {"/msg/engus/item.msgbnd.dcx": h.dcx(h.binder([("A.fmg", h.text_table(first))])),
               "/msg/engus/menu.msgbnd.dcx": h.binder([("A.fmg", h.text_table(first)), ("Odd.fmg", b"\1no table" * 12)]),
               "/map/mapstudio/m60_42_36_00.msb.dcx": lib.placement(models[1:], []),
@@ -231,7 +237,7 @@ def main():
         return ("Z:" + exe.replace("/", "\\") if a.wine else exe).encode()
 
     def opening(exe):
-        return message({"t": "open", "v": 2}, path_of(exe))
+        return message({"t": "open", "v": 3}, path_of(exe))
 
     def talk(what, data, wants, code, close=True):
         """Sends all of `data` at once, and expects these answers, then its end with `code` once the input closes."""
@@ -269,7 +275,7 @@ def main():
         rest = dict(fields)
         label, lowered = rest.pop("label"), rest.pop("lowered")
         return (label.startswith("0.") and isinstance(lowered, bool) and (a.wine or not lowered) and not body and
-                rest == {"t": "ready", "v": 2, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
+                rest == {"t": "ready", "v": 3, "game": None, "archives": 1, "usable": 1, "oodle": oodle})
 
     def checked(id_, **parts):
         def look(fields, body):
@@ -358,6 +364,22 @@ def main():
     for i in range(0, len(pictures), 12):
         talk("pictures from %d" % i, start + b"".join(message(q) for q, _ in pictures[i:i + 12]),
              [ready, *(w for _, w in pictures[i:i + 12])], 0)
+    # A talk's next lines (0013 section 20): of a body, or of a talk by its number.
+    def lines(id_, of, talk_=0, said=(), why="over", asks=None, behind=(), needs=(), chosen=(), **who):
+        body = {"map": 0, "entity": 0, "row": 0, "talk": 0, **who}
+        return (message({"t": "lines", "id": id_, **body, "on": [6001], "off": [], "known": [[57, 1]],
+                         "chosen": list(chosen)}),
+                {"t": "lines", "id": id_, "of": of, "talk": talk_, "lines": list(said), "why": why, "asks": asks,
+                 "behind": list(behind), "needs": list(needs), "more": False})
+
+    behind = [[1, 900, "over", None, [5010]], [2, 777, "over", None, []]]
+    here_ = {"map": 0x0C010000}
+    said = [lines(9, "talk", 712_000_010, [5000], "choice", behind=behind, entity=77, row=12, **here_),
+            lines(10, "talk", 712_000_010, [5000, 5010], chosen=[1], talk=712_000_010),
+            lines(11, "talk", 712_000_011, [5001, 5002], talk=712_000_011), lines(12, "silent", row=14, **here_),
+            lines(13, "unknown", entity=78, row=13, **here_), lines(14, "unknown", entity=78, row=12, **here_),
+            lines(15, "unknown", entity=77, map=0x3C2A2400), lines(16, "unknown", talk=5)]
+    talk("the next lines", start + b"".join(q for q, _ in said) + questions[1], [ready, *(w for _, w in said), answers[1]], 0)
     talk("byte by byte", [bytes([b]) for b in start + questions[1]], [ready, answers[1]], 0)
 
     not_oodle = "ok" if a.oodle else "no_oodle"
@@ -386,8 +408,8 @@ def main():
             ("a head too long", struct.pack("<II", 16385, 0)), ("no head", struct.pack("<II", 0, 0)),
             ("a body too long", struct.pack("<II", 18, 131073)), ("nonsense", b"open the game please"),
             ("no JSON", struct.pack("<II", 4, 0) + b"open"), ("another version", message({"t": "open", "v": 1}, b"/a")),
-            ("no path", message({"t": "open", "v": 2})),
-            ("not a full path", message({"t": "open", "v": 2}, b"agame.exe")),
+            ("no path", message({"t": "open", "v": 3})),
+            ("not a full path", message({"t": "open", "v": 3}, b"agame.exe")),
             ("not opened first", message({"t": "check", "id": 1})),
             ("an answer", message({"t": "fault", "id": 1, "why": "io"}))):
         talk(what, data, [], 3, close=False)

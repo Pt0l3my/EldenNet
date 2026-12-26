@@ -104,6 +104,8 @@ class MemoryLog final : public EventStore {
   static constexpr std::size_t kCapacity = 4096;
 
   void apply(const Commit& commit) override;
+  // What was said with this persona (with everybody: empty) goes: a Forget, or another character than the last.
+  void forget(std::string_view persona);
   [[nodiscard]] const std::deque<LoggedEvent>& events() const noexcept { return events_; }
   [[nodiscard]] std::uint64_t dropped() const noexcept { return dropped_; }
   // The conversation's last `n` shown lines with `persona` before conversation `before` (block 6 (a)), oldest first.

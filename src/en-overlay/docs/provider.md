@@ -25,10 +25,11 @@ In this version, only for these:
 - **Dialogue**: each line you send to a character, and the lines characters start themselves outside a fight. Also
   what a soldier or another common fighter answers when you call out to them and, for a type you allow it on
   Characters › NPC types, a thought one of them speaks now and then at a quiet moment near you.
-- **Combat**: what fighters say in a fight. A model answers too slowly in the middle of one, so these lines are
-  written ahead: batches of short lines for each kind of character, one request each, at a calm time in the world: at
-  most Combat-line batches per session on AI › Models and servers (60 at first), and about 200 more, one at a time,
-  when you press Write lines now there.
+- **Combat**: what fighters say in a fight. When something happens near you, such as a heavy blow, one fighter says a
+  line: one short request each, at most six a minute at first (Behaviour › Pacing). New lines in a fight, on AI › Models
+  and servers, turns them off. Lines are written ahead, sixteen a request, only when you ask for it there: about 200
+  requests when you press Write lines now, or in quiet moments as many as you set under Combat-line batches per session
+  (none at first).
 - **Target selector**: when two or more characters could answer or speak, who speaks next and to whom.
 - **Memory**: at a calm time in the world, what characters remember of what happened, and how it has changed them.
 - **A profile's draft**, by Dialogue's provider: each time you press Draft with AI on Characters › Named NPCs or
@@ -115,6 +116,17 @@ Try every job sends one short request for each job, fixed words of EldenNet's ow
 form the model answers; it reads the answers and keeps nothing of them. A model list asks a provider which models it
 serves. The names it answers with stand on its row on AI › Models and servers.
 
+## What voices send
+
+Only once you give a speech server, under Voice › Text-to-speech, and while **Spoken voices** is on or when you press
+Try it there. Each sentence of an answer goes to your speech server as it is to be said, with the recording that speaks
+for the character and the words that stand beside it. The recording goes along with its first sentence, or with each,
+as the server asks. Neither a name of yours nor anything about this PC goes with them.
+
+A speech server is a server of your own: EldenNet takes an address on this PC or in your home network alone, and sends
+to it unencrypted unless that address begins with `https://`. What it keeps of a sentence or a recording is for its own
+settings to say.
+
 ## Your keys
 
 - A key is sent to its own provider alone, in each request's header, and never anywhere else.
@@ -138,7 +150,7 @@ keeps.
 ## What never leaves this PC
 
 - EldenNet has no telemetry, usage statistics, crash uploads or update checks. Its only traffic is the requests above,
-  to the providers you set up.
+  to the providers and the speech server you set up.
 - Crash records, logs, recordings and save backups stay on this PC.
 - The menu in your browser loads nothing from outside this PC.
 

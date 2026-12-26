@@ -1,0 +1,43 @@
+# What thops has said in the talk of v44-thops.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Good evening, traveller. You find a poor scholar at his leisure, I fear..."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I'm in good health, thank you... one misses one's desk at the academy."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I teach a little sorcery, to whoever asks. And I wait for a key to the academy, should one turn up..."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The bench over there is dry, if you don't mind the draught..."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You've seen more of the roads than I have. Perhaps you've seen a spare key to the academy on them?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Now and then... at my own mistakes, mostly. There are plenty."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Only a poor scholar's work, traveller. A little teaching, and waiting for a key."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Go safely, traveller. It was kind of you to stop..."
+first_token_ms = 600
+chunk_ms = 40

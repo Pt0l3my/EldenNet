@@ -1,0 +1,49 @@
+# The scripted model for asked_before.toml (mockllm): invented replies in our own words, one per line of the
+# Tarnished's, and the memory job's answers with what the talk left him feeling.
+schema = 1
+
+[[reply]]
+text = "Tall, cold, and full of soldiers with nothing to spend. I keep to the road below it."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Kind? It costs nothing, and little else I carry can say as much."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Back so soon, and in one piece. That does me good."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Still tall, still cold. Take lamp oil if you mean to climb up there."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Evening. Sit, the fire is for sharing."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+slot = "memory"
+text = [
+  "{\"summary\": \"A newcomer asked me of the castle on the cliffs and thanked me for a kind word.\",",
+  "\"keep\": [], \"keepsakes\": [{\"id\": null, \"text\": \"They thanked me and wanted nothing for it.\",",
+  "\"basis\": \"seen\", \"weight\": 0.45, \"about\": \"tarnished\", \"refs\": [\"L3\"], \"check_key\": null}],",
+  "\"told_name\": null, \"disposition_delta\": 1,",
+  "\"feeling\": \"I am warmed, for they thanked me and wanted nothing for it.\"}",
+]
+first_token_ms = 900
+chunk_ms = 20
+
+[[reply]]
+slot = "memory"
+text = [
+  "{\"summary\": \"A newcomer asked me of the castle on the cliffs, thanked me, and came back to ask again.\",",
+  "\"keep\": [\"k1\"], \"keepsakes\": [], \"told_name\": null, \"disposition_delta\": 0, \"feeling\": null}",
+]
+first_token_ms = 900
+chunk_ms = 20

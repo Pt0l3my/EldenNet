@@ -37,7 +37,7 @@ id      = "lore.beasts.horrors.iron_women"
 audience = ["home:raya_lucaria", "home:gelmir", "home:volcano_manor", "home:liurnia~rumour", "kind:soldier~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["iron maiden", "iron virgin", "iron woman", "abductor"]
+topics  = ["iron maiden", "iron virgin", "iron woman", "abductor", "iron cage", "cage on wheels", "on wheels"]
 src     = ["lore-note:beasts.horrors.iron_women"]
 content = "base"
 drafted = "assisted"
@@ -130,3 +130,38 @@ text    = "Revenants are pale, spiteful things with far too many arms, and come 
   id      = "bells"
   topics  = ["rang a bell at me", "ringing a bell at me", "pale wraith", "wraith", "hunched man with a bell", "man with a bell", "bell sent ghosts", "bell called ghosts"]
   text    = "Hunched figures with a bell are met in ruins, often near revenants. When one rings it, pale wraiths go after whoever is in sight."
+
+# B99: the guards of the minor Erdtrees.
+[[entry]]
+id      = "lore.beasts.horrors.tree_wardens"
+audience = ["kind:traveller", "kind:tarnished", "kind:faithful", "kind:learned", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["avatar", "erdtree avatar", "walking stump", "walking tree", "tree trunk", "guard of the small tree", "guards the small tree"]
+src     = ["lore-note:beasts.horrors.tree_wardens"]
+lexicon = ["Erdtrees"]
+content = "base"
+drafted = "assisted"
+review  = "B99-what-else-walks-the-land"
+text    = "By many of the minor Erdtrees stands a huge, headless thing like a walking tree stump, with a great staff. It strikes down whoever comes to the tree. Fire hurts it most."
+
+  # B99: what they are, as the faith tells it.
+  [[entry.part]]
+  id      = "why"
+  audience = ["kind:faithful", "kind:learned"]
+  topics  = ["avatar", "erdtree avatar", "avatar of the tree", "guards the small tree"]
+  lexicon = ["Erdtrees", "Elden Ring", "Erdtree"]
+  text    = "The guards of the minor Erdtrees are called avatars. They came up when the Elden Ring was shattered, to protect the Erdtree's young."
+
+# B99: the walking flowers.
+[[entry]]
+id      = "lore.beasts.horrors.poison_flowers"
+audience = ["kind:traveller", "kind:tarnished", "kind:crafter", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["miranda", "poison flower", "great flower", "giant flower", "flower that moves", "walking flower", "walking plant", "flower that eats", "man-eating flower"]
+src     = ["lore-note:beasts.horrors.poison_flowers"]
+content = "base"
+drafted = "assisted"
+review  = "B99-what-else-walks-the-land"
+text    = "Great flowers that feed on flesh grow in ruins and wet woods, with small ones creeping about them. They scatter a poison dust, and fire is the best thing against them."

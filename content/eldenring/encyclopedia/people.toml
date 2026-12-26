@@ -12,7 +12,7 @@ regions = ["liurnia"]
 entries = ["lore.peoples.albinaurics.made_folk"]
 see = [
   "person.albus", "place.haligtree", "place.village_of_the_albinaurics", "power.erdtree", "power.golden_order",
-  "person.latenna", "person.phillia", "person.pidia",
+  "person.latenna", "person.phillia", "person.pidia", "person.loretta",
 ]
 opens = "start"
 
@@ -141,7 +141,7 @@ kind = "people"
 title = "Nomadic merchants"
 themes = ["trade", "travel"]
 entries = ["lore.peoples.merchants.road_traders"]
-see = ["custom.wayside_trade", "place.roads_of_limgrave", "person.kale"]
+see = ["custom.wayside_trade", "place.roads_of_limgrave", "person.kale", "people.hunter_of_merchants"]
 opens = "part"
 
 [[record]]
@@ -200,7 +200,7 @@ entries = ["lore.peoples.soldiery.hosts"]
 see = [
   "custom.hosts_and_their_camps", "event.shattering", "people.trolls", "people.kaiden",
   "power.crucible_and_its_knights",
-]
+  "people.banished_knights", "people.vulgar_militia"]
 opens = "start"
 
 [[record]]
@@ -230,7 +230,7 @@ regions = ["raya_lucaria", "liurnia"]
 entries = ["lore.peoples.sorcerers.academy_folk"]
 see = [
   "person.rennala", "place.liurnia_of_the_lakes", "place.academy_of_raya_lucaria", "power.glintstone_sorcery",
-  "person.thops", "people.crystalians",
+  "person.thops", "people.crystalians", "people.joined_sorcerers",
 ]
 opens = "start"
 
@@ -241,6 +241,15 @@ title = "The Crystalians"
 themes = ["sorcery", "danger"]
 entries = ["lore.peoples.sorcerers.crystal_folk"]
 see = ["people.sorcerers_of_the_academy", "power.glintstone_sorcery"]
+opens = "start"
+
+[[record]]
+id = "people.joined_sorcerers"
+kind = "people"
+title = "The balls of stone faces"
+themes = ["sorcery", "danger"]
+entries = ["lore.peoples.sorcerers.joined"]
+see = ["people.sorcerers_of_the_academy", "power.glintstone_sorcery", "people.lords_of_stone"]
 opens = "start"
 
 [[record]]
@@ -259,4 +268,40 @@ title = "The priests of clay"
 themes = ["faith"]
 entries = ["lore.peoples.ancients.clay_priests"]
 see = ["place.rivers_under_the_earth", "people.people_of_the_night"]
+opens = "start"
+
+[[record]]
+id = "people.lords_of_stone"
+kind = "people"
+title = "The alabaster and onyx lords"
+themes = ["sorcery", "danger"]
+entries = ["lore.peoples.ancients.stone_lords"]
+see = ["people.joined_sorcerers"]
+opens = "start"
+
+[[record]]
+id = "people.banished_knights"
+kind = "people"
+title = "The banished knights"
+themes = ["war"]
+entries = ["lore.peoples.soldiery.banished"]
+see = ["people.soldiers_of_the_hosts"]
+opens = "start"
+
+[[record]]
+id = "people.vulgar_militia"
+kind = "people"
+title = "The vulgar militia"
+themes = ["war", "danger"]
+entries = ["lore.peoples.soldiery.militia"]
+see = ["people.soldiers_of_the_hosts"]
+opens = "start"
+
+[[record]]
+id = "people.hunter_of_merchants"
+kind = "people"
+title = "The hunter of merchants"
+themes = ["danger"]
+entries = ["lore.peoples.merchants.bell_hunter"]
+see = ["people.nomadic_merchants"]
 opens = "start"

@@ -92,7 +92,7 @@ TEST_CASE("GraceUI's pre-flight: every listed file matches, the ABI and the floo
   f.put("graceui.dll", kDll);
   f.put("fonts/NotoSans-Regular.ttf", kFont);
   f.put("user/settings.toml", "not listed: GraceUI's own, at run time (D84)");
-  f.manifest("0.2.166", "[1, 10]",
+  f.manifest("0.2.171", "[1, 10]",
              Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont));
   const GraceReport r = check_graceui(f.grace);
   CHECK(r.result == GraceCheck::Ok);
@@ -122,7 +122,7 @@ TEST_CASE("GraceUI's pre-flight: each way it fails, named without a path") {
   SUBCASE("a file missing, of another size, or another hash") {
     Folder f;
     f.put("graceui.dll", kDll);
-    f.manifest("0.2.166", "[1, 10]",
+    f.manifest("0.2.171", "[1, 10]",
                Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont));
     GraceReport r = check_graceui(f.grace);
     CHECK(r.result == GraceCheck::FileMissing);
@@ -147,7 +147,7 @@ TEST_CASE("GraceUI's pre-flight: each way it fails, named without a path") {
     f.put("user/settings.toml", "GraceUI's own, at run time (D84): never listed, never reported");
     f.put("web/user/extra.js", "not listed: only the top-level user/ is GraceUI's");
     f.put("fonts/Extra.ttf", "not listed either");
-    f.manifest("0.2.166", "[1, 10]",
+    f.manifest("0.2.171", "[1, 10]",
                Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont) +
                    Folder::entry("NOTICE.txt", "a notice"));
     // Missing first, whatever else differs.
@@ -176,6 +176,29 @@ TEST_CASE("GraceUI's pre-flight: each way it fails, named without a path") {
     CHECK(r.result == GraceCheck::Ok);
     CHECK(r.checked == 3);
   }
+  SUBCASE("a page's files of an earlier version, which unpacking a newer one over it leaves, are not minded") {
+    Folder f;
+    f.put("graceui.dll", kDll);
+    f.put("web/assets/index-B1x_9-Zq.js", "the page as it is now");
+    f.manifest("0.2.171", "[1, 10]",
+               Folder::entry("graceui.dll", kDll) + Folder::entry("web/assets/index-B1x_9-Zq.js", "the page as it is now"));
+    f.put("web/assets/index-A0a_8-Yp.js", "the page as it was");
+    f.put("web/assets/index-A0a_8-Yp.css", "its looks");
+    CHECK(check_graceui(f.grace).result == GraceCheck::Ok);
+    // A listed one stays checked, and a file under any other name or in any other place is still reported.
+    f.put("web/assets/index-B1x_9-Zq.js", "the page, damaged now");
+    CHECK(check_graceui(f.grace).result != GraceCheck::Ok);
+    f.put("web/assets/index-B1x_9-Zq.js", "the page as it is now");
+    f.put("web/index-A0a_8-Yp.js", "not where the page's files lie");
+    CHECK(check_graceui(f.grace).file == "web/index-A0a_8-Yp.js");
+    CHECK(of_an_earlier_page("web/assets/chart-01234567.js.map"));
+    for (const char* not_one : {"web/assets/index.js", "web/assets/-01234567.js", "web/assets/a-0123456.js",
+                                "web/assets/a-01234567", "web/assets/in/a-01234567.js", "assets/a-01234567.js",
+                                "web/assets/a b-01234567.js", "web/assets/"}) {
+      CAPTURE(not_one);
+      CHECK_FALSE(of_an_earlier_page(not_one));
+    }
+  }
   SUBCASE("another ABI major, or a version older than the floor") {
     Folder f;
     f.put("graceui.dll", kDll);
@@ -183,10 +206,10 @@ TEST_CASE("GraceUI's pre-flight: each way it fails, named without a path") {
     GraceReport r = check_graceui(f.grace);
     CHECK(r.result == GraceCheck::AbiMajor);
     CHECK(graceui_problem(r) == "this GraceUI speaks ABI 2, and EldenNet needs ABI 1");
-    f.manifest("0.2.165", "[1, 10]", Folder::entry("graceui.dll", kDll));
+    f.manifest("0.2.170", "[1, 10]", Folder::entry("graceui.dll", kDll));
     r = check_graceui(f.grace);
     CHECK(r.result == GraceCheck::TooOld);
-    CHECK(graceui_problem(r) == "this GraceUI is version 0.2.165, and EldenNet needs 0.2.166 or newer");
+    CHECK(graceui_problem(r) == "this GraceUI is version 0.2.170, and EldenNet needs 0.2.171 or newer");
   }
 }
 
@@ -302,6 +325,10 @@ TEST_CASE("E12: GraceUI's pre-flight, in E08's manner") {
   CHECK(error_id(ErrorCode::E12) == "E12");
   const std::string text = error_text(ErrorCode::E12, "graceui.dll does not match graceui.toml");
   CHECK(text.find("missing or damaged: graceui.dll does not match graceui.toml. The game starts") != std::string::npos);
+  // A file too many is no damage: what helps is to delete it.
+  const std::string extra = error_text(ErrorCode::E12, "x.ttf is in GraceUI's folder, but graceui.toml does not list it",
+                                       kDeleteThatFile);
+  CHECK(extra.find("does not list it. Delete that file. The game starts all the same.") != std::string::npos);
   CHECK(error_action(ErrorCode::E12).empty());
 }
 

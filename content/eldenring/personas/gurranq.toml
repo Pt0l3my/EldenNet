@@ -126,6 +126,8 @@ journey_title = "The first feeding"
 journey = "Fed Deathroot, he spoke at last: he repaid it, and asked for more."
 [stages.seed]                       # P27 §6: this stage's own fallback lines, kept by the later stages
 greet  = ["Tarnished... thou hast come.", "Hrr... hast thou brought it?", "Hast thou more?"]
+[stages.self]
+seeks = ["More Death to eat"]
 
 [[stages]]
 id = "fit"
@@ -144,6 +146,8 @@ where = "in the Bestial Sanctum, at the far end of Dragonbarrow"
 mood = "subdued, hungry"
 journey_title = "The fit passed"
 journey = "Beaten back, he came to himself, and was ready to take Deathroot as before."
+[stages.self]
+seeks = ["Not to turn on this Tarnished again", "More Death to eat"]
 
 [[stages]]
 id = "leaving"

@@ -30,6 +30,7 @@ struct Options {
   bool forever = false;
   std::uint32_t fps = 60;      // 0: as fast as it goes
   bool window = true;
+  bool needs_appid_file = false;  // ends at once, unless steam_appid.txt lies beside it: Steam's check sends it away
   std::uint32_t boot_delay_ms = 0;     // before the window
   std::uint32_t statics_delay_ms = 0;  // between the window and the statics
   bool field_mirror = false;           // a second word of the data holds the FieldPlot's address (a copy of one address)
@@ -156,6 +157,10 @@ struct Options {
   // character that speaks while a talk is held (all ones otherwise), at 0x4C8 the last speaker's once a talk has
   // ended, at 0x4D0 a number that goes up by one with each line spoken, at 0x4E0 a fraction that fades.
   bool talk_record = false;
+  // The game's own talk taken over (O267; proposal 0018), with talk_lines and talk_record: the lines as they are given,
+  // threes of (from, to, number; whole seconds of the world), in the place of a talk's two; between them nobody speaks,
+  // as at a choice. A number stands in the record as long as its line does.
+  std::vector<std::uint32_t> talk_script;
   // The talk as events (the thirty-fourth round), with prompt and talk_record. offer: the lobby warden's object
   // holds the offer to talk (at 0x2C the kind of act, 3 while a talk is offered and all ones otherwise; at 0x5C a
   // fraction, one while the offer is on screen and nothing otherwise); the third and the fourth near character
@@ -213,6 +218,8 @@ struct Options {
   // 0x1000 on, point each to a block of 1 KiB of its own; the sixth of those names the first bar's character too,
   // 0x48 in (a second place, one word behind the board).
   std::vector<std::uint32_t> bar_span;
+  // own_menu: pairs (from, to): the game's own menu is up from frame `from` to frame `to`: the gauge board's state 1.
+  std::vector<std::uint32_t> own_menu;
   // strip_spans: triples (from, to, slot): the sheet's gear reads all ones in that slot (0 to 5) from the world's
   // second `from` to its second `to`, and what it held before outside.
   std::vector<std::uint32_t> strip_spans;
@@ -363,6 +370,9 @@ struct Options {
   // 3 m apart), so that five of the six (the fourth is dead) stand within the speech's 16 m, none on its edge: the
   // chat box's foot case, with "+N more".
   bool near_ring = false;
+  // --ring-from M: the characters near circle the player at M, M + 3, M + 6 m and on: from 9, three of them hear the
+  // player and none is within the talk key's 8 m (the chat box opened with nobody in it).
+  std::uint32_t ring_from = 4;
   // --block-at-frame F: at frame F the player crosses into another block, as --block-at-s does by the world's seconds;
   // by frames, for a case whose other steps are by frames (the world's seconds follow the wall clock).
   std::uint64_t block_at_frame = 0;
@@ -420,6 +430,13 @@ struct Options {
     std::uint32_t button = 0;
   };
   std::vector<PadPress> pad_at;
+  // A play of any length (the soak's cases): --repeat-every P plays the script by frames again every P frames (the keys,
+  // the texts typed, F11, --lock-on-at, --hit-foe-at, --fell-foe-at and --reload-at, all at frames below P: script_frame),
+  // --reload-at F,F... is a loading screen at each frame listed, and --usage-every N is one `usage` line every N frames
+  // of what the process holds and what its frames cost (usage.cpp).
+  std::uint64_t repeat_every = 0;
+  std::vector<std::uint64_t> reload_at;
+  std::uint64_t usage_every = 0;
   std::wstring status_file;
   std::uint32_t exit_code = 0;
   bool describe = false;
@@ -435,6 +452,11 @@ bool present_start(HWND window);
 void present_frame();
 // --shot-at: the frame just presented, read back once GraceUI has drawn on it, written to --shot-dir as a BMP.
 void shot(std::uint64_t frame);
+// The frame of the script this frame plays: the frame itself, or with --repeat-every its place in the round.
+std::uint64_t script_frame(std::uint64_t frame) noexcept;
+// --usage-every: called every frame with the last one's time (`by_hand`: that of a press or a text of the script, which
+// waits in it, so the line leaves it out); one `usage` line at each frame asked for.
+void usage_frame(std::uint64_t frame, double frame_ms, bool by_hand);
 // F11 pressed and released into the window (SendInput, the virtual key and its scan code), the window in front.
 void press_key_into(HWND window, unsigned vk, unsigned scan, std::uint8_t hold = 0);
 // The keys (WM_KEYDOWN, WM_SYSKEYDOWN) and characters (WM_CHAR) that reached the game's own window procedure.

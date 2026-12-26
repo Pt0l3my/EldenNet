@@ -1,0 +1,43 @@
+# The companion who comes at a lit site of grace, as the content ships her (O242; DESIGN §9.4): a great foe brought down
+# and a land new to the journey, both on the way with no grace near, are told at the next grace, in place of the
+# greeting there; told once, the next grace has the greeting again. Our own positions and times.
+route companion-at-the-graces
+mode core
+model echo
+seeds 1
+step 250
+end 1500000
+check s3.observer
+flags on
+play_time 7200000
+
+at 0       spawn player hp=1000/1000 pos=0,0,0
+at 0       place 61001 area=61001
+at 0       set_flag melina.accord on
+at 20000   grace 4
+at 60000   grace none
+at 300000  spawn great param=21300014 team=6 pos=0,0,8 hp=5000/5000
+at 300500  boss great on
+at 301000  hit great -> player dmg=100
+at 305000  hit player -> great dmg=900
+at 330000  kill great by=player
+at 330500  boss great off
+at 360000  despawn great
+at 420000  grace 4
+at 460000  grace none
+at 700000  place 62000 area=62000
+at 800000  grace 4
+at 840000  grace none
+at 1200000 grace 4
+at 1240000 grace none
+
+expect line trigger=greet_player within 20000..30000
+expect no line trigger=saw_victory within 0..420000
+expect line trigger=saw_victory has=since_you_last_stood within 420000..430000
+expect no line trigger=greet_player within 420000..460000
+expect no line trigger=new_land within 0..800000
+expect line trigger=new_land within 800000..810000
+expect no line trigger=greet_player within 800000..840000
+expect line trigger=greet_player within 1200000..1210000
+expect no line trigger=saw_victory within 460000..1500000
+expect no line trigger=new_land within 840000..1500000

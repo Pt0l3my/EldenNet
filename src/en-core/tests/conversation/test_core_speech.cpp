@@ -179,8 +179,8 @@ TEST_CASE("the core's own speech: the Recall line before a reply is never shown 
   s.say("You'll remember me from the bridge, surely?");
   REQUIRE(s.requests.size() == 1);
   // Block 11 asks for it (O181), in the persona's own name.
-  CHECK(s.prompt_of(0).find("First write one line that begins \"Recall:\"") != std::string::npos);
-  CHECK(s.prompt_of(0).find("answer as Lantern-Keeper") != std::string::npos);
+  CHECK(s.prompt_of(0).find("First write one line: \"Recall:\" and the few words above") != std::string::npos);
+  CHECK(s.prompt_of(0).find("Answer as Lantern-Keeper") != std::string::npos);
   // An invented reply, split inside the line: nothing goes up until its break, then the reply alone.
   s.delta("Recall: a meeting at a bridge; ");
   s.world(4);
@@ -218,15 +218,33 @@ TEST_CASE("the core's own speech: a Recall line with nothing after it regenerate
   CHECK(s.toasts.empty());
 }
 
-TEST_CASE("the core's own speech: a reply that never reaches its Recall line's break goes the provider's path") {
+TEST_CASE("the core's own speech: a reply that never reaches its Recall line's break is asked for once more") {
   Talk s;
   s.say("Is the lamp yours?");
   s.delta("Recall: they ask after the lamp, and");
   s.ended();
+  REQUIRE(s.requests.size() == 2);
+  CHECK(s.prompt_of(1) == s.prompt_of(0));
+  s.delta("Recall: the lamp.\nIt is mine.");
+  s.ended();
   s.world(20);
-  CHECK(s.requests.size() == 1);  // no regeneration
-  CHECK(s.shown().empty());
-  CHECK(s.toasts == std::vector<std::string>{"No answer: the provider failed"});
+  CHECK(s.requests.size() == 2);
+  CHECK(s.shown() == std::vector<std::string>{"It is mine."});
+  CHECK(s.toasts.empty());
+}
+
+TEST_CASE("the core's own speech: an answer in the Recall line itself, twice, ends in the persona's deflection") {
+  Talk s;
+  s.say("Is the lamp yours?");
+  for (int again = 0; again < 2; ++again) {
+    s.delta("Recall: they ask after the lamp. It is mine.");  // nothing tells the one from the other
+    s.ended();
+  }
+  CHECK(s.requests.size() == 2);
+  s.world(20);
+  REQUIRE(s.shown().size() == 1);
+  CHECK(s.shown()[0] == "The lamp shows the road, not the whole of it.");
+  CHECK(s.toasts.empty());
 }
 
 TEST_CASE("the core's own speech: a reply of interjections alone regenerates once, no reminder, then deflects") {

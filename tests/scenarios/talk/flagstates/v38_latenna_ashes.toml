@@ -1,0 +1,23 @@
+# A flag state of V38's questions alone (tests/v38/v38.toml; docs/lore/reviews/V38 on
+# docs/lore). Invented test data, our own: catalogue aliases and their values; an alias not listed reads false. No flag
+# id and no text of the game.
+schema = 1
+state = "v38_latenna_ashes"
+journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "liurnia", "raya_lucaria", "caelid", "roundtable", "altus", "leyndell"]
+
+region = "altus"
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"rogier.at_hold" = true
+"nepheli.at_hold" = true
+"boss.rennala" = true
+"boss.radahn" = true
+"story.festival_on" = true
+"story.star_fell" = true
+"runes.ge1" = true
+"runes.ge2" = true
+"latenna.trusting" = true

@@ -1,0 +1,23 @@
+# The replies of v44-gostoc-shop.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Good evening to a fine guest."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Too kind of you to ask."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "That won't do at all."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A little of this and that."
+first_token_ms = 600
+chunk_ms = 40

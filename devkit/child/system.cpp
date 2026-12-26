@@ -42,6 +42,7 @@ DWORD level_of(HANDLE token) noexcept {
   alignas(TOKEN_MANDATORY_LABEL) std::byte room[sizeof(TOKEN_MANDATORY_LABEL) + SECURITY_MAX_SID_SIZE];
   DWORD used = 0;
   if (!GetTokenInformation(token, TokenIntegrityLevel, room, sizeof room, &used)) return MAXDWORD;
+  // SAFETY: the label the call wrote into `room`, which is aligned for it.
   const PSID sid = reinterpret_cast<const TOKEN_MANDATORY_LABEL*>(room)->Label.Sid;
   const UCHAR parts = *GetSidSubAuthorityCount(sid);
   return parts == 0 ? MAXDWORD : *GetSidSubAuthority(sid, parts - 1u);

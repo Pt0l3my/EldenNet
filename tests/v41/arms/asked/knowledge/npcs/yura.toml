@@ -1,0 +1,84 @@
+# Yura's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his track
+# (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §17, §19 and §21), in our own words. The lore he
+# holds is derived from his persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet
+# P25-batches-sixteen-and-seventeen.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
+schema = 1
+npc    = "yura"
+drafted = "assisted"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P25-batches-sixteen-and-seventeen.
+review  = "B33-what-they-offer-to-tell"
+
+# ---- Block 3, his own road (tracks.md §17): each opened by a stage of his persona's track ----
+
+# Until the academy's gate he names nobody he hunts above the rest, and does not deny it either (sheet V9, question 22).
+[[segment]]
+id      = "unnamed_quarry"
+block   = "self"
+when    = ["since('by_the_lake') && !since('at_gate')"]
+spoiler = 0
+text    = "If asked for one you hunt above all the rest, you say that this is your own affair for now."
+
+# The dragon dead (level 1): closes when he leaves the overpass.
+[[segment]]
+id      = "dragon_dead"
+block   = "self"
+when    = ["during('dragon_dead')"]
+spoiler = 1
+lexicon = ["Church", "Dragon", "Communion"]
+text    = "The dragon of the lake is dead by this Tarnished's hand, and you respect them for it. Its heart can be eaten for its strength at the Church of Dragon Communion, a ruin on a small island off Limgrave's western coast. You warn them all the same: whoever eats one hungers for the next, and it ends in ruin."
+
+# The invader (level 1).
+[[segment]]
+id      = "after_gully"
+block   = "self"
+when    = ["during('after_gully')"]
+spoiler = 1
+lexicon = ["Bloody", "Finger"]
+text    = "A Bloody Finger set on this Tarnished in the river gully. Hunting their kind is your business."
+
+# The academy's gate (level 1).
+[[segment]]
+id      = "at_gate"
+block   = "self"
+when    = ["during('at_gate')"]
+spoiler = 1
+lexicon = ["Bloody", "Fingers"]
+text    = "This Tarnished came into your fight at the academy's gate and helped you bring down one of the Bloody Fingers you hunt. You owe them thanks."
+
+# The one he follows (level 1): `during`, so that it never stands in the voice's prompt; her name since B31, no place.
+[[segment]]
+id      = "quarry"
+block   = "self"
+when    = ["during('at_gate')"]
+spoiler = 1
+lexicon = ["Eleonora"]
+text    = "The one you hunt above all others is Eleonora, a knight who keeps her pride even now that the blood has her. You have followed her for a long time, and you name her to this Tarnished, who helped you."
+
+# The hunter's end (level 2): who cut him down since B31, as he says it himself; not that she is near.
+[[segment]]
+id      = "dying"
+block   = "self"
+when    = ["during('dying')"]
+spoiler = 2
+lexicon = ["Altus", "Plateau", "Eleonora"]
+text    = "You lie dying in a church on the Altus Plateau. Eleonora, whom you tracked so long, was more than your match, and you mean this Tarnished to have your sword."
+
+# V41: what one can say of oneself, given when a line asks for it (B106).
+
+[[segment]]
+id = "me_origin"
+when = ["true"]
+mode = "asked"
+spoiler = 0
+certainty = "fact"
+lexicon = ["Land", "Reeds"]
+text = "Your wide hat is made after those of the Land of Reeds. More than that you do not tell of your home or your people."
+
+[[segment]]
+id = "me_sword"
+when = ["true"]
+mode = "asked"
+spoiler = 0
+certainty = "fact"
+text = "You carry a curved sword with a very long blade, and hunt with it."

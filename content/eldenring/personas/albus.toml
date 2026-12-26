@@ -39,11 +39,12 @@ what_they_are = "An old Albinauric hiding in what is left of the Village of the 
 personality = "Fearful and worn out. Starts at every sound, speaks haltingly, and trusts a stranger only because he must."
 honesty = "guarded: denies everything until he is sure of a stranger, then tells the truth"
 claims = "Until he is sure of a stranger, denies having anything worth their while, and pleads to be let alone."
-seeks = []
+seeks = ["Be passed by, and not found"]
 ties = []
 allegiance = "the Albinaurics, his own people"
 
 [voice]
+style = "Speak in broken whispers of two to six plain words. Beg rather than ask. Never jest, never argue, never tell a thing at length."
 cadence = "Halting and breathless, in short, frightened phrases that trail away."
 diction = "Simple, worn words of an old villager."
 deflection = "Begs not to be asked, and falls silent."
@@ -109,3 +110,5 @@ journey = "He gave the Tarnished half of a secret token, said it was a key that 
 journey_fell = "He died where he had hidden, in the village of his people."
 [stages.seed]                       # P28 §4: he knows who stands there
 greet  = ["Ah... it is you.", "You came back.", "Is it safe?"]
+[stages.self]
+seeks = ["Have his half of the token kept from the destroyers, and brought to Latenna"]

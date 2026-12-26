@@ -20,7 +20,7 @@
 
 namespace en::dk::messages {
 
-inline constexpr std::uint32_t kVersion = 2;                 // raised with every change to what stands below
+inline constexpr std::uint32_t kVersion = 3;                 // raised with every change to what stands below
 inline constexpr std::size_t kMostHead = std::size_t{16} << 10;
 inline constexpr std::size_t kMostAsked = std::size_t{128} << 10;  // the body of a question
 inline constexpr std::size_t kMostAnswered = std::size_t{1} << 20;  // the body of an answer
@@ -33,6 +33,11 @@ inline constexpr std::size_t kTileBytes = kTileSide * kTileSide * 4;
 inline constexpr std::size_t kMostImages = 128;              // told of one pack
 inline constexpr std::uint32_t kMostSide = 16'384;           // pixels of an image
 inline constexpr std::uint32_t kMostStored = 15;             // levels of an image as its file has them
+inline constexpr std::size_t kMostFlags = 512;               // told in a question of a talk, or asked for in its answer
+inline constexpr std::size_t kMostKnown = 16;                // answers to what a talk asks that is no flag
+inline constexpr std::size_t kMostChosen = 16;               // choices of one talk
+inline constexpr std::size_t kMostOffers = 16;               // answers to one choice
+inline constexpr std::size_t kMostLines = 32;                // before a choice, and behind each of its answers
 
 // An image's levels, as both sides reckon them: the first is the image itself, each has sides half as long as the one
 // before, rounded down but never 0, and the last is the first that lies in one tile. Its tiles count from the top left,
@@ -111,7 +116,24 @@ struct Image {  // one tile of one image of a pack
   std::uint32_t level = 0, column = 0, row = 0;  // below kMostLevels, and tiles_along(kMostSide, level)
   friend bool operator==(const Image&, const Image&) = default;
 };
-using Question = std::variant<Open, Check, Maps, Tile, Tables, Text, Packs, Pack, Image>;
+// What somebody's talk would say next, with the game's flags as they stand and the talk's key pressed now (0013 §20). Of
+// whom: a talk by its number, or else a body, by the map, the entity's number and the character's row. A body without an
+// entity's number is found by its row, where the map has only one such.
+struct Lines {
+  struct Known {  // what the talk may ask that is no flag, by the question's number
+    std::uint32_t question = 0;
+    std::int32_t with = 0;
+    friend bool operator==(const Known&, const Known&) = default;
+  };
+  std::uint32_t id = 0;
+  std::uint32_t talk = 0;                   // 0: of the body that the next three name; else all three are 0
+  std::uint32_t map = 0, entity = 0, row = 0;  // the map as the game writes it, 0x3c2a2400 for m60_42_36_00
+  std::vector<std::uint32_t> on, off;       // flags and what they are, kMostFlags together: each list rising, none in both
+  std::vector<Known> known;                 // kMostKnown at most, by rising questions
+  std::vector<std::int32_t> chosen;         // what the player answers, one choice after another: kMostChosen at most
+  friend bool operator==(const Lines&, const Lines&) = default;
+};
+using Question = std::variant<Open, Check, Maps, Tile, Tables, Text, Packs, Pack, Image, Lines>;
 
 // ---- Answers.
 
@@ -192,13 +214,38 @@ struct ImageDrawn {
   std::string pixels;      // as TileDrawn's, and as they are stored: a colour isn't worked into its alpha
   friend bool operator==(const ImageDrawn&, const ImageDrawn&) = default;
 };
+// Numbers alone: a line is told by its row of the game's talk sheet, and what it says is for the asker to read. They
+// stand in no file and no log.
+struct LinesFound {
+  enum class Of : std::uint8_t { Unknown, Silent, Talk };  // no such body or talk, or more than one; a body without one
+  // Why the run stopped: en/dk/next_lines.hpp's TalkHalt, in its order.
+  enum class Why : std::uint8_t { Over, Again, Round, Waits, Asks, Flag, Unclear, Odd, TooLong, Choice };
+  struct Offer {  // one answer that the player may give, and what is said behind it, up to the next choice or halt
+    std::int32_t answer = 0;
+    std::optional<std::int32_t> text;  // its text's number in the menus' tables
+    Why why = Why::Over;
+    std::optional<std::uint32_t> asks;  // as below
+    std::vector<std::uint32_t> lines;   // kMostLines at most
+    friend bool operator==(const Offer&, const Offer&) = default;
+  };
+  std::uint32_t id = 0;
+  Of of = Of::Unknown;
+  std::uint32_t talk = 0;            // its number; 0 unless there is one
+  std::vector<std::uint32_t> lines;  // in order, kMostLines at most
+  Why why = Why::Over;
+  std::optional<std::uint32_t> asks;  // with Asks the question's number, with Flag the flag's; none with another
+  std::vector<Offer> behind;          // with Choice alone, kMostOffers at most
+  std::vector<std::uint32_t> needs;   // flags that the talk asks and the question didn't tell, rising: kMostFlags at most
+  bool more = false;                  // something was left out for a limit above
+  friend bool operator==(const LinesFound&, const LinesFound&) = default;
+};
 struct Fault {
   std::uint32_t id = 0;
   Outcome why = Outcome::Failed;  // never Ok
   friend bool operator==(const Fault&, const Fault&) = default;
 };
 using Answer = std::variant<Ready, Checked, MapsFound, TileDrawn, TablesFound, TextFound, Fault, PacksFound, PackFound,
-                            ImageDrawn>;
+                            ImageDrawn, LinesFound>;
 
 // ---- A message's bytes.
 

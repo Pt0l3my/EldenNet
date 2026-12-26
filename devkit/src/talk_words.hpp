@@ -8,6 +8,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <optional>
 #include <span>
@@ -20,22 +21,41 @@
 namespace en::dk {
 
 struct Unknown {
+  std::int64_t question = 0;  // what asked the game for it, by its number, when nothing was reckoned with it since
   friend bool operator==(const Unknown&, const Unknown&) = default;
 };
 // What a machine that was called came back with: the ways to each number, and to one that isn't known.
 struct CameBack {
   std::map<std::int64_t, Ways> with;
   Ways other = Ways::none();
+  bool out = false;  // it is still at it, and equal to no number: a lead
 
   [[nodiscard]] Condition is(std::int64_t number) const;
 };
-using Value = std::variant<Unknown, std::int64_t, Condition, CameBack>;
+// How long something has lasted, by a clock that goes on while the script waits.
+struct Clock {
+  double now = 0;
+  double each_second = 1;  // how far it goes in one
+  friend bool operator==(const Clock&, const Clock&) = default;
+};
+// A number is whole where it can be: a double is one with a part behind the point.
+using Value = std::variant<Unknown, std::int64_t, double, Clock, Condition, CameBack>;
+
+// What is known of the game while one way through a script is run (en/dk/next_lines.hpp). Without it a flag is a
+// condition, and all else that is asked isn't known.
+struct TalkKnown {
+  std::function<std::optional<bool>(std::uint32_t flag)> flag;
+  std::function<std::optional<std::int64_t>(std::int64_t question)> other;
+  std::function<std::optional<Clock>(std::int64_t question)> clock;
+  std::function<std::optional<double>(std::size_t turn)> part;  // of the numbers handed: one with a part behind the point
+  std::optional<bool> out;  // whether the machine that was called is still at it
+};
 
 class TalkWords {
  public:
   using Given = std::vector<std::optional<std::int64_t>>;  // the numbers that a machine is handed, where they are known
 
-  explicit TalkWords(const Given& given) : given_(given) {}
+  explicit TalkWords(const Given& given, const TalkKnown* known = nullptr) : given_(given), known_(known) {}
 
   // None when the words don't come out: a byte that isn't known, or a pile that doesn't fit.
   [[nodiscard]] std::optional<Value> work_out(std::span<const std::byte> words);
@@ -46,15 +66,23 @@ class TalkWords {
 
   std::vector<std::uint32_t> asked;  // the flags asked so far, as they came
   std::uint8_t stopped = 0;          // the byte at which words that don't come out stop
+  bool fetched = false;              // a value was taken that was kept before
   // What asks the game something else with numbers, by its own number, and each of these: to find out how a flag is
   // asked for should it be otherwise.
   std::vector<std::pair<std::int64_t, std::int64_t>> others;
   std::vector<std::uint32_t> counted;  // of those, the flags at which a number of so many bits begins: a lead
+  std::vector<std::pair<std::int64_t, std::uint32_t>> questions;    // all else that is asked, and with how many numbers
+  // A question, and a number that its answer is held against; none for one with a part behind the point.
+  std::vector<std::pair<std::int64_t, std::optional<std::int64_t>>> compared;
+  std::vector<double> later;  // seconds until a clock that was held against a number comes to it
+  std::uint8_t lacks = 0;     // the byte that last put something on the pile that isn't known; none for a question
 
  private:
   struct Pile;
+  void note(const Value& what, const Value& with);  // for `compared` and `later`
 
   const Given& given_;
+  const TalkKnown* known_;
   std::array<Value, 8> kept_;  // words may keep a value for those that are asked after them
   std::optional<CameBack> back_;
 };

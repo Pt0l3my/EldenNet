@@ -188,6 +188,17 @@ std::filesystem::path grace_path(const std::filesystem::path& folder, std::strin
   return p;
 }
 
+bool of_an_earlier_page(std::string_view name) noexcept {
+  constexpr std::string_view kIn = "web/assets/";
+  if (!name.starts_with(kIn)) return false;
+  name.remove_prefix(kIn.size());
+  const std::size_t dot = name.find('.');
+  if (dot == std::string_view::npos || dot < 10 || name[dot - 9] != '-') return false;
+  return std::all_of(name.begin(), name.begin() + static_cast<std::ptrdiff_t>(dot), [](char c) {
+    return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c == '-';
+  });
+}
+
 GraceReport check_graceui(const std::filesystem::path& folder) {
   GraceReport r;
   std::error_code ec;
@@ -232,7 +243,7 @@ GraceReport check_graceui(const std::filesystem::path& folder) {
   }
   std::sort(listed.begin(), listed.end());
   for (const std::string& name : present_files(folder)) {
-    if (!std::binary_search(listed.begin(), listed.end(), name)) {
+    if (!std::binary_search(listed.begin(), listed.end(), name) && !of_an_earlier_page(name)) {
       r.file = name;
       r.result = GraceCheck::NotListed;
       return r;

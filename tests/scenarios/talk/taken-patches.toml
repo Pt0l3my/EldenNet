@@ -1,0 +1,55 @@
+# patches's part of the set "taken" (tests/taken/taken.toml; O267; proposal 0018 §4, P7): the four passages of
+# told-patches, said of their own accord in the game's own talk: at its beginning, going on from what was said before,
+# after an answer that the Tarnished chose. Every line is ours; the game has
+# none of these names.
+schema = 1
+name = "taken-patches"
+persona = "patches"
+overrides = "pilot-overrides"
+mock = "taken-patches.mock.toml"
+
+[world]
+param = 81408
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v19p_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "taken"
+ahead = [
+  [9136, "Heh, there's a chest, see, at the end of Lantern Row."],
+  [9137, "Not a soul guarding it. Practically begging, it is."],
+  [9138, "You'd be doing it a kindness."],
+]
+
+[[step]]
+do = "taken"
+ahead = [
+  [9139, "That ladder in Mother Quill's cellar? Don't."],
+  [9140, "Third rung's sawn through. Don't ask how I know."],
+]
+after = "You've an honest face, so I'll do you a good turn."
+
+[[step]]
+do = "taken"
+ahead = [
+  [9141, "I owe a fella some runes. Big fella. Bort, he's called."],
+  [9142, "If he asks, you've not seen me."],
+  [9143, "Tell him I've gone north."],
+]
+after = "Might be you could do something for me."
+answered = "What is it?"
+
+[[step]]
+do = "taken"
+ahead = [
+  [9144, "All right, all right! I'll tell you."],
+  [9145, "The key's under the third gravestone, by the yew."],
+  [9146, "Now put that thing away, would you?"],
+]
+after = "Easy now, easy!"
+answered = "Tell me where the key is."

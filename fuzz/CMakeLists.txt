@@ -28,6 +28,11 @@ en_fuzz_target(config en_llm)      # en-llm's readers of the player's TOML files
 en_fuzz_target(tomlkeep en_proto)  # en-proto's changes to a player's TOML file, the rest of it kept
 en_fuzz_target(sanitize en_core)   # en-core's sanitizer on a reply streamed in pieces (NPC 8.2, the first conversation)
 en_fuzz_target(pager en_core)      # en-core's pager: the caps, the page splitter and lazy sealing (NPC 8.5, 8.6)
+en_fuzz_target(content en_core)    # en-core's whole load of the content, over a file a player wrote into the overrides
+en_fuzz_target(memory en_core)     # en-core's reader of a model's answer to a memory job
+en_fuzz_target(command en_overlay) # EldenNet's space: a view's commands, over the fixture states' invented facts
+target_include_directories(en_fuzz_command PRIVATE ${PROJECT_SOURCE_DIR}/src/en-overlay/tests)
+en_fuzz_target(archive en_shell)    # the archive of all logs, packed and read back
 en_fuzz_target(dk_keys en_devkit)  # the devkit's quick searches for public keys, over arbitrary files
 en_fuzz_target(dk_index en_devkit) # the devkit's survey of an archive's index, its blocks, and look-ups and reads in it
 en_fuzz_target(dk_dcx en_devkit)   # the devkit's packed files: the header, and the unpacking behind a stand-in
@@ -41,6 +46,12 @@ en_fuzz_target(dk_text en_devkit)       # the devkit's text tables: every number
 en_fuzz_target(dk_heights en_devkit)    # the ground under a sheet of the map, and the caves' floors, over any triangles
 en_fuzz_target(dk_script en_devkit)     # the devkit's event scripts, and the great fights in them
 en_fuzz_target(dk_talk en_devkit)       # the devkit's talk scripts, and the flags they set and clear
+en_fuzz_target(dk_next_lines en_devkit_next_lines)  # what follows a talk script to its next lines
+en_fuzz_target(dk_next_answer en_devkit_next_lines en_dk_messages)  # and what the reader's process answers of them
+target_sources(en_fuzz_dk_next_answer PRIVATE ${PROJECT_SOURCE_DIR}/devkit/child/next.cpp)
+target_include_directories(en_fuzz_dk_next_answer PRIVATE ${PROJECT_SOURCE_DIR}/devkit/child)
+en_fuzz_target(dk_talk_count en_devkit_counts)      # the counts over talk scripts, and the answers they look for
+en_fuzz_target(dk_sounds en_devkit_counts)          # the sound engine's banks, and its recordings' heads and packets
 en_fuzz_target(dk_messages en_dk_messages)  # what the dashboard and the devkit's reader send each other, both ways
 # The layout's build is gated on an invented image, made by the tests' own FakeImage.
 target_sources(en_fuzz_galtoml PRIVATE ${PROJECT_SOURCE_DIR}/src/en-gal/tests/fake_image.cpp)

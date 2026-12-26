@@ -1,0 +1,62 @@
+# The scripted model for told-boc.toml (mockllm): our own replies, one per line of the Tarnished's.
+schema = 1
+
+[[reply]]
+text = "You came back."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "It's nice to have company."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "It's you! There were rats, big ones, all along the Tallow Steps. I was frightened. Please be careful down there."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I was just sitting here."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "The needle is sharp today."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I mended your sleeve while you slept, with my mother's thread. It is blue, I hope you don't mind."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I like your boots."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "It is a little cold, isn't it?"
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Master Orrin threw me out and said my stitches were crooked. They weren't! If you pass his shop in Candlewick, show him your coat."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "I counted the stones again."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "My hands are better now."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "At night I hear singing from the well behind the old kiln. I went to look, and nobody was there."
+first_token_ms = 700
+chunk_ms = 40

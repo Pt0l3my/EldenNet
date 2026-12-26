@@ -6,9 +6,10 @@
   python3 -I tools/calls/calls.py FOLDER --show 17            one call: its messages as sent, its answer as it came
   python3 -I tools/calls/calls.py FOLDER --summary            by job: how many, how many failed, how long they took
 
-FOLDER is EldenNet's `logs` folder or a copy of the files; `--last` reads the run before (`requests.1.log`), and
-`--dashboard` the dashboard's own files. The files hold what the player typed: read them, never pass them on. An entry
-cut off by a crash is counted and passed over. Nothing is written, and nothing is asked of the network.
+FOLDER is EldenNet's `logs` folder, a copy of the files, or the `.7z` of System › Logs' Pack all logs; `--last` reads
+the run before (`requests.1.log`), and `--dashboard` the dashboard's own files. The files hold what the player typed:
+read them, never pass them on. An entry cut off by a crash is counted and passed over. Nothing is written, and nothing
+is asked of the network.
 """
 import argparse
 import datetime
@@ -16,6 +17,9 @@ import json
 import pathlib
 import re
 import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import packed  # noqa: E402  (beside this file: -I leaves its folder out)
 
 HEAD = re.compile(r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(?:\.\d{1,3})?)\] ", re.M)
 
@@ -172,12 +176,19 @@ def main(argv=None, out=sys.stdout):
     a = p.parse_args(argv)
     found = {}
     bad = 0
+    try:
+        logs = packed.Logs(a.folder)
+    except (OSError, ValueError) as e:
+        print("can't be read: %s" % e, file=sys.stderr)
+        return 1
+    if logs.single:
+        print("one file: give the folder or the archive it is in", file=sys.stderr)
+        return 1
     for name in ("requests", "replies"):
-        f = a.folder / ("%s%s%s.log" % ("dashboard-" if a.dashboard else "", name, ".1" if a.last else ""))
-        try:
-            text = f.read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            print("not there: %s" % f.name, file=sys.stderr)
+        f = "%s%s%s.log" % ("dashboard-" if a.dashboard else "", name, ".1" if a.last else "")
+        text = logs.read(f)
+        if text is None:
+            print("not there: %s" % f, file=sys.stderr)
             text = ""
         found[name], damaged = entries(text)
         bad += damaged

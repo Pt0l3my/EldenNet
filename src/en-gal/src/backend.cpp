@@ -81,6 +81,16 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     const GroupWhy why = discovery.report().groups[g];
     if (why != GroupWhy::None) book_.trip(static_cast<Group>(g), why);
   }
+  if (const FieldLayout* kinds = b_.field(Fld::OpenKinds)) {
+    if (const BitsTable* names = discovery.layout().find_bits(kinds->bits_table)) {
+      std::uint32_t status = 0, system = 0;
+      for (const auto& [bit, name] : names->values) {
+        if (name == "status") status = bit;
+        if (name == "system") system = bit;
+      }
+      if (status != 0 && system != 0) name_pages_ = status | system;  // one alone can't say that no name is up
+    }
+  }
   params_.reserve(discovery.layout().params().size());
   for (const ParamLayout& p : discovery.layout().params()) {
     params_.push_back(ParamProof{&p, 0, 0, std::vector<std::uint32_t>(p.rows), 0});
@@ -115,6 +125,16 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     // The items' come last, and none of them is one that must pass: the characters' names never wait on an item's.
     for (const auto& tables : fmg->item_names) hold(tables);
   }
+  if (const auto& words = discovery.layout().talk_words(); words && discovery.layout().param_list()) {
+    const auto proofs = [](const std::vector<std::uint32_t>& tables) {
+      std::vector<TextProof> out(tables.size());
+      for (std::size_t i = 0; i < tables.size(); ++i) out[i].table = tables[i];
+      if (!out.empty()) out.back().base = true;  // the game's own, behind an expansion's
+      return out;
+    };
+    talk_.emplace(TalkTables{ParamProof{&words->sheet, 0, 0, std::vector<std::uint32_t>(words->sheet.rows), 0},
+                             words->sheet.field("text"), proofs(words->lines), proofs(words->answers)});
+  }
 }
 
 ErBackend::~ErBackend() = default;
@@ -128,6 +148,10 @@ void ErBackend::trip(Group g, GroupWhy why) noexcept {
 }
 
 void ErBackend::fault(Group g) noexcept {
+  if (quiet_) {  // the talk's words: told as not read, and no group's fault
+    quiet_hurt_ = true;
+    return;
+  }
   if (reader_.spent()) return;  // a spent budget abandons the snapshot: a soft fault, not the group's
   const auto bit = static_cast<std::uint16_t>(1u << static_cast<unsigned>(g));
   faulted_tick_ = static_cast<std::uint16_t>(faulted_tick_ | bit);
@@ -174,16 +198,16 @@ void ErBackend::count_fault(Group g) noexcept {
 
 void ErBackend::soft(Group g) noexcept { ++soft_[static_cast<std::size_t>(g)]; }
 
-void ErBackend::remember(std::uint64_t address, std::uint64_t value) noexcept {
+void ErBackend::remember(Group g, std::uint64_t address, std::uint64_t value) noexcept {
   if (!opts_.steady || !building_ || word_count_ >= words_.size()) return;
-  words_[word_count_++] = Word{address, value};
+  words_[word_count_++] = Word{g, address, value};
 }
 
 // Reads every remembered word again: each static's instance, each object's table of methods, the near list's ends.
 // One that cannot be read now, or reads otherwise, means the structure changed while the snapshot was being read.
 bool ErBackend::structure_held(const GameThread& gt) {
   for (std::size_t i = 0; i < word_count_ && i < words_.size(); ++i) {
-    const auto again = reader_.copy<std::uint64_t>(gt, Group::Session, words_[i].address);
+    const auto again = reader_.copy<std::uint64_t>(gt, words_[i].group, words_[i].address);
     if (!again || *again != words_[i].value) return false;
   }
   return true;
@@ -250,7 +274,7 @@ std::optional<ObjView> ErBackend::object(const GameThread& gt, Group g, Cls c, s
       if (mismatch != nullptr) *mismatch = true;
       return std::nullopt;
     }
-    remember(address, vt);  // steady reading: the object is still of this class when the snapshot is done
+    remember(g, address, vt);  // steady reading: the object is still of this class when the snapshot is done
   }
   return view;
 }
@@ -279,7 +303,7 @@ std::optional<ObjView> ErBackend::item_object(const GameThread& gt, Group g, Ite
     }
     inst_[i] = *inst;
     state = kStaticRead;
-    remember(*slot_addr, *inst);  // steady reading: the static still holds this instance when the snapshot is done
+    remember(g, *slot_addr, *inst);  // steady reading: the static still holds this instance at the snapshot's end
   }
   if (inst_[i] == 0) {
     state = kNull;  // null: not a fault (the title, a load), simply nothing to read
@@ -429,6 +453,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
     }
   }
   if (mode_ == ReadMode::Full && !reader_.spent()) playthrough_ready(out);
+  if (mode_ == ReadMode::Full && talk_busy_ && talk_told_n_ == 0 && !reader_.spent()) read_talk(gt);
   building_ = false;
   if (opts_.steady && !reader_.spent()) {
     for (std::size_t g = 0; g < proto::kGroupCount; ++g) {
@@ -787,6 +812,30 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
   return true;
 }
 
+namespace {
+
+// A copied view's transform, field of view and aspect. ARCH §6.7: an orthonormal rotation (rows of length 1 ± 0.01,
+// orthogonal within 0.01), and a field of view of 0.02 to 2.5 rad: the game films its own scenes through a long lens
+// (WHY§1746), and three faults trip the group for good.
+template <class Layout>
+bool view_of(const Layout& b, const ObjView& view, std::array<float, 16>& m, float& fov, float& aspect) {
+  for (std::size_t i = 0; i < 16; ++i) m[i] = view.f32(b.field(Fld::ViewMatrix), i).value_or(NAN);
+  fov = view.f32(b.field(Fld::ViewFov)).value_or(NAN);
+  aspect = view.f32(b.field(Fld::ViewAspect)).value_or(0.0f);
+  if (!std::isfinite(fov) || fov < 0.02f || fov > 2.5f) return false;
+  for (std::size_t r = 0; r < 3; ++r) {
+    const float len = std::sqrt(m[4 * r] * m[4 * r] + m[4 * r + 1] * m[4 * r + 1] + m[4 * r + 2] * m[4 * r + 2]);
+    if (!std::isfinite(len) || std::fabs(len - 1.0f) > 0.01f) return false;
+    for (std::size_t s = r + 1; s < 3; ++s) {
+      const float dot = m[4 * r] * m[4 * s] + m[4 * r + 1] * m[4 * s + 1] + m[4 * r + 2] * m[4 * s + 2];
+      if (std::fabs(dot) > 0.01f) return false;
+    }
+  }
+  return true;
+}
+
+}  // namespace
+
 void ErBackend::read_camera(const GameThread& gt, proto::WorldSnapshot& out) {
   cam_ok_ = false;
   const auto cam = item_object(gt, Group::Camera, Item::Camera);
@@ -795,22 +844,7 @@ void ErBackend::read_camera(const GameThread& gt, proto::WorldSnapshot& out) {
   if (!view_addr || *view_addr == 0) return;
   const auto view = object(gt, Group::Camera, Cls::View, *view_addr, kView);
   if (!view) return;
-  for (std::size_t i = 0; i < 16; ++i) cam_[i] = view->f32(b_.field(Fld::ViewMatrix), i).value_or(NAN);
-  cam_fov_ = view->f32(b_.field(Fld::ViewFov)).value_or(NAN);
-  cam_aspect_ = view->f32(b_.field(Fld::ViewAspect)).value_or(0.0f);
-  // ARCH §6.7: an orthonormal rotation (rows of length 1 ± 0.01, orthogonal within 0.01), and a field of view of 0.02
-  // to 2.5 rad: the game films its own scenes through a long lens (WHY§1746), and three faults trip the group for good.
-  bool ok = std::isfinite(cam_fov_) && cam_fov_ >= 0.02f && cam_fov_ <= 2.5f;
-  for (std::size_t r = 0; r < 3 && ok; ++r) {
-    const float len = std::sqrt(cam_[4 * r] * cam_[4 * r] + cam_[4 * r + 1] * cam_[4 * r + 1] +
-                                cam_[4 * r + 2] * cam_[4 * r + 2]);
-    ok = std::isfinite(len) && std::fabs(len - 1.0f) <= 0.01f;
-    for (std::size_t s = r + 1; s < 3 && ok; ++s) {
-      const float dot = cam_[4 * r] * cam_[4 * s] + cam_[4 * r + 1] * cam_[4 * s + 1] + cam_[4 * r + 2] * cam_[4 * s + 2];
-      ok = std::fabs(dot) <= 0.01f;
-    }
-  }
-  if (!ok) {
+  if (!view_of(b_, *view, cam_, cam_fov_, cam_aspect_)) {
     fault(Group::Camera);
     return;
   }
@@ -893,8 +927,8 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
   const std::uint32_t count = std::min(near_all_, kWalkEntries);
   // Steady reading: the list's two ends are still these when the snapshot is done.
   if (vec != nullptr && instance(Item::Characters) != 0) {
-    remember(instance(Item::Characters) + vec->off, *begin);
-    remember(instance(Item::Characters) + vec->off + 8, *end);
+    remember(Group::World, instance(Item::Characters) + vec->off, *begin);
+    remember(Group::World, instance(Item::Characters) + vec->off + 8, *end);
   }
   if (count == 0) return;
   const std::span<std::byte> list = scratch_->list().first(std::min<std::size_t>(std::size_t{count} * stride, scratch_->list().size()));
@@ -981,6 +1015,11 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
       if (const auto p = object(gt, Group::Ui, Cls::Popup, *popup, kPopup)) {
         const auto talk = p->integer(b_.field(Fld::PopupTalk));
         if (talk && *talk >= 0) out.ui.popup_talk_id = static_cast<std::uint32_t>(*talk);
+      }
+    }
+    if (name_pages_ != 0) {
+      if (const auto n = menus->integer(b_.field(Fld::OpenKinds)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
+        out.ui.name_page = (static_cast<std::uint32_t>(*n) & name_pages_) != 0;
       }
     }
     // A subtitle of the game's own on the screen, a talk's or an event's: its place holds this value while one stands,
@@ -2095,17 +2134,28 @@ Expected<void, proto::ApplyError> ErBackend::apply(const GameThread&, const prot
   return {};  // Noop
 }
 
+bool ErBackend::camera_now(const GameThread& gt, proto::RenderFeed& out) {
+  if (book_.state(Group::Camera) != proto::GroupState::Ok) return false;
+  const auto slot_addr = d_.address(Item::Camera);
+  if (!slot_addr) return false;
+  const auto inst = reader_.copy<std::uint64_t>(gt, Group::Camera, *slot_addr);
+  if (!inst || *inst == 0) return false;
+  const auto cam = object(gt, Group::Camera, Cls::Camera, *inst, kRenderCamera, nullptr, false);
+  const auto view_addr = cam ? cam->ptr(b_.field(Fld::View)) : std::nullopt;
+  if (!view_addr || *view_addr == 0) return false;
+  const auto view = object(gt, Group::Camera, Cls::View, *view_addr, kRenderView, nullptr, false);
+  return view && view_of(b_, *view, out.view, out.fov_rad, out.aspect);
+}
+
 Expected<void, proto::ReadError> ErBackend::render_feed(const GameThread& gt, std::span<const proto::ChrHandle> want,
                                                         proto::RenderFeed& out) {
   if (inert_) return Unexpected{proto::ReadError::Inert};
   if (mode_ != ReadMode::Full) return Unexpected{proto::ReadError::Loading};
-  // The camera from the last snapshot, and each wanted handle's position, through the address the last walk found it
+  // The camera as it stands this frame (the snapshot's is up to a quarter of a second old, and text over a head must
+  // stay over it while the player turns), and each wanted handle's position, through the address the last walk found it
   // at, checked again now: its vtable a character's and its handle the same (ARCH §7.4; WHY§159).
   reader_.begin_tick();
-  out.camera_ok = cam_ok_;
-  out.view = cam_;
-  out.fov_rad = cam_fov_;
-  out.aspect = cam_aspect_;
+  out.camera_ok = camera_now(gt, out);
   out.heads.clear();
   for (const proto::ChrHandle h : want) {
     proto::Head head{h, {}, false};

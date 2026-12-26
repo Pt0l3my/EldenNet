@@ -27,6 +27,7 @@ const char* to_string(Component component) noexcept {
     case Component::LlmWorker: return "LlmWorker";
     case Component::Tools: return "Tools";
     case Component::Launcher: return "Launcher";
+    case Component::Voice: return "Voice";
   }
   return "Unknown";
 }

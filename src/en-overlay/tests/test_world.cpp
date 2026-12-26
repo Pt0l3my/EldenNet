@@ -33,3 +33,33 @@ TEST_CASE("world: the core's danger and the game menu's stand-in, in a world onl
   in.danger = true;
   CHECK(world_flags(in) == GRACEUI_WORLD_TITLE);
 }
+
+TEST_CASE("world: the talk and skip keys are EldenNet's in a world with the HUD up, and the game's anywhere else") {
+  en::proto::WorldSnapshot s;
+  s.ui.hud = en::proto::HudState::Default;
+  WorldInputs in{Where::World, false, false, false, &s};
+  CHECK(keys_live(in));
+  in.danger = true;  // the key still answers: the engine says why the box stays shut
+  CHECK(keys_live(in));
+  in.danger = false;
+  // Its own menu, an NPC's menu, the map, a filmed scene, or a HUD that was not read: the game's.
+  for (const auto hud : {en::proto::HudState::ShowAll, en::proto::HudState::PopupMenu, en::proto::HudState::HideAll,
+                         en::proto::HudState::Unknown}) {
+    s.ui.hud = hud;
+    CHECK_FALSE(keys_live(in));
+  }
+  s.ui.hud = en::proto::HudState::Default;
+  for (const Where w : {Where::Starting, Where::Title, Where::Loading, Where::Stopped}) {
+    in.where = w;  // where a character is named, among them, whatever the last world's HUD was
+    CHECK_FALSE(keys_live(in));
+  }
+  in.where = Where::World;
+  in.multiplayer = true;
+  CHECK_FALSE(keys_live(in));
+  in.multiplayer = false;
+  in.anticheat = true;
+  CHECK_FALSE(keys_live(in));
+  in.anticheat = false;
+  in.latest = nullptr;
+  CHECK_FALSE(keys_live(in));
+}

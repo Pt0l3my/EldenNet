@@ -268,8 +268,8 @@ TEST_CASE("pool persona: the prompt is the persona's block at the key's stage, i
     return t;
   };
   const std::string sys = text(in, 0);
-  CHECK(sys.find("one named character") != std::string::npos);
-  CHECK(sys.find("Who speaks: Blaidd") != std::string::npos);
+  CHECK(sys.starts_with("Who speaks: Blaidd"));  // the one it is for, before anything else (the owner, 2026-12-25)
+  CHECK(sys.find("for them, one character in") != std::string::npos);
   CHECK(sys.find("What they do: a warrior who keeps his own counsel") != std::string::npos);
   CHECK(sys.find("Where their road stands now: The man you hunted is dead") != std::string::npos);
   CHECK(sys.find("The only proper names they may use: Blaidd.") != std::string::npos);
@@ -496,11 +496,11 @@ TEST_CASE("pool persona: those who fight (Lore's S1): a stage's own set served t
   };
   // Each stage that bars the combat keys is no variant; every other stage is one.
   const std::vector<std::pair<std::string_view, std::vector<std::string>>> barred = {
-      {"blaidd", {"imprisoned"}}, {"alexander", {"stuck", "stuck_again"}}, {"patches", {"wounded"}},
+      {"blaidd", {"imprisoned", "let_out"}}, {"alexander", {"stuck", "stuck_again"}}, {"patches", {"wounded"}},
       {"varre", {"maze_beaten"}}, {"d", {"dead"}},
       {"nepheli_loux", {"hold_after_castle", "heartsick", "restored"}},
       {"rogier", {"hold", "mark_sought", "named", "counsel", "sleeping", "asleep"}},
-      {"sellen", {"true_body", "stone_given", "ruined"}},
+      {"sellen", {"true_body", "stone_given", "ruined", "dead"}},
       {"millicent", {"in_the_church", "after_sisters"}}, {"boggart", {"dying"}}, {"yura", {"dying"}},
       {"dung_eater", {"in_the_hold", "key_given", "dead"}},
       {"melina", {"at_grace", "accord", "hold_shown", "plateau_told", "door_refused", "own_choice", "at_forge",

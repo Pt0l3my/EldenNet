@@ -26,6 +26,12 @@ text    = "The Deeproot Depths are the hollow among the Erdtree's great roots, f
   topics  = ["city among the roots", "nameless city", "third city"]
   text    = "A third old city, nameless, stands among the Erdtree's roots."
 
+  # Who is met there (B118): read on the wiki's page of the place.
+  [[entry.part]]
+  id      = "dwellers"
+  topics  = ["who lives in the depths", "who lives among the roots", "ants in the depths"]
+  text    = "Giant ants and basilisks have the run of the Deeproot Depths. No folk live in the ruins there."
+
   # Level 3 (O207: the capital's king fallen and the depths reached, and the star fallen). It names no one who tends
   # him.
   [[entry.part]]

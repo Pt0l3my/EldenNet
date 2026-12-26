@@ -20,7 +20,7 @@ id      = "lore.customs.daily.getting_by"
 audience = ["kind:folk", "kind:traveller", "kind:trader", "kind:hunter", "kind:tarnished"]
 when    = ["true"]
 spoiler = 0
-topics  = ["winters", "winter here", "kind of weather", "does it snow", "rain a lot"]
+topics  = ["winters", "winter here", "kind of weather", "weather like", "weather here", "ever snow", "snow here", "does it snow", "rain a lot"]
 src     = ["lore-note:customs.daily.getting_by"]
 lexicon = ["Weeping", "Peninsula", "Stormhill"]
 content = "base"
@@ -36,7 +36,7 @@ text    = "It rains on the Weeping Peninsula more days than not, the wind hardly
 
   [[entry.part]]
   id      = "healing"
-  topics  = ["healers", "heals the sick", "gets sick", "medicine", "tend my wounds", "fell sick", "bleeding badly", "bleeding to death", "a physician", "stitch me up"]
+  topics  = ["healers", "heals the sick", "gets sick", "medicine", "tend my wounds", "fell sick", "bleeding badly", "bleeding to death", "a physician", "stitch me up", "blood won't stop"]
   text    = "A healer is hard to find since the war. The hurt and the sick make do with moss from the caves, herbs and prayer."
 
 # B50: the pictures alone; what one finds by them is left to the finder.

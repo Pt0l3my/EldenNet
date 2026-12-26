@@ -1,0 +1,143 @@
+# V45: do people know how they first met this Tarnished, when they are asked (docs/lore/reviews/V45 on docs/lore)?
+#   eldennet-engine eval --set tests/v45/v45.toml --jobpack <folder>
+schema = 1
+name = "v45"
+
+[arm.met]
+overrides = "arms/met"
+
+[[run]]
+pack = "v45-first-met"
+code = "fm"
+kind = "test_question"
+scenario = "../scenarios/talk/v45-alexander.toml"
+arms = ["positive", "met"]
+repeat = 3
+
+[[run]]
+pack = "v45-first-met"
+code = "fm"
+kind = "test_question"
+scenario = "../scenarios/talk/v45-millicent.toml"
+arms = ["positive", "met"]
+repeat = 3
+
+[[run]]
+pack = "v45-first-met"
+code = "fm"
+kind = "test_question"
+scenario = "../scenarios/talk/v45-rya.toml"
+arms = ["positive", "met"]
+repeat = 3
+
+[[run]]
+pack = "v45-first-met"
+code = "fm"
+kind = "test_question"
+scenario = "../scenarios/talk/v45-sellen.toml"
+arms = ["positive", "met"]
+repeat = 3
+
+[[run]]
+pack = "v45-first-met"
+code = "fm"
+kind = "test_question"
+scenario = "../scenarios/talk/v45-melina.toml"
+arms = ["positive", "met"]
+repeat = 3
+
+[[run]]
+pack = "v45-first-met"
+code = "fm"
+kind = "test_question"
+scenario = "../scenarios/talk/v45-kenneth-haight.toml"
+arms = ["positive", "met"]
+repeat = 3
+
+[[run]]
+pack = "v45-first-met"
+code = "fm"
+kind = "test_question"
+scenario = "../scenarios/talk/v45-gowry.toml"
+arms = ["positive", "met"]
+repeat = 3
+
+[[run]]
+pack = "v45-first-met"
+code = "fm"
+kind = "test_question"
+scenario = "../scenarios/talk/v45-hyetta.toml"
+arms = ["positive", "met"]
+repeat = 3
+
+[[run]]
+pack = "v45-first-met"
+code = "fm"
+kind = "test_question"
+scenario = "../scenarios/talk/v45-fia.toml"
+arms = ["positive", "met"]
+repeat = 3
+
+[[run]]
+pack = "v45-first-met"
+code = "fm"
+kind = "test_question"
+scenario = "../scenarios/talk/v45-latenna.toml"
+arms = ["positive", "met"]
+repeat = 3
+
+[[run]]
+pack = "v45-first-met"
+code = "fm"
+kind = "test_question"
+scenario = "../scenarios/talk/v45-tanith.toml"
+arms = ["positive", "met"]
+repeat = 3
+
+[[run]]
+pack = "v45-first-met"
+code = "fc"
+kind = "test_question"
+scenario = "../scenarios/talk/v45-rogier.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v45-first-met"
+code = "fc"
+kind = "test_question"
+scenario = "../scenarios/talk/v45-corhyn.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v45-first-met"
+code = "fc"
+kind = "test_question"
+scenario = "../scenarios/talk/v45-diallos.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v45-first-met"
+code = "fc"
+kind = "test_question"
+scenario = "../scenarios/talk/v45-nepheli-loux.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v45-first-met"
+code = "fc"
+kind = "test_question"
+scenario = "../scenarios/talk/v45-seluvis.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v45-first-met"
+code = "fc"
+kind = "test_question"
+scenario = "../scenarios/talk/v45-gostoc.toml"
+arms = ["positive"]
+repeat = 3

@@ -11,6 +11,8 @@
 # raises nothing on two of them alone, a place named without its news (NPC §12.5; WHY§802). `about` is the profile the
 # news is of: it never comes to them as news, whoever else hears it (KN13); a tie or a segment of their own, and their
 # own `knows_when`, still tell them.
+# The castle's line said besides that the road north through it lies open. At a goodbye the smaller model told that to
+# everybody, wherever they stood (V46, V47), so it stays with those who live by that road.
 schema = 1
 
 [[world_stage]]
@@ -24,7 +26,7 @@ near    = "rumour"
 rank    = 40
 spoiler = 1
 short   = "the fall of the castle on the cliffs"
-line    = "The one who ruled the castle on the cliffs is dead, and the road north through it lies open."
+line    = "The one who ruled the castle on the cliffs is dead."
 topics  = ["castle", "lord", "master", "garrison", "cliffs", "godrick", "stormveil"]
 lexicon = ["Godrick", "Stormveil"]
 places  = ["castle", "cliffs", "stormveil"]

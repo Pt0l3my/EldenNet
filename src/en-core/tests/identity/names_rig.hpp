@@ -4,6 +4,7 @@
 #include <doctest.h>
 
 #include <cstdint>
+#include <map>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -21,6 +22,7 @@ using Texts = proto::GameCommand::ResolveText;
 struct Game {
   std::vector<std::pair<std::uint32_t, std::int64_t>> rows;                       // row id, its name id
   std::vector<std::tuple<std::uint16_t, std::uint32_t, std::string>> texts;  // table, id, text
+  std::map<std::uint32_t, std::int64_t> heights;  // row id, its height's 32 bits as the reader gives them
   bool off = false;  // the params group: no row is answered
   std::size_t asked_rows = 0, asked_texts = 0;
   proto::WorldSnapshot next;
@@ -38,6 +40,9 @@ struct Game {
             if (row != id) continue;
             (void)r.fields.try_push_back(proto::ParamField{0, 77});
             (void)r.fields.try_push_back(proto::ParamField{1, name_id});
+            if (const auto h = heights.find(row); h != heights.end()) {
+              (void)r.fields.try_push_back(proto::ParamField{2, h->second});
+            }
           }
           (void)next.new_params.try_push_back(r);
         }

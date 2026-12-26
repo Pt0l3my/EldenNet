@@ -122,6 +122,18 @@ TEST_CASE("the first sentence past the cap + 10 is cut at its last ';', dash or 
   CHECK(all.substr(all.size() - 3) == "...");
 }
 
+TEST_CASE("three sentences a reply, or as many as its turn has room for") {
+  const SpeechPager pager;
+  auto p = pager.open(PageContext{40});
+  CHECK(p->push(sentence("The tide is turning.")) == Take::Kept);
+  CHECK(p->push(sentence("The reeds bend low.")) == Take::Kept);
+  CHECK(p->push(sentence("The boats are in.")) == Take::Full);
+  CHECK(p->push(sentence("The bell has rung.")) == Take::Over);
+  p = pager.open(PageContext{40, 5});  // a turn with lines of the game's own to tell (proposal 0017)
+  for (int i = 0; i < 4; ++i) CHECK(p->push(sentence("The tide is turning.")) == Take::Kept);
+  CHECK(p->push(sentence("The bell has rung.")) == Take::Full);
+}
+
 TEST_CASE("600 bytes a reply: a later sentence past it is left out") {
   const SpeechPager pager;
   auto p = pager.open(PageContext{60});

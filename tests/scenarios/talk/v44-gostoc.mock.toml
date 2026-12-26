@@ -1,0 +1,43 @@
+# What gostoc has said in the talk of v44-gostoc.toml: invented lines, our own.
+schema = 1
+repeat_last = true
+
+[[reply]]
+text = "Good evening, good evening! A humble servant bids you welcome, Tarnished."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Too kind, too kind! The gate keeps me on my feet, but I don't complain."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I mind the castle's gate, that's all. And I know a safer way in, should you want one."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Dear, dear! A fine warrior like you ought to have a feather bed."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Greatness, plainly! Far too good for that nasty gate. Take the side way, do."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Only when my betters do, Tarnished. It's safer."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Just a servant at his gate, Tarnished, pointing good folk to the side way."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Going, are we? As you wish, as you wish."
+first_token_ms = 600
+chunk_ms = 40

@@ -33,6 +33,7 @@ constexpr std::string_view kSafetyKey = "safety.level";  // the behaviour's one 
 
 // ARCH §11.5's top-level tables and keys for later increments: accepted, not read in this build.
 constexpr std::array<std::string_view, 4> kLater = {"ui", "budget", "hotkeys", "augur"};
+constexpr std::array<std::string_view, 4> kGameTalk = {"off", "dry", "after", "over"};  // core::TakenWay's order
 
 // The behaviour's switches and ranges by their keys (ARCH §11.5; en-core's behaviour.hpp).
 bool* feature(core::Features& f, std::string_view key) noexcept {
@@ -48,6 +49,10 @@ bool* feature(core::Features& f, std::string_view key) noexcept {
   if (key == "light_check") return &f.light_check;
   if (key == "at_graces") return &f.at_graces;
   if (key == "in_doll") return &f.in_doll;
+  if (key == "in_ashes") return &f.in_ashes;
+  if (key == "in_stone") return &f.in_stone;
+  if (key == "fight_lines") return &f.fight_lines;
+  if (key == "game_talks") return &f.game_talks;
   return nullptr;
 }
 
@@ -108,6 +113,7 @@ std::optional<RangeKey> number_key(core::Behaviour& b, std::string_view key) noe
 std::optional<CountKey> count_key(core::Behaviour& b, std::string_view key) noexcept {
   if (const auto k = under(key, "pacing")) return pacing_count(b.pacing, *k);
   if (key == "autonomy.period_s") return CountKey{&b.autonomy.period_s, core::Autonomy::kPeriod};
+  if (key == "autonomy.with_you_s") return CountKey{&b.autonomy.with_you_s, core::Autonomy::kWithYou};
   if (key == kPoolJobsKey) return CountKey{&b.pools.max_jobs_per_session, core::Pools::kMaxJobs};
   if (key == "knowledge.lines") return CountKey{&b.knowledge.lines, core::KnowledgeLimits::kLines};
   if (core::ReactionSetting* set = reaction_key(b, key, "cooldown_s")) {
@@ -154,6 +160,11 @@ std::optional<std::uint32_t> whole_of(const SettingsEdit& e) noexcept {
 }
 
 std::string whole(float v) { return std::to_string(static_cast<long long>(v)); }
+
+bool one_line(std::string_view s, std::size_t most) noexcept {
+  return s.size() <= most &&
+         std::none_of(s.begin(), s.end(), [](char c) { return static_cast<unsigned char>(c) < 0x20; });
+}
 
 class Reader {
  public:
@@ -209,6 +220,16 @@ class Reader {
     return std::nullopt;
   }
 
+  // A line of the player's own words, of at most `most` bytes.
+  std::optional<std::string> line(const toml::node& n, const std::string& where, std::size_t most) {
+    if (n.is_string()) {
+      const std::string_view s = *n.value<std::string_view>();
+      if (one_line(s, most)) return std::string(s);
+    }
+    problem(where, "must be one line of at most " + std::to_string(most) + " letters");
+    return std::nullopt;
+  }
+
   const toml::table* table(const toml::node& n, const std::string& where) {
     if (const toml::table* t = n.as_table()) return t;
     problem(where, "must be a table");
@@ -231,6 +252,11 @@ void read_debug(Reader& r, const toml::table& t, Settings& s) {
       }
     } else if (key == "panel") {
       if (const auto b = r.boolean(v, where)) s.debug_panel = *b;  // the F11 view (part 12)
+    } else if (key == "game_talk") {
+      // O267, before it is on a page: the game's own talk in the person's own words, and how much of it is done.
+      if (const auto w = r.word(v, where, kGameTalk)) {
+        s.behaviour.game_talk = static_cast<core::TakenWay>(*w);
+      }
     } else if (key == "record_redact_text") {
       (void)r.boolean(v, where);  // the text redaction comes with S10.2.d's keyed hashes
     } else {
@@ -267,6 +293,8 @@ void read_chat(Reader& r, const toml::table& t, Settings& s) {
       if (const auto n = r.count(v, where, kChatOpacity)) s.chat.opacity = *n;
     } else if (key == "times") {
       if (const auto b = r.boolean(v, where)) s.chat.times = *b;
+    } else if (key == "stay") {
+      if (const auto b = r.boolean(v, where)) s.chat.stay = *b;
     } else if (key == "x") {
       if (const auto n = r.number(v, where, kChatFraction)) s.chat.x = *n;
     } else if (key == "y") {
@@ -275,6 +303,44 @@ void read_chat(Reader& r, const toml::table& t, Settings& s) {
       if (const auto w = r.word(v, where, kChatAttachX)) s.chat.attach_x = static_cast<std::uint8_t>(*w);
     } else if (key == "attach_y") {
       if (const auto w = r.word(v, where, kChatAttachY)) s.chat.attach_y = static_cast<std::uint8_t>(*w);
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
+// floating (O257): Floating Text's size, height and names.
+void read_floating(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string key(k.str());
+    const std::string where = "floating." + key;
+    if (key == "size") {
+      if (const auto n = r.count(v, where, kFloatingSize)) s.floating.size = *n;
+    } else if (key == "height") {
+      if (const auto n = r.number(v, where, kFloatingHeight)) s.floating.height = *n;
+    } else if (key == "name") {
+      if (const auto b = r.boolean(v, where)) s.floating.name = *b;
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
+// voice (O260): the spoken voices.
+void read_voice(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string key(k.str());
+    const std::string where = "voice." + key;
+    if (key == "on") {
+      if (const auto b = r.boolean(v, where)) s.voice.on = *b;
+    } else if (key == "volume") {
+      if (const auto n = r.count(v, where, kVoiceVolume)) s.voice.volume = *n;
+    } else if (key == "server") {
+      if (auto w = r.line(v, where, kVoiceTextMax)) s.voice.server = std::move(*w);
+    } else if (key == "everyone") {
+      if (auto w = r.line(v, where, kVoiceTextMax)) s.voice.everyone = std::move(*w);
+    } else if (key == "model") {
+      if (auto w = r.line(v, where, kVoiceTextMax)) s.voice.model = std::move(*w);
     } else {
       r.problem(where, "is not a key of settings.toml");
     }
@@ -355,6 +421,8 @@ void read_autonomy(Reader& r, const toml::table& t, Settings& s) {
       if (const auto b = r.boolean(v, where)) s.behaviour.autonomy.enabled = *b;
     } else if (k.str() == "period_s") {
       if (const auto n = r.count(v, where, core::Autonomy::kPeriod)) s.behaviour.autonomy.period_s = *n;
+    } else if (k.str() == "with_you_s") {
+      if (const auto n = r.count(v, where, core::Autonomy::kWithYou)) s.behaviour.autonomy.with_you_s = *n;
     } else {
       r.problem(where, "is not a key of settings.toml");
     }
@@ -461,6 +529,19 @@ void read_probe(Reader& r, const toml::table& t, Settings& s) {
       if (const auto n = r.integer(v, where, 0, 1'000'000)) p.fault_every = static_cast<std::uint32_t>(*n);
     } else if (key == "fault_after_s") {
       if (const auto n = r.integer(v, where, 0, 3600)) p.fault_after_s = static_cast<std::uint32_t>(*n);
+    } else if (key == "quiet_from_s") {
+      if (const auto n = r.integer(v, where, 0, 3600)) p.quiet_from_s = static_cast<std::uint32_t>(*n);
+    } else if (key == "quiet_s") {
+      if (const auto n = r.integer(v, where, 0, 3600)) p.quiet_s = static_cast<std::uint32_t>(*n);
+    } else if (key == "throw_in") {
+      if (const auto w = r.word(v, where, std::array<std::string_view, 6>{"none", "conversation", "remarks", "memories",
+                                                                         "lines", "core"})) {
+        p.throw_in = static_cast<ProbeThrow>(*w);
+      }
+    } else if (key == "throw_after_s") {
+      if (const auto n = r.integer(v, where, 0, 3600)) p.throw_after_s = static_cast<std::uint32_t>(*n);
+    } else if (key == "throw_times") {
+      if (const auto n = r.integer(v, where, 1, 10)) p.throw_times = static_cast<std::uint32_t>(*n);
     } else {
       r.problem(where, "is not a key of settings.toml");
     }
@@ -469,8 +550,18 @@ void read_probe(Reader& r, const toml::table& t, Settings& s) {
 
 }  // namespace
 
-LoadedSettings parse_settings(std::string_view text, bool probe_build) {
+core::TakenWay game_talk_of(std::string_view word) noexcept {
+  for (std::size_t i = 0; i < kGameTalk.size(); ++i) {
+    if (kGameTalk[i] == word) return static_cast<core::TakenWay>(i);
+  }
+  return core::TakenWay::Off;
+}
+
+std::string_view word_of(core::TakenWay way) noexcept { return kGameTalk[static_cast<std::size_t>(way)]; }
+
+LoadedSettings parse_settings(std::string_view text, bool probe_build, core::TakenWay game_talk) {
   LoadedSettings out;
+  out.settings.behaviour.game_talk = game_talk;
   Reader r(out);
   if (text.size() > kMaxSettingsBytes) {
     r.problem("", "the file is larger than 64 KiB");
@@ -515,6 +606,10 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build) {
           if (const toml::table* t = r.table(v, key)) read_journey(r, *t, s);
         } else if (key == "chat") {
           if (const toml::table* t = r.table(v, key)) read_chat(r, *t, s);
+        } else if (key == "floating") {
+          if (const toml::table* t = r.table(v, key)) read_floating(r, *t, s);
+        } else if (key == "voice") {
+          if (const toml::table* t = r.table(v, key)) read_voice(r, *t, s);
         } else if (key == "encyclopedia") {  // the whole book's switch (en-overlay's encyclopedia.hpp)
           if (const toml::table* t = r.table(v, key)) {
             for (const auto& [ek, ev] : *t) {
@@ -566,6 +661,7 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build) {
   if (!out.problems.empty()) {
     out.refused = true;
     out.settings = Settings{};
+    out.settings.behaviour.game_talk = game_talk;
     out.notes.clear();
   }
   return out;
@@ -581,12 +677,13 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
   core::Behaviour held = b;
   std::vector<std::string> keys;
   for (const char* k : {"chat", "barks", "speak_up", "callout", "memory", "labels", "npc_to_npc", "self_awareness",
-                        "status_awareness", "light_check", "at_graces", "in_doll"}) {
+                         "status_awareness", "light_check", "at_graces", "in_doll", "in_ashes", "in_stone", "fight_lines",
+                         "game_talks"}) {
     keys.push_back(std::string("features.") + k);
   }
   for (const char* k : {"range.talk_m", "range.hear_m", "range.fight_m", "pacing.gap_s", "pacing.group_gap_s",
                         "pacing.fight_max", "pacing.idle_max", "pacing.talk_max", "autonomy.enabled",
-                        "autonomy.period_s"}) {
+                        "autonomy.period_s", "autonomy.with_you_s"}) {
     keys.emplace_back(k);
   }
   keys.emplace_back(kPoolJobsKey);
@@ -616,6 +713,27 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
     out.push_back(std::move(e));
   }
   return out;
+}
+
+bool voice_edit(VoiceSettings& v, const SettingsEdit& e) {
+  if (e.key == "voice.on") {
+    if (e.is_text || e.is_number) return false;
+    v.on = e.flag;
+    return true;
+  }
+  if (e.key == "voice.volume") {
+    const std::optional<std::uint32_t> n = whole_of(e);
+    if (!n || *n < kVoiceVolume.lo || *n > kVoiceVolume.hi) return false;
+    v.volume = *n;
+    return true;
+  }
+  std::string* line = e.key == "voice.server"     ? &v.server
+                      : e.key == "voice.everyone" ? &v.everyone
+                      : e.key == "voice.model"    ? &v.model
+                                                  : nullptr;
+  if (line == nullptr || !e.is_text || !one_line(e.text, kVoiceTextMax)) return false;
+  *line = e.text;
+  return true;
 }
 
 std::vector<SettingsEdit> page_values(const Settings& s) {
@@ -650,6 +768,19 @@ std::vector<SettingsEdit> page_values(const Settings& s) {
   text("chat.text_size", kChatTextSizes[s.chat.text_size % kChatTextSizes.size()]);
   number("chat.opacity", s.chat.opacity);
   flag("chat.times", s.chat.times);
+  flag("chat.stay", s.chat.stay);
+  number("floating.size", s.floating.size);
+  SettingsEdit height;
+  height.key = "floating.height";
+  height.is_number = true;
+  height.number = std::round(static_cast<double>(s.floating.height) * 1e4) / 1e4;  // as the page's steps have it
+  out.push_back(std::move(height));
+  flag("floating.name", s.floating.name);
+  flag("voice.on", s.voice.on);
+  text("voice.server", s.voice.server);
+  number("voice.volume", s.voice.volume);
+  text("voice.everyone", s.voice.everyone);
+  text("voice.model", s.voice.model);
   for (const auto& [slot, set] : s.behaviour.allow) {
     SettingsEdit e;
     e.key = "allow." + slot;

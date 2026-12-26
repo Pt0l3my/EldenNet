@@ -1,0 +1,54 @@
+# boc's part of the set "taken" (tests/taken/taken.toml; O267; proposal 0018 §4, P7): the four passages of
+# told-boc, said of their own accord in the game's own talk: at its beginning, going on from what was said before,
+# after an answer that the Tarnished chose, and told before. Every line is ours; the game has
+# none of these names.
+schema = 1
+name = "taken-boc"
+persona = "boc"
+overrides = "pilot-overrides"
+mock = "taken-boc.mock.toml"
+
+[world]
+param = 81405
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v19p_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "taken"
+ahead = [
+  [9113, "Oh, it's you! I was so frightened."],
+  [9114, "There were rats, great big ones, all along the Tallow Steps."],
+  [9115, "Please be careful if you go down there."],
+]
+
+[[step]]
+do = "taken"
+ahead = [
+  [9116, "I mended your sleeve while you slept."],
+  [9117, "I used my mother's thread. It's blue. I hope you don't mind."],
+]
+after = "You look better for the rest, you truly do."
+
+[[step]]
+do = "taken"
+ahead = [
+  [9118, "Master Orrin threw me out, you know."],
+  [9119, "He said my stitches were crooked. They weren't!"],
+  [9120, "If you ever pass his shop in Candlewick, would you show him your coat?"],
+]
+after = "I wasn't always out here on my own, you know."
+answered = "What happened to you?"
+
+[[step]]
+do = "taken"
+ahead = [
+  [9121, "I can hear singing at night."],
+  [9122, "It comes from the well, behind the old kiln."],
+  [9123, "I went to look, but there was nobody there."],
+]
+again = true
