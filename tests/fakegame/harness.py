@@ -1830,7 +1830,8 @@ def newer_version(v):
 
 
 def older_version(v):
-    return v[:2] + "0" + v[3:]
+    at = 2 if v[2] != "0" else 4  # a build with no name of its own is 0.0.1
+    return v[:at] + "0" + v[at + 1:]
 
 
 def check_asked(times, answers=True):
@@ -4795,7 +4796,7 @@ def check_graceui_pause(r):
     need([pg.get("id") for pg in pages.get("pages", []) if pg.get("live")] ==
          ["home", "system.performance", "system.traces", "ai.payloads", "characters.journey",
           "characters.named", "history.events", "history.conversations", "history.memories",
-          "history.world", "encyclopedia", "tools.monitor", "tools.workshop", "voice.samples"],
+          "history.world", "encyclopedia", "tools.monitor", "tools.workshop", "voice.samples", "voice.custom"],
          "the live pages: %s" % [pg.get("id") for pg in pages.get("pages", []) if pg.get("live")], failures)
     need("ai.pause" not in pages.get("sensitive_commands", []), "ai.pause is sensitive", failures)
     stands = lambda name: (d.get(name) or {}).get("sentence", "")
