@@ -1916,3 +1916,20 @@ the owner's ordinary play confirms them one after another, with no run made for 
 - **They are of the kind `state`,** for the game takes the mark back before the next try. The step watch therefore tells each one's first rise in a journey, by its number, and that is the evidence: beside the log's lines of the fight it needs no code of its own.
 - **What a turn changes today: nothing** that a player sees. No stage and no lore asks for it. `foe_turned` can read it as the falls are read, from clear to set in play.
 - **What it costs the reader:** the list goes from 68 groups to 89, and a reading with the flags from 267 copies to 309. The first after a load goes from 1,041 to 1,319, or 1,527 with 48 characters near, of the 4,096 there are (`tests/seam`, a tree as large as the game's). The test keeps half of them free, so there is room for some 40 more groups.
+
+## 23. EldenNet's own texts against the game's, on the Devkit page (2026-12-26, `test/own-words`)
+
+MEM §5.6 asks that no text of ours repeats the game's wording. `devkit words` checks that (WHY§1912), but it is a command that wants a folder of ours beside the game's files, and it had never seen the real game. Now the dashboard's reader makes the same comparison, so the
+owner opens a page that they open anyway, and no package is made for it.
+
+- **What is compared.** All of the content that ships (`content/eldenring`: every `.toml`, `.md` and `.j2` but its README, 336 files and some 246,000 words) with every English text of the newest layer's two files, menus and items. **The content is built into
+  `eldennet-devkit.exe`,** 1.7 MB of it: the reader still opens no file but the game's, and nothing has to go through the pipe. So the page speaks of the content of its own build, never of what the player has changed.
+- **When.** Once a visit, after the self-test is answered, for the player waits for that one. The reader answers one question after another. For an invented game of the real one's size (130,000 texts, 20 MB) it takes 0.4 s and 145 MB; the player's own unpacker comes on top.
+  The dashboard waits for a minute.
+- **What is told** (`words`, the messages' version 10): how many files, words and texts were compared, and each place where six words of ours on end, or more, stand in a text of the game too: our file, the line, the word it begins at, how many on end, and in how many of the game's
+  texts. A place is part of a text, all of one, or all of one that reads as a name; names stand last, for long names have to be alike. A hundred places at most, and the counts are of all.
+- **What is never told:** a word of either text, and which text of the game it was. The message has no field for them, so neither the page nor the log can have them. The launcher's case looks for the words in both.
+- **Where it shows.** Tools › Devkit has a row more, "EldenNet's own texts", and a section "Same words" with the list. The log has a line `own_words` with the counts and one `same_words` for each place, so a pack of logs from an ordinary visit brings what is to be rewritten.
+  A place found doesn't make the self-test fail: it says something about EldenNet, not about the player's game.
+
+**Still open:** the first answer from the real game.

@@ -2851,7 +2851,7 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **The shared human body, number 0, and nothing else:** the other 26, `patches`, `fia`, `gideon_ofnir`, `millicent`, `varre` and `roderika` among them. For them the model says nothing of who they are, and armour, face and hair would have to be added (0013 §19.9).
 - **A row below 100 million, divided by 10,000, is the model's number:** so in 224 cases, and four rows stand on another body too or instead (10000000, 10001000, 10003000, 90010000). Every row from 500 million on stands on the human body, or on 100 or 1000, LIKELY bodies that nobody sees. So the row of a creature tells its model without a placement.
 
-**Later (2026-12-26):** by that rule the verified rows of our identity files name 24 people and 29 numbers, and Tools › Game models lists 19 of them by name, with 23 numbers (0013 §19.8). The other five are left out on purpose: `rya`, `sellen` and `boc` have a row on the human body too, and which body comes first isn't in the files, so the model beside the name could give away what they turn out to be (Engine Support found it in my first version, which had checked the names alone); `albus` and `pidia` share one. Besides those above: `kale` 3202, `boc` 5710, `hewg` 6291 and `latenna` 6210 have a second one, and `pidia` 3670, `rennala` 2030 and 2031, `lusat` 3720, `goldmask` 3666, `azur` 3710, `tanith_knight` 2500 and `phillia` 3171 have their own. That one, 3670, is `albus`'s too. LIKELY for each until the page has shown it: a number is reckoned, and only the owner's look says whether a model lies under it.
+**Later (2026-12-26):** by that rule the verified rows of our identity files name 24 people and 29 numbers, and Tools › Game models lists 19 of them by name, with 23 numbers (0013 §19.8). The other five are left out on purpose: `rya`, `sellen` and `boc` have a row on the human body too, and which body comes first isn't in the files, so the model beside the name could give away what they turn out to be (Engine Support found it in my first version, which had checked the names alone); `albus` and `pidia` share one. Besides those above: `kale` 3202, `boc` 5710, `hewg` 6291 and `latenna` 6210 have a second one, and `rennala` 2030 and 2031, `lusat` 3720, `goldmask` 3666, `azur` 3710, `tanith_knight` 2500, `phillia` 3171 and `pidia` 3670, the one that `albus` has, are their own. LIKELY for each until the page has shown it: a number is reckoned, and only the owner's look says whether a model lies under it.
 
 ### y1.170 A build whose version has a word the launcher doesn't know can't be taken out by its own window
 
@@ -2860,3 +2860,13 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - `compare_versions` knows six words (spike, lodestar, prealpha, alpha, beta, rc). With any other, such as `0.1.0-devkit.12`, it answers nothing even for two equal versions. The window then takes the EldenNet that it has just put there for something else of that name, and its card has no Remove.
 - No package of the owner's has such a label. It showed in the whole suites of a tree configured for the devkit's packages: `launcher-window-removes` failed each time, and passed on the same sources labelled `0.1.0-prealpha.13`.
 - So a tree that runs the launcher's cases needs a label with one of the six words.
+
+### y1.171 EldenNet's own texts are held against the game's by the Devkit page, so the check needs no package and no run of its own
+
+`2026-12-26` · FACT (what was built and measured), METHOD · `#devkit` `#content` `#tests` · refs: WHY§1912, MEM§5.6, S15.1.c; 0013 §23; `test/own-words`
+
+- `devkit words` had waited for a run of the owner's PC. The dashboard's reader makes the comparison itself now, with the shipped content built into its program, and Tools › Devkit shows the places: our file, line, word, how many words on end, in how many of the game's texts. The log says the same, so the first answer comes
+  with an ordinary pack of logs.
+- An invented game of the real one's size takes 0.4 s (130,000 texts, 20 MB, 246,000 words of ours) and 145 MB of the reader's 1 GiB.
+- **A check that needs a run of its own waits; one that sits on a page that is opened anyway doesn't.** Worth asking of each command of the devkit that the owner would have to run.
+- The seeds of the messages' fuzz target carried an old version number since version 9, so three of them were refused at their first field. They are written by a script now that checks what it replaces.
