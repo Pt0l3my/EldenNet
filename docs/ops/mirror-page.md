@@ -53,13 +53,12 @@ nothing else.
 >   comes with no model and does nothing until you choose one.
 > - *In its making*, most of EldenNet's code, its characters' profiles and its texts were written with an AI assistant,
 >   under its author's direction and review. The whole history is on GitHub, in the open.
->
 > - *Only if you set it up*, they also speak aloud: a speech server of your own, on your PC or in your home, says the
 >   words in a voice made after a recording, one of your own game's or one you give it. Without a server nobody speaks.
 >
-> The download holds no voices, pictures or music, whether made by AI or not, and nothing of the game: no text, sound or
-> picture. What EldenNet needs of the game it reads from your own copy, on your own PC, and it sends no recording
-> anywhere but to your own speech server.
+> The download holds no AI voices, pictures or music, and nothing of the game: no text, sound or picture. What EldenNet
+> needs of the game it reads from your own copy, on your own PC, and it sends a recording nowhere but to your own speech
+> server.
 >
 > **What goes to your provider:** the lines you write to a character, and what that character knows of the moment.
 > Nothing goes to us or to anybody else, there is no telemetry, and your key stays on your PC. The guide on privacy, in
