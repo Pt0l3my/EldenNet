@@ -34,7 +34,7 @@ Afterwards EldenNet starts itself again as the new version, and each copy's card
 - Nothing is downloaded: the page of the release is opened in the browser, and the file comes back by the drop zone.
 - **Open, for the owner**: does the launcher also look by itself? Recommended: yes, once a day at most, as its window
   opens, with a tick on the page, "Look for new versions by itself", to turn it off. Until it is answered only the
-  button asks.
+  button asks. *(Answered the same day, by the owner: "yes, allow the daily look with a tick to turn off"; §8.)*
 
 ## 4. What a file has to pass
 
@@ -105,4 +105,9 @@ Where it differs from the plan above:
   one; settings and files that aren't GraceUI's are kept. Only a link of that name is left alone, and the window says
   so. In a copy of the game the rule of 0020 §5 stays: a newer GraceUI there is never replaced.
 - GitHub's "too many questions" (403, 429) gets a sentence of its own: look again in an hour.
+- **The launcher's own look** (the owner's yes of the same day; for prealpha.15): once a day at most, as the window
+  opens, on a thread beside it. The day stands in `launcher.toml` (`looked_on`) before GitHub is asked, and so does the
+  version found (`newest_seen`), which the window goes on naming until it is had: a dot at **Updates** and a sentence
+  over the copies. The tick at the page's foot, "Look for a new version by itself, once a day" (`look_for_updates`),
+  turns it off. The button's look goes the same way now, so that the rest of the window works while GitHub is asked.
 - For the tests: `--file` gives the page its zip, and `--releases-port` puts a server on this PC in GitHub's place.

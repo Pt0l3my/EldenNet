@@ -6669,7 +6669,7 @@ is put again with the Beta (O272).
 
 ## O274
 
-**How does a player get a new version of EldenNet?** · *2026-12-26 · Decided by the owner; one part open*
+**How does a player get a new version of EldenNet?** · *2026-12-26 · Decided by the owner*
 
 **Question.** A new version is unpacked by hand beside the old one, and nothing tells the player that there is one.
 
@@ -6690,6 +6690,9 @@ does of anybody who opens a page there. Until it is answered only the page's but
 
 *Note (2026-12-26).* Built, but for the open part (proposal 0021 §8). An older version than the one there is refused,
 not asked about once more: whoever wants it unpacks it into a folder of its own.
+
+*Note (2026-12-26, later).* The open part is decided as recommended: "yes, allow the daily look with a tick to turn
+off." Built the same day (proposal 0021 §8, WHY§1999); a file of settings from before it has the tick on.
 
 ## O275
 

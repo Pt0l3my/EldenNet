@@ -5512,6 +5512,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     file and a missing one from the zip of the version it holds.
     Later the same day (WHY§1998): an update cut short is put right by the next start, and two versions never stand side
     by side in one folder; two cases more. With the owner in prealpha.14. Left: their word on looking by itself.
+    Later the same day (O274's note, WHY§1999): the owner says yes; the launcher looks by itself once a day at most, as
+    its window opens, with a tick on the page to turn it off. Built, with three cases more, for prealpha.15. Left: the
+    page's first real answer from GitHub.
 
 ## S16 v1.0 [planned]
 
