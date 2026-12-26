@@ -1424,7 +1424,7 @@ def check_refused(code, **line):
 
 
 case("launcher-installed", IGAME + game(frames=600), program="{installed}", needs=EN_NEEDS, toolchains=("clang-cl",),
-     timeout=240, prepare=as_installed(), again=[IGAME + game(frames=600)], check=check_installed,
+     timeout=240, env=EN_ENV, prepare=as_installed(), again=[IGAME + game(frames=600)], check=check_installed,
      what="EldenNet in the game's own folder, twice: the game found beside it, the player's files of an earlier version "
           "used where they are, and nothing written into the game's folder")
 case("launcher-installed-beside", IGAME, program="{installed}", needs=EN_NEEDS, toolchains=("clang-cl",), exit=25,

@@ -11,6 +11,11 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-26, tests/pages (voice.tts and voice.tts.world): voices are on by themselves once a speech server is given
+  (O260), and the page says so. Drawn by GraceUI 0.2.173, as is the docs' page of the entry below.
+- 2026-12-26, tests/pages (topics.json of all six states): the guides on installing, starting and removing EldenNet say
+  where it lies now, in the game's own folder with one program beside the game (O269), and Troubleshooting has one error
+  more (E15).
 - 2026-12-25, tests/pages (topics.json, settings.interface, tools.report, browser/): the switch for the game's own talks
   (O267), a section of its own on Settings › Interface, off at first; a report counts 98 settings where it counted 97.
   The goldens show the page as a build has it that speaks them; the others leave the section out (space.hpp's
