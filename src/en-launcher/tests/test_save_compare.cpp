@@ -75,12 +75,13 @@ TEST_CASE("the same while only the characters' parts differ, not the same once o
   CHECK(compare_sealed(before, moved) == SavesTold::NotTold);
 }
 
-// A folder of saves as the game has it, with a clock of the test's for the files' times.
+// A folder of saves as the game has it, each an hour younger than the one before. (From today on and not from the clock's
+// own beginning: that is the year 1601 on Windows, and a disk of Linux's under Wine keeps one time for all of it.)
 struct Saves {
   std::filesystem::path root =
       std::filesystem::temp_directory_path() / ("en-saves-" + std::to_string(std::random_device{}()));
   std::filesystem::path file = root / std::string(17, '1') / "ER0000.sl2";
-  int written = 0;
+  std::filesystem::file_time_type time = std::filesystem::file_time_type::clock::now();
   Saves() { std::filesystem::create_directories(file.parent_path()); }
   ~Saves() {
     std::error_code ec;
@@ -91,7 +92,8 @@ struct Saves {
   void write(const Bytes& save) {
     std::ofstream(file, std::ios::binary).write(reinterpret_cast<const char*>(save.data()),
                                                 static_cast<std::streamsize>(save.size()));
-    std::filesystem::last_write_time(file, std::filesystem::file_time_type{} + std::chrono::hours(++written));
+    time += std::chrono::hours(1);
+    std::filesystem::last_write_time(file, time);
   }
 };
 
