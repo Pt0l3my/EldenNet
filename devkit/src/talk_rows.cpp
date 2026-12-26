@@ -19,6 +19,11 @@ std::optional<std::size_t> first_of(const Talk::Call& c, const TalkNow& leads, s
   return leads.if_bank != 0 && c.bank == leads.if_bank && bank == kTalkDoes ? std::optional<std::size_t>(1) : std::nullopt;
 }
 
+std::optional<std::int32_t> voice_of(std::int64_t row) {
+  if (row <= 0 || row > std::numeric_limits<std::int32_t>::max() / 10) return std::nullopt;
+  return static_cast<std::int32_t>(row * 10);
+}
+
 }  // namespace
 
 NamedRows named_rows(const Talk& talk, const TalkNow& leads) {
@@ -59,10 +64,21 @@ TalksOfVoices talks_of_voices(const std::map<std::uint32_t, std::vector<std::int
 }
 
 std::optional<std::array<std::int32_t, 2>> numbered_line(std::int64_t row, std::span<const std::int32_t> voices) {
-  if (row <= 0 || row > std::numeric_limits<std::int32_t>::max() / 10) return std::nullopt;
-  const auto voice = static_cast<std::int32_t>(row * 10);
-  if (!std::binary_search(voices.begin(), voices.end(), voice)) return std::nullopt;
-  return std::array<std::int32_t, 2>{voice, 0};
+  const auto voice = voice_of(row);
+  if (!voice || !std::binary_search(voices.begin(), voices.end(), *voice)) return std::nullopt;
+  return std::array<std::int32_t, 2>{*voice, 0};
+}
+
+std::vector<std::int32_t> numbered_voices(const std::map<std::uint32_t, std::vector<std::int64_t>>& named,
+                                          const std::function<bool(std::int32_t)>& there) {
+  const TalksOfVoices all = talks_of_voices(named, [&](std::int64_t row) -> std::optional<std::array<std::int32_t, 2>> {
+    const auto voice = voice_of(row);
+    if (!voice || !there(*voice)) return std::nullopt;
+    return std::array<std::int32_t, 2>{*voice, 0};
+  });
+  std::vector<std::int32_t> out;
+  for (const auto& [voice, talks] : all) out.push_back(voice);
+  return out;
 }
 
 }  // namespace en::dk

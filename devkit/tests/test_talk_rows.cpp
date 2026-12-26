@@ -79,6 +79,20 @@ TEST_CASE("whose voice it is: of the rows from a named one up to the next that a
   CHECK(talks_of_voices({{1, {5}}}, [&](std::int64_t row) { return numbered_line(row, many); }).size() == kLongestTalkRun);
 }
 
+TEST_CASE("the voices that the scripts' rows lead to, whatever number their texts have") {
+  const std::vector<std::int32_t> banks = {20, 100, 110, 130, 140, 700};
+  std::vector<std::int32_t> asked;
+  const auto there = [&](std::int32_t voice) {
+    asked.push_back(voice);
+    return std::binary_search(banks.begin(), banks.end(), voice);
+  };
+  constexpr std::int64_t kFar = std::int64_t{1} << 40;
+  CHECK(numbered_voices({{301, {10, kFar}}, {302, {11, 13, 50}}, {303, {-3, 0}}}, there) ==
+        std::vector<std::int32_t>{100, 110, 130, 140});  // up to a gap, and none that no script leads to
+  CHECK(asked == std::vector<std::int32_t>{100, 110, 120, 130, 140, 150, 500});
+  CHECK(numbered_voices({}, there).empty());
+}
+
 TEST_CASE("talk scripts: every one there is, each once") {
   invented::Game game;
   game.put(talks_path({12, 3, 0, 0}), binder({{"t000000301.esd", script({says(plain(1))})}, {"other.txt", {}}}));

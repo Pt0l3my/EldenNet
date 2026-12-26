@@ -340,11 +340,13 @@ def main():
     whole, faulty, first, plain, dark = games(
         os.path.abspath(a.work), a.oodle, rest=74 << 20)  # as much as the game's own list takes, unpacked
     # Its voices' numbers are ten times their rows': two people whose talks begin alike and who say two lines each, one of
-    # them with two bodies, and a talk that no body has, which says the fifth line.
+    # them with two bodies, and a talk that no body has, which says the fifth line. Then somebody whose voices' numbers no
+    # text has, so only their script leads to them: two lines, and behind a gap one that no script is known to say.
     voiced = voices_alone(os.path.abspath(a.work), "shared voices", (712_000_000, ["fen", *[""] * 39, "marrow"]),
-                          [(77, 41, 712_000_010), (78, 40, 712_000_010), (79, 50, 712_100_010)],
-                          [(1_000, [71_200_004]), (712_000_010, [71_200_000]), (712_100_010, [71_200_002])],
-                          [712_000_000 + n for n in range(0, 50, 10)])
+                          [(77, 41, 712_000_010), (78, 40, 712_000_010), (79, 50, 712_100_010), (80, 61, 2_000)],
+                          [(1_000, [71_200_004]), (2_000, [2_100_000]), (712_000_010, [71_200_000]),
+                           (712_100_010, [71_200_002])],
+                          [*(712_000_000 + n for n in range(0, 50, 10)), 21_000_000, 21_000_010, 21_000_030])
     # Longer numbers, whose names begin as nobody told the reader. Most of the texts have no words, and the last of those
     # that do has no voice.
     blocks = [1_712_000_000 + n for n in (0, 130, 340, 770, 1_290, 2_050, 3_110, 4_870)]
@@ -542,7 +544,8 @@ def main():
     def says(id_, key, from_, count, total, *said):
         return (message({"t": "says", "id": id_, "key": key, "from": from_, "count": count}),
                 ({"t": "says", "id": id_, "total": total, "language": "engus",
-                  "sayings": [[712_000_000 + n, 0, millis, True, len(SPOKEN[n - 1].encode()), 0] for n, millis in said]},
+                  "sayings": [[712_000_000 + n, 0, millis, SPOKEN[n - 1] != "", len(SPOKEN[n - 1].encode()), 0]
+                              for n, millis in said]},
                  b"".join(SPOKEN[n - 1].encode() for n, _ in said)))
 
     def sound(id_, voice_, from_, seconds, whole_):
@@ -561,12 +564,17 @@ def main():
     # Whose line it is, where two people's voices begin alike: by the scripts, also for whoever asks for the lines first.
     whose, spoken = [[40, 41], [40, 41], [50], [50], []], ["fen", "", "", "", "marrow"]
     said = ({"t": "says", "id": 50, "total": 5, "language": "engus",
-             "sayings": [[712_000_000 + 10 * i, 0, 4_000, True, len(spoken[i]), len(rows_)] for i, rows_ in enumerate(whose)]},
+             "sayings": [[712_000_000 + 10 * i, 0, 4_000, spoken[i] != "", len(spoken[i]), len(rows_)]
+                         for i, rows_ in enumerate(whose)]},
             b"".join(struct.pack("<%di" % len(rows_), *rows_) + spoken[i].encode() for i, rows_ in enumerate(whose)))
-    all_ = struct.pack("<IIII", 712, 5, 5, 3 | 3 << 16) + struct.pack("<iiiIII", 40, 41, 50, 1_000, 712_000_010, 712_100_010)
+    all_ = (struct.pack("<IIIIiI", 21, 2, 2, 1 | 1 << 16, 61, 2_000) + struct.pack("<IIII", 712, 5, 5, 3 | 3 << 16) +
+            struct.pack("<iiiIII", 40, 41, 50, 1_000, 712_000_010, 712_100_010))
+    wordless = ({"t": "says", "id": 52, "total": 2, "language": "engus",
+                 "sayings": [[21_000_000, 0, 4_000, False, 0, 1], [21_000_010, 0, 4_000, False, 0, 1]]}, struct.pack("<ii", 61, 61))
     talk("shared voices", opening(voiced) + message({"t": "says", "id": 50, "key": 712, "from": 0, "count": 100}) +
-         message({"t": "speakers", "id": 51}),
-         [lambda fields, body: fields["t"] == "ready", said, ({"t": "speakers", "id": 51, "unread": 0, "more": False}, all_)], 0)
+         message({"t": "speakers", "id": 51}) + message({"t": "says", "id": 52, "key": 21, "from": 0, "count": 100}),
+         [lambda fields, body: fields["t"] == "ready", said, ({"t": "speakers", "id": 51, "unread": 0, "more": False}, all_),
+          wordless], 0)
     # Voices with longer numbers: their sound asked for first of all, then whose they are and what they say.
     whole_ = 4 * 48_000
     said = ({"t": "says", "id": 62, "total": 23, "language": "engus",
