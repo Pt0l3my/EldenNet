@@ -17569,7 +17569,7 @@ JOB_GATHERED = {"p57-blows": [1] * 7, "p57-doll": [1] * 7, "p57-bag": [1] * 5, "
                 "p64-head": [1] * 8, "p64-hold": [1] * 3,
                 "p65-miriel": [1] * 6, "p65-rennala": [1] * 4, "p65-boc": [1] * 4,
                 "p66-look": [1] * 8, "p66-save": [1] * 6, "p66-talk": [1] * 7, "p64-head-v2": [1] * 8,
-                "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7}
+                "p67-voice": [1] * 10, "p67-save": [1] * 6, "p67-hush": [1] * 7, "p68-heads": [1] * 7}
 
 
 def check_job_run(result, folder, text, gathered):
@@ -18479,6 +18479,7 @@ def points_tool():
 
 # --near-rig's body, from the actor's own object (tests/fakegame/fakegame.hpp): the rig's word; in the rig, its joints and
 # the mark; the head's joint; and the mark's place.
+STANCE_ROAD = (0x3B0, 0x1D8, 0x28)  # --joints: from the body to its bones in the world, 48 bytes each
 RIG, RIG_JOINTS, RIG_MARK, RIG_HEAD, RIG_MARK_AT = 0x40, 0x10, 0x18, 20 * 48, 0x30
 
 
@@ -18533,9 +18534,49 @@ def job_points(name, presses, sits):
     return judged
 
 
+def job_heads(name, presses):
+    def judged(result, d, foes, pictured, folder):
+        failures, _ = job_fields(d, PACKAGE.read_job(name)[0].decode())
+        tool, path = points_tool()
+        file = os.path.join(folder, "lodestar-points.bin")
+        done = subprocess.run([sys.executable, "-I", path, "check", file], capture_output=True, text=True, timeout=120)
+        need(done.returncode == 0, "points.py check: exit %d %s" % (done.returncode, done.stdout[-300:]), failures)
+        if done.returncode != 0:
+            return failures
+        with open(file, "rb") as f:
+            f = tool.File(f.read())
+        need(f.marks and f.marks[-1][1] == presses, "the marks in the points' file: %s" % f.marks, failures)
+        need([s.slot for s in f.subjects] == [0, 1, 2, 3] and all(s.walked and s.walked[3] == 1 for s in f.subjects),
+             "who was walked: %s" % [(s.slot, s.kind, s.walked) for s in f.subjects], failures)
+        for s in f.subjects:
+            # The one pointer alone is entered of the body itself, and the bones lie three steps behind it.
+            need({w * 8 for ways in s.ways.values() for parent, w in ways if parent == 0} == {STANCE_ROAD[0]},
+                 "slot %d was entered elsewhere" % s.slot, failures)
+            by = {s.key(p): p for p in s.points}
+            head, neck = (by.get((STANCE_ROAD, 48 * bone + 12, tool.WORLD | 4)) for bone in (79, 78))
+            if head is None or neck is None:
+                failures.append("the head of slot %d is not among its %d points" % (s.slot, len(by)))
+                continue
+            tall = [p[1] for p in head.places if p]
+            need({abs(h - 1480) <= 2 for h in tall} == {True} and
+                 all(abs(h[1] - n[1] - 105) <= 2 for h, n in zip(head.places, neck.places) if h and n),
+                 "slot %d: the head at %s, the neck at %s" % (s.slot, head.places[:4], neck.places[:4]), failures)
+        need(pictured == list(range(1, presses + 1)), "the presses' pictures: %s" % pictured, failures)
+        print("    points: %s" % ["slot %d: %d objects, %d points, walked at %.1f s" % (
+            s.slot, s.walked[1], len(s.points), s.walked[0] / 1000) for s in f.subjects if s.walked])
+        return failures
+
+    judged.__doc__ = """Where the head of a body is whose bones lie behind one known pointer (package 68): of the player and of the
+    three nearest a walk that enters that pointer alone finds the head's bone and the neck's below it, a hand's breadth
+    apart; the one with whom the game offers a talk counts as one who can speak, whatever their kind."""
+    return judged
+
+
 # (Every row takes a pace, a wait's too: the talks lie in the rows that ask for one. The reader hears of a press up to
 # half a second late, and the fifth falls at 33.7 to 34.3 s of the game: no talk begins there.)
 JOB_CASES = {
+    "p68-heads": ("5", ["--sets", "1", "--near-ring", "--walk-from-s", "900", "--walk-to-s", "901", "--joints", "900,901",
+                        "--prompt", "--prompt-spans", "16,900"], 4700, job_heads("p68-heads", 7)),
     "p67-voice": ("5", ["--talk-spans", "21,23,46,48", "--talk-lines", "--talk-who", "0,0", "--voice", "--prompt"], 6600,
                   job_behind("p67-voice", [2, 5], 1, 10)),
     "p65-miriel": ("5", ["--talk-spans", "14,17,24,27,35,38", "--talk-lines", "--talk-who", "0,0,0", "--voice", "--prompt"],

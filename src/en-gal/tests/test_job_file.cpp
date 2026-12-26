@@ -114,7 +114,7 @@ TEST_CASE("job file: package 50's four jobs, each with its marks, its watches an
   check_limits(*settings, true);
 }
 
-TEST_CASE("job file: package 64's two jobs, and 67's, look for the points that move with a body, beside a tape") {
+TEST_CASE("job file: package 64's jobs and 68's look for the points that move with a body, beside a tape") {
   std::uint32_t seen = 0;
   // The steps of a job that ask whether a body's points were followed.
   const auto asks = [](const JobFile& j, Expect what) {
@@ -125,21 +125,22 @@ TEST_CASE("job file: package 64's two jobs, and 67's, look for the points that m
   for (const auto& [name, text] : kAllJobs) {
     const auto job = read_job(text, kBothWords);
     REQUIRE(job);
-    const bool points = name == "p64-head" || name == "p64-hold", again = name == "p64-head-v2";
-    CHECK(job->points == (points || again));
-    CHECK(asks(*job, Expect::Player) == (again ? 7 : 0));
-    CHECK(asks(*job, Expect::Talker) == (again ? 3 : 0));
-    if (!points && !again) continue;
+    const bool points = name == "p64-head" || name == "p64-hold", again = name == "p64-head-v2", heads = name == "p68-heads";
+    CHECK(job->points == (points || again || heads));
+    CHECK(job->points_from == (heads ? 0x3B0 : 0));
+    CHECK(asks(*job, Expect::Player) == (again ? 7 : heads ? 1 : 0));
+    CHECK(asks(*job, Expect::Talker) == (again ? 3 : heads ? 4 : 0));
+    if (!points && !again && !heads) continue;
     ++seen;
-    CHECK(job->bodies);
+    CHECK(job->bodies == !heads);
     CHECK_FALSE(job->needs_word());
     std::vector<Watch> watches{{Object::Near, 0, 0x1000}, {Object::NearParts, 0, 0x400, false, 13}};
     if (again) watches.push_back({Object::Parts, 0, 0x400, true});
     CHECK(job->watches == watches);
-    CHECK(job->marks() == (name == "p64-hold" ? 3 : 8));
+    CHECK(job->marks() == (name == "p64-hold" ? 3 : heads ? 7 : 8));
     check_limits(*job, false);
   }
-  CHECK(seen == 3);
+  CHECK(seen == 4);
   // Without a watch there is no tape, and nothing says that a step was looked at.
   std::string alone(kP50Tables);
   alone.replace(alone.find("[seek]\n"), 7, "[seek]\npoints = true\n");

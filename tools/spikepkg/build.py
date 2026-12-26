@@ -490,8 +490,9 @@ TRIAL_PROOF_JOBS = [
     ("3-talk.cmd", "p66-talk", False),
 ]
 # The jobs of packages 65 to 50, in no package now: the harness still runs them, package 50's four as the proof that a job
-# file does what the compiled job did (JOB-FILES.md, section 7).
+# file does what the compiled job did (JOB-FILES.md, section 7). And one of package 68's, written before the package is.
 PROOF_JOBS = [
+    ("1-heads.cmd", "p68-heads", False),
     ("1-miriel.cmd", "p65-miriel", False),
     ("2-rennala.cmd", "p65-rennala", False),
     ("3-boc.cmd", "p65-boc", False),
