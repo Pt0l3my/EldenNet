@@ -7285,7 +7285,7 @@ SOAK_PLAYED = os.environ.get("EN_SOAK_PARTS", ",".join(SOAK_PARTS)).split(",")
 # By hand, in the place of "load": every object the reader reads moved each five seconds and its old place freed, a
 # stutter each ten, and a loading screen in the talk's middle and in the menu's.
 SOAK_PARTS["storm"] = ("--move-every", "300", "--hitch-every", "601", "--hitch-ms", "300", "--reload-at", "10,2500,3560")
-SOAK_KB_SHORT, SOAK_KB_LONG = 1024, 64  # the heap's growth a round at most, over a few rounds and over many
+SOAK_KB_SHORT, SOAK_KB_HOUR, SOAK_KB_LONG = 1024, 256, 64  # the heap's growth a round at most, by the rounds played
 SOAK_KEYS = os.environ.get("EN_SOAK_KEYS")  # keys of one's own in place of the parts', to say which press a growth is of
 
 
@@ -7468,13 +7468,16 @@ def check_soak(r):
         failures += want(r, "ELDENNET", "answers", calls=(8, 1e6), shown=(8, 1e6), page_median_ms=(0, 60000),
                          token_median_ms=(0, 60000), local=(0, 1))
     # What is held. The heap grows at first, in steps, as lists reach their bounds (the log's page, the calls', a
-    # conversation's), so a short run is held to a coarse limit, and a long one to its second half.
+    # conversation's) and the menu draws a larger page than any before, so a run of a few rounds is held to a coarse
+    # limit, one of twenty to a finer one, and one of two hours or more to its second half.
     for key, more in (("handles", 8), ("threads", 4)):
         need(rows[-1][key] <= rows[0][key] + more, "%s: %d after the first round, %d after the last" %
              (key, rows[0][key], rows[-1][key]), failures)
-    since = rows[len(rows) // 2 - 1:] if len(rows) >= 20 else rows[1:]
+    long_run = len(rows) >= 60
+    since = rows[len(rows) // 2 - 1:] if long_run else rows[1:]
     a_round = (since[-1]["heap_kb"] - since[0]["heap_kb"]) / (len(since) - 1)
-    need(a_round <= (SOAK_KB_LONG if len(rows) >= 20 else SOAK_KB_SHORT), "the heap grows by %.0f KB a round, from "
+    most = SOAK_KB_LONG if long_run else SOAK_KB_HOUR if len(rows) >= 20 else SOAK_KB_SHORT
+    need(a_round <= most, "the heap grows by %.0f KB a round, from "
          "%d KB to %d KB over %d rounds" % (a_round, since[0]["heap_kb"], since[-1]["heap_kb"], len(since) - 1), failures)
     held = [kb for _, kb, _, _ in d.get("launcher", [])]
     need(not held or held[-1] <= held[0] + 4096, "the launcher holds %s KB" % held, failures)
