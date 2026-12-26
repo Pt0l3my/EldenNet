@@ -121,9 +121,9 @@ review  = "B154-caves-and-tombs-by-name"
   [[entry.part]]
   id      = "morne_tunnel"
   topics  = ["morne tunnel"]
-  near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones"]
+  near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones", "somber smithing stones"]
   lexicon = ["Morne", "Tunnel", "Weeping", "Peninsula", "Tower", "Return", "Misbegotten"]
-  text    = "The Morne Tunnel goes into the mountain on the Weeping Peninsula, round its foot from the Tower of Return. Miners still dig smithing stones there, plain and somber, and Misbegotten have moved in among them."
+  text    = "The Morne Tunnel goes into the mountain on the Weeping Peninsula, round its foot from the Tower of Return. Miners still dig both kinds of smithing stone there, and Misbegotten have moved in among them."
 
   [[entry.part]]
   id      = "tombsward_ruins"
