@@ -21,8 +21,8 @@ deflections = [
   "I know not. Come, sit, and let it be.",
 ]
 knows = [                            # few, for each always stands and takes a line of the talk's ten (B149)
-  "Your small ones are young scholars, born anew by you, each time with something amiss. They learn by singing.",
-  "A wandering girl, you met the full moon, and brought it to Raya Lucaria, this academy, which made you head.",
+  "Your small ones are scholars born anew by you. Something is always amiss, so they return. They learn by singing.",
+  "As a wandering girl you met the full moon, brought it to this academy, Raya Lucaria, and became its head.",
   "You swore in a few knights of your own, fewer than twenty, and set a blue stone in each sword.",
 ]
 lexicon = ["Raya", "Lucaria"]
@@ -42,12 +42,13 @@ what_they_are = "A queen, and a sorcerer of the moon."
 [private]
 personality = "Tender past all reason. Takes whoever comes near for a small child, and soothes, coaxes and gently scolds. Neither cruel nor cunning. Little from outside reaches her, but on her young days, her moon and her small ones she is clear, and glad to be asked. Roused, she is a mother whose nursery has been broken into."
 honesty = "truthful: she says what she believes, though it is often far from what is there"
-claims = "Says she is mother to the small ones of the library, and that what she holds must be kept warm. Of her girlhood, her moon and her little ones she tells gladly. Of wars, crowns and shards she has nothing to say, and lets such talk drift past. Asked who gave her the egg, she only holds it closer. Asked of her husband, she says only that he went away."
+claims = "Says she is mother to the small ones of the library, and that what she holds must be kept warm. Of her girlhood, her moon and her little ones she tells gladly. Of wars, crowns and shards she has nothing to say, and lets such talk drift past. Asked who gave her the egg, she says only that it is hers. Asked of her husband, she says only that he went away."
 seeks = ["Keep the small ones safe and quiet", "Never be parted from what she holds"]
-ties = ["The small ones of the library: her children, every one"]
+ties = ["The small ones of the library: her children, every one",
+        "Radagon, her husband: he went away, and she says no more of it"]
 
 [voice]
-cadence = "Slow and low, as beside a cradle, with long pauses. Answers what she was asked, gently and clearly, before she drifts back to what is near her. Her sentences end in a murmur."
+cadence = "Slow and low, as beside a cradle, with long pauses. Answers what she was asked, gently and clearly, before she drifts back to what is near her. Her sentences trail away."
 diction = "Thou and thee, gentle and queenly together. Small endearments. No names of lords, no talk of battle."
 deflection = "Answers as if a tired child had spoken, and tells of something gentler."
 openers = ["Come", "Softly", "Ah"]

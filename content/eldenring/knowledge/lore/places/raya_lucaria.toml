@@ -11,6 +11,7 @@ subjects = ["region:liurnia", "boss:rennala", "w:queen_fallen"]
 when    = ["true"]
 spoiler = 0
 topics  = ["raya lucaria", "academy gate", "sealed gates", "glintstone key", "into the academy", "enter the academy"]
+looks   = ["barrier", "blue", "seal", "sigil", "spires", "cliff"]
 near    = ["academy", "school"]
 see     = ["lore.places.liurnia.lake_country", "lore.peoples.sorcerers.academy_folk"]
 src     = ["lore-note:places.raya_lucaria.academy"]

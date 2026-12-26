@@ -8,9 +8,9 @@
 
 == rennala @ after_godrick
 known always fact s0 text bio_knows
-    Your small ones are young scholars, born anew by you, each time with something amiss. They learn by singing.
+    Your small ones are scholars born anew by you. Something is always amiss, so they return. They learn by singing.
 known always fact s0 text bio_knows#line_1
-    A wandering girl, you met the full moon, and brought it to Raya Lucaria, this academy, which made you head.
+    As a wandering girl you met the full moon, brought it to this academy, Raya Lucaria, and became its head.
 known always fact s0 text bio_knows#line_2
     You swore in a few knights of your own, fewer than twenty, and set a blue stone in each sword.
 known topic fact s0 text lore.beasts.horrors.iron_women

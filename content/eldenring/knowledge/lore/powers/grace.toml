@@ -54,6 +54,7 @@ subjects = ["npc:melina"]
 when    = ["true"]
 spoiler = 0
 topics  = ["grace", "guidance", "gold light", "golden light", "golden ray", "ray of light"]
+looks   = ["streak", "pointing", "wisps", "rays", "beams", "arrow", "lines"]
 src     = ["lore-note:powers.grace.guidance"]
 content = "base"
 drafted = "assisted"
