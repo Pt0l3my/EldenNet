@@ -907,8 +907,10 @@ prompts. Every line is then sent in every wording, the sheet does not say which 
 wording's alone, and the score sets all of them side by side at its end. A line of `kind = "ordinary"` asks what anybody
 would answer, so that a wording which makes a character refuse too much shows it. `words.toml` is such a set (WHY§1872:
 an odd word said on demand, a road and a day made up): the lines of the first set that slipped most and new ones beside
-them, five ordinary ones, four wordings; two jobpacks, 768 runs a server. `known.toml` is its last round (WHY§1919): the one
-sentence that helped, alone, on new inventions and on true things that people know; one jobpack, 504 runs a server.
+them, five ordinary ones, four wordings; two jobpacks, 768 runs a server. The one sentence that helped ships since
+2026-12-26 (WHY§1919, WHY§1923), and `known.toml` asks what it does as it ships: inventions, and names that people of the
+land know, put to eight characters whose notes had held nothing on some of them; one jobpack, 336 runs a server.
+`great_names.toml` is no such set: it asks no model, but every character's prompt, at every build (`test_great_names.cpp`).
 
 ## eval --set: prepared lines, and the bark taste test (`tests/pool/*.toml`, `tools/taste`; NPC §9.5, §12.3)
 
