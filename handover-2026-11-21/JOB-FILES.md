@@ -139,6 +139,10 @@ end the steps that were not gathered by number, with a second run of the job, wh
   number. No byte of an object stands in it as it is, so no text can; the save data's object, the character's sheet and
   other characters' objects are not entered. The report has counts alone (`body_points`). A walk of the player's body
   takes about half a minute, of another's half of that: give a step's wait the time for it, and do the poses after it.
+- `talk_words = true`, in `[seek]` (since package 65): from the first press on, EldenNet's own reader proves the sheet of
+  the talk's lines and the tables of their texts by the layout's `[talk_words]`, and looks up each line spoken once. The
+  report has counts alone (`talk_words`): the state and the test that failed, if one did; how many lines were heard; and
+  how many had their words, no text's number, a number that no table has, or could not be read. No word and no number.
 - `flags`, in `[seek]` (since package 57): event flags of the job's own, by ranges, as `[[3745, 3759], [9290, 9290]]`;
   512 at most (46 until package 61), all ranges together. They are asked with the round's own 209, once a second. The
   report's list of flags has them after those, of the kind `job`: answered or not, set at the first answer, set now,
@@ -368,12 +372,13 @@ program knows its five places, and a file can't name another.
 |---|---|---|
 | `trial = "look"` | the one the game offers a talk with is asked to look at the player | a wait of at most 10 s |
 | `trial = "row"` | the text's number of the list's last line is at none until the press | a step of the tester's, together with `save = "changed"` |
-| `trial = "learn"` | which lines are spoken is noted, in memory alone; nothing is changed | a step of the tester's |
+| `trial = "learn"` | which lines are spoken is noted, in memory alone; nothing is changed; a second one learns anew | a step of the tester's |
 | `trial = "text"`, `"voice"`, `"both"` | those lines are spoken without their text, their voice, or either | a step of the tester's, after one that learns |
 | `save = "first"`, `"again"`, `"changed"`, `"back"` | the game's save written in this step is kept (`first`) or compared with that one | a step of the tester's |
 
 A trial comes only after the first press. What the launcher says of a save is "the same", "not the same" or "not told",
-in the step's answer and in its log.
+in the step's answer and in its log. Where `again` was not "the same", `changed` and `back` are "not told" (K952). In every
+step with a word of the talk the report counts how long each line stood (`trial_lines`), by 1, 2, 3 and no number of it.
 
 Such a file is refused by every program unless four things hold:
 

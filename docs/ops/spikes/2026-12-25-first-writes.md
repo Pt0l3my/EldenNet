@@ -133,6 +133,8 @@ moves the head alone; and where the game keeps the heading a person wants (none 
    Grand Library both have the order without an animation and are easy to reach, and Boc too where he still lives. The
    player stands behind them or at their side when it is given; all their parts are recorded, no write. A spike for (b)
    comes only with a place found so, and on a paper of its own.
+   *Package 65 is this round, a job for each of the three. By the counts of their scripts the order comes with an entry of
+   Rennala's list and after the first entry of Boc's, so their steps open those entries and leave them again.*
 
 ### 2.4 What the owner should know
 
@@ -341,13 +343,21 @@ is sealed anew at every save would look changed without us. So:
 | The number goes back; rest again | as it is | with the first |
 
 It is the last row of the list, a line that nobody near the grace speaks. If the second save already differs from the
-first, the compare can tell nothing this way, and the talk is not tried until another way is found.
+first, or the game wrote none, the compare can tell nothing this way: the two after it are "not told", and the talk is not
+tried until another way is found. The same where the sealed copy begins at another place in the file (K952). The play
+time, the place and all else that changes by itself lie outside the copy, so no noise has to be taken out; and none could
+be, since in a sealed copy one bit changes all that follows it.
 
 **The talk learns its own rows.** The owner opens a talk that the person repeats, once as it is. The program keeps in memory
 which rows were spoken, and no number of them goes anywhere. Then the same talk with the text at none, with the voice at
 none, with both, and once more as it is. If other rows come than the ones learned, it stays as it is and the report says so.
 Two rows are open at a time, the one that is spoken and the one after it. The first is opened with the step, before the
 talk begins, and each is back a fifth of a second into the next line at the latest, the last a second after the talk.
+
+**How long each line stands** (K952) is counted in all five hearings, at each of the reader's steps: a row a line in the
+report, by the press before it, 1, 2, 3, its place in the talk learned, when it began after the first, and its
+milliseconds. No number of a line is in it. So we see whether a line without a voice holds its time, takes a fixed
+one or none; the takeover (section 3.3) rests on that.
 
 **On the stand-in game (2026-12-26)** all three jobs run from their own start files. Its lines read their row from the
 list as they begin, so the game itself says which line had a text and which had a voice: with both changed, neither of
