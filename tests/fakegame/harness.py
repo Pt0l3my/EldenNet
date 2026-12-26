@@ -5938,6 +5938,38 @@ case("launcher-eldennet-chosen-samples", LGAME + ["--dll", "{eldennetdll}", "--c
           "EldenNet's is moved aside and never written over")
 
 
+# What a power cut can leave of a file that was just saved: its name and its length, and nothing but NUL letters in it.
+# Nothing of the player's is in such a one, so EldenNet starts as without it and the pages can write it anew.
+ZEROED = (("config", "settings.toml"), ("config", "providers.toml"), ("config", "secrets.toml"),
+          ("voices", "custom", "files.json"), ("voices", "game", "chosen.json"))
+
+
+def install_zeroed(paths):
+    for name in ZEROED:
+        path = os.path.join(paths["appdata"], "EldenNet", *name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(bytes(300))
+
+
+def check_zeroed(r):
+    run, failures = r.runs[0], []
+    failures += any_line(run, "ELDENNET", "settings", file=1, held=0, refused=0)
+    failures += any_line_kv(run, "ELDENNET", "ai_config", {"result": "missing"})
+    failures += any_line(run, "ELDENNET", "own_voices", people=0, files=0, used=0)
+    failures += any_line(run, "ELDENNET", "samples_read", files=0, kept=0, held=0)
+    for what in ("settings_problem", "own_voices_list", "samples_list"):
+        need(not run.events("ELDENNET", what), "a file of zeros gave a %s line" % what, failures)
+    return failures + en_log_is_clean(run)
+
+
+case("launcher-eldennet-files-of-zeros", LGAME + ["--dll", "{eldennetdll}", "--console"] + game("--calm", frames=600),
+     program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=EN_ENV,
+     prepare=install_eldennet("schema = 2\n", then=install_zeroed), check=check_zeroed,
+     what="Settings, providers, keys and the lists of voices as a power cut can leave them, with NUL letters alone: "
+          "each is as good as none, and none is refused or moved aside")
+
+
 # Every character's own voice out of the player's game (O270), as a player has it: a speech server's address alone, and
 # the one of ours whose body stands in the invented game has the recording EldenNet chose: the one of 7 seconds, which is
 # nearest to 8 of those from 3 to 10. Voice › Voice samples lists them all with their words and length; one is heard,
