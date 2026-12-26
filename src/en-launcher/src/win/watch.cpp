@@ -11,6 +11,7 @@
 #include "en/launcher/appid.hpp"
 #include "en/launcher/observer_tasks.hpp"
 #include "en/launcher/s0.hpp"
+#include "en/launcher/save_compare.hpp"
 #include "win.hpp"
 
 namespace en::launcher::win {
@@ -286,8 +287,12 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     say("answers wrote=0");
     console_line("Your answers could not be written to their file.", who);
   };
+  std::optional<StepSaves> saves;  // a job of the trials: what the game's saves say, step by step (O268)
+  if (plan.job != nullptr && plan.compare_saves) saves.emplace(*plan.compare_saves, *plan.job);
   const auto task_done = [&](const TaskList::Change& c, const char* by, std::uint64_t at) {
     if (!c.changed) return;
+    const std::string_view save = saves ? saves->ends(c.task, at) : std::string_view{};
+    if (!save.empty()) say("task save=\"%s\"", std::string(save).c_str());
     const TaskRow row = tasks->rows(at)[c.task];
     if (row.answer == Answer::Wrong || row.answer == Answer::Skipped) {
       say("task n=%zu of=%zu by=%s mark=%d answer=%s", c.task + 1, tasks->size(), by, c.mark ? 1 : 0,
@@ -295,7 +300,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     } else {
       say("task n=%zu of=%zu by=%s mark=%d", c.task + 1, tasks->size(), by, c.mark ? 1 : 0);
     }
-    answers_add(answer_line(row, c.task + 1, tasks->size(), by, log_ms()));
+    answers_add(answer_line(row, c.task + 1, tasks->size(), by, log_ms(), save));
     if (c.mark && ring) own_mark(at);
     tell_task(at);
   };
@@ -801,6 +806,11 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     }
     if (tasks) {
       task_done(tasks->tick(now), "time", now);
+      if (saves) {
+        saves->now(tasks->current(), now);
+        saves->change(w::change_stands(b.probe_change.load(std::memory_order_acquire), now), now);
+        saves->poll(now);
+      }
       if (!panel_placed && panel.is_open()) {
         // Once the game's window shows, the panel moves to its monitor.
         if (const HWND game = main_window(pid)) {

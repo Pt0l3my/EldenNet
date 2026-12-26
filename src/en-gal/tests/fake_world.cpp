@@ -707,7 +707,11 @@ void FakeWorld::build_image(const WorldOptions& options) {
     layout.insert(layout.find("[fmg]\n"),
                   "[talk_words]\nlines = [9, 8]\nanswers = [10]\nstatus = \"confirmed\"\n"
                   "[talk_words.sheet]\nslot = 7\nrows = 6\nrow_size = 0x30\nstatus = \"confirmed\"\n"
-                  "fields = { text = { off = 0x4, ty = \"i32\" } }\n\n");
+                  "fields = { text = { off = 0x4, ty = \"i32\" }" +
+                      std::string(options.talk_voices ? ", voice = { off = 0x8, ty = \"i32\" }, text_f = { off = 0x28, ty "
+                                                        "= \"i32\" }, voice_f = { off = 0x2C, ty = \"i32\" }"
+                                                      : "") +
+                      " }\n\n");
   }
   if (options.param_rows != 3) {
     constexpr std::string_view rows = "rows = 3\n";

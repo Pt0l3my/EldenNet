@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The whole verification of one commit, stage by stage, in the order a package needs it (README.md).
 
-  python3 -I tools/verify/verify.py run --work DIR --label 0.1.0-lodestar.51
+  python3 -I tools/verify/verify.py run --work DIR --label 0.1.0-lodestar.51 [--trial-label 0.1.0-lodestar.52]
   python3 -I tools/verify/verify.py status --work DIR
   python3 -I tools/verify/verify.py list
 
@@ -39,17 +39,23 @@ CLANG_TESTS = ("^(en_gal_tests|en_proto_tests|en_launcher_tests|en_tools_tests\\
 PCH = ("dbg", "off")
 NOT_ON_LINUX = "^fakegame|_tests$|^en_devkit_"  # what CTest lists in a Windows tree and Linux cannot start: run under Wine below
 HAVE = "galtest,gallayout,engine,leads,launcher,eldennet,eldennet_probe,pictures"  # the trees whose suite runs have the probe on
+# The trials' tree (O268): its own two DLLs, what their cases run beside them, and all four for eldennet_dll_checks.
+TRIAL_TARGETS = ["eldennet", "eldennet_probe", "eldennet_trial", "eldennet-trial", "eldennet-launcher",
+                 "eldennet-engine", "fakegame", "galtest", "vehprobe", "en_trial_tests"]
+TRIAL_HAVE = HAVE + ",eldennet_trial,trial_writer"
 
 
 class Stage:
     """One build tree and what is run from it. `sends`: it bears on the program the owner runs, so a package waits for
-    it. `keep`: its tree stays (the package is built from it, and a crash record is read against it)."""
+    it. `keep`: its tree stays (the package is built from it, and a crash record is read against it). `trial`: the
+    package of the trials, which writes (O268): run only when the run is given its label, and only that package waits
+    for it."""
 
     def __init__(self, name, what, options, targets=(), tests=(), wine=False, cases=None, sends=True, keep=False,
-                 lint=False):
+                 lint=False, trial=False):
         self.name, self.what, self.options, self.targets = name, what, list(options), list(targets)
         self.tests, self.wine, self.cases = list(tests), wine, cases
-        self.sends, self.keep, self.lint = sends, keep, lint
+        self.sends, self.keep, self.lint, self.trial = sends, keep, lint, trial
 
     def steps(self):
         out = ["build"]
@@ -83,7 +89,16 @@ STAGES = [
     Stage("mingw", "MinGW-w64 Release",
           ["-DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64.cmake", "-DCMAKE_BUILD_TYPE=Release", "-DEN_WITH_CURL=OFF"],
           tests=["-E", NOT_ON_LINUX], wine=True, sends=False),
+    Stage("trial", "clang-cl Release with the probe and EN_TRIAL: the trials' own package, and every case of theirs",
+          CL + ["-DCMAKE_BUILD_TYPE=Release", "-DEN_PROBE=ON", "-DEN_TRIAL=ON", "-DEN_VERSION_LABEL={trial_label}"],
+          targets=TRIAL_TARGETS, tests=["-R", "^eldennet_dll_checks$"], wine=True, cases="^launcher-eldennet-trial-",
+          sends=False, keep=True, trial=True),
 ]
+
+
+def asked(key):
+    """The stages of a run: the trials' one only where the run was given its package's label."""
+    return [st for st in STAGES if not st.trial or key.get("trial_label")]
 
 
 def git(*args, cwd=ROOT):
@@ -162,15 +177,22 @@ class Record:
             self.save()
 
 
-def verdict(record, stages=STAGES):
+def verdict(record):
     """(may a package go, is everything done and passed, what is missing or failed), from the record alone."""
     missing = []
-    for st in stages:
+    for st in asked(record.key):
         for step in st.steps():
             r = record.step(st.name, step)
             if r is None or not r["ok"]:
                 missing.append(("%s.%s" % (st.name, step), "not run" if r is None else "failed", st.sends))
     return not any(sends for _, _, sends in missing), not missing, missing
+
+
+def trials_may_go(record):
+    """May the package of the trials go: what every package waits for, and the trials' own stage besides."""
+    ready, _, missing = verdict(record)
+    own = {st.name for st in asked(record.key) if st.trial}
+    return bool(own) and ready and not any(name.split(".")[0] in own for name, _, _ in missing)
 
 
 class Run:
@@ -186,6 +208,8 @@ class Run:
             sys.exit("verify: the checkout holds changes that are not committed; what passes must be a commit"
                      " (--dirty runs all the same, and says so)")
         key = {"commit": self.commit, "dirty": self.dirty, "label": args.label}
+        if args.trial_label:
+            key["trial_label"] = args.trial_label
         self.record = Record(self.work / "record.json", key)
         self.env = {k: v for k, v in os.environ.items() if k != "TMPDIR"}  # Wine 9.0 aborts with it (WHY 210)
         self.env.setdefault("CCACHE_DIR", str(self.work / "ccache"))  # beside the record, unless one is set
@@ -224,7 +248,8 @@ class Run:
             shutil.rmtree(tree, ignore_errors=True)
             tree.mkdir()
             stamp.write_text(mark, encoding="utf-8")
-        words = {"label": self.args.label, "clang": self.args.clang, "clangxx": self.args.clangxx}
+        words = {"label": self.args.label, "trial_label": self.args.trial_label, "clang": self.args.clang,
+                 "clangxx": self.args.clangxx}
         options = [o.format(**words) if "{" in o else o for o in st.options]
         # A compiler cache spares the later trees what an earlier verification compiled the same. The package's own
         # tree never uses it: the program the owner runs is compiled whole, from its sources, each time.
@@ -321,6 +346,9 @@ class Run:
                  "galtest": t / "tests/galtest/galtest.dll", "gallayout": ROOT / "tests/fakegame/gal-layout.toml.in",
                  "launcher": t / "src/en-launcher/eldennet-launcher.exe", "eldennet": t / "src/eldennet/eldennet.dll",
                  "eldennet_probe": t / "src/eldennet/probe/eldennet.dll"}
+        if st.trial:
+            given.update(eldennet_trial=t / "src/eldennet/trial/eldennet.dll",
+                         trial_writer=t / "src/en-trial/eldennet-trial.dll")
         return [sys.executable, ROOT / "tests/fakegame/harness.py", "run", "--toolchain", "clang-cl", "--wine",
                 self.args.wine, "--xvfb-run", self.args.xvfb, "--prefix", prefix, "--work", work,
                 *[x for k, p in given.items() for x in ("--set", "%s=%s" % (k, p))],
@@ -342,7 +370,8 @@ class Run:
         """The fake game's cases. One that fails among others is run once more alone, which tells a machine's load from
         a fault; both results are told, and the step does not pass by the second one."""
         listed = subprocess.run([sys.executable, "tests/fakegame/harness.py", "list", "--toolchain", "clang-cl",
-                                 "--have", HAVE], cwd=ROOT, check=True, capture_output=True, text=True).stdout.split()
+                                 "--have", TRIAL_HAVE if st.trial else HAVE], cwd=ROOT, check=True,
+                                capture_output=True, text=True).stdout.split()
         names = [n for n in listed if re.search(st.cases, n)]
 
         def one(k, prefix, name, tail=""):
@@ -378,8 +407,8 @@ class Run:
             self.say("another commit or label than the last run's: every stage begins anew")
         self.say("HEAD %s%s, label %s" % (self.commit[:8], " WITH CHANGES " + self.dirty if self.dirty else "",
                                           self.args.label))
-        chosen = [s for s in STAGES if not self.args.stages or s.name in self.args.stages.split(",")]
-        ready_told = False
+        chosen = [s for s in asked(self.record.key) if not self.args.stages or s.name in self.args.stages.split(",")]
+        ready_told = trials_told = False
         for st in chosen:
             self.stage(st)
             ready, _, _ = verdict(self.record)
@@ -387,7 +416,13 @@ class Run:
                 ready_told = True
                 self.say("PACKAGE-MAY-GO: every check that bears on the program the owner runs has passed on %s"
                          % self.commit[:8])
+            if trials_may_go(self.record) and not self.dirty and not trials_told:
+                trials_told = True
+                self.say("TRIALS-MAY-GO: the trials' package %s has passed its own stage too on %s"
+                         % (self.args.trial_label, self.commit[:8]))
         ready, whole, missing = verdict(self.record)
+        if not self.args.trial_label:
+            self.say("the trials' package is not checked by this run (--trial-label)")
         for name, why, _ in missing:
             self.say("%s: %s" % (name, why))
         self.say("ALL-PASSED on %s" % self.commit[:8] if whole and not self.dirty else "ENDED, not the whole of it")
@@ -434,6 +469,7 @@ def main():
     p = sub.add_parser("run", help="run what has not passed yet")
     p.add_argument("--work", required=True, help="a folder outside the checkout: the record, the logs, the prefixes")
     p.add_argument("--label", required=True, help="the package's version label (EN_VERSION_LABEL)")
+    p.add_argument("--trial-label", default="", help="the label of the trials' package (O268), which adds its stage")
     p.add_argument("--stages", default="", help="only these, comma-separated")
     p.add_argument("--jobs", type=int, default=CORES, help="a build's and CTest's (default %d here)" % CORES)
     p.add_argument("--lanes", type=int, default=LANES, help="Wine programs at once (default %d here)" % LANES)
@@ -446,7 +482,8 @@ def main():
     args = parser.parse_args()
     if args.command == "list":
         for st in STAGES:
-            print("%-6s %s: %s%s" % (st.name, st.what, ", ".join(st.steps()), "" if st.sends else " (never sent)"))
+            print("%-6s %s: %s%s" % (st.name, st.what, ", ".join(st.steps()), "" if st.sends else
+                                     " (with --trial-label alone)" if st.trial else " (never sent)"))
         return 0
     if args.command == "status":
         path = pathlib.Path(args.work) / "record.json"
@@ -459,12 +496,16 @@ def main():
         for name, r in sorted(record.data["steps"].items()):
             print("  %-12s %s %ds: %s" % (name, "ok" if r["ok"] else "FAILED", r["s"], r["note"]))
         print("a package may go" if ready and not record.key["dirty"] else "no package yet")
+        print("the trials' package: " + ("not checked by this run" if not record.key.get("trial_label") else
+              "may go" if trials_may_go(record) and not record.key["dirty"] else "not yet"))
         for name, why, _ in missing:
             print("  %s: %s" % (name, why))
         return 0
     unknown = set(filter(None, args.stages.split(","))) - {s.name for s in STAGES}
     if unknown:
         parser.error("no such stage: " + ", ".join(sorted(unknown)))
+    if not args.trial_label and "trial" in args.stages.split(","):
+        parser.error("the stage trial needs --trial-label")
     return Run(args).go()
 
 

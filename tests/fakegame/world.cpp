@@ -5,12 +5,15 @@
 #include <array>
 #include <cmath>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <iterator>
 #include <map>
 #include <string>
 #include <new>
 #include <span>
 #include <utility>
+#include <vector>
 
 #include "program.hpp"
 
@@ -97,6 +100,8 @@ struct WorldState {
   float clock_s = 0.0f;
   float world_s = 0.0f;  // seconds in the world
   bool retitled = false; // the game went back to its title once (--retitle-at-s)
+  bool looks[2] = {false, false};  // --offer: whether the two with a speech part look at the player now
+  std::uint32_t look_frames[2] = {0, 0};
   FG::Actor* at_hand = nullptr;  // --prompt: the character a talk is offered or held with now
   std::array<std::uint32_t, 6> stripped{};  // --strip-spans: what an emptied slot held; 0: it is not emptied
   bool died = false;     // the player died (--die-at-s) and the world has not loaded again yet
@@ -466,6 +471,54 @@ std::uint8_t* make_sheet(std::uint32_t n, std::uint32_t size, std::string_view n
   return block;
 }
 
+// --line-sheet: the lines' sheet as the game holds it, and as it was made.
+struct LineSheet {
+  std::uint8_t* rows = nullptr;
+  const FG::ParamRowRef* refs = nullptr;
+  std::uint32_t n = 0, bytes = 0;
+  std::vector<std::uint8_t> made;
+  std::uint32_t changed = 0;  // of its words, at the frame before
+
+  [[nodiscard]] std::uint32_t word(std::uint32_t row, std::uint32_t off) const {
+    std::uint32_t v = 0;
+    std::memcpy(&v, rows + std::size_t{row} * bytes + off, sizeof v);
+    return v;
+  }
+  void spoken(std::uint32_t id) const {
+    for (std::uint32_t i = 0; i < n; ++i) {
+      if (refs[i].id != id) continue;
+      fakegame::status("spoken text=%d voice=%d", word(i, 0x4) != 0xFFFF'FFFFu ? 1 : 0, word(i, 0x8) != 0xFFFF'FFFFu ? 1 : 0);
+    }
+  }
+  void frame() {
+    std::uint32_t now = 0;
+    if (std::memcmp(rows, made.data(), made.size()) != 0) {
+      for (std::size_t i = 0; i < made.size(); i += 4) now += std::memcmp(rows + i, made.data() + i, 4) != 0 ? 1u : 0u;
+    }
+    if (now != changed) fakegame::status("sheet changed=%u last=%d", now, word(n - 1, 0x4) == 0xFFFF'FFFFu ? 1 : 0);
+    changed = now;
+  }
+};
+LineSheet g_lines;
+
+// --save-rests: one save, 832 KiB: the plain part, the sealed one, zeros.
+void write_save(const std::wstring& file, std::uint32_t number, std::uint64_t seal) {
+  std::vector<std::uint8_t> bytes(832u * 1024u, 0);
+  for (std::size_t i = 0; i < 64u * 1024u; i += 16) bytes[i] = static_cast<std::uint8_t>(number + i / 4096);
+  std::uint64_t x = seal * 0x9E37'79B9'7F4A'7C15ull + 1;
+  for (std::size_t i = 64u * 1024u; i < 704u * 1024u; i += 8) {
+    x ^= x << 13;
+    x ^= x >> 7;
+    x ^= x << 17;
+    const std::uint64_t v = x * 0x2545'F491'4F6C'DD1Dull;
+    std::memcpy(bytes.data() + i, &v, 8);
+  }
+  std::ofstream out(std::filesystem::path(file), std::ios::binary | std::ios::trunc);
+  out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+  out.close();
+  fakegame::status("saved n=%u ok=%d", number, out ? 1 : 0);
+}
+
 FG::TableVaultImp* make_table_vault() {
   auto* vault = make<FG::TableVaultImp>();
   const auto put = [&](std::uint32_t slot, const std::uint8_t* block) {
@@ -516,6 +569,20 @@ FG::TableVaultImp* make_table_vault() {
   for (std::uint32_t i = 0; i < kLineRows; ++i) {
     const std::uint32_t text = 7000 + i % 64;
     std::memcpy(rows_of(lines, kLineRows) + i * kLineBytes + 4, &text, 4);
+    if (options().line_sheet) {  // the voice, and both for the other body
+      const std::uint32_t voice = 40'000 + i, text_f = 7000 + (i + 1) % 64, voice_f = 50'000 + i;
+      std::uint8_t* const row = rows_of(lines, kLineRows) + i * kLineBytes;
+      std::memcpy(row + 0x0, &text_f, 4);
+      std::memcpy(row + 0x8, &voice, 4);
+      std::memcpy(row + 0xC, &voice_f, 4);
+    }
+  }
+  if (options().line_sheet) {
+    g_lines.rows = rows_of(lines, kLineRows);
+    g_lines.refs = reinterpret_cast<const FG::ParamRowRef*>(lines + sizeof(FG::ParamSheet));
+    g_lines.n = kLineRows;
+    g_lines.bytes = kLineBytes;
+    g_lines.made.assign(g_lines.rows, g_lines.rows + std::size_t{kLineRows} * kLineBytes);
   }
   put(7, lines);
   // Three more, for the tables' survey alone: invented rows of a constant size, by rising ids.
@@ -548,6 +615,7 @@ void fill_actor(FG::Actor& a, std::uint32_t index, std::uint32_t generation, FG:
   a.a.model = 0x1100 + 0x10 * (index % 5);
   a.a.handle = options().sets != 0 && index != 0 ? set_handle(index) : make_handle(index, generation);
   a.a.npc_param_id = index == 0 ? 0 : 81000 + 100 * index;
+  if (index == 3 && !options().near_rig.empty()) a.a.npc_param_id = 523'990'000;  // --near-rig: of a kind that can speak
   a.a.chr_type = index == 0 ? 0 : 2 + static_cast<std::int32_t>(index % 2);
   a.a.block_id = 0x0A1B0000u | (options().one_block ? 0u : index);  // --one-block: the player's (program.hpp)
   a.a.team = static_cast<std::uint8_t>(index == 0 ? 1 : 10 + index % 3);
@@ -574,7 +642,8 @@ void rebuild_near() {
       const float dx = p[0] - pp[0], dy = p[1] - pp[1], dz = p[2] - pp[2];
       const float d = std::sqrt(dx * dx + dy * dy + dz * dz);
       const bool fallen = npc == w.npcs[0] && (npc->a.flags & (1u << FG::kActorDeadBit)) != 0;
-      const bool left_out = options().sets != 0 && ((index == 6) || (fallen && !options().bar_span.empty()));
+      const bool left_out = options().sets != 0 && ((index == 6) || (fallen && !options().bar_span.empty()) ||
+                                                    index + 1 == options().near_apart);
       if (!left_out && (!options().summons_apart || npc->a.chr_type != 19)) {
         begin[n++] = FG::NearEntry{npc, npc == w.at_hand ? -1.0f : d, 0};  // the game's own way with the one at hand
       }
@@ -1035,6 +1104,8 @@ std::vector<ClassSample> class_samples() {
   return unique;
 }
 
+bool sheet_changed() { return g_lines.rows != nullptr && g_lines.changed != 0; }
+
 }  // namespace fakegame
 
 // --- The program's own tasks ------------------------------------------------------------------------------------------------
@@ -1424,7 +1495,27 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           for (const std::size_t n : {std::size_t{2}, std::size_t{3}}) {
             auto* part = static_cast<FG::SpeakPart*>(w.npcs[n]->a.parts->more[5]);
             part->spoken_to = talking && n == whom && w.player != nullptr ? w.player->a.handle : ~std::uint64_t{0};
+            // Whom it is asked to look at: read here, once a frame, and emptied then with --look-emptied.
+            const bool looks = w.player != nullptr && part->looks_at == w.player->a.handle;
+            bool& was = w.looks[n - 2];
+            w.look_frames[n - 2] += looks ? 1u : 0u;
+            if (looks != was) {
+              fakegame::status("looks who=%zu on=%d frame=%llu frames=%u", n + 1, looks ? 1 : 0,
+                               static_cast<unsigned long long>(w.world_frames), w.look_frames[n - 2]);
+            }
+            was = looks;
+            if (t.look_emptied) part->looks_at = ~std::uint64_t{0};
           }
+        }
+        if (fakegame::g_lines.rows != nullptr) fakegame::g_lines.frame();
+        static std::size_t rests = 0;
+        if (rests < t.save_rests.size() && w.world_s >= static_cast<float>(t.save_rests[rests])) {
+          ++rests;
+          std::uint64_t seal = t.save_drifts ? 100 + rests : 1;
+          if (t.save_keeps) {
+            for (std::size_t i = 0; i < fakegame::g_lines.made.size(); ++i) seal = (seal ^ fakegame::g_lines.rows[i]) * 0x100'0000'01B3ull;
+          }
+          fakegame::write_save(t.save_file, static_cast<std::uint32_t>(rests), seal);
         }
         // --talk-lines: a line is spoken up to two seconds before the talk's end (--voice: half a second). --voice:
         // the talk's own bit, and no line's bit in a talk held with the subtitles off.
@@ -1470,6 +1561,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             if (line && (!was_line || (scripted != 0 && scripted != line_number))) {
               line_number = scripted != 0 ? scripted : line_number + 1;
               std::memcpy(record + 0x4D0, &line_number, sizeof line_number);
+              if (fakegame::g_lines.rows != nullptr) fakegame::g_lines.spoken(line_number);
             }
             if (t.offer && !line) {
               // --offer: no line's number while none is spoken, as the game's record holds it.

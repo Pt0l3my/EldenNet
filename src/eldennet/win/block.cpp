@@ -225,6 +225,10 @@ void probe_gathered(std::uint32_t word) noexcept {
   if (w::Block* b = opened()) b->probe_gathered.store(word, std::memory_order_release);
 }
 
+void probe_change(bool stands) noexcept {
+  if (w::Block* b = opened()) b->probe_change.store(stands ? w::change_stamp(mono_ms()) : 0, std::memory_order_release);
+}
+
 void probe_moment(std::uint32_t kind, std::uint64_t at_ms) noexcept {
   if (w::Block* b = opened()) (void)w::add_moment(*b, kind, at_ms);
 }

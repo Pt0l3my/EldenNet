@@ -262,9 +262,9 @@ void check_read_reports(const fs::path& folder) {
 
 // The file read, held to the hash its package gave and to the reader's rules. A refusal is told on the console, a line
 // a problem, and in the log; nothing is started.
-std::optional<CheckedJob> load_job(const std::string& file, const std::string& want, bool allow_sheet) {
+std::optional<CheckedJob> load_job(const std::string& file, const std::string& want, const Options& o) {
   const auto text = read_text(path_from_utf8(file), gal::job::kMaxFileBytes);
-  auto checked = text ? check_job(*text, want, allow_sheet)
+  auto checked = text ? check_job(*text, want, gal::job::ReadOptions{o.allow_sheet, o.allow_write})
                       : proto::Expected<CheckedJob, std::string>(proto::Unexpected{
                             std::string("the job file cannot be read, or is larger than a job file may be")});
   if (checked) {
@@ -502,6 +502,7 @@ Run run_once(Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe,
         job.id = c.job->job.id;
         job.again = c.job_run->again;
         job.sheet = c.o.allow_sheet;
+        job.write = c.o.allow_write;
         job.sum = w::job_sum(c.job->text);
         job.sha256 = c.job->sha256_bytes;
         w::set_job(wb->block(), job);
@@ -604,6 +605,7 @@ Run run_once(Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path& exe,
   if (c.job) {
     plan.job = &c.job->job;
     plan.answers_file = read_folder(c) / widen(kAnswersFile);
+    if (c.o.allow_write) plan.compare_saves = c.p.saves;
   }
   if (c.steps) {
     plan.steps = &c.steps->file;
@@ -721,7 +723,7 @@ std::optional<ErrorCode> steam_started(const std::string& game_exe) {
 
 int do_start(Ctx& c) {
   if (c.o.read_job) {
-    c.job = load_job(*c.o.read_job, c.o.read_job_sha256, c.o.allow_sheet);
+    c.job = load_job(*c.o.read_job, c.o.read_job_sha256, c.o);
     if (!c.job) return kExitUsage;
   }
   if (c.o.steps) {
@@ -1649,10 +1651,10 @@ int do_watch(const Ctx& c) {
   return kExitDone;
 }
 
-// --check-job: the same reading a round's start does, and nothing else. Without --allow-sheet a job that needs the
-// owner's word is refused here as it would be there.
+// --check-job: the same reading a round's start does, and nothing else. Without --allow-sheet or --allow-write a job that
+// needs the owner's word is refused here as it would be there.
 int do_check_job(const Ctx& c) {
-  const auto job = load_job(*c.o.check_job, "", c.o.allow_sheet);
+  const auto job = load_job(*c.o.check_job, "", c.o);
   if (!job) return kExitUsage;
   console_line(job_line(*job), "EldenNet job: ");
   std::size_t n = 0;

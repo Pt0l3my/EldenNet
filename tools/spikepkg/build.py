@@ -7,6 +7,7 @@ never shipped to players, zipped with gal/ (all but the devkit's), the licences 
     build.py s0e-s4 --build build-cl-rel --graceui <graceui>/build-cl-test --out EldenNet-Spikes.zip
     build.py find --build build-cl-rel --out EldenNet-Find.zip [--engine build/src/en-tools/eldennet-engine]
     build.py read --build build-cl-rel --out EldenNet-Read.zip [--engine build/src/en-tools/eldennet-engine]
+    build.py trial --build build-cl-rel --out EldenNet-Trial.zip [--engine build/src/en-tools/eldennet-engine]
     build.py devkit --build build-cl-rel --out EldenNet-Devkit.zip
     build.py library --build build-cl-rel --out EldenNet-Devkit-Library.zip
 
@@ -40,6 +41,12 @@ eldennet-engine.exe, gal/ (with recipes.toml and ids.toml and no patterns.toml),
 (READ_JOBS), which starts the launcher with --read and the job's file by its hash, the job files in jobs/, JOBS.json
 (each start file and job file with its SHA-256) and README-READ.txt, in one folder, EldenNet-Read/. The round calls
 nothing in the game.
+
+`trial` is the round of the three changes the owner allowed (O268, 2026-12-25; docs/ops/spikes/2026-12-25-first-writes.md)
+and the one kind that writes to the game's memory: as `read`, from a tree with EN_TRIAL on too, with the eldennet.dll
+that knows the file that writes, that file (eldennet-trial.dll), its own jobs (TRIAL_JOBS), whose start files give the
+owner's word (--allow-write), and README-TRIAL.txt, in one folder, EldenNet-Trial/. Every other kind, and every other
+builder that packs through here, refuses a file that holds or names any of it.
 
 `devkit` is the devkit's look at the map's files and the text (proposal 0013 §12.3; the key check, §9.1, and the
 match, §9.2, went before it): the clang-cl Release tree's eldennet-engine.exe (a 0.1.0-devkit.N label), check.cmd, which the
@@ -78,6 +85,14 @@ DISCLOSURE_SOURCE = os.path.join(REPO, "src", "en-tools", "src", "probe_exe.cpp"
 LIBRARY = "eldennet-devkit.dll"
 LIBRARY_FOLDER = "EldenNet-Devkit-Library"
 LIBRARY_IMPORTS = {"KERNEL32.dll"}  # what the library may need of Windows
+TRIAL = "eldennet-trial.dll"  # the file that writes (O268): in the package of the trials alone
+TRIAL_FOLDER = "EldenNet-Trial"
+TRIAL_WORDS = tuple(w.encode(e) for w in ("eldennet-trial", "EldenNetTrial_Open") for e in ("ascii", "utf-16-le"))
+
+
+def of_trials(name, data):
+    """Whether a file is the one that writes, or a program that knows it: its name or its export in the bytes."""
+    return name.lower().endswith(TRIAL) or (name.lower().endswith((".dll", ".exe")) and any(w in data for w in TRIAL_WORDS))
 
 
 def fail(text):
@@ -175,6 +190,8 @@ def pack(files, folder, out, label, sums_in=""):
     so the same inputs give the same zip."""
     if folder != LIBRARY_FOLDER and any(n.lower().endswith(LIBRARY) or b"en_dk_open" in d for n, d in files):
         fail("%s is for DataPiler alone and goes into no other package" % LIBRARY)
+    if folder != TRIAL_FOLDER and any(of_trials(n, d) for n, d in files):
+        fail("%s, and any program that knows it, goes into the package of the trials alone" % TRIAL)
     sums = "".join("%s  %s\n" % (hashlib.sha256(d).hexdigest(), n) for n, d in files)
     files.append((sums_in + "SHA256SUMS", sums.encode()))
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
@@ -249,13 +266,18 @@ RUNS = [
 ]
 
 
-def read_number():
+def read_number(jobs=None):
     """The read package's own number, from its jobs' names (p59-...): two packages may carry the same programs, whose
-    label is then the first one's."""
-    numbers = {job.split("-")[0] for _, job, _ in READ_JOBS}
+    label is then the first one's. The trials' package has a number of its own, from its own jobs. A package that asks
+    once more for a job of an earlier one keeps that one's number, with its version after it (p64-head-v2: 64 V2)."""
+    numbers = {job.split("-")[0] for _, job, _ in (READ_JOBS if jobs is None else jobs)}
     if len(numbers) != 1 or not re.fullmatch(r"p[0-9]+", min(numbers)):
         fail("the read jobs are not of one package: %s" % sorted(numbers))
-    return min(numbers)[1:]
+    versions = {(re.search(r"-v([0-9]+)$", job) or [None, ""])[1]
+                for _, job, _ in (READ_JOBS if jobs is None else jobs)}
+    if len(versions) != 1:
+        fail("the read jobs are not of one version: %s" % sorted(versions))
+    return min(numbers)[1:] + (" V" + min(versions) if min(versions) else "")
 
 
 def run_cmd(run, what, options, label):
@@ -451,12 +473,23 @@ def find(a):
 # package by package): only then does its start file carry --allow-sheet. No job reads another's output, and a job
 # that fails or is left out stops none after it.
 READ_JOBS = [
-    ("1-head.cmd", "p64-head", False),
-    ("2-hold.cmd", "p64-hold", False),
+    ("1-miriel.cmd", "p65-miriel", False),
+    ("2-rennala.cmd", "p65-rennala", False),
+    ("3-boc.cmd", "p65-boc", False),
 ]
-# The jobs of packages 63 to 50, in no package now: the harness still runs them, package 50's four as the proof that a job
+# The jobs of the package of the trials (O268), each with the owner's yes of 2026-12-25 and none beside it. The compare of
+# the saves comes before the talk: a change that a save kept would be no temporary one.
+TRIAL_JOBS = [
+    ("1-look.cmd", "p66-look", False),
+    ("2-save.cmd", "p66-save", False),
+    ("3-talk.cmd", "p66-talk", False),
+]
+# The jobs of packages 64 V2 to 50, in no package now: the harness still runs them, package 50's four as the proof that a job
 # file does what the compiled job did (JOB-FILES.md, section 7).
 PROOF_JOBS = [
+    ("1-head-v2.cmd", "p64-head-v2", False),
+    ("1-head.cmd", "p64-head", False),
+    ("2-hold.cmd", "p64-hold", False),
     ("1-blaidd.cmd", "p63-blaidd", False),
     ("2-castle.cmd", "p63-castle", False),
     ("3-radahn.cmd", "p63-radahn", False),
@@ -533,7 +566,12 @@ def needs_word(parsed):
         any(f.split(".")[0] in WORD_CLASSES for f in fields)
 
 
-def read_cmd(label, name, job, word):
+def writes(parsed):
+    """Whether a job tries one of the three changes (O268): it goes into the package of the trials alone."""
+    return any("trial" in s for s in parsed.get("step", []))
+
+
+def read_cmd(label, name, job, word, trial=False):
     """One job's start file: from the package's own folder, the launcher with --read and the job's file by its hash;
     once the launcher has ended, the tool's contact sheet of the job's pictures (K289; it finds the job's last run by
     the same id); then a pause so that its console stays readable.
@@ -547,16 +585,22 @@ def read_cmd(label, name, job, word):
     if word != needs_word(parsed):
         fail("%s: the owner's word is %s for a job that %s it" % (name, "given" if word else "missing",
                                                                  "does not need" if word else "needs"))
+    if writes(parsed) and not trial:
+        fail("%s: a job that changes something in the game goes into the package of the trials alone" % name)
+    sheet, number = ("README-TRIAL.txt", read_number(TRIAL_JOBS)) if trial else ("README-READ.txt", read_number())
+    does = "It starts the game offline with EldenNet loaded. EldenNet only reads: it calls nothing in the game."
+    if writes(parsed):
+        does = "It starts the game offline with EldenNet loaded, and changes for a moment what %s says." % sheet
+    options = (" --allow-sheet" if word else "") + (" --allow-write" if writes(parsed) else "")
     return crlf("\n".join([
         "@echo off",
-        "rem EldenNet's package %s (%s), %s: %s. README-READ.txt has the steps." % (
-            read_number(), label, name[:-4], parsed["what"]),
-        "rem It starts the game offline with EldenNet loaded. EldenNet only reads: it calls nothing in the game.",
+        "rem EldenNet's package %s (%s), %s: %s. %s has the steps." % (number, label, name[:-4], parsed["what"], sheet),
+        "rem " + does,
         "rem When the game has closed, a page that lays the job's pictures beside the report's rows is written.",
         "setlocal",
         "cd /d \"%~dp0\"",
         "eldennet-launcher.exe --read --read-job jobs\\%s.toml --read-job-sha256 %s%s" % (
-            job, sha, " --allow-sheet" if word else ""),
+            job, sha, options),
         "set \"EN_LAUNCHER=%ERRORLEVEL%\"",
         "echo.",
         "if not exist \"%s\" mkdir \"%s\"" % (probe, probe),
@@ -570,7 +614,7 @@ def read_cmd(label, name, job, word):
         "del \"%EN_SHEET%\"",
         "echo.",
         "echo This job has ended (the launcher's exit code: %EN_LAUNCHER%). Its files are in the probe folder's",
-        "echo job-%s. README-READ.txt says what comes next." % job,
+        "echo job-%s. %s says what comes next." % (job, sheet),
         "pause", ""]))
 
 
@@ -591,14 +635,14 @@ def unplaced_fields(parsed, layout):
     return missing
 
 
-def read_job_files(label):
+def read_job_files(label, jobs, trial=False):
     """The jobs' start files, their job files, and JOBS.json: each job's two files with their SHA-256, its id and its
     folder, in order, and gal/'s hash."""
     import tomllib
     layouts = [tomllib.loads(data.decode("utf-8")) for rel, data in gal_files() if "layouts/" in rel]
     files, rows = [], []
-    for name, job, word in READ_JOBS:
-        data = read_cmd(label, name, job, word)
+    for name, job, word in jobs:
+        data = read_cmd(label, name, job, word, trial)
         text, sha, parsed = read_job(job)
         if too_long(parsed):
             fail("%s has a wait of more than %d s: %s" % (job, LONGEST_WAIT_S, too_long(parsed)))
@@ -608,7 +652,7 @@ def read_job_files(label):
         files += [(name, data), ("jobs/%s.toml" % job, text)]
         rows.append({"job": len(rows) + 1, "start_file": name, "sha256": hashlib.sha256(data).hexdigest(),
                      "id": job, "job_file": "jobs/%s.toml" % job, "job_sha256": sha, "folder": "job-" + job,
-                     "what": parsed["what"], "allow_sheet": word})
+                     "what": parsed["what"], "allow_sheet": word, **({"allow_write": writes(parsed)} if trial else {})})
     if len({r["id"] for r in rows}) != len(rows):
         fail("two of the package's jobs have one id")
     listed = {"label": label, "gal_sha256": gal_hash(gal_files()), "jobs": rows}
@@ -616,10 +660,15 @@ def read_job_files(label):
     return files
 
 
-def read(a):
+def read(a, trial=False):
     """The package for Lodestar's read-only round in game (proposal 0005, step L5): the launcher, the probe build of
-    the DLL, the engine, gal/, a start file for each job, their list and the README."""
+    the DLL, the engine, gal/, a start file for each job, their list and the README. With `trial`, the package of the
+    trials (O268): the same, with the DLL that knows the file that writes, and that file."""
+    jobs = TRIAL_JOBS if trial else READ_JOBS
+    sheet = "README-TRIAL.txt" if trial else "README-READ.txt"
     c = cache(a.build)
+    if trial and c.get("EN_TRIAL") != "ON":
+        fail("the build tree must have EN_TRIAL=ON for the package of the trials")
     label = c.get("EN_VERSION_LABEL", "")
     if c.get("CMAKE_BUILD_TYPE") != "Release" or c.get("EN_PROBE") != "ON" or not FIND_LABEL.fullmatch(label):
         fail("the build tree must be Release, with EN_PROBE=ON and EN_VERSION_LABEL=0.1.0-lodestar.N")
@@ -637,12 +686,17 @@ def read(a):
     if os.path.exists(os.path.join(gal, "patterns.toml")):
         fail("gal/ must hold no patterns.toml (O102)")
     binaries = [("eldennet-launcher.exe", os.path.join(a.build, "src", "en-launcher", "eldennet-launcher.exe")),
-                ("eldennet.dll", os.path.join(a.build, "src", "eldennet", "probe", "eldennet.dll")),
+                ("eldennet.dll", os.path.join(a.build, "src", "eldennet", "trial" if trial else "probe",
+                                              "eldennet.dll")),
                 ("eldennet-engine.exe", os.path.join(a.build, "src", "en-tools", "eldennet-engine.exe"))]
+    if trial:
+        binaries.append((TRIAL, os.path.join(a.build, "src", "en-trial", TRIAL)))
     files = []
     for name, path in binaries:
         with open(path, "rb") as f:
             data = f.read()
+        if of_trials(name, data) != (trial and name in ("eldennet.dll", TRIAL)):
+            fail("%s: a program that knows the file that writes in the wrong place" % name)
         if name == "eldennet.dll" and b"S\x00p\x00e\x00c\x00i\x00a\x00l\x00B\x00u\x00i\x00l\x00d" not in data:
             fail("eldennet.dll is not the probe build (no SpecialBuild in its version resource)")
         if name == "eldennet.dll" and b"lodestar-found.json" not in data and \
@@ -652,20 +706,24 @@ def read(a):
             fail("eldennet-launcher.exe has no --read with --read-job")
         if name == "eldennet-engine.exe" and b"foes-sheet" not in data:
             fail("eldennet-engine.exe has no foes-sheet command (the start files run it; the probe option's tool has it)")
-        launcher_checks(name, data, label)
+        if name == "eldennet-launcher.exe" and trial and b"--allow-write" not in data:
+            fail("eldennet-launcher.exe has no --allow-write")
+        if name != TRIAL:  # (which carries no label: the DLL that loads it holds it to its version of the calls)
+            launcher_checks(name, data, label)
         files.append((name, data))
-    files += read_job_files(label)
+    files += read_job_files(label, jobs, trial)
     files += gal_files()
-    with open(os.path.join(HERE, "README-READ.txt.in"), encoding="utf-8") as f:
-        title = "EldenNet, the read-only round: package %s" % read_number()
-        readme = (f.read().replace("@LABEL@", label).replace("@PACKAGE@", read_number()).replace("@UNDERLINE@", "=" * len(title))
+    with open(os.path.join(HERE, sheet + ".in"), encoding="utf-8") as f:
+        number = read_number(jobs)
+        title = "EldenNet, %s: package %s" % ("three small trials" if trial else "the read-only round", number)
+        readme = (f.read().replace("@LABEL@", label).replace("@PACKAGE@", number).replace("@UNDERLINE@", "=" * len(title))
                   .replace("@COMMIT@", git_commit()).replace("@DISCLOSURE@", disclosure()))
-    for name, job, _ in READ_JOBS:
+    for name, job, _ in jobs:
         if name not in readme or "job-" + job not in readme:
-            fail("README-READ.txt.in does not name %s and its folder job-%s" % (name, job))
+            fail("%s.in does not name %s and its folder job-%s" % (sheet, name, job))
     if re.search(r"@[A-Z]+@", readme):
-        fail("README-READ.txt has a placeholder left")
-    files.append(("README-READ.txt", crlf(readme)))
+        fail("%s has a placeholder left" % sheet)
+    files.append((sheet, crlf(readme)))
     with open(os.path.join(REPO, "LICENSE"), encoding="utf-8") as f:
         files.append(("LICENSE.txt", crlf(f.read())))
     with open(os.path.join(REPO, "THIRD_PARTY.md"), encoding="utf-8") as f:
@@ -674,7 +732,7 @@ def read(a):
     for name, data in files:
         if not name.endswith((".exe", ".dll")) and PERSONAL.search(data.decode("utf-8")):
             fail("%s holds a path of this PC" % name)
-    return pack(files, "EldenNet-Read", a.out, label)
+    return pack(files, TRIAL_FOLDER if trial else "EldenNet-Read", a.out, label)
 
 
 # EldenNet's S0 spikes (DESIGN §16.1 on the table-based start; README-SPIKES.txt has the owner's steps): each run's
@@ -980,10 +1038,10 @@ def library(a):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("kind", choices=["s0", "s0e-s4", "find", "read", "devkit", "library"])
+    p.add_argument("kind", choices=["s0", "s0e-s4", "find", "read", "trial", "devkit", "library"])
     p.add_argument("--build", required=True, help="the clang-cl Release tree: with EN_PROBE on and a 0.1.0-s0.N label "
                    "(s0), with EN_PROBE off and a 0.1.0-spikes.N label (s0e-s4), with a 0.1.0-lodestar.N label "
-                   "(find; read, with EN_PROBE on), or with a 0.1.0-devkit.N label (devkit, library)")
+                   "(find; read, with EN_PROBE on; trial, with EN_PROBE and EN_TRIAL on), or with a 0.1.0-devkit.N label (devkit, library)")
     p.add_argument("--graceui", help="s0e-s4: GraceUI's clang-cl Release tree with GRACEUI_TEST_EXPORTS")
     p.add_argument("--out", required=True, help="the zip to write")
     p.add_argument("--engine", help="a Linux eldennet-engine of the same commit, for lint --gal")
@@ -998,7 +1056,7 @@ def main():
         return devkit(a)
     if a.kind == "library":
         return library(a)
-    return read(a)
+    return read(a, trial=a.kind == "trial")
 
 
 if __name__ == "__main__":

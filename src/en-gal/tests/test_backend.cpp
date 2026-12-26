@@ -2248,8 +2248,9 @@ TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom 
             "offer_shown = { off = 0x5C, ty = \"f32\", group = \"ui\" }\n"
             "\n[class.speech_b]\ncopy_size = 0x150\nstatus = \"confirmed\"\n[class.speech_b.fields]\n"
             "at_hand = { off = 0x148, ty = \"ptr\", group = \"ui\" }\n"
-            "\n[class.speech]\ncopy_size = 0x30\nstatus = \"confirmed\"\n[class.speech.fields]\n"
-            "spoken_to = { off = 0x28, ty = \"handle\", group = \"world\" }\n";
+            "\n[class.speech]\ncopy_size = 0x38\nstatus = \"confirmed\"\n[class.speech.fields]\n"
+            "spoken_to = { off = 0x28, ty = \"handle\", group = \"world\" }\n"
+            "looks_at = { off = 0x30, ty = \"handle\", group = \"world\" }\n";
   auto gated = gate_image(*w.sys, w.builds);
   REQUIRE(gated.has_value());
   DiscoveryOptions options;
@@ -2310,6 +2311,19 @@ TEST_CASE("backend: the leads beside the talk record (the fade, the offer, whom 
   REQUIRE(with.talk.spoken_to.has_value());
   CHECK(*with.talk.spoken_to == w.player_handle);
   CHECK(with.talk.spoken_self);
+  // Where the speaker's look stands, by the character's own object, and the two words that tell whose it is.
+  w.mem.put<std::uint64_t>(speech[0] + 0x30, 77);
+  const auto place = backend.look_place(gt, w.npcs[0]);
+  REQUIRE(place.has_value());
+  CHECK(place->handle == speaker);
+  CHECK(w.mem.get<std::uint64_t>(place->handle_at) == speaker);
+  CHECK(place->speech == speech[0]);
+  CHECK(w.mem.get<std::uint64_t>(place->speech_at) == speech[0]);
+  CHECK(place->looks_at == speech[0] + 0x30);
+  CHECK(place->looks == 77);
+  CHECK(place->player == w.player_handle);
+  CHECK_FALSE(backend.look_place(gt, w.npcs[2]).has_value());  // no speech part
+  CHECK_FALSE(backend.look_place(gt, 0x18).has_value());
   // It names another: read, and not the player.
   w.mem.put<std::uint64_t>(speech[0] + 0x28, ~0ull);
   const WA other = backend.world_alone(gt, true);
@@ -2736,6 +2750,7 @@ TEST_CASE("backend: the foes watch's look finds where the HUD's object, or an ob
   CHECK(look->children == 2);
   CHECK(look->children_more == 0);
   CHECK(look->self_hits == 2);
+  CHECK(look->bars == 1);
   CHECK(look->more == 0);
   REQUIRE(look->hit_n == 4);
   // The text rule ran over the hits' words: one run of text and one name went, and nothing of an account.
@@ -2822,6 +2837,7 @@ TEST_CASE("backend: the foes watch's look finds where the HUD's object, or an ob
   CHECK(look->hit_n == 0);
   CHECK(look->self_hits == 0);
   CHECK(look->children == 2);
+  CHECK(look->bars == 1);  // and the bar is up all the same, whoever holds it
   // Where the sheet gives no name, the text rule cannot run: the hits are told, and none keeps a word.
   const std::uint64_t save_at = w.instance("save_data"), sheet_at = w.mem.get<std::uint64_t>(save_at + 0x20);
   w.mem.put<std::uint64_t>(save_at + 0x20, 0);
@@ -2844,6 +2860,7 @@ TEST_CASE("backend: the foes watch's look finds where the HUD's object, or an ob
   CHECK(look->asked);
   CHECK_FALSE(look->read);
   CHECK(look->hit_n == 0);
+  CHECK(look->bars == 0);
   REQUIRE(look->watched_n == 2);
   CHECK(look->watched[0].nearby);  // the characters asked about are still told
 }

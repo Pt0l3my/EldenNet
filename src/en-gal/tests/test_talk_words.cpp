@@ -3,10 +3,12 @@
 // be read; a table that fails its proof, and what goes on without it; the flags of several groups; and the channel.
 #include <doctest.h>
 
+#include <initializer_list>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include "en/gal/lodestar_trial.hpp"
 #include "fake_world.hpp"
 #include "rig_gal.hpp"
 
@@ -235,4 +237,116 @@ TEST_CASE("talk's channel: what it can't take is told once it can, whole and in 
   t.r.w.world();
   t.r.run(2.0, 60);
   CHECK(t.r.io.talk_count == 1);
+}
+
+// Where a line's numbers stand (line_places.cpp; O268): what the trials' DLL is given, by the sheet's own proof.
+struct Placing {
+  explicit Placing(bool voices) : r(options(voices)) {
+    put_talk(r.w);
+    r.start();
+    r.w.world();
+    r.run(1.0, 60);
+  }
+  static WorldOptions options(bool voices) {
+    WorldOptions o;
+    o.talk_words = true;
+    o.talk_voices = voices;
+    return o;
+  }
+  Running r;
+  proto::GameThread gt = proto::GameThread::issue();
+};
+
+TEST_CASE("the places of a line's numbers: the row's own, found through the list, and none before the sheet is proved") {
+  Placing t(true);
+  ErBackend& b = t.r.task.backend();
+  const proto::GameThread& gt = t.gt;
+  using Ready = ErBackend::LinesReady;
+  int looks = 0;
+  while (b.lines_ready(gt) == Ready::Proving && looks < 100) ++looks;
+  REQUIRE(b.lines_ready(gt) == Ready::Ready);
+  CHECK(b.last_line() == 205);
+  const auto line = b.line_place(gt, 201);
+  REQUIRE(line.has_value());
+  CHECK(line->id == 201);
+  CHECK(t.r.w.mem.get<std::uint32_t>(line->id_at) == 201);
+  CHECK(t.r.w.mem.get<std::uint64_t>(line->offset_at) == line->offset);
+  CHECK(line->text.is == 901);
+  CHECK(t.r.w.mem.get<std::int32_t>(line->text.at) == 901);
+  CHECK(line->voice.at == line->text.at + 4);
+  CHECK(line->text_f.at == line->text.at + 0x24);
+  CHECK(line->voice_f.at == line->text.at + 0x28);
+  // What stands there now is told, every time anew; a line with no text has all ones.
+  t.r.w.mem.put<std::int32_t>(line->voice.at, 4444);
+  CHECK(b.line_place(gt, 201)->voice.is == 4444);
+  CHECK(b.line_place(gt, 203)->text.is == 0xFFFF'FFFFu);
+  CHECK_FALSE(b.line_place(gt, 199).has_value());
+  // The row's reference says another place: nothing is told, and the sheet is proved anew before the next.
+  t.r.w.mem.put<std::uint64_t>(line->offset_at, line->offset + 0x30);
+  CHECK_FALSE(b.line_place(gt, 201).has_value());
+  t.r.w.mem.put<std::uint64_t>(line->offset_at, line->offset);
+  for (looks = 0; b.lines_ready(gt) == Ready::Proving && looks < 100; ++looks) {}
+  CHECK(b.line_place(gt, 201).has_value());
+}
+
+TEST_CASE("the places of a line's numbers: none where the layout names only the text's, or no sheet") {
+  Placing t(false);
+  ErBackend& b = t.r.task.backend();
+  for (int looks = 0; b.lines_ready(t.gt) == ErBackend::LinesReady::Proving && looks < 100; ++looks) {}
+  CHECK(b.lines_ready(t.gt) == ErBackend::LinesReady::Ready);
+  CHECK_FALSE(b.line_place(t.gt, 201).has_value());
+  Running none;
+  none.start();
+  CHECK(none.task.backend().lines_ready(t.gt) == ErBackend::LinesReady::Off);
+}
+
+// A job's proof of the same (lodestar_words.cpp): in a round that never takes a snapshot, so that no group has passed
+// a test of its own.
+struct Proving {
+  explicit Proving(const WorldOptions& o = Talking::options(), bool talk = true) : r(o) {
+    if (talk) put_talk(r.w);
+    r.start();
+    r.w.world();
+  }
+  lodestar::WordsFound after(std::initializer_list<std::uint32_t> lines, int looks = 40) {
+    AllocWatch::news = 0;
+    for (const std::uint32_t line : lines) {
+      for (int i = 0; i < looks; ++i) words.look(gt, r.task.backend(), line);
+    }
+    CHECK(AllocWatch::news.load() == 0);
+    return words.found();
+  }
+  Running r;
+  proto::GameThread gt = proto::GameThread::issue();
+  lodestar::WordsProof words;
+};
+
+TEST_CASE("talk's words in a job: proved with no snapshot, and each line heard is looked up once, in counts alone") {
+  Proving p;
+  const auto before = p.after({0, 0xFFFF'FFFFu});
+  CHECK_FALSE(p.r.task.backend().book().phase_b(Group::Text));
+  CHECK(before.state == static_cast<std::uint32_t>(Seen::State::Ready));
+  CHECK(before.ready_looks != 0);
+  CHECK(before.lines == 0);
+  CHECK((before.sheet_miss | before.text_miss | before.table) == 0);
+  // The six rows, one of them twice, and a number that the sheet hasn't.
+  const auto f = p.after({200, 0, 201, 202, 200, 203, 204, 205, 199});
+  CHECK(f.lines == 7);
+  CHECK(f.lines_more == 0);
+  CHECK(f.read == 3);
+  CHECK(f.no_text == 2);   // the row without a text's number, and no row
+  CHECK(f.wordless == 2);  // a number that no table has, and an entry that is empty
+  CHECK(f.unread == 0);
+  CHECK(f.units_most == 42);
+  CHECK(f.tables == std::vector<std::uint32_t>{8, 2, 9, 1});
+  CHECK(f.looks == 2 * 40 + 9 * 40);
+  for (const Group g : {Group::Text, Group::Params}) CHECK(p.r.task.backend().book().breaker_total(g) == 0);
+}
+
+TEST_CASE("talk's words in a job: a layout without them says so, and the lines are counted all the same") {
+  Proving p(WorldOptions{}, false);
+  const auto f = p.after({0, 200});
+  CHECK(f.state == static_cast<std::uint32_t>(Seen::State::Off));
+  CHECK(f.lines == 1);
+  CHECK((f.read | f.no_text | f.wordless | f.unread) == 0);
 }

@@ -498,6 +498,10 @@ class ErBackend final : public proto::GameBackend {
     return std::span<const proto::TalkTold>(talk_tolds_).first(talk_told_n_);
   }
   void talk_taken() noexcept { talk_told_n_ = 0; }
+  // The same step for a round's own look, outside a snapshot (lodestar_trial.hpp's WordsProof): the caller has seen a
+  // world that stands, for no group's tests say so here. With a tick's budget of its own; one place to call it, never
+  // beside snapshots.
+  void talk_look(const proto::GameThread& gt);
   // Whether the talk's words can be read (any thread may ask), and what failed: the sheet's ParamMiss, or a table's
   // TextMiss with its number.
   struct TalkWordsSeen {
@@ -513,6 +517,35 @@ class ErBackend final : public proto::GameBackend {
   // A job's look for characters by their handles (layout_look.hpp), `alone` being the frame's own reading of who is near:
   // through a table whose [chr_sets] is still a lead as well. Within a tick's budget of its own.
   void bodies_look(const proto::GameThread& gt, const WorldAlone& alone, BodiesSeen& out);
+  // Where a character's look stands (speech.looks_at) and what stands there, with the two words that tell whose it is:
+  // the handle on the character's body and the parts' word that leads to the speech part. For the probe's trials alone
+  // (O268), which look at each of them again before they do anything. `at`: a near_ones entry's object. Nothing where
+  // the layout binds no row of the way or a word is no address.
+  struct LookPlace {
+    std::uint64_t handle = 0, handle_at = 0;
+    std::uint64_t speech = 0, speech_at = 0;
+    std::uint64_t looks = 0, looks_at = 0;
+    std::uint64_t player = 0;  // the main player's handle, as world_alone last read it; 0 for not read
+  };
+  [[nodiscard]] std::optional<LookPlace> look_place(const proto::GameThread& gt, std::uint64_t at);
+  // Where the four numbers of a line of the talk's sheet stand ([talk_words.sheet]), for the DLL of the trials alone
+  // (O268; line_places.cpp): a round's own look, outside a snapshot. The sheet is proved first, over the looks that ask.
+  struct LinePlace {
+    std::uint32_t id = 0;
+    std::uint64_t id_at = 0, offset = 0, offset_at = 0;  // its number and its data's place, in the sheet's own list
+    struct Number {
+      std::uint64_t at = 0;
+      std::uint32_t is = 0;
+    };
+    Number text, voice, text_f, voice_f;
+  };
+  enum class LinesReady : std::uint8_t { Proving, Ready, Off };
+  [[nodiscard]] LinesReady lines_ready(const proto::GameThread& gt);
+  [[nodiscard]] std::optional<LinePlace> line_place(const proto::GameThread& gt, std::uint32_t id);
+  [[nodiscard]] std::uint32_t last_line() const noexcept;  // the sheet's last, once it is proved
+  // The line the talk record names now, and nothing else of it: three small copies, for a look at every frame. 0: none,
+  // or not read.
+  [[nodiscard]] std::uint32_t line_now(const proto::GameThread& gt);
   [[nodiscard]] ParamMiss param_miss() const noexcept {
     return static_cast<ParamMiss>(param_miss_.load(std::memory_order_relaxed) & 0xFF);
   }
@@ -938,6 +971,7 @@ class ErBackend final : public proto::GameBackend {
   std::uint32_t talk_set_ = 0;    // the flags read so far that are set
   std::array<proto::TalkTold, kTalkTick> talk_tolds_{};
   std::size_t talk_told_n_ = 0;
+  bool talk_alone_ = false;       // talk_look's: no snapshot, and so no group's tests to wait for
   bool quiet_ = false;            // the talk's own step runs: a fault is no group's
   bool quiet_hurt_ = false;       // and one there was
   std::atomic<std::uint32_t> talk_seen_{0};  // TalkWordsSeen, packed

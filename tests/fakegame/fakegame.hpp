@@ -721,6 +721,7 @@ class SpeakPart {
   virtual std::uint32_t speak_kind() const;
   std::uint8_t more[0x20]{};                    // 0x08
   std::uint64_t spoken_to = ~std::uint64_t{0};  // 0x28: the main player's handle through a talk, else all ones
+  std::uint64_t looks_at = ~std::uint64_t{0};   // 0x30: whom the character is asked to look at (--look-emptied)
 };
 
 struct PopupState {
