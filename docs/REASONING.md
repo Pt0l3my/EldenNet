@@ -1991,6 +1991,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1983 | 2026-12-26 | A list of words in a function is a constant array, or the DLL doesn't build | METHOD | `#build` `#engine` |
 | 1984 | 2026-12-26 | While GraceUI's menu is open, the key that confirms a step does nothing | FACT | `#tests` `#launcher` `#graceui` |
 | 1985 | 2026-12-26 | A mod loader's program on the PC says nothing of a copy of the game | FACT | `#launcher` `#mods` |
+| 1986 | 2026-12-26 | The steps of a test stand in the game's picture, drawn by EldenNet, asked for by the launcher | FACT | `#tests` `#launcher` `#graceui` |
+| 1987 | 2026-12-26 | An update is put in place by the new version, not by the one that is replaced | FACT | `#launcher` `#updates` |
 
 ## Entries
 
@@ -28086,3 +28088,29 @@ WHY§1491
 - The other copy on that PC was named by a profile that does lie near it: that rule stays.
 - METHOD: a rule that is only LIKELY names nothing to a player. It goes into the log as a guess until a real copy has
   shown it.
+
+### 1986. The steps of a test stand in the game's picture, drawn by EldenNet, asked for by the launcher
+
+`2026-12-26` · FACT · `#tests` `#launcher` `#graceui` · refs: O265, S13.2.z, ARCH§4, WHY§1958, WHY§1984
+
+- A window of the launcher's beside the game vanished behind it at the owner's first F5. Now the launcher writes what
+  its panel says into memory shared under the game's process number, and EldenNet's DLL draws it by GraceUI's topmost
+  layer: a list beside the game, and one strip at the menu's foot while the menu is open. Keys, answers and pictures
+  stay the launcher's, whose window comes back where nothing has drawn the list for a while.
+- Seen only in pictures of the stand-in game: GraceUI's two notices at the start covered the list's first step, so the
+  list begins below them. The word that the list is on the screen says nothing of what lies over it.
+- The launcher's capture check found a call for the window in front outside the one folder where such calls may be. It
+  now asks through a function there.
+
+### 1987. An update is put in place by the new version, not by the one that is replaced
+
+`2026-12-26` · FACT · `#launcher` `#updates` · refs: O274, S15.3.e, ARCH§4, WHY§1965
+
+- A program that replaces itself has to rename its own running file and to be right about a layout it doesn't know yet.
+  Started from the unpacked folder instead, the new version waits for the old one's end and uses the same exchange as
+  for a copy of the game, so one piece of code has one job, and a later layout brings its own.
+- Two seconds pass between the window's end and the program's under Wine, where nothing holds it; the new one waits for
+  up to thirty.
+- Until 0.1.0-prealpha.13 the two programs named their version without its last word ("0.1.0"), and the DLL alone had
+  the whole label. A check that asked for one version throughout refused a whole package; found by asking a real one.
+- A PNG's packed bytes can look like an address to the sweep. Saving the picture anew mends it; no exception is needed.

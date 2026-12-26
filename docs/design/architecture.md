@@ -980,7 +980,8 @@ recording and the reports (§7.5).
 A start without options shows a window: the copies of the game, how the chosen one is started, and Launch (proposal
 [0020](../proposals/0020-the-launchers-window.md)). With `--game` or any other option of a start, and for `--read`,
 `--spike` and `--watch`, the launcher does what it did before. `--window` shows it whatever else is given,
-`--no-window` never does, and `--search-root DIR` lets "Search this PC" look through one folder (the tests').
+`--no-window` starts the last copy without it unless EldenNet can't be put there, and `--search-root DIR` lets "Search
+this PC" look through one folder (the tests').
 
 | Part | How |
 |---|---|
@@ -995,6 +996,10 @@ A start without options shows a window: the copies of the game, how the chosen o
 | A copy started through a mod loader | §4 of the proposal: the player's own start file runs in its own folder, in a job object whose new processes the launcher hears of, with a look through the process list five times a second beside it. The first process that is this copy's `eldenring.exe` is joined once its first libraries are there, and goes on as a start of our own: watch block, `eldennet.dll`, steps panel, crash watcher. E17 otherwise |
 | Next time, start this copy at once | `at_once` in `launcher.toml`; Shift held at the start brings the window back, and so does a copy EldenNet was taken out of since |
 | Its end | It goes as the game's window shows. `EldenNet.exe` stays as the crash watcher, and shows the window again should the game break off |
+| Updates (O274, proposal [0021](../proposals/0021-updates.md)) | A page in the list's place. GitHub's list of releases is asked for on a press alone (`win/releases.cpp`: WinHTTP, one GET, the name "EldenNet" and nothing else). A zip dropped or picked is read by our own reader (`zip.hpp`), unpacked into `EldenNet.update` beside `EldenNet.exe` and held against its `SHA256SUMS`; an older version is refused |
+| A new version put in place | The new `EldenNet.exe` does it: started from `EldenNet.update` with `--update-to DIR --after PID`, it waits for the old one's end, exchanges the folders as it does in a copy of the game, starts what now stands there and leaves it one line to say; that one's window says it and deletes `EldenNet.update` |
+| The steps of a test package | Drawn in the game's own picture by EldenNet's DLL, on GraceUI's topmost layer: the list beside the game, a strip at the menu's foot while the menu is open. The launcher keeps the keys, the answers and the pictures, and hands the text over in shared memory named by the game's process (`steps_view.hpp`). Its own small window stands in where nothing draws them (WHY§1986) |
+| The icon (O275) | `src/en-launcher/icon`: one drawing by code, its picture, and the ten sizes scaled from it, in both programs and the window |
 
 A window that can't be made is no reason not to play: the launcher then starts the game as it did before.
 

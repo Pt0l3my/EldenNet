@@ -4059,6 +4059,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: the owner's wish of 2026-12-25. The launcher's panel of the reader's rounds, given a file of steps in each test
     build. Lodestar builds the list, the answers and the keys; the steps, the packing with the logs and the sign that
     a menu shows the player's name are the engine's.
+    Later (2026-12-26, WHY§1986): the steps are drawn in the game's own picture, by EldenNet on GraceUI's topmost layer:
+    a list beside the game, a strip at the menu's foot while the menu is open; and Pause answers there too. Tried on the
+    stand-in game; for prealpha.14.
 
 ### S13.3 GraceUI 0.4
 
@@ -5481,11 +5484,15 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later the same day (O271's note, the owner's first look at the window): the download is one folder; ModEngine3 is
     named only where a profile of it lies; Launch is grey until EldenNet is in the copy; the card names the GraceUI
     there. For prealpha.14.
-- e Updates in the launcher: the newest release on GitHub, and a zip by drop zone or Add file [planned]
-  - refs: O274, O271, O269, O22
+    Later the same day (O275): both programs and the window have EldenNet's own icon.
+- e Updates in the launcher: the newest release on GitHub, and a zip by drop zone or Add file [active]
+  - refs: O274, O271, O269, O22, ARCH§4, WHY§1987
   - gives: a page of the launcher's window that finds the newest release and puts a new version in place from the zip
     the player drops there or picks: checked file by file first, with nothing of the player's touched (the owner,
     2026-12-26; proposal 0021). Whether it also looks by itself is the owner's to say.
+    Later the same day (proposal 0021 §8): built, with the guides, and tried on the stand-in game by four cases; for
+    prealpha.14. To come: the owner's word on looking by itself, a fuzz target for the reader of zips, and the page's
+    first real answer from GitHub, once a version is published there.
 
 ## S16 v1.0 [planned]
 

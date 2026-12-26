@@ -75,3 +75,23 @@ dependency. The log says which step was reached, versions and counts, never a pa
 | 3 | GitHub's list | tests on answers written for them; a stand-in server; one real request by hand |
 | 4 | The page, the drop zone, Add file | pictures at three scales; the keyboard; a case with a dropped file |
 | 5 | The guides, README, the page on what leaves the PC | the docs' checks |
+
+## 8. As built (2026-12-26)
+
+All five steps are built; the fuzz target and one real request to GitHub are still to come, and so is Windows itself.
+Where it differs from the plan above:
+
+- **An older version is refused** (§2 had it ask once more): "To go back to it, unpack it into a folder of its own."
+  The version already there is taken, and the button then says **Repair**.
+- **The new version puts itself in place** (§5 had the old program do it). The old one checks the file, unpacks it into
+  `EldenNet.update` beside itself, starts the new `EldenNet.exe` from there and ends. The new one waits for that end,
+  up to 30 seconds, exchanges the folders by the code that puts EldenNet into a copy of the game, starts the program now
+  in place, and leaves it one line to say. So the exchange is always done by the newer code, and no program has to
+  rename itself while it runs. The window that opens says how it went and deletes `EldenNet.update`.
+- **What stops it**, with a sentence that says so: the game running, from whatever folder, or a second `EldenNet.exe`
+  of the same folder. The menu's program in the browser is told to end first.
+- A file can be dropped anywhere on the window, on the list of copies too.
+- Of the version (§4, 3) the library's counts, as it does for a copy of the game; the program has to name itself
+  EldenNet. Both now say the build's whole label.
+- GitHub's list is held to 2 MiB, and an asset's `digest` in it ("sha256:…") is what the file is held against.
+- For the tests: `--file` gives the page its zip, and `--releases-port` puts a server on this PC in GitHub's place.

@@ -6669,3 +6669,27 @@ does of anybody who opens a page there. Until it is answered only the page's but
 **What it changes.** Roadmap S15.3.e; the page on what leaves the PC; nothing in the game.
 
 **Follows from.** O269, O271, O22 (published on GitHub alone for now).
+
+*Note (2026-12-26).* Built, but for the open part (proposal 0021 §8). An older version than the one there is refused,
+not asked about once more: whoever wants it unpacks it into a folder of its own.
+
+## O275
+
+**What is EldenNet's icon?** · *2026-12-26 · Decided by the owner*
+
+**Question.** `EldenNet.exe` showed Windows' blank picture for a program without one.
+
+**Decision.** A sign of EldenNet's own: an E, turned round, and an N, as tall as each other, that share their middle
+stroke, drawn as threads of burning light on a dark tile. The one drawing serves every size, from 16 to 256 points;
+none is drawn more simply, and no letters stand over it.
+
+**Owner's words.** "can you also create and add an icon to the executable? show me first"; of the game's own sign with
+letters over it: "how about the elden ring symbol but with "EN" over it?"; then "okay then draw a new symbol in the same
+style as elden ring's but totally new one that doesn't exist."; of the rune of E and N: "make the E letter share the
+same area as the N on this one, the E is currently a lot smaller the the N. and then don't put EN over it."; and of the
+one chosen: "use this one, and don't simplify it for the icon, keep it as is."
+
+**What it changes.** Both programs carry it, and the launcher's window in the taskbar. The drawing and what makes the
+sizes are in `src/en-launcher/icon`. The game's own ring and its runes are FromSoftware's marks and are in none of it.
+
+**Follows from.** O271.

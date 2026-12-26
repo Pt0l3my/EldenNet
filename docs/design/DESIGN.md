@@ -3000,4 +3000,5 @@ table.
 | [O272](../DECISIONS.md#o272) | May a test sheet ask for the copy that is played with other mods? | Not before a working Beta: until then every sheet means the clean copy | Decided 2026-12-26; WHY§1958 |
 | [O273](../DECISIONS.md#o273) | May the launcher start the game through ModEngine3, with the player's own profile? | Recommended: yes, as Windows opens it at a double-click; EldenNet uses nothing of that project's (O47) | Open since 2026-12-26; put off until the Beta |
 | [O274](../DECISIONS.md#o274) | How does a player get a new version of EldenNet? | A page in the launcher finds the newest release on GitHub and takes a new version's zip by a drop zone or Add file (proposal [0021](../proposals/0021-updates.md)) | Decided 2026-12-26; open: whether it also looks by itself, recommended once a day |
+| [O275](../DECISIONS.md#o275) | What is EldenNet's icon? | A sign of its own: an E and an N of light that share a stroke, the one drawing at every size, none simplified | Decided 2026-12-26 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |
