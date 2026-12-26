@@ -950,7 +950,9 @@ struct Conversation::Impl {
   }
 
   // The same, and with nobody near and no one to call out to, the companion who travels with the Tarnished (O242):
-  // last, since they are always there, and with no hint, which would stand on the screen for good.
+  // last, since they are always there, and with no hint, which would stand on the screen for good. One farther off who
+  // would hear a line typed now goes before them while the Tarnished looks at them: without a companion the box with
+  // nobody in it finds them too (O255; WHY 2013).
   [[nodiscard]] std::optional<proto::ChrHandle> key_target() const {
     if (const auto near = near_target()) return near;
     if (snap() == nullptr || cast() == nullptr || !in->world.chat || in->world.callout) return std::nullopt;
@@ -965,7 +967,11 @@ struct Conversation::Impl {
       to = snap()->chars[c.chr].handle;
       of = s;
     }
-    return to;
+    if (!to) return std::nullopt;
+    std::vector<std::size_t> hearing;
+    static_cast<void>(hear(hearing, std::nullopt));
+    const Candidate* const seen = looked_at(willing(hearing));
+    return seen != nullptr ? std::optional(snap()->chars[seen->chr].handle) : to;
   }
 
   void on_open_chat() {

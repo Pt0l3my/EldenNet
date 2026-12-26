@@ -159,6 +159,9 @@ struct Travel {
   std::string region = "limgrave";
   std::uint32_t place = 0;  // the game's place, none read at 0
   bool person = false;   // the pilot, 2 m off
+  float person_m = 2.0f;
+  float person_deg = 3.0f;    // from where the camera looks
+  bool person_seen = false;   // on the screen
   bool body = false;     // the doll's own persona, there in the flesh
   std::vector<augur::Event> events;
   std::vector<proto::LlmRequest> requests;
@@ -220,7 +223,11 @@ struct Travel {
       c.hp = proto::Meter{100, 100};
       (void)s.chars.try_push_back(c);
     };
-    if (person) put(0x600, 81200, 2.0f);
+    if (person) {
+      put(0x600, 81200, person_m);
+      s.chars[s.chars.size() - 1].bearing_deg = person_deg;
+      s.chars[s.chars.size() - 1].on_screen = person_seen;
+    }
     if (body) put(0x700, 81420, 3.0f);
     if (watch && watch->ids) {
       proto::FlagFrame f;
@@ -323,6 +330,41 @@ TEST_CASE("companions through the core: who travels along is spoken to with nobo
     (void)r.key();
     REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
     CHECK(r.partner() == kShe);
+  }
+}
+
+TEST_CASE("companions through the core: one looked at from afar goes before who travels along (the owner, 2026-12-26)") {
+  Travel r;
+  r.flags = kDollAnswered;
+  r.person = true;
+  r.person_m = 19.0f;
+  r.person_seen = true;
+  r.world(30);
+  CHECK_FALSE(r.last.ui.hint.has_value());  // no hint for somebody so far off
+  SUBCASE("in view and within the talking range: the box is for them") {  // the pilot, by this world's overrides
+    (void)r.key();
+    REQUIRE(r.last.ui.chat.view == proto::BoxView::Open);
+    CHECK(r.partner() == "kale");
+    r.world(12);  // and it is no walking away to stand where they were spoken to
+    CHECK(r.partner() == "kale");
+  }
+  SUBCASE("the Tarnished looks elsewhere: the companion") {
+    r.person_deg = 60.0f;
+    r.world(8);
+    (void)r.key();
+    CHECK(r.partner() == kDoll);
+  }
+  SUBCASE("off the screen: the companion") {
+    r.person_seen = false;
+    r.world(8);
+    (void)r.key();
+    CHECK(r.partner() == kDoll);
+  }
+  SUBCASE("farther off than the talking range: the companion") {
+    r.person_m = 31.0f;
+    r.world(8);
+    (void)r.key();
+    CHECK(r.partner() == kDoll);
   }
 }
 
