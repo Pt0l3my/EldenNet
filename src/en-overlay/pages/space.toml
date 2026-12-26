@@ -3494,6 +3494,7 @@ tone = "secondary"
 [[page.sections]]
 id = "now"
 title = "In use"
+shown_with = { topic = "voice.person", field = "sentence" }
 
 [[page.sections.blocks]]
 kind = "component"

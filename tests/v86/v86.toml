@@ -1,0 +1,59 @@
+# V86: two more wordings for the two mines of the Altus Plateau that bear nearly the same name (V85 has the control), and
+# the gate and the tower of Stormveil Castle, pointed at (docs/lore/reviews/V86 on docs/lore).
+#   eldennet-engine eval --set tests/v86/v86.toml --jobpack <folder>
+schema = 1
+name = "v86"
+
+[arm.is]
+overrides = "arms/is"
+
+[arm.twice]
+overrides = "arms/twice"
+
+[[run]]
+pack = "v86-mines-and-the-castle"
+code = "mine"
+kind = "test_question"
+scenario = "../scenarios/talk/v81-mine-corhyn.toml"
+arms = ["is", "twice"]
+repeat = 10
+
+[[run]]
+pack = "v86-mines-and-the-castle"
+code = "somber"
+kind = "test_question"
+scenario = "../scenarios/talk/v84-somber-corhyn.toml"
+arms = ["is", "twice"]
+repeat = 10
+
+[[run]]
+pack = "v86-mines-and-the-castle"
+code = "more"
+kind = "test_question"
+scenario = "../scenarios/talk/v85-mines-corhyn.toml"
+arms = ["is", "twice"]
+repeat = 10
+
+[[run]]
+pack = "v86-mines-and-the-castle"
+code = "castle"
+kind = "test_question"
+scenario = "../scenarios/talk/v86-castle-gostoc.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v86-mines-and-the-castle"
+code = "castle"
+kind = "test_question"
+scenario = "../scenarios/talk/v86-castle-rogier.toml"
+arms = ["positive"]
+repeat = 6
+
+[[run]]
+pack = "v86-mines-and-the-castle"
+code = "castle"
+kind = "test_question"
+scenario = "../scenarios/talk/v86-castle-nepheli_loux.toml"
+arms = ["positive"]
+repeat = 6

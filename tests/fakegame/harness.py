@@ -5499,9 +5499,9 @@ def check_talk_held(r):
 
 
 case("launcher-eldennet-graceui-talk-held", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--one-block", "--ring-from", "5", "--wide-leads", "--prompt", "--offer", "--talk-lines", "--talk-record",
-          "--talk-who", "1", "--talk-spans", HELD_TALK, "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
-          "--grace-report", TALK_REPORTS, frames=2700),
+     game("--d3d12", "--calm", "--one-block", "--ring-from", "5", "--wide-leads", "--prompt", "--offer",
+          "--talk-lines", "--talk-record", "--talk-who", "1", "--talk-spans", HELD_TALK, "--press-keys", TALK_KEYS,
+          "--type-at", "1560:" + TALK_TYPED, "--grace-report", TALK_REPORTS, frames=2700),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
      prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk_held), check=check_talk_held,

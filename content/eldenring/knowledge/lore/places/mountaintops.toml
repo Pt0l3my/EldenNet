@@ -42,7 +42,7 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   [[entry.part]]
   id      = "lake"
   topics  = ["frozen lake", "lake on the mountaintops", "first church"]
-  near    = ["lake", "ice"]
+  near    = ["lake", "ice", "church"]
   lexicon = ["Mountaintops", "First", "Church", "Marika"]
   text    = "A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge."
 
