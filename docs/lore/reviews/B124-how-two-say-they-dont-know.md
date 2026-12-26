@@ -32,3 +32,19 @@ Albus keeps his. Gurranq's had a cost on B: of 12 ordinary questions 5 got the w
 before, twice with the answer standing in his own Recall line. So his note says its case now: "Of a name he has never
 heard, says in two or three words that he does not know it, and asks again to be fed." Engine Support asks him once
 more, with both notes side by side. What A still makes up of roads and mud is the smaller model's own.
+
+## Gurranq growls again (ESL24, 2026-12-26)
+
+Engine Support had him asked once more, 240 replies, the narrower note beside the former one:
+
+| | A: former, narrower | B: former, narrower |
+|---|---:|---:|
+| Told of what we had invented, of 20 | 9, 7 | none, none |
+| Ordinary questions left unanswered, of 40 | none, none | none, 6 |
+
+Five of the six are the question on Raya Lucaria, with the fact standing in his own Recall line. So his former words are
+back: "Growls, and asks again to be fed." Albus keeps his new ones.
+
+**What it teaches:** a line on not knowing, however narrow, is read by the larger model as an answer that is always at
+hand. A growl is no answer, so the model falls back on what it knows. That bounds the rule above: a deflection worded
+as something said is tested on ordinary questions too, before it is given to somebody.
