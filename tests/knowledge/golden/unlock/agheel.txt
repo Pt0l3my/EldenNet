@@ -179,10 +179,10 @@ known topic fact s0 text lore.places.limgrave.tombs#murkwater
     graves waits in the last hall.
 known topic fact s0 text lore.places.limgrave.tombs#deathtouched
     The Deathtouched Catacombs are on Stormhill, west of the bridge over the gorge. Skeletons walk there with sword and
-    bow, and get up again unless struck down twice.
+    bow. One that falls gets up again, unless it is struck once more where it lies.
 known topic fact s0 text lore.places.limgrave.tombs#fringefolk
-    The Fringefolk Hero's Grave lies beside the graveyard where many a Tarnished first comes into Limgrave. An imp's
-    seal shuts its door, and a great chariot rolls up and down its passages.
+    The Fringefolk Hero's Grave is by the old graveyard at the First Step, a little south of the Church of Elleh. An
+    imp's seal shuts its door, and a great chariot rolls up and down its passages.
 known topic fact s0 text lore.places.limgrave.tombs#stormhill_gaol
     The Stormhill Evergaol is a ring of stone in the west of Stormhill. The one held in it is a knight of the old days,
     who served Godfrey, the first Elden Lord.
@@ -293,8 +293,8 @@ known topic rumour s0 text lore.places.caelid.highway#church
 known topic rumour s0 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
 known topic rumour s0 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Miners dig smithing stones there.
+    Its door on Limgrave's side opens only from within.
 known topic rumour s0 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -314,8 +314,8 @@ known topic rumour s0 text lore.places.caelid.caves#gaol_cave
     The Gaol Cave is by the swamp east of Fort Gael, behind an imp's seal. It is full of cells, and a duellist out of
     his wits is at the back of it.
 known topic rumour s0 text lore.places.caelid.caves#crystal_tunnel
-    The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners work there beside creatures of the rot, and a
-    beast that came down with a star lies at the bottom.
+    The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners cut crystal there beside creatures of the rot,
+    and a beast that came down with a star lies at the bottom.
 known topic rumour s0 text lore.places.caelid.caves#caelem
     The Caelem Ruins stand by the Caelid Highway in the west of the land. Burnt corpses hang about them, chariots that
     spit fire keep watch, and two brutes in huge iron helmets are shut in the cellar.
@@ -406,7 +406,7 @@ known topic rumour s0 text lore.places.weeping_peninsula.caves#tombsward_cave
     and a great poison flower grows inside.
 known topic rumour s0 text lore.places.weeping_peninsula.caves#morne_tunnel
     The Morne Tunnel goes into the mountain on the Weeping Peninsula, round its foot from the Tower of Return. Miners
-    work it, and Misbegotten have moved in among them.
+    dig smithing stones there, and Misbegotten have moved in among them.
 known topic rumour s0 text lore.places.weeping_peninsula.caves#tombsward_ruins
     The Tombsward Ruins are a few broken walls in the fields in the west of the Weeping Peninsula. Rats feed on the dead
     there.

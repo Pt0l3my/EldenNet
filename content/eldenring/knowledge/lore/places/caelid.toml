@@ -114,9 +114,9 @@ text    = "A highway runs east through the south of Caelid, along the southern e
   [[entry.part]]
   id      = "tunnel"
   topics  = ["gael tunnel", "old mine", "mine on the border"]
-  near    = ["mine", "tunnel"]
+  near    = ["mine", "tunnel", "find smithing stones", "get smithing stones", "dig smithing stones", "more smithing stones", "any smithing stones"]
   lexicon = ["Gael", "Tunnel"]
-  text    = "The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens only from within."
+  text    = "The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Miners dig smithing stones there. Its door on Limgrave's side opens only from within."
 
 [[entry]]
 id      = "lore.places.caelid.redmane_castle"
@@ -223,7 +223,7 @@ review  = "B154-caves-and-tombs-by-name"
   id      = "crystal_tunnel"
   topics  = ["sellia crystal tunnel"]
   lexicon = ["Sellia", "Crystal", "Tunnel"]
-  text    = "The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners work there beside creatures of the rot, and a beast that came down with a star lies at the bottom."
+  text    = "The Sellia Crystal Tunnel is a mine in the rock near Sellia. Miners cut crystal there beside creatures of the rot, and a beast that came down with a star lies at the bottom."
 
   [[entry.part]]
   id      = "caelem"
