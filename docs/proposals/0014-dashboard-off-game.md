@@ -82,6 +82,10 @@ closed, when the game's process is there, or when the launcher asks; `eldennet.d
 store and stops the server first. The launcher asks it to end before it looks at the game's files too, since no file in
 use can be replaced (WHY§1632).
 
+*Changed on 2026-12-26 by the owner (O232's note):* the program runs only while the launcher is open or the game runs.
+The launcher's window starts it (`--launcher PID`), and it ends as the launcher does; the ten minutes after the last
+tab are half a minute; nothing starts it after a session, and started by hand it says where the dashboard is opened.
+
 ## 6. Which character
 
 - **The list** is made from the store's files for the account EldenNet picks (MEM §8.2): one row for each live file,

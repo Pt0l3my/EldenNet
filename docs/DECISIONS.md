@@ -401,6 +401,12 @@ the language the game was installed in, and is the likely source.
 
 **Decision.** (b), widened by O39. The motive is computed from recorded state: an authored stage field, `beckon`, set only where S6 shows that the stage waits on a talk, and no native talk with the persona since the stage became active (`StageChanged` and `NativeTalkEnded`, or the game's own conversation-played flag). The range is `range.talk_m` (8 m by default). Conscious comes from an authored per-stage `state` until S8 verifies a runtime signal; unknown fails closed. The line is one live line in the persona's voice, with an authored seed as its fallback, shown only once S3 has validated the talk observer and never over native talk or a native approach line. EldenNet stays read-only: the line draws the Tarnished in, and the stage moves only through the game's own talk (§8.9; MEM §12.14).
 
+*Note (2026-12-26).* The range is 25 m by default, bounds 3 to 30 m, and it is the distance the line is heard from too,
+as well as the one from which the character hears the Tarnished (WHY§1988). In the owner's words, after play: "often
+NPCs try to talk to me (I can see it on proxy dashboard) and the request arrives but I hear nothing in game until I am
+close enough. so you need to look at from how far NPCs can notice and interact, and ensure that range is allowed for
+processing so the player can hear."
+
 **Owner's words.** "I think the NPCs should want to speak when: they have a quest for the player (either a new one or a new quest stage that requires the player to speak with the NPC to progress), the player is within range (this should also be a setting added now, so NPCs don't trey to talk when player is too far away), the NPC is alive and conscious (not asleep or knocked out)."
 
 **Later changes.** O39 (2026-11-07) widens it: every motive, a greeting included, may start a line, limited only by pacing and allowances. *2026-12-24, by the Engine session (WHY§1721):* "never over a native approach line" is kept by watching. The game is given 5 s beside the character, or its own line to its end, and only then does ours show; until then no stage without a recording could speak at all. S3 comes first, as before.
@@ -5467,6 +5473,12 @@ editor's commands are open off game (0014 §7). Neither holds up steps 1 to 3.
 and the profile editor and the notes on NPC types work off game too.
 
 **Owner's words.** "tell engine to go with the recommended options for O232" (to Quarry, 2026-12-23; relayed in QY56).
+
+*Note (2026-12-26).* After an evening's play the owner could not delete the logs' folder, for the program still ran:
+"the dashboard log file is being used even when not running eldennet, no browser page, launcher not open.", and "okay
+but it shouldn't run when elden ring gets closed and launcher isn't running." So it runs only while the launcher is
+open or the game runs. The launcher's window starts it, and it ends as the launcher closes, as the game starts, or half
+a minute after its last tab closed (ten minutes before). Nothing starts it after a session (WHY§1990).
 
 **Follows from.** O76, O77, O79; GraceUI's G29.
 

@@ -1994,6 +1994,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1985 | 2026-12-26 | A mod loader's program on the PC says nothing of a copy of the game | FACT | `#launcher` `#mods` |
 | 1986 | 2026-12-26 | The steps of a test stand in the game's picture, drawn by EldenNet, asked for by the launcher | FACT | `#tests` `#launcher` `#graceui` |
 | 1987 | 2026-12-26 | An update is put in place by the new version, not by the one that is replaced | FACT | `#launcher` `#updates` |
+| 1988 | 2026-12-26 | A line was asked for twelve metres farther out than it could be said: one distance now for noticing, speaking and hearing | FACT for the code and for the counts of one evening's log, LIKELY for how it feels in play until the owner has been there | `#eldennet` `#barks` `#conversation` `#playtest` |
+| 1989 | 2026-12-26 | The guide at the graces and eight great foes had no voice: one file of talks was never read, and a foe known by its bar has no body | FACT for the reader's list and for the index, LIKELY for each great foe's rows until a player's log names them voiced | `#eldennet` `#devkit` `#voices` |
+| 1990 | 2026-12-26 | The dashboard's program ends with the launcher: a thing without a window must not outlive every window | DECIDED by the owner, FACT for the code | `#eldennet` `#launcher` `#dashboard` |
+| 1991 | 2026-12-26 | A reply was lost beside an announcer: a line called out from afar holds no answer any more | FACT for the code and the log, LIKELY that the announcer's call was what held it (the picture shows his subtitle) | `#eldennet` `#conversation` `#playtest` |
 
 ## Entries
 
@@ -28129,3 +28133,69 @@ WHY§1491
 - Until 0.1.0-prealpha.13 the two programs named their version without its last word ("0.1.0"), and the DLL alone had
   the whole label. A check that asked for one version throughout refused a whole package; found by asking a real one.
 - A PNG's packed bytes can look like an address to the sweep. Saving the picture anew mends it; no exception is needed.
+
+### 1988. A line was asked for twelve metres farther out than it could be said: one distance now for noticing, speaking and hearing
+
+`2026-12-26` · FACT for the code and for the counts of one evening's log, LIKELY for how it feels in play until the owner has been there · `#eldennet` `#barks` `#conversation` `#playtest` · refs: O32, O255, O257, DESIGN§8.9, NPC§5.9, WHY§1721
+
+- **The owner's report:** NPCs "try to talk to me (I can see it on proxy dashboard) and the request arrives but I hear
+  nothing in game until I am close enough", and in a note of the same evening: "Corhyn would not answer until he was
+  close enough", "I think NPCs should be able to see me and greet me from much farther".
+- **The cause:** a greeting was asked for at 20 m (`range.talk_m` 8 + 12 m), to be ready in time, and shown only once
+  the Tarnished had come within 8 m. Of 19 greetings asked for that evening 4 were shown; 4 ended as the player left the
+  ring, 4 after their 30 s, the rest on other gates. The model's work was seen, its line was not. And who hears the
+  player's own words ended at 16 m: the first line that named somebody across the hall went to one nearer.
+- **What is built:** one distance for three things, `range.talk_m`, 25 m by default, 3 to 30 m: a persona notices the
+  Tarnished, says the line and hears the Tarnished from there. Beyond 8 m they must be in view, so nobody calls out from
+  behind the camera; walls wait for S13.2.v. A line asked for is kept 4 m farther. Speech among NPCs stays at 16 m, a
+  pair's meeting and a missed person's place at 8 m.
+- **To be heard from there** a voice grows softer more slowly: at 25 m a third is left, where a fifth was at 16 m.
+- **A remark on a deed** goes by the same rule, asked for only where it can be said. The core's own case on it had 21 m
+  as "beyond the Tarnished's hearing", which is how that was found.
+- **Why not simply 20 m for both:** the asking distance was a trick of ours to hide the model's time. The wait of 5 s in
+  which the game may speak first (WHY§1721) now begins at 25 m, and hides that time without a second distance.
+- **Rejected:** a line of sight of our own. It needs the game's collision, which nothing of ours reads yet.
+
+### 1989. The guide at the graces and eight great foes had no voice: one file of talks was never read, and a foe known by its bar has no body
+
+`2026-12-26` · FACT for the reader's list and for the index, LIKELY for each great foe's rows until a player's log names them voiced · `#eldennet` `#devkit` `#voices` · refs: O270, y1.107, WHY§1884, 0013§21
+
+- **Seen:** the owner's log names 45 people with a voice and 83 without; "a few NPCs still don't have voice samples".
+  Most of the 83 are foes that say nothing, or six people of whom the game has no recording. Nine were ours to find.
+- **The guide:** 41 of her 60 recordings are said by talk 1000, the talk of the sites of grace. It lies in the one file
+  of talks that belongs to no map, and the reader went through the files map by map, areas 10 to 61.
+  `every_talks_file()` now names that file beside them.
+- **The great foes** are bound by their health bars alone, never by a body, and recordings are matched by bodies and
+  talk numbers. `voice_rows` in the character index names the bodies that say their lines, for that and nothing else:
+  nobody is recognised by them.
+- **METHOD:** the invented game of the reader's own tests had its talks in a map's file, as the reader expected them. It
+  has one in the file of no map now.
+
+### 1990. The dashboard's program ends with the launcher: a thing without a window must not outlive every window
+
+`2026-12-26` · DECIDED by the owner, FACT for the code · `#eldennet` `#launcher` `#dashboard` · refs: O232, O271, proposal 0014
+
+- **The owner's report:** the logs' folder could not be deleted, "the dashboard log file is being used even when not
+  running eldennet, no browser page, launcher not open". The program that kept a browser tab alive after the game ran on
+  for ten minutes after the tab closed, with nothing to show that it did, and held its log and the game's files.
+- **The rule, in their words:** "it shouldn't run when elden ring gets closed and launcher isn't running."
+- **What is built:** the launcher's window starts it and tells it its own process number; it waits on that process too,
+  and ends as it does, however that ends. Half a minute after the last tab instead of ten. Nothing starts it after a
+  session, though a tab was open: the tab works again once Dashboard is pressed. Started by hand it says where the
+  dashboard is opened.
+- **Neither the game nor the launcher needs it:** in the game EldenNet serves the dashboard itself. It is there for the
+  time in which the game is closed.
+
+### 1991. A reply was lost beside an announcer: a line called out from afar holds no answer any more
+
+`2026-12-26` · FACT for the code and the log, LIKELY that the announcer's call was what held it (the picture shows his subtitle) · `#eldennet` `#conversation` `#playtest` · refs: NPC§5.8, WHY§1865
+
+- **Seen in the owner's log:** a reply came whole within 0.8 s, its two sentences were made aloud, and no page of it was
+  ever shown. The player asked again half a minute later. A picture taken in between shows the subtitle of an announcer
+  who calls out every few seconds from the other end of the court.
+- **The rule that did it:** another's line of the game's held our pages at any distance, and what was held for 10 s was
+  dropped without a word. Beside a caller who hardly stops, no reply could get through.
+- **Now** only a line said within 8 m holds a reply, or the partner's own at any distance: the bound that already told
+  whose line keeps the talk key. The words stand over the speaker's head, so the two don't cover each other; with
+  Floating Text off they may.
+- **Left as it was:** what an NPC says of their own accord still gives way to any line of the game's within 20 m.

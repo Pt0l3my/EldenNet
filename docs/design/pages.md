@@ -1009,7 +1009,8 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 - *2026-12-23 (O238's pages job, engine 2d69cc0e):* `safety.level` has no row until it has an effect (WHY§1674); its
   key stays in settings.toml. `knowledge.lines` reads "Things a character recalls for a reply".
 - *2026-12-25 (WHY§1909):* the shortcut to `range.talk_m` is on Speaking up. It never said how near the Tarnished must be
-  to talk, only when somebody speaks to them first, and since O255 a line is heard up to 16 m away.
+  to talk, only when somebody speaks to them first, since O255 a line is heard up to 16 m away, and up to
+  25 m by whoever is in view (WHY§1988).
 
 **Speaking up** (`behaviour.speaking`; 0.3 for named NPCs, 0.4 for all).
 

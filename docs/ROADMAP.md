@@ -908,6 +908,8 @@ look at, and settings changed off game that apply when EldenNet next loads; and 
     `eldennet-dashboard.exe` beside the launcher, started by the player, or by the launcher after a session in which a
     tab was open; it ends when the game starts, ten minutes after the last tab closed, or when it is asked. A browser of
     the tests' own picks a second saved character in the served header (WHY§1641).
+    Later (2026-12-26, O232's note, WHY§1990): only while the launcher is open or the game runs: the launcher's window
+    starts it and it ends with that, half a minute after its last tab, or with the game's start; never after a session.
 - k The devkit's tools in the browser, behind Developer mode [active]
   - needs: i
   - refs: O78, O79, docs/proposals/0013-devkit-reader.md
@@ -3964,6 +3966,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     for a second after its last sign. To set by the game: the 5 s, by how long its own lines take to begin (S10.1.m).
     Later (2026-12-24, engine 2d7b0afb; WHY§1748): S3's observer has passed, so characters speak first in the game from
     the package after 0.1.0-play.5 on. To watch in the owner's play: how often, and whether ever over the game's own.
+    Later (2026-12-26, WHY§1988): in the owner's evening most greetings were asked for and never heard, for they were
+    said only within 8 metres. One distance now, 25 metres by default, for noticing, speaking up and being heard.
 - r The chat box opens with nobody at hand, and the line finds its listener when it is sent [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2
   - gives: the owner's wish of 2026-12-25, for the package after 0.1.0-play.7.
@@ -3982,6 +3986,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     frame, once a reading round has found it. The portraits take the same place.
     Later (2026-12-26): the first is in 0.1.0-prealpha.12: lower over those who sit, kneel or lie, by the pose each
     character's file gives. The second waits for the reading round that looks for the head's place.
+    Later the same day: bold letters are a setting, off from the start (the owner's word); the head's own place is found
+    for the common human body, and is read next.
 - t The game's own lines told in order, in the person's own words, as a setting: read at run time, nothing written
   - refs: O256, O264, O267, O195, O212, WHY§1571, WHY§1865, WHY§1866, docs/proposals/0017-the-games-own-lines.md, docs/proposals/0018-the-games-talk-taken-over.md
   - gives: the owner's wish of 2026-12-25. Its parts: which line of a person's comes next, by the talk script and the
@@ -5651,6 +5657,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     speaks in a character's own voice. Left of V6: the names an ear finds wrong.
     Later the same day (WHY§1980): 0.1.0-prealpha.13 has four steps for the ear, each a question whose answer holds hard
     names, put to four people of the game.
+    After the owner's evening with it (WHY§1989): all of it passed. Nine people whose recordings the game has stayed
+    without a voice, for one file of talks was never read, and a foe known by its health bar had no body to match. Both
+    are mended.
 
 ### S17.3 Later [idea]
 

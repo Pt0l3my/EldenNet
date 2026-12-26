@@ -42,8 +42,8 @@
 
 | Process | Lifetime | Contains |
 |---|---|---|
-| `EldenNet.exe` (`eldennet-launcher.exe` in a build; O269) | A launch, then, since O71, the whole session in the background as the crash watcher; it exits when the game does (§4) | Discovery, pre-flight, backups, `steam_appid.txt`, injection; plugins (§4.12); the crash watcher and the watch block it shares with EldenNet ([proposal 0001](../proposals/0001-plugins.md) §13.7; §4.14); in development, the dev console, the Mark and R1 (O89, O90); before it touches the game's files it asks `eldennet-dashboard.exe` to end, and starts it after a session in which a dashboard tab was open (O232) |
-| `eldennet-dashboard.exe` | While the game is closed: started by the player or by the launcher; it ends when the game starts, ten minutes after the last tab closed, or when it is asked ([proposal 0014](../proposals/0014-dashboard-off-game.md) §5; built 2026-12-23, engine 2f650c6d) | `graceui.dll` serving alone and `eldennet.dll` without the game: the store, the settings and the pages; no hook, no overlay, no window but an error's |
+| `EldenNet.exe` (`eldennet-launcher.exe` in a build; O269) | A launch, then, since O71, the whole session in the background as the crash watcher; it exits when the game does (§4) | Discovery, pre-flight, backups, `steam_appid.txt`, injection; plugins (§4.12); the crash watcher and the watch block it shares with EldenNet ([proposal 0001](../proposals/0001-plugins.md) §13.7; §4.14); in development, the dev console, the Mark and R1 (O89, O90); before it touches the game's files it asks `eldennet-dashboard.exe` to end (O232), which its window starts and which never outlives it |
+| `eldennet-dashboard.exe` | While the game is closed and the launcher is open: started from the launcher's window (Dashboard); it ends with the launcher, when the game starts, half a minute after the last tab closed, or when it is asked (O232's note of 2026-12-26; [proposal 0014](../proposals/0014-dashboard-off-game.md) §5; built 2026-12-23, engine 2f650c6d) | `graceui.dll` serving alone and `eldennet.dll` without the game: the store, the settings and the pages; no hook, no overlay, no window but an error's |
 | `eldenring.exe` | The game session | `eldennet.dll`: GAL, core, store, net, overlay. All ML is reached over HTTP (DESIGN §2.1) |
 
 No helper process is spawned from inside the game, save two. Under another loader, EldenNet starts the crash watcher
@@ -2375,7 +2375,7 @@ stateDiagram-v2
 
 **Audience** (resolved in step 4 of §8.9 and then frozen):
 1. **Origin:** the subject's position; the speaker's position for speech; the player's position for player events.
-2. **Radius by kind:** speech 16 m, witnessing 20 m, deaths 30 m, combat noise 40 m (DESIGN §5.4).
+2. **Radius by kind:** speech 16 m (the Tarnished's own words also within `range.talk_m` to whoever is in view), witnessing 20 m, deaths 30 m, combat noise 40 m (DESIGN §5.4).
 3. **Candidates:** profiled NPCs (personas and verified character bindings, O45; DESIGN §7.8) present in the current snapshot with `persona_may_perceive` (`persona_may_perceive` includes `conscious`, MEM §1.2).
 4. **Distance:** Euclidean in Havok space, from the candidate to the origin.
 5. **Same area:**
@@ -2991,7 +2991,7 @@ schema = 2
 enabled = true                                           # false → Off at the next launch, AI paused now (§1.5)
 features = { chat = true, barks = true, speak_up = true, callout = true, memory = true, labels = true, npc_to_npc = true, self_awareness = true, status_awareness = true }
 autonomy = { enabled = true, period_s = 120, with_you_s = 600 }   # 30–1800; 60–3600, for one who travels along with no body; enabled gates the autonomy motive only, the tick still runs (DESIGN §9.8); free-tier presets write enabled = false
-range    = { talk_m = 8.0, hear_m = 20.0, fight_m = 40.0 }   # 3–16, 8–30, 10–40
+range    = { talk_m = 25.0, hear_m = 20.0, fight_m = 40.0 }   # 3–30, 8–30, 10–40
 pacing   = { gap_s = 2.5, group_gap_s = 8.0, fight_max = 6, idle_max = 2, talk_max = 4 }   # a minute's; window_s is read past since 2026-12-23
 # NPC §10.7. `scale` and the menu's options are GraceUI's (GraceUI D84, D115), and EldenNet's text follows the scale
 # over GraceUI's default (O93: designed sizes at the default, 1.25 since GraceUI D177);

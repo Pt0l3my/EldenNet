@@ -63,7 +63,7 @@ Augur emits three classes (DESIGN §6.4, after SN04 §4.1): **P** events are sto
 | `PlayerDied{killer, in_boss}` | death 30 m (player) | witnessed | killer, `in_boss` | `seen_player_die`; pending note |
 | `NativeTalkStarted/Ended` with a persona | the persona only | direct | signals, `held_ms`; Ended: `stage`, `at`, `at_block` | `met_count`; pending note |
 | `StageChanged{from, to}` | the persona only | direct | from, to | `stage_talk`'s fold (§12.14) |
-| `PlayerSaid` | speech 16 m (player) | direct for the addressee, overheard for others | text ≤ 240 chars, `conv`, input source | history, recap, job evidence, `told_name` |
+| `PlayerSaid` | speech 16 m (player), and within `range.talk_m` whoever is in view | direct for the addressee, overheard for others | text ≤ 240 chars, `conv`, input source | history, recap, job evidence, `told_name` |
 | `NpcSaid` | speech 16 m (speaker); stored only with a profiled speaker, a persona or a character (O45; a card's line is K, 6 s, never written) | direct for the speaker, overheard for others | shown text, page ends and page `pt`s, `to`, `motive`, `cue` | history, block 6(c), job evidence, `world_cued`, `spoke_pt`, the "said unasked" note |
 | `ConversationEnded{reason}` | the persona only | direct | reason, line counts, `known` (≤ 24 item–certainty pairs, §12.7) | `met_count`, job trigger, `world_seen` (§12.7), `world_seen_pt` (§12.13) |
 | `PlaythroughReady`, `JourneyChanged` | none | — | key (no name), `ng_lvl` | meta, epochs |
