@@ -2946,3 +2946,14 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 
 - **Three things that only the Windows build shows**, all in one commit that passed on Linux: `const auto*` for the iterator that `std::find_if` gives out of a `std::array` (a pointer with GCC's library, a class with MSVC's); `std::find` of a `std::string_view` in a json list (its `==` is ambiguous there); a doctest `CHECK` that prints a `std::string_view` without `<ostream>`. A core file goes through clang-cl before it is pushed, or the package's build finds it.
 - **The signs.** Of the 1,610 different lines that the Tarnished says in tests/, 34 are taken for a request, and all 34 are one. Of some 290 made to trip them, about 20 fall wrong: "Take my hand." is read as an asking to be healed, "Give me back my sword." as one for a gift. Two signs could never match, since a line that begins with "why" or "how" is dropped before them. Told to Lore (86).
+
+### y1.180 Melina's voice went to Tanith: 1000 is the graces' talk, not hers, and a talk's number was taken for a talk code
+
+`2026-12-26` · FACT for the counts and the code, LIKELY for whose talk is whose until the owner's log shows it · `#devkit` `#talk` `#voice` · refs: K1065, K1068, QY230, 368528f0, `en-0116`, `en-0117`, y1.69, y1.129, y1.172; ER03 §1, ER04 §1; 0013 §21.7, §21.11
+
+- **What the owner saw:** no recording for Melina in prealpha.14, though its reader reads the one file of talks that belongs to no map.
+- **Why, LIKELY.** Her texts begin with 100, so her recordings stand under key 100. Her talk is 3000 and has no body. EldenNet tied a voice without a body by the talk's number divided by ten. That makes 300 of hers, and 300 is Tanith's code. So Tanith got her recordings beside her own, and nothing said so, for a speaker who has somebody isn't logged.
+- **The mend is Engine's:** the speaker's key is the person's talk code. It needs no talk. The log now names each speaker whom nobody of ours has.
+- **What was wrong here for a day:** "Melina's talk is 1000", in the jobs from `en-0110` on, in 0013 §21 and in y1.172. y1.129 and y1.69 had it right: 1000 is the graces' talk and hers is another of that block. So `en-0117` told 41 lines of the graces' talk, all under one key, and nobody has asked for Melina's.
+- **For the next count:** a person without a body is asked for by the key, and a number that stands for somebody goes with the entry that shows it.
+- **On the way:** 128 of the talk sheet's 6,924 voices with a recording have a number that no text has, and the reader missed them. It now follows the rows that the scripts name (0013 §21.11).

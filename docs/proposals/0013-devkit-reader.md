@@ -1822,6 +1822,7 @@ A number counts only where the banks have a voice of its name, and a body only w
 
 - **Four pairs of ours share a key:** Seluvis and Pidia (307), Irina and Hyetta (310), Yura and Shabriri (318), D and Devin (319). They are shown together, each recording with the bodies whose script says it since version 6 (21.9). **No digit more parts them** (en-0116, below): Pidia's talks begin 3071 and Devin's 3192, but none of their lines does. What parts these two pairs is whose script says a line. Nothing parts the other two: Irina and Hyetta both have the talk 310006000, Yura and Shabriri both 318006000.
 - **Melina** has no body on a map, and her talk's number is 1000. Since version 6 that talk is among those of her key, by the lines that its script says (21.9).
+  *Later (2026-12-26, y1.180): wrong. 1000 is the talk of the sites of grace. Hers is LIKELY 3000, in the same file of no map, and the key her talk code, 100.*
   *Later (2026-12-26):* it wasn't, up to prealpha.13, so she had none there. Her talk is in the one file of talks that belongs to no map (found with DataPiler, 17), and the reader's `TalkScripts` went through the maps' files alone. The count of 21.10 had been given that file by DataPiler, which is why it told her 41 lines.
   Engine found it in the owner's log and mended it (`every_talks_file`, K1030): that file is now read beside the maps', with a talk in such a file in both tests.
 - **Several recordings of one voice** share the words, and none is sure. Engine takes one of these only when a person has none that is sure, and sends no words with it (K926).
@@ -1839,6 +1840,7 @@ Melina is tied by the lines that her script says, and the two questions of versi
 - **60 speakers with 7,126 recordings,** 4,948 of them longer than 3 s and shorter than 10. 51 of the 60 stand on a map.
 - **No recording of theirs:** azur, ensha, lusat, therolina, the twin maidens and vyke. The page says so (K942).
 - **Melina** has 60 voices with one beginning in common, which isn't her talk's. So she gets the key that her own script's lines begin with, as anybody would whose talk has no body on a map (K942).
+  *Later (2026-12-26, y1.180): the 41 of en-0117 are what the graces' talk says, and nobody asked for hers. Whoever has no body is found by the speaker whose key is their talk code.*
 - **Whose script says a line** parts Seluvis from Pidia and D from Devin. Each recording is to come with the talks that say it, where that can be told, and one without any stays with everybody of its key (K942). In 8,885 rows a voice is ten times the number of its row, so a script leads to
   the voices of its own lines.
 - **The expansion's voices aren't found:** 60 of its 1,790 numbers with a text, against 7,090 of 8,287 of the game itself. The recordings are there: 17 banks in the additions' archive with 1,651 that can be read (en-0111).
@@ -1858,7 +1860,7 @@ agrees, and for each of our people how many are theirs and begin as their talks 
 `test/whose-line` d46d19bd2. Two things change; no question does.
 
 - **Each recording in `says` has `rows`:** those of the table of characters whose bodies on the maps have a talk whose script says the line. Rising, 64 at most, and empty when no script is known to say it, when the talk that does has no body, or when there are more than 64.
-- **The talks in `speakers` take in those that no body has,** and a body whose talk begins like nobody's voices is somebody's too: both go to the speaker whose voices the script says the most of. So talk 1000 stands among those of Melina's key.
+- **The talks in `speakers` take in those that no body has,** and a body whose talk begins like nobody's voices is somebody's too: both go to the speaker whose voices the script says the most of. So talk 1000 stands among those of Melina's key. *(Later, y1.180: not known whose key it is.)*
 
 `unread` now counts the talks and the binders of talks that couldn't be read too: a line may then have fewer rows than it should.
 
@@ -1882,6 +1884,15 @@ On the owner's PC, game 2.7.2.0. `test/expansion-voices` cb6687bb0.
 - **Whose line it is, by the scripts,** agrees with the talk sheet in 12,970 of 13,210 pairs of a talk and a voice, and leaves out 349. Of 7,238 voices with a recording 1,105 have no script that is known to say them.
 - **Seluvis has 155 lines and Pidia 25, D 126 and Devin 36, and none of these is the other's too.** Melina has 41 of her 60.
 - **Irina and Hyetta have the same 154 lines,** and Yura and Shabriri LIKELY too (137 and 135, all of Shabriri's another talk's as well). No file tells them apart, so they stay with both.
+
+### 21.11 Voices whose text has another number (`test/script-voices` 2caf41d3, 2026-12-26)
+
+The reader looks up the numbers of the talk texts alone, for it reads no talk sheet. Of the sheet's 6,924 voices with a recording that finds 6,796 (en-0116). The other 128 have a number
+that no text has. Now it also asks the banks for ten times each row that a talk script names, and the rows behind it up to a gap (`numbered_voices`). How many of the 128 that gives isn't
+known: what no script names stays out.
+
+- **Their words aren't known to the reader.** Such a recording goes out without words and as not `sure`, so EldenNet picks one with its words before it.
+- No question and no version changes.
 
 ## 22. The marks of the great fights at work (K853.6, 2026-12-25)
 
