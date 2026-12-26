@@ -13,6 +13,7 @@
 set(EN_LAUNCHER_CORE_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/blake3.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/sha256.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/disk.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/graceui.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/release_folder.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/graceui_install.cpp
