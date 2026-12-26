@@ -15,7 +15,6 @@
 #include "en/dk/talk_leads.hpp"
 #include "en/dk/talk_rows.hpp"
 #include "en/dk/tile_mask.hpp"
-#include "en/dk/voice_pick.hpp"
 #include "en/dk/voice_sound.hpp"
 #include "next.hpp"
 
@@ -453,42 +452,6 @@ const std::map<std::uint32_t, std::vector<std::int64_t>>& Reader::named() {
     });
   }
   return *talks_->named;
-}
-
-messages::Answer Reader::reply(const messages::Rows& question) {
-  static_assert(messages::kLongestRun == kLongestTalkRun);
-  const PersonsRuns found = persons_runs(named(), question.talks);
-  messages::RowsFound out{question.id, found.scripts, {}};
-  for (const TalkRun& r : found.runs) {
-    if (out.runs.size() < messages::kMostRuns) out.runs.push_back({r.first, r.most});
-  }
-  return out;
-}
-
-messages::Answer Reader::reply(const messages::Voice& question) {
-  static_assert(messages::kMostSheet <= kMostVoicedRows);
-  const auto fault = [&](FaultKind why) { return messages::Fault{question.id, word(why)}; };
-  std::vector<std::int32_t> sheet;
-  for (const auto& r : question.sheet) sheet.push_back(r.row);
-  const PersonsRows theirs = persons_rows(named(), question.talks, sheet);
-  messages::VoiceFound out;
-  out.id = question.id, out.scripts = theirs.scripts, out.rows = static_cast<std::uint32_t>(theirs.rows.size());
-  std::vector<VoicedRow> rows;
-  for (const std::size_t i : theirs.rows) rows.push_back({question.sheet[i].row, question.sheet[i].voices});
-  if (rows.empty()) return out;
-  const auto known = banks();
-  if (!known) return messages::Fault{question.id, known.error()};
-  const auto pick = pick_voice(game_.install, **known, {.rows = rows, .nth = question.nth});
-  if (!pick) return fault(pick.error().kind);
-  if (pick->parts.empty()) return out;
-  const auto sound = voice_sound(game_.install, *pick);
-  if (!sound) return fault(sound.error().kind);
-  if (sound->samples.size() * 2 > messages::kMostAnswered || pick->parts.size() > messages::kMostSpoken) {
-    return fault(FaultKind::TooLarge);
-  }
-  for (const VoicePick::Part& p : pick->parts) out.parts.push_back({rows[p.row].row, p.which, p.alone});
-  out.choices = pick->choices, out.rate = sound->rate, out.sound = bytes_of(sound->samples);
-  return out;
 }
 
 Reader::Read<const VoiceBanks*> Reader::banks() {

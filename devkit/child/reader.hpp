@@ -88,8 +88,6 @@ class Reader {
   [[nodiscard]] messages::Answer reply(const messages::Pack& question);
   [[nodiscard]] messages::Answer reply(const messages::Image& question);
   [[nodiscard]] messages::Answer reply(const messages::Lines& question);
-  [[nodiscard]] messages::Answer reply(const messages::Rows& question);
-  [[nodiscard]] messages::Answer reply(const messages::Voice& question);
   [[nodiscard]] messages::Answer reply(const messages::Speakers& question);
   [[nodiscard]] messages::Answer reply(const messages::Says& question);
   [[nodiscard]] messages::Answer reply(const messages::Sound& question);

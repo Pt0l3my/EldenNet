@@ -1068,7 +1068,7 @@ def tallies(lib, game, which, maps=(SPEAK_MAP,), lines=LINES, texts=TEXTS, peopl
 
 # How many tallies library_check has to be given for its own ask, which is tallies' own, and the sum over them: what
 # counts() below finds, so that the other builds' library is held against the one that is looked at here.
-COUNTED = {"talks": (100, "192d3ea5cbda827e"), "voices": (14, "e9bad1a4d171b212"), "speakers": (124, "549ab16335499076"),
+COUNTED = {"talks": (118, "b73f8fda6608c7fb"), "voices": (14, "e9bad1a4d171b212"), "speakers": (124, "549ab16335499076"),
            "models": (6, "9b8f93e215c05691")}
 
 

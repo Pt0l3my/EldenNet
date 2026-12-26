@@ -40,13 +40,6 @@ inline constexpr std::size_t kMostOffers = 16;               // answers to one c
 inline constexpr std::size_t kMostLines = 32;                // before a choice, and behind each of its answers
 inline constexpr std::size_t kMostStays = 32;                // told of where one talk stays
 inline constexpr std::uint32_t kMostWith = 100;              // that an answer is held against, there
-inline constexpr std::size_t kMostTalks = 64;                // of one person
-inline constexpr std::size_t kMostRuns = 4'096;              // of rows that a person may say
-inline constexpr std::uint32_t kLongestRun = 1'000;          // rows
-inline constexpr std::size_t kRunBytes = 8;
-inline constexpr std::size_t kMostSheet = 4'096;             // rows of the talk sheet that a person says
-inline constexpr std::size_t kSheetRowBytes = 12;
-inline constexpr std::size_t kMostSpoken = 16;               // recordings in one sample
 inline constexpr std::uint32_t kMostRate = 192'000;          // samples a second
 inline constexpr std::size_t kMostSpeakers = 1'000;          // in one answer
 inline constexpr std::size_t kMostBodies = 64;               // of one speaker: rows, and as many talks
@@ -59,7 +52,6 @@ inline constexpr std::uint32_t kMostSamplesAtOnce = 480'000;  // in one answer: 
 static_assert(std::size_t{kMostSamplesAtOnce} * 2 <= kMostAnswered);
 static_assert(kMostSpeakers * (16 + 2 * kMostBodies * 4) <= kMostAnswered);
 static_assert(kMostSayings * kMostBodies * 4 <= kMostAnswered / 2);
-static_assert(kMostSheet * kSheetRowBytes <= kMostAsked);
 
 // An image's levels, as both sides reckon them: the first is the image itself, each has sides half as long as the one
 // before, rounded down but never 0, and the last is the first that lies in one tile. Its tiles count from the top left,
@@ -155,27 +147,8 @@ struct Lines {
   std::vector<std::int32_t> chosen;         // what the player answers, one choice after another: kMostChosen at most
   friend bool operator==(const Lines&, const Lines&) = default;
 };
-// A sample of a person's voice for the player's own voice server (0013 §21, O260): some of what they say in the game. It
-// takes two questions, for only the asker can read the talk sheet, and row by row. The first is where to look in it.
-struct Rows {
-  std::uint32_t id = 0;
-  std::vector<std::uint32_t> talks;  // the person's, all that are known: from 1 to kMostTalks, rising
-  friend bool operator==(const Rows&, const Rows&) = default;
-};
-// The second is for the sample, and brings the rows that the sheet has there.
-struct Voice {
-  struct Row {  // of the talk sheet
-    std::int32_t row = 0;
-    std::array<std::int32_t, 2> voices{};  // the numbers of its two voices, as they stand there
-    friend bool operator==(const Row&, const Row&) = default;
-  };
-  std::uint32_t id = 0;
-  std::vector<std::uint32_t> talks;  // as in Rows
-  std::uint32_t nth = 0;             // another sample, when this one isn't a good one; past the last it begins again
-  std::vector<Row> sheet;            // from 1 to kMostSheet, rising
-  friend bool operator==(const Voice&, const Voice&) = default;
-};
-// Everybody whose voice the game has, for a list to choose a sample from (0013 §21.7, O270). It takes three questions, all
+// Everybody whose voice the game has, for a list to choose a sample from, for the player's own voice server (0013 §21.7,
+// O270). It takes three questions, all
 // answered from the files alone, so the game may be closed. The first is who there is, once for each version of the game.
 struct Speakers {
   std::uint32_t id = 0;
@@ -197,7 +170,7 @@ struct Sound {
   std::uint32_t from = 0;   // the first sample wished
   friend bool operator==(const Sound&, const Sound&) = default;
 };
-using Question = std::variant<Open, Check, Maps, Tile, Tables, Text, Packs, Pack, Image, Lines, Rows, Voice, Speakers, Says,
+using Question = std::variant<Open, Check, Maps, Tile, Tables, Text, Packs, Pack, Image, Lines, Speakers, Says,
                               Sound>;
 
 // ---- Answers.
@@ -316,36 +289,6 @@ struct LinesFound {
   bool more = false;                  // something was left out for a limit above
   friend bool operator==(const LinesFound&, const LinesFound&) = default;
 };
-// Where the person's rows are, LIKELY: each run ends by itself at the first number that the sheet has no row of.
-struct RowsFound {
-  struct Run {
-    std::int32_t first = 0;
-    std::uint32_t most = 0;  // rows from there on, itself among them, up to kLongestRun
-    friend bool operator==(const Run&, const Run&) = default;
-  };
-  std::uint32_t id = 0;
-  std::uint32_t scripts = 0;  // of the talks asked for, how many have a script
-  std::vector<Run> runs;      // rising, none reaching into the next: kMostRuns at most
-  friend bool operator==(const RowsFound&, const RowsFound&) = default;
-};
-// The sample, or none, which is no fault: then `parts` is empty, and the two counts say how far the reader came. The
-// words are the rows' own, one after the other, for the asker to read. It stands in no file and no log.
-struct VoiceFound {
-  struct Part {
-    std::int32_t row = 0;     // of the sheet
-    std::uint32_t which = 0;  // of its two voices
-    bool sure = true;         // that this recording has the row's words: its voice has no other recording
-    friend bool operator==(const Part&, const Part&) = default;
-  };
-  std::uint32_t id = 0;
-  std::uint32_t scripts = 0;  // of the talks asked for, how many have a script
-  std::uint32_t rows = 0;     // of those told of, that this person says and nobody else does
-  std::vector<Part> parts;    // in the order they are heard, with a short pause between: kMostSpoken at most
-  std::uint32_t choices = 0;  // how many different samples `nth` has
-  std::uint32_t rate = 0;     // samples a second, kMostRate at most
-  std::string sound;          // one channel, each sample a signed number of 16 bits, low byte first
-  friend bool operator==(const VoiceFound&, const VoiceFound&) = default;
-};
 struct SpeakersFound {
   struct Speaker {
     std::uint32_t key = 0;               // the same from start to start, and LIKELY from one version of the game to the next
@@ -386,7 +329,8 @@ struct SoundFound {
   std::uint32_t id = 0;
   std::uint32_t rate = 0;   // samples a second, kMostRate at most; 0 when there is no such recording
   std::uint32_t total = 0;  // samples of the whole recording
-  std::string sound;        // as VoiceFound's: kMostSamplesAtOnce at most, none from `total` on
+  std::string sound;        // one channel, each sample a signed number of 16 bits, low byte first: kMostSamplesAtOnce at most,
+                            // none from `total` on. It stands in no log
   friend bool operator==(const SoundFound&, const SoundFound&) = default;
 };
 struct Fault {
@@ -395,7 +339,7 @@ struct Fault {
   friend bool operator==(const Fault&, const Fault&) = default;
 };
 using Answer = std::variant<Ready, Checked, MapsFound, TileDrawn, TablesFound, TextFound, Fault, PacksFound, PackFound,
-                            ImageDrawn, LinesFound, RowsFound, VoiceFound, SpeakersFound, SaysFound, SoundFound>;
+                            ImageDrawn, LinesFound, SpeakersFound, SaysFound, SoundFound>;
 
 // ---- A message's bytes.
 

@@ -44,16 +44,16 @@ The dashboard asks for them with the game's flags as they stand (`Lines` in `mes
 the talk sheet, never what it says; they stand in no file and no log. The first count below uses the same code: it stopped
 at the first wait of every script, which is mended, and the next one tells how far this gets (0013 §20.9).
 
-A person's voice is picked out of the player's own files for one use, a sample for the player's own voice server
-(0013 §21, O260). `voice_banks` finds the recordings that a voice number of the talk sheet leads to, and where each lies,
-without keeping a bank open. `voice_pick` chooses among a person's rows: one recording of 6 to 10 seconds, the nearest to
-8 first, or, where there is none, several of one rate with a pause between; the choice for a number is always the same.
-`voice_sound` decodes the pick, in memory alone: 16 bits, one channel, at most 60 seconds, written to no file and no log.
-The sound engine leaves the code books and some bits out of its recordings, so the decoder first writes the plain Vorbis
-stream's heads and packets (`vorbis_set_up`), and libvorbis does the rest. It has decoded invented recordings alone so
-far: the tests make them with libvorbis's own encoder and compare every sample. The program `eldennet-devkit.exe` answers with it in
-two steps, for the talk sheet can only be read in the game: `talk_rows` tells where in it a person's own rows are, from
-what the talks' scripts name, and whoever asks reads the numbers there and asks for the sample with them.
+A person's voice is taken out of the player's own files for one use, a sample for the player's own voice server (0013 §21,
+O260, O270). `voice_banks` finds the recordings that a voice number leads to, and where each lies, without keeping a bank
+open; `voice_names` finds the beginning of the sound's name for longer numbers, which the expansion has. `voice_people`
+tells from the player's own texts and banks who has a voice, which recordings are whose, and by the talks' scripts whose a
+line is where two people's voices begin alike. `voice_sound` decodes one recording, in memory alone: 16 bits, one channel,
+at most 60 seconds, written to no file and no log. The sound engine leaves the code books and some bits out of its
+recordings, so the decoder first writes the plain Vorbis stream's heads and packets (`vorbis_set_up`), and libvorbis does
+the rest. It has decoded invented recordings alone so far: the tests make them with libvorbis's own encoder and compare
+every sample. The program `eldennet-devkit.exe` answers with them in three questions: who there is, what one of them says,
+and the sound of one recording. Which recording is used is for whoever asks.
 
 The images that a viewer is to show one day (0013 §18) are only counted so far (`image_forms`, DataPiler DP55): of up to 200
 packs of each kind how many images have which format, size and levels. No number, name or pixel of one is handed over.

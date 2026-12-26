@@ -96,14 +96,6 @@ LinesFound lines_found() {
   return a;
 }
 
-constexpr std::string_view kVoiceAsked = R"({"id":8,"nth":1,"t":"voice","talks":[712000010,712000011]})";
-Voice voice_asked() { return {8, {712'000'010, 712'000'011}, 1, {{-1, {0, -1}}, {5'000, {5'000, 0x0102'0304}}}}; }
-constexpr std::string_view kVoice =
-    R"({"choices":9,"id":8,"parts":[[5000,0,true],[5010,1,false]],"rate":48000,"rows":31,"scripts":2,"t":"voice"})";
-VoiceFound voice_found() {
-  return {8, 2, 31, {{5'000, 0, true}, {5'010, 1, false}}, 9, 48'000, std::string("\x00\x01\xff\x7f", 4)};
-}
-
 constexpr std::string_view kSpeakers = R"({"id":9,"more":true,"t":"speakers","unread":2})";
 SpeakersFound speakers_found() {
   return {9, {{0, 1, 0, {}, {}}, {712, 300, 41, {5, 523'000'010}, {712'000'010}}}, 2, true};
@@ -135,17 +127,9 @@ TEST_CASE("messages: every question there and back") {
   by_number.id = 1, by_number.talk = 1000;
   asked(by_number,
         R"({"chosen":[],"entity":0,"id":1,"known":[],"map":0,"off":[],"on":[],"row":0,"t":"lines","talk":1000})");
-  asked(Rows{7, {712'000'010, 712'000'011}}, R"({"id":7,"t":"rows","talks":[712000010,712000011]})");
-  asked(voice_asked(), kVoiceAsked);
   asked(Speakers{9}, R"({"id":9,"t":"speakers"})");
   asked(Says{10, 712, 99'999, 100}, R"({"count":100,"from":99999,"id":10,"key":712,"t":"says"})");
   asked(Sound{11, 712'000'001, 999, 480'000}, R"({"from":480000,"id":11,"t":"sound","voice":712000001,"which":999})");
-}
-
-TEST_CASE("messages: a sheet's rows as they lie in the body") {
-  using namespace std::string_view_literals;
-  CHECK(split(bytes_of(voice_asked()), kMostAsked).body ==
-        "\xff\xff\xff\xff\0\0\0\0\xff\xff\xff\xff\x88\x13\0\0\x88\x13\0\0\x04\x03\x02\x01"sv);
 }
 
 TEST_CASE("messages: every answer there and back") {
@@ -183,11 +167,6 @@ TEST_CASE("messages: every answer there and back") {
   answered(none, R"({"asks":null,"behind":[],"id":4,"lines":[],"more":false,"needs":[],"of":"unknown","stays":[],"t":"lines","talk":0,"why":"over"})");
   answered(ImageDrawn{7, 65'536, std::string(kTileBytes, '\x01')},
            R"({"id":7,"seen":65536,"t":"image"})");
-  answered(RowsFound{7, 2, {{5'000, 3}, {5'010, 1'000}, {2'147'483'647, 1}}}, R"({"id":7,"scripts":2,"t":"rows"})");
-  answered(RowsFound{7, 0, {}}, R"({"id":7,"scripts":0,"t":"rows"})");
-  answered(voice_found(), kVoice);
-  answered(VoiceFound{8, 2, 0, {}, 0, 0, {}},
-           R"({"choices":0,"id":8,"parts":[],"rate":0,"rows":0,"scripts":2,"t":"voice"})");
   answered(speakers_found(), kSpeakers);
   answered(SpeakersFound{9, {}, 0, false}, R"({"id":9,"more":false,"t":"speakers","unread":0})");
   answered(says_found(), kSays);
@@ -271,101 +250,6 @@ TEST_CASE("messages: the longest question of a talk and the longest answer fit t
     s = split(bytes_of(more), kMostAnswered);
     CHECK(answering(s.head) == "range");
   }
-}
-
-TEST_CASE("messages: the longest question of a voice and the longest answer fit") {
-  Voice q;
-  q.id = q.nth = 0xffff'ffff;
-  for (std::uint32_t i = 0; i < kMostTalks; ++i) q.talks.push_back(2'147'483'647 - kMostTalks + 1 + i);
-  for (std::int32_t i = 0; i < static_cast<std::int32_t>(kMostSheet); ++i) q.sheet.push_back({i - 5, {-1, i}});
-  Split s = split(bytes_of(q), kMostAsked);
-  const auto read = read_question(s.head, s.body);
-  REQUIRE(read);
-  CHECK(*read == Question(q));
-  Voice more = q;
-  more.sheet.push_back({2'147'483'647, {}});
-  s = split(bytes_of(more), kMostAsked);
-  CHECK(asking(s.head, s.body) == "body");
-  more = q, more.talks.insert(more.talks.begin(), 1);
-  s = split(bytes_of(more), kMostAsked);
-  CHECK(asking(s.head, s.body) == "range");
-
-  VoiceFound a{0xffff'ffff, kMostTalks, kMostSheet, {}, 0xffff'ffff, kMostRate, std::string(kMostAnswered, '\x7f')};
-  a.parts.assign(kMostSpoken, {-2'147'483'647, 1, false});
-  s = split(bytes_of(a), kMostAnswered);
-  const auto back = read_answer(s.head, s.body);
-  REQUIRE(back);
-  CHECK(*back == Answer(a));
-  a.parts.push_back(a.parts.front()), a.sound.resize(2);
-  s = split(bytes_of(a), kMostAnswered);
-  CHECK(answering(s.head, s.body) == "range");
-}
-
-TEST_CASE("messages: runs of rows as they lie in the body, and those that can't be right") {
-  using namespace std::string_view_literals;
-  const RowsFound a{7, 2, {{5'000, 3}, {5'003, 1'000}}};
-  const Split s = split(bytes_of(a), kMostAnswered);
-  CHECK(s.body == "\x88\x13\0\0\x03\0\0\0\x8b\x13\0\0\xe8\x03\0\0"sv);
-  const auto runs = [&](std::vector<RowsFound::Run> r) {
-    return answering(s.head, split(bytes_of(RowsFound{7, 2, std::move(r)}), kMostAnswered).body);
-  };
-  REQUIRE(runs(a.runs) == "read");
-  CHECK(runs({{5'000, 4}, {5'003, 1}}) == "body");  // one reaches into the next
-  CHECK(runs({{5'003, 1}, {5'000, 1}}) == "body");
-  CHECK(runs({{5'000, 0}}) == "body");
-  CHECK(runs({{5'000, 1'001}}) == "body");
-  CHECK(runs({{0, 1}}) == "body");
-  CHECK(runs({{-5, 1}}) == "body");
-  CHECK(answering(s.head, s.body.substr(1)) == "body_length");
-  CHECK(answering(with(s.head, R"("scripts":2)", R"("scripts":0)"), s.body) == "range");
-  CHECK(answering(with(s.head, R"("scripts":2)", R"("scripts":65)"), s.body) == "range");
-  const std::string asks = R"({"id":7,"t":"rows","talks":[712000010]})";
-  REQUIRE(asking(asks) == "read");
-  CHECK(asking(asks, "a") == "body_length");
-  CHECK(asking(with(asks, "[712000010]", "[]")) == "range");
-  CHECK(asking(with(asks, "[712000010]", "[5,5]")) == "range");
-
-  RowsFound most{0xffff'ffff, kMostTalks, {}};
-  for (std::int32_t i = 0; i < static_cast<std::int32_t>(kMostRuns); ++i) most.runs.push_back({1 + 1'000 * i, kLongestRun});
-  const Split long_one = split(bytes_of(most), kMostAnswered);
-  const auto read = read_answer(long_one.head, long_one.body);
-  REQUIRE(read);
-  CHECK(*read == Answer(most));
-  most.runs.push_back({2'000'000'000, 1});
-  CHECK(answering(long_one.head, split(bytes_of(most), kMostAnswered).body) == "body_length");
-}
-
-TEST_CASE("messages: a voice's question and answer that can't be right") {
-  const std::string head(kVoiceAsked), sheet = split(bytes_of(voice_asked()), kMostAsked).body;
-  REQUIRE(asking(head, sheet) == "read");
-  CHECK(asking(head) == "body");
-  CHECK(asking(head, sheet.substr(1)) == "body");
-  CHECK(asking(head, sheet + sheet) == "body");  // the rows rise
-  CHECK(asking(head, sheet.substr(0, kSheetRowBytes) + sheet.substr(0, kSheetRowBytes)) == "body");
-  CHECK(asking(with(head, "[712000010,712000011]", "[]"), sheet) == "range");
-  CHECK(asking(with(head, "[712000010,712000011]", "[0]"), sheet) == "range");
-  CHECK(asking(with(head, "[712000010,712000011]", "[2147483648]"), sheet) == "range");
-  CHECK(asking(with(head, "[712000010,712000011]", "[712000011,712000010]"), sheet) == "range");
-
-  const std::string found(kVoice), none = R"({"choices":0,"id":8,"parts":[],"rate":0,"rows":7,"scripts":1,"t":"voice"})";
-  REQUIRE(answering(found, "abcdef") == "read");
-  REQUIRE(answering(none) == "read");
-  CHECK(answering(found) == "body_length");
-  CHECK(answering(found, "abc") == "body_length");
-  CHECK(answering(none, "ab") == "body_length");
-  CHECK(answering(with(found, R"("rate":48000)", R"("rate":0)"), "ab") == "range");
-  CHECK(answering(with(found, R"("rate":48000)", R"("rate":192001)"), "ab") == "range");
-  CHECK(answering(with(found, R"("choices":9)", R"("choices":0)"), "ab") == "range");
-  CHECK(answering(with(found, R"("rows":31)", R"("rows":0)"), "ab") == "range");
-  CHECK(answering(with(found, R"("rows":31)", R"("rows":4097)"), "ab") == "range");
-  CHECK(answering(with(found, R"("scripts":2)", R"("scripts":0)"), "ab") == "range");
-  CHECK(answering(with(found, R"("scripts":2)", R"("scripts":65)"), "ab") == "range");
-  CHECK(answering(with(none, R"("rate":0)", R"("rate":48000)")) == "range");
-  CHECK(answering(with(none, R"("choices":0)", R"("choices":1)")) == "range");
-  CHECK(answering(with(found, "[5000,0,true]", "[5000,2,true]"), "ab") == "range");
-  CHECK(answering(with(found, "[5000,0,true]", "[5000,0,1]"), "ab") == "fields");
-  CHECK(answering(with(found, "[5000,0,true]", "[5000,0]"), "ab") == "fields");
-  CHECK(answering(with(found, "[5000,0,true]", "7"), "ab") == "fields");
 }
 
 TEST_CASE("messages: lengths") {

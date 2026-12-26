@@ -132,9 +132,6 @@ class Talk:
         return code, took, rest, printed
 
 
-SHEET = [(4_000, 0, 0), (5_000, 5_000, 0), (5_001, 0, 5_001), (5_002, 5_002, 5_002), (5_010, 0, 0),
-         (5_011, 5_011, 5_011), (6_000, 5_000, 0)]  # of the talk sheet: a row and its two voices
-
 
 SPOKEN = ["Marrow, fen?", "", "Nobody hears this.", "Härrow \u2014 westfennel.", "Quillonberry!"]
 
@@ -213,13 +210,9 @@ def games(work, oodle):
                     ((77, 12, 712_000_010), (78, 13, 712_000_099), (0, 14, 0))])
     whole["/script/talk/m12_09_00_00.talkesdbnd.dcx"] = h.binder(
         [("x\\t712000010.esd", lib.talk_script(lib.SPEAKS)), ("x\\t712000011.esd", lib.talk_script(lib.SPEAKS_TOO))])
-    # Somebody else, who says the row 5002, and the recordings of three voices, one of them of 5011.
-    whole["/script/talk/m12_08_00_00.talkesdbnd.dcx"] = h.binder(
-        [("x\\t500000001.esd", lib.talk_script([([], [lib.says(5_002)])]))])
-    whole["/enus/vc123.bnk"] = lib.sound_bank([(5_000, 123_456), (5_001, 234_567), (5_002, 456_789), (5_011, 345_678),
-                                                   (712_000_001, 123_456), (712_000_002, 234_567), (712_000_004, 345_678),
+    whole["/enus/vc123.bnk"] = lib.sound_bank([(712_000_001, 123_456), (712_000_002, 234_567), (712_000_004, 345_678),
                                                    (712_000_005, 567_890)])  # the last isn't there
-    for number, seconds in ((123_456, 7), (234_567, 9.5), (456_789, 8), (345_678, 2)):
+    for number, seconds in ((123_456, 7), (234_567, 9.5), (345_678, 2)):
         whole["/enus/wem/%s/%d.wem" % (str(number)[:2], number)] = silence(seconds)
     faulty = {"/msg/engus/item.msgbnd.dcx": h.dcx(h.binder([("A.fmg", h.text_table(first))])),
               "/msg/engus/menu.msgbnd.dcx": h.binder([("A.fmg", h.text_table(first)), ("Odd.fmg", b"\1no table" * 12)]),
@@ -456,25 +449,6 @@ def main():
             lines(13, "unknown", entity=78, row=13, **here_), lines(14, "unknown", entity=78, row=12, **here_),
             lines(15, "unknown", entity=77, map=0x3C2A2400), lines(16, "unknown", talk=5)]
     talk("the next lines", start + b"".join(q for q, _ in said) + questions[1], [ready, *(w for _, w in said), answers[1]], 0)
-    # A sample of a person's voice: rows are theirs up to 5002, which somebody else says; 5011's recording is too short.
-    def voice(id_, talks, nth, scripts, rows, parts=(), choices=0, seconds=0.0, sheet=SHEET):
-        body = b"".join(struct.pack("<iii", *row) for row in sheet)
-        return (message({"t": "voice", "id": id_, "talks": talks, "nth": nth}, body),
-                ({"t": "voice", "id": id_, "scripts": scripts, "rows": rows, "parts": [list(p) for p in parts],
-                  "choices": choices, "rate": 48_000 if parts else 0}, bytes(2 * int(48_000 * seconds))))
-
-    seven, longer = (5_000, 0, True), (5_001, 1, True)
-    heard = [voice(30, [712_000_010], 0, 1, 4, [seven], 2, 7), voice(31, [712_000_010], 1, 1, 4, [longer], 2, 9.5),
-             voice(32, [712_000_010], 2, 1, 4, [seven], 2, 7), voice(33, [712_000_099], 0, 0, 0),
-             voice(34, [712_000_010], 0, 1, 1, sheet=[(5_010, 5_010, 0)]),
-             voice(35, [500_000_001, 712_000_010], 0, 2, 5, [(5_002, 0, True)], 3, 8)]
-    # Where to look for the rows first: what follows 5000 ends before 5002, which somebody else says.
-    def rows(id_, talks, scripts, *runs):
-        return (message({"t": "rows", "id": id_, "talks": talks}),
-                ({"t": "rows", "id": id_, "scripts": scripts}, b"".join(struct.pack("<iI", *run) for run in runs)))
-
-    heard = [rows(28, [712_000_010], 1, (5_000, 2), (5_010, 1_000)), rows(29, [712_000_099], 0), *heard]
-    talk("a voice", start + b"".join(q for q, _ in heard) + questions[1], [ready, *(w for _, w in heard), answers[1]], 0)
     # Everybody with a voice, by the texts and the banks alone: one speaker, whose bodies stand on one map.
     def says(id_, key, from_, count, total, *said):
         return (message({"t": "says", "id": id_, "key": key, "from": from_, "count": count}),
