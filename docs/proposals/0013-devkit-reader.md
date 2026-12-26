@@ -1401,6 +1401,19 @@ step is wrong. Characters' pictures are BC7, BC1 and BC4 but for 25 of 2,928 (`e
 - The page gets no command more (19.7): colours are shown where there are any.
 - The same rules as for the shape: nothing kept, nothing offered to save, no name of a picture in a log or on the page.
 
+*As built (2026-12-26, `test/model-colours`; `skin`, `model_colours` and `model_view` in the devkit, messages version 9):*
+
+- **Colours.** `ModelColours` goes the counted way for every piece when the model is read, keeps a copy of each picture it needs (256 MiB at most) and lets the packs go. `Skin` unpacks 64 by 64 pixels at a time, where the drawing looks. One tile may unpack 32 million pixels, and before the next one all goes when more than 96 MiB are kept.
+- **Which copy:** for each triangle the one with one to two of its pixels to a point drawn, across and down.
+- **Light:** a colour is whole where a place faces the eye and falls to four tenths at an edge. No other light.
+- **Round shapes look round.** The light at a corner is the mean of the triangles that meet there, by their size, but for those that lean away from its own by more than 60 degrees. The model's own directions aren't read: they would be one more lead, and this needs none.
+- **Cut out:** nothing is drawn where the picture is less than half there, or a quarter in the small copies, which blend hair with what is beside it. A piece whose picture is clear at more than 19 of 20 of its triangles is drawn whole: there the clear part must mean something else.
+- **The page** has a column in the pieces' table that says how each is drawn: in its colours, as grey clay, or not at all.
+- **The list of all materials** takes 102 MiB and is kept from the first model on. The base game's binder alone takes 74 MiB unpacked (`en-0119`), so it is read with the wider bound of 256 MiB, packed and unpacked; under the usual one of 64 every character of the base game would have stayed grey.
+- **Time,** for an invented model of 431,200 triangles, as large as the game's largest, with fourteen pictures of 4,096 by 4,096: 39 ms for the directions, then 28 to 55 ms a tile and 67 at most, on the machine it was built on.
+
+What only the owner's look can tell: whether the cut-out is right, whether the first picture of several is the one to draw, and whether pieces that the game never shows together make the whole hard to read.
+
 **Not in it:** the armour of named people. Who wears what stands in the game's data tables, which the reader doesn't read (§12.1); it is a job of its own after this one.
 
 ## 20. The game's own lines, in order: what the reader can tell, and what is missing (O256)

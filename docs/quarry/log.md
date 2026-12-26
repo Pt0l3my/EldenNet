@@ -2832,3 +2832,13 @@ the three was seen in play · `#devkit` `#datapiler` `#roster` · refs: WHY§126
 - **3618 isn't the festival's film.** Six events set it, four of them on maps far from the castle, and nearly all have to do with `blaidd`: the wood (from 3605), the castle (from 3605 to 3610), `ranni`'s rise. LIKELY it says that his business moves on now, and the film is only where Lodestar met it.
 - **What opens the festival after `jerren`'s word (1051362702):** in the shared event 3040 any one of 9410, 3063, 1034499224 (`iji` told) and 1044369223 (`sellen` told), with 9411, 9412 and 9413 clear.
   **So 3063 LIKELY is `reached.altus`,** no longer SPECULATION (y1.96, y1.98): five marks of one form stand for lands reached, and players' guides, a lead only, say that the festival also begins once the player has reached the Altus Plateau. Lodestar would see it come on at the plateau's first grace.
+
+### y1.168 The models viewer draws in the game's own colours
+
+`2026-12-26` · METHOD · `#devkit` · refs: y1.164 to y1.166; 0013 §19.8; O78 (the owner: "Add colours")
+
+- **A picture of 16 million pixels is unpacked a patch at a time,** 64 by 64 pixels where the drawing looks, and from its smaller copies when the model is seen from afar. So a view of a whole model with fourteen such pictures unpacks 5 MiB, not 900.
+- **Smooth light needs no directions from the file.** The triangles that meet at a corner give it, by their size and within 60 degrees: 39 ms for the game's largest number of triangles. What the file says of directions stays unread.
+- **"Clear" is LIKELY a cut-out, but not everywhere:** 145 of 1,255 pictures are more than half clear. So a piece that its picture would make vanish is drawn whole.
+- **An invented file has to be as large as the game's own.** The reader's usual bound for a file is 64 MiB, and the base game's materials take 74 (`en-0119`). With small invented files every test passed, and in the game every character would have stayed grey. The size stood in the count's answer; the invented binder has that size now, packed and plain, and the tests failed until two bounds were mended: the one for what comes out of a file, and the one for what an archive stores.
+- **In a left-handed world +x lies to the left for whoever looks from +z.** A test that expects it to the right finds every picture mirrored, and the drawing is right all the same.
