@@ -277,8 +277,17 @@ TEST_CASE("speech queue: sentences come back in their order; what isn't wanted d
   got = all(1);
   REQUIRE(got.size() == 1);
   CHECK(got[0].job == after);
-  s.wait_ms = 3000;  // a server that answers at once would empty the queue while it is being filled
-  for (std::size_t i = 0; i < Speech::kQueueMost + 2; ++i) (void)speech.ask(line("Many."));
+  // The server holds one line, so that nothing leaves the queue while it is being filled.
+  const auto asked = [&] {
+    const std::lock_guard lock(s.mutex);
+    return s.asked.size();
+  };
+  const std::size_t before = asked();
+  s.wait_ms = 20000;
+  CHECK(speech.ask(line("Held.")) != 0);
+  for (int i = 0; i < 1000 && asked() == before; ++i) std::this_thread::sleep_for(10ms);
+  REQUIRE(asked() == before + 1);
+  for (std::size_t i = 0; i < Speech::kQueueMost; ++i) CHECK(speech.ask(line("Many.")) != 0);
   CHECK(speech.ask(line("One too many.")) == 0);
   speech.drop_all();
   s.wait_ms = 0;
