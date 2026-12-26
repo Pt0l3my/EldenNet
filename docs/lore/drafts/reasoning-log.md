@@ -27,6 +27,7 @@ every turn that had lost a line did. The rule keeps a table of its own.
 
 A player asks after "the dolls that fight with many arms", not after a puppet. Of 34 questions by looks alone, 12
 reached nobody with the creature's own line. Words for looks, movement and deeds mended 11 of them. That count is
-flattering, since I had written the questions too. Sixty-six more came from a reader who had seen no line and no word
-of ours: 37 found the creature before, 51 after. That is the gain to expect in play. A count on one's own questions
-shows only that the words went in.
+flattering, since I had written the questions too. Sixty-six came from a reader who had my short description of each
+creature: 37 found it before, 51 after. That is still flattering, since questions and words came from the same
+descriptions. Sixty-six from a reader who had the names alone: 34 before, 46 after. Give a question writer nothing of
+one's own, not even what the thing looks like.

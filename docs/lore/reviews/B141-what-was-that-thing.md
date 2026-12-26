@@ -29,13 +29,17 @@ Twelve people of twelve kinds, all on the Altus Plateau's state of the story.
 | | Questions | Own line reaches somebody, before | after | Only lines on something else, before | after |
 |---|---|---|---|---|---|
 | My first wording, used while choosing the words | 34 | 22 | 33 | 5 | 1 |
-| 66 questions by a reader who saw no line and no word of mine | 66 | 37 | 51 | 16 | 7 |
+| By a reader who had a short description of each creature from me | 66 | 37 | 51 | 16 | 7 |
+| By a reader who had the names alone, from memory of the game | 66 | 34 | 46 | 25 | 16 |
 
 - The 34th of the first is the serpent men.
-- **The second row is the honest one.** The words were settled before I read those questions. One phrase came in after
-  that, for another reason (see the harm below), and the count was the same without it.
-- The 15 that still find nothing use words nobody can foresee ("mitts" is found, "scuttler with pincers" isn't). I add
-  no words for them: phrases fitted to known questions do nothing for the next ones (B134 to B139).
+- **The third row is the honest one.** The words were settled before I read either set. But the second set's writer had
+  worked from my descriptions, and my search words come from the same head. I saw that later the same day, during B142,
+  and asked for the third set then. It was counted before I read it.
+- One phrase came in after I had read the second set, for another reason (see the harm below). The count was the same
+  without it.
+- What still finds nothing uses words nobody can foresee ("mitts" is found, "scuttler with pincers" isn't). I add no
+  words for them: phrases fitted to known questions do nothing for the next ones (B134 to B139).
 - **Harm:** all 1,473 test questions, put to two people in Limgrave and two in Liurnia, before and after. 38 of 5,892
   turns changed and 23 lost a line, none of them the line the question asks for. The first count did show one: "What is
   that huge thing walking with a bell?" lost the walking tombs, because the words now hold a "huge" flower. The tombs
