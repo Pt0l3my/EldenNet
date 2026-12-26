@@ -274,7 +274,7 @@ json samples_person_body(const SampleFacts& f, std::string_view id, std::string 
   if (p->choice == Choice::File && p->unread) {
     s = you ? "Your custom voice can't be read just now, so your lines aren't spoken."
             : "The custom voice can't be read just now, so they speak as without it.";
-    s += " Choose it once more to try again.";
+    s += " Turn it off and on again to try once more.";
   } else if (custom(*p)) {
     s = !p->ready ? "The custom voice is being read."
         : you     ? "Your lines are spoken with this custom voice."
@@ -382,7 +382,7 @@ std::string sample_try_refusal(const SampleFacts& f, std::string_view person) {
   if (custom(*p)) return p->ready ? "" : "The custom voice is still being read.";
   if (p->choice == Choice::Other) return {};
   if (p->id == kVoiceYou) {
-    return p->unread ? "Your custom voice can't be read just now. Choose it once more to try again."
+    return p->unread ? "Your custom voice can't be read just now. Turn it off and on again to try once more."
                      : "You have no voice yet: choose a custom voice, or take another's.";
   }
   if (p->own_file) return {};

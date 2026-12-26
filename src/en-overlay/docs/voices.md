@@ -71,9 +71,10 @@ with yours still at hand. **Remove** there takes it off this character alone: it
 **What it says** may stay empty. Some servers come closer to the voice when they are told the words of the part in use.
 **Save the words** keeps them.
 
-A voice marked **Can't be read** is still yours. Another program may have its file open: choose it once more to try
-again. EldenNet keeps up to 200 voices. XWM and FUZ files need a part of Windows that a few editions come without: the
-page says so then, and an MP3 or a WAV works. An OGG file is read when it holds Vorbis sound, as most do, not Opus.
+A voice marked **Can't be read** is still yours. Another program may have its file open: turn it off and on again to
+try once more. EldenNet keeps up to 200 voices. XWM and FUZ files need a part of Windows that a few editions come
+without: the page says so then, and an MP3 or a WAV works. An OGG file is read when it holds Vorbis sound, as most do,
+not Opus.
 
 **From a folder**, also while you play:
 
