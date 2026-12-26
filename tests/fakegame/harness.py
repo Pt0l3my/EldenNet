@@ -9281,12 +9281,14 @@ case("launcher-eldennet-graceui-chatbox-nobody", LGAME + ["--dll", "{eldennetdll
           "chat text in the log")
 # Somebody speaks first from afar (the owner, 2026-12-26: "NPCs should be able to see me and greet me from much
 # farther"), through GraceUI's test build: the first of the crowd stands 40 m ahead in the view, and the player runs up
-# to them at 5 m/s, no key pressed. Within range.talk_m's 25 m they greet the Tarnished: the call says that these are
-# some way off, and the line is on the screen before the last 8 m, not once the player stands beside them (approach.hpp).
+# to them at 5 m/s, no key pressed. Within range.talk_m's 25 m they speak to the Tarnished, with a greeting or with the
+# matter of their stage: the call says that these are some way off, and the line is on the screen before the last 8 m,
+# not once the player stands beside them.
 # The others circle out of range. The fake game has a record of checks of its own, for without one no line is unasked.
 AFAR_REPLIES = [["You there, on the road! Mind the loose boards."]]
 AFAR_REPORTS = "300,600,900,1200,1500,1800"
-AFAR_MOMENT = "The Tarnished has just come into view, some way off."
+AFAR_MOMENTS = ("The Tarnished has just come into view, some way off.",
+                "The Tarnished is in view, some way off, and there is")
 
 
 def install_afar(paths):
@@ -9294,7 +9296,7 @@ def install_afar(paths):
     checks_of_this_build(paths)
 
 
-def check_greets_from_afar(r):
+def check_speaks_from_afar(r):
     server = TALK_RUNS.pop(r.paths["case"], None)
     prompts = server.prompts_seen() if server is not None else []
     if server is not None:
@@ -9303,24 +9305,25 @@ def check_greets_from_afar(r):
                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
     notes = [(e.get("what"), e.get("trigger"), int(e.get("m") or 0)) for e in r.events("ELDENNET", "bark_note")]
     print("notes: %s; prompts: %d" % (notes, len(prompts)))
-    greeted = {w: [m for what, t, m in notes if what == w and t == "greet_player"] for w in ("admitted", "shown")}
-    need(greeted["admitted"] and 15 <= greeted["admitted"][0] <= 25, "a greeting admitted from afar: %s" % notes, failures)
-    need(greeted["shown"] and 8 < greeted["shown"][0] <= 25, "the greeting shown from afar: %s" % notes, failures)
-    need(prompts and AFAR_MOMENT in prompts[0], "the greeting's moment, of %d prompts: %s" %
+    spoke = {w: [m for what, t, m in notes if what == w and t in ("greet_player", "stage_talk")]
+             for w in ("admitted", "shown")}
+    need(spoke["admitted"] and 15 <= spoke["admitted"][0] <= 25, "a line admitted from afar: %s" % notes, failures)
+    need(spoke["shown"] and 8 < spoke["shown"][0] <= 25, "the line shown from afar: %s" % notes, failures)
+    need(prompts and any(m in prompts[0] for m in AFAR_MOMENTS), "the line's moment, of %d prompts: %s" %
          (len(prompts), prompts[0][-300:] if prompts else ""), failures)
     need(not any(e.get("holder") not in (None, "0") for e in r.events("FAKEGAME", "grace")), "input was held", failures)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
-    need("boards" not in text, "the log holds the greeting's words", failures)
+    need("boards" not in text, "the log holds the line's words", failures)
     return failures + en_log_is_clean(r)
 
 
-case("launcher-eldennet-graceui-greets-from-afar", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+case("launcher-eldennet-graceui-speaks-from-afar", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--one-block", "--ring-from", "60", "--comes-near", "40,900,5", "--grace-report",
           AFAR_REPORTS, frames=2100),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
-     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_afar), check=check_greets_from_afar,
-     what="Somebody in view greets the Tarnished who runs up to them, through GraceUI's test build: asked as one seen "
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_afar), check=check_speaks_from_afar,
+     what="Somebody in view speaks first to the Tarnished who runs up to them, through GraceUI's test build: asked as one seen "
           "some way off, and on the screen before the last 8 m, with no key pressed and no word of it in the log")
 # And with nobody in hearing (--ring-from 30): the box opens, and the line sent comes back to it, which stays open with
 # Enter though the shipped box goes then. No model is asked, and nothing is kept.
