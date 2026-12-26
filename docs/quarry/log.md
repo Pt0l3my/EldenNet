@@ -2997,3 +2997,15 @@ ahead: the one body of hers that is placed has no talk number (11000730), and th
 - **Two counts of one limit must be made the same way.** The minute was counted in whole milliseconds where it was written and in samples where it was read, so 1 to 23 samples too many passed the first and failed the second. 6,000 random sounds never met it: a limit's own edge has to be tried by hand.
 - **A test without GraceUI.** The start, the list and the reading of the files in use need no page. A case of two starts in the stand-in game does it: a folder that stands at a file's name is, for Windows, a file that can't be opened, and lasts as long as the test wants.
 - **Not seen:** real Windows, and what the page says of it.
+
+### y1.185 The same fault looked for everywhere: four more places could write over what the player keeps
+
+`2026-12-26` · FACT for the trial and the cases, by reading for the rest · `#shell` `#voices` `#launcher` · refs: y1.184, K1098, K1099, ESQ48, `test/kept-by-hand` 8584c73f, `test/put-in-read` fe7dcb83, `feat/support` 9a3ea5fe
+
+- **Every reading whose file is written later was gone through.** Sound: settings, providers and keys (`read_config`, `held`), the config watch, the memory files (set aside whole), the save backups. Not sound:
+- **A profile layer written by hand and longer than 8 KB** was lost at the first save on its page. `read_text` answers a file past its limit with NUL letters, for the parser to refuse by the size; the save wrote those as the `.bak` and then the new text over the file. Shown with the same lines under Wine: 8,192 letters are kept, 8,193 are not. So an answer that is meant to be refused must never reach a place that writes.
+- **The list of voices chosen out of the game** (`chosen.json`), held or of a later form, counted as "nothing chosen", and the next list went over it. **`launcher.toml`** with one wrong letter was replaced by the defaults at the next Start (mended by Engine Support, with a copy beside it).
+- **A folder that the player and EldenNet both write into** has no numbers that are ours alone. While one file is being turned into a voice nobody looks at the folder, so a `4.wav` that is copied in just then could get our next file put over it. The mend isn't a better look but a move that never replaces: what stands there gets a free name first.
+- **`held` itself had a gap:** a file that another program is just deleting or replacing answers "access denied" even to the question whether it exists. Only "not found" says that it isn't there.
+- **How it is held to:** the DLL's file functions stand by themselves (`win/files.cpp`) with tests of their own on both Windows toolchains. Before, they could only be tried inside the DLL.
+- **Not seen:** real Windows, and the page's Save with GraceUI.
