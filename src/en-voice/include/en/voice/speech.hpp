@@ -49,7 +49,7 @@ class Speech {
     std::uint64_t number = 0;
     Line line;
   };
-  void run() noexcept;
+  void run();  // on the thread, whose entry contains an exception: noexcept here would end the game with it
   void drop_running();  // under mutex_
 
   const std::shared_ptr<llm::TransportFactory> transport_;
