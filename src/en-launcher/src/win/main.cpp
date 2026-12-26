@@ -66,6 +66,7 @@ struct Ctx {
   std::optional<fs::path> chosen;
   std::optional<fs::path> carried;  // the GraceUI of the download EldenNet was put there from
   HomeWindow* window = nullptr;
+  bool grace_told = false;  // that copy's card said that an older GraceUI lies where a newer one was
   bool crashed = false;  // the game broke off, and not as it was closing
   bool put_right = false;  // an update stopped part way was finished or taken back by this start
 };
@@ -721,6 +722,17 @@ std::optional<ErrorCode> steam_started(const std::string& game_exe) {
   return std::nullopt;
 }
 
+// The GraceUI this start has found or put there, against the newest that ever lay in that copy (proposal 0020 §5).
+// Where it is the older one, the player hears of it once: on the copy's card or, without the window, here.
+void note_graceui(Ctx& c, const fs::path& exe, const GraceVersion& there) {
+  const auto was = c.cfg.newer_graceui(exe, there);
+  const bool told = c.window == nullptr || c.grace_told;
+  if (was) say("graceui was=%s now=%s told=%d", to_text(*was).c_str(), to_text(there).c_str(), told ? 1 : 0);
+  if (was && c.window == nullptr) tell("GraceUI", graceui_older_text(*was, there));
+  const bool news = told ? c.cfg.settle_graceui(exe, there) : c.cfg.see_graceui(exe, there);
+  if (news && c.cfg.file == ConfigFile::Good) save_config(c.p, c.cfg);
+}
+
 int do_start(Ctx& c) {
   if (c.o.read_job) {
     c.job = load_job(*c.o.read_job, c.o.read_job_sha256, c.o);
@@ -798,6 +810,9 @@ int do_start(Ctx& c) {
                   exe->parent_path() / L"GraceUI", c.window == nullptr);
     }
     const GraceReport gr = check_graceui(exe->parent_path() / L"GraceUI");
+    if (!c.o.read && c.o.spike == proto::watch::Spike::None && !c.o.expect_graceui && gr.version != GraceVersion{}) {
+      note_graceui(c, *exe, gr.version);
+    }
     say("preflight graceui=%s version=%u.%u.%u abi=%u.%u files=%zu checked=%zu", to_string(gr.result), gr.version[0],
         gr.version[1], gr.version[2], gr.abi_major, gr.abi_minor, gr.files, gr.checked);
     if (gr.result != GraceCheck::Ok && !c.o.read && c.o.spike == proto::watch::Spike::None) {
@@ -985,6 +1000,10 @@ class Copies {
         static_cast<std::size_t>(std::ranges::count_if(all, [](const CopyFacts& f) { return !f.starters.empty(); })));
     for (std::size_t i = 0; i < all.size(); ++i) say_copy(i, all[i]);
     copies_ = std::move(all);
+    bool news = false;
+    for (const CopyFacts& f : copies_) news = see(f) || news;
+    // A look writes over no file it couldn't read.
+    if (news && c_.cfg.file == ConfigFile::Good) save_config(c_.p, c_.cfg);
   }
   // One more, found or added: true when it wasn't in the list.
   bool add(const fs::path& exe, FoundBy by) {
@@ -992,6 +1011,7 @@ class Copies {
     copies_.push_back(facts(Copy{exe, by}));
     say_copy(copies_.size() - 1, copies_.back());
     c_.cfg.keep(exe);
+    see(copies_.back());
     save_config(c_.p, c_.cfg);
     return true;
   }
@@ -1029,10 +1049,14 @@ class Copies {
   [[nodiscard]] CopyFacts facts(const Copy& f) const {
     return read_copy(f, c_.p.exe_dir, carried_, c_.p.gal / L"builds.toml", c_.cfg.copy(f.exe), c_.game);
   }
+  // The GraceUI that lies in it, remembered where it is the newest there so far.
+  bool see(const CopyFacts& f) { return f.grace && c_.cfg.see_graceui(f.exe, *f.grace); }
   // Which it is in the list, what it holds, and its mods by our own words for them: never its place.
   static void say_copy(std::size_t i, const CopyFacts& f) {
-    say("copy n=%zu by=%s has=%s starters=%zu mods=%s graceui=%s", i + 1, to_string(f.by), to_string(f.has),
-        f.starters.size(), to_log(f.mods).c_str(), f.grace ? to_text(*f.grace).c_str() : "none");
+    const auto back = f.grace_back();
+    say("copy n=%zu by=%s has=%s starters=%zu mods=%s graceui=%s build=%s was=%s", i + 1, to_string(f.by),
+        to_string(f.has), f.starters.size(), to_log(f.mods).c_str(), f.grace ? to_text(*f.grace).c_str() : "none",
+        f.grace_other ? "other" : "same", back ? to_text(back->was).c_str() : "none");
   }
 
   Ctx& c_;
@@ -1412,7 +1436,7 @@ int do_update(const Ctx& c) {
   // Over an old program that still runs nothing is put: its folder would be of another version than it is.
   update::Done d;
   if (ended) {
-    d = update::put(c.p.exe_dir, home);
+    d = update::put(c.p.exe_dir, home, holds_game(home, c.game) ? GraceFor::Game : GraceFor::Launcher);
   } else {
     d.eldennet.step = HomeStep::Failed;
     d.eldennet.failed_at = "in_use";
@@ -1581,6 +1605,7 @@ int do_home(Ctx& c, std::string note) {
           }
           c.chosen = f.exe;
           c.crashed = false;
+          c.grace_told = f.grace_back().has_value();
           const int code = do_start(c);
           c.p = own;
           c.chosen.reset();

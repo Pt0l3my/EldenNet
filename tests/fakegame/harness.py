@@ -2045,6 +2045,112 @@ case("launcher-window-removes-under-menu", PRESSER + ["500,tab,tab,enter,6000," 
      what="EldenNet taken out of a copy while its menu is open in the browser: the menu's program ends first")
 
 
+GRACE_NEWER = "0.99.0"  # than any GraceUI there is
+
+
+def grace_version(folder):
+    with open(os.path.join(folder, "GraceUI", "graceui.toml"), "rb") as f:
+        return tomllib.load(f)["graceui"]
+
+
+def relisted(folder, version=None, build=False):
+    """The GraceUI in `folder` under another version, or as somebody else's build of the same one, whole by its list."""
+    listed = pathlib.Path(folder, "GraceUI", "graceui.toml")
+    text = listed.read_text(encoding="utf-8")
+    if version:
+        text = text.replace('graceui = "%s"' % grace_version(folder), 'graceui = "%s"' % version)
+    if build:
+        file = listed.with_name("LICENSE.txt")
+        was = '"LICENSE.txt" = { size = %d, sha256 = "%s" }'
+        old = was % (file.stat().st_size, hashlib.sha256(file.read_bytes()).hexdigest())
+        file.write_bytes(file.read_bytes() + b"\nBuilt by somebody else.\n")
+        assert old in text, old
+        text = text.replace(old, was % (file.stat().st_size, hashlib.sha256(file.read_bytes()).hexdigest()))
+    listed.write_text(text, encoding="utf-8")
+
+
+def with_graceui(most=None, **other):
+    """as_downloaded with EldenNet and its GraceUI in the second copy, which launcher.toml names as the one to start;
+    `most`: the newest GraceUI that lay there; `other`: how the one there differs (relisted)."""
+    config = "game = {copy2}\n[[copies]]\nexe = {copy2}\n" + ('graceui = "%s"\n' % most if most else "")
+    def prepare(paths):
+        as_downloaded(config, menu=True, installed=(2,))(paths)
+        if other:
+            relisted(paths["games"][1], **other)
+        paths["grace"] = grace_version(paths["games"][1])
+        paths["before"] = files_under(paths["case"])
+    return prepare
+
+
+def grace_kept(r):
+    """launcher.toml holds the GraceUI that lies in the second copy as the newest there, and nothing in its folder is
+    another than before, GraceUI's own settings and logs left out."""
+    with open(os.path.join(r.paths["appdata"], "EldenNet", "config", "launcher.toml"), encoding="utf-8") as f:
+        held = tomllib.loads(f.read())
+    failures, exe = [], r.as_win(os.path.join(r.paths["games"][1], "eldenring.exe")).replace("/", "\\").lower()
+    mine = [c for c in held.get("copies", []) if c.get("exe", "").replace("/", "\\").lower() == exe]
+    need([c.get("graceui") for c in mine] == [r.paths["grace"]], "the newest there: %s" % mine, failures)
+    grace = os.path.relpath(r.paths["games"][1], r.paths["case"]).replace(os.sep, "/") + "/GraceUI/"
+    of = lambda files: {n: d for n, d in files.items() if n.startswith(grace) and not n.startswith(grace + "user/")}
+    need(of(r.paths["before"]) == of(files_under(r.paths["case"])), "the GraceUI there changed", failures)
+    return failures
+
+
+GRACE_RUN = dict(needs=LOADER_NEEDS + ("graceui", "dashboard"), toolchains=("clang-cl",), timeout=240,
+                 env=dict(EN_ENV, GRACEUI_TEST_PORT="free", GRACEUI_TEST_HEAP_GUARD="off"))
+case("launcher-window-graceui-older", PRESSER + ["1500,enter"] + HOMEARGS + ["--steam", "{steam}"] + game(frames=600),
+     program="{loader}", prepare=with_graceui(most=GRACE_NEWER),
+     check=both(window_case(left=(1,), lines=(
+         ("LAUNCHER", "copy", {"n": 2, "has": "same", "build": "same", "was": GRACE_NEWER}),
+         ("LAUNCHER", "graceui", {"step": "kept", "build": "same"}),
+         ("LAUNCHER", "graceui", {"was": GRACE_NEWER, "told": 1}),
+         ("LAUNCHER", "started", {"ok": 1, "inject": 1}), ("LAUNCHER", "end", {"kind": "clean"}))), grace_kept),
+     what="a copy where a newer GraceUI lay before a zip was unpacked over it: the window says so and changes nothing of "
+          "it, and once the player starts it all the same, the one that lies there counts", **GRACE_RUN)
+case("launcher-graceui-older-no-window", ["--no-window"] + IGAME + ["--steam", "{steam}"] + game(frames=600),
+     program="{installed}", prepare=with_graceui(most=GRACE_NEWER),
+     check=both(lambda r: any_line_kv(r, "LAUNCHER", "graceui", {"was": GRACE_NEWER, "told": 1}) +
+                any_line_kv(r, "LAUNCHER", "end", {"kind": "clean"}), grace_kept),
+     what="the same in a start without the window: it is told once, before the game", **GRACE_RUN)
+case("launcher-window-graceui-build", PRESSER + ["1500,enter"] + HOMEARGS + ["--steam", "{steam}"] + game(frames=600),
+     program="{loader}", prepare=with_graceui(build=True),
+     check=both(window_case(left=(1,), lines=(
+         ("LAUNCHER", "copy", {"n": 2, "has": "same", "build": "other", "was": "none"}),
+         ("LAUNCHER", "graceui", {"step": "kept", "build": "other"}), ("LAUNCHER", "preflight", {"graceui": "ok"}),
+         ("LAUNCHER", "started", {"ok": 1, "inject": 1}), ("LAUNCHER", "end", {"kind": "clean"}))), grace_kept),
+     what="a GraceUI of the version EldenNet carries, built by somebody else: it stays, the card and the log say it is "
+          "another build, and the game runs with it", **GRACE_RUN)
+
+
+def beside_the_game(paths):
+    """as_downloaded_with a newer version's zip, EldenNet.exe in the game's own folder and a newer GraceUI there."""
+    as_downloaded_with(newer_version, menu=True)(paths)
+    shutil.copy2(paths["game"], os.path.join(paths["top"], "eldenring.exe"))
+    relisted(paths["top"], version=GRACE_NEWER)
+    paths["before"] = files_under(paths["case"])
+
+
+def check_updated_beside(r):
+    """The new EldenNet, whole, and the GraceUI that was there, whole."""
+    top = os.path.relpath(r.paths["top"], r.paths["case"]).replace(os.sep, "/") + "/"
+    was = {n[len(top):]: d for n, d in r.paths["before"].items() if n.startswith(top)}
+    want = {n: d for n, d in r.paths["other"].items() if not n.startswith("GraceUI/")}
+    want.update({n: d for n, d in was.items() if n.startswith("GraceUI/") or n == "eldenring.exe"})
+    now, failures = files_under(r.paths["top"]), []
+    need(now == want, "the game's folder: %s" % sorted(set(now.items()) ^ set(want.items()))[:6], failures)
+    with open(os.path.join(r.paths["appdata"], "EldenNet", "logs", "launcher.log"), encoding="utf-8") as f:
+        need(" graceui=kept" in f.read(), "launcher.log has no graceui=kept", failures)
+    return failures
+
+
+case("launcher-window-update-in-game", PRESSER + [CHECKED + ",tab,tab,enter,next,3000,escape,2000"] + HOMEARGS +
+     UPDATEARGS + ["--file", "{zip}"], prepare=beside_the_game,
+     check=all_of(window_case(lines=(("LAUNCHER", "update", {"file": "newer"}), ("LAUNCHER", "update", {"put": 1}))),
+                  check_handed_over, check_asked(0), check_updated_beside),
+     what="an update where EldenNet.exe lies in the game's own folder, beside a newer GraceUI that another mod "
+          "brought: EldenNet is the new one, and that GraceUI stays", **updating(("graceui", "dashboard")))
+
+
 def menu_ended_with(r):
     """The menu in the browser runs only while the launcher is open (the owner, 2026-12-26): its program saw the window
     close, stopped what it served and was gone, with nobody to tell it."""

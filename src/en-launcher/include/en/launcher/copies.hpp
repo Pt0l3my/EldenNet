@@ -1,7 +1,6 @@
 #pragma once
 // What the window says of each copy of the game (O271; proposal 0020 §2): read once as the window opens and again after
 // a change, and turned into its card. Paths are shown to the player and never written to a log.
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -12,6 +11,7 @@
 #include "en/launcher/config.hpp"
 #include "en/launcher/eldennet_install.hpp"
 #include "en/launcher/exe.hpp"
+#include "en/launcher/graceui.hpp"
 #include "en/launcher/home.hpp"
 #include "en/launcher/installs.hpp"
 #include "en/launcher/mods.hpp"
@@ -39,13 +39,18 @@ struct CopyFacts {
   std::size_t chosen = 0;         // 0: EldenNet alone; n: starters[n - 1]
   ModsFound mods;
   // GraceUI by the lists in the two folders: the one lying there, and the one this download holds.
-  using GraceVersion = std::array<std::uint16_t, 3>;
   std::optional<GraceVersion> grace;
   std::optional<GraceVersion> grace_ours;
+  bool grace_other = false;  // of one version, and not the same files
+  std::optional<GraceVersion> grace_most;  // the newest that lay there (CopySetting)
   [[nodiscard]] bool grace_older() const { return grace && grace_ours && *grace < *grace_ours; }
+  // The one there was, where what will lie there once Launch is through is older than that, and the one that will.
+  struct GraceBack {
+    GraceVersion was{}, now{};
+  };
+  [[nodiscard]] std::optional<GraceBack> grace_back() const;
 };
 inline constexpr std::size_t kStartersShown = 3;
-[[nodiscard]] std::string to_text(const CopyFacts::GraceVersion& v);  // "0.2.179"
 
 // `top`: the folder EldenNet.exe was started from; `version`: its own. `setting`: what launcher.toml keeps of the copy.
 [[nodiscard]] CopyFacts read_copy(const Copy& copy, const std::filesystem::path& top, const std::string& version,

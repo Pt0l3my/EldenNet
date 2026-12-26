@@ -14,6 +14,7 @@
 #include <array>
 #include <cstdint>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -22,6 +23,10 @@
 
 namespace en::launcher {
 
+using GraceVersion = std::array<std::uint16_t, 3>;
+[[nodiscard]] std::string to_text(const GraceVersion& v);                                        // "0.2.179"
+[[nodiscard]] std::optional<GraceVersion> read_grace_version(std::string_view text) noexcept;  // of "a.b.c" alone
+
 struct GraceFile {
   std::string name;  // relative to GraceUI's folder, with '/' between its parts
   std::uint64_t size = 0;
@@ -29,7 +34,7 @@ struct GraceFile {
 };
 
 struct GraceManifest {
-  std::array<std::uint16_t, 3> version{};
+  GraceVersion version{};
   std::uint32_t abi_major = 0;
   std::uint32_t abi_minor = 0;
   std::vector<GraceFile> files;
@@ -60,7 +65,7 @@ enum class GraceCheck : std::uint8_t {
 
 struct GraceReport {
   GraceCheck result = GraceCheck::NoFolder;
-  std::array<std::uint16_t, 3> version{};  // as graceui.toml names it
+  GraceVersion version{};  // as graceui.toml names it
   std::uint32_t abi_major = 0;
   std::uint32_t abi_minor = 0;
   std::size_t files = 0;    // listed
@@ -91,5 +96,7 @@ struct GraceReport {
 // Empty when `have` (the game's) is the GraceUI `want` (the package's) names: the same version, ABI and files, each of
 // the same size and SHA-256. Otherwise what differs, in plain words, for E13: versions and a relative file name only.
 [[nodiscard]] std::string graceui_differs(const GraceManifest& want, const GraceManifest& have);
+// Two of the same version whose lists differ: built by two hands (proposal 0020 §5).
+[[nodiscard]] bool another_build(const GraceManifest& one, const GraceManifest& other);
 
 }  // namespace en::launcher

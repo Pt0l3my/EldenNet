@@ -60,6 +60,7 @@ std::optional<CopySetting> read_copy(const toml::table& t) {
     s.shows = text_of(t, "starter_shows").value_or(std::string{});
     c.starter = std::move(s);
   }
+  if (const auto v = text_of(t, "graceui")) c.graceui = read_grace_version(*v);
   return c;
 }
 
@@ -74,8 +75,28 @@ CopySetting& LauncherConfig::keep(const std::filesystem::path& exe) {
   const auto at = std::find_if(copies.begin(), copies.end(), [&](const CopySetting& c) { return same_copy(c.exe, exe); });
   if (at != copies.end()) return *at;
   if (copies.size() >= kCopiesMost) copies.erase(copies.begin());
-  copies.push_back(CopySetting{exe, std::nullopt});
+  copies.push_back(CopySetting{exe, std::nullopt, std::nullopt});
   return copies.back();
+}
+
+bool LauncherConfig::see_graceui(const std::filesystem::path& exe, const GraceVersion& there) {
+  const CopySetting* const has = copy(exe);
+  if (has != nullptr && has->graceui && *has->graceui >= there) return false;
+  keep(exe).graceui = there;
+  return true;
+}
+
+bool LauncherConfig::settle_graceui(const std::filesystem::path& exe, const GraceVersion& there) {
+  CopySetting& c = keep(exe);
+  if (c.graceui == there) return false;
+  c.graceui = there;
+  return true;
+}
+
+std::optional<GraceVersion> LauncherConfig::newer_graceui(const std::filesystem::path& exe,
+                                                          const GraceVersion& there) const {
+  const CopySetting* const has = copy(exe);
+  return has != nullptr && has->graceui && *has->graceui > there ? has->graceui : std::nullopt;
 }
 
 ConfigRead read_config(std::string_view text) {
@@ -236,9 +257,13 @@ std::string config_text(const LauncherConfig& c) {
          (c.look_daily ? "true" : "false") + "\n";
   if (!c.looked_on.empty()) out += "looked_on = " + toml_quoted(c.looked_on) + "\n";
   if (!c.newest_seen.empty()) out += "newest_seen = " + toml_quoted(c.newest_seen) + "\n";
-  if (!c.copies.empty()) out += "# The copies of the game you know of, and what starts each besides EldenNet.\n";
+  if (!c.copies.empty()) {
+    out += "# The copies of the game you know of, what starts each besides EldenNet, and the newest GraceUI seen "
+           "there.\n";
+  }
   for (const CopySetting& copy : c.copies) {
     out += "[[copies]]\nexe = " + toml_quoted(path_to_utf8(copy.exe)) + "\n";
+    if (copy.graceui) out += "graceui = " + toml_quoted(to_text(*copy.graceui)) + "\n";
     if (!copy.starter) continue;
     out += "starter = " + toml_quoted(path_to_utf8(copy.starter->file)) + "\n";
     if (!copy.starter->args.empty()) {

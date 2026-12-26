@@ -12,15 +12,17 @@
 #include <vector>
 
 #include "en/launcher/appid.hpp"
+#include "en/launcher/graceui.hpp"
 #include "en/launcher/installs.hpp"
 
 namespace en::launcher {
 
 // A copy of the game the player added, searched for or has started, and how it is started: by EldenNet alone, or by a
-// start file or program of the player's own.
+// start file or program of the player's own. And the newest GraceUI the launcher has found lying there (see_graceui).
 struct CopySetting {
   std::filesystem::path exe;
   std::optional<Starter> starter;
+  std::optional<GraceVersion> graceui;
   friend bool operator==(const CopySetting&, const CopySetting&) = default;
 };
 inline constexpr std::size_t kCopiesMost = 32;
@@ -49,6 +51,15 @@ struct LauncherConfig {
   // The setting of this copy, or null; and the same made where there is none (the oldest goes when the list is full).
   [[nodiscard]] const CopySetting* copy(const std::filesystem::path& exe) const;
   CopySetting& keep(const std::filesystem::path& exe);
+
+  // The newest GraceUI that lay in a copy (proposal 0020 §5; GraceUI D486), for an older one can come by a zip
+  // unpacked by hand. `see`: what lies there now, remembered where it is the newer; true when that changed something.
+  // `settle`: the player's start has taken what lies there, and it counts from then on.
+  bool see_graceui(const std::filesystem::path& exe, const GraceVersion& there);
+  bool settle_graceui(const std::filesystem::path& exe, const GraceVersion& there);
+  // The one that was there, where `there` is older.
+  [[nodiscard]] std::optional<GraceVersion> newer_graceui(const std::filesystem::path& exe,
+                                                          const GraceVersion& there) const;
 
   friend bool operator==(const LauncherConfig&, const LauncherConfig&) = default;
 };

@@ -44,10 +44,11 @@ enum class GraceStep : std::uint8_t {
 
 struct GraceInstall {
   GraceStep step = GraceStep::NotCarried;
-  std::array<std::uint16_t, 3> from{};  // the version replaced, with Updated
-  std::array<std::uint16_t, 3> to{};    // the carried one's version, once read
+  GraceVersion from{};  // the version replaced, with Updated
+  GraceVersion to{};    // the carried one's version, once read
   std::string aside;                    // files that were not GraceUI's are left in this folder, beside the game's
   const char* failed_at = "";           // with Failed: "copy", "check", "rename" (never a path)
+  bool other_build = false;             // with Kept: of the carried one's version, and not the same files
 };
 
 // The folder is the game's, where other mods may use what lies in it, or the launcher's own, where nobody else does:
@@ -64,5 +65,7 @@ bool recover_graceui(const std::filesystem::path& folder);
 
 // The sentence the player reads after a change; empty for every other step.
 [[nodiscard]] std::string graceui_install_text(const GraceInstall& r);
+// An older one lies where a newer one was (proposal 0020 §5): a zip unpacked by hand put it there.
+[[nodiscard]] std::string graceui_older_text(const GraceVersion& was, const GraceVersion& now);
 
 }  // namespace en::launcher
