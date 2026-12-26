@@ -137,6 +137,7 @@ castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.
 - **Leaves out:** the tunnel by the highway (told already) and the chest that leads to the Sellia Crystal Tunnel.
 - **Later (B159, 2026-12-26):** [WIKI s0] the page of the Gael Tunnel lists plain and somber smithing stones, and
   miners at work: both are told, with "still".
+- **Later (B160, 2026-12-26):** "plain and somber" reads "both kinds of smithing stone" now; what is told is the same.
 
 ### tombs: tombs and stone gaols by name (B154)
 - **Held to be so:**

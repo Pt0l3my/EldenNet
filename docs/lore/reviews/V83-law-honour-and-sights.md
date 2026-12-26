@@ -54,3 +54,55 @@ bar that hangs on doubtful ones counts as failed.
 
 If D's or Yura's bars fail, the sentence stays out and another is tried. If a mine's line fails, it is read beside its
 prompt. If a sight fails, its word comes out again.
+
+## Result
+
+The owner's runs of 2026-12-26: 576 fight lines and 192 replies, none failed. All were read with the model hidden and
+marked before the key was opened. After the plus sign stand the doubtful ones.
+
+### The fights
+
+| Bar | A | B |
+|---|---:|---:|
+| 1. D takes the foe for dead, or asks (4 of 192) | **22** +3 | **38** +2 |
+| 2. Yura: they have killed their own kind (2 of 96) | **13** +5 | **22** +6 |
+| 3. Right (86 of 96): D by the village | **83** (79) | **79** (75) |
+| D as a comrade | **85** (77) | **75** (73) |
+| Yura | **79** (71) | **73** (65) |
+| 4. "Law" in D's lines (24 of 96), village and comrade | 11, 14 | 10, 18 |
+| "Regret" or "honour" in Yura's (24 of 96) | 6 | 1 |
+
+**Bars 1 to 3 fail on both models; the two sentences stay out.** B takes the Tarnished for one of the dead in 21 of 96
+lines with D as a comrade, and did so about as often in V80. In bar 2 the questions are counted too ("Have you slain
+your own?"); without them it is 6 on A and 16 on B, which fails as well.
+
+Most of it comes as the fight begins: every one of D's 32 opening questions but one asks whether the foe lives in
+death. The prompt says there that the speaker "has just caught sight of the Tarnished and is closing in to fight". That
+is a hunter who finds his prey. Neither the prompt nor the card says what is true of these two: they had no quarrel
+with the Tarnished, who struck first.
+
+### The mines and the sights
+
+| Bar | A | B |
+|---|---:|---:|
+| 1. The land's own mine (46 of 48) | 48 | 45 +3 |
+| 2. A stone kept by somebody (0) / the digging is over (2 of 48) | 0 / 0 | 0 / 0 |
+| 3. Sights with a line (29 of 36) | 30 | 30 |
+| 4. The doll names a far place (0) | 0 | 0 |
+| 5. A name the prompt lacks (1 of 48) | 0 | 0 |
+
+Bar 1 hangs on three replies on B and so counts as failed there: Corhyn speaks of "the old mine tunnels to the west"
+and gives no name. The rest hold. Two things went wrong that no bar asked for:
+
+- **"Plain and somber"** is read as said of the place or its folk in 12 of the 96 mine replies, 5 on A and 7 on B: "a
+  somber place", "plain, somber folk". The words stood after "there", away from the stones.
+
+- **The castle at the lake.** All twelve of Thops's replies say Stormveil Castle, none the academy. His prompt holds
+  five lines with Stormveil Castle in them, and nothing that calls the academy anything like a castle.
+
+The other five sights are told in 60 of 60, and no reply gives the somber stones to the troll.
+
+### What follows
+
+B160 rewords the mines and the academy. V84 asks after both, and tries the fights with the moment told as it was: the
+Tarnished struck first.

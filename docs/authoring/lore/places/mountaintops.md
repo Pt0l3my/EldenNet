@@ -77,6 +77,8 @@ The giants' war is `peoples/giants`'.
 - **Who would know it, and from when:** the mountains' own people; the learned as rumour, from the start.
 - **Leaves out:** what the snails call up at the end, and who is held in the gaol by name (his own entry says it).
 - **Later (B159, 2026-12-26):** the miners of the Yelough Anix Tunnel "still" dig, as at the other mines (V81).
+- **Later (B160, 2026-12-26):** [WIKI s3] the page of the Yelough Anix Tunnel lists both kinds of smithing stone, and
+  the line says so.
 
 **B154 (2026-12-26), three parts of `hidden_field`,** behind the same door as the field itself and for the same people.
 Each place's own page:

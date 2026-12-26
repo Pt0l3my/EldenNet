@@ -54,6 +54,7 @@ For `knowledge/lore/places/altus.toml` (B11, the lands further on). Rests on the
 - **Later (B159, 2026-12-26):** [WIKI s0] both mines hold plain and somber smithing stones, and their miners still dig:
   the Old Altus Tunnel and the Altus Tunnel, by the lists on their pages. The Altus Tunnel's line had left the stones
   out.
+- **Later (B160, 2026-12-26):** "plain and somber" reads "both kinds of smithing stone" now; what is told is the same.
 
 ### tombs: tombs and stone gaols by name (B154)
 - **Held to be so:**
