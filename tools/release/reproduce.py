@@ -14,7 +14,8 @@ of the compiler, the linker, the CRT and the SDK are pinned elsewhere (BUILD.md,
 
 `tools/release/build.py player --build /tmp/eldennet-release/src/build-release` packs what was built, or `build.py play`
 after `--probe`. Nothing here is uploaded, and no key is asked for. The folder is this script's own: `build` refuses one
-that it did not make, and empties its own before it starts.
+that it did not make, and empties its own before it starts. Its file COMMIT names the commit of the programs there, and
+stands only once all of them are built.
 """
 import argparse
 import hashlib
@@ -28,6 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 PLACE = "/tmp/eldennet-release"  # one place on every PC: the programs' bytes follow it
 MARK = "made-by-eldennet-reproduce"
+COMMIT = "COMMIT"  # there once a build is through: the commit its programs are of
 TARGETS = ("eldennet", "eldennet-launcher", "eldennet-dashboard", "eldennet-devkit-child", "en_devkit_library")
 PROGRAMS = ("src/eldennet/eldennet.dll", "src/en-launcher/eldennet-launcher.exe",
             "src/en-launcher/eldennet-dashboard.exe", "devkit/eldennet-devkit.exe", "devkit/eldennet-devkit.dll")
@@ -74,6 +76,11 @@ def targets(probe):
     return tuple(PROBE_TARGET if probe and t == "eldennet" else t for t in TARGETS)
 
 
+def say_commit(commit, place=PLACE):
+    with open(os.path.join(place, COMMIT), "w", encoding="ascii") as f:
+        f.write(commit + "\n")
+
+
 def build(label, commit="HEAD", probe=False, jobs=0, place=PLACE):
     """The build tree of the commit at the one place. `commit` must be in this checkout; what is not committed is no
     part of it."""
@@ -94,6 +101,7 @@ def build(label, commit="HEAD", probe=False, jobs=0, place=PLACE):
          "-DEN_WITH_CURL=OFF", "-DEN_BUILD_TESTS=OFF", "-DEN_PROBE=" + ("ON" if probe else "OFF"),
          "-DEN_VERSION_LABEL=" + label], log, env)
     run(["ninja", "-C", tree] + (["-j", str(jobs)] if jobs else []) + list(targets(probe)), log, env)
+    say_commit(commit, place)
     return tree
 
 
@@ -201,7 +209,9 @@ def main(argv=None):
             return 0 if compare(a.first, a.second) else 1
         if a.command == "twice":
             return 0 if twice(a.label, a.commit, a.probe) else 1
-        tell(build(a.label, a.commit, a.probe, a.jobs))
+        commit = named(a.commit)
+        print(f"commit {commit}", flush=True)
+        tell(build(a.label, commit, a.probe, a.jobs))
         return 0
     except Refused as e:
         print(f"reproduce: {e}", file=sys.stderr)
