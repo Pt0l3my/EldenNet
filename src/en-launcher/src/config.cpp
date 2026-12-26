@@ -72,6 +72,9 @@ CopySetting& LauncherConfig::keep(const std::filesystem::path& exe) {
 
 ConfigRead read_config(std::string_view text) {
   ConfigRead r;
+  // Until the file is read: whether its player turned the launcher's own look off can't be told, so nobody is asked, and
+  // the day's note doesn't write over a file that one letter would mend.
+  r.config.look_daily = false;
   if (proto::unsafe_for_toml(text, proto::TomlText::Player)) {
     r.problems.emplace_back("launcher.toml cannot be read safely: the defaults are used");
     return r;
@@ -82,6 +85,7 @@ ConfigRead read_config(std::string_view text) {
     return r;
   }
   const toml::table& t = parsed.table();
+  r.config.look_daily = !t.contains("look_for_updates");
   const bool before = t["schema"].value_or(std::int64_t{1}) < 2;
   for (const auto& [key, value] : t) {
     const std::string_view k = key.str();

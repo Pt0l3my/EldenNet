@@ -271,11 +271,14 @@ TEST_CASE("launcher.toml: the launcher's own look for a new version, its day and
   CHECK(back.config == c);
   const ConfigRead bad = read_config(
       "schema = 3\nlook_for_updates = \"pigeon\"\nlooked_on = \"pigeon\"\nnewest_seen = \"pigeon\"\n");
-  CHECK(bad.config.look_daily);
+  CHECK_FALSE(bad.config.look_daily);  // something was said of it, and it wasn't yes
   CHECK(bad.config.looked_on.empty());
   CHECK(bad.config.newest_seen.empty());
   CHECK(bad.problems.size() == 3);
   for (const auto& p : bad.problems) CHECK(p.find("pigeon") == std::string::npos);
+  // A file that can't be read may have said no.
+  CHECK_FALSE(read_config("look_for_updates = false\nat_once = tru\n").config.look_daily);
+  CHECK_FALSE(read_config("[!]\n").config.look_daily);
 }
 
 TEST_CASE("launcher.toml: a full list of copies lets the oldest go") {
