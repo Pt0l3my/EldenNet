@@ -371,7 +371,7 @@ std::int32_t count_voices_for(const Install& game, const GameFiles& files, const
   }
   for (std::size_t i = 0; i < c.silent.size(); ++i) {
     const VoiceCount::Silent& s = c.silent[i];
-    if (s.sounds != 0) give({EN_DK_TALLY_SILENT, {step(i)}, {s.sounds, s.banks, s.rows, s.people}});
+    if (s.sounds != 0) give({EN_DK_TALLY_SILENT, {step(i)}, {s.sounds, s.banks, s.rows, s.people, s.common}});
   }
   if (c.learnt != 0) give({EN_DK_TALLY_LEARNT, {}, {c.learnt}});
   return give.done();

@@ -550,7 +550,8 @@ enum {
                                    more), the largest packet (0 up to 4 bytes, 1 to 32, 2 to 128, 3 to 512, 4 more), the length as
                                    EN_DK_TALLY_LENGTH */
   EN_DK_TALLY_SILENT = 33,      /* made as silence, or with no packet above 4 bytes; of: 0 any length, 1 of 3 s or more, 2 of 5, 3 of
-                                   15, 4 of 30; n[3]: people asked after with one in a bank that has a voice of theirs */
+                                   15, 4 of 30; n[3]: people asked after with one in a bank that has a voice of theirs, n[4]: of
+                                   the banks, those that go by no number, LIKELY always there */
   EN_DK_TALLY_LEARNT = 34,      /* n: of the rows' voices with more than nine digits, those whose event is found by a beginning that the
                                    banks show; EN_DK_TALLY_WAY and _ENOUGH are without these */
 

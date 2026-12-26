@@ -310,7 +310,7 @@ TEST_CASE("the voices' count: what nobody hears, how long, in how many banks, an
   made(second, 22, 40);
   second.sounds.push_back({.number = 9, .recording = 3, .packer = 0x0064'0002});  // a tone, that no event plays
   game.put(voice_bank_path(100, 0), invented::sound_bank(first), false);
-  game.put(voice_bank_path(200, 0), invented::sound_bank(second), false);
+  game.put(voice_bank_path(kMainVoiceBank, 0), invented::sound_bank(second), false);
   static_cast<void>(game.open());
 
   const std::vector<VoicedRow> rows{{110, {11, 11}}, {120, {12, 13}}, {130, {13, -1}}, {210, {21, 0}}};
@@ -348,7 +348,10 @@ TEST_CASE("the voices' count: what nobody hears, how long, in how many banks, an
   CHECK(reached(c->silent[3]) == Four{2, 2, 1});
   CHECK(reached(c->silent[4]) == Four{1, 1, 0});
   std::vector<std::uint32_t> own;
-  for (const auto& s : c->silent) own.push_back(s.people);
+  for (const auto& s : c->silent) {
+    own.push_back(s.people);
+    CHECK(s.common == 1);
+  }
   CHECK(own == std::vector<std::uint32_t>{3, 3, 3, 3, 2});
 }
 

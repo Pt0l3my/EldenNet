@@ -233,7 +233,8 @@ class Counter {
     }
     for (const auto& [key, kind] : packed_kinds) out_.packed.push_back({reached(kind), key[0], key[1], key[2]});
     for (std::uint32_t i = 0; i < kVoiceLengths; ++i) {
-      out_.silent[i] = {reached(i), 0};
+      out_.silent[i] = {reached(i), 0, 0};
+      for (const std::uint32_t b : kinds[i].banks) out_.silent[i].common += banks_.banks()[b].number == kMainVoiceBank;
       for (const std::vector<std::int32_t>& rows : ask_.people) {
         out_.silent[i].people += std::any_of(rows.begin(), rows.end(), [&](std::int32_t row) {
           const auto own = homes.find(row);

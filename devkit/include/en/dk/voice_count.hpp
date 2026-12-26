@@ -59,6 +59,7 @@ struct VoiceCount {
   };
   struct Silent : Reached {  // made by the maker of silence, or with no packet above four bytes
     std::uint32_t people = 0;  // of those asked after, with one in a bank that has a voice of theirs
+    std::uint32_t common = 0;  // of the banks, those that go by no number (kMainVoiceBank): LIKELY always there
   };
   enum class Has : std::uint8_t { NoRow, None, Some, Enough };  // of recordings of 5 to 15 s; NoRow: speaks none
 
