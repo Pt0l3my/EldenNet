@@ -4055,6 +4055,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     game's own look-at of its talks, then a standing person's heading; who may turn, who only looks, and that all is as
     before once the talk ends. Then a setting, and the owner's word on the way.
     Allowed (2026-12-25, O268): the test package for the look, on a character made for tests.
+    Later (2026-12-26, O261's note): the game doesn't turn the bodies of the three people read, so there is nothing of
+    its own to ask for; the head's look alone goes on, by that package. Recommended to the owner: no body's turn in the
+    Beta.
 - x The chat box opens with nobody at hand, and the line itself finds its listener [done]
   - refs: O255, O97, NPC§5.1, NPC§5.2, WHY§1848
   - gives: the owner's wish of 2026-12-25, asked for again after 0.1.0-play.7. Built the same day (engine 71b10f9f): the

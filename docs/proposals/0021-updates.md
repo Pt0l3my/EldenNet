@@ -95,4 +95,14 @@ Where it differs from the plan above:
 - Of the version (§4, 3) the library's counts, as it does for a copy of the game; the program has to name itself
   EldenNet. Both now say the build's whole label.
 - GitHub's list is held to 2 MiB, and an asset's `digest` in it ("sha256:…") is what the file is held against.
+- **An update cut short** (the PC goes off between two renamings) is put right by the next start of `EldenNet.exe`,
+  before anything asks for its folder: the exchange is finished or taken back, GraceUI's too, and the window says so.
+  Not while the new version is still at it.
+- **Never two versions side by side.** Before anything is changed, the new `EldenNet.exe` is held against its list and
+  the old one must have ended; else nothing is put. Where the two are of different versions all the same, as after a
+  zip unpacked over the folder while EldenNet ran, the window says so and what to do.
+- **The GraceUI that came with it always goes in** in the launcher's own folder, over an older, a newer or an unknown
+  one; settings and files that aren't GraceUI's are kept. Only a link of that name is left alone, and the window says
+  so. In a copy of the game the rule of 0020 §5 stays: a newer GraceUI there is never replaced.
+- GitHub's "too many questions" (403, 429) gets a sentence of its own: look again in an hour.
 - For the tests: `--file` gives the page its zip, and `--releases-port` puts a server on this PC in GitHub's place.

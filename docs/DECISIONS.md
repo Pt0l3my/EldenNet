@@ -6296,6 +6296,12 @@ act and no other, and so does R2 of DESIGN §2.6. Nothing of it reaches a save.
 talk is open; (c) neither, if both fight with what the game does. Whichever holds is shown to the owner with its risks before
 a package carries it, behind a setting of its own.
 
+*Note (2026-12-26).* What a reading of ten thousand looks in the owner's game shows: the game itself never turned the
+bodies of the three people asked for it; their heading stayed the same to the last digit while they spoke. One followed the
+Tarnished with the head. So there is no turn of the game's own to ask for, and turning a body would be a write that O268
+doesn't allow. Recommended: leave the body's turn out of the Beta, and look at the head's alone when the package of O268 (a)
+has been played.
+
 **Bounds from the start.** Only one who stands or sits at peace, and only the person in the open talk. One who sits, lies or
 is held in a pose by the game turns the head at most. Never in a fight, never while the game's own talk or a scene runs, and
 never one the game is moving.
