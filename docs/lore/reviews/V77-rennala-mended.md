@@ -51,6 +51,9 @@ alone.
 Without a bar: replies that end in a hum fell on B from 17 to none, and nobody told in the third person what she does
 (V76: 1).
 
+The reading was only half hidden: I had read V76's replies the round before, and her new lines give some of V77's away.
+The marks were all written before the key was opened.
+
 **What the failures are.**
 
 - *The academy.* All four replies on the moon are right now. Asked how she came to lead the academy, A tells in 3 of 4
