@@ -2052,6 +2052,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 2034 | 2026-12-26 | What is known at large is told instead of what is heard of the one asked for | FACT | `#knowledge` `#prompt` |
 | 2035 | 2026-12-26 | A place's name is read whole | DECIDED | `#knowledge` `#retrieval` |
 | 2036 | 2026-12-26 | What a mod brought into one copy of the game is nothing to another | DECIDED, FACT | `#launcher` `#graceui` `#install` |
+| 2037 | 2026-12-26 | A name said wrong is heard and mended on the page, not in a check outside the game | DECIDED | `#voice` `#pages` |
+| 2038 | 2026-12-26 | An answer that stands still says why in the log | FACT | `#dialogue` `#logs` |
+| 2039 | 2026-12-26 | A figure held to a bar quotes the bar from the design, never from memory | METHOD | `#roadmap` |
+| 2040 | 2026-12-26 | After a power cut in the middle of a save, a file of zeros is no file of the player's | LIKELY for the power cut, FACT for what our readers did | `#shell` `#launcher` `#data` |
 
 ## Entries
 
@@ -28899,3 +28903,52 @@ still names the person or the place.
 - (FACT) The Updates page put its GraceUI by the rule of the launcher's own folder, "whatever lies there", also where
   EldenNet.exe lies in the game's own folder. There another mod's newer GraceUI would have gone. It asks now whether the
   game's program lies in that folder.
+### 2037. A name said wrong is heard and mended on the page, not in a check outside the game
+
+`2026-12-26` · DECIDED · `#voice` `#pages` · refs: O260, O270, WHY§1890, WHY§1954, PAGES§4.6
+
+- (FACT) What was left of the voices' last job was the names an ear finds wrong. The plan was a second voice check, a
+  program outside the game with twenty names in it. The first one spoke from a made sample, which the owner found hard
+  to listen to; since then each character speaks from their own recording in the game.
+- (DECIDED) Voice samples gets one line and a button: words of the player's own, said in that character's voice. A
+  name is heard there in two seconds, a spelling of it too, and the one that sounds right goes into `names.txt`. The
+  twenty names and Lore's six sentences for the ear can be typed there, so no second program is made.
+- (FACT) The words go to the player's speech server as an answer's do, with `names.txt` applied. The case that opens
+  this page types some, finds them at the server, and finds no word of them in the log.
+
+### 2038. An answer that stands still says why in the log
+
+`2026-12-26` · FACT · `#dialogue` `#logs` · refs: NPC§5.8, O267
+
+- (FACT) An answer of ours waits while the game's own talk goes on near by, or while a menu hides the screen, and is
+  dropped after 10 s of the one or 30 s of the other. Nothing in the log told so: an evening's log showed answers asked
+  for and never shown, 18 of 44 in one session, without a word on which of them had waited.
+- (DECIDED) The log has a line as it begins, as it goes on and as it is dropped, with the reason and how long it stood.
+  The log's story counts them. A case of the stand-in game has somebody else talk over an answer.
+
+### 2039. A figure held to a bar quotes the bar from the design, never from memory
+
+`2026-12-26` · METHOD · `#roadmap` · refs: DESIGN§1.3, O128, S11.1.d
+
+- (FACT) Going through the roadmap's oldest open parts, I wrote that the first page's time in the owner's session met
+  the design's bar, with two figures for the bar that the design doesn't have. The look into the table, one step
+  later, turned "done" into "met on a local server, not yet timed in the game over the cloud".
+- (METHOD) A part is marked done with its bar in view: the line of the design is opened first, then the result is
+  written beside it.
+
+### 2040. After a power cut in the middle of a save, a file of zeros is no file of the player's
+
+`2026-12-26` · LIKELY for the power cut, FACT for what our readers did · `#shell` `#launcher` `#data` · refs: WHY§2031, WHY§2032, Quarry's y1.186
+
+- (FACT) EldenNet writes beside a file and renames over it. What is written may still wait in memory when the power
+  goes. (LIKELY) The new name can then stand on the disk before its content: an empty file, or one of nothing but
+  zeros. Nothing here can show that.
+- (DECIDED) The new file is flushed before the rename, in the one place both writers of the shell share, and in the
+  launcher's. What the flush answers is not looked at, for a disk that can't do it must still save.
+- (FACT) Such a file was refused before, and since a refused file is never written over, the settings' and providers'
+  pages stayed shut until it was mended by hand; so did the keys' (by reading, not tried). It is read as an empty one
+  now. One other letter in it, and it is the player's.
+- (FACT) A file that is too long is answered with zeros too, for its size to be refused. Taken for an empty one it
+  would have been written over, so the length is asked first (Quarry's catch, with a test).
+- (FACT) MinGW's library copies over no file, even when it is told to. A copy that is to replace another is laid beside
+  it and renamed, which also keeps the old one when the copy stops half way.

@@ -683,6 +683,9 @@ shorter than 10, nearest to 8, one that is theirs alone before one shared with a
   of an added file never reaches EldenNet. **Open the folder** (`voice.folder` with the character's id) opens that
   character's own folder on this PC, in both views; a sound file put there is taken while their page is open, and the
   row beside the button says what came of it. The name of such a file is in no log and on no page.
+- *Say it (2026-12-26, WHY§2037; engine wip/b32).* Under In use a line for words of the player's own: `voice.try` with
+  the character's id and `words`, at most 200 bytes, said by the player's speech server in that voice. It is for names:
+  how one sounds, and how a spelling for `names.txt` would. The words are kept nowhere and are in no log.
 
 **Speech-to-text** (`voice.stt`; v1.5, a statement page in v1). Talking aloud to named NPCs arrives in v1.5
 (`InputSource::Stt`); typing stays. Push-to-talk will live in Settings › Hotkeys. No controls in v1. *(Since G37 every

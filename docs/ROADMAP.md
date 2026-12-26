@@ -5718,6 +5718,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     are mended.
     Later the same day (WHY§2012): the guide still had none, for her recordings went to somebody else by the number of
     the talk that says them. Mended for prealpha.15.
+    Later the same day (engine wip/b32, WHY§2037): Voice samples has a character say any words the player writes there
+    (Say it), so a name and its spellings can be heard at once, where the plan was a voice check outside the game.
 - b Voice files of the player's own for each character, and a voice for the player [active]
   - refs: O277, O270, O267, GraceUI:DESIGN§7.2
   - gives: the owner's wish of 2026-12-26 (proposal 0022): a drop zone for each character on Voice samples, for WAV, MP3,
